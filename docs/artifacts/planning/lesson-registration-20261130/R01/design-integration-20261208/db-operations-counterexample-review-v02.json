@@ -1,0 +1,3240 @@
+{
+  "id": "DB-REVIEW-V02-COUNTEREXAMPLES-20261211",
+  "status": "INDEPENDENT_DESIGN_REVIEW_FINDINGS_OPEN",
+  "source": {
+    "commit": "98c3bb826e03b1f5cadf974bdab3211657a90350",
+    "catalog_blob": "33f5796645c447b18968a2431c441d31c6f9daa2",
+    "ddl_blob": "faf3c06e689c7e87f20229687091480acf43b908",
+    "catalog": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-operations-review-v02.json",
+    "ddl": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-physical-review-v02.sql"
+  },
+  "method": "Pinned catalog read, bounded JS validator for used JSON Schema keywords, explicit synthetic data and semantic counterexample predicates; structural traversal of every definition and every recorded terminal branch. Interleavings are design traces, not executed concurrent database tests.",
+  "counts": {
+    "definitions": 75,
+    "workflows": 23,
+    "static_tests": 205,
+    "static_pass": 205,
+    "terminal_branches": 329,
+    "terminal_branch_pass": 280,
+    "controls": 19,
+    "control_pass": 19,
+    "negative_cases": 30,
+    "schema_accepts_negative": 29,
+    "exposed": 29,
+    "review_findings": 10,
+    "interleaving_traces": 7
+  },
+  "static_tests": [
+    {
+      "id": "SUPPORTED_SCHEMA_KEYWORDS",
+      "pass": true,
+      "detail": [
+        "$defs",
+        "$ref",
+        "$schema",
+        "additionalProperties",
+        "allOf",
+        "const",
+        "contains",
+        "description",
+        "else",
+        "enum",
+        "format",
+        "if",
+        "items",
+        "maxItems",
+        "maxLength",
+        "maximum",
+        "minItems",
+        "minLength",
+        "minimum",
+        "oneOf",
+        "pattern",
+        "properties",
+        "required",
+        "then",
+        "type",
+        "uniqueItems",
+        "x-error_rules"
+      ]
+    },
+    {
+      "id": "DEFINITION_COUNT",
+      "pass": true
+    },
+    {
+      "id": "PHYSICAL_FIELD_COUNT",
+      "pass": true
+    },
+    {
+      "id": "DDL_TABLE_COUNT",
+      "pass": true
+    },
+    {
+      "id": "DDL_FIELDS_accounts",
+      "pass": true
+    },
+    {
+      "id": "DDL_FIELDS_lessons",
+      "pass": true
+    },
+    {
+      "id": "DDL_FIELDS_platforms",
+      "pass": true
+    },
+    {
+      "id": "DDL_FIELDS_operations",
+      "pass": true
+    },
+    {
+      "id": "DDL_FIELDS_operation_records",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q02@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q02@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_CREATE_ACCOUNT@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_CREATE_ACCOUNT@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_CREATE_ACCOUNT@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_CREATE_ACCOUNT@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q06@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q06@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_UPDATE_SETTINGS@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_UPDATE_SETTINGS@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_UPDATE_SETTINGS@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_UPDATE_SETTINGS@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q09@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q09@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_DELETE_ACCOUNT@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_DELETE_ACCOUNT@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_DELETE_ACCOUNT@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_DELETE_ACCOUNT@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q40@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q40@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_RESTORE_ACCOUNT@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_RESTORE_ACCOUNT@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_RESTORE_ACCOUNT@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_RESTORE_ACCOUNT@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q10@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q10@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q11@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q11@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q14@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q14@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q15@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q15@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q16@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q16@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q17@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q17@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q18@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q18@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q19@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q19@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q20@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q20@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q22@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q22@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q23@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q23@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q24@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q24@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q25@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q25@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q27@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q27@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q28@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q28@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q29@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q29@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q31@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q31@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q32@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q32@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q33@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q33@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q34@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q34@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q35@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q35@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q41@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q41@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q42@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q42@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q21@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q21@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_SAVE_LESSON@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_SAVE_LESSON@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_SAVE_LESSON@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_SAVE_LESSON@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_DELETE_LESSON@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_DELETE_LESSON@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_DELETE_LESSON@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_DELETE_LESSON@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_SET_EXTERNAL_BINDING@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_SET_EXTERNAL_BINDING@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_SET_EXTERNAL_BINDING@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_SET_EXTERNAL_BINDING@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_SAVE_MATERIAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_SAVE_MATERIAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_SAVE_MATERIAL@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_SAVE_MATERIAL@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_REMOVE_MATERIAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_REMOVE_MATERIAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_REMOVE_MATERIAL@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_REMOVE_MATERIAL@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_DISPOSE_MATERIAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_DISPOSE_MATERIAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_DISPOSE_MATERIAL@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_DISPOSE_MATERIAL@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_VERIFY_AUTH@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_VERIFY_AUTH@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_VERIFY_AUTH@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_VERIFY_AUTH@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_ACCEPT_AUTH_DECISION@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_ACCEPT_AUTH_DECISION@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_ACCEPT_AUTH_DECISION@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_ACCEPT_AUTH_DECISION@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_PRESERVE_AUTH@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_PRESERVE_AUTH@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_PRESERVE_AUTH@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_PRESERVE_AUTH@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_RESTORE_AUTH@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_RESTORE_AUTH@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_RESTORE_AUTH@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_RESTORE_AUTH@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_TERMINATE_AUTHORITY@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_TERMINATE_AUTHORITY@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_TERMINATE_AUTHORITY@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_TERMINATE_AUTHORITY@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_DISPOSE_AUTH@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_DISPOSE_AUTH@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_DISPOSE_AUTH@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_DISPOSE_AUTH@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_READ_EXTERNAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_READ_EXTERNAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_READ_EXTERNAL@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_READ_EXTERNAL@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_PREPARE@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_PREPARE@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_PREPARE@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_PREPARE@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_ACCEPT_EXTERNAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_ACCEPT_EXTERNAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_ACCEPT_EXTERNAL@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_ACCEPT_EXTERNAL@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_EXECUTE_EXTERNAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_EXECUTE_EXTERNAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_EXECUTE_EXTERNAL@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_EXECUTE_EXTERNAL@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_VERIFY_EXTERNAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_VERIFY_EXTERNAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_VERIFY_EXTERNAL@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_VERIFY_EXTERNAL@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_REFLECT_EXTERNAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_REFLECT_EXTERNAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_REFLECT_EXTERNAL@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_REFLECT_EXTERNAL@1.END",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_Q43@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_Q43@1.REQUEST",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_CONVERT_LESSON@1.START",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_CONVERT_LESSON@1.START",
+      "pass": true
+    },
+    {
+      "id": "REF_IDS_CONVERT_LESSON@1.END",
+      "pass": true
+    },
+    {
+      "id": "SCHEMA_CLOSURE_CONVERT_LESSON@1.END",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_CREATE_ACCOUNT@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_CREATE_ACCOUNT@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_UPDATE_SETTINGS@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_UPDATE_SETTINGS@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_DELETE_ACCOUNT@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_DELETE_ACCOUNT@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_RESTORE_ACCOUNT@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_RESTORE_ACCOUNT@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_SAVE_LESSON@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_SAVE_LESSON@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_DELETE_LESSON@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_DELETE_LESSON@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_SET_EXTERNAL_BINDING@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_SET_EXTERNAL_BINDING@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_SAVE_MATERIAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_SAVE_MATERIAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_REMOVE_MATERIAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_REMOVE_MATERIAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_DISPOSE_MATERIAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_DISPOSE_MATERIAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_VERIFY_AUTH@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_VERIFY_AUTH@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_ACCEPT_AUTH_DECISION@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_ACCEPT_AUTH_DECISION@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_PRESERVE_AUTH@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_PRESERVE_AUTH@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_RESTORE_AUTH@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_RESTORE_AUTH@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_TERMINATE_AUTHORITY@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_TERMINATE_AUTHORITY@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_DISPOSE_AUTH@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_DISPOSE_AUTH@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_READ_EXTERNAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_READ_EXTERNAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_PREPARE@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_PREPARE@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_ACCEPT_EXTERNAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_ACCEPT_EXTERNAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_EXECUTE_EXTERNAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_EXECUTE_EXTERNAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_VERIFY_EXTERNAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_VERIFY_EXTERNAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_REFLECT_EXTERNAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_REFLECT_EXTERNAL@1.START",
+      "pass": true
+    },
+    {
+      "id": "GRAPH_CONVERT_LESSON@1.START",
+      "pass": true
+    },
+    {
+      "id": "END_PHASE_CONVERT_LESSON@1.START",
+      "pass": true
+    }
+  ],
+  "branch_failures": [
+    {
+      "ops_id": "CREATE_ACCOUNT@1.START",
+      "node": "C03",
+      "outcome": "CONFIRMED",
+      "error": null,
+      "pass": false
+    },
+    {
+      "ops_id": "CREATE_ACCOUNT@1.START",
+      "node": "C05",
+      "outcome": "CONFIRMED",
+      "error": null,
+      "pass": false
+    },
+    {
+      "ops_id": "UPDATE_SETTINGS@1.START",
+      "node": "U01",
+      "outcome": "NOT_REACHED",
+      "error": "AUTH_INVALID",
+      "pass": false
+    },
+    {
+      "ops_id": "UPDATE_SETTINGS@1.START",
+      "node": "U01",
+      "outcome": "NOT_REACHED",
+      "error": "ACCOUNT_RETIRED",
+      "pass": false
+    },
+    {
+      "ops_id": "UPDATE_SETTINGS@1.START",
+      "node": "U01",
+      "outcome": "NOT_REACHED",
+      "error": "LIFECYCLE_CONFLICT",
+      "pass": false
+    },
+    {
+      "ops_id": "UPDATE_SETTINGS@1.START",
+      "node": "U02",
+      "outcome": "NOT_REACHED",
+      "error": "INPUT_INVALID",
+      "pass": false
+    },
+    {
+      "ops_id": "UPDATE_SETTINGS@1.START",
+      "node": "U06",
+      "outcome": "CONFIRMED",
+      "error": null,
+      "pass": false
+    },
+    {
+      "ops_id": "UPDATE_SETTINGS@1.START",
+      "node": "U06",
+      "outcome": "FAILED",
+      "error": "DB_WRITE_FAILED",
+      "pass": false
+    },
+    {
+      "ops_id": "UPDATE_SETTINGS@1.START",
+      "node": "U04",
+      "outcome": "NOT_REACHED",
+      "error": "SETTING_CONFLICT",
+      "pass": false
+    },
+    {
+      "ops_id": "UPDATE_SETTINGS@1.START",
+      "node": "U04",
+      "outcome": "UNKNOWN",
+      "error": "IMPACT_UNKNOWN",
+      "pass": false
+    },
+    {
+      "ops_id": "UPDATE_SETTINGS@1.START",
+      "node": "U07",
+      "outcome": "CONFIRMED",
+      "error": null,
+      "pass": false
+    },
+    {
+      "ops_id": "UPDATE_SETTINGS@1.START",
+      "node": "U07",
+      "outcome": "FAILED",
+      "error": "DB_WRITE_FAILED",
+      "pass": false
+    },
+    {
+      "ops_id": "UPDATE_SETTINGS@1.START",
+      "node": "U05",
+      "outcome": "FAILED",
+      "error": "ACCESS_BLOCK_FAILED",
+      "pass": false
+    },
+    {
+      "ops_id": "UPDATE_SETTINGS@1.START",
+      "node": "U05",
+      "outcome": "UNKNOWN",
+      "error": "ACCESS_BLOCK_UNKNOWN",
+      "pass": false
+    },
+    {
+      "ops_id": "UPDATE_SETTINGS@1.START",
+      "node": "GLOBAL",
+      "outcome": "FAILED",
+      "error": "WORK_INTERRUPTED",
+      "pass": false
+    },
+    {
+      "ops_id": "UPDATE_SETTINGS@1.START",
+      "node": "GLOBAL",
+      "outcome": "FAILED",
+      "error": "UNCLASSIFIED",
+      "pass": false
+    },
+    {
+      "ops_id": "UPDATE_SETTINGS@1.START",
+      "node": "GLOBAL",
+      "outcome": "UNKNOWN",
+      "error": "UNCLASSIFIED",
+      "pass": false
+    },
+    {
+      "ops_id": "DELETE_ACCOUNT@1.START",
+      "node": "D01",
+      "outcome": "NOT_REACHED",
+      "error": "AUTH_INVALID",
+      "pass": false
+    },
+    {
+      "ops_id": "DELETE_ACCOUNT@1.START",
+      "node": "D02",
+      "outcome": "NOT_REACHED",
+      "error": "CONSENT_REQUIRED",
+      "pass": false
+    },
+    {
+      "ops_id": "DELETE_ACCOUNT@1.START",
+      "node": "D02",
+      "outcome": "NOT_REACHED",
+      "error": "REAUTH_REQUIRED",
+      "pass": false
+    },
+    {
+      "ops_id": "DELETE_ACCOUNT@1.START",
+      "node": "D03",
+      "outcome": "NOT_REACHED",
+      "error": "LIFECYCLE_CONFLICT",
+      "pass": false
+    },
+    {
+      "ops_id": "DELETE_ACCOUNT@1.START",
+      "node": "D08",
+      "outcome": "CONFIRMED",
+      "error": null,
+      "pass": false
+    },
+    {
+      "ops_id": "DELETE_ACCOUNT@1.START",
+      "node": "D08",
+      "outcome": "FAILED",
+      "error": "DB_WRITE_FAILED",
+      "pass": false
+    },
+    {
+      "ops_id": "DELETE_ACCOUNT@1.START",
+      "node": "D07",
+      "outcome": "FAILED",
+      "error": "ACCESS_BLOCK_FAILED",
+      "pass": false
+    },
+    {
+      "ops_id": "DELETE_ACCOUNT@1.START",
+      "node": "D07",
+      "outcome": "UNKNOWN",
+      "error": "ACCESS_BLOCK_UNKNOWN",
+      "pass": false
+    },
+    {
+      "ops_id": "DELETE_ACCOUNT@1.START",
+      "node": "D04",
+      "outcome": "NOT_REACHED",
+      "error": "DELETE_CONFLICT",
+      "pass": false
+    },
+    {
+      "ops_id": "DELETE_ACCOUNT@1.START",
+      "node": "D04",
+      "outcome": "UNKNOWN",
+      "error": "IMPACT_UNKNOWN",
+      "pass": false
+    },
+    {
+      "ops_id": "DELETE_ACCOUNT@1.START",
+      "node": "D06",
+      "outcome": "CONFIRMED",
+      "error": null,
+      "pass": false
+    },
+    {
+      "ops_id": "DELETE_ACCOUNT@1.START",
+      "node": "D06",
+      "outcome": "FAILED",
+      "error": "DB_WRITE_FAILED",
+      "pass": false
+    },
+    {
+      "ops_id": "DELETE_ACCOUNT@1.START",
+      "node": "D05",
+      "outcome": "FAILED",
+      "error": "ACCESS_BLOCK_FAILED",
+      "pass": false
+    },
+    {
+      "ops_id": "DELETE_ACCOUNT@1.START",
+      "node": "D05",
+      "outcome": "UNKNOWN",
+      "error": "ACCESS_BLOCK_UNKNOWN",
+      "pass": false
+    },
+    {
+      "ops_id": "DELETE_ACCOUNT@1.START",
+      "node": "GLOBAL",
+      "outcome": "FAILED",
+      "error": "WORK_INTERRUPTED",
+      "pass": false
+    },
+    {
+      "ops_id": "DELETE_ACCOUNT@1.START",
+      "node": "GLOBAL",
+      "outcome": "FAILED",
+      "error": "UNCLASSIFIED",
+      "pass": false
+    },
+    {
+      "ops_id": "DELETE_ACCOUNT@1.START",
+      "node": "GLOBAL",
+      "outcome": "UNKNOWN",
+      "error": "UNCLASSIFIED",
+      "pass": false
+    },
+    {
+      "ops_id": "RESTORE_ACCOUNT@1.START",
+      "node": "R01",
+      "outcome": "NOT_REACHED",
+      "error": "AUTH_INVALID",
+      "pass": false
+    },
+    {
+      "ops_id": "RESTORE_ACCOUNT@1.START",
+      "node": "R02",
+      "outcome": "NOT_REACHED",
+      "error": "CONSENT_REQUIRED",
+      "pass": false
+    },
+    {
+      "ops_id": "RESTORE_ACCOUNT@1.START",
+      "node": "R02",
+      "outcome": "NOT_REACHED",
+      "error": "REAUTH_REQUIRED",
+      "pass": false
+    },
+    {
+      "ops_id": "RESTORE_ACCOUNT@1.START",
+      "node": "R03",
+      "outcome": "NOT_REACHED",
+      "error": "LIFECYCLE_CONFLICT",
+      "pass": false
+    },
+    {
+      "ops_id": "RESTORE_ACCOUNT@1.START",
+      "node": "R07",
+      "outcome": "CONFIRMED",
+      "error": null,
+      "pass": false
+    },
+    {
+      "ops_id": "RESTORE_ACCOUNT@1.START",
+      "node": "R07",
+      "outcome": "FAILED",
+      "error": "DB_WRITE_FAILED",
+      "pass": false
+    },
+    {
+      "ops_id": "RESTORE_ACCOUNT@1.START",
+      "node": "R04",
+      "outcome": "NOT_REACHED",
+      "error": "RESTORE_CONFLICT",
+      "pass": false
+    },
+    {
+      "ops_id": "RESTORE_ACCOUNT@1.START",
+      "node": "R04",
+      "outcome": "UNKNOWN",
+      "error": "IMPACT_UNKNOWN",
+      "pass": false
+    },
+    {
+      "ops_id": "RESTORE_ACCOUNT@1.START",
+      "node": "R06",
+      "outcome": "CONFIRMED",
+      "error": null,
+      "pass": false
+    },
+    {
+      "ops_id": "RESTORE_ACCOUNT@1.START",
+      "node": "R06",
+      "outcome": "FAILED",
+      "error": "DB_WRITE_FAILED",
+      "pass": false
+    },
+    {
+      "ops_id": "RESTORE_ACCOUNT@1.START",
+      "node": "R05",
+      "outcome": "NOT_REACHED",
+      "error": "RESTORE_CONFLICT",
+      "pass": false
+    },
+    {
+      "ops_id": "RESTORE_ACCOUNT@1.START",
+      "node": "R05",
+      "outcome": "UNKNOWN",
+      "error": "IMPACT_UNKNOWN",
+      "pass": false
+    },
+    {
+      "ops_id": "RESTORE_ACCOUNT@1.START",
+      "node": "GLOBAL",
+      "outcome": "FAILED",
+      "error": "WORK_INTERRUPTED",
+      "pass": false
+    },
+    {
+      "ops_id": "RESTORE_ACCOUNT@1.START",
+      "node": "GLOBAL",
+      "outcome": "FAILED",
+      "error": "UNCLASSIFIED",
+      "pass": false
+    },
+    {
+      "ops_id": "RESTORE_ACCOUNT@1.START",
+      "node": "GLOBAL",
+      "outcome": "UNKNOWN",
+      "error": "UNCLASSIFIED",
+      "pass": false
+    }
+  ],
+  "controls": [
+    {
+      "name": "valid access approval",
+      "ops_id": "Q24@1.REQUEST",
+      "expected": true,
+      "actual": true,
+      "pass": true,
+      "data": {
+        "condition_ref": "condition",
+        "decision": "APPROVE",
+        "scope": {
+          "kind": "ACCESS",
+          "identity": {
+            "platform_id": "P_FIXTURE",
+            "environment": "SERVER",
+            "external_account_id": "external-A"
+          },
+          "purpose": "read",
+          "valid_until": "2026-12-12T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "valid retention approval",
+      "ops_id": "Q25@1.REQUEST",
+      "expected": true,
+      "actual": true,
+      "pass": true,
+      "data": {
+        "condition_ref": "condition",
+        "decision": "APPROVE",
+        "scope": {
+          "kind": "RETAIN",
+          "identity": {
+            "platform_id": "P_FIXTURE",
+            "environment": "SERVER",
+            "external_account_id": "external-A"
+          },
+          "purpose": "read",
+          "valid_until": "2026-12-12T00:00:00Z",
+          "location": "SERVER"
+        }
+      }
+    },
+    {
+      "name": "missing decision",
+      "ops_id": "Q24@1.REQUEST",
+      "expected": false,
+      "actual": false,
+      "pass": true,
+      "data": {
+        "condition_ref": "c",
+        "scope": {
+          "kind": "ACCESS",
+          "identity": {
+            "platform_id": "P_FIXTURE",
+            "environment": "SERVER",
+            "external_account_id": "external-A"
+          },
+          "purpose": "read",
+          "valid_until": "2026-12-12T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "duplicate same index list",
+      "ops_id": "Q27@1.REQUEST",
+      "expected": false,
+      "actual": false,
+      "pass": true,
+      "data": {
+        "preparation_end_id": 1,
+        "item_indices": [
+          0,
+          0
+        ],
+        "decision": "APPROVE"
+      }
+    },
+    {
+      "name": "valid admission",
+      "ops_id": "ACCEPT_EXTERNAL@1.END",
+      "expected": true,
+      "actual": true,
+      "pass": true,
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "admissions": [
+            {
+              "goal_index": 0,
+              "status": "ACCEPTED",
+              "approval": {
+                "decision_end_id": 100,
+                "item_index": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "identical duplicate admission rejected",
+      "ops_id": "ACCEPT_EXTERNAL@1.END",
+      "expected": false,
+      "actual": false,
+      "pass": true,
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "admissions": [
+            {
+              "goal_index": 0,
+              "status": "ACCEPTED",
+              "approval": {
+                "decision_end_id": 100,
+                "item_index": 0
+              }
+            },
+            {
+              "goal_index": 0,
+              "status": "ACCEPTED",
+              "approval": {
+                "decision_end_id": 100,
+                "item_index": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "valid preparation fixture",
+      "ops_id": "PREPARE@1.END",
+      "expected": true,
+      "actual": true,
+      "pass": true,
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "items": [
+            {
+              "goal_index": 0,
+              "status": "READY",
+              "reviewed_goal": {
+                "goal": {
+                  "action": "CREATE",
+                  "platform_id": "P_FIXTURE",
+                  "object_kind": "fixture",
+                  "lesson_id": "00000000-0000-4000-8000-000000000001"
+                },
+                "rule": {
+                  "rule_ref": "fixture@1",
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "identity": {
+                  "platform_id": "P_FIXTURE",
+                  "environment": "SERVER",
+                  "external_account_id": "external-A"
+                },
+                "scope_key": "scope-fixture",
+                "values": {
+                  "title": "abc"
+                },
+                "assets": [],
+                "expected_effect_scopes": [
+                  "effect-A"
+                ],
+                "latest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "review_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "valid_until": "2026-12-12T00:00:00Z",
+                "shared_impact_refs": [],
+                "required_consent_refs": [],
+                "conversion": {
+                  "plan": {
+                    "method": "AI",
+                    "pipeline_ref": "pipeline@1",
+                    "provider": "fixture",
+                    "model_ref": "fixture@1",
+                    "prompt_ref": "prompt@1"
+                  },
+                  "usage": {
+                    "method": "AI",
+                    "actual_model": "fixture@1",
+                    "call_count": 1
+                  },
+                  "grounding": [
+                    {
+                      "field_key": "title",
+                      "source_kind": "LATEST_FIELD",
+                      "source_ref": "latest-fixture"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "valid AI candidate fixture",
+      "ops_id": "CONVERT_LESSON@1.END",
+      "expected": true,
+      "actual": true,
+      "pass": true,
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "content": {
+            "title": "abc"
+          },
+          "grounding": [
+            {
+              "field_path": "/title",
+              "sources": [
+                {
+                  "source_index": 0,
+                  "locator": {
+                    "kind": "TEXT_RANGE",
+                    "start": 0,
+                    "end": 3
+                  }
+                }
+              ],
+              "kind": "DIRECT"
+            }
+          ],
+          "issues": [],
+          "status": "READY",
+          "usage": {
+            "method": "AI",
+            "actual_model": "fixture@1",
+            "call_count": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "READY with issue rejected",
+      "ops_id": "CONVERT_LESSON@1.END",
+      "expected": false,
+      "actual": false,
+      "pass": true,
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "content": {
+            "title": "abc"
+          },
+          "grounding": [
+            {
+              "field_path": "/title",
+              "sources": [
+                {
+                  "source_index": 0,
+                  "locator": {
+                    "kind": "TEXT_RANGE",
+                    "start": 0,
+                    "end": 3
+                  }
+                }
+              ],
+              "kind": "DIRECT"
+            }
+          ],
+          "issues": [
+            {
+              "field_path": "/title",
+              "code": "MISSING",
+              "message": "missing",
+              "source_indices": []
+            }
+          ],
+          "status": "READY",
+          "usage": {
+            "method": "AI",
+            "actual_model": "fixture@1",
+            "call_count": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "review required without issues rejected",
+      "ops_id": "CONVERT_LESSON@1.END",
+      "expected": false,
+      "actual": false,
+      "pass": true,
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "content": {
+            "title": "abc"
+          },
+          "grounding": [
+            {
+              "field_path": "/title",
+              "sources": [
+                {
+                  "source_index": 0,
+                  "locator": {
+                    "kind": "TEXT_RANGE",
+                    "start": 0,
+                    "end": 3
+                  }
+                }
+              ],
+              "kind": "DIRECT"
+            }
+          ],
+          "issues": [],
+          "status": "REVIEW_REQUIRED",
+          "usage": {
+            "method": "AI",
+            "actual_model": "fixture@1",
+            "call_count": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "disposal no proof rejected",
+      "ops_id": "DISPOSE_AUTH@1.END",
+      "expected": false,
+      "actual": false,
+      "pass": true,
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [
+          {
+            "kind": "DISPOSAL_OBSERVATION",
+            "ref": "proof-A",
+            "observed_at": "2026-12-11T00:00:00Z"
+          }
+        ],
+        "data": {
+          "resource_ref": "A",
+          "disposal": "CONFIRMED",
+          "proofs": []
+        }
+      }
+    },
+    {
+      "name": "valid disposal proof",
+      "ops_id": "DISPOSE_AUTH@1.END",
+      "expected": true,
+      "actual": true,
+      "pass": true,
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [
+          {
+            "kind": "DISPOSAL_OBSERVATION",
+            "ref": "proof-A",
+            "observed_at": "2026-12-11T00:00:00Z"
+          }
+        ],
+        "data": {
+          "resource_ref": "A",
+          "disposal": "CONFIRMED",
+          "proofs": [
+            {
+              "resource_ref": "A",
+              "evidence_ref": "proof-A"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "already satisfied with effect rejected",
+      "ops_id": "EXECUTE_EXTERNAL@1.END",
+      "expected": false,
+      "actual": false,
+      "pass": true,
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [
+          {
+            "scope": "effect-A",
+            "outcome": "CONFIRMED",
+            "evidence_refs": [
+              "proof-A"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "kind": "EXTERNAL_OBSERVATION",
+            "ref": "proof-A",
+            "observed_at": "2026-12-11T00:00:00Z"
+          }
+        ],
+        "data": {
+          "goal_kind": "CREATE",
+          "external_target_id": "external-A",
+          "confirmed_facts": [],
+          "effect_disposition": "OBSERVED_ALREADY_SATISFIED"
+        }
+      }
+    },
+    {
+      "name": "effect confirmed missing effect rejected",
+      "ops_id": "EXECUTE_EXTERNAL@1.END",
+      "expected": false,
+      "actual": false,
+      "pass": true,
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [
+          {
+            "kind": "EXTERNAL_OBSERVATION",
+            "ref": "proof-A",
+            "observed_at": "2026-12-11T00:00:00Z"
+          }
+        ],
+        "data": {
+          "goal_kind": "CREATE",
+          "external_target_id": "external-A",
+          "confirmed_facts": [],
+          "effect_disposition": "EFFECT_CONFIRMED"
+        }
+      }
+    },
+    {
+      "name": "valid effect fixture",
+      "ops_id": "EXECUTE_EXTERNAL@1.END",
+      "expected": true,
+      "actual": true,
+      "pass": true,
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [
+          {
+            "scope": "effect-A",
+            "outcome": "CONFIRMED",
+            "evidence_refs": [
+              "proof-A"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "kind": "EXTERNAL_OBSERVATION",
+            "ref": "proof-A",
+            "observed_at": "2026-12-11T00:00:00Z"
+          }
+        ],
+        "data": {
+          "goal_kind": "CREATE",
+          "external_target_id": "external-A",
+          "confirmed_facts": [],
+          "effect_disposition": "EFFECT_CONFIRMED"
+        }
+      }
+    },
+    {
+      "name": "delete no change with new impacts rejected",
+      "ops_id": "DELETE_LESSON@1.END",
+      "expected": false,
+      "actual": false,
+      "pass": true,
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "lesson_id": "00000000-0000-4000-8000-000000000001",
+          "changed": false,
+          "draft_removed": false,
+          "lesson_retired": false,
+          "retired_at": null,
+          "affected_acceptance_ids": [
+            1
+          ],
+          "open_attempt_ids": []
+        }
+      }
+    },
+    {
+      "name": "local preserve with collection rejected",
+      "ops_id": "PRESERVE_AUTH@1.END",
+      "expected": false,
+      "actual": false,
+      "pass": true,
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [
+          {
+            "kind": "STORAGE_OBSERVATION",
+            "ref": "proof-A",
+            "observed_at": "2026-12-11T00:00:00Z"
+          }
+        ],
+        "data": {
+          "resource_ref": "r",
+          "location": "LOCAL",
+          "secret_disposition": "PUBLISHED",
+          "collection_ref": "collection"
+        }
+      }
+    },
+    {
+      "name": "valid AI START",
+      "ops_id": "CONVERT_LESSON@1.START",
+      "expected": true,
+      "actual": true,
+      "pass": true,
+      "data": {
+        "content_schema": {
+          "ref": "fixture-content@1",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "plan": {
+          "method": "AI",
+          "pipeline_ref": "pipeline@1",
+          "provider": "fixture",
+          "model_ref": "fixture@1",
+          "prompt_ref": "prompt@1"
+        }
+      }
+    },
+    {
+      "name": "nonempty unknown field rejected",
+      "ops_id": "SAVE_LESSON@1.START",
+      "expected": false,
+      "actual": false,
+      "pass": true,
+      "data": {
+        "raw": "bad"
+      }
+    }
+  ],
+  "counterexamples": [
+    {
+      "name": "C01 access approval carries RETAIN",
+      "ops_id": "Q24@1.REQUEST",
+      "severity": "P0",
+      "classification": "SCHEMA_REFINEMENT",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "Q24 requires ACCESS",
+      "context": {},
+      "data": {
+        "condition_ref": "condition",
+        "decision": "APPROVE",
+        "scope": {
+          "kind": "RETAIN",
+          "identity": {
+            "platform_id": "P_FIXTURE",
+            "environment": "SERVER",
+            "external_account_id": "external-A"
+          },
+          "purpose": "read",
+          "valid_until": "2026-12-12T00:00:00Z",
+          "location": "SERVER"
+        }
+      }
+    },
+    {
+      "name": "C02 retention approval carries ACCESS",
+      "ops_id": "Q25@1.REQUEST",
+      "severity": "P0",
+      "classification": "SCHEMA_REFINEMENT",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "Q25 requires RETAIN",
+      "context": {},
+      "data": {
+        "condition_ref": "condition",
+        "decision": "APPROVE",
+        "scope": {
+          "kind": "ACCESS",
+          "identity": {
+            "platform_id": "P_FIXTURE",
+            "environment": "SERVER",
+            "external_account_id": "external-A"
+          },
+          "purpose": "read",
+          "valid_until": "2026-12-12T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "C03 accepted APPROVE contradicts user DENY",
+      "ops_id": "ACCEPT_AUTH_DECISION@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "END decision equals exact REQUEST decision",
+      "context": {
+        "request": {
+          "decision": "DENY"
+        }
+      },
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "accepted": true,
+          "decision": "APPROVE"
+        }
+      }
+    },
+    {
+      "name": "C04 multiple admissions same goal index",
+      "ops_id": "ACCEPT_EXTERNAL@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "one and only one admission per goal index",
+      "context": {
+        "goal_count": 1
+      },
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "admissions": [
+            {
+              "goal_index": 0,
+              "status": "ACCEPTED",
+              "approval": {
+                "decision_end_id": 100,
+                "item_index": 0
+              }
+            },
+            {
+              "goal_index": 0,
+              "status": "NOT_ACCEPTED",
+              "reason": {
+                "code": "APPROVAL",
+                "message": "synthetic review"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "C05 missing admission for second goal",
+      "ops_id": "ACCEPT_EXTERNAL@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "CONFIRMED admission covers entire request",
+      "context": {
+        "goal_count": 2
+      },
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "admissions": [
+            {
+              "goal_index": 0,
+              "status": "ACCEPTED",
+              "approval": {
+                "decision_end_id": 100,
+                "item_index": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "C06 acceptance uses unapproved goal B",
+      "ops_id": "ACCEPT_EXTERNAL@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "resolve approval END -> request -> prepared item and exact approved goal; index membership and goal identity equal",
+      "context": {
+        "approved_goal": {
+          "action": "CREATE",
+          "platform_id": "P_FIXTURE",
+          "object_kind": "fixture",
+          "lesson_id": "00000000-0000-4000-8000-000000000001"
+        },
+        "actual_goal": {
+          "action": "CREATE",
+          "platform_id": "P_FIXTURE",
+          "object_kind": "fixture",
+          "lesson_id": "00000000-0000-4000-8000-000000000002"
+        },
+        "approved_indices": [
+          0
+        ]
+      },
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "admissions": [
+            {
+              "goal_index": 1,
+              "status": "ACCEPTED",
+              "approval": {
+                "decision_end_id": 100,
+                "item_index": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "C07 repeated prepare index with different states",
+      "ops_id": "PREPARE@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": false,
+      "proposed_guard_accepts": false,
+      "exposed": false,
+      "rule": "one item per requested goal",
+      "context": {
+        "goal_count": 1
+      },
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "items": [
+            {
+              "goal_index": 0,
+              "status": "READY",
+              "reviewed_goal": {
+                "goal": {
+                  "action": "CREATE",
+                  "platform_id": "P_FIXTURE",
+                  "object_kind": "fixture",
+                  "lesson_id": "00000000-0000-4000-8000-000000000001"
+                },
+                "rule": {
+                  "rule_ref": "fixture@1",
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "identity": {
+                  "platform_id": "P_FIXTURE",
+                  "environment": "SERVER",
+                  "external_account_id": "external-A"
+                },
+                "scope_key": "scope-fixture",
+                "values": {
+                  "title": "abc"
+                },
+                "assets": [],
+                "expected_effect_scopes": [
+                  "effect-A"
+                ],
+                "latest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "review_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "valid_until": "2026-12-12T00:00:00Z",
+                "shared_impact_refs": [],
+                "required_consent_refs": [],
+                "conversion": {
+                  "plan": {
+                    "method": "AI",
+                    "pipeline_ref": "pipeline@1",
+                    "provider": "fixture",
+                    "model_ref": "fixture@1",
+                    "prompt_ref": "prompt@1"
+                  },
+                  "usage": {
+                    "method": "AI",
+                    "actual_model": "fixture@1",
+                    "call_count": 1
+                  },
+                  "grounding": [
+                    {
+                      "field_key": "title",
+                      "source_kind": "LATEST_FIELD",
+                      "source_ref": "latest-fixture"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "goal_index": 0,
+              "status": "INPUT_REQUIRED",
+              "issues": [
+                {
+                  "code": "INPUT_INVALID",
+                  "message": "synthetic review"
+                }
+              ],
+              "requirements": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "C08 preparation omits one goal",
+      "ops_id": "PREPARE@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "CONFIRMED partition covers all goals",
+      "context": {
+        "goal_count": 2
+      },
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "items": [
+            {
+              "goal_index": 0,
+              "status": "READY",
+              "reviewed_goal": {
+                "goal": {
+                  "action": "CREATE",
+                  "platform_id": "P_FIXTURE",
+                  "object_kind": "fixture",
+                  "lesson_id": "00000000-0000-4000-8000-000000000001"
+                },
+                "rule": {
+                  "rule_ref": "fixture@1",
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "identity": {
+                  "platform_id": "P_FIXTURE",
+                  "environment": "SERVER",
+                  "external_account_id": "external-A"
+                },
+                "scope_key": "scope-fixture",
+                "values": {
+                  "title": "abc"
+                },
+                "assets": [],
+                "expected_effect_scopes": [
+                  "effect-A"
+                ],
+                "latest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "review_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "valid_until": "2026-12-12T00:00:00Z",
+                "shared_impact_refs": [],
+                "required_consent_refs": [],
+                "conversion": {
+                  "plan": {
+                    "method": "AI",
+                    "pipeline_ref": "pipeline@1",
+                    "provider": "fixture",
+                    "model_ref": "fixture@1",
+                    "prompt_ref": "prompt@1"
+                  },
+                  "usage": {
+                    "method": "AI",
+                    "actual_model": "fixture@1",
+                    "call_count": 1
+                  },
+                  "grounding": [
+                    {
+                      "field_key": "title",
+                      "source_kind": "LATEST_FIELD",
+                      "source_ref": "latest-fixture"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "C09 correction contains no actual change",
+      "ops_id": "Q29@1.REQUEST",
+      "severity": "P1",
+      "classification": "SCHEMA_REFINEMENT",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "if correction supplied it must have nonempty answers or inherit_fields; plain reprepare omits corrections",
+      "context": {},
+      "data": {
+        "preparation_end_id": 20,
+        "corrections": [
+          {
+            "goal_index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "C10 repeated goal correction",
+      "ops_id": "Q29@1.REQUEST",
+      "severity": "P1",
+      "classification": "SCHEMA_REFINEMENT",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "each correction item index appears once",
+      "context": {},
+      "data": {
+        "preparation_end_id": 20,
+        "corrections": [
+          {
+            "goal_index": 0,
+            "answers": {
+              "title": "a"
+            }
+          },
+          {
+            "goal_index": 0,
+            "answers": {
+              "title": "b"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "C11 same target field answered and inherited",
+      "ops_id": "Q29@1.REQUEST",
+      "severity": "P1",
+      "classification": "POLICY_NEEDS_FORMALIZATION",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "normalized answer/inherit fields disjoint or explicit precedence",
+      "context": {
+        "synthetic_field": "title"
+      },
+      "data": {
+        "preparation_end_id": 20,
+        "corrections": [
+          {
+            "goal_index": 0,
+            "answers": {
+              "title": "a"
+            },
+            "inherit_fields": [
+              "title"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "C12 PREPARE plan AI but usage deterministic",
+      "ops_id": "PREPARE@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "actual path matches plan or separately recorded permitted transition",
+      "context": {},
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "items": [
+            {
+              "goal_index": 0,
+              "status": "READY",
+              "reviewed_goal": {
+                "goal": {
+                  "action": "CREATE",
+                  "platform_id": "P_FIXTURE",
+                  "object_kind": "fixture",
+                  "lesson_id": "00000000-0000-4000-8000-000000000001"
+                },
+                "rule": {
+                  "rule_ref": "fixture@1",
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "identity": {
+                  "platform_id": "P_FIXTURE",
+                  "environment": "SERVER",
+                  "external_account_id": "external-A"
+                },
+                "scope_key": "scope-fixture",
+                "values": {
+                  "title": "abc"
+                },
+                "assets": [],
+                "expected_effect_scopes": [
+                  "effect-A"
+                ],
+                "latest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "review_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "valid_until": "2026-12-12T00:00:00Z",
+                "shared_impact_refs": [],
+                "required_consent_refs": [],
+                "conversion": {
+                  "plan": {
+                    "method": "AI",
+                    "pipeline_ref": "pipeline@1",
+                    "provider": "fixture",
+                    "model_ref": "fixture@1",
+                    "prompt_ref": "prompt@1"
+                  },
+                  "usage": {
+                    "method": "DETERMINISTIC",
+                    "call_count": 0
+                  },
+                  "grounding": [
+                    {
+                      "field_key": "title",
+                      "source_kind": "LATEST_FIELD",
+                      "source_ref": "latest-fixture"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "C13 AI candidate lacks any grounding for actual field",
+      "ops_id": "CONVERT_LESSON@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "every output field has qualified source basis",
+      "context": {},
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "content": {
+            "title": "abc"
+          },
+          "grounding": [],
+          "issues": [],
+          "status": "READY",
+          "usage": {
+            "method": "AI",
+            "actual_model": "fixture@1",
+            "call_count": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "C14 AI source index out of range",
+      "ops_id": "CONVERT_LESSON@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "source index references exact source manifest",
+      "context": {
+        "request": {
+          "lesson_id": "00000000-0000-4000-8000-000000000001",
+          "sources": [
+            {
+              "kind": "TEXT",
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "character_count": 3
+            }
+          ]
+        }
+      },
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "content": {
+            "title": "abc"
+          },
+          "grounding": [
+            {
+              "field_path": "/title",
+              "sources": [
+                {
+                  "source_index": 9,
+                  "locator": {
+                    "kind": "TEXT_RANGE",
+                    "start": 0,
+                    "end": 3
+                  }
+                }
+              ],
+              "kind": "DIRECT"
+            }
+          ],
+          "issues": [],
+          "status": "READY",
+          "usage": {
+            "method": "AI",
+            "actual_model": "fixture@1",
+            "call_count": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "C15 AI locator reversed text range",
+      "ops_id": "CONVERT_LESSON@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "0<=start<end<=source length",
+      "context": {
+        "request": {
+          "lesson_id": "00000000-0000-4000-8000-000000000001",
+          "sources": [
+            {
+              "kind": "TEXT",
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "character_count": 3
+            }
+          ]
+        }
+      },
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "content": {
+            "title": "abc"
+          },
+          "grounding": [
+            {
+              "field_path": "/title",
+              "sources": [
+                {
+                  "source_index": 0,
+                  "locator": {
+                    "kind": "TEXT_RANGE",
+                    "start": 3,
+                    "end": 1
+                  }
+                }
+              ],
+              "kind": "DIRECT"
+            }
+          ],
+          "issues": [],
+          "status": "READY",
+          "usage": {
+            "method": "AI",
+            "actual_model": "fixture@1",
+            "call_count": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "C16 AI plan/usage mismatch",
+      "ops_id": "CONVERT_LESSON@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "actual conversion path equals START plan",
+      "context": {
+        "start": {
+          "content_schema": {
+            "ref": "fixture-content@1",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "plan": {
+            "method": "AI",
+            "pipeline_ref": "pipeline@1",
+            "provider": "fixture",
+            "model_ref": "fixture@1",
+            "prompt_ref": "prompt@1"
+          }
+        }
+      },
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "content": {
+            "title": "abc"
+          },
+          "grounding": [
+            {
+              "field_path": "/title",
+              "sources": [
+                {
+                  "source_index": 0,
+                  "locator": {
+                    "kind": "TEXT_RANGE",
+                    "start": 0,
+                    "end": 3
+                  }
+                }
+              ],
+              "kind": "DIRECT"
+            }
+          ],
+          "issues": [],
+          "status": "READY",
+          "usage": {
+            "method": "DETERMINISTIC",
+            "call_count": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "C17 AI UNKNOWN asserts produced false",
+      "ops_id": "CONVERT_LESSON@1.END",
+      "severity": "P1",
+      "classification": "AMBIGUOUS_RESULT_SEMANTICS",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "provider generation unknown distinct from no accepted usable candidate; produced needs explicit meaning or tri-state",
+      "context": {
+        "actual_candidate_generation": "UNKNOWN"
+      },
+      "data": {
+        "outcome": "UNKNOWN",
+        "errors": [
+          {
+            "code": "AI_RESULT_UNKNOWN",
+            "message": "synthetic review"
+          }
+        ],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "produced": false
+        }
+      }
+    },
+    {
+      "name": "C18 disposal proof concerns other resource",
+      "ops_id": "DISPOSE_AUTH@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "exact proof resource equals target and current cleanup obligation",
+      "context": {},
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [
+          {
+            "kind": "DISPOSAL_OBSERVATION",
+            "ref": "proof-A",
+            "observed_at": "2026-12-11T00:00:00Z"
+          }
+        ],
+        "data": {
+          "resource_ref": "A",
+          "disposal": "CONFIRMED",
+          "proofs": [
+            {
+              "resource_ref": "B",
+              "evidence_ref": "proof-A"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "C19 disposal proof reference absent from qualified evidence",
+      "ops_id": "DISPOSE_AUTH@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "proof references resolve to actual qualified evidence; fixture contains only proof-A",
+      "context": {
+        "available_evidence_refs": [
+          "proof-A"
+        ]
+      },
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [
+          {
+            "kind": "DISPOSAL_OBSERVATION",
+            "ref": "proof-A",
+            "observed_at": "2026-12-11T00:00:00Z"
+          }
+        ],
+        "data": {
+          "resource_ref": "A",
+          "disposal": "CONFIRMED",
+          "proofs": [
+            {
+              "resource_ref": "A",
+              "evidence_ref": "unrelated-proof"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "C20 preserved resource differs from START",
+      "ops_id": "PRESERVE_AUTH@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "published resource is exact reserved START resource",
+      "context": {
+        "start": {
+          "resource_ref": "A",
+          "location": "SERVER"
+        }
+      },
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [
+          {
+            "kind": "STORAGE_OBSERVATION",
+            "ref": "proof-A",
+            "observed_at": "2026-12-11T00:00:00Z"
+          }
+        ],
+        "data": {
+          "resource_ref": "B",
+          "location": "SERVER",
+          "secret_disposition": "PUBLISHED",
+          "collection_ref": "collection"
+        }
+      }
+    },
+    {
+      "name": "C21 material result differs from reserved URL",
+      "ops_id": "SAVE_MATERIAL@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "result URL equals exact immutable reservation and lesson",
+      "context": {
+        "start": {
+          "reserved_url": "https://files.example.invalid/a"
+        },
+        "request": {
+          "lesson_id": "00000000-0000-4000-8000-000000000001"
+        }
+      },
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [
+          {
+            "kind": "STORAGE_OBSERVATION",
+            "ref": "proof-A",
+            "observed_at": "2026-12-11T00:00:00Z"
+          }
+        ],
+        "data": {
+          "lesson_id": "00000000-0000-4000-8000-000000000001",
+          "url": "https://files.example.invalid/b",
+          "placement": "ATTACHED",
+          "changed": true
+        }
+      }
+    },
+    {
+      "name": "C22 Q10 draft save claims latest write",
+      "ops_id": "SAVE_LESSON@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "Q10 only writes DRAFT",
+      "context": {
+        "request_ops_id": "Q10@1.REQUEST"
+      },
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "lesson_id": "00000000-0000-4000-8000-000000000001",
+          "copy": "LATEST",
+          "changed": true,
+          "attached_urls": []
+        }
+      }
+    },
+    {
+      "name": "C23 save result refers to different lesson",
+      "ops_id": "SAVE_LESSON@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "result lesson equals exact request",
+      "context": {
+        "request": {
+          "lesson_id": "00000000-0000-4000-8000-000000000001"
+        }
+      },
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "lesson_id": "00000000-0000-4000-8000-000000000002",
+          "copy": "DRAFT",
+          "changed": true,
+          "attached_urls": []
+        }
+      }
+    },
+    {
+      "name": "C24 Q20 retirement success but still active",
+      "ops_id": "DELETE_LESSON@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "explicit retire Q20 CONFIRMED must be retired",
+      "context": {
+        "request_ops_id": "Q20@1.REQUEST"
+      },
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "lesson_id": "00000000-0000-4000-8000-000000000001",
+          "changed": true,
+          "draft_removed": false,
+          "lesson_retired": false,
+          "retired_at": null,
+          "affected_acceptance_ids": [],
+          "open_attempt_ids": []
+        }
+      }
+    },
+    {
+      "name": "C25 material removal result refers to other URL",
+      "ops_id": "REMOVE_MATERIAL@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "exact requested URL removed",
+      "context": {
+        "request": {
+          "lesson_id": "00000000-0000-4000-8000-000000000001",
+          "url": "https://files.example.invalid/a"
+        }
+      },
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "lesson_id": "00000000-0000-4000-8000-000000000001",
+          "url": "https://files.example.invalid/b",
+          "changed": true,
+          "removed": true,
+          "cleanup_required": true
+        }
+      }
+    },
+    {
+      "name": "C26 effect confirmed with sole UNKNOWN effect",
+      "ops_id": "EXECUTE_EXTERNAL@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "if sole required effect is unknown, actual goal cannot be effect confirmed",
+      "context": {
+        "required_effect_scopes": [
+          "effect-A"
+        ]
+      },
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [
+          {
+            "scope": "effect-A",
+            "outcome": "UNKNOWN",
+            "evidence_refs": [
+              "proof-A"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "kind": "EXTERNAL_OBSERVATION",
+            "ref": "proof-A",
+            "observed_at": "2026-12-11T00:00:00Z"
+          }
+        ],
+        "data": {
+          "goal_kind": "CREATE",
+          "external_target_id": "external-A",
+          "confirmed_facts": [],
+          "effect_disposition": "EFFECT_CONFIRMED"
+        }
+      }
+    },
+    {
+      "name": "C27 effect evidence ref unrelated",
+      "ops_id": "EXECUTE_EXTERNAL@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "actual scope/effect evidence resolves to qualified observations",
+      "context": {
+        "available_evidence_refs": [
+          "proof-A"
+        ]
+      },
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [
+          {
+            "scope": "effect-A",
+            "outcome": "CONFIRMED",
+            "evidence_refs": [
+              "wrong-proof"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "kind": "EXTERNAL_OBSERVATION",
+            "ref": "proof-A",
+            "observed_at": "2026-12-11T00:00:00Z"
+          }
+        ],
+        "data": {
+          "goal_kind": "CREATE",
+          "external_target_id": "external-A",
+          "confirmed_facts": [],
+          "effect_disposition": "EFFECT_CONFIRMED"
+        }
+      }
+    },
+    {
+      "name": "C28 verification says NO_EFFECT and confirms original effect",
+      "ops_id": "VERIFY_EXTERNAL@1.END",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "NO_EFFECT cannot coexist with confirmation of same original effect",
+      "context": {
+        "original_effect_scope": "effect-A"
+      },
+      "data": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [
+          {
+            "scope": "effect-A",
+            "outcome": "CONFIRMED",
+            "evidence_refs": [
+              "proof-A"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "kind": "EXTERNAL_OBSERVATION",
+            "ref": "proof-A",
+            "observed_at": "2026-12-11T00:00:00Z"
+          }
+        ],
+        "data": {
+          "resolution": "NO_EFFECT",
+          "confirmed_facts": []
+        }
+      }
+    },
+    {
+      "name": "C29 Q18 prior anchor differs from reference",
+      "ops_id": "Q18@1.REQUEST",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "previous_anchor_id equals resolved current prior binding",
+      "context": {
+        "record_refs": [
+          3,
+          31
+        ]
+      },
+      "data": {
+        "lesson_id": "00000000-0000-4000-8000-000000000001",
+        "previous_anchor_id": 30,
+        "target": {
+          "platform_id": "P_FIXTURE",
+          "object_kind": "fixture",
+          "external_id": "X"
+        }
+      }
+    },
+    {
+      "name": "C30 external approval field lacks corresponding exact decision ref",
+      "ops_id": "Q33@1.REQUEST",
+      "severity": "P0",
+      "classification": "EXISTING_WRITER_RULE_NOT_ENFORCED_BY_SCHEMA",
+      "baseline_schema_accepts": true,
+      "proposed_guard_accepts": false,
+      "exposed": true,
+      "rule": "every approval decision_end_id equals actual prior decision ref",
+      "context": {
+        "record_refs": [
+          3,
+          101
+        ]
+      },
+      "data": {
+        "goals": [
+          {
+            "action": "CREATE",
+            "platform_id": "P_FIXTURE",
+            "object_kind": "fixture",
+            "lesson_id": "00000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "approvals": [
+          {
+            "decision_end_id": 100,
+            "item_index": 0
+          }
+        ]
+      }
+    }
+  ],
+  "missing_or_unresolved": [
+    {
+      "id": "M01",
+      "priority": "P0",
+      "problem": "Direct auth runtime cleanup cannot be reconstructed from START alone if it ends before publishing END.",
+      "evidence": {
+        "start_fields": [],
+        "cleanup_basis": [
+          "TERMINATE_AUTHORITY@1.END",
+          "DELETE_ACCOUNT@1.END",
+          "UPDATE_SETTINGS@1.END",
+          "PRESERVE_AUTH@1.START",
+          "PRESERVE_AUTH@1.END",
+          "VERIFY_AUTH@1.START",
+          "RESTORE_AUTH@1.START"
+        ]
+      },
+      "needed": "Before creating isolated runtime, durable exact reservation ref or independent authoritative durable runtime registry; each temporary resource tied to exact attempt."
+    },
+    {
+      "id": "M02",
+      "priority": "P0",
+      "problem": "Reflect after unlink/relink: same external identity/target is not necessarily same binding incarnation. Existing causal chain may not pin the old relationship for generic READ_EXTERNAL.",
+      "evidence": {
+        "reflect_refs": [
+          {
+            "role": "observed_result",
+            "allowed_ops_ids": [
+              "EXECUTE_EXTERNAL@1.END",
+              "VERIFY_EXTERNAL@1.END",
+              "READ_EXTERNAL@1.END"
+            ],
+            "min": 1,
+            "max": 1,
+            "requirements": "only individually confirmed qualified facts; overall UNKNOWN not sufficient or automatic exclusion"
+          }
+        ],
+        "read_fields": [
+          "target",
+          "identity",
+          "rule"
+        ],
+        "applied_fields": [
+          "platform_id",
+          "target",
+          "record_id",
+          "content"
+        ]
+      },
+      "needed": "Pin exact relationship creation/replacement anchor in read/execute preparation and reflect; check current anchor before write, no new column necessarily."
+    },
+    {
+      "id": "M03",
+      "priority": "P1",
+      "problem": "START plan and content schema required before AI02 selects/finalizes them.",
+      "evidence": {
+        "start_fields": [
+          "content_schema",
+          "plan"
+        ],
+        "node": {
+          "id": "AI02",
+          "action": "시스템이 실제 원본의 일치 여부와 변환 규격 및 처리 경로를 확정한다.",
+          "reads": [
+            "live_inline_text",
+            "immutable_material_bytes",
+            "exact_copy_or_observation",
+            "content_schema_pin",
+            "selected_pipeline"
+          ],
+          "writes": [],
+          "outputs": [
+            "INVALID",
+            "RULE_UNKNOWN",
+            "SOURCE_CHANGED",
+            "VALID_AI",
+            "VALID_DETERMINISTIC"
+          ],
+          "branches": [
+            {
+              "value": "INVALID",
+              "exit": "RECORD_END",
+              "outcome": "NOT_REACHED",
+              "error": "INPUT_INVALID"
+            },
+            {
+              "value": "RULE_UNKNOWN",
+              "exit": "RECORD_END",
+              "outcome": "NOT_REACHED",
+              "error": "RULE_UNKNOWN"
+            },
+            {
+              "value": "SOURCE_CHANGED",
+              "exit": "RECORD_END",
+              "outcome": "NOT_REACHED",
+              "error": "SCOPE"
+            },
+            {
+              "value": "VALID_AI",
+              "next": "AI03"
+            },
+            {
+              "value": "VALID_DETERMINISTIC",
+              "next": "AI04"
+            }
+          ]
+        }
+      },
+      "needed": "Separate pre-start acquisition (plan selection) from actual START checks or move later-known values to END; distinguish actual rejected pre-start vs actual started rejection."
+    },
+    {
+      "id": "M04_AUTH",
+      "priority": "P1",
+      "problem": "Known unsuccessful physical disposal (attempted, resource still exists) is not representable as distinct state.",
+      "evidence": {
+        "allowed": {
+          "enum": [
+            "NOT_ATTEMPTED",
+            "UNKNOWN"
+          ]
+        }
+      },
+      "needed": "Separate NOT_ATTEMPTED / NOT_DISPOSED / UNKNOWN / CONFIRMED and exact observation; prior access block remains."
+    },
+    {
+      "id": "M04_MATERIAL",
+      "priority": "P1",
+      "problem": "Known unsuccessful physical disposal (attempted, resource still exists) is not representable as distinct state.",
+      "evidence": {
+        "allowed": {
+          "enum": [
+            "NOT_ATTEMPTED",
+            "UNKNOWN"
+          ]
+        }
+      },
+      "needed": "Separate NOT_ATTEMPTED / NOT_DISPOSED / UNKNOWN / CONFIRMED and exact observation; prior access block remains."
+    },
+    {
+      "id": "M05",
+      "priority": "P0",
+      "problem": "Durable execution claim/unique accepted-item dispatch protocol not implemented by DDL; two workers can both create distinct START rows for same accepted item.",
+      "evidence": {
+        "start_data_fields": [
+          "item_index",
+          "scope_key"
+        ],
+        "sql_end_unique": true
+      },
+      "needed": "Atomic claim across acceptance item and external scope, explicit lock/transaction protocol, exact recheck before handoff, durable recovery. DDL alone insufficient; existing spec requires writer enforcement."
+    },
+    {
+      "id": "M06",
+      "priority": "P1",
+      "problem": "DDL allows ordinary UPDATE of google_sub/lesson account_id/created_at if role can write directly; actual grants and trusted writer not supplied.",
+      "evidence": {
+        "ddl_guard": "record and definition immutability triggers only"
+      },
+      "needed": "Restrict column mutation via trusted writer and privileges or minimal identity update guard; runtime role tests."
+    },
+    {
+      "id": "M07",
+      "priority": "P1",
+      "problem": "Historical referenced schema/prompt/AI pipeline/rule content must exist immutably; digest alone does not restore content.",
+      "evidence": {
+        "pins": [
+          "content_schema.ref+digest",
+          "model_ref",
+          "prompt_ref",
+          "pipeline_ref",
+          "platform rule ref+digest"
+        ]
+      },
+      "needed": "Retained content-addressed registry/projection and immutable publication rules; verify old-version resolution. No arbitrary DB-editable interpreter."
+    },
+    {
+      "id": "M08",
+      "priority": "P1",
+      "problem": "Q29/PREPARE model provenance only in READY items; failed AI calls may be observable yet usage is not expressible in non-ready item data.",
+      "evidence": {
+        "prepared_nonready_fields": [
+          "goal_index",
+          "status",
+          "issues",
+          "requirements",
+          "condition_ref"
+        ]
+      },
+      "needed": "Retain minimal actual call/validation disposition for failed/non-ready AI attempts when needed for quality, not raw prompts or responses."
+    },
+    {
+      "id": "M09",
+      "priority": "P0",
+      "problem": "SAVE_LESSON REQUEST lacks exact original content by deliberate retention policy, so durable START cannot replay after crash. Correct only as synchronous non-replayable input.",
+      "evidence": {
+        "save_request_fields": [
+          "lesson_id",
+          "stage_end_ids"
+        ],
+        "save_start_fields": []
+      },
+      "needed": "Enforce no async acceptance for ID-only requests, compare durable record/actual tx outcome and return interruption; never recreate content from current draft."
+    }
+  ],
+  "interleaving_traces": [
+    {
+      "id": "RACE01",
+      "steps": [
+        "read active",
+        "concurrent delete commits",
+        "write without recheck"
+      ],
+      "unguarded": "retired lesson may be changed",
+      "guarded": "same account/lesson gate + recheck rejects",
+      "basis": "SAVE_LESSON/DELETE_LESSON"
+    },
+    {
+      "id": "RACE02",
+      "steps": [
+        "material protection scan says unused",
+        "another transaction attaches same URL",
+        "delete old file"
+      ],
+      "unguarded": "referenced file destroyed",
+      "guarded": "exclusive URL protection/attach/disposal claim under same lock",
+      "basis": "REMOVE_MATERIAL/DISPOSE_MATERIAL"
+    },
+    {
+      "id": "RACE03",
+      "steps": [
+        "worker A scans no execution",
+        "worker B scans no execution",
+        "A inserts START",
+        "B inserts START",
+        "both handoff"
+      ],
+      "unguarded": "two actual effects",
+      "guarded": "unique accepted item and canonical scope claim before handoff",
+      "basis": "EXECUTE_EXTERNAL"
+    },
+    {
+      "id": "RACE04",
+      "steps": [
+        "old request admitted under activation 3",
+        "account retired",
+        "restored under activation 50",
+        "old request sees active=true"
+      ],
+      "unguarded": "old authority resurrected",
+      "guarded": "exact activation ancestry equals current actual activation",
+      "basis": "RESTORE_ACCOUNT/dispatch"
+    },
+    {
+      "id": "RACE05",
+      "steps": [
+        "old binding A observation",
+        "unlink A",
+        "relink same target as B",
+        "reflect A observation"
+      ],
+      "unguarded": "old relationship evidence overwrites B",
+      "guarded": "pin original binding incarnation and check same current anchor",
+      "basis": "READ_EXTERNAL/REFLECT_EXTERNAL"
+    },
+    {
+      "id": "RACE06",
+      "steps": [
+        "worker verifies current permission",
+        "account deletion commits",
+        "worker sends request"
+      ],
+      "unguarded": "new effect after deletion",
+      "guarded": "actual handoff and deletion fence share exact dispatch gate; already handed-off effect observed separately",
+      "basis": "DELETE_ACCOUNT/EXECUTE_EXTERNAL"
+    },
+    {
+      "id": "RACE07",
+      "steps": [
+        "mutation and END commit",
+        "response lost",
+        "caller blindly retries"
+      ],
+      "unguarded": "duplicate work or external effect",
+      "guarded": "reconcile exact prior record, no new effect when uncertain",
+      "basis": "all mutation/operation records"
+    }
+  ],
+  "limitations": [
+    "Not a standards-conformant JSON Schema implementation; only used keyword subset tested. Fixture timestamps and IDs synthetic.",
+    "The proposed guards are explicit reference expectations, not current writer implementation. Acceptance at schema level does not prove a runtime bug where documented writer rules already forbid it. Some findings require design clarification, not a new table.",
+    "No real PostgreSQL execution, standard validator over entire repository catalog, concurrent transactions, implementation, AI provider, or platform survey. Local psql/postgres/initdb absent; raw GitHub DNS unavailable. No implementation changes."
+  ],
+  "harness_commit": "68b0674248dd61d96fed51b17c54f3b936d71370"
+}
