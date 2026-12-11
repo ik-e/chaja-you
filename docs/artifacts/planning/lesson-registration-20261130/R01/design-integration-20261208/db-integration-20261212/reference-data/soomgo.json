@@ -1,0 +1,352 @@
+{
+  "screens": {
+    "profile": {
+      "name": "고수 프로필",
+      "type": "page",
+      "url": "https://soomgo.com/profile",
+      "fields": null,
+      "conditions": [
+        "고수 프로필에는 가격 입력 없음. 마켓 상품·스마트견적은 별도 자원."
+      ],
+      "transitions": [
+        {
+          "when": "고수 로그인",
+          "action": {
+            "type": "click",
+            "target": "내 소개 편집"
+          },
+          "to": "intro_modal"
+        },
+        {
+          "when": "고수 로그인",
+          "action": {
+            "type": "click",
+            "target": "서비스 상세 설명 편집"
+          },
+          "to": "description_modal"
+        },
+        {
+          "when": "고수 로그인, 기존 제공 서비스 표시",
+          "action": {
+            "type": "click",
+            "target": "제공 서비스 / 서비스 추가"
+          },
+          "to": "services_modal"
+        },
+        {
+          "action": {
+            "type": "click",
+            "target": "미리보기"
+          },
+          "to": "public_profile"
+        }
+      ]
+    },
+    "intro_modal": {
+      "name": "내 소개 편집",
+      "type": "popup",
+      "url": null,
+      "fields": [
+        {
+          "name": "활동명",
+          "type": "string",
+          "required": null,
+          "constraints": {
+            "max_length": 30
+          }
+        },
+        {
+          "name": "한 줄 소개",
+          "type": "string",
+          "required": null,
+          "constraints": {
+            "max_length": 80
+          }
+        },
+        {
+          "name": "연락 시작 시간",
+          "type": "select",
+          "required": null,
+          "constraints": {
+            "unit": "hour",
+            "step": 1
+          },
+          "meaning": "고객 연락 가능 시간; 수업 일정이나 레슨 가능 시간과 동일성 미확인",
+          "condition": "24개 시간 선택지, 정확한 값 목록 미확인."
+        },
+        {
+          "name": "연락 종료 시간",
+          "type": "select",
+          "required": null,
+          "constraints": {
+            "unit": "hour",
+            "step": 1
+          },
+          "meaning": "고객 연락 가능 시간; 수업 일정이나 레슨 가능 시간과 동일성 미확인",
+          "condition": "24개 시간 선택지, 정확한 값 목록 미확인."
+        },
+        {
+          "name": "직원 수",
+          "type": "select",
+          "required": null,
+          "meaning": "사업자/고수 직원 수(본인 포함), 클래스 참여 인원과 다름"
+        },
+        {
+          "name": "홈페이지 링크",
+          "type": "url",
+          "required": null
+        },
+        {
+          "name": "Facebook 링크",
+          "type": "url",
+          "required": null
+        },
+        {
+          "name": "X 링크",
+          "type": "url",
+          "required": null
+        },
+        {
+          "name": "Instagram 링크",
+          "type": "url",
+          "required": null
+        },
+        {
+          "name": "블로그 링크",
+          "type": "url",
+          "required": null
+        },
+        {
+          "name": "카카오스토리 링크",
+          "type": "url",
+          "required": null
+        }
+      ],
+      "parent": "profile",
+      "conditions": [
+        "동일값 재입력으로도 저장 버튼 활성."
+      ],
+      "transitions": [
+        {
+          "when": "기존 프로필 내 소개 입력",
+          "action": {
+            "type": "click",
+            "target": "저장"
+          },
+          "to": "profile",
+          "effect": {
+            "write": "update",
+            "detail": "프로필 갱신 및 공개 표시값 반영."
+          }
+        }
+      ]
+    },
+    "description_modal": {
+      "name": "서비스 상세 설명",
+      "type": "popup",
+      "url": null,
+      "fields": [
+        {
+          "name": "서비스 상세 설명",
+          "type": "string",
+          "required": null,
+          "constraints": {
+            "min_length": 30,
+            "recommended_min_length": 200
+          }
+        }
+      ],
+      "parent": "profile",
+      "transitions": [
+        {
+          "when": "기존 서비스 상세 설명 동일값 재입력",
+          "action": {
+            "type": "click",
+            "target": "저장하기"
+          },
+          "effect": {
+            "write": "update",
+            "detail": "동일값 저장 요청 및 재조회 일치. 다른 값 수락과 직후 화면 미확인."
+          }
+        }
+      ]
+    },
+    "services_modal": {
+      "name": "서비스 추가",
+      "type": "popup",
+      "url": "https://soomgo.com/profile/services",
+      "fields": [
+        {
+          "name": "서비스 검색",
+          "type": "string",
+          "required": null
+        },
+        {
+          "name": "제공 서비스 선택",
+          "type": "multi_select",
+          "required": null,
+          "constraints": {
+            "displayed_limit": 20
+          }
+        }
+      ],
+      "parent": "profile",
+      "transitions": [
+        {
+          "action": {
+            "type": "input",
+            "target": "서비스 검색"
+          },
+          "to": "services_modal",
+          "effect": {
+            "detail": "검색어에 따른 결과 목록 변경."
+          }
+        },
+        {
+          "when": "선택되지 않은 서비스",
+          "action": {
+            "type": "select",
+            "target": "제공 서비스 선택"
+          },
+          "to": "services_modal",
+          "effect": {
+            "detail": "선택 수 증가 및 등록하기 활성; 등록 실행 전 상태."
+          }
+        },
+        {
+          "when": "방금 추가 선택한 서비스",
+          "action": {
+            "type": "unselect",
+            "target": "제공 서비스 선택"
+          },
+          "to": "services_modal",
+          "effect": {
+            "detail": "선택 수 복귀 후에도 등록하기 활성 유지."
+          }
+        },
+        {
+          "when": "대표 서비스 선택 상태",
+          "action": {
+            "type": "unselect",
+            "target": "제공 서비스 선택"
+          },
+          "to": "services_modal",
+          "effect": {
+            "detail": "대표 서비스는 삭제할 수 없습니다; 기존 선택 유지."
+          }
+        }
+      ],
+      "conditions": [
+        "선택·해제 전이는 기존 대표 보컬 레슨이 설정된 계정의 관측 범위. 등록하기 실행 결과와 일반 서비스의 저장된 삭제 결과 미확인."
+      ]
+    },
+    "career": {
+      "name": "경력",
+      "type": "unknown",
+      "url": null,
+      "fields": [
+        {
+          "name": "총 경력 기간",
+          "type": "select",
+          "required": null
+        },
+        {
+          "name": "경력사항",
+          "type": "list",
+          "required": null,
+          "constraints": {
+            "displayed_limit": 10
+          }
+        }
+      ]
+    },
+    "location": {
+      "name": "활동 지역·범위",
+      "type": "section",
+      "url": null,
+      "fields": [
+        {
+          "name": "활동 지역",
+          "type": "address",
+          "required": null
+        },
+        {
+          "name": "활동 가능 범위",
+          "type": "unknown",
+          "required": null,
+          "constraints": {
+            "unit": "km"
+          }
+        }
+      ]
+    },
+    "public_profile": {
+      "name": "공개 프로필",
+      "type": "page",
+      "url": "https://soomgo.com/profile/users/{id}?from=my_info_preview",
+      "fields": []
+    },
+    "market_products": {
+      "name": "마켓 상품 관리",
+      "type": "page",
+      "url": "https://soomgo.com/mypage/market/my-products",
+      "fields": null
+    }
+  },
+  "results": {
+    "register": {
+      "target": "제공 서비스 추가 후보",
+      "outcomes": []
+    },
+    "update": {
+      "target": "고수 프로필",
+      "outcomes": [
+        {
+          "result": "profile_updated",
+          "when": "내 소개 수정",
+          "checks": [
+            {
+              "screen": "intro_modal"
+            }
+          ]
+        },
+        {
+          "result": "description_saved",
+          "when": "서비스 상세 설명 동일값 저장만 확인",
+          "checks": [
+            {
+              "screen": "description_modal"
+            }
+          ]
+        }
+      ]
+    },
+    "delete": {
+      "target": "제공 서비스 제거 후보",
+      "outcomes": []
+    },
+    "query": {
+      "target": "프로필·제공 서비스·마켓 상품",
+      "outcomes": [
+        {
+          "result": "profile_queried",
+          "when": "고수 프로필 및 공개 미리보기",
+          "checks": [
+            {
+              "screen": "profile"
+            }
+          ]
+        },
+        {
+          "result": "market_list_queried",
+          "when": "마켓 상품 목록만",
+          "checks": [
+            {
+              "screen": "market_products"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

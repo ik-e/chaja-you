@@ -1,0 +1,274 @@
+{
+  "status": "REVIEW_INTEGRATED_NOT_DEPLOYED",
+  "db_base": "bbcb1182bb7be44b265c04126adadc0b8300627d",
+  "reference_source_revision": "32026734482b051db766b107e3716ebc91cbfbf4",
+  "reference_files": [
+    {
+      "platform": "크몽",
+      "file": "reference-data/kmong.json",
+      "source_path": "docs/artifacts/research/platform-reference-20261212/db-reference-v04/kmong.json",
+      "blob": "7140330be3a17897919c7c468f9e4900fb62108d"
+    },
+    {
+      "platform": "탈잉",
+      "file": "reference-data/taling.json",
+      "source_path": "docs/artifacts/research/platform-reference-20261212/db-reference-v04/taling.json",
+      "blob": "ba3f151ea4a6bf948a8eb527ca9c02d775761616"
+    },
+    {
+      "platform": "숨고",
+      "file": "reference-data/soomgo.json",
+      "source_path": "docs/artifacts/research/platform-reference-20261212/db-reference-v04/soomgo.json",
+      "blob": "7aa0a0931e566e56829253163a9c3a8aecf0eab7"
+    },
+    {
+      "platform": "프람피",
+      "file": "reference-data/prompie.json",
+      "source_path": "docs/artifacts/research/platform-reference-20261212/db-reference-v04/prompie.json",
+      "blob": "4a6c4ec71e203693ea6d19ca1e64d1367bea4b03"
+    },
+    {
+      "platform": "뮬",
+      "file": "reference-data/mule.json",
+      "source_path": "docs/artifacts/research/platform-reference-20261212/db-reference-v04/mule.json",
+      "blob": "df11c5ba913afd364c5a85deef34c4b7f30c28b8"
+    },
+    {
+      "platform": "힙합플레이야",
+      "file": "reference-data/hiphopplaya.json",
+      "source_path": "docs/artifacts/research/platform-reference-20261212/db-reference-v04/hiphopplaya.json",
+      "blob": "477e4593110db3aacca64ba5e21915cfb2976de0"
+    },
+    {
+      "platform": "힙합LE",
+      "file": "reference-data/hiphople.json",
+      "source_path": "docs/artifacts/research/platform-reference-20261212/db-reference-v04/hiphople.json",
+      "blob": "b37bf91ec3a36d4adfc9e12134765adc4b03dc6f"
+    }
+  ],
+  "version_policy": "accounts/lessons/platforms/operations each independent table-wide positive integer definition version; initial 1; explicit active version on write; no data revision counter; immutable prior definitions packaged with runtime; platform references also retain exact platform id+version history in repository/deployed package. This V08 review revision is not runtime version 8. V09 is a design revision, not runtime operations.version=9.",
+  "physical": {
+    "table_count": 4,
+    "column_count": 33,
+    "tables": {
+      "accounts": [
+        [
+          "id",
+          "BIGINT",
+          "PK identity; 불변"
+        ],
+        [
+          "version",
+          "INTEGER",
+          "양의 정의 버전, 명시"
+        ],
+        [
+          "google_sub",
+          "TEXT",
+          "UNIQUE; verified subject"
+        ],
+        [
+          "settings",
+          "JSONB",
+          "StoredSettings; non-secret"
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "최초 생성"
+        ],
+        [
+          "updated_at",
+          "TIMESTAMPTZ",
+          "실제 변경"
+        ],
+        [
+          "retired_at",
+          "TIMESTAMPTZ",
+          "nullable; 현재 종료"
+        ]
+      ],
+      "lessons": [
+        [
+          "id",
+          "UUID",
+          "PK"
+        ],
+        [
+          "version",
+          "INTEGER",
+          "양의 정의 버전, 명시"
+        ],
+        [
+          "account_id",
+          "BIGINT",
+          "NOT NULL FK accounts"
+        ],
+        [
+          "draft",
+          "JSONB",
+          "nullable common Content"
+        ],
+        [
+          "latest",
+          "JSONB",
+          "nullable common Content; 명시 확정"
+        ],
+        [
+          "applied",
+          "JSONB",
+          "nullable Applied; 공통 Content 1개"
+        ],
+        [
+          "materials",
+          "JSONB",
+          "Materials URL 배열"
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "최초 생성"
+        ],
+        [
+          "updated_at",
+          "TIMESTAMPTZ",
+          "실제 변경"
+        ],
+        [
+          "retired_at",
+          "TIMESTAMPTZ",
+          "nullable; 마지막 본 보존 후 논리 종료"
+        ]
+      ],
+      "platforms": [
+        [
+          "id",
+          "BIGINT",
+          "PK identity; 불변"
+        ],
+        [
+          "version",
+          "INTEGER",
+          "양의 테이블 정의 버전"
+        ],
+        [
+          "name",
+          "TEXT",
+          "표시명"
+        ],
+        [
+          "is_supported",
+          "BOOLEAN",
+          "전체 지원 표시; default false"
+        ],
+        [
+          "homepage_url",
+          "TEXT",
+          "대표 URL"
+        ],
+        [
+          "reference",
+          "JSONB",
+          "nullable PlatformReference; exact V04 bundle"
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "최초 생성"
+        ],
+        [
+          "updated_at",
+          "TIMESTAMPTZ",
+          "실제 변경"
+        ]
+      ],
+      "operations": [
+        [
+          "id",
+          "BIGINT",
+          "PK identity"
+        ],
+        [
+          "account_id",
+          "BIGINT",
+          "nullable FK accounts.id, restricted system/pre-account exceptions"
+        ],
+        [
+          "version",
+          "INTEGER",
+          "NOT NULL >0"
+        ],
+        [
+          "type",
+          "TEXT",
+          "REQUEST/RESPONSE/TASK/END"
+        ],
+        [
+          "action",
+          "TEXT",
+          "REQUEST/TASK required, RESPONSE/END null"
+        ],
+        [
+          "record_refs",
+          "BIGINT[]",
+          "NOT NULL default []; distinct prior exact references"
+        ],
+        [
+          "data",
+          "JSONB",
+          "NOT NULL object"
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "NOT NULL record creation time"
+        ]
+      ]
+    }
+  },
+  "json_schema_file": "json-values.schema.json",
+  "lesson_crosswalk": "lesson-field-crosswalk.json",
+  "operation_contract": {
+    "authority": "V16 binding and four success projections; V09 base, V10 TASK/END patch, V11 refs/material, V12 API binding, V13/V15/V16 overrides",
+    "source": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-recording-contract-v16.json",
+    "commit": "bbcb1182bb7be44b265c04126adadc0b8300627d"
+  },
+  "hold": [
+    {
+      "id": "B01",
+      "scope": "물리 DDL 실행",
+      "status": "OPEN",
+      "finding": "현재 실행환경에 PostgreSQL 서버·클라이언트가 없고 패키지 네트워크 접근 불가. SQL은 정적 대조만 수행. 실제 PG 구문·CHECK·trigger·index 및 동시성/권한 시험 필요."
+    },
+    {
+      "id": "B02",
+      "scope": "플랫폼 참조 규격",
+      "status": "OPEN",
+      "finding": "175개 중 required=null 89개, 결과 기준 미정 9개 업무, 목적 화면 미확인 3개 행동. reference는 관측 범위 모델이며 전체 서버 규격 또는 자동 실행 가능성 확정 아님."
+    },
+    {
+      "id": "B03",
+      "scope": "레슨 콘텐츠/IO",
+      "status": "REVIEW",
+      "finding": "기존 Content에 profile/lesson 필수, MaterialRef.id, 문자열 PlatformId 등 구형 API 정의 남음. DB 후보의 공통 콘텐츠/URL 참조/numeric PlatformId와 실제 API DTO·서비스 registry를 맞춰야 함. V16 API authority 유지; 기존 파일 일괄 치환하지 않음."
+    },
+    {
+      "id": "B04",
+      "scope": "APPLIED 실제 대상",
+      "status": "OPEN",
+      "finding": "공통 content 1개 + applied_refs(platform_id,url,record_id). 숨고·프람피 공유 프로필/제공 서비스/가격 행의 정확한 외부 자원·등록 범위 미결. 동일 URL이 여러 하위 자원을 나타낼 수 있으므로 URL만으로 relation uniqueness 확정 금지. 실제 source END ancestry/owner/platform/lesson/field equality writer 검증."
+    },
+    {
+      "id": "B05",
+      "scope": "정의 버전·변경 모니터링",
+      "status": "OPEN",
+      "finding": "V04를 실제 platforms.version=4로 쓰지 않음. immutable exact platform id+release version 참조, 이전 배포 정의 보존, 변경 감지와 검토 반영 분리. 실제 릴리스 등록·동시성·기준 변경 중 승인 재검증·자동 감시 cadence/허용 읽기 범위 미확정."
+    },
+    {
+      "id": "B06",
+      "scope": "권한·운영 writer",
+      "status": "OPEN",
+      "finding": "JSON 내부 플랫폼/record FK, 계정 없는 기록의 제한 역할, 동일 owner/scope 및 실제 prior durable 기록, 승인/입력/버전 pin, 소재 불변 URL, 자료/인증 폐기, 순차 수락/실행 fence와 불명 결과 복구는 기존 V16 및 정책 writer 의무. DDL 기본 검사만으로 충족 아님. runtime/API binding과 독립 검증 미실행."
+    }
+  ]
+}

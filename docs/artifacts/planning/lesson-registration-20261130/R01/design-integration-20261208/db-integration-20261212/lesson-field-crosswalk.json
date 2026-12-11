@@ -1,0 +1,280 @@
+{
+  "status": "DESIGN_CANDIDATE_NOT_EXECUTABLE_MAPPING",
+  "source": "Exact V04 field list; map paths are semantic candidates, not platform selector or automatic conversion",
+  "classification": {
+    "direct": "common content candidate path",
+    "DERIVED": "semantic transformation; require exact source/units/choice/user approval",
+    "PLATFORM_INPUT": "platform-specific user-provided/reviewed preparation input, not a new physical lesson field",
+    "ACCOUNT_EXTERNAL": "external profile/account/authority distinct from lesson; never use as lesson fact or store secrets",
+    "ACTION_CONTROL": "execution or user-consent input, not lesson content"
+  },
+  "mapping": {
+    "kmong": {
+      "profile": {
+        "활동 지역": "ACCOUNT_EXTERNAL:활동 지역",
+        "총 경력": "ACCOUNT_EXTERNAL:총 경력(단위 미확인)",
+        "학력": "profile.credentials",
+        "소개": "profile.introduction",
+        "상세 경력": "profile.credentials"
+      },
+      "create_service": {
+        "제목": "lesson.title",
+        "카테고리 1차": "DERIVED:lesson.subjects → 분류 선택",
+        "카테고리 2차": "DERIVED:lesson.subjects → 분류 선택",
+        "카테고리 3차": "DERIVED:lesson.subjects → 분류 선택"
+      },
+      "title_editor": {
+        "제목": "lesson.title"
+      },
+      "details": {
+        "서비스 설명": "lesson.description",
+        "모집 형태": "lesson.recruitment",
+        "메인 이미지": "DERIVED:lesson.material_refs → 메인 이미지 역할",
+        "상세 이미지": "DERIVED:lesson.material_refs → 상세 이미지 역할",
+        "동영상": "DERIVED:lesson.material_refs → 동영상 역할",
+        "서비스 제공 절차": "PLATFORM_INPUT:서비스 제공 절차; curriculum과 동일시하지 않음",
+        "의뢰인 준비사항": "lesson.preparations",
+        "진행 방식": "lesson.delivery",
+        "협의 가능": "PLATFORM_INPUT:장소 협의 가능 여부",
+        "지역": "lesson.locations[].region",
+        "상세 지역": "PLATFORM_INPUT:상위 지역에 종속된 상세 지역 선택",
+        "상세 주소": "lesson.locations[].address",
+        "온라인 미팅 장소": "PLATFORM_INPUT:온라인 미팅 장소"
+      },
+      "pricing": {
+        "패키지 설정": "DERIVED:lesson.packages[]. 그룹 수 및 사용자 선택",
+        "패키지 제목": "lesson.packages[].name",
+        "패키지 설명": "lesson.packages[].description",
+        "금액(VAT 포함)": "DERIVED:lesson.packages[].price (PACKAGE, VAT 조건 확인)",
+        "작업 기간": "PLATFORM_INPUT:작업 기간",
+        "수정 횟수": "PLATFORM_INPUT:수정 횟수",
+        "1회당 레슨시간": "lesson.packages[].minutes_per_session",
+        "레슨 횟수": "lesson.packages[].session_count",
+        "준비물 제공 포함": "PLATFORM_INPUT:준비물 포함·수량",
+        "강의실 제공 포함": "PLATFORM_INPUT:강의실 포함·시간",
+        "빠른 작업": "PLATFORM_INPUT:빠른 작업",
+        "추가 수정": "PLATFORM_INPUT:추가 수정",
+        "레슨 시간 추가": "PLATFORM_INPUT:레슨 시간 추가",
+        "레슨 횟수 추가": "PLATFORM_INPUT:레슨 횟수 추가",
+        "준비물 제공 비용 추가": "PLATFORM_INPUT:준비물 제공 비용",
+        "강의실 제공 추가": "PLATFORM_INPUT:강의실 제공 추가",
+        "맞춤 옵션": "PLATFORM_INPUT:맞춤 옵션",
+        "수정 및 재진행 안내": "PLATFORM_INPUT:수정 및 재진행 안내"
+      },
+      "sales_info": {
+        "검색 키워드": "DERIVED:lesson.tags → 키워드",
+        "FAQ 질문": "lesson.faq[].question",
+        "FAQ 답변": "lesson.faq[].answer",
+        "요청할 질문": "PLATFORM_INPUT:작업 전 요청사항[].질문",
+        "요청사항 필수 설정": "PLATFORM_INPUT:작업 전 요청사항[].의뢰인 응답 필수",
+        "답변유형": "PLATFORM_INPUT:작업 전 요청사항[].답변유형",
+        "요청사항 선택지": "PLATFORM_INPUT:작업 전 요청사항[].선택지"
+      },
+      "additional_info": {
+        "대상자": "lesson.audience",
+        "서비스 내용": "PLATFORM_INPUT:서비스 내용 요약; 별도 승인",
+        "준비물": "lesson.preparations",
+        "커리큘럼 설명": "lesson.curriculum[].description",
+        "커리큘럼 URL": "DERIVED:lesson.curriculum[].links[]",
+        "가능 요일": "lesson.availability[].day",
+        "가능 시작 시간": "lesson.availability[].times[].start",
+        "가능 종료 시간": "lesson.availability[].times[].end"
+      }
+    },
+    "taling": {
+      "create_menu": {
+        "운영 방식": "PLATFORM_INPUT:운영 방식(멤버십/오프라인/VOD/전자책)"
+      },
+      "create_modal": {
+        "클래스명": "lesson.title"
+      },
+      "basic": {
+        "상위 카테고리": "DERIVED:lesson.subjects → 상위 분류",
+        "하위 카테고리": "DERIVED:lesson.subjects → 하위 분류",
+        "클래스명": "lesson.title",
+        "클래스 썸네일": "DERIVED:lesson.material_refs → 대표 및 추가 썸네일",
+        "클래스 대상": "lesson.audience"
+      },
+      "introduction": {
+        "클래스 요약": "lesson.summary",
+        "상세 소개": "lesson.description"
+      },
+      "curriculum": {
+        "회차": "DERIVED:lesson.packages[].session_count; 회차별 구조와 실제 일치 확인",
+        "회차별 설명": "lesson.curriculum[].description",
+        "회차별 파일/썸네일": "DERIVED:lesson.curriculum[].material_refs"
+      },
+      "pricing": {
+        "참여인원": "DERIVED:lesson.participants / recruitment → 1:1·그룹",
+        "1회당 클래스 시간": "DERIVED:lesson.packages[].minutes_per_session / 60",
+        "시간당 가격": "DERIVED:lesson.packages[].price → 시간당 금액; 의미와 정확 환산 확인"
+      },
+      "settings": {
+        "승인 메시지": "PLATFORM_INPUT:승인 메시지",
+        "태그": "lesson.tags"
+      },
+      "notice": {
+        "공지사항": "PLATFORM_INPUT:공지사항"
+      },
+      "tutor_profile": {
+        "튜터 사진": "DERIVED:profile.material_refs → 튜터 사진; 공유 프로필 변경 별도",
+        "전화 인증": "ACCOUNT_EXTERNAL:튜터 전화 인증",
+        "튜터 소개": "profile.introduction"
+      },
+      "career_modal": {
+        "증빙 파일": "DERIVED:profile.credentials[].material_refs → 증빙; 이력 심사 별도"
+      },
+      "place_modal": {
+        "우편번호": "PLATFORM_INPUT:주소 검색 우편번호",
+        "주소": "lesson.locations[].address",
+        "건물명": "PLATFORM_INPUT:건물명",
+        "상세주소": "PLATFORM_INPUT:상세주소"
+      }
+    },
+    "soomgo": {
+      "intro_modal": {
+        "활동명": "profile.display_name",
+        "한 줄 소개": "profile.headline",
+        "연락 시작 시간": "ACCOUNT_EXTERNAL:고객 연락 시작 시간",
+        "연락 종료 시간": "ACCOUNT_EXTERNAL:고객 연락 종료 시간",
+        "직원 수": "ACCOUNT_EXTERNAL:고수 직원 수",
+        "홈페이지 링크": "DERIVED:profile.links → 홈페이지",
+        "Facebook 링크": "DERIVED:profile.links → Facebook",
+        "X 링크": "DERIVED:profile.links → X",
+        "Instagram 링크": "DERIVED:profile.links → Instagram",
+        "블로그 링크": "DERIVED:profile.links → 블로그",
+        "카카오스토리 링크": "DERIVED:profile.links → 카카오스토리"
+      },
+      "description_modal": {
+        "서비스 상세 설명": "profile.introduction"
+      },
+      "services_modal": {
+        "서비스 검색": "ACTION_CONTROL:서비스 검색어",
+        "제공 서비스 선택": "DERIVED:lesson.subjects → 서비스 선택; 공유 프로필 변경 승인 별도"
+      },
+      "career": {
+        "총 경력 기간": "ACCOUNT_EXTERNAL:총 경력 기간(정확 단위 미확인)",
+        "경력사항": "profile.credentials"
+      },
+      "location": {
+        "활동 지역": "ACCOUNT_EXTERNAL:고수 활동 지역",
+        "활동 가능 범위": "ACCOUNT_EXTERNAL:활동 가능 범위; 개별 레슨 위치와 다름"
+      }
+    },
+    "prompie": {
+      "title": {
+        "제목": "profile.headline"
+      },
+      "basic_subpages": {
+        "활동명": "profile.display_name",
+        "주소": "ACCOUNT_EXTERNAL:전문가 프로필 주소",
+        "제안 가격 공개": "ACCOUNT_EXTERNAL:제안 가격 공개 설정",
+        "연령대 공개": "ACCOUNT_EXTERNAL:연령대 공개 설정",
+        "프로필 사진": "DERIVED:profile.material_refs → 프로필 사진"
+      },
+      "location": {
+        "진행 방식": "DERIVED:lesson.delivery → 전문가 이동 방식; 공유 프로필 변경 별도",
+        "이동 거리": "ACCOUNT_EXTERNAL:전문가 이동 거리",
+        "지역": "ACCOUNT_EXTERNAL:전문가 활동 지역"
+      },
+      "introduction": {
+        "소개": "profile.introduction"
+      },
+      "career": {
+        "학력": "profile.credentials",
+        "교육 이수": "profile.credentials",
+        "경력/레슨지도 내용": "profile.credentials",
+        "시작 연월": "PLATFORM_INPUT:경력 시작 연월",
+        "종료 연월": "PLATFORM_INPUT:경력 종료 연월",
+        "종료일 없음": "PLATFORM_INPUT:종료일 없음",
+        "상세설명": "DERIVED:profile.credentials[].description"
+      },
+      "pricing": {
+        "커리큘럼 타이틀": "lesson.packages[].name",
+        "1회당 수업시간": "lesson.packages[].minutes_per_session",
+        "1회당 레슨비용": "DERIVED:lesson.packages[].price → SESSION",
+        "참고 사항": "DERIVED:lesson.price_conditions"
+      },
+      "services": {
+        "상위 카테고리": "DERIVED:lesson.subjects → 상위 분류",
+        "하위 레슨": "DERIVED:lesson.subjects → 하위 분류"
+      },
+      "lesson_intro": {
+        "레슨 소개": "lesson.description"
+      },
+      "curriculum_editor": {
+        "커리큘럼 제목": "lesson.title",
+        "목적": "PLATFORM_INPUT:레슨 목적",
+        "수준": "PLATFORM_INPUT:레슨 수준",
+        "장소": "DERIVED:lesson.locations / delivery",
+        "기간/횟수": "DERIVED:lesson.packages[].session_count / count_basis; 자유문장",
+        "인원": "DERIVED:lesson.participants / recruitment",
+        "1회 시간": "lesson.packages[].minutes_per_session",
+        "1회 비용": "DERIVED:lesson.packages[].price → SESSION",
+        "레슨 설명": "lesson.description",
+        "단계별 제목": "lesson.curriculum[].title",
+        "단계별 설명": "lesson.curriculum[].description"
+      },
+      "faq": {
+        "문항별 답변": "DERIVED:lesson.faq[].answer; 플랫폼 고정 질문과 의미 일치할 때만"
+      },
+      "portfolio": {
+        "영상 링크": "DERIVED:profile.links → 영상"
+      },
+      "links_reviews": {
+        "외부 링크": "DERIVED:profile.links → 외부 링크"
+      }
+    },
+    "mule": {
+      "write": {
+        "구분": "DERIVED:lesson.subjects → 게시글 분류",
+        "지역": "lesson.locations[].region",
+        "주소": "lesson.locations[].address",
+        "홈페이지": "DERIVED:profile.links / lesson.links → 홈페이지",
+        "전화번호": "PLATFORM_INPUT:연락처 공개 번호; 명시 제공/동의",
+        "팩스": "PLATFORM_INPUT:팩스",
+        "수강료": "DERIVED:lesson.packages[].price; 수강료 단위 미확인, 임의 환산 금지",
+        "메인사진": "DERIVED:lesson.material_refs → 메인사진",
+        "사운드클라우드": "DERIVED:lesson.links → SoundCloud",
+        "제목": "lesson.title",
+        "본문": "DERIVED:lesson.description + 필요한 공개 정보",
+        "약관 동의": "ACTION_CONTROL:약관 동의; 사용자 의사로만"
+      },
+      "address_search": {
+        "도로명주소·건물명": "ACTION_CONTROL:주소 검색어(주소/건물명)"
+      }
+    },
+    "hiphopplaya": {
+      "write": {
+        "카테고리": "PLATFORM_INPUT:홍보 게시판 카테고리",
+        "제목": "lesson.title",
+        "본문": "DERIVED:lesson.description + 명시 공개할 레슨 가격·장소",
+        "첨부": "DERIVED:lesson.material_refs → 첨부",
+        "설문조사": "PLATFORM_INPUT:설문조사 사용",
+        "경고문구": "PLATFORM_INPUT:경고문구 사용",
+        "시리즈": "PLATFORM_INPUT:시리즈 사용",
+        "구독자 알림방지": "PLATFORM_INPUT:구독자 알림방지",
+        "검색엔진 노출방지": "PLATFORM_INPUT:검색엔진 노출방지",
+        "경고문구 종류": "PLATFORM_INPUT:경고문구 종류",
+        "설문 질문": "PLATFORM_INPUT:설문 질문",
+        "설문 기간": "PLATFORM_INPUT:설문 기간",
+        "재투표 허용": "PLATFORM_INPUT:재투표 허용",
+        "복수 투표": "PLATFORM_INPUT:복수 투표",
+        "시리즈 제목": "PLATFORM_INPUT:시리즈 제목"
+      }
+    },
+    "hiphople": {
+      "write": {
+        "분류": "PLATFORM_INPUT:레슨 분류 선택",
+        "제목": "lesson.title",
+        "가격": "DERIVED:lesson.packages[].price → 가격 문자열(단위 유지)",
+        "본문": "DERIVED:lesson.description + 명시 공개 정보",
+        "사진 및 파일 첨부": "DERIVED:lesson.material_refs → 첨부",
+        "태그": "DERIVED:lesson.tags → 쉼표 구분",
+        "엮인글 허용": "PLATFORM_INPUT:엮인글 허용",
+        "알림": "PLATFORM_INPUT:알림 설정",
+        "공개 범위": "PLATFORM_INPUT:공개 범위"
+      }
+    }
+  }
+}

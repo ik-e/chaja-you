@@ -1,0 +1,660 @@
+{
+  "screens": {
+    "profile": {
+      "name": "전문가 프로필",
+      "type": "page",
+      "url": "https://prompie.com/partners/profile/me/",
+      "fields": null,
+      "transitions": [
+        {
+          "action": {
+            "type": "click",
+            "target": "기본 정보"
+          },
+          "to": "basic"
+        },
+        {
+          "action": {
+            "type": "click",
+            "target": "위치 및 이동"
+          },
+          "to": "location"
+        },
+        {
+          "action": {
+            "type": "click",
+            "target": "전문가 소개"
+          },
+          "to": "introduction"
+        },
+        {
+          "action": {
+            "type": "click",
+            "target": "이력"
+          },
+          "to": "career"
+        },
+        {
+          "action": {
+            "type": "click",
+            "target": "제공 레슨 분야"
+          },
+          "to": "services"
+        },
+        {
+          "action": {
+            "type": "click",
+            "target": "레슨 비용"
+          },
+          "to": "pricing"
+        },
+        {
+          "action": {
+            "type": "click",
+            "target": "레슨 소개"
+          },
+          "to": "lesson_intro"
+        },
+        {
+          "action": {
+            "type": "click",
+            "target": "FAQ"
+          },
+          "to": "faq"
+        },
+        {
+          "action": {
+            "type": "click",
+            "target": "프로필 미리보기"
+          },
+          "to": "public_profile"
+        }
+      ]
+    },
+    "basic": {
+      "name": "기본 정보",
+      "type": "page",
+      "url": "https://prompie.com/partners/profile/me/basic/",
+      "fields": null,
+      "transitions": [
+        {
+          "action": {
+            "type": "click",
+            "target": "프로필 제목 수정"
+          },
+          "to": "title"
+        }
+      ]
+    },
+    "title": {
+      "name": "프로필 제목",
+      "type": "page",
+      "url": "https://prompie.com/partners/profile/me/basic/title/",
+      "fields": [
+        {
+          "name": "제목",
+          "type": "string",
+          "required": null,
+          "constraints": {
+            "max_length": 30
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "when": "기존 프로필 제목 입력",
+          "action": {
+            "type": "click",
+            "target": "확인"
+          },
+          "to": "basic",
+          "effect": {
+            "write": "update",
+            "detail": "프로필 제목 저장 및 공개 표시값 반영."
+          }
+        }
+      ]
+    },
+    "basic_subpages": {
+      "name": "기본 정보 하위 폼",
+      "type": "page_group",
+      "url": null,
+      "fields": [
+        {
+          "name": "활동명",
+          "type": "string",
+          "required": null
+        },
+        {
+          "name": "주소",
+          "type": "address",
+          "required": null,
+          "condition": "읍면동까지 공개 안내."
+        },
+        {
+          "name": "제안 가격 공개",
+          "type": "select",
+          "required": null
+        },
+        {
+          "name": "연령대 공개",
+          "type": "select",
+          "required": null
+        },
+        {
+          "name": "프로필 사진",
+          "type": "file",
+          "required": null
+        }
+      ],
+      "parent": "basic",
+      "conditions": [
+        "기본 정보의 개별 하위 페이지 입력 항목 묶음; 개별 화면 주소/입력 관계 미확인."
+      ]
+    },
+    "location": {
+      "name": "위치 및 이동",
+      "type": "page",
+      "url": "https://prompie.com/partners/profile/me/location/",
+      "fields": [
+        {
+          "name": "진행 방식",
+          "type": "multi_select",
+          "required": null,
+          "constraints": {
+            "allowed_values": [
+              "의뢰인 위치 이동",
+              "전문가 위치 방문",
+              "온라인 화상"
+            ]
+          }
+        },
+        {
+          "name": "이동 거리",
+          "type": "select",
+          "required": null,
+          "constraints": {
+            "allowed_values": [
+              "5km",
+              "10km",
+              "25km",
+              "전국"
+            ]
+          }
+        },
+        {
+          "name": "지역",
+          "type": "address",
+          "required": null
+        }
+      ]
+    },
+    "introduction": {
+      "name": "전문가 소개",
+      "type": "page",
+      "url": "https://prompie.com/partners/profile/me/description/",
+      "fields": [
+        {
+          "name": "소개",
+          "type": "string",
+          "required": true,
+          "constraints": {
+            "min_length": 50,
+            "max_length": 10000
+          },
+          "condition": "HTML required; 길이 속성 없이 50~10,000자 화면 안내."
+        }
+      ]
+    },
+    "career": {
+      "name": "이력",
+      "type": "page",
+      "url": "https://prompie.com/partners/profile/me/career/",
+      "fields": [
+        {
+          "name": "학력",
+          "type": "list",
+          "required": null
+        },
+        {
+          "name": "교육 이수",
+          "type": "list",
+          "required": null
+        },
+        {
+          "name": "경력/레슨지도 내용",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "시작 연월",
+          "type": "select",
+          "required": null
+        },
+        {
+          "name": "종료 연월",
+          "type": "select",
+          "required": null
+        },
+        {
+          "name": "종료일 없음",
+          "type": "boolean",
+          "required": null
+        },
+        {
+          "name": "상세설명",
+          "type": "string",
+          "required": null,
+          "constraints": {
+            "max_length": 200
+          }
+        }
+      ]
+    },
+    "pricing": {
+      "name": "레슨 비용",
+      "type": "page",
+      "url": "https://prompie.com/partners/profile/me/lesson-price/",
+      "fields": [
+        {
+          "name": "커리큘럼 타이틀",
+          "type": "string",
+          "required": null,
+          "constraints": {
+            "max_length": 10
+          }
+        },
+        {
+          "name": "1회당 수업시간",
+          "type": "select",
+          "required": null,
+          "constraints": {
+            "allowed_values": [
+              15,
+              30,
+              45,
+              60,
+              90,
+              120,
+              150,
+              180,
+              240,
+              300
+            ],
+            "unit": "minute"
+          }
+        },
+        {
+          "name": "1회당 레슨비용",
+          "type": "string",
+          "required": null,
+          "constraints": {
+            "max_length": 10,
+            "unit": "KRW"
+          },
+          "condition": "입력 금액의 쉼표 자동 표시; 숫자 자릿수와 표시 문자열 길이 구별 필요."
+        },
+        {
+          "name": "참고 사항",
+          "type": "string",
+          "required": null,
+          "constraints": {
+            "max_length": 500
+          }
+        }
+      ],
+      "conditions": [
+        "시간당 환산 표시값과 1회 가격은 별개.",
+        "신규 커리큘럼·가격 행 추가/삭제 버튼은 표시되나 실행 효과 미확인."
+      ],
+      "groups": [
+        {
+          "name": "커리큘럼 가격 묶음",
+          "fields": [
+            "커리큘럼 타이틀"
+          ]
+        },
+        {
+          "name": "시간별 가격 행",
+          "fields": [
+            "1회당 수업시간",
+            "1회당 레슨비용"
+          ],
+          "parent": "커리큘럼 가격 묶음"
+        }
+      ],
+      "transitions": [
+        {
+          "when": "기존 커리큘럼",
+          "action": {
+            "type": "click",
+            "target": "커리큘럼 수정"
+          },
+          "to": "pricing",
+          "effect": {
+            "detail": "시간 선택·가격 입력과 삭제/저장 버튼 표시."
+          }
+        },
+        {
+          "when": "기존 커리큘럼 가격 행 편집",
+          "action": {
+            "type": "click",
+            "target": "저장"
+          },
+          "to": "price_saved_notice",
+          "effect": {
+            "write": "update",
+            "detail": "기존 가격 저장 및 공개 표시값 반영."
+          }
+        }
+      ]
+    },
+    "services": {
+      "name": "제공 레슨 분야",
+      "type": "page",
+      "url": "https://prompie.com/partners/profile/me/services/",
+      "fields": [
+        {
+          "name": "상위 카테고리",
+          "type": "select",
+          "required": null,
+          "constraints": {
+            "allowed_values": [
+              "외국어",
+              "스포츠",
+              "댄스",
+              "음악",
+              "예술",
+              "요리",
+              "실무교육",
+              "교과목"
+            ]
+          }
+        },
+        {
+          "name": "하위 레슨",
+          "type": "multi_select",
+          "required": null,
+          "constraints": {
+            "observed_values": [
+              "보컬 레슨",
+              "랩 레슨"
+            ]
+          },
+          "condition": "전체 선택값·코드 및 선택 가능 개수 미확인."
+        }
+      ],
+      "rules": [
+        {
+          "when": {
+            "field": "상위 카테고리",
+            "changed": true
+          },
+          "then": {
+            "reload_options": [
+              "하위 레슨"
+            ]
+          }
+        }
+      ]
+    },
+    "lesson_intro": {
+      "name": "레슨 소개",
+      "type": "page",
+      "url": "https://prompie.com/partners/profile/me/service-intro/?service_code={service_code}",
+      "fields": [
+        {
+          "name": "레슨 소개",
+          "type": "string",
+          "required": true,
+          "constraints": {
+            "min_length": 50,
+            "max_length": 10000
+          },
+          "condition": "HTML required 보고, 길이는 화면 안내."
+        }
+      ],
+      "parent": "profile",
+      "transitions": [
+        {
+          "when": "기존 커리큘럼",
+          "action": {
+            "type": "click",
+            "target": "커리큘럼 편집 진입"
+          },
+          "to": "curriculum_editor"
+        }
+      ]
+    },
+    "curriculum_editor": {
+      "name": "커리큘럼 수정",
+      "type": "page",
+      "url": null,
+      "fields": [
+        {
+          "name": "커리큘럼 제목",
+          "type": "string",
+          "required": null
+        },
+        {
+          "name": "목적",
+          "type": "string",
+          "required": null
+        },
+        {
+          "name": "수준",
+          "type": "string",
+          "required": null
+        },
+        {
+          "name": "장소",
+          "type": "string",
+          "required": null
+        },
+        {
+          "name": "기간/횟수",
+          "type": "string",
+          "required": null
+        },
+        {
+          "name": "인원",
+          "type": "select",
+          "required": null,
+          "constraints": {
+            "allowed_values": [
+              "개인",
+              "소그룹 2~4명",
+              "대그룹 5명 이상"
+            ]
+          }
+        },
+        {
+          "name": "1회 시간",
+          "type": "select",
+          "required": null,
+          "constraints": {
+            "allowed_values": [
+              15,
+              30,
+              45,
+              60,
+              90,
+              120,
+              150,
+              180,
+              240,
+              300
+            ],
+            "unit": "minute"
+          }
+        },
+        {
+          "name": "1회 비용",
+          "type": "number",
+          "required": null,
+          "constraints": {
+            "unit": "KRW"
+          }
+        },
+        {
+          "name": "레슨 설명",
+          "type": "rich_text",
+          "required": null
+        },
+        {
+          "name": "단계별 제목",
+          "type": "string",
+          "required": null
+        },
+        {
+          "name": "단계별 설명",
+          "type": "rich_text",
+          "required": null
+        }
+      ],
+      "conditions": [
+        "단계별 제목·설명 3쌍 관측. 추가·삭제 및 전체 입력 규격 미확인."
+      ],
+      "groups": [
+        {
+          "name": "커리큘럼 단계",
+          "fields": [
+            "단계별 제목",
+            "단계별 설명"
+          ]
+        }
+      ]
+    },
+    "faq": {
+      "name": "FAQ",
+      "type": "page",
+      "url": "https://prompie.com/partners/profile/me/faq/",
+      "fields": [
+        {
+          "name": "문항별 답변",
+          "type": "string",
+          "required": null,
+          "constraints": {
+            "min_length": 15,
+            "max_length": 1000
+          },
+          "repeated": true,
+          "condition": "플랫폼이 정한 문항에 대한 답변."
+        }
+      ],
+      "transitions": [
+        {
+          "when": "기존 FAQ 동일값 재입력",
+          "action": {
+            "type": "click",
+            "target": "답변 저장"
+          },
+          "effect": {
+            "write": "update",
+            "detail": "문항별 동일값 저장 및 재조회 일치. 다른 값 수락·직후 화면 미확인."
+          }
+        }
+      ]
+    },
+    "portfolio": {
+      "name": "포트폴리오",
+      "type": "page",
+      "url": "https://prompie.com/partners/profile/me/portfolio/",
+      "fields": [
+        {
+          "name": "영상 링크",
+          "type": "url",
+          "required": null
+        }
+      ]
+    },
+    "links_reviews": {
+      "name": "링크 및 리뷰",
+      "type": "page",
+      "url": "https://prompie.com/partners/profile/me/link-review/",
+      "fields": [
+        {
+          "name": "외부 링크",
+          "type": "url",
+          "required": null
+        }
+      ]
+    },
+    "public_profile": {
+      "name": "공개 프로필",
+      "type": "page",
+      "url": "https://prompie.com/partners/profile/detail/{id}/",
+      "fields": []
+    },
+    "price_saved_notice": {
+      "name": "저장 완료 알림",
+      "type": "dialog",
+      "url": null,
+      "parent": "pricing",
+      "fields": [],
+      "outputs": [
+        "저장 되었습니다."
+      ]
+    }
+  },
+  "results": {
+    "register": {
+      "target": "제공 분야 / 커리큘럼 / 가격 행",
+      "outcomes": [],
+      "conditions": [
+        "제공 분야·커리큘럼·가격 행은 별도 외부 자원; 등록 대상 범위 미확정."
+      ]
+    },
+    "update": {
+      "target": "프로필 제목·FAQ·레슨 비용",
+      "outcomes": [
+        {
+          "result": "title_saved",
+          "checks": [
+            {
+              "screen": "title"
+            }
+          ]
+        },
+        {
+          "result": "faq_saved",
+          "when": "기존 FAQ 동일값 저장만 확인",
+          "checks": [
+            {
+              "screen": "faq"
+            }
+          ]
+        },
+        {
+          "result": "price_updated",
+          "when": "기존 레슨 비용",
+          "checks": [
+            {
+              "screen": "pricing"
+            }
+          ]
+        }
+      ]
+    },
+    "delete": {
+      "target": "제공 분야·커리큘럼·가격 행",
+      "outcomes": []
+    },
+    "query": {
+      "target": "관리·공개 전문가 프로필",
+      "outcomes": [
+        {
+          "result": "queried",
+          "checks": [
+            {
+              "screen": "profile"
+            },
+            {
+              "screen": "public_profile"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
