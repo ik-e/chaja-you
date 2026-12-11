@@ -1,0 +1,755 @@
+{
+  "schema_version": 1,
+  "id": "R01-DB-INDEPENDENT-REFINEMENT-20261211",
+  "kind": "design_review",
+  "date": "2026-12-11",
+  "owner": "R01",
+  "status": "CANDIDATE_PLATFORM_INDEPENDENT_REVIEW_NOT_ADOPTED",
+  "purpose": "R01 지시: 기존 4테이블 설계 및 멘토 피드백을 고려하여 플랫폼 조사에 의존하지 않는 물리 DB/세부 객체/CRUD 보완. 신규 제품/DDL 이관 또는 확정 아님.",
+  "base": {
+    "ref": "d74ad0d5958a45fcd6ac458e50f034d6aae2f956",
+    "files": [
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db28-candidate-v02.sql",
+        "blob": "cb557095a01e8e9ead672a5edaa874157c6abe50"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json",
+        "blob": "7b286a1777e3c3eb70c9d080b221e2929b3724dc"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/io-binding-v04.json",
+        "blob": "36359260b633f2a486981cb3baba77a8a551d658"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/writer-contract-v01.json",
+        "blob": "dc5c487b9145c152e53717bc198b78ed86d11c72"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/retained-auth-contract-v01.json",
+        "blob": "070aa503233ba190d8e49e1569b1c655bcfb6c3c"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/effective-policy-v04.json",
+        "blob": "068743ed366e9d5edd070d8ec86db8bafc86336b"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/repair-decisions-v01.json",
+        "blob": "708411811d183453e2028c05a01431e911d61b97"
+      }
+    ]
+  },
+  "mentor_sources": [
+    "https://github.com/ik-e/chaja-you/blob/22ed47acc0ffcb0a4aad3dbdc10e863e55af6914/docs/meetings/reviews/MEET-20261205-01.md",
+    "https://github.com/ik-e/chaja-you/blob/22ed47acc0ffcb0a4aad3dbdc10e863e55af6914/docs/meetings/reviews/MEET-20261209-03.md"
+  ],
+  "mentor_disposition": [
+    "내부/외부 식별 및 계정/인증 상태 분리 → id/google_sub vs native identity, retired_at vs auth facts",
+    "3본 및 파일 분리 → lessons copy/metadata/immutable file rules",
+    "JSON 구체화 및 작업 결과 → nested object field dictionary, exact result/condition distinction",
+    "플랫폼 입력·변경 감지 → 조사 합의 후 typed profile, 수동/허용 확인의 필요성 검토; 자동 모니터링 HOLD 유지"
+  ],
+  "physical": {
+    "tables": {
+      "accounts": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "constraints": "PK, identity, 1..9007199254740991",
+          "purpose": "내부 계정 식별",
+          "crud": "검증된 최초 생성; 레슨·기록 소유 확인; 불변"
+        },
+        {
+          "name": "google_sub",
+          "type": "text",
+          "constraints": "NOT NULL, UNIQUE, nonblank",
+          "purpose": "Google 단일 SSO의 검증된 주체",
+          "crud": "인증/기존 계정 확인; 이메일·비밀번호·토큰 대체 아님"
+        },
+        {
+          "name": "settings",
+          "type": "jsonb",
+          "constraints": "NOT NULL, default {connections:{}}; object",
+          "purpose": "현재 계정 설정 중 필요한 비밀 아닌 인증 보존 위치 참조",
+          "crud": "설정 조회/승인된 보존 참조 게시·제거; 임의 설정 키 추가 보류"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "constraints": "NOT NULL, clock_timestamp()",
+          "purpose": "생성 시점",
+          "crud": "최초 생성"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "constraints": "NOT NULL, >= created_at",
+          "purpose": "실제 계정 데이터 변경 시각",
+          "crud": "실제 변경 시만 서버 갱신; 조회만으로 갱신하지 않음"
+        },
+        {
+          "name": "retired_at",
+          "type": "timestamptz",
+          "constraints": "NULL 또는 >= created_at",
+          "purpose": "논리 종료 시점",
+          "crud": "계정 삭제/종료 시 최초 1회; 접근 차단/실제 폐기 별도"
+        }
+      ],
+      "lessons": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "constraints": "PK",
+          "purpose": "신규 작성부터 유지되는 기존 레슨 식별자",
+          "crud": "첫 유효 저장 시 생성; 동일 CREATE의 현재 상태 비교; 기존 ID 유지"
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "constraints": "NOT NULL, FK accounts.id",
+          "purpose": "레슨 소유자",
+          "crud": "생성 시 인증 주체; 조회·저장·삭제 소유 확인"
+        },
+        {
+          "name": "draft",
+          "type": "jsonb",
+          "constraints": "NULL 또는 object",
+          "purpose": "편집본",
+          "crud": "임시 저장/불러오기/명시 삭제; 다른 본 변경 금지"
+        },
+        {
+          "name": "latest",
+          "type": "jsonb",
+          "constraints": "NULL 또는 object",
+          "purpose": "등록 대상(기존 LATEST, 확정 저장본)",
+          "crud": "명시 확정·외부 준비의 출처; 편집본·반영본 변경 금지"
+        },
+        {
+          "name": "applied",
+          "type": "jsonb",
+          "constraints": "NULL 또는 nonempty array",
+          "purpose": "외부 등록물 연결 및 확인된 반영 사실",
+          "crud": "정확 연결/해제/재연결 및 검증된 사실 반영; 불명/실패로 기존 확인값 덮지 않음"
+        },
+        {
+          "name": "materials",
+          "type": "jsonb",
+          "constraints": "NOT NULL, default []; array",
+          "purpose": "레슨 소속 자료 메타데이터",
+          "crud": "첨부/조회/참조 보호·정리; 실물 별도 파일 저장소"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "constraints": "NOT NULL, clock_timestamp()",
+          "purpose": "첫 유효 저장 시점",
+          "crud": "최초 생성"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "constraints": "NOT NULL, >= created_at",
+          "purpose": "실제 레슨 데이터 변경 시각",
+          "crud": "저장본/관계/자료 실제 변경 시 갱신; 승인 basis 대체 아님"
+        },
+        {
+          "name": "retired_at",
+          "type": "timestamptz",
+          "constraints": "NULL 또는 >= created_at",
+          "purpose": "논리 종료 시점",
+          "crud": "명시 삭제/마지막 본 제거 조건; 이후 일반 읽기/쓰기 제외"
+        }
+      ],
+      "platforms": [
+        {
+          "name": "id",
+          "type": "text",
+          "constraints": "PK, nonblank",
+          "purpose": "서비스 내부 플랫폼 식별",
+          "crud": "정의된 플랫폼 ID, 사용자 선택/변환/조회 식별"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "constraints": "NOT NULL, nonblank",
+          "purpose": "플랫폼 표시 명칭",
+          "crud": "카탈로그 읽기"
+        },
+        {
+          "name": "is_supported",
+          "type": "boolean",
+          "constraints": "NOT NULL",
+          "purpose": "서비스 지원 목록 표시",
+          "crud": "지원 여부 조회; 모든 외부 업무 허용/가능 의미 아님"
+        },
+        {
+          "name": "homepage_url",
+          "type": "text",
+          "constraints": "NOT NULL, http(s) prefix",
+          "purpose": "플랫폼 홈페이지",
+          "crud": "목록/직접 이동; 실제 업무 URL 패턴과 구분"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "constraints": "NOT NULL",
+          "purpose": "카탈로그 생성 시각",
+          "crud": "카탈로그 관리"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "constraints": "NOT NULL, >= created_at",
+          "purpose": "카탈로그 변경 시각",
+          "crud": "실제 변경 시 갱신"
+        }
+      ],
+      "operations": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "constraints": "PK, identity, 1..9007199254740991",
+          "purpose": "필요 운영 사건 식별",
+          "crud": "REQUEST/START/END append; 과거 사실 식별"
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "constraints": "NOT NULL, FK accounts.id",
+          "purpose": "인증된 계정 귀속",
+          "crud": "인증 주체로 설정; 타 계정 참조 차단"
+        },
+        {
+          "name": "type",
+          "type": "text",
+          "constraints": "NOT NULL, REQUEST/START/END",
+          "purpose": "사건 유형",
+          "crud": "REQUEST는 수신 요청/결정, START/END는 실제 작업 시작/종료; 별도 APPROVAL 행 유형 없음"
+        },
+        {
+          "name": "operation",
+          "type": "jsonb",
+          "constraints": "REQUEST/START object, END NULL",
+          "purpose": "동작 종류와 필요한 입력",
+          "crud": "definition_id별 RequestEnvelope 또는 StartEnvelope; 불필요한 원문 중복·비밀 금지"
+        },
+        {
+          "name": "record_refs",
+          "type": "bigint[]",
+          "constraints": "NOT NULL default []; 1D 1-based; valid numeric range; END exactly 1",
+          "purpose": "실제 인과 및 근거 연결",
+          "crud": "필요한 이전 동일 소유 기록만; END는 정확 START; 중복/타인/미존재/잘못된 종류 금지"
+        },
+        {
+          "name": "result",
+          "type": "jsonb",
+          "constraints": "END object, REQUEST/START NULL",
+          "purpose": "실제 종료 결과",
+          "crud": "START 종류별 END schema; outcome·errors·effects·evidence·data; 과거 사건 불변"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "constraints": "NOT NULL, clock_timestamp()",
+          "purpose": "DB 사건 기록 시각",
+          "crud": "append 시각; 실제 외부 관측 시각은 evidence.observed_at 등에서 구별"
+        }
+      ]
+    },
+    "relationships": [
+      "accounts 1:N lessons via account_id",
+      "accounts 1:N operations via account_id",
+      "platforms.id used in settings/applied and typed request/work facts; JSON relation validated by trusted writer; no new join table without need",
+      "operations record_refs prior same-owner typed relationship; END 1:1 START through partial unique index and writer checks"
+    ],
+    "cross_field_constraints": [
+      "lessons requires at least one non-NULL copy including retired rows",
+      "END operation=NULL/result!=NULL, REQUEST/START operation!=NULL/result=NULL",
+      "END record_refs exactly one; unique END per START plus writer validation",
+      "updated_at >= created_at, retired_at >= created_at if set; actual update/retire once contract"
+    ],
+    "index_policy": "Keep existing PK/UNIQUE, operations_one_end, operations_account_id, operations_refs GIN, lessons_account; add only with actual query/load evidence.",
+    "ddl": "Existing db28-candidate-v02.sql unchanged. 4/28 remains candidate, not mandatory target."
+  },
+  "nested": {
+    "accounts.settings": {
+      "status": "PLATFORM_INDEPENDENT_SHAPE_CANDIDATE",
+      "schema": "StoredSettings",
+      "fields": {
+        "connections": "object; platform_id -> StoredAuthLocation | null",
+        "connections.*.location": "LOCAL | REMOTE",
+        "connections.*.ref": "비밀 아닌 private collection locator, not bearer token"
+      },
+      "semantics": [
+        "설정 맵은 보존 위치의 정본이지 실제 로그인·연결·권한 정본이 아님.",
+        "키 부재/NULL은 사용 가능한 보존 참조 없음으로 처리; 연결 상태는 정확 CONNECT_PLATFORM/DISCONNECT_PLATFORM 기록과 현재 검증에서 별도 판정. 미보존 연결을 인증 보존 실패나 연결 해제로 혼동하지 않음.",
+        "공개 Settings는 위치 범주만 반환; ref는 사용자/일반 작업 로그에 노출하지 않음."
+      ],
+      "example": {
+        "connections": {
+          "PL01": {
+            "location": "REMOTE",
+            "ref": "synthetic-private-collection-ref"
+          },
+          "PL02": null
+        }
+      },
+      "hold": [
+        "임의 설정 수정 Q06 미정; 필요하지 않은 profile/settings 키 추가 금지.",
+        "동일 플랫폼 내 복수 외부 계정 지원 여부는 현재 단일 locator cardinality와 실제 서비스 요구 대조 후 결정."
+      ]
+    },
+    "lessons.draft/latest": {
+      "status": "ENVELOPE_CANDIDATE_CONTENT_HOLD",
+      "schema": "Lesson",
+      "fields": "기존 동일 Lesson content shape 재사용; 정확 공통 필드·중첩 객체·타입·선택지·필수 및 개별/복합 조건은 플랫폼 조사 후 확정.",
+      "semantics": [
+        "SQL NULL=해당 본 없음. JSON object=본 있음; 편집본은 불완전 허용. {} 허용이 최종 유효 저장/등록 대상 요건을 충족한다는 뜻 아님.",
+        "동일 레슨에 3본 독립. 일반 저장은 서버 접수 순서; revision/generation/token을 일반 저장 전제에 재도입하지 않음.",
+        "외부 승인/준비의 정확한 내용·대상·자료 확인은 별도 불변 준비/승인 기록으로 보호."
+      ],
+      "hold": "Lesson 정의의 title, description, summary, recruitment, delivery, locations, audience, participants, packages, price_conditions, curriculum, preparations, links, material_refs 및 강사/콘텐츠 세부 구조는 현재 참고 후보; 조사 합의 없이 확정하지 않음."
+    },
+    "lessons.applied": {
+      "status": "ENVELOPE_CANDIDATE_PLATFORM_FACTS_HOLD",
+      "schema": "Applied",
+      "fields": {
+        "[]": "배열, 1..N 또는 SQL NULL",
+        "[].platform_id": "string, platforms.id와 일치",
+        "[].target.type": "식별 가능한 외부 대상 유형 문자열",
+        "[].target.id": "외부 식별자 opaque string",
+        "[].record_id": "bigint, 정확한 소유/관계/관측 근거 기록",
+        "[].content": "AppliedFact array 또는 null; 플랫폼별 실제 확인값"
+      },
+      "semantics": [
+        "등록물 자체의 식별과 확인된 필드값을 분리. content=null은 연결 존재 가능, 외부 반영 필드 없음/미확인이지 성공 아님.",
+        "동일 platform_id/target id라도 다른 외부 계정·환경에서 동일 대상이라고 추정 금지. record_id의 정확 인과에서 verified external account/connection/environment/관계 수명 도출; 같은 관계의 확인된 최신 사실만 반영.",
+        "현재 schema에 이 관계를 명확히 도출할 수 없는 경우 반영 금지, 플랫폼 식별 규격 및 필요시 최소 identity field 보완 후 판단."
+      ],
+      "hold": "외부 대상 유형·외부 ID/URL의 확보·안정성·접수/승인/공개 등 정확 상태·AppliedFact 경로와 값은 조사 결과와 대조."
+    },
+    "lessons.materials": {
+      "status": "PLATFORM_INDEPENDENT_METADATA_CANDIDATE",
+      "schema": "Materials / Material / MaterialRef",
+      "fields": {
+        "[]": "array",
+        "[].id": "positive safe bigint, lesson scoped unique",
+        "[].location": "private object/file locator string",
+        "[].filename": "string",
+        "[].media_type": "string",
+        "[].size_bytes": "integer 0..safe max",
+        "draft/latest.material_refs[].id": "same lesson material id",
+        "draft/latest.material_refs[].role": "string; 업무별 허용 역할은 조사 후"
+      },
+      "semantics": [
+        "실물 DB 미저장. 같은 자료 ID의 실물/위치 의미는 불변; 파일 교체는 신규 자료 ID. 저장소가 immutable location을 보장해야 함.",
+        "승인/실행에서 사용된 자료의 정확한 bytes 동일성은 기존 frozen preparation/asset digest로 보호; immutable storage가 보장되지 않으면 최소 digest/version 필요성 재검토.",
+        "삭제·교체 전에 3본 및 미종료 수락/불명 외부 효과/승인 보호 참조 확인. 물리 파기 여부는 실제 결과 근거로 별도 기록."
+      ],
+      "example": [
+        {
+          "id": 1,
+          "location": "private-object/fixture-1",
+          "filename": "sample.png",
+          "media_type": "image/png",
+          "size_bytes": 1024
+        }
+      ],
+      "hold": "파일 종류/크기/개수/해상도·플랫폼별 역할·보존기간은 조사/별도 정책 없이는 확정 금지."
+    },
+    "operations.operation": {
+      "status": "PLATFORM_INDEPENDENT_ENVELOPE_CANDIDATE",
+      "schemas": [
+        "RequestEnvelope",
+        "StartEnvelope",
+        "AuthDecisionRecord",
+        "MutateApprovalRecord"
+      ],
+      "fields": {
+        "definition_id": "string, 정의된 요청 Q 또는 실제 START 종류",
+        "input": "definition_id별 typed object; 필요한 값만"
+      },
+      "semantics": [
+        "REQUEST 수신 기록과 권한 수락 구분. 승인/거절은 Q24~Q27 REQUEST의 decision/scope 또는 준비 결과 참조; 수락은 실제 ACCEPT_AUTH_DECISION END. 별도 APPROVAL type를 재도입하지 않음.",
+        "실제 START만 기록; START가 외부 전송/효과 발생의 증거가 아님. END.operation=NULL; 정확 START를 통해 작업 종류와 입력 해석.",
+        "내부 저장 요청은 NewSaveRecord/ExistingSaveRecord의 lesson_id만 필요 기록, 전체 과거 레슨 내용/비밀 복제 금지. 준비된 정확 외부 실행값은 PREPARE END 한 번 보존."
+      ],
+      "example": {
+        "definition_id": "Q19",
+        "input": {
+          "lesson_id": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    "operations.result": {
+      "status": "PLATFORM_INDEPENDENT_FRAME_CANDIDATE",
+      "schemas": [
+        "ResultFrame",
+        "Outcome",
+        "Error",
+        "Effect",
+        "Evidence",
+        "SaveEnd",
+        "DraftDeleteEnd",
+        "AuthDecisionEnd",
+        "ExecutionEnd",
+        "ReflectionEnd"
+      ],
+      "fields": {
+        "outcome": "CONFIRMED | FAILED | NOT_REACHED | UNKNOWN",
+        "errors": "array of {code: nonblank string, message: sanitized nonblank string, field?: string}",
+        "effects": "array of {scope:string,outcome:Outcome,external_id?:string,evidence_refs:string[]}",
+        "evidence": "array of {kind:string,ref:string,observed_at?:date-time}",
+        "data": "START definition-specific typed object"
+      },
+      "semantics": [
+        "CONFIRMED=해당 작업의 정의된 목표 충족 확인. FAILED=명확한 실패/미달성 확인, NOT_REACHED=필수 조건 미충족 또는 실행 미도달, UNKNOWN=결과/효과 불명. END는 실행 종료이지 성공 아님.",
+        "업무 전체 목표와 개별 효과 및 내부 반영을 구분. 요청 응답 유실·시간 초과만으로 외부 실패를 확정하지 않음. 오류가 여러 개면 필요한 개별 오류를 errors에 보존. 비밀/개인 식별값/원본 응답 무제한 복제 금지.",
+        "내부 DB 효과는 실제 원자적 변경/확인 결과를 근거로 기록; 외부 CONFIRMED에는 동일 대상·승인/실행·필요 관측으로 확인된 실제 목표 근거 필수. JSON Schema의 배열 비어 있음 허용은 외부 완료 증명이 아님. 과거 END 수정 대신 필요한 새 관측/반영 사건 추가.",
+        "기록 생성 시각과 실제 evidence.observed_at은 구분; 늦은 관측이 최신 확인 사실을 덮는 경우 차단."
+      ],
+      "example": {
+        "outcome": "CONFIRMED",
+        "errors": [],
+        "effects": [],
+        "evidence": [],
+        "data": {
+          "receipt": {
+            "lesson_id": "00000000-0000-4000-8000-000000000001",
+            "copy": "DRAFT",
+            "retired": false,
+            "changed": true
+          }
+        }
+      },
+      "hold": "플랫폼별 결과 판정 규칙·개별 효과 범위/실제 오류 코드 및 최종 필드 카탈로그 조사/계약 후."
+    }
+  },
+  "crud": [
+    {
+      "domain": "계정/자체 인증",
+      "requests": [
+        "Q01",
+        "Q02",
+        "Q03",
+        "Q04",
+        "Q05",
+        "Q09"
+      ],
+      "storage": "accounts.id/google_sub/settings/retired_at; operations 필요 사건; 인증 challenge/session은 임시 인증 문맥",
+      "rule": "SSO 검증 전 DB 계정/운영 사건을 위조하지 않음. 계정 생성과 필요 기록 원자 커밋; 비계정 실패는 비민감 인증 진단. 로그아웃은 세션 종료이지 계정 삭제가 아님."
+    },
+    {
+      "domain": "설정",
+      "requests": [
+        "Q06"
+      ],
+      "storage": "accounts.settings",
+      "rule": "허용 키/사용자 동작 미정으로 HOLD. 실제 보존 참조 갱신만 기존 권한 계약에 따름."
+    },
+    {
+      "domain": "외부 연결/인증/권한",
+      "requests": [
+        "Q07",
+        "Q08",
+        "Q22",
+        "Q23",
+        "Q24",
+        "Q25",
+        "Q26",
+        "Q27"
+      ],
+      "storage": "accounts.settings + operations의 연결/권한/실제 보존·종료 근거; 별도 보안 저장소",
+      "rule": "보존·접근·전달·변경 승인 독립, 현재 권한 확인; 연결 해제 시 접근 차단과 실제 폐기 구별; platform별 가능/허용 검증 별도."
+    },
+    {
+      "domain": "레슨 내부 저장/조회/삭제",
+      "requests": [
+        "Q10",
+        "Q11",
+        "Q12",
+        "Q13",
+        "Q14",
+        "Q15",
+        "Q19",
+        "Q20"
+      ],
+      "storage": "lessons 전체 + operations 필요 사건",
+      "rule": "소유·활성 확인, 서버 접수 순서, 첫 유효 저장만 생성, 명시 CREATE/UPDATE 구분, 본 독립, 마지막 본은 남기고 논리 종료. 새 업무 쓰기와 관련 기록 원자 반영."
+    },
+    {
+      "domain": "외부 등록물 관계 및 가져오기",
+      "requests": [
+        "Q16",
+        "Q17",
+        "Q18",
+        "Q21"
+      ],
+      "storage": "lessons.applied/draft/materials 및 필요 operations",
+      "rule": "실제 동일 외부 대상/계정/관계·권한 확인 후 연결; 재연결 원자 교체; 내부 해제≠외부 삭제. 가져온 정보는 편집본 입력 후보; 외부 원본 종류/필드 보류."
+    },
+    {
+      "domain": "플랫폼 목록 및 외부 조회",
+      "requests": [
+        "Q30",
+        "Q31",
+        "Q32"
+      ],
+      "storage": "platforms + 정확 operations/applied",
+      "rule": "지원 카탈로그와 실제 외부 업무 지원/허용 구분. 현재 관측과 이전 효과 인과 분리; 필요한 검증/반영만 기록."
+    },
+    {
+      "domain": "외부 준비 및 실행",
+      "requests": [
+        "Q28",
+        "Q29",
+        "Q33",
+        "Q34",
+        "Q35"
+      ],
+      "storage": "lessons.latest/materials/applied + operations",
+      "rule": "준비값 한 번, 정확 승인, 실제 수락 보호, 시작 전 정확 충돌 범위 단일 수행권, I/O 밖 DB tx, UNKNOWN 같은 효과 차단. 실제 폼/목표/변환 HOLD."
+    },
+    {
+      "domain": "현재 결과/후속/오류",
+      "requests": [
+        "Q36",
+        "Q37",
+        "Q38"
+      ],
+      "storage": "operations + 필요한 실제 현재 실행 문맥",
+      "rule": "START/END에서 과거 사건 조회, 실제 현재 실행 여부 별도; 새 요청 독립 처리, 자동 재실행 없음."
+    },
+    {
+      "domain": "의견",
+      "requests": [
+        "Q39"
+      ],
+      "storage": "없음",
+      "rule": "범위/입력 HOLD. 테이블 추가 안 함."
+    }
+  ],
+  "transaction_rules": [
+    "Internal mutation: authenticate owner → sequenced admission → exact scope lock and re-read → validate active/ownership/reference/condition → mutate exact target → append required facts atomically → commit; no stale normal save guard or new revision.",
+    "Ordered saves: single common server admission per scope; locks alone don't prove arrival order; actual implementation test. Different copy preservation; no automatic resurrection.",
+    "External operations: immutable prepare and accepted decision, exact accepted goal, protect duplicate scope before dispatch; DB transaction closes before browser I/O. Unknown prior effect blocks additional same effect; verify only; no automatic retry.",
+    "Operations append only; no UPDATE/DELETE/TRUNCATE by runtime; actual owner/type/ref/definition and role checks in trusted writer, not raw SQL alone.",
+    "Retirement and physical erasure separate; retain protected references/unresolved outcomes and actual disposal proof. H04 retention schedule unresolved; do not invent universal 30-day period."
+  ],
+  "findings": [
+    {
+      "issue": "G1 외부 완료 근거",
+      "observed": "ExecutionEnd CONFIRMED variant permits evidence/effects empty, requires only target id and goal kind in data.",
+      "implication": "schema shape can admit an unsupported success",
+      "refinement": "Do not weaken writer VERIFY/EXECUTE guard; before CONFIRMED require qualified same goal/target/authority observation. Exact platform evidence is deferred. Internal success does not require fictitious external evidence.",
+      "status": "DESIGN_RULE_REFINED_RUNTIME_OPEN"
+    },
+    {
+      "issue": "G2 현재 연결과 보존 위치",
+      "observed": "StoredSettings contains only platform -> location/ref or null; connection and actual authentication have independent contracts.",
+      "implication": "null or missing ref is not proof of disconnect, nonnull ref not proof of auth",
+      "refinement": "Resolve connection and current authority from exact connection/termination facts plus current verification, locator only for secret-store lookup. Keep existing map cardinality pending actual need; no new column.",
+      "status": "DESIGN_RULE_REFINED_RUNTIME_OPEN"
+    },
+    {
+      "issue": "G3 반영본 귀속",
+      "observed": "Applied target has type/id + platform/record_id, not direct native account/env; LinkStart has verified_external_account.",
+      "implication": "same native id in another account or stale binding cannot be assumed identical",
+      "refinement": "Require exact causal resolution of account/env/relation via record_id before update. If cannot resolve, block and review minimum explicit field. No guessed platform identity schema.",
+      "status": "PLATFORM_MAPPING_AND_RUNTIME_OPEN"
+    },
+    {
+      "issue": "G4 자료 불변성",
+      "observed": "Material metadata has no content hash, preparation asset metadata includes digest.",
+      "implication": "mutable object replacement can break approval snapshot",
+      "refinement": "Require immutable object identity/bytes; use existing approved snapshot digest where required, no extra blanket hash column without storage need. If backend cannot guarantee immutable resource, revise metadata minimally.",
+      "status": "DESIGN_RULE_REFINED_STORAGE_TEST_OPEN"
+    },
+    {
+      "issue": "G5 FK/인과/불변 기록",
+      "observed": "record_refs bigint[] has no FK per element and operations_one_end only checks one END per ref.",
+      "implication": "shape-valid cross-account/nonexistent/non-START refs can enter via unsafe writer",
+      "refinement": "Trusted writer validates all refs existing, same owner, prior, required roles, duplicates, exact START and no duplicate end; direct writes restricted; actual PG permissions/transactions verify.",
+      "status": "DESIGN_RULE_REFINED_PG_OPEN"
+    },
+    {
+      "issue": "G6 pre-account/retirement semantics",
+      "observed": "operations.account_id NOT NULL; CreateAccountEnd requires account_id; last-copy CHECK requires one non-null copy",
+      "implication": "cannot create fake account to log failed signup; last-copy removal must not set all NULL",
+      "refinement": "Unauthenticated failures stay in temporary auth/nonsecret diagnostics. Account creation + necessary records atomic. Last explicit copy removal retains physical value + retired_at, no ordinary write/revival.",
+      "status": "DESIGN_RULE_REFINED_PG_OPEN"
+    }
+  ],
+  "platform_dependent_hold": [
+    "Exact lesson content and nested instructor/content/pricing/curriculum/location/media fields, cardinality and constraints",
+    "Exact platform form/validation and conversion profiles, per-platform target identity/URL/status and success evidence",
+    "Actual external read/write support, provider-specific auth restoration/permission, operation-specific error mapping and effect scopes",
+    "R03/R04 crosscheck and R05 complementary observations, then bidirectional field coverage before adoption"
+  ],
+  "validation": {
+    "method": "Read pinned sources; static DDL column extraction, request classification, schema/guard property and counterexample inspection in JS. No actual PostgreSQL, HTTP, browser, product or independent team crosscheck executed.",
+    "checks": [
+      {
+        "name": "4 tables exact",
+        "pass": true,
+        "detail": {
+          "accounts": [
+            "id",
+            "google_sub",
+            "settings",
+            "created_at",
+            "updated_at",
+            "retired_at"
+          ],
+          "platforms": [
+            "id",
+            "name",
+            "is_supported",
+            "homepage_url",
+            "created_at",
+            "updated_at"
+          ],
+          "lessons": [
+            "id",
+            "account_id",
+            "draft",
+            "latest",
+            "applied",
+            "materials",
+            "created_at",
+            "updated_at",
+            "retired_at"
+          ],
+          "operations": [
+            "id",
+            "account_id",
+            "type",
+            "operation",
+            "record_refs",
+            "result",
+            "created_at"
+          ]
+        }
+      },
+      {
+        "name": "accounts columns match SQL",
+        "pass": true,
+        "detail": [
+          "id",
+          "google_sub",
+          "settings",
+          "created_at",
+          "updated_at",
+          "retired_at"
+        ]
+      },
+      {
+        "name": "lessons columns match SQL",
+        "pass": true,
+        "detail": [
+          "id",
+          "account_id",
+          "draft",
+          "latest",
+          "applied",
+          "materials",
+          "created_at",
+          "updated_at",
+          "retired_at"
+        ]
+      },
+      {
+        "name": "platforms columns match SQL",
+        "pass": true,
+        "detail": [
+          "id",
+          "name",
+          "is_supported",
+          "homepage_url",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      {
+        "name": "operations columns match SQL",
+        "pass": true,
+        "detail": [
+          "id",
+          "account_id",
+          "type",
+          "operation",
+          "record_refs",
+          "result",
+          "created_at"
+        ]
+      },
+      {
+        "name": "39 Q coverage",
+        "pass": true,
+        "detail": {
+          "classified": 39,
+          "source": 39
+        }
+      },
+      {
+        "name": "22 START/END definitions matched",
+        "pass": true,
+        "detail": {
+          "count": 22
+        }
+      },
+      {
+        "name": "named object fields exist",
+        "pass": true,
+        "detail": "existing named schema properties inspected"
+      },
+      {
+        "name": "last copy structural check present",
+        "pass": true,
+        "detail": "DDL only"
+      },
+      {
+        "name": "END cardinality / unique index present",
+        "pass": true,
+        "detail": "DDL only; owner/type/causality remain writer guard"
+      },
+      {
+        "name": "approval not new row type",
+        "pass": true,
+        "detail": "typed decisions in REQUEST; actual accepted END required"
+      },
+      {
+        "name": "G1 concrete shape counterexample confirmed",
+        "pass": true,
+        "detail": "JSON Schema structural inspection; not runtime validation"
+      },
+      {
+        "name": "G2 storage only",
+        "pass": true,
+        "detail": "schema inspection"
+      },
+      {
+        "name": "G3 identity is indirect",
+        "pass": true,
+        "detail": "schema inspection"
+      },
+      {
+        "name": "G4 immutable asset distinction",
+        "pass": true,
+        "detail": "schema inspection"
+      }
+    ],
+    "pass": 15,
+    "pg_executed": 0,
+    "limitations": [
+      "No PostgreSQL server/client or psycopg in current execution environment; prior local SQLite and model evidence remains historical and is not this candidate's PG result.",
+      "Q39/W55/257 branches actual semantic and runtime completeness not proven; Q01–39 classification is exact ID coverage only.",
+      "No new field/table count proven minimal; review actual query patterns, exact identity resolution, retention, permissions and constraints."
+    ],
+    "next": [
+      "R01 review independent-area candidate",
+      "PostgreSQL DDL and positive/negative CRUD, owner ref and append-only grants, concurrent admission/retirement, UNKNOWN/duplicate handling tests",
+      "Platform facts merge then exact data mapping and full three crosscheck rounds"
+    ]
+  }
+}

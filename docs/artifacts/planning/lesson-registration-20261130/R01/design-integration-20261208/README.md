@@ -83,3 +83,7 @@ flowchart TD
 
 ## 6. 검증과 다음 gate
 [SS 검증/분류](stateless-design-v01.json)에서 39 Q 및 55 W ID 전수 1차 분류, 중복/누락 검사, DDL 컬럼 6/9/6/7, schema local ref 확인. S01~S16 원래 반례 시험 계획; LR01~05 수정 후 별도 재검증. 실제 PG14 수행 아님. 기존 257 분기·349 action 전체 의미 검증, PG14 SQL/transaction/권한/접수순서/실행 fence, 전체 JSON Schema/7플랫폼 매핑, 기존 HTTP migration, 기존 22 product gate 및 UI/브라우저 회귀는 OPEN. 이전 합성 PASS는 이전 snapshot 한정. 제품/신규 Google·local·retained/실제 외부 실행 미활성 경계 유지. 정책 및 구현 순서는 R01 방향 승인, 구체 UUID·stored location/continuation·큐 구현은 작성자 후보이며 실제 검증 후 채택.
+
+## 2026-12-11 플랫폼 조사 비의존 DB 보완 후보
+
+[DB 독립 영역 보완 검토](db-independent-refinement-20261211.json): 기존 DB28 v02(4/28) 및 schema v04 기준, 12/5·9 멘토링의 JSON 세부 구조/계정·인증/3본·자료/작업 결과를 대조하고 CRUD·참조·결과 판정 조건을 구체화했다. 플랫폼별 레슨 필드/외부 식별·완료·제약은 팀 조사 합의 후 보완한다. 새 물리 컬럼·테이블·제품 변경 없음. 정적 검사 결과는 원본 참조, 실제 PG/제품 시험 및 팀 채택 미완료. 현행 이전 후보와 승인 범위는 유지한다.
