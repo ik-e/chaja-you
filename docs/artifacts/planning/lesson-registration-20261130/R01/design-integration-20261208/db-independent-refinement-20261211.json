@@ -1018,6 +1018,31 @@
           "대화 중의 REQUEST / TASK_START / TASK_END 명칭 후보",
           "권한 결정 수락 및 업무 수락을 REQUEST 직접 END로 흡수하는 후보"
         ]
+      },
+      {
+        "id": "DBR-08",
+        "status": "R01_PROVISIONAL_AGREED",
+        "target": "자체 서비스 인증과 accounts의 경계",
+        "decision": "Google SSO의 ID Token을 직접 활용하여 내부 서비스의 사용자를 인증하는 방향. 자체 서비스 인증 토큰 발급, 자체 장기 세션 저장소/테이블 및 Google Refresh Token 보존을 기본 설계에 추가하지 않는다. 검증된 sub로 기존 accounts를 식별한다. 별도 외부 플랫폼 인증 보존 설정은 DBR-01의 범위로 유지한다.",
+        "reason": "R01이 Google 인증 체계를 활용해 자체 인증 관리 범위를 줄이는 방향을 선택. 기존 6개 accounts 필드를 유지하는 목적과 일치. Google의 공식 검증/자동 로그인 문서는 토큰 검증과 조건부 재인증을 설명하며 별도 세션 없는 직접 사용 구조 자체의 구현 검증을 대체하지 않는다.",
+        "constraints": [
+          "보호된 요청에서 HTTPS 및 신뢰할 수 있는 서버 측 ID Token 검증(서명, issuer, audience, 만료 등)과 정확한 계정 활성/소유/권한 검사를 수행. Google 공개키 캐시 및 권장 라이브러리 활용 후보. 운영 환경에서 매 요청 tokeninfo 호출을 기본 설계로 하지 않는다.",
+          "google_sub는 검증된 사용자 식별자이며 ID Token 자체, 암호, Google Access/Refresh Token을 accounts 또는 operations에 보존하지 않는다.",
+          "Google 인증과 내부 서비스 접근 권한은 별개. ID Token 유효성이 현재 Google 로그인 유지 또는 토큰 즉시 폐기를 보장하지 않는다.",
+          "토큰 만료 후 Google 재인증/자동 로그인은 브라우저 및 동의 상태에 따라 사용자 개입이 필요할 수 있다. 로그아웃은 서비스의 인증 정보 사용 종료 및 자동 재로그인 방지를 검토하며 Google 계정 자체의 로그아웃을 강제하지 않는다.",
+          "클라이언트의 안전한 토큰 취급, CSRF/XSS 및 재사용 위험, 즉시 무효화/재인증 요구와 기존 Q01/Q03/Q04/Q09 계약의 호환성을 확인. 요구 충족이 안 되면 최소한의 자체 인증 상태 필요 여부를 재검토."
+        ],
+        "pending": [
+          "실제 브라우저/API의 발급·검증·만료·재인증·로그아웃 및 계정 종료 차단 시험",
+          "계정 생성의 최초 이용 조건 및 기본 settings 확정",
+          "설정 변경의 기존 인증/진행 업무 적용 범위 확정",
+          "계정 삭제의 소속 레슨·업무·인증 정보 처리 및 동일 google_sub 재가입 정책 확정",
+          "기존 자체 세션 발급/종료 가정과 API/구현 계약의 호환 변경 및 검증; 구현은 미변경"
+        ],
+        "references": [
+          "https://developers.google.com/identity/gsi/web/guides/verify-google-id-token",
+          "https://developers.google.com/identity/gsi/web/guides/automatic-sign-in-sign-out"
+        ]
       }
     ],
     "mentor_recheck": {
