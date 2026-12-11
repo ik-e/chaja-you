@@ -72,7 +72,8 @@ def resolve_registry():
     maps = {"archive": unique_map(archive["archive"], "source_path"),
             "state": unique_map(state["reference_navigation"]["sources"], "role"),
             "placement": unique_map(placement["working"], "path"),
-            "catalog": unique_map(placement["common_catalog"], "id")}
+            "catalog": unique_map(placement["common_catalog"], "id"),
+            "evidence": unique_map(state.get("external_evidence_refs", []), "id")}
     need(maps["state"]["common_design"]["commit"] == cfg["baseline"]["common"]
          and maps["state"]["detail_review"]["commit"] == cfg["baseline"]["review"]
          and maps["state"]["development"]["commit"] == cfg["baseline"]["dev"],
@@ -93,6 +94,12 @@ def resolve_registry():
         ref, blob = row.get("ref", row.get("commit")), row["blob"]
         safe_path(path)
         safe_path(local_path)
+        if kind == "evidence":
+            # Dated external observations are pinned optional context, never authority.
+            need(row["role"] == "EXTERNAL_EVIDENCE"
+                 and path.startswith("docs/artifacts/research/")
+                 and path.endswith(".json") and bool(spec.get("sections")),
+                 f"invalid external evidence source: {source_id}")
         if kind == "archive":
             need(row["role"] == "HISTORY" and local_path.startswith("docs/archive/"),
                  f"invalid archive source: {source_id}")
@@ -225,10 +232,15 @@ def task_context(task_id, cfg, state, resolved, *, select=(), include_optional=F
          f"missing/outside-task application evidence: {task_id}")
     old_baseline = (task.get("traceability") or {}).get("common_baseline_url")
     current_baseline = state["common_design_baseline_ref"]["url"]
-    need(old_baseline in (current_baseline, cfg["assignment_baseline_ref"]),
-         f"unknown task assignment baseline: {task_id}; confirm owner/R01")
-    baseline_role = ("current" if old_baseline == current_baseline
-                     else "historical_assignment")
+    if old_baseline is None:
+        # New-phase tasks may not carry the legacy assignment pin. Their
+        # selected baseline is the one explicitly recorded in CURRENT.
+        baseline_role = "current"
+    else:
+        need(old_baseline in (current_baseline, cfg["assignment_baseline_ref"]),
+             f"unknown task assignment baseline: {task_id}; confirm owner/R01")
+        baseline_role = ("current" if old_baseline == current_baseline
+                         else "historical_assignment")
     for group in item["optional"]:
         need(group["when"].strip(), f"optional source without trigger: {task_id}")
     live = list(dict.fromkeys(cfg["live_common"] + [cfg["phase_ref"], path]

@@ -1,0 +1,374 @@
+{
+  "schema_version": 1,
+  "id": "TASK-065",
+  "kind": "task",
+  "status": "완료",
+  "owner": "R01",
+  "suggested_owner": null,
+  "due": null,
+  "depends_on": [
+    "TASK-061"
+  ],
+  "submission_ids": [],
+  "required_for_submission": false,
+  "updated_at": "2026-12-04",
+  "title": "크몽 임시 통합 후보 독립 재현 및 검증",
+  "question": "R03의 12/4 후보 조합을 독립적으로 재현할 수 있으며 CD-01~08 및 KM-T01~10의 어떤 범위가 근거로 충족되는가?",
+  "goal": "지정된 증거 커밋에서 실제 크몽 효과 없이 MOCK 통합 후보를 재현하고, R03 보고와 비교해 결함·미검증·CD-08 차단 요인을 기록한다.",
+  "inputs": [
+    "docs/human/responses/HRESP-20261203-03_kmong-first-registration-work-order.md",
+    "docs/human/responses/HRESP-20261204-01_r03-temporary-kmong-integration.md",
+    "docs/human/responses/HRESP-20261204-02_r05-platform-transition-research.md",
+    "docs/design/lesson-registration/WORK-CONTEXT.json",
+    "product/lesson-registration/evidence/PLAN.md",
+    "product/lesson-registration/tests/modules/app/KM-T-EVIDENCE.md",
+    "product/lesson-registration/WORKSPACE.json",
+    "product/lesson-registration/AGENTS.md",
+    "R03 code commit bac27477b0df476b820fd8ef3ed3d5f1cd9740a3",
+    "evidence commit 17f64a4d6db4c8deda934b1bfd2c008c1faecc67",
+    "R01 integration baseline 0b81d5c5b86198d7910f6c287f50360eb708c5ae"
+  ],
+  "scope": [
+    "후보 코드는 증거 커밋 17f64a4d6db4c8deda934b1bfd2c008c1faecc67에 고정한 별도 worktree에서만 실행한다.",
+    "환경 구성, R03 보고 재현, CD-01~08 및 KM-T01~10 증거 대조, 미리보기·승인값·인증·결과·SQLite 영향 분석.",
+    "외부 효과는 합성 크몽 fixture에 한정한다. 실제 크몽 로그인·접속·제출은 하지 않는다.",
+    "제품 코드 및 다른 담당자의 정본·브랜치는 수정하지 않는다. 후속 조치는 책임자와 근거만 제안한다.",
+    "R03의 보고 결과와 R01 독립 실행 결과, 위임 범위의 판단과 제품 L3/CD-08 판정을 구분한다."
+  ],
+  "outputs": [
+    "docs/artifacts/tasks/TASK-065.json의 실제 결과·검증·불확실성·결정 요청",
+    "R01 재현 환경·명령·실행 결과의 근거 위치"
+  ],
+  "acceptance": [
+    "요청된 기준 SHA와 ancestry 및 통합 브랜치가 구분되고, 실행 후보가 정확히 고정되어 있다.",
+    "가능한 PostgreSQL, Adapter, Remote Runtime, E2E 정상 및 추가 시나리오 시험을 실행하고 미실행 이유를 기록한다.",
+    "KM-T01~10 및 CD-01~08을 R03 보고, R01 재현, 직접 ACK 상태별로 판정한다.",
+    "발견 결함·기존 이슈·환경 차이와 owner/영향/후속 행동을 구분한다.",
+    "R01 독립 근거만으로 L3/CD-08 판정을 내리고 미충족이면 차단 이유를 명시한다."
+  ],
+  "verification": [
+    "후보 커밋, 기준 브랜치, 제품 코드 및 테스트 차이를 git로 고정 확인",
+    "기존 pin/lock/프로필에 맞는 Python 3.12, PostgreSQL 14 계열, psycopg 3.2.10, Playwright Chromium 실행환경 확인",
+    "TASK 입력의 기존 명령을 후보 worktree에서 실행하고 실제 출력·exit code를 저장",
+    "실행 전후 Git 상태 및 합성 플랫폼 제출·readback 횟수 관찰",
+    "DB/UI preview/승인/합성 외부 입력/독립 readback의 전체 승인 필드 정합성을 점검"
+  ],
+  "references": [
+    {
+      "path": "docs/human/responses/HRESP-20261204-01_r03-temporary-kmong-integration.md"
+    },
+    {
+      "path": "product/lesson-registration/tests/modules/app/KM-T-EVIDENCE.md"
+    },
+    {
+      "path": "product/lesson-registration/evidence/PLAN.md"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/9ee8d8945ca8fb2c1275ea3ee88798d899ba673c/docs/artifacts/tasks/TASK-065.json",
+      "label": "R01 로컬 Codex 원본 결과"
+    },
+    {
+      "path": "docs/human/responses/HRESP-20261204-03_kmong-independent-verification-and-review-values.md",
+      "label": "독립 재현 정산 및 공통 검증 기준 명확화"
+    },
+    {
+      "path": "docs/artifacts/tasks/TASK-058.json",
+      "label": "상위 통합 책임 TASK-058"
+    }
+  ],
+  "result": {
+    "summary": "R03 후보 증거 커밋 17f64a4d6db4c8deda934b1bfd2c008c1faecc67에서 R01 로컬 MOCK 독립 재현 완료(보고 기록). 제품 L3/CD-08은 미충족으로 보류. TASK-058의 완료된 하위 검증 증거이며 새 활성 작업이나 제품 승인 아님.",
+    "baseline": {
+      "candidate_evidence_commit": "17f64a4d6db4c8deda934b1bfd2c008c1faecc67",
+      "candidate_code_commit": "bac27477b0df476b820fd8ef3ed3d5f1cd9740a3",
+      "r01_integration_baseline": "0b81d5c5b86198d7910f6c287f50360eb708c5ae",
+      "candidate_worktree": "C:/FIN/chaja-you-kmong-r03",
+      "product_code_changes": 0
+    },
+    "verification": [
+      {
+        "criterion": "Fixed candidate and no tracked product/test edits",
+        "verdict": "pass",
+        "evidence_ids": [
+          "candidate"
+        ]
+      },
+      {
+        "criterion": "R05 Kmong Runtime 63/63 and Remote Runtime 37/37",
+        "verdict": "pass",
+        "evidence_ids": [
+          "km-tests"
+        ]
+      },
+      {
+        "criterion": "PostgreSQL modules 20/20, 381/381",
+        "verdict": "pass",
+        "evidence_ids": [
+          "pg-tests"
+        ]
+      },
+      {
+        "criterion": "Synthetic first-registration E2E, 16 steps",
+        "verdict": "pass",
+        "evidence_ids": [
+          "e2e-tests"
+        ]
+      },
+      {
+        "criterion": "KM-T scenario matrix",
+        "verdict": "inconclusive",
+        "evidence_ids": [
+          "scenario-tests"
+        ]
+      },
+      {
+        "criterion": "L3/CD-08 gate",
+        "verdict": "fail",
+        "evidence_ids": [
+          "order",
+          "r03-delegation",
+          "r05-research",
+          "review-ui"
+        ]
+      },
+      {
+        "criterion": "SQLite concurrency response equivalence",
+        "verdict": "fail",
+        "evidence_ids": [
+          "sqlite-test"
+        ]
+      }
+    ],
+    "execution_log": [
+      {
+        "scope": "R05 Kmong Runtime",
+        "command": "uv run --locked --python 3.12 --group app --group remote --group verification python dev.py test r05-kmong",
+        "result": "PASS 63/63"
+      },
+      {
+        "scope": "R05 Remote Runtime",
+        "command": "uv run --locked --python 3.12 --group app --group remote --group verification python dev.py test r05-remote",
+        "result": "PASS 37/37"
+      },
+      {
+        "scope": "PostgreSQL modules",
+        "command": "PG_BIN=<PostgreSQL 14.25 bin> uv run --locked --python 3.12 --group app --with jsonschema python tests/modules/app/postgres/run_all.py",
+        "result": "PASS 20/20 modules, 381/381 tests. First invocation had 9 setup errors because a pinned historical Git object was absent from the shallow checkout; after fetching the exact pinned object, all 9 modules passed on retry."
+      },
+      {
+        "scope": "Mock E2E",
+        "command": "uv run --locked --python 3.12 --group app --group remote --group verification --with jsonschema python tests/modules/app/e2e_kmong_first_registration.py",
+        "result": "PASS 16 steps; synthetic local fixture only; one submit and independent receipt readback; no real platform access."
+      },
+      {
+        "scope": "KM-T01~10 scenarios",
+        "command": "python tests/modules/app/e2e_kmong_scenarios.py",
+        "result": "PASS 12, GAP 1, FAIL 0. T02b title containing colon reaches mock login and is rejected at execution (no submit); T09 restart loses in-memory login session and safely reports NOT_REACHED with no submit. Remaining tested safety/recovery cases passed."
+      },
+      {
+        "scope": "Approved value versus independent readback",
+        "result": "Synthetic receipt matched all prepared non-image fields after ignoring optional null region, and all image digests matched. Before approval, however, API review.values was empty and UI labeled its input summary EXPECTED; approval was still accepted. Therefore preapproval preview/value agreement is not demonstrated."
+      },
+      {
+        "scope": "SQLite simultaneous confirmation regression",
+        "result": "Independent reproduction of the existing two-thread unit scenario: 328/600 runs had different caller responses (reserved vs committed), 0 exceptions; every mismatch still produced one revision and one command. This is the legacy SQLite path, not the candidate PostgreSQL path."
+      },
+      {
+        "scope": "Repository state",
+        "result": "Candidate worktree remained on the exact evidence commit; no tracked product/test code changes."
+      }
+    ],
+    "evidence": [
+      {
+        "id": "candidate",
+        "path": "product/lesson-registration/evidence/PLAN.md",
+        "claim": "Candidate test/runtime pin and required integration contract."
+      },
+      {
+        "id": "km-tests",
+        "claim": "R05 Kmong and Remote Runtime test entry point and configured test groups.",
+        "url": "https://github.com/ik-e/chaja-you/blob/17f64a4d6db4c8deda934b1bfd2c008c1faecc67/product/lesson-registration/dev.py"
+      },
+      {
+        "id": "pg-tests",
+        "claim": "Executed PostgreSQL module suite entry point.",
+        "url": "https://github.com/ik-e/chaja-you/blob/17f64a4d6db4c8deda934b1bfd2c008c1faecc67/product/lesson-registration/tests/modules/app/postgres/run_all.py"
+      },
+      {
+        "id": "e2e-tests",
+        "url": "https://github.com/ik-e/chaja-you/blob/17f64a4d6db4c8deda934b1bfd2c008c1faecc67/product/lesson-registration/tests/modules/app/e2e_kmong_first_registration.py",
+        "claim": "Synthetic first-registration E2E at the immutable candidate evidence commit."
+      },
+      {
+        "id": "scenario-tests",
+        "url": "https://github.com/ik-e/chaja-you/blob/17f64a4d6db4c8deda934b1bfd2c008c1faecc67/product/lesson-registration/tests/modules/app/e2e_kmong_scenarios.py",
+        "claim": "KM-T01~10 scenario definitions and assertions at the immutable candidate evidence commit."
+      },
+      {
+        "id": "order",
+        "path": "docs/human/responses/HRESP-20261203-03_kmong-first-registration-work-order.md",
+        "claim": "L1~L4, CD-01~08, mock-only and external-execution boundary."
+      },
+      {
+        "id": "r03-delegation",
+        "path": "docs/human/responses/HRESP-20261204-01_r03-temporary-kmong-integration.md",
+        "claim": "R03 temporary integration scope and direct owner ACK boundaries."
+      },
+      {
+        "id": "r05-research",
+        "path": "docs/human/responses/HRESP-20261204-02_r05-platform-transition-research.md",
+        "claim": "R03/R05 role separation and R05 research scope."
+      },
+      {
+        "id": "review-ui",
+        "claim": "UI preview displays input values when server review.values is empty.",
+        "url": "https://github.com/ik-e/chaja-you/blob/17f64a4d6db4c8deda934b1bfd2c008c1faecc67/product/lesson-registration/web/js/review.js"
+      },
+      {
+        "id": "sqlite-test",
+        "claim": "Existing SQLite concurrent confirmation test, independently stress reproduced.",
+        "url": "https://github.com/ik-e/chaja-you/blob/17f64a4d6db4c8deda934b1bfd2c008c1faecc67/product/lesson-registration/tests/modules/app/test_l2_lesson_confirm.py"
+      },
+      {
+        "id": "r05-pr",
+        "url": "https://github.com/ik-e/chaja-you/pull/91",
+        "claim": "Open PR #91 is R05 TASK-063 transition research, not an R02 title-validation code supplement."
+      },
+      {
+        "id": "local-original",
+        "url": "https://github.com/ik-e/chaja-you/blob/9ee8d8945ca8fb2c1275ea3ee88798d899ba673c/docs/artifacts/tasks/TASK-065.json",
+        "claim": "변경 전 R01 로컬 Codex 실행 결과·판정 원본(원로그 아님)."
+      },
+      {
+        "id": "settlement",
+        "path": "docs/human/responses/HRESP-20261204-03_kmong-independent-verification-and-review-values.md",
+        "claim": "R01 정산 및 기존 완료 기준 명확화."
+      }
+    ],
+    "criteria": {
+      "CD-01": "PASS in mock candidate only",
+      "CD-02": "PARTIAL: 실행된 mock 형식·의미 시험은 통과, T02b 규격 불일치와 ReviewView의 실제 승인값 전체 표현·출처·형식 검증 미충족.",
+      "CD-03": "PASS in exercised mock scenarios",
+      "CD-04": "BLOCKED: direct ACKs for R02 IF-03/07 and R04 IF-01/06 are not established for this exact combination; the reported R02 pricing ACK is narrow and does not cover the full interface set",
+      "CD-05": "PARTIAL: 실행된 PG/권한/멱등/복구 및 합성 관측 시험 통과, 승인 전 확인 정보 완전성 및 예외 문자열의 민감정보 비기록 경계 추가 검증 필요.",
+      "CD-06": "PARTIAL: 합성 접수/결과·회복 경로 통과, 승인 전 실제 제출 정보 확인 및 계약 기반 사유 표시 추가 검증.",
+      "CD-07": "PASS for tested scope; no real platform execution",
+      "CD-08": "BLOCKED: KM-T02b GAP, 승인 전 review.values 빈 배열/입력 요약으로 승인 가능(KM-T05 전체 범위 미증명), 영향 IF 직접 ACK 누락. 실제 플랫폼 권한 및 L4는 별도이며 MOCK L3의 차단 조건이 아니다.",
+      "KM-T01": "PASS, 16-step end-to-end",
+      "KM-T02": "GAP: colon title mock rejects at execution; conflicting R05 research says current official title guidance permits colon, so this is a mock/profile discrepancy, not evidence of real Kmong rejection",
+      "KM-T03": "PASS in exercised mock scenarios",
+      "KM-T04": "PASS for tested synthetic login/no-login and revoked-session blocking; real platform login not performed; remaining expiry/cleanup evidence per applicable test.",
+      "KM-T05": "BLOCKED for full criterion: frozen prepared values vs synthetic receipt and image digests matched in tested case, but approval-time full user-visible review values were not verified (empty review.values).",
+      "KM-T06": "PASS, external synthetic rejection stored as FAILED with reason and no retry",
+      "KM-T07": "PASS for confirmed/lost-response/failed-readback/tamper/unavailable-readback cases; one submit maximum maintained",
+      "KM-T08": "PASS for idempotent replay and semantic conflict",
+      "KM-T09": "PASS safe restart behavior; continuing post-restart execution is NOT_REACHED",
+      "KM-T10": "PASS for tested schema/owner/origin/no-secret conditions; exception message content, full grant/log coverage and affected boundary regression require additional evidence."
+    },
+    "decision": "R01 독립 재현 단계 완료, L3/CD-08 보류. T02b 및 미리보기/승인/실행 의미 정합성 보완, 관련 IF 직접 합의, 보안·결과 표시 영향 시험 및 후속 동일 조합 독립 판정 필요. 기존 공통 계약에 표현 가능한 값 우선, 표현 불가 항목만 최소 구조화 보완 협의. 별도 실제 플랫폼 권한은 L4 게이트. 원본 로컬 검증 보고와 실행 수치는 그대로 보존.",
+    "claims": [
+      {
+        "id": "candidate-reproduced",
+        "text": "지정된 증거 커밋을 mock 경계 안에서 독립 재현했다.",
+        "status": "supported",
+        "evidence_ids": [
+          "candidate",
+          "km-tests",
+          "pg-tests",
+          "e2e-tests",
+          "scenario-tests"
+        ]
+      },
+      {
+        "id": "l3-blocked",
+        "text": "현재 근거로 CD-08/L3는 충족되지 않는다.",
+        "status": "blocked",
+        "evidence_ids": [
+          "order",
+          "r03-delegation",
+          "r05-research",
+          "review-ui"
+        ]
+      },
+      {
+        "id": "sqlite-race",
+        "text": "기존 SQLite 동시 확인 시험의 응답 동일성 assertion은 재현 시 간헐적으로 깨진다.",
+        "status": "supported",
+        "evidence_ids": [
+          "sqlite-test"
+        ]
+      }
+    ],
+    "decision_requests": [
+      "R02/R03/R04: 기존 계약 매핑 및 표현 불가 항목/타입·출처·승인 basis의 최소 변경안, 관련 IF 직접 ACK 및 대표 시험 근거 제안/확인.",
+      "R02/R03/R05: 제목 콜론 실제 근거와 MOCK fixture 적용 범위 대조, 확인되지 않은 실제 규칙 확정 금지. 합의된 mock 규칙으로 T02b 재시험.",
+      "R03/R04: 승인 전 전체 검토 정보, 결과 reason_code, 예외 로그·접속권 보호 및 후속 후보 인계/재시험. 공통 의미 변경 또는 미해결 충돌만 R01."
+    ],
+    "uncertainties": [
+      "R05 공식 가이드 조사 기록은 제목 허용 특수문자에 ':'를 포함한다고 하지만, 이번 브라우징으로 직접 확인한 2026-01-19 공지 페이지는 등록 화면 개편만 설명하며 제목 문자 규칙을 명시하지 않았다. R05 기록이 가리킨 과거 안내 페이지의 현재 효력과 해당 카테고리 적용은 별도 확정 필요.",
+      "PR #91 is R05 TASK-063 transition research, not an R02 title-validation code supplement. Real Kmong behavior, login, submission, acceptance, and external authorization were not tested.",
+      "PowerShell console rendered some Korean test output with encoding artifacts; exit codes and English assertion summaries were intact.",
+      "이 기록의 실행 수치·환경·결과는 R01 로컬 Codex 보고에 따른다. 원본 실행 stdout/stderr·exit code 파일의 GitHub 보존은 확인되지 않음. 원본 보고 커밋과 후속 CI로 교차 확인할 수 있으며 원로그 확보 시 민감정보 제거 후 연결.",
+      "SQLite 328/600 응답 불일치는 기존 시험의 reserved/committed 반환 비교; 개정·명령 1건은 유지. 이전 R03 반복 결과(7/600)와 빈도 차이는 환경/경합 차이 가능, 재현률의 일반화 금지."
+    ]
+  },
+  "traceability": {
+    "intent_refs": [
+      "docs/human/INTENT.md",
+      "docs/human/phase-intents/PHASE-20261130-01.md",
+      "docs/human/responses/HRESP-20261204-01_r03-temporary-kmong-integration.md",
+      "docs/human/responses/HRESP-20261204-03_kmong-independent-verification-and-review-values.md"
+    ],
+    "design_refs": [],
+    "requirement_refs": [],
+    "evaluation_refs": [],
+    "product_spec_ref": "docs/human/responses/HRESP-20261203-03_kmong-first-registration-work-order.md",
+    "product_requirement_refs": [
+      "CD-01",
+      "CD-02",
+      "CD-03",
+      "CD-04",
+      "CD-05",
+      "CD-06",
+      "CD-07",
+      "CD-08",
+      "KM-T01",
+      "KM-T02",
+      "KM-T03",
+      "KM-T04",
+      "KM-T05",
+      "KM-T06",
+      "KM-T07",
+      "KM-T08",
+      "KM-T09",
+      "KM-T10"
+    ]
+  },
+  "validation_plan": {
+    "question": "동일한 고정 후보 조합이 현재 mock 통합 경로에서 재현되며 직접 합의와 안전 조건을 포함한 CD-08을 충족하는가?",
+    "observables": [
+      "exact commit and tree identity",
+      "runtime/package versions and dependency lock",
+      "test names, counts, process exit codes and logs",
+      "synthetic submission/readback counts and stored result states",
+      "preview values versus approved, executed and independently observed values for all fields and attachments",
+      "direct IF ACKs and unresolved owner-specific gaps"
+    ],
+    "success_condition": "가능한 필수 시험이 동일 후보에서 실제 실행되고, 모든 KM-T01~10 및 CD-01~08에 대해 독립 근거·수준·미확인 범위를 판정한다. CD-08은 모든 조건이 충족된 경우에만 pass.",
+    "unknown_condition": "환경 제약·직접 ACK 누락·preview/실행값 증거 부족 또는 fixture 범위 한계가 있으면 해당 기준을 blocked/not_run/inconclusive로 남기고 L3를 보류한다."
+  },
+  "phase_intent_ref": "docs/human/phase-intents/PHASE-20261130-01.md",
+  "intent_ref": "docs/human/responses/HRESP-20261204-01_r03-temporary-kmong-integration.md",
+  "registration_authority_ref": "docs/human/responses/HRESP-20261204-03_kmong-independent-verification-and-review-values.md",
+  "assignment_mode": "self_directed",
+  "assignment_status": "R01 TASK-058의 완료된 독립 검증 하위 증거로 정산. TASK-065 신규 활성화 및 추가 배정 없음; R03 원본/책임 유지.",
+  "workspace_path": "product/lesson-registration/evidence/",
+  "owned_paths": [
+    "docs/artifacts/tasks/TASK-065.json"
+  ],
+  "supporting_task_refs": [
+    "TASK-058",
+    "TASK-061"
+  ],
+  "baseline_commit": "17f64a4d6db4c8deda934b1bfd2c008c1faecc67"
+}

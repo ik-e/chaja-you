@@ -1,9 +1,15 @@
 # AGENTS.md
 
-## 프로젝트 맥락
+## 작업 진입 경로
+
+- **일반 작업**(기획·설계·구현·현행 기준 검증): 아래 프로젝트 맥락과 TASK별 WORK-CONTEXT를 사용한다.
+- **독립 검증**(검증 대상·기준만으로 판단): 요청이 명시된 경우 아래 일반 컨텍스트를 추가 로딩하기 전에 [독립 검증 안내](docs/development/INDEPENDENT-VERIFICATION.md)로 준비 경로를 분기한다. 이 AGENTS 및 프로젝트 맥락을 읽은 세션은 준비·수집 역할을 우선한다. 검증자에게 대상과 기준만 기본 판단 입력으로 제공하고 대상의 논리적 경계 내에서 자율 탐색하도록 한다. 새 세션·자료 분리·로컬 Hook·샌드박스 등 기술적 통제는 권장하되 필수 실행 조건으로 강제하지 않는다. 실제 사용 환경·접근 범위·통제 방식·근거·혼입 및 미확인 사항을 결과와 함께 기록하고 대상 판정과 독립성 확인을 구분한다. 보안·실행 권한은 유지한다. 독립 검증은 새 실행 권한이나 제품 변경을 의미하지 않는다.
+
+## 프로젝트 맥락 (일반 작업)
 
 이 저장소는 공개된 팀 공동 작업 공간입니다. 작업 시작 시 [현행 작업 정보 선택 원장](docs/design/lesson-registration/WORK-CONTEXT.json)을 사용한다. 전체 README·산출물·과거 설계 탐색은 기본 절차가 아니다. 공개 저장소 보안 규칙은 항상 적용한다.
 
+- **12/10 공통 조사 (TASK 미등록 경로):** [현행 Phase 추가 지시](docs/human/phase-intents/PHASE-20261209-01.md#2026-12-10-적용-우선순위--중간발표-및-독립-플랫폼-조사) 및 [사람 지시](docs/human/responses/HRESP-20261210-01_midterm-and-independent-platform-research.md)를 먼저 읽는다. R03/R04/R05의 7개 플랫폼 독립 조사는 해당 공통 범위·근거를 직접 적용하며 기존 시연 TASK를 새 조사 TASK로 해석하지 않는다. 최초 독립 조사에는 다른 owner의 결론이나 기존 설계 후보를 정답으로 주입하지 않는다. 기존 TASK 결과 인계·검토에는 기존 선택 도구를 사용한다. 외부 실행 권한은 확대하지 않는다.
 - **현재 작업 입력 선택:** [INTENT](docs/human/INTENT.md), [CURRENT 상태 원본](docs/artifacts/state/current.json)의 활성 Phase/TASK 및 보류 범위, 실제 대상 [TASK 계약](TASK.md)·정본·intent를 먼저 확인한다. `python tools/work_context.py --task TASK-XXX`로 해당 TASK의 공통/필수 참조와 선택 근거를 구분한다(로컬 도구가 없으면 원장을 직접 읽는다). 필수 참조의 관련 계약·ID만 읽고 선택 근거는 필요한 경우 `--source`로 지정한다. PROJECT/EVAL·다른 TASK·전체 카탈로그·이전 원본은 기본 입력이 아니다. 미등록/불일치 시 현행 상태와 owner/R01에게 경계를 확인한다.
 - **재사용 원본의 부분 접근:** `sections`가 지정된 자료는 `python tools/work_context.py --task TASK-XXX --extract SOURCE`로 적용 항목만 조회한다. `required_when`은 해당 판단 시 필수, 다른 선택 자료는 필요할 때만 조회한다. RB-03의 의미 원장은 변경분이므로 변경되지 않은 정확 원래 ID도 확인한다. 명시 재사용된 독립 자료의 과거 상태·저장 스키마·wire는 자동 적용하지 않는다. 고정 문서의 당시 상태와 실제 현재 상태를 구분하며 전체 원장·참조 링크를 재귀적으로 읽지 않는다.
 - [CURRENT의 현행 작업 참조](CURRENT.md#현행-작업-참조)는 기준의 권위·적용 상태를 확인하는 곳이다. [작업 정보 선택 원장](docs/design/lesson-registration/WORK-CONTEXT.json)이 작업별 기본 열람 범위를 정한다. 기존 TASK inputs/references와 고정 문서의 과거 Phase/TASK 문구는 출처·영향 분석용이며 기본 전수 열람 또는 실행 지시가 아니다. 현재 채택 정책과 충돌하는 과거 요구는 구현하지 않고 적용 범위를 owner/R01에게 확인한다. 참조 지정은 활성화나 승인과 다르다.
@@ -17,6 +23,7 @@
 - 사람용 프로젝션은 [INTENT-OPS-003](docs/human/INTENT.md#intent-ops-003--사람의-주의-집중) 및 [문서 관리 규칙](docs/문서_관리_규칙.md#사람용-프로젝션-관리)을 따릅니다. [사람 작업 공간](docs/human/README.md)에서 목적별 기존 대표 문서를 확인하고, 새로운 중복 요약 대신 기존 문서를 갱신합니다. 필요한 배경·판단·한계를 한 문서에서 이해할 수 있게 하고 상세 계약·검증·과거 자료는 선택 참조로 연결합니다. 공식 제출물과 사람/owner 원본은 보존합니다.
 - 사람이 보는 [검토 화면](docs/review/README.md)과 [필수 제출물](docs/submissions/README.md)은 원본에서 생성합니다. 원본 수정 후 `uv run --no-project python tools/project_docs.py`를 실행하고 `--check`로 최신 여부를 확인합니다.
 - 피드백·리뷰·반증의 처리는 [INTENT-GOV-002](docs/human/INTENT.md#intent-gov-002--근거-기반-피드백-판단-및-선택적-반영)를 따른다. 원래 의견/의도·대상 revision·권위/조건과 제안 수단을 구분하여 현행 목표·정책·계약·실제 근거로 의미 단위별 수용/부분 수용/대체/기존 충족/보류/거부/대상 소멸을 판단하고 기존 원장에 근거·채택/제외 내용·재검토 조건을 연결한다. 공식 필수 요구나 권한 경계를 임의로 면제하지 않는다. 과거 수단·일정·대상은 무조건 재적용하지 않으며, 기존 기준이 반박되면 권한자에게 재검토를 요청한다. 단순 담당 범위는 자율 처리하고 공유 IF는 직접 협의, 중요한 범위·정책·완료 조건·공식 요구 충돌은 R01/권한자에게 반환한다. 의견 수신·판단·실제 반영·시험·제출은 별도 상태이다. 새로운 의무나 실행 승인으로 자동 승격하지 않는다.
+- 실험·도전 판단은 [INTENT-DEV-003](docs/human/INTENT.md#intent-dev-003--실험도전발전과-관리-가능한-위험의-수용) 및 [현행 적용](docs/human/responses/HRESP-20261204-05_experiment-oriented-judgment.md)을 따른다. 불확실성·명시 제한·기술 미확인·실행 미승인을 구별하고 기대 편익·비행동 비용·위험 및 통제 가능성을 고려하여 독립 실험/대안을 우선 탐색한다. 외부 플랫폼 접근/자동화/실험·권한·사업 가능성을 판단할 때만 `python tools/work_context.py --task TASK-XXX --source external_environment_signals`로 시점 근거를 선택 조회하고 플랫폼별 근거와 대조한다. 공식 허용 부재를 일률 금지로 해석하지 않되 허용으로 추정하지 않으며, 실제 실행은 CURRENT/Phase의 별도 승인 범위 및 명시 제한·법적 의무를 준수한다. 이미 허용된 독립 작업은 추가 승인 없이 진행한다.
 - 중요한 결정은 [ADR](docs/adr/README.md)에 근거·결정권자·사람 권위 입력 경로와 재검토 조건을 남깁니다. AI의 제안과 권한 있는 담당자의 결정을 구분합니다.
 - `docs/human/responses/`에 새 응답이 있으면 대상 ID를 확인해 관련 ADR·state·spec·task에 반영하고 응답 경로를 근거로 남깁니다. 응답 원문은 적용 후에도 삭제하거나 의미를 바꾸지 않습니다.
 - 이전 TASK 정산 전에는 `CURRENT.active_task_ids`와 `legacy_task_closeout_ref`를 확인한다. 과거 TASK의 `할 일/진행 중/막힘`을 신규 실행 지시로 취급하지 않는다. 과거 판단의 근거는 [정산 원장](docs/artifacts/state/legacy_task_closeout_20261118.json)과 [불변 manifest](docs/archive/2026-11-18-task-closeout/manifest.json)의 source commit/blob SHA로 조회하며, 새 증거가 나오면 당시 스냅샷을 수정하지 않는다.
