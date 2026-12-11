@@ -1,0 +1,186 @@
+[
+  {
+    "case": "S01",
+    "subject": "SAVE_MATERIAL M02 INVALID accepts a NOT_REACHED END payload without a URL but demands a URL in its START",
+    "actual": {
+      "exit": "RECORD_END",
+      "start_without_url": false,
+      "start_null_url": false,
+      "end_without_url": true
+    },
+    "expected": {
+      "exit": "RECORD_END",
+      "start_without_url": false,
+      "start_null_url": false,
+      "end_without_url": true
+    }
+  },
+  {
+    "case": "S02",
+    "subject": "READ_EXTERNAL X02 RULE_UNKNOWN attempts a persisted END while the missing rule is mandatory in its START",
+    "actual": {
+      "exit": "RECORD_END",
+      "start_without_rule": false,
+      "start_null_rule": false,
+      "start_with_rule": true
+    },
+    "expected": {
+      "exit": "RECORD_END",
+      "start_without_rule": false,
+      "start_null_rule": false,
+      "start_with_rule": true
+    }
+  },
+  {
+    "case": "S03",
+    "subject": "Second dispatch already has its only START/END; graph DUPLICATE still chooses a new RECORD_END",
+    "actual": {
+      "duplicate_exit": "RECORD_END",
+      "one_start_in_guard": true,
+      "end_ref_exact": [
+        "EXECUTE_EXTERNAL@1.START"
+      ],
+      "one_end_per_start": true
+    },
+    "expected": {
+      "duplicate_exit": "RECORD_END",
+      "one_start_in_guard": true,
+      "end_ref_exact": [
+        "EXECUTE_EXTERNAL@1.START"
+      ],
+      "one_end_per_start": true
+    }
+  },
+  {
+    "case": "S04",
+    "subject": "A 257-character source target is valid in an operation but invalid when written as the same target in APPLIED",
+    "actual": {
+      "read_target_257": true,
+      "applied_target_257": false,
+      "applied_target_256": true
+    },
+    "expected": {
+      "read_target_257": true,
+      "applied_target_257": false,
+      "applied_target_256": true
+    }
+  },
+  {
+    "case": "S05",
+    "subject": "Catalog column allows 129 chars, the common operation PlatformId type does not",
+    "actual": {
+      "ddl_catalog_id_length": 129,
+      "op_accepts_129": false,
+      "op_accepts_128": true
+    },
+    "expected": {
+      "ddl_catalog_id_length": 129,
+      "op_accepts_129": false,
+      "op_accepts_128": true
+    }
+  },
+  {
+    "case": "S06",
+    "subject": "A caller without a returned record handle cannot distinguish the two Q14 request bodies from retained typed data alone",
+    "actual": {
+      "stored_request_1": {
+        "lesson_id": "a0000000-0000-4000-8000-000000000001"
+      },
+      "stored_request_2": {
+        "lesson_id": "a0000000-0000-4000-8000-000000000001"
+      },
+      "both_valid": true,
+      "declared_read_route": "READ",
+      "stored_keys": [
+        "lesson_id",
+        "stage_end_ids"
+      ],
+      "record_lookup_has_wire_contract_in_target": false
+    },
+    "expected": {
+      "stored_request_1": {
+        "lesson_id": "a0000000-0000-4000-8000-000000000001"
+      },
+      "stored_request_2": {
+        "lesson_id": "a0000000-0000-4000-8000-000000000001"
+      },
+      "both_valid": true,
+      "declared_read_route": "READ",
+      "stored_keys": [
+        "lesson_id",
+        "stage_end_ids"
+      ],
+      "record_lookup_has_wire_contract_in_target": false
+    }
+  },
+  {
+    "case": "S07",
+    "subject": "Branch errors are absent from aggregate catalog; only CREATE_ACCOUNT defines these in graph diagnostic rules",
+    "actual": {
+      "distinct_missing": [
+        "CONSENT_REQUIRED",
+        "REAUTH_REQUIRED",
+        "RESTORE_CONFLICT",
+        "SETTING_CONFLICT",
+        "TERMS_VERSION_MISMATCH"
+      ],
+      "missing_branches": 9,
+      "with_local_diagnostic_rules": [
+        "CONSENT_REQUIRED",
+        "TERMS_VERSION_MISMATCH"
+      ]
+    },
+    "expected": {
+      "distinct_missing": [
+        "CONSENT_REQUIRED",
+        "REAUTH_REQUIRED",
+        "RESTORE_CONFLICT",
+        "SETTING_CONFLICT",
+        "TERMS_VERSION_MISMATCH"
+      ],
+      "missing_branches": 9,
+      "with_local_diagnostic_rules": [
+        "CONSENT_REQUIRED",
+        "TERMS_VERSION_MISMATCH"
+      ]
+    }
+  },
+  {
+    "case": "S08",
+    "subject": "Two values for the same field/binding/time are still valid under the JSON envelope",
+    "actual": {
+      "envelope_valid": true,
+      "logical_fields": 1,
+      "items": 2
+    },
+    "expected": {
+      "envelope_valid": true,
+      "logical_fields": 1,
+      "items": 2
+    }
+  },
+  {
+    "case": "S09",
+    "subject": "The deliberately impossible date accepted by the V02 regex is rejected by format assertion",
+    "actual": {
+      "format_checked": false,
+      "shape_only": true
+    },
+    "expected": {
+      "format_checked": false,
+      "shape_only": true
+    }
+  },
+  {
+    "case": "S10",
+    "subject": "V02 physical settings default already equals the V03 default despite a stale textual note",
+    "actual": {
+      "matches": true,
+      "outdated_note": true
+    },
+    "expected": {
+      "matches": true,
+      "outdated_note": true
+    }
+  }
+]

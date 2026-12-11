@@ -1,0 +1,207 @@
+{
+  "version": "14.25",
+  "tables": {
+    "lessons": 9,
+    "accounts": 6,
+    "operations": 5,
+    "platforms": 7,
+    "operation_records": 6
+  },
+  "scenarios": [
+    {
+      "case": "SQL01",
+      "expect": "fresh schema 5 tables / 33 columns",
+      "result": {
+        "lessons": 9,
+        "accounts": 6,
+        "operations": 5,
+        "platforms": 7,
+        "operation_records": 6
+      },
+      "match": true
+    },
+    {
+      "case": "SQL02",
+      "expect": "accepted",
+      "description": "Same-owner exact START yields one END",
+      "layer": "V02 constraint",
+      "match": true,
+      "actual": "accepted",
+      "value": 3
+    },
+    {
+      "case": "SQL03",
+      "expect": "23505",
+      "description": "Second END for same START",
+      "layer": "V02 constraint",
+      "match": true,
+      "actual": "23505",
+      "primary": "duplicate key value violates unique constraint \"uq_operation_records_end_start\""
+    },
+    {
+      "case": "SQL04",
+      "expect": "P0001",
+      "description": "END claiming a START of another version",
+      "layer": "V02 constraint",
+      "match": true,
+      "actual": "P0001",
+      "primary": "wrong START definition/version"
+    },
+    {
+      "case": "SQL05",
+      "expect": "P0001",
+      "description": "Cross-owner reference",
+      "layer": "V02 constraint",
+      "match": true,
+      "actual": "P0001",
+      "primary": "missing or different-owner reference"
+    },
+    {
+      "case": "SQL06",
+      "expect": "P0001",
+      "description": "Missing reference",
+      "layer": "V02 constraint",
+      "match": true,
+      "actual": "P0001",
+      "primary": "missing or different-owner reference"
+    },
+    {
+      "case": "SQL07",
+      "expect": "23514",
+      "description": "Repeated reference in bigint array",
+      "layer": "V02 constraint",
+      "match": true,
+      "actual": "23514",
+      "primary": "new row for relation \"operation_records\" violates check constraint \"operation_records_record_refs_check\""
+    },
+    {
+      "case": "SQL08",
+      "expect": "23514",
+      "description": "Two-dimensional or non-one-based reference arrays",
+      "layer": "V02 constraint",
+      "match": true,
+      "actual": "23514",
+      "primary": "new row for relation \"operation_records\" violates check constraint \"operation_records_record_refs_check\""
+    },
+    {
+      "case": "SQL09",
+      "expect": "23505",
+      "description": "Duplicate verified subject string",
+      "layer": "V02 constraint",
+      "match": true,
+      "actual": "23505",
+      "primary": "duplicate key value violates unique constraint \"accounts_google_sub_key\""
+    },
+    {
+      "case": "SQL10",
+      "expect": "P0001",
+      "description": "Update an immutable event",
+      "layer": "V02 constraint",
+      "match": true,
+      "actual": "P0001",
+      "primary": "immutable definition or event"
+    },
+    {
+      "case": "SQL11",
+      "expect": "P0001",
+      "description": "Delete an immutable definition",
+      "layer": "V02 constraint",
+      "match": true,
+      "actual": "P0001",
+      "primary": "immutable definition or event"
+    },
+    {
+      "case": "SQL12",
+      "expect": "23514",
+      "description": "Active lesson without a copy",
+      "layer": "V02 constraint",
+      "match": true,
+      "actual": "23514",
+      "primary": "new row for relation \"lessons\" violates check constraint \"lessons_check1\""
+    },
+    {
+      "case": "SQL13",
+      "expect": "accepted",
+      "description": "Active lesson with one draft",
+      "layer": "V02 constraint",
+      "match": true,
+      "actual": "accepted",
+      "value": 1
+    },
+    {
+      "case": "SQL14",
+      "expect": "accepted",
+      "description": "Invalid apply envelope as nonempty array [null] is accepted by shape-only check",
+      "layer": "V02 versus V03 full JSON writer contract",
+      "match": true,
+      "actual": "accepted",
+      "value": 1
+    },
+    {
+      "case": "SQL15",
+      "expect": "accepted",
+      "description": "Impossible settings date passes regex-only database check",
+      "layer": "V02 versus V03 format assertion",
+      "match": true,
+      "actual": "accepted",
+      "value": 1
+    },
+    {
+      "case": "SQL16",
+      "expect": "accepted",
+      "description": "DDL permits replacing a lesson owner via generic update",
+      "layer": "Writer-only ownership contract",
+      "match": true,
+      "actual": "accepted",
+      "value": 1
+    },
+    {
+      "case": "SQL17",
+      "expect": "accepted",
+      "description": "Owner has TRUNCATE privilege and no BEFORE TRUNCATE trigger is declared",
+      "layer": "V02 environment prerequisite; no table is truncated",
+      "match": true,
+      "actual": "accepted",
+      "value": true
+    },
+    {
+      "case": "SQL18",
+      "expect": "accepted",
+      "description": "Invalid request/phase ref accepted for non-END row under baseline trigger",
+      "layer": "Writer-only typed causal role contract",
+      "match": true,
+      "actual": "accepted",
+      "value": 10
+    },
+    {
+      "case": "SQL19",
+      "expect": "accepted",
+      "description": "Same acceptance/item can be inserted again across versions without V03 claim index",
+      "layer": "Explicit V03 delta versus V02",
+      "match": true,
+      "actual": "accepted",
+      "value": 14
+    },
+    {
+      "case": "SQL20",
+      "expect": "session B waits then unique violation",
+      "waited": true,
+      "actual": "23505",
+      "match": true,
+      "layer": "Observed V02 two-session behavior; no V03 worker replay performed"
+    },
+    {
+      "case": "SQL21",
+      "expect": "explicit example allows SELECT/INSERT and no UPDATE/DELETE/TRUNCATE",
+      "result": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "match": true,
+      "layer": "Manual local grant example; V02 ships no runtime role"
+    }
+  ]
+}
