@@ -1,0 +1,1448 @@
+{
+  "id": "R01-OPERATIONS-TASK-END-PROJECTION-V13",
+  "status": "REVIEW_CANDIDATE_NOT_DEPLOYED",
+  "date": "2026-12-11",
+  "scope": "Explain existing TASK/END fields by actual need. No schema or service behavior change. All conditions are review candidates, not unconditional required fields.",
+  "sources": [
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-persistence-projection-v12.json",
+      "commit": "76a75d3f304a69e59c2934e0532658dcc81683e5",
+      "blob": "5a83d07171448d8e3231d522a9e979424af57c02"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-data-contract-v11.json",
+      "commit": "76a75d3f304a69e59c2934e0532658dcc81683e5",
+      "blob": "5c6ce851818e6159e45148e6d3d1f93dcbb26e06"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-review-v09.json",
+      "commit": "76a75d3f304a69e59c2934e0532658dcc81683e5",
+      "blob": "cfba1ab2e7e253b475e37d51fba50d59f58ed844"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-operations-review-v05.json",
+      "commit": "76a75d3f304a69e59c2934e0532658dcc81683e5",
+      "blob": "e5c33bb42d6972c60fce474f7d53cfcbf5b709c3"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json",
+      "commit": "76a75d3f304a69e59c2934e0532658dcc81683e5",
+      "blob": "7b286a1777e3c3eb70c9d080b221e2929b3724dc"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-review-v10-patch.mjs",
+      "commit": "76a75d3f304a69e59c2934e0532658dcc81683e5",
+      "blob": "090e24e1dfcef39db05e0d9e727bb089c9507643"
+    }
+  ],
+  "physical": {
+    "table_count": 4,
+    "total_columns": 33,
+    "version_policy": "accounts/lessons/platforms/operations each independent table-wide positive integer definition version; initial 1; explicit active version on write; no data revision counter; immutable prior definitions packaged with runtime; platform references also retain exact platform id+version history in repository/deployed package. This V08 review revision is not runtime version 8. V09 is a design revision, not runtime operations.version=9.",
+    "operations": [
+      [
+        "id",
+        "BIGINT",
+        "PK identity"
+      ],
+      [
+        "account_id",
+        "BIGINT",
+        "nullable FK accounts.id, restricted system/pre-account exceptions"
+      ],
+      [
+        "version",
+        "INTEGER",
+        "NOT NULL >0"
+      ],
+      [
+        "type",
+        "TEXT",
+        "REQUEST/RESPONSE/TASK/END"
+      ],
+      [
+        "action",
+        "TEXT",
+        "REQUEST/TASK required, RESPONSE/END null"
+      ],
+      [
+        "record_refs",
+        "BIGINT[]",
+        "NOT NULL default []; distinct prior exact references"
+      ],
+      [
+        "data",
+        "JSONB",
+        "NOT NULL object"
+      ],
+      [
+        "created_at",
+        "TIMESTAMPTZ",
+        "NOT NULL record creation time"
+      ]
+    ]
+  },
+  "common": {
+    "TASK": "Actual work start; record only newly selected non-derivable facts. Empty data permitted. Exact cause/evidence refs. No invented TASK before actual start.",
+    "END": "Exact TASK ref first. Actual goal outcome, result facts only when needed, actual errors. Preserve independent effects on failure or uncertainty. Unknown DB commit must be reconciled, no fabricated END.",
+    "errors": "Reuse service-defined actual branch/code mapping. step when code/action does not uniquely identify stage, field for actual field error, item_index for multiple targets if not otherwise known. For multiple resources same code, exact error association must be resolved by service. Do not assume all listed legacy errors apply.",
+    "version": "V09 SUCCESS/FAILED/UNKNOWN candidate, V05 NOT_REACHED distinction must not be silently lost."
+  },
+  "entries": [
+    {
+      "action": "CREATE_ACCOUNT",
+      "status": "CANDIDATE",
+      "goal": "검증된 신규 계정 생성",
+      "success_condition": "이번 작업으로 실제 신규 계정 생성 확인. 기존 동일 계정 생성 경합이면 중복 FAILED; 일반 기존 로그인은 생성 작업 아님.",
+      "source_records": [
+        "CREATE_ACCOUNT@1.START",
+        "CREATE_ACCOUNT@1.END"
+      ],
+      "task_data_when_needed": {},
+      "end_result_when_needed": {
+        "account_id": "새로 생성된 계정 식별; null owner인 선행 기록과 실제 계정을 연결"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:DECIDE_TERMS"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "CREATE_ACCOUNT",
+        "roles": [
+          {
+            "role": "causal_request",
+            "targets": [
+              "REQUEST:DECIDE_TERMS"
+            ],
+            "condition": "Exact approved onboarding; null owner until verified account creation.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "end_refs": {
+        "first": "TASK:CREATE_ACCOUNT",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/CREATE_ACCOUNT/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "UPDATE_SETTINGS",
+      "status": "CANDIDATE",
+      "goal": "요청 설정 적용",
+      "success_condition": "요청한 설정이 실제 현재 상태와 일치",
+      "source_records": [
+        "UPDATE_SETTINGS@1.START",
+        "UPDATE_SETTINGS@1.END"
+      ],
+      "task_data_when_needed": {},
+      "end_result_when_needed": {
+        "changed": "실제 변경/동일값 무변경",
+        "applied_fields": "부분 적용이 서비스에서 허용될 때만; 원자 적용이면 요청에서 도출",
+        "affected_ref_indices": "실제 영향을 받은 이전 권한/업무 집합이 후속 차단·정리에 필요할 때; 정확한 역할 미결",
+        "access_effects": "실제 접근 차단 등 독립 효과, 특히 DB 저장 실패 이전에 발생한 경우"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:UPDATE_SETTINGS"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "UPDATE_SETTINGS",
+        "roles": []
+      },
+      "end_refs": {
+        "first": "TASK:UPDATE_SETTINGS",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": [
+          {
+            "role": "result.affected_ref_indices",
+            "targets": [
+              "END:AUTHENTICATE_EXTERNAL",
+              "END:PRESERVE_AUTH",
+              "RESPONSE:DECIDE_ACCESS",
+              "RESPONSE:DECIDE_RETENTION"
+            ],
+            "condition": "Candidate exact affected grants/resources. Exact resource-role and causality still OPEN.",
+            "status": "ROLE_OPEN"
+          }
+        ]
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/UPDATE_SETTINGS/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "DELETE_ACCOUNT",
+      "status": "CANDIDATE",
+      "goal": "계정 사용 종료 및 논리 삭제",
+      "success_condition": "접근 차단 및 논리 삭제를 확인",
+      "source_records": [
+        "DELETE_ACCOUNT@1.START",
+        "DELETE_ACCOUNT@1.END"
+      ],
+      "task_data_when_needed": {
+        "reauth_ref": "기존 재인증 기록 참조 우선; 별도 증거만 유일할 때 필요"
+      },
+      "end_result_when_needed": {
+        "changed": "신규 논리 삭제/이미 삭제 구분",
+        "retired_at": "실제 삭제 시각이 기록시각과 다르고 필요할 때",
+        "detached_urls": "실제로 분리된 자료의 후속 정리 근거",
+        "affected_ref_indices": "V05 D04/D06 실제 영향 집합·미확정 시도 식별; 역할 미결",
+        "access_blocked": "전체 차단이 SUCCESS로 도출되지 않는 독립 결과만",
+        "access_effects": "자원별 실제 차단/미차단/불명"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:DELETE_ACCOUNT"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "DELETE_ACCOUNT",
+        "roles": [
+          {
+            "role": "reauthentication",
+            "targets": [
+              "RESPONSE:REAUTHENTICATE"
+            ],
+            "condition": "Use causal request ref if sufficient; exact current verification otherwise.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "end_refs": {
+        "first": "TASK:DELETE_ACCOUNT",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": [
+          {
+            "role": "result.affected_ref_indices",
+            "targets": [
+              "END:AUTHENTICATE_EXTERNAL",
+              "END:PRESERVE_AUTH",
+              "RESPONSE:DECIDE_ACCESS",
+              "RESPONSE:DECIDE_RETENTION",
+              "END:SAVE_MATERIAL"
+            ],
+            "condition": "Candidate affected grants/resources; do not invent future task refs. Exact role still OPEN.",
+            "status": "ROLE_OPEN"
+          }
+        ]
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/DELETE_ACCOUNT/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "RESTORE_ACCOUNT",
+      "status": "CANDIDATE",
+      "goal": "조건을 충족한 계정 복원",
+      "success_condition": "계정 활성화 및 파기 중/권한 조건 확인",
+      "source_records": [
+        "RESTORE_ACCOUNT@1.START",
+        "RESTORE_ACCOUNT@1.END"
+      ],
+      "task_data_when_needed": {
+        "reauth_ref": "삭제 이후 재인증 근거 참조 우선"
+      },
+      "end_result_when_needed": {
+        "changed": "신규 복원/무변경 구분",
+        "access_effects": "이전 권한 격리 중 실제 독립 효과 발생 시"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:RESTORE_ACCOUNT"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "RESTORE_ACCOUNT",
+        "roles": [
+          {
+            "role": "reauthentication",
+            "targets": [
+              "RESPONSE:REAUTHENTICATE"
+            ],
+            "condition": "Use causal request ref if sufficient; exact current verification otherwise.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "end_refs": {
+        "first": "TASK:RESTORE_ACCOUNT",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/RESTORE_ACCOUNT/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "SAVE_DRAFT",
+      "status": "CANDIDATE",
+      "goal": "정확한 편집본 저장",
+      "success_condition": "요청값과 저장값 일치 및 필요한 자료 연결",
+      "source_records": [
+        "SAVE_LESSON@1.START",
+        "SAVE_LESSON@1.END"
+      ],
+      "task_data_when_needed": {},
+      "end_result_when_needed": {
+        "changed": "실제 변경/무변경",
+        "attached_urls": "실제 연결 자료가 요청과 선행 기록에서 도출되지 않을 때"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:SAVE_DRAFT"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "SAVE_DRAFT",
+        "roles": [
+          {
+            "role": "staged_material",
+            "targets": [
+              "END:SAVE_MATERIAL"
+            ],
+            "condition": "Only if not resolvable from exact request; exact actual staged object.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "end_refs": {
+        "first": "TASK:SAVE_DRAFT",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/SAVE_DRAFT/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "CONFIRM_LESSON",
+      "status": "CANDIDATE",
+      "goal": "정확한 등록 대상 확정",
+      "success_condition": "등록 대상 저장 및 필요한 자료 연결 확인",
+      "source_records": [
+        "SAVE_LESSON@1.START",
+        "SAVE_LESSON@1.END"
+      ],
+      "task_data_when_needed": {},
+      "end_result_when_needed": {
+        "changed": "실제 확정/무변경",
+        "attached_urls": "실제 연결 자료가 요청과 선행 기록에서 도출되지 않을 때"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:CONFIRM_LESSON"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "CONFIRM_LESSON",
+        "roles": [
+          {
+            "role": "staged_material",
+            "targets": [
+              "END:SAVE_MATERIAL"
+            ],
+            "condition": "Only if not resolvable from exact request; exact actual staged object.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "end_refs": {
+        "first": "TASK:CONFIRM_LESSON",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/CONFIRM_LESSON/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "DELETE_DRAFT",
+      "status": "CANDIDATE",
+      "goal": "활성 편집본 제거 또는 마지막 본 보존과 레슨 논리 종료",
+      "success_condition": "정확한 제거/마지막 본 논리 종료/이미 없음 확인; 마지막 저장본 보존 정책 유지.",
+      "source_records": [
+        "DELETE_LESSON@1.START",
+        "DELETE_LESSON@1.END"
+      ],
+      "task_data_when_needed": {},
+      "end_result_when_needed": {
+        "removal": "DRAFT_REMOVED/LESSON_RETIRED/ALREADY_ABSENT 실제 분기",
+        "detached_urls": "실제 분리된 자료의 후속 처리 근거"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:DELETE_DRAFT"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "DELETE_DRAFT",
+        "roles": []
+      },
+      "end_refs": {
+        "first": "TASK:DELETE_DRAFT",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/DELETE_DRAFT/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "DELETE_LESSON",
+      "status": "CANDIDATE",
+      "goal": "레슨 논리 삭제",
+      "success_condition": "정확 레슨의 논리 삭제 확인",
+      "source_records": [
+        "DELETE_LESSON@1.START",
+        "DELETE_LESSON@1.END"
+      ],
+      "task_data_when_needed": {},
+      "end_result_when_needed": {
+        "changed": "실제 논리 삭제/무변경",
+        "retired_at": "기록 시각과 실제 삭제 시각의 차이가 필요할 때",
+        "detached_urls": "실제 분리된 자료의 후속 정리 근거",
+        "affected_ref_indices": "V05 L12/L14 신규 업무 차단·미확정 시도 영향 집합이 필요할 때; 역할 미결",
+        "access_blocked": "실제 독립 접근 차단 효과가 있는 경우만; 레슨 업무 차단과 외부 인증 전체 차단을 혼동하지 않음"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:DELETE_LESSON"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "DELETE_LESSON",
+        "roles": []
+      },
+      "end_refs": {
+        "first": "TASK:DELETE_LESSON",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": [
+          {
+            "role": "result.affected_ref_indices",
+            "targets": [
+              "END:SAVE_MATERIAL",
+              "END:CREATE_EXTERNAL",
+              "END:UPDATE_EXTERNAL",
+              "END:DELETE_EXTERNAL",
+              "END:SYNC_APPLIED_LESSON"
+            ],
+            "condition": "Candidate affected prior material/relationship records, not future cleanup. Exact role still OPEN.",
+            "status": "ROLE_OPEN"
+          }
+        ]
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/DELETE_LESSON/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "SAVE_MATERIAL",
+      "status": "CANDIDATE",
+      "goal": "자료 저장 및 소속 확인",
+      "success_condition": "예약 URL에서 저장과 소속이 실제 확인",
+      "source_records": [
+        "SAVE_MATERIAL@1.START",
+        "SAVE_MATERIAL@1.END"
+      ],
+      "task_data_when_needed": {
+        "reserved_url": "실제 파일 쓰기 전 불변 대상 위치 확정; 예약 전 실패는 생략"
+      },
+      "end_result_when_needed": {
+        "placement": "성공한 STAGED/ATTACHED 구분",
+        "storage_state": "파일 저장과 레슨 연결이 독립적인 결과일 때",
+        "changed": "연결 변화가 placement에서 도출되지 않는 경우",
+        "observation_ref": "저장 결과의 별도 증거가 필요한 경우"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:SAVE_MATERIAL"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "SAVE_MATERIAL",
+        "roles": []
+      },
+      "end_refs": {
+        "first": "TASK:SAVE_MATERIAL",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/SAVE_MATERIAL/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "REMOVE_MATERIAL",
+      "status": "CANDIDATE",
+      "goal": "자료 연결 제거",
+      "success_condition": "정확 자료의 연결 제거 확인",
+      "source_records": [
+        "REMOVE_MATERIAL@1.START",
+        "REMOVE_MATERIAL@1.END"
+      ],
+      "task_data_when_needed": {},
+      "end_result_when_needed": {
+        "changed": "removal_kind에서 도출되면 생략 후보",
+        "removal_kind": "STAGED/ATTACHED/ALREADY_ABSENT 구분"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:REMOVE_MATERIAL"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "REMOVE_MATERIAL",
+        "roles": []
+      },
+      "end_refs": {
+        "first": "TASK:REMOVE_MATERIAL",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/REMOVE_MATERIAL/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "DISPOSE_MATERIAL",
+      "status": "HOLD",
+      "goal": "자료 원본 파기",
+      "success_condition": "정확 자료 삭제 또는 이미 없음 검증",
+      "source_records": [
+        "DISPOSE_MATERIAL@1.START",
+        "DISPOSE_MATERIAL@1.END"
+      ],
+      "task_data_when_needed": {
+        "lesson_id": "원인 기록/URL에서 소속이 도출되지 않을 때",
+        "url": "원인에 복수 대상이 있어 실제 선택된 파일을 구분해야 할 때"
+      },
+      "end_result_when_needed": {
+        "disposition": "폐기/이미 없음/미폐기/불명",
+        "observation_ref": "실제 폐기 증거"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:DELETE_ACCOUNT",
+          "REQUEST:DELETE_DRAFT",
+          "REQUEST:DELETE_LESSON",
+          "REQUEST:REMOVE_MATERIAL"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "DISPOSE_MATERIAL",
+        "roles": [
+          {
+            "role": "cleanup_basis",
+            "targets": [
+              "END:REMOVE_MATERIAL",
+              "END:DELETE_DRAFT",
+              "END:DELETE_LESSON",
+              "END:DELETE_ACCOUNT",
+              "TASK:SAVE_MATERIAL",
+              "END:SAVE_MATERIAL"
+            ],
+            "condition": "Exact eligible cleanup resource; physical disposal policy remains HOLD.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "end_refs": {
+        "first": "TASK:DISPOSE_MATERIAL",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/DISPOSE_MATERIAL/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "EXTRACT_LESSON",
+      "status": "SURVEY_HOLD_CONTENT",
+      "goal": "근거 있는 레슨 후보 생성",
+      "success_condition": "사용 가능한 근거 있는 후보 도출; 보완 필요사항 명시",
+      "source_records": [
+        "CONVERT_LESSON@1.START",
+        "CONVERT_LESSON@1.END"
+      ],
+      "task_data_when_needed": {
+        "lessons_version": "적용한 레슨 규격이 고정된 선행 근거에서 도출되지 않을 때",
+        "method": "실제 AI/규칙 경로를 평가·복구에 사용하고 다른 결과에서 도출되지 않을 때"
+      },
+      "end_result_when_needed": {
+        "content": "실제 사용 가능한 후보 또는 불변 참조",
+        "grounding": "후보 값과 원천 근거 대응",
+        "issues": "보완 필요 항목 존재 시",
+        "usage": "AI 평가 목적일 때만; method 중복 검토"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:EXTRACT_LESSON"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "EXTRACT_LESSON",
+        "roles": []
+      },
+      "end_refs": {
+        "first": "TASK:EXTRACT_LESSON",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/EXTRACT_LESSON/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "AUTHENTICATE_EXTERNAL",
+      "status": "CANDIDATE",
+      "goal": "외부 인증 유효성과 주체 확인",
+      "success_condition": "실제 인증 주체/현재 접근 유효성 확인",
+      "source_records": [
+        "VERIFY_AUTH@1.START",
+        "VERIFY_AUTH@1.END",
+        "RESTORE_AUTH@1.START",
+        "RESTORE_AUTH@1.END"
+      ],
+      "task_data_when_needed": {
+        "runtime_ref": "실제 격리 실행환경을 식별",
+        "resource_ref": "실제 복원/인증 대상 자원이 있는 경우"
+      },
+      "end_result_when_needed": {
+        "identity": "확인된 실제 외부 계정",
+        "access_ref": "실제 비밀 아닌 접근 참조가 필요한 경우",
+        "valid_until": "실제 유효기간; 선행 기록에서 도출 가능하면 중복 금지",
+        "runtime_effect": "실패에도 환경 할당·차단·폐기가 발생한 경우",
+        "access_effects": "자원별 독립 접근 상태"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:AUTHENTICATE_EXTERNAL"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "AUTHENTICATE_EXTERNAL",
+        "roles": [
+          {
+            "role": "preserved_resource",
+            "targets": [
+              "END:PRESERVE_AUTH"
+            ],
+            "condition": "Only on actual restore; exact resource and current retain grant.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "retain_decision",
+            "targets": [
+              "RESPONSE:DECIDE_RETENTION"
+            ],
+            "condition": "When restore requires current retained authority.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "end_refs": {
+        "first": "TASK:AUTHENTICATE_EXTERNAL",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/AUTHENTICATE_EXTERNAL/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "TERMINATE_AUTHORITY",
+      "status": "CANDIDATE",
+      "goal": "정확 권한 사용 차단",
+      "success_condition": "해당 권한이 사용 불가함 확인",
+      "source_records": [
+        "TERMINATE_AUTHORITY@1.START",
+        "TERMINATE_AUTHORITY@1.END"
+      ],
+      "task_data_when_needed": {
+        "resource_refs": "원인에서 도출되지 않는 실제 대상 권한/자원 집합",
+        "effective_at": "실제 적용 시점이 시작 시 확정되고 필요한 경우; 종료 후에만 확정되면 TASK에 기록하지 않음"
+      },
+      "end_result_when_needed": {
+        "access_blocked": "전체 성공에서 도출되지 않는 독립 차단 사실",
+        "cleanup_ref_indices": "후속 파기에 실제 필요한 기존 자원 근거; 역할 미결",
+        "access_effects": "복수 자원별 차단 결과"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:UPDATE_SETTINGS",
+          "REQUEST:TERMINATE_AUTHORITY",
+          "REQUEST:DECIDE_RETENTION"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "TERMINATE_AUTHORITY",
+        "roles": [
+          {
+            "role": "cause",
+            "targets": [
+              "REQUEST:TERMINATE_AUTHORITY",
+              "REQUEST:DECIDE_RETENTION",
+              "END:UPDATE_SETTINGS",
+              "END:DELETE_ACCOUNT",
+              "END:AUTHENTICATE_EXTERNAL",
+              "RESPONSE:DECIDE_ACCESS",
+              "RESPONSE:DECIDE_RETENTION"
+            ],
+            "condition": "Exact actual user/system cause; expiration links prior authority.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "end_refs": {
+        "first": "TASK:TERMINATE_AUTHORITY",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": [
+          {
+            "role": "result.cleanup_ref_indices",
+            "targets": [
+              "END:AUTHENTICATE_EXTERNAL",
+              "END:PRESERVE_AUTH",
+              "TASK:AUTHENTICATE_EXTERNAL",
+              "TASK:PRESERVE_AUTH"
+            ],
+            "condition": "Candidate existing cleanup resource provenance, not future disposal END. Exact role still OPEN.",
+            "status": "ROLE_OPEN"
+          }
+        ]
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/TERMINATE_AUTHORITY/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "DISPOSE_AUTH",
+      "status": "CANDIDATE",
+      "goal": "인증 자원 실제 파기",
+      "success_condition": "정확 자원의 실제 파기 또는 없음 확인",
+      "source_records": [
+        "DISPOSE_AUTH@1.START",
+        "DISPOSE_AUTH@1.END"
+      ],
+      "task_data_when_needed": {
+        "resource_ref": "정확한 폐기 대상 자원; 원인에서 도출되면 중복 금지"
+      },
+      "end_result_when_needed": {
+        "disposition": "실제 폐기 판정; 자원별 결과와 중복 검토",
+        "observation_ref": "폐기 판정 근거",
+        "resources": "실제 여러 자원의 개별 결과가 다른 경우"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:UPDATE_SETTINGS",
+          "REQUEST:DELETE_ACCOUNT",
+          "REQUEST:TERMINATE_AUTHORITY",
+          "REQUEST:DECIDE_RETENTION"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "DISPOSE_AUTH",
+        "roles": [
+          {
+            "role": "cleanup_basis",
+            "targets": [
+              "END:TERMINATE_AUTHORITY",
+              "END:DELETE_ACCOUNT",
+              "END:UPDATE_SETTINGS",
+              "TASK:PRESERVE_AUTH",
+              "END:PRESERVE_AUTH",
+              "TASK:AUTHENTICATE_EXTERNAL",
+              "END:AUTHENTICATE_EXTERNAL"
+            ],
+            "condition": "Actual cleanup basis for exact resource incarnation.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "end_refs": {
+        "first": "TASK:DISPOSE_AUTH",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/DISPOSE_AUTH/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "CONVERT_PLATFORM_INPUT",
+      "status": "SURVEY_HOLD_EXTERNAL",
+      "goal": "요청한 플랫폼용 검토 가능한 유효 입력값 생성",
+      "success_condition": "필수 입력 및 규격·근거를 모두 확인한 검토 가능한 값 확보. 누락/검증 실패 후보는 FAILED/UNKNOWN; EXTRACT_LESSON과 다름.",
+      "source_records": [
+        "PREPARE@1.START",
+        "PREPARE@1.END"
+      ],
+      "task_data_when_needed": {
+        "goal_index": "다목표 요청에서 실제 목표 선택",
+        "lessons_version": "실제 원천 규격이 참조에서 도출되지 않을 때",
+        "platforms_version": "실제 적용 규격",
+        "source_ref": "가변 원천의 정확한 불변 내용 복원 필요 시"
+      },
+      "end_result_when_needed": {
+        "input": "실제 검토·승인한 입력 또는 불변 참조",
+        "issues": "실제 입력 보완 요구",
+        "usage": "AI 평가 목적만; 승인 단위와 자산·규칙·근거는 상위 계약에서 정합 필요"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:CONVERT_PLATFORM_INPUT"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "CONVERT_PLATFORM_INPUT",
+        "roles": [
+          {
+            "role": "previous_conversion",
+            "targets": [
+              "END:CONVERT_PLATFORM_INPUT"
+            ],
+            "condition": "Only if needed beyond causal request.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "observation",
+            "targets": [
+              "END:READ_EXTERNAL"
+            ],
+            "condition": "Only if actual observed external value is used and not otherwise resolvable.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "end_refs": {
+        "first": "TASK:CONVERT_PLATFORM_INPUT",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/CONVERT_PLATFORM_INPUT/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "READ_EXTERNAL",
+      "status": "SURVEY_HOLD_EXTERNAL",
+      "goal": "실제 외부 정보 확인",
+      "success_condition": "실제 요청한 목록/대상 확인; LIST(빈 목록 가능)/FOUND/ABSENT를 명시. 요청된 조회 목표는 확인 자체.",
+      "source_records": [
+        "READ_EXTERNAL@1.START",
+        "READ_EXTERNAL@1.END"
+      ],
+      "task_data_when_needed": {
+        "platforms_version": "실제 조회 규격",
+        "identity": "실제 조회 외부 계정이 인증 근거에서 도출되지 않을 때",
+        "prior_projection_ref_index": "기존 반영 관계와 조회 근거 연결이 필요한 경우"
+      },
+      "end_result_when_needed": {
+        "query_result": "FOUND/ABSENT/LIST; 빈 목록 정상",
+        "targets": "실제 조회 대상의 후속 활용 필요 시",
+        "facts": "후속 변환·반영에 쓰이는 관측값",
+        "observation_ref": "판정·반영에 필요한 관측 증거"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:IMPORT_INFORMATION",
+          "REQUEST:READ_EXTERNAL"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "READ_EXTERNAL",
+        "roles": [
+          {
+            "role": "access_decision",
+            "targets": [
+              "RESPONSE:DECIDE_ACCESS"
+            ],
+            "condition": "Current granted read scope; exact approved decision.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "identity",
+            "targets": [
+              "END:AUTHENTICATE_EXTERNAL"
+            ],
+            "condition": "Exact verified identity.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "prior_projection_ref_index",
+            "targets": [
+              "END:CREATE_EXTERNAL",
+              "END:UPDATE_EXTERNAL",
+              "END:DELETE_EXTERNAL",
+              "END:SYNC_APPLIED_LESSON"
+            ],
+            "condition": "If current relation used, exact head for same relation; independent binding HOLD.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "end_refs": {
+        "first": "TASK:READ_EXTERNAL",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/READ_EXTERNAL/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "VERIFY_EXTERNAL",
+      "status": "SURVEY_HOLD_EXTERNAL",
+      "goal": "정확 이전 실행 효과 재확인",
+      "success_condition": "이전 효과 발생 또는 미발생을 증거로 확정",
+      "source_records": [
+        "VERIFY_EXTERNAL@1.START",
+        "VERIFY_EXTERNAL@1.END"
+      ],
+      "task_data_when_needed": {
+        "platforms_version": "원래 시도 및 이번 조회 규격이 선행 참조로 도출되지 않을 때"
+      },
+      "end_result_when_needed": {
+        "resolution": "이전 효과 발생/미발생 판정",
+        "target": "새롭게 확인된 대상",
+        "confirmed_facts": "새로 확인한 사실",
+        "observation_ref": "이전 실제 시도와 인과 연결된 관측 증거"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:VERIFY_EXTERNAL"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "VERIFY_EXTERNAL",
+        "roles": [
+          {
+            "role": "original_attempt",
+            "targets": [
+              "TASK:CREATE_EXTERNAL",
+              "TASK:UPDATE_EXTERNAL",
+              "TASK:DELETE_EXTERNAL"
+            ],
+            "condition": "Exact prior attempt; derive through request if possible; system verification must link attempt.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "access_decision",
+            "targets": [
+              "RESPONSE:DECIDE_ACCESS"
+            ],
+            "condition": "Current permitted read-only scope.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "identity",
+            "targets": [
+              "END:AUTHENTICATE_EXTERNAL"
+            ],
+            "condition": "Same verified identity.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "end_refs": {
+        "first": "TASK:VERIFY_EXTERNAL",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/VERIFY_EXTERNAL/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "SYNC_APPLIED_LESSON",
+      "status": "SURVEY_HOLD_EXTERNAL",
+      "goal": "확인된 외부 효과의 반영본 갱신 복구",
+      "success_condition": "정확 이전 관측 사실을 현재 반영본에 원자 반영",
+      "source_records": [
+        "REFLECT_EXTERNAL@1.START",
+        "REFLECT_EXTERNAL@1.END"
+      ],
+      "task_data_when_needed": {
+        "lesson_id": "실제 반영 대상이 원인에서 도출되지 않을 때",
+        "lessons_version": "실제 적용 레슨 규격",
+        "prior_projection_ref_index": "정확한 이전 관계 기준"
+      },
+      "end_result_when_needed": {
+        "changed": "실제 반영/무변경",
+        "reflected_fields": "부분 반영이나 출처·관측 시각 진전이 필요한 경우"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:VERIFY_EXTERNAL",
+          "REQUEST:CREATE_EXTERNAL",
+          "REQUEST:UPDATE_EXTERNAL",
+          "REQUEST:DELETE_EXTERNAL"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "SYNC_APPLIED_LESSON",
+        "roles": [
+          {
+            "role": "observation",
+            "targets": [
+              "END:CREATE_EXTERNAL",
+              "END:UPDATE_EXTERNAL",
+              "END:DELETE_EXTERNAL",
+              "END:READ_EXTERNAL",
+              "END:VERIFY_EXTERNAL"
+            ],
+            "condition": "Exact independently confirmed facts; no external re-execution.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "prior_projection_ref_index",
+            "targets": [
+              "END:CREATE_EXTERNAL",
+              "END:UPDATE_EXTERNAL",
+              "END:DELETE_EXTERNAL",
+              "END:SYNC_APPLIED_LESSON"
+            ],
+            "condition": "Current exact head if existing; first qualified create may lack prior head.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "end_refs": {
+        "first": "TASK:SYNC_APPLIED_LESSON",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/SYNC_APPLIED_LESSON/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "MONITOR_PLATFORM_REFERENCE",
+      "status": "SURVEY_HOLD_REFERENCE",
+      "goal": "현재 레퍼런스와 실제 플랫폼 규격 비교",
+      "success_condition": "동일 비교 범위의 기존 버전과 실제 관측 규격 비교 및 변경 유무 확인. 무변경도 검증된 비교 근거 필수.",
+      "source_records": [],
+      "task_data_when_needed": {
+        "platform_id": "비교할 플랫폼",
+        "platforms_version": "비교 기준 레퍼런스 버전"
+      },
+      "end_result_when_needed": {
+        "changed": "비교 결과 변경 유무",
+        "observation_ref": "불변 관측 또는 정규화 후보 근거",
+        "observed_digest": "불변 관측에서 도출 가능하면 중복 검토",
+        "changed_fields": "검토/알림에 실제 필요하고 후보에서 도출 불가할 때"
+      },
+      "task_refs": {
+        "causal_requests": [],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "MONITOR_PLATFORM_REFERENCE",
+        "roles": []
+      },
+      "end_refs": {
+        "first": "TASK:MONITOR_PLATFORM_REFERENCE",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/MONITOR_PLATFORM_REFERENCE/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "UPDATE_PLATFORM_REFERENCE",
+      "status": "SURVEY_HOLD_REFERENCE",
+      "goal": "검증된 플랫폼 규격을 새 버전으로 적용",
+      "success_condition": "정확히 검증된 레퍼런스와 테이블 버전 원자 반영",
+      "source_records": [],
+      "task_data_when_needed": {
+        "platform_id": "원인 근거에서 플랫폼이 도출되지 않을 때",
+        "platforms_version": "적용 직전 비교 기준",
+        "review_ref": "검토 근거가 기존 기록이면 record_refs 우선; 별도 불변 근거가 필요한 경우"
+      },
+      "end_result_when_needed": {
+        "platforms_version": "실제 적용 완료 버전",
+        "changed": "기준/결과 버전으로 도출 가능하면 중복 검토"
+      },
+      "task_refs": {
+        "causal_requests": [],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "UPDATE_PLATFORM_REFERENCE",
+        "roles": [
+          {
+            "role": "monitor_evidence",
+            "targets": [
+              "END:MONITOR_PLATFORM_REFERENCE"
+            ],
+            "condition": "Exact changed baseline observation if record is authoritative; reviewed candidate ref is separate. Reviewer/apply protocol OPEN.",
+            "status": "CONDITIONAL"
+          }
+        ]
+      },
+      "end_refs": {
+        "first": "TASK:UPDATE_PLATFORM_REFERENCE",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/UPDATE_PLATFORM_REFERENCE/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "PRESERVE_AUTH",
+      "status": "CANDIDATE",
+      "goal": "승인된 정확한 인증 자원 실제 보존",
+      "success_condition": "승인된 위치·보존 기한·정확 자원의 보존 및 참조 적용 확인",
+      "source_records": [
+        "PRESERVE_AUTH@1.START",
+        "PRESERVE_AUTH@1.END"
+      ],
+      "task_data_when_needed": {
+        "resource_ref": "실제 보존 자원",
+        "location": "실제 승인된 보관 위치가 참조에서 도출되지 않을 때"
+      },
+      "end_result_when_needed": {
+        "storage_state": "실물 보존과 참조 적용의 독립 결과",
+        "collection_ref": "실제 재사용/폐기에 필요한 안전한 참조; V05 LOCAL nullable, 가짜 locator 금지",
+        "observation_ref": "실제 보존 근거"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:DECIDE_RETENTION"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "PRESERVE_AUTH",
+        "roles": [
+          {
+            "role": "retention_decision",
+            "targets": [
+              "RESPONSE:DECIDE_RETENTION"
+            ],
+            "condition": "Exact accepted APPROVE; reference through request if sufficient.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "identity",
+            "targets": [
+              "END:AUTHENTICATE_EXTERNAL"
+            ],
+            "condition": "Exact verified resource; no raw auth data.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "end_refs": {
+        "first": "TASK:PRESERVE_AUTH",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/PRESERVE_AUTH/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "CREATE_EXTERNAL",
+      "status": "SURVEY_HOLD_EXTERNAL",
+      "goal": "외부 등록물 생성과 필요한 반영본 갱신",
+      "success_condition": "정확 목표의 실제 외부 효과 및 필요한 내부 반영 완료 확인",
+      "source_records": [
+        "EXECUTE_EXTERNAL@1.START",
+        "EXECUTE_EXTERNAL@1.END",
+        "REFLECT_EXTERNAL@1.START",
+        "REFLECT_EXTERNAL@1.END"
+      ],
+      "task_data_when_needed": {
+        "goal_index": "복수 실행 목표 중 선택",
+        "platforms_version": "실제 승인·실행 규격",
+        "lessons_version": "내부 반영 규격이 참조에서 도출되지 않을 때",
+        "scope_key": "중복 차단 대상 범위; 불변 근거에서 결정적으로 도출 가능하면 별도 저장 검토",
+        "execution_claim": "실제 수행권 확보의 지속 근거가 필요한 경우; 원자 claim 경계 미결",
+        "prior_projection_ref_index": "기존 반영 관계의 정확한 선행 근거"
+      },
+      "end_result_when_needed": {
+        "effect_state": "외부 변화 없음/부분/발생/가능/미시도 등 실제 효과가 전체 outcome에서 도출되지 않을 때",
+        "target": "신규 생성한 외부 등록물의 안정 위치 및 필요한 식별자",
+        "observed_status": "실제 제출·심사·공개 등 결과 상태",
+        "observation_ref": "실제 외부 결과의 관측 근거",
+        "confirmed_facts": "내부 반영 등 후속 업무에 필요한 확인 사실",
+        "local_apply": "외부 효과와 내부 반영 성공/실패/불명의 독립 결과",
+        "existing_state": "중복 차단 당시 기존 상태를 참조에서 정확히 도출 불가할 때"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:CREATE_EXTERNAL",
+          "REQUEST:CHANGE_EXTERNAL"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "CREATE_EXTERNAL",
+        "roles": [
+          {
+            "role": "accepted_execution_request",
+            "targets": [
+              "REQUEST:CREATE_EXTERNAL",
+              "REQUEST:CHANGE_EXTERNAL"
+            ],
+            "condition": "Exact execution request; never approval request. goal_index resolves actual accepted goal.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "admission_response",
+            "targets": [
+              "RESPONSE:CREATE_EXTERNAL",
+              "RESPONSE:CHANGE_EXTERNAL"
+            ],
+            "condition": "Exact durable admission for async accepted work; not proof of delivery.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "access_decision",
+            "targets": [
+              "RESPONSE:DECIDE_ACCESS"
+            ],
+            "condition": "Current granted scope at claim.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "identity",
+            "targets": [
+              "END:AUTHENTICATE_EXTERNAL"
+            ],
+            "condition": "Same verified identity.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "prior_projection_ref_index",
+            "targets": [
+              "END:CREATE_EXTERNAL",
+              "END:UPDATE_EXTERNAL",
+              "END:DELETE_EXTERNAL",
+              "END:SYNC_APPLIED_LESSON"
+            ],
+            "condition": "When existing relation is used, exact current head. Independent binding HOLD.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "end_refs": {
+        "first": "TASK:CREATE_EXTERNAL",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/CREATE_EXTERNAL/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "UPDATE_EXTERNAL",
+      "status": "HOLD",
+      "goal": "외부 등록물 수정과 필요한 반영본 갱신",
+      "success_condition": "정확 목표의 실제 외부 효과 및 필요한 내부 반영 완료 확인",
+      "source_records": [
+        "EXECUTE_EXTERNAL@1.START",
+        "EXECUTE_EXTERNAL@1.END",
+        "REFLECT_EXTERNAL@1.START",
+        "REFLECT_EXTERNAL@1.END"
+      ],
+      "task_data_when_needed": {
+        "goal_index": "복수 실행 목표 중 선택",
+        "platforms_version": "실제 승인·실행 규격",
+        "lessons_version": "내부 반영 규격이 참조에서 도출되지 않을 때",
+        "scope_key": "중복 차단 대상 범위; 불변 근거에서 결정적으로 도출 가능하면 별도 저장 검토",
+        "execution_claim": "실제 수행권 확보의 지속 근거가 필요한 경우; 원자 claim 경계 미결",
+        "prior_projection_ref_index": "기존 반영 관계의 정확한 선행 근거"
+      },
+      "end_result_when_needed": {
+        "effect_state": "외부 변화 없음/부분/발생/가능/미시도 등 실제 효과가 전체 outcome에서 도출되지 않을 때",
+        "target": "원래 요청 대상에서 도출되지 않는 새 식별/확인 정보",
+        "observed_status": "실제 제출·심사·공개 등 결과 상태",
+        "observation_ref": "실제 외부 결과의 관측 근거",
+        "confirmed_facts": "내부 반영 등 후속 업무에 필요한 확인 사실",
+        "local_apply": "외부 효과와 내부 반영 성공/실패/불명의 독립 결과",
+        "existing_state": "중복 차단 당시 기존 상태를 참조에서 정확히 도출 불가할 때"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:UPDATE_EXTERNAL",
+          "REQUEST:CHANGE_EXTERNAL"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "UPDATE_EXTERNAL",
+        "roles": [
+          {
+            "role": "accepted_execution_request",
+            "targets": [
+              "REQUEST:UPDATE_EXTERNAL",
+              "REQUEST:CHANGE_EXTERNAL"
+            ],
+            "condition": "Exact execution request; never approval request. goal_index resolves actual accepted goal.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "admission_response",
+            "targets": [
+              "RESPONSE:UPDATE_EXTERNAL",
+              "RESPONSE:CHANGE_EXTERNAL"
+            ],
+            "condition": "Exact durable admission for async accepted work; not proof of delivery.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "access_decision",
+            "targets": [
+              "RESPONSE:DECIDE_ACCESS"
+            ],
+            "condition": "Current granted scope at claim.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "identity",
+            "targets": [
+              "END:AUTHENTICATE_EXTERNAL"
+            ],
+            "condition": "Same verified identity.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "prior_projection_ref_index",
+            "targets": [
+              "END:CREATE_EXTERNAL",
+              "END:UPDATE_EXTERNAL",
+              "END:DELETE_EXTERNAL",
+              "END:SYNC_APPLIED_LESSON"
+            ],
+            "condition": "When existing relation is used, exact current head. Independent binding HOLD.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "end_refs": {
+        "first": "TASK:UPDATE_EXTERNAL",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/UPDATE_EXTERNAL/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    },
+    {
+      "action": "DELETE_EXTERNAL",
+      "status": "HOLD",
+      "goal": "외부 등록물 삭제와 필요한 반영본 갱신",
+      "success_condition": "정확 목표의 실제 외부 효과 및 필요한 내부 반영 완료 확인",
+      "source_records": [
+        "EXECUTE_EXTERNAL@1.START",
+        "EXECUTE_EXTERNAL@1.END",
+        "REFLECT_EXTERNAL@1.START",
+        "REFLECT_EXTERNAL@1.END"
+      ],
+      "task_data_when_needed": {
+        "goal_index": "복수 실행 목표 중 선택",
+        "platforms_version": "실제 승인·실행 규격",
+        "lessons_version": "내부 반영 규격이 참조에서 도출되지 않을 때",
+        "scope_key": "중복 차단 대상 범위; 불변 근거에서 결정적으로 도출 가능하면 별도 저장 검토",
+        "execution_claim": "실제 수행권 확보의 지속 근거가 필요한 경우; 원자 claim 경계 미결",
+        "prior_projection_ref_index": "기존 반영 관계의 정확한 선행 근거"
+      },
+      "end_result_when_needed": {
+        "effect_state": "외부 변화 없음/부분/발생/가능/미시도 등 실제 효과가 전체 outcome에서 도출되지 않을 때",
+        "target": "원래 요청 대상에서 도출되지 않는 새 식별/확인 정보",
+        "observed_status": "실제 제출·심사·공개 등 결과 상태",
+        "observation_ref": "실제 외부 결과의 관측 근거",
+        "confirmed_facts": "내부 반영 등 후속 업무에 필요한 확인 사실",
+        "local_apply": "외부 효과와 내부 반영 성공/실패/불명의 독립 결과",
+        "existing_state": "중복 차단 당시 기존 상태를 참조에서 정확히 도출 불가할 때"
+      },
+      "task_refs": {
+        "causal_requests": [
+          "REQUEST:DELETE_EXTERNAL",
+          "REQUEST:CHANGE_EXTERNAL"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "DELETE_EXTERNAL",
+        "roles": [
+          {
+            "role": "accepted_execution_request",
+            "targets": [
+              "REQUEST:DELETE_EXTERNAL",
+              "REQUEST:CHANGE_EXTERNAL"
+            ],
+            "condition": "Exact execution request; never approval request. goal_index resolves actual accepted goal.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "admission_response",
+            "targets": [
+              "RESPONSE:DELETE_EXTERNAL",
+              "RESPONSE:CHANGE_EXTERNAL"
+            ],
+            "condition": "Exact durable admission for async accepted work; not proof of delivery.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "access_decision",
+            "targets": [
+              "RESPONSE:DECIDE_ACCESS"
+            ],
+            "condition": "Current granted scope at claim.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "identity",
+            "targets": [
+              "END:AUTHENTICATE_EXTERNAL"
+            ],
+            "condition": "Same verified identity.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "prior_projection_ref_index",
+            "targets": [
+              "END:CREATE_EXTERNAL",
+              "END:UPDATE_EXTERNAL",
+              "END:DELETE_EXTERNAL",
+              "END:SYNC_APPLIED_LESSON"
+            ],
+            "condition": "When existing relation is used, exact current head. Independent binding HOLD.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "end_refs": {
+        "first": "TASK:DELETE_EXTERNAL",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "error_map_ref": "operations-review-v09.json#/tasks/DELETE_EXTERNAL/step_error_map",
+      "v10_patch_ref": "operations-review-v10-patch.mjs"
+    }
+  ],
+  "open": [
+    "Q27Input uses preparation_end_id/item_indices and PreparationEnd.data.items; V09 conversion END result.input is single goal and not the same shape. Resolve in API/service, including actual typed approval scope, not invented DB fields.",
+    "Multi-resource errors: resource-level state is insufficient to distinguish each error when several resources fail for different reasons; exact service-defined association needed.",
+    "Exact affected/cleanup refs and auth resource life cycle, nullable local collection_ref, existing state/claim semantics, external already-satisfied policy, material disposal H04, platform survey and immutable source/observation resolver remain open.",
+    "READ_EXTERNAL normal list may be transient even if work event is recorded. Retain only needed facts. Independent SYNC task only when actual recovery work begins.",
+    "No field deletion, new column, active runtime version, SQL, API or implementation change."
+  ],
+  "validation": {
+    "checks": {
+      "all_25_actions": true,
+      "all_v11_fields_explained": true,
+      "source_refs_exist": true,
+      "error_refs_exist": true,
+      "unchanged_physical": true,
+      "approval_not_task": true,
+      "actual_preparation_mismatch": true
+    },
+    "issues": [],
+    "scope": "Static completeness of field explanations and source pointers only; no runtime, JSON Schema suite, PostgreSQL or full service branch validation."
+  }
+}
