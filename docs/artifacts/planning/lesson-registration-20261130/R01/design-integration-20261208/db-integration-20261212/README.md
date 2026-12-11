@@ -1,3 +1,5 @@
+> **레슨 상세 후속 검증(2026-12-12):** [검증 결과 및 미결 사항](LESSON-DETAIL-VALIDATION-20261212.md). 기존 통합 설계는 검토 후보이며, 저장 SQL 손상 L13 및 레슨 정보 구조/의미 관련 보완 사항이 확인되었다. 이전 42개 검사는 원래 범위의 이력으로 보존; DDL 실행 가능 또는 전체 설계 완료를 뜻하지 않는다.
+
 # DB 통합 설계 검토본 — 2026-12-12 (R01)
 
 **현재 검토 기준:** 기존 4테이블 33컬럼 V09/V16에 플랫폼 reference V04 저장값을 반영. [물리 SQL](schema.sql) · [전체 데이터 정의](design.json) · [JSON 상세 규격](json-values.schema.json) · [175개 입력 대응 검토](lesson-field-crosswalk.json) · [검증 결과](validation.json). 팀 채택/제품 반영/운영 마이그레이션 이전 후보.

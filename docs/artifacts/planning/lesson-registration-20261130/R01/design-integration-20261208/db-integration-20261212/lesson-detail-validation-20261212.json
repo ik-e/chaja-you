@@ -1,0 +1,3432 @@
+{
+  "id": "R01-LESSON-DETAIL-VALIDATION-20261212",
+  "date": "2026-12-12",
+  "status": "FINDINGS_OPEN_NOT_DESIGN_APPROVED",
+  "source": {
+    "commit": "9352168c8bbddf90346606ba21dd7c9aad8715c9",
+    "files": [
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/json-values.schema.json",
+        "blob": "1ebf4e3e9fa63416570de4483d1f447f849542d1"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/lesson-field-crosswalk.json",
+        "blob": "12a0ceb94ef10144455bd9147a2eb40ca3491cf7"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/schema.sql",
+        "blob": "d2e4ad6a01af958c46e9debce0df4eb246115c94"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-data/kmong.json",
+        "blob": "7140330be3a17897919c7c468f9e4900fb62108d"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-data/taling.json",
+        "blob": "ba3f151ea4a6bf948a8eb527ca9c02d775761616"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-data/soomgo.json",
+        "blob": "7aa0a0931e566e56829253163a9c3a8aecf0eab7"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-data/prompie.json",
+        "blob": "4a6c4ec71e203693ea6d19ca1e64d1367bea4b03"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-data/mule.json",
+        "blob": "df11c5ba913afd364c5a85deef34c4b7f30c28b8"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-data/hiphopplaya.json",
+        "blob": "477e4593110db3aacca64ba5e21915cfb2976de0"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-data/hiphople.json",
+        "blob": "b37bf91ec3a36d4adfc9e12134765adc4b03dc6f"
+      }
+    ],
+    "supplemental_observation_commit": "5397edcaf60caf5590481f76c975e37d8940e082"
+  },
+  "scope": "Read-only audit of lesson model and every V04 input mapping. No platform execution, new collection, schema change, API change or policy change. Shape probes run against pinned schema subset, not full JSON Schema engine; synthetic cases do not prove production behavior. SQL static checks on fetched saved blob.",
+  "counts": {
+    "mapped": 175,
+    "classification": {
+      "direct": 55,
+      "DERIVED": 53,
+      "PLATFORM_INPUT": 50,
+      "ACCOUNT_EXTERNAL": 14,
+      "ACTION_CONTROL": 3
+    },
+    "linked_to_findings": 100,
+    "direct_shape_adaptation": 20,
+    "field_review": 56,
+    "findings": 13,
+    "probes": 32,
+    "probes_matched": 32,
+    "sql_checks": 4,
+    "sql_passed": 0
+  },
+  "field_review": [
+    {
+      "path": "profile.display_name",
+      "decision": "KEEP",
+      "reason": "활동명은 프로필 제목·레슨 제목과 다른 정보"
+    },
+    {
+      "path": "profile.headline",
+      "decision": "KEEP",
+      "reason": "숨고 한 줄 소개/프람피 프로필 제목. introduction과 길이·의미 다름"
+    },
+    {
+      "path": "profile.introduction",
+      "decision": "KEEP_REVIEW",
+      "reason": "튜터/강사 소개. 숨고 서비스 설명과 동일시 금지 L06"
+    },
+    {
+      "path": "profile.credentials",
+      "decision": "KEEP_REVIEW",
+      "reason": "학력·경력·증빙의 결합 필요. 기간 보완 L07"
+    },
+    {
+      "path": "profile.links",
+      "decision": "KEEP",
+      "reason": "홈페이지/SNS/영상 링크 역할 필요; lesson.links와 적용 대상 구별"
+    },
+    {
+      "path": "profile.material_refs",
+      "decision": "KEEP_REVIEW",
+      "reason": "강사 사진/증빙 등 레슨 첨부와 적용 대상 구별 L08"
+    },
+    {
+      "path": "lesson.title",
+      "decision": "KEEP",
+      "reason": "실제 제목; 공통으로 10~30자 강제하지 않음"
+    },
+    {
+      "path": "lesson.description",
+      "decision": "KEEP",
+      "reason": "본문/상세 소개. HTML 플랫폼별 변환/본문 자료 참조 L08"
+    },
+    {
+      "path": "lesson.summary",
+      "decision": "KEEP",
+      "reason": "탈잉 클래스 요약 별도; 사용자가 제공한 요약과 생성 요약 구분"
+    },
+    {
+      "path": "lesson.recruitment",
+      "decision": "KEEP_REVIEW",
+      "reason": "모집/판매 대상 형태, 기업강의와 인원 숫자 독립 L02"
+    },
+    {
+      "path": "lesson.delivery",
+      "decision": "KEEP_REVIEW",
+      "reason": "수업 방식/이동. 프로필 이동 정책과 구별 L06/L09"
+    },
+    {
+      "path": "lesson.locations",
+      "decision": "KEEP_REVIEW",
+      "reason": "수업 위치와 공개 범위 L09"
+    },
+    {
+      "path": "lesson.audience",
+      "decision": "KEEP",
+      "reason": "대상자; 참여인원/난이도와 구별. 문자열·배열 변환 필요"
+    },
+    {
+      "path": "lesson.participants",
+      "decision": "KEEP_REVIEW",
+      "reason": "인원 범위; 상한 미확인/5명 이상 표현 L02"
+    },
+    {
+      "path": "lesson.packages",
+      "decision": "KEEP_REVIEW",
+      "reason": "가격-횟수-시간 및 구성 결합 L01/L03"
+    },
+    {
+      "path": "lesson.price_conditions",
+      "decision": "REVIEW_SCOPE",
+      "reason": "전체 가격 참고 사항 vs 구성별 conditions. scope 확정되면 둘 다 가능, 동일 정보 이중저장 금지"
+    },
+    {
+      "path": "lesson.curriculum",
+      "decision": "KEEP_REVIEW",
+      "reason": "단계/회차 의미와 구성 결합 L01/L04"
+    },
+    {
+      "path": "lesson.preparations",
+      "decision": "KEEP_REVIEW",
+      "reason": "의뢰인 준비사항과 강사 제공 물품은 다름 L05"
+    },
+    {
+      "path": "lesson.links",
+      "decision": "KEEP",
+      "reason": "레슨 관련 링크/SoundCloud; 역할 필요"
+    },
+    {
+      "path": "lesson.material_refs",
+      "decision": "KEEP_REVIEW",
+      "reason": "대표·상세·영상·첨부 등 용도와 순서 L08"
+    },
+    {
+      "path": "lesson.subjects",
+      "decision": "KEEP",
+      "reason": "제목에서 임의 분류하지 않음, 플랫폼 카테고리와 분리"
+    },
+    {
+      "path": "lesson.tags",
+      "decision": "KEEP",
+      "reason": "사용자가 지정할 검색 키워드/태그, 플랫폼 구분·길이 제한은 reference"
+    },
+    {
+      "path": "lesson.faq",
+      "decision": "KEEP",
+      "reason": "질문-답변 결합, 고정 FAQ는 실제 질문 의미 일치 시만 변환"
+    },
+    {
+      "path": "lesson.availability",
+      "decision": "KEEP_REVIEW",
+      "reason": "요일별 수업 가능 시간 L10"
+    },
+    {
+      "path": "Package.name",
+      "decision": "KEEP_REVIEW",
+      "reason": "구성명; 커리큘럼 제목과 항상 같지 않고 고유 식별자 아님 L01"
+    },
+    {
+      "path": "Package.description",
+      "decision": "KEEP",
+      "reason": "구성별 설명, 레슨 전체 소개와 다름"
+    },
+    {
+      "path": "Package.minutes_per_session",
+      "decision": "KEEP",
+      "reason": "회당 시간; 플랫폼 선택값은 reference L03"
+    },
+    {
+      "path": "Package.session_count",
+      "decision": "KEEP",
+      "reason": "수업 횟수; 총/월/구성 기준과 회차별 내용 검증 L03/L04"
+    },
+    {
+      "path": "Package.count_basis",
+      "decision": "KEEP_REVIEW",
+      "reason": "월/총 횟수 구분 필요; PACKAGE/TOTAL 의미 중첩 여부 정의 필요"
+    },
+    {
+      "path": "Package.price",
+      "decision": "KEEP",
+      "reason": "가격값과 기준/단위 결합 L03"
+    },
+    {
+      "path": "Package.conditions",
+      "decision": "REVIEW_SCOPE",
+      "reason": "구성별 조건, 공통 price_conditions와 중복 저장 금지"
+    },
+    {
+      "path": "Package.price.amount",
+      "decision": "KEEP",
+      "reason": "실제 금액; 환산 결과는 별도 공통값 저장 불필요"
+    },
+    {
+      "path": "Package.price.currency",
+      "decision": "REVIEW_LOW_VALUE",
+      "reason": "현재 관측 모두 KRW. 서비스 전역 단일 통화 확정 시 상수로 도출 가능. 지금 제거하지 않음"
+    },
+    {
+      "path": "Package.price.basis",
+      "decision": "KEEP",
+      "reason": "회당/시간당/월/패키지 구별"
+    },
+    {
+      "path": "Package.price.tax_included",
+      "decision": "KEEP_REVIEW",
+      "reason": "VAT 포함 가격 관측. 미확인 값을 true/false 추정 금지"
+    },
+    {
+      "path": "Location.region",
+      "decision": "KEEP_REVIEW",
+      "reason": "지역 선택/공개; 부분값 허용 여부 L09"
+    },
+    {
+      "path": "Location.address",
+      "decision": "KEEP",
+      "reason": "상세 장소, 공개 범위 검증 L09"
+    },
+    {
+      "path": "Location.public",
+      "decision": "KEEP_REVIEW",
+      "reason": "공개 의사 필요, boolean의 공개 대상 범위 명확화"
+    },
+    {
+      "path": "Credential.type",
+      "decision": "KEEP",
+      "reason": "학력/경력/교육 구분"
+    },
+    {
+      "path": "Credential.description",
+      "decision": "KEEP",
+      "reason": "실제 이력 내용"
+    },
+    {
+      "path": "Credential.material_refs",
+      "decision": "KEEP_REVIEW",
+      "reason": "동일 이력의 증빙 연결 L07/L08"
+    },
+    {
+      "path": "Link.url",
+      "decision": "KEEP",
+      "reason": "실제 외부 참조"
+    },
+    {
+      "path": "Link.role",
+      "decision": "KEEP_REVIEW",
+      "reason": "여러 URL의 역할 분류, 실제 허용 역할/의미 필요"
+    },
+    {
+      "path": "MaterialRef.url",
+      "decision": "KEEP",
+      "reason": "materials URL 참조"
+    },
+    {
+      "path": "MaterialRef.role",
+      "decision": "KEEP_REVIEW",
+      "reason": "혼합 자료 배열의 의미 분리, 역할·적용 위치/대표 표시 확정"
+    },
+    {
+      "path": "Lesson.curriculum[].title",
+      "decision": "KEEP",
+      "reason": "프람피 단계 제목; 탈잉은 설명만 가능"
+    },
+    {
+      "path": "Lesson.curriculum[].description",
+      "decision": "KEEP",
+      "reason": "실제 단계/회차별 설명"
+    },
+    {
+      "path": "Lesson.curriculum[].links",
+      "decision": "KEEP",
+      "reason": "크몽 커리큘럼 URL"
+    },
+    {
+      "path": "Lesson.curriculum[].material_refs",
+      "decision": "KEEP",
+      "reason": "탈잉 회차별 자료"
+    },
+    {
+      "path": "Lesson.faq[].question",
+      "decision": "KEEP",
+      "reason": "질문과 답변의 같은 행"
+    },
+    {
+      "path": "Lesson.faq[].answer",
+      "decision": "KEEP",
+      "reason": "같은 행의 답변"
+    },
+    {
+      "path": "Lesson.participants.min",
+      "decision": "KEEP_REVIEW",
+      "reason": "알려진 하한"
+    },
+    {
+      "path": "Lesson.participants.max",
+      "decision": "KEEP_REVIEW",
+      "reason": "상한 미확인 또는 5명 이상 표현 L02"
+    },
+    {
+      "path": "Lesson.availability[].day",
+      "decision": "KEEP",
+      "reason": "요일별 묶음"
+    },
+    {
+      "path": "Lesson.availability[].times[].start",
+      "decision": "KEEP",
+      "reason": "시작·종료 같은 시간대 L10"
+    },
+    {
+      "path": "Lesson.availability[].times[].end",
+      "decision": "KEEP",
+      "reason": "시작·종료 같은 시간대 L10"
+    }
+  ],
+  "findings": [
+    {
+      "id": "L01",
+      "severity": "P1",
+      "kind": "STRUCTURE_GAP",
+      "title": "커리큘럼과 가격 구성의 결합 관계 손실",
+      "evidence": [
+        "prompie/pricing: 커리큘럼 가격 묶음 → 시간별 가격 행 (parent)",
+        "prompie/curriculum_editor: 제목·목적·수준·장소·기간/횟수·인원·가격·단계",
+        "Content.Lesson.packages[]와 curriculum[]는 독립 배열"
+      ],
+      "impact": "같은 커리큘럼의 60분/90분 가격을 별개 상품으로 오해하거나, 여러 구성의 가격·설명·단계를 잘못 연결할 수 있다. 이름은 고유키가 아니다. 신규 커리큘럼 추가 컨트롤은 관측됐지만 실제 신규 생성 결과는 미확인.",
+      "recommendation": "레슨 하나 안에서 판매/수업 구성의 단위를 먼저 정의하고 구성별 시간·가격 선택지와 단계/회차 연결을 표현. 중첩 배열을 우선 검토하고 실제 구별이 필요한 경우에만 안정된 내부 식별 참조. 전체 레슨 공통 내용은 중복 금지. 별도 테이블 불필요.",
+      "state": "DESIGN_REVIEW"
+    },
+    {
+      "id": "L02",
+      "severity": "P1",
+      "kind": "STRUCTURE_GAP",
+      "title": "실제 참여인원 범위를 충분히 표현하지 못함",
+      "evidence": [
+        "prompie/curriculum_editor 인원: 개인, 소그룹 2~4명, 대그룹 5명 이상",
+        "Lesson.participants requires min AND max; no ordering relation"
+      ],
+      "impact": "5명 이상(상한 미확인/없음)을 표현하려고 5~5 또는 임의 큰 수를 넣을 위험. min=4,max=2도 현재 스키마 통과.",
+      "recommendation": "최소·최대가 각각 알려진 범위만 저장하고 상한 미확인과 명시적 무제한을 구별. 둘 다 존재 시 min<=max 검증. 모집 형태(개인/그룹/기업)와 인원은 동일 개념으로 취급하지 않음.",
+      "state": "DESIGN_REVIEW"
+    },
+    {
+      "id": "L03",
+      "severity": "P1",
+      "kind": "SEMANTIC_GUARD",
+      "title": "가격·시간·회차·세금 기준 검증 부족",
+      "evidence": [
+        "kmong/pricing 금액 VAT 포함, 1회당 시간, 레슨 횟수",
+        "taling/pricing 1:1 시간당 가격 × 회당 시간 × 저장된 총 횟수",
+        "prompie/pricing 회당 가격, 15~300분 열거 선택",
+        "mule/write 수강료 숫자 단위 기준 미확인",
+        "hiphople/write 가격 문자열"
+      ],
+      "impact": "PACKAGE 가격을 SESSION으로 잘못 해석, 월간 횟수를 전체 횟수로 사용, 90분 7만원을 시간당 정수로 임의 반올림, VAT 포함 여부 추정 위험. schema는 개별 값만 검증.",
+      "recommendation": "기존 amount/basis/minutes/session_count/count_basis/tax_included 보존. 정확한 구성·가격 단위·횟수 기준·세금 정보가 확보된 경우에만 정확 환산. 환산 불가·다의성은 실제 사용자 보완. 총 수강료와 환산 가격의 중복 저장 불필요.",
+      "state": "WRITER_CONVERSION_OPEN"
+    },
+    {
+      "id": "L04",
+      "severity": "P1",
+      "kind": "SEMANTIC_GUARD",
+      "title": "커리큘럼의 단계와 실제 회차가 혼재",
+      "evidence": [
+        "taling/curriculum: 저장 회차 수에 따른 설명 입력 행",
+        "prompie/curriculum_editor: 단계별 제목·설명 3쌍 관측",
+        "kmong/additional_info: 커리큘럼 설명·URL 반복"
+      ],
+      "impact": "공통 curriculum.length를 곧 수업 횟수로 쓰면 단계별 학습 순서와 실제 수업 회차를 혼동. 4회 수업에 3단계 소개가 있는 원본도 가능.",
+      "recommendation": "커리큘럼은 단계/회차의 의미를 명확히 하며, 탈잉 변환 때 해당 구성의 실제 회차별 설명이 준비됐는지 검사. 플랫폼별 행수 규칙을 공통 스키마에 일괄 강제하지 않음.",
+      "state": "DESIGN_AND_CONVERSION_REVIEW"
+    },
+    {
+      "id": "L05",
+      "severity": "P1",
+      "kind": "MAPPING_GAP",
+      "title": "재사용 가능한 레슨 정보와 플랫폼 전용 입력의 분류가 불완전",
+      "evidence": [
+        "kmong/details 서비스 제공 절차(필수 표시)",
+        "prompie/curriculum_editor 목적·수준·기간/횟수",
+        "kmong/pricing 작업 기간·수정 횟수·준비물 제공·강의실 포함",
+        "taling/notice 공지사항"
+      ],
+      "impact": "이 정보들은 입력 버튼이나 플랫폼 제어값이 아니라 사용자 제공 가능 사실/판매 조건이다. 현재 50개 PLATFORM_INPUT을 매번 준비 입력으로만 취급하면 변경·재등록 시 반복 입력이나 내용 유실 가능. 단일 플랫폼에만 있다는 이유로 제거하면 안 됨.",
+      "recommendation": "서비스 제공 방식/절차, 목적·수준, 안내 및 구성별 판매 조건의 지속 저장 필요를 검토. 실제 재사용할 사실은 공통 또는 구성 단위에 포함하고 플랫폼 특수 선택은 기존 승인된 입력/정확 기록 재사용 정책에서 관리. 50개 전체를 신규 필드로 만들지 않음.",
+      "state": "DESIGN_REVIEW"
+    },
+    {
+      "id": "L06",
+      "severity": "P1",
+      "kind": "MAPPING_GAP",
+      "title": "레슨과 공유 강사 프로필 대상의 구분 불충분",
+      "evidence": [
+        "soomgo/description_modal 서비스 상세 설명 → profile.introduction으로 매핑",
+        "soomgo/intro_modal 연락 시간·직원 수는 레슨 시간·참여 인원과 다름",
+        "prompie/location 전문가 이동 방식",
+        "taling/place_modal 튜터 프로필에서 클래스 장소 추가"
+      ],
+      "impact": "강사 소개와 서비스 상세 설명을 동일 값으로 덮어쓰거나 특정 레슨의 위치/분야 수정이 여러 서비스가 공유하는 프로필을 변경할 수 있음. 정확한 외부 대상/권한 확인 필요.",
+      "recommendation": "기존 profile/lesson 분리 유지. 서비스 설명과 프로필 소개의 의미를 확인 전 동일시하지 않음. 프로필 단위 변경은 별도 대상과 승인 범위 검증, 계정 인증/직원 수/연락 가능 시간은 레슨 값에서 유도 금지. 새 계정 컬럼/테이블 도입 근거 없음.",
+      "state": "MAPPING_AND_SCOPE_OPEN"
+    },
+    {
+      "id": "L07",
+      "severity": "P2",
+      "kind": "STRUCTURE_GAP",
+      "title": "경력의 종류·기간·상세설명 연결 부족",
+      "evidence": [
+        "prompie/career 시작 연월·종료 연월·종료일 없음·상세설명",
+        "kmong/profile 학력·상세 경력",
+        "taling/career_modal 증빙 파일"
+      ],
+      "impact": "현재 Credential은 type/description/material_refs만 포함. 기간·진행 중 여부를 설명문에 섞으면 구조적 재사용 및 올바른 증빙 연결이 어렵다.",
+      "recommendation": "경력 시작·종료와 진행 중 여부가 실제 재사용 필요할 때 같은 경력 항목에 귀속. 미상 종료일과 실제 진행 중 구분; 총 경력 산출은 중복/기간 정의 확인 후만 가능. 별도 프로필 테이블 불필요.",
+      "state": "DESIGN_REVIEW"
+    },
+    {
+      "id": "L08",
+      "severity": "P1",
+      "kind": "SEMANTIC_GUARD",
+      "title": "자료의 역할·소유·본문 내 참조 검증 필요",
+      "evidence": [
+        "materials: URL 문자열 배열",
+        "MaterialRef: url + role",
+        "kmong/details 메인/상세 이미지·동영상 분리",
+        "taling/basic 대표 썸네일, curriculum 회차별 파일",
+        "hiphople/write 즉시 업로드 설정"
+      ],
+      "impact": "스키마는 role 자유문자열, 자료 목록에 없는 URL, 임시 서명 URL 형태를 배제하지 못함. 본문 HTML 안에만 자료 URL이 들어있으면 정리/삭제 때 사용 중 자료를 놓칠 위험. 역할·배치·실물 검증 없이 다른 이미지/증빙을 게시할 수 있음.",
+      "recommendation": "기존 materials와 url 참조 구조 유지. 사용 위치/역할 및 배열 순서 정확 확인, 동일 URL의 소유·불변성·목록 포함 및 본문에서 참조된 자료 검증, 실제 파일 규격과 공개 권한 확인. 제거하려는 URL은 세 본 및 보호 작업 참조 검사. 파일 메타데이터 중복 저장 불필요.",
+      "state": "WRITER_STORAGE_OPEN"
+    },
+    {
+      "id": "L09",
+      "severity": "P1",
+      "kind": "SEMANTIC_GUARD",
+      "title": "주소·수업 방식·공개 범위의 의미 보완",
+      "evidence": [
+        "kmong/details 온라인/오프라인 및 협의 가능 조건",
+        "prompie/location 의뢰인 위치 이동/전문가 위치 방문/온라인 화상",
+        "mule/write 지역 기본 무관, 주소 지도 공개",
+        "taling/place_modal 튜터 장소"
+      ],
+      "impact": "Location.public 단일 boolean은 지역만 공개와 상세 주소 공개를 구별하지 못할 수 있고, region과 public을 항상 요구해 주소만 파악한 부분 입력을 못 담음. 온라인 URL/협의 가능 여부는 주소와 다른 정보. profile/lesson 주소 혼동 위험.",
+      "recommendation": "공통 위치 정보와 실제 공개 범위를 분리해 해석, 누락값·미동의에 공개 기본값 금지. 수업 장소/이동/협의 여부는 해당 레슨 또는 구성의 실제 사실로만 처리. 상세 지역 선택/주소 검색은 플랫폼 변환. URL 공개 시 민감/인증 링크 배제.",
+      "state": "DESIGN_AND_WRITER_REVIEW"
+    },
+    {
+      "id": "L10",
+      "severity": "P2",
+      "kind": "SEMANTIC_GUARD",
+      "title": "요일별 시간대의 유효성 검증 부족",
+      "evidence": [
+        "kmong/additional_info 요일 그룹 및 하위 시간대",
+        "Lesson.availability[].day + times[].start/end"
+      ],
+      "impact": "현재 JSON은 동일 요일 중복·시작과 종료 동일·역순 시간대를 모두 수용. 자정 넘어가는 일정 허용 여부도 정의되지 않음.",
+      "recommendation": "요일별 그룹 관계 유지. 같은 요일의 중복 정규화, 시간대 순서와 겹침 정책, 자정 경계 및 시간대 기준 명시. 관측되지 않은 외부 시간 제한을 추정하지 않음. 숨고 고객 연락 시간과 별개.",
+      "state": "SEMANTIC_POLICY_OPEN"
+    },
+    {
+      "id": "L11",
+      "severity": "P1",
+      "kind": "SEMANTIC_GUARD",
+      "title": "draft/latest/applied 공통 형식과 유효 조건 구분",
+      "evidence": [
+        "Content.required=[]; {}와 {lesson:{}} 모두 유효",
+        "lessons 물리 CHECK는 객체 여부",
+        "기존 V16 명시 확정 및 실제 conversion 결과 별도"
+      ],
+      "impact": "편집본과 부분 반영본에는 빈 객체가 필요할 수 있으나, 같은 형식 검사만으로 의미 있는 확정본/목표 플랫폼 입력 준비 완료를 판단할 수 없다. 플랫폼 필수 표시와 실제 서버 강제를 동일시하면 잘못된 거절/통과.",
+      "recommendation": "공통 구조는 유지. 저장/명시 확정/변환/반영 각각의 유효성 규칙을 별도 적용. latest는 플랫폼 전체 등록 가능 보장이 아님. 확인되지 않은 값/공란/명시적 없음 구분. 전체 공통 필수값을 추정해 추가하지 않음.",
+      "state": "CONTRACT_OPEN"
+    },
+    {
+      "id": "L12",
+      "severity": "P1",
+      "kind": "SEMANTIC_GUARD",
+      "title": "반영본 공통 콘텐츠의 배열 일치 및 외부 대상 판정",
+      "evidence": [
+        "Applied.content 하나와 applied_refs(platform_id,url,record_id)",
+        "V05 G22: current relation key uniqueness/qualified causal projection",
+        "숨고·프람피 공유 페이지의 여러 하위 자원"
+      ],
+      "impact": "배열 인덱스 또는 URL만 비교하면 서로 다른 가격 구성/회차/외부 하위 자원을 같은 것으로 판단할 수 있다. 동일 platform_id/url인데 record_id가 다른 두 ref가 현재 uniqueItems를 통과. 이는 JSON Schema로 해결할 수 없는 실제 대상/인과 관계 문제.",
+      "recommendation": "공통 content 1개 유지. 실제 외부 자원 동일성은 기존 정확 기록·관측에서 확인, 현재 관계당 하나의 유효 head. 배열은 의미상 동일한 구성과 단위를 확인한 후 비교, 불일치/미확인 값 제외. 필요한 외부 식별 단위가 확인되면 기존 ref 모델 검토; 새 필드를 즉시 추가하지 않음.",
+      "state": "WRITER_AND_SCOPE_OPEN"
+    },
+    {
+      "id": "L13",
+      "severity": "P0",
+      "kind": "ARTIFACT_DEFECT",
+      "title": "저장된 통합 DDL의 레슨 검사 함수 손상 및 platforms 중복 정의",
+      "evidence": [
+        "schema.sql 실제 blob d2e4ad6a01af958c46e9debce0df4eb246115c94",
+        "valid_applied AS $ (단일 달러 구분자), 함수 내부에 컬럼/테이블 정의 삽입",
+        "CREATE TABLE platforms 두 번, valid_platform_reference 두 번, 실제 CREATE TABLE lessons는 예전 얕은 applied CHECK 사용"
+      ],
+      "impact": "이 SQL은 fresh schema 실행에 사용할 수 없는 상태. 이전 통합 시 문자열 치환에서 $$ 및 $'가 치환 패턴으로 처리된 것으로 보이는 결함. 앞선 42개 합성 검사는 저장 파일 재확인 및 SQL 구조 검사가 부족했다.",
+      "recommendation": "기존 합의의 물리 설계는 바꾸지 말고 손상된 SQL을 안전한 문자열 조합으로 복원. 실제 저장 blob을 다시 읽어 정확한 CREATE TABLE 4개, 함수 정의 유일성/달러 구분자/레슨 CHECK를 검사한 뒤 PostgreSQL 엔진으로 검증. 이번 레슨 상세 감사에서는 변경하지 않음.",
+      "state": "FAIL_REPAIR_REQUIRED"
+    }
+  ],
+  "mapping_review": [
+    {
+      "platform": "kmong",
+      "screen": "profile",
+      "field": "활동 지역",
+      "type": "select",
+      "required": null,
+      "prior": "ACCOUNT_EXTERNAL:활동 지역",
+      "classification": "ACCOUNT_EXTERNAL",
+      "assessment": "EXTERNAL_CONTEXT_NOT_LESSON",
+      "findings": []
+    },
+    {
+      "platform": "kmong",
+      "screen": "profile",
+      "field": "총 경력",
+      "type": "select",
+      "required": null,
+      "prior": "ACCOUNT_EXTERNAL:총 경력(단위 미확인)",
+      "classification": "ACCOUNT_EXTERNAL",
+      "assessment": "REVIEW_ACCOUNT_EXTERNAL",
+      "findings": [
+        "L07"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "profile",
+      "field": "학력",
+      "type": "list",
+      "required": null,
+      "prior": "profile.credentials",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L07"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "profile",
+      "field": "소개",
+      "type": "string",
+      "required": null,
+      "prior": "profile.introduction",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "kmong",
+      "screen": "profile",
+      "field": "상세 경력",
+      "type": "list",
+      "required": null,
+      "prior": "profile.credentials",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L07"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "create_service",
+      "field": "제목",
+      "type": "string",
+      "required": true,
+      "prior": "lesson.title",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "kmong",
+      "screen": "create_service",
+      "field": "카테고리 1차",
+      "type": "select",
+      "required": true,
+      "prior": "DERIVED:lesson.subjects → 분류 선택",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "kmong",
+      "screen": "create_service",
+      "field": "카테고리 2차",
+      "type": "select",
+      "required": true,
+      "prior": "DERIVED:lesson.subjects → 분류 선택",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "kmong",
+      "screen": "create_service",
+      "field": "카테고리 3차",
+      "type": "select",
+      "required": true,
+      "prior": "DERIVED:lesson.subjects → 분류 선택",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "kmong",
+      "screen": "title_editor",
+      "field": "제목",
+      "type": "string",
+      "required": true,
+      "prior": "lesson.title",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "서비스 설명",
+      "type": "html",
+      "required": true,
+      "prior": "lesson.description",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_ADAPTATION_NEEDED",
+      "findings": []
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "모집 형태",
+      "type": "select",
+      "required": true,
+      "prior": "lesson.recruitment",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L02"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "메인 이미지",
+      "type": "file_array",
+      "required": true,
+      "prior": "DERIVED:lesson.material_refs → 메인 이미지 역할",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L08"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "상세 이미지",
+      "type": "file_array",
+      "required": false,
+      "prior": "DERIVED:lesson.material_refs → 상세 이미지 역할",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L08"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "동영상",
+      "type": "file_array",
+      "required": false,
+      "prior": "DERIVED:lesson.material_refs → 동영상 역할",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L08"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "서비스 제공 절차",
+      "type": "html",
+      "required": true,
+      "prior": "PLATFORM_INPUT:서비스 제공 절차; curriculum과 동일시하지 않음",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L05"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "의뢰인 준비사항",
+      "type": "html",
+      "required": true,
+      "prior": "lesson.preparations",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L05"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "진행 방식",
+      "type": "select",
+      "required": true,
+      "prior": "lesson.delivery",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L09"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "협의 가능",
+      "type": "select",
+      "required": null,
+      "prior": "PLATFORM_INPUT:장소 협의 가능 여부",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L09"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "지역",
+      "type": "select",
+      "required": null,
+      "prior": "lesson.locations[].region",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L09"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "상세 지역",
+      "type": "select",
+      "required": null,
+      "prior": "PLATFORM_INPUT:상위 지역에 종속된 상세 지역 선택",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L09"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "상세 주소",
+      "type": "string",
+      "required": null,
+      "prior": "lesson.locations[].address",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L09"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "온라인 미팅 장소",
+      "type": "string",
+      "required": null,
+      "prior": "PLATFORM_INPUT:온라인 미팅 장소",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L09"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "패키지 설정",
+      "type": "boolean",
+      "required": null,
+      "prior": "DERIVED:lesson.packages[]. 그룹 수 및 사용자 선택",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "패키지 제목",
+      "type": "string",
+      "required": true,
+      "prior": "lesson.packages[].name",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "패키지 설명",
+      "type": "string",
+      "required": true,
+      "prior": "lesson.packages[].description",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "금액(VAT 포함)",
+      "type": "number",
+      "required": true,
+      "prior": "DERIVED:lesson.packages[].price (PACKAGE, VAT 조건 확인)",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L03"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "작업 기간",
+      "type": "select",
+      "required": true,
+      "prior": "PLATFORM_INPUT:작업 기간",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L05"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "수정 횟수",
+      "type": "select",
+      "required": true,
+      "prior": "PLATFORM_INPUT:수정 횟수",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L05"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "1회당 레슨시간",
+      "type": "select",
+      "required": true,
+      "prior": "lesson.packages[].minutes_per_session",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L03"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "레슨 횟수",
+      "type": "select",
+      "required": true,
+      "prior": "lesson.packages[].session_count",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L03"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "준비물 제공 포함",
+      "type": "compound",
+      "required": false,
+      "prior": "PLATFORM_INPUT:준비물 포함·수량",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L05"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "강의실 제공 포함",
+      "type": "compound",
+      "required": false,
+      "prior": "PLATFORM_INPUT:강의실 포함·시간",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L05"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "빠른 작업",
+      "type": "compound",
+      "required": false,
+      "prior": "PLATFORM_INPUT:빠른 작업",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L05"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "추가 수정",
+      "type": "compound",
+      "required": false,
+      "prior": "PLATFORM_INPUT:추가 수정",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L05"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "레슨 시간 추가",
+      "type": "compound",
+      "required": false,
+      "prior": "PLATFORM_INPUT:레슨 시간 추가",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L05"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "레슨 횟수 추가",
+      "type": "compound",
+      "required": false,
+      "prior": "PLATFORM_INPUT:레슨 횟수 추가",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L05"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "준비물 제공 비용 추가",
+      "type": "compound",
+      "required": false,
+      "prior": "PLATFORM_INPUT:준비물 제공 비용",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L05"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "강의실 제공 추가",
+      "type": "compound",
+      "required": false,
+      "prior": "PLATFORM_INPUT:강의실 제공 추가",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L05"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "맞춤 옵션",
+      "type": "compound",
+      "required": false,
+      "prior": "PLATFORM_INPUT:맞춤 옵션",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L05"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "수정 및 재진행 안내",
+      "type": "string",
+      "required": null,
+      "prior": "PLATFORM_INPUT:수정 및 재진행 안내",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L05"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "sales_info",
+      "field": "검색 키워드",
+      "type": "string_array",
+      "required": false,
+      "prior": "DERIVED:lesson.tags → 키워드",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "kmong",
+      "screen": "sales_info",
+      "field": "FAQ 질문",
+      "type": "string",
+      "required": false,
+      "prior": "lesson.faq[].question",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "kmong",
+      "screen": "sales_info",
+      "field": "FAQ 답변",
+      "type": "string",
+      "required": false,
+      "prior": "lesson.faq[].answer",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "kmong",
+      "screen": "sales_info",
+      "field": "요청할 질문",
+      "type": "string",
+      "required": null,
+      "prior": "PLATFORM_INPUT:작업 전 요청사항[].질문",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L05"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "sales_info",
+      "field": "요청사항 필수 설정",
+      "type": "boolean",
+      "required": false,
+      "prior": "PLATFORM_INPUT:작업 전 요청사항[].의뢰인 응답 필수",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L05"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "sales_info",
+      "field": "답변유형",
+      "type": "select",
+      "required": null,
+      "prior": "PLATFORM_INPUT:작업 전 요청사항[].답변유형",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L05"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "sales_info",
+      "field": "요청사항 선택지",
+      "type": "array",
+      "required": null,
+      "prior": "PLATFORM_INPUT:작업 전 요청사항[].선택지",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L05"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "대상자",
+      "type": "string_array",
+      "required": false,
+      "prior": "lesson.audience",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "서비스 내용",
+      "type": "string_array",
+      "required": false,
+      "prior": "PLATFORM_INPUT:서비스 내용 요약; 별도 승인",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L05"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "준비물",
+      "type": "string_array",
+      "required": false,
+      "prior": "lesson.preparations",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "커리큘럼 설명",
+      "type": "string",
+      "required": false,
+      "prior": "lesson.curriculum[].description",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L04"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "커리큘럼 URL",
+      "type": "string",
+      "required": null,
+      "prior": "DERIVED:lesson.curriculum[].links[]",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L04"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "가능 요일",
+      "type": "select",
+      "required": false,
+      "prior": "lesson.availability[].day",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L10"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "가능 시작 시간",
+      "type": "time",
+      "required": false,
+      "prior": "lesson.availability[].times[].start",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L10"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "가능 종료 시간",
+      "type": "time",
+      "required": false,
+      "prior": "lesson.availability[].times[].end",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L10"
+      ]
+    },
+    {
+      "platform": "taling",
+      "screen": "create_menu",
+      "field": "운영 방식",
+      "type": "select",
+      "required": true,
+      "prior": "PLATFORM_INPUT:운영 방식(멤버십/오프라인/VOD/전자책)",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "TARGET_SPECIFIC_INPUT_REVIEW",
+      "findings": []
+    },
+    {
+      "platform": "taling",
+      "screen": "create_modal",
+      "field": "클래스명",
+      "type": "string",
+      "required": true,
+      "prior": "lesson.title",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "taling",
+      "screen": "basic",
+      "field": "상위 카테고리",
+      "type": "select",
+      "required": true,
+      "prior": "DERIVED:lesson.subjects → 상위 분류",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "taling",
+      "screen": "basic",
+      "field": "하위 카테고리",
+      "type": "select",
+      "required": true,
+      "prior": "DERIVED:lesson.subjects → 하위 분류",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "taling",
+      "screen": "basic",
+      "field": "클래스명",
+      "type": "string",
+      "required": true,
+      "prior": "lesson.title",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "taling",
+      "screen": "basic",
+      "field": "클래스 썸네일",
+      "type": "file_array",
+      "required": true,
+      "prior": "DERIVED:lesson.material_refs → 대표 및 추가 썸네일",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L08"
+      ]
+    },
+    {
+      "platform": "taling",
+      "screen": "basic",
+      "field": "클래스 대상",
+      "type": "string",
+      "required": true,
+      "prior": "lesson.audience",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "taling",
+      "screen": "introduction",
+      "field": "클래스 요약",
+      "type": "string",
+      "required": false,
+      "prior": "lesson.summary",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "taling",
+      "screen": "introduction",
+      "field": "상세 소개",
+      "type": "html",
+      "required": true,
+      "prior": "lesson.description",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_ADAPTATION_NEEDED",
+      "findings": []
+    },
+    {
+      "platform": "taling",
+      "screen": "curriculum",
+      "field": "회차",
+      "type": "integer",
+      "required": true,
+      "prior": "DERIVED:lesson.packages[].session_count; 회차별 구조와 실제 일치 확인",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L03",
+        "L04"
+      ]
+    },
+    {
+      "platform": "taling",
+      "screen": "curriculum",
+      "field": "회차별 설명",
+      "type": "string",
+      "required": true,
+      "prior": "lesson.curriculum[].description",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L04"
+      ]
+    },
+    {
+      "platform": "taling",
+      "screen": "curriculum",
+      "field": "회차별 파일/썸네일",
+      "type": "file",
+      "required": null,
+      "prior": "DERIVED:lesson.curriculum[].material_refs",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L04",
+        "L08"
+      ]
+    },
+    {
+      "platform": "taling",
+      "screen": "pricing",
+      "field": "참여인원",
+      "type": "select",
+      "required": true,
+      "prior": "DERIVED:lesson.participants / recruitment → 1:1·그룹",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L02"
+      ]
+    },
+    {
+      "platform": "taling",
+      "screen": "pricing",
+      "field": "1회당 클래스 시간",
+      "type": "number",
+      "required": true,
+      "prior": "DERIVED:lesson.packages[].minutes_per_session / 60",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L03"
+      ]
+    },
+    {
+      "platform": "taling",
+      "screen": "pricing",
+      "field": "시간당 가격",
+      "type": "number",
+      "required": true,
+      "prior": "DERIVED:lesson.packages[].price → 시간당 금액; 의미와 정확 환산 확인",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L03"
+      ]
+    },
+    {
+      "platform": "taling",
+      "screen": "settings",
+      "field": "승인 메시지",
+      "type": "string",
+      "required": false,
+      "prior": "PLATFORM_INPUT:승인 메시지",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "TARGET_SPECIFIC_INPUT_REVIEW",
+      "findings": []
+    },
+    {
+      "platform": "taling",
+      "screen": "settings",
+      "field": "태그",
+      "type": "string_array",
+      "required": false,
+      "prior": "lesson.tags",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "taling",
+      "screen": "notice",
+      "field": "공지사항",
+      "type": "string",
+      "required": false,
+      "prior": "PLATFORM_INPUT:공지사항",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L05"
+      ]
+    },
+    {
+      "platform": "taling",
+      "screen": "tutor_profile",
+      "field": "튜터 사진",
+      "type": "file",
+      "required": null,
+      "prior": "DERIVED:profile.material_refs → 튜터 사진; 공유 프로필 변경 별도",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L06",
+        "L08"
+      ]
+    },
+    {
+      "platform": "taling",
+      "screen": "tutor_profile",
+      "field": "전화 인증",
+      "type": "authentication",
+      "required": null,
+      "prior": "ACCOUNT_EXTERNAL:튜터 전화 인증",
+      "classification": "ACCOUNT_EXTERNAL",
+      "assessment": "EXTERNAL_CONTEXT_NOT_LESSON",
+      "findings": []
+    },
+    {
+      "platform": "taling",
+      "screen": "tutor_profile",
+      "field": "튜터 소개",
+      "type": "string",
+      "required": null,
+      "prior": "profile.introduction",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L06"
+      ]
+    },
+    {
+      "platform": "taling",
+      "screen": "career_modal",
+      "field": "증빙 파일",
+      "type": "file",
+      "required": true,
+      "prior": "DERIVED:profile.credentials[].material_refs → 증빙; 이력 심사 별도",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L07",
+        "L08"
+      ]
+    },
+    {
+      "platform": "taling",
+      "screen": "place_modal",
+      "field": "우편번호",
+      "type": "address_search",
+      "required": null,
+      "prior": "PLATFORM_INPUT:주소 검색 우편번호",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L06",
+        "L09"
+      ]
+    },
+    {
+      "platform": "taling",
+      "screen": "place_modal",
+      "field": "주소",
+      "type": "string",
+      "required": null,
+      "prior": "lesson.locations[].address",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L06",
+        "L09"
+      ]
+    },
+    {
+      "platform": "taling",
+      "screen": "place_modal",
+      "field": "건물명",
+      "type": "string",
+      "required": null,
+      "prior": "PLATFORM_INPUT:건물명",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L06",
+        "L09"
+      ]
+    },
+    {
+      "platform": "taling",
+      "screen": "place_modal",
+      "field": "상세주소",
+      "type": "string",
+      "required": null,
+      "prior": "PLATFORM_INPUT:상세주소",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L06",
+        "L09"
+      ]
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "활동명",
+      "type": "string",
+      "required": null,
+      "prior": "profile.display_name",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "한 줄 소개",
+      "type": "string",
+      "required": null,
+      "prior": "profile.headline",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "연락 시작 시간",
+      "type": "select",
+      "required": null,
+      "prior": "ACCOUNT_EXTERNAL:고객 연락 시작 시간",
+      "classification": "ACCOUNT_EXTERNAL",
+      "assessment": "REVIEW_ACCOUNT_EXTERNAL",
+      "findings": [
+        "L06"
+      ]
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "연락 종료 시간",
+      "type": "select",
+      "required": null,
+      "prior": "ACCOUNT_EXTERNAL:고객 연락 종료 시간",
+      "classification": "ACCOUNT_EXTERNAL",
+      "assessment": "REVIEW_ACCOUNT_EXTERNAL",
+      "findings": [
+        "L06"
+      ]
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "직원 수",
+      "type": "select",
+      "required": null,
+      "prior": "ACCOUNT_EXTERNAL:고수 직원 수",
+      "classification": "ACCOUNT_EXTERNAL",
+      "assessment": "REVIEW_ACCOUNT_EXTERNAL",
+      "findings": [
+        "L06"
+      ]
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "홈페이지 링크",
+      "type": "url",
+      "required": null,
+      "prior": "DERIVED:profile.links → 홈페이지",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "Facebook 링크",
+      "type": "url",
+      "required": null,
+      "prior": "DERIVED:profile.links → Facebook",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "X 링크",
+      "type": "url",
+      "required": null,
+      "prior": "DERIVED:profile.links → X",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "Instagram 링크",
+      "type": "url",
+      "required": null,
+      "prior": "DERIVED:profile.links → Instagram",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "블로그 링크",
+      "type": "url",
+      "required": null,
+      "prior": "DERIVED:profile.links → 블로그",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "카카오스토리 링크",
+      "type": "url",
+      "required": null,
+      "prior": "DERIVED:profile.links → 카카오스토리",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "soomgo",
+      "screen": "description_modal",
+      "field": "서비스 상세 설명",
+      "type": "string",
+      "required": null,
+      "prior": "profile.introduction",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L06"
+      ]
+    },
+    {
+      "platform": "soomgo",
+      "screen": "services_modal",
+      "field": "서비스 검색",
+      "type": "string",
+      "required": null,
+      "prior": "ACTION_CONTROL:서비스 검색어",
+      "classification": "ACTION_CONTROL",
+      "assessment": "CONTROL_NOT_LESSON",
+      "findings": []
+    },
+    {
+      "platform": "soomgo",
+      "screen": "services_modal",
+      "field": "제공 서비스 선택",
+      "type": "multi_select",
+      "required": null,
+      "prior": "DERIVED:lesson.subjects → 서비스 선택; 공유 프로필 변경 승인 별도",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L06"
+      ]
+    },
+    {
+      "platform": "soomgo",
+      "screen": "career",
+      "field": "총 경력 기간",
+      "type": "select",
+      "required": null,
+      "prior": "ACCOUNT_EXTERNAL:총 경력 기간(정확 단위 미확인)",
+      "classification": "ACCOUNT_EXTERNAL",
+      "assessment": "REVIEW_ACCOUNT_EXTERNAL",
+      "findings": [
+        "L07"
+      ]
+    },
+    {
+      "platform": "soomgo",
+      "screen": "career",
+      "field": "경력사항",
+      "type": "list",
+      "required": null,
+      "prior": "profile.credentials",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L07"
+      ]
+    },
+    {
+      "platform": "soomgo",
+      "screen": "location",
+      "field": "활동 지역",
+      "type": "address",
+      "required": null,
+      "prior": "ACCOUNT_EXTERNAL:고수 활동 지역",
+      "classification": "ACCOUNT_EXTERNAL",
+      "assessment": "REVIEW_ACCOUNT_EXTERNAL",
+      "findings": [
+        "L06"
+      ]
+    },
+    {
+      "platform": "soomgo",
+      "screen": "location",
+      "field": "활동 가능 범위",
+      "type": "unknown",
+      "required": null,
+      "prior": "ACCOUNT_EXTERNAL:활동 가능 범위; 개별 레슨 위치와 다름",
+      "classification": "ACCOUNT_EXTERNAL",
+      "assessment": "REVIEW_ACCOUNT_EXTERNAL",
+      "findings": [
+        "L06"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "title",
+      "field": "제목",
+      "type": "string",
+      "required": null,
+      "prior": "profile.headline",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "prompie",
+      "screen": "basic_subpages",
+      "field": "활동명",
+      "type": "string",
+      "required": null,
+      "prior": "profile.display_name",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "prompie",
+      "screen": "basic_subpages",
+      "field": "주소",
+      "type": "address",
+      "required": null,
+      "prior": "ACCOUNT_EXTERNAL:전문가 프로필 주소",
+      "classification": "ACCOUNT_EXTERNAL",
+      "assessment": "REVIEW_ACCOUNT_EXTERNAL",
+      "findings": [
+        "L09"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "basic_subpages",
+      "field": "제안 가격 공개",
+      "type": "select",
+      "required": null,
+      "prior": "ACCOUNT_EXTERNAL:제안 가격 공개 설정",
+      "classification": "ACCOUNT_EXTERNAL",
+      "assessment": "EXTERNAL_CONTEXT_NOT_LESSON",
+      "findings": []
+    },
+    {
+      "platform": "prompie",
+      "screen": "basic_subpages",
+      "field": "연령대 공개",
+      "type": "select",
+      "required": null,
+      "prior": "ACCOUNT_EXTERNAL:연령대 공개 설정",
+      "classification": "ACCOUNT_EXTERNAL",
+      "assessment": "EXTERNAL_CONTEXT_NOT_LESSON",
+      "findings": []
+    },
+    {
+      "platform": "prompie",
+      "screen": "basic_subpages",
+      "field": "프로필 사진",
+      "type": "file",
+      "required": null,
+      "prior": "DERIVED:profile.material_refs → 프로필 사진",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L08"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "location",
+      "field": "진행 방식",
+      "type": "multi_select",
+      "required": null,
+      "prior": "DERIVED:lesson.delivery → 전문가 이동 방식; 공유 프로필 변경 별도",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L06",
+        "L09"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "location",
+      "field": "이동 거리",
+      "type": "select",
+      "required": null,
+      "prior": "ACCOUNT_EXTERNAL:전문가 이동 거리",
+      "classification": "ACCOUNT_EXTERNAL",
+      "assessment": "REVIEW_ACCOUNT_EXTERNAL",
+      "findings": [
+        "L06",
+        "L09"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "location",
+      "field": "지역",
+      "type": "address",
+      "required": null,
+      "prior": "ACCOUNT_EXTERNAL:전문가 활동 지역",
+      "classification": "ACCOUNT_EXTERNAL",
+      "assessment": "REVIEW_ACCOUNT_EXTERNAL",
+      "findings": [
+        "L06",
+        "L09"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "introduction",
+      "field": "소개",
+      "type": "string",
+      "required": true,
+      "prior": "profile.introduction",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "prompie",
+      "screen": "career",
+      "field": "학력",
+      "type": "list",
+      "required": null,
+      "prior": "profile.credentials",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L07"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "career",
+      "field": "교육 이수",
+      "type": "list",
+      "required": null,
+      "prior": "profile.credentials",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L07"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "career",
+      "field": "경력/레슨지도 내용",
+      "type": "string",
+      "required": true,
+      "prior": "profile.credentials",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L07"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "career",
+      "field": "시작 연월",
+      "type": "select",
+      "required": null,
+      "prior": "PLATFORM_INPUT:경력 시작 연월",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L07"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "career",
+      "field": "종료 연월",
+      "type": "select",
+      "required": null,
+      "prior": "PLATFORM_INPUT:경력 종료 연월",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L07"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "career",
+      "field": "종료일 없음",
+      "type": "boolean",
+      "required": null,
+      "prior": "PLATFORM_INPUT:종료일 없음",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L07"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "career",
+      "field": "상세설명",
+      "type": "string",
+      "required": null,
+      "prior": "DERIVED:profile.credentials[].description",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L07"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "pricing",
+      "field": "커리큘럼 타이틀",
+      "type": "string",
+      "required": null,
+      "prior": "lesson.packages[].name",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L01"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "pricing",
+      "field": "1회당 수업시간",
+      "type": "select",
+      "required": null,
+      "prior": "lesson.packages[].minutes_per_session",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L01",
+        "L03"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "pricing",
+      "field": "1회당 레슨비용",
+      "type": "string",
+      "required": null,
+      "prior": "DERIVED:lesson.packages[].price → SESSION",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L01",
+        "L03"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "pricing",
+      "field": "참고 사항",
+      "type": "string",
+      "required": null,
+      "prior": "DERIVED:lesson.price_conditions",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L01"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "services",
+      "field": "상위 카테고리",
+      "type": "select",
+      "required": null,
+      "prior": "DERIVED:lesson.subjects → 상위 분류",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "prompie",
+      "screen": "services",
+      "field": "하위 레슨",
+      "type": "multi_select",
+      "required": null,
+      "prior": "DERIVED:lesson.subjects → 하위 분류",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "prompie",
+      "screen": "lesson_intro",
+      "field": "레슨 소개",
+      "type": "string",
+      "required": true,
+      "prior": "lesson.description",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "커리큘럼 제목",
+      "type": "string",
+      "required": null,
+      "prior": "lesson.title",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L01"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "목적",
+      "type": "string",
+      "required": null,
+      "prior": "PLATFORM_INPUT:레슨 목적",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L01",
+        "L05"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "수준",
+      "type": "string",
+      "required": null,
+      "prior": "PLATFORM_INPUT:레슨 수준",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L01",
+        "L05"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "장소",
+      "type": "string",
+      "required": null,
+      "prior": "DERIVED:lesson.locations / delivery",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L01",
+        "L09"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "기간/횟수",
+      "type": "string",
+      "required": null,
+      "prior": "DERIVED:lesson.packages[].session_count / count_basis; 자유문장",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L01",
+        "L03",
+        "L05"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "인원",
+      "type": "select",
+      "required": null,
+      "prior": "DERIVED:lesson.participants / recruitment",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L01",
+        "L02"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "1회 시간",
+      "type": "select",
+      "required": null,
+      "prior": "lesson.packages[].minutes_per_session",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L01",
+        "L03"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "1회 비용",
+      "type": "number",
+      "required": null,
+      "prior": "DERIVED:lesson.packages[].price → SESSION",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L01",
+        "L03"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "레슨 설명",
+      "type": "rich_text",
+      "required": null,
+      "prior": "lesson.description",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L01"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "단계별 제목",
+      "type": "string",
+      "required": null,
+      "prior": "lesson.curriculum[].title",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L01",
+        "L04"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "단계별 설명",
+      "type": "rich_text",
+      "required": null,
+      "prior": "lesson.curriculum[].description",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L01",
+        "L04"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "screen": "faq",
+      "field": "문항별 답변",
+      "type": "string",
+      "required": null,
+      "prior": "DERIVED:lesson.faq[].answer; 플랫폼 고정 질문과 의미 일치할 때만",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "prompie",
+      "screen": "portfolio",
+      "field": "영상 링크",
+      "type": "url",
+      "required": null,
+      "prior": "DERIVED:profile.links → 영상",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "prompie",
+      "screen": "links_reviews",
+      "field": "외부 링크",
+      "type": "url",
+      "required": null,
+      "prior": "DERIVED:profile.links → 외부 링크",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "구분",
+      "type": "select",
+      "required": true,
+      "prior": "DERIVED:lesson.subjects → 게시글 분류",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "지역",
+      "type": "select",
+      "required": false,
+      "prior": "lesson.locations[].region",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L09"
+      ]
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "주소",
+      "type": "address_search",
+      "required": false,
+      "prior": "lesson.locations[].address",
+      "classification": "direct",
+      "assessment": "REVIEW_MEANING_OR_RELATION",
+      "findings": [
+        "L09"
+      ]
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "홈페이지",
+      "type": "url",
+      "required": false,
+      "prior": "DERIVED:profile.links / lesson.links → 홈페이지",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "전화번호",
+      "type": "string",
+      "required": false,
+      "prior": "PLATFORM_INPUT:연락처 공개 번호; 명시 제공/동의",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L09"
+      ]
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "팩스",
+      "type": "string",
+      "required": false,
+      "prior": "PLATFORM_INPUT:팩스",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "REVIEW_PLATFORM_INPUT",
+      "findings": [
+        "L09"
+      ]
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "수강료",
+      "type": "number",
+      "required": null,
+      "prior": "DERIVED:lesson.packages[].price; 수강료 단위 미확인, 임의 환산 금지",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L03"
+      ]
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "메인사진",
+      "type": "file",
+      "required": false,
+      "prior": "DERIVED:lesson.material_refs → 메인사진",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L08"
+      ]
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "사운드클라우드",
+      "type": "url",
+      "required": false,
+      "prior": "DERIVED:lesson.links → SoundCloud",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "제목",
+      "type": "string",
+      "required": true,
+      "prior": "lesson.title",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "본문",
+      "type": "html",
+      "required": null,
+      "prior": "DERIVED:lesson.description + 필요한 공개 정보",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "약관 동의",
+      "type": "boolean",
+      "required": true,
+      "prior": "ACTION_CONTROL:약관 동의; 사용자 의사로만",
+      "classification": "ACTION_CONTROL",
+      "assessment": "CONTROL_NOT_LESSON",
+      "findings": []
+    },
+    {
+      "platform": "mule",
+      "screen": "address_search",
+      "field": "도로명주소·건물명",
+      "type": "string",
+      "required": null,
+      "prior": "ACTION_CONTROL:주소 검색어(주소/건물명)",
+      "classification": "ACTION_CONTROL",
+      "assessment": "CONTROL_NOT_LESSON",
+      "findings": []
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "카테고리",
+      "type": "select",
+      "required": true,
+      "prior": "PLATFORM_INPUT:홍보 게시판 카테고리",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "TARGET_SPECIFIC_INPUT_REVIEW",
+      "findings": []
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "제목",
+      "type": "string",
+      "required": true,
+      "prior": "lesson.title",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "본문",
+      "type": "html",
+      "required": true,
+      "prior": "DERIVED:lesson.description + 명시 공개할 레슨 가격·장소",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "첨부",
+      "type": "file",
+      "required": null,
+      "prior": "DERIVED:lesson.material_refs → 첨부",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L08"
+      ]
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "설문조사",
+      "type": "boolean",
+      "required": false,
+      "prior": "PLATFORM_INPUT:설문조사 사용",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "TARGET_SPECIFIC_INPUT_REVIEW",
+      "findings": []
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "경고문구",
+      "type": "boolean",
+      "required": false,
+      "prior": "PLATFORM_INPUT:경고문구 사용",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "TARGET_SPECIFIC_INPUT_REVIEW",
+      "findings": []
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "시리즈",
+      "type": "boolean",
+      "required": false,
+      "prior": "PLATFORM_INPUT:시리즈 사용",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "TARGET_SPECIFIC_INPUT_REVIEW",
+      "findings": []
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "구독자 알림방지",
+      "type": "boolean",
+      "required": false,
+      "prior": "PLATFORM_INPUT:구독자 알림방지",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "TARGET_SPECIFIC_INPUT_REVIEW",
+      "findings": []
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "검색엔진 노출방지",
+      "type": "boolean",
+      "required": false,
+      "prior": "PLATFORM_INPUT:검색엔진 노출방지",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "TARGET_SPECIFIC_INPUT_REVIEW",
+      "findings": []
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "경고문구 종류",
+      "type": "select",
+      "required": null,
+      "prior": "PLATFORM_INPUT:경고문구 종류",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "TARGET_SPECIFIC_INPUT_REVIEW",
+      "findings": []
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "설문 질문",
+      "type": "string",
+      "required": null,
+      "prior": "PLATFORM_INPUT:설문 질문",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "TARGET_SPECIFIC_INPUT_REVIEW",
+      "findings": []
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "설문 기간",
+      "type": "number",
+      "required": null,
+      "prior": "PLATFORM_INPUT:설문 기간",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "TARGET_SPECIFIC_INPUT_REVIEW",
+      "findings": []
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "재투표 허용",
+      "type": "boolean",
+      "required": null,
+      "prior": "PLATFORM_INPUT:재투표 허용",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "TARGET_SPECIFIC_INPUT_REVIEW",
+      "findings": []
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "복수 투표",
+      "type": "boolean",
+      "required": null,
+      "prior": "PLATFORM_INPUT:복수 투표",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "TARGET_SPECIFIC_INPUT_REVIEW",
+      "findings": []
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "시리즈 제목",
+      "type": "string",
+      "required": null,
+      "prior": "PLATFORM_INPUT:시리즈 제목",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "TARGET_SPECIFIC_INPUT_REVIEW",
+      "findings": []
+    },
+    {
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "분류",
+      "type": "select",
+      "required": true,
+      "prior": "PLATFORM_INPUT:레슨 분류 선택",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "TARGET_SPECIFIC_INPUT_REVIEW",
+      "findings": []
+    },
+    {
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "제목",
+      "type": "string",
+      "required": true,
+      "prior": "lesson.title",
+      "classification": "direct",
+      "assessment": "SOURCE_EXISTS_NOT_EXECUTION_PROOF",
+      "findings": []
+    },
+    {
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "가격",
+      "type": "string",
+      "required": false,
+      "prior": "DERIVED:lesson.packages[].price → 가격 문자열(단위 유지)",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L03"
+      ]
+    },
+    {
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "본문",
+      "type": "html",
+      "required": true,
+      "prior": "DERIVED:lesson.description + 명시 공개 정보",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "사진 및 파일 첨부",
+      "type": "file_array",
+      "required": null,
+      "prior": "DERIVED:lesson.material_refs → 첨부",
+      "classification": "DERIVED",
+      "assessment": "REVIEW_DERIVED",
+      "findings": [
+        "L08"
+      ]
+    },
+    {
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "태그",
+      "type": "string",
+      "required": false,
+      "prior": "DERIVED:lesson.tags → 쉼표 구분",
+      "classification": "DERIVED",
+      "assessment": "TRANSFORM_CONDITIONAL",
+      "findings": []
+    },
+    {
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "엮인글 허용",
+      "type": "boolean",
+      "required": false,
+      "prior": "PLATFORM_INPUT:엮인글 허용",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "TARGET_SPECIFIC_INPUT_REVIEW",
+      "findings": []
+    },
+    {
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "알림",
+      "type": "boolean",
+      "required": false,
+      "prior": "PLATFORM_INPUT:알림 설정",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "TARGET_SPECIFIC_INPUT_REVIEW",
+      "findings": []
+    },
+    {
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "공개 범위",
+      "type": "select",
+      "required": null,
+      "prior": "PLATFORM_INPUT:공개 범위",
+      "classification": "PLATFORM_INPUT",
+      "assessment": "TARGET_SPECIFIC_INPUT_REVIEW",
+      "findings": []
+    }
+  ],
+  "probes": [
+    {
+      "id": "S01",
+      "description": "partial draft",
+      "definition": "Content",
+      "input": {},
+      "expected_schema_acceptance": true,
+      "actual_schema_acceptance": true,
+      "probe_matches_expected": true,
+      "interpretation": "정상. 빈 객체 자체는 결함 아님; 저장 목적 구분 필요.",
+      "finding": "L11",
+      "errors": []
+    },
+    {
+      "id": "S02",
+      "description": "description-only curriculum",
+      "definition": "Content",
+      "input": {
+        "lesson": {
+          "curriculum": [
+            {
+              "description": "호흡"
+            }
+          ]
+        }
+      },
+      "expected_schema_acceptance": true,
+      "actual_schema_acceptance": true,
+      "probe_matches_expected": true,
+      "interpretation": "탈잉 설명만 존재하는 행을 표현 가능.",
+      "finding": "L04",
+      "errors": []
+    },
+    {
+      "id": "S03",
+      "description": "single package with exact units",
+      "definition": "Content",
+      "input": {
+        "lesson": {
+          "packages": [
+            {
+              "name": "입문",
+              "minutes_per_session": 60,
+              "session_count": 4,
+              "count_basis": "TOTAL",
+              "price": {
+                "amount": 45000,
+                "currency": "KRW",
+                "basis": "HOUR"
+              }
+            }
+          ]
+        }
+      },
+      "expected_schema_acceptance": true,
+      "actual_schema_acceptance": true,
+      "probe_matches_expected": true,
+      "interpretation": "필요한 단위 정보가 포함된 정상 구성.",
+      "finding": "L03",
+      "errors": []
+    },
+    {
+      "id": "S04",
+      "description": "negative price",
+      "definition": "Content",
+      "input": {
+        "lesson": {
+          "packages": [
+            {
+              "price": {
+                "amount": -1,
+                "currency": "KRW",
+                "basis": "SESSION"
+              }
+            }
+          ]
+        }
+      },
+      "expected_schema_acceptance": false,
+      "actual_schema_acceptance": false,
+      "probe_matches_expected": true,
+      "interpretation": "개별 값 검증 정상.",
+      "finding": "L03",
+      "errors": [
+        "$/lesson/packages/0/price/amount minimum"
+      ]
+    },
+    {
+      "id": "S05",
+      "description": "reversed participants",
+      "definition": "Content",
+      "input": {
+        "lesson": {
+          "participants": {
+            "min": 4,
+            "max": 2
+          }
+        }
+      },
+      "expected_schema_acceptance": true,
+      "actual_schema_acceptance": true,
+      "probe_matches_expected": true,
+      "interpretation": "잘못된 범위가 통과: 의미 검증 필요.",
+      "finding": "L02",
+      "errors": []
+    },
+    {
+      "id": "S06",
+      "description": "open-ended 5+ group",
+      "definition": "Content",
+      "input": {
+        "lesson": {
+          "participants": {
+            "min": 5
+          }
+        }
+      },
+      "expected_schema_acceptance": false,
+      "actual_schema_acceptance": false,
+      "probe_matches_expected": true,
+      "interpretation": "실제 관측 분류 5명 이상을 상한 추정 없이 직접 표현할 수 없음.",
+      "finding": "L02",
+      "errors": [
+        "$/lesson/participants required max"
+      ]
+    },
+    {
+      "id": "S07",
+      "description": "missing package count basis",
+      "definition": "Content",
+      "input": {
+        "lesson": {
+          "packages": [
+            {
+              "session_count": 4,
+              "price": {
+                "amount": 100000,
+                "currency": "KRW",
+                "basis": "PACKAGE"
+              }
+            }
+          ]
+        }
+      },
+      "expected_schema_acceptance": true,
+      "actual_schema_acceptance": true,
+      "probe_matches_expected": true,
+      "interpretation": "부분 저장 허용; 자동 환산의 충분조건 아님.",
+      "finding": "L03",
+      "errors": []
+    },
+    {
+      "id": "S08",
+      "description": "monthly count paired with total package price",
+      "definition": "Content",
+      "input": {
+        "lesson": {
+          "packages": [
+            {
+              "session_count": 4,
+              "count_basis": "MONTH",
+              "minutes_per_session": 60,
+              "price": {
+                "amount": 180000,
+                "currency": "KRW",
+                "basis": "PACKAGE"
+              }
+            }
+          ]
+        }
+      },
+      "expected_schema_acceptance": true,
+      "actual_schema_acceptance": true,
+      "probe_matches_expected": true,
+      "interpretation": "월간 4회와 전체 구성 가격 관계 미정; 값 추정 금지.",
+      "finding": "L03",
+      "errors": []
+    },
+    {
+      "id": "S09",
+      "description": "one curriculum with two nested price rows",
+      "definition": "Content",
+      "input": {
+        "lesson": {
+          "packages": [
+            {
+              "name": "보컬",
+              "prices": [
+                {
+                  "minutes_per_session": 60,
+                  "price": {
+                    "amount": 50000,
+                    "currency": "KRW",
+                    "basis": "SESSION"
+                  }
+                },
+                {
+                  "minutes_per_session": 90,
+                  "price": {
+                    "amount": 70000,
+                    "currency": "KRW",
+                    "basis": "SESSION"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected_schema_acceptance": false,
+      "actual_schema_acceptance": false,
+      "probe_matches_expected": true,
+      "interpretation": "관측된 동일 커리큘럼의 가격 행을 직접 계층으로 표현하지 못함.",
+      "finding": "L01",
+      "errors": [
+        "$/lesson/packages/0 additional prices"
+      ]
+    },
+    {
+      "id": "S10",
+      "description": "flat offers with duplicate names and independent steps",
+      "definition": "Content",
+      "input": {
+        "lesson": {
+          "packages": [
+            {
+              "name": "보컬",
+              "minutes_per_session": 60,
+              "price": {
+                "amount": 50000,
+                "currency": "KRW",
+                "basis": "SESSION"
+              }
+            },
+            {
+              "name": "보컬",
+              "minutes_per_session": 90,
+              "price": {
+                "amount": 70000,
+                "currency": "KRW",
+                "basis": "SESSION"
+              }
+            }
+          ],
+          "curriculum": [
+            {
+              "title": "기초"
+            },
+            {
+              "title": "심화"
+            }
+          ]
+        }
+      },
+      "expected_schema_acceptance": true,
+      "actual_schema_acceptance": true,
+      "probe_matches_expected": true,
+      "interpretation": "동일 이름과 독립 배열을 허용하지만 어느 단계/구성의 가격인지 구조적으로 확정 불가.",
+      "finding": "L01",
+      "errors": []
+    },
+    {
+      "id": "S11",
+      "description": "four sessions and three teaching stages",
+      "definition": "Content",
+      "input": {
+        "lesson": {
+          "packages": [
+            {
+              "session_count": 4,
+              "count_basis": "TOTAL"
+            }
+          ],
+          "curriculum": [
+            {
+              "title": "기초"
+            },
+            {
+              "title": "연습"
+            },
+            {
+              "title": "실전"
+            }
+          ]
+        }
+      },
+      "expected_schema_acceptance": true,
+      "actual_schema_acceptance": true,
+      "probe_matches_expected": true,
+      "interpretation": "공통 형식으로는 정상일 수 있음; 탈잉 회차별 변환 완료로 판단 불가.",
+      "finding": "L04",
+      "errors": []
+    },
+    {
+      "id": "S12",
+      "description": "credential with structured dates",
+      "definition": "Content",
+      "input": {
+        "profile": {
+          "credentials": [
+            {
+              "type": "경력",
+              "description": "강의",
+              "start_month": "2023-01",
+              "end_month": "2025-01"
+            }
+          ]
+        }
+      },
+      "expected_schema_acceptance": false,
+      "actual_schema_acceptance": false,
+      "probe_matches_expected": true,
+      "interpretation": "현재 날짜를 직접 표현할 구조 없음; 필요성 검토.",
+      "finding": "L07",
+      "errors": [
+        "$/profile/credentials/0 additional start_month",
+        "$/profile/credentials/0 additional end_month"
+      ]
+    },
+    {
+      "id": "S13",
+      "description": "lesson objective and level",
+      "definition": "Content",
+      "input": {
+        "lesson": {
+          "purpose": "오디션 대비",
+          "level": "입문"
+        }
+      },
+      "expected_schema_acceptance": false,
+      "actual_schema_acceptance": false,
+      "probe_matches_expected": true,
+      "interpretation": "관측된 독립 입력을 공통 원본에 구조화할 수 없음. 플랫폼 준비 입력 또는 설계 보완 판단 필요.",
+      "finding": "L05",
+      "errors": [
+        "$/lesson additional purpose",
+        "$/lesson additional level"
+      ]
+    },
+    {
+      "id": "S14",
+      "description": "address-only partial input",
+      "definition": "Content",
+      "input": {
+        "lesson": {
+          "locations": [
+            {
+              "address": "서울시 예시로 1"
+            }
+          ]
+        }
+      },
+      "expected_schema_acceptance": false,
+      "actual_schema_acceptance": false,
+      "probe_matches_expected": true,
+      "interpretation": "부분 위치 입력에서 지역/공개 여부 추정 요구 위험.",
+      "finding": "L09",
+      "errors": [
+        "$/lesson/locations/0 required region",
+        "$/lesson/locations/0 required public"
+      ]
+    },
+    {
+      "id": "S15",
+      "description": "unknown material role",
+      "definition": "Content",
+      "input": {
+        "lesson": {
+          "material_refs": [
+            {
+              "url": "https://files.example.invalid/lesson/a.png",
+              "role": "unclassified-role"
+            }
+          ]
+        }
+      },
+      "expected_schema_acceptance": true,
+      "actual_schema_acceptance": true,
+      "probe_matches_expected": true,
+      "interpretation": "role 식별/선택 검증 필요.",
+      "finding": "L08",
+      "errors": []
+    },
+    {
+      "id": "S16",
+      "description": "URL resembling temporary signed resource",
+      "definition": "Materials",
+      "input": [
+        "https://files.example.invalid/a?signature=example"
+      ],
+      "expected_schema_acceptance": true,
+      "actual_schema_acceptance": true,
+      "probe_matches_expected": true,
+      "interpretation": "문자열 정규식만으로 안정 URL과 접근 capability를 구분 못 함. 실물/저장소 검증 필요.",
+      "finding": "L08",
+      "errors": []
+    },
+    {
+      "id": "S17",
+      "description": "empty FAQ answer",
+      "definition": "Content",
+      "input": {
+        "lesson": {
+          "faq": [
+            {
+              "question": "질문",
+              "answer": ""
+            }
+          ]
+        }
+      },
+      "expected_schema_acceptance": true,
+      "actual_schema_acceptance": true,
+      "probe_matches_expected": true,
+      "interpretation": "부분 저장에서는 가능; 실제 게시용 의미 있는 답변 검증은 별도.",
+      "finding": "L11",
+      "errors": []
+    },
+    {
+      "id": "S18",
+      "description": "reversed time interval",
+      "definition": "Content",
+      "input": {
+        "lesson": {
+          "availability": [
+            {
+              "day": "MON",
+              "times": [
+                {
+                  "start": "18:00",
+                  "end": "10:00"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected_schema_acceptance": true,
+      "actual_schema_acceptance": true,
+      "probe_matches_expected": true,
+      "interpretation": "자정 경계/역순 의미 정책 부재.",
+      "finding": "L10",
+      "errors": []
+    },
+    {
+      "id": "S19",
+      "description": "duplicate day and overlapping intervals",
+      "definition": "Content",
+      "input": {
+        "lesson": {
+          "availability": [
+            {
+              "day": "MON",
+              "times": [
+                {
+                  "start": "10:00",
+                  "end": "12:00"
+                }
+              ]
+            },
+            {
+              "day": "MON",
+              "times": [
+                {
+                  "start": "11:00",
+                  "end": "13:00"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected_schema_acceptance": true,
+      "actual_schema_acceptance": true,
+      "probe_matches_expected": true,
+      "interpretation": "중복/겹침 정규화·처리 정책 필요.",
+      "finding": "L10",
+      "errors": []
+    },
+    {
+      "id": "S20",
+      "description": "bad time syntax",
+      "definition": "Content",
+      "input": {
+        "lesson": {
+          "availability": [
+            {
+              "day": "MON",
+              "times": [
+                {
+                  "start": "25:00",
+                  "end": "12:00"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected_schema_acceptance": false,
+      "actual_schema_acceptance": false,
+      "probe_matches_expected": true,
+      "interpretation": "형식 검사 정상.",
+      "finding": "L10",
+      "errors": [
+        "$/lesson/availability/0/times/0/start pattern"
+      ]
+    },
+    {
+      "id": "S21",
+      "description": "string platform id in applied",
+      "definition": "Applied",
+      "input": {
+        "content": {},
+        "applied_refs": [
+          {
+            "platform_id": "kmong",
+            "url": "https://example.invalid/item/1",
+            "record_id": 1
+          }
+        ]
+      },
+      "expected_schema_acceptance": false,
+      "actual_schema_acceptance": false,
+      "probe_matches_expected": true,
+      "interpretation": "숫자 PK 형식 정상 검사.",
+      "finding": "L12",
+      "errors": [
+        "$/applied_refs/0/platform_id type"
+      ]
+    },
+    {
+      "id": "S22",
+      "description": "same platform and URL two heads",
+      "definition": "Applied",
+      "input": {
+        "content": {},
+        "applied_refs": [
+          {
+            "platform_id": 1,
+            "url": "https://example.invalid/item/1",
+            "record_id": 1
+          },
+          {
+            "platform_id": 1,
+            "url": "https://example.invalid/item/1",
+            "record_id": 2
+          }
+        ]
+      },
+      "expected_schema_acceptance": true,
+      "actual_schema_acceptance": true,
+      "probe_matches_expected": true,
+      "interpretation": "uniqueItems는 실제 관계 중복 방지 못함. 같은 자원인지 기록으로 확인해야 함.",
+      "finding": "L12",
+      "errors": []
+    },
+    {
+      "id": "S23",
+      "description": "common applied empty content but real ref",
+      "definition": "Applied",
+      "input": {
+        "content": {},
+        "applied_refs": [
+          {
+            "platform_id": 1,
+            "url": "https://example.invalid/item/1",
+            "record_id": 1
+          }
+        ]
+      },
+      "expected_schema_acceptance": true,
+      "actual_schema_acceptance": true,
+      "probe_matches_expected": true,
+      "interpretation": "정상 형식: 공통 확인값 없을 수 있음. 실제 ref의 진실성 미검증.",
+      "finding": "L12",
+      "errors": []
+    },
+    {
+      "id": "S24",
+      "description": "unintended credential secret field",
+      "definition": "Content",
+      "input": {
+        "profile": {
+          "password": "not-real"
+        }
+      },
+      "expected_schema_acceptance": false,
+      "actual_schema_acceptance": false,
+      "probe_matches_expected": true,
+      "interpretation": "닫힌 객체는 해당 필드 거부. 자유 문자열 내 비밀 차단은 별도.",
+      "finding": "L06",
+      "errors": [
+        "$/profile additional password"
+      ]
+    },
+    {
+      "id": "S25",
+      "description": "same media absent from materials",
+      "definition": "Content",
+      "input": {
+        "lesson": {
+          "material_refs": [
+            {
+              "url": "https://files.example.invalid/other/x.png",
+              "role": "main"
+            }
+          ]
+        }
+      },
+      "expected_schema_acceptance": true,
+      "actual_schema_acceptance": true,
+      "probe_matches_expected": true,
+      "interpretation": "Content 단독 검사는 실제 lesson.materials 포함/소유 검증 불가.",
+      "finding": "L08",
+      "errors": []
+    },
+    {
+      "id": "S26",
+      "description": "freeform price",
+      "definition": "Content",
+      "input": {
+        "lesson": {
+          "packages": [
+            {
+              "price": {
+                "amount": "협의",
+                "currency": "KRW",
+                "basis": "SESSION"
+              }
+            }
+          ]
+        }
+      },
+      "expected_schema_acceptance": false,
+      "actual_schema_acceptance": false,
+      "probe_matches_expected": true,
+      "interpretation": "힙합LE 가격 문자열 허용이 공통 금액 필드의 문자열 허용 필요성 자체를 입증하지 않음. 협의 가격의 실제 사용자 의도 및 플랫폼별 보완은 별도 검토.",
+      "finding": "L03",
+      "errors": [
+        "$/lesson/packages/0/price/amount type"
+      ]
+    }
+  ],
+  "calculation_and_evidence_probes": [
+    {
+      "id": "C01",
+      "description": "75분은 크몽 숫자 규격 충족, 프람피 선택값 불일치",
+      "expected": [
+        true,
+        false
+      ],
+      "actual": [
+        true,
+        false
+      ],
+      "probe_matches_expected": true,
+      "finding": "L03"
+    },
+    {
+      "id": "C02",
+      "description": "탈잉 1:1 저장 회차 기준 45,000원×1시간×4회",
+      "expected": 180000,
+      "actual": 180000,
+      "probe_matches_expected": true,
+      "finding": "L03"
+    },
+    {
+      "id": "C03",
+      "description": "90분 회당 7만원을 정수 원/시간으로 정확 환산 가능 여부",
+      "expected": false,
+      "actual": false,
+      "probe_matches_expected": true,
+      "finding": "L03"
+    },
+    {
+      "id": "C04",
+      "description": "Taling 회차 규칙은 saved count를 요구",
+      "expected": "saved",
+      "actual": "saved",
+      "probe_matches_expected": true,
+      "finding": "L04"
+    },
+    {
+      "id": "C05",
+      "description": "실제 프람피 가격 행의 상위 묶음",
+      "expected": "커리큘럼 가격 묶음",
+      "actual": "커리큘럼 가격 묶음",
+      "probe_matches_expected": true,
+      "finding": "L01"
+    },
+    {
+      "id": "C06",
+      "description": "프람피 인원 실제 분류에 하한만 존재하는 값 포함",
+      "expected": true,
+      "actual": true,
+      "probe_matches_expected": true,
+      "finding": "L02"
+    }
+  ],
+  "sql_checks": [
+    {
+      "id": "P01",
+      "description": "정확히 4개의 유일한 CREATE TABLE",
+      "expected": [
+        "accounts",
+        "lessons",
+        "operations",
+        "platforms"
+      ],
+      "actual": [
+        "accounts",
+        "lessons",
+        "operations",
+        "platforms",
+        "platforms"
+      ],
+      "pass": false
+    },
+    {
+      "id": "P02",
+      "description": "함수 이름 중복 없음",
+      "expected": true,
+      "actual": false,
+      "pass": false
+    },
+    {
+      "id": "P03",
+      "description": "valid_applied 함수 달러 인용 시작",
+      "expected": true,
+      "actual": false,
+      "pass": false
+    },
+    {
+      "id": "P04",
+      "description": "실제 CREATE TABLE lessons가 valid_applied를 호출",
+      "expected": true,
+      "actual": false,
+      "pass": false
+    }
+  ],
+  "decision": "Not sufficient for final adoption. No evidence requiring a new physical table. Preserve prior three-copy and URL-only materials decisions. Review L01-L12, repair L13 before physical DDL validation. No new mandatory universal platform fields, no activation or fabricated platform constraints."
+}
