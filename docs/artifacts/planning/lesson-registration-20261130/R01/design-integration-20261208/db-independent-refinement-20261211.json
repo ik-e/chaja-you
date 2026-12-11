@@ -1043,6 +1043,92 @@
           "https://developers.google.com/identity/gsi/web/guides/verify-google-id-token",
           "https://developers.google.com/identity/gsi/web/guides/automatic-sign-in-sign-out"
         ]
+      },
+      {
+        "id": "DBR-09",
+        "status": "R01_AGREED_POLICY_DIRECTION",
+        "target": "계정 생성·설정 변경·삭제 및 재가입 정책",
+        "decision": "R01이 직전 권장안을 승인. 계정 생성은 검증된 Google 주체 및 필수 이용약관 동의를 전제로 하고 외부 플랫폼 인증은 기본 SERVER 임시 사용으로 설정한다. 설정 변경은 기존 인증 정보의 사용 가능 범위에도 적용하며 실제 보존/폐기는 별도 확인한다. 계정 삭제는 논리 종료 및 신규 이용 차단, 외부 등록물 유지, 관련 자료·기록 보호 및 인증 폐기를 구분한다. 재가입은 명시적으로 새로운 내부 계정을 생성하고 이전 계정을 복구하지 않는다.",
+        "reason": "계정 작업을 CREATE_ACCOUNT / UPDATE_SETTINGS / DELETE_ACCOUNT로 단순화하고 재가입은 CREATE_ACCOUNT의 신규 생성 분기로 표현한다. 기본 외부 인증 비보존, 권한과 실제 자원 수명 분리, 과거 업무 기록 및 소유 관계의 독립성 유지.",
+        "creation": {
+          "preconditions": [
+            "서버가 검증한 Google ID Token의 sub",
+            "정확한 필수 이용약관 동의",
+            "동일 주체의 활성 계정 부재"
+          ],
+          "default_settings": {
+            "auth_storage": "SERVER",
+            "auth_discard_at": null,
+            "auth_storage_ref": null
+          },
+          "existing_active": "기존 활성 계정 조회; 신규 행 생성/설정 덮어쓰기 금지",
+          "consent": "동의 거절은 정상 미생성. 이용약관의 정확 버전 및 동의 근거 보존 방식은 별도 검토. 계정 생성 전에는 account_id를 꾸며 operations에 기록하지 않는다."
+        },
+        "settings_update": {
+          "user_fields": [
+            "auth_storage",
+            "auth_discard_at"
+          ],
+          "system_field": "auth_storage_ref",
+          "rules": [
+            {
+              "change": "SERVER -> LOCAL",
+              "handling": "기존 서버 인증 정보 추가 사용 차단, 정확 범위 폐기. 로컬에서 사용할 인증을 자동 복사하지 않음."
+            },
+            {
+              "change": "LOCAL -> SERVER",
+              "handling": "필요 시 별도 허용 조건에서 새로운 외부 인증. 로컬 인증 자동 전달 금지."
+            },
+            {
+              "change": "SERVER 기간 연장",
+              "handling": "새 폐기 예정 시각 적용 방향. 기존 인증 정보의 실제 보존 연장은 정확한 별도 동의/권한/유효성 조건이 충족되는 범위에서만 가능. 설정 변경만으로 권한 연장하지 않음."
+            },
+            {
+              "change": "SERVER 기간 단축",
+              "handling": "새 시각 도달 시 사용 차단, 실제 폐기 처리. 이미 도달한 경우 즉시 차단. 폐기 완료로 추정 금지."
+            },
+            {
+              "change": "SERVER 기간 보존 -> 임시 보존(null)",
+              "handling": "기존 장기 보존 정보 사용 차단 및 폐기. 신규 임시 인증은 별도 허용 조건 확인."
+            }
+          ],
+          "constraints": [
+            "권한 축소/차단을 새 설정 적용과 일관되게 처리하며 안전 차단 전에 성공을 응답하지 않는다. 진행 중인 업무의 정확한 적용 시점과 경합 처리 별도 검토.",
+            "auth_storage_ref는 서버가 실제 보존 및 폐기 결과에 따라 관리. 이전 참조 제거 시에도 미완료 폐기의 정확한 후속 처리 근거 보호.",
+            "설정 변경 결과와 인증 보존/폐기 결과는 구별. 동일 설정은 불필요한 변경 없이 처리. Q06 세부 입력/권한 및 구현 활성화는 계약 검토 전까지 보류."
+          ]
+        },
+        "deletion": {
+          "account": "accounts.retired_at 설정 및 모든 신규 보호 접근/업무 수락 차단",
+          "lessons": "계정 종료 상태를 상위 접근 차단 조건으로 사용하여 레슨별 retired_at 일괄 갱신을 기본으로 요구하지 않는 후보. 레슨 자체의 논리 삭제와 구분. 실제 데이터 보존/폐기 정책은 별도.",
+          "pending_work": "신규 실행 금지, 실제 효과 가능 시점과 경합 보호. 진행 중 작업은 가능한 추가 외부 효과 차단; 이미 전송된 외부 효과를 되돌릴 수 있다고 가정하지 않음. 결과 불명 및 필요한 확인·정리 근거 보존.",
+          "materials": "보호 참조 확인 후 정해진 정책에 따라 폐기; 무조건 즉시 폐기하지 않음.",
+          "operations": "정확한 과거 소유권 및 미해결 결과/후속 정리 근거 보호. 실제 보존 기간 및 파기 조건 H04 미확정.",
+          "auth": "접근 차단과 실제 인증 정보 폐기 독립; 실패/불명 시 완료로 기록 금지.",
+          "external": "외부 등록물 자동 삭제 없음"
+        },
+        "rejoin": {
+          "policy": "검증된 동일 Google 주체가 명시적으로 재가입을 선택한 경우 새로운 내부 account_id로 계정 생성. 과거 계정과 레슨·자료·권한·업무 기록을 자동 복원, 이전, 공유하지 않는다. 일반 로그인만으로 삭제된 계정을 자동 부활시키지 않는다.",
+          "schema_candidate": "google_sub의 전체 UNIQUE 제약과 충돌하므로 활성 계정(retired_at IS NULL)에 한정된 유일성(부분 유일 인덱스) 후보. google_sub NOT NULL/nonblank 및 내부 id PK 유지. 기존 SQL 변경 전.",
+          "guards": [
+            "동일 sub의 활성 계정 최대 1개, 동시 재가입에도 보장.",
+            "과거 업무·승인·자원 소유권은 정확한 기존 account_id에 고정. 신규 계정에는 신규 생성 기본값 적용.",
+            "이전 토큰/인증 문맥이 동일 sub를 근거로 신규 계정에 자동 매핑되지 않도록 생성 경계와 신규 인증을 검증. 토큰 발급 시각·재인증 근거의 정밀도와 Google 직접 인증 방식의 호환성, 진행 중인 요청의 account_id 고정 검증 필요.",
+            "재가입 시 이전 보존 인증 정보가 새 계정의 권한이 되지 않음. 보존/실제 파기 의무는 별도 유지."
+          ]
+        },
+        "pending": [
+          "이용약관 동의 버전과 증거 보존 위치/형식",
+          "설정 변경의 실행 중 업무 적용 시점, 실제 접근 차단·폐기·동시 실행 및 복구",
+          "계정 종료에 따른 레슨/자료/업무 기록 보존·폐기 및 조회/소유 계약 검증; 레슨별 retired_at 미갱신은 후보",
+          "재가입의 활성 계정 유일성 인덱스, 이전 인증 토큰 차단, 동시 요청, DB 마이그레이션 검증",
+          "계정 작업별 START/END 입력·결과·오류의 최종 타입/제약 및 DDL/API/구현 시험"
+        ],
+        "supersedes": [
+          "DBR-01의 가입 시 기본 settings 미결 방향",
+          "DBR-08의 계정 정책 미결 항목 중 이 결정에 포함된 방향",
+          "기존 전체 google_sub UNIQUE 제약을 재가입 후보와 대조해야 함; 현행 DDL 유지"
+        ]
       }
     ],
     "mentor_recheck": {
@@ -1076,7 +1162,7 @@
       ]
     },
     "validation": {
-      "method": "대화의 명시 합의와 기존 필드/계약 비교, 기록 정합성 확인. 새 DDL, 실제 CRUD, 파일 저장소, 인증 보존/폐기, 팀 교차 검증은 미실행. DBR-07은 R01 대화의 기록 유형 합의와 기존 기록 계약 SS04/SS07/SS10 및 writer-contract 대조로 보존; 작업 세부 경계 및 실제 장애 시험 미완료.",
+      "method": "대화의 명시 합의와 기존 필드/계약 비교, 기록 정합성 확인. 새 DDL, 실제 CRUD, 파일 저장소, 인증 보존/폐기, 팀 교차 검증은 미실행. DBR-07은 R01 대화의 기록 유형 합의와 기존 기록 계약 SS04/SS07/SS10 및 writer-contract 대조로 보존; 작업 세부 경계 및 실제 장애 시험 미완료. DBR-09는 R01 승인된 정책 방향 및 기존 accounts 제약과 비교한 기록; 신규 부분 유일성, 토큰 경계, 삭제/폐기 및 동시성은 아직 실제 검증하지 않았다.",
       "prior_checks": "기존 15/15 정적 검사는 이전 스냅샷의 구조 확인만 의미함.",
       "status": "AGREEMENTS_RECORDED_NOT_IMPLEMENTED"
     }
