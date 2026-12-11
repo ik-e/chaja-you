@@ -1,0 +1,394 @@
+{
+  "id": "DB-V03-FIELD-CRUD-MINIMALITY-REVIEW-20261211",
+  "status": "REVIEW_COMPLETE_FINDINGS_OPEN",
+  "source": {
+    "commit": "130c4bf41591c2bcd0f7f86b9acab3b4c3c91012",
+    "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-operations-review-v03.json",
+    "blob": "962961f61b1cfb3abf01ae379d5541e1d963572a"
+  },
+  "scope": "33 physical fields, selected common nested fields and work/data lineage; platform content/rules held. Field-purpose audit, not SQL execution.",
+  "fields": [
+    {
+      "table": "accounts",
+      "field": "id",
+      "create_update": "CREATE_ACCOUNT C03",
+      "read": "모든 계정·레슨·기록 소유 검증, 내부 FK",
+      "retention": "불변; 물리 파기 HOLD",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "accounts",
+      "field": "google_sub",
+      "create_update": "CREATE_ACCOUNT C03",
+      "read": "Q01 Google 주체 조회, C02/C04, D01/R01",
+      "retention": "불변, UNIQUE; 이메일·토큰 비보존",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "accounts",
+      "field": "settings",
+      "create_update": "CREATE_ACCOUNT C03; UPDATE_SETTINGS U07; PRESERVE_AUTH A14; DISPOSE_AUTH A43; DELETE_ACCOUNT D06",
+      "read": "U03/U04; A12/A22; Q05",
+      "retention": "현재 설정 및 정확 저장소 참조; 과거값은 필요 기록으로만",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "accounts",
+      "field": "created_at",
+      "create_update": "CREATE_ACCOUNT C03 DB default",
+      "read": "생성 기준·보존/관리 시각",
+      "retention": "불변; 생성 END와 의도적 시각 차이, 조회 필요성은 낮음",
+      "verdict": "KEEP_LOW_VALUE"
+    },
+    {
+      "table": "accounts",
+      "field": "updated_at",
+      "create_update": "U07,D06,R06,A14/A43 실제 변경",
+      "read": "Q05 현재 계정 변경 표시/운영 조회",
+      "retention": "DB 커밋과 함께 갱신; no-op 불변",
+      "verdict": "KEEP_LOW_VALUE"
+    },
+    {
+      "table": "accounts",
+      "field": "retired_at",
+      "create_update": "D06 설정, R06 NULL",
+      "read": "C02/U01/D03/R03; 모든 보호 접근",
+      "retention": "현재 활성 여부, 실제 종료/복원 과거는 END",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "lessons",
+      "field": "id",
+      "create_update": "SAVE_LESSON L03 첫 생성",
+      "read": "Q12/Q13, L02,L12,B02,M02,V11; 소유/작업 식별",
+      "retention": "불변; 신규 UUID 사전 할당 가능",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "lessons",
+      "field": "account_id",
+      "create_update": "L03 최초 생성",
+      "read": "모든 보호 레슨 접근, Q12 소유 목록",
+      "retention": "불변; FK",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "lessons",
+      "field": "draft",
+      "create_update": "L03/L13",
+      "read": "Q13,L12,CONVERT_LESSON 원본",
+      "retention": "현재 편집본, 다른 본 독립",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "lessons",
+      "field": "latest",
+      "create_update": "L03 명시 확정",
+      "read": "Q13,PREPARE P12,P13, 승인 근거",
+      "retention": "현재 등록 대상, 전체 과거 보존 금지; 수락값만 별도 보존",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "lessons",
+      "field": "applied",
+      "create_update": "B04,V13",
+      "read": "B02/B03,V11/V12,Q13; 현재 연결과 관측 사실",
+      "retention": "현재 관계·확인값의 materialized projection; anchor 불변",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "lessons",
+      "field": "materials",
+      "create_update": "L03/M04/M13",
+      "read": "L02/M12/M21/P12/P13, Q13",
+      "retention": "URL만 현재 소속; 실물은 외부 저장소; 보호 확인",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "lessons",
+      "field": "created_at",
+      "create_update": "L03 DB default",
+      "read": "Q12 목록/생성 표시, 보존 기준",
+      "retention": "불변; 별도 운영값",
+      "verdict": "KEEP_LOW_VALUE"
+    },
+    {
+      "table": "lessons",
+      "field": "updated_at",
+      "create_update": "L03/L13/L14/B04/M04/M13/V13",
+      "read": "Q12/Q13 변경 표시, 정렬",
+      "retention": "실제 변경 시만 갱신; M04 명시 누락",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "lessons",
+      "field": "retired_at",
+      "create_update": "L14/B04 마지막 본 종료",
+      "read": "Q12/Q13 일반 접근 제외, L02/L12",
+      "retention": "마지막 본 보존·논리 종료; 레슨 복원 없음",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "platforms",
+      "field": "id",
+      "create_update": "카탈로그 배포",
+      "read": "Q30,P12; external identity 및 규격 참조",
+      "retention": "불변 식별자",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "platforms",
+      "field": "name",
+      "create_update": "카탈로그 관리",
+      "read": "Q30 사용자 선택 표시",
+      "retention": "표시명 변경 가능, id와 의미 다름",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "platforms",
+      "field": "is_supported",
+      "create_update": "카탈로그 관리",
+      "read": "Q30,A02,X02,P12",
+      "retention": "전체 지원 여부 표시; 업무별 허용 아님",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "platforms",
+      "field": "homepage_url",
+      "create_update": "카탈로그 관리",
+      "read": "Q30 직접 이동",
+      "retention": "홈페이지, 업무 실행 규격 아님",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "platforms",
+      "field": "reference",
+      "create_update": "검토된 카탈로그 배포",
+      "read": "P12,X02; immutable pin",
+      "retention": "규격 세부 보류; 현재 reference와 고정 버전 구별",
+      "verdict": "HOLD_DETAIL"
+    },
+    {
+      "table": "platforms",
+      "field": "created_at",
+      "create_update": "카탈로그 최초 배포",
+      "read": "카탈로그 관리/추적",
+      "retention": "실행과 독립 운영 메타데이터",
+      "verdict": "KEEP_LOW_VALUE"
+    },
+    {
+      "table": "platforms",
+      "field": "updated_at",
+      "create_update": "카탈로그 실제 갱신",
+      "read": "카탈로그 변경 추적",
+      "retention": "고정 버전 대체 금지",
+      "verdict": "KEEP_LOW_VALUE"
+    },
+    {
+      "table": "operations",
+      "field": "id",
+      "create_update": "정의 배포",
+      "read": "operation_records.ops_id FK 및 정의 lookup",
+      "retention": "불변; 버전 유지",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "operations",
+      "field": "type",
+      "create_update": "정의 배포",
+      "read": "REQUEST/START/END 분류",
+      "retention": "id suffix로 도출 가능; 사용자 방향상 유지, CHECK 일치 필요",
+      "verdict": "KEEP_DERIVED"
+    },
+    {
+      "table": "operations",
+      "field": "actions",
+      "create_update": "START 정의 배포",
+      "read": "작업 그래프 및 검증; REQUEST/END null",
+      "retention": "불변; 실행 코드와 배포 버전 일치",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "operations",
+      "field": "data_schema",
+      "create_update": "정의 배포",
+      "read": "실제 기록값 형식 검사",
+      "retention": "불변; 외부 고정 규격도 실제 원본 유지",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "operations",
+      "field": "ref_rules",
+      "create_update": "정의 배포",
+      "read": "기록 참조 역할 및 의미 검사",
+      "retention": "불변; G01-G18 정확 버전 연결 필요",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "operation_records",
+      "field": "id",
+      "create_update": "REQUEST/START/END 실제 INSERT",
+      "read": "인과관계, 현재 activation, 실행 claim, 조회",
+      "retention": "불변; 숫자 순서는 커밋/접수 순서 아님",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "operation_records",
+      "field": "account_id",
+      "create_update": "실제 소유 계정에 기록",
+      "read": "소유 분리, same-owner 참조 검증 및 조회",
+      "retention": "불변; 선행 참조로 항상 유도 불가능",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "operation_records",
+      "field": "ops_id",
+      "create_update": "정확 정의 지정",
+      "read": "스키마, 이벤트 분류, 종료 및 수행권 검사",
+      "retention": "불변 FK",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "operation_records",
+      "field": "record_refs",
+      "create_update": "인과 선행 기록 연결",
+      "read": "계정 생명주기, 승인/수락/실행/정리, END 연결",
+      "retention": "불변; 일반 배열 요소는 writer/trigger 검사",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "operation_records",
+      "field": "data",
+      "create_update": "실제 요청값/시작 확인값/종료 결과",
+      "read": "작업 입력 및 재조회·근거·복구",
+      "retention": "불변; 고정 정의나 불필요한 과거 원본 중복 금지",
+      "verdict": "KEEP"
+    },
+    {
+      "table": "operation_records",
+      "field": "created_at",
+      "create_update": "INSERT 시 DB clock_timestamp",
+      "read": "실제 기록 시간·토큰 세대·추적",
+      "retention": "불변; 외부 관측 시간과 다름",
+      "verdict": "KEEP"
+    }
+  ],
+  "tests": [
+    {
+      "id": "FIELD_COVERAGE",
+      "pass": true
+    },
+    {
+      "id": "NO_UNEXPLAINED_FIELD",
+      "pass": true
+    },
+    {
+      "id": "PLATFORM_HOLD",
+      "pass": true
+    }
+  ],
+  "findings": [
+    {
+      "id": "F01",
+      "severity": "P0",
+      "kind": "CONTRACT_CONTRADICTION",
+      "target": "G17; ACCEPT_AUTH_DECISION@1.START",
+      "observed": "G17 requires exact accepted APPROVE; first acceptance and DENY use same guard, despite no prior approval required for recording decision.",
+      "recommendation": "Separate decision validation from use authorization. For acceptance validate exact presented condition/current identity/lifecycle and intent; DENY is accepted without granting authority. Apply prior APPROVE guard only to use/preserve/execute/observe."
+    },
+    {
+      "id": "F02",
+      "severity": "P1",
+      "kind": "CRUD_TRACE_GAP",
+      "target": "SAVE_MATERIAL.M04; lessons.updated_at",
+      "observed": "M04 writes lessons.materials_if_existing but not lessons.updated_at; dictionary requires change timestamp whenever list changes.",
+      "recommendation": "Add updated_at only when attaching a new URL changes existing lesson; STAGED/no-op does not change lesson."
+    },
+    {
+      "id": "F03",
+      "severity": "P1",
+      "kind": "DICTIONARY_STALE",
+      "target": "accounts.retired_at; RESTORE_ACCOUNT.R06; DBR-10",
+      "observed": "Dictionary still says first-once retirement; restore clears retired_at then later retirement can set it again. Account actions have no machine-readable writes arrays.",
+      "recommendation": "Update dictionary to current incarnation retirement; add explicit write sets for 27 account actions, confirm no-op unchanged. Existing policy DBR-10 takes precedence."
+    },
+    {
+      "id": "F04",
+      "severity": "P0",
+      "kind": "REFERENCE_GUARD_GAP",
+      "target": "G04/G12/G17; Q27/Q33; EXECUTE_EXTERNAL",
+      "observed": "Reference regression C06 used synthetic context and equality of goal rather than actual causal record resolution. Need exact decision END -> START -> Q27 -> PREPARE END -> item, plus current lifecycle and matching scope, and original accepted item refs.",
+      "recommendation": "Enforce exact ancestry and payload reference equality with real record graph. Reject wrong item, denied/stale approval, same target under other identity; typed schema alone cannot prove."
+    },
+    {
+      "id": "F05",
+      "severity": "P0",
+      "kind": "PROTECTION_LIFECYCLE_GAP",
+      "target": "SAVE_MATERIAL STAGED; DISPOSE_MATERIAL; H04",
+      "observed": "Staged materials can exist without lesson. Need explicit protection release after attach, abandon or expiration and proof no accepted use/active claim. H04 timing held, release predicate not fully executable.",
+      "recommendation": "Do not physically dispose while HOLD. Define stage ownership, exact consumed/abandoned status derived from immutable event history or storage registry; protect unresolved START. Determine expiry separately."
+    },
+    {
+      "id": "F06",
+      "severity": "P1",
+      "kind": "CURRENT_PROJECTION_GUARD_GAP",
+      "target": "lessons.applied; G13",
+      "observed": "uniqueItems on content objects cannot enforce one current fact per field, and array can contain two identical identity/target binding incarnations; stable anchor + current latest observation required.",
+      "recommendation": "Writer requires unique current relation key (platform/environment/verified external account/object kind/id resolved from anchor) and field key per relation. Reject conflicting same-time facts, no stale overwrite. Platform-specific field catalog remains HOLD."
+    },
+    {
+      "id": "F07",
+      "severity": "P1",
+      "kind": "PROVENANCE_BINDING",
+      "target": "G08/G11; Evidence.ref, Proof.evidence_ref, observed_at",
+      "observed": "String equality alone is not proof; external/resource evidence payload must be resolvable and qualified for exact attempt/resource/field. APPLIED stores value/time already in observed record deliberately for current reads.",
+      "recommendation": "Keep current projection but compare source values/times and exact identity against immutable qualified evidence. No unqualified string reference. Registry/access/retention implementation remains open."
+    },
+    {
+      "id": "F08",
+      "severity": "P1",
+      "kind": "DATA_MINIMALITY",
+      "target": "Q29/Q18/Q27/Q32/Q33 payload ids vs record_refs; operations.type vs id suffix; review_digest",
+      "observed": "IDs duplicated across payload and role refs; type derivable from suffix; review_digest and individual pins intentionally overlap. All duplication needs one authority. Some timestamps have only management use.",
+      "recommendation": "Keep current physical fields as user-approved direction. Prefer causal record_refs authoritative, payload ids equality check (or later remove duplicates when wire contract separated). Keep type CHECK. Hash verified canonical bytes, not source reconstruction; do not add more history fields."
+    },
+    {
+      "id": "F09",
+      "severity": "P1",
+      "kind": "RETENTION_MINIMALITY_HOLD",
+      "target": "CONVERT_LESSON candidate; PREPARE values; material and evidence references",
+      "observed": "AI candidate stored even after explicit save; no raw source duplication. Actual reviewed values necessary for accepted async work. Append-only events do not yet specify allowed payload erasure or dependent ref lifetime.",
+      "recommendation": "Classify required/live versus historical-only retention before H04 adoption. Do not erase referenced execution values or evidence; do not claim complete reproducibility from digest alone. No new retention period chosen."
+    },
+    {
+      "id": "F10",
+      "severity": "P0",
+      "kind": "EXECUTION_PROTOCOL_UNVERIFIED",
+      "target": "EXECUTE_EXTERNAL unique claim; account/lesson/resource/scope gates",
+      "observed": "Unique accepted-item index blocks same item, not different acceptances same external scope. Lock lifetime across external handoff and deletion fence must be proven by runtime. DDL cannot alone ensure.",
+      "recommendation": "Use actual shared dispatch gate held through handoff and deletion; durable START plus conservative unknown protection; simulate schedules, then real PostgreSQL and runtime fault injection."
+    },
+    {
+      "id": "F11",
+      "severity": "P1",
+      "kind": "HOLD_DISPOSITION",
+      "target": "Q07/Q08/Q26/Q34/Q35/Q39; H04; actual Google proof",
+      "observed": "Six existing request groups intentionally HOLD; not all depend on platform research. Q34/35 actual approval rule includes survey, Q07/08 product purpose, Q26 auth transfer, Q39 feedback remain policy scope.",
+      "recommendation": "Do not invent activation. Distinguish survey HOLD, prior scope/policy HOLD, implementation verification. Ask R01 only if scope/meaning must change."
+    }
+  ],
+  "counts": {
+    "fields": 33,
+    "keep": 26,
+    "low_value": 5,
+    "derived": 1,
+    "hold_detail": 1,
+    "findings": 11
+  },
+  "decision": "No evidence demanding new physical table or column. Six operational timestamp/metadata fields and derived type are candidates for later simplification only if user requests; do not silently remove approved structure. Findings include documented rules needing executable enforcement, not confirmed implementation bugs.",
+  "limits": [
+    "Read/write audit uses current definition and semantic rules, not actual product code instrumentation.",
+    "No platform investigation or real execution.",
+    "Existing frozen team review target unmodified."
+  ]
+}
