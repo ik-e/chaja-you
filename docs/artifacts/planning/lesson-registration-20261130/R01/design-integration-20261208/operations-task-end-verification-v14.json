@@ -1,0 +1,1492 @@
+{
+  "id": "R01-OPERATIONS-TASK-END-VERIFICATION-V14",
+  "status": "REVIEW_FINDINGS_NOT_DEPLOYED",
+  "date": "2026-12-11",
+  "sources": [
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-review-v09.json",
+      "commit": "967ee393f3349d990edcb095e9adc3a0f71225c9",
+      "blob": "cfba1ab2e7e253b475e37d51fba50d59f58ed844"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-review-v10-patch.mjs",
+      "commit": "967ee393f3349d990edcb095e9adc3a0f71225c9",
+      "blob": "090e24e1dfcef39db05e0d9e727bb089c9507643"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-data-contract-v11.json",
+      "commit": "967ee393f3349d990edcb095e9adc3a0f71225c9",
+      "blob": "5c6ce851818e6159e45148e6d3d1f93dcbb26e06"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-persistence-projection-v12.json",
+      "commit": "967ee393f3349d990edcb095e9adc3a0f71225c9",
+      "blob": "5a83d07171448d8e3231d522a9e979424af57c02"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-task-end-projection-v13.json",
+      "commit": "967ee393f3349d990edcb095e9adc3a0f71225c9",
+      "blob": "edf67d2a9eb4f239b1ce9f0e1092eb387734b16f"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-operations-review-v05.json",
+      "commit": "967ee393f3349d990edcb095e9adc3a0f71225c9",
+      "blob": "e5c33bb42d6972c60fce474f7d53cfcbf5b709c3"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json",
+      "commit": "967ee393f3349d990edcb095e9adc3a0f71225c9",
+      "blob": "7b286a1777e3c3eb70c9d080b221e2929b3724dc"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/effective-policy-v04.json",
+      "commit": "967ee393f3349d990edcb095e9adc3a0f71225c9",
+      "blob": "068743ed366e9d5edd070d8ec86db8bafc86336b"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/writer-contract-v01.json",
+      "commit": "967ee393f3349d990edcb095e9adc3a0f71225c9",
+      "blob": "dc5c487b9145c152e53717bc198b78ed86d11c72"
+    }
+  ],
+  "method": {
+    "scope": "Pinned V09 schema and targeted V10 TASK/END schema changes replayed in JS, V11 approval-only overlay does not change these shapes. V13 is a retention review not schema; compare actual candidate acceptance against justified desired projection. No full JSON Schema implementation, format validation, real service/PG/writer or real platform tests. Synthetic fixtures, not actual records.",
+    "policy": "V12 no API duplicate definitions. V13 remains review-only. Findings and suggested fixes do not change contracts.",
+    "source_trace": "V05 action flow/source results, current effective policies CP-04/06/07/08/09/11/12/14, actual writer invariants, canonical Q27/PreparationEnd."
+  },
+  "counts": {
+    "normal_shape_accept": 49,
+    "normal_shape_total": 50,
+    "normal_rejects": [
+      {
+        "id": "NORMAL-SYNC_APPLIED_LESSON-END",
+        "payload": {
+          "outcome": "SUCCESS",
+          "result": {
+            "changed": true
+          }
+        }
+      }
+    ],
+    "probe_total": 24,
+    "expected_matches": 15,
+    "shape_mismatches": [
+      "P09",
+      "P10",
+      "P11",
+      "P12",
+      "P13",
+      "P14",
+      "P15",
+      "P17",
+      "P18"
+    ],
+    "guard_cases": 15,
+    "guard_pass": 15,
+    "field_review_count": 138,
+    "actions_covered": 25
+  },
+  "normal_fixtures": [
+    {
+      "id": "NORMAL-CREATE_ACCOUNT-TASK",
+      "action": "CREATE_ACCOUNT",
+      "type": "TASK",
+      "payload": {},
+      "accept": true
+    },
+    {
+      "id": "NORMAL-CREATE_ACCOUNT-END",
+      "action": "CREATE_ACCOUNT",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "account_id": 1
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-UPDATE_SETTINGS-TASK",
+      "action": "UPDATE_SETTINGS",
+      "type": "TASK",
+      "payload": {},
+      "accept": true
+    },
+    {
+      "id": "NORMAL-UPDATE_SETTINGS-END",
+      "action": "UPDATE_SETTINGS",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "changed": true
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-DELETE_ACCOUNT-TASK",
+      "action": "DELETE_ACCOUNT",
+      "type": "TASK",
+      "payload": {
+        "reauth_ref": "proof-1"
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-DELETE_ACCOUNT-END",
+      "action": "DELETE_ACCOUNT",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "changed": true,
+          "retired_at": "2026-12-11T01:00:00Z",
+          "access_blocked": true
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-RESTORE_ACCOUNT-TASK",
+      "action": "RESTORE_ACCOUNT",
+      "type": "TASK",
+      "payload": {
+        "reauth_ref": "proof-2"
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-RESTORE_ACCOUNT-END",
+      "action": "RESTORE_ACCOUNT",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "changed": true
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-SAVE_DRAFT-TASK",
+      "action": "SAVE_DRAFT",
+      "type": "TASK",
+      "payload": {},
+      "accept": true
+    },
+    {
+      "id": "NORMAL-SAVE_DRAFT-END",
+      "action": "SAVE_DRAFT",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "changed": false
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-CONFIRM_LESSON-TASK",
+      "action": "CONFIRM_LESSON",
+      "type": "TASK",
+      "payload": {},
+      "accept": true
+    },
+    {
+      "id": "NORMAL-CONFIRM_LESSON-END",
+      "action": "CONFIRM_LESSON",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "changed": true
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-DELETE_DRAFT-TASK",
+      "action": "DELETE_DRAFT",
+      "type": "TASK",
+      "payload": {},
+      "accept": true
+    },
+    {
+      "id": "NORMAL-DELETE_DRAFT-END",
+      "action": "DELETE_DRAFT",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "removal": "LESSON_RETIRED"
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-DELETE_LESSON-TASK",
+      "action": "DELETE_LESSON",
+      "type": "TASK",
+      "payload": {},
+      "accept": true
+    },
+    {
+      "id": "NORMAL-DELETE_LESSON-END",
+      "action": "DELETE_LESSON",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "changed": true,
+          "retired_at": "2026-12-11T01:00:00Z"
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-SAVE_MATERIAL-TASK",
+      "action": "SAVE_MATERIAL",
+      "type": "TASK",
+      "payload": {
+        "reserved_url": "https://example.invalid/item/101"
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-SAVE_MATERIAL-END",
+      "action": "SAVE_MATERIAL",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "placement": "STAGED",
+          "changed": true
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-REMOVE_MATERIAL-TASK",
+      "action": "REMOVE_MATERIAL",
+      "type": "TASK",
+      "payload": {},
+      "accept": true
+    },
+    {
+      "id": "NORMAL-REMOVE_MATERIAL-END",
+      "action": "REMOVE_MATERIAL",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "removal_kind": "ALREADY_ABSENT",
+          "changed": false
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-DISPOSE_MATERIAL-TASK",
+      "action": "DISPOSE_MATERIAL",
+      "type": "TASK",
+      "payload": {
+        "lesson_id": "550e8400-e29b-41d4-a716-446655440000",
+        "url": "https://example.invalid/item/101"
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-DISPOSE_MATERIAL-END",
+      "action": "DISPOSE_MATERIAL",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "disposition": "DISPOSED",
+          "observation_ref": "obs-1"
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-EXTRACT_LESSON-TASK",
+      "action": "EXTRACT_LESSON",
+      "type": "TASK",
+      "payload": {
+        "lessons_version": 1,
+        "method": "AI"
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-EXTRACT_LESSON-END",
+      "action": "EXTRACT_LESSON",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "content": {
+            "title": "Guitar"
+          },
+          "grounding": [
+            {
+              "field": "/title",
+              "source_index": 0,
+              "location": "text:0-6"
+            }
+          ],
+          "usage": {
+            "method": "AI",
+            "model": "test-model",
+            "input_tokens": 20,
+            "output_tokens": 4
+          }
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-AUTHENTICATE_EXTERNAL-TASK",
+      "action": "AUTHENTICATE_EXTERNAL",
+      "type": "TASK",
+      "payload": {
+        "runtime_ref": "rt-1"
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-AUTHENTICATE_EXTERNAL-END",
+      "action": "AUTHENTICATE_EXTERNAL",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "identity": {
+            "platform_id": 1,
+            "environment": "SERVER",
+            "external_account_id": "ext-a"
+          },
+          "access_ref": "access-id-1",
+          "valid_until": "2026-12-11T01:00:00Z"
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-TERMINATE_AUTHORITY-TASK",
+      "action": "TERMINATE_AUTHORITY",
+      "type": "TASK",
+      "payload": {
+        "resource_refs": [
+          "res-1"
+        ]
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-TERMINATE_AUTHORITY-END",
+      "action": "TERMINATE_AUTHORITY",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "access_blocked": true
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-DISPOSE_AUTH-TASK",
+      "action": "DISPOSE_AUTH",
+      "type": "TASK",
+      "payload": {
+        "resource_ref": "res-1"
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-DISPOSE_AUTH-END",
+      "action": "DISPOSE_AUTH",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "disposition": "DISPOSED",
+          "observation_ref": "obs-1"
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-PRESERVE_AUTH-TASK",
+      "action": "PRESERVE_AUTH",
+      "type": "TASK",
+      "payload": {
+        "resource_ref": "res-1",
+        "location": "SERVER"
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-PRESERVE_AUTH-END",
+      "action": "PRESERVE_AUTH",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "collection_ref": "collection-1",
+          "observation_ref": "obs-1"
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-CONVERT_PLATFORM_INPUT-TASK",
+      "action": "CONVERT_PLATFORM_INPUT",
+      "type": "TASK",
+      "payload": {
+        "goal_index": 0,
+        "lessons_version": 1,
+        "platforms_version": 1,
+        "source_ref": "src-1"
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-CONVERT_PLATFORM_INPUT-END",
+      "action": "CONVERT_PLATFORM_INPUT",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "input": {
+            "title": "Guitar"
+          }
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-CREATE_EXTERNAL-TASK",
+      "action": "CREATE_EXTERNAL",
+      "type": "TASK",
+      "payload": {
+        "goal_index": 0,
+        "platforms_version": 1,
+        "lessons_version": 1,
+        "scope_key": "scope-a",
+        "execution_claim": true
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-CREATE_EXTERNAL-END",
+      "action": "CREATE_EXTERNAL",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "effect_state": "CONFIRMED",
+          "target": {
+            "platform_id": 1,
+            "url": "https://example.invalid/item/101"
+          },
+          "observed_status": "SUBMITTED",
+          "observation_ref": "obs-1",
+          "local_apply": "APPLIED"
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-UPDATE_EXTERNAL-TASK",
+      "action": "UPDATE_EXTERNAL",
+      "type": "TASK",
+      "payload": {
+        "goal_index": 0,
+        "platforms_version": 1,
+        "lessons_version": 1,
+        "scope_key": "scope-a",
+        "execution_claim": true
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-UPDATE_EXTERNAL-END",
+      "action": "UPDATE_EXTERNAL",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "effect_state": "CONFIRMED",
+          "target": {
+            "platform_id": 1,
+            "url": "https://example.invalid/item/101"
+          },
+          "observed_status": "SUBMITTED",
+          "observation_ref": "obs-1",
+          "local_apply": "APPLIED"
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-DELETE_EXTERNAL-TASK",
+      "action": "DELETE_EXTERNAL",
+      "type": "TASK",
+      "payload": {
+        "goal_index": 0,
+        "platforms_version": 1,
+        "lessons_version": 1,
+        "scope_key": "scope-a",
+        "execution_claim": true
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-DELETE_EXTERNAL-END",
+      "action": "DELETE_EXTERNAL",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "effect_state": "CONFIRMED",
+          "target": {
+            "platform_id": 1,
+            "url": "https://example.invalid/item/101"
+          },
+          "observed_status": "SUBMITTED",
+          "observation_ref": "obs-1",
+          "local_apply": "APPLIED"
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-READ_EXTERNAL-TASK",
+      "action": "READ_EXTERNAL",
+      "type": "TASK",
+      "payload": {
+        "platforms_version": 1,
+        "identity": {
+          "platform_id": 1,
+          "environment": "SERVER",
+          "external_account_id": "ext-a"
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-READ_EXTERNAL-END",
+      "action": "READ_EXTERNAL",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "query_result": "FOUND",
+          "targets": [
+            {
+              "platform_id": 1,
+              "url": "https://example.invalid/item/101"
+            }
+          ],
+          "observation_ref": "obs-1"
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-VERIFY_EXTERNAL-TASK",
+      "action": "VERIFY_EXTERNAL",
+      "type": "TASK",
+      "payload": {
+        "platforms_version": 1
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-VERIFY_EXTERNAL-END",
+      "action": "VERIFY_EXTERNAL",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "resolution": "NO_EFFECT",
+          "observation_ref": "obs-1"
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-SYNC_APPLIED_LESSON-TASK",
+      "action": "SYNC_APPLIED_LESSON",
+      "type": "TASK",
+      "payload": {
+        "lesson_id": "550e8400-e29b-41d4-a716-446655440000",
+        "lessons_version": 1
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-SYNC_APPLIED_LESSON-END",
+      "action": "SYNC_APPLIED_LESSON",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "changed": true
+        }
+      },
+      "accept": false
+    },
+    {
+      "id": "NORMAL-MONITOR_PLATFORM_REFERENCE-TASK",
+      "action": "MONITOR_PLATFORM_REFERENCE",
+      "type": "TASK",
+      "payload": {
+        "platform_id": 1,
+        "platforms_version": 1
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-MONITOR_PLATFORM_REFERENCE-END",
+      "action": "MONITOR_PLATFORM_REFERENCE",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "changed": false,
+          "observation_ref": "obs-1",
+          "observed_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-UPDATE_PLATFORM_REFERENCE-TASK",
+      "action": "UPDATE_PLATFORM_REFERENCE",
+      "type": "TASK",
+      "payload": {
+        "platform_id": 1,
+        "platforms_version": 1,
+        "review_ref": "review-1"
+      },
+      "accept": true
+    },
+    {
+      "id": "NORMAL-UPDATE_PLATFORM_REFERENCE-END",
+      "action": "UPDATE_PLATFORM_REFERENCE",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "changed": true,
+          "platforms_version": 2
+        }
+      },
+      "accept": true
+    }
+  ],
+  "probes": [
+    {
+      "id": "P01",
+      "action": "CREATE_EXTERNAL",
+      "type": "END",
+      "payload": {
+        "outcome": "FAILED",
+        "errors": [
+          {
+            "code": "DB_WRITE_FAILED",
+            "step": "APPLY_LESSON"
+          }
+        ],
+        "result": {
+          "effect_state": "CONFIRMED",
+          "local_apply": "FAILED",
+          "observation_ref": "obs-1",
+          "target": {
+            "platform_id": 1,
+            "url": "https://example.invalid/item/101"
+          },
+          "observed_status": "SUBMITTED"
+        }
+      },
+      "expected_accept": true,
+      "actual_shape_accept": true,
+      "passes": true,
+      "reason": "Known external effect, local apply rollback; preserve target/evidence.",
+      "kind": "existing guard"
+    },
+    {
+      "id": "P02",
+      "action": "CREATE_EXTERNAL",
+      "type": "END",
+      "payload": {
+        "outcome": "FAILED",
+        "errors": [
+          {
+            "code": "APPROVAL",
+            "step": "VERIFY_APPROVAL_RULE"
+          }
+        ],
+        "result": {
+          "effect_state": "CONFIRMED",
+          "local_apply": "APPLIED",
+          "target": {
+            "platform_id": 1,
+            "url": "https://example.invalid/item/101"
+          },
+          "observation_ref": "obs-1"
+        }
+      },
+      "expected_accept": false,
+      "actual_shape_accept": false,
+      "passes": true,
+      "reason": "Blocked before handoff must not claim own confirmed effect.",
+      "kind": "existing guard"
+    },
+    {
+      "id": "P03",
+      "action": "CREATE_EXTERNAL",
+      "type": "END",
+      "payload": {
+        "outcome": "UNKNOWN",
+        "errors": [
+          {
+            "code": "EXTERNAL_UNKNOWN",
+            "step": "EXECUTE_MUTATION"
+          }
+        ],
+        "result": {
+          "effect_state": "POSSIBLE"
+        }
+      },
+      "expected_accept": true,
+      "actual_shape_accept": true,
+      "passes": true,
+      "reason": "External possible effect is not failure/no effect.",
+      "kind": "existing guard"
+    },
+    {
+      "id": "P04",
+      "action": "SAVE_MATERIAL",
+      "type": "END",
+      "payload": {
+        "outcome": "FAILED",
+        "errors": [
+          {
+            "code": "DB_WRITE_FAILED"
+          }
+        ],
+        "result": {
+          "storage_state": "STORED"
+        }
+      },
+      "expected_accept": true,
+      "actual_shape_accept": true,
+      "passes": true,
+      "reason": "Storage known even though DB attachment failed; URL from task.",
+      "kind": "existing guard"
+    },
+    {
+      "id": "P05",
+      "action": "SAVE_MATERIAL",
+      "type": "END",
+      "payload": {
+        "outcome": "FAILED",
+        "errors": [
+          {
+            "code": "DB_WRITE_FAILED"
+          }
+        ]
+      },
+      "expected_accept": false,
+      "actual_shape_accept": false,
+      "passes": true,
+      "reason": "Cannot omit known/unknown storage state on attachment failure.",
+      "kind": "existing guard"
+    },
+    {
+      "id": "P06",
+      "action": "READ_EXTERNAL",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "query_result": "FOUND",
+          "targets": [],
+          "observation_ref": "obs-1"
+        }
+      },
+      "expected_accept": false,
+      "actual_shape_accept": false,
+      "passes": true,
+      "reason": "Found requires target.",
+      "kind": "existing guard"
+    },
+    {
+      "id": "P07",
+      "action": "READ_EXTERNAL",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "query_result": "LIST",
+          "targets": [],
+          "observation_ref": "obs-1"
+        }
+      },
+      "expected_accept": true,
+      "actual_shape_accept": true,
+      "passes": true,
+      "reason": "Empty list can be successful.",
+      "kind": "existing guard"
+    },
+    {
+      "id": "P08",
+      "action": "VERIFY_EXTERNAL",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "resolution": "NO_EFFECT",
+          "observation_ref": "obs-1"
+        }
+      },
+      "expected_accept": true,
+      "actual_shape_accept": true,
+      "passes": true,
+      "reason": "Verification itself succeeds when previous effect absent.",
+      "kind": "existing guard"
+    },
+    {
+      "id": "P09",
+      "action": "REMOVE_MATERIAL",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "removal_kind": "ALREADY_ABSENT"
+        }
+      },
+      "expected_accept": true,
+      "actual_shape_accept": false,
+      "passes": false,
+      "reason": "V13 says changed may be derived; V09 enforces iff ALREADY_ABSENT/false.",
+      "kind": "projection mismatch"
+    },
+    {
+      "id": "P10",
+      "action": "TERMINATE_AUTHORITY",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS"
+      },
+      "expected_accept": true,
+      "actual_shape_accept": false,
+      "passes": false,
+      "reason": "Goal guarantees all requested authority blocked; true is duplicate if no other results needed.",
+      "kind": "projection mismatch"
+    },
+    {
+      "id": "P11",
+      "action": "DELETE_ACCOUNT",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "changed": false
+        }
+      },
+      "expected_accept": true,
+      "actual_shape_accept": false,
+      "passes": false,
+      "reason": "Confirmed existing deletion and complete block; true is derivable from service success.",
+      "kind": "projection mismatch"
+    },
+    {
+      "id": "P12",
+      "action": "MONITOR_PLATFORM_REFERENCE",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "changed": false,
+          "observation_ref": "obs-1"
+        }
+      },
+      "expected_accept": true,
+      "actual_shape_accept": false,
+      "passes": false,
+      "reason": "If immutable observation includes normalized content and digest is computable, no extra digest needed under V13.",
+      "kind": "projection mismatch"
+    },
+    {
+      "id": "P13",
+      "action": "UPDATE_PLATFORM_REFERENCE",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "platforms_version": 2
+        }
+      },
+      "expected_accept": true,
+      "actual_shape_accept": false,
+      "passes": false,
+      "reason": "Pinned baseline v1, applied v2; changed derivable by version policy.",
+      "kind": "projection mismatch"
+    },
+    {
+      "id": "P14",
+      "action": "PRESERVE_AUTH",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "observation_ref": "obs-local"
+        }
+      },
+      "expected_accept": true,
+      "actual_shape_accept": false,
+      "passes": false,
+      "reason": "Local preservation without server collection locator is conditional V05/V13 path; remains HOLD.",
+      "kind": "projection mismatch"
+    },
+    {
+      "id": "P15",
+      "action": "DELETE_LESSON",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "changed": true
+        }
+      },
+      "expected_accept": true,
+      "actual_shape_accept": false,
+      "passes": false,
+      "reason": "If actual deletion time is exactly durable event time, separate retired_at redundant; service guarantee needed.",
+      "kind": "conditional projection mismatch"
+    },
+    {
+      "id": "P16",
+      "action": "DISPOSE_AUTH",
+      "type": "END",
+      "payload": {
+        "outcome": "FAILED",
+        "errors": [
+          {
+            "code": "STORAGE_FAILED",
+            "step": "DISPOSE_RESOURCES"
+          },
+          {
+            "code": "STORAGE_UNKNOWN"
+          }
+        ],
+        "result": {
+          "resources": [
+            {
+              "resource_ref": "res-a",
+              "state": "REMAINS"
+            },
+            {
+              "resource_ref": "res-b",
+              "state": "UNKNOWN"
+            }
+          ]
+        }
+      },
+      "expected_accept": true,
+      "actual_shape_accept": true,
+      "passes": true,
+      "reason": "Mixed known failure and unknown residual allowed; exact error association still not guaranteed.",
+      "kind": "existing guard"
+    },
+    {
+      "id": "P17",
+      "action": "DISPOSE_AUTH",
+      "type": "END",
+      "payload": {
+        "outcome": "FAILED",
+        "errors": [
+          {
+            "code": "STORAGE_FAILED",
+            "step": "DISPOSE_RESOURCES"
+          }
+        ],
+        "result": {
+          "resources": [
+            {
+              "resource_ref": "res-a",
+              "state": "REMAINS"
+            },
+            {
+              "resource_ref": "res-a",
+              "state": "UNKNOWN"
+            }
+          ]
+        }
+      },
+      "expected_accept": false,
+      "actual_shape_accept": true,
+      "passes": false,
+      "reason": "One resource cannot simultaneously have contradictory final state. V10 contextual guard checks uniqueness but shape does not.",
+      "kind": "context guard required"
+    },
+    {
+      "id": "P18",
+      "action": "UPDATE_PLATFORM_REFERENCE",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "changed": true,
+          "platforms_version": 1
+        }
+      },
+      "expected_accept": false,
+      "actual_shape_accept": true,
+      "passes": false,
+      "reason": "Given pinned active v1 and changed true, new version must advance. V10 contextual guard checks pinned version.",
+      "kind": "context guard required"
+    },
+    {
+      "id": "P19",
+      "action": "SAVE_MATERIAL",
+      "type": "TASK",
+      "payload": {},
+      "expected_accept": true,
+      "actual_shape_accept": true,
+      "passes": true,
+      "reason": "Claimless actual started dispatch fails before URL reservation; V11 allows no fabricated reservation; file write prohibited.",
+      "kind": "existing guard"
+    },
+    {
+      "id": "P20",
+      "action": "CREATE_EXTERNAL",
+      "type": "TASK",
+      "payload": {
+        "goal_index": 0,
+        "execution_claim": false
+      },
+      "expected_accept": true,
+      "actual_shape_accept": true,
+      "passes": true,
+      "reason": "Actual started dispatch without claim may be recorded; no mutation.",
+      "kind": "existing guard"
+    },
+    {
+      "id": "P21",
+      "action": "CREATE_EXTERNAL",
+      "type": "TASK",
+      "payload": {
+        "goal_index": 0,
+        "execution_claim": true,
+        "platforms_version": 1,
+        "lessons_version": 1
+      },
+      "expected_accept": false,
+      "actual_shape_accept": false,
+      "passes": true,
+      "reason": "Claim without exact scope rejected.",
+      "kind": "existing guard"
+    },
+    {
+      "id": "P22",
+      "action": "CREATE_EXTERNAL",
+      "type": "END",
+      "payload": {
+        "outcome": "FAILED",
+        "errors": [
+          {
+            "code": "EXTERNAL_REJECT",
+            "step": "EXECUTE_MUTATION"
+          }
+        ],
+        "result": {
+          "effect_state": "NO_EFFECT"
+        }
+      },
+      "expected_accept": true,
+      "actual_shape_accept": true,
+      "passes": true,
+      "reason": "Confirmed rejection/no effect after actual attempt.",
+      "kind": "existing guard"
+    },
+    {
+      "id": "P23",
+      "action": "CONVERT_PLATFORM_INPUT",
+      "type": "END",
+      "payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "input": {
+            "title": "Guitar"
+          },
+          "issues": [
+            {
+              "field": "/price",
+              "code": "MISSING"
+            }
+          ]
+        }
+      },
+      "expected_accept": false,
+      "actual_shape_accept": false,
+      "passes": true,
+      "reason": "Incomplete required conversion input cannot be approved as ready.",
+      "kind": "existing guard"
+    },
+    {
+      "id": "P24",
+      "action": "DELETE_ACCOUNT",
+      "type": "END",
+      "payload": {
+        "outcome": "FAILED",
+        "errors": [
+          {
+            "code": "DB_WRITE_FAILED"
+          }
+        ],
+        "result": {
+          "access_blocked": true
+        }
+      },
+      "expected_accept": true,
+      "actual_shape_accept": true,
+      "passes": true,
+      "reason": "Independent access block persists after DB rollback.",
+      "kind": "existing guard"
+    }
+  ],
+  "semantic_counterexamples": [
+    {
+      "id": "S01",
+      "finding": "Resource-error association",
+      "history_a": {
+        "resources": [
+          {
+            "resource_ref": "res-a",
+            "state": "REMAINS"
+          },
+          {
+            "resource_ref": "res-b",
+            "state": "REMAINS"
+          }
+        ],
+        "errors": [
+          {
+            "code": "STORAGE_FAILED",
+            "step": "DISPOSE_RESOURCES"
+          },
+          {
+            "code": "STORAGE_FAILED",
+            "step": "VERIFY_DISPOSAL"
+          }
+        ],
+        "causal_association": {
+          "res-a": "DISPOSE_RESOURCES",
+          "res-b": "VERIFY_DISPOSAL"
+        }
+      },
+      "history_b": {
+        "resources": [
+          {
+            "resource_ref": "res-a",
+            "state": "REMAINS"
+          },
+          {
+            "resource_ref": "res-b",
+            "state": "REMAINS"
+          }
+        ],
+        "errors": [
+          {
+            "code": "STORAGE_FAILED",
+            "step": "DISPOSE_RESOURCES"
+          },
+          {
+            "code": "STORAGE_FAILED",
+            "step": "VERIFY_DISPOSAL"
+          }
+        ],
+        "causal_association": {
+          "res-a": "VERIFY_DISPOSAL",
+          "res-b": "DISPOSE_RESOURCES"
+        }
+      },
+      "same_persisted_record": {
+        "outcome": "FAILED",
+        "errors": [
+          {
+            "code": "STORAGE_FAILED",
+            "step": "DISPOSE_RESOURCES"
+          },
+          {
+            "code": "STORAGE_FAILED",
+            "step": "VERIFY_DISPOSAL"
+          }
+        ],
+        "result": {
+          "resources": [
+            {
+              "resource_ref": "res-a",
+              "state": "REMAINS"
+            },
+            {
+              "resource_ref": "res-b",
+              "state": "REMAINS"
+            }
+          ]
+        }
+      },
+      "valid_shape": true,
+      "distinguishable": false,
+      "reason": "Array order has no defined association; per-resource state + independent error array loses exact mapping. Actual per-resource retry/diagnosis cannot reliably determine which step failed."
+    },
+    {
+      "id": "S02",
+      "finding": "Approval review cardinality",
+      "actual_api_input_pointer": "#/$defs/Q27Input",
+      "required": [
+        "preparation_end_id",
+        "item_indices"
+      ],
+      "expected_preparation_result_pointer": "#/$defs/PreparationEnd/properties/data/properties/items",
+      "actual_conversion_end_result_fields": [
+        "input",
+        "issues",
+        "usage"
+      ],
+      "distinguishable": false,
+      "reason": "API refers to one immutable preparation with item array; V09 single-goal END cannot resolve that exact contract without service binding. Approval and execution remain separate."
+    },
+    {
+      "id": "S03",
+      "finding": "Pre-handoff vs possibly handed off when END missing",
+      "history_a": "durable execution_claim=true, crash before actual send",
+      "history_b": "same durable claim, crash after send but before END",
+      "same_persisted_record": {
+        "goal_index": 0,
+        "platforms_version": 1,
+        "lessons_version": 1,
+        "scope_key": "scope-a",
+        "execution_claim": true
+      },
+      "valid_shape": true,
+      "distinguishable": false,
+      "expected_behavior": "Both block resend and read-only verify. Not a defect if conservative; cannot declare never attempted or running."
+    },
+    {
+      "id": "S04",
+      "finding": "Multi-target partial rejection vs goal-only error",
+      "history_a": "one accepted goal of multiple; external conversion goal 0",
+      "history_b": "one accepted goal of multiple; external conversion goal 1",
+      "distinguishable": true,
+      "reason": "goal_index carries exact per-goal selection only when multiple candidates; no need duplicate for unambiguous single."
+    },
+    {
+      "id": "S05",
+      "finding": "Preserve-auth actual storage proof after DB write failure",
+      "history_a": "secret stored; publication DB rollback",
+      "history_b": "no secret stored; publication DB rollback",
+      "distinguishable": true,
+      "reason": "Storage state is necessary; V09 STORED requires collection_ref/observation even if local policy disallows server locator; verify actual local cleanup proof before activation."
+    },
+    {
+      "id": "S06",
+      "finding": "Historical affected tasks/cleanup targets",
+      "history_a": "at retirement T, existing accepted job 201 and open task 202",
+      "history_b": "at retirement T, existing accepted job 203 and open task 204",
+      "same_persisted_record": {
+        "outcome": "SUCCESS",
+        "result": {
+          "changed": true,
+          "retired_at": "2026-12-11T01:00:00Z"
+        }
+      },
+      "valid_shape": true,
+      "distinguishable": false,
+      "reason": "Later current state cannot prove exact historical affected set. V05 L12/L14 carries affected_acceptance_ids/open_attempt_ids; retained exact prior roles needed if service uses them. No generic affected indices without role."
+    },
+    {
+      "id": "S07",
+      "finding": "Lifecycle incarnation",
+      "history_a": "stale accepted task from before account retirement/restore",
+      "history_b": "fresh task after restore on same account_id",
+      "same_identity": "same account_id and lesson_id",
+      "distinguishable": false,
+      "reason": "Writer policy requires previous authority isolation and exact current activation basis. Derive immutable lifecycle anchor from exact accepted/cause chain where provable; current account_id alone insufficient. No new column justified until guard mapping determined."
+    },
+    {
+      "id": "S08",
+      "finding": "Already satisfied vs newly produced external effect",
+      "history_a": "target goal already satisfied by independently observed previous state; no new mutation",
+      "history_b": "new execution achieved same goal",
+      "reason": "V05 effect_disposition distinguishes OBSERVED_ALREADY_SATISFIED vs EFFECT_CONFIRMED; V09 CONFIRMED lacks explicit distinction, policy H06 held. Do not activate no-change external success until service verdict/observation attribution settled.",
+      "distinguishable": false
+    },
+    {
+      "id": "S09",
+      "finding": "Ordinary read vs durable observation",
+      "history_a": "transient external list read only to display",
+      "history_b": "list observation used as durable evidence of prior effect or approval",
+      "reason": "V05 ordinary list transient; V09 records every actual service-level operation, but may keep only necessary record fact. Explicit record boundary/retention needed; not every list snapshot necessary.",
+      "distinguishable": "policy binding open"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F01",
+      "priority": "BLOCKER",
+      "area": "approval/convert",
+      "evidence": [
+        "S02",
+        "integrated-schema-v04.json#/$defs/Q27Input",
+        "integrated-schema-v04.json#/$defs/PreparationEnd",
+        "operations-review-v09.json#/schema_registry/$defs/END_CONVERT_PLATFORM_INPUT"
+      ],
+      "decision": "Do not create DB-only approval schema. Reconcile actual service conversion unit and API approval reference to exact immutable reviewed item(s), then task schema projection. Until then, no activation."
+    },
+    {
+      "id": "F02",
+      "priority": "BLOCKER",
+      "area": "resource errors",
+      "evidence": [
+        "S01",
+        "P16",
+        "P17"
+      ],
+      "decision": "Service-defined error needs exact target association for real multi-resource tasks. Use per-resource error data or exact resource reference; single-target errors do not need additional identifier. Existing V10 uniqueness guard insufficient for association."
+    },
+    {
+      "id": "F03",
+      "priority": "REVISE",
+      "area": "field minimization",
+      "evidence": [
+        "P09",
+        "P10",
+        "P11",
+        "P12",
+        "P13",
+        "P15"
+      ],
+      "decision": "Existing schema rejects some V13 proposed omission. Confirm derivation and required consumers: REMOVE_MATERIAL.changed is mathematically redundant under current success iff; TERMINATE_AUTHORITY.access_blocked=true and DELETE_ACCOUNT.access_blocked=true on success derivable by goal; UPDATE_PLATFORM_REFERENCE.changed derives from pinned version if version rule proven; digest/retired_at only remove with immutable normalized source or exact atomic timestamp. Preserve independent partial/failure fields."
+    },
+    {
+      "id": "F04",
+      "priority": "HOLD",
+      "area": "local authentication",
+      "evidence": [
+        "P14",
+        "S05",
+        "db-operations-review-v05.json PRESERVE_AUTH@1.END collection_ref nullable"
+      ],
+      "decision": "Do not force fabricated collection_ref for LOCAL. Actual local resource identity, proof, cleanup and server storage policy need service definition. Server retained path remains distinct."
+    },
+    {
+      "id": "F05",
+      "priority": "BLOCKER",
+      "area": "affected records and lifecycle",
+      "evidence": [
+        "S06",
+        "S07",
+        "V05 DELETE_LESSON L12/L14; DELETE_ACCOUNT D04/D06",
+        "writer-contract-v01.json invariants"
+      ],
+      "decision": "Resolve exact historical affected acceptance/open attempt/authority roles and lifecycle anchoring; retain non-derivable affected identities only when service consumes them. Not necessarily new column."
+    },
+    {
+      "id": "F06",
+      "priority": "HOLD",
+      "area": "external effect result",
+      "evidence": [
+        "S03",
+        "S08",
+        "P01",
+        "P02",
+        "P03",
+        "P20",
+        "P21"
+      ],
+      "decision": "Claim/possible effect safety invariant works at conceptual level. Already-satisfied vs actually performed must not be conflated. H06 and writer transaction/fault injection still gate. No auto resend."
+    },
+    {
+      "id": "F07",
+      "priority": "REVISE",
+      "area": "read and observation",
+      "evidence": [
+        "S09",
+        "P06",
+        "P07"
+      ],
+      "decision": "Task record need not imply full external list retained; policy must distinguish transient read from later evidence use. Preserve durable targets/facts only when exact downstream use requires."
+    },
+    {
+      "id": "F08",
+      "priority": "VERIFY_RUNTIME",
+      "area": "context validation",
+      "evidence": [
+        "P17",
+        "P18"
+      ],
+      "decision": "V10 checkEndContext explicitly checks unique resource keys and monotonic applied version; these are runtime obligations, not unresolved shape errors if actual writer enforces. No actual writer test done."
+    }
+  ],
+  "physical": {
+    "table_count": 4,
+    "total_columns": 33,
+    "version_policy": "accounts/lessons/platforms/operations each independent table-wide positive integer definition version; initial 1; explicit active version on write; no data revision counter; immutable prior definitions packaged with runtime; platform references also retain exact platform id+version history in repository/deployed package. This V08 review revision is not runtime version 8. V09 is a design revision, not runtime operations.version=9.",
+    "operations": [
+      [
+        "id",
+        "BIGINT",
+        "PK identity"
+      ],
+      [
+        "account_id",
+        "BIGINT",
+        "nullable FK accounts.id, restricted system/pre-account exceptions"
+      ],
+      [
+        "version",
+        "INTEGER",
+        "NOT NULL >0"
+      ],
+      [
+        "type",
+        "TEXT",
+        "REQUEST/RESPONSE/TASK/END"
+      ],
+      [
+        "action",
+        "TEXT",
+        "REQUEST/TASK required, RESPONSE/END null"
+      ],
+      [
+        "record_refs",
+        "BIGINT[]",
+        "NOT NULL default []; distinct prior exact references"
+      ],
+      [
+        "data",
+        "JSONB",
+        "NOT NULL object"
+      ],
+      [
+        "created_at",
+        "TIMESTAMPTZ",
+        "NOT NULL record creation time"
+      ]
+    ]
+  },
+  "next": [
+    "Fix only proven duplication and actual gaps in API/service-owned contracts after review; no new DB tables or physical fields.",
+    "Re-run shape and semantic tests on materialized candidate, then actual writer transaction/PG tests. Do not activate HOLD."
+  ]
+}
