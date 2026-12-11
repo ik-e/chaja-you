@@ -1,0 +1,4579 @@
+{
+  "id": "R01-OPERATIONS-DATA-CONTRACT-V11",
+  "status": "REVIEW_CANDIDATE_NOT_DEPLOYED",
+  "date": "2026-12-11",
+  "base": {
+    "commit": "d182870c62859532091bd78fbff3f7a9d6007318",
+    "registry": "operations-review-v09.json",
+    "apply_v10_first": "operations-review-v10-patch.mjs",
+    "previous_review": "operations-v10-responsibility-reaudit-20261211.json"
+  },
+  "physical": {
+    "table_count": 4,
+    "total_columns": 33,
+    "version_policy": "accounts/lessons/platforms/operations each independent table-wide positive integer definition version; initial 1; explicit active version on write; no data revision counter; immutable prior definitions packaged with runtime; platform references also retain exact platform id+version history in repository/deployed package. This V08 review revision is not runtime version 8. V09 is a design revision, not runtime operations.version=9.",
+    "operations": [
+      [
+        "id",
+        "BIGINT",
+        "PK identity"
+      ],
+      [
+        "account_id",
+        "BIGINT",
+        "nullable FK accounts.id, restricted system/pre-account exceptions"
+      ],
+      [
+        "version",
+        "INTEGER",
+        "NOT NULL >0"
+      ],
+      [
+        "type",
+        "TEXT",
+        "REQUEST/RESPONSE/TASK/END"
+      ],
+      [
+        "action",
+        "TEXT",
+        "REQUEST/TASK required, RESPONSE/END null"
+      ],
+      [
+        "record_refs",
+        "BIGINT[]",
+        "NOT NULL default []; distinct prior exact references"
+      ],
+      [
+        "data",
+        "JSONB",
+        "NOT NULL object"
+      ],
+      [
+        "created_at",
+        "TIMESTAMPTZ",
+        "NOT NULL record creation time"
+      ]
+    ]
+  },
+  "principle": "Retain actual request/task events and independent actual result/error facts. No new table, column, action or artificial event. Preserve V09/V10 and API/service ownership.",
+  "targeted_patch": {
+    "replace_schema_defs": {
+      "ADMISSION_DECIDE_EXTERNAL_CHANGE": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "enum": [
+              "APPROVE",
+              "DENY"
+            ]
+          },
+          "review_ref_indices": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "decision",
+          "review_ref_indices"
+        ],
+        "additionalProperties": false
+      },
+      "REQUEST_DECIDE_EXTERNAL_CHANGE": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/ADMISSION_DECIDE_EXTERNAL_CHANGE"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "invalid_input": {
+                "const": true
+              },
+              "partial": {
+                "type": "object",
+                "properties": {
+                  "decision": {
+                    "enum": [
+                      "APPROVE",
+                      "DENY"
+                    ]
+                  },
+                  "review_ref_indices": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "invalid_input"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "RESPONSE_DECIDE_EXTERNAL_CHANGE": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "disposition": {
+                "const": "RETURNED"
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "decision_accepted": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "decision_accepted"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "disposition",
+              "result"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "disposition": {
+                "const": "REJECTED"
+              },
+              "errors": {
+                "$ref": "#/$defs/RESPONSE_ERROR_DECIDE_EXTERNAL_CHANGE_FAILED"
+              }
+            },
+            "required": [
+              "disposition",
+              "errors"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "disposition": {
+                "const": "UNRESOLVED"
+              },
+              "errors": {
+                "$ref": "#/$defs/RESPONSE_ERROR_DECIDE_EXTERNAL_CHANGE_UNKNOWN"
+              }
+            },
+            "required": [
+              "disposition",
+              "errors"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "RESPONSE_ERROR_DECIDE_EXTERNAL_CHANGE": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "AUTH_INVALID"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "step": {
+                "enum": [
+                  "VALIDATE_REQUEST",
+                  "RETURN_INFORMATION"
+                ]
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "code",
+              "step"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "ACCOUNT_RETIRED"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "step": {
+                "enum": [
+                  "VALIDATE_REQUEST",
+                  "RETURN_INFORMATION"
+                ]
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "code",
+              "step"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "LIFECYCLE_CONFLICT"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "INPUT_INVALID"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "step": {
+                "enum": [
+                  "VALIDATE_REQUEST",
+                  "RETURN_INFORMATION"
+                ]
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "code",
+              "step"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "CONSENT_REQUIRED"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "TERMS_VERSION_MISMATCH"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "REAUTH_REQUIRED"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "RIGHTS"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "step": {
+                "enum": [
+                  "VALIDATE_REQUEST",
+                  "RETURN_INFORMATION"
+                ]
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "code",
+              "step"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "CONFLICT"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "step": {
+                "enum": [
+                  "VALIDATE_REQUEST",
+                  "VALIDATE_DECISION"
+                ]
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "code",
+              "step"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "SUPPORT"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "step": {
+                "enum": [
+                  "VALIDATE_REQUEST",
+                  "VALIDATE_DECISION"
+                ]
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "code",
+              "step"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "UNCLASSIFIED"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "step": {
+                "enum": [
+                  "VALIDATE_REQUEST",
+                  "VALIDATE_DECISION",
+                  "RETURN_INFORMATION"
+                ]
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "certainty": {
+                "enum": [
+                  "FAILED",
+                  "UNKNOWN"
+                ]
+              }
+            },
+            "required": [
+              "code",
+              "step",
+              "certainty"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "APPROVAL"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "AUTH"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "IDENTITY"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "SCOPE"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "RULE_UNKNOWN"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "REFERENCE_CHANGED"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "INPUT_REQUIRED"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "OBS_UNKNOWN"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "step": {
+                "enum": [
+                  "VALIDATE_DECISION",
+                  "RETURN_INFORMATION"
+                ]
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "code",
+              "step"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "IMPACT_UNKNOWN"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "DB_WRITE_FAILED"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "DB_RESULT_UNKNOWN"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "item_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "remove_unused_defs": [
+      "PLAN_DECIDE_EXTERNAL_CHANGE"
+    ],
+    "replace_request_metadata": {
+      "DECIDE_EXTERNAL_CHANGE": {
+        "purpose": "검토된 외부 변경 승인·거절",
+        "source": [
+          "Q27"
+        ],
+        "status": "SURVEY_HOLD_EXTERNAL",
+        "tasks": [],
+        "notes": "독립 승인·거절 요청. 실행 의도/plan 없음. 별도 실행 요청은 정확한 수락 RESPONSE 및 그 REQUEST의 실제 APPROVE와 선택된 검토 결과를 참조한다. 삭제 검토 근거는 HOLD."
+      }
+    },
+    "replace_request_units": {
+      "DECIDE_EXTERNAL_CHANGE": {
+        "validation_steps": {
+          "VALIDATE_REQUEST": [
+            "AUTH_INVALID",
+            "ACCOUNT_RETIRED",
+            "LIFECYCLE_CONFLICT",
+            "INPUT_INVALID",
+            "CONSENT_REQUIRED",
+            "TERMS_VERSION_MISMATCH",
+            "REAUTH_REQUIRED",
+            "RIGHTS",
+            "CONFLICT",
+            "SUPPORT",
+            "UNCLASSIFIED"
+          ],
+          "RETURN_INFORMATION": [
+            "AUTH_INVALID",
+            "ACCOUNT_RETIRED",
+            "INPUT_INVALID",
+            "RIGHTS",
+            "UNCLASSIFIED",
+            "OBS_UNKNOWN",
+            "DB_WRITE_FAILED",
+            "DB_RESULT_UNKNOWN"
+          ],
+          "VALIDATE_DECISION": [
+            "CONFLICT",
+            "SUPPORT",
+            "UNCLASSIFIED",
+            "APPROVAL",
+            "AUTH",
+            "IDENTITY",
+            "SCOPE",
+            "RULE_UNKNOWN",
+            "REFERENCE_CHANGED",
+            "INPUT_REQUIRED",
+            "OBS_UNKNOWN",
+            "IMPACT_UNKNOWN"
+          ]
+        },
+        "rule": "Record actual independent decision request and finalized response only; invalid_input cannot grant authority. No execution admission or plan; execution has its own request."
+      }
+    },
+    "guard_replacements": [
+      "Approval and execution are independent domain requests. Remove old approve-and-execute exception from request decision guard.",
+      "Admission goal partition applies to execution and conversion requests, not independent DECIDE_EXTERNAL_CHANGE.",
+      "No mutation TASK may cite approval REQUEST as causal execution REQUEST; use separate actual execution request. DENY never authorizes.",
+      "Approval response item partition beyond current single decision over selected reviews belongs to API contract; no new record type."
+    ],
+    "scope": "No physical DDL/API/product mutation; replace only decision-specific schema/metadata on materializing candidate. Error map excludes execution-only admission steps; current exact decision persistence error remains recordable."
+  },
+  "material_resolution": {
+    "source": "db-operations-review-v05.json SAVE_MATERIAL@1.START M02/M03/M04 semantic_rules",
+    "finding": "M02 verifies reservation; V05 explicitly requires stable reserved_url before durable START and file write. Earlier assertion that M02 reserves inside the task was not established.",
+    "rule": "Successful storage or uncertain attempted storage requires immutable exact reserved_url in TASK (or already committed exact reference); no file write without durable identity. Claimless early failure may lack URL and cannot produce a storage effect. No redundant URL in END when resolvable; actual service path must be verified. If runtime genuinely creates URL only after immutable TASK, reopen record contract; do not shift record timestamp or fabricate success.",
+    "remaining": "Runtime writer reservation/atomicity not verified."
+  },
+  "reference_contract": {
+    "common": [
+      "Every ref resolves an existing earlier committed record. Distinct ids. Exact owner and scope; null owners only verified pre-account/global contexts.",
+      "RESPONSE first ref exact REQUEST; END first ref exact TASK; derive action from first ref; same version and owner. Pair unique. No future reference.",
+      "Index fields are 0-based record_refs positions; goal_index and item_index are not ref positions. Partial invalid input is not authority.",
+      "TASK causal request is exact actual user request when present; system/cleanup cause is actual prior evidence or none for baseline monitoring. Extra evidence only when not derivable through immutable causal chain.",
+      "Check target and role-specific outcome, not just record type/action. Cross-version or historical mapping, active ownership proof, and all roles marked OPEN require service/physical verification."
+    ],
+    "index_and_role_policy": "Inventory identifies every existing dispatch schema and each index path. Roles derived from V09/V05 source are candidate exact reference requirements; empty additional roles means none identified in this pass, not proof none needed. No arbitrary refs. Version compatibility is checked by service."
+  },
+  "inventory": [
+    {
+      "type": "REQUEST",
+      "action": "LOGIN",
+      "schema": "REQUEST_LOGIN",
+      "data_fields": [
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [],
+      "tasks": [],
+      "source": [
+        "Q01"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "LOGIN",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "DECIDE_TERMS",
+      "schema": "REQUEST_DECIDE_TERMS",
+      "data_fields": [
+        "terms_version",
+        "decision",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "terms_version",
+        "decision"
+      ],
+      "tasks": [
+        "CREATE_ACCOUNT"
+      ],
+      "source": [
+        "Q02"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "DECIDE_TERMS",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": [
+          {
+            "role": "verified_identity",
+            "targets": [
+              "RESPONSE:LOGIN"
+            ],
+            "condition": "If actual verified onboarding basis is required; accountless subject linkage not yet closed.",
+            "status": "AUTH_CONTRACT_OPEN"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "REAUTHENTICATE",
+      "schema": "REQUEST_REAUTHENTICATE",
+      "data_fields": [
+        "purpose",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "purpose"
+      ],
+      "tasks": [],
+      "source": [
+        "Q03"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "REAUTHENTICATE",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "LOGOUT",
+      "schema": "REQUEST_LOGOUT",
+      "data_fields": [
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [],
+      "tasks": [],
+      "source": [
+        "Q04"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "LOGOUT",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "READ_ACCOUNT",
+      "schema": "REQUEST_READ_ACCOUNT",
+      "data_fields": [
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [],
+      "tasks": [],
+      "source": [
+        "Q05"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "READ_ACCOUNT",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "UPDATE_SETTINGS",
+      "schema": "REQUEST_UPDATE_SETTINGS",
+      "data_fields": [
+        "auth_storage",
+        "auth_discard_at",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "auth_storage",
+        "auth_discard_at"
+      ],
+      "tasks": [
+        "UPDATE_SETTINGS",
+        "TERMINATE_AUTHORITY",
+        "DISPOSE_AUTH"
+      ],
+      "source": [
+        "Q06"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "UPDATE_SETTINGS",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": [
+          {
+            "role": "reauthentication",
+            "targets": [
+              "RESPONSE:REAUTHENTICATE"
+            ],
+            "condition": "Only for a setting change requiring exact reauthentication.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "DELETE_ACCOUNT",
+      "schema": "REQUEST_DELETE_ACCOUNT",
+      "data_fields": [
+        "confirm",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "confirm"
+      ],
+      "tasks": [
+        "DELETE_ACCOUNT",
+        "DISPOSE_AUTH",
+        "DISPOSE_MATERIAL"
+      ],
+      "source": [
+        "Q09"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "DELETE_ACCOUNT",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": [
+          {
+            "role": "reauthentication",
+            "targets": [
+              "RESPONSE:REAUTHENTICATE"
+            ],
+            "condition": "Required when service contract requires exact reauthentication.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "SAVE_DRAFT",
+      "schema": "REQUEST_SAVE_DRAFT",
+      "data_fields": [
+        "lesson_id",
+        "content_ref",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "lesson_id",
+        "content_ref"
+      ],
+      "tasks": [
+        "SAVE_DRAFT"
+      ],
+      "source": [
+        "Q10",
+        "Q14"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "SAVE_DRAFT",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": [
+          {
+            "role": "staged_material",
+            "targets": [
+              "END:SAVE_MATERIAL"
+            ],
+            "condition": "Only actual staged materials attached; exact owner, lesson, URL.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "extraction_source",
+            "targets": [
+              "END:EXTRACT_LESSON"
+            ],
+            "condition": "When actual derived content is selected; do not duplicate immutable content.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "CONFIRM_LESSON",
+      "schema": "REQUEST_CONFIRM_LESSON",
+      "data_fields": [
+        "lesson_id",
+        "content_ref",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "lesson_id",
+        "content_ref"
+      ],
+      "tasks": [
+        "CONFIRM_LESSON"
+      ],
+      "source": [
+        "Q11",
+        "Q15"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "CONFIRM_LESSON",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": [
+          {
+            "role": "staged_material",
+            "targets": [
+              "END:SAVE_MATERIAL"
+            ],
+            "condition": "Only actual staged materials attached; exact owner, lesson, URL.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "extraction_source",
+            "targets": [
+              "END:EXTRACT_LESSON"
+            ],
+            "condition": "When actual derived content is selected.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "LIST_LESSONS",
+      "schema": "REQUEST_LIST_LESSONS",
+      "data_fields": [
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [],
+      "tasks": [],
+      "source": [
+        "Q12"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "LIST_LESSONS",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "READ_LESSON",
+      "schema": "REQUEST_READ_LESSON",
+      "data_fields": [
+        "lesson_id",
+        "copy",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "lesson_id",
+        "copy"
+      ],
+      "tasks": [],
+      "source": [
+        "Q13"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "READ_LESSON",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "DELETE_DRAFT",
+      "schema": "REQUEST_DELETE_DRAFT",
+      "data_fields": [
+        "lesson_id",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "lesson_id"
+      ],
+      "tasks": [
+        "DELETE_DRAFT",
+        "DISPOSE_MATERIAL"
+      ],
+      "source": [
+        "Q19"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "DELETE_DRAFT",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "DELETE_LESSON",
+      "schema": "REQUEST_DELETE_LESSON",
+      "data_fields": [
+        "lesson_id",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "lesson_id"
+      ],
+      "tasks": [
+        "DELETE_LESSON",
+        "DISPOSE_MATERIAL"
+      ],
+      "source": [
+        "Q20"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "DELETE_LESSON",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "IMPORT_INFORMATION",
+      "schema": "REQUEST_IMPORT_INFORMATION",
+      "data_fields": [
+        "kind",
+        "lesson_id",
+        "copy",
+        "fields",
+        "target",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "kind",
+        "lesson_id",
+        "copy",
+        "fields",
+        "target"
+      ],
+      "tasks": [
+        "READ_EXTERNAL"
+      ],
+      "source": [
+        "Q21"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "IMPORT_INFORMATION",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "AUTHENTICATE_EXTERNAL",
+      "schema": "REQUEST_AUTHENTICATE_EXTERNAL",
+      "data_fields": [
+        "platform_id",
+        "environment",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "platform_id",
+        "environment"
+      ],
+      "tasks": [
+        "AUTHENTICATE_EXTERNAL"
+      ],
+      "source": [
+        "Q22"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "AUTHENTICATE_EXTERNAL",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "TERMINATE_AUTHORITY",
+      "schema": "REQUEST_TERMINATE_AUTHORITY",
+      "data_fields": [
+        "platform_id",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "platform_id"
+      ],
+      "tasks": [
+        "TERMINATE_AUTHORITY",
+        "DISPOSE_AUTH"
+      ],
+      "source": [
+        "Q23"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "TERMINATE_AUTHORITY",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": [
+          {
+            "role": "authority_to_terminate",
+            "targets": [
+              "RESPONSE:DECIDE_ACCESS",
+              "RESPONSE:DECIDE_RETENTION",
+              "END:AUTHENTICATE_EXTERNAL",
+              "END:PRESERVE_AUTH"
+            ],
+            "condition": "Exact affected grant/resource; no bulk unrelated termination.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "DECIDE_ACCESS",
+      "schema": "REQUEST_DECIDE_ACCESS",
+      "data_fields": [
+        "decision",
+        "scope",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "decision",
+        "scope"
+      ],
+      "tasks": [],
+      "source": [
+        "Q24"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "DECIDE_ACCESS",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": [
+          {
+            "role": "verified_external_identity",
+            "targets": [
+              "END:AUTHENTICATE_EXTERNAL"
+            ],
+            "condition": "Exact presented identity and scope; DENY does not require granted authority.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "DECIDE_RETENTION",
+      "schema": "REQUEST_DECIDE_RETENTION",
+      "data_fields": [
+        "decision",
+        "scope",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "decision",
+        "scope"
+      ],
+      "tasks": [
+        "PRESERVE_AUTH",
+        "TERMINATE_AUTHORITY",
+        "DISPOSE_AUTH"
+      ],
+      "source": [
+        "Q25"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "DECIDE_RETENTION",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": [
+          {
+            "role": "verified_external_identity",
+            "targets": [
+              "END:AUTHENTICATE_EXTERNAL"
+            ],
+            "condition": "Exact presented resource/identity and retention scope.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "DECIDE_EXTERNAL_CHANGE",
+      "schema": "REQUEST_DECIDE_EXTERNAL_CHANGE",
+      "data_fields": [
+        "decision",
+        "review_ref_indices",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "decision",
+        "review_ref_indices"
+      ],
+      "tasks": [],
+      "source": [
+        "Q27"
+      ],
+      "index_paths": [
+        "review_ref_indices",
+        "partial.review_ref_indices"
+      ],
+      "record_refs": {
+        "action_column": "DECIDE_EXTERNAL_CHANGE",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": [
+          {
+            "role": "review_ref_indices",
+            "targets": [
+              "END:CONVERT_PLATFORM_INPUT"
+            ],
+            "condition": "Each 0-based index resolves to a same-owner successful exact CREATE/UPDATE review. For DELETE do not substitute a conversion; separate review basis held.",
+            "status": "CREATE_UPDATE_CANDIDATE_DELETE_HOLD"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "CONVERT_PLATFORM_INPUT",
+      "schema": "REQUEST_CONVERT_PLATFORM_INPUT",
+      "data_fields": [
+        "goals",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "goals"
+      ],
+      "tasks": [
+        "CONVERT_PLATFORM_INPUT"
+      ],
+      "source": [
+        "Q28",
+        "Q29"
+      ],
+      "index_paths": [
+        "goals.[].previous_ref_index",
+        "partial.goals.[].previous_ref_index"
+      ],
+      "record_refs": {
+        "action_column": "CONVERT_PLATFORM_INPUT",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": [
+          {
+            "role": "goals[].previous_ref_index",
+            "targets": [
+              "END:CONVERT_PLATFORM_INPUT"
+            ],
+            "condition": "When correction/inheritance exists; exact prior same-target conversion and permitted field paths.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "LIST_PLATFORMS",
+      "schema": "REQUEST_LIST_PLATFORMS",
+      "data_fields": [
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [],
+      "tasks": [],
+      "source": [
+        "Q30"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "LIST_PLATFORMS",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "READ_PLATFORM",
+      "schema": "REQUEST_READ_PLATFORM",
+      "data_fields": [
+        "platform_id",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "platform_id"
+      ],
+      "tasks": [],
+      "source": [],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "READ_PLATFORM",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "READ_EXTERNAL",
+      "schema": "REQUEST_READ_EXTERNAL",
+      "data_fields": [
+        "kind",
+        "platform_id",
+        "object_kind",
+        "target",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "kind",
+        "platform_id",
+        "object_kind",
+        "target"
+      ],
+      "tasks": [
+        "READ_EXTERNAL"
+      ],
+      "source": [
+        "Q31"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "READ_EXTERNAL",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "VERIFY_EXTERNAL",
+      "schema": "REQUEST_VERIFY_EXTERNAL",
+      "data_fields": [
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [],
+      "tasks": [
+        "VERIFY_EXTERNAL",
+        "SYNC_APPLIED_LESSON"
+      ],
+      "source": [
+        "Q32"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "VERIFY_EXTERNAL",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": [
+          {
+            "role": "original_attempt",
+            "targets": [
+              "TASK:CREATE_EXTERNAL",
+              "TASK:UPDATE_EXTERNAL",
+              "TASK:DELETE_EXTERNAL"
+            ],
+            "condition": "Exactly one original claimed attempt, not latest by target. Q32 original_start_id maps to record_refs. Optional original END only if needed; resolve via pair. No new external write.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "CREATE_EXTERNAL",
+      "schema": "REQUEST_CREATE_EXTERNAL",
+      "data_fields": [
+        "goals",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "goals"
+      ],
+      "tasks": [
+        "CREATE_EXTERNAL",
+        "SYNC_APPLIED_LESSON"
+      ],
+      "source": [
+        "Q33"
+      ],
+      "index_paths": [
+        "goals.[].review_ref_index",
+        "goals.[].decision_ref_index",
+        "partial.goals.[].review_ref_index",
+        "partial.goals.[].decision_ref_index"
+      ],
+      "record_refs": {
+        "action_column": "CREATE_EXTERNAL",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": [
+          {
+            "role": "goals[].review_ref_index",
+            "targets": [
+              "END:CONVERT_PLATFORM_INPUT"
+            ],
+            "condition": "Exact same-owner successful CREATE/UPDATE review; DELETE review remains HOLD.",
+            "status": "CREATE_UPDATE_CANDIDATE_DELETE_HOLD"
+          },
+          {
+            "role": "goals[].decision_ref_index",
+            "targets": [
+              "RESPONSE:DECIDE_EXTERNAL_CHANGE"
+            ],
+            "condition": "RETURNED with decision_accepted=true; resolve first REQUEST ref, actual APPROVE, exact reviewed record included; verify scope and current authority.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "UPDATE_EXTERNAL",
+      "schema": "REQUEST_UPDATE_EXTERNAL",
+      "data_fields": [
+        "goals",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "goals"
+      ],
+      "tasks": [
+        "UPDATE_EXTERNAL",
+        "SYNC_APPLIED_LESSON"
+      ],
+      "source": [
+        "Q34"
+      ],
+      "index_paths": [
+        "goals.[].review_ref_index",
+        "goals.[].decision_ref_index",
+        "partial.goals.[].review_ref_index",
+        "partial.goals.[].decision_ref_index"
+      ],
+      "record_refs": {
+        "action_column": "UPDATE_EXTERNAL",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": [
+          {
+            "role": "goals[].review_ref_index",
+            "targets": [
+              "END:CONVERT_PLATFORM_INPUT"
+            ],
+            "condition": "Exact same-owner successful CREATE/UPDATE review; DELETE review remains HOLD.",
+            "status": "CREATE_UPDATE_CANDIDATE_DELETE_HOLD"
+          },
+          {
+            "role": "goals[].decision_ref_index",
+            "targets": [
+              "RESPONSE:DECIDE_EXTERNAL_CHANGE"
+            ],
+            "condition": "RETURNED with decision_accepted=true; resolve first REQUEST ref, actual APPROVE, exact reviewed record included; verify scope and current authority.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "DELETE_EXTERNAL",
+      "schema": "REQUEST_DELETE_EXTERNAL",
+      "data_fields": [
+        "goals",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "goals"
+      ],
+      "tasks": [
+        "DELETE_EXTERNAL",
+        "SYNC_APPLIED_LESSON"
+      ],
+      "source": [
+        "Q35"
+      ],
+      "index_paths": [
+        "goals.[].review_ref_index",
+        "goals.[].decision_ref_index",
+        "partial.goals.[].review_ref_index",
+        "partial.goals.[].decision_ref_index"
+      ],
+      "record_refs": {
+        "action_column": "DELETE_EXTERNAL",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": [
+          {
+            "role": "goals[].review_ref_index",
+            "targets": [
+              "END:CONVERT_PLATFORM_INPUT"
+            ],
+            "condition": "Exact same-owner successful CREATE/UPDATE review; DELETE review remains HOLD.",
+            "status": "CREATE_UPDATE_CANDIDATE_DELETE_HOLD"
+          },
+          {
+            "role": "goals[].decision_ref_index",
+            "targets": [
+              "RESPONSE:DECIDE_EXTERNAL_CHANGE"
+            ],
+            "condition": "RETURNED with decision_accepted=true; resolve first REQUEST ref, actual APPROVE, exact reviewed record included; verify scope and current authority.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "CHANGE_EXTERNAL",
+      "schema": "REQUEST_CHANGE_EXTERNAL",
+      "data_fields": [
+        "goals",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "goals"
+      ],
+      "tasks": [
+        "CREATE_EXTERNAL",
+        "UPDATE_EXTERNAL",
+        "DELETE_EXTERNAL"
+      ],
+      "source": [],
+      "index_paths": [
+        "goals.[].review_ref_index",
+        "goals.[].decision_ref_index",
+        "partial.goals.[].review_ref_index",
+        "partial.goals.[].decision_ref_index"
+      ],
+      "record_refs": {
+        "action_column": "CHANGE_EXTERNAL",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": [
+          {
+            "role": "goals[].review_ref_index",
+            "targets": [
+              "END:CONVERT_PLATFORM_INPUT"
+            ],
+            "condition": "Exact same-owner successful CREATE/UPDATE review; DELETE review remains HOLD.",
+            "status": "CREATE_UPDATE_CANDIDATE_DELETE_HOLD"
+          },
+          {
+            "role": "goals[].decision_ref_index",
+            "targets": [
+              "RESPONSE:DECIDE_EXTERNAL_CHANGE"
+            ],
+            "condition": "RETURNED with decision_accepted=true; resolve first REQUEST ref, actual APPROVE, exact reviewed record included; verify scope and current authority.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "READ_OPERATIONS",
+      "schema": "REQUEST_READ_OPERATIONS",
+      "data_fields": [
+        "record_id",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "record_id"
+      ],
+      "tasks": [],
+      "source": [
+        "Q36",
+        "Q37",
+        "Q38"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "READ_OPERATIONS",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "RESTORE_ACCOUNT",
+      "schema": "REQUEST_RESTORE_ACCOUNT",
+      "data_fields": [
+        "confirm",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "confirm"
+      ],
+      "tasks": [
+        "RESTORE_ACCOUNT"
+      ],
+      "source": [
+        "Q40"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "RESTORE_ACCOUNT",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": [
+          {
+            "role": "reauthentication",
+            "targets": [
+              "RESPONSE:REAUTHENTICATE"
+            ],
+            "condition": "Exact verified reauthentication.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "retirement_basis",
+            "targets": [
+              "END:DELETE_ACCOUNT"
+            ],
+            "condition": "Exact prior retirement; verify account restoration contract.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "SAVE_MATERIAL",
+      "schema": "REQUEST_SAVE_MATERIAL",
+      "data_fields": [
+        "lesson_id",
+        "upload_ref",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "lesson_id",
+        "upload_ref"
+      ],
+      "tasks": [
+        "SAVE_MATERIAL"
+      ],
+      "source": [
+        "Q41"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "SAVE_MATERIAL",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "REMOVE_MATERIAL",
+      "schema": "REQUEST_REMOVE_MATERIAL",
+      "data_fields": [
+        "lesson_id",
+        "url",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "lesson_id",
+        "url"
+      ],
+      "tasks": [
+        "REMOVE_MATERIAL",
+        "DISPOSE_MATERIAL"
+      ],
+      "source": [
+        "Q42"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "action_column": "REMOVE_MATERIAL",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": [
+          {
+            "role": "staged_material",
+            "targets": [
+              "END:SAVE_MATERIAL"
+            ],
+            "condition": "When abandoning an exact staged upload.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "REQUEST",
+      "action": "EXTRACT_LESSON",
+      "schema": "REQUEST_EXTRACT_LESSON",
+      "data_fields": [
+        "lesson_id",
+        "sources",
+        "invalid_input",
+        "partial"
+      ],
+      "admission_fields": [
+        "lesson_id",
+        "sources"
+      ],
+      "tasks": [
+        "EXTRACT_LESSON"
+      ],
+      "source": [
+        "Q43"
+      ],
+      "index_paths": [
+        "sources.[].ref_index",
+        "partial.sources.[].ref_index"
+      ],
+      "record_refs": {
+        "action_column": "EXTRACT_LESSON",
+        "first": "only action-specific actual prior evidence when required",
+        "roles": [
+          {
+            "role": "sources[].ref_index",
+            "targets": [
+              "END:CREATE_EXTERNAL",
+              "END:UPDATE_EXTERNAL",
+              "END:DELETE_EXTERNAL",
+              "END:READ_EXTERNAL",
+              "END:VERIFY_EXTERNAL"
+            ],
+            "condition": "When source.kind=OBSERVATION; exact same-owner qualified observation and digest; no raw secrets.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "LOGIN",
+      "schema": "RESPONSE_LOGIN",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "authenticated",
+        "account_id",
+        "onboarding_required"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:LOGIN",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "DECIDE_TERMS",
+      "schema": "RESPONSE_DECIDE_TERMS",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan"
+      ],
+      "result_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:DECIDE_TERMS",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "REAUTHENTICATE",
+      "schema": "RESPONSE_REAUTHENTICATE",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "verified",
+        "valid_until",
+        "verification_ref"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:REAUTHENTICATE",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "LOGOUT",
+      "schema": "RESPONSE_LOGOUT",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "signed_out"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:LOGOUT",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "READ_ACCOUNT",
+      "schema": "RESPONSE_READ_ACCOUNT",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "active"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:READ_ACCOUNT",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "UPDATE_SETTINGS",
+      "schema": "RESPONSE_UPDATE_SETTINGS",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan"
+      ],
+      "result_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:UPDATE_SETTINGS",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "DELETE_ACCOUNT",
+      "schema": "RESPONSE_DELETE_ACCOUNT",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan"
+      ],
+      "result_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:DELETE_ACCOUNT",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "SAVE_DRAFT",
+      "schema": "RESPONSE_SAVE_DRAFT",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan"
+      ],
+      "result_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:SAVE_DRAFT",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "CONFIRM_LESSON",
+      "schema": "RESPONSE_CONFIRM_LESSON",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan"
+      ],
+      "result_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:CONFIRM_LESSON",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "LIST_LESSONS",
+      "schema": "RESPONSE_LIST_LESSONS",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "count"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:LIST_LESSONS",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "READ_LESSON",
+      "schema": "RESPONSE_READ_LESSON",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "found"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:READ_LESSON",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "DELETE_DRAFT",
+      "schema": "RESPONSE_DELETE_DRAFT",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan"
+      ],
+      "result_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:DELETE_DRAFT",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "DELETE_LESSON",
+      "schema": "RESPONSE_DELETE_LESSON",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan"
+      ],
+      "result_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:DELETE_LESSON",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "IMPORT_INFORMATION",
+      "schema": "RESPONSE_IMPORT_INFORMATION",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan"
+      ],
+      "result_fields": [
+        "found"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:IMPORT_INFORMATION",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "AUTHENTICATE_EXTERNAL",
+      "schema": "RESPONSE_AUTHENTICATE_EXTERNAL",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan"
+      ],
+      "result_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:AUTHENTICATE_EXTERNAL",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "TERMINATE_AUTHORITY",
+      "schema": "RESPONSE_TERMINATE_AUTHORITY",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan"
+      ],
+      "result_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:TERMINATE_AUTHORITY",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "DECIDE_ACCESS",
+      "schema": "RESPONSE_DECIDE_ACCESS",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "decision_accepted"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:DECIDE_ACCESS",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "DECIDE_RETENTION",
+      "schema": "RESPONSE_DECIDE_RETENTION",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan"
+      ],
+      "result_fields": [
+        "decision_accepted"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:DECIDE_RETENTION",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "DECIDE_EXTERNAL_CHANGE",
+      "schema": "RESPONSE_DECIDE_EXTERNAL_CHANGE",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "decision_accepted"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:DECIDE_EXTERNAL_CHANGE",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "CONVERT_PLATFORM_INPUT",
+      "schema": "RESPONSE_CONVERT_PLATFORM_INPUT",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan",
+        "rejected_items",
+        "unresolved_items"
+      ],
+      "result_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:CONVERT_PLATFORM_INPUT",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "LIST_PLATFORMS",
+      "schema": "RESPONSE_LIST_PLATFORMS",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "count"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:LIST_PLATFORMS",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "READ_PLATFORM",
+      "schema": "RESPONSE_READ_PLATFORM",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "platforms_version",
+        "found"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:READ_PLATFORM",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "READ_EXTERNAL",
+      "schema": "RESPONSE_READ_EXTERNAL",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan"
+      ],
+      "result_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:READ_EXTERNAL",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "VERIFY_EXTERNAL",
+      "schema": "RESPONSE_VERIFY_EXTERNAL",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan"
+      ],
+      "result_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:VERIFY_EXTERNAL",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "CREATE_EXTERNAL",
+      "schema": "RESPONSE_CREATE_EXTERNAL",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan",
+        "rejected_items",
+        "unresolved_items"
+      ],
+      "result_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:CREATE_EXTERNAL",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "UPDATE_EXTERNAL",
+      "schema": "RESPONSE_UPDATE_EXTERNAL",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan",
+        "rejected_items",
+        "unresolved_items"
+      ],
+      "result_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:UPDATE_EXTERNAL",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "DELETE_EXTERNAL",
+      "schema": "RESPONSE_DELETE_EXTERNAL",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan",
+        "rejected_items",
+        "unresolved_items"
+      ],
+      "result_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:DELETE_EXTERNAL",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "CHANGE_EXTERNAL",
+      "schema": "RESPONSE_CHANGE_EXTERNAL",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan",
+        "rejected_items",
+        "unresolved_items"
+      ],
+      "result_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:CHANGE_EXTERNAL",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "READ_OPERATIONS",
+      "schema": "RESPONSE_READ_OPERATIONS",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "count"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:READ_OPERATIONS",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "RESTORE_ACCOUNT",
+      "schema": "RESPONSE_RESTORE_ACCOUNT",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan"
+      ],
+      "result_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:RESTORE_ACCOUNT",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "SAVE_MATERIAL",
+      "schema": "RESPONSE_SAVE_MATERIAL",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan"
+      ],
+      "result_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:SAVE_MATERIAL",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "REMOVE_MATERIAL",
+      "schema": "RESPONSE_REMOVE_MATERIAL",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan"
+      ],
+      "result_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:REMOVE_MATERIAL",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "RESPONSE",
+      "action": "EXTRACT_LESSON",
+      "schema": "RESPONSE_EXTRACT_LESSON",
+      "data_fields": [
+        "disposition",
+        "result",
+        "errors",
+        "plan"
+      ],
+      "result_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "first": "REQUEST:EXTRACT_LESSON",
+        "action_column": null,
+        "owner_version": "same as own request",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "CREATE_ACCOUNT",
+      "schema": "TASK_CREATE_ACCOUNT",
+      "data_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:DECIDE_TERMS"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "CREATE_ACCOUNT",
+        "roles": [
+          {
+            "role": "causal_request",
+            "targets": [
+              "REQUEST:DECIDE_TERMS"
+            ],
+            "condition": "Exact approved onboarding; null owner until verified account creation.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "UPDATE_SETTINGS",
+      "schema": "TASK_UPDATE_SETTINGS",
+      "data_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:UPDATE_SETTINGS"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "UPDATE_SETTINGS",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "DELETE_ACCOUNT",
+      "schema": "TASK_DELETE_ACCOUNT",
+      "data_fields": [
+        "reauth_ref"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:DELETE_ACCOUNT"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "DELETE_ACCOUNT",
+        "roles": [
+          {
+            "role": "reauthentication",
+            "targets": [
+              "RESPONSE:REAUTHENTICATE"
+            ],
+            "condition": "Use causal request ref if sufficient; exact current verification otherwise.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "RESTORE_ACCOUNT",
+      "schema": "TASK_RESTORE_ACCOUNT",
+      "data_fields": [
+        "reauth_ref"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:RESTORE_ACCOUNT"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "RESTORE_ACCOUNT",
+        "roles": [
+          {
+            "role": "reauthentication",
+            "targets": [
+              "RESPONSE:REAUTHENTICATE"
+            ],
+            "condition": "Use causal request ref if sufficient; exact current verification otherwise.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "SAVE_DRAFT",
+      "schema": "TASK_SAVE_DRAFT",
+      "data_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:SAVE_DRAFT"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "SAVE_DRAFT",
+        "roles": [
+          {
+            "role": "staged_material",
+            "targets": [
+              "END:SAVE_MATERIAL"
+            ],
+            "condition": "Only if not resolvable from exact request; exact actual staged object.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "CONFIRM_LESSON",
+      "schema": "TASK_CONFIRM_LESSON",
+      "data_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:CONFIRM_LESSON"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "CONFIRM_LESSON",
+        "roles": [
+          {
+            "role": "staged_material",
+            "targets": [
+              "END:SAVE_MATERIAL"
+            ],
+            "condition": "Only if not resolvable from exact request; exact actual staged object.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "DELETE_DRAFT",
+      "schema": "TASK_DELETE_DRAFT",
+      "data_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:DELETE_DRAFT"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "DELETE_DRAFT",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "DELETE_LESSON",
+      "schema": "TASK_DELETE_LESSON",
+      "data_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:DELETE_LESSON"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "DELETE_LESSON",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "SAVE_MATERIAL",
+      "schema": "TASK_SAVE_MATERIAL",
+      "data_fields": [
+        "reserved_url"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:SAVE_MATERIAL"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "SAVE_MATERIAL",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "REMOVE_MATERIAL",
+      "schema": "TASK_REMOVE_MATERIAL",
+      "data_fields": [],
+      "index_paths": [],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:REMOVE_MATERIAL"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "REMOVE_MATERIAL",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "DISPOSE_MATERIAL",
+      "schema": "TASK_DISPOSE_MATERIAL",
+      "data_fields": [
+        "lesson_id",
+        "url"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:DELETE_ACCOUNT",
+          "REQUEST:DELETE_DRAFT",
+          "REQUEST:DELETE_LESSON",
+          "REQUEST:REMOVE_MATERIAL"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "DISPOSE_MATERIAL",
+        "roles": [
+          {
+            "role": "cleanup_basis",
+            "targets": [
+              "END:REMOVE_MATERIAL",
+              "END:DELETE_DRAFT",
+              "END:DELETE_LESSON",
+              "END:DELETE_ACCOUNT",
+              "TASK:SAVE_MATERIAL",
+              "END:SAVE_MATERIAL"
+            ],
+            "condition": "Exact eligible cleanup resource; physical disposal policy remains HOLD.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "EXTRACT_LESSON",
+      "schema": "TASK_EXTRACT_LESSON",
+      "data_fields": [
+        "lessons_version",
+        "method"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:EXTRACT_LESSON"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "EXTRACT_LESSON",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "AUTHENTICATE_EXTERNAL",
+      "schema": "TASK_AUTHENTICATE_EXTERNAL",
+      "data_fields": [
+        "runtime_ref",
+        "resource_ref"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:AUTHENTICATE_EXTERNAL"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "AUTHENTICATE_EXTERNAL",
+        "roles": [
+          {
+            "role": "preserved_resource",
+            "targets": [
+              "END:PRESERVE_AUTH"
+            ],
+            "condition": "Only on actual restore; exact resource and current retain grant.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "retain_decision",
+            "targets": [
+              "RESPONSE:DECIDE_RETENTION"
+            ],
+            "condition": "When restore requires current retained authority.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "TERMINATE_AUTHORITY",
+      "schema": "TASK_TERMINATE_AUTHORITY",
+      "data_fields": [
+        "resource_refs",
+        "effective_at"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:UPDATE_SETTINGS",
+          "REQUEST:TERMINATE_AUTHORITY",
+          "REQUEST:DECIDE_RETENTION"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "TERMINATE_AUTHORITY",
+        "roles": [
+          {
+            "role": "cause",
+            "targets": [
+              "REQUEST:TERMINATE_AUTHORITY",
+              "REQUEST:DECIDE_RETENTION",
+              "END:UPDATE_SETTINGS",
+              "END:DELETE_ACCOUNT",
+              "END:AUTHENTICATE_EXTERNAL",
+              "RESPONSE:DECIDE_ACCESS",
+              "RESPONSE:DECIDE_RETENTION"
+            ],
+            "condition": "Exact actual user/system cause; expiration links prior authority.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "DISPOSE_AUTH",
+      "schema": "TASK_DISPOSE_AUTH",
+      "data_fields": [
+        "resource_ref"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:UPDATE_SETTINGS",
+          "REQUEST:DELETE_ACCOUNT",
+          "REQUEST:TERMINATE_AUTHORITY",
+          "REQUEST:DECIDE_RETENTION"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "DISPOSE_AUTH",
+        "roles": [
+          {
+            "role": "cleanup_basis",
+            "targets": [
+              "END:TERMINATE_AUTHORITY",
+              "END:DELETE_ACCOUNT",
+              "END:UPDATE_SETTINGS",
+              "TASK:PRESERVE_AUTH",
+              "END:PRESERVE_AUTH",
+              "TASK:AUTHENTICATE_EXTERNAL",
+              "END:AUTHENTICATE_EXTERNAL"
+            ],
+            "condition": "Actual cleanup basis for exact resource incarnation.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "CONVERT_PLATFORM_INPUT",
+      "schema": "TASK_CONVERT_PLATFORM_INPUT",
+      "data_fields": [
+        "goal_index",
+        "lessons_version",
+        "platforms_version",
+        "source_ref"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:CONVERT_PLATFORM_INPUT"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "CONVERT_PLATFORM_INPUT",
+        "roles": [
+          {
+            "role": "previous_conversion",
+            "targets": [
+              "END:CONVERT_PLATFORM_INPUT"
+            ],
+            "condition": "Only if needed beyond causal request.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "observation",
+            "targets": [
+              "END:READ_EXTERNAL"
+            ],
+            "condition": "Only if actual observed external value is used and not otherwise resolvable.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "CREATE_EXTERNAL",
+      "schema": "TASK_CREATE_EXTERNAL",
+      "data_fields": [
+        "goal_index",
+        "platforms_version",
+        "lessons_version",
+        "scope_key",
+        "execution_claim",
+        "prior_projection_ref_index"
+      ],
+      "index_paths": [
+        "prior_projection_ref_index"
+      ],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:CREATE_EXTERNAL",
+          "REQUEST:CHANGE_EXTERNAL"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "CREATE_EXTERNAL",
+        "roles": [
+          {
+            "role": "accepted_execution_request",
+            "targets": [
+              "REQUEST:CREATE_EXTERNAL",
+              "REQUEST:CHANGE_EXTERNAL"
+            ],
+            "condition": "Exact execution request; never approval request. goal_index resolves actual accepted goal.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "admission_response",
+            "targets": [
+              "RESPONSE:CREATE_EXTERNAL",
+              "RESPONSE:CHANGE_EXTERNAL"
+            ],
+            "condition": "Exact durable admission for async accepted work; not proof of delivery.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "access_decision",
+            "targets": [
+              "RESPONSE:DECIDE_ACCESS"
+            ],
+            "condition": "Current granted scope at claim.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "identity",
+            "targets": [
+              "END:AUTHENTICATE_EXTERNAL"
+            ],
+            "condition": "Same verified identity.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "prior_projection_ref_index",
+            "targets": [
+              "END:CREATE_EXTERNAL",
+              "END:UPDATE_EXTERNAL",
+              "END:DELETE_EXTERNAL",
+              "END:SYNC_APPLIED_LESSON"
+            ],
+            "condition": "When existing relation is used, exact current head. Independent binding HOLD.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "UPDATE_EXTERNAL",
+      "schema": "TASK_UPDATE_EXTERNAL",
+      "data_fields": [
+        "goal_index",
+        "platforms_version",
+        "lessons_version",
+        "scope_key",
+        "execution_claim",
+        "prior_projection_ref_index"
+      ],
+      "index_paths": [
+        "prior_projection_ref_index"
+      ],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:UPDATE_EXTERNAL",
+          "REQUEST:CHANGE_EXTERNAL"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "UPDATE_EXTERNAL",
+        "roles": [
+          {
+            "role": "accepted_execution_request",
+            "targets": [
+              "REQUEST:UPDATE_EXTERNAL",
+              "REQUEST:CHANGE_EXTERNAL"
+            ],
+            "condition": "Exact execution request; never approval request. goal_index resolves actual accepted goal.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "admission_response",
+            "targets": [
+              "RESPONSE:UPDATE_EXTERNAL",
+              "RESPONSE:CHANGE_EXTERNAL"
+            ],
+            "condition": "Exact durable admission for async accepted work; not proof of delivery.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "access_decision",
+            "targets": [
+              "RESPONSE:DECIDE_ACCESS"
+            ],
+            "condition": "Current granted scope at claim.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "identity",
+            "targets": [
+              "END:AUTHENTICATE_EXTERNAL"
+            ],
+            "condition": "Same verified identity.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "prior_projection_ref_index",
+            "targets": [
+              "END:CREATE_EXTERNAL",
+              "END:UPDATE_EXTERNAL",
+              "END:DELETE_EXTERNAL",
+              "END:SYNC_APPLIED_LESSON"
+            ],
+            "condition": "When existing relation is used, exact current head. Independent binding HOLD.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "DELETE_EXTERNAL",
+      "schema": "TASK_DELETE_EXTERNAL",
+      "data_fields": [
+        "goal_index",
+        "platforms_version",
+        "lessons_version",
+        "scope_key",
+        "execution_claim",
+        "prior_projection_ref_index"
+      ],
+      "index_paths": [
+        "prior_projection_ref_index"
+      ],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:DELETE_EXTERNAL",
+          "REQUEST:CHANGE_EXTERNAL"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "DELETE_EXTERNAL",
+        "roles": [
+          {
+            "role": "accepted_execution_request",
+            "targets": [
+              "REQUEST:DELETE_EXTERNAL",
+              "REQUEST:CHANGE_EXTERNAL"
+            ],
+            "condition": "Exact execution request; never approval request. goal_index resolves actual accepted goal.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "admission_response",
+            "targets": [
+              "RESPONSE:DELETE_EXTERNAL",
+              "RESPONSE:CHANGE_EXTERNAL"
+            ],
+            "condition": "Exact durable admission for async accepted work; not proof of delivery.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "access_decision",
+            "targets": [
+              "RESPONSE:DECIDE_ACCESS"
+            ],
+            "condition": "Current granted scope at claim.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "identity",
+            "targets": [
+              "END:AUTHENTICATE_EXTERNAL"
+            ],
+            "condition": "Same verified identity.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "prior_projection_ref_index",
+            "targets": [
+              "END:CREATE_EXTERNAL",
+              "END:UPDATE_EXTERNAL",
+              "END:DELETE_EXTERNAL",
+              "END:SYNC_APPLIED_LESSON"
+            ],
+            "condition": "When existing relation is used, exact current head. Independent binding HOLD.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "READ_EXTERNAL",
+      "schema": "TASK_READ_EXTERNAL",
+      "data_fields": [
+        "platforms_version",
+        "identity",
+        "prior_projection_ref_index"
+      ],
+      "index_paths": [
+        "prior_projection_ref_index"
+      ],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:IMPORT_INFORMATION",
+          "REQUEST:READ_EXTERNAL"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "READ_EXTERNAL",
+        "roles": [
+          {
+            "role": "access_decision",
+            "targets": [
+              "RESPONSE:DECIDE_ACCESS"
+            ],
+            "condition": "Current granted read scope; exact approved decision.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "identity",
+            "targets": [
+              "END:AUTHENTICATE_EXTERNAL"
+            ],
+            "condition": "Exact verified identity.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "prior_projection_ref_index",
+            "targets": [
+              "END:CREATE_EXTERNAL",
+              "END:UPDATE_EXTERNAL",
+              "END:DELETE_EXTERNAL",
+              "END:SYNC_APPLIED_LESSON"
+            ],
+            "condition": "If current relation used, exact head for same relation; independent binding HOLD.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "VERIFY_EXTERNAL",
+      "schema": "TASK_VERIFY_EXTERNAL",
+      "data_fields": [
+        "platforms_version"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:VERIFY_EXTERNAL"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "VERIFY_EXTERNAL",
+        "roles": [
+          {
+            "role": "original_attempt",
+            "targets": [
+              "TASK:CREATE_EXTERNAL",
+              "TASK:UPDATE_EXTERNAL",
+              "TASK:DELETE_EXTERNAL"
+            ],
+            "condition": "Exact prior attempt; derive through request if possible; system verification must link attempt.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "access_decision",
+            "targets": [
+              "RESPONSE:DECIDE_ACCESS"
+            ],
+            "condition": "Current permitted read-only scope.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "identity",
+            "targets": [
+              "END:AUTHENTICATE_EXTERNAL"
+            ],
+            "condition": "Same verified identity.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "SYNC_APPLIED_LESSON",
+      "schema": "TASK_SYNC_APPLIED_LESSON",
+      "data_fields": [
+        "lesson_id",
+        "lessons_version",
+        "prior_projection_ref_index"
+      ],
+      "index_paths": [
+        "prior_projection_ref_index"
+      ],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:VERIFY_EXTERNAL",
+          "REQUEST:CREATE_EXTERNAL",
+          "REQUEST:UPDATE_EXTERNAL",
+          "REQUEST:DELETE_EXTERNAL"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "SYNC_APPLIED_LESSON",
+        "roles": [
+          {
+            "role": "observation",
+            "targets": [
+              "END:CREATE_EXTERNAL",
+              "END:UPDATE_EXTERNAL",
+              "END:DELETE_EXTERNAL",
+              "END:READ_EXTERNAL",
+              "END:VERIFY_EXTERNAL"
+            ],
+            "condition": "Exact independently confirmed facts; no external re-execution.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "prior_projection_ref_index",
+            "targets": [
+              "END:CREATE_EXTERNAL",
+              "END:UPDATE_EXTERNAL",
+              "END:DELETE_EXTERNAL",
+              "END:SYNC_APPLIED_LESSON"
+            ],
+            "condition": "Current exact head if existing; first qualified create may lack prior head.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "MONITOR_PLATFORM_REFERENCE",
+      "schema": "TASK_MONITOR_PLATFORM_REFERENCE",
+      "data_fields": [
+        "platform_id",
+        "platforms_version"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "causal_requests": [],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "MONITOR_PLATFORM_REFERENCE",
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "UPDATE_PLATFORM_REFERENCE",
+      "schema": "TASK_UPDATE_PLATFORM_REFERENCE",
+      "data_fields": [
+        "platform_id",
+        "platforms_version",
+        "review_ref"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "causal_requests": [],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "UPDATE_PLATFORM_REFERENCE",
+        "roles": [
+          {
+            "role": "monitor_evidence",
+            "targets": [
+              "END:MONITOR_PLATFORM_REFERENCE"
+            ],
+            "condition": "Exact changed baseline observation if record is authoritative; reviewed candidate ref is separate. Reviewer/apply protocol OPEN.",
+            "status": "CONDITIONAL"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "TASK",
+      "action": "PRESERVE_AUTH",
+      "schema": "TASK_PRESERVE_AUTH",
+      "data_fields": [
+        "resource_ref",
+        "location"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "causal_requests": [
+          "REQUEST:DECIDE_RETENTION"
+        ],
+        "first": "actual user cause or exact system cause when present; never invent request",
+        "action_column": "PRESERVE_AUTH",
+        "roles": [
+          {
+            "role": "retention_decision",
+            "targets": [
+              "RESPONSE:DECIDE_RETENTION"
+            ],
+            "condition": "Exact accepted APPROVE; reference through request if sufficient.",
+            "status": "CANDIDATE"
+          },
+          {
+            "role": "identity",
+            "targets": [
+              "END:AUTHENTICATE_EXTERNAL"
+            ],
+            "condition": "Exact verified resource; no raw auth data.",
+            "status": "CANDIDATE"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "CREATE_ACCOUNT",
+      "schema": "END_CREATE_ACCOUNT",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "account_id"
+      ],
+      "success_required": [
+        "account_id"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "TASK:CREATE_ACCOUNT",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "UPDATE_SETTINGS",
+      "schema": "END_UPDATE_SETTINGS",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "changed",
+        "applied_fields",
+        "affected_ref_indices",
+        "access_effects"
+      ],
+      "success_required": [
+        "changed"
+      ],
+      "index_paths": [
+        "result.affected_ref_indices"
+      ],
+      "record_refs": {
+        "first": "TASK:UPDATE_SETTINGS",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": [
+          {
+            "role": "result.affected_ref_indices",
+            "targets": [
+              "END:AUTHENTICATE_EXTERNAL",
+              "END:PRESERVE_AUTH",
+              "RESPONSE:DECIDE_ACCESS",
+              "RESPONSE:DECIDE_RETENTION"
+            ],
+            "condition": "Candidate exact affected grants/resources. Exact resource-role and causality still OPEN.",
+            "status": "ROLE_OPEN"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "DELETE_ACCOUNT",
+      "schema": "END_DELETE_ACCOUNT",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "changed",
+        "retired_at",
+        "detached_urls",
+        "affected_ref_indices",
+        "access_blocked",
+        "access_effects"
+      ],
+      "success_required": [
+        "changed",
+        "access_blocked"
+      ],
+      "index_paths": [
+        "result.affected_ref_indices"
+      ],
+      "record_refs": {
+        "first": "TASK:DELETE_ACCOUNT",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": [
+          {
+            "role": "result.affected_ref_indices",
+            "targets": [
+              "END:AUTHENTICATE_EXTERNAL",
+              "END:PRESERVE_AUTH",
+              "RESPONSE:DECIDE_ACCESS",
+              "RESPONSE:DECIDE_RETENTION",
+              "END:SAVE_MATERIAL"
+            ],
+            "condition": "Candidate affected grants/resources; do not invent future task refs. Exact role still OPEN.",
+            "status": "ROLE_OPEN"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "RESTORE_ACCOUNT",
+      "schema": "END_RESTORE_ACCOUNT",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "changed",
+        "access_effects"
+      ],
+      "success_required": [
+        "changed"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "TASK:RESTORE_ACCOUNT",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "SAVE_DRAFT",
+      "schema": "END_SAVE_DRAFT",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "changed",
+        "attached_urls"
+      ],
+      "success_required": [
+        "changed"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "TASK:SAVE_DRAFT",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "CONFIRM_LESSON",
+      "schema": "END_CONFIRM_LESSON",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "changed",
+        "attached_urls"
+      ],
+      "success_required": [
+        "changed"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "TASK:CONFIRM_LESSON",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "DELETE_DRAFT",
+      "schema": "END_DELETE_DRAFT",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "removal",
+        "detached_urls"
+      ],
+      "success_required": [
+        "removal"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "TASK:DELETE_DRAFT",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "DELETE_LESSON",
+      "schema": "END_DELETE_LESSON",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "changed",
+        "retired_at",
+        "detached_urls",
+        "affected_ref_indices",
+        "access_blocked"
+      ],
+      "success_required": [
+        "changed"
+      ],
+      "index_paths": [
+        "result.affected_ref_indices"
+      ],
+      "record_refs": {
+        "first": "TASK:DELETE_LESSON",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": [
+          {
+            "role": "result.affected_ref_indices",
+            "targets": [
+              "END:SAVE_MATERIAL",
+              "END:CREATE_EXTERNAL",
+              "END:UPDATE_EXTERNAL",
+              "END:DELETE_EXTERNAL",
+              "END:SYNC_APPLIED_LESSON"
+            ],
+            "condition": "Candidate affected prior material/relationship records, not future cleanup. Exact role still OPEN.",
+            "status": "ROLE_OPEN"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "SAVE_MATERIAL",
+      "schema": "END_SAVE_MATERIAL",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "storage_state",
+        "placement",
+        "changed",
+        "observation_ref"
+      ],
+      "success_required": [
+        "placement",
+        "changed"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "TASK:SAVE_MATERIAL",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "REMOVE_MATERIAL",
+      "schema": "END_REMOVE_MATERIAL",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "changed",
+        "removal_kind"
+      ],
+      "success_required": [
+        "changed",
+        "removal_kind"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "TASK:REMOVE_MATERIAL",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "DISPOSE_MATERIAL",
+      "schema": "END_DISPOSE_MATERIAL",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "disposition",
+        "observation_ref"
+      ],
+      "success_required": [
+        "disposition",
+        "observation_ref"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "TASK:DISPOSE_MATERIAL",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "EXTRACT_LESSON",
+      "schema": "END_EXTRACT_LESSON",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "content",
+        "grounding",
+        "issues",
+        "usage"
+      ],
+      "success_required": [
+        "content",
+        "grounding"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "TASK:EXTRACT_LESSON",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "AUTHENTICATE_EXTERNAL",
+      "schema": "END_AUTHENTICATE_EXTERNAL",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "identity",
+        "access_ref",
+        "valid_until",
+        "runtime_effect",
+        "access_effects"
+      ],
+      "success_required": [
+        "identity",
+        "access_ref",
+        "valid_until"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "TASK:AUTHENTICATE_EXTERNAL",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "TERMINATE_AUTHORITY",
+      "schema": "END_TERMINATE_AUTHORITY",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "access_blocked",
+        "cleanup_ref_indices",
+        "access_effects"
+      ],
+      "success_required": [
+        "access_blocked"
+      ],
+      "index_paths": [
+        "result.cleanup_ref_indices"
+      ],
+      "record_refs": {
+        "first": "TASK:TERMINATE_AUTHORITY",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": [
+          {
+            "role": "result.cleanup_ref_indices",
+            "targets": [
+              "END:AUTHENTICATE_EXTERNAL",
+              "END:PRESERVE_AUTH",
+              "TASK:AUTHENTICATE_EXTERNAL",
+              "TASK:PRESERVE_AUTH"
+            ],
+            "condition": "Candidate existing cleanup resource provenance, not future disposal END. Exact role still OPEN.",
+            "status": "ROLE_OPEN"
+          }
+        ]
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "DISPOSE_AUTH",
+      "schema": "END_DISPOSE_AUTH",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "disposition",
+        "observation_ref",
+        "resources"
+      ],
+      "success_required": [
+        "disposition",
+        "observation_ref"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "TASK:DISPOSE_AUTH",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "CONVERT_PLATFORM_INPUT",
+      "schema": "END_CONVERT_PLATFORM_INPUT",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "input",
+        "issues",
+        "usage"
+      ],
+      "success_required": [
+        "input"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "TASK:CONVERT_PLATFORM_INPUT",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "CREATE_EXTERNAL",
+      "schema": "END_CREATE_EXTERNAL",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "effect_state",
+        "target",
+        "observed_status",
+        "observation_ref",
+        "confirmed_facts",
+        "local_apply",
+        "existing_state"
+      ],
+      "success_required": [
+        "effect_state",
+        "observation_ref",
+        "local_apply",
+        "target",
+        "observed_status"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "TASK:CREATE_EXTERNAL",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "UPDATE_EXTERNAL",
+      "schema": "END_UPDATE_EXTERNAL",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "effect_state",
+        "target",
+        "observed_status",
+        "observation_ref",
+        "confirmed_facts",
+        "local_apply",
+        "existing_state"
+      ],
+      "success_required": [
+        "effect_state",
+        "observation_ref",
+        "local_apply"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "TASK:UPDATE_EXTERNAL",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "DELETE_EXTERNAL",
+      "schema": "END_DELETE_EXTERNAL",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "effect_state",
+        "target",
+        "observed_status",
+        "observation_ref",
+        "confirmed_facts",
+        "local_apply",
+        "existing_state"
+      ],
+      "success_required": [
+        "effect_state",
+        "observation_ref",
+        "local_apply"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "TASK:DELETE_EXTERNAL",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "READ_EXTERNAL",
+      "schema": "END_READ_EXTERNAL",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "targets",
+        "facts",
+        "observation_ref",
+        "query_result"
+      ],
+      "success_required": [
+        "query_result",
+        "observation_ref"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "TASK:READ_EXTERNAL",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "VERIFY_EXTERNAL",
+      "schema": "END_VERIFY_EXTERNAL",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "resolution",
+        "target",
+        "confirmed_facts",
+        "observation_ref"
+      ],
+      "success_required": [
+        "resolution",
+        "observation_ref"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "TASK:VERIFY_EXTERNAL",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "SYNC_APPLIED_LESSON",
+      "schema": "END_SYNC_APPLIED_LESSON",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "changed",
+        "reflected_fields"
+      ],
+      "success_required": [
+        "changed"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "TASK:SYNC_APPLIED_LESSON",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "MONITOR_PLATFORM_REFERENCE",
+      "schema": "END_MONITOR_PLATFORM_REFERENCE",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "changed",
+        "observation_ref",
+        "observed_digest",
+        "changed_fields"
+      ],
+      "success_required": [
+        "changed",
+        "observation_ref",
+        "observed_digest"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "TASK:MONITOR_PLATFORM_REFERENCE",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "UPDATE_PLATFORM_REFERENCE",
+      "schema": "END_UPDATE_PLATFORM_REFERENCE",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "platforms_version",
+        "changed"
+      ],
+      "success_required": [
+        "changed",
+        "platforms_version"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "TASK:UPDATE_PLATFORM_REFERENCE",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    },
+    {
+      "type": "END",
+      "action": "PRESERVE_AUTH",
+      "schema": "END_PRESERVE_AUTH",
+      "data_fields": [
+        "outcome",
+        "result",
+        "errors"
+      ],
+      "result_fields": [
+        "storage_state",
+        "collection_ref",
+        "observation_ref"
+      ],
+      "success_required": [
+        "collection_ref",
+        "observation_ref"
+      ],
+      "index_paths": [],
+      "record_refs": {
+        "first": "TASK:PRESERVE_AUTH",
+        "action_column": null,
+        "owner_version": "same as own task",
+        "unique_pair": true,
+        "roles": []
+      },
+      "status": "INDEXED_NOT_FULL_SEMANTIC_PROOF"
+    }
+  ],
+  "checks": {
+    "counts": {
+      "REQUEST": 33,
+      "RESPONSE": 33,
+      "TASK": 25,
+      "END": 25
+    },
+    "dispatch_entries": 116,
+    "unique_dispatch_entries": 116,
+    "schema_refs_resolved": true,
+    "unmapped_index_paths": [],
+    "unknown_request_task_links": [],
+    "approval_task_count": 0,
+    "approval_cases": {
+      "passed": 21,
+      "total": 21,
+      "cases": [
+        {
+          "id": "A01",
+          "schema": "REQUEST_DECIDE_EXTERNAL_CHANGE",
+          "data": {
+            "decision": "APPROVE",
+            "review_ref_indices": [
+              0
+            ]
+          },
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "id": "A02",
+          "schema": "REQUEST_DECIDE_EXTERNAL_CHANGE",
+          "data": {
+            "decision": "DENY",
+            "review_ref_indices": [
+              0,
+              1
+            ]
+          },
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "id": "A03",
+          "schema": "REQUEST_DECIDE_EXTERNAL_CHANGE",
+          "data": {
+            "decision": "APPROVE",
+            "review_ref_indices": [
+              0
+            ],
+            "execute": true
+          },
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "id": "A04",
+          "schema": "REQUEST_DECIDE_EXTERNAL_CHANGE",
+          "data": {
+            "decision": "DENY",
+            "review_ref_indices": [
+              0
+            ],
+            "execute": false
+          },
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "id": "A05",
+          "schema": "REQUEST_DECIDE_EXTERNAL_CHANGE",
+          "data": {
+            "decision": "APPROVE",
+            "review_ref_indices": []
+          },
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "id": "A06",
+          "schema": "REQUEST_DECIDE_EXTERNAL_CHANGE",
+          "data": {
+            "decision": "APPROVE",
+            "review_ref_indices": [
+              1,
+              1
+            ]
+          },
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "id": "A07",
+          "schema": "REQUEST_DECIDE_EXTERNAL_CHANGE",
+          "data": {
+            "invalid_input": true,
+            "partial": {
+              "decision": "DENY"
+            }
+          },
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "id": "A08",
+          "schema": "REQUEST_DECIDE_EXTERNAL_CHANGE",
+          "data": {
+            "invalid_input": true,
+            "partial": {
+              "execute": false
+            }
+          },
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "id": "A09",
+          "schema": "RESPONSE_DECIDE_EXTERNAL_CHANGE",
+          "data": {
+            "disposition": "RETURNED",
+            "result": {
+              "decision_accepted": true
+            }
+          },
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "id": "A10",
+          "schema": "RESPONSE_DECIDE_EXTERNAL_CHANGE",
+          "data": {
+            "disposition": "ACCEPTED",
+            "plan": [
+              {
+                "action": "CREATE_EXTERNAL",
+                "goal_index": 0
+              }
+            ]
+          },
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "id": "A11",
+          "schema": "RESPONSE_DECIDE_EXTERNAL_CHANGE",
+          "data": {
+            "disposition": "RETURNED",
+            "result": {
+              "decision_accepted": true
+            },
+            "plan": []
+          },
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "id": "A12",
+          "schema": "RESPONSE_DECIDE_EXTERNAL_CHANGE",
+          "data": {
+            "disposition": "REJECTED",
+            "errors": [
+              {
+                "code": "APPROVAL"
+              }
+            ]
+          },
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "id": "A13",
+          "schema": "RESPONSE_DECIDE_EXTERNAL_CHANGE",
+          "data": {
+            "disposition": "REJECTED",
+            "errors": [
+              {
+                "code": "APPROVAL",
+                "step": "ADMIT_TASKS"
+              }
+            ]
+          },
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "id": "A14",
+          "schema": "RESPONSE_DECIDE_EXTERNAL_CHANGE",
+          "data": {
+            "disposition": "REJECTED",
+            "errors": [
+              {
+                "code": "DUPLICATE"
+              }
+            ]
+          },
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "id": "A15",
+          "schema": "RESPONSE_DECIDE_EXTERNAL_CHANGE",
+          "data": {
+            "disposition": "REJECTED",
+            "errors": [
+              {
+                "code": "DB_WRITE_FAILED"
+              }
+            ]
+          },
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "id": "A16",
+          "schema": "REQUEST_CREATE_EXTERNAL",
+          "data": {
+            "goals": [
+              {
+                "operation": "CREATE",
+                "platform_id": 1,
+                "lesson_id": "550e8400-e29b-41d4-a716-446655440000",
+                "review_ref_index": 0,
+                "decision_ref_index": 1
+              }
+            ]
+          },
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "id": "A17",
+          "schema": "RESPONSE_CREATE_EXTERNAL",
+          "data": {
+            "disposition": "ACCEPTED",
+            "plan": [
+              {
+                "action": "CREATE_EXTERNAL",
+                "goal_index": 0
+              }
+            ]
+          },
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "id": "M01",
+          "schema": "TASK_SAVE_MATERIAL",
+          "data": {
+            "reserved_url": "https://files.example.invalid/material/a"
+          },
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "id": "M02",
+          "schema": "TASK_SAVE_MATERIAL",
+          "data": {},
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "id": "M03",
+          "schema": "END_SAVE_MATERIAL",
+          "data": {
+            "outcome": "FAILED",
+            "result": {
+              "storage_state": "STORED"
+            },
+            "errors": [
+              {
+                "code": "DB_WRITE_FAILED"
+              }
+            ]
+          },
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "id": "M04",
+          "schema": "END_SAVE_MATERIAL",
+          "data": {
+            "outcome": "SUCCESS",
+            "result": {
+              "placement": "STAGED",
+              "changed": true,
+              "url": "https://files.example.invalid/material/a"
+            }
+          },
+          "expected": false,
+          "actual": false,
+          "pass": true
+        }
+      ]
+    },
+    "validation_scope": "Subset shape evaluator against V09 with only listed replacements. V10 patch retained separately; not replayed, not standards-complete JSON Schema, no real DB or runtime reference resolution."
+  },
+  "remaining": [
+    "DELETE_EXTERNAL review basis is still held; conversion schema only CREATE/UPDATE; do not invent delete conversion.",
+    "affected_ref_indices/cleanup_ref_indices exact role definitions, cross-version historic compatibility and accountless verified scope remain open.",
+    "Actual API contract partial decision/goal partitions, ordinary content_ref lifetime and immutable source resolver remain open.",
+    "Platform-specific forms, target/observation rules, local retention reference policy, real writer and PostgreSQL DDL/constraints/transaction tests not closed."
+  ]
+}
