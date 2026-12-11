@@ -1129,6 +1129,161 @@
           "DBR-08의 계정 정책 미결 항목 중 이 결정에 포함된 방향",
           "기존 전체 google_sub UNIQUE 제약을 재가입 후보와 대조해야 함; 현행 DDL 유지"
         ]
+      },
+      {
+        "id": "DBR-10",
+        "status": "R01_POLICY_DIRECTION_WITH_CONTRACT_CANDIDATES",
+        "target": "계정 복원 방향 및 계정 작업의 세부 입출력",
+        "decision": "R01의 재검토 방향: 동일 google_sub의 기존 계정이 남아 있고 복원 가능하면 명시적 복원 요청으로 기존 account_id를 다시 활성화한다. 계정과 필요한 종속 데이터의 물리 파기가 완료되어 기존 계정 행이 없으면 신규 생성한다. 보존 기간 및 실제 파기 시점/정책은 후속 결정. DBR-09의 신규 계정 강제 재가입/부분 유일 인덱스 후보는 철회하고 기존 google_sub 전체 UNIQUE 유지 방향. 아래 세부 작업·필드·결과 정의는 검토 후보이며 아직 팀 채택/DDL/구현 변경 아님.",
+        "reason": "남아 있는 복원 가능 정보의 활용 및 동일 내부 식별자 유지, 불필요한 중복 계정과 인덱스 변경 방지. 계정 복원과 기존 승인·인증·업무 재개는 독립.",
+        "constraints": [
+          "보존되어 있다는 사실만으로 모든 데이터가 복원 가능한 것은 아니다. 독립적으로 삭제된 레슨, 실제 폐기된 자료, 감사/법적 보존 전용 자료는 자동 복원하지 않는다. 참조 무결성과 실제 자료 존재 확인을 별도 적용한다.",
+          "계정 복원은 정확한 동일 Google 주체의 신규 검증과 명시적 의사 필요. 일반 로그인만으로 복원하지 않는다. 삭제 전 인증/승인/대기 업무를 자동 재활성화하지 않는다. 실제 외부 효과 불명 차단은 복원 후에도 유지.",
+          "삭제/복원/설정 변경/파기 및 업무 수락·실행의 경합을 동일 계정 범위에서 보호하고 현재 상태를 재확인한다. 현재 retired_at만으로 이전 생명주기의 작업을 재개할 수 없도록 마지막 성공한 생성/복원 END 등 정확한 생명주기 근거를 활용하는 후보. 새 컬럼/세션 테이블 확정 없음. 이전 토큰 재사용 차단 및 Google 직접 인증과의 호환성은 실제 시험 필요.",
+          "복원 시 실제 보존 인증 정보의 유효한 접근 참조를 다시 게시하지 않는다. 이전 정리 작업은 정확한 이전 자원만 대상으로 하고 신규 인증을 폐기하지 않도록 분리한다. 기존 승인/미해결 결과 보호는 유지.",
+          "물리 계정 삭제는 lessons/operations FK 및 보존 의무/미해결 근거와 충돌할 수 있으므로 실제 파기 시점과 순서, 익명화 또는 삭제 방법은 H04에서 별도 정의. 계정 행이 남아 있는 경우 신규 INSERT로 우회 금지.",
+          "기존 REQUEST/START/END 유지. END는 정확한 START 하나 참조. START.input은 정확한 REQUEST 및 선행 참조에서 이미 보존된 값을 중복 저장하지 않으며 필요한 추가 근거만 담는다. 새 계약에서 account_id는 operations 외부 컬럼으로 참조. 원자 커밋 이전 계정 미존재 오류는 기존 인증/비민감 진단 책임. 실제 시작하지 않은 작업을 기록하지 않는다."
+        ],
+        "contract_candidates": {
+          "status": "CANDIDATE_FOR_R01_REVIEW",
+          "common": {
+            "outcome": [
+              "CONFIRMED",
+              "FAILED",
+              "NOT_REACHED",
+              "UNKNOWN"
+            ],
+            "frame": "기존 outcome/errors/effects/evidence/data 유지; 오류 코드·메시지, 필요 시 field. 아래 data 필드는 후보. UNKNOWN은 실제 종료 시점에 판정 불가능할 때만; 기록 자체가 커밋되지 않았으면 가짜 END를 만들지 않음. 상태를 알고 있으면 알려진 값을 보존, null은 불명/해당 없음 의미를 각 계약에서 구분.",
+            "reference_rule": "REQUEST의 정확한 실제 입력/결정, START의 정확한 선행 참조, END의 START 참조. 계정 식별자 중복 없음."
+          },
+          "tasks": [
+            {
+              "definition_id": "CREATE_ACCOUNT",
+              "request": "Q01/Q02 최초 이용 동의; 신규 요청 기록의 terms_version:string, decision:APPROVE/DENY 후보",
+              "logical_input": "서버 검증 google_sub, 실제 이용 동의와 약관 버전",
+              "start_input": {},
+              "entry": "유효 Google 주체, 명시 동의, 해당 주체 계정 없음; 기존 계정 발견 시 정상 로그인 또는 복원 안내",
+              "mutation": "accounts INSERT, DBR-09 기본 settings, 필요한 REQUEST/START/END 같은 DB 트랜잭션에 커밋",
+              "data_fields": {
+                "created": "boolean|null; true 신규 생성, false 확인된 미생성, null 판정 불명"
+              },
+              "normal_outcomes": "CONFIRMED true 신규 생성; 실제 생성 경합으로 기존 활성 계정을 확인한 경우 false. 일반 로그인은 생성 작업 아님. 동의 거절은 미생성; 계정 없으면 operations 기록 불가.",
+              "errors": [
+                "AUTH_INVALID",
+                "INPUT_INVALID",
+                "CONSENT_REQUIRED",
+                "ACCOUNT_RETIRED",
+                "DB_WRITE_FAILED",
+                "DB_RESULT_UNKNOWN"
+              ],
+              "notes": "실패로 계정 행과 업무 기록이 롤백되면 account_id 기반 END를 작성하지 않음. 커밋 응답 불명은 정확 sub/요청 근거로 재확인; 현재 계정 존재만으로 이전 시도 효과를 귀속하지 않음."
+            },
+            {
+              "definition_id": "UPDATE_SETTINGS",
+              "request": "Q06 후보 {auth_storage:LOCAL|SERVER,auth_discard_at:date-time|null}",
+              "logical_input": "정확 계정 및 사용자가 전달한 두 설정값; auth_storage_ref는 사용자 입력 금지",
+              "start_input": {},
+              "entry": "활성 계정, 정확 본인 및 변경 조건",
+              "mutation": "accounts.settings의 허용 필드 변경, 실제 변경에 updated_at 갱신. 필요한 이전 자원 차단/후속 폐기 근거 보호.",
+              "data_fields": {
+                "changed": "boolean|null; 실제 설정 변경 여부",
+                "applied": "{auth_storage:LOCAL|SERVER,auth_discard_at:date-time|null}|null; 해당 작업에서 확인된 적용값, 미적용/불명은 null",
+                "cleanup_refs": "array of unique nonsecret exact cleanup target refs|null; [] 추가 폐기 대상 없음 확인, null 확인 불가"
+              },
+              "normal_outcomes": "CONFIRMED applied 일치 및 필요한 사용 차단 확인; 동일 설정 changed=false. LOCAL은 discard_at=null. SERVER 신규 기간 설정은 미래 시각 또는 null 후보. 기간 연장은 승인 자동 연장 아님.",
+              "errors": [
+                "AUTH_INVALID",
+                "ACCOUNT_RETIRED",
+                "INPUT_INVALID",
+                "SETTING_CONFLICT",
+                "ACCESS_BLOCK_FAILED",
+                "DB_WRITE_FAILED",
+                "DB_RESULT_UNKNOWN"
+              ],
+              "notes": "실제 폐기 결과는 별도 인증 작업에서 기록. 비밀 저장 금지. Q06 상세 구현 활성화는 미확정."
+            },
+            {
+              "definition_id": "DELETE_ACCOUNT",
+              "request": "Q09 {confirm:true,impact_ref?:opaque nonsecret ref}",
+              "logical_input": "동일 Google 사용자 검증, 명시 삭제 의사 및 정확 영향 근거",
+              "start_input": "{reauth_ref?: opaque nonsecret ref}; 증거가 선행 기록에 있으면 중복하지 않음",
+              "entry": "정확 본인·삭제 의사 및 현재 영향 범위 확인",
+              "mutation": "accounts.retired_at 설정 및 실제 변경 updated_at; 일반 접근/신규 수락·실행 차단. 레슨의 개별 retired_at 일괄 변경 없음 후보. 기존 권한 종료, 필요한 cleanup 근거 보호.",
+              "data_fields": {
+                "changed": "boolean|null",
+                "retired_at": "date-time|null; 확인된 논리 종료 시각, null 비종료 또는 불명은 outcome으로 구별",
+                "access_blocked": "boolean|null",
+                "affected_acceptance_ids": "unique array of exact existing operation IDs|null",
+                "open_attempt_ids": "unique array of exact existing operation IDs|null",
+                "cleanup_refs": "array of unique nonsecret exact cleanup target refs|null"
+              },
+              "normal_outcomes": "CONFIRMED 논리 삭제와 필요한 접근 차단 확인. 이미 삭제된 계정은 좁은 본인 확인 경로에서 동일 사실 반환; changed=false. 물리 폐기 완료와 독립.",
+              "errors": [
+                "AUTH_INVALID",
+                "CONSENT_REQUIRED",
+                "DELETE_CONFLICT",
+                "ACCESS_BLOCK_FAILED",
+                "DB_WRITE_FAILED",
+                "DB_RESULT_UNKNOWN"
+              ],
+              "notes": "기존 수락/진행 작업의 추가 효과를 차단하고 이미 발생할 수 있는 효과는 확인. 외부 등록물 자동 삭제 없음."
+            },
+            {
+              "definition_id": "RESTORE_ACCOUNT",
+              "request": "복원 요청 신규 정의 ID는 추후 결정; {confirm:true}",
+              "logical_input": "동일 Google 주체의 신규 검증, 명시 복원 의사, 복원 가능 계정과 데이터",
+              "start_input": "{reauth_ref?: opaque nonsecret ref}; 증거가 선행 기록에 있으면 중복하지 않음",
+              "entry": "논리 삭제 계정 존재, 본인/복원 가능성/진행 파기 및 이전 자원 경합 확인",
+              "mutation": "기존 account_id 유지, retired_at=NULL, updated_at 갱신. 복원 가능한 기존 데이터만 일반 접근 재개; 독립 삭제된 데이터/권한/인증/대기 업무는 복원하지 않음.",
+              "data_fields": {
+                "changed": "boolean|null",
+                "active": "boolean|null; 계정 활성 여부 확인",
+                "restored_at": "date-time|null; 이번 실제 복원 전이 시각. 변경 없거나 복원 불명은 null"
+              },
+              "normal_outcomes": "CONFIRMED 정확 계정 복원 및 접근 정책 확인; 중복 복원은 이미 활성 사실만 반환, changed=false; 파기되어 행이 없으면 복원하지 않고 별도 신규 생성 절차 안내.",
+              "errors": [
+                "AUTH_INVALID",
+                "CONSENT_REQUIRED",
+                "ACCOUNT_NOT_FOUND",
+                "RESTORE_CONFLICT",
+                "DB_WRITE_FAILED",
+                "DB_RESULT_UNKNOWN"
+              ],
+              "notes": "이전 생명주기 요청/승인·인증 재사용 차단과 미확정 외부 효과 보호; 복원 경계 근거 및 신선한 인증을 검증. 이전 인증 정리 대상을 새로 발급된 자원과 격리."
+            }
+          ],
+          "error_code_families": {
+            "AUTH_INVALID": "AUTH",
+            "ACCOUNT_RETIRED": "AUTH",
+            "CONSENT_REQUIRED": "APPROVAL",
+            "INPUT_INVALID": "INPUT",
+            "ACCOUNT_NOT_FOUND": "AUTH/CONFLICT (정확 본인 확인 이후 존재 확인; 타인 정보 공개 금지)",
+            "SETTING_CONFLICT": "CONFLICT",
+            "DELETE_CONFLICT": "DELETE_CONFLICT",
+            "RESTORE_CONFLICT": "DELETE_CONFLICT/CONFLICT",
+            "ACCESS_BLOCK_FAILED": "CLEANUP",
+            "DB_WRITE_FAILED": "UNCLASSIFIED (알려진 내부 쓰기 실패의 상세 코드 후보; 기존 20개 분류 보완 검토)",
+            "DB_RESULT_UNKNOWN": "INTERNAL_UNKNOWN"
+          },
+          "pending": [
+            "새 작업 ID·Q 정의/JSON schema·writer/API 정합성",
+            "이용약관 버전과 증거의 정확한 형식",
+            "계정 복원 시 보존 데이터 실제 복원 가능 판정/자료 무결성, 만료된 설정의 처리",
+            "계정/작업 큐/권한/폐기의 경합 및 생명주기 경계, Google 토큰 재인증 및 이전 요청 차단",
+            "정확한 오류별 outcome 매핑 및 null 제약, 실제 PG 및 브라우저 시험"
+          ]
+        },
+        "validation": {
+          "method": "기존 DBR-01/02/07/08/09 및 writer/schema, service-operation-definition-v02 오류 분류 대조. 단순 JS 의미 모델 합성 상태 시험.",
+          "synthetic_cases": 18,
+          "passed": 18,
+          "limitations": "신규 기본 설정, 동의 거절, 기존 계정 중복 생성 방지, 설정 입력/무변경, 구 자원 정리 참조, 삭제/복원 전이, 이전 인증/작업 차단, 독립 삭제된 레슨 유지, 존재하지 않는 계정 복원 거절을 단순화해 시험. 생명주기 표지는 추상 모델이며 물리 필드 추가 아님. 실제 PG/SQL, 스키마, 동시 실행, 인증, 폐기, 코드 시험 미실행."
+        },
+        "supersedes": [
+          "DBR-09.rejoin의 신규 계정 강제 생성과 활성 계정 부분 유일 인덱스 후보",
+          "DBR-09의 재가입 관련 미결 중 재가입 정책 방향; 기간/실제 파기는 계속 보류",
+          "계정 복원 작업 없는 3개 작업 후보"
+        ]
       }
     ],
     "mentor_recheck": {
@@ -1162,7 +1317,7 @@
       ]
     },
     "validation": {
-      "method": "대화의 명시 합의와 기존 필드/계약 비교, 기록 정합성 확인. 새 DDL, 실제 CRUD, 파일 저장소, 인증 보존/폐기, 팀 교차 검증은 미실행. DBR-07은 R01 대화의 기록 유형 합의와 기존 기록 계약 SS04/SS07/SS10 및 writer-contract 대조로 보존; 작업 세부 경계 및 실제 장애 시험 미완료. DBR-09는 R01 승인된 정책 방향 및 기존 accounts 제약과 비교한 기록; 신규 부분 유일성, 토큰 경계, 삭제/폐기 및 동시성은 아직 실제 검증하지 않았다.",
+      "method": "대화의 명시 합의와 기존 필드/계약 비교, 기록 정합성 확인. 새 DDL, 실제 CRUD, 파일 저장소, 인증 보존/폐기, 팀 교차 검증은 미실행. DBR-07은 R01 대화의 기록 유형 합의와 기존 기록 계약 SS04/SS07/SS10 및 writer-contract 대조로 보존; 작업 세부 경계 및 실제 장애 시험 미완료. DBR-09는 R01 승인된 정책 방향 및 기존 accounts 제약과 비교한 기록; 신규 부분 유일성, 토큰 경계, 삭제/폐기 및 동시성은 아직 실제 검증하지 않았다. DBR-10은 재가입 방향 정정과 계정 작업 계약 후보 기록; 단순 의미 모델 18/18, 실제 계약/PG/인증/동시성 검증 미실행.",
       "prior_checks": "기존 15/15 정적 검사는 이전 스냅샷의 구조 확인만 의미함.",
       "status": "AGREEMENTS_RECORDED_NOT_IMPLEMENTED"
     }
