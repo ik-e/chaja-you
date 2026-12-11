@@ -966,7 +966,7 @@
         "lesson.curriculum.sessions[].description",
         "lesson.options[].curriculum.sessions[].description"
       ],
-      "reason": "실제 회차별 설명; 해당 선택 옵션과 전체 회차 일치 필요",
+      "reason": "실제 회차별 설명; 선택한 동일 옵션의 전체 회차 및 저장된 회차 수와 일치 필요. 제목만 있는 행·학습 단계·다른 옵션의 회차를 설명으로 자동 대체하지 않음. 관측된 50~500자 제약을 확인; 부족하면 사용자 보완.",
       "prior": "lesson.curriculum[].description"
     },
     {
@@ -1622,7 +1622,7 @@
       "paths": [
         "lesson.title"
       ],
-      "reason": "하나의 레슨을 한 커리큘럼 가격 묶음으로 대응하는 후보. 10자 등 규격 보완. 실제 외부 묶음 식별 별도.",
+      "reason": "하나의 레슨을 한 커리큘럼 가격 묶음으로 대응하는 후보. 10자 제한 초과 시 임의 절단 금지; 사용자 확인된 플랫폼별 제목을 사용. 실제 외부 묶음 식별 및 커리큘럼 편집 대상 관계는 별도.",
       "prior": "lesson.packages[].name"
     },
     {
@@ -1636,7 +1636,7 @@
         "lesson.minutes_per_session",
         "lesson.options[].minutes_per_session"
       ],
-      "reason": "같은 가격 묶음의 옵션별 시간; 선택값 검사",
+      "reason": "같은 가격 묶음의 선택된 옵션별 시간; 실제 허용값 확인. 시간만 같고 가격/조건이 다른 옵션은 동일 행으로 합치지 않고 별도 표현 가능 여부 또는 실제 대상 선택을 확인.",
       "prior": "lesson.packages[].minutes_per_session"
     },
     {
@@ -1655,7 +1655,7 @@
         "lesson.count_basis",
         "lesson.options[].count_basis"
       ],
-      "reason": "SESSION 기준 정확 환산. 같은 가격 묶음의 해당 시간 행. 원본 단위·세금·횟수 미상 또는 불가능한 환산 시 보완.",
+      "reason": "SESSION 기준 정확 환산. 같은 가격 묶음의 동일 옵션 시간 행에 결합. 시간 중복 또는 가격 행과 커리큘럼 편집의 대상 관계가 불명확하면 변환/승인을 보류. 원본 단위·세금·횟수 미상 또는 불가능한 환산 시 보완.",
       "prior": "DERIVED:lesson.packages[].price → SESSION"
     },
     {
@@ -2138,9 +2138,11 @@
         "lesson.count_basis",
         "lesson.options[].count_basis",
         "lesson.locations[]",
-        "lesson.options[].locations[]"
+        "lesson.options[].locations[]",
+        "lesson.options[].name",
+        "lesson.options[].description"
       ],
-      "reason": "실제 공개 가능한 레슨 소개와 모든 선택 가격의 기준을 본문으로 표현. 상세 주소 미동의 공개 금지.",
+      "reason": "실제 공개 가능한 레슨 소개와 모든 선택 가격의 기준을 본문으로 표현. 옵션별 이름/설명·가격·시간·횟수를 동일 옵션에서 결합; 이름만으로 행 식별 금지. 가격 선택지 간 의미가 불명확하면 사용자 확인. 상세 주소 미동의 공개 금지.",
       "prior": "DERIVED:lesson.description + 명시 공개할 레슨 가격·장소"
     },
     {
@@ -2315,9 +2317,11 @@
         "lesson.session_count",
         "lesson.options[].session_count",
         "lesson.count_basis",
-        "lesson.options[].count_basis"
+        "lesson.options[].count_basis",
+        "lesson.options[].name",
+        "lesson.options[].description"
       ],
-      "reason": "가격 문자열에 원본 기준과 시간/횟수를 보존. 복수 옵션 표현의 실제 서버 수락은 미확인.",
+      "reason": "가격 문자열에 원본 기준과 시간/횟수 및 필요한 옵션 구분을 보존. 서로 다른 옵션의 금액과 설명을 결합하지 않음. 복수 옵션 표현의 실제 서버 수락 및 문자열 길이는 미확인; 불명확하면 단일 대상 선택 또는 사용자 확인.",
       "prior": "DERIVED:lesson.packages[].price → 가격 문자열(단위 유지)"
     },
     {
@@ -2904,5 +2908,10 @@
       "type": "url+role",
       "reason": "해당 행의 자료"
     }
-  ]
+  ],
+  "stage1_review": {
+    "basis": "b22b77e92917a6949bd5f6e5596ca7854f7c9c54",
+    "report": "stage1-verification-20261212.json",
+    "scope": "Targeted mapping corrections; no schema or reference body changes. Observed required/type unchanged."
+  }
 }
