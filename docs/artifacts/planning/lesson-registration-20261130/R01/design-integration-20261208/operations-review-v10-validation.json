@@ -1,0 +1,6186 @@
+{
+  "id": "R01-OPERATIONS-V10-VALIDATION",
+  "date": "2026-12-11",
+  "status": "TARGETED_PATCH_SYNTHETIC_PASS_REVIEW_REQUIRED",
+  "base": {
+    "commit": "0643d059f5f7483620b440df21d50762ef6deff4",
+    "blob": "cfba1ab2e7e253b475e37d51fba50d59f58ed844",
+    "audit_blob": "fcdf5b1bde5ee71fc5cee6a09e27d9d6035ef0ab"
+  },
+  "candidate": "operations-review-v10-patch.mjs (generate full candidate from pinned V09, no duplicated 1.66 MB source)",
+  "method": "Executed in isolated JS using original V09 + 46 V08 audit inputs; custom evaluator for all used assertion keywords except format. Context checks are synthetic trusted-writer facts, not actual writer, authorization, runtime or branch predicates.",
+  "changes": [
+    "Fix exact P13 CHECK_SOURCE_RULE INPUT_INVALID mapping; keep 25 task types, 95 internal units.",
+    "Reject contradictory pre-effect error/own effect or local apply; require observation and exact error origin for local apply failure/unknown. Preserve actual partial effects and original duplicate record.",
+    "READ_EXTERNAL FOUND cannot have zero targets; LIST may be empty.",
+    "Executable reference checks for actual errors/partial facts, unique resource keys, extraction grounding, reference version, durable admission/goal partitions, pair owner/version/unique END.",
+    "Success may imply storage confirmed without duplicate storage_state; no new persistent field, task type, or table."
+  ],
+  "limitations": [
+    "V09 original audit raw inputs include obsolete action names and fields; normalized fixtures explicitly separate new syntax from contextual checks; raw replay is not pass rate.",
+    "The 46 prior cases are replayed raw; 15 normalized fixture groups plus targeted/context checks do not constitute 376 branch predicates or real source effect proof. Exact source path semantics and held activation remain open.",
+    "No actual PostgreSQL, standard JSON Schema meta-schema or format assertion, writer, real auth/Playwright, live external platform, concurrency/crash, migration, or product test. Connector retrieved source; container could not resolve GitHub hostname.",
+    "Context reference functions accept synthetic facts, not security implementation; trusted writer must derive actual facts/ownership, never accept assertions from caller. Need actual evidence resolver, durable claim/atomic admission, lease, version/archive, first-response loss exact correlation, accountless scope and lifecycle implementation proof.",
+    "No automatic user-post monitoring, no real platform writes, no change to product, SQL, main, existing V09 or team adopted design."
+  ],
+  "report": {
+    "raw_v08_replay": [
+      {
+        "id": "S01",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S02",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S03",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S04",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S05",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S06",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S07",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S08",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S09",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S10",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S11",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S12",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S13",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S14",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S15",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S16",
+        "original_expected": false,
+        "classification": "EXPECTED",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S17",
+        "original_expected": true,
+        "classification": "CONTEXT_OR_REPRESENTATION_REVIEW",
+        "v09": true,
+        "v10": true,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S18",
+        "original_expected": true,
+        "classification": "CONTEXT_OR_REPRESENTATION_REVIEW",
+        "v09": true,
+        "v10": true,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S19",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": null,
+        "v10": null,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S20",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": null,
+        "v10": null,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S21",
+        "original_expected": true,
+        "classification": "CONTEXT_OR_REPRESENTATION_REVIEW",
+        "v09": null,
+        "v10": null,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S22",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S23",
+        "original_expected": true,
+        "classification": "CONTEXT_OR_REPRESENTATION_REVIEW",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S24",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S25",
+        "original_expected": true,
+        "classification": "CONTEXT_OR_REPRESENTATION_REVIEW",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S26",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S27",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S28",
+        "original_expected": true,
+        "classification": "CONTEXT_OR_REPRESENTATION_REVIEW",
+        "v09": true,
+        "v10": true,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S29",
+        "original_expected": true,
+        "classification": "CONTEXT_OR_REPRESENTATION_REVIEW",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S30",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": true,
+        "v10": true,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S31",
+        "original_expected": false,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S32",
+        "original_expected": true,
+        "classification": "SCHEMA_GAP",
+        "v09": true,
+        "v10": true,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S33",
+        "original_expected": true,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S34",
+        "original_expected": true,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S35",
+        "original_expected": true,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S36",
+        "original_expected": true,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S37",
+        "original_expected": true,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S38",
+        "original_expected": true,
+        "classification": "SCHEMA_GAP",
+        "v09": true,
+        "v10": true,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S39",
+        "original_expected": true,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S40",
+        "original_expected": true,
+        "classification": "SCHEMA_GAP",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S41",
+        "original_expected": true,
+        "classification": "EXPECTED",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S42",
+        "original_expected": true,
+        "classification": "EXPECTED",
+        "v09": true,
+        "v10": true,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S43",
+        "original_expected": true,
+        "classification": "EXPECTED",
+        "v09": true,
+        "v10": true,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S44",
+        "original_expected": true,
+        "classification": "EXPECTED",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S45",
+        "original_expected": true,
+        "classification": "EXPECTED",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      },
+      {
+        "id": "S46",
+        "original_expected": false,
+        "classification": "EXPECTED",
+        "v09": false,
+        "v10": false,
+        "note": "Raw V08 fixture; renamed fields/required steps and context-dependent expected values must not be counted as V10 failures."
+      }
+    ],
+    "normalized_fixtures": [
+      {
+        "id": "S19-adapt",
+        "type": "END",
+        "action": "PRESERVE_AUTH",
+        "data": {
+          "outcome": "SUCCESS",
+          "result": {
+            "storage_state": "UNKNOWN",
+            "collection_ref": "ref",
+            "observation_ref": "obs"
+          }
+        },
+        "expected": false,
+        "before": false,
+        "after": false,
+        "pass": true,
+        "note": "renamed task, explicit unknown not success"
+      },
+      {
+        "id": "S20-adapt",
+        "type": "END",
+        "action": "PRESERVE_AUTH",
+        "data": {
+          "outcome": "SUCCESS",
+          "result": {
+            "storage_state": "STORED"
+          }
+        },
+        "expected": false,
+        "before": false,
+        "after": false,
+        "pass": true,
+        "note": "missing actual reference/evidence"
+      },
+      {
+        "id": "S21-adapt",
+        "type": "END",
+        "action": "PRESERVE_AUTH",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "storage_state": "STORED",
+            "collection_ref": "ref",
+            "observation_ref": "obs"
+          },
+          "errors": [
+            {
+              "code": "DB_WRITE_FAILED"
+            }
+          ]
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "stored independent effect"
+      },
+      {
+        "id": "S23-adapt",
+        "type": "END",
+        "action": "SAVE_MATERIAL",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "storage_state": "STORED"
+          },
+          "errors": [
+            {
+              "code": "DB_WRITE_FAILED"
+            }
+          ]
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "stored but attach failed; exact reserved URL in TASK, actual proof writer"
+      },
+      {
+        "id": "S25/S40-adapt",
+        "type": "END",
+        "action": "DISPOSE_AUTH",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "resources": [
+              {
+                "resource_ref": "a",
+                "state": "DISPOSED"
+              },
+              {
+                "resource_ref": "b",
+                "state": "REMAINS"
+              }
+            ]
+          },
+          "errors": [
+            {
+              "code": "STORAGE_FAILED",
+              "step": "DISPOSE_RESOURCES"
+            }
+          ]
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "partial disposal existing V09 format"
+      },
+      {
+        "id": "S29-adapt",
+        "type": "END",
+        "action": "READ_EXTERNAL",
+        "data": {
+          "outcome": "SUCCESS",
+          "result": {
+            "query_result": "FOUND",
+            "targets": [
+              {
+                "platform_id": 1,
+                "url": "https://example.com/item/1"
+              }
+            ],
+            "observation_ref": "obs"
+          }
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "exact result state"
+      },
+      {
+        "id": "S32-adapt",
+        "type": "END",
+        "action": "CONVERT_PLATFORM_INPUT",
+        "data": {
+          "outcome": "FAILED",
+          "errors": [
+            {
+              "code": "AI_CALL_FAILED"
+            }
+          ]
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "unique implied origin"
+      },
+      {
+        "id": "S33-adapt",
+        "type": "END",
+        "action": "CONVERT_PLATFORM_INPUT",
+        "data": {
+          "outcome": "FAILED",
+          "errors": [
+            {
+              "code": "AI_OUTPUT_INVALID",
+              "step": "GENERATE_INPUT"
+            }
+          ]
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "exact origin"
+      },
+      {
+        "id": "S34-adapt",
+        "type": "END",
+        "action": "CONVERT_PLATFORM_INPUT",
+        "data": {
+          "outcome": "UNKNOWN",
+          "errors": [
+            {
+              "code": "AI_RESULT_UNKNOWN",
+              "step": "GENERATE_INPUT"
+            }
+          ]
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "exact origin"
+      },
+      {
+        "id": "S35-adapt",
+        "type": "END",
+        "action": "UPDATE_SETTINGS",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "access_effects": [
+              {
+                "resource_ref": "a",
+                "state": "BLOCKED"
+              }
+            ]
+          },
+          "errors": [
+            {
+              "code": "DB_WRITE_FAILED"
+            }
+          ]
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "actual block then rollback"
+      },
+      {
+        "id": "S36-adapt",
+        "type": "END",
+        "action": "RESTORE_ACCOUNT",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "access_effects": [
+              {
+                "resource_ref": "a",
+                "state": "BLOCKED"
+              }
+            ]
+          },
+          "errors": [
+            {
+              "code": "DB_WRITE_FAILED"
+            }
+          ]
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "actual isolation then rollback"
+      },
+      {
+        "id": "S37-adapt",
+        "type": "END",
+        "action": "AUTHENTICATE_EXTERNAL",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "runtime_effect": {
+              "resource_ref": "r",
+              "state": "ALLOCATED"
+            }
+          },
+          "errors": [
+            {
+              "code": "IDENTITY"
+            }
+          ]
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "retained runtime cleanup basis"
+      },
+      {
+        "id": "S38/S41-adapt",
+        "type": "END",
+        "action": "CREATE_EXTERNAL",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "effect_state": "CONFIRMED",
+            "observation_ref": "obs",
+            "local_apply": "FAILED"
+          },
+          "errors": [
+            {
+              "code": "DB_WRITE_FAILED",
+              "step": "APPLY_LESSON"
+            }
+          ]
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "confirmed effect / local apply failed"
+      },
+      {
+        "id": "S44-adapt",
+        "type": "END",
+        "action": "CREATE_EXTERNAL",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "existing_state": "IN_PROGRESS"
+          },
+          "errors": [
+            {
+              "code": "DUPLICATE",
+              "step": "CHECK_DUPLICATE_AND_CLAIM"
+            }
+          ]
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "known duplicate"
+      },
+      {
+        "id": "S45-adapt",
+        "type": "END",
+        "action": "CREATE_EXTERNAL",
+        "data": {
+          "outcome": "UNKNOWN",
+          "errors": [
+            {
+              "code": "DUPLICATE_UNKNOWN",
+              "step": "CHECK_DUPLICATE_AND_CLAIM"
+            }
+          ]
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "uncertain duplicate"
+      }
+    ],
+    "targeted_shape": [
+      {
+        "id": "CREATE_EXTERNAL-early-failure",
+        "type": "END",
+        "action": "CREATE_EXTERNAL",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "effect_state": "CONFIRMED",
+            "observation_ref": "obs",
+            "local_apply": "FAILED"
+          },
+          "errors": [
+            {
+              "code": "DB_WRITE_FAILED",
+              "step": "APPLY_LESSON"
+            },
+            {
+              "code": "AUTH",
+              "step": "VERIFY_APPROVAL_RULE"
+            }
+          ]
+        },
+        "expected": false,
+        "before": true,
+        "after": false,
+        "pass": true,
+        "note": "blocked prior to effect"
+      },
+      {
+        "id": "CREATE_EXTERNAL-no-observation",
+        "type": "END",
+        "action": "CREATE_EXTERNAL",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "local_apply": "FAILED"
+          },
+          "errors": [
+            {
+              "code": "DB_WRITE_FAILED",
+              "step": "APPLY_LESSON"
+            }
+          ]
+        },
+        "expected": false,
+        "before": true,
+        "after": false,
+        "pass": true,
+        "note": "local apply lacks observed effect"
+      },
+      {
+        "id": "CREATE_EXTERNAL-wrong-origin",
+        "type": "END",
+        "action": "CREATE_EXTERNAL",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "effect_state": "CONFIRMED",
+            "observation_ref": "obs",
+            "local_apply": "FAILED"
+          },
+          "errors": [
+            {
+              "code": "DB_WRITE_FAILED",
+              "step": "OBSERVE_EFFECT"
+            }
+          ]
+        },
+        "expected": false,
+        "before": true,
+        "after": false,
+        "pass": true,
+        "note": "actual local apply failure needs apply error"
+      },
+      {
+        "id": "CREATE_EXTERNAL-wrong-prior",
+        "type": "END",
+        "action": "CREATE_EXTERNAL",
+        "data": {
+          "outcome": "UNKNOWN",
+          "result": {
+            "effect_state": "CONFIRMED",
+            "observation_ref": "obs",
+            "local_apply": "APPLIED"
+          },
+          "errors": [
+            {
+              "code": "EFFECT_UNKNOWN",
+              "step": "CHECK_DUPLICATE_AND_CLAIM"
+            }
+          ]
+        },
+        "expected": false,
+        "before": true,
+        "after": false,
+        "pass": true,
+        "note": "prior effect is not own"
+      },
+      {
+        "id": "CREATE_EXTERNAL-valid-partial",
+        "type": "END",
+        "action": "CREATE_EXTERNAL",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "effect_state": "CONFIRMED",
+            "observation_ref": "obs",
+            "local_apply": "FAILED"
+          },
+          "errors": [
+            {
+              "code": "DB_WRITE_FAILED",
+              "step": "APPLY_LESSON"
+            }
+          ]
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "actual apply failure"
+      },
+      {
+        "id": "CREATE_EXTERNAL-known-fail-possible-effect",
+        "type": "END",
+        "action": "CREATE_EXTERNAL",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "effect_state": "POSSIBLE"
+          },
+          "errors": [
+            {
+              "code": "EXTERNAL_REJECT",
+              "step": "EXECUTE_MUTATION"
+            }
+          ]
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "known goal unmet can coexist with uncertain residual; block replay"
+      },
+      {
+        "id": "CREATE_EXTERNAL-duplicate-unknown",
+        "type": "END",
+        "action": "CREATE_EXTERNAL",
+        "data": {
+          "outcome": "UNKNOWN",
+          "errors": [
+            {
+              "code": "DUPLICATE_UNKNOWN",
+              "step": "CHECK_DUPLICATE_AND_CLAIM"
+            }
+          ]
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "no invented effect"
+      },
+      {
+        "id": "UPDATE_EXTERNAL-early-failure",
+        "type": "END",
+        "action": "UPDATE_EXTERNAL",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "effect_state": "CONFIRMED",
+            "observation_ref": "obs",
+            "local_apply": "FAILED"
+          },
+          "errors": [
+            {
+              "code": "DB_WRITE_FAILED",
+              "step": "APPLY_LESSON"
+            },
+            {
+              "code": "AUTH",
+              "step": "VERIFY_APPROVAL_RULE"
+            }
+          ]
+        },
+        "expected": false,
+        "before": true,
+        "after": false,
+        "pass": true,
+        "note": "blocked prior to effect"
+      },
+      {
+        "id": "UPDATE_EXTERNAL-no-observation",
+        "type": "END",
+        "action": "UPDATE_EXTERNAL",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "local_apply": "FAILED"
+          },
+          "errors": [
+            {
+              "code": "DB_WRITE_FAILED",
+              "step": "APPLY_LESSON"
+            }
+          ]
+        },
+        "expected": false,
+        "before": true,
+        "after": false,
+        "pass": true,
+        "note": "local apply lacks observed effect"
+      },
+      {
+        "id": "UPDATE_EXTERNAL-wrong-origin",
+        "type": "END",
+        "action": "UPDATE_EXTERNAL",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "effect_state": "CONFIRMED",
+            "observation_ref": "obs",
+            "local_apply": "FAILED"
+          },
+          "errors": [
+            {
+              "code": "DB_WRITE_FAILED",
+              "step": "OBSERVE_EFFECT"
+            }
+          ]
+        },
+        "expected": false,
+        "before": true,
+        "after": false,
+        "pass": true,
+        "note": "actual local apply failure needs apply error"
+      },
+      {
+        "id": "UPDATE_EXTERNAL-wrong-prior",
+        "type": "END",
+        "action": "UPDATE_EXTERNAL",
+        "data": {
+          "outcome": "UNKNOWN",
+          "result": {
+            "effect_state": "CONFIRMED",
+            "observation_ref": "obs",
+            "local_apply": "APPLIED"
+          },
+          "errors": [
+            {
+              "code": "EFFECT_UNKNOWN",
+              "step": "CHECK_DUPLICATE_AND_CLAIM"
+            }
+          ]
+        },
+        "expected": false,
+        "before": true,
+        "after": false,
+        "pass": true,
+        "note": "prior effect is not own"
+      },
+      {
+        "id": "UPDATE_EXTERNAL-valid-partial",
+        "type": "END",
+        "action": "UPDATE_EXTERNAL",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "effect_state": "CONFIRMED",
+            "observation_ref": "obs",
+            "local_apply": "FAILED"
+          },
+          "errors": [
+            {
+              "code": "DB_WRITE_FAILED",
+              "step": "APPLY_LESSON"
+            }
+          ]
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "actual apply failure"
+      },
+      {
+        "id": "UPDATE_EXTERNAL-known-fail-possible-effect",
+        "type": "END",
+        "action": "UPDATE_EXTERNAL",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "effect_state": "POSSIBLE"
+          },
+          "errors": [
+            {
+              "code": "EXTERNAL_REJECT",
+              "step": "EXECUTE_MUTATION"
+            }
+          ]
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "known goal unmet can coexist with uncertain residual; block replay"
+      },
+      {
+        "id": "UPDATE_EXTERNAL-duplicate-unknown",
+        "type": "END",
+        "action": "UPDATE_EXTERNAL",
+        "data": {
+          "outcome": "UNKNOWN",
+          "errors": [
+            {
+              "code": "DUPLICATE_UNKNOWN",
+              "step": "CHECK_DUPLICATE_AND_CLAIM"
+            }
+          ]
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "no invented effect"
+      },
+      {
+        "id": "DELETE_EXTERNAL-early-failure",
+        "type": "END",
+        "action": "DELETE_EXTERNAL",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "effect_state": "CONFIRMED",
+            "observation_ref": "obs",
+            "local_apply": "FAILED"
+          },
+          "errors": [
+            {
+              "code": "DB_WRITE_FAILED",
+              "step": "APPLY_LESSON"
+            },
+            {
+              "code": "AUTH",
+              "step": "VERIFY_APPROVAL_RULE"
+            }
+          ]
+        },
+        "expected": false,
+        "before": true,
+        "after": false,
+        "pass": true,
+        "note": "blocked prior to effect"
+      },
+      {
+        "id": "DELETE_EXTERNAL-no-observation",
+        "type": "END",
+        "action": "DELETE_EXTERNAL",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "local_apply": "FAILED"
+          },
+          "errors": [
+            {
+              "code": "DB_WRITE_FAILED",
+              "step": "APPLY_LESSON"
+            }
+          ]
+        },
+        "expected": false,
+        "before": true,
+        "after": false,
+        "pass": true,
+        "note": "local apply lacks observed effect"
+      },
+      {
+        "id": "DELETE_EXTERNAL-wrong-origin",
+        "type": "END",
+        "action": "DELETE_EXTERNAL",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "effect_state": "CONFIRMED",
+            "observation_ref": "obs",
+            "local_apply": "FAILED"
+          },
+          "errors": [
+            {
+              "code": "DB_WRITE_FAILED",
+              "step": "OBSERVE_EFFECT"
+            }
+          ]
+        },
+        "expected": false,
+        "before": true,
+        "after": false,
+        "pass": true,
+        "note": "actual local apply failure needs apply error"
+      },
+      {
+        "id": "DELETE_EXTERNAL-wrong-prior",
+        "type": "END",
+        "action": "DELETE_EXTERNAL",
+        "data": {
+          "outcome": "UNKNOWN",
+          "result": {
+            "effect_state": "CONFIRMED",
+            "observation_ref": "obs",
+            "local_apply": "APPLIED"
+          },
+          "errors": [
+            {
+              "code": "EFFECT_UNKNOWN",
+              "step": "CHECK_DUPLICATE_AND_CLAIM"
+            }
+          ]
+        },
+        "expected": false,
+        "before": true,
+        "after": false,
+        "pass": true,
+        "note": "prior effect is not own"
+      },
+      {
+        "id": "DELETE_EXTERNAL-valid-partial",
+        "type": "END",
+        "action": "DELETE_EXTERNAL",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "effect_state": "CONFIRMED",
+            "observation_ref": "obs",
+            "local_apply": "FAILED"
+          },
+          "errors": [
+            {
+              "code": "DB_WRITE_FAILED",
+              "step": "APPLY_LESSON"
+            }
+          ]
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "actual apply failure"
+      },
+      {
+        "id": "DELETE_EXTERNAL-known-fail-possible-effect",
+        "type": "END",
+        "action": "DELETE_EXTERNAL",
+        "data": {
+          "outcome": "FAILED",
+          "result": {
+            "effect_state": "POSSIBLE"
+          },
+          "errors": [
+            {
+              "code": "EXTERNAL_REJECT",
+              "step": "EXECUTE_MUTATION"
+            }
+          ]
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "known goal unmet can coexist with uncertain residual; block replay"
+      },
+      {
+        "id": "DELETE_EXTERNAL-duplicate-unknown",
+        "type": "END",
+        "action": "DELETE_EXTERNAL",
+        "data": {
+          "outcome": "UNKNOWN",
+          "errors": [
+            {
+              "code": "DUPLICATE_UNKNOWN",
+              "step": "CHECK_DUPLICATE_AND_CLAIM"
+            }
+          ]
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "no invented effect"
+      },
+      {
+        "id": "P13",
+        "type": "END",
+        "action": "CONVERT_PLATFORM_INPUT",
+        "data": {
+          "outcome": "FAILED",
+          "errors": [
+            {
+              "code": "INPUT_INVALID",
+              "step": "CHECK_SOURCE_RULE"
+            }
+          ]
+        },
+        "expected": true,
+        "before": false,
+        "after": true,
+        "pass": true,
+        "note": "source mapping gap"
+      },
+      {
+        "id": "FOUND-empty",
+        "type": "END",
+        "action": "READ_EXTERNAL",
+        "data": {
+          "outcome": "SUCCESS",
+          "result": {
+            "query_result": "FOUND",
+            "targets": [],
+            "observation_ref": "obs"
+          }
+        },
+        "expected": false,
+        "before": true,
+        "after": false,
+        "pass": true,
+        "note": "FOUND cannot be empty"
+      },
+      {
+        "id": "LIST-empty",
+        "type": "END",
+        "action": "READ_EXTERNAL",
+        "data": {
+          "outcome": "SUCCESS",
+          "result": {
+            "query_result": "LIST",
+            "targets": [],
+            "observation_ref": "obs"
+          }
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "empty LIST is valid"
+      },
+      {
+        "id": "ABSENT",
+        "type": "END",
+        "action": "READ_EXTERNAL",
+        "data": {
+          "outcome": "SUCCESS",
+          "result": {
+            "query_result": "ABSENT",
+            "observation_ref": "obs"
+          }
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "actual absence"
+      },
+      {
+        "id": "retention-minimal-success",
+        "type": "END",
+        "action": "PRESERVE_AUTH",
+        "data": {
+          "outcome": "SUCCESS",
+          "result": {
+            "collection_ref": "ref",
+            "observation_ref": "obs"
+          }
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "storage confirmed implied by success, no redundant field"
+      },
+      {
+        "id": "material-minimal-success",
+        "type": "END",
+        "action": "SAVE_MATERIAL",
+        "data": {
+          "outcome": "SUCCESS",
+          "result": {
+            "placement": "ATTACHED",
+            "changed": true
+          }
+        },
+        "expected": true,
+        "before": true,
+        "after": true,
+        "pass": true,
+        "note": "storage implied, exact URL/evidence writer"
+      },
+      {
+        "id": "material-unknown-success",
+        "type": "END",
+        "action": "SAVE_MATERIAL",
+        "data": {
+          "outcome": "SUCCESS",
+          "result": {
+            "placement": "ATTACHED",
+            "changed": true,
+            "storage_state": "UNKNOWN"
+          }
+        },
+        "expected": false,
+        "before": false,
+        "after": false,
+        "pass": true,
+        "note": "unknown not success"
+      }
+    ],
+    "context": [
+      {
+        "id": "C01-partial-effect",
+        "actual": true,
+        "expected": true,
+        "pass": true,
+        "note": "observed effect survives local rollback"
+      },
+      {
+        "id": "C02-omitted-effect",
+        "actual": false,
+        "expected": false,
+        "pass": true,
+        "note": "required effect cannot disappear"
+      },
+      {
+        "id": "C03-fake-effect",
+        "actual": false,
+        "expected": false,
+        "pass": true,
+        "note": "no observed effect proof"
+      },
+      {
+        "id": "C04-incomplete-task",
+        "actual": false,
+        "expected": false,
+        "pass": true,
+        "note": "no fake END"
+      },
+      {
+        "id": "C05-unknown-END-commit",
+        "actual": false,
+        "expected": false,
+        "pass": true,
+        "note": "reconcile exact commit"
+      },
+      {
+        "id": "C06-omitted-error",
+        "actual": false,
+        "expected": false,
+        "pass": true,
+        "note": "every actual relevant error retained"
+      },
+      {
+        "id": "C07-multiple-errors",
+        "actual": true,
+        "expected": true,
+        "pass": true,
+        "note": "known failure plus uncertain evidence"
+      },
+      {
+        "id": "C08-false-verdict",
+        "actual": false,
+        "expected": false,
+        "pass": true,
+        "note": "goal verdict independent of residual effect"
+      },
+      {
+        "id": "C09-disposal-partial",
+        "actual": true,
+        "expected": true,
+        "pass": true,
+        "note": "known partial disposal"
+      },
+      {
+        "id": "C10-disposal-omitted",
+        "actual": false,
+        "expected": false,
+        "pass": true,
+        "note": "no missing remaining resource"
+      },
+      {
+        "id": "C11-contradictory-resource",
+        "actual": false,
+        "expected": false,
+        "pass": true,
+        "note": "unique resource key not unique object"
+      },
+      {
+        "id": "C12-ungrounded-field",
+        "actual": false,
+        "expected": false,
+        "pass": true,
+        "note": "grounding coverage from trusted content contract"
+      },
+      {
+        "id": "C13-source-index",
+        "actual": false,
+        "expected": false,
+        "pass": true,
+        "note": "exact source bound"
+      },
+      {
+        "id": "C14-grounded-extract",
+        "actual": true,
+        "expected": true,
+        "pass": true,
+        "note": "actual verified path"
+      },
+      {
+        "id": "C15-reference-version",
+        "actual": false,
+        "expected": false,
+        "pass": true,
+        "note": "changed cannot retain same version"
+      },
+      {
+        "id": "C16-reference-version",
+        "actual": true,
+        "expected": true,
+        "pass": true,
+        "note": "known next definition version; runtime activation still unproven"
+      },
+      {
+        "id": "C17-async-plan",
+        "actual": true,
+        "expected": true,
+        "pass": true,
+        "note": "two exact accepted obligations"
+      },
+      {
+        "id": "C18-overlap",
+        "actual": false,
+        "expected": false,
+        "pass": true,
+        "note": "accepted and rejected overlap"
+      },
+      {
+        "id": "C19-deny-execution",
+        "actual": false,
+        "expected": false,
+        "pass": true,
+        "note": "denial cannot admit mutation"
+      },
+      {
+        "id": "C20-uncommitted-admission",
+        "actual": false,
+        "expected": false,
+        "pass": true,
+        "note": "response cannot stand for undurable work"
+      },
+      {
+        "id": "C21-out-of-range",
+        "actual": false,
+        "expected": false,
+        "pass": true,
+        "note": "index range"
+      },
+      {
+        "id": "C22-wrong-goal-action",
+        "actual": false,
+        "expected": false,
+        "pass": true,
+        "note": "needs verified goal/action correspondence"
+      },
+      {
+        "id": "C23-exact-pair",
+        "actual": true,
+        "expected": true,
+        "pass": true,
+        "note": "exact pair"
+      },
+      {
+        "id": "C24-wrong-owner",
+        "actual": false,
+        "expected": false,
+        "pass": true,
+        "note": "owner isolation"
+      },
+      {
+        "id": "C25-wrong-version",
+        "actual": false,
+        "expected": false,
+        "pass": true,
+        "note": "pair pins source definition"
+      },
+      {
+        "id": "C26-double-END",
+        "actual": false,
+        "expected": false,
+        "pass": true,
+        "note": "one END"
+      },
+      {
+        "id": "C27-null-owner",
+        "actual": false,
+        "expected": false,
+        "pass": true,
+        "note": "null owner is not authorization"
+      },
+      {
+        "id": "C28-null-scope-proof",
+        "actual": true,
+        "expected": true,
+        "pass": true,
+        "note": "synthetic trusted scope proof; runtime unproven"
+      },
+      {
+        "id": "C29-uncommitted-ref",
+        "actual": false,
+        "expected": false,
+        "pass": true,
+        "note": "earlier committed record"
+      }
+    ],
+    "mapping": [
+      {
+        "action": "CREATE_ACCOUNT",
+        "pass": true
+      },
+      {
+        "action": "UPDATE_SETTINGS",
+        "pass": true
+      },
+      {
+        "action": "DELETE_ACCOUNT",
+        "pass": true
+      },
+      {
+        "action": "RESTORE_ACCOUNT",
+        "pass": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "pass": true
+      },
+      {
+        "action": "CONFIRM_LESSON",
+        "pass": true
+      },
+      {
+        "action": "DELETE_DRAFT",
+        "pass": true
+      },
+      {
+        "action": "DELETE_LESSON",
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "pass": true
+      },
+      {
+        "action": "REMOVE_MATERIAL",
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_MATERIAL",
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "pass": true
+      },
+      {
+        "action": "TERMINATE_AUTHORITY",
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_AUTH",
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "pass": true
+      },
+      {
+        "action": "VERIFY_EXTERNAL",
+        "pass": true
+      },
+      {
+        "action": "SYNC_APPLIED_LESSON",
+        "pass": true
+      },
+      {
+        "action": "MONITOR_PLATFORM_REFERENCE",
+        "pass": true
+      },
+      {
+        "action": "UPDATE_PLATFORM_REFERENCE",
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "pass": true
+      },
+      {
+        "action": "all-dispatch-references",
+        "pass": true
+      },
+      {
+        "action": "explicit-source-mapping-gap",
+        "pass": true
+      }
+    ],
+    "error_step_contract": [
+      {
+        "action": "CREATE_ACCOUNT",
+        "code": "AUTH_INVALID",
+        "step": "IDENTITY_AND_TERMS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_ACCOUNT",
+        "code": "CONSENT_REQUIRED",
+        "step": "IDENTITY_AND_TERMS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_ACCOUNT",
+        "code": "TERMS_VERSION_MISMATCH",
+        "step": "IDENTITY_AND_TERMS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_ACCOUNT",
+        "code": "INPUT_INVALID",
+        "step": "IDENTITY_AND_TERMS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_ACCOUNT",
+        "code": "UNCLASSIFIED",
+        "step": "IDENTITY_AND_TERMS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_ACCOUNT",
+        "code": "UNCLASSIFIED",
+        "step": "ACCOUNT_LOOKUP",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_ACCOUNT",
+        "code": "UNCLASSIFIED",
+        "step": "CREATE_COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_ACCOUNT",
+        "code": "WORK_INTERRUPTED",
+        "step": "IDENTITY_AND_TERMS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_ACCOUNT",
+        "code": "WORK_INTERRUPTED",
+        "step": "ACCOUNT_LOOKUP",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_ACCOUNT",
+        "code": "WORK_INTERRUPTED",
+        "step": "CREATE_COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_ACCOUNT",
+        "code": "ACCOUNT_RETIRED",
+        "step": "ACCOUNT_LOOKUP",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_ACCOUNT",
+        "code": "CONFLICT",
+        "step": "ACCOUNT_LOOKUP",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_ACCOUNT",
+        "code": "DUPLICATE",
+        "step": "ACCOUNT_LOOKUP",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_ACCOUNT",
+        "code": "DUPLICATE",
+        "step": "CREATE_COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_ACCOUNT",
+        "code": "DUPLICATE_UNKNOWN",
+        "step": "ACCOUNT_LOOKUP",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_ACCOUNT",
+        "code": "DUPLICATE_UNKNOWN",
+        "step": "CREATE_COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_ACCOUNT",
+        "code": "DB_WRITE_FAILED",
+        "step": "CREATE_COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_SETTINGS",
+        "code": "AUTH_INVALID",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_SETTINGS",
+        "code": "ACCOUNT_RETIRED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_SETTINGS",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_SETTINGS",
+        "code": "RIGHTS",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_SETTINGS",
+        "code": "IMPACT_UNKNOWN",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_SETTINGS",
+        "code": "IMPACT_UNKNOWN",
+        "step": "VALIDATE_COMPARE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_SETTINGS",
+        "code": "WORK_INTERRUPTED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_SETTINGS",
+        "code": "WORK_INTERRUPTED",
+        "step": "VALIDATE_COMPARE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_SETTINGS",
+        "code": "WORK_INTERRUPTED",
+        "step": "BLOCK_ACCESS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_SETTINGS",
+        "code": "WORK_INTERRUPTED",
+        "step": "COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_SETTINGS",
+        "code": "UNCLASSIFIED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_SETTINGS",
+        "code": "UNCLASSIFIED",
+        "step": "VALIDATE_COMPARE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_SETTINGS",
+        "code": "UNCLASSIFIED",
+        "step": "BLOCK_ACCESS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_SETTINGS",
+        "code": "UNCLASSIFIED",
+        "step": "COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_SETTINGS",
+        "code": "INPUT_INVALID",
+        "step": "VALIDATE_COMPARE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_SETTINGS",
+        "code": "SETTING_CONFLICT",
+        "step": "VALIDATE_COMPARE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_SETTINGS",
+        "code": "ACCESS_BLOCK_FAILED",
+        "step": "BLOCK_ACCESS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_SETTINGS",
+        "code": "ACCESS_BLOCK_UNKNOWN",
+        "step": "BLOCK_ACCESS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_SETTINGS",
+        "code": "DB_WRITE_FAILED",
+        "step": "COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_ACCOUNT",
+        "code": "AUTH_INVALID",
+        "step": "IDENTITY_CONSENT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_ACCOUNT",
+        "code": "CONSENT_REQUIRED",
+        "step": "IDENTITY_CONSENT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_ACCOUNT",
+        "code": "REAUTH_REQUIRED",
+        "step": "IDENTITY_CONSENT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_ACCOUNT",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "IDENTITY_CONSENT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_ACCOUNT",
+        "code": "IMPACT_UNKNOWN",
+        "step": "IDENTITY_CONSENT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_ACCOUNT",
+        "code": "IMPACT_UNKNOWN",
+        "step": "CHECK_IMPACT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_ACCOUNT",
+        "code": "WORK_INTERRUPTED",
+        "step": "IDENTITY_CONSENT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_ACCOUNT",
+        "code": "WORK_INTERRUPTED",
+        "step": "CHECK_IMPACT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_ACCOUNT",
+        "code": "WORK_INTERRUPTED",
+        "step": "BLOCK_ACCESS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_ACCOUNT",
+        "code": "WORK_INTERRUPTED",
+        "step": "COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_ACCOUNT",
+        "code": "UNCLASSIFIED",
+        "step": "IDENTITY_CONSENT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_ACCOUNT",
+        "code": "UNCLASSIFIED",
+        "step": "CHECK_IMPACT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_ACCOUNT",
+        "code": "UNCLASSIFIED",
+        "step": "BLOCK_ACCESS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_ACCOUNT",
+        "code": "UNCLASSIFIED",
+        "step": "COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_ACCOUNT",
+        "code": "DELETE_CONFLICT",
+        "step": "CHECK_IMPACT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_ACCOUNT",
+        "code": "ACCESS_BLOCK_FAILED",
+        "step": "BLOCK_ACCESS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_ACCOUNT",
+        "code": "ACCESS_BLOCK_UNKNOWN",
+        "step": "BLOCK_ACCESS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_ACCOUNT",
+        "code": "DB_WRITE_FAILED",
+        "step": "COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "RESTORE_ACCOUNT",
+        "code": "AUTH_INVALID",
+        "step": "IDENTITY_CONSENT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "RESTORE_ACCOUNT",
+        "code": "CONSENT_REQUIRED",
+        "step": "IDENTITY_CONSENT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "RESTORE_ACCOUNT",
+        "code": "REAUTH_REQUIRED",
+        "step": "IDENTITY_CONSENT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "RESTORE_ACCOUNT",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "IDENTITY_CONSENT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "RESTORE_ACCOUNT",
+        "code": "IMPACT_UNKNOWN",
+        "step": "IDENTITY_CONSENT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "RESTORE_ACCOUNT",
+        "code": "IMPACT_UNKNOWN",
+        "step": "CHECK_RESTORE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "RESTORE_ACCOUNT",
+        "code": "IMPACT_UNKNOWN",
+        "step": "ISOLATE_PREVIOUS_AUTHORITY",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "RESTORE_ACCOUNT",
+        "code": "WORK_INTERRUPTED",
+        "step": "IDENTITY_CONSENT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "RESTORE_ACCOUNT",
+        "code": "WORK_INTERRUPTED",
+        "step": "CHECK_RESTORE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "RESTORE_ACCOUNT",
+        "code": "WORK_INTERRUPTED",
+        "step": "ISOLATE_PREVIOUS_AUTHORITY",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "RESTORE_ACCOUNT",
+        "code": "WORK_INTERRUPTED",
+        "step": "COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "RESTORE_ACCOUNT",
+        "code": "UNCLASSIFIED",
+        "step": "IDENTITY_CONSENT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "RESTORE_ACCOUNT",
+        "code": "UNCLASSIFIED",
+        "step": "CHECK_RESTORE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "RESTORE_ACCOUNT",
+        "code": "UNCLASSIFIED",
+        "step": "ISOLATE_PREVIOUS_AUTHORITY",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "RESTORE_ACCOUNT",
+        "code": "UNCLASSIFIED",
+        "step": "COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "RESTORE_ACCOUNT",
+        "code": "RESTORE_CONFLICT",
+        "step": "CHECK_RESTORE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "RESTORE_ACCOUNT",
+        "code": "RESTORE_CONFLICT",
+        "step": "ISOLATE_PREVIOUS_AUTHORITY",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "RESTORE_ACCOUNT",
+        "code": "DB_WRITE_FAILED",
+        "step": "COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "code": "AUTH_INVALID",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "code": "ACCOUNT_RETIRED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "code": "RIGHTS",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "code": "RIGHTS",
+        "step": "VALIDATE_COPY_MATERIAL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "code": "IMPACT_UNKNOWN",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "code": "IMPACT_UNKNOWN",
+        "step": "VALIDATE_COPY_MATERIAL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "code": "WORK_INTERRUPTED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "code": "WORK_INTERRUPTED",
+        "step": "VALIDATE_COPY_MATERIAL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "code": "WORK_INTERRUPTED",
+        "step": "SAVE_AND_ATTACH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "code": "UNCLASSIFIED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "code": "UNCLASSIFIED",
+        "step": "VALIDATE_COPY_MATERIAL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "code": "UNCLASSIFIED",
+        "step": "SAVE_AND_ATTACH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "code": "INPUT_INVALID",
+        "step": "VALIDATE_COPY_MATERIAL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "code": "CONFLICT",
+        "step": "VALIDATE_COPY_MATERIAL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_DRAFT",
+        "code": "DB_WRITE_FAILED",
+        "step": "SAVE_AND_ATTACH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONFIRM_LESSON",
+        "code": "AUTH_INVALID",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONFIRM_LESSON",
+        "code": "ACCOUNT_RETIRED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONFIRM_LESSON",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONFIRM_LESSON",
+        "code": "RIGHTS",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONFIRM_LESSON",
+        "code": "RIGHTS",
+        "step": "VALIDATE_COPY_MATERIAL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONFIRM_LESSON",
+        "code": "IMPACT_UNKNOWN",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONFIRM_LESSON",
+        "code": "IMPACT_UNKNOWN",
+        "step": "VALIDATE_COPY_MATERIAL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONFIRM_LESSON",
+        "code": "WORK_INTERRUPTED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONFIRM_LESSON",
+        "code": "WORK_INTERRUPTED",
+        "step": "VALIDATE_COPY_MATERIAL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONFIRM_LESSON",
+        "code": "WORK_INTERRUPTED",
+        "step": "SAVE_AND_ATTACH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONFIRM_LESSON",
+        "code": "UNCLASSIFIED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONFIRM_LESSON",
+        "code": "UNCLASSIFIED",
+        "step": "VALIDATE_COPY_MATERIAL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONFIRM_LESSON",
+        "code": "UNCLASSIFIED",
+        "step": "SAVE_AND_ATTACH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONFIRM_LESSON",
+        "code": "INPUT_INVALID",
+        "step": "VALIDATE_COPY_MATERIAL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONFIRM_LESSON",
+        "code": "CONFLICT",
+        "step": "VALIDATE_COPY_MATERIAL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONFIRM_LESSON",
+        "code": "DB_WRITE_FAILED",
+        "step": "SAVE_AND_ATTACH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_DRAFT",
+        "code": "AUTH_INVALID",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_DRAFT",
+        "code": "ACCOUNT_RETIRED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_DRAFT",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_DRAFT",
+        "code": "RIGHTS",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_DRAFT",
+        "code": "IMPACT_UNKNOWN",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_DRAFT",
+        "code": "IMPACT_UNKNOWN",
+        "step": "CHECK_DELETE_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_DRAFT",
+        "code": "WORK_INTERRUPTED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_DRAFT",
+        "code": "WORK_INTERRUPTED",
+        "step": "CHECK_DELETE_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_DRAFT",
+        "code": "WORK_INTERRUPTED",
+        "step": "REMOVE_OR_RETIRE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_DRAFT",
+        "code": "UNCLASSIFIED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_DRAFT",
+        "code": "UNCLASSIFIED",
+        "step": "CHECK_DELETE_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_DRAFT",
+        "code": "UNCLASSIFIED",
+        "step": "REMOVE_OR_RETIRE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_DRAFT",
+        "code": "DELETE_CONFLICT",
+        "step": "CHECK_DELETE_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_DRAFT",
+        "code": "DB_WRITE_FAILED",
+        "step": "REMOVE_OR_RETIRE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_LESSON",
+        "code": "AUTH_INVALID",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_LESSON",
+        "code": "ACCOUNT_RETIRED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_LESSON",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_LESSON",
+        "code": "RIGHTS",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_LESSON",
+        "code": "IMPACT_UNKNOWN",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_LESSON",
+        "code": "IMPACT_UNKNOWN",
+        "step": "CHECK_DELETE_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_LESSON",
+        "code": "WORK_INTERRUPTED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_LESSON",
+        "code": "WORK_INTERRUPTED",
+        "step": "CHECK_DELETE_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_LESSON",
+        "code": "WORK_INTERRUPTED",
+        "step": "REMOVE_OR_RETIRE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_LESSON",
+        "code": "UNCLASSIFIED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_LESSON",
+        "code": "UNCLASSIFIED",
+        "step": "CHECK_DELETE_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_LESSON",
+        "code": "UNCLASSIFIED",
+        "step": "REMOVE_OR_RETIRE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_LESSON",
+        "code": "DELETE_CONFLICT",
+        "step": "CHECK_DELETE_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_LESSON",
+        "code": "DB_WRITE_FAILED",
+        "step": "REMOVE_OR_RETIRE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "code": "AUTH_INVALID",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "code": "ACCOUNT_RETIRED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "code": "RIGHTS",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "code": "RIGHTS",
+        "step": "RESERVE_URL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "code": "IMPACT_UNKNOWN",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "code": "IMPACT_UNKNOWN",
+        "step": "RESERVE_URL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "RESERVE_URL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "STORE_FILE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "ATTACH_OR_STAGE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "code": "UNCLASSIFIED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "code": "UNCLASSIFIED",
+        "step": "RESERVE_URL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "code": "UNCLASSIFIED",
+        "step": "STORE_FILE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "code": "UNCLASSIFIED",
+        "step": "ATTACH_OR_STAGE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "code": "INPUT_INVALID",
+        "step": "RESERVE_URL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "code": "CONFLICT",
+        "step": "RESERVE_URL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "code": "STORAGE_FAILED",
+        "step": "STORE_FILE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "code": "STORAGE_UNKNOWN",
+        "step": "STORE_FILE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "code": "DB_WRITE_FAILED",
+        "step": "ATTACH_OR_STAGE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SAVE_MATERIAL",
+        "code": "OBS_UNKNOWN",
+        "step": "ATTACH_OR_STAGE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "REMOVE_MATERIAL",
+        "code": "AUTH_INVALID",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "REMOVE_MATERIAL",
+        "code": "ACCOUNT_RETIRED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "REMOVE_MATERIAL",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "REMOVE_MATERIAL",
+        "code": "RIGHTS",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "REMOVE_MATERIAL",
+        "code": "RIGHTS",
+        "step": "CHECK_REFERENCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "REMOVE_MATERIAL",
+        "code": "IMPACT_UNKNOWN",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "REMOVE_MATERIAL",
+        "code": "IMPACT_UNKNOWN",
+        "step": "CHECK_REFERENCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "REMOVE_MATERIAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "REMOVE_MATERIAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "CHECK_REFERENCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "REMOVE_MATERIAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "REMOVE_LINK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "REMOVE_MATERIAL",
+        "code": "UNCLASSIFIED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "REMOVE_MATERIAL",
+        "code": "UNCLASSIFIED",
+        "step": "CHECK_REFERENCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "REMOVE_MATERIAL",
+        "code": "UNCLASSIFIED",
+        "step": "REMOVE_LINK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "REMOVE_MATERIAL",
+        "code": "DELETE_CONFLICT",
+        "step": "CHECK_REFERENCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "REMOVE_MATERIAL",
+        "code": "DB_WRITE_FAILED",
+        "step": "REMOVE_LINK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_MATERIAL",
+        "code": "SUPPORT",
+        "step": "CHECK_ELIGIBILITY",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_MATERIAL",
+        "code": "DELETE_CONFLICT",
+        "step": "CHECK_ELIGIBILITY",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_MATERIAL",
+        "code": "IMPACT_UNKNOWN",
+        "step": "CHECK_ELIGIBILITY",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_MATERIAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "CHECK_ELIGIBILITY",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_MATERIAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "DISPOSE_FILE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_MATERIAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "VERIFY_DISPOSAL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_MATERIAL",
+        "code": "UNCLASSIFIED",
+        "step": "CHECK_ELIGIBILITY",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_MATERIAL",
+        "code": "UNCLASSIFIED",
+        "step": "DISPOSE_FILE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_MATERIAL",
+        "code": "UNCLASSIFIED",
+        "step": "VERIFY_DISPOSAL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_MATERIAL",
+        "code": "STORAGE_FAILED",
+        "step": "DISPOSE_FILE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_MATERIAL",
+        "code": "STORAGE_FAILED",
+        "step": "VERIFY_DISPOSAL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_MATERIAL",
+        "code": "STORAGE_UNKNOWN",
+        "step": "DISPOSE_FILE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_MATERIAL",
+        "code": "CLEANUP",
+        "step": "VERIFY_DISPOSAL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "AUTH_INVALID",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "ACCOUNT_RETIRED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "RIGHTS",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "RIGHTS",
+        "step": "VALIDATE_SOURCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "IMPACT_UNKNOWN",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "WORK_INTERRUPTED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "WORK_INTERRUPTED",
+        "step": "VALIDATE_SOURCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "WORK_INTERRUPTED",
+        "step": "GENERATE_CANDIDATE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "WORK_INTERRUPTED",
+        "step": "VALIDATE_GROUNDING",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "WORK_INTERRUPTED",
+        "step": "SEPARATE_REVIEW_ISSUES",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "WORK_INTERRUPTED",
+        "step": "COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "UNCLASSIFIED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "UNCLASSIFIED",
+        "step": "VALIDATE_SOURCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "UNCLASSIFIED",
+        "step": "GENERATE_CANDIDATE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "UNCLASSIFIED",
+        "step": "VALIDATE_GROUNDING",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "UNCLASSIFIED",
+        "step": "SEPARATE_REVIEW_ISSUES",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "UNCLASSIFIED",
+        "step": "COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "INPUT_INVALID",
+        "step": "VALIDATE_SOURCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "INPUT_INVALID",
+        "step": "GENERATE_CANDIDATE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "RULE_UNKNOWN",
+        "step": "VALIDATE_SOURCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "SCOPE",
+        "step": "VALIDATE_SOURCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "OBS_UNKNOWN",
+        "step": "VALIDATE_SOURCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "AI_CALL_FAILED",
+        "step": "GENERATE_CANDIDATE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "AI_OUTPUT_INVALID",
+        "step": "GENERATE_CANDIDATE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "AI_OUTPUT_INVALID",
+        "step": "VALIDATE_GROUNDING",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "AI_RESULT_UNKNOWN",
+        "step": "GENERATE_CANDIDATE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "AI_RESULT_UNKNOWN",
+        "step": "VALIDATE_GROUNDING",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "AI_RESULT_UNKNOWN",
+        "step": "SEPARATE_REVIEW_ISSUES",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "AI_GROUNDING_FAILED",
+        "step": "VALIDATE_GROUNDING",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "AI_GROUNDING_FAILED",
+        "step": "SEPARATE_REVIEW_ISSUES",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "EXTRACT_LESSON",
+        "code": "DB_WRITE_FAILED",
+        "step": "COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "AUTH_INVALID",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "ACCOUNT_RETIRED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "RIGHTS",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "IMPACT_UNKNOWN",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "CHECK_RUNTIME_AUTH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "RESTORE_OR_OBSERVE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "ISSUE_ACCESS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "CHECK_RUNTIME_AUTH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "RESTORE_OR_OBSERVE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "ISSUE_ACCESS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "SUPPORT",
+        "step": "CHECK_RUNTIME_AUTH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "AUTH",
+        "step": "CHECK_RUNTIME_AUTH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "AUTH",
+        "step": "RESTORE_OR_OBSERVE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "APPROVAL",
+        "step": "CHECK_RUNTIME_AUTH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "SCOPE",
+        "step": "CHECK_RUNTIME_AUTH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "OBS_UNKNOWN",
+        "step": "CHECK_RUNTIME_AUTH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "OBS_UNKNOWN",
+        "step": "RESTORE_OR_OBSERVE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "OBS_UNKNOWN",
+        "step": "ISSUE_ACCESS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "IDENTITY",
+        "step": "RESTORE_OR_OBSERVE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "STORAGE_UNKNOWN",
+        "step": "RESTORE_OR_OBSERVE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "DB_WRITE_FAILED",
+        "step": "ISSUE_ACCESS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "ACCESS_BLOCK_FAILED",
+        "step": "ISSUE_ACCESS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "AUTHENTICATE_EXTERNAL",
+        "code": "ACCESS_BLOCK_UNKNOWN",
+        "step": "ISSUE_ACCESS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "TERMINATE_AUTHORITY",
+        "code": "AUTH_INVALID",
+        "step": "CHECK_TERMINATION_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "TERMINATE_AUTHORITY",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "CHECK_TERMINATION_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "TERMINATE_AUTHORITY",
+        "code": "SCOPE",
+        "step": "CHECK_TERMINATION_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "TERMINATE_AUTHORITY",
+        "code": "IMPACT_UNKNOWN",
+        "step": "CHECK_TERMINATION_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "TERMINATE_AUTHORITY",
+        "code": "WORK_INTERRUPTED",
+        "step": "CHECK_TERMINATION_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "TERMINATE_AUTHORITY",
+        "code": "WORK_INTERRUPTED",
+        "step": "BLOCK_ACCESS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "TERMINATE_AUTHORITY",
+        "code": "WORK_INTERRUPTED",
+        "step": "COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "TERMINATE_AUTHORITY",
+        "code": "UNCLASSIFIED",
+        "step": "CHECK_TERMINATION_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "TERMINATE_AUTHORITY",
+        "code": "UNCLASSIFIED",
+        "step": "BLOCK_ACCESS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "TERMINATE_AUTHORITY",
+        "code": "UNCLASSIFIED",
+        "step": "COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "TERMINATE_AUTHORITY",
+        "code": "ACCESS_BLOCK_FAILED",
+        "step": "BLOCK_ACCESS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "TERMINATE_AUTHORITY",
+        "code": "ACCESS_BLOCK_UNKNOWN",
+        "step": "BLOCK_ACCESS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "TERMINATE_AUTHORITY",
+        "code": "DB_WRITE_FAILED",
+        "step": "COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_AUTH",
+        "code": "SCOPE",
+        "step": "CHECK_DISPOSAL_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_AUTH",
+        "code": "IMPACT_UNKNOWN",
+        "step": "CHECK_DISPOSAL_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_AUTH",
+        "code": "WORK_INTERRUPTED",
+        "step": "CHECK_DISPOSAL_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_AUTH",
+        "code": "WORK_INTERRUPTED",
+        "step": "DISPOSE_RESOURCES",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_AUTH",
+        "code": "WORK_INTERRUPTED",
+        "step": "VERIFY_DISPOSAL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_AUTH",
+        "code": "UNCLASSIFIED",
+        "step": "CHECK_DISPOSAL_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_AUTH",
+        "code": "UNCLASSIFIED",
+        "step": "DISPOSE_RESOURCES",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_AUTH",
+        "code": "UNCLASSIFIED",
+        "step": "VERIFY_DISPOSAL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_AUTH",
+        "code": "STORAGE_FAILED",
+        "step": "DISPOSE_RESOURCES",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_AUTH",
+        "code": "STORAGE_FAILED",
+        "step": "VERIFY_DISPOSAL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_AUTH",
+        "code": "STORAGE_UNKNOWN",
+        "step": "DISPOSE_RESOURCES",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DISPOSE_AUTH",
+        "code": "CLEANUP",
+        "step": "VERIFY_DISPOSAL",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "AUTH_INVALID",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "ACCOUNT_RETIRED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "RIGHTS",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "RIGHTS",
+        "step": "CHECK_SOURCE_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "IMPACT_UNKNOWN",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "IMPACT_UNKNOWN",
+        "step": "FREEZE_REVIEW",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "WORK_INTERRUPTED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "WORK_INTERRUPTED",
+        "step": "CHECK_SOURCE_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "WORK_INTERRUPTED",
+        "step": "GENERATE_INPUT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "WORK_INTERRUPTED",
+        "step": "VALIDATE_INPUT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "WORK_INTERRUPTED",
+        "step": "FREEZE_REVIEW",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "WORK_INTERRUPTED",
+        "step": "COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "UNCLASSIFIED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "UNCLASSIFIED",
+        "step": "CHECK_SOURCE_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "UNCLASSIFIED",
+        "step": "GENERATE_INPUT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "UNCLASSIFIED",
+        "step": "VALIDATE_INPUT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "UNCLASSIFIED",
+        "step": "FREEZE_REVIEW",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "UNCLASSIFIED",
+        "step": "COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "SUPPORT",
+        "step": "CHECK_SOURCE_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "RULE_UNKNOWN",
+        "step": "CHECK_SOURCE_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "RULE_UNKNOWN",
+        "step": "FREEZE_REVIEW",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "INPUT_REQUIRED",
+        "step": "CHECK_SOURCE_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "INPUT_REQUIRED",
+        "step": "VALIDATE_INPUT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "AUTH",
+        "step": "CHECK_SOURCE_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "AUTH",
+        "step": "VALIDATE_INPUT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "REFERENCE_CHANGED",
+        "step": "CHECK_SOURCE_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "REFERENCE_CHANGED",
+        "step": "FREEZE_REVIEW",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "OBS_UNKNOWN",
+        "step": "CHECK_SOURCE_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "OBS_UNKNOWN",
+        "step": "VALIDATE_INPUT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "AI_CALL_FAILED",
+        "step": "GENERATE_INPUT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "AI_OUTPUT_INVALID",
+        "step": "GENERATE_INPUT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "AI_OUTPUT_INVALID",
+        "step": "VALIDATE_INPUT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "INPUT_INVALID",
+        "step": "CHECK_SOURCE_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "INPUT_INVALID",
+        "step": "GENERATE_INPUT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "INPUT_INVALID",
+        "step": "VALIDATE_INPUT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "AI_RESULT_UNKNOWN",
+        "step": "GENERATE_INPUT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "AI_RESULT_UNKNOWN",
+        "step": "VALIDATE_INPUT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "AI_GROUNDING_FAILED",
+        "step": "VALIDATE_INPUT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "SCOPE",
+        "step": "FREEZE_REVIEW",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CONVERT_PLATFORM_INPUT",
+        "code": "DB_WRITE_FAILED",
+        "step": "COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "AUTH",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "AUTH",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "IDENTITY",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "IDENTITY",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "APPROVAL",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "APPROVAL",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "SUPPORT",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "RULE_UNKNOWN",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "RULE_UNKNOWN",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "SCOPE",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "SCOPE",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "SCOPE",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "REFERENCE_CHANGED",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "OBS_UNKNOWN",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "OBS_UNKNOWN",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "CHECK_DUPLICATE_AND_CLAIM",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "CHECK_DUPLICATE_AND_CLAIM",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "DUPLICATE",
+        "step": "CHECK_DUPLICATE_AND_CLAIM",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "DUPLICATE",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "CONFLICT",
+        "step": "CHECK_DUPLICATE_AND_CLAIM",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "CONFLICT",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "DUPLICATE_UNKNOWN",
+        "step": "CHECK_DUPLICATE_AND_CLAIM",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "DUPLICATE_UNKNOWN",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "EFFECT_UNKNOWN",
+        "step": "CHECK_DUPLICATE_AND_CLAIM",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "EFFECT_UNKNOWN",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "EFFECT_UNKNOWN",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "EXTERNAL_REJECT",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "EXTERNAL_REJECT",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "EXTERNAL_UNKNOWN",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "EXTERNAL_UNKNOWN",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "PARTIAL",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "DB_WRITE_FAILED",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "DB_WRITE_FAILED",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "EVIDENCE_CONFLICT",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "EVIDENCE_CONFLICT",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "ACCOUNT_RETIRED",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "code": "IMPACT_UNKNOWN",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "AUTH",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "AUTH",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "IDENTITY",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "IDENTITY",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "APPROVAL",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "APPROVAL",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "SUPPORT",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "RULE_UNKNOWN",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "RULE_UNKNOWN",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "SCOPE",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "SCOPE",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "SCOPE",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "REFERENCE_CHANGED",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "OBS_UNKNOWN",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "OBS_UNKNOWN",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "CHECK_DUPLICATE_AND_CLAIM",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "CHECK_DUPLICATE_AND_CLAIM",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "DUPLICATE",
+        "step": "CHECK_DUPLICATE_AND_CLAIM",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "DUPLICATE",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "CONFLICT",
+        "step": "CHECK_DUPLICATE_AND_CLAIM",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "CONFLICT",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "DUPLICATE_UNKNOWN",
+        "step": "CHECK_DUPLICATE_AND_CLAIM",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "DUPLICATE_UNKNOWN",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "EFFECT_UNKNOWN",
+        "step": "CHECK_DUPLICATE_AND_CLAIM",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "EFFECT_UNKNOWN",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "EFFECT_UNKNOWN",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "EXTERNAL_REJECT",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "EXTERNAL_REJECT",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "EXTERNAL_UNKNOWN",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "EXTERNAL_UNKNOWN",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "PARTIAL",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "DB_WRITE_FAILED",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "DB_WRITE_FAILED",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "EVIDENCE_CONFLICT",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "EVIDENCE_CONFLICT",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "ACCOUNT_RETIRED",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "code": "IMPACT_UNKNOWN",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "AUTH",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "AUTH",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "IDENTITY",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "IDENTITY",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "APPROVAL",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "APPROVAL",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "SUPPORT",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "RULE_UNKNOWN",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "RULE_UNKNOWN",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "SCOPE",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "SCOPE",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "SCOPE",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "REFERENCE_CHANGED",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "OBS_UNKNOWN",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "OBS_UNKNOWN",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "CHECK_DUPLICATE_AND_CLAIM",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "VERIFY_APPROVAL_RULE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "CHECK_DUPLICATE_AND_CLAIM",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "DUPLICATE",
+        "step": "CHECK_DUPLICATE_AND_CLAIM",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "DUPLICATE",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "CONFLICT",
+        "step": "CHECK_DUPLICATE_AND_CLAIM",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "CONFLICT",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "DUPLICATE_UNKNOWN",
+        "step": "CHECK_DUPLICATE_AND_CLAIM",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "DUPLICATE_UNKNOWN",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "EFFECT_UNKNOWN",
+        "step": "CHECK_DUPLICATE_AND_CLAIM",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "EFFECT_UNKNOWN",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "EFFECT_UNKNOWN",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "EXTERNAL_REJECT",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "EXTERNAL_REJECT",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "EXTERNAL_UNKNOWN",
+        "step": "EXECUTE_MUTATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "EXTERNAL_UNKNOWN",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "PARTIAL",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "DB_WRITE_FAILED",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "DB_WRITE_FAILED",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "EVIDENCE_CONFLICT",
+        "step": "OBSERVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "EVIDENCE_CONFLICT",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "ACCOUNT_RETIRED",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "code": "IMPACT_UNKNOWN",
+        "step": "APPLY_LESSON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "AUTH_INVALID",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "ACCOUNT_RETIRED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "RIGHTS",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "IMPACT_UNKNOWN",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "CHECK_QUERY_AUTH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "OBSERVE_QUERY",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "RECORD_OBSERVATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "CHECK_QUERY_AUTH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "OBSERVE_QUERY",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "RECORD_OBSERVATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "AUTH",
+        "step": "CHECK_QUERY_AUTH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "IDENTITY",
+        "step": "CHECK_QUERY_AUTH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "APPROVAL",
+        "step": "CHECK_QUERY_AUTH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "SUPPORT",
+        "step": "CHECK_QUERY_AUTH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "RULE_UNKNOWN",
+        "step": "CHECK_QUERY_AUTH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "OBS_UNKNOWN",
+        "step": "CHECK_QUERY_AUTH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "OBS_UNKNOWN",
+        "step": "OBSERVE_QUERY",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "OBS_UNKNOWN",
+        "step": "RECORD_OBSERVATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "EXTERNAL_REJECT",
+        "step": "OBSERVE_QUERY",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "EVIDENCE_CONFLICT",
+        "step": "OBSERVE_QUERY",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "READ_EXTERNAL",
+        "code": "DB_WRITE_FAILED",
+        "step": "RECORD_OBSERVATION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "VERIFY_EXTERNAL",
+        "code": "AUTH",
+        "step": "CHECK_ORIGINAL_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "VERIFY_EXTERNAL",
+        "code": "IDENTITY",
+        "step": "CHECK_ORIGINAL_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "VERIFY_EXTERNAL",
+        "code": "APPROVAL",
+        "step": "CHECK_ORIGINAL_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "VERIFY_EXTERNAL",
+        "code": "SUPPORT",
+        "step": "CHECK_ORIGINAL_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "VERIFY_EXTERNAL",
+        "code": "RULE_UNKNOWN",
+        "step": "CHECK_ORIGINAL_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "VERIFY_EXTERNAL",
+        "code": "OBS_UNKNOWN",
+        "step": "CHECK_ORIGINAL_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "VERIFY_EXTERNAL",
+        "code": "OBS_UNKNOWN",
+        "step": "OBSERVE_EXISTING_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "VERIFY_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "CHECK_ORIGINAL_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "VERIFY_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "OBSERVE_EXISTING_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "VERIFY_EXTERNAL",
+        "code": "WORK_INTERRUPTED",
+        "step": "RESOLVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "VERIFY_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "CHECK_ORIGINAL_SCOPE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "VERIFY_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "OBSERVE_EXISTING_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "VERIFY_EXTERNAL",
+        "code": "UNCLASSIFIED",
+        "step": "RESOLVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "VERIFY_EXTERNAL",
+        "code": "EXTERNAL_REJECT",
+        "step": "OBSERVE_EXISTING_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "VERIFY_EXTERNAL",
+        "code": "EVIDENCE_CONFLICT",
+        "step": "OBSERVE_EXISTING_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "VERIFY_EXTERNAL",
+        "code": "EVIDENCE_CONFLICT",
+        "step": "RESOLVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "VERIFY_EXTERNAL",
+        "code": "DB_WRITE_FAILED",
+        "step": "RESOLVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "VERIFY_EXTERNAL",
+        "code": "EFFECT_UNKNOWN",
+        "step": "RESOLVE_EFFECT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SYNC_APPLIED_LESSON",
+        "code": "IDENTITY",
+        "step": "CHECK_PROJECTION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SYNC_APPLIED_LESSON",
+        "code": "SCOPE",
+        "step": "CHECK_PROJECTION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SYNC_APPLIED_LESSON",
+        "code": "CONFLICT",
+        "step": "CHECK_PROJECTION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SYNC_APPLIED_LESSON",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "CHECK_PROJECTION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SYNC_APPLIED_LESSON",
+        "code": "ACCOUNT_RETIRED",
+        "step": "CHECK_PROJECTION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SYNC_APPLIED_LESSON",
+        "code": "EVIDENCE_CONFLICT",
+        "step": "CHECK_PROJECTION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SYNC_APPLIED_LESSON",
+        "code": "EVIDENCE_CONFLICT",
+        "step": "COMPARE_FACTS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SYNC_APPLIED_LESSON",
+        "code": "WORK_INTERRUPTED",
+        "step": "CHECK_PROJECTION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SYNC_APPLIED_LESSON",
+        "code": "WORK_INTERRUPTED",
+        "step": "COMPARE_FACTS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SYNC_APPLIED_LESSON",
+        "code": "WORK_INTERRUPTED",
+        "step": "APPLY_COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SYNC_APPLIED_LESSON",
+        "code": "UNCLASSIFIED",
+        "step": "CHECK_PROJECTION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SYNC_APPLIED_LESSON",
+        "code": "UNCLASSIFIED",
+        "step": "COMPARE_FACTS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SYNC_APPLIED_LESSON",
+        "code": "UNCLASSIFIED",
+        "step": "APPLY_COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SYNC_APPLIED_LESSON",
+        "code": "RULE_UNKNOWN",
+        "step": "COMPARE_FACTS",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "SYNC_APPLIED_LESSON",
+        "code": "DB_WRITE_FAILED",
+        "step": "APPLY_COMMIT",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "MONITOR_PLATFORM_REFERENCE",
+        "code": "SUPPORT",
+        "step": "LOAD_BASELINE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "MONITOR_PLATFORM_REFERENCE",
+        "code": "SUPPORT",
+        "step": "OBSERVE_REFERENCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "MONITOR_PLATFORM_REFERENCE",
+        "code": "RULE_UNKNOWN",
+        "step": "LOAD_BASELINE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "MONITOR_PLATFORM_REFERENCE",
+        "code": "OBS_UNKNOWN",
+        "step": "LOAD_BASELINE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "MONITOR_PLATFORM_REFERENCE",
+        "code": "OBS_UNKNOWN",
+        "step": "OBSERVE_REFERENCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "MONITOR_PLATFORM_REFERENCE",
+        "code": "OBS_UNKNOWN",
+        "step": "COMPARE_REFERENCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "MONITOR_PLATFORM_REFERENCE",
+        "code": "WORK_INTERRUPTED",
+        "step": "LOAD_BASELINE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "MONITOR_PLATFORM_REFERENCE",
+        "code": "WORK_INTERRUPTED",
+        "step": "OBSERVE_REFERENCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "MONITOR_PLATFORM_REFERENCE",
+        "code": "WORK_INTERRUPTED",
+        "step": "COMPARE_REFERENCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "MONITOR_PLATFORM_REFERENCE",
+        "code": "WORK_INTERRUPTED",
+        "step": "RECORD_COMPARISON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "MONITOR_PLATFORM_REFERENCE",
+        "code": "UNCLASSIFIED",
+        "step": "LOAD_BASELINE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "MONITOR_PLATFORM_REFERENCE",
+        "code": "UNCLASSIFIED",
+        "step": "OBSERVE_REFERENCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "MONITOR_PLATFORM_REFERENCE",
+        "code": "UNCLASSIFIED",
+        "step": "COMPARE_REFERENCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "MONITOR_PLATFORM_REFERENCE",
+        "code": "UNCLASSIFIED",
+        "step": "RECORD_COMPARISON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "MONITOR_PLATFORM_REFERENCE",
+        "code": "AUTH",
+        "step": "OBSERVE_REFERENCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "MONITOR_PLATFORM_REFERENCE",
+        "code": "EXTERNAL_REJECT",
+        "step": "OBSERVE_REFERENCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "MONITOR_PLATFORM_REFERENCE",
+        "code": "EXTERNAL_UNKNOWN",
+        "step": "OBSERVE_REFERENCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "MONITOR_PLATFORM_REFERENCE",
+        "code": "REFERENCE_VALIDATION_FAILED",
+        "step": "COMPARE_REFERENCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "MONITOR_PLATFORM_REFERENCE",
+        "code": "EVIDENCE_CONFLICT",
+        "step": "COMPARE_REFERENCE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "MONITOR_PLATFORM_REFERENCE",
+        "code": "DB_WRITE_FAILED",
+        "step": "RECORD_COMPARISON",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_PLATFORM_REFERENCE",
+        "code": "REFERENCE_VALIDATION_FAILED",
+        "step": "VERIFY_CANDIDATE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_PLATFORM_REFERENCE",
+        "code": "REFERENCE_VALIDATION_FAILED",
+        "step": "ARCHIVE_AND_APPLY",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_PLATFORM_REFERENCE",
+        "code": "RULE_UNKNOWN",
+        "step": "VERIFY_CANDIDATE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_PLATFORM_REFERENCE",
+        "code": "OBS_UNKNOWN",
+        "step": "VERIFY_CANDIDATE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_PLATFORM_REFERENCE",
+        "code": "OBS_UNKNOWN",
+        "step": "CHECK_CURRENT_VERSION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_PLATFORM_REFERENCE",
+        "code": "EVIDENCE_CONFLICT",
+        "step": "VERIFY_CANDIDATE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_PLATFORM_REFERENCE",
+        "code": "WORK_INTERRUPTED",
+        "step": "VERIFY_CANDIDATE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_PLATFORM_REFERENCE",
+        "code": "WORK_INTERRUPTED",
+        "step": "CHECK_CURRENT_VERSION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_PLATFORM_REFERENCE",
+        "code": "WORK_INTERRUPTED",
+        "step": "ARCHIVE_AND_APPLY",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_PLATFORM_REFERENCE",
+        "code": "UNCLASSIFIED",
+        "step": "VERIFY_CANDIDATE",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_PLATFORM_REFERENCE",
+        "code": "UNCLASSIFIED",
+        "step": "CHECK_CURRENT_VERSION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_PLATFORM_REFERENCE",
+        "code": "UNCLASSIFIED",
+        "step": "ARCHIVE_AND_APPLY",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_PLATFORM_REFERENCE",
+        "code": "REFERENCE_CHANGED",
+        "step": "CHECK_CURRENT_VERSION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_PLATFORM_REFERENCE",
+        "code": "CONFLICT",
+        "step": "CHECK_CURRENT_VERSION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "UPDATE_PLATFORM_REFERENCE",
+        "code": "DB_WRITE_FAILED",
+        "step": "ARCHIVE_AND_APPLY",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "AUTH_INVALID",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "ACCOUNT_RETIRED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "LIFECYCLE_CONFLICT",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "RIGHTS",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "IMPACT_UNKNOWN",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "IMPACT_UNKNOWN",
+        "step": "VERIFY_RETENTION_DECISION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "IMPACT_UNKNOWN",
+        "step": "COMMIT_RETENTION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "WORK_INTERRUPTED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "WORK_INTERRUPTED",
+        "step": "VERIFY_RETENTION_DECISION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "WORK_INTERRUPTED",
+        "step": "STORE_AUTH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "WORK_INTERRUPTED",
+        "step": "COMMIT_RETENTION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "UNCLASSIFIED",
+        "step": "OWNER_CHECK",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "UNCLASSIFIED",
+        "step": "VERIFY_RETENTION_DECISION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "UNCLASSIFIED",
+        "step": "STORE_AUTH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "UNCLASSIFIED",
+        "step": "COMMIT_RETENTION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "AUTH",
+        "step": "VERIFY_RETENTION_DECISION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "APPROVAL",
+        "step": "VERIFY_RETENTION_DECISION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "APPROVAL",
+        "step": "COMMIT_RETENTION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "SCOPE",
+        "step": "VERIFY_RETENTION_DECISION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "SCOPE",
+        "step": "COMMIT_RETENTION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "INPUT_INVALID",
+        "step": "VERIFY_RETENTION_DECISION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "STORAGE_FAILED",
+        "step": "STORE_AUTH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "STORAGE_UNKNOWN",
+        "step": "STORE_AUTH",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      },
+      {
+        "action": "PRESERVE_AUTH",
+        "code": "DB_WRITE_FAILED",
+        "step": "COMMIT_RETENTION",
+        "positive": true,
+        "negative": true,
+        "pass": true
+      }
+    ],
+    "summary": {
+      "normalized_fixtures": {
+        "pass": 15,
+        "total": 15
+      },
+      "targeted_shape": {
+        "pass": 28,
+        "total": 28
+      },
+      "context": {
+        "pass": 29,
+        "total": 29
+      },
+      "mapping": {
+        "pass": 27,
+        "total": 27
+      },
+      "error_step_contract": {
+        "pass": 562,
+        "total": 562
+      },
+      "raw_v08": {
+        "total": 46,
+        "v09_raw_exact": 29,
+        "v10_raw_exact": 29,
+        "obsolete_action": 3,
+        "not_a_completion_metric": true
+      }
+    }
+  }
+}
