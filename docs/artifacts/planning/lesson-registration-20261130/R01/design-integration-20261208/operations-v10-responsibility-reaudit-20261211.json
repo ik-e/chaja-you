@@ -1,0 +1,650 @@
+{
+  "id": "R01-OPERATIONS-RESPONSIBILITY-REAUDIT-20261211",
+  "status": "RECLASSIFIED_NOT_FINAL",
+  "date": "2026-12-11",
+  "base": {
+    "commit": "f3239735335de263e6bf7d899d7c59e12e40b17a",
+    "blobs": {
+      "operations-review-v09.json": "cfba1ab2e7e253b475e37d51fba50d59f58ed844",
+      "operations-review-v10-patch.mjs": "090e24e1dfcef39db05e0d9e727bb089c9507643",
+      "operations-v10-branch-audit-20261211.json": "df4b73695cff39d90ae8c0a2006771453de25bb0",
+      "api-transition-v02.json": "caf12f5aa767f3c5a27b6c7b314dab3437ae4f6c",
+      "io-binding-v04.json": "36359260b633f2a486981cb3baba77a8a551d658",
+      "db-operations-review-v05.json": "e5c33bb42d6972c60fce474f7d53cfcbf5b709c3",
+      "db-physical-review-v07.sql": "9fd3be4cb1963f955f274f83af41663a8ebe5f92",
+      "db-independent-refinement-20261211.json": "e2fada81cb3d385b671638008b55a4e06fb02a20"
+    }
+  },
+  "user_clarification": "Approval and execution are independent logical requests. API request contract defines actual intent; operations persists actual events, not a second API/service policy.",
+  "method": "Compared pinned V09 record schema, V10 patch and prior audit, V05 source and prior IO/API contracts, R01 agreements, V07 DDL. Ran 26 synthetic record shapes with custom subset validator against V09 registry; cases chosen to exercise responsibility boundary, not full V10 validation. V10 changes for tested external partial-effect positive remain compatible as previous V10 fixture verified. Format and real record reference/DB/runtime not validated.",
+  "principles": [
+    "API defines actual request/response, not duplicated by record projection. Service defines prerequisites, actual work unit, success/failure condition, branching, authorization, duplicate/concurrency and recovery. Record contract preserves exact actual event, target, result/error and non-derivable facts or immutable references. Physical DB enforces structure, FK/unique/immutable and exact referential constraints where feasible; no attempt to reimplement all service policies in SQL.",
+    "A single UI gesture or HTTP route may compose separate actual domain requests only if API explicitly defines that composition. Do not invent combined approval and execution record or synthetic TASK.",
+    "Only recorded data not reproducible from exact immutable source should be stored; current mutable lessons/platform state is not proof of past input. No redundant snapshot of normal responses by default.",
+    "No invented REQUEST/RESPONSE/TASK/END. Actual finalized server response is not delivery proof. No fake terminal outcome for unknown record commit."
+  ],
+  "reclassification": [
+    {
+      "id": "F01",
+      "primary": "RECORD_CONTRACT_CONDITIONAL",
+      "prior": "HIGH",
+      "decision": "Keep only exact code representability when actual state conflict distinct from protected DELETE_CONFLICT; no obligation to copy every V05 branch or force particular step.",
+      "next": "Confirm source service predicate; map real CONFLICT once where needed."
+    },
+    {
+      "id": "F02",
+      "primary": "API_SERVICE",
+      "decision": "Do not invent response for interrupted request. Only finalized API business error if defined; TASK after actual dispatch. No DB blocker.",
+      "next": "Define transport failure vs finalized response vs task failure in API/service."
+    },
+    {
+      "id": "F03",
+      "primary": "SERVICE_BOUNDARY_AND_RECORD_CONDITIONAL",
+      "decision": "PRESERVE_AUTH and DISPOSE_AUTH independent. Cleanup unknown representable in separate actual disposal END. Only unresolved required retention effect belongs to retention result; do not add CLEANUP mechanically.",
+      "next": "Confirm required retention objective and resource reference; no fictitious local locator."
+    },
+    {
+      "id": "F04",
+      "primary": "RECORD_CONTRACT_CONDITIONAL",
+      "decision": "IDENTITY code add only if actual conversion unit identifies external identity mismatch not already in other task or response; field/result type sufficient otherwise.",
+      "next": "Service confirms actual condition and stage."
+    },
+    {
+      "id": "F05",
+      "primary": "RECORD_CONTRACT_CONDITIONAL",
+      "decision": "Actual internal auth/lifecycle failure at started task can need exact code/stage; pre-start validation API/service. Existing prior confirmed effects remain representable.",
+      "next": "Review only real task failure outcomes; correct map after exact boundary."
+    },
+    {
+      "id": "F06",
+      "primary": "API_SERVICE_AND_RECORD_PROJECTION",
+      "decision": "User confirms approval and execution are independent. Q27 source approval has no execute; Q33-35 execute separately. Earlier API composite may compose distinct domain requests, not define combined DB event. execute required in V09 is redundant/mismatch. No primary-task-per-goal uniqueness mandate: multiple distinct tasks legitimate. Previous A04 overclaimed: mixed zero-accepted error facts representable with item_index; per-goal status/coverage depends on API response. No blanket DB blocker.",
+      "next": "Candidate remove execute and mutation task link from independent approval contract, keep exact decision/request/response references; confirm API response projection. Preserve existing V09 for comparison."
+    },
+    {
+      "id": "F07",
+      "primary": "SERVICE_AND_RECORD_EVIDENCE",
+      "decision": "Deterministic/AI error selection and grounding validity service/AI contract. Persist exact non-derivable reviewed values and resolvable immutable source/rule/evidence once. Actual schemas offer input/source_ref/version; concrete fields held. No need to add fields until missing immutable basis proven.",
+      "next": "Resolve exact evidence roles and lifecycle; survey dependent."
+    },
+    {
+      "id": "F08",
+      "primary": "SERVICE_RUNTIME_AND_RECORD_DURABILITY",
+      "decision": "Existing END can represent known external effect and internal apply failure. The crash/dispatch/reconcile/atomicity problem is service/writer architecture, not a missing column. Record necessary exact durable reference; no premature extra END or new table.",
+      "next": "Prove real writer and evidence availability, external no-repeat fence and atomic local commit."
+    },
+    {
+      "id": "F09",
+      "primary": "SERVICE",
+      "decision": "Both distinct results already representable and wrong draft result rejected for DELETE_LESSON. Service branch applicability, not DB structure or record schema gap.",
+      "next": "Define service predicate for last-copy preservation, whole lesson retirement."
+    },
+    {
+      "id": "F10",
+      "primary": "SERVICE_WRITER_AND_DB_INTEGRITY",
+      "decision": "Pre-write/post-commit ordering, no speculative END are writer concerns. Database must maintain actual unique pairs, immutability and owner refs. Existing V07 SQL incompatible with V09. No new record type to solve transaction issue.",
+      "next": "Write new DDL aligned to agreed contract and test actual PostgreSQL after logical resolution."
+    }
+  ],
+  "checks": [
+    {
+      "id": "R01",
+      "type": "REQUEST",
+      "action": "DECIDE_EXTERNAL_CHANGE",
+      "data": {
+        "decision": "APPROVE",
+        "review_ref_indices": [
+          0
+        ]
+      },
+      "actual": false,
+      "expected": true,
+      "classification": "RECORD_CONTRACT_MISMATCH",
+      "note": "Independent approval is a real request and has no execute meaning; V09 forces extra field."
+    },
+    {
+      "id": "R02",
+      "type": "REQUEST",
+      "action": "DECIDE_EXTERNAL_CHANGE",
+      "data": {
+        "decision": "APPROVE",
+        "review_ref_indices": [
+          0
+        ],
+        "execute": false
+      },
+      "actual": true,
+      "expected": true,
+      "classification": "LEGACY_COMPATIBLE_SHAPE",
+      "note": "Existing representation works with redundant field; no new physical field required."
+    },
+    {
+      "id": "R03",
+      "type": "RESPONSE",
+      "action": "DECIDE_EXTERNAL_CHANGE",
+      "data": {
+        "disposition": "RETURNED",
+        "result": {
+          "decision_accepted": true
+        }
+      },
+      "actual": true,
+      "expected": true,
+      "classification": "REPRESENTABLE",
+      "note": "Decision result independent; response references exact request, including denial."
+    },
+    {
+      "id": "R04",
+      "type": "REQUEST",
+      "action": "CREATE_EXTERNAL",
+      "data": {
+        "goals": [
+          {
+            "operation": "CREATE",
+            "platform_id": 1,
+            "lesson_id": "550e8400-e29b-41d4-a716-446655440000",
+            "review_ref_index": 0,
+            "decision_ref_index": 1
+          }
+        ]
+      },
+      "actual": true,
+      "expected": true,
+      "classification": "REPRESENTABLE",
+      "note": "Separate execution request; indices refer to exact reviewed and accepted decision records."
+    },
+    {
+      "id": "R05",
+      "type": "RESPONSE",
+      "action": "CREATE_EXTERNAL",
+      "data": {
+        "disposition": "ACCEPTED",
+        "plan": [
+          {
+            "action": "CREATE_EXTERNAL",
+            "goal_index": 0
+          }
+        ]
+      },
+      "actual": true,
+      "expected": true,
+      "classification": "REPRESENTABLE",
+      "note": "Response-first plan, no fabricated start."
+    },
+    {
+      "id": "R06",
+      "type": "RESPONSE",
+      "action": "CREATE_EXTERNAL",
+      "data": {
+        "disposition": "ACCEPTED",
+        "plan": [
+          {
+            "action": "CREATE_EXTERNAL",
+            "goal_index": 0
+          },
+          {
+            "action": "CREATE_EXTERNAL",
+            "goal_index": 1
+          }
+        ]
+      },
+      "actual": true,
+      "expected": true,
+      "classification": "REPRESENTABLE",
+      "note": "Multiple goals, independent tasks."
+    },
+    {
+      "id": "R07",
+      "type": "RESPONSE",
+      "action": "CREATE_EXTERNAL",
+      "data": {
+        "disposition": "UNRESOLVED",
+        "errors": [
+          {
+            "code": "SUPPORT",
+            "step": "ADMIT_TASKS",
+            "item_index": 0
+          },
+          {
+            "code": "EFFECT_UNKNOWN",
+            "item_index": 1
+          }
+        ]
+      },
+      "actual": true,
+      "expected": true,
+      "classification": "REPRESENTABLE_WITH_CONDITIONS",
+      "note": "Corrected previous A04: item_index preserves distinct known rejection and unresolved error; API must define per-item status/required completeness, including mixed errors for same item."
+    },
+    {
+      "id": "R08",
+      "type": "RESPONSE",
+      "action": "CREATE_EXTERNAL",
+      "data": {
+        "disposition": "REJECTED",
+        "errors": [
+          {
+            "code": "SUPPORT",
+            "step": "ADMIT_TASKS",
+            "item_index": 0
+          }
+        ]
+      },
+      "actual": true,
+      "expected": true,
+      "classification": "REPRESENTABLE",
+      "note": "All rejected response, no task; exact coverage depends on actual request and API contract."
+    },
+    {
+      "id": "R09",
+      "type": "RESPONSE",
+      "action": "CREATE_EXTERNAL",
+      "data": {
+        "disposition": "ACCEPTED",
+        "plan": [
+          {
+            "action": "CREATE_EXTERNAL",
+            "goal_index": 0
+          }
+        ],
+        "rejected_items": [
+          {
+            "goal_index": 1,
+            "errors": [
+              {
+                "code": "SUPPORT",
+                "step": "ADMIT_TASKS"
+              }
+            ]
+          }
+        ],
+        "unresolved_items": [
+          {
+            "goal_index": 2,
+            "errors": [
+              {
+                "code": "EFFECT_UNKNOWN"
+              }
+            ]
+          }
+        ]
+      },
+      "actual": true,
+      "expected": true,
+      "classification": "REPRESENTABLE",
+      "note": "Mixed acceptance with indexed per-goal results."
+    },
+    {
+      "id": "R10",
+      "type": "END",
+      "action": "CREATE_EXTERNAL",
+      "data": {
+        "outcome": "FAILED",
+        "result": {
+          "effect_state": "CONFIRMED",
+          "observation_ref": "obs",
+          "local_apply": "FAILED"
+        },
+        "errors": [
+          {
+            "code": "DB_WRITE_FAILED",
+            "step": "APPLY_LESSON"
+          }
+        ]
+      },
+      "actual": true,
+      "expected": true,
+      "classification": "REPRESENTABLE",
+      "note": "Known effect/local apply failure; V10 also accepts this positive fixture; observation must resolve."
+    },
+    {
+      "id": "R11",
+      "type": "END",
+      "action": "DELETE_DRAFT",
+      "data": {
+        "outcome": "SUCCESS",
+        "result": {
+          "removal": "DRAFT_REMOVED"
+        }
+      },
+      "actual": true,
+      "expected": true,
+      "classification": "REPRESENTABLE",
+      "note": "Distinct draft removal."
+    },
+    {
+      "id": "R12",
+      "type": "END",
+      "action": "DELETE_DRAFT",
+      "data": {
+        "outcome": "SUCCESS",
+        "result": {
+          "removal": "LESSON_RETIRED"
+        }
+      },
+      "actual": true,
+      "expected": true,
+      "classification": "REPRESENTABLE",
+      "note": "Last-copy preservation and retirement."
+    },
+    {
+      "id": "R13",
+      "type": "END",
+      "action": "DELETE_LESSON",
+      "data": {
+        "outcome": "SUCCESS",
+        "result": {
+          "changed": true,
+          "retired_at": "2026-12-11T10:00:00Z"
+        }
+      },
+      "actual": true,
+      "expected": true,
+      "classification": "REPRESENTABLE",
+      "note": "Whole lesson retirement; actual branch selection belongs to service."
+    },
+    {
+      "id": "R14",
+      "type": "END",
+      "action": "DELETE_LESSON",
+      "data": {
+        "outcome": "SUCCESS",
+        "result": {
+          "removal": "DRAFT_REMOVED"
+        }
+      },
+      "actual": false,
+      "expected": false,
+      "classification": "REPRESENTABLE",
+      "note": "Whole-lesson record rejects draft-only result; F09 is not physical DB defect."
+    },
+    {
+      "id": "R15",
+      "type": "TASK",
+      "action": "SAVE_MATERIAL",
+      "data": {},
+      "actual": true,
+      "expected": true,
+      "classification": "CONDITIONAL_RECORD_GAP",
+      "note": "Early failure may start without URL; if reserved inside task after immutable TASK, no URL can later be added to same TASK."
+    },
+    {
+      "id": "R16",
+      "type": "END",
+      "action": "SAVE_MATERIAL",
+      "data": {
+        "outcome": "SUCCESS",
+        "result": {
+          "placement": "STAGED",
+          "changed": true,
+          "url": "https://files.example.invalid/a"
+        }
+      },
+      "actual": false,
+      "expected": true,
+      "classification": "RECORD_CONTRACT_GAP_IF_LATE_RESERVATION",
+      "note": "END rejects actual URL unless earlier durable exact ref exists; source M02 reserve occurs inside task."
+    },
+    {
+      "id": "R17",
+      "type": "END",
+      "action": "SAVE_MATERIAL",
+      "data": {
+        "outcome": "FAILED",
+        "result": {
+          "storage_state": "STORED",
+          "url": "https://files.example.invalid/a"
+        },
+        "errors": [
+          {
+            "code": "DB_WRITE_FAILED"
+          }
+        ]
+      },
+      "actual": false,
+      "expected": true,
+      "classification": "RECORD_CONTRACT_GAP_IF_LATE_RESERVATION",
+      "note": "File exists after association failure; exact stable URL must remain resolvable."
+    },
+    {
+      "id": "R18",
+      "type": "END",
+      "action": "PRESERVE_AUTH",
+      "data": {
+        "outcome": "SUCCESS",
+        "result": {
+          "observation_ref": "local-observation"
+        }
+      },
+      "actual": false,
+      "expected": null,
+      "classification": "POLICY_DEPENDENT",
+      "note": "Local policy stores no location; if no non-secret stable collection reference exists, required collection_ref forces fictitious ref. Define location-specific actual facts, not raw secret/location."
+    },
+    {
+      "id": "R19",
+      "type": "END",
+      "action": "DISPOSE_AUTH",
+      "data": {
+        "outcome": "FAILED",
+        "result": {
+          "resources": [
+            {
+              "resource_ref": "a",
+              "state": "DISPOSED"
+            },
+            {
+              "resource_ref": "b",
+              "state": "REMAINS"
+            }
+          ]
+        },
+        "errors": [
+          {
+            "code": "STORAGE_FAILED",
+            "step": "DISPOSE_RESOURCES"
+          }
+        ]
+      },
+      "actual": true,
+      "expected": true,
+      "classification": "REPRESENTABLE",
+      "note": "Separate actual cleanup task preserves partial outcomes."
+    },
+    {
+      "id": "R20",
+      "type": "TASK",
+      "action": "CONVERT_PLATFORM_INPUT",
+      "data": {
+        "goal_index": 0,
+        "lessons_version": 1,
+        "platforms_version": 1,
+        "source_ref": "source-1"
+      },
+      "actual": true,
+      "expected": true,
+      "classification": "REPRESENTABLE_WITH_CONDITIONS",
+      "note": "Exact immutable source pin can be recorded once in TASK; resolver must guarantee historical retrievability."
+    },
+    {
+      "id": "R21",
+      "type": "END",
+      "action": "CONVERT_PLATFORM_INPUT",
+      "data": {
+        "outcome": "SUCCESS",
+        "result": {
+          "input": {
+            "title": "A"
+          }
+        }
+      },
+      "actual": true,
+      "expected": true,
+      "classification": "REPRESENTABLE_WITH_CONDITIONS",
+      "note": "Platform-specific values and sufficient grounding held; no need to duplicate source/rule if exact ref resolves."
+    },
+    {
+      "id": "R22",
+      "type": "END",
+      "action": "DELETE_DRAFT",
+      "data": {
+        "outcome": "FAILED",
+        "errors": [
+          {
+            "code": "CONFLICT"
+          }
+        ]
+      },
+      "actual": false,
+      "expected": true,
+      "classification": "RECORD_CODE_MAPPING_IF_ACTUAL",
+      "note": "Actual conflict code absent; only add after distinct current service meaning confirmed."
+    },
+    {
+      "id": "R23",
+      "type": "END",
+      "action": "CREATE_EXTERNAL",
+      "data": {
+        "outcome": "FAILED",
+        "errors": [
+          {
+            "code": "AUTH_INVALID"
+          }
+        ]
+      },
+      "actual": false,
+      "expected": true,
+      "classification": "RECORD_CODE_MAPPING_IF_ACTUAL",
+      "note": "Actual started task with internal auth failure needs exact reason; prestart belongs to response."
+    },
+    {
+      "id": "R24",
+      "type": "RESPONSE",
+      "action": "DECIDE_ACCESS",
+      "data": {
+        "disposition": "REJECTED",
+        "errors": [
+          {
+            "code": "WORK_INTERRUPTED"
+          }
+        ]
+      },
+      "actual": false,
+      "expected": null,
+      "classification": "API_CONTRACT_DEPENDENT",
+      "note": "If actual business response says interrupted, represent exact value; absence of response never requires invented one."
+    },
+    {
+      "id": "R25",
+      "type": "END",
+      "action": "UPDATE_PLATFORM_REFERENCE",
+      "data": {
+        "outcome": "SUCCESS",
+        "result": {
+          "changed": true,
+          "platforms_version": 2
+        }
+      },
+      "actual": true,
+      "expected": true,
+      "classification": "REPRESENTABLE",
+      "note": "Version linkage exists; current activation belongs to platform update transaction."
+    },
+    {
+      "id": "R26",
+      "type": "TASK",
+      "action": "MONITOR_PLATFORM_REFERENCE",
+      "data": {
+        "platform_id": 1,
+        "platforms_version": 1
+      },
+      "actual": true,
+      "expected": true,
+      "classification": "REPRESENTABLE",
+      "note": "System task no user owner; physical V07 NOT NULL conflicts with new nullable account_id."
+    }
+  ],
+  "physical_compatibility": [
+    {
+      "id": "P01",
+      "actual": true,
+      "issue": "V07 account_id NOT NULL vs V09 nullable restricted pre-account/system scope"
+    },
+    {
+      "id": "P02",
+      "actual": true,
+      "issue": "V07 has no standalone version column (V09 adds four independent table definition versions)"
+    },
+    {
+      "id": "P03",
+      "actual": true,
+      "issue": "V07 suffix-based action enum vs V09 no suffix"
+    },
+    {
+      "id": "P04",
+      "actual": true,
+      "issue": "V07 uses old acceptance END and item_index, V09 actual REQUEST/RESPONSE and goal_index"
+    },
+    {
+      "id": "P05",
+      "actual": true,
+      "issue": "V07 owner check assumes non-null and cannot simply be reused for restricted null/global refs"
+    }
+  ],
+  "dispatch": {
+    "REQUEST": {
+      "count": 33,
+      "all_registered": true
+    },
+    "RESPONSE": {
+      "count": 33,
+      "all_registered": true
+    },
+    "TASK": {
+      "count": 25,
+      "all_registered": true
+    },
+    "END": {
+      "count": 25,
+      "all_registered": true
+    }
+  },
+  "record_specific_next": [
+    {
+      "id": "D01",
+      "priority": "CONFIRMED",
+      "issue": "Approval REQUEST forces execute field even when logically independent; mutation task link contradicts separate request. Remove only in subsequent candidate; API actual contract is source."
+    },
+    {
+      "id": "D02",
+      "priority": "CONDITIONAL",
+      "issue": "M02 URL reserved after actual task start in old flow; immutable TASK cannot later acquire URL. If durable earlier exact URL exists, use reference; otherwise END must be able to preserve stable URL after success/partial storage. Resolve actual acquisition timing, not move start to hide gap."
+    },
+    {
+      "id": "D03",
+      "priority": "NEEDS_EXACT_ROLE_CONTRACT",
+      "issue": "V09 uses generic record_refs guard plus goal/ref indices but no complete per-type/action/version machine-readable role matrix. Define exact source/action/type/scope and required vs optional role where not already specified by API/service; no need duplicate values."
+    },
+    {
+      "id": "D04",
+      "priority": "CONDITIONAL",
+      "issue": "Exact error codes for confirmed real failures only (F01/F04/F05), conditional local retention reference and any non-derivable partial effects; verify against service outcome definitions rather than indiscriminately porting all globals."
+    },
+    {
+      "id": "D05",
+      "priority": "PHYSICAL_PENDING",
+      "issue": "4/33 remains logical candidate; V07 4/29 cannot implement V09 directly. Produce matching DDL after record contract stabilizes; PG constraints/transactions and permissions actual tests."
+    }
+  ],
+  "prior_audit_disposition": {
+    "retain": "376/376 source tuples and 108/108 global inventory traceability, 12 unmatched old global routes, 26 unmatched action-level checks are historical static counts. They are not 12 actual DB defects. 10 prior findings not automatically DB blockers.",
+    "no_new_pass_claim": "Do not reinterpret 661/661 or 506 route checks as final DB coverage.",
+    "prior_A04_correction": "Earlier fixture used rejected_items/unresolved_items in UNRESOLVED, which shape rejects. R07 demonstrates existing errors.item_index encoding of same distinct per-goal known/unknown error facts. For multiple error certainties on same goal or complete partition status API must define result; not proof of full representation."
+  },
+  "limitations": [
+    "No change to V09/V10, API, product, DDL or main. Existing platform-dependent holds unchanged. 4 tables/33 fields is logical not new SQL verified.",
+    "Prior HTTP composite candidate exists, not adopted; latest user clarification applied to logical operations. No decision about whether to combine UI gestures or HTTP transport.",
+    "No actual PostgreSQL, formal JSON Schema format/meta-schema or runtime evidence resolver; 26 fixture shapes are not end-to-end or full all-branch semantic proof. Distinguish conditional mismatch from current actual API contract.",
+    "R01 user clarification sets responsibility boundary; proposed minimal record changes need explicit next review."
+  ]
+}
