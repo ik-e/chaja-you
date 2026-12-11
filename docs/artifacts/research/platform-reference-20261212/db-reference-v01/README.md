@@ -1,3 +1,5 @@
+> 이전 검토본 V01 — 현재 검토본은 [V02](../db-reference-v02/README.md). 이 디렉터리의 JSON 값은 이전 비교 기준으로만 유지하며 현재 DB 값 후보로 사용하지 않는다.
+
 # 플랫폼 DB reference 값 후보 v01
 
 - 목적: DBR-06의 `platforms.reference JSONB` 값 7개. 조사 원자료가 아니라 검증·변환·외부 업무 수행·결과 확인용 기준 후보.

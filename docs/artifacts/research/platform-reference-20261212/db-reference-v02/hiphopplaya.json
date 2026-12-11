@@ -1,0 +1,334 @@
+{
+  "workflows": {
+    "register": {
+      "target": "홍보 게시글",
+      "start_conditions": [
+        "회원 로그인"
+      ],
+      "paths": [
+        {
+          "result": "published",
+          "condition": "홍보 게시글, 실명 안내 발생 관측 계정에 한정",
+          "steps": [
+            {
+              "screen": "board",
+              "action": "글쓰기"
+            },
+            {
+              "screen": "write",
+              "action": "카테고리·제목·본문 입력"
+            },
+            {
+              "screen": "write",
+              "action": "글 등록"
+            },
+            {
+              "screen": "identity_notice",
+              "action": "실명 안내가 나타난 경우 확인"
+            },
+            {
+              "screen": "detail",
+              "action": "게시글 확인"
+            },
+            {
+              "screen": "board",
+              "action": "목록 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "detail",
+              "condition": "요청한 동일 대상의 주소·식별자 및 내용 확인"
+            },
+            {
+              "screen": "board",
+              "condition": "동일 대상의 게시 목록 노출 확인"
+            }
+          ]
+        }
+      ],
+      "branches": [
+        {
+          "when": "비로그인",
+          "then": "로그인 안내 화면으로 이동."
+        },
+        {
+          "when": "실명 안내 발생",
+          "then": "해당 확인 화면으로 분기; 계정별 발생 조건 미확인."
+        }
+      ]
+    },
+    "update": {
+      "target": "기존 홍보 게시글",
+      "paths": []
+    },
+    "delete": {
+      "target": "본인 홍보 게시글",
+      "paths": [
+        {
+          "result": "deleted",
+          "condition": "본인 홍보 게시글",
+          "steps": [
+            {
+              "screen": "detail",
+              "action": "삭제"
+            },
+            {
+              "screen": "delete_confirm",
+              "action": "확인"
+            },
+            {
+              "screen": "board",
+              "action": "목록 확인"
+            },
+            {
+              "screen": "detail",
+              "action": "같은 글 주소 재조회"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "detail",
+              "condition": "정확한 대상 주소에서 삭제된 글/대상 없음 확인(로그인 실패·권한 오류·통신 실패와 구별)"
+            },
+            {
+              "screen": "board",
+              "condition": "같은 대상 식별자가 접근 가능한 동일 조회 범위의 목록에서 부재(필터·페이지 이동·조회 실패와 구별)"
+            }
+          ]
+        }
+      ]
+    },
+    "query": {
+      "target": "홍보 게시글",
+      "paths": [
+        {
+          "result": "queried",
+          "condition": "홍보 목록·상세",
+          "steps": [
+            {
+              "screen": "board",
+              "action": "글 보기"
+            },
+            {
+              "screen": "detail",
+              "action": "대상 내용 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "detail",
+              "condition": "요청 대상의 식별자·내용 및 필요한 현재 상태 확인"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "screens": {
+    "board": {
+      "name": "홍보 게시판",
+      "type": "page",
+      "url": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise",
+      "fields": null
+    },
+    "write": {
+      "name": "글쓰기",
+      "type": "page",
+      "url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+      "fields": [
+        {
+          "name": "카테고리",
+          "type": "select",
+          "required": true,
+          "constraints": {
+            "allowed_values": [
+              "음악홍보",
+              "구인",
+              "홍보"
+            ]
+          },
+          "condition": "HTML required 및 JS 검사, 초기 미선택."
+        },
+        {
+          "name": "제목",
+          "type": "string",
+          "required": true,
+          "condition": "HTML required, maxlength 미표시."
+        },
+        {
+          "name": "본문",
+          "type": "html",
+          "required": true,
+          "condition": "TinyMCE, JS 공란 검사."
+        },
+        {
+          "name": "첨부",
+          "type": "file",
+          "required": null,
+          "condition": "HTML 설정값 200개·300MB; 실제 허용 개수/용량 및 합계·개별 범위 미확인. 검증 한도로 사용하지 않음."
+        },
+        {
+          "name": "설문조사",
+          "type": "boolean",
+          "required": false,
+          "constraints": {
+            "default": false
+          }
+        },
+        {
+          "name": "경고문구",
+          "type": "boolean",
+          "required": false,
+          "constraints": {
+            "default": false
+          }
+        },
+        {
+          "name": "시리즈",
+          "type": "boolean",
+          "required": false,
+          "constraints": {
+            "default": false
+          }
+        },
+        {
+          "name": "구독자 알림방지",
+          "type": "boolean",
+          "required": false,
+          "constraints": {
+            "default": false
+          }
+        },
+        {
+          "name": "검색엔진 노출방지",
+          "type": "boolean",
+          "required": false,
+          "constraints": {
+            "default": false
+          }
+        },
+        {
+          "name": "경고문구 종류",
+          "type": "select",
+          "required": null,
+          "constraints": {
+            "allowed_values": [
+              "스포일러",
+              "혐오자료",
+              "후방 주의"
+            ]
+          },
+          "condition": "경고문구 사용 시 표시; 필수 여부 미확인."
+        },
+        {
+          "name": "설문 질문",
+          "type": "string",
+          "required": null,
+          "condition": "설문 사용 시 필수 여부 미확인."
+        },
+        {
+          "name": "설문 기간",
+          "type": "number",
+          "required": null,
+          "constraints": {
+            "default": 15,
+            "max_length": 2,
+            "max": 30,
+            "unit": "day"
+          },
+          "condition": "설문 사용 시 필수 여부 미확인."
+        },
+        {
+          "name": "재투표 허용",
+          "type": "boolean",
+          "required": null,
+          "condition": "설문 사용 시 필수 여부 미확인."
+        },
+        {
+          "name": "복수 투표",
+          "type": "boolean",
+          "required": null,
+          "condition": "설문 사용 시 필수 여부 미확인."
+        },
+        {
+          "name": "시리즈 제목",
+          "type": "string",
+          "required": null,
+          "condition": "시리즈 사용 시 필수 여부 미확인."
+        }
+      ],
+      "rules": [
+        {
+          "when": {
+            "field": "설문조사",
+            "equals": true
+          },
+          "then": {
+            "show": [
+              "설문 질문",
+              "설문 기간",
+              "재투표 허용",
+              "복수 투표"
+            ]
+          }
+        },
+        {
+          "when": {
+            "field": "경고문구",
+            "equals": true
+          },
+          "then": {
+            "show": [
+              "경고문구 종류"
+            ]
+          }
+        },
+        {
+          "when": {
+            "field": "시리즈",
+            "equals": true
+          },
+          "then": {
+            "show": [
+              "시리즈 제목"
+            ]
+          }
+        }
+      ],
+      "conditions": [
+        "가격 별도 필드 없음(관측한 홍보 폼); 가격은 본문에 표현.",
+        "알림·검색엔진 노출방지 옵션의 실제 효과 미확인."
+      ]
+    },
+    "login_notice": {
+      "name": "로그인 안내",
+      "type": "unknown",
+      "url": null,
+      "fields": [],
+      "available_when": "비로그인 글쓰기 요청"
+    },
+    "identity_notice": {
+      "name": "실명 정보 안내",
+      "type": "dialog",
+      "url": null,
+      "fields": [],
+      "parent": "write",
+      "available_when": "실명 정보 안내가 필요한 계정(전체 조건 미확인)"
+    },
+    "detail": {
+      "name": "글 보기",
+      "type": "page",
+      "url": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise&wr_id={id}",
+      "fields": []
+    },
+    "delete_confirm": {
+      "name": "삭제 확인",
+      "type": "popup",
+      "url": null,
+      "fields": [],
+      "parent": "detail",
+      "notice": "삭제한 글은 다시 복구할 수 없음"
+    }
+  }
+}

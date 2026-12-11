@@ -1,0 +1,342 @@
+{
+  "workflows": {
+    "register": {
+      "target": "제공 서비스 추가 후보",
+      "start_conditions": [
+        "고수 로그인"
+      ],
+      "paths": [],
+      "branches": [
+        {
+          "when": "제공 서비스 선택 원복",
+          "then": "등록 버튼 활성만으로 변경 또는 저장 성공 판단 금지."
+        }
+      ]
+    },
+    "update": {
+      "target": "고수 프로필",
+      "start_conditions": [
+        "고수 로그인"
+      ],
+      "paths": [
+        {
+          "result": "profile_updated",
+          "condition": "고수 프로필 내 소개; 변경·복원 및 재저장 관측",
+          "steps": [
+            {
+              "screen": "profile",
+              "action": "내 소개 편집"
+            },
+            {
+              "screen": "intro_modal",
+              "action": "입력 및 저장"
+            },
+            {
+              "screen": "profile",
+              "action": "미리보기"
+            },
+            {
+              "screen": "public_profile",
+              "action": "표시값 확인"
+            },
+            {
+              "screen": "profile",
+              "action": "편집 재조회"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "intro_modal",
+              "condition": "같은 외부 대상의 요청 변경값을 저장 후 재조회하여 일치 확인"
+            }
+          ]
+        },
+        {
+          "result": "description_saved",
+          "condition": "서비스 상세 설명 동일값 재저장 관측; 다른 값 수락은 확인 필요",
+          "steps": [
+            {
+              "screen": "profile",
+              "action": "서비스 상세 설명 편집"
+            },
+            {
+              "screen": "description_modal",
+              "action": "입력 후 저장하기"
+            },
+            {
+              "screen": "profile",
+              "action": "미리보기"
+            },
+            {
+              "screen": "public_profile",
+              "action": "표시값 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "description_modal",
+              "condition": "같은 프로필의 상세 설명 재조회 값 일치"
+            }
+          ]
+        }
+      ]
+    },
+    "delete": {
+      "target": "제공 서비스 제거 후보",
+      "start_conditions": [
+        "고수 로그인"
+      ],
+      "paths": [],
+      "branches": [
+        {
+          "when": "대표 서비스",
+          "then": "해제 차단 관측."
+        }
+      ]
+    },
+    "query": {
+      "target": "프로필·제공 서비스·마켓 상품",
+      "start_conditions": [
+        "고수 로그인"
+      ],
+      "paths": [
+        {
+          "result": "profile_queried",
+          "condition": "고수 프로필 및 공개 미리보기",
+          "steps": [
+            {
+              "screen": "profile",
+              "action": "프로필 확인"
+            },
+            {
+              "screen": "profile",
+              "action": "미리보기"
+            },
+            {
+              "screen": "public_profile",
+              "action": "내용 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "profile",
+              "condition": "요청 대상의 식별자·내용 및 필요한 현재 상태 확인"
+            }
+          ]
+        },
+        {
+          "result": "market_list_queried",
+          "condition": "마켓 판매 상품 목록만; 개별 상세 미확인",
+          "steps": [
+            {
+              "screen": "market_products",
+              "action": "판매 상품과 가격 표시 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "market_products",
+              "condition": "요청 대상의 식별자·내용 및 필요한 현재 상태 확인"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "screens": {
+    "profile": {
+      "name": "고수 프로필",
+      "type": "page",
+      "url": "https://soomgo.com/profile",
+      "fields": null,
+      "conditions": [
+        "고수 프로필에는 가격 입력 없음. 마켓 상품·스마트견적은 별도 자원."
+      ]
+    },
+    "intro_modal": {
+      "name": "내 소개 편집",
+      "type": "popup",
+      "url": null,
+      "fields": [
+        {
+          "name": "활동명",
+          "type": "string",
+          "required": null,
+          "constraints": {
+            "max_length": 30
+          }
+        },
+        {
+          "name": "한 줄 소개",
+          "type": "string",
+          "required": null,
+          "constraints": {
+            "max_length": 80
+          }
+        },
+        {
+          "name": "연락 시작 시간",
+          "type": "select",
+          "required": null,
+          "constraints": {
+            "unit": "hour",
+            "step": 1
+          },
+          "meaning": "고객 연락 가능 시간; 수업 일정이나 레슨 가능 시간과 동일성 미확인",
+          "condition": "24개 시간 선택지, 정확한 값 목록 미확인."
+        },
+        {
+          "name": "연락 종료 시간",
+          "type": "select",
+          "required": null,
+          "constraints": {
+            "unit": "hour",
+            "step": 1
+          },
+          "meaning": "고객 연락 가능 시간; 수업 일정이나 레슨 가능 시간과 동일성 미확인",
+          "condition": "24개 시간 선택지, 정확한 값 목록 미확인."
+        },
+        {
+          "name": "직원 수",
+          "type": "select",
+          "required": null,
+          "meaning": "사업자/고수 직원 수(본인 포함), 클래스 참여 인원과 다름"
+        },
+        {
+          "name": "홈페이지 링크",
+          "type": "url",
+          "required": null
+        },
+        {
+          "name": "Facebook 링크",
+          "type": "url",
+          "required": null
+        },
+        {
+          "name": "X 링크",
+          "type": "url",
+          "required": null
+        },
+        {
+          "name": "Instagram 링크",
+          "type": "url",
+          "required": null
+        },
+        {
+          "name": "블로그 링크",
+          "type": "url",
+          "required": null
+        },
+        {
+          "name": "카카오스토리 링크",
+          "type": "url",
+          "required": null
+        }
+      ],
+      "parent": "profile",
+      "conditions": [
+        "동일값 재입력으로 저장 버튼이 활성되는 사례. 활성 여부만으로 변경 판단 금지."
+      ]
+    },
+    "description_modal": {
+      "name": "서비스 상세 설명",
+      "type": "popup",
+      "url": null,
+      "fields": [
+        {
+          "name": "서비스 상세 설명",
+          "type": "string",
+          "required": null,
+          "constraints": {
+            "min_length": 30,
+            "recommended_min_length": 200
+          }
+        }
+      ],
+      "parent": "profile"
+    },
+    "services_modal": {
+      "name": "서비스 추가",
+      "type": "popup",
+      "url": "https://soomgo.com/profile/services",
+      "fields": [
+        {
+          "name": "서비스 검색",
+          "type": "string",
+          "required": null,
+          "condition": "검색 결과 목록이 변경됨."
+        },
+        {
+          "name": "제공 서비스 선택",
+          "type": "multi_select",
+          "required": null,
+          "constraints": {
+            "displayed_limit": 20
+          }
+        }
+      ],
+      "rules": [
+        {
+          "when": {
+            "attempt": "대표 서비스 해제"
+          },
+          "then": {
+            "block": "대표 서비스 해제"
+          }
+        }
+      ]
+    },
+    "career": {
+      "name": "경력",
+      "type": "unknown",
+      "url": null,
+      "fields": [
+        {
+          "name": "총 경력 기간",
+          "type": "select",
+          "required": null
+        },
+        {
+          "name": "경력사항",
+          "type": "list",
+          "required": null,
+          "constraints": {
+            "displayed_limit": 10
+          }
+        }
+      ]
+    },
+    "location": {
+      "name": "활동 지역·범위",
+      "type": "section",
+      "url": null,
+      "fields": [
+        {
+          "name": "활동 지역",
+          "type": "address",
+          "required": null
+        },
+        {
+          "name": "활동 가능 범위",
+          "type": "unknown",
+          "required": null,
+          "constraints": {
+            "unit": "km"
+          }
+        }
+      ]
+    },
+    "public_profile": {
+      "name": "공개 프로필",
+      "type": "page",
+      "url": "https://soomgo.com/profile/users/{id}?from=my_info_preview",
+      "fields": []
+    },
+    "market_products": {
+      "name": "마켓 상품 관리",
+      "type": "page",
+      "url": "https://soomgo.com/mypage/market/my-products",
+      "fields": null
+    }
+  }
+}

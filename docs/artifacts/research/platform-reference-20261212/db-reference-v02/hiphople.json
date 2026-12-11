@@ -1,0 +1,278 @@
+{
+  "workflows": {
+    "register": {
+      "target": "장터 레슨 게시글",
+      "start_conditions": [
+        "회원 로그인"
+      ],
+      "paths": [
+        {
+          "result": "published",
+          "condition": "직접 글쓰기 진입 후 레슨 분류 선택 경로만",
+          "steps": [
+            {
+              "screen": "write",
+              "action": "직접 쓰기 진입·레슨 분류 선택"
+            },
+            {
+              "screen": "write",
+              "action": "제목·가격·본문 입력"
+            },
+            {
+              "screen": "write",
+              "action": "등록"
+            },
+            {
+              "screen": "detail",
+              "action": "글 확인"
+            },
+            {
+              "screen": "board",
+              "action": "레슨 목록 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "detail",
+              "condition": "요청한 동일 대상의 주소·식별자 및 내용 확인"
+            },
+            {
+              "screen": "board",
+              "condition": "동일 대상의 게시 목록 노출 확인"
+            }
+          ]
+        }
+      ],
+      "branches": [
+        {
+          "when": "이전 자동 저장본 존재",
+          "then": "복구/취소 확인창. 선택만으로 저장 결과나 게시 성공 판단 금지."
+        }
+      ]
+    },
+    "update": {
+      "target": "기존 장터 레슨 게시글",
+      "paths": []
+    },
+    "delete": {
+      "target": "본인 장터 레슨 게시글",
+      "paths": [
+        {
+          "result": "deleted",
+          "condition": "본인 장터 레슨 게시글",
+          "steps": [
+            {
+              "screen": "detail",
+              "action": "삭제"
+            },
+            {
+              "screen": "delete_confirm",
+              "action": "삭제"
+            },
+            {
+              "screen": "detail",
+              "action": "같은 글 주소 재조회"
+            },
+            {
+              "screen": "board",
+              "action": "목록 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "detail",
+              "condition": "정확한 대상 주소에서 삭제된 글/대상 없음 확인(로그인 실패·권한 오류·통신 실패와 구별)"
+            },
+            {
+              "screen": "board",
+              "condition": "같은 대상 식별자가 접근 가능한 동일 조회 범위의 목록에서 부재(필터·페이지 이동·조회 실패와 구별)"
+            }
+          ]
+        }
+      ]
+    },
+    "query": {
+      "target": "장터 레슨 게시글",
+      "paths": [
+        {
+          "result": "queried",
+          "condition": "레슨 목록·상세",
+          "steps": [
+            {
+              "screen": "board",
+              "action": "글 보기"
+            },
+            {
+              "screen": "detail",
+              "action": "대상·가격 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "detail",
+              "condition": "요청 대상의 식별자·내용 및 필요한 현재 상태 확인"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "screens": {
+    "board": {
+      "name": "레슨 목록",
+      "type": "page",
+      "url": "https://hiphople.com/market/category/27718911",
+      "fields": null
+    },
+    "write": {
+      "name": "쓰기",
+      "type": "page",
+      "url": null,
+      "fields": [
+        {
+          "name": "분류",
+          "type": "select",
+          "required": true,
+          "constraints": {
+            "allowed_values": [
+              "판매",
+              "구매",
+              "레슨",
+              "믹스마스터",
+              "영상",
+              "아트워크",
+              "디자인",
+              "장소",
+              "구인구직",
+              "기타"
+            ]
+          },
+          "condition": "JS 필수 검사, 분류 없음은 초기 표시이며 유효한 등록 분류로 간주하지 않음."
+        },
+        {
+          "name": "제목",
+          "type": "string",
+          "required": true,
+          "constraints": {
+            "min_length": 1,
+            "max_length": 250
+          },
+          "condition": "JS 길이 검사, DOM maxlength 없음."
+        },
+        {
+          "name": "가격",
+          "type": "string",
+          "required": false,
+          "condition": "숫자·문자·쉼표 혼합 문자열; 공란 및 서버 조건 미확인."
+        },
+        {
+          "name": "본문",
+          "type": "html",
+          "required": true,
+          "condition": "CKEditor, JS 공란 검사."
+        },
+        {
+          "name": "사진 및 파일 첨부",
+          "type": "file_array",
+          "required": null,
+          "constraints": {
+            "file_size": {
+              "max": 10,
+              "unit": "MB"
+            },
+            "total_size": {
+              "max": 20,
+              "unit": "MB"
+            }
+          },
+          "condition": "파일 선택 즉시 업로드 설정; 실제 한도 집행 미확인."
+        },
+        {
+          "name": "태그",
+          "type": "string",
+          "required": false,
+          "constraints": {
+            "separator": ","
+          }
+        },
+        {
+          "name": "엮인글 허용",
+          "type": "boolean",
+          "required": false,
+          "constraints": {
+            "default": false
+          }
+        },
+        {
+          "name": "알림",
+          "type": "boolean",
+          "required": false,
+          "constraints": {
+            "default": false
+          }
+        },
+        {
+          "name": "공개 범위",
+          "type": "select",
+          "required": null,
+          "constraints": {
+            "allowed_values": [
+              "PUBLIC"
+            ],
+            "default": "PUBLIC"
+          }
+        }
+      ],
+      "rules": [
+        {
+          "when": {
+            "entry": "lesson_list_write"
+          },
+          "then": {
+            "set_initial": {
+              "field": "분류",
+              "value": "레슨"
+            }
+          }
+        },
+        {
+          "when": {
+            "entry": "direct_write"
+          },
+          "then": {
+            "set_initial": {
+              "field": "분류",
+              "value": "분류 없음"
+            }
+          }
+        }
+      ],
+      "conditions": [
+        "진입 조건과 무관하게 두 관측 사례에서 가격 입력 표시.",
+        "이전 자동 저장본의 복구/취소는 별도 효과; 게시 완료와 구별."
+      ]
+    },
+    "restore_prompt": {
+      "name": "자동 저장 복구 확인",
+      "type": "dialog",
+      "url": null,
+      "fields": [],
+      "parent": "write",
+      "available_when": "이전 자동 저장본 존재"
+    },
+    "detail": {
+      "name": "게시글 상세",
+      "type": "page",
+      "url": "https://hiphople.com/market/{postId}",
+      "fields": []
+    },
+    "delete_confirm": {
+      "name": "삭제 확인",
+      "type": "page",
+      "url": null,
+      "fields": [],
+      "notice": "이 문서를 삭제 하시겠습니까?",
+      "parent": "detail"
+    }
+  }
+}
