@@ -1,3 +1,5 @@
+> **플랫폼 규격 후속 검토 (2026-12-12):** [버전·변경 계약](platform-reference-review-20261212.md) · [검증 결과](platform-reference-validation-20261212.json). 기존 V04 및 8개 컬럼 유지. 80/80 원천·합성 검사 기대 일치. table-wide release allocation/target row pin 구분, scoped monitor/review/activation 및 approval 보호. B02/B05/B06/L13 실제 검증 미결.
+
 > **자료 후속 검토 (2026-12-12):** [materials 계약](materials-review-20261212.md) · [검증 결과](materials-validation-20261212.json). 기존 URL 배열 및 MaterialRef 유지. 73/73 원천·합성 검사 기대 일치. 실제 storage·B04/B06·Q42 stage API binding·H04/L13 미결.
 
 > **반영본 상세 후속 검토 (2026-12-12):** [applied 저장·참조 계약](applied-review-20261212.md) · [검증 결과](applied-validation-20261212.json). 기존 content 1개 + applied_refs 유지; 정확한 현재 head/관계·공통값 계산·부분 효과 및 불확실성 규칙 구체화. 48/48 정적·합성 검사 기대 일치. B04/B06 실제 관측·writer·PG 검증 및 L13 미결.
