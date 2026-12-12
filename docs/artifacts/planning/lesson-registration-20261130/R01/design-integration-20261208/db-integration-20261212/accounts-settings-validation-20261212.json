@@ -1,0 +1,953 @@
+{
+  "id": "R01-ACCOUNT-SETTINGS-REVIEW-20261212",
+  "status": "CONTRACT_REVIEWED_WITH_AUTH_BINDING_AND_RUNTIME_OPEN",
+  "base": "e07e346edb1d5dbf081565d54c08312ab5e23c79",
+  "source_blobs": [
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/design.json",
+      "blob": "abd3c2992de3c5828f649e3e9297628681fc7859"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/README.md",
+      "blob": "776e4808500276fbd247ae5a9deff8874efb7c3c"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/lesson-content-v02/json-values.schema.json",
+      "blob": "a3d1b1a763ee84d31a027dbea564ec82e570a531"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-independent-refinement-20261211.json",
+      "blob": "e2fada81cb3d385b671638008b55a4e06fb02a20"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-operations-review-v05.json",
+      "blob": "e5c33bb42d6972c60fce474f7d53cfcbf5b709c3"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-review-v09.json",
+      "blob": "cfba1ab2e7e253b475e37d51fba50d59f58ed844"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-task-end-projection-v13.json",
+      "blob": "edf67d2a9eb4f239b1ce9f0e1092eb387734b16f"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-recording-contract-v16.json",
+      "blob": "971c6bf91bbf186d47703b6ea32c389da00da6d9"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/schema.sql",
+      "blob": "d2e4ad6a01af958c46e9debce0df4eb246115c94"
+    }
+  ],
+  "method": "Fresh source inspection of accepted DBR directions, current V02 StoredSettings and existing SQL regex, V05 historical and V09/V13/V16 recording constraints. Targeted branch checks, actual regex counterexamples and synthetic lifecycle/authorization/storage guard probes. Not complete JSON Schema/PG/Google verification, runtime or concurrency execution. Synthetic fixture values and resolved flags are not persisted fields. A passing counterexample probe means a weakness was reproduced, not fixed in production.",
+  "counts": {
+    "total": 104,
+    "passed": 104,
+    "failed": 0,
+    "source": 30,
+    "synthetic": 74
+  },
+  "cases": [
+    {
+      "id": "4 tables 33 columns",
+      "kind": "SOURCE",
+      "actual": [
+        4,
+        33
+      ],
+      "expected": [
+        4,
+        33
+      ],
+      "pass": true
+    },
+    {
+      "id": "account fields exact",
+      "kind": "SOURCE",
+      "actual": [
+        "id",
+        "version",
+        "google_sub",
+        "settings",
+        "created_at",
+        "updated_at",
+        "retired_at"
+      ],
+      "expected": [
+        "id",
+        "version",
+        "google_sub",
+        "settings",
+        "created_at",
+        "updated_at",
+        "retired_at"
+      ],
+      "pass": true
+    },
+    {
+      "id": "stored settings exact keys",
+      "kind": "SOURCE",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "default from accepted DBR09",
+      "kind": "SOURCE",
+      "actual": {
+        "auth_storage": "SERVER",
+        "auth_discard_at": null,
+        "auth_storage_ref": null
+      },
+      "expected": {
+        "auth_storage": "SERVER",
+        "auth_discard_at": null,
+        "auth_storage_ref": null
+      },
+      "pass": true
+    },
+    {
+      "id": "SQL default matches",
+      "kind": "SOURCE",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "full google_sub unique retained",
+      "kind": "SOURCE",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "DBR10 supersedes forced new ID",
+      "kind": "SOURCE",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "SSO direct no own long sessions",
+      "kind": "SOURCE",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "restore explicit no old auth",
+      "kind": "SOURCE",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "restoration current collection cleared",
+      "kind": "SOURCE",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "deletion current collection cleared",
+      "kind": "SOURCE",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "no implicit external deletion",
+      "kind": "SOURCE",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "settings old two-value request",
+      "kind": "SOURCE",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "historical V09 allows partial patch",
+      "kind": "SOURCE",
+      "actual": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "id": "Q06 V16 API remains open",
+      "kind": "SOURCE",
+      "actual": "UPSTREAM_INPUT_OR_BINDING_OPEN",
+      "expected": "UPSTREAM_INPUT_OR_BINDING_OPEN",
+      "pass": true
+    },
+    {
+      "id": "Q40 V16 API remains open",
+      "kind": "SOURCE",
+      "actual": "UPSTREAM_INPUT_OR_BINDING_OPEN",
+      "expected": "UPSTREAM_INPUT_OR_BINDING_OPEN",
+      "pass": true
+    },
+    {
+      "id": "local V05 success requires null collection",
+      "kind": "SOURCE",
+      "actual": "null",
+      "expected": "null",
+      "pass": true
+    },
+    {
+      "id": "V09 preserve success requires nonempty string",
+      "kind": "SOURCE",
+      "actual": "string",
+      "expected": "string",
+      "pass": true
+    },
+    {
+      "id": "V09 known STORED requires collection ref and evidence",
+      "kind": "SOURCE",
+      "actual": [
+        "collection_ref",
+        "observation_ref"
+      ],
+      "expected": [
+        "collection_ref",
+        "observation_ref"
+      ],
+      "pass": true
+    },
+    {
+      "id": "V13 notes LOCAL nullable",
+      "kind": "SOURCE",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "V16 did not replace preserve schema",
+      "kind": "SOURCE",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "current identity scope includes platform, environment, actual external account",
+      "kind": "SOURCE",
+      "actual": [
+        "environment",
+        "external_account_id",
+        "platform_id"
+      ],
+      "expected": [
+        "environment",
+        "external_account_id",
+        "platform_id"
+      ],
+      "pass": true
+    },
+    {
+      "id": "retention scope has identity/purpose/expiry/location",
+      "kind": "SOURCE",
+      "actual": [
+        "identity",
+        "location",
+        "purpose",
+        "valid_until"
+      ],
+      "expected": [
+        "identity",
+        "location",
+        "purpose",
+        "valid_until"
+      ],
+      "pass": true
+    },
+    {
+      "id": "retention decision and identity provenance",
+      "kind": "SOURCE",
+      "actual": [
+        "identity",
+        "retention_decision"
+      ],
+      "expected": [
+        "identity",
+        "retention_decision"
+      ],
+      "pass": true
+    },
+    {
+      "id": "cleanup exact resource incarnation",
+      "kind": "SOURCE",
+      "actual": [
+        "resource_ref"
+      ],
+      "expected": [
+        "resource_ref"
+      ],
+      "pass": true
+    },
+    {
+      "id": "termination SUCCESS omits redundant flag",
+      "kind": "SOURCE",
+      "actual": [
+        "access_blocked"
+      ],
+      "expected": [
+        "access_blocked"
+      ],
+      "pass": true
+    },
+    {
+      "id": "deletion SUCCESS omits redundant flag",
+      "kind": "SOURCE",
+      "actual": [
+        "access_blocked"
+      ],
+      "expected": [
+        "access_blocked"
+      ],
+      "pass": true
+    },
+    {
+      "id": "settings failure retains independent access effect",
+      "kind": "SOURCE",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "V16 sensitive projection excludes tokens",
+      "kind": "SOURCE",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "SQL timestamp regex used",
+      "kind": "SOURCE",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "default shape",
+      "kind": "SYNTHETIC",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "local shape",
+      "kind": "SYNTHETIC",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "period configured without stored ref",
+      "kind": "SYNTHETIC",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "period with ref",
+      "kind": "SYNTHETIC",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "local with server deadline rejected",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "local with server ref rejected",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "temporary server with persistent ref rejected",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "old connections map rejected",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "secret additional field rejected",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "blank ref rejected",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "overlong ref rejected",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "missing setting key rejected",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "numeric expiry rejected",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "SQL regex accepts impossible calendar date",
+      "kind": "SYNTHETIC",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "SQL regex accepts impossible time and offset",
+      "kind": "SYNTHETIC",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "SQL regex rejects no timezone",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "invalid calendar rejected",
+      "kind": "SYNTHETIC",
+      "actual": null,
+      "expected": null,
+      "pass": true
+    },
+    {
+      "id": "invalid time rejected",
+      "kind": "SYNTHETIC",
+      "actual": null,
+      "expected": null,
+      "pass": true
+    },
+    {
+      "id": "leap day valid",
+      "kind": "SYNTHETIC",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "same instant different timezone",
+      "kind": "SYNTHETIC",
+      "actual": 1799031600000,
+      "expected": 1799031600000,
+      "pass": true
+    },
+    {
+      "id": "shape without format assertion accepts malformed time",
+      "kind": "SYNTHETIC",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "settings valid historical deadline remains representable",
+      "kind": "SYNTHETIC",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "secret or bearer-looking value passes shape but rejected by trusted lookup",
+      "kind": "SYNTHETIC",
+      "actual": [
+        true,
+        false
+      ],
+      "expected": [
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "qualified retained server resource",
+      "kind": "SYNTHETIC",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "retired account",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "old lifecycle",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "wrong owner",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "wrong external identity",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "no access decision",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "no retention grant",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "retention expired",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "expired provider authentication",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "revoked resource",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "wrong collection",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "unsafe runtime",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "wrong storage location",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "at configured deadline blocked",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "extending settings cannot extend old grant",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "configured period alone no authentication",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "temp server setting cannot restore retained source",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "temporary actual task authorized",
+      "kind": "SYNTHETIC",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "temporary after job ends",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "temporary at runtime expiry",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "local auth requires actual local proof",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "local actual retained auth with separate permission",
+      "kind": "SYNTHETIC",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "same settings no new cleanup",
+      "kind": "SYNTHETIC",
+      "actual": {
+        "status": "NO_CHANGE"
+      },
+      "expected": {
+        "status": "NO_CHANGE"
+      },
+      "pass": true
+    },
+    {
+      "id": "equivalent time no semantic change",
+      "kind": "SYNTHETIC",
+      "actual": {
+        "status": "NO_CHANGE"
+      },
+      "expected": {
+        "status": "NO_CHANGE"
+      },
+      "pass": true
+    },
+    {
+      "id": "server to local clears ref and protects old cleanup",
+      "kind": "SYNTHETIC",
+      "actual": {
+        "status": "APPLIED",
+        "ref": null,
+        "oldCleanupProtected": true
+      },
+      "expected": {
+        "status": "APPLIED",
+        "ref": null,
+        "oldCleanupProtected": true
+      },
+      "pass": true
+    },
+    {
+      "id": "period to temporary clears ref",
+      "kind": "SYNTHETIC",
+      "actual": {
+        "status": "APPLIED",
+        "ref": null,
+        "oldCleanupProtected": true
+      },
+      "expected": {
+        "status": "APPLIED",
+        "ref": null,
+        "oldCleanupProtected": true
+      },
+      "pass": true
+    },
+    {
+      "id": "local to server not auto transfer",
+      "kind": "SYNTHETIC",
+      "actual": {
+        "status": "APPLIED",
+        "ref": null,
+        "oldCleanupProtected": false
+      },
+      "expected": {
+        "status": "APPLIED",
+        "ref": null,
+        "oldCleanupProtected": false
+      },
+      "pass": true
+    },
+    {
+      "id": "unsafe block prevents settings success",
+      "kind": "SYNTHETIC",
+      "actual": {
+        "status": "BLOCK_UNCONFIRMED"
+      },
+      "expected": {
+        "status": "BLOCK_UNCONFIRMED"
+      },
+      "pass": true
+    },
+    {
+      "id": "unknown impact prevents change",
+      "kind": "SYNTHETIC",
+      "actual": {
+        "status": "UNKNOWN"
+      },
+      "expected": {
+        "status": "UNKNOWN"
+      },
+      "pass": true
+    },
+    {
+      "id": "known rollback preserves independent block result",
+      "kind": "SYNTHETIC",
+      "actual": {
+        "status": "ROLLBACK",
+        "blocked": true
+      },
+      "expected": {
+        "status": "ROLLBACK",
+        "blocked": true
+      },
+      "pass": true
+    },
+    {
+      "id": "commit unknown reconcile",
+      "kind": "SYNTHETIC",
+      "actual": {
+        "status": "RECONCILE"
+      },
+      "expected": {
+        "status": "RECONCILE"
+      },
+      "pass": true
+    },
+    {
+      "id": "V09 local successful null ref not representable",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "V09 local successful omitted ref not representable",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "V09 server ref success representable",
+      "kind": "SYNTHETIC",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "V09 success cannot claim unknown storage",
+      "kind": "SYNTHETIC",
+      "actual": false,
+      "expected": false,
+      "pass": true
+    },
+    {
+      "id": "old exact collection final entry removed",
+      "kind": "SYNTHETIC",
+      "actual": "CLEAR_EXACT_REF",
+      "expected": "CLEAR_EXACT_REF",
+      "pass": true
+    },
+    {
+      "id": "same collection with other active entry",
+      "kind": "SYNTHETIC",
+      "actual": "KEEP_CURRENT_REF",
+      "expected": "KEEP_CURRENT_REF",
+      "pass": true
+    },
+    {
+      "id": "new incarnation same locator protects new collection",
+      "kind": "SYNTHETIC",
+      "actual": "KEEP_CURRENT_REF",
+      "expected": "KEEP_CURRENT_REF",
+      "pass": true
+    },
+    {
+      "id": "new locator after restore protected",
+      "kind": "SYNTHETIC",
+      "actual": "KEEP_CURRENT_REF",
+      "expected": "KEEP_CURRENT_REF",
+      "pass": true
+    },
+    {
+      "id": "unknown disposal not confirmed",
+      "kind": "SYNTHETIC",
+      "actual": "UNKNOWN",
+      "expected": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "id": "active runtime cannot dispose",
+      "kind": "SYNTHETIC",
+      "actual": "BLOCK",
+      "expected": "BLOCK",
+      "pass": true
+    },
+    {
+      "id": "no fence prevents cleanup",
+      "kind": "SYNTHETIC",
+      "actual": "BLOCK",
+      "expected": "BLOCK",
+      "pass": true
+    },
+    {
+      "id": "retired existing no ordinary login restoration",
+      "kind": "SYNTHETIC",
+      "actual": "RESTORE_REQUIRED",
+      "expected": "RESTORE_REQUIRED",
+      "pass": true
+    },
+    {
+      "id": "restore same ID with new lifecycle",
+      "kind": "SYNTHETIC",
+      "actual": "RESTORE_SAME_ID_NEW_ACTIVATION",
+      "expected": "RESTORE_SAME_ID_NEW_ACTIVATION",
+      "pass": true
+    },
+    {
+      "id": "old token not fresh proof",
+      "kind": "SYNTHETIC",
+      "actual": "HOLD",
+      "expected": "HOLD",
+      "pass": true
+    },
+    {
+      "id": "old authority not isolated",
+      "kind": "SYNTHETIC",
+      "actual": "HOLD",
+      "expected": "HOLD",
+      "pass": true
+    },
+    {
+      "id": "restore eligibility uncertain",
+      "kind": "SYNTHETIC",
+      "actual": "HOLD",
+      "expected": "HOLD",
+      "pass": true
+    },
+    {
+      "id": "already active existing login no new account",
+      "kind": "SYNTHETIC",
+      "actual": "LOGIN_EXISTING",
+      "expected": "LOGIN_EXISTING",
+      "pass": true
+    },
+    {
+      "id": "no account, new explicit join",
+      "kind": "SYNTHETIC",
+      "actual": "CREATE",
+      "expected": "CREATE",
+      "pass": true
+    },
+    {
+      "id": "no account cannot pretend restore",
+      "kind": "SYNTHETIC",
+      "actual": "JOIN_REQUIRED",
+      "expected": "JOIN_REQUIRED",
+      "pass": true
+    },
+    {
+      "id": "unverified subject denied",
+      "kind": "SYNTHETIC",
+      "actual": "DENY",
+      "expected": "DENY",
+      "pass": true
+    }
+  ],
+  "findings": [
+    {
+      "id": "A01",
+      "severity": "P1",
+      "classification": "REPRODUCED_VALIDATION_GAP",
+      "finding": "StoredSettings format date-time is not enforced by every schema validator, and current valid_settings SQL regex accepts invalid calendar/time/offset; string shape does not prove a real instant or a safe locator.",
+      "decision": "Keep field shape; require asserted date-time semantic validation and actual storage-issued non-bearer scoped ref. Valid expired settings remain representable, deny use at expiry; fresh retention uses current allowed future deadline or explicit termination. Exact precision/time policy and actual PG validator pending."
+    },
+    {
+      "id": "A02",
+      "severity": "P1",
+      "classification": "REPRODUCED_RECORD_CONTRACT_CONFLICT",
+      "finding": "V05 PRESERVE_AUTH LOCAL success requires collection_ref null; V13 explicitly notes LOCAL nullable; V09 active candidate success requires nonempty collection_ref and known STORED branch requires it, and V16 does not replace it. Local successful storage without server collection locator cannot be represented honestly.",
+      "decision": "Do not fabricate collection_ref or copy local auth to server. In operations integration revisit conditional result projection by exact TASK/retention location (SERVER actual collection ref; LOCAL no server collection ref; separate nonsecret actual resource/evidence if needed). Keep existing accounts.settings; preserve partial storage facts. No V16 patch or final API choice in this pass."
+    },
+    {
+      "id": "A03",
+      "severity": "P1",
+      "classification": "ACTUAL_API_BINDING_OPEN",
+      "finding": "V05 Q06 full pair replacement vs V09 partial candidate; V16 explicitly Q06 no approved payload. Q40 restoration binding open.",
+      "decision": "Validate complete effective StoredSettings after actual request contract; only user fields auth_storage/auth_discard_at writable, never user auth_storage_ref. Do not decide patch vs full replace at DB layer. Final API binding required."
+    },
+    {
+      "id": "A04",
+      "severity": "P0_IF_RUNTIME_NOT_ENFORCED",
+      "classification": "WRITER_RUNTIME_OPEN",
+      "finding": "A saved settings value or verified identity alone cannot prove use authority. Expiry change, retention grant and access grant are separate. Retired_at reset alone cannot distinguish old activation.",
+      "decision": "Resolve actual current activation, owner, exact external account/platform/environment, permission, resource and provider validity; cap by configured expiry, grant/runtime expiry, revocation. Use gate before dispatch/handoff, block old activation and no implicit renewal. Actual fresh Google proof/logout/replay compatibility and lifecycle provenance need executable evidence; no new field until proven."
+    },
+    {
+      "id": "A05",
+      "severity": "P1",
+      "classification": "EXACT_CLEANUP_BINDING_OPEN",
+      "finding": "Account-level collection ref can contain multiple entries; old cleanup can collide with new resource after restoration or re-preservation.",
+      "decision": "Block use before changing policy; preserve exact old resource and cleanup cause in operations; clear current reference only when exact current collection/incarnation and no other authorized live entry, with verified result and commit. Keep separate physical disposal and unresolved effects."
+    }
+  ],
+  "remaining": [
+    "Actual storage locator format/owner/entry/incarnation, Google fresh authentication and immediate access/replay behavior, LOCAL evidence and privacy, runtime gate and concurrent settings/preserve/cleanup/restore tests.",
+    "Q06/Q40 exact API binding and A02 conditional PRESERVE_AUTH projection in next operations pass; record immutable exact lifecycle and independent access effects.",
+    "Actual PostgreSQL schema/constraints L13, DB transaction, full JSON Schema and independent verification. H04 ordinary account/material/operation physical erasure policy remains held; do not conflate with required authorized auth resource cleanup.",
+    "No new retention duration or automatic activation, no new settings fields/DDL/JSON Schema/operations V16/API/product/main change."
+  ],
+  "decision": "Retain 7 account columns, 4/33 overall and StoredSettings 3 keys. Clarify writer and lifecycle obligations; preserve demonstrated contract gap and no false closure."
+}
