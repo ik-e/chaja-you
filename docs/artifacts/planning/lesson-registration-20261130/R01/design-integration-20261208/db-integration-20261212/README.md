@@ -1,3 +1,5 @@
+> **계정 설정 후속 검토 (2026-12-12):** [settings 상세 계약](accounts-settings-review-20261212.md) · [검증 결과](accounts-settings-validation-20261212.json). 104/104 원천·합성 기대 일치. 기존 3키·7컬럼 유지; 날짜/locator 의미 검증 및 LOCAL PRESERVE_AUTH 결과 충돌 재현. Q06/Q40/V16 binding·실제 인증/저장소/writer·L13 미결.
+
 > **플랫폼 규격 후속 검토 (2026-12-12):** [버전·변경 계약](platform-reference-review-20261212.md) · [검증 결과](platform-reference-validation-20261212.json). 기존 V04 및 8개 컬럼 유지. 80/80 원천·합성 검사 기대 일치. table-wide release allocation/target row pin 구분, scoped monitor/review/activation 및 approval 보호. B02/B05/B06/L13 실제 검증 미결.
 
 > **자료 후속 검토 (2026-12-12):** [materials 계약](materials-review-20261212.md) · [검증 결과](materials-validation-20261212.json). 기존 URL 배열 및 MaterialRef 유지. 73/73 원천·합성 검사 기대 일치. 실제 storage·B04/B06·Q42 stage API binding·H04/L13 미결.
