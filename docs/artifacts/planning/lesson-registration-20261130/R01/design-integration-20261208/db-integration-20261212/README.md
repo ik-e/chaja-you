@@ -1,3 +1,5 @@
+> **자료 후속 검토 (2026-12-12):** [materials 계약](materials-review-20261212.md) · [검증 결과](materials-validation-20261212.json). 기존 URL 배열 및 MaterialRef 유지. 73/73 원천·합성 검사 기대 일치. 실제 storage·B04/B06·Q42 stage API binding·H04/L13 미결.
+
 > **반영본 상세 후속 검토 (2026-12-12):** [applied 저장·참조 계약](applied-review-20261212.md) · [검증 결과](applied-validation-20261212.json). 기존 content 1개 + applied_refs 유지; 정확한 현재 head/관계·공통값 계산·부분 효과 및 불확실성 규칙 구체화. 48/48 정적·합성 검사 기대 일치. B04/B06 실제 관측·writer·PG 검증 및 L13 미결.
 
 > **현재 레슨 상세 규격 검토본 V02 (R01 상위 구조 합의):** [공통 레슨 + options[], 커리큘럼/가격 귀속 및 상세 JSON](lesson-content-v02/README.md). design.json은 새 JSON 규격/대응표를 가리킨다. 기존 json-values.schema.json/lesson-field-crosswalk.json 및 이전 검증은 비교 이력으로 보존. 기존 SQL 손상 L13과 실제 API/DB/실행 검증 미결.
