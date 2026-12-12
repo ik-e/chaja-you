@@ -1,0 +1,654 @@
+{
+  "id": "R01-APPLIED-REVIEW-20261212",
+  "status": "DESIGN_CONTRACT_REVIEWED_WITH_OPEN_EVIDENCE_AND_WRITER_GATES",
+  "base": "7783f9ad8a697ab7c6db71bdb9478ab0875aa096",
+  "source_blobs": [
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/design.json",
+      "blob": "4f2ed8c492c9d883174d52509c170214a23522c0"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/README.md",
+      "blob": "2cf297a190b1219692fcfd3525f50b5c139dcd44"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/lesson-content-v02/json-values.schema.json",
+      "blob": "a3d1b1a763ee84d31a027dbea564ec82e570a531"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-recording-contract-v16.json",
+      "blob": "971c6bf91bbf186d47703b6ea32c389da00da6d9"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-review-v09.json",
+      "blob": "cfba1ab2e7e253b475e37d51fba50d59f58ed844"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-operations-review-v05.json",
+      "blob": "e5c33bb42d6972c60fce474f7d53cfcbf5b709c3"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-data/kmong.json",
+      "blob": "7140330be3a17897919c7c468f9e4900fb62108d"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-data/taling.json",
+      "blob": "ba3f151ea4a6bf948a8eb527ca9c02d775761616"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-data/soomgo.json",
+      "blob": "7aa0a0931e566e56829253163a9c3a8aecf0eab7"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-data/prompie.json",
+      "blob": "4a6c4ec71e203693ea6d19ca1e64d1367bea4b03"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-data/mule.json",
+      "blob": "df11c5ba913afd364c5a85deef34c4b7f30c28b8"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-data/hiphopplaya.json",
+      "blob": "477e4593110db3aacca64ba5e21915cfb2976de0"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-data/hiphople.json",
+      "blob": "b37bf91ec3a36d4adfc9e12134765adc4b03dc6f"
+    }
+  ],
+  "method": "12 source checks plus synthetic tests on normalized resolver view; not actual V16 writer, full JSON Schema or PostgreSQL. Fixtures use artificial normalized evidence/identity, not new persisted fields. No external execution.",
+  "counts": {
+    "total": 48,
+    "passed": 48,
+    "failed": 0,
+    "source": 12,
+    "synthetic": 36
+  },
+  "cases": [
+    {
+      "id": "shared content uses existing Content",
+      "kind": "SOURCE",
+      "actual": "#/$defs/Content",
+      "expected": "#/$defs/Content",
+      "pass": true
+    },
+    {
+      "id": "applied ref fields remain minimal",
+      "kind": "SOURCE",
+      "actual": [
+        "platform_id",
+        "record_id",
+        "url"
+      ],
+      "expected": [
+        "platform_id",
+        "record_id",
+        "url"
+      ],
+      "pass": true
+    },
+    {
+      "id": "both content/ref required",
+      "kind": "SOURCE",
+      "actual": [
+        "applied_refs",
+        "content"
+      ],
+      "expected": [
+        "applied_refs",
+        "content"
+      ],
+      "pass": true
+    },
+    {
+      "id": "nonempty ref list required",
+      "kind": "SOURCE",
+      "actual": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "id": "existing external record supports URL and optional external identity",
+      "kind": "SOURCE",
+      "actual": [
+        "external_id",
+        "object_kind",
+        "platform_id",
+        "url"
+      ],
+      "expected": [
+        "external_id",
+        "object_kind",
+        "platform_id",
+        "url"
+      ],
+      "pass": true
+    },
+    {
+      "id": "Fact includes value/time/observation, not absence marker",
+      "kind": "SOURCE",
+      "actual": [
+        "field",
+        "observation_ref",
+        "observed_at",
+        "value"
+      ],
+      "expected": [
+        "field",
+        "observation_ref",
+        "observed_at",
+        "value"
+      ],
+      "pass": true
+    },
+    {
+      "id": "previous projection guard exists",
+      "kind": "SOURCE",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "current contract pins earlier projection head for sync",
+      "kind": "SOURCE",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "Prompie registration scope open",
+      "kind": "SOURCE",
+      "actual": 0,
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "id": "Soomgo service registration outcome open",
+      "kind": "SOURCE",
+      "actual": 0,
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "id": "Taling observed draft not public",
+      "kind": "SOURCE",
+      "actual": [
+        "draft_saved"
+      ],
+      "expected": [
+        "draft_saved"
+      ],
+      "pass": true
+    },
+    {
+      "id": "board observed publish separate from draft",
+      "kind": "SOURCE",
+      "actual": [
+        "published",
+        "published",
+        "published"
+      ],
+      "expected": [
+        "published",
+        "published",
+        "published"
+      ],
+      "pass": true
+    },
+    {
+      "id": "one verified current ref",
+      "kind": "SYNTHETIC",
+      "actual": "VALID",
+      "expected": "VALID",
+      "pass": true
+    },
+    {
+      "id": "same canonical target with different record IDs rejected",
+      "kind": "SYNTHETIC",
+      "actual": "DUPLICATE_RELATION",
+      "expected": "DUPLICATE_RELATION",
+      "pass": true
+    },
+    {
+      "id": "same URL distinct proved external targets allowed",
+      "kind": "SYNTHETIC",
+      "actual": "VALID",
+      "expected": "VALID",
+      "pass": true
+    },
+    {
+      "id": "same platform/id/URL different verified external accounts distinguishable",
+      "kind": "SYNTHETIC",
+      "actual": "VALID",
+      "expected": "VALID",
+      "pass": true
+    },
+    {
+      "id": "wrong account rejected",
+      "kind": "SYNTHETIC",
+      "actual": "HEAD_NOT_QUALIFIED",
+      "expected": "HEAD_NOT_QUALIFIED",
+      "pass": true
+    },
+    {
+      "id": "wrong lesson rejected",
+      "kind": "SYNTHETIC",
+      "actual": "HEAD_NOT_QUALIFIED",
+      "expected": "HEAD_NOT_QUALIFIED",
+      "pass": true
+    },
+    {
+      "id": "missing exact source rejected",
+      "kind": "SYNTHETIC",
+      "actual": "HEAD_NOT_QUALIFIED",
+      "expected": "HEAD_NOT_QUALIFIED",
+      "pass": true
+    },
+    {
+      "id": "multiple targets not recoverable from one record ref rejected",
+      "kind": "SYNTHETIC",
+      "actual": "HEAD_NOT_QUALIFIED",
+      "expected": "HEAD_NOT_QUALIFIED",
+      "pass": true
+    },
+    {
+      "id": "read END evidence is not projection head",
+      "kind": "SYNTHETIC",
+      "actual": "HEAD_NOT_QUALIFIED",
+      "expected": "HEAD_NOT_QUALIFIED",
+      "pass": true
+    },
+    {
+      "id": "deleted target not a current head",
+      "kind": "SYNTHETIC",
+      "actual": "HEAD_NOT_QUALIFIED",
+      "expected": "HEAD_NOT_QUALIFIED",
+      "pass": true
+    },
+    {
+      "id": "confirmed partial effect with committed projection allowed",
+      "kind": "SYNTHETIC",
+      "actual": "VALID",
+      "expected": "VALID",
+      "pass": true
+    },
+    {
+      "id": "confirmed effect but local apply failed not current head",
+      "kind": "SYNTHETIC",
+      "actual": "HEAD_NOT_QUALIFIED",
+      "expected": "HEAD_NOT_QUALIFIED",
+      "pass": true
+    },
+    {
+      "id": "possible effect without local apply not current head",
+      "kind": "SYNTHETIC",
+      "actual": "HEAD_NOT_QUALIFIED",
+      "expected": "HEAD_NOT_QUALIFIED",
+      "pass": true
+    },
+    {
+      "id": "qualified internal sync END may be head",
+      "kind": "SYNTHETIC",
+      "actual": "VALID",
+      "expected": "VALID",
+      "pass": true
+    },
+    {
+      "id": "shared profile scope not proven",
+      "kind": "SYNTHETIC",
+      "actual": "HEAD_NOT_QUALIFIED",
+      "expected": "HEAD_NOT_QUALIFIED",
+      "pass": true
+    },
+    {
+      "id": "stored URL mismatch",
+      "kind": "SYNTHETIC",
+      "actual": "HEAD_NOT_QUALIFIED",
+      "expected": "HEAD_NOT_QUALIFIED",
+      "pass": true
+    },
+    {
+      "id": "platform ID mismatch",
+      "kind": "SYNTHETIC",
+      "actual": "HEAD_NOT_QUALIFIED",
+      "expected": "HEAD_NOT_QUALIFIED",
+      "pass": true
+    },
+    {
+      "id": "missing record",
+      "kind": "SYNTHETIC",
+      "actual": "HEAD_NOT_QUALIFIED",
+      "expected": "HEAD_NOT_QUALIFIED",
+      "pass": true
+    },
+    {
+      "id": "advance exact head",
+      "kind": "SYNTHETIC",
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "pass": true
+    },
+    {
+      "id": "stale concurrent fork",
+      "kind": "SYNTHETIC",
+      "actual": "REJECT",
+      "expected": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "late observation across reincarnation",
+      "kind": "SYNTHETIC",
+      "actual": "REJECT",
+      "expected": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "different target cannot advance prior",
+      "kind": "SYNTHETIC",
+      "actual": "REJECT",
+      "expected": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "last external ref removed represented null",
+      "kind": "SYNTHETIC",
+      "actual": "EMPTY_REQUIRES_NULL",
+      "expected": "EMPTY_REQUIRES_NULL",
+      "pass": true
+    },
+    {
+      "id": "single target preserves verified content",
+      "kind": "SYNTHETIC",
+      "actual": {
+        "lesson": {
+          "title": "보컬",
+          "description": "A",
+          "participants": {
+            "min": 5,
+            "max": null
+          },
+          "options": [
+            {
+              "name": "A",
+              "price": {
+                "amount": 50000,
+                "basis": "SESSION",
+                "currency": "KRW"
+              }
+            },
+            {
+              "name": "B",
+              "price": {
+                "amount": 70000,
+                "basis": "SESSION",
+                "currency": "KRW"
+              }
+            }
+          ],
+          "session_count": 4,
+          "count_basis": "TOTAL"
+        }
+      },
+      "expected": {
+        "lesson": {
+          "title": "보컬",
+          "description": "A",
+          "participants": {
+            "min": 5,
+            "max": null
+          },
+          "session_count": 4,
+          "count_basis": "TOTAL",
+          "options": [
+            {
+              "name": "A",
+              "price": {
+                "amount": 50000,
+                "basis": "SESSION",
+                "currency": "KRW"
+              }
+            },
+            {
+              "name": "B",
+              "price": {
+                "amount": 70000,
+                "basis": "SESSION",
+                "currency": "KRW"
+              }
+            }
+          ]
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "conflicting text, unknown max, count basis mismatch, reordered options omitted",
+      "kind": "SYNTHETIC",
+      "actual": {
+        "lesson": {
+          "title": "보컬",
+          "participants": {
+            "min": 5
+          }
+        }
+      },
+      "expected": {
+        "lesson": {
+          "title": "보컬",
+          "participants": {
+            "min": 5
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "explicit null max confirmed by all preserved",
+      "kind": "SYNTHETIC",
+      "actual": {
+        "lesson": {
+          "participants": {
+            "max": null
+          }
+        }
+      },
+      "expected": {
+        "lesson": {
+          "participants": {
+            "max": null
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "missing value not explicit null",
+      "kind": "SYNTHETIC",
+      "actual": {},
+      "expected": {},
+      "pass": true
+    },
+    {
+      "id": "confirmed empty array distinct from missing",
+      "kind": "SYNTHETIC",
+      "actual": {
+        "lesson": {
+          "tags": []
+        }
+      },
+      "expected": {
+        "lesson": {
+          "tags": []
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "unknown array not empty",
+      "kind": "SYNTHETIC",
+      "actual": {},
+      "expected": {},
+      "pass": true
+    },
+    {
+      "id": "common options exactly equal",
+      "kind": "SYNTHETIC",
+      "actual": {
+        "lesson": {
+          "title": "보컬",
+          "description": "A",
+          "participants": {
+            "min": 5,
+            "max": null
+          },
+          "options": [
+            {
+              "name": "A",
+              "price": {
+                "amount": 50000,
+                "basis": "SESSION",
+                "currency": "KRW"
+              }
+            },
+            {
+              "name": "B",
+              "price": {
+                "amount": 70000,
+                "basis": "SESSION",
+                "currency": "KRW"
+              }
+            }
+          ],
+          "session_count": 4,
+          "count_basis": "TOTAL"
+        }
+      },
+      "expected": {
+        "lesson": {
+          "title": "보컬",
+          "description": "A",
+          "participants": {
+            "min": 5,
+            "max": null
+          },
+          "session_count": 4,
+          "count_basis": "TOTAL",
+          "options": [
+            {
+              "name": "A",
+              "price": {
+                "amount": 50000,
+                "basis": "SESSION",
+                "currency": "KRW"
+              }
+            },
+            {
+              "name": "B",
+              "price": {
+                "amount": 70000,
+                "basis": "SESSION",
+                "currency": "KRW"
+              }
+            }
+          ]
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "count and basis not split into misleading fact",
+      "kind": "SYNTHETIC",
+      "actual": {},
+      "expected": {},
+      "pass": true
+    },
+    {
+      "id": "no common facts but existing target",
+      "kind": "SYNTHETIC",
+      "actual": {},
+      "expected": {},
+      "pass": true
+    },
+    {
+      "id": "no refs",
+      "kind": "SYNTHETIC",
+      "actual": null,
+      "expected": null,
+      "pass": true
+    },
+    {
+      "id": "partial changed scope invalidates unknown changed value",
+      "kind": "SYNTHETIC",
+      "actual": {
+        "title": "A"
+      },
+      "expected": {
+        "title": "A"
+      },
+      "pass": true
+    },
+    {
+      "id": "explicit absence removes prior fact",
+      "kind": "SYNTHETIC",
+      "actual": {
+        "title": "A"
+      },
+      "expected": {
+        "title": "A"
+      },
+      "pass": true
+    },
+    {
+      "id": "proved unaffected fact carried",
+      "kind": "SYNTHETIC",
+      "actual": {
+        "title": "C",
+        "description": "B"
+      },
+      "expected": {
+        "title": "C",
+        "description": "B"
+      },
+      "pass": true
+    }
+  ],
+  "findings": [
+    {
+      "id": "A01",
+      "problem": "uniqueItems only deduplicates equal objects; same canonical relation can appear with different record_id, URL may identify shared page.",
+      "decision": "Require one current head per canonical relation; resolve exact target, external account, environment and ownership through record ancestry; if one record cannot identify one exact relation, hold."
+    },
+    {
+      "id": "A02",
+      "problem": "SUCCESS alone cannot prove local projection; FAILED can have confirmed partial effect; read/verify evidence is not local projection head.",
+      "decision": "Head must identify actual committed projection; verified exact source and local commit; reconcile failed local apply without external retry."
+    },
+    {
+      "id": "A03",
+      "problem": "Old observation and relink or concurrent forks can overwrite current head.",
+      "decision": "Compare current exact predecessor and original anchor under lesson lock/transaction; stale chain fails; one head per relation."
+    },
+    {
+      "id": "A04",
+      "problem": "Common equality by index or count alone loses meaning; nullable max differs from missing; incomplete arrays are not entire arrays.",
+      "decision": "Use confirmed normalized facts only, arrays atomic unless pinned normalization proves equivalent, count+count_basis paired; omit conflicting/unknown. Retain specific facts in source records."
+    },
+    {
+      "id": "A05",
+      "problem": "V09 Fact has no explicit absence or coverage marker; absence cannot be inferred from omitted fields or null.",
+      "decision": "Resolver must distinguish complete absence, observed value (including schema-valid null), unchanged by proof, and unknown/affected; derive from exact immutable observation/actual operation scope if possible. If not recoverable, do not carry/update disputed field; no new DB field without demonstrated need. Mark service binding open."
+    },
+    {
+      "id": "A06",
+      "problem": "Soomgo/Prompie shared resources lack exact per-lesson evidence.",
+      "decision": "Hold actual relation materialization for unproved scope; candidate structure unchanged."
+    }
+  ],
+  "remaining": [
+    "B04: exact external identity, reference/observation normalization, current head uniqueness and fact coverage verified in actual runtime remain open.",
+    "SYNC_APPLIED_LESSON V16 singular prior_projection_ref_index and reflected_fields are not yet proven sufficient for every multi-target case. Require unambiguous one relation per head; if implementation needs multi-target END, revisit service contract or exact resolver; no new applied ref fields now.",
+    "Atomic creation of projection head + lessons.applied row, compare prior head/anchor, pending effect/commit uncertainty and permission actual writer tests remain open.",
+    "L13 DDL corruption and full schema/runtime/independent validation remain open."
+  ],
+  "discretionary": "Conservative complete-array comparison and paired count basis; chosen as fail-closed projection policy, not proven exhaustive normalization. No schema/DDL/API/operation V16 changes; no main merge, no production release."
+}
