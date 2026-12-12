@@ -268,7 +268,7 @@
       "id": "B06",
       "scope": "권한·운영 writer",
       "status": "OPEN",
-      "finding": "JSON 내부 플랫폼/record FK, 계정 없는 기록의 제한 역할, 동일 owner/scope 및 실제 prior durable 기록, 승인/입력/버전 pin, 소재 불변 URL, 자료/인증 폐기, 순차 수락/실행 fence와 불명 결과 복구는 기존 V16 및 정책 writer 의무. DDL 기본 검사만으로 충족 아님. runtime/API binding과 독립 검증 미실행.; materials-review-20261212.md: 정확 저장소 및 관계별 보호 참조, STAGED 및 제거/폐기 분리 구체화; Q42 stage API binding, actual writer/저장소/H04 미결."
+      "finding": "JSON 내부 플랫폼/record FK, 계정 없는 기록의 제한 역할, 동일 owner/scope 및 실제 prior durable 기록, 승인/입력/버전 pin, 소재 불변 URL, 자료/인증 폐기, 순차 수락/실행 fence와 불명 결과 복구는 기존 V16 및 정책 writer 의무. DDL 기본 검사만으로 충족 아님. runtime/API binding과 독립 검증 미실행.; materials-review-20261212.md: 정확 저장소 및 관계별 보호 참조, STAGED 및 제거/폐기 분리 구체화; Q42 stage API binding, actual writer/저장소/H04 미결.; accounts-settings-review-20261212.md: date/locator semantic checks, activation and old resource isolation, LOCAL PRESERVE_AUTH result conflict and Q06/Q40 actual binding open."
     }
   ],
   "lesson_content": {
@@ -303,5 +303,13 @@
     "schema": "lesson-content-v02/json-values.schema.json#/$defs/PlatformReference",
     "basis": "521d78790dce8e3fe0c34f506bc5cc2a3606ac1e",
     "decision": "Retain reference V04 and 8 columns; table-wide allocation with exact per-platform applied pin, immutable historical registry, scoped comparison and reviewed activation, current approval/permission checks. Actual registry, monitoring, reviewer binding, writer open."
+  },
+  "accounts_settings_review": {
+    "status": "CONTRACT_REVIEWED_AUTH_BINDING_RUNTIME_OPEN",
+    "document": "accounts-settings-review-20261212.md",
+    "validation": "accounts-settings-validation-20261212.json",
+    "schema": "lesson-content-v02/json-values.schema.json#/$defs/StoredSettings",
+    "basis": "e07e346edb1d5dbf081565d54c08312ab5e23c79",
+    "decision": "Retain 3 keys and account 7 fields; real time/locator checks, current authorization/lifecycle, separate block/disposal, DBR10 restoration. Reproduced LOCAL PRESERVE_AUTH result mismatch and Q06/Q40 binding gaps; operations follow-up, runtime open."
   }
 }
