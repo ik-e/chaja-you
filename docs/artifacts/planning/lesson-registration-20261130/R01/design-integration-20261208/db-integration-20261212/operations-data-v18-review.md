@@ -1,0 +1,20 @@
+# operations.data V18 - TASK projection and pre-work review
+Status: TASK review candidate, not deployed. Based on exact V17 at 0bcc906f89a24858100a109f3d139b4a0796624b. 4 tables / 33 columns / 8 operations columns, 25 TASK and 25 END dispatches, existing API bindings (33 candidates), all END schemas/error catalog and HOLDs preserved. No new operation or physical column.
+
+## Changes
+| Action | V18 change | Reason |
+|---|---|---|
+| DISPOSE_MATERIAL | lesson_id/url no longer unconditional required | Exact unique immutable cleanup record can recover both; otherwise store actual selector and verify ownership, protection and fence. H04 unchanged. |
+| DISPOSE_AUTH | resource_ref conditional | Exact old resource from prior cleanup; no runtime/source confusion. |
+| SYNC_APPLIED_LESSON | lesson_id conditional | Exact qualified observation and relation may resolve lesson; one relation and head/anchor proof still required. |
+| UPDATE_PLATFORM_REFERENCE | platform_id/review_ref conditional, platforms_version required | Separate reviewed candidate and exact platform; keep baseline direct for END derivation. |
+| EXTRACT_LESSON | optional plan_ref | Needed only if exact chosen plan (method/pipeline and AI provider/model/prompt pin) not reconstructable from version binding and immutable records. |
+| All TASKs | version <= 2147483647, index <= safe integer max, nonblank refs | Type and actual range/role validation; no invented business fields. |
+| SAVE_MATERIAL/AUTHENTICATE_EXTERNAL/PRESERVE_AUTH | pre-work exact reservation or immutable reference | No file/runtime/credential write without durable identity; early actual failure can omit unavailable fields. |
+| CONVERT_PLATFORM_INPUT/READ_EXTERNAL/VERIFY_EXTERNAL etc. | exact source, target, actual schema, access/approval and role requirements | Mutable latest or digest alone insufficient. |
+| External claim | retain goal_index, scope_key, execution_claim and existing direct version pins | Existing SQL index and duplicate-scope fence semantics. Nonunique scope index alone does not provide lock; actual writer required. |
+
+The complete 25-action requirement inventory is task_revision.rules in operations-data-v18.json. It specifies readiness rather than extra persistent phases. Record actual started branch, do not fabricate TASK/END; claimless early exit cannot hand off; a later failure of an already claimed attempt retains original immutable record. Resolve omitted data from exact earlier role-authorized immutable sources, stop if ambiguous, stale or conflicting. Existing prior_projection_ref_index stays conditional; no artificial role/index. effective_at retained only for a real distinct predetermined effective input, not as a guessed completion timestamp. No newly activated scheduling/payment/auth/storage behavior. No new duplicate source payload. No change to V17 END readers' physical baseline pin; other consumers must use exact resolver before activation. V05 lesson content candidate remains separately reviewed.
+
+## Verification
+247/247 checks matched expectations: {"SOURCE":16,"SHAPE":60,"CONTEXT_MODEL":167,"COUNTEREXAMPLE":4}. Includes all 50 historical normal TASK/END shapes, exact preservation of END/shared definitions and API/physical contracts, 25 ready fixtures, negative owner/durability, four old-shape counterexamples, conditional projection/ambiguity, exact pin/plan, resource reservation, reference index, effect claim and scalar bounds. First exploratory run 234/238; corrected test harness double-escaped datetime regex and claimless fixture accidentally retaining claim=true, not production code. Final audit also checks invalid date and unverified explicit plan. Context model supplies trusted synthetic facts, not production evidence. No full JSON Schema format engine, actual resolver, DB writer, concurrency or live platform verification. V17 104 historical audit not rerun in full; END definitions/guards unchanged. Full V18 materialization and audit saved separately. Next: END.result / END.errors review; API final binding, DDL repair and real integration remain pending.
