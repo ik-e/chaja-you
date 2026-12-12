@@ -1,0 +1,3698 @@
+{
+  "status": "SEMANTIC_SOURCE_MAPPING_NOT_EXECUTABLE_ADAPTER",
+  "revision": "32026734482b051db766b107e3716ebc91cbfbf4",
+  "counts": {
+    "SOURCE": 33,
+    "TRANSFORM": 94,
+    "PLATFORM_INPUT": 22,
+    "EXTERNAL_CONTEXT": 18,
+    "ACTION_CONTROL": 4,
+    "HOLD": 4
+  },
+  "mapping": [
+    {
+      "row": 1,
+      "platform": "kmong",
+      "screen": "profile",
+      "field": "활동 지역",
+      "type": "select",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "강사 전체 활동 지역; 개별 레슨 장소와 다름.",
+      "guards": []
+    },
+    {
+      "row": 2,
+      "platform": "kmong",
+      "screen": "profile",
+      "field": "총 경력",
+      "type": "select",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [
+        "profile.credentials[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "총 경력 산출 기준·단위 미확인; 이력 합산 추정 금지.",
+      "guards": []
+    },
+    {
+      "row": 3,
+      "platform": "kmong",
+      "screen": "profile",
+      "field": "학력",
+      "type": "list",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.credentials[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "학력에 해당하는 경력 항목만 선택; 다른 경력과 혼합하지 않음.",
+      "guards": []
+    },
+    {
+      "row": 4,
+      "platform": "kmong",
+      "screen": "profile",
+      "field": "소개",
+      "type": "string",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "profile.description"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "강사 소개",
+      "guards": []
+    },
+    {
+      "row": 5,
+      "platform": "kmong",
+      "screen": "profile",
+      "field": "상세 경력",
+      "type": "list",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.credentials[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "상세 경력에 해당하는 경력 항목만 선택; 다른 경력과 혼합하지 않음.",
+      "guards": []
+    },
+    {
+      "row": 6,
+      "platform": "kmong",
+      "screen": "create_service",
+      "field": "제목",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.title"
+      ],
+      "reference_constraints": {
+        "min_length": 10,
+        "max_length": 30
+      },
+      "reference_condition": "허용 특수문자·금칙어 조건은 제목 편집 참조(동일 적용 여부는 현재 화면 확인).",
+      "basis": "서비스 제목; 길이·문자 규격 적용",
+      "guards": []
+    },
+    {
+      "row": 7,
+      "platform": "kmong",
+      "screen": "create_service",
+      "field": "카테고리 1차",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "reference_constraints": {
+        "observed_options": [
+          {
+            "label": "취미 레슨",
+            "value": 15
+          }
+        ]
+      },
+      "reference_condition": null,
+      "basis": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "guards": []
+    },
+    {
+      "row": 8,
+      "platform": "kmong",
+      "screen": "create_service",
+      "field": "카테고리 2차",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "reference_constraints": {
+        "observed_options": [
+          {
+            "label": "보컬·랩 레슨",
+            "value": 1507
+          }
+        ]
+      },
+      "reference_condition": null,
+      "basis": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "guards": []
+    },
+    {
+      "row": 9,
+      "platform": "kmong",
+      "screen": "create_service",
+      "field": "카테고리 3차",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "reference_constraints": {
+        "observed_options": [
+          {
+            "label": "보컬 레슨",
+            "value": 150701
+          },
+          {
+            "label": "랩 레슨",
+            "value": 150702
+          }
+        ]
+      },
+      "reference_condition": "분류별 입력 규격이 다를 수 있음; 랩 분류는 기존 초안에서 확인.",
+      "basis": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "guards": []
+    },
+    {
+      "row": 10,
+      "platform": "kmong",
+      "screen": "title_editor",
+      "field": "제목",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.title"
+      ],
+      "reference_constraints": {
+        "min_length": 10,
+        "max_length": 30,
+        "observed_special_characters": [
+          ":",
+          "+",
+          "-",
+          "#",
+          "/",
+          ".",
+          "(",
+          ")"
+        ]
+      },
+      "reference_condition": "금칙어 목록은 별도 응답으로 확인.",
+      "basis": "동일 서비스의 제목",
+      "guards": []
+    },
+    {
+      "row": 11,
+      "platform": "kmong",
+      "screen": "details",
+      "field": "서비스 설명",
+      "type": "html",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.groups[]",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].pricing",
+        "lesson.packages[].preparations[]"
+      ],
+      "reference_constraints": {
+        "min_length": 100,
+        "max_length": 20000
+      },
+      "reference_condition": "화면 문자수는 HTML 태그를 제외한 기준.",
+      "basis": "선택된 옵션·공통 원본을 의미 보존하여 서술/HTML로 구성. 별도 공개할 값만 포함, 생성 내용 사용자 확인.",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences.",
+        "amount is total of finite package; exact integer KRW conversion using same class_count/minutes, charge/tax. No recurring inference, rounding or guessed basis.",
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default.",
+        "Preserve min/max and audience; no widened range or corporate inference.",
+        "class_count=null explicitly undecided, omitted unknown. Do not infer count from curriculum groups or platform defaults. Unknown total amount omitted; do not put per-class/hour quote into total amount. Preserve exact source quote in description or approved platform-specific input if needed."
+      ]
+    },
+    {
+      "row": 12,
+      "platform": "kmong",
+      "screen": "details",
+      "field": "모집 형태",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].participants",
+        "lesson.packages[].participants.description",
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": {
+        "observed_values": [
+          "개인레슨",
+          "그룹교육",
+          "기업강의"
+        ]
+      },
+      "reference_condition": "서버 제공 메타와 화면 단일 선택 기록 차이; 선택 개수 확정 안 함.",
+      "basis": "실제 수강 인원·모집 형태의 의미로 분류. 직원 수나 연락 시간 사용 금지. 상한 미상 임의 확정 금지.",
+      "guards": [
+        "Preserve min/max and audience; no widened range or corporate inference."
+      ]
+    },
+    {
+      "row": 13,
+      "platform": "kmong",
+      "screen": "details",
+      "field": "메인 이미지",
+      "type": "file_array",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": {
+        "min_items": 1,
+        "max_items": 4,
+        "extensions": [
+          "png",
+          "jpg"
+        ],
+        "resolution_guidance": {
+          "width": 652,
+          "height": 488,
+          "unit": "px"
+        }
+      },
+      "reference_condition": null,
+      "candidate_targets": [
+        "/lesson/title"
+      ],
+      "basis": "자료 역할·순서·실물 규격 확인 후 메인 이미지 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 14,
+      "platform": "kmong",
+      "screen": "details",
+      "field": "상세 이미지",
+      "type": "file_array",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": {
+        "min_items": 0,
+        "max_items": 9,
+        "extensions": [
+          "png",
+          "jpg",
+          "gif"
+        ],
+        "width_px": {
+          "min": 652,
+          "max": 2000
+        },
+        "height_px": {
+          "max": 3000
+        }
+      },
+      "reference_condition": null,
+      "candidate_targets": [
+        "/lesson/description"
+      ],
+      "basis": "자료 역할·순서·실물 규격 확인 후 상세 이미지 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 15,
+      "platform": "kmong",
+      "screen": "details",
+      "field": "동영상",
+      "type": "file_array",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": {
+        "min_items": 0,
+        "max_items": 6,
+        "extensions": [
+          "mp4"
+        ],
+        "total_size": {
+          "max": 500,
+          "unit": "MB"
+        }
+      },
+      "reference_condition": null,
+      "candidate_targets": [
+        "/lesson/description",
+        "/lesson/packages/{i}/description"
+      ],
+      "basis": "자료 역할·순서·실물 규격 확인 후 영상 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 16,
+      "platform": "kmong",
+      "screen": "details",
+      "field": "서비스 제공 절차",
+      "type": "html",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.groups[]"
+      ],
+      "reference_constraints": {
+        "min_length": 50,
+        "max_length": 20000
+      },
+      "reference_condition": null,
+      "basis": "실제 제공 절차를 HTML 규격에 맞춤. 커리큘럼을 제공 절차로 자동 대체하지 않음.",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences."
+      ]
+    },
+    {
+      "row": 17,
+      "platform": "kmong",
+      "screen": "details",
+      "field": "의뢰인 준비사항",
+      "type": "html",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].preparations[]"
+      ],
+      "reference_constraints": {
+        "min_length": 50,
+        "max_length": 20000
+      },
+      "reference_condition": null,
+      "basis": "수강생 준비사항을 HTML 안내로 구성; 강사 제공물과 구별.",
+      "guards": []
+    },
+    {
+      "row": 18,
+      "platform": "kmong",
+      "screen": "details",
+      "field": "진행 방식",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].schedule[].location.mode",
+        "lesson.packages[].schedule[].location.venue_type"
+      ],
+      "reference_constraints": {
+        "allowed_values": [
+          "온라인",
+          "오프라인"
+        ]
+      },
+      "reference_condition": null,
+      "basis": "실제 제공 방식과 플랫폼 선택 의미 일치 확인; 혼합 방식/옵션별 차이는 표현 가능 범위 확인.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ]
+    },
+    {
+      "row": 19,
+      "platform": "kmong",
+      "screen": "details",
+      "field": "협의 가능",
+      "type": "select",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.packages[].schedule[].location.negotiable"
+      ],
+      "reference_constraints": null,
+      "reference_condition": "상세 주소의 조건에 사용. 정확한 선택 값 확인 필요.",
+      "basis": "사용자가 명시한 협의 여부; 실제 UI 값 확인 필요.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ]
+    },
+    {
+      "row": 20,
+      "platform": "kmong",
+      "screen": "details",
+      "field": "지역",
+      "type": "select",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "해당 수업의 실제 장소를 선택하고 주소 입력 방식·공개 범위 검증.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ]
+    },
+    {
+      "row": 21,
+      "platform": "kmong",
+      "screen": "details",
+      "field": "상세 지역",
+      "type": "select",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "reference_constraints": null,
+      "reference_condition": "상위 지역에 종속.",
+      "basis": "해당 수업의 실제 장소를 선택하고 주소 입력 방식·공개 범위 검증.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ]
+    },
+    {
+      "row": 22,
+      "platform": "kmong",
+      "screen": "details",
+      "field": "상세 주소",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "해당 수업의 실제 장소를 선택하고 주소 입력 방식·공개 범위 검증.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ]
+    },
+    {
+      "row": 23,
+      "platform": "kmong",
+      "screen": "details",
+      "field": "온라인 미팅 장소",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].schedule[].location.mode",
+        "lesson.packages[].schedule[].location.venue_type",
+        "lesson.packages[].schedule[].location.description"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "공개 가능한 온라인 진행 장소 설명. 인증 URL/개인 회의 입장 토큰 저장 또는 게시 금지.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ]
+    },
+    {
+      "row": 24,
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "패키지 설정",
+      "type": "boolean",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[]"
+      ],
+      "reference_constraints": {
+        "observed_options": [
+          {
+            "label": "켜짐",
+            "value": "PACKAGE"
+          },
+          {
+            "label": "꺼짐",
+            "value": "SINGLE"
+          }
+        ]
+      },
+      "reference_condition": null,
+      "basis": "사용자가 선택한 1개 또는 3개 구성과 플랫폼 모드 일치; 2개를 임의 복제/삭제 금지.",
+      "guards": [
+        "No silent package merge/split; verify shared-field compatibility and external row identity."
+      ]
+    },
+    {
+      "row": 25,
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "패키지 제목",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.packages[].title"
+      ],
+      "reference_constraints": {
+        "min_length": 1,
+        "max_length": 20
+      },
+      "reference_condition": null,
+      "basis": "해당 옵션 이름; 없으면 사용자 확인",
+      "guards": []
+    },
+    {
+      "row": 26,
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "패키지 설명",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": {
+        "min_length": 1,
+        "max_length": 60
+      },
+      "reference_condition": null,
+      "basis": "해당 옵션 설명",
+      "guards": []
+    },
+    {
+      "row": 27,
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "금액(VAT 포함)",
+      "type": "number",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].pricing"
+      ],
+      "reference_constraints": {
+        "min": 5000,
+        "max": 99900000,
+        "unit": "KRW",
+        "step": 1000
+      },
+      "reference_condition": null,
+      "basis": "PACKAGE 기준 정확 환산. VAT 포함 여부와 총 횟수 기준 확인. 1,000원 증분·범위 검사. 원본 단위·세금·횟수 미상 또는 불가능한 환산 시 보완.",
+      "guards": [
+        "amount is total of finite package; exact integer KRW conversion using same class_count/minutes, charge/tax. No recurring inference, rounding or guessed basis.",
+        "class_count=null explicitly undecided, omitted unknown. Do not infer count from curriculum groups or platform defaults. Unknown total amount omitted; do not put per-class/hour quote into total amount. Preserve exact source quote in description or approved platform-specific input if needed."
+      ]
+    },
+    {
+      "row": 28,
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "작업 기간",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": {
+        "min": 1,
+        "max": 90,
+        "unit": "day"
+      },
+      "reference_condition": null,
+      "basis": "사용자가 명시한 작업 기간 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ]
+    },
+    {
+      "row": 29,
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "수정 횟수",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": {
+        "min": 0,
+        "max": 15,
+        "unit": "count"
+      },
+      "reference_condition": null,
+      "basis": "사용자가 명시한 수정 횟수 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ]
+    },
+    {
+      "row": 30,
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "1회당 레슨시간",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].pricing.minutes_per_class"
+      ],
+      "reference_constraints": {
+        "min": 30,
+        "max": 540,
+        "unit": "minute",
+        "step": 15
+      },
+      "reference_condition": null,
+      "basis": "분 단위 선택 규격 충족 확인.",
+      "guards": [
+        "amount is total of finite package; exact integer KRW conversion using same class_count/minutes, charge/tax. No recurring inference, rounding or guessed basis.",
+        "class_count=null explicitly undecided, omitted unknown. Do not infer count from curriculum groups or platform defaults. Unknown total amount omitted; do not put per-class/hour quote into total amount. Preserve exact source quote in description or approved platform-specific input if needed."
+      ]
+    },
+    {
+      "row": 31,
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "레슨 횟수",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].pricing.class_count"
+      ],
+      "reference_constraints": {
+        "min": 1,
+        "max": 50,
+        "unit": "count"
+      },
+      "reference_condition": null,
+      "basis": "해당 옵션의 총 레슨 횟수인지 확인.",
+      "guards": [
+        "amount is total of finite package; exact integer KRW conversion using same class_count/minutes, charge/tax. No recurring inference, rounding or guessed basis.",
+        "class_count=null explicitly undecided, omitted unknown. Do not infer count from curriculum groups or platform defaults. Unknown total amount omitted; do not put per-class/hour quote into total amount. Preserve exact source quote in description or approved platform-specific input if needed."
+      ]
+    },
+    {
+      "row": 32,
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "준비물 제공 포함",
+      "type": "compound",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].preparations[]",
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": {
+        "quantity": {
+          "min": 1,
+          "max": 30,
+          "unit": "set"
+        }
+      },
+      "reference_condition": null,
+      "basis": "사용자가 명시한 준비물 포함 및 제공 수량 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ]
+    },
+    {
+      "row": 33,
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "강의실 제공 포함",
+      "type": "compound",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].schedule[].location",
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": {
+        "quantity": {
+          "min": 1,
+          "max": 30,
+          "unit": "hour"
+        }
+      },
+      "reference_condition": null,
+      "basis": "사용자가 명시한 강의실 포함 및 이용 시간 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default.",
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ]
+    },
+    {
+      "row": 34,
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "빠른 작업",
+      "type": "compound",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": {
+        "min": 1,
+        "max": 90,
+        "unit": "day"
+      },
+      "reference_condition": null,
+      "basis": "사용자가 명시한 빠른 작업 추가 판매 조건 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ]
+    },
+    {
+      "row": 35,
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "추가 수정",
+      "type": "compound",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": {
+        "min": 0,
+        "max": 15,
+        "unit": "count"
+      },
+      "reference_condition": null,
+      "basis": "사용자가 명시한 추가 수정 판매 조건 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ]
+    },
+    {
+      "row": 36,
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "레슨 시간 추가",
+      "type": "compound",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": {
+        "min": 30,
+        "max": 540,
+        "unit": "minute",
+        "step": 15
+      },
+      "reference_condition": null,
+      "basis": "사용자가 명시한 추가 레슨 시간 판매 조건 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ]
+    },
+    {
+      "row": 37,
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "레슨 횟수 추가",
+      "type": "compound",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": {
+        "min": 1,
+        "max": 50,
+        "unit": "count"
+      },
+      "reference_condition": null,
+      "basis": "사용자가 명시한 추가 레슨 횟수 판매 조건 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ]
+    },
+    {
+      "row": 38,
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "준비물 제공 비용 추가",
+      "type": "compound",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": {
+        "min": 1,
+        "max": 30,
+        "unit": "set"
+      },
+      "reference_condition": null,
+      "basis": "사용자가 명시한 추가 준비물 판매 조건 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ]
+    },
+    {
+      "row": 39,
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "강의실 제공 추가",
+      "type": "compound",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": {
+        "min": 1,
+        "max": 30,
+        "unit": "hour"
+      },
+      "reference_condition": null,
+      "basis": "사용자가 명시한 추가 강의실 판매 조건 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ]
+    },
+    {
+      "row": 40,
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "맞춤 옵션",
+      "type": "compound",
+      "required": false,
+      "category": "HOLD",
+      "paths": [
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": null,
+      "reference_condition": "활성화 후 하위 입력 미확인.",
+      "basis": "맞춤 옵션 활성 후 폼 미관측; 임의 구성 금지.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked.",
+        "No automatic conversion for unobserved branch."
+      ]
+    },
+    {
+      "row": 41,
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "수정 및 재진행 안내",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": {
+        "min_length": 20,
+        "max_length": 20000
+      },
+      "reference_condition": "메타 필수 표시와 화면 조건부 표시가 다름; 숨김 조건은 규칙 참조.",
+      "basis": "사용자가 명시한 수정 및 재진행 안내 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ]
+    },
+    {
+      "row": 42,
+      "platform": "kmong",
+      "screen": "sales_info",
+      "field": "검색 키워드",
+      "type": "string_array",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.keywords[]"
+      ],
+      "reference_constraints": {
+        "min_items": 0,
+        "max_items": 5,
+        "item": {
+          "max_length": 20
+        }
+      },
+      "reference_condition": null,
+      "basis": "키워드 개수·길이 제한 검증. 사용자 확인 없이 잘라내지 않음.",
+      "guards": []
+    },
+    {
+      "row": 43,
+      "platform": "kmong",
+      "screen": "sales_info",
+      "field": "FAQ 질문",
+      "type": "string",
+      "required": false,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": {
+        "max_length": 255
+      },
+      "reference_condition": null,
+      "basis": "같은 FAQ 행의 질문",
+      "guards": [
+        "Preserve exact question-answer association; confirm fixed questions."
+      ]
+    },
+    {
+      "row": 44,
+      "platform": "kmong",
+      "screen": "sales_info",
+      "field": "FAQ 답변",
+      "type": "string",
+      "required": false,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": {
+        "max_length": 255
+      },
+      "reference_condition": null,
+      "basis": "같은 FAQ 행의 답변",
+      "guards": [
+        "Preserve exact question-answer association; confirm fixed questions."
+      ]
+    },
+    {
+      "row": 45,
+      "platform": "kmong",
+      "screen": "sales_info",
+      "field": "요청할 질문",
+      "type": "string",
+      "required": null,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reference_constraints": {
+        "max_length": 255
+      },
+      "reference_condition": null,
+      "basis": "작업 전 요청사항 질문; 플랫폼별 승인된 질문 묶음. 일반 FAQ와 의미 다름.",
+      "guards": []
+    },
+    {
+      "row": 46,
+      "platform": "kmong",
+      "screen": "sales_info",
+      "field": "요청사항 필수 설정",
+      "type": "boolean",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "의뢰인 응답 필수 설정",
+      "guards": []
+    },
+    {
+      "row": 47,
+      "platform": "kmong",
+      "screen": "sales_info",
+      "field": "답변유형",
+      "type": "select",
+      "required": null,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reference_constraints": {
+        "observed_values": [
+          "서술형"
+        ]
+      },
+      "reference_condition": null,
+      "basis": "답변유형 선택",
+      "guards": []
+    },
+    {
+      "row": 48,
+      "platform": "kmong",
+      "screen": "sales_info",
+      "field": "요청사항 선택지",
+      "type": "array",
+      "required": null,
+      "category": "HOLD",
+      "paths": [],
+      "reference_constraints": null,
+      "reference_condition": "어떤 답변유형에서 필요한지 미확인.",
+      "basis": "답변유형에 따른 선택지 조건 미확인; 기존 플랫폼 입력/현재 폼 필요.",
+      "guards": [
+        "No automatic conversion for unobserved branch."
+      ]
+    },
+    {
+      "row": 49,
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "대상자",
+      "type": "string_array",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].participants.description"
+      ],
+      "reference_constraints": {
+        "max_items": 4,
+        "min_items_when_used": 1,
+        "item": {
+          "min_length": 1,
+          "max_length": 50
+        }
+      },
+      "reference_condition": null,
+      "basis": "대상자 행수·길이 조건 검증",
+      "guards": [
+        "Preserve min/max and audience; no widened range or corporate inference."
+      ]
+    },
+    {
+      "row": 50,
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "서비스 내용",
+      "type": "string_array",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.summary",
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.groups[]"
+      ],
+      "reference_constraints": {
+        "max_items": 4,
+        "min_items_when_used": 1,
+        "item": {
+          "min_length": 1,
+          "max_length": 50
+        }
+      },
+      "reference_condition": null,
+      "basis": "서비스 내용 요약을 작성·승인; 실제 원본에 없는 사실 생성 금지.",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences."
+      ]
+    },
+    {
+      "row": 51,
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "준비물",
+      "type": "string_array",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].preparations[]"
+      ],
+      "reference_constraints": {
+        "max_items": 4,
+        "min_items_when_used": 1,
+        "item": {
+          "min_length": 1,
+          "max_length": 50
+        }
+      },
+      "reference_condition": null,
+      "basis": "준비물 항목 변환",
+      "guards": []
+    },
+    {
+      "row": 52,
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "커리큘럼 설명",
+      "type": "string",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.groups[]"
+      ],
+      "reference_constraints": {
+        "min_length": 20,
+        "max_length": 500
+      },
+      "reference_condition": null,
+      "basis": "단계/회차 중 사용자 의도에 맞는 내용을 선택, 행수와 설명 길이 검사",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences."
+      ]
+    },
+    {
+      "row": 53,
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "커리큘럼 URL",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "candidate_targets": [
+        "/lesson/packages/{i}/curriculum/items/{j}",
+        "/lesson/packages/{i}/curriculum/groups/{j}"
+      ],
+      "basis": "같은 커리큘럼 행의 링크",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 54,
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "가능 요일",
+      "type": "select",
+      "required": false,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.packages[].schedule[].availability[].day"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "요일 그룹",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ]
+    },
+    {
+      "row": 55,
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "가능 시작 시간",
+      "type": "time",
+      "required": false,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.packages[].schedule[].availability[].start"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "같은 요일/시간대 시작",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ]
+    },
+    {
+      "row": 56,
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "가능 종료 시간",
+      "type": "time",
+      "required": false,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.packages[].schedule[].availability[].end"
+      ],
+      "reference_constraints": null,
+      "reference_condition": "시작·종료 조합 제약 미확인.",
+      "basis": "같은 요일/시간대 종료",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ]
+    },
+    {
+      "row": 57,
+      "platform": "taling",
+      "screen": "create_menu",
+      "field": "운영 방식",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].schedule[].location.mode",
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": {
+        "allowed_values": [
+          "멤버십",
+          "오프라인",
+          "VOD",
+          "전자책"
+        ]
+      },
+      "reference_condition": null,
+      "basis": "운영 방식은 수업 장소 방식과 완전히 동일하지 않음. 오프라인 클래스 선택을 사용자 확인; VOD 등 추정 금지.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ]
+    },
+    {
+      "row": 58,
+      "platform": "taling",
+      "screen": "create_modal",
+      "field": "클래스명",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.title"
+      ],
+      "reference_constraints": {
+        "min_length": 10,
+        "max_length": 30,
+        "character_guidance": [
+          "한글",
+          "알파벳",
+          "숫자",
+          "쉼표",
+          "마침표",
+          "대시",
+          "공백"
+        ]
+      },
+      "reference_condition": "10~30자는 화면 안내; DOM maxlength=30, required/minlength/pattern 없음. 괄호 제거 관측.",
+      "basis": "생성 대상 클래스명; 선택한 옵션 별 클래스 생성은 사용자 결정",
+      "guards": []
+    },
+    {
+      "row": 59,
+      "platform": "taling",
+      "screen": "basic",
+      "field": "상위 카테고리",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "reference_constraints": {
+        "observed_values": [
+          "취미·문화"
+        ]
+      },
+      "reference_condition": null,
+      "basis": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "guards": []
+    },
+    {
+      "row": 60,
+      "platform": "taling",
+      "screen": "basic",
+      "field": "하위 카테고리",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "reference_constraints": {
+        "observed_values": [
+          "보컬·작곡작사·악기"
+        ]
+      },
+      "reference_condition": null,
+      "basis": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "guards": []
+    },
+    {
+      "row": 61,
+      "platform": "taling",
+      "screen": "basic",
+      "field": "클래스명",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.title"
+      ],
+      "reference_constraints": {
+        "min_length": 10,
+        "max_length": 30
+      },
+      "reference_condition": "생성 창과 같은 클래스 제목; 문자 조건은 생성 창 참조.",
+      "basis": "동일 클래스명",
+      "guards": []
+    },
+    {
+      "row": 62,
+      "platform": "taling",
+      "screen": "basic",
+      "field": "클래스 썸네일",
+      "type": "file_array",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": {
+        "min_items": 1,
+        "max_items": 10,
+        "extensions": [
+          "jpg",
+          "jpeg",
+          "png"
+        ],
+        "file_size": {
+          "max": 10,
+          "unit": "MB"
+        },
+        "resolution_guidance": {
+          "width": 1280,
+          "height": 720,
+          "unit": "px",
+          "recommended": true
+        }
+      },
+      "reference_condition": "금지 이미지 안내가 별도로 있음.",
+      "candidate_targets": [
+        "/lesson/title"
+      ],
+      "basis": "자료 역할·순서·실물 규격 확인 후 대표/추가 썸네일 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 63,
+      "platform": "taling",
+      "screen": "basic",
+      "field": "클래스 대상",
+      "type": "string",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].participants.description"
+      ],
+      "reference_constraints": {
+        "min_length": 50,
+        "max_length": 500
+      },
+      "reference_condition": null,
+      "basis": "대상자 설명 50~500자; 단순 목록만으로 부족하면 보완",
+      "guards": [
+        "Preserve min/max and audience; no widened range or corporate inference."
+      ]
+    },
+    {
+      "row": 64,
+      "platform": "taling",
+      "screen": "introduction",
+      "field": "클래스 요약",
+      "type": "string",
+      "required": false,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.summary"
+      ],
+      "reference_constraints": {
+        "max_length": 200
+      },
+      "reference_condition": null,
+      "basis": "실제 클래스 요약",
+      "guards": []
+    },
+    {
+      "row": 65,
+      "platform": "taling",
+      "screen": "introduction",
+      "field": "상세 소개",
+      "type": "html",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.groups[]",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].pricing",
+        "lesson.packages[].preparations[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": "글·이미지 배치.",
+      "basis": "선택된 옵션·공통 원본을 의미 보존하여 서술/HTML로 구성. 별도 공개할 값만 포함, 생성 내용 사용자 확인.",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences.",
+        "amount is total of finite package; exact integer KRW conversion using same class_count/minutes, charge/tax. No recurring inference, rounding or guessed basis.",
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default.",
+        "Preserve min/max and audience; no widened range or corporate inference.",
+        "class_count=null explicitly undecided, omitted unknown. Do not infer count from curriculum groups or platform defaults. Unknown total amount omitted; do not put per-class/hour quote into total amount. Preserve exact source quote in description or approved platform-specific input if needed."
+      ]
+    },
+    {
+      "row": 66,
+      "platform": "taling",
+      "screen": "curriculum",
+      "field": "회차",
+      "type": "integer",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].pricing.class_count"
+      ],
+      "reference_constraints": {
+        "unit": "count"
+      },
+      "reference_condition": null,
+      "basis": "전체 횟수만 사용; 월간 횟수/단계 개수로 대체하지 않음.",
+      "guards": [
+        "amount is total of finite package; exact integer KRW conversion using same class_count/minutes, charge/tax. No recurring inference, rounding or guessed basis.",
+        "class_count=null explicitly undecided, omitted unknown. Do not infer count from curriculum groups or platform defaults. Unknown total amount omitted; do not put per-class/hour quote into total amount. Preserve exact source quote in description or approved platform-specific input if needed."
+      ]
+    },
+    {
+      "row": 67,
+      "platform": "taling",
+      "screen": "curriculum",
+      "field": "회차별 설명",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.groups[]"
+      ],
+      "reference_constraints": {
+        "min_length": 50,
+        "max_length": 500
+      },
+      "reference_condition": null,
+      "basis": "실제 회차별 설명; 선택한 동일 옵션의 전체 회차 및 저장된 회차 수와 일치 필요. 제목만 있는 행·학습 단계·다른 옵션의 회차를 설명으로 자동 대체하지 않음. 관측된 50~500자 제약을 확인; 부족하면 사용자 보완.",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences."
+      ]
+    },
+    {
+      "row": 68,
+      "platform": "taling",
+      "screen": "curriculum",
+      "field": "회차별 파일/썸네일",
+      "type": "file",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": {
+        "file_size": {
+          "max": 10,
+          "unit": "MB"
+        }
+      },
+      "reference_condition": "파일 형식과 필수 조건 미확인.",
+      "candidate_targets": [
+        "/lesson/packages/{i}/curriculum/groups/{j} (CLASS)",
+        "/lesson/packages/{i}/curriculum/items/{j} (approved assignment)"
+      ],
+      "basis": "자료 역할·순서·실물 규격 확인 후 같은 회차의 파일/썸네일 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 69,
+      "platform": "taling",
+      "screen": "pricing",
+      "field": "참여인원",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].participants",
+        "lesson.packages[].participants.description",
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": {
+        "allowed_values": [
+          "1:1",
+          "그룹"
+        ],
+        "observed_options": [
+          {
+            "label": "1:1",
+            "value": 2
+          }
+        ]
+      },
+      "reference_condition": "그룹 하위 폼 미확인.",
+      "basis": "실제 수강 인원·모집 형태의 의미로 분류. 직원 수나 연락 시간 사용 금지. 상한 미상 임의 확정 금지.",
+      "guards": [
+        "Preserve min/max and audience; no widened range or corporate inference."
+      ]
+    },
+    {
+      "row": 70,
+      "platform": "taling",
+      "screen": "pricing",
+      "field": "1회당 클래스 시간",
+      "type": "number",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].pricing.minutes_per_class"
+      ],
+      "reference_constraints": {
+        "unit": "hour"
+      },
+      "reference_condition": null,
+      "basis": "분을 시간으로 정확히 변환; 허용 시간 범위 미확인.",
+      "guards": [
+        "amount is total of finite package; exact integer KRW conversion using same class_count/minutes, charge/tax. No recurring inference, rounding or guessed basis.",
+        "class_count=null explicitly undecided, omitted unknown. Do not infer count from curriculum groups or platform defaults. Unknown total amount omitted; do not put per-class/hour quote into total amount. Preserve exact source quote in description or approved platform-specific input if needed."
+      ]
+    },
+    {
+      "row": 71,
+      "platform": "taling",
+      "screen": "pricing",
+      "field": "시간당 가격",
+      "type": "number",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].pricing"
+      ],
+      "reference_constraints": {
+        "min": 5000,
+        "unit": "KRW/hour"
+      },
+      "reference_condition": null,
+      "basis": "HOUR 기준 정확 환산. 1:1에서 저장된 회차 기준. 정확 정수 환산 불가/세금 기준 미상은 보완. 원본 단위·세금·횟수 미상 또는 불가능한 환산 시 보완.",
+      "guards": [
+        "amount is total of finite package; exact integer KRW conversion using same class_count/minutes, charge/tax. No recurring inference, rounding or guessed basis.",
+        "class_count=null explicitly undecided, omitted unknown. Do not infer count from curriculum groups or platform defaults. Unknown total amount omitted; do not put per-class/hour quote into total amount. Preserve exact source quote in description or approved platform-specific input if needed."
+      ]
+    },
+    {
+      "row": 72,
+      "platform": "taling",
+      "screen": "settings",
+      "field": "승인 메시지",
+      "type": "string",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reference_constraints": {
+        "max_length": 500
+      },
+      "reference_condition": null,
+      "basis": "클래스 승인 메시지; 플랫폼 기능용 입력",
+      "guards": []
+    },
+    {
+      "row": 73,
+      "platform": "taling",
+      "screen": "settings",
+      "field": "태그",
+      "type": "string_array",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.keywords[]"
+      ],
+      "reference_constraints": {
+        "max_items": 10
+      },
+      "reference_condition": null,
+      "basis": "태그 개수 검사",
+      "guards": []
+    },
+    {
+      "row": 74,
+      "platform": "taling",
+      "screen": "notice",
+      "field": "공지사항",
+      "type": "string",
+      "required": false,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": {
+        "max_length": 1000
+      },
+      "reference_condition": null,
+      "basis": "실제 공통 수강 공지; 대상 플랫폼에만 해당하면 별도 입력",
+      "guards": []
+    },
+    {
+      "row": 75,
+      "platform": "taling",
+      "screen": "tutor_profile",
+      "field": "튜터 사진",
+      "type": "file",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "candidate_targets": [
+        "/profile"
+      ],
+      "basis": "자료 역할·순서·실물 규격 확인 후 튜터 사진; 공유 프로필 변경 범위 별도 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 76,
+      "platform": "taling",
+      "screen": "tutor_profile",
+      "field": "전화 인증",
+      "type": "authentication",
+      "required": null,
+      "category": "ACTION_CONTROL",
+      "paths": [],
+      "reference_constraints": null,
+      "reference_condition": "일반 레슨 입력과 별개인 계정 인증.",
+      "basis": "전화 인증은 사용자가 인증 과정에서 수행; 레슨 값 아님",
+      "guards": []
+    },
+    {
+      "row": 77,
+      "platform": "taling",
+      "screen": "tutor_profile",
+      "field": "튜터 소개",
+      "type": "string",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "profile.description"
+      ],
+      "reference_constraints": {
+        "min_length": 50,
+        "max_length": 500
+      },
+      "reference_condition": null,
+      "basis": "튜터 소개; 공유 프로필 별도",
+      "guards": []
+    },
+    {
+      "row": 78,
+      "platform": "taling",
+      "screen": "career_modal",
+      "field": "증빙 파일",
+      "type": "file",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": "이력 심사 5~7일 안내; 파일 규격 미확인.",
+      "candidate_targets": [
+        "/profile/credentials/{i}"
+      ],
+      "basis": "자료 역할·순서·실물 규격 확인 후 해당 튜터 경력 증빙; 심사와 공개 의사 확인 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 79,
+      "platform": "taling",
+      "screen": "place_modal",
+      "field": "우편번호",
+      "type": "address_search",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "reference_constraints": null,
+      "reference_condition": "주소 검색에서 선택.",
+      "basis": "튜터 장소 주소 검색 우편번호; 선택한 레슨 장소와 일치 및 공유 프로필 변경 승인 확인.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ]
+    },
+    {
+      "row": 80,
+      "platform": "taling",
+      "screen": "place_modal",
+      "field": "주소",
+      "type": "string",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [
+        "lesson.packages[].schedule[].location.address"
+      ],
+      "reference_constraints": null,
+      "reference_condition": "주소 검색에서 선택.",
+      "basis": "튜터 장소의 실제 주소. 레슨 주소를 자동으로 공유 프로필에 쓰지 않음.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ]
+    },
+    {
+      "row": 81,
+      "platform": "taling",
+      "screen": "place_modal",
+      "field": "건물명",
+      "type": "string",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "튜터 장소의 실제 건물명/검색 결과.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ]
+    },
+    {
+      "row": 82,
+      "platform": "taling",
+      "screen": "place_modal",
+      "field": "상세주소",
+      "type": "string",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [
+        "lesson.packages[].schedule[].location.address"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "튜터 장소 상세 주소와 공개/사용 범위 확인.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ]
+    },
+    {
+      "row": 83,
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "활동명",
+      "type": "string",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "profile.display_name"
+      ],
+      "reference_constraints": {
+        "max_length": 30
+      },
+      "reference_condition": null,
+      "basis": "고수 활동명; 공유 프로필",
+      "guards": []
+    },
+    {
+      "row": 84,
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "한 줄 소개",
+      "type": "string",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "profile.summary"
+      ],
+      "reference_constraints": {
+        "max_length": 80
+      },
+      "reference_condition": null,
+      "basis": "한 줄 소개",
+      "guards": []
+    },
+    {
+      "row": 85,
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "연락 시작 시간",
+      "type": "select",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reference_constraints": {
+        "unit": "hour",
+        "step": 1
+      },
+      "reference_condition": "24개 시간 선택지, 정확한 값 목록 미확인.",
+      "basis": "고객 연락 가능 시작 시간; 수업 가능 시간 아님",
+      "guards": []
+    },
+    {
+      "row": 86,
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "연락 종료 시간",
+      "type": "select",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reference_constraints": {
+        "unit": "hour",
+        "step": 1
+      },
+      "reference_condition": "24개 시간 선택지, 정확한 값 목록 미확인.",
+      "basis": "고객 연락 가능 종료 시간; 수업 가능 시간 아님",
+      "guards": []
+    },
+    {
+      "row": 87,
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "직원 수",
+      "type": "select",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "고수 직원 수; 레슨 인원 아님",
+      "guards": []
+    },
+    {
+      "row": 88,
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "홈페이지 링크",
+      "type": "url",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "candidate_targets": [
+        "/profile"
+      ],
+      "basis": "역할이 홈페이지인 실제 공개 링크 선택.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 89,
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "Facebook 링크",
+      "type": "url",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "candidate_targets": [
+        "/profile"
+      ],
+      "basis": "역할이 Facebook인 실제 공개 링크 선택.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 90,
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "X 링크",
+      "type": "url",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "candidate_targets": [
+        "/profile"
+      ],
+      "basis": "역할이 X인 실제 공개 링크 선택.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 91,
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "Instagram 링크",
+      "type": "url",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "candidate_targets": [
+        "/profile"
+      ],
+      "basis": "역할이 Instagram인 실제 공개 링크 선택.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 92,
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "블로그 링크",
+      "type": "url",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "candidate_targets": [
+        "/profile"
+      ],
+      "basis": "역할이 블로그인 실제 공개 링크 선택.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 93,
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "카카오스토리 링크",
+      "type": "url",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "candidate_targets": [
+        "/profile"
+      ],
+      "basis": "역할이 카카오스토리인 실제 공개 링크 선택.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 94,
+      "platform": "soomgo",
+      "screen": "description_modal",
+      "field": "서비스 상세 설명",
+      "type": "string",
+      "required": null,
+      "category": "HOLD",
+      "paths": [
+        "profile.description",
+        "lesson.description"
+      ],
+      "reference_constraints": {
+        "min_length": 30,
+        "recommended_min_length": 200
+      },
+      "reference_condition": null,
+      "basis": "서비스 상세 설명의 공유 프로필 적용 범위와 강사 소개/개별 레슨 설명 중 실제 의미를 확인해야 함. 자동 매핑하지 않음.",
+      "guards": [
+        "No automatic conversion for unobserved branch."
+      ]
+    },
+    {
+      "row": 95,
+      "platform": "soomgo",
+      "screen": "services_modal",
+      "field": "서비스 검색",
+      "type": "string",
+      "required": null,
+      "category": "ACTION_CONTROL",
+      "paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "현재 서비스 검색·선택 동작에 쓸 가변 검색어.",
+      "guards": []
+    },
+    {
+      "row": 96,
+      "platform": "soomgo",
+      "screen": "services_modal",
+      "field": "제공 서비스 선택",
+      "type": "multi_select",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "reference_constraints": {
+        "displayed_limit": 20
+      },
+      "reference_condition": null,
+      "basis": "제공 서비스의 실제 분류 선택. 공유 프로필 변경/대표 서비스 유지 확인. 신규 저장 결과 미확인.",
+      "guards": []
+    },
+    {
+      "row": 97,
+      "platform": "soomgo",
+      "screen": "career",
+      "field": "총 경력 기간",
+      "type": "select",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [
+        "profile.credentials[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "총 경력 산정 기준·단위 미확인.",
+      "guards": []
+    },
+    {
+      "row": 98,
+      "platform": "soomgo",
+      "screen": "career",
+      "field": "경력사항",
+      "type": "list",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.credentials[]"
+      ],
+      "reference_constraints": {
+        "displayed_limit": 10
+      },
+      "reference_condition": null,
+      "basis": "경력에 해당하는 경력 항목만 선택; 다른 경력과 혼합하지 않음.",
+      "guards": []
+    },
+    {
+      "row": 99,
+      "platform": "soomgo",
+      "screen": "location",
+      "field": "활동 지역",
+      "type": "address",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "고수 활동 지역. 개별 레슨 장소와 다름.",
+      "guards": []
+    },
+    {
+      "row": 100,
+      "platform": "soomgo",
+      "screen": "location",
+      "field": "활동 가능 범위",
+      "type": "unknown",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reference_constraints": {
+        "unit": "km"
+      },
+      "reference_condition": null,
+      "basis": "고수 활동 가능 범위. 개별 레슨과 다름.",
+      "guards": []
+    },
+    {
+      "row": 101,
+      "platform": "prompie",
+      "screen": "title",
+      "field": "제목",
+      "type": "string",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "profile.title"
+      ],
+      "reference_constraints": {
+        "max_length": 30
+      },
+      "reference_condition": null,
+      "basis": "공개 프로필 제목",
+      "guards": []
+    },
+    {
+      "row": 102,
+      "platform": "prompie",
+      "screen": "basic_subpages",
+      "field": "활동명",
+      "type": "string",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "profile.display_name"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "활동명",
+      "guards": []
+    },
+    {
+      "row": 103,
+      "platform": "prompie",
+      "screen": "basic_subpages",
+      "field": "주소",
+      "type": "address",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reference_constraints": null,
+      "reference_condition": "읍면동까지 공개 안내.",
+      "basis": "전문가 프로필 주소와 공개 범위; 개별 레슨 주소 아님",
+      "guards": []
+    },
+    {
+      "row": 104,
+      "platform": "prompie",
+      "screen": "basic_subpages",
+      "field": "제안 가격 공개",
+      "type": "select",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "전문가 제안 가격 공개 설정",
+      "guards": []
+    },
+    {
+      "row": 105,
+      "platform": "prompie",
+      "screen": "basic_subpages",
+      "field": "연령대 공개",
+      "type": "select",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "전문가 연령대 공개 설정",
+      "guards": []
+    },
+    {
+      "row": 106,
+      "platform": "prompie",
+      "screen": "basic_subpages",
+      "field": "프로필 사진",
+      "type": "file",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "candidate_targets": [
+        "/profile"
+      ],
+      "basis": "자료 역할·순서·실물 규격 확인 후 전문가 프로필 사진 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 107,
+      "platform": "prompie",
+      "screen": "location",
+      "field": "진행 방식",
+      "type": "multi_select",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [
+        "lesson.packages[].schedule[].location.mode",
+        "lesson.packages[].schedule[].location.venue_type"
+      ],
+      "reference_constraints": {
+        "allowed_values": [
+          "의뢰인 위치 이동",
+          "전문가 위치 방문",
+          "온라인 화상"
+        ]
+      },
+      "reference_condition": null,
+      "basis": "전문가 전체 이동 방식; 개별 레슨 정보와 실제 일치 및 공유 프로필 변경 승인 필요.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ]
+    },
+    {
+      "row": 108,
+      "platform": "prompie",
+      "screen": "location",
+      "field": "이동 거리",
+      "type": "select",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reference_constraints": {
+        "allowed_values": [
+          "5km",
+          "10km",
+          "25km",
+          "전국"
+        ]
+      },
+      "reference_condition": null,
+      "basis": "전문가 이동 거리",
+      "guards": []
+    },
+    {
+      "row": 109,
+      "platform": "prompie",
+      "screen": "location",
+      "field": "지역",
+      "type": "address",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "전문가 활동 지역",
+      "guards": []
+    },
+    {
+      "row": 110,
+      "platform": "prompie",
+      "screen": "introduction",
+      "field": "소개",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "profile.description"
+      ],
+      "reference_constraints": {
+        "min_length": 50,
+        "max_length": 10000
+      },
+      "reference_condition": "HTML required; 길이 속성 없이 50~10,000자 화면 안내.",
+      "basis": "전문가 소개",
+      "guards": []
+    },
+    {
+      "row": 111,
+      "platform": "prompie",
+      "screen": "career",
+      "field": "학력",
+      "type": "list",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.credentials[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "학력에 해당하는 경력 항목만 선택; 다른 경력과 혼합하지 않음.",
+      "guards": []
+    },
+    {
+      "row": 112,
+      "platform": "prompie",
+      "screen": "career",
+      "field": "교육 이수",
+      "type": "list",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.credentials[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "교육 이수에 해당하는 경력 항목만 선택; 다른 경력과 혼합하지 않음.",
+      "guards": []
+    },
+    {
+      "row": 113,
+      "platform": "prompie",
+      "screen": "career",
+      "field": "경력/레슨지도 내용",
+      "type": "string",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.credentials[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "경력/레슨지도에 해당하는 경력 항목만 선택; 다른 경력과 혼합하지 않음.",
+      "guards": []
+    },
+    {
+      "row": 114,
+      "platform": "prompie",
+      "screen": "career",
+      "field": "시작 연월",
+      "type": "select",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "profile.credentials[].start_month"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "같은 경력의 시작 연월",
+      "guards": []
+    },
+    {
+      "row": 115,
+      "platform": "prompie",
+      "screen": "career",
+      "field": "종료 연월",
+      "type": "select",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "profile.credentials[].end_month"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "같은 경력의 종료 연월",
+      "guards": []
+    },
+    {
+      "row": 116,
+      "platform": "prompie",
+      "screen": "career",
+      "field": "종료일 없음",
+      "type": "boolean",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "profile.credentials[].ongoing"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "실제 진행 중 여부; 종료 미상 아님",
+      "guards": []
+    },
+    {
+      "row": 117,
+      "platform": "prompie",
+      "screen": "career",
+      "field": "상세설명",
+      "type": "string",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "profile.credentials[].description"
+      ],
+      "reference_constraints": {
+        "max_length": 200
+      },
+      "reference_condition": null,
+      "basis": "같은 경력의 상세 설명",
+      "guards": []
+    },
+    {
+      "row": 118,
+      "platform": "prompie",
+      "screen": "pricing",
+      "field": "커리큘럼 타이틀",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].title",
+        "lesson.title"
+      ],
+      "reference_constraints": {
+        "max_length": 10
+      },
+      "reference_condition": null,
+      "basis": "하나의 레슨을 한 커리큘럼 가격 묶음으로 대응하는 후보. 10자 제한 초과 시 임의 절단 금지; 사용자 확인된 플랫폼별 제목을 사용. 실제 외부 묶음 식별 및 커리큘럼 편집 대상 관계는 별도.",
+      "guards": [
+        "No silent package merge/split; verify shared-field compatibility and external row identity."
+      ]
+    },
+    {
+      "row": 119,
+      "platform": "prompie",
+      "screen": "pricing",
+      "field": "1회당 수업시간",
+      "type": "select",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].pricing.minutes_per_class"
+      ],
+      "reference_constraints": {
+        "allowed_values": [
+          15,
+          30,
+          45,
+          60,
+          90,
+          120,
+          150,
+          180,
+          240,
+          300
+        ],
+        "unit": "minute"
+      },
+      "reference_condition": null,
+      "basis": "같은 가격 묶음의 선택된 옵션별 시간; 실제 허용값 확인. 시간만 같고 가격/조건이 다른 옵션은 동일 행으로 합치지 않고 별도 표현 가능 여부 또는 실제 대상 선택을 확인.",
+      "guards": [
+        "amount is total of finite package; exact integer KRW conversion using same class_count/minutes, charge/tax. No recurring inference, rounding or guessed basis.",
+        "No silent package merge/split; verify shared-field compatibility and external row identity.",
+        "class_count=null explicitly undecided, omitted unknown. Do not infer count from curriculum groups or platform defaults. Unknown total amount omitted; do not put per-class/hour quote into total amount. Preserve exact source quote in description or approved platform-specific input if needed."
+      ]
+    },
+    {
+      "row": 120,
+      "platform": "prompie",
+      "screen": "pricing",
+      "field": "1회당 레슨비용",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].pricing"
+      ],
+      "reference_constraints": {
+        "max_length": 10,
+        "unit": "KRW"
+      },
+      "reference_condition": "입력 금액의 쉼표 자동 표시; 숫자 자릿수와 표시 문자열 길이 구별 필요.",
+      "basis": "SESSION 기준 정확 환산. 같은 가격 묶음의 동일 옵션 시간 행에 결합. 시간 중복 또는 가격 행과 커리큘럼 편집의 대상 관계가 불명확하면 변환/승인을 보류. 원본 단위·세금·횟수 미상 또는 불가능한 환산 시 보완.",
+      "guards": [
+        "amount is total of finite package; exact integer KRW conversion using same class_count/minutes, charge/tax. No recurring inference, rounding or guessed basis.",
+        "No silent package merge/split; verify shared-field compatibility and external row identity.",
+        "class_count=null explicitly undecided, omitted unknown. Do not infer count from curriculum groups or platform defaults. Unknown total amount omitted; do not put per-class/hour quote into total amount. Preserve exact source quote in description or approved platform-specific input if needed."
+      ]
+    },
+    {
+      "row": 121,
+      "platform": "prompie",
+      "screen": "pricing",
+      "field": "참고 사항",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": {
+        "max_length": 500
+      },
+      "reference_condition": null,
+      "basis": "해당 묶음/옵션에 실제 적용되는 가격 참고 사항만 표현.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ]
+    },
+    {
+      "row": 122,
+      "platform": "prompie",
+      "screen": "services",
+      "field": "상위 카테고리",
+      "type": "select",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "reference_constraints": {
+        "allowed_values": [
+          "외국어",
+          "스포츠",
+          "댄스",
+          "음악",
+          "예술",
+          "요리",
+          "실무교육",
+          "교과목"
+        ]
+      },
+      "reference_condition": null,
+      "basis": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "guards": []
+    },
+    {
+      "row": 123,
+      "platform": "prompie",
+      "screen": "services",
+      "field": "하위 레슨",
+      "type": "multi_select",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "reference_constraints": {
+        "observed_values": [
+          "보컬 레슨",
+          "랩 레슨"
+        ]
+      },
+      "reference_condition": "전체 선택값·코드 및 선택 가능 개수 미확인.",
+      "basis": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "guards": []
+    },
+    {
+      "row": 124,
+      "platform": "prompie",
+      "screen": "lesson_intro",
+      "field": "레슨 소개",
+      "type": "string",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.groups[]",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].pricing",
+        "lesson.packages[].preparations[]"
+      ],
+      "reference_constraints": {
+        "min_length": 50,
+        "max_length": 10000
+      },
+      "reference_condition": "HTML required 보고, 길이는 화면 안내.",
+      "basis": "선택된 옵션·공통 원본을 의미 보존하여 서술/HTML로 구성. 별도 공개할 값만 포함, 생성 내용 사용자 확인.",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences.",
+        "amount is total of finite package; exact integer KRW conversion using same class_count/minutes, charge/tax. No recurring inference, rounding or guessed basis.",
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default.",
+        "Preserve min/max and audience; no widened range or corporate inference.",
+        "class_count=null explicitly undecided, omitted unknown. Do not infer count from curriculum groups or platform defaults. Unknown total amount omitted; do not put per-class/hour quote into total amount. Preserve exact source quote in description or approved platform-specific input if needed."
+      ]
+    },
+    {
+      "row": 125,
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "커리큘럼 제목",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].title",
+        "lesson.title"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "커리큘럼 대상의 실제 제목; 외부 가격 묶음과 동일 대상인지 확인",
+      "guards": [
+        "No silent package merge/split; verify shared-field compatibility and external row identity."
+      ]
+    },
+    {
+      "row": 126,
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "목적",
+      "type": "string",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].participants.description"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "수업 목적",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences.",
+        "Preserve min/max and audience; no widened range or corporate inference."
+      ]
+    },
+    {
+      "row": 127,
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "수준",
+      "type": "string",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].participants.description"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "수업 수준",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences.",
+        "Preserve min/max and audience; no widened range or corporate inference."
+      ]
+    },
+    {
+      "row": 128,
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "장소",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].schedule[].location.mode",
+        "lesson.packages[].schedule[].location.venue_type",
+        "lesson.packages[].schedule[].location"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "실제 수업 장소의 자유 문장 구성",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ]
+    },
+    {
+      "row": 129,
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "기간/횟수",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].pricing.class_count",
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "기간/횟수 의미를 보존한 문장; 전체 기간 추정 금지",
+      "guards": [
+        "amount is total of finite package; exact integer KRW conversion using same class_count/minutes, charge/tax. No recurring inference, rounding or guessed basis.",
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked.",
+        "class_count=null explicitly undecided, omitted unknown. Do not infer count from curriculum groups or platform defaults. Unknown total amount omitted; do not put per-class/hour quote into total amount. Preserve exact source quote in description or approved platform-specific input if needed."
+      ]
+    },
+    {
+      "row": 130,
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "인원",
+      "type": "select",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].participants",
+        "lesson.packages[].participants.description",
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": {
+        "allowed_values": [
+          "개인",
+          "소그룹 2~4명",
+          "대그룹 5명 이상"
+        ]
+      },
+      "reference_condition": null,
+      "basis": "실제 수강 인원·모집 형태의 의미로 분류. 직원 수나 연락 시간 사용 금지. 상한 미상 임의 확정 금지.",
+      "guards": [
+        "Preserve min/max and audience; no widened range or corporate inference."
+      ]
+    },
+    {
+      "row": 131,
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "1회 시간",
+      "type": "select",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].pricing.minutes_per_class"
+      ],
+      "reference_constraints": {
+        "allowed_values": [
+          15,
+          30,
+          45,
+          60,
+          90,
+          120,
+          150,
+          180,
+          240,
+          300
+        ],
+        "unit": "minute"
+      },
+      "reference_condition": null,
+      "basis": "해당 편집 대상의 단일 시간 선택; 다중 가격 행 중 임의 선택 금지",
+      "guards": [
+        "amount is total of finite package; exact integer KRW conversion using same class_count/minutes, charge/tax. No recurring inference, rounding or guessed basis.",
+        "No silent package merge/split; verify shared-field compatibility and external row identity.",
+        "class_count=null explicitly undecided, omitted unknown. Do not infer count from curriculum groups or platform defaults. Unknown total amount omitted; do not put per-class/hour quote into total amount. Preserve exact source quote in description or approved platform-specific input if needed."
+      ]
+    },
+    {
+      "row": 132,
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "1회 비용",
+      "type": "number",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].pricing"
+      ],
+      "reference_constraints": {
+        "unit": "KRW"
+      },
+      "reference_condition": null,
+      "basis": "SESSION 기준 정확 환산. 커리큘럼 편집의 단일 가격과 별도 가격 묶음의 관계 확인. 원본 단위·세금·횟수 미상 또는 불가능한 환산 시 보완.",
+      "guards": [
+        "amount is total of finite package; exact integer KRW conversion using same class_count/minutes, charge/tax. No recurring inference, rounding or guessed basis.",
+        "No silent package merge/split; verify shared-field compatibility and external row identity.",
+        "class_count=null explicitly undecided, omitted unknown. Do not infer count from curriculum groups or platform defaults. Unknown total amount omitted; do not put per-class/hour quote into total amount. Preserve exact source quote in description or approved platform-specific input if needed."
+      ]
+    },
+    {
+      "row": 133,
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "레슨 설명",
+      "type": "rich_text",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.groups[]",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].pricing",
+        "lesson.packages[].preparations[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "선택된 옵션·공통 원본을 의미 보존하여 서술/HTML로 구성. 별도 공개할 값만 포함, 생성 내용 사용자 확인.",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences.",
+        "amount is total of finite package; exact integer KRW conversion using same class_count/minutes, charge/tax. No recurring inference, rounding or guessed basis.",
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default.",
+        "Preserve min/max and audience; no widened range or corporate inference.",
+        "class_count=null explicitly undecided, omitted unknown. Do not infer count from curriculum groups or platform defaults. Unknown total amount omitted; do not put per-class/hour quote into total amount. Preserve exact source quote in description or approved platform-specific input if needed."
+      ]
+    },
+    {
+      "row": 134,
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "단계별 제목",
+      "type": "string",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.groups[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "같은 학습 단계 제목",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences."
+      ]
+    },
+    {
+      "row": 135,
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "단계별 설명",
+      "type": "rich_text",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.groups[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "같은 학습 단계 설명",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences."
+      ]
+    },
+    {
+      "row": 136,
+      "platform": "prompie",
+      "screen": "faq",
+      "field": "문항별 답변",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "profile.description"
+      ],
+      "reference_constraints": {
+        "min_length": 15,
+        "max_length": 1000
+      },
+      "reference_condition": "플랫폼이 정한 문항에 대한 답변.",
+      "basis": "고정 질문과 사용자 질문이 의미상 동일할 경우만 답변 대응.",
+      "guards": [
+        "Preserve exact question-answer association; confirm fixed questions."
+      ]
+    },
+    {
+      "row": 137,
+      "platform": "prompie",
+      "screen": "portfolio",
+      "field": "영상 링크",
+      "type": "url",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "candidate_targets": [
+        "/profile"
+      ],
+      "basis": "역할이 영상인 실제 공개 링크 선택.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 138,
+      "platform": "prompie",
+      "screen": "links_reviews",
+      "field": "외부 링크",
+      "type": "url",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "candidate_targets": [
+        "/profile"
+      ],
+      "basis": "역할이 외부인 실제 공개 링크 선택.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 139,
+      "platform": "mule",
+      "screen": "write",
+      "field": "구분",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "reference_constraints": {
+        "allowed_values": [
+          "기타레슨",
+          "베이스레슨",
+          "드럼레슨",
+          "이론/작편곡",
+          "보컬레슨",
+          "음향/믹싱/미디",
+          "건반/피아노",
+          "교환레슨",
+          "그외"
+        ],
+        "default": ""
+      },
+      "reference_condition": "화면 필수 별표, DOM required 없음.",
+      "basis": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "guards": []
+    },
+    {
+      "row": 140,
+      "platform": "mule",
+      "screen": "write",
+      "field": "지역",
+      "type": "select",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "reference_constraints": {
+        "allowed_values": [
+          "무관",
+          "서울",
+          "광주",
+          "대구",
+          "대전",
+          "부산",
+          "울산",
+          "인천",
+          "경기",
+          "강원",
+          "경남",
+          "경북",
+          "전남",
+          "전북",
+          "충남",
+          "충북",
+          "제주"
+        ],
+        "default": "무관"
+      },
+      "reference_condition": null,
+      "basis": "해당 수업의 실제 장소를 선택하고 주소 입력 방식·공개 범위 검증.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ]
+    },
+    {
+      "row": 141,
+      "platform": "mule",
+      "screen": "write",
+      "field": "주소",
+      "type": "address_search",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "reference_constraints": null,
+      "reference_condition": "등록 시 지도 표시 안내.",
+      "basis": "해당 수업의 실제 장소를 선택하고 주소 입력 방식·공개 범위 검증.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ]
+    },
+    {
+      "row": 142,
+      "platform": "mule",
+      "screen": "write",
+      "field": "홈페이지",
+      "type": "url",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": "프로토콜 포함 전체 URL.",
+      "candidate_targets": [
+        "/profile",
+        "/lesson"
+      ],
+      "basis": "명시한 공개 홈페이지 선택",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 143,
+      "platform": "mule",
+      "screen": "write",
+      "field": "전화번호",
+      "type": "string",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [
+        "profile.contacts[]"
+      ],
+      "reference_constraints": {
+        "min_length": 9,
+        "max_length": 11
+      },
+      "reference_condition": "JS에서 0504 안심번호 불가 보고.",
+      "basis": "해당 게시글에 공개할 연락처; 사용자의 명시적 값과 공개 의사. 계정 인증 번호 재사용 금지.",
+      "guards": []
+    },
+    {
+      "row": 144,
+      "platform": "mule",
+      "screen": "write",
+      "field": "팩스",
+      "type": "string",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [
+        "profile.contacts[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": "전화번호 규칙이 팩스에도 적용되는지는 미확인.",
+      "basis": "팩스 공개 입력; 필요할 때만",
+      "guards": []
+    },
+    {
+      "row": 145,
+      "platform": "mule",
+      "screen": "write",
+      "field": "수강료",
+      "type": "number",
+      "required": null,
+      "category": "HOLD",
+      "paths": [
+        "lesson.packages[].pricing"
+      ],
+      "reference_constraints": {
+        "min": 0,
+        "step": 1000,
+        "unit": "KRW"
+      },
+      "reference_condition": "숫자 입력 DOM 규격, 쉼표 없이 입력 안내.",
+      "basis": "숫자 수강료의 회당/월/총 기준 미확인. 원본 가격에서 임의로 하나를 고르거나 기준을 추정하지 않음.",
+      "guards": [
+        "amount is total of finite package; exact integer KRW conversion using same class_count/minutes, charge/tax. No recurring inference, rounding or guessed basis.",
+        "No automatic conversion for unobserved branch.",
+        "class_count=null explicitly undecided, omitted unknown. Do not infer count from curriculum groups or platform defaults. Unknown total amount omitted; do not put per-class/hour quote into total amount. Preserve exact source quote in description or approved platform-specific input if needed."
+      ]
+    },
+    {
+      "row": 146,
+      "platform": "mule",
+      "screen": "write",
+      "field": "메인사진",
+      "type": "file",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": {
+        "max_items": 1
+      },
+      "reference_condition": "프리미엄/메인 노출용, 없으면 본문 첫 이미지 사용 안내.",
+      "candidate_targets": [
+        "/lesson/title"
+      ],
+      "basis": "자료 역할·순서·실물 규격 확인 후 메인사진 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 147,
+      "platform": "mule",
+      "screen": "write",
+      "field": "사운드클라우드",
+      "type": "url",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": "전체 URL.",
+      "candidate_targets": [
+        "/lesson",
+        "/lesson/description"
+      ],
+      "basis": "역할이 SoundCloud인 실제 공개 링크 선택.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 148,
+      "platform": "mule",
+      "screen": "write",
+      "field": "제목",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.title"
+      ],
+      "reference_constraints": null,
+      "reference_condition": "화면 필수 별표, DOM required/maxlength 없음.",
+      "basis": "개인레슨 게시글 제목",
+      "guards": []
+    },
+    {
+      "row": 149,
+      "platform": "mule",
+      "screen": "write",
+      "field": "본문",
+      "type": "html",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.groups[]",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].pricing",
+        "lesson.packages[].preparations[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": "외부 이미지 URL 금지 JS 보고.",
+      "basis": "선택된 옵션·공통 원본을 의미 보존하여 서술/HTML로 구성. 별도 공개할 값만 포함, 생성 내용 사용자 확인.",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences.",
+        "amount is total of finite package; exact integer KRW conversion using same class_count/minutes, charge/tax. No recurring inference, rounding or guessed basis.",
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default.",
+        "Preserve min/max and audience; no widened range or corporate inference.",
+        "class_count=null explicitly undecided, omitted unknown. Do not infer count from curriculum groups or platform defaults. Unknown total amount omitted; do not put per-class/hour quote into total amount. Preserve exact source quote in description or approved platform-specific input if needed."
+      ]
+    },
+    {
+      "row": 150,
+      "platform": "mule",
+      "screen": "write",
+      "field": "약관 동의",
+      "type": "boolean",
+      "required": true,
+      "category": "ACTION_CONTROL",
+      "paths": [],
+      "reference_constraints": {
+        "allowed_values": [
+          true
+        ]
+      },
+      "reference_condition": "화면 필수 표시; 실제 미동의 결과 미확인.",
+      "basis": "약관 동의는 실제 사용자 의사. 자동 고정 true 금지.",
+      "guards": []
+    },
+    {
+      "row": 151,
+      "platform": "mule",
+      "screen": "address_search",
+      "field": "도로명주소·건물명",
+      "type": "string",
+      "required": null,
+      "category": "ACTION_CONTROL",
+      "paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "실제 수업 주소의 검색 행동.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ]
+    },
+    {
+      "row": 152,
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "카테고리",
+      "type": "select",
+      "required": true,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reference_constraints": {
+        "allowed_values": [
+          "음악홍보",
+          "구인",
+          "홍보"
+        ]
+      },
+      "reference_condition": "HTML required 및 JS 검사, 초기 미선택.",
+      "basis": "홍보 게시판 카테고리의 실제 적합한 선택",
+      "guards": []
+    },
+    {
+      "row": 153,
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "제목",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.title"
+      ],
+      "reference_constraints": null,
+      "reference_condition": "HTML required, maxlength 미표시.",
+      "basis": "홍보 게시글 제목",
+      "guards": []
+    },
+    {
+      "row": 154,
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "본문",
+      "type": "html",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.description",
+        "lesson.packages[].pricing",
+        "lesson.packages[].pricing.minutes_per_class",
+        "lesson.packages[].pricing.class_count",
+        "lesson.packages[].schedule[].location",
+        "lesson.packages[].title",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].preparations[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": "TinyMCE, JS 공란 검사.",
+      "basis": "실제 공개 가능한 레슨 소개와 모든 선택 가격의 기준을 본문으로 표현. 옵션별 이름/설명·가격·시간·횟수를 동일 옵션에서 결합; 이름만으로 행 식별 금지. 가격 선택지 간 의미가 불명확하면 사용자 확인. 상세 주소 미동의 공개 금지.",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences.",
+        "amount is total of finite package; exact integer KRW conversion using same class_count/minutes, charge/tax. No recurring inference, rounding or guessed basis.",
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default.",
+        "Preserve min/max and audience; no widened range or corporate inference.",
+        "class_count=null explicitly undecided, omitted unknown. Do not infer count from curriculum groups or platform defaults. Unknown total amount omitted; do not put per-class/hour quote into total amount. Preserve exact source quote in description or approved platform-specific input if needed."
+      ]
+    },
+    {
+      "row": 155,
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "첨부",
+      "type": "file",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": "HTML 설정값 200개·300MB; 실제 허용 개수/용량 및 합계·개별 범위 미확인. 검증 한도로 사용하지 않음.",
+      "candidate_targets": [
+        "/lesson",
+        "/lesson/packages/{i}"
+      ],
+      "basis": "자료 역할·순서·실물 규격 확인 후 게시글 첨부 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 156,
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "설문조사",
+      "type": "boolean",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reference_constraints": {
+        "default": false
+      },
+      "reference_condition": null,
+      "basis": "설문조사 사용; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": []
+    },
+    {
+      "row": 157,
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "경고문구",
+      "type": "boolean",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reference_constraints": {
+        "default": false
+      },
+      "reference_condition": null,
+      "basis": "경고문구 사용; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": []
+    },
+    {
+      "row": 158,
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "시리즈",
+      "type": "boolean",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reference_constraints": {
+        "default": false
+      },
+      "reference_condition": null,
+      "basis": "시리즈 사용; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": []
+    },
+    {
+      "row": 159,
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "구독자 알림방지",
+      "type": "boolean",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reference_constraints": {
+        "default": false
+      },
+      "reference_condition": null,
+      "basis": "구독자 알림방지; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": []
+    },
+    {
+      "row": 160,
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "검색엔진 노출방지",
+      "type": "boolean",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reference_constraints": {
+        "default": false
+      },
+      "reference_condition": null,
+      "basis": "검색엔진 노출방지; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": []
+    },
+    {
+      "row": 161,
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "경고문구 종류",
+      "type": "select",
+      "required": null,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reference_constraints": {
+        "allowed_values": [
+          "스포일러",
+          "혐오자료",
+          "후방 주의"
+        ]
+      },
+      "reference_condition": null,
+      "basis": "경고문구 종류; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": []
+    },
+    {
+      "row": 162,
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "설문 질문",
+      "type": "string",
+      "required": null,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "설문 질문; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": []
+    },
+    {
+      "row": 163,
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "설문 기간",
+      "type": "number",
+      "required": null,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reference_constraints": {
+        "default": 15,
+        "max_length": 2,
+        "max": 30,
+        "unit": "day"
+      },
+      "reference_condition": null,
+      "basis": "설문 기간; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": []
+    },
+    {
+      "row": 164,
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "재투표 허용",
+      "type": "boolean",
+      "required": null,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "재투표 허용; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": []
+    },
+    {
+      "row": 165,
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "복수 투표",
+      "type": "boolean",
+      "required": null,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "복수 투표; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": []
+    },
+    {
+      "row": 166,
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "시리즈 제목",
+      "type": "string",
+      "required": null,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reference_constraints": null,
+      "reference_condition": null,
+      "basis": "시리즈 제목; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": []
+    },
+    {
+      "row": 167,
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "분류",
+      "type": "select",
+      "required": true,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reference_constraints": {
+        "allowed_values": [
+          "판매",
+          "구매",
+          "레슨",
+          "믹스마스터",
+          "영상",
+          "아트워크",
+          "디자인",
+          "장소",
+          "구인구직",
+          "기타"
+        ]
+      },
+      "reference_condition": "JS 필수 검사, 분류 없음은 초기 표시이며 유효한 등록 분류로 간주하지 않음.",
+      "basis": "레슨 게시판 분류 선택",
+      "guards": []
+    },
+    {
+      "row": 168,
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "제목",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.title"
+      ],
+      "reference_constraints": {
+        "min_length": 1,
+        "max_length": 250
+      },
+      "reference_condition": "JS 길이 검사, DOM maxlength 없음.",
+      "basis": "장터 레슨 제목",
+      "guards": []
+    },
+    {
+      "row": 169,
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "가격",
+      "type": "string",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.packages[].pricing",
+        "lesson.packages[].pricing.minutes_per_class",
+        "lesson.packages[].pricing.class_count",
+        "lesson.packages[].title",
+        "lesson.packages[].description"
+      ],
+      "reference_constraints": null,
+      "reference_condition": "숫자·문자·쉼표 혼합 문자열; 공란 및 서버 조건 미확인.",
+      "basis": "가격 문자열에 원본 기준과 시간/횟수 및 필요한 옵션 구분을 보존. 서로 다른 옵션의 금액과 설명을 결합하지 않음. 복수 옵션 표현의 실제 서버 수락 및 문자열 길이는 미확인; 불명확하면 단일 대상 선택 또는 사용자 확인.",
+      "guards": [
+        "amount is total of finite package; exact integer KRW conversion using same class_count/minutes, charge/tax. No recurring inference, rounding or guessed basis.",
+        "class_count=null explicitly undecided, omitted unknown. Do not infer count from curriculum groups or platform defaults. Unknown total amount omitted; do not put per-class/hour quote into total amount. Preserve exact source quote in description or approved platform-specific input if needed."
+      ]
+    },
+    {
+      "row": 170,
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "본문",
+      "type": "html",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.groups[]",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].pricing",
+        "lesson.packages[].preparations[]"
+      ],
+      "reference_constraints": null,
+      "reference_condition": "CKEditor, JS 공란 검사.",
+      "basis": "선택된 옵션·공통 원본을 의미 보존하여 서술/HTML로 구성. 별도 공개할 값만 포함, 생성 내용 사용자 확인.",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences.",
+        "amount is total of finite package; exact integer KRW conversion using same class_count/minutes, charge/tax. No recurring inference, rounding or guessed basis.",
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default.",
+        "Preserve min/max and audience; no widened range or corporate inference.",
+        "class_count=null explicitly undecided, omitted unknown. Do not infer count from curriculum groups or platform defaults. Unknown total amount omitted; do not put per-class/hour quote into total amount. Preserve exact source quote in description or approved platform-specific input if needed."
+      ]
+    },
+    {
+      "row": 171,
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "사진 및 파일 첨부",
+      "type": "file_array",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "material_links[]"
+      ],
+      "reference_constraints": {
+        "file_size": {
+          "max": 10,
+          "unit": "MB"
+        },
+        "total_size": {
+          "max": 20,
+          "unit": "MB"
+        }
+      },
+      "reference_condition": "파일 선택 즉시 업로드 설정; 실제 한도 집행 미확인.",
+      "candidate_targets": [
+        "/lesson",
+        "/lesson/packages/{i}"
+      ],
+      "basis": "자료 역할·순서·실물 규격 확인 후 게시글 첨부 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments."
+      ]
+    },
+    {
+      "row": 172,
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "태그",
+      "type": "string",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.keywords[]"
+      ],
+      "reference_constraints": {
+        "separator": ","
+      },
+      "reference_condition": null,
+      "basis": "쉼표 구분과 실제 태그 의미 검증",
+      "guards": []
+    },
+    {
+      "row": 173,
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "엮인글 허용",
+      "type": "boolean",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reference_constraints": {
+        "default": false
+      },
+      "reference_condition": null,
+      "basis": "엮인글 허용 설정",
+      "guards": []
+    },
+    {
+      "row": 174,
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "알림",
+      "type": "boolean",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reference_constraints": {
+        "default": false
+      },
+      "reference_condition": null,
+      "basis": "알림 설정",
+      "guards": []
+    },
+    {
+      "row": 175,
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "공개 범위",
+      "type": "select",
+      "required": null,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reference_constraints": {
+        "allowed_values": [
+          "PUBLIC"
+        ],
+        "default": "PUBLIC"
+      },
+      "reference_condition": null,
+      "basis": "공개 범위 설정",
+      "guards": []
+    }
+  ]
+}

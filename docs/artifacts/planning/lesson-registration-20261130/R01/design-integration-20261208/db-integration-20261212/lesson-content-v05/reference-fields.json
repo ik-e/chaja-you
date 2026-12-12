@@ -1,0 +1,1902 @@
+[
+  {
+    "platform": "kmong",
+    "screen": "profile",
+    "name": "활동 지역",
+    "type": "select",
+    "required": null
+  },
+  {
+    "platform": "kmong",
+    "screen": "profile",
+    "name": "총 경력",
+    "type": "select",
+    "required": null
+  },
+  {
+    "platform": "kmong",
+    "screen": "profile",
+    "name": "학력",
+    "type": "list",
+    "required": null
+  },
+  {
+    "platform": "kmong",
+    "screen": "profile",
+    "name": "소개",
+    "type": "string",
+    "required": null
+  },
+  {
+    "platform": "kmong",
+    "screen": "profile",
+    "name": "상세 경력",
+    "type": "list",
+    "required": null
+  },
+  {
+    "platform": "kmong",
+    "screen": "create_service",
+    "name": "제목",
+    "type": "string",
+    "required": true,
+    "constraints": {
+      "min_length": 10,
+      "max_length": 30
+    },
+    "condition": "허용 특수문자·금칙어 조건은 제목 편집 참조(동일 적용 여부는 현재 화면 확인)."
+  },
+  {
+    "platform": "kmong",
+    "screen": "create_service",
+    "name": "카테고리 1차",
+    "type": "select",
+    "required": true,
+    "constraints": {
+      "observed_options": [
+        {
+          "label": "취미 레슨",
+          "value": 15
+        }
+      ]
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "create_service",
+    "name": "카테고리 2차",
+    "type": "select",
+    "required": true,
+    "constraints": {
+      "observed_options": [
+        {
+          "label": "보컬·랩 레슨",
+          "value": 1507
+        }
+      ]
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "create_service",
+    "name": "카테고리 3차",
+    "type": "select",
+    "required": true,
+    "constraints": {
+      "observed_options": [
+        {
+          "label": "보컬 레슨",
+          "value": 150701
+        },
+        {
+          "label": "랩 레슨",
+          "value": 150702
+        }
+      ]
+    },
+    "condition": "분류별 입력 규격이 다를 수 있음; 랩 분류는 기존 초안에서 확인."
+  },
+  {
+    "platform": "kmong",
+    "screen": "title_editor",
+    "name": "제목",
+    "type": "string",
+    "required": true,
+    "constraints": {
+      "min_length": 10,
+      "max_length": 30,
+      "observed_special_characters": [
+        ":",
+        "+",
+        "-",
+        "#",
+        "/",
+        ".",
+        "(",
+        ")"
+      ]
+    },
+    "condition": "금칙어 목록은 별도 응답으로 확인."
+  },
+  {
+    "platform": "kmong",
+    "screen": "details",
+    "name": "서비스 설명",
+    "type": "html",
+    "required": true,
+    "constraints": {
+      "min_length": 100,
+      "max_length": 20000
+    },
+    "condition": "화면 문자수는 HTML 태그를 제외한 기준."
+  },
+  {
+    "platform": "kmong",
+    "screen": "details",
+    "name": "모집 형태",
+    "type": "select",
+    "required": true,
+    "constraints": {
+      "observed_values": [
+        "개인레슨",
+        "그룹교육",
+        "기업강의"
+      ]
+    },
+    "condition": "서버 제공 메타와 화면 단일 선택 기록 차이; 선택 개수 확정 안 함."
+  },
+  {
+    "platform": "kmong",
+    "screen": "details",
+    "name": "메인 이미지",
+    "type": "file_array",
+    "required": true,
+    "constraints": {
+      "min_items": 1,
+      "max_items": 4,
+      "extensions": [
+        "png",
+        "jpg"
+      ],
+      "resolution_guidance": {
+        "width": 652,
+        "height": 488,
+        "unit": "px"
+      }
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "details",
+    "name": "상세 이미지",
+    "type": "file_array",
+    "required": false,
+    "constraints": {
+      "min_items": 0,
+      "max_items": 9,
+      "extensions": [
+        "png",
+        "jpg",
+        "gif"
+      ],
+      "width_px": {
+        "min": 652,
+        "max": 2000
+      },
+      "height_px": {
+        "max": 3000
+      }
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "details",
+    "name": "동영상",
+    "type": "file_array",
+    "required": false,
+    "constraints": {
+      "min_items": 0,
+      "max_items": 6,
+      "extensions": [
+        "mp4"
+      ],
+      "total_size": {
+        "max": 500,
+        "unit": "MB"
+      }
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "details",
+    "name": "서비스 제공 절차",
+    "type": "html",
+    "required": true,
+    "constraints": {
+      "min_length": 50,
+      "max_length": 20000
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "details",
+    "name": "의뢰인 준비사항",
+    "type": "html",
+    "required": true,
+    "constraints": {
+      "min_length": 50,
+      "max_length": 20000
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "details",
+    "name": "진행 방식",
+    "type": "select",
+    "required": true,
+    "constraints": {
+      "allowed_values": [
+        "온라인",
+        "오프라인"
+      ]
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "details",
+    "name": "협의 가능",
+    "type": "select",
+    "required": null,
+    "condition": "상세 주소의 조건에 사용. 정확한 선택 값 확인 필요."
+  },
+  {
+    "platform": "kmong",
+    "screen": "details",
+    "name": "지역",
+    "type": "select",
+    "required": null
+  },
+  {
+    "platform": "kmong",
+    "screen": "details",
+    "name": "상세 지역",
+    "type": "select",
+    "required": null,
+    "condition": "상위 지역에 종속."
+  },
+  {
+    "platform": "kmong",
+    "screen": "details",
+    "name": "상세 주소",
+    "type": "string",
+    "required": null
+  },
+  {
+    "platform": "kmong",
+    "screen": "details",
+    "name": "온라인 미팅 장소",
+    "type": "string",
+    "required": null
+  },
+  {
+    "platform": "kmong",
+    "screen": "pricing",
+    "name": "패키지 설정",
+    "type": "boolean",
+    "required": null,
+    "constraints": {
+      "observed_options": [
+        {
+          "label": "켜짐",
+          "value": "PACKAGE"
+        },
+        {
+          "label": "꺼짐",
+          "value": "SINGLE"
+        }
+      ]
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "pricing",
+    "name": "패키지 제목",
+    "type": "string",
+    "required": true,
+    "constraints": {
+      "min_length": 1,
+      "max_length": 20
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "pricing",
+    "name": "패키지 설명",
+    "type": "string",
+    "required": true,
+    "constraints": {
+      "min_length": 1,
+      "max_length": 60
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "pricing",
+    "name": "금액(VAT 포함)",
+    "type": "number",
+    "required": true,
+    "constraints": {
+      "min": 5000,
+      "max": 99900000,
+      "unit": "KRW",
+      "step": 1000
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "pricing",
+    "name": "작업 기간",
+    "type": "select",
+    "required": true,
+    "constraints": {
+      "min": 1,
+      "max": 90,
+      "unit": "day"
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "pricing",
+    "name": "수정 횟수",
+    "type": "select",
+    "required": true,
+    "constraints": {
+      "min": 0,
+      "max": 15,
+      "unit": "count"
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "pricing",
+    "name": "1회당 레슨시간",
+    "type": "select",
+    "required": true,
+    "constraints": {
+      "min": 30,
+      "max": 540,
+      "unit": "minute",
+      "step": 15
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "pricing",
+    "name": "레슨 횟수",
+    "type": "select",
+    "required": true,
+    "constraints": {
+      "min": 1,
+      "max": 50,
+      "unit": "count"
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "pricing",
+    "name": "준비물 제공 포함",
+    "type": "compound",
+    "required": false,
+    "constraints": {
+      "quantity": {
+        "min": 1,
+        "max": 30,
+        "unit": "set"
+      }
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "pricing",
+    "name": "강의실 제공 포함",
+    "type": "compound",
+    "required": false,
+    "constraints": {
+      "quantity": {
+        "min": 1,
+        "max": 30,
+        "unit": "hour"
+      }
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "pricing",
+    "name": "빠른 작업",
+    "type": "compound",
+    "required": false,
+    "constraints": {
+      "min": 1,
+      "max": 90,
+      "unit": "day"
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "pricing",
+    "name": "추가 수정",
+    "type": "compound",
+    "required": false,
+    "constraints": {
+      "min": 0,
+      "max": 15,
+      "unit": "count"
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "pricing",
+    "name": "레슨 시간 추가",
+    "type": "compound",
+    "required": false,
+    "constraints": {
+      "min": 30,
+      "max": 540,
+      "unit": "minute",
+      "step": 15
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "pricing",
+    "name": "레슨 횟수 추가",
+    "type": "compound",
+    "required": false,
+    "constraints": {
+      "min": 1,
+      "max": 50,
+      "unit": "count"
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "pricing",
+    "name": "준비물 제공 비용 추가",
+    "type": "compound",
+    "required": false,
+    "constraints": {
+      "min": 1,
+      "max": 30,
+      "unit": "set"
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "pricing",
+    "name": "강의실 제공 추가",
+    "type": "compound",
+    "required": false,
+    "constraints": {
+      "min": 1,
+      "max": 30,
+      "unit": "hour"
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "pricing",
+    "name": "맞춤 옵션",
+    "type": "compound",
+    "required": false,
+    "condition": "활성화 후 하위 입력 미확인."
+  },
+  {
+    "platform": "kmong",
+    "screen": "pricing",
+    "name": "수정 및 재진행 안내",
+    "type": "string",
+    "required": null,
+    "constraints": {
+      "min_length": 20,
+      "max_length": 20000
+    },
+    "condition": "메타 필수 표시와 화면 조건부 표시가 다름; 숨김 조건은 규칙 참조."
+  },
+  {
+    "platform": "kmong",
+    "screen": "sales_info",
+    "name": "검색 키워드",
+    "type": "string_array",
+    "required": false,
+    "constraints": {
+      "min_items": 0,
+      "max_items": 5,
+      "item": {
+        "max_length": 20
+      }
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "sales_info",
+    "name": "FAQ 질문",
+    "type": "string",
+    "required": false,
+    "constraints": {
+      "max_length": 255
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "sales_info",
+    "name": "FAQ 답변",
+    "type": "string",
+    "required": false,
+    "constraints": {
+      "max_length": 255
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "sales_info",
+    "name": "요청할 질문",
+    "type": "string",
+    "required": null,
+    "constraints": {
+      "max_length": 255
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "sales_info",
+    "name": "요청사항 필수 설정",
+    "type": "boolean",
+    "required": false,
+    "meaning": "의뢰인이 이 질문에 답해야 하는지(판매자 입력 필수 여부와 별개)"
+  },
+  {
+    "platform": "kmong",
+    "screen": "sales_info",
+    "name": "답변유형",
+    "type": "select",
+    "required": null,
+    "constraints": {
+      "observed_values": [
+        "서술형"
+      ]
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "sales_info",
+    "name": "요청사항 선택지",
+    "type": "array",
+    "required": null,
+    "condition": "어떤 답변유형에서 필요한지 미확인."
+  },
+  {
+    "platform": "kmong",
+    "screen": "additional_info",
+    "name": "대상자",
+    "type": "string_array",
+    "required": false,
+    "constraints": {
+      "max_items": 4,
+      "min_items_when_used": 1,
+      "item": {
+        "min_length": 1,
+        "max_length": 50
+      }
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "additional_info",
+    "name": "서비스 내용",
+    "type": "string_array",
+    "required": false,
+    "constraints": {
+      "max_items": 4,
+      "min_items_when_used": 1,
+      "item": {
+        "min_length": 1,
+        "max_length": 50
+      }
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "additional_info",
+    "name": "준비물",
+    "type": "string_array",
+    "required": false,
+    "constraints": {
+      "max_items": 4,
+      "min_items_when_used": 1,
+      "item": {
+        "min_length": 1,
+        "max_length": 50
+      }
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "additional_info",
+    "name": "커리큘럼 설명",
+    "type": "string",
+    "required": false,
+    "constraints": {
+      "min_length": 20,
+      "max_length": 500
+    }
+  },
+  {
+    "platform": "kmong",
+    "screen": "additional_info",
+    "name": "커리큘럼 URL",
+    "type": "string",
+    "required": null
+  },
+  {
+    "platform": "kmong",
+    "screen": "additional_info",
+    "name": "가능 요일",
+    "type": "select",
+    "required": false
+  },
+  {
+    "platform": "kmong",
+    "screen": "additional_info",
+    "name": "가능 시작 시간",
+    "type": "time",
+    "required": false
+  },
+  {
+    "platform": "kmong",
+    "screen": "additional_info",
+    "name": "가능 종료 시간",
+    "type": "time",
+    "required": false,
+    "condition": "시작·종료 조합 제약 미확인."
+  },
+  {
+    "platform": "taling",
+    "screen": "create_menu",
+    "name": "운영 방식",
+    "type": "select",
+    "required": true,
+    "constraints": {
+      "allowed_values": [
+        "멤버십",
+        "오프라인",
+        "VOD",
+        "전자책"
+      ]
+    }
+  },
+  {
+    "platform": "taling",
+    "screen": "create_modal",
+    "name": "클래스명",
+    "type": "string",
+    "required": true,
+    "constraints": {
+      "min_length": 10,
+      "max_length": 30,
+      "character_guidance": [
+        "한글",
+        "알파벳",
+        "숫자",
+        "쉼표",
+        "마침표",
+        "대시",
+        "공백"
+      ]
+    },
+    "condition": "10~30자는 화면 안내; DOM maxlength=30, required/minlength/pattern 없음. 괄호 제거 관측."
+  },
+  {
+    "platform": "taling",
+    "screen": "basic",
+    "name": "상위 카테고리",
+    "type": "select",
+    "required": true,
+    "constraints": {
+      "observed_values": [
+        "취미·문화"
+      ]
+    }
+  },
+  {
+    "platform": "taling",
+    "screen": "basic",
+    "name": "하위 카테고리",
+    "type": "select",
+    "required": true,
+    "constraints": {
+      "observed_values": [
+        "보컬·작곡작사·악기"
+      ]
+    }
+  },
+  {
+    "platform": "taling",
+    "screen": "basic",
+    "name": "클래스명",
+    "type": "string",
+    "required": true,
+    "constraints": {
+      "min_length": 10,
+      "max_length": 30
+    },
+    "condition": "생성 창과 같은 클래스 제목; 문자 조건은 생성 창 참조."
+  },
+  {
+    "platform": "taling",
+    "screen": "basic",
+    "name": "클래스 썸네일",
+    "type": "file_array",
+    "required": true,
+    "constraints": {
+      "min_items": 1,
+      "max_items": 10,
+      "extensions": [
+        "jpg",
+        "jpeg",
+        "png"
+      ],
+      "file_size": {
+        "max": 10,
+        "unit": "MB"
+      },
+      "resolution_guidance": {
+        "width": 1280,
+        "height": 720,
+        "unit": "px",
+        "recommended": true
+      }
+    },
+    "condition": "금지 이미지 안내가 별도로 있음."
+  },
+  {
+    "platform": "taling",
+    "screen": "basic",
+    "name": "클래스 대상",
+    "type": "string",
+    "required": true,
+    "constraints": {
+      "min_length": 50,
+      "max_length": 500
+    }
+  },
+  {
+    "platform": "taling",
+    "screen": "introduction",
+    "name": "클래스 요약",
+    "type": "string",
+    "required": false,
+    "constraints": {
+      "max_length": 200
+    }
+  },
+  {
+    "platform": "taling",
+    "screen": "introduction",
+    "name": "상세 소개",
+    "type": "html",
+    "required": true,
+    "condition": "글·이미지 배치."
+  },
+  {
+    "platform": "taling",
+    "screen": "curriculum",
+    "name": "회차",
+    "type": "integer",
+    "required": true,
+    "constraints": {
+      "unit": "count"
+    }
+  },
+  {
+    "platform": "taling",
+    "screen": "curriculum",
+    "name": "회차별 설명",
+    "type": "string",
+    "required": true,
+    "constraints": {
+      "min_length": 50,
+      "max_length": 500
+    }
+  },
+  {
+    "platform": "taling",
+    "screen": "curriculum",
+    "name": "회차별 파일/썸네일",
+    "type": "file",
+    "required": null,
+    "constraints": {
+      "file_size": {
+        "max": 10,
+        "unit": "MB"
+      }
+    },
+    "condition": "파일 형식과 필수 조건 미확인."
+  },
+  {
+    "platform": "taling",
+    "screen": "pricing",
+    "name": "참여인원",
+    "type": "select",
+    "required": true,
+    "constraints": {
+      "allowed_values": [
+        "1:1",
+        "그룹"
+      ],
+      "observed_options": [
+        {
+          "label": "1:1",
+          "value": 2
+        }
+      ]
+    },
+    "condition": "그룹 하위 폼 미확인."
+  },
+  {
+    "platform": "taling",
+    "screen": "pricing",
+    "name": "1회당 클래스 시간",
+    "type": "number",
+    "required": true,
+    "constraints": {
+      "unit": "hour"
+    }
+  },
+  {
+    "platform": "taling",
+    "screen": "pricing",
+    "name": "시간당 가격",
+    "type": "number",
+    "required": true,
+    "constraints": {
+      "min": 5000,
+      "unit": "KRW/hour"
+    }
+  },
+  {
+    "platform": "taling",
+    "screen": "settings",
+    "name": "승인 메시지",
+    "type": "string",
+    "required": false,
+    "constraints": {
+      "max_length": 500
+    }
+  },
+  {
+    "platform": "taling",
+    "screen": "settings",
+    "name": "태그",
+    "type": "string_array",
+    "required": false,
+    "constraints": {
+      "max_items": 10
+    }
+  },
+  {
+    "platform": "taling",
+    "screen": "notice",
+    "name": "공지사항",
+    "type": "string",
+    "required": false,
+    "constraints": {
+      "max_length": 1000
+    }
+  },
+  {
+    "platform": "taling",
+    "screen": "tutor_profile",
+    "name": "튜터 사진",
+    "type": "file",
+    "required": null
+  },
+  {
+    "platform": "taling",
+    "screen": "tutor_profile",
+    "name": "전화 인증",
+    "type": "authentication",
+    "required": null,
+    "condition": "일반 레슨 입력과 별개인 계정 인증."
+  },
+  {
+    "platform": "taling",
+    "screen": "tutor_profile",
+    "name": "튜터 소개",
+    "type": "string",
+    "required": null,
+    "constraints": {
+      "min_length": 50,
+      "max_length": 500
+    }
+  },
+  {
+    "platform": "taling",
+    "screen": "career_modal",
+    "name": "증빙 파일",
+    "type": "file",
+    "required": true,
+    "condition": "이력 심사 5~7일 안내; 파일 규격 미확인."
+  },
+  {
+    "platform": "taling",
+    "screen": "place_modal",
+    "name": "우편번호",
+    "type": "address_search",
+    "required": null,
+    "condition": "주소 검색에서 선택."
+  },
+  {
+    "platform": "taling",
+    "screen": "place_modal",
+    "name": "주소",
+    "type": "string",
+    "required": null,
+    "condition": "주소 검색에서 선택."
+  },
+  {
+    "platform": "taling",
+    "screen": "place_modal",
+    "name": "건물명",
+    "type": "string",
+    "required": null
+  },
+  {
+    "platform": "taling",
+    "screen": "place_modal",
+    "name": "상세주소",
+    "type": "string",
+    "required": null
+  },
+  {
+    "platform": "soomgo",
+    "screen": "intro_modal",
+    "name": "활동명",
+    "type": "string",
+    "required": null,
+    "constraints": {
+      "max_length": 30
+    }
+  },
+  {
+    "platform": "soomgo",
+    "screen": "intro_modal",
+    "name": "한 줄 소개",
+    "type": "string",
+    "required": null,
+    "constraints": {
+      "max_length": 80
+    }
+  },
+  {
+    "platform": "soomgo",
+    "screen": "intro_modal",
+    "name": "연락 시작 시간",
+    "type": "select",
+    "required": null,
+    "constraints": {
+      "unit": "hour",
+      "step": 1
+    },
+    "meaning": "고객 연락 가능 시간; 수업 일정이나 레슨 가능 시간과 동일성 미확인",
+    "condition": "24개 시간 선택지, 정확한 값 목록 미확인."
+  },
+  {
+    "platform": "soomgo",
+    "screen": "intro_modal",
+    "name": "연락 종료 시간",
+    "type": "select",
+    "required": null,
+    "constraints": {
+      "unit": "hour",
+      "step": 1
+    },
+    "meaning": "고객 연락 가능 시간; 수업 일정이나 레슨 가능 시간과 동일성 미확인",
+    "condition": "24개 시간 선택지, 정확한 값 목록 미확인."
+  },
+  {
+    "platform": "soomgo",
+    "screen": "intro_modal",
+    "name": "직원 수",
+    "type": "select",
+    "required": null,
+    "meaning": "사업자/고수 직원 수(본인 포함), 클래스 참여 인원과 다름"
+  },
+  {
+    "platform": "soomgo",
+    "screen": "intro_modal",
+    "name": "홈페이지 링크",
+    "type": "url",
+    "required": null
+  },
+  {
+    "platform": "soomgo",
+    "screen": "intro_modal",
+    "name": "Facebook 링크",
+    "type": "url",
+    "required": null
+  },
+  {
+    "platform": "soomgo",
+    "screen": "intro_modal",
+    "name": "X 링크",
+    "type": "url",
+    "required": null
+  },
+  {
+    "platform": "soomgo",
+    "screen": "intro_modal",
+    "name": "Instagram 링크",
+    "type": "url",
+    "required": null
+  },
+  {
+    "platform": "soomgo",
+    "screen": "intro_modal",
+    "name": "블로그 링크",
+    "type": "url",
+    "required": null
+  },
+  {
+    "platform": "soomgo",
+    "screen": "intro_modal",
+    "name": "카카오스토리 링크",
+    "type": "url",
+    "required": null
+  },
+  {
+    "platform": "soomgo",
+    "screen": "description_modal",
+    "name": "서비스 상세 설명",
+    "type": "string",
+    "required": null,
+    "constraints": {
+      "min_length": 30,
+      "recommended_min_length": 200
+    }
+  },
+  {
+    "platform": "soomgo",
+    "screen": "services_modal",
+    "name": "서비스 검색",
+    "type": "string",
+    "required": null
+  },
+  {
+    "platform": "soomgo",
+    "screen": "services_modal",
+    "name": "제공 서비스 선택",
+    "type": "multi_select",
+    "required": null,
+    "constraints": {
+      "displayed_limit": 20
+    }
+  },
+  {
+    "platform": "soomgo",
+    "screen": "career",
+    "name": "총 경력 기간",
+    "type": "select",
+    "required": null
+  },
+  {
+    "platform": "soomgo",
+    "screen": "career",
+    "name": "경력사항",
+    "type": "list",
+    "required": null,
+    "constraints": {
+      "displayed_limit": 10
+    }
+  },
+  {
+    "platform": "soomgo",
+    "screen": "location",
+    "name": "활동 지역",
+    "type": "address",
+    "required": null
+  },
+  {
+    "platform": "soomgo",
+    "screen": "location",
+    "name": "활동 가능 범위",
+    "type": "unknown",
+    "required": null,
+    "constraints": {
+      "unit": "km"
+    }
+  },
+  {
+    "platform": "prompie",
+    "screen": "title",
+    "name": "제목",
+    "type": "string",
+    "required": null,
+    "constraints": {
+      "max_length": 30
+    }
+  },
+  {
+    "platform": "prompie",
+    "screen": "basic_subpages",
+    "name": "활동명",
+    "type": "string",
+    "required": null
+  },
+  {
+    "platform": "prompie",
+    "screen": "basic_subpages",
+    "name": "주소",
+    "type": "address",
+    "required": null,
+    "condition": "읍면동까지 공개 안내."
+  },
+  {
+    "platform": "prompie",
+    "screen": "basic_subpages",
+    "name": "제안 가격 공개",
+    "type": "select",
+    "required": null
+  },
+  {
+    "platform": "prompie",
+    "screen": "basic_subpages",
+    "name": "연령대 공개",
+    "type": "select",
+    "required": null
+  },
+  {
+    "platform": "prompie",
+    "screen": "basic_subpages",
+    "name": "프로필 사진",
+    "type": "file",
+    "required": null
+  },
+  {
+    "platform": "prompie",
+    "screen": "location",
+    "name": "진행 방식",
+    "type": "multi_select",
+    "required": null,
+    "constraints": {
+      "allowed_values": [
+        "의뢰인 위치 이동",
+        "전문가 위치 방문",
+        "온라인 화상"
+      ]
+    }
+  },
+  {
+    "platform": "prompie",
+    "screen": "location",
+    "name": "이동 거리",
+    "type": "select",
+    "required": null,
+    "constraints": {
+      "allowed_values": [
+        "5km",
+        "10km",
+        "25km",
+        "전국"
+      ]
+    }
+  },
+  {
+    "platform": "prompie",
+    "screen": "location",
+    "name": "지역",
+    "type": "address",
+    "required": null
+  },
+  {
+    "platform": "prompie",
+    "screen": "introduction",
+    "name": "소개",
+    "type": "string",
+    "required": true,
+    "constraints": {
+      "min_length": 50,
+      "max_length": 10000
+    },
+    "condition": "HTML required; 길이 속성 없이 50~10,000자 화면 안내."
+  },
+  {
+    "platform": "prompie",
+    "screen": "career",
+    "name": "학력",
+    "type": "list",
+    "required": null
+  },
+  {
+    "platform": "prompie",
+    "screen": "career",
+    "name": "교육 이수",
+    "type": "list",
+    "required": null
+  },
+  {
+    "platform": "prompie",
+    "screen": "career",
+    "name": "경력/레슨지도 내용",
+    "type": "string",
+    "required": true
+  },
+  {
+    "platform": "prompie",
+    "screen": "career",
+    "name": "시작 연월",
+    "type": "select",
+    "required": null
+  },
+  {
+    "platform": "prompie",
+    "screen": "career",
+    "name": "종료 연월",
+    "type": "select",
+    "required": null
+  },
+  {
+    "platform": "prompie",
+    "screen": "career",
+    "name": "종료일 없음",
+    "type": "boolean",
+    "required": null
+  },
+  {
+    "platform": "prompie",
+    "screen": "career",
+    "name": "상세설명",
+    "type": "string",
+    "required": null,
+    "constraints": {
+      "max_length": 200
+    }
+  },
+  {
+    "platform": "prompie",
+    "screen": "pricing",
+    "name": "커리큘럼 타이틀",
+    "type": "string",
+    "required": null,
+    "constraints": {
+      "max_length": 10
+    }
+  },
+  {
+    "platform": "prompie",
+    "screen": "pricing",
+    "name": "1회당 수업시간",
+    "type": "select",
+    "required": null,
+    "constraints": {
+      "allowed_values": [
+        15,
+        30,
+        45,
+        60,
+        90,
+        120,
+        150,
+        180,
+        240,
+        300
+      ],
+      "unit": "minute"
+    }
+  },
+  {
+    "platform": "prompie",
+    "screen": "pricing",
+    "name": "1회당 레슨비용",
+    "type": "string",
+    "required": null,
+    "constraints": {
+      "max_length": 10,
+      "unit": "KRW"
+    },
+    "condition": "입력 금액의 쉼표 자동 표시; 숫자 자릿수와 표시 문자열 길이 구별 필요."
+  },
+  {
+    "platform": "prompie",
+    "screen": "pricing",
+    "name": "참고 사항",
+    "type": "string",
+    "required": null,
+    "constraints": {
+      "max_length": 500
+    }
+  },
+  {
+    "platform": "prompie",
+    "screen": "services",
+    "name": "상위 카테고리",
+    "type": "select",
+    "required": null,
+    "constraints": {
+      "allowed_values": [
+        "외국어",
+        "스포츠",
+        "댄스",
+        "음악",
+        "예술",
+        "요리",
+        "실무교육",
+        "교과목"
+      ]
+    }
+  },
+  {
+    "platform": "prompie",
+    "screen": "services",
+    "name": "하위 레슨",
+    "type": "multi_select",
+    "required": null,
+    "constraints": {
+      "observed_values": [
+        "보컬 레슨",
+        "랩 레슨"
+      ]
+    },
+    "condition": "전체 선택값·코드 및 선택 가능 개수 미확인."
+  },
+  {
+    "platform": "prompie",
+    "screen": "lesson_intro",
+    "name": "레슨 소개",
+    "type": "string",
+    "required": true,
+    "constraints": {
+      "min_length": 50,
+      "max_length": 10000
+    },
+    "condition": "HTML required 보고, 길이는 화면 안내."
+  },
+  {
+    "platform": "prompie",
+    "screen": "curriculum_editor",
+    "name": "커리큘럼 제목",
+    "type": "string",
+    "required": null
+  },
+  {
+    "platform": "prompie",
+    "screen": "curriculum_editor",
+    "name": "목적",
+    "type": "string",
+    "required": null
+  },
+  {
+    "platform": "prompie",
+    "screen": "curriculum_editor",
+    "name": "수준",
+    "type": "string",
+    "required": null
+  },
+  {
+    "platform": "prompie",
+    "screen": "curriculum_editor",
+    "name": "장소",
+    "type": "string",
+    "required": null
+  },
+  {
+    "platform": "prompie",
+    "screen": "curriculum_editor",
+    "name": "기간/횟수",
+    "type": "string",
+    "required": null
+  },
+  {
+    "platform": "prompie",
+    "screen": "curriculum_editor",
+    "name": "인원",
+    "type": "select",
+    "required": null,
+    "constraints": {
+      "allowed_values": [
+        "개인",
+        "소그룹 2~4명",
+        "대그룹 5명 이상"
+      ]
+    }
+  },
+  {
+    "platform": "prompie",
+    "screen": "curriculum_editor",
+    "name": "1회 시간",
+    "type": "select",
+    "required": null,
+    "constraints": {
+      "allowed_values": [
+        15,
+        30,
+        45,
+        60,
+        90,
+        120,
+        150,
+        180,
+        240,
+        300
+      ],
+      "unit": "minute"
+    }
+  },
+  {
+    "platform": "prompie",
+    "screen": "curriculum_editor",
+    "name": "1회 비용",
+    "type": "number",
+    "required": null,
+    "constraints": {
+      "unit": "KRW"
+    }
+  },
+  {
+    "platform": "prompie",
+    "screen": "curriculum_editor",
+    "name": "레슨 설명",
+    "type": "rich_text",
+    "required": null
+  },
+  {
+    "platform": "prompie",
+    "screen": "curriculum_editor",
+    "name": "단계별 제목",
+    "type": "string",
+    "required": null
+  },
+  {
+    "platform": "prompie",
+    "screen": "curriculum_editor",
+    "name": "단계별 설명",
+    "type": "rich_text",
+    "required": null
+  },
+  {
+    "platform": "prompie",
+    "screen": "faq",
+    "name": "문항별 답변",
+    "type": "string",
+    "required": null,
+    "constraints": {
+      "min_length": 15,
+      "max_length": 1000
+    },
+    "repeated": true,
+    "condition": "플랫폼이 정한 문항에 대한 답변."
+  },
+  {
+    "platform": "prompie",
+    "screen": "portfolio",
+    "name": "영상 링크",
+    "type": "url",
+    "required": null
+  },
+  {
+    "platform": "prompie",
+    "screen": "links_reviews",
+    "name": "외부 링크",
+    "type": "url",
+    "required": null
+  },
+  {
+    "platform": "mule",
+    "screen": "write",
+    "name": "구분",
+    "type": "select",
+    "required": true,
+    "constraints": {
+      "allowed_values": [
+        "기타레슨",
+        "베이스레슨",
+        "드럼레슨",
+        "이론/작편곡",
+        "보컬레슨",
+        "음향/믹싱/미디",
+        "건반/피아노",
+        "교환레슨",
+        "그외"
+      ],
+      "default": ""
+    },
+    "condition": "화면 필수 별표, DOM required 없음."
+  },
+  {
+    "platform": "mule",
+    "screen": "write",
+    "name": "지역",
+    "type": "select",
+    "required": false,
+    "constraints": {
+      "allowed_values": [
+        "무관",
+        "서울",
+        "광주",
+        "대구",
+        "대전",
+        "부산",
+        "울산",
+        "인천",
+        "경기",
+        "강원",
+        "경남",
+        "경북",
+        "전남",
+        "전북",
+        "충남",
+        "충북",
+        "제주"
+      ],
+      "default": "무관"
+    }
+  },
+  {
+    "platform": "mule",
+    "screen": "write",
+    "name": "주소",
+    "type": "address_search",
+    "required": false,
+    "condition": "등록 시 지도 표시 안내."
+  },
+  {
+    "platform": "mule",
+    "screen": "write",
+    "name": "홈페이지",
+    "type": "url",
+    "required": false,
+    "condition": "프로토콜 포함 전체 URL."
+  },
+  {
+    "platform": "mule",
+    "screen": "write",
+    "name": "전화번호",
+    "type": "string",
+    "required": false,
+    "constraints": {
+      "min_length": 9,
+      "max_length": 11
+    },
+    "condition": "JS에서 0504 안심번호 불가 보고."
+  },
+  {
+    "platform": "mule",
+    "screen": "write",
+    "name": "팩스",
+    "type": "string",
+    "required": false,
+    "condition": "전화번호 규칙이 팩스에도 적용되는지는 미확인."
+  },
+  {
+    "platform": "mule",
+    "screen": "write",
+    "name": "수강료",
+    "type": "number",
+    "required": null,
+    "constraints": {
+      "min": 0,
+      "step": 1000,
+      "unit": "KRW"
+    },
+    "condition": "숫자 입력 DOM 규격, 쉼표 없이 입력 안내."
+  },
+  {
+    "platform": "mule",
+    "screen": "write",
+    "name": "메인사진",
+    "type": "file",
+    "required": false,
+    "constraints": {
+      "max_items": 1
+    },
+    "condition": "프리미엄/메인 노출용, 없으면 본문 첫 이미지 사용 안내."
+  },
+  {
+    "platform": "mule",
+    "screen": "write",
+    "name": "사운드클라우드",
+    "type": "url",
+    "required": false,
+    "condition": "전체 URL."
+  },
+  {
+    "platform": "mule",
+    "screen": "write",
+    "name": "제목",
+    "type": "string",
+    "required": true,
+    "condition": "화면 필수 별표, DOM required/maxlength 없음."
+  },
+  {
+    "platform": "mule",
+    "screen": "write",
+    "name": "본문",
+    "type": "html",
+    "required": null,
+    "condition": "외부 이미지 URL 금지 JS 보고."
+  },
+  {
+    "platform": "mule",
+    "screen": "write",
+    "name": "약관 동의",
+    "type": "boolean",
+    "required": true,
+    "constraints": {
+      "allowed_values": [
+        true
+      ]
+    },
+    "condition": "화면 필수 표시; 실제 미동의 결과 미확인."
+  },
+  {
+    "platform": "mule",
+    "screen": "address_search",
+    "name": "도로명주소·건물명",
+    "type": "string",
+    "required": null
+  },
+  {
+    "platform": "hiphopplaya",
+    "screen": "write",
+    "name": "카테고리",
+    "type": "select",
+    "required": true,
+    "constraints": {
+      "allowed_values": [
+        "음악홍보",
+        "구인",
+        "홍보"
+      ]
+    },
+    "condition": "HTML required 및 JS 검사, 초기 미선택."
+  },
+  {
+    "platform": "hiphopplaya",
+    "screen": "write",
+    "name": "제목",
+    "type": "string",
+    "required": true,
+    "condition": "HTML required, maxlength 미표시."
+  },
+  {
+    "platform": "hiphopplaya",
+    "screen": "write",
+    "name": "본문",
+    "type": "html",
+    "required": true,
+    "condition": "TinyMCE, JS 공란 검사."
+  },
+  {
+    "platform": "hiphopplaya",
+    "screen": "write",
+    "name": "첨부",
+    "type": "file",
+    "required": null,
+    "condition": "HTML 설정값 200개·300MB; 실제 허용 개수/용량 및 합계·개별 범위 미확인. 검증 한도로 사용하지 않음."
+  },
+  {
+    "platform": "hiphopplaya",
+    "screen": "write",
+    "name": "설문조사",
+    "type": "boolean",
+    "required": false,
+    "constraints": {
+      "default": false
+    }
+  },
+  {
+    "platform": "hiphopplaya",
+    "screen": "write",
+    "name": "경고문구",
+    "type": "boolean",
+    "required": false,
+    "constraints": {
+      "default": false
+    }
+  },
+  {
+    "platform": "hiphopplaya",
+    "screen": "write",
+    "name": "시리즈",
+    "type": "boolean",
+    "required": false,
+    "constraints": {
+      "default": false
+    }
+  },
+  {
+    "platform": "hiphopplaya",
+    "screen": "write",
+    "name": "구독자 알림방지",
+    "type": "boolean",
+    "required": false,
+    "constraints": {
+      "default": false
+    }
+  },
+  {
+    "platform": "hiphopplaya",
+    "screen": "write",
+    "name": "검색엔진 노출방지",
+    "type": "boolean",
+    "required": false,
+    "constraints": {
+      "default": false
+    }
+  },
+  {
+    "platform": "hiphopplaya",
+    "screen": "write",
+    "name": "경고문구 종류",
+    "type": "select",
+    "required": null,
+    "constraints": {
+      "allowed_values": [
+        "스포일러",
+        "혐오자료",
+        "후방 주의"
+      ]
+    }
+  },
+  {
+    "platform": "hiphopplaya",
+    "screen": "write",
+    "name": "설문 질문",
+    "type": "string",
+    "required": null
+  },
+  {
+    "platform": "hiphopplaya",
+    "screen": "write",
+    "name": "설문 기간",
+    "type": "number",
+    "required": null,
+    "constraints": {
+      "default": 15,
+      "max_length": 2,
+      "max": 30,
+      "unit": "day"
+    }
+  },
+  {
+    "platform": "hiphopplaya",
+    "screen": "write",
+    "name": "재투표 허용",
+    "type": "boolean",
+    "required": null
+  },
+  {
+    "platform": "hiphopplaya",
+    "screen": "write",
+    "name": "복수 투표",
+    "type": "boolean",
+    "required": null
+  },
+  {
+    "platform": "hiphopplaya",
+    "screen": "write",
+    "name": "시리즈 제목",
+    "type": "string",
+    "required": null
+  },
+  {
+    "platform": "hiphople",
+    "screen": "write",
+    "name": "분류",
+    "type": "select",
+    "required": true,
+    "constraints": {
+      "allowed_values": [
+        "판매",
+        "구매",
+        "레슨",
+        "믹스마스터",
+        "영상",
+        "아트워크",
+        "디자인",
+        "장소",
+        "구인구직",
+        "기타"
+      ]
+    },
+    "condition": "JS 필수 검사, 분류 없음은 초기 표시이며 유효한 등록 분류로 간주하지 않음."
+  },
+  {
+    "platform": "hiphople",
+    "screen": "write",
+    "name": "제목",
+    "type": "string",
+    "required": true,
+    "constraints": {
+      "min_length": 1,
+      "max_length": 250
+    },
+    "condition": "JS 길이 검사, DOM maxlength 없음."
+  },
+  {
+    "platform": "hiphople",
+    "screen": "write",
+    "name": "가격",
+    "type": "string",
+    "required": false,
+    "condition": "숫자·문자·쉼표 혼합 문자열; 공란 및 서버 조건 미확인."
+  },
+  {
+    "platform": "hiphople",
+    "screen": "write",
+    "name": "본문",
+    "type": "html",
+    "required": true,
+    "condition": "CKEditor, JS 공란 검사."
+  },
+  {
+    "platform": "hiphople",
+    "screen": "write",
+    "name": "사진 및 파일 첨부",
+    "type": "file_array",
+    "required": null,
+    "constraints": {
+      "file_size": {
+        "max": 10,
+        "unit": "MB"
+      },
+      "total_size": {
+        "max": 20,
+        "unit": "MB"
+      }
+    },
+    "condition": "파일 선택 즉시 업로드 설정; 실제 한도 집행 미확인."
+  },
+  {
+    "platform": "hiphople",
+    "screen": "write",
+    "name": "태그",
+    "type": "string",
+    "required": false,
+    "constraints": {
+      "separator": ","
+    }
+  },
+  {
+    "platform": "hiphople",
+    "screen": "write",
+    "name": "엮인글 허용",
+    "type": "boolean",
+    "required": false,
+    "constraints": {
+      "default": false
+    }
+  },
+  {
+    "platform": "hiphople",
+    "screen": "write",
+    "name": "알림",
+    "type": "boolean",
+    "required": false,
+    "constraints": {
+      "default": false
+    }
+  },
+  {
+    "platform": "hiphople",
+    "screen": "write",
+    "name": "공개 범위",
+    "type": "select",
+    "required": null,
+    "constraints": {
+      "allowed_values": [
+        "PUBLIC"
+      ],
+      "default": "PUBLIC"
+    }
+  }
+]
