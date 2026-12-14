@@ -1,0 +1,2752 @@
+{
+  "schema_version": 1,
+  "kind": "research",
+  "id": "R05-TALING-PLATFORM-REFERENCE-20261214",
+  "owner": "R05",
+  "checked_on": "2026-12-14",
+  "status": "기존 팀 자료 대조 · 팀 교차 검증 전",
+  "title": "탈잉 오프라인 클래스 CRUD 레퍼런스",
+  "purpose": "기존 탈잉 페이지 ID별 CRUD 전이, 입력 조건, 결과 기준·근거 및 확인 공백을 연결한다.",
+  "scope": [
+    "R05 로그인된 기존 오프라인 보컬 작성 영상·12/11 읽기 관측·4회차 저장 캡처를 사용했다. R04 12/10 신규 생성·저장·미리보기·삭제, R04 12/11 오프라인 1:1 편집·재조회와 오전 생성 창 확인은 날짜·계정·목적이 다른 사례다.",
+    "R03 초기 대조의 회차 저장 후 반영 미확인은 이후 R05 실행 기록과 R04 별도 저장 자료로 해소됐다. R05의 3-3-2 영상은 저장 전 총 1회에서 회당 시간을 4시간으로 바꾼 사례라 별도로 기록한다.",
+    "폼의 필수 표시, DOM 속성, 기존 저장값, 실제 서버 제한은 각각 근거 범위가 다르다. R04 공지 입력·미리보기·임시저장 삭제는 확인됐다. 심사 제출·공개·오픈 이후 일정 편집은 미확인이다.",
+    "서비스와 계정 식별값은 자리표시자로 기록했다. 파트너스 지원과 프로필의 장소 추가는 클래스 심사·공개 또는 일정 등록과 별도 업무로 본다."
+  ],
+  "references": [
+    {
+      "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md"
+    },
+    {
+      "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.json"
+    },
+    {
+      "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md"
+    },
+    {
+      "path": "docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.md"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/taling.json",
+      "label": "R01 탈잉 통합 검토"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/dd68d704/docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json",
+      "label": "R03 통합 초안"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L26",
+      "label": "R03 R05 영상 재판독 · 회차와 시간 구분"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L83",
+      "label": "R04 12/10 생성·저장·미리보기·삭제 구간표"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L49",
+      "label": "R04 생성·프로필·저장 요청 보고"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64",
+      "label": "R04 저장 요청 필드 대응"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L223",
+      "label": "R04 자체검증 · 다음날 목록 부재 포함"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/observations/recheck-20261211/taling-create-p2p-modal.dom.json",
+      "label": "R04 생성 팝업 DOM 발췌"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98",
+      "label": "R04 12/11 영상 구간표"
+    }
+  ],
+  "counts": {
+    "page_ids": 23,
+    "transitions": 31,
+    "field_rows": 32
+  },
+  "workflows": [
+    {
+      "operation": "C 등록",
+      "route": "생성 `TALING-P05 → TALING-P05.1 → TALING-P05.2 → TALING-P06` / 변경 저장 `TALING-P06 → TALING-P06.8` / 심사·공개 후보 `TALING-P06.9 → TALING-P08`",
+      "page_ids": [
+        "TALING-P05",
+        "TALING-P05.1",
+        "TALING-P05.2",
+        "TALING-P06",
+        "TALING-P06.8",
+        "TALING-P06.9",
+        "TALING-P08"
+      ],
+      "observed": "R04 오프라인 생성 후 임시저장과 편집·조회 확인. R05의 작성 경로로 탭 입력 근거 보완.",
+      "verification": "같은 대상이 목록에 임시 저장으로 표시되는지와 저장값을 확인한다. 심사 및 공개를 요청했으면 접수·승인·외부 접근을 각각 확인한다.",
+      "unverified": "심사 제출·승인·공개와 오프라인 외 유형.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L91"
+        },
+        {
+          "key": "t10",
+          "label": "R04 12/10 영상 · 생성 00:07–00:24 / 삭제 01:05–01:28",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_탈잉_MVP5단계_실제진행_녹화_v0.1.mp4"
+        },
+        {
+          "key": "write",
+          "label": "R04 생성·프로필·저장 요청 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L49"
+        },
+        {
+          "key": "r1",
+          "label": "R01 탈잉 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/taling.json"
+        }
+      ]
+    },
+    {
+      "operation": "R 조회",
+      "route": "튜터 조회 `TALING-P05 → TALING-P06 → TALING-P07` / 공개 조회 후보 `TALING-P08`",
+      "page_ids": [
+        "TALING-P05",
+        "TALING-P06",
+        "TALING-P07",
+        "TALING-P08"
+      ],
+      "observed": "두 계정의 내 클래스·기존 편집. R04의 수강생 미리보기와 저장값 재조회.",
+      "verification": "목록의 대상·운영 방식·상태를 확인한 뒤 같은 클래스의 저장값과 미리보기 결과를 비교한다.",
+      "unverified": "공개 상세, 다양한 운영 상태·필터별 목록 본문 및 비로그인 접근.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L89"
+        },
+        {
+          "key": "nl",
+          "label": "R05 NW-TL-01 목록 GET",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L35"
+        },
+        {
+          "key": "nv",
+          "label": "R05 NW-TL-02 편집 GET과 조회 필드",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L68"
+        },
+        {
+          "key": "t11pre",
+          "label": "R04 12/11 영상 · 미리보기 01:56–02:13 / 목록·재조회 02:19–02:31",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/recordings/2026-12-11_R04_탈잉_튜터정보_클래스입력_녹화_v0.1.mp4"
+        }
+      ]
+    },
+    {
+      "operation": "U 수정",
+      "route": "기존 클래스 `TALING-P05 → TALING-P06 → TALING-P06.8 → TALING-P06` / 회차 반영 `TALING-P06.3 → TALING-P06.4`",
+      "page_ids": [
+        "TALING-P05",
+        "TALING-P06",
+        "TALING-P06.8",
+        "TALING-P06.3",
+        "TALING-P06.4"
+      ],
+      "observed": "R05 4회차 저장 후 4회·200,000원 확인. R04 다른 사례에서도 4회 반영, 편집 재조회에서 값 일치.",
+      "verification": "같은 클래스를 다시 열어 변경값을 대조한다. 회차는 총 횟수와 시간당 가격·회당 시간·총액을 함께 비교한다.",
+      "unverified": "운영 중 수정·심사 이후 제약·실패 복구 및 R05 저장 응답 원문.",
+      "evidence": [
+        {
+          "key": "r05save",
+          "label": "R05 4회차 저장·반영 기록",
+          "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L228"
+        },
+        {
+          "key": "pcap",
+          "label": "R05 저장 후 4회·200,000원 화면",
+          "url": "r05-page-transition-evidence-20261214/taling-price-4.png"
+        },
+        {
+          "key": "p04",
+          "label": "R04 4회차 저장·수강료 재조회",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L86"
+        },
+        {
+          "key": "t11",
+          "label": "R04 12/11 영상 · 회차·수강료 01:06–01:22 / 저장 뒤 반영 01:40–01:56",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/recordings/2026-12-11_R04_탈잉_튜터정보_클래스입력_녹화_v0.1.mp4"
+        },
+        {
+          "key": "t11pre",
+          "label": "R04 12/11 영상 · 미리보기 01:56–02:13 / 목록·재조회 02:19–02:31",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/recordings/2026-12-11_R04_탈잉_튜터정보_클래스입력_녹화_v0.1.mp4"
+        }
+      ]
+    },
+    {
+      "operation": "D 삭제",
+      "route": "임시저장 삭제 `TALING-P05 → TALING-P06 → TALING-P06.10 → TALING-P05`",
+      "page_ids": [
+        "TALING-P05",
+        "TALING-P06",
+        "TALING-P06.10"
+      ],
+      "observed": "R04 본인 임시저장 클래스 삭제 확인, 요청 200 보고, 목록 0건과 다음날 재조회 부재.",
+      "verification": "삭제 전 확인한 같은 대상이 삭제 직후 및 재조회 목록에 없는지 대조한다.",
+      "unverified": "삭제 취소·운영 중 대상, 동일 상세 URL 재접근과 서버 보관 여부.",
+      "evidence": [
+        {
+          "key": "qa",
+          "label": "R04 자체검증 · 다음날 목록 부재 포함",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L223"
+        },
+        {
+          "key": "t10",
+          "label": "R04 12/10 영상 · 생성 00:07–00:24 / 삭제 01:05–01:28",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_탈잉_MVP5단계_실제진행_녹화_v0.1.mp4"
+        },
+        {
+          "key": "decap",
+          "label": "R04 삭제 확인 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/taling-mvp-20261210/09_delete_confirm.png"
+        },
+        {
+          "key": "listcap",
+          "label": "R04 삭제 후 목록 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/taling-mvp-20261210/10_restore_verified_list.png"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "page_id": "TALING-P01",
+      "status": "관측",
+      "url_and_access": "https://taling.me/ · 로그인 상태의 기존 튜터",
+      "action": "홈에서 튜터 스튜디오 진입 동작을 선택한다.",
+      "observed_transition": "TALING-P03 스튜디오의 내 클래스 화면이 열린 사례를 관측했다.",
+      "result_verification": "도착 주소, 스튜디오 메뉴와 내 클래스 화면을 확인한다.",
+      "missing_information": "비로그인 홈에서의 로그인 분기, 신규 계정의 최초 진입",
+      "reason": "R05 영상은 이미 로그인한 튜터의 진입 경로다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L83"
+        }
+      ],
+      "fields": [],
+      "page": "대표 홈",
+      "type": "페이지",
+      "operations": "P",
+      "connected_page_ids": [
+        "TALING-P03"
+      ]
+    },
+    {
+      "page_id": "TALING-P02",
+      "status": "미확인",
+      "url_and_access": "로그인·콜백 화면 URL 및 이용 조건 미확인",
+      "action": "비로그인이나 세션 만료 때 표시되는 로그인 진입 후보를 확인 대상으로 둔다.",
+      "observed_transition": "로그인 성공 후 원래 내 클래스·편집으로 복귀하는 경로 미확인.",
+      "result_verification": "로그인 뒤 동일 비공개 대상과 화면으로 돌아가는지 확인하는 기준을 둔다.",
+      "missing_information": "로그인 수단·전체 입력란·실패·복귀 URL",
+      "reason": "팀 자료의 스튜디오 사례는 기존 로그인 상태에서 시작했다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L84"
+        },
+        {
+          "key": "t10",
+          "label": "R04 12/10 영상 · 생성 00:07–00:24 / 삭제 01:05–01:28",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_탈잉_MVP5단계_실제진행_녹화_v0.1.mp4"
+        },
+        {
+          "key": "nv",
+          "label": "R05 NW-TL-02 편집 GET과 조회 필드",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L68"
+        }
+      ],
+      "fields": [],
+      "page": "로그인 화면 후보",
+      "type": "페이지 후보",
+      "operations": "P",
+      "connected_page_ids": [
+        "TALING-P03"
+      ]
+    },
+    {
+      "page_id": "TALING-P03",
+      "status": "관측",
+      "url_and_access": "https://studio.taling.me/talent · 기존 튜터 로그인",
+      "action": "좌측 클래스 관리 또는 프로필·계정 관리를 선택한다.",
+      "observed_transition": "TALING-P05 내 클래스와 같은 URL을 사용한다. 프로필·계정 관리는 TALING-P04로 이동.",
+      "result_verification": "내 클래스 목록과 프로필 화면의 주소·제목을 각각 확인한다.",
+      "missing_information": "튜터 아닌 계정의 진입 조건과 권한 안내",
+      "reason": "기존 튜터의 메뉴 전환만 촬영했고 권한 차단 사례가 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L85"
+        },
+        {
+          "key": "nl",
+          "label": "R05 NW-TL-01 목록 GET",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L35"
+        }
+      ],
+      "fields": [],
+      "page": "탈잉 스튜디오",
+      "type": "페이지",
+      "operations": "P",
+      "connected_page_ids": [
+        "TALING-P04",
+        "TALING-P05"
+      ]
+    },
+    {
+      "page_id": "TALING-P04",
+      "status": "관측·실행 기록",
+      "url_and_access": "https://studio.taling.me/profile · 로그인된 튜터",
+      "action": "사진 선택 후 확인, 전화 인증 상태 확인, 튜터 소개 편집·확인을 한다. 이력·장소 메뉴는 각각 하위 페이지 참조.",
+      "observed_transition": "R05 영상에서 소개 편집과 전화 확인 표시. R04는 사진·소개 설정 뒤 클래스 생성, 별도 세션에서 소개 PATCH 200을 보고했다.",
+      "result_verification": "프로필 화면·재조회에서 사진, 소개, 전화 확인 표시를 항목별로 확인하고 클래스 만들기 진입과 연결한다.",
+      "missing_information": "사진 파일 규격, 전화 인증 실패·재인증, 항목별 미완료 계정의 차단·복귀",
+      "reason": "R04는 세 항목을 갖춘 뒤 진행했다. 각 항목을 빼고 같은 계정에서 비교한 자료가 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L86"
+        },
+        {
+          "key": "old",
+          "label": "R04 12/10 생성·저장·미리보기·삭제 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L83"
+        },
+        {
+          "key": "write",
+          "label": "R04 생성·프로필·저장 요청 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L49"
+        }
+      ],
+      "fields": [
+        {
+          "label": "튜터 사진",
+          "type": "이미지",
+          "required": "R04 사례의 준비 항목",
+          "constraint": "파일 선택 뒤 ✓ 확인 시 저장. 확장자와 크기 규격 미확인",
+          "wire": "사진 저장 요청 보고 POST /v1/account/profile/profile-image 201 · 본문 미확인",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 페이지 근거·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L86"
+            },
+            {
+              "key": "prov",
+              "label": "R04 튜터 프로필 준비 확인",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L115"
+            },
+            {
+              "key": "oldwrites",
+              "label": "R04 12/10 생성·저장·삭제 요청 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L50"
+            },
+            {
+              "key": "write",
+              "label": "R04 생성·프로필·저장 요청 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L49"
+            }
+          ]
+        },
+        {
+          "label": "전화 인증",
+          "type": "인증",
+          "required": "R04 사례의 준비 항목",
+          "constraint": "기존 인증 완료 표시 관측. 입력값·코드 길이·재인증 조건 미확인",
+          "wire": "미확인",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 페이지 근거·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L86"
+            },
+            {
+              "key": "prov",
+              "label": "R04 튜터 프로필 준비 확인",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L115"
+            },
+            {
+              "key": "oldwrites",
+              "label": "R04 12/10 생성·저장·삭제 요청 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L50"
+            },
+            {
+              "key": "write",
+              "label": "R04 생성·프로필·저장 요청 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L49"
+            }
+          ]
+        },
+        {
+          "label": "튜터 소개",
+          "type": "문자열",
+          "required": "R04 사례의 준비 항목",
+          "constraint": "50~500자 화면·보고. 공란 저장의 실제 수락 미확인",
+          "wire": "intro (튜터 프로필 PATCH 보고)",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 페이지 근거·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L86"
+            },
+            {
+              "key": "prov",
+              "label": "R04 튜터 프로필 준비 확인",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L115"
+            },
+            {
+              "key": "oldwrites",
+              "label": "R04 12/10 생성·저장·삭제 요청 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L50"
+            },
+            {
+              "key": "write",
+              "label": "R04 생성·프로필·저장 요청 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L49"
+            }
+          ]
+        }
+      ],
+      "page": "튜터 프로필",
+      "type": "페이지",
+      "operations": "P",
+      "connected_page_ids": [
+        "TALING-P04.1",
+        "TALING-P04.2",
+        "TALING-P05.1"
+      ]
+    },
+    {
+      "page_id": "TALING-P04.1",
+      "status": "부분 관측",
+      "url_and_access": "TALING-P04의 이력 추가 팝업 · 기존 튜터",
+      "action": "이력 추가를 열어 증빙 파일 안내를 확인한 뒤 닫는다.",
+      "observed_transition": "R04 영상에서 증빙 파일 선택 안내를 보고 닫은 구간. 심사 5~7일 안내는 보고서에 기록됐다.",
+      "result_verification": "팝업 닫힘과 프로필 복귀를 대조한다. 이력 추가 완료는 동일 이력과 심사 상태를 재조회하는 기준을 둔다.",
+      "missing_information": "나머지 이력 필드·첨부 유형·심사·실제 이력 저장·클래스 생성 선행 필요 여부",
+      "reason": "R04는 증빙 없이 팝업을 닫았고 R05는 프로필의 메뉴까지 관측했다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L87"
+        },
+        {
+          "key": "re4",
+          "label": "R04 12/11 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+        },
+        {
+          "key": "r1",
+          "label": "R01 탈잉 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/taling.json"
+        }
+      ],
+      "fields": [
+        {
+          "label": "증빙 파일",
+          "type": "파일",
+          "required": "필수 안내",
+          "constraint": "심사 5~7일 안내 · 파일 규격 미확인",
+          "wire": "미확인",
+          "evidence": [
+            {
+              "key": "r1",
+              "label": "R01 탈잉 통합 검토",
+              "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/taling.json"
+            },
+            {
+              "key": "re4",
+              "label": "R04 12/11 영상 구간표",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+            }
+          ]
+        }
+      ],
+      "page": "이력 추가",
+      "type": "팝업",
+      "operations": "P",
+      "connected_page_ids": [
+        "TALING-P04"
+      ]
+    },
+    {
+      "page_id": "TALING-P04.2",
+      "status": "관측·실행 기록",
+      "url_and_access": "TALING-P04의 클래스 장소 추가 팝업 · 기존 튜터",
+      "action": "주소를 검색·선택하고 상세 정보를 넣어 저장하기를 누른다.",
+      "observed_transition": "R04에서 주소 저장 요청 201과 장소 추가 안내, 프로필에 장소 1곳 추가를 기록했다.",
+      "result_verification": "저장 안내 뒤 프로필의 장소 목록에서 같은 주소의 추가를 확인한다.",
+      "missing_information": "필드별 필수 여부·검색 전체 분기·장소 삭제, 실제 해당 클래스 일정에 연결되는 조건",
+      "reason": "프로필 장소 추가를 한 건 실행했다. 오픈 전이라 클래스의 일정·장소 편집은 잠겨 있었다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L88"
+        },
+        {
+          "key": "re4",
+          "label": "R04 12/11 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+        },
+        {
+          "key": "write",
+          "label": "R04 생성·프로필·저장 요청 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L49"
+        }
+      ],
+      "fields": [
+        {
+          "label": "우편번호",
+          "type": "주소 검색",
+          "required": "미확인",
+          "constraint": "검색 선택",
+          "wire": "zipcode",
+          "evidence": [
+            {
+              "key": "write",
+              "label": "R04 생성·프로필·저장 요청 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L49"
+            },
+            {
+              "key": "re4",
+              "label": "R04 12/11 영상 구간표",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+            }
+          ]
+        },
+        {
+          "label": "주소",
+          "type": "문자열/검색 결과",
+          "required": "미확인",
+          "constraint": "주소 검색",
+          "wire": "address",
+          "evidence": [
+            {
+              "key": "write",
+              "label": "R04 생성·프로필·저장 요청 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L49"
+            },
+            {
+              "key": "re4",
+              "label": "R04 12/11 영상 구간표",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+            }
+          ]
+        },
+        {
+          "label": "건물명",
+          "type": "문자열",
+          "required": "미확인",
+          "constraint": "입력 방식 미확인",
+          "wire": "buildingName",
+          "evidence": [
+            {
+              "key": "write",
+              "label": "R04 생성·프로필·저장 요청 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L49"
+            },
+            {
+              "key": "re4",
+              "label": "R04 12/11 영상 구간표",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+            }
+          ]
+        },
+        {
+          "label": "상세주소",
+          "type": "문자열",
+          "required": "미확인",
+          "constraint": "상세 입력",
+          "wire": "detailAddress",
+          "evidence": [
+            {
+              "key": "write",
+              "label": "R04 생성·프로필·저장 요청 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L49"
+            },
+            {
+              "key": "re4",
+              "label": "R04 12/11 영상 구간표",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+            }
+          ]
+        }
+      ],
+      "page": "클래스 장소 추가",
+      "type": "팝업",
+      "operations": "P",
+      "connected_page_ids": [
+        "TALING-P04"
+      ]
+    },
+    {
+      "page_id": "TALING-P05",
+      "status": "관측·실행 기록",
+      "url_and_access": "https://studio.taling.me/talent · 튜터 본인 계정",
+      "action": "목록으로 진입하고 대상 클래스명을 누르거나 클래스 만들기를 연다.",
+      "observed_transition": "C → TALING-P05.1. 기존 임시저장 선택 → TALING-P06. 삭제 후 복귀는 TALING-P06.10 참조.",
+      "result_verification": "목록에서 클래스명·운영 방식·상태·등록일과 같은 대상을 대조한다. R05는 운영 중 0·임시저장 2개. R04 삭제 검증에서 전체 0건은 별도 계정 사례다.",
+      "missing_information": "목록 필터 동작·본문·계정 간 권한, 운영 중 목록의 열람 결과",
+      "reason": "R05 목록 GET 200의 본문 미확보, 별도 읽기 시도 401. R04는 본인 임시저장·삭제 사례만 실행했다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L89"
+        },
+        {
+          "key": "nl",
+          "label": "R05 NW-TL-01 목록 GET",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L35"
+        },
+        {
+          "key": "old",
+          "label": "R04 12/10 생성·저장·미리보기·삭제 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L83"
+        },
+        {
+          "key": "qa",
+          "label": "R04 자체검증 · 다음날 목록 부재 포함",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L223"
+        }
+      ],
+      "fields": [
+        {
+          "label": "목록 개수 선택·목록 구역",
+          "type": "목록 제어",
+          "required": "선택",
+          "constraint": "운영 중인 클래스와 모든 클래스 구역 표시. 페이지 크기·필터 전체 제약 미확인",
+          "wire": "목록 GET 기록은 NW-TL-01, 화면 제어와 쿼리 직접 매핑 미확인",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 페이지 근거·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L89"
+            },
+            {
+              "key": "nl",
+              "label": "R05 NW-TL-01 목록 GET",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L35"
+            },
+            {
+              "key": "qa",
+              "label": "R04 자체검증 · 다음날 목록 부재 포함",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L223"
+            }
+          ]
+        }
+      ],
+      "page": "내 클래스",
+      "type": "페이지",
+      "operations": "C/R/U/D",
+      "connected_page_ids": [
+        "TALING-P05.1",
+        "TALING-P06"
+      ]
+    },
+    {
+      "page_id": "TALING-P05.1",
+      "status": "관측",
+      "url_and_access": "내 클래스 /talent의 공통 상단 메뉴, R05는 /profile에서도 열었음",
+      "action": "클래스 만들기 메뉴에서 오프라인을 선택한다.",
+      "observed_transition": "TALING-P05.2 오프라인 클래스 만들기 팝업 열림.",
+      "result_verification": "운영 방식 선택과 팝업 제목을 대조한다.",
+      "missing_information": "멤버십·VOD·전자책 선택 후 각각의 폼·생성·결과",
+      "reason": "메뉴 선택지만 확보했고 팀 시연은 오프라인으로 한정됐다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L90"
+        },
+        {
+          "key": "dom",
+          "label": "R04 생성 팝업 DOM 발췌",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/observations/recheck-20261211/taling-create-p2p-modal.dom.json"
+        },
+        {
+          "key": "old",
+          "label": "R04 12/10 생성·저장·미리보기·삭제 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L83"
+        },
+        {
+          "key": "qa",
+          "label": "R04 자체검증 · 다음날 목록 부재 포함",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L223"
+        },
+        {
+          "key": "tcrop1",
+          "label": "R05 클래스 만들기 메뉴 00:04",
+          "url": "r05-page-transition-evidence-20261214/taling-create-menu-cropped.png"
+        }
+      ],
+      "fields": [
+        {
+          "label": "운영 방식",
+          "type": "단일 선택",
+          "required": "필수",
+          "constraint": "멤버십·오프라인·VOD·전자책. 도움말은 메뉴 링크다. 오프라인만 생성 관측",
+          "wire": "talentType=p2p (R04 생성 요청 보고). 이외 운영 방식은 JS 식별자 보고 수준",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 페이지 근거·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L90"
+            },
+            {
+              "key": "qa",
+              "label": "R04 자체검증 · 다음날 목록 부재 포함",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L223"
+            },
+            {
+              "key": "tcrop1",
+              "label": "R05 클래스 만들기 메뉴 00:04",
+              "url": "r05-page-transition-evidence-20261214/taling-create-menu-cropped.png"
+            }
+          ]
+        }
+      ],
+      "page": "클래스 만들기 메뉴",
+      "type": "메뉴",
+      "operations": "C",
+      "connected_page_ids": [
+        "TALING-P05.2"
+      ]
+    },
+    {
+      "page_id": "TALING-P05.2",
+      "status": "관측·실행 기록",
+      "url_and_access": "https://studio.taling.me/talent#create-talent-p2p · 기존 튜터. R05는 프로필 위 팝업을 관측",
+      "action": "클래스명을 입력한 뒤 클래스 만들기를 누른다. 취소를 선택할 수도 있다.",
+      "observed_transition": "R04 12/10 영상은 생성 → TALING-P06 편집 전환. 12/10·11 생성 POST 201 보고와 임시저장 상태. 12/11 오전 생성 창 취소 후 목록 0건 유지.",
+      "result_verification": "이름과 동일 대상의 편집 화면·목록 임시저장 표시를 함께 확인한다. 취소는 새 대상이 없는지 목록에서 대조한다.",
+      "missing_information": "빈 값·길이·문자 경계의 실제 서버 거부, 신규·미준비 계정 분기",
+      "reason": "회색 버튼 화면과 DOM disabled=false가 함께 기록됐다. 유효한 이름을 생성한 사례는 있어도 거부 케이스의 서버 응답은 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L91"
+        },
+        {
+          "key": "dom",
+          "label": "R04 생성 팝업 DOM 발췌",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/observations/recheck-20261211/taling-create-p2p-modal.dom.json"
+        },
+        {
+          "key": "old",
+          "label": "R04 12/10 생성·저장·미리보기·삭제 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L83"
+        },
+        {
+          "key": "write",
+          "label": "R04 생성·프로필·저장 요청 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L49"
+        },
+        {
+          "key": "tcrop2",
+          "label": "R05 오프라인 생성 창 00:08",
+          "url": "r05-page-transition-evidence-20261214/taling-offline-dialog-cropped.png"
+        },
+        {
+          "key": "createobs",
+          "label": "R04 오전 생성 팝업 읽기·취소 관측",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/observations/recheck-20261211/observation.json"
+        }
+      ],
+      "fields": [
+        {
+          "label": "클래스명",
+          "type": "문자열",
+          "required": "화면 필수 · DOM required 속성 없음",
+          "constraint": "화면 10~30자. 한글·영문·숫자·쉼표·마침표·대시·공백. DOM maxlength=30, minlength·pattern 없음. 괄호 제거는 R04 12/10 동작 보고. 빈칸에서 회색으로 표시됐으나 R04 별도 DOM은 disabled=false",
+          "wire": "title (POST /studio/talent 기존 생성 보고)",
+          "evidence": [
+            {
+              "key": "dom",
+              "label": "R04 생성 팝업 DOM 발췌",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/observations/recheck-20261211/taling-create-p2p-modal.dom.json"
+            },
+            {
+              "key": "tcrop2",
+              "label": "R05 오프라인 생성 창 00:08",
+              "url": "r05-page-transition-evidence-20261214/taling-offline-dialog-cropped.png"
+            },
+            {
+              "key": "write",
+              "label": "R04 생성·프로필·저장 요청 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L49"
+            }
+          ]
+        }
+      ],
+      "page": "생성 창",
+      "type": "팝업",
+      "operations": "C",
+      "connected_page_ids": [
+        "TALING-P05",
+        "TALING-P06"
+      ]
+    },
+    {
+      "page_id": "TALING-P06",
+      "status": "관측·실행 기록",
+      "url_and_access": "https://studio.taling.me/talent/{talentId}?tab=… · 본인 오프라인 클래스 편집",
+      "action": "기본 정보부터 공지까지 탭을 열고 변경사항 저장·미리보기·클래스 삭제를 선택한다.",
+      "observed_transition": "폼은 TALING-P06.1~TALING-P06.7. 저장 → TALING-P06.8, 심사 버튼 → TALING-P06.9 후보, 미리보기 → TALING-P07, 삭제 → TALING-P06.10.",
+      "result_verification": "같은 대상과 기존 값이 나타나는지 먼저 확인하고, 각 작업 뒤 상태와 값을 해당 페이지 기준으로 대조한다.",
+      "missing_information": "운영 중 수정·권한 차단·초기화 결과, 저장 오류·부분 실패 및 재시도",
+      "reason": "R05는 조회·회차 반영 사례, R04는 오프라인 임시저장 성공 사례를 확보했다. 다른 상태와 오류 원문은 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L92"
+        },
+        {
+          "key": "nv",
+          "label": "R05 NW-TL-02 편집 GET과 조회 필드",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L68"
+        },
+        {
+          "key": "write",
+          "label": "R04 생성·프로필·저장 요청 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L49"
+        },
+        {
+          "key": "re4",
+          "label": "R04 12/11 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+        },
+        {
+          "key": "old",
+          "label": "R04 12/10 생성·저장·미리보기·삭제 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L83"
+        }
+      ],
+      "fields": [],
+      "page": "클래스 편집",
+      "type": "페이지",
+      "operations": "C/R/U/D",
+      "connected_page_ids": [
+        "TALING-P06.1",
+        "TALING-P06.2",
+        "TALING-P06.3",
+        "TALING-P06.4",
+        "TALING-P06.5",
+        "TALING-P06.6",
+        "TALING-P06.7",
+        "TALING-P06.8",
+        "TALING-P06.9",
+        "TALING-P07",
+        "TALING-P06.10"
+      ]
+    },
+    {
+      "page_id": "TALING-P06.1",
+      "status": "관측·실행 기록",
+      "url_and_access": "TALING-P06 기본 정보 탭 · 기본 탭 쿼리 미확인",
+      "action": "상위·하위 카테고리, 클래스명, 썸네일, 클래스 대상을 입력한다.",
+      "observed_transition": "상위 카테고리에 따라 하위 선택칸이 바뀐다. R04는 common 저장과 썸네일 업로드를 보고했다. 저장은 TALING-P06.8.",
+      "result_verification": "같은 클래스 편집을 다시 열어 분류·클래스명·대상 및 이미지가 반영됐는지 확인한다.",
+      "missing_information": "타 분류 전체 선택지, 이미지별 제한 및 media 요청 키의 상세 대응, 실제 서버 거부",
+      "reason": "두 보고의 오프라인 분류·기본 정보만 대조했고 미디어 원문과 거부 실험은 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L93"
+        },
+        {
+          "key": "nv",
+          "label": "R05 NW-TL-02 편집 GET과 조회 필드",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L68"
+        },
+        {
+          "key": "fields",
+          "label": "R04 저장 요청 필드 대응",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+        },
+        {
+          "key": "old",
+          "label": "R04 12/10 생성·저장·미리보기·삭제 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L83"
+        }
+      ],
+      "fields": [
+        {
+          "label": "상위 카테고리",
+          "type": "선택",
+          "required": "필수",
+          "constraint": "취미·문화 207(R04 저장 보고). R05 읽기 트리의 45 표시와 저장 키의 1:1 대응은 미확인",
+          "wire": "mainCategory (/common PATCH 보고)",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 페이지 근거·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L93"
+            },
+            {
+              "key": "r5fields",
+              "label": "R05 탭별 입력·DOM 관찰",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L205"
+            },
+            {
+              "key": "fields",
+              "label": "R04 저장 요청 필드 대응",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+            },
+            {
+              "key": "nv",
+              "label": "R05 NW-TL-02 편집 GET과 조회 필드",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L68"
+            }
+          ]
+        },
+        {
+          "label": "하위 카테고리",
+          "type": "선택",
+          "required": "필수",
+          "constraint": "보컬·작곡작사·악기 481(R04 저장 보고). 상위 카테고리에 종속된 2단 선택",
+          "wire": "subCategory (/common PATCH 보고)",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 페이지 근거·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L93"
+            },
+            {
+              "key": "r5fields",
+              "label": "R05 탭별 입력·DOM 관찰",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L205"
+            },
+            {
+              "key": "fields",
+              "label": "R04 저장 요청 필드 대응",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+            },
+            {
+              "key": "nv",
+              "label": "R05 NW-TL-02 편집 GET과 조회 필드",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L68"
+            }
+          ]
+        },
+        {
+          "label": "클래스명",
+          "type": "문자열",
+          "required": "필수",
+          "constraint": "10~30자 · 생성 창의 제한 안내 참조",
+          "wire": "title (/common PATCH 보고)",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 페이지 근거·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L93"
+            },
+            {
+              "key": "r5fields",
+              "label": "R05 탭별 입력·DOM 관찰",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L205"
+            },
+            {
+              "key": "fields",
+              "label": "R04 저장 요청 필드 대응",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+            },
+            {
+              "key": "nv",
+              "label": "R05 NW-TL-02 편집 GET과 조회 필드",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L68"
+            }
+          ]
+        },
+        {
+          "label": "클래스 썸네일",
+          "type": "이미지 배열",
+          "required": "화면 필수 표시 · R04 12/10 일부 임시저장은 미첨부 상태로 성공",
+          "constraint": "1~10장 및 대표 이미지 필수 안내. 파일당 10MB 이하 JPG·JPEG·PNG, 1280×720(16:9) 권장. 파일별 서버 집행 미확인",
+          "wire": "미디어 POST의 multipart thumbnail, covers, isAgree · 항목별 대응 일부 미확인",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 페이지 근거·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L93"
+            },
+            {
+              "key": "r5fields",
+              "label": "R05 탭별 입력·DOM 관찰",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L205"
+            },
+            {
+              "key": "fields",
+              "label": "R04 저장 요청 필드 대응",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+            },
+            {
+              "key": "nv",
+              "label": "R05 NW-TL-02 편집 GET과 조회 필드",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L68"
+            }
+          ]
+        },
+        {
+          "label": "클래스 대상",
+          "type": "문자열",
+          "required": "필수",
+          "constraint": "50~500자. R05 기본 정보 textarea에서 minlength=50, maxlength=500 관측. 경계 서버 검증 별도",
+          "wire": "p2pTalentInfo.target",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 페이지 근거·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L93"
+            },
+            {
+              "key": "r5fields",
+              "label": "R05 탭별 입력·DOM 관찰",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L205"
+            },
+            {
+              "key": "fields",
+              "label": "R04 저장 요청 필드 대응",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+            },
+            {
+              "key": "nv",
+              "label": "R05 NW-TL-02 편집 GET과 조회 필드",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L68"
+            }
+          ]
+        }
+      ],
+      "page": "기본 정보",
+      "type": "탭",
+      "operations": "C/R/U",
+      "connected_page_ids": []
+    },
+    {
+      "page_id": "TALING-P06.2",
+      "status": "관측·실행 기록",
+      "url_and_access": "TALING-P06 클래스 소개 탭 · 탭 쿼리 미확인",
+      "action": "클래스 요약과 상세 소개를 입력한다.",
+      "observed_transition": "같은 편집 페이지에 일반 텍스트와 서식 편집기 표시. R04의 저장·재조회에서 해당 값 보고. 미리보기의 요약 구역은 TALING-P07.",
+      "result_verification": "저장 뒤 동일 클래스의 요약·HTML 내용과 미리보기의 표시를 대조한다.",
+      "missing_information": "상세 소개 길이·이미지 규격·허용 서식 및 서버 거부 조건",
+      "reason": "정상 입력과 미리보기 위주이며 경계값·업로드 원문이 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L94"
+        },
+        {
+          "key": "fields",
+          "label": "R04 저장 요청 필드 대응",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+        },
+        {
+          "key": "re4",
+          "label": "R04 12/11 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+        }
+      ],
+      "fields": [
+        {
+          "label": "클래스 요약",
+          "type": "문자열",
+          "required": "선택",
+          "constraint": "최대 200자",
+          "wire": "p2pTalentInfo.content",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 페이지 근거·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L94"
+            },
+            {
+              "key": "fields",
+              "label": "R04 저장 요청 필드 대응",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+            },
+            {
+              "key": "t11pre",
+              "label": "R04 12/11 영상 · 미리보기 01:56–02:13 / 목록·재조회 02:19–02:31",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/recordings/2026-12-11_R04_탈잉_튜터정보_클래스입력_녹화_v0.1.mp4"
+            }
+          ]
+        },
+        {
+          "label": "상세 소개",
+          "type": "서식 HTML",
+          "required": "필수",
+          "constraint": "글·이미지 배치 · 상세 한도 미확인",
+          "wire": "p2pTalentInfo.introduction",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 페이지 근거·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L94"
+            },
+            {
+              "key": "fields",
+              "label": "R04 저장 요청 필드 대응",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+            },
+            {
+              "key": "t11pre",
+              "label": "R04 12/11 영상 · 미리보기 01:56–02:13 / 목록·재조회 02:19–02:31",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/recordings/2026-12-11_R04_탈잉_튜터정보_클래스입력_녹화_v0.1.mp4"
+            }
+          ]
+        }
+      ],
+      "page": "클래스 소개",
+      "type": "탭",
+      "operations": "C/R/U",
+      "connected_page_ids": []
+    },
+    {
+      "page_id": "TALING-P06.3",
+      "status": "확인",
+      "url_and_access": "https://studio.taling.me/talent/{talentId}?tab=p2pCurriculum · 오프라인 임시저장본",
+      "action": "회차 4와 회차별 설명을 입력한 뒤 변경사항 저장을 누른다.",
+      "observed_transition": "입력한 회차 수만큼 설명칸이 생성된다. R05에서 저장 후 TALING-P06.4 총 클래스 횟수 4회 반영을 확인했다. R04 별도 사례도 저장 전 1회, 저장 후 4회.",
+      "result_verification": "회차를 저장한 같은 클래스의 인원·수강료에서 총 4회와 최종 수강료를 확인한다. R04는 편집 재열기 값 일치까지 보고했다.",
+      "missing_information": "회차 범위와 승인 후 변경 제한의 실제 집행, 파일 필수 여부·업로드 검증",
+      "reason": "정상 4회 사례와 화면 안내는 있으나 허용 경계·심사 후·첨부 거부 자료가 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L95"
+        },
+        {
+          "key": "rcap",
+          "label": "R05 4회차 및 변경사항 저장 화면",
+          "url": "r05-page-transition-evidence-20261214/taling-sessions-4.png"
+        },
+        {
+          "key": "p04",
+          "label": "R04 4회차 저장·수강료 재조회",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L86"
+        },
+        {
+          "key": "rounds",
+          "label": "R04 회차별 커리큘럼 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/08_rounds_curriculum.png"
+        },
+        {
+          "key": "r03",
+          "label": "R03 R05 영상 재판독 · 회차와 시간 구분",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L26"
+        },
+        {
+          "key": "fields",
+          "label": "R04 저장 요청 필드 대응",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+        }
+      ],
+      "fields": [
+        {
+          "label": "회차",
+          "type": "정수",
+          "required": "필수",
+          "constraint": "회 단위 정수. 입력한 수만큼 설명칸 표시. 1회는 원데이, 여러 회는 다회차. 심사 후 회차 변경 불가라는 안내는 관측, 서버 집행 및 상·하한은 미확인",
+          "wire": "p2pTalentInfo.totalSession",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 페이지 근거·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L95"
+            },
+            {
+              "key": "rounds",
+              "label": "R04 회차별 커리큘럼 캡처",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/08_rounds_curriculum.png"
+            },
+            {
+              "key": "fields",
+              "label": "R04 저장 요청 필드 대응",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+            },
+            {
+              "key": "r03",
+              "label": "R03 R05 영상 재판독 · 회차와 시간 구분",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L26"
+            }
+          ]
+        },
+        {
+          "label": "회차별 설명",
+          "type": "문자열(반복)",
+          "required": "필수",
+          "constraint": "50~500자",
+          "wire": "p2pTalentInfo.curriculum[].description",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 페이지 근거·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L95"
+            },
+            {
+              "key": "rounds",
+              "label": "R04 회차별 커리큘럼 캡처",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/08_rounds_curriculum.png"
+            },
+            {
+              "key": "fields",
+              "label": "R04 저장 요청 필드 대응",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+            },
+            {
+              "key": "r03",
+              "label": "R03 R05 영상 재판독 · 회차와 시간 구분",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L26"
+            }
+          ]
+        },
+        {
+          "label": "회차별 파일/썸네일",
+          "type": "파일(반복)",
+          "required": "미확인",
+          "constraint": "파일 선택 영역의 10MB 이하 안내. 형식·필수 조건 및 업로드 결과는 미확인",
+          "wire": "p2pTalentInfo.curriculum[].thumbnail",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 페이지 근거·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L95"
+            },
+            {
+              "key": "rounds",
+              "label": "R04 회차별 커리큘럼 캡처",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/08_rounds_curriculum.png"
+            },
+            {
+              "key": "fields",
+              "label": "R04 저장 요청 필드 대응",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+            },
+            {
+              "key": "r03",
+              "label": "R03 R05 영상 재판독 · 회차와 시간 구분",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L26"
+            }
+          ]
+        },
+        {
+          "label": "회차 항목 순서",
+          "type": "배열 항목의 값",
+          "required": "미확인",
+          "constraint": "회차별 순서가 화면에 표시됨. 직접 편집·재정렬 허용 미확인",
+          "wire": "p2pTalentInfo.curriculum[].order (R04 저장 보고)",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 페이지 근거·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L95"
+            },
+            {
+              "key": "fields",
+              "label": "R04 저장 요청 필드 대응",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+            },
+            {
+              "key": "rounds",
+              "label": "R04 회차별 커리큘럼 캡처",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/08_rounds_curriculum.png"
+            }
+          ]
+        }
+      ],
+      "page": "회차·커리큘럼",
+      "type": "탭",
+      "operations": "C/R/U",
+      "connected_page_ids": [
+        "TALING-P06.4"
+      ]
+    },
+    {
+      "page_id": "TALING-P06.4",
+      "status": "확인",
+      "url_and_access": "https://studio.taling.me/talent/{talentId}?tab=p2pPricing · 기존 오프라인 임시저장본",
+      "action": "참여인원, 시간당 가격과 1회당 시간을 확인한 뒤 회차 저장 결과를 조회한다.",
+      "observed_transition": "R05 확인 결과는 50,000원 × 1시간 × 4회 = 200,000원. R04 별도 기록은 저장 전 45,000원 × 1시간 × 1회, 저장 후 45,000원 × 1시간 × 4회 = 180,000원.",
+      "result_verification": "동일 클래스에서 총 횟수·회당 시간·시간당 가격·최종 수강료를 각각 읽어 계산값과 비교한다.",
+      "missing_information": "그룹 클래스의 세부 필드와 권한, 회당 시간·가격의 범위·증감·서버 거부, 조회·쓰기 키 대응",
+      "reason": "확인된 결과는 오프라인 클래스이며 관측한 가격에 대한 정상 사례다. R05 원시 저장 통신과 그룹 실행은 미확보.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L96"
+        },
+        {
+          "key": "pcap",
+          "label": "R05 저장 후 4회·200,000원 화면",
+          "url": "r05-page-transition-evidence-20261214/taling-price-4.png"
+        },
+        {
+          "key": "r05save",
+          "label": "R05 4회차 저장·반영 기록",
+          "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L228"
+        },
+        {
+          "key": "p04",
+          "label": "R04 4회차 저장·수강료 재조회",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L86"
+        },
+        {
+          "key": "pricepre",
+          "label": "R04 저장 전 1회·45,000원",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/09_price_before_save.png"
+        },
+        {
+          "key": "pricepost",
+          "label": "R04 저장 후 4회·180,000원",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/14_price_after_save.png"
+        },
+        {
+          "key": "r03",
+          "label": "R03 R05 영상 재판독 · 회차와 시간 구분",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L26"
+        },
+        {
+          "key": "fields",
+          "label": "R04 저장 요청 필드 대응",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+        }
+      ],
+      "fields": [
+        {
+          "label": "참여인원",
+          "type": "단일 선택",
+          "required": "필수",
+          "constraint": "1:1/그룹. 1:1 선택 시 R04 저장 보고값 2. 그룹 하위 조건·코드 미확인",
+          "wire": "p2pTalentInfo.groupAvailable",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 페이지 근거·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L96"
+            },
+            {
+              "key": "fields",
+              "label": "R04 저장 요청 필드 대응",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+            },
+            {
+              "key": "pcap",
+              "label": "R05 저장 후 4회·200,000원 화면",
+              "url": "r05-page-transition-evidence-20261214/taling-price-4.png"
+            },
+            {
+              "key": "pricepost",
+              "label": "R04 저장 후 4회·180,000원",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/14_price_after_save.png"
+            }
+          ]
+        },
+        {
+          "label": "1회당 클래스 시간",
+          "type": "숫자",
+          "required": "필수",
+          "constraint": "시간 단위 · 범위 미확인",
+          "wire": "p2pTalentInfo.classTimePerSession",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 페이지 근거·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L96"
+            },
+            {
+              "key": "fields",
+              "label": "R04 저장 요청 필드 대응",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+            },
+            {
+              "key": "pcap",
+              "label": "R05 저장 후 4회·200,000원 화면",
+              "url": "r05-page-transition-evidence-20261214/taling-price-4.png"
+            },
+            {
+              "key": "pricepost",
+              "label": "R04 저장 후 4회·180,000원",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/14_price_after_save.png"
+            }
+          ]
+        },
+        {
+          "label": "시간당 가격",
+          "type": "숫자",
+          "required": "필수",
+          "constraint": "원 단위 숫자. R04 보고에서 최소 5,000원 안내. 상한·증감·실제 서버 거부 미확인",
+          "wire": "p2pTalentInfo.price.price",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 페이지 근거·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L96"
+            },
+            {
+              "key": "fields",
+              "label": "R04 저장 요청 필드 대응",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+            },
+            {
+              "key": "pcap",
+              "label": "R05 저장 후 4회·200,000원 화면",
+              "url": "r05-page-transition-evidence-20261214/taling-price-4.png"
+            },
+            {
+              "key": "pricepost",
+              "label": "R04 저장 후 4회·180,000원",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/14_price_after_save.png"
+            }
+          ]
+        },
+        {
+          "label": "총 클래스 횟수",
+          "type": "계산용 표시값",
+          "required": "편집값 아님",
+          "constraint": "회차 저장 후 4회 반영 사례. 회당 수업 시간과 별개",
+          "wire": "읽기 응답 totalTimes는 대응 후보 · 저장 회차는 totalSession",
+          "evidence": [
+            {
+              "key": "r05save",
+              "label": "R05 4회차 저장·반영 기록",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L228"
+            },
+            {
+              "key": "pcap",
+              "label": "R05 저장 후 4회·200,000원 화면",
+              "url": "r05-page-transition-evidence-20261214/taling-price-4.png"
+            },
+            {
+              "key": "fields",
+              "label": "R04 저장 요청 필드 대응",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+            },
+            {
+              "key": "nv",
+              "label": "R05 NW-TL-02 편집 GET과 조회 필드",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L68"
+            }
+          ]
+        },
+        {
+          "label": "최종 수강료",
+          "type": "계산 표시값",
+          "required": "편집값 아님",
+          "constraint": "시간당 가격 × 회당 시간 × 총 횟수. 세금과 공과 등 10% 포함 안내가 화면에 표시됨",
+          "wire": "계산 결과 전송 키 미확인",
+          "evidence": [
+            {
+              "key": "pcap",
+              "label": "R05 저장 후 4회·200,000원 화면",
+              "url": "r05-page-transition-evidence-20261214/taling-price-4.png"
+            },
+            {
+              "key": "pricepost",
+              "label": "R04 저장 후 4회·180,000원",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/14_price_after_save.png"
+            },
+            {
+              "key": "fields",
+              "label": "R04 저장 요청 필드 대응",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+            }
+          ]
+        }
+      ],
+      "page": "인원·수강료",
+      "type": "탭",
+      "operations": "C/R/U",
+      "connected_page_ids": []
+    },
+    {
+      "page_id": "TALING-P06.5",
+      "status": "관측·실행 기록",
+      "url_and_access": "TALING-P06 기타 설정 탭 · 탭 쿼리 미확인",
+      "action": "승인 메시지와 태그를 입력한다.",
+      "observed_transition": "입력란 노출. R04는 메시지와 태그를 저장하고 다시 열어 확인했다고 보고했다. 저장은 TALING-P06.8.",
+      "result_verification": "같은 편집에서 메시지와 태그 목록을 재조회한다.",
+      "missing_information": "태그별 길이·중복·허용 문자, 실제 수강생 알림 동작",
+      "reason": "입력·저장 예시만 있고 승인 또는 메시지 발송 실행이 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L97"
+        },
+        {
+          "key": "fields",
+          "label": "R04 저장 요청 필드 대응",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+        },
+        {
+          "key": "re4",
+          "label": "R04 12/11 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+        }
+      ],
+      "fields": [
+        {
+          "label": "승인 메시지",
+          "type": "문자열",
+          "required": "선택",
+          "constraint": "최대 500자",
+          "wire": "p2pTalentInfo.message",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 페이지 근거·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L97"
+            },
+            {
+              "key": "fields",
+              "label": "R04 저장 요청 필드 대응",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+            },
+            {
+              "key": "re4",
+              "label": "R04 12/11 영상 구간표",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+            }
+          ]
+        },
+        {
+          "label": "태그",
+          "type": "문자열 배열",
+          "required": "선택",
+          "constraint": "최대 10개",
+          "wire": "tag[]",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 페이지 근거·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L97"
+            },
+            {
+              "key": "fields",
+              "label": "R04 저장 요청 필드 대응",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+            },
+            {
+              "key": "re4",
+              "label": "R04 12/11 영상 구간표",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+            }
+          ]
+        }
+      ],
+      "page": "기타 설정",
+      "type": "탭",
+      "operations": "C/R/U",
+      "connected_page_ids": []
+    },
+    {
+      "page_id": "TALING-P06.6",
+      "status": "관측·실행 기록",
+      "url_and_access": "TALING-P06 공지사항 탭 · 탭 쿼리 미확인",
+      "action": "선택 공지사항을 입력하고 변경사항 저장을 한다.",
+      "observed_transition": "R05는 입력란 노출을 확인했다. R04가 공지 입력·저장과 수강생 미리보기의 결제 전 안내에 표시된 결과를 기록했다.",
+      "result_verification": "같은 편집을 다시 열어 값이 남는지 확인하고 TALING-P07의 공지 영역을 대조한다.",
+      "missing_information": "공개 운영 중에 바꾼 공지의 반영·서버 글자수 거부",
+      "reason": "R04는 임시저장과 미리보기에서만 확인했다. 실제 공개 및 오류 응답은 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L98"
+        },
+        {
+          "key": "notice",
+          "label": "R04 공지사항 선택·1,000자 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/11_notice.png"
+        },
+        {
+          "key": "fields",
+          "label": "R04 저장 요청 필드 대응",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+        },
+        {
+          "key": "re4",
+          "label": "R04 12/11 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+        }
+      ],
+      "fields": [
+        {
+          "label": "공지사항",
+          "type": "문자열",
+          "required": "선택(화면 표시 직접 확인)",
+          "constraint": "선택 표시 및 1,000자 카운터. 임시 저장 후 미리보기에서 표시된 사례 확인. 서버 경계값 미확인",
+          "wire": "p2pTalentInfo.regionContent",
+          "evidence": [
+            {
+              "key": "notice",
+              "label": "R04 공지사항 선택·1,000자 캡처",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/11_notice.png"
+            },
+            {
+              "key": "fields",
+              "label": "R04 저장 요청 필드 대응",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+            },
+            {
+              "key": "t11pre",
+              "label": "R04 12/11 영상 · 미리보기 01:56–02:13 / 목록·재조회 02:19–02:31",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/recordings/2026-12-11_R04_탈잉_튜터정보_클래스입력_녹화_v0.1.mp4"
+            }
+          ]
+        }
+      ],
+      "page": "공지사항",
+      "type": "탭",
+      "operations": "C/R/U",
+      "connected_page_ids": []
+    },
+    {
+      "page_id": "TALING-P06.7",
+      "status": "잠김 분기 확인",
+      "url_and_access": "TALING-P06 일정·장소 탭 · 쿼리 미확인 · 오픈 전 임시저장",
+      "action": "일정·장소 탭을 선택해 잠김과 안내를 확인한다.",
+      "observed_transition": "R04 캡처의 안내는 클래스 오픈 상태일 때 이용 가능이다. R05는 탭명까지 확인했다.",
+      "result_verification": "임시저장 상태에서 탭의 잠김 안내를 확인한다. 오픈 후에는 입력 폼과 저장 뒤 같은 클래스의 일정·장소를 조회하는 기준을 둔다.",
+      "missing_information": "오픈 이후 입력 필드·제약·저장·미리보기 또는 공개 반영",
+      "reason": "팀에서 클래스를 심사 제출·오픈한 사례가 없으므로 잠김 뒤 화면을 열지 못했다. 튜터 프로필 장소 추가는 TALING-P04.2의 별도 동작이다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L99"
+        },
+        {
+          "key": "locked",
+          "label": "R04 일정·장소 잠김 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/12_schedule_locked.png"
+        },
+        {
+          "key": "re4",
+          "label": "R04 12/11 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+        }
+      ],
+      "fields": [
+        {
+          "label": "오픈 이후 일정·장소",
+          "type": "미확인",
+          "required": "미확인",
+          "constraint": "클래스 오픈 상태에서만 사용 가능 안내. 열린 폼은 미확인",
+          "wire": "미확인",
+          "evidence": [
+            {
+              "key": "locked",
+              "label": "R04 일정·장소 잠김 캡처",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/12_schedule_locked.png"
+            },
+            {
+              "key": "re4",
+              "label": "R04 12/11 영상 구간표",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+            }
+          ]
+        }
+      ],
+      "page": "일정·장소",
+      "type": "탭",
+      "operations": "C/R/U",
+      "connected_page_ids": []
+    },
+    {
+      "page_id": "TALING-P06.8",
+      "status": "관측·실행 기록",
+      "url_and_access": "TALING-P06 변경사항 저장 후 편집 화면·목록 · 기존 임시저장본",
+      "action": "변경사항 저장을 누르고 인원·수강료를 확인하거나 목록에서 같은 클래스를 다시 연다.",
+      "observed_transition": "R05는 저장 후 4회·200,000원 반영 확인. R04는 저장 안내, 가격 반영, 임시 저장 목록 상태 및 재열기 값 일치를 보고했다.",
+      "result_verification": "같은 대상의 저장 후 값과 목록 상태를 확인한다. R05 사례의 세션 재진입 여부는 별도이며, R04는 같은 대상을 다시 확인했다.",
+      "missing_information": "저장 실패·중복·부분 성공, R05 자체의 저장 응답·재로그인 지속",
+      "reason": "정상 저장만 관측했다. 저장 응답의 원문과 실패 상태 전이는 남아 있지 않다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L100"
+        },
+        {
+          "key": "rcap",
+          "label": "R05 4회차 및 변경사항 저장 화면",
+          "url": "r05-page-transition-evidence-20261214/taling-sessions-4.png"
+        },
+        {
+          "key": "pcap",
+          "label": "R05 저장 후 4회·200,000원 화면",
+          "url": "r05-page-transition-evidence-20261214/taling-price-4.png"
+        },
+        {
+          "key": "r05save",
+          "label": "R05 4회차 저장·반영 기록",
+          "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L228"
+        },
+        {
+          "key": "write",
+          "label": "R04 생성·프로필·저장 요청 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L49"
+        },
+        {
+          "key": "re4",
+          "label": "R04 12/11 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+        },
+        {
+          "key": "p04",
+          "label": "R04 4회차 저장·수강료 재조회",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L86"
+        }
+      ],
+      "fields": [],
+      "page": "저장 안내",
+      "type": "상태",
+      "operations": "C/U",
+      "connected_page_ids": [
+        "TALING-P05",
+        "TALING-P06"
+      ]
+    },
+    {
+      "page_id": "TALING-P06.9",
+      "status": "버튼 상태 확인 · 결과 미확인",
+      "url_and_access": "TALING-P06 상단 심사 제출하기 · 도착 화면·URL 미확인",
+      "action": "버튼 활성 상태를 확인하고 심사 접수 화면·요청은 검증 대상으로 둔다.",
+      "observed_transition": "R04 12/11은 6개 탭 임시 저장 뒤 심사 제출 버튼 활성. R05 캡처와 R04 저장 전 캡처에는 비활성. 실제 제출·도착 화면 미확인.",
+      "result_verification": "같은 클래스에서 심사 접수 확인과 목록 상태를 대조하는 기준을 둔다. 버튼 활성은 준비 단계 근거다.",
+      "missing_information": "제출 확인 단계·필수 체크·응답·심사 상태·반려와 승인",
+      "reason": "R04는 제출 버튼을 누르지 않았다. R05 자료에도 실제 제출 실행이 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L101"
+        },
+        {
+          "key": "rcap",
+          "label": "R05 4회차 및 변경사항 저장 화면",
+          "url": "r05-page-transition-evidence-20261214/taling-sessions-4.png"
+        },
+        {
+          "key": "pricepre",
+          "label": "R04 저장 전 1회·45,000원",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/09_price_before_save.png"
+        },
+        {
+          "key": "pricepost",
+          "label": "R04 저장 후 4회·180,000원",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/14_price_after_save.png"
+        },
+        {
+          "key": "re4",
+          "label": "R04 12/11 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+        }
+      ],
+      "fields": [],
+      "page": "심사 제출 화면 후보",
+      "type": "화면 후보",
+      "operations": "C/U",
+      "connected_page_ids": [
+        "TALING-P08"
+      ]
+    },
+    {
+      "page_id": "TALING-P06.10",
+      "status": "관측·실행 기록",
+      "url_and_access": "TALING-P06 클래스 삭제 팝업 · R04 본인 임시저장 클래스",
+      "action": "클래스 삭제 → 확인 창의 예, 삭제할게요를 선택한다.",
+      "observed_transition": "R04 12/10에 삭제 경고·확인 → DELETE 200 보고 → TALING-P05 목록 0건. 12/11 오전 재조회도 0건 기록.",
+      "result_verification": "삭제 전 대상과 삭제 후 같은 계정의 목록을 대조한다. 빈 목록 및 다음날 재조회가 이 사례의 완료 근거다.",
+      "missing_information": "취소 시 복귀, 운영 중 클래스 삭제 조건, 같은 상세 URL 재접근 반응과 서버 보관",
+      "reason": "실행·재조회는 임시저장 클래스에 한정했다. 취소나 다른 상태 삭제 기록은 없고 서버 보관은 미확인이다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L102"
+        },
+        {
+          "key": "old",
+          "label": "R04 12/10 생성·저장·미리보기·삭제 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L83"
+        },
+        {
+          "key": "qa",
+          "label": "R04 자체검증 · 다음날 목록 부재 포함",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L223"
+        },
+        {
+          "key": "decap",
+          "label": "R04 삭제 확인 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/taling-mvp-20261210/09_delete_confirm.png"
+        },
+        {
+          "key": "listcap",
+          "label": "R04 삭제 후 목록 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/taling-mvp-20261210/10_restore_verified_list.png"
+        }
+      ],
+      "fields": [
+        {
+          "label": "삭제 확인·취소",
+          "type": "확인 버튼",
+          "required": "삭제 실행 시 확인 선택",
+          "constraint": "복구 불가 경고. 예, 삭제할게요로 임시저장 대상 삭제 관측",
+          "wire": "DELETE /studio/talent/{id} 200은 기존 보고 · 요청 본문 미확인",
+          "evidence": [
+            {
+              "key": "oldwrites",
+              "label": "R04 12/10 생성·저장·삭제 요청 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L50"
+            },
+            {
+              "key": "decap",
+              "label": "R04 삭제 확인 캡처",
+              "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/taling-mvp-20261210/09_delete_confirm.png"
+            },
+            {
+              "key": "qa",
+              "label": "R04 자체검증 · 다음날 목록 부재 포함",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L223"
+            }
+          ]
+        }
+      ],
+      "page": "클래스 삭제 확인",
+      "type": "팝업",
+      "operations": "D",
+      "connected_page_ids": [
+        "TALING-P05"
+      ]
+    },
+    {
+      "page_id": "TALING-P07",
+      "status": "관측·실행 기록",
+      "url_and_access": "TALING-P06 미리보기로 여는 수강생 화면 · 대상 URL 형식 미확인",
+      "action": "미리보기 클릭 후 새 탭에서 대상 클래스와 요약·공지·가격을 확인한다.",
+      "observed_transition": "R04 12/10·11 미리보기 화면 표시. 12/11에는 시간당 45,000원·1시간×4회·180,000원과 열린 일정 없음·결제 금액 0원이 함께 보였다.",
+      "result_verification": "대상 클래스와 저장 값으로 재구성된 가격·요약·공지를 대조한다. 공개 상세 확인은 TALING-P08 기준을 따른다.",
+      "missing_information": "미리보기 URL 형식·접근 권한, 열린 일정이 있는 화면과 실제 결제 결과",
+      "reason": "R04 자료는 임시저장본을 로그인된 튜터가 미리본 사례다. R05 자체 미리보기 미확인.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L103"
+        },
+        {
+          "key": "old",
+          "label": "R04 12/10 생성·저장·미리보기·삭제 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L83"
+        },
+        {
+          "key": "re4",
+          "label": "R04 12/11 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+        },
+        {
+          "key": "prevcap",
+          "label": "R04 수강생 미리보기 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/taling-mvp-20261210/06_preview.png"
+        }
+      ],
+      "fields": [],
+      "page": "수강생 미리보기",
+      "type": "페이지",
+      "operations": "C/R/U",
+      "connected_page_ids": []
+    },
+    {
+      "page_id": "TALING-P08",
+      "status": "미확인",
+      "url_and_access": "승인 후 공개 클래스 후보 · URL 및 외부 접근 조건 미확인",
+      "action": "동일 클래스를 운영 목록과 공개 상세에서 확인하는 경로를 검증 대상으로 둔다.",
+      "observed_transition": "심사 제출·승인 뒤 공개 화면으로 전환된 사례 미확인.",
+      "result_verification": "같은 클래스가 운영 중인지와 수강생·비로그인 공개 상세에서 내용이 일치하는지 함께 확인하는 기준을 둔다.",
+      "missing_information": "승인 후 공개 URL·상태, 운영 중 수정·삭제·공개의 실제 반영",
+      "reason": "팀 시연은 임시저장과 수강생 미리보기 또는 삭제에서 끝났다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L104"
+        },
+        {
+          "key": "r1",
+          "label": "R01 탈잉 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/taling.json"
+        },
+        {
+          "key": "r3",
+          "label": "R03 통합 초안",
+          "url": "https://github.com/ik-e/chaja-you/blob/dd68d704/docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json"
+        }
+      ],
+      "fields": [],
+      "page": "공개 클래스 후보",
+      "type": "페이지 후보",
+      "operations": "C/R/U",
+      "connected_page_ids": []
+    },
+    {
+      "page_id": "TALING-P09",
+      "status": "별도 업무 실행 보고",
+      "url_and_access": "탈잉 파트너스 지원 설문 · 레슨 CRUD 선행 여부 미확인",
+      "action": "파트너스 설문의 문항을 입력해 지원을 제출한 별도 사례가 있다.",
+      "observed_transition": "R04는 지원 제출 응답 200 및 완료 화면을 기록했다. 연결되는 클래스 편집·심사 전이는 미확인.",
+      "result_verification": "지원 완료 화면은 설문 접수 결과로 기록한다.",
+      "missing_information": "파트너 선정, 지원 완료가 클래스 CRUD에 필요한지, 두 흐름의 권한 연계",
+      "reason": "지원 설문을 실행한 기록은 있지만 지원 전후 같은 클래스 CRUD가 달라지는 근거가 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L105"
+        },
+        {
+          "key": "partner",
+          "label": "R04 파트너스 지원 결과 기록",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L141"
+        },
+        {
+          "key": "r1",
+          "label": "R01 탈잉 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/taling.json"
+        }
+      ],
+      "fields": [],
+      "page": "파트너스 지원 설문 후보",
+      "type": "별도 범위",
+      "operations": "P",
+      "connected_page_ids": []
+    }
+  ],
+  "transitions": [
+    {
+      "from_page_id": "TALING-P01",
+      "to_page_id": "TALING-P03",
+      "action": "튜터 스튜디오 진입",
+      "condition": "기존 로그인 튜터",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L83"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P02",
+      "to_page_id": "TALING-P03",
+      "action": "로그인 후 스튜디오 복귀",
+      "condition": "비로그인·만료",
+      "status": "미확인",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L84"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P03",
+      "to_page_id": "TALING-P04",
+      "action": "프로필·계정 관리 선택",
+      "condition": "기존 로그인 튜터",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L85"
+        },
+        {
+          "key": "prov",
+          "label": "R04 튜터 프로필 준비 확인",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L115"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P03",
+      "to_page_id": "TALING-P05",
+      "action": "클래스 관리 선택",
+      "condition": "기존 로그인 튜터",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L85"
+        },
+        {
+          "key": "nl",
+          "label": "R05 NW-TL-01 목록 GET",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L35"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P04",
+      "to_page_id": "TALING-P04.1",
+      "action": "이력 추가",
+      "condition": "본인 튜터 프로필",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "re4",
+          "label": "R04 12/11 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P04.1",
+      "to_page_id": "TALING-P04",
+      "action": "증빙 미입력 후 닫기",
+      "condition": "이력 추가 팝업",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "re4",
+          "label": "R04 12/11 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P04",
+      "to_page_id": "TALING-P04.2",
+      "action": "클래스 장소 추가",
+      "condition": "본인 튜터 프로필",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "re4",
+          "label": "R04 12/11 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P04.2",
+      "to_page_id": "TALING-P04",
+      "action": "주소 선택·상세 입력 후 저장",
+      "condition": "R04 기존 튜터",
+      "status": "실행 기록",
+      "evidence": [
+        {
+          "key": "write",
+          "label": "R04 생성·프로필·저장 요청 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L49"
+        },
+        {
+          "key": "re4",
+          "label": "R04 12/11 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P04",
+      "to_page_id": "TALING-P05.1",
+      "action": "상단 클래스 만들기 메뉴",
+      "condition": "R05 기존 튜터",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L86"
+        },
+        {
+          "key": "tcrop1",
+          "label": "R05 클래스 만들기 메뉴 00:04",
+          "url": "r05-page-transition-evidence-20261214/taling-create-menu-cropped.png"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P05",
+      "to_page_id": "TALING-P05.1",
+      "action": "상단 클래스 만들기 메뉴",
+      "condition": "R04 기존 튜터",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "old",
+          "label": "R04 12/10 생성·저장·미리보기·삭제 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L83"
+        },
+        {
+          "key": "dom",
+          "label": "R04 생성 팝업 DOM 발췌",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/observations/recheck-20261211/taling-create-p2p-modal.dom.json"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P05.1",
+      "to_page_id": "TALING-P05.2",
+      "action": "오프라인 선택",
+      "condition": "기존 로그인 튜터",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "dom",
+          "label": "R04 생성 팝업 DOM 발췌",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/observations/recheck-20261211/taling-create-p2p-modal.dom.json"
+        },
+        {
+          "key": "tcrop2",
+          "label": "R05 오프라인 생성 창 00:08",
+          "url": "r05-page-transition-evidence-20261214/taling-offline-dialog-cropped.png"
+        },
+        {
+          "key": "old",
+          "label": "R04 12/10 생성·저장·미리보기·삭제 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L83"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P05.2",
+      "to_page_id": "TALING-P05",
+      "action": "취소",
+      "condition": "R04 오전 읽기 재점검",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "r1",
+          "label": "R01 탈잉 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/taling.json"
+        },
+        {
+          "key": "createobs",
+          "label": "R04 오전 생성 팝업 읽기·취소 관측",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/observations/recheck-20261211/observation.json"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P05.2",
+      "to_page_id": "TALING-P06",
+      "action": "클래스명 입력 후 생성",
+      "condition": "R04 오프라인 신규 클래스",
+      "status": "관측·실행 기록",
+      "evidence": [
+        {
+          "key": "old",
+          "label": "R04 12/10 생성·저장·미리보기·삭제 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L83"
+        },
+        {
+          "key": "oldwrites",
+          "label": "R04 12/10 생성·저장·삭제 요청 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L50"
+        },
+        {
+          "key": "write",
+          "label": "R04 생성·프로필·저장 요청 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L49"
+        },
+        {
+          "key": "t10",
+          "label": "R04 12/10 영상 · 생성 00:07–00:24 / 삭제 01:05–01:28",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_탈잉_MVP5단계_실제진행_녹화_v0.1.mp4"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P05",
+      "to_page_id": "TALING-P06",
+      "action": "기존 클래스명 선택",
+      "condition": "기존 오프라인 TEMP",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L89"
+        },
+        {
+          "key": "nv",
+          "label": "R05 NW-TL-02 편집 GET과 조회 필드",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L68"
+        },
+        {
+          "key": "re4",
+          "label": "R04 12/11 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P06",
+      "to_page_id": "TALING-P06.1",
+      "action": "기본 정보 확인",
+      "condition": "오프라인 편집",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "r5fields",
+          "label": "R05 탭별 입력·DOM 관찰",
+          "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L205"
+        },
+        {
+          "key": "fields",
+          "label": "R04 저장 요청 필드 대응",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P06",
+      "to_page_id": "TALING-P06.2",
+      "action": "클래스 소개 선택",
+      "condition": "오프라인 편집",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "re4",
+          "label": "R04 12/11 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+        },
+        {
+          "key": "r5fields",
+          "label": "R05 탭별 입력·DOM 관찰",
+          "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L205"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P06",
+      "to_page_id": "TALING-P06.3",
+      "action": "회차·커리큘럼 선택",
+      "condition": "오프라인 편집",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "rounds",
+          "label": "R04 회차별 커리큘럼 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/08_rounds_curriculum.png"
+        },
+        {
+          "key": "r03",
+          "label": "R03 R05 영상 재판독 · 회차와 시간 구분",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L26"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P06",
+      "to_page_id": "TALING-P06.4",
+      "action": "인원·수강료 선택",
+      "condition": "오프라인 1:1 편집",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "pricepre",
+          "label": "R04 저장 전 1회·45,000원",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/09_price_before_save.png"
+        },
+        {
+          "key": "r03",
+          "label": "R03 R05 영상 재판독 · 회차와 시간 구분",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L26"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P06",
+      "to_page_id": "TALING-P06.5",
+      "action": "기타 설정 선택",
+      "condition": "오프라인 편집",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "re4",
+          "label": "R04 12/11 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+        },
+        {
+          "key": "fields",
+          "label": "R04 저장 요청 필드 대응",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P06",
+      "to_page_id": "TALING-P06.6",
+      "action": "공지사항 선택",
+      "condition": "오프라인 편집",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "notice",
+          "label": "R04 공지사항 선택·1,000자 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/11_notice.png"
+        },
+        {
+          "key": "re4",
+          "label": "R04 12/11 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P06",
+      "to_page_id": "TALING-P06.7",
+      "action": "일정·장소 선택",
+      "condition": "오픈 전 기존 초안",
+      "status": "잠김 관측",
+      "evidence": [
+        {
+          "key": "locked",
+          "label": "R04 일정·장소 잠김 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/12_schedule_locked.png"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P06.3",
+      "to_page_id": "TALING-P06.4",
+      "action": "4회차 입력 → 변경사항 저장 → 인원·수강료 확인",
+      "condition": "R05 기존 오프라인 보컬 레슨",
+      "status": "확인 · 총 4회, 200,000원",
+      "evidence": [
+        {
+          "key": "r05save",
+          "label": "R05 4회차 저장·반영 기록",
+          "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L228"
+        },
+        {
+          "key": "rcap",
+          "label": "R05 4회차 및 변경사항 저장 화면",
+          "url": "r05-page-transition-evidence-20261214/taling-sessions-4.png"
+        },
+        {
+          "key": "pcap",
+          "label": "R05 저장 후 4회·200,000원 화면",
+          "url": "r05-page-transition-evidence-20261214/taling-price-4.png"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P06.3",
+      "to_page_id": "TALING-P06.4",
+      "action": "4회차 입력 및 저장 전후 확인",
+      "condition": "R04 별도 오프라인 1:1 사례",
+      "status": "확인 · 1회 45,000원 → 4회 180,000원",
+      "evidence": [
+        {
+          "key": "pricepre",
+          "label": "R04 저장 전 1회·45,000원",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/09_price_before_save.png"
+        },
+        {
+          "key": "pricepost",
+          "label": "R04 저장 후 4회·180,000원",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/14_price_after_save.png"
+        },
+        {
+          "key": "p04",
+          "label": "R04 4회차 저장·수강료 재조회",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L86"
+        },
+        {
+          "key": "t11",
+          "label": "R04 12/11 영상 · 회차·수강료 01:06–01:22 / 저장 뒤 반영 01:40–01:56",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/recordings/2026-12-11_R04_탈잉_튜터정보_클래스입력_녹화_v0.1.mp4"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P06",
+      "to_page_id": "TALING-P06.8",
+      "action": "변경사항 저장",
+      "condition": "R04 오프라인 임시저장 사례",
+      "status": "관측·실행 기록",
+      "evidence": [
+        {
+          "key": "write",
+          "label": "R04 생성·프로필·저장 요청 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L49"
+        },
+        {
+          "key": "re4",
+          "label": "R04 12/11 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L98"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P06.8",
+      "to_page_id": "TALING-P05",
+      "action": "내 클래스에서 임시 저장 확인",
+      "condition": "R04 동일 클래스",
+      "status": "관측·실행 기록",
+      "evidence": [
+        {
+          "key": "p04",
+          "label": "R04 4회차 저장·수강료 재조회",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L86"
+        },
+        {
+          "key": "t11pre",
+          "label": "R04 12/11 영상 · 미리보기 01:56–02:13 / 목록·재조회 02:19–02:31",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/recordings/2026-12-11_R04_탈잉_튜터정보_클래스입력_녹화_v0.1.mp4"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P06.8",
+      "to_page_id": "TALING-P06",
+      "action": "편집 다시 열어 저장값 조회",
+      "condition": "R04 동일 클래스",
+      "status": "관측·실행 기록",
+      "evidence": [
+        {
+          "key": "p04",
+          "label": "R04 4회차 저장·수강료 재조회",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L86"
+        },
+        {
+          "key": "t11pre",
+          "label": "R04 12/11 영상 · 미리보기 01:56–02:13 / 목록·재조회 02:19–02:31",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/recordings/2026-12-11_R04_탈잉_튜터정보_클래스입력_녹화_v0.1.mp4"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P06",
+      "to_page_id": "TALING-P06.9",
+      "action": "심사 제출하기 활성 후 접수 후보",
+      "condition": "R04 12/11 저장 뒤",
+      "status": "활성은 관측 · 접수 미확인",
+      "evidence": [
+        {
+          "key": "pricepost",
+          "label": "R04 저장 후 4회·180,000원",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/14_price_after_save.png"
+        },
+        {
+          "key": "write",
+          "label": "R04 생성·프로필·저장 요청 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L49"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P06",
+      "to_page_id": "TALING-P07",
+      "action": "미리보기 열기",
+      "condition": "R04 오프라인 임시저장",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "old",
+          "label": "R04 12/10 생성·저장·미리보기·삭제 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L83"
+        },
+        {
+          "key": "prevcap",
+          "label": "R04 수강생 미리보기 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/taling-mvp-20261210/06_preview.png"
+        },
+        {
+          "key": "t11pre",
+          "label": "R04 12/11 영상 · 미리보기 01:56–02:13 / 목록·재조회 02:19–02:31",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/recordings/2026-12-11_R04_탈잉_튜터정보_클래스입력_녹화_v0.1.mp4"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P06",
+      "to_page_id": "TALING-P06.10",
+      "action": "클래스 삭제 선택",
+      "condition": "R04 본인 TEMP",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "old",
+          "label": "R04 12/10 생성·저장·미리보기·삭제 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L83"
+        },
+        {
+          "key": "decap",
+          "label": "R04 삭제 확인 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/taling-mvp-20261210/09_delete_confirm.png"
+        },
+        {
+          "key": "t10",
+          "label": "R04 12/10 영상 · 생성 00:07–00:24 / 삭제 01:05–01:28",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_탈잉_MVP5단계_실제진행_녹화_v0.1.mp4"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P06.10",
+      "to_page_id": "TALING-P05",
+      "action": "예, 삭제할게요 → 목록 및 재조회",
+      "condition": "R04 본인 TEMP",
+      "status": "삭제 확인 · 목록 0건 및 다음날 동일",
+      "evidence": [
+        {
+          "key": "qa",
+          "label": "R04 자체검증 · 다음날 목록 부재 포함",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L223"
+        },
+        {
+          "key": "oldwrites",
+          "label": "R04 12/10 생성·저장·삭제 요청 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L50"
+        },
+        {
+          "key": "listcap",
+          "label": "R04 삭제 후 목록 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/taling-mvp-20261210/10_restore_verified_list.png"
+        },
+        {
+          "key": "t10",
+          "label": "R04 12/10 영상 · 생성 00:07–00:24 / 삭제 01:05–01:28",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_탈잉_MVP5단계_실제진행_녹화_v0.1.mp4"
+        }
+      ]
+    },
+    {
+      "from_page_id": "TALING-P06.9",
+      "to_page_id": "TALING-P08",
+      "action": "심사 접수·승인 뒤 공개 클래스 확인",
+      "condition": "승인 또는 오픈 상태 후보",
+      "status": "미확인",
+      "evidence": [
+        {
+          "key": "r1",
+          "label": "R01 탈잉 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/taling.json"
+        },
+        {
+          "key": "r3",
+          "label": "R03 통합 초안",
+          "url": "https://github.com/ik-e/chaja-you/blob/dd68d704/docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json"
+        }
+      ]
+    }
+  ],
+  "price_observation_cases": [
+    {
+      "id": "R05-ROUND-SAVE",
+      "status": "확인",
+      "page_ids": [
+        "TALING-P06.3",
+        "TALING-P06.8",
+        "TALING-P06.4"
+      ],
+      "case": "오프라인 보컬 레슨 임시저장본의 회차 저장 후 가격 반영",
+      "total_sessions": 4,
+      "hours_per_session": 1,
+      "hourly_price_krw": 50000,
+      "total_price_krw": 200000,
+      "limit": "화면 반영을 확인. R05의 저장 응답 및 동일 세션 종료·재로그인 뒤 지속 여부는 미확인.",
+      "evidence": [
+        {
+          "key": "r05save",
+          "label": "R05 4회차 저장·반영 기록",
+          "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L228"
+        },
+        {
+          "key": "rcap",
+          "label": "R05 4회차 및 변경사항 저장 화면",
+          "url": "r05-page-transition-evidence-20261214/taling-sessions-4.png"
+        },
+        {
+          "key": "pcap",
+          "label": "R05 저장 후 4회·200,000원 화면",
+          "url": "r05-page-transition-evidence-20261214/taling-price-4.png"
+        }
+      ]
+    },
+    {
+      "id": "R04-ROUND-SAVE",
+      "status": "확인",
+      "page_ids": [
+        "TALING-P06.3",
+        "TALING-P06.8",
+        "TALING-P06.4"
+      ],
+      "case": "별도 오프라인 1:1 사례의 저장 전후 가격",
+      "prior_sessions": 1,
+      "prior_price_krw": 45000,
+      "total_sessions": 4,
+      "hours_per_session": 1,
+      "hourly_price_krw": 45000,
+      "total_price_krw": 180000,
+      "limit": "기존 실행 보고·캡처에서 저장 및 재열기 대조. 심사 제출은 미실행.",
+      "evidence": [
+        {
+          "key": "pricepre",
+          "label": "R04 저장 전 1회·45,000원",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/09_price_before_save.png"
+        },
+        {
+          "key": "pricepost",
+          "label": "R04 저장 후 4회·180,000원",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/taling-reentry-20261211/14_price_after_save.png"
+        },
+        {
+          "key": "p04",
+          "label": "R04 4회차 저장·수강료 재조회",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L86"
+        },
+        {
+          "key": "t11",
+          "label": "R04 12/11 영상 · 회차·수강료 01:06–01:22 / 저장 뒤 반영 01:40–01:56",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/recordings/2026-12-11_R04_탈잉_튜터정보_클래스입력_녹화_v0.1.mp4"
+        }
+      ]
+    },
+    {
+      "id": "R05-HOURS-WITHOUT-SAVE",
+      "status": "별도 관측",
+      "page_ids": [
+        "TALING-P06.3",
+        "TALING-P06.4"
+      ],
+      "case": "3-3-2 비교 영상에서는 총 1회를 유지하고 회당 시간을 1→4시간으로 바꿨다.",
+      "total_sessions": 1,
+      "hours_per_session": 4,
+      "hourly_price_krw": 50000,
+      "total_price_krw": 200000,
+      "limit": "회당 시간 입력으로 재계산하는 UI 사례. 이 구간에는 회차 저장 동작이 기록되지 않았다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 페이지 근거·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L96"
+        },
+        {
+          "key": "r03",
+          "label": "R03 R05 영상 재판독 · 회차와 시간 구분",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L26"
+        }
+      ]
+    }
+  ],
+  "status_and_request_observations": [
+    {
+      "page_id": "TALING-P05",
+      "subject": "R05 읽기 · NW-TL-01",
+      "observation": "GET /studio/talent/list 200. 응답 본문 미확보. 별도 다시 읽기에서는 401 보고. 성공 화면과 별도 재요청을 구분한다.",
+      "evidence": [
+        {
+          "key": "nl",
+          "label": "R05 NW-TL-01 목록 GET",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L35"
+        }
+      ]
+    },
+    {
+      "page_id": "TALING-P06",
+      "subject": "R05 읽기 · NW-TL-02",
+      "observation": "GET /studio/talent/{id} 및 카테고리 GET 200의 응답 구조 기록. 확인한 5개 탭 사이 전환에서 별도 요청 미관측. time·totalTimes·minPerson·maxPerson·priceDisplayUnit과 실제 입력 위치의 1:1 대응 미확인.",
+      "evidence": [
+        {
+          "key": "nv",
+          "label": "R05 NW-TL-02 편집 GET과 조회 필드",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L68"
+        },
+        {
+          "key": "r03",
+          "label": "R03 R05 영상 재판독 · 회차와 시간 구분",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L26"
+        }
+      ]
+    },
+    {
+      "page_id": "TALING-P05.2",
+      "subject": "R04 쓰기 · 초안 생성",
+      "observation": "POST /studio/talent 201. 기존 보고의 본문 키는 talentType과 title. 12/11 사건은 녹화 전 실행이며 12/10 영상에 별도 생성 흐름이 있다.",
+      "evidence": [
+        {
+          "key": "write",
+          "label": "R04 생성·프로필·저장 요청 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L49"
+        },
+        {
+          "key": "oldwrites",
+          "label": "R04 12/10 생성·저장·삭제 요청 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L50"
+        },
+        {
+          "key": "t10",
+          "label": "R04 12/10 영상 · 생성 00:07–00:24 / 삭제 01:05–01:28",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_탈잉_MVP5단계_실제진행_녹화_v0.1.mp4"
+        }
+      ]
+    },
+    {
+      "page_id": "TALING-P06.8",
+      "subject": "R04 쓰기 · 변경사항 저장",
+      "observation": "PATCH /studio/talent/{id} 200 및 PATCH /studio/talent/{id}/common 200 보고. 12/11 썸네일 포함 저장에는 POST /studio/talent/{id}/media/image 201도 기록. p2pTalentInfo·tag와 common의 필드 그룹을 구분한다.",
+      "evidence": [
+        {
+          "key": "write",
+          "label": "R04 생성·프로필·저장 요청 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L49"
+        },
+        {
+          "key": "fields",
+          "label": "R04 저장 요청 필드 대응",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%83%88%EC%9E%89_%ED%8A%9C%ED%84%B0%EC%A0%95%EB%B3%B4_%ED%81%B4%EB%9E%98%EC%8A%A4%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L64"
+        }
+      ]
+    },
+    {
+      "page_id": "TALING-P06.10",
+      "subject": "R04 쓰기 · 초안 삭제",
+      "observation": "DELETE /studio/talent/{id} 200 및 같은 계정의 삭제 직후·다음날 목록 부재. 원시 교환 전체는 팀 보고를 통해서만 확인된다.",
+      "evidence": [
+        {
+          "key": "qa",
+          "label": "R04 자체검증 · 다음날 목록 부재 포함",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L223"
+        },
+        {
+          "key": "oldwrites",
+          "label": "R04 12/10 생성·저장·삭제 요청 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%83%88%EC%9E%89_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L50"
+        }
+      ]
+    }
+  ]
+}
