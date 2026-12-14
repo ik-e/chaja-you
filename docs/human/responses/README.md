@@ -6,6 +6,8 @@
 
 ## 최근 작업 지시
 
+- [HRESP-20261214-02 · 크몽 형식 기준 7개 플랫폼 레퍼런스 완성](HRESP-20261214-02_kmong-reference-format-and-seven-platform-completion.md)
+
 - [HRESP-20261214-01 · 7개 플랫폼 레퍼런스 완성 및 검증](HRESP-20261214-01_platform-reference-completion.md)
 
 ## 최근 적용 응답
