@@ -28,3 +28,4 @@
 </details>
 
 [AI 산출물 목차](../README.md)
+- [R01 크몽 통합 플랫폼 레퍼런스 (2026-12-14)](R01-KMONG-PLATFORM-REFERENCE-20261214.md) — 직접 조사와 기존 R01/R03/R04/R05 기록의 정적 통합, [JSON](R01-KMONG-PLATFORM-REFERENCE-20261214.json); 미확인 및 팀 합의 전 상태 유지.
