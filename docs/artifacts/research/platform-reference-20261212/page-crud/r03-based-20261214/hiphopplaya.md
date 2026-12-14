@@ -8,23 +8,23 @@ R03의 화면 ID·관측 조건·전이 판정 유지. 기존 R01 통합 자료�
 
 ## 1. 페이지 전이도
 
-실선: 해당 한정 관측 분기. 점선: 기존 보고/부분 전이. 후보/미확인 도착은 연결하지 않으며 동일 화면 내 값 변화는 전이표 참조. 연결선은 목적·대상·조건·동작. 페이지 상태 조건은 2절 참조. JSON 규칙에서 파생.
+실선: 해당 한정 관측 분기. 점선: 기존 보고/부분 전이(보고에 등장하는 후보 화면 포함). 실제 도착이 미확인인 동작은 연결하지 않고 전이표에 표시한다. 동일 화면 내 값 변화 역시 전이표 참조. 노드의 상태는 관측 당시 조건이며 필수 접근 조건이 아니다. 연결선은 목적·대상·조건·동작. JSON 규칙에서 파생.
 
 ```mermaid
 flowchart TD
-HIPHOPPLAYA_P01["P01 대표 홈<br/>https://hiphopplaya.com/ (대표 시작 주소"]
-HIPHOPPLAYA_P01_1["P01.1 계정 메뉴<br/>부모 P01"]
-HIPHOPPLAYA_P02["P02 로그인 화면 후보<br/>미확인"]
-HIPHOPPLAYA_P03["P03 내가 쓴 글<br/>미확인"]
-HIPHOPPLAYA_P04["P04 홍보 게시판<br/>https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise"]
-HIPHOPPLAYA_P04_1["P04.1 로그인 안내<br/>미확인"]
-HIPHOPPLAYA_P05["P05 글쓰기<br/>https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise"]
-HIPHOPPLAYA_P05_1["P05.1 글 옵션·임시저장/불러오기<br/>부모 P05"]
-HIPHOPPLAYA_P05_2["P05.2 실명 정보 안내<br/>부모 P05"]
-HIPHOPPLAYA_P06["P06 글 보기<br/>https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise&wr_id={id} (보고)"]
-HIPHOPPLAYA_P06_1["P06.1 삭제 확인<br/>부모 P06"]
-HIPHOPPLAYA_P07["P07 수정 화면 후보<br/>미확인"]
-HIPHOPPLAYA_P08["P08 글 없음 안내 화면 후보<br/>기존 글 주소(보고)"]
+HIPHOPPLAYA_P01["P01 대표 홈<br/>https://hiphopplaya.com/ (R03 비고/관측 여부는 근거 참조)<br/>관측: 로그인(H10) / 신규 시연 글 작성"]
+HIPHOPPLAYA_P01_1["P01.1 계정 메뉴<br/>부모 P01<br/>관측: 로그인(보고) / 신규 시연 글 작성"]
+HIPHOPPLAYA_P02["P02 로그인 화면 후보<br/>미확인<br/>관측: 관측 상태 미확인"]
+HIPHOPPLAYA_P03["P03 내가 쓴 글<br/>미확인<br/>관측: 로그인(보고) / 신규 시연 공개 글 및 삭제 대상(보고)"]
+HIPHOPPLAYA_P04["P04 홍보 게시판<br/>https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise<br/>관측: 로그인(보고) / 신규 작성 폼"]
+HIPHOPPLAYA_P04_1["P04.1 로그인 안내<br/>미확인<br/>관측: 비로그인(보고)"]
+HIPHOPPLAYA_P05["P05 글쓰기<br/>https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise<br/>관측: 로그인(보고) / 신규 작성 폼"]
+HIPHOPPLAYA_P05_1["P05.1 글 옵션·임시저장/불러오기<br/>부모 P05<br/>관측: 로그인(보고) / 신규 작성 폼"]
+HIPHOPPLAYA_P05_2["P05.2 실명 정보 안내<br/>부모 P05<br/>관측: 로그인(보고) / 신규 시연 글 작성"]
+HIPHOPPLAYA_P06["P06 글 보기<br/>https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise&wr_id={id} (보고)<br/>관측: 로그인(보고) / 신규 시연 공개 글 및 삭제 대상(보고)"]
+HIPHOPPLAYA_P06_1["P06.1 삭제 확인<br/>부모 P06<br/>관측: 로그인(보고) / 신규 시연 공개 글 및 삭제 대상(보고)"]
+HIPHOPPLAYA_P07["P07 수정 화면 후보<br/>미확인<br/>관측: 관측 상태 미확인"]
+HIPHOPPLAYA_P08["P08 글 없음 안내 화면 후보<br/>기존 글 주소(보고)<br/>관측: 로그인(보고) / 신규 시연 공개 글 및 삭제 대상(보고)"]
 HIPHOPPLAYA_P01 -.->|"공통/R · 회원 계정<br/>로그인<br/>계정 메뉴 표시"| HIPHOPPLAYA_P01_1
 HIPHOPPLAYA_P01_1 -.->|"R · 내가 쓴 글<br/>로그인<br/>내가 쓴 글 선택"| HIPHOPPLAYA_P03
 HIPHOPPLAYA_P04 -.->|"C · 신규 홍보 글<br/>비로그인<br/>글쓰기 시도"| HIPHOPPLAYA_P04_1
@@ -43,7 +43,7 @@ HIPHOPPLAYA_P06_1 -.->|"D · 본인 글<br/>확인창<br/>확인"| HIPHOPPLAYA_P
 
 | ID · 화면 | 유형/상위 | URL (R03 판정) / 보완 | 관측 조건 | R03 전이 판정 / 근거 |
 | --- | --- | --- | --- | --- |
-| HIPHOPPLAYA-P01 · 대표 홈 | 페이지 | https://hiphopplaya.com/ (대표 시작 주소 [△] | 로그인: 로그인(H10); 계정: 기존 회원 계정(H10 보고); 준비: 실명 안내 표시; 실제 인증 상태·사전 준비 미확인; 등록물: 신규 시연 글 작성; 기타: 대표 홈 및 계정 메뉴 표시 | △ — 홈→계정 메뉴 보고, 홍보 게시판 전체 진입 미확인 · [R03 HIPHOPPLAYA-P01](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p01) |
+| HIPHOPPLAYA-P01 · 대표 홈 | 페이지 | https://hiphopplaya.com/ (R03 비고/관측 여부는 근거 참조) [△] | 로그인: 로그인(H10); 계정: 기존 회원 계정(H10 보고); 준비: 실명 안내 표시; 실제 인증 상태·사전 준비 미확인; 등록물: 신규 시연 글 작성; 기타: 대표 홈 및 계정 메뉴 표시 | △ — 홈→계정 메뉴 보고, 홍보 게시판 전체 진입 미확인 · [R03 HIPHOPPLAYA-P01](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p01) |
 | HIPHOPPLAYA-P01.1 · 계정 메뉴 | 메뉴 / HIPHOPPLAYA-P01 | 부모 P01 [△] | 로그인: 로그인(보고); 계정: 회원 계정; 신규 여부 미확인; 준비: 실명 안내 표시; 실제 인증 상태·사전 준비 미확인; 등록물: 신규 시연 글 작성; 기타: 홍보 분류; 직접 로그인, 글 옵션 선택 기록 | △ — 계정 메뉴/내가 쓴 글 선택 경로 보고 · [R03 HIPHOPPLAYA-P01.1](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p01-1) |
 | HIPHOPPLAYA-P02 · 로그인 화면 후보 | 페이지 후보 | 미확인 [X] | 로그인: 미확인; 계정: 미확인; 준비: 미확인; 등록물: 미확인; 기타: 미확인 | X — 수동 로그인 보고, 실제 로그인 화면 및 복귀 미확인 · [R03 HIPHOPPLAYA-P02](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p02) |
 | HIPHOPPLAYA-P03 · 내가 쓴 글 | 페이지 후보 | 미확인 [X] | 로그인: 로그인(보고); 계정: 회원 계정; 신규 여부 미확인; 준비: 실명 안내 확인 보고; 인증 완료 여부 미확인; 등록물: 신규 시연 공개 글 및 삭제 대상(보고); 기타: 홍보; 동일 글 결과 검증 STEP03 | △ — 내가 쓴 글 재조회 보고, 동일 글 목록 원본 미확인 · [R03 HIPHOPPLAYA-P03](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p03) |
@@ -57,49 +57,51 @@ HIPHOPPLAYA_P06_1 -.->|"D · 본인 글<br/>확인창<br/>확인"| HIPHOPPLAYA_P
 | HIPHOPPLAYA-P07 · 수정 화면 후보 | 페이지 후보 | 미확인 [X] | 로그인: 미확인; 계정: 미확인; 준비: 미확인; 등록물: 미확인; 기타: 미확인 | X — 수정 버튼 존재(H01/H03); 수정 화면·저장 미관측 · [R03 HIPHOPPLAYA-P07](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p07) |
 | HIPHOPPLAYA-P08 · 글 없음 안내 화면 후보 | 화면 후보 | 기존 글 주소(보고) [△] | 로그인: 로그인(보고); 계정: 회원 계정; 신규 여부 미확인; 준비: 실명 안내 확인 보고; 인증 완료 여부 미확인; 등록물: 신규 시연 공개 글 및 삭제 대상(보고); 기타: 홍보; 동일 글 결과 검증 STEP03 | △ — H04 홍보 목록 복귀·행 일부 부재, 오류 안내/동일 주소 미확인 · [R03 HIPHOPPLAYA-P08](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p08) |
 
+
 ### 2-2. 목적별 동작 및 전이
 
-관측=한정된 직접 분기/보존 행동 기록, 보고=팀원 보고, 부분=일부 화면·조건·행동만, 미확인=실제 전이/결과 미확인. 고정 수행 순서가 아니라 개별 규칙.
+관측=한정된 직접 분기/보존 행동 기록, 보고=팀원 보고, 부분=일부 화면·조건·행동만, 미확인=실제 전이/결과 미확인. 고정 수행 순서가 아니라 개별 규칙. 동작 문구는 관측상 대상 식별을 돕되 실제 DOM/요소 식별자가 없으면 미확인으로 유지한다.
 
 #### 공통 — 인증·준비
 
-| 대상 | 현재 화면 | 조건 | 동작 | 도착 및 결과 | 판정 · 근거 |
-| --- | --- | --- | --- | --- | --- |
-| 회원 계정 | HIPHOPPLAYA-P01 | 로그인 | 계정 메뉴 표시 | HIPHOPPLAYA-P01.1 · 내가 쓴 글 등 메뉴 기록 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p01) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p01-1) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
-| 계정 | HIPHOPPLAYA-P02 | 비로그인/만료 | 로그인·복귀 | 도착 미확인 · 실제 경로 미확인 | 미확인 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p02) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
+| 대상 | 현재 화면 | 조건 | 주체 · 동작 | 요소 식별 정보 | 도착 및 결과 | 판정 · 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 회원 계정 | HIPHOPPLAYA-P01 | 로그인 | 사용자 · 계정 메뉴 표시 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | HIPHOPPLAYA-P01.1 · 내가 쓴 글 등 메뉴 기록 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p01) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p01-1) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
+| 계정 | HIPHOPPLAYA-P02 | 비로그인/만료 | 미확인(사용자 또는 플랫폼) · 로그인·복귀 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | 도착 미확인 · 실제 경로 미확인 | 미확인 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p02) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
 
 #### C — 등록
 
-| 대상 | 현재 화면 | 조건 | 동작 | 도착 및 결과 | 판정 · 근거 |
-| --- | --- | --- | --- | --- | --- |
-| 신규 홍보 글 | HIPHOPPLAYA-P04 | 비로그인 | 글쓰기 시도 | HIPHOPPLAYA-P04.1 · 로그인 안내 보고; 실제 복귀 미확인 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p04) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p04-1) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
-| 신규 홍보 글 | HIPHOPPLAYA-P04 | 로그인 | 글쓰기 | HIPHOPPLAYA-P05 · 작성 폼 표시 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p04) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p05) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
-| 신규 홍보 글 | HIPHOPPLAYA-P05 | 글쓰기 | 글 옵션/임시저장·불러오기 컨트롤 접근 | HIPHOPPLAYA-P05.1 · 선택 옵션 기록; 복구 결과 미확인 | 부분 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p05) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p05-1) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
-| 신규 홍보 글 | HIPHOPPLAYA-P05 | R04 계정, 분류/제목/본문 입력 | 글 등록 | HIPHOPPLAYA-P05.2 · 실명 정보 안내 보고; 정확 조건/원본 미확인 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p05) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p05-2) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
-| 신규 홍보 글 | HIPHOPPLAYA-P05.2 | 실명 안내 표시 | 확인 | HIPHOPPLAYA-P06 · 글 상세 및 목록 게시 보고; 쓰기 원문 미확인 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p05-2) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p06) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
-| 신규 홍보 글 | HIPHOPPLAYA-P05 | 카테고리 미선택/본문 공란 | 등록 검사 | 도착 미확인 · JS 차단 규칙 기록; 실제 실행 미확인 | 부분 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p05) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
+| 대상 | 현재 화면 | 조건 | 주체 · 동작 | 요소 식별 정보 | 도착 및 결과 | 판정 · 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 신규 홍보 글 | HIPHOPPLAYA-P04 | 비로그인 | 사용자 · 글쓰기 시도 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | HIPHOPPLAYA-P04.1 · 로그인 안내 보고; 실제 복귀 미확인 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p04) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p04-1) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
+| 신규 홍보 글 | HIPHOPPLAYA-P04 | 로그인 | 사용자 · 글쓰기 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | HIPHOPPLAYA-P05 · 작성 폼 표시 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p04) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p05) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
+| 신규 홍보 글 | HIPHOPPLAYA-P05 | 글쓰기 | 사용자 · 글 옵션/임시저장·불러오기 컨트롤 접근 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | HIPHOPPLAYA-P05.1 · 선택 옵션 기록; 복구 결과 미확인 | 부분 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p05) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p05-1) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
+| 신규 홍보 글 | HIPHOPPLAYA-P05 | R04 계정, 분류/제목/본문 입력 | 사용자 · 글 등록 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | HIPHOPPLAYA-P05.2 · 실명 정보 안내 보고; 정확 조건/원본 미확인 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p05) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p05-2) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
+| 신규 홍보 글 | HIPHOPPLAYA-P05.2 | 실명 안내 표시 | 사용자 · 확인 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | HIPHOPPLAYA-P06 · 글 상세 및 목록 게시 보고; 쓰기 원문 미확인 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p05-2) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p06) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
+| 신규 홍보 글 | HIPHOPPLAYA-P05 | 카테고리 미선택/본문 공란 | 플랫폼 · 등록 검사 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | 도착 미확인 · JS 차단 규칙 기록; 실제 실행 미확인 | 부분 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p05) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
 
 #### R — 조회
 
-| 대상 | 현재 화면 | 조건 | 동작 | 도착 및 결과 | 판정 · 근거 |
-| --- | --- | --- | --- | --- | --- |
-| 회원 계정 | HIPHOPPLAYA-P01 | 로그인 | 계정 메뉴 표시 | HIPHOPPLAYA-P01.1 · 내가 쓴 글 등 메뉴 기록 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p01) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p01-1) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
-| 내가 쓴 글 | HIPHOPPLAYA-P01.1 | 로그인 | 내가 쓴 글 선택 | HIPHOPPLAYA-P03 · 목록 재조회 보고; 정확 URL 미확인 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p01-1) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p03) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
-| 홍보 글 | HIPHOPPLAYA-P04 | 목록에서 대상 선택 | 글 보기 | HIPHOPPLAYA-P06 · 제목/본문 표시 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p04) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p06) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
+| 대상 | 현재 화면 | 조건 | 주체 · 동작 | 요소 식별 정보 | 도착 및 결과 | 판정 · 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 회원 계정 | HIPHOPPLAYA-P01 | 로그인 | 사용자 · 계정 메뉴 표시 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | HIPHOPPLAYA-P01.1 · 내가 쓴 글 등 메뉴 기록 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p01) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p01-1) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
+| 내가 쓴 글 | HIPHOPPLAYA-P01.1 | 로그인 | 사용자 · 내가 쓴 글 선택 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | HIPHOPPLAYA-P03 · 목록 재조회 보고; 정확 URL 미확인 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p01-1) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p03) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
+| 홍보 글 | HIPHOPPLAYA-P04 | 목록에서 대상 선택 | 사용자 · 글 보기 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | HIPHOPPLAYA-P06 · 제목/본문 표시 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p04) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p06) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
 
 #### U — 수정
 
-| 대상 | 현재 화면 | 조건 | 동작 | 도착 및 결과 | 판정 · 근거 |
-| --- | --- | --- | --- | --- | --- |
-| 본인 기존 글 | HIPHOPPLAYA-P06 | H01/H03 수정 버튼 | 수정 버튼 표시 | 도착 미확인 · 수정 화면·저장·재조회 미관측 | 부분 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p06) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
+| 대상 | 현재 화면 | 조건 | 주체 · 동작 | 요소 식별 정보 | 도착 및 결과 | 판정 · 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 본인 기존 글 | HIPHOPPLAYA-P06 | H01/H03 수정 버튼 | 사용자 · 수정 버튼 표시 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | 도착 미확인 · 수정 화면·저장·재조회 미관측 | 부분 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p06) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
 
 #### D — 삭제
 
-| 대상 | 현재 화면 | 조건 | 동작 | 도착 및 결과 | 판정 · 근거 |
-| --- | --- | --- | --- | --- | --- |
-| 본인 글 | HIPHOPPLAYA-P06 | 본인 작성 글 | 삭제 | HIPHOPPLAYA-P06.1 · 확인창 보고 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p06) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p06-1) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
-| 본인 글 | HIPHOPPLAYA-P06.1 | 확인창 | 확인 | HIPHOPPLAYA-P04 · 홍보 목록 복귀·부재 보고; 동일 ID 직접 확인 전 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p06-1) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p04) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
-| 본인 글 | HIPHOPPLAYA-P06.1 | 확인창 | 취소 | 도착 미확인 · 취소 결과 미확인 | 미확인 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p06-1) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
+| 대상 | 현재 화면 | 조건 | 주체 · 동작 | 요소 식별 정보 | 도착 및 결과 | 판정 · 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 본인 글 | HIPHOPPLAYA-P06 | 본인 작성 글 | 사용자 · 삭제 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | HIPHOPPLAYA-P06.1 · 확인창 보고 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p06) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p06-1) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
+| 본인 글 | HIPHOPPLAYA-P06.1 | 확인창 | 사용자 · 확인 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | HIPHOPPLAYA-P04 · 홍보 목록 복귀·부재 보고; 동일 ID 직접 확인 전 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p06-1) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p04) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
+| 본인 글 | HIPHOPPLAYA-P06.1 | 확인창 | 미확인(사용자 또는 플랫폼) · 취소 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | 도착 미확인 · 취소 결과 미확인 | 미확인 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#hiphopplaya-p06-1) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json) |
+
 
 ### 2-3. 결과 판정
 

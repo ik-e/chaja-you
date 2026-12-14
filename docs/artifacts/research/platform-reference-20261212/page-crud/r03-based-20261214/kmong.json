@@ -349,7 +349,7 @@
       "이름": "대표 홈",
       "유형": "페이지",
       "업무": "P",
-      "URL": "https://kmong.com/ (대표 시작 주소",
+      "URL": "https://kmong.com/ (R03 비고/관측 여부는 근거 참조)",
       "URL판정": "X",
       "관측조건": {
         "로그인": "로그인(K10)",
@@ -760,21 +760,18 @@
       "입력": [
         {
           "이름": "제목",
-          "타입": "문자열",
-          "필수": "필수 표시",
-          "조건": "10~30자; 허용 특수문자 안내",
-          "전송경로": "제출 필드 미확인",
-          "확인범위": "화면/DOM/JS 관찰 기록; 실제 서버 거부 미확인",
           "형식": "한 줄 문자열",
+          "필수": "필수 표시",
           "제약": "최소 10자 안내, 30자 카운터, 특수문자 제한 안내(신규 영상 기록에는 허용문자 목록 미기록)",
           "근거": [
             "V"
           ],
+          "구역": "신규 등록",
           "출처": [
             "K_V"
           ],
-          "구역": "신규 등록",
-          "정의상태": "기존 조사 정의; 식별·제약·독립 검증 공백 유지"
+          "확인범위": "R05 신규 제목·분류 화면 관측 보고; 실제 DOM 및 서버 집행 미확인",
+          "정의상태": "화면 기록 후보; 편집 폼의 서버 메타를 신규 조건에 전용하지 않음"
         },
         {
           "이름": "1차 카테고리",
@@ -784,11 +781,12 @@
           "근거": [
             "V"
           ],
+          "구역": "신규 등록",
           "출처": [
             "K_V"
           ],
-          "구역": "신규 등록",
-          "정의상태": "기존 조사 정의; 식별·제약·독립 검증 공백 유지"
+          "확인범위": "R05 신규 제목·분류 화면 관측 보고; 실제 DOM 및 서버 집행 미확인",
+          "정의상태": "화면 기록 후보; 편집 폼의 서버 메타를 신규 조건에 전용하지 않음"
         },
         {
           "이름": "2차 카테고리",
@@ -798,11 +796,12 @@
           "근거": [
             "V"
           ],
+          "구역": "신규 등록",
           "출처": [
             "K_V"
           ],
-          "구역": "신규 등록",
-          "정의상태": "기존 조사 정의; 식별·제약·독립 검증 공백 유지"
+          "확인범위": "R05 신규 제목·분류 화면 관측 보고; 실제 DOM 및 서버 집행 미확인",
+          "정의상태": "화면 기록 후보; 편집 폼의 서버 메타를 신규 조건에 전용하지 않음"
         },
         {
           "이름": "3차 카테고리",
@@ -812,11 +811,12 @@
           "근거": [
             "V"
           ],
+          "구역": "신규 등록",
           "출처": [
             "K_V"
           ],
-          "구역": "신규 등록",
-          "정의상태": "기존 조사 정의; 식별·제약·독립 검증 공백 유지"
+          "확인범위": "R05 신규 제목·분류 화면 관측 보고; 실제 DOM 및 서버 집행 미확인",
+          "정의상태": "화면 기록 후보; 편집 폼의 서버 메타를 신규 조건에 전용하지 않음"
         }
       ],
       "복합제약": [
@@ -837,7 +837,7 @@
       "이름": "서비스 편집",
       "유형": "페이지",
       "업무": "C/R/U",
-      "URL": "https://kmong.com/my-gigs/edit/{gigId} (R03 기록",
+      "URL": "https://kmong.com/my-gigs/edit/{gigId} (R03 비고/관측 여부는 근거 참조)",
       "URL판정": "△",
       "관측조건": {
         "로그인": "로그인(기존 기록)",
@@ -1358,10 +1358,13 @@
           "출처": [
             "K_Q",
             "K_V2",
-            "K_E4"
+            "K_E4",
+            "R05_기술"
           ],
           "구역": "가격 정보",
-          "정의상태": "기존 조사 정의; 식별·제약·독립 검증 공백 유지"
+          "정의상태": "기존 조사 정의; 식별·제약·독립 검증 공백 유지",
+          "화면식별": "HTML id=\"package-type-switch\", role=switch, input type=checkbox (기존 TEMP 편집 관측)",
+          "전송경로": "PACKAGE_OPTION_GROUP.packageType (기존 편집 메타 보고)"
         },
         {
           "이름": "패키지 제목",
@@ -2417,111 +2420,93 @@
       "입력": [
         {
           "이름": "모집 형태",
-          "타입": "선택",
-          "필수": "필수 표시",
-          "조건": "개인레슨·그룹교육·기업강의; 서버 메타 복수 제한 없음, R05 화면 단일 선택 기록과 차이",
-          "전송경로": "METADATA.gigMetaGroups[].gigMetaGroupItems[]",
-          "확인범위": "서버 제공 메타 보고(R04 랩 / R05 보컬 조건); 실제 거부 미확인",
           "형식": "선택",
+          "필수": "필수 표시",
           "제약": "개인레슨 관측; 전체 선택·복수 여부 미확인",
           "근거": [
             "V"
           ],
+          "구역": "R05 화면 기록에서 확인 가능한 규격만",
           "출처": [
             "K_V"
           ],
-          "구역": "R05 화면 기록에서 확인 가능한 규격만",
-          "정의상태": "기존 조사 정의; 식별·제약·독립 검증 공백 유지"
+          "확인범위": "R05 영상 3-1 화면 보고; 신규 세션과 연속성·기존 편집과 규격 동일성 및 전송 키 미확인",
+          "정의상태": "화면 기록 후보; 편집 폼의 서버 메타를 신규 조건에 전용하지 않음"
         },
         {
           "이름": "서비스 설명",
-          "타입": "HTML",
-          "필수": "필수 표시",
-          "조건": "100~20,000자; 화면은 태그 제외 문자수 계산 보고",
-          "전송경로": "DESCRIPTION.description",
-          "확인범위": "서버 제공 메타 보고(R04 랩 / R05 보컬 조건); 실제 거부 미확인",
           "형식": "서식 편집기",
+          "필수": "필수 표시",
           "제약": "최소 100자, 20,000자 카운터",
           "근거": [
             "V"
           ],
+          "구역": "R05 화면 기록에서 확인 가능한 규격만",
           "출처": [
             "K_V"
           ],
-          "구역": "R05 화면 기록에서 확인 가능한 규격만",
-          "정의상태": "기존 조사 정의; 식별·제약·독립 검증 공백 유지"
+          "확인범위": "R05 영상 3-1 화면 보고; 신규 세션과 연속성·기존 편집과 규격 동일성 및 전송 키 미확인",
+          "정의상태": "화면 기록 후보; 편집 폼의 서버 메타를 신규 조건에 전용하지 않음"
         },
         {
           "이름": "메인 이미지",
-          "타입": "파일 배열",
-          "필수": "필수 표시",
-          "조건": "1~4장; 화면 안내 652×488px, PNG/JPG. 실제 허용 규격 및 서버 집행 미확인",
-          "전송경로": "MAIN_GALLERY.items[]",
-          "확인범위": "R04 12/11 스크린샷 직접 대조(화면 안내) + R04/R05 메타 보고(개수)",
           "형식": "복수 파일 입력",
+          "필수": "필수 표시",
           "제약": "1~4장",
           "근거": [
             "V"
           ],
+          "구역": "R05 화면 기록에서 확인 가능한 규격만",
           "출처": [
             "K_V"
           ],
-          "구역": "R05 화면 기록에서 확인 가능한 규격만",
-          "정의상태": "기존 조사 정의; 식별·제약·독립 검증 공백 유지"
+          "확인범위": "R05 영상 3-1 화면 보고; 신규 세션과 연속성·기존 편집과 규격 동일성 및 전송 키 미확인",
+          "정의상태": "화면 기록 후보; 편집 폼의 서버 메타를 신규 조건에 전용하지 않음"
         },
         {
           "이름": "상세 이미지",
-          "타입": "파일 배열",
-          "필수": "선택 표시",
-          "조건": "0~9장; 화면 안내 가로 652~2000px, 세로 3000px 이하, PNG/JPG/GIF",
-          "전송경로": "IMAGE_GALLERY.items[]",
-          "확인범위": "R04 12/11 스크린샷 직접 대조(화면 안내) + R04/R05 메타 보고(개수)",
           "형식": "복수 파일 입력",
+          "필수": "선택 표시",
           "제약": "최대 9장",
           "근거": [
             "V"
           ],
+          "구역": "R05 화면 기록에서 확인 가능한 규격만",
           "출처": [
             "K_V"
           ],
-          "구역": "R05 화면 기록에서 확인 가능한 규격만",
-          "정의상태": "기존 조사 정의; 식별·제약·독립 검증 공백 유지"
+          "확인범위": "R05 영상 3-1 화면 보고; 신규 세션과 연속성·기존 편집과 규격 동일성 및 전송 키 미확인",
+          "정의상태": "화면 기록 후보; 편집 폼의 서버 메타를 신규 조건에 전용하지 않음"
         },
         {
           "이름": "서비스 제공 절차",
-          "타입": "HTML",
-          "필수": "필수 표시",
-          "조건": "50~20,000자",
-          "전송경로": "DESCRIPTION_PROGRESS.description",
-          "확인범위": "서버 제공 메타 보고(R04 랩 / R05 보컬 조건); 실제 거부 미확인",
           "형식": "서식 편집기",
+          "필수": "필수 표시",
           "제약": "최소 50자, 20,000자 카운터",
           "근거": [
             "V"
           ],
+          "구역": "R05 화면 기록에서 확인 가능한 규격만",
           "출처": [
             "K_V"
           ],
-          "구역": "R05 화면 기록에서 확인 가능한 규격만",
-          "정의상태": "기존 조사 정의; 식별·제약·독립 검증 공백 유지"
+          "확인범위": "R05 영상 3-1 화면 보고; 신규 세션과 연속성·기존 편집과 규격 동일성 및 전송 키 미확인",
+          "정의상태": "화면 기록 후보; 편집 폼의 서버 메타를 신규 조건에 전용하지 않음"
         },
         {
           "이름": "의뢰인 준비사항",
-          "타입": "HTML",
-          "필수": "필수 표시",
-          "조건": "50~20,000자",
-          "전송경로": "DESCRIPTION_PREPARATION.description",
-          "확인범위": "서버 제공 메타 보고(R04 랩 / R05 보컬 조건); 실제 거부 미확인",
           "형식": "서식 편집기",
+          "필수": "필수 표시",
           "제약": "최소 50자, 20,000자 카운터",
           "근거": [
             "V"
           ],
+          "구역": "R05 화면 기록에서 확인 가능한 규격만",
           "출처": [
             "K_V"
           ],
-          "구역": "R05 화면 기록에서 확인 가능한 규격만",
-          "정의상태": "기존 조사 정의; 식별·제약·독립 검증 공백 유지"
+          "확인범위": "R05 영상 3-1 화면 보고; 신규 세션과 연속성·기존 편집과 규격 동일성 및 전송 키 미확인",
+          "정의상태": "화면 기록 후보; 편집 폼의 서버 메타를 신규 조건에 전용하지 않음"
         },
         {
           "이름": "진행 방식·지역",
@@ -2531,11 +2516,12 @@
           "근거": [
             "V"
           ],
+          "구역": "R05 화면 기록에서 확인 가능한 규격만",
           "출처": [
             "K_V"
           ],
-          "구역": "R05 화면 기록에서 확인 가능한 규격만",
-          "정의상태": "기존 조사 정의; 식별·제약·독립 검증 공백 유지"
+          "확인범위": "R05 영상 3-1 화면 보고; 신규 세션과 연속성·기존 편집과 규격 동일성 및 전송 키 미확인",
+          "정의상태": "화면 기록 후보; 편집 폼의 서버 메타를 신규 조건에 전용하지 않음"
         },
         {
           "이름": "기본 가격 및 추가 가격",
@@ -2545,11 +2531,12 @@
           "근거": [
             "V"
           ],
+          "구역": "R05 화면 기록에서 확인 가능한 규격만",
           "출처": [
             "K_V"
           ],
-          "구역": "R05 화면 기록에서 확인 가능한 규격만",
-          "정의상태": "기존 조사 정의; 식별·제약·독립 검증 공백 유지"
+          "확인범위": "R05 영상 3-1 화면 보고; 신규 세션과 연속성·기존 편집과 규격 동일성 및 전송 키 미확인",
+          "정의상태": "화면 기록 후보; 편집 폼의 서버 메타를 신규 조건에 전용하지 않음"
         },
         {
           "이름": "검색 키워드·FAQ·작업 전 요청사항",
@@ -2559,11 +2546,12 @@
           "근거": [
             "V"
           ],
+          "구역": "R05 화면 기록에서 확인 가능한 규격만",
           "출처": [
             "K_V"
           ],
-          "구역": "R05 화면 기록에서 확인 가능한 규격만",
-          "정의상태": "기존 조사 정의; 식별·제약·독립 검증 공백 유지"
+          "확인범위": "R05 영상 3-1 화면 보고; 신규 세션과 연속성·기존 편집과 규격 동일성 및 전송 키 미확인",
+          "정의상태": "화면 기록 후보; 편집 폼의 서버 메타를 신규 조건에 전용하지 않음"
         },
         {
           "이름": "추가 정보",
@@ -2573,11 +2561,12 @@
           "근거": [
             "V"
           ],
+          "구역": "R05 화면 기록에서 확인 가능한 규격만",
           "출처": [
             "K_V"
           ],
-          "구역": "R05 화면 기록에서 확인 가능한 규격만",
-          "정의상태": "기존 조사 정의; 식별·제약·독립 검증 공백 유지"
+          "확인범위": "R05 영상 3-1 화면 보고; 신규 세션과 연속성·기존 편집과 규격 동일성 및 전송 키 미확인",
+          "정의상태": "화면 기록 후보; 편집 폼의 서버 메타를 신규 조건에 전용하지 않음"
         }
       ],
       "복합제약": [],
@@ -2599,7 +2588,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p01-1",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "공통",
@@ -2614,7 +2605,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p01-1",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "미확인(사용자 또는 플랫폼)",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "공통",
@@ -2629,7 +2622,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p02",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "미확인(사용자 또는 플랫폼)",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "공통",
@@ -2644,7 +2639,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p04",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "공통",
@@ -2659,7 +2656,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p05",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "C",
@@ -2675,7 +2674,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p07",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "C",
@@ -2691,7 +2692,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p07",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "C",
@@ -2706,7 +2709,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p07",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "미확인(사용자 또는 플랫폼)",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "R",
@@ -2722,7 +2727,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p06-1",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "R",
@@ -2738,7 +2745,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p08",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "U",
@@ -2754,7 +2763,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p08",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "U",
@@ -2770,7 +2781,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p08-1",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "U",
@@ -2786,7 +2799,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p08",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "U",
@@ -2802,7 +2817,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p08-2",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "U",
@@ -2818,7 +2835,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p08-2-1",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "U",
@@ -2834,7 +2853,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p08-3",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "U",
@@ -2850,7 +2871,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p08-3-1",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "HTML id=\"package-type-switch\" (기존 편집 조건)"
     },
     {
       "목적": "U",
@@ -2866,7 +2889,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p08-4",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "U",
@@ -2882,7 +2907,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p08-5",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "U",
@@ -2898,7 +2925,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p08-6",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "R",
@@ -2914,7 +2943,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p06",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "C",
@@ -2930,7 +2961,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p08-7",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "C",
@@ -2938,15 +2971,16 @@
       "현재화면": "KMONG-P08.7",
       "조건": "K09 확인 후",
       "동작": "제출하기",
-      "도착화면": "KMONG-P08.8",
-      "결과": "WAITING 응답 보고; 직후 화면 미확인",
+      "도착화면": null,
+      "결과": "WAITING 응답 보고; 직후 화면 및 URL 미확인",
       "판정": "보고",
       "근거": [
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p08-7",
-        "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p08-8",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "U",
@@ -2962,7 +2996,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p06-2",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "U",
@@ -2978,7 +3014,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p06",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "C",
@@ -2993,7 +3031,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p08-8",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "플랫폼",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "U",
@@ -3008,7 +3048,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p06",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "D",
@@ -3023,7 +3065,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p06",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "사용자",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     },
     {
       "목적": "D",
@@ -3038,7 +3082,9 @@
         "https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#kmong-p06",
         "https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/kmong.json"
       ],
-      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전"
+      "근거범위": "팀원 보고 또는 부분/미확인; 원본 검증 전",
+      "동작주체": "미확인(사용자 또는 플랫폼)",
+      "동작식별정보": "동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인"
     }
   ],
   "업무결과": [

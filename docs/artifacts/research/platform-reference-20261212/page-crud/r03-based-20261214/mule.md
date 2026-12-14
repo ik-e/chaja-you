@@ -8,20 +8,20 @@ R03의 화면 ID·관측 조건·전이 판정 유지. 기존 R01 통합 자료�
 
 ## 1. 페이지 전이도
 
-실선: 해당 한정 관측 분기. 점선: 기존 보고/부분 전이. 후보/미확인 도착은 연결하지 않으며 동일 화면 내 값 변화는 전이표 참조. 연결선은 목적·대상·조건·동작. 페이지 상태 조건은 2절 참조. JSON 규칙에서 파생.
+실선: 해당 한정 관측 분기. 점선: 기존 보고/부분 전이(보고에 등장하는 후보 화면 포함). 실제 도착이 미확인인 동작은 연결하지 않고 전이표에 표시한다. 동일 화면 내 값 변화 역시 전이표 참조. 노드의 상태는 관측 당시 조건이며 필수 접근 조건이 아니다. 연결선은 목적·대상·조건·동작. JSON 규칙에서 파생.
 
 ```mermaid
 flowchart TD
-MULE_P01["P01 대표 홈<br/>https://www.mule.co.kr/ (대표 시작 주소"]
-MULE_P02["P02 로그인 화면 후보<br/>미확인"]
-MULE_P03["P03 개인레슨 게시판<br/>https://www.mule.co.kr/bbs/info/lesson"]
-MULE_P04["P04 개인레슨 글 작성하기<br/>https://www.mule.co.kr/bbs/info/lesson?v=w"]
-MULE_P04_1["P04.1 주소검색<br/>부모 P04"]
-MULE_P05["P05 프리미엄 결제<br/>/premium/lesson/{글번호} (보고된 상대경로)"]
-MULE_P06["P06 게시글 상세<br/>https://www.mule.co.kr/bbs/info/lesson?v=v&idx={글번호} (R04 경로 패턴)"]
-MULE_P06_1["P06.1 삭제 확인<br/>부모 P06"]
-MULE_P06_2["P06.2 삭제 결과 안내 후보<br/>부모 P06/목록"]
-MULE_P07["P07 수정 화면 후보<br/>미확인"]
+MULE_P01["P01 대표 홈<br/>https://www.mule.co.kr/ (R03 비고/관측 여부는 근거 참조)<br/>관측: 로그인(12/10 홈 캡처)"]
+MULE_P02["P02 로그인 화면 후보<br/>미확인<br/>관측: 관측 상태 미확인"]
+MULE_P03["P03 개인레슨 게시판<br/>https://www.mule.co.kr/bbs/info/lesson<br/>관측: 로그인(보고) / 새 글 작성 세션; 시작시 본인 글 없음 보고"]
+MULE_P04["P04 개인레슨 글 작성하기<br/>https://www.mule.co.kr/bbs/info/lesson?v=w<br/>관측: 로그인(로그아웃 표시) / 새 글(기존 글 없음 기록)"]
+MULE_P04_1["P04.1 주소검색<br/>부모 P04<br/>관측: 로그인(보고) / 새 글 작성 세션; 시작시 본인 글 없음 보고"]
+MULE_P05["P05 프리미엄 결제<br/>/premium/lesson/{글번호} (보고된 상대경로)<br/>관측: 로그인(보고) / 신규 시연 글, 무료 게시 분기(보고)"]
+MULE_P06["P06 게시글 상세<br/>https://www.mule.co.kr/bbs/info/lesson?v=v&idx={글번호} (R04 경로 패턴)<br/>관측: 로그인(보고) / 신규 시연 글, 무료 게시 분기(보고)"]
+MULE_P06_1["P06.1 삭제 확인<br/>부모 P06<br/>관측: 로그인(보고) / 신규 시연 글, 무료 게시 분기(보고)"]
+MULE_P06_2["P06.2 삭제 결과 안내 후보<br/>부모 P06/목록<br/>관측: 로그인(보고) / 신규 시연 글 삭제 후 조회(보고)"]
+MULE_P07["P07 수정 화면 후보<br/>미확인<br/>관측: 관측 상태 미확인"]
 MULE_P03 -.->|"C · 신규 개인레슨 게시글<br/>로그인<br/>개인레슨 글 작성하기"| MULE_P04
 MULE_P04 -.->|"C · 신규 게시글<br/>주소 입력 필요 시<br/>주소검색 열기"| MULE_P04_1
 MULE_P04_1 -.->|"C · 신규 게시글<br/>주소검색 열림<br/>취소"| MULE_P04
@@ -38,7 +38,7 @@ MULE_P06_1 -.->|"D · 본인 게시글<br/>삭제 확인<br/>확인"| MULE_P06_2
 
 | ID · 화면 | 유형/상위 | URL (R03 판정) / 보완 | 관측 조건 | R03 전이 판정 / 근거 |
 | --- | --- | --- | --- | --- |
-| MULE-P01 · 대표 홈 | 페이지 | https://www.mule.co.kr/ (대표 시작 주소 [X] | 로그인: 로그인(12/10 홈 캡처); 계정: 회원 계정; 신규 여부 미확인; 준비: 미확인; 등록물: 홈에서 미확인; 기타: 개인레슨 메뉴 표시 | X — 홈 출발→개인레슨 연속 전이 미확인 · [R03 MULE-P01](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p01) |
+| MULE-P01 · 대표 홈 | 페이지 | https://www.mule.co.kr/ (R03 비고/관측 여부는 근거 참조) [X] | 로그인: 로그인(12/10 홈 캡처); 계정: 회원 계정; 신규 여부 미확인; 준비: 미확인; 등록물: 홈에서 미확인; 기타: 개인레슨 메뉴 표시 | X — 홈 출발→개인레슨 연속 전이 미확인 · [R03 MULE-P01](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p01) |
 | MULE-P02 · 로그인 화면 후보 | 페이지 후보 | 미확인 [X] | 로그인: 미확인; 계정: 미확인; 준비: 미확인; 등록물: 미확인; 기타: 미확인 | X — 로그인 및 복귀 미확인 · [R03 MULE-P02](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p02) |
 | MULE-P03 · 개인레슨 게시판 | 페이지 | https://www.mule.co.kr/bbs/info/lesson [△] | 로그인: 로그인(보고); 계정: 회원 계정; 신규 여부 미확인; 준비: 글쓰기 권한 관측; 인증·준비 항목 미확인; 등록물: 새 글 작성 세션; 시작시 본인 글 없음 보고; 기타: 개인레슨, 보컬레슨 | △ — M01 목록 게시 확인, 목록→글쓰기/상세 보고, D 동일 행 재확인 부족 · [R03 MULE-P03](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p03) |
 | MULE-P04 · 개인레슨 글 작성하기 | 페이지 | https://www.mule.co.kr/bbs/info/lesson?v=w [O] | 로그인: 로그인(로그아웃 표시); 계정: 기존 로그인 회원; 가입 시점 미확인; 준비: 글쓰기 접근; 준비 항목 미확인; 등록물: 새 글(기존 글 없음 기록); 기타: 구분 미선택·지역 무관; 직접 URL 이동, 쓰기 없음 | △ — STEP02 작성 폼, 저장→프리미엄 보고/M02 결과; 실제 요청 없음 · [R03 MULE-P04](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p04) |
@@ -49,47 +49,49 @@ MULE_P06_1 -.->|"D · 본인 게시글<br/>삭제 확인<br/>확인"| MULE_P06_2
 | MULE-P06.2 · 삭제 결과 안내 후보 | 알림 후보 / MULE-P06 | 부모 P06/목록 [△] | 로그인: 로그인(보고); 계정: 회원 계정; 신규 여부 미확인; 준비: 글쓰기 권한; 기타 준비 미확인; 등록물: 신규 시연 글 삭제 후 조회(보고); 기타: 포인트 안내; 정확 대상 확인 STEP03 | △ — M04 존재하지 않는 글 안내, 동일 ID 미확인; M05 스크롤 다름 · [R03 MULE-P06.2](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p06-2) |
 | MULE-P07 · 수정 화면 후보 | 페이지 후보 | 미확인 [X] | 로그인: 미확인; 계정: 미확인; 준비: 미확인; 등록물: 미확인; 기타: 미확인 | X — M03 수정 버튼 존재; 수정 화면/저장 미관측 · [R03 MULE-P07](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p07) |
 
+
 ### 2-2. 목적별 동작 및 전이
 
-관측=한정된 직접 분기/보존 행동 기록, 보고=팀원 보고, 부분=일부 화면·조건·행동만, 미확인=실제 전이/결과 미확인. 고정 수행 순서가 아니라 개별 규칙.
+관측=한정된 직접 분기/보존 행동 기록, 보고=팀원 보고, 부분=일부 화면·조건·행동만, 미확인=실제 전이/결과 미확인. 고정 수행 순서가 아니라 개별 규칙. 동작 문구는 관측상 대상 식별을 돕되 실제 DOM/요소 식별자가 없으면 미확인으로 유지한다.
 
 #### 공통 — 인증·준비
 
-| 대상 | 현재 화면 | 조건 | 동작 | 도착 및 결과 | 판정 · 근거 |
-| --- | --- | --- | --- | --- | --- |
-| 계정 | MULE-P01 | 로그인 회원 | 개인레슨 메뉴 | 도착 미확인 · 홈→게시판 연속 전이 미확인 | 부분 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p01) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
-| 계정 | MULE-P02 | 비로그인/만료 | 로그인·복귀 | 도착 미확인 · 미확인 | 미확인 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p02) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
+| 대상 | 현재 화면 | 조건 | 주체 · 동작 | 요소 식별 정보 | 도착 및 결과 | 판정 · 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 계정 | MULE-P01 | 로그인 회원 | 사용자 · 개인레슨 메뉴 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | 도착 미확인 · 홈→게시판 연속 전이 미확인 | 부분 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p01) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
+| 계정 | MULE-P02 | 비로그인/만료 | 미확인(사용자 또는 플랫폼) · 로그인·복귀 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | 도착 미확인 · 미확인 | 미확인 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p02) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
 
 #### C — 등록
 
-| 대상 | 현재 화면 | 조건 | 동작 | 도착 및 결과 | 판정 · 근거 |
-| --- | --- | --- | --- | --- | --- |
-| 신규 개인레슨 게시글 | MULE-P03 | 로그인 | 개인레슨 글 작성하기 | MULE-P04 · 글쓰기 폼; 실제 URL DOM 추출 기록 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p03) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p04) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
-| 신규 게시글 | MULE-P04 | 주소 입력 필요 시 | 주소검색 열기 | MULE-P04.1 · 검색 영역 보고; 적용 미확인 | 부분 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p04) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p04-1) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
-| 신규 게시글 | MULE-P04.1 | 주소검색 열림 | 취소 | MULE-P04 · 닫기 보고; 선택·반영 미확인 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p04-1) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p04) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
-| 신규 게시글 | MULE-P04 | 필드 입력·약관 동의 | 저장 | MULE-P05 · 프리미엄 안내 보고; 쓰기 원문 없음 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p04) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p05) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
-| 신규 게시글 | MULE-P05 | 무료 분기 | 유료서비스 이용안함 | MULE-P06 · 게시글 상세 표시 보고; 동일 목록 원문 연속 확인 전 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p05) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p06) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
-| 신규 게시글 | MULE-P05 | 유료 분기 | 결제하기 버튼 표시 | 도착 미확인 · 유료 결제 결과·비용 미확인 | 부분 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p05) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
+| 대상 | 현재 화면 | 조건 | 주체 · 동작 | 요소 식별 정보 | 도착 및 결과 | 판정 · 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 신규 개인레슨 게시글 | MULE-P03 | 로그인 | 사용자 · 개인레슨 글 작성하기 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | MULE-P04 · 글쓰기 폼; 실제 URL DOM 추출 기록 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p03) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p04) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
+| 신규 게시글 | MULE-P04 | 주소 입력 필요 시 | 사용자 · 주소검색 열기 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | MULE-P04.1 · 검색 영역 보고; 적용 미확인 | 부분 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p04) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p04-1) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
+| 신규 게시글 | MULE-P04.1 | 주소검색 열림 | 사용자 · 취소 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | MULE-P04 · 닫기 보고; 선택·반영 미확인 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p04-1) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p04) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
+| 신규 게시글 | MULE-P04 | 필드 입력·약관 동의 | 사용자 · 저장 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | MULE-P05 · 프리미엄 안내 보고; 쓰기 원문 없음 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p04) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p05) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
+| 신규 게시글 | MULE-P05 | 무료 분기 | 사용자 · 유료서비스 이용안함 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | MULE-P06 · 게시글 상세 표시 보고; 동일 목록 원문 연속 확인 전 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p05) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p06) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
+| 신규 게시글 | MULE-P05 | 유료 분기 | 사용자 · 결제하기 버튼 표시 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | 도착 미확인 · 유료 결제 결과·비용 미확인 | 부분 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p05) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
 
 #### R — 조회
 
-| 대상 | 현재 화면 | 조건 | 동작 | 도착 및 결과 | 판정 · 근거 |
-| --- | --- | --- | --- | --- | --- |
-| 게시글 | MULE-P03 | 목록의 대상 | 글 보기 | MULE-P06 · 글 상세·내용 표시; 대상 동일성 추가 확인 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p03) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p06) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
+| 대상 | 현재 화면 | 조건 | 주체 · 동작 | 요소 식별 정보 | 도착 및 결과 | 판정 · 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 게시글 | MULE-P03 | 목록의 대상 | 사용자 · 글 보기 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | MULE-P06 · 글 상세·내용 표시; 대상 동일성 추가 확인 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p03) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p06) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
 
 #### U — 수정
 
-| 대상 | 현재 화면 | 조건 | 동작 | 도착 및 결과 | 판정 · 근거 |
-| --- | --- | --- | --- | --- | --- |
-| 본인 기존 게시글 | MULE-P06 | M03 수정 버튼 표시 | 수정 실행 미관측 | 도착 미확인 · 수정 URL/폼/저장/재조회 미확인 | 부분 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p06) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
+| 대상 | 현재 화면 | 조건 | 주체 · 동작 | 요소 식별 정보 | 도착 및 결과 | 판정 · 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 본인 기존 게시글 | MULE-P06 | M03 수정 버튼 표시 | 사용자 · 수정 실행 미관측 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | 도착 미확인 · 수정 URL/폼/저장/재조회 미확인 | 부분 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p06) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
 
 #### D — 삭제
 
-| 대상 | 현재 화면 | 조건 | 동작 | 도착 및 결과 | 판정 · 근거 |
-| --- | --- | --- | --- | --- | --- |
-| 본인 게시글 | MULE-P06 | 본인 글 | 삭제 | MULE-P06.1 · 포인트 차감 확인 안내 보고 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p06) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p06-1) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
-| 본인 게시글 | MULE-P06.1 | 삭제 확인 | 확인 | MULE-P06.2 · 존재하지 않는 글 안내/목록 보고; 동일 ID·포인트 차감 검증 전 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p06-1) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p06-2) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
-| 본인 게시글 | MULE-P06.1 | 삭제 확인 | 취소 | 도착 미확인 · 취소 결과 미확인 | 미확인 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p06-1) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
+| 대상 | 현재 화면 | 조건 | 주체 · 동작 | 요소 식별 정보 | 도착 및 결과 | 판정 · 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 본인 게시글 | MULE-P06 | 본인 글 | 사용자 · 삭제 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | MULE-P06.1 · 포인트 차감 확인 안내 보고 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p06) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p06-1) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
+| 본인 게시글 | MULE-P06.1 | 삭제 확인 | 사용자 · 확인 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | MULE-P06.2 · 존재하지 않는 글 안내/목록 보고; 동일 ID·포인트 차감 검증 전 | 보고 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p06-1) / [R03 도착](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p06-2) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
+| 본인 게시글 | MULE-P06.1 | 삭제 확인 | 미확인(사용자 또는 플랫폼) · 취소 | 동작 문구/화면상의 대상 기준; 실제 요소 식별 정보 미확인 | 도착 미확인 · 취소 결과 미확인 | 미확인 · [R03 출발](https://github.com/ik-e/chaja-you/blob/a4cc4869cf2394118793d6cacd88a0bc50b38e61/docs/members/R03/workspace/platform-observation/2026-12-14_R03_EVIDENCE-INDEX.md#mule-p06-1) / [통합 조사](https://github.com/ik-e/chaja-you/blob/4c7dea26da7280c7710e7b506f81c4551cb43fb5/docs/artifacts/research/platform-reference-20261212/mule.json) |
+
 
 ### 2-3. 결과 판정
 
