@@ -4,7 +4,7 @@
   "reference_schema": "kmong-reference/1",
   "id": "R01-KMONG-PLATFORM-REFERENCE-20261214",
   "date": "2026-12-14",
-  "status": "R05 클릭 실측 및 공식 필수 등록 준비 조건 반영; 팀 합의·실행 검증 전",
+  "status": "R05 클릭 실측 검토 의견 반영; 필수 등록 준비 포함; 팀 합의·실행 검증 전",
   "scope": "기존 전문가 계정 음악 레슨, 랩 15/1507/150702 및 보컬 15/1507/150701 관측. 플랫폼 전체 분류/계정 상태 일반화 금지. 외부 쓰기 추가 실행 없음. 신규 등록의 전문가 인증·프로필 등록 선행 조건은 공식 안내와 관측 근거로 포함하며 실제 계정 정보·인증 절차는 사용자 담당.",
   "sources": {
     "L1": {
@@ -965,7 +965,7 @@
       "r05_steps": [
         "S02"
       ],
-      "tab": "not_recorded",
+      "tab": "same_tab",
       "execution": "observed_scope_only"
     },
     {
@@ -1000,7 +1000,7 @@
       "r05_steps": [
         "S03"
       ],
-      "tab": "not_recorded",
+      "tab": "same_tab",
       "execution": "observed_scope_only"
     },
     {
@@ -1070,7 +1070,7 @@
       "r05_steps": [
         "S64"
       ],
-      "tab": "not_recorded",
+      "tab": "same_tab",
       "execution": "observed_scope_only"
     },
     {
@@ -1105,7 +1105,7 @@
       "r05_steps": [
         "S41"
       ],
-      "tab": "not_recorded",
+      "tab": "same_tab",
       "execution": "observed_scope_only"
     },
     {
@@ -1430,9 +1430,7 @@
       "result": "동일 URL 제목 값 입력; 카테고리 상태 유지",
       "level": "live",
       "proof": [
-        "L1",
-        "R5",
-        "R5CLICK"
+        "L1"
       ],
       "limit": "입력 필드 제약은 P07-F01; 오류 분기/카테고리 단계는 별도 규칙",
       "previous_r03": [
@@ -1446,12 +1444,14 @@
         "confidence": "observed_label",
         "resolve": "동작 직전 현재 화면·대상·상태를 대조하고 유일하게 식별될 때만 실행; 불명확하면 중단"
       },
-      "r05_steps": [
+      "r05_steps": [],
+      "tab": "same_screen",
+      "execution": "observed_scope_only",
+      "r05_condition_steps": [
         "S09",
         "S10"
       ],
-      "tab": "same_screen",
-      "execution": "observed_scope_only"
+      "r05_condition_note": "제목 입력칸 표시·공란 오류만 확인. 실제 제목 입력의 직접 기록은 L1."
     },
     {
       "id": "KM-T018",
@@ -1468,7 +1468,6 @@
       "level": "live",
       "proof": [
         "L1",
-        "R5CLICK",
         "OFF_REG",
         "OFF_FAQ"
       ],
@@ -1484,14 +1483,16 @@
         "confidence": "observed_label",
         "resolve": "동작 직전 현재 화면·대상·상태를 대조하고 유일하게 식별될 때만 실행; 불명확하면 중단"
       },
-      "r05_steps": [
-        "S16"
-      ],
+      "r05_steps": [],
       "tab": "not_recorded",
       "execution": "requires_user_approval_and_target_recheck",
       "precondition_refs": [
         "KM-READY-01"
-      ]
+      ],
+      "r05_condition_steps": [
+        "S16"
+      ],
+      "r05_condition_note": "보컬 분류 선택 및 제목 공란 상태만 확인. 정상 다음 클릭 및 신규 ID 생성은 L1의 랩 사례."
     },
     {
       "id": "KM-T019",
@@ -1695,7 +1696,7 @@
       "r05_steps": [
         "S27"
       ],
-      "tab": "not_recorded",
+      "tab": "same_url_ui_state",
       "execution": "observed_scope_only"
     },
     {
@@ -1712,8 +1713,7 @@
       "result": "draft PUT 200 보고; 화면 전체 20모듈 스냅샷 저장",
       "level": "team",
       "proof": [
-        "R4S",
-        "R5CLICK"
+        "R4S"
       ],
       "limit": "동일 제목 재입력 사례 포함; SELLING 전용 효과 미확인",
       "previous_r03": [
@@ -1727,11 +1727,13 @@
         "confidence": "observed_label",
         "resolve": "동작 직전 현재 화면·대상·상태를 대조하고 유일하게 식별될 때만 실행; 불명확하면 중단"
       },
-      "r05_steps": [
+      "r05_steps": [],
+      "tab": "not_recorded",
+      "execution": "requires_user_approval_and_target_recheck",
+      "r05_condition_steps": [
         "S26"
       ],
-      "tab": "not_recorded",
-      "execution": "requires_user_approval_and_target_recheck"
+      "r05_condition_note": "제목 모달과 변경하기 버튼 표시만; 저장 효과는 R04 기존 실행 기록."
     },
     {
       "id": "KM-T026",
@@ -1856,8 +1858,7 @@
       "result": "동일 URL 추가 정보 위치 이동 후보; 입력 영역이 펼쳐졌다고 간주하지 않음",
       "level": "partial",
       "proof": [
-        "L1",
-        "R5CLICK"
+        "L1"
       ],
       "limit": "R01 섹션 이동 및 R05 접힌 카드 표시; R05 추가 정보 목차 직접 클릭 미실행",
       "previous_r03": [
@@ -1871,11 +1872,13 @@
         "confidence": "visible_label",
         "resolve": "동작 직전 현재 화면·대상·상태를 대조하고 유일하게 식별될 때만 실행; 불명확하면 중단"
       },
-      "r05_steps": [
+      "r05_steps": [],
+      "tab": "same_url_ui_state",
+      "execution": "verify_current_ui_before_action",
+      "r05_condition_steps": [
         "S20"
       ],
-      "tab": "same_url_ui_state",
-      "execution": "verify_current_ui_before_action"
+      "r05_condition_note": "추가 정보 접힌 카드 표시만; 추가 정보 목차 클릭 미실행."
     },
     {
       "id": "KM-T030",
@@ -2725,10 +2728,13 @@
       },
       "observed_from_url": "https://kmong.com/seller/message-reaction-settings",
       "r05_steps": [
-        "S02",
         "S58"
       ],
-      "execution": "verify_current_ui_before_action"
+      "execution": "verify_current_ui_before_action",
+      "r05_condition_steps": [
+        "S02"
+      ],
+      "r05_condition_note": "대시보드의 공통 메뉴 존재만 확인. 계정 설정 실제 클릭은 S58(다른 판매자 화면 출발)."
     },
     {
       "id": "KM-T056",
@@ -2760,7 +2766,7 @@
       "r05_steps": [
         "S63"
       ],
-      "tab": "not_recorded",
+      "tab": "same_tab",
       "execution": "verify_current_ui_before_action"
     },
     {
@@ -2901,18 +2907,15 @@
         "C"
       ],
       "from": "KMONG-P07.1",
-      "to": "KMONG-P07.1",
+      "to": null,
       "target": "신규 기본정보",
       "condition": "제목 오류 및 제목칸 표시",
       "action": "제목 보완 입력",
       "effect": "입력",
-      "result": "입력값 변경; 오류 해제 시점·재검증 미확인",
+      "result": "제목 보완 입력 후보; 오류 해제·재검증·도착 하위 상태 미확인",
       "level": "partial",
-      "proof": [
-        "R5CLICK",
-        "L1"
-      ],
-      "limit": "R05 오류 이후 제목 보완 미실행. 입력 형식은 F01",
+      "proof": [],
+      "limit": "L1은 정상 제목 입력의 별도 사례; R05 S10은 오류 화면만. 입력 형식 F01. 오류 해제 여부를 실행 결과로 가정하지 않음.",
       "previous_r03": [],
       "element": {
         "type": "input",
@@ -2922,11 +2925,13 @@
         "confidence": "observed_placeholder",
         "resolve": "동작 직전 현재 화면·대상·상태를 대조하고 유일하게 식별될 때만 실행; 불명확하면 중단"
       },
-      "r05_steps": [
+      "r05_steps": [],
+      "tab": "not_recorded",
+      "execution": "verify_current_ui_before_action",
+      "r05_condition_steps": [
         "S10"
       ],
-      "tab": "same_url_ui_state",
-      "execution": "verify_current_ui_before_action"
+      "r05_condition_note": "오류 화면 및 입력칸의 존재만 확인. 오류 이후 제목 보완 입력·오류 해제 미실행."
     },
     {
       "id": "KM-T062",
@@ -3138,8 +3143,7 @@
       "result": "랩 분류 선택 완료(R01 랩 사례)",
       "level": "team",
       "proof": [
-        "L1",
-        "R5CLICK"
+        "L1"
       ],
       "limit": "R01 정상 선택·생성 기록; R05 목록 표시만",
       "previous_r03": [],
@@ -3151,11 +3155,13 @@
         "confidence": "observed_label",
         "resolve": "동작 직전 현재 화면·대상·상태를 대조하고 유일하게 식별될 때만 실행; 불명확하면 중단"
       },
-      "r05_steps": [
+      "r05_steps": [],
+      "tab": "same_url_ui_state",
+      "execution": "observed_scope_only",
+      "r05_condition_steps": [
         "S15"
       ],
-      "tab": "same_url_ui_state",
-      "execution": "observed_scope_only"
+      "r05_condition_note": "랩 선택지 표시만 확인; 실제 랩 선택·생성은 L1."
     },
     {
       "id": "KM-T069",
@@ -3187,7 +3193,7 @@
       "r05_steps": [
         "S18"
       ],
-      "tab": "not_recorded",
+      "tab": "same_tab",
       "execution": "observed_scope_only"
     },
     {
@@ -3240,8 +3246,7 @@
       "result": "해당 펼쳐진 영역으로 스크롤 후보",
       "level": "partial",
       "proof": [
-        "L1",
-        "R5CLICK"
+        "L1"
       ],
       "limit": "R05 접힌 상태만 실측. 이미 펼친 경우는 조건부 재사용 후보",
       "previous_r03": [],
@@ -3253,12 +3258,14 @@
         "confidence": "visible_label",
         "resolve": "동작 직전 현재 화면·대상·상태를 대조하고 유일하게 식별될 때만 실행; 불명확하면 중단"
       },
-      "r05_steps": [
+      "r05_steps": [],
+      "tab": "same_url_ui_state",
+      "execution": "verify_current_ui_before_action",
+      "r05_condition_steps": [
         "S20",
         "S21"
       ],
-      "tab": "same_url_ui_state",
-      "execution": "verify_current_ui_before_action"
+      "r05_condition_note": "접힌 카드 스크롤 및 펼침만; 이미 펼쳐진 상태에서 목차 클릭 미실행."
     },
     {
       "id": "KM-T072",
@@ -3276,8 +3283,7 @@
       "result": "추가 정보 입력 영역 표시 후보",
       "level": "partial",
       "proof": [
-        "R4S",
-        "R5CLICK"
+        "R4S"
       ],
       "limit": "R05 화면에서 접힌 카드 확인; R04 입력 영역 사용 기록은 있으나 펼침 클릭 전후 별도 미확인",
       "previous_r03": [],
@@ -3289,11 +3295,13 @@
         "confidence": "observed_label",
         "resolve": "동작 직전 현재 화면·대상·상태를 대조하고 유일하게 식별될 때만 실행; 불명확하면 중단"
       },
-      "r05_steps": [
+      "r05_steps": [],
+      "tab": "same_url_ui_state",
+      "execution": "verify_current_ui_before_action",
+      "r05_condition_steps": [
         "S20"
       ],
-      "tab": "same_url_ui_state",
-      "execution": "verify_current_ui_before_action"
+      "r05_condition_note": "접힌 추가 정보 카드 표시만; 실제 펼침 미실행."
     },
     {
       "id": "KM-T073",
@@ -3488,7 +3496,7 @@
       "r05_steps": [
         "S25"
       ],
-      "tab": "not_recorded",
+      "tab": "same_url_ui_state",
       "execution": "observed_scope_only"
     },
     {
@@ -3504,9 +3512,7 @@
       "effect": "외부 저장/변경 가능성",
       "result": "화면 안내상 임시저장 및 일부 재입력; 실제 도착 URL·ID·저장 결과 미확인",
       "level": "partial",
-      "proof": [
-        "R5CLICK"
-      ],
+      "proof": [],
       "limit": "UI 안내만 확인, 실제 쓰기 미실행. 상태·카테고리 재진입 경로 검증 전 자동 실행 금지",
       "previous_r03": [],
       "element": {
@@ -3517,11 +3523,13 @@
         "confidence": "observed_label",
         "resolve": "동작 직전 현재 화면·대상·상태를 대조하고 유일하게 식별될 때만 실행; 불명확하면 중단"
       },
-      "r05_steps": [
+      "r05_steps": [],
+      "tab": "not_recorded",
+      "execution": "blocked_unverified_write",
+      "r05_condition_steps": [
         "S24"
       ],
-      "tab": "not_recorded",
-      "execution": "blocked_unverified_write"
+      "r05_condition_note": "카테고리 확인창 안내 및 버튼 표시만; 저장 후 변경 클릭 미실행."
     },
     {
       "id": "KM-T080",
@@ -3534,7 +3542,7 @@
       "condition": "R05 변경하지 않은 기존 TEMP 화면",
       "action": "kmong 로고 클릭",
       "effect": "읽기/화면 이동",
-      "result": "홈으로 이동; 이 사례에서는 이탈 확인창 없음",
+      "result": "변경하지 않은 기존 TEMP에서 동일 탭 홈 이동; 이탈 확인창 표시 없음(S29)",
       "level": "live",
       "proof": [
         "R5CLICK"
@@ -3552,7 +3560,7 @@
       "r05_steps": [
         "S29"
       ],
-      "tab": "not_recorded",
+      "tab": "same_tab",
       "execution": "observed_scope_only"
     },
     {
@@ -3616,7 +3624,7 @@
       "r05_steps": [
         "S42"
       ],
-      "tab": "not_recorded",
+      "tab": "same_url_ui_state",
       "execution": "observed_scope_only"
     },
     {
@@ -3680,7 +3688,7 @@
       "r05_steps": [
         "S43"
       ],
-      "tab": "not_recorded",
+      "tab": "same_url_ui_state",
       "execution": "observed_scope_only"
     },
     {
@@ -3744,7 +3752,7 @@
       "r05_steps": [
         "S44"
       ],
-      "tab": "not_recorded",
+      "tab": "same_url_ui_state",
       "execution": "observed_scope_only"
     },
     {
@@ -3880,8 +3888,7 @@
       "level": "partial",
       "proof": [
         "OFF_AUTH",
-        "OFF_AUTH_DETAIL",
-        "R5CLICK"
+        "OFF_AUTH_DETAIL"
       ],
       "limit": "R05 S64 버튼 위치만 관측; 클릭 미실행",
       "previous_r03": [],
@@ -3895,9 +3902,11 @@
       },
       "tab": "not_recorded",
       "execution": "user_only_preparation",
-      "r05_steps": [
+      "r05_steps": [],
+      "r05_condition_steps": [
         "S64"
-      ]
+      ],
+      "r05_condition_note": "기업 인증 진입 버튼 표시만; 클릭 미실행. 공식 안내 별도."
     },
     {
       "id": "KM-T092",
@@ -4109,12 +4118,11 @@
       "constraint": "영상 파일명에 항목 존재, 세부 형식·필수·허용값 미기록",
       "identifier": null,
       "wire_report": "미확인",
-      "scope": "화면/DOM/JS 관찰 기록; 실제 서버 거부 미확인",
+      "scope": "기존 영상 파일명 및 간접 보고 근거만; S41 학력 미표시, 세부 입력/필수/허용값 미확인",
       "proof": [
         "R3F",
         "R1",
-        "R5",
-        "R5CLICK"
+        "R5"
       ],
       "r03_source_row": [
         "KMONG-P05-F03",
@@ -4143,9 +4151,7 @@
       "r01_evidence_refs": [
         "K_V"
       ],
-      "r05_steps": [
-        "S41"
-      ],
+      "r05_steps": [],
       "ui_locator": {
         "scope": "본인 공개 프로필 관리",
         "label": "학력",
@@ -8491,7 +8497,7 @@
     }
   ],
   "validation": {
-    "method": "기존 정의 ID/출처/부모 및 전이 참조, R05 단계 분류, 모든 전이의 도식 대응, 대표 스크린샷 직접 대조 및 JSON/Markdown 재조회; 공식 문서의 등록 전제 및 준비 절차 확인, 논리 조건·참조 검증",
+    "method": "기존 정의 ID/출처/부모 및 전이 참조, R05 단계 분류, 모든 전이의 도식 대응, 대표 스크린샷 직접 대조 및 JSON/Markdown 재조회; 공식 문서의 등록 전제 및 준비 절차 확인, 논리 조건·참조 검증; R05 검토 4건 및 유사 조건 근거 분리, 정·역 단계 참조 대조",
     "limitations": "원본 140장 전수 판독·영상/HAR 전수 재판독·실제 Mermaid 렌더링·외부 쓰기 재실행 없음. 실제 쓰기 효과/상태/동적 selector는 확인된 범위 외 보장하지 않음. 공식 안내는 현재 미완료 계정의 실제 전이/완료를 재현한 증거가 아님.",
     "result": {
       "pages": 45,
@@ -8522,13 +8528,18 @@
         "S10-2after.jpg",
         "S20-2after.jpg",
         "S21-2after.jpg",
-        "S24-2after.jpg"
+        "S24-2after.jpg",
+        "S41-2after.jpg"
       ],
       "diagram_rule_coverage": 94,
       "readiness_checks": 3,
       "official_preparation_sources": 5,
       "preparation_groups": 4,
-      "gate_reference_errors": 0
+      "gate_reference_errors": 0,
+      "r05_review_items_resolved": 4,
+      "r05_tabs_completed": 12,
+      "r05_condition_rule_count": 11,
+      "r05_reverse_reference_errors": 0
     }
   },
   "r05_click_crosscheck": [
@@ -8561,11 +8572,13 @@
       "after": "https://github.com/ik-e/chaja-you/blob/9e037eecf18d3000b4929cad9927c1fe88674e74/docs/artifacts/research/kmong-click-flow-20261214/S02-2after.jpg",
       "decision": "정의 근거 연결",
       "rules": [
-        "KM-T004",
-        "KM-T055"
+        "KM-T004"
       ],
       "fields": [],
-      "reason": "동일 상태·동작의 근거; 원본과 실행 여부 구분"
+      "reason": "실제 동작 연결과 조건/버튼 표시 연결을 구분. 조건 근거는 해당 동작을 실행했다는 의미가 아님.",
+      "condition_rules": [
+        "KM-T055"
+      ]
     },
     {
       "id": "S03",
@@ -8681,13 +8694,15 @@
       "after": "https://github.com/ik-e/chaja-you/blob/9e037eecf18d3000b4929cad9927c1fe88674e74/docs/artifacts/research/kmong-click-flow-20261214/S09-2after.jpg",
       "decision": "정의 근거 연결",
       "rules": [
-        "KM-T016",
-        "KM-T017"
+        "KM-T016"
       ],
       "fields": [
         "KMONG-P07-F01"
       ],
-      "reason": "동일 상태·동작의 근거; 원본과 실행 여부 구분"
+      "reason": "실제 동작 연결과 조건/버튼 표시 연결을 구분. 조건 근거는 해당 동작을 실행했다는 의미가 아님.",
+      "condition_rules": [
+        "KM-T017"
+      ]
     },
     {
       "id": "S10",
@@ -8701,15 +8716,17 @@
       "after": "https://github.com/ik-e/chaja-you/blob/9e037eecf18d3000b4929cad9927c1fe88674e74/docs/artifacts/research/kmong-click-flow-20261214/S10-2after.jpg",
       "decision": "정의 근거 연결",
       "rules": [
-        "KM-T017",
-        "KM-T060",
-        "KM-T061"
+        "KM-T060"
       ],
       "fields": [
         "KMONG-P07-F01",
         "KMONG-P07-F02"
       ],
-      "reason": "동일 상태·동작의 근거; 원본과 실행 여부 구분"
+      "reason": "실제 동작 연결과 조건/버튼 표시 연결을 구분. 조건 근거는 해당 동작을 실행했다는 의미가 아님.",
+      "condition_rules": [
+        "KM-T017",
+        "KM-T061"
+      ]
     },
     {
       "id": "S11",
@@ -8800,13 +8817,15 @@
       "after": "https://github.com/ik-e/chaja-you/blob/9e037eecf18d3000b4929cad9927c1fe88674e74/docs/artifacts/research/kmong-click-flow-20261214/S15-2after.jpg",
       "decision": "정의 근거 연결",
       "rules": [
-        "KM-T066",
-        "KM-T068"
+        "KM-T066"
       ],
       "fields": [
         "KMONG-P07-F04"
       ],
-      "reason": "동일 상태·동작의 근거; 원본과 실행 여부 구분"
+      "reason": "실제 동작 연결과 조건/버튼 표시 연결을 구분. 조건 근거는 해당 동작을 실행했다는 의미가 아님.",
+      "condition_rules": [
+        "KM-T068"
+      ]
     },
     {
       "id": "S16",
@@ -8820,13 +8839,15 @@
       "after": "https://github.com/ik-e/chaja-you/blob/9e037eecf18d3000b4929cad9927c1fe88674e74/docs/artifacts/research/kmong-click-flow-20261214/S16-2after.jpg",
       "decision": "정의 근거 연결",
       "rules": [
-        "KM-T018",
         "KM-T067"
       ],
       "fields": [
         "KMONG-P07-F04"
       ],
-      "reason": "동일 상태·동작의 근거; 원본과 실행 여부 구분"
+      "reason": "실제 동작 연결과 조건/버튼 표시 연결을 구분. 조건 근거는 해당 동작을 실행했다는 의미가 아님.",
+      "condition_rules": [
+        "KM-T018"
+      ]
     },
     {
       "id": "S17",
@@ -8895,10 +8916,7 @@
       "after": "https://github.com/ik-e/chaja-you/blob/9e037eecf18d3000b4929cad9927c1fe88674e74/docs/artifacts/research/kmong-click-flow-20261214/S20-2after.jpg",
       "decision": "정의 근거 연결",
       "rules": [
-        "KM-T028",
-        "KM-T029",
-        "KM-T071",
-        "KM-T072"
+        "KM-T028"
       ],
       "fields": [
         "KMONG-P08.3.1-F13",
@@ -8907,7 +8925,12 @@
         "KMONG-P08.3.1-F16",
         "KMONG-P08.3.1-F17"
       ],
-      "reason": "동일 상태·동작의 근거; 원본과 실행 여부 구분"
+      "reason": "실제 동작 연결과 조건/버튼 표시 연결을 구분. 조건 근거는 해당 동작을 실행했다는 의미가 아님.",
+      "condition_rules": [
+        "KM-T029",
+        "KM-T071",
+        "KM-T072"
+      ]
     },
     {
       "id": "S21",
@@ -8921,8 +8944,7 @@
       "after": "https://github.com/ik-e/chaja-you/blob/9e037eecf18d3000b4929cad9927c1fe88674e74/docs/artifacts/research/kmong-click-flow-20261214/S21-2after.jpg",
       "decision": "정의 근거 연결",
       "rules": [
-        "KM-T070",
-        "KM-T071"
+        "KM-T070"
       ],
       "fields": [
         "KMONG-P08.4-F01",
@@ -8933,7 +8955,10 @@
         "KMONG-P08.4-F06",
         "KMONG-P08.4-F07"
       ],
-      "reason": "동일 상태·동작의 근거; 원본과 실행 여부 구분"
+      "reason": "실제 동작 연결과 조건/버튼 표시 연결을 구분. 조건 근거는 해당 동작을 실행했다는 의미가 아님.",
+      "condition_rules": [
+        "KM-T071"
+      ]
     },
     {
       "id": "S22",
@@ -8985,13 +9010,15 @@
       "after": "https://github.com/ik-e/chaja-you/blob/9e037eecf18d3000b4929cad9927c1fe88674e74/docs/artifacts/research/kmong-click-flow-20261214/S24-2after.jpg",
       "decision": "정의 근거 연결",
       "rules": [
-        "KM-T077",
-        "KM-T079"
+        "KM-T077"
       ],
       "fields": [
         "KMONG-P08-F01"
       ],
-      "reason": "동일 상태·동작의 근거; 원본과 실행 여부 구분"
+      "reason": "실제 동작 연결과 조건/버튼 표시 연결을 구분. 조건 근거는 해당 동작을 실행했다는 의미가 아님.",
+      "condition_rules": [
+        "KM-T079"
+      ]
     },
     {
       "id": "S25",
@@ -9024,13 +9051,15 @@
       "after": "https://github.com/ik-e/chaja-you/blob/9e037eecf18d3000b4929cad9927c1fe88674e74/docs/artifacts/research/kmong-click-flow-20261214/S26-2after.jpg",
       "decision": "정의 근거 연결",
       "rules": [
-        "KM-T023",
-        "KM-T025"
+        "KM-T023"
       ],
       "fields": [
         "KMONG-P08.1-F01"
       ],
-      "reason": "동일 상태·동작의 근거; 원본과 실행 여부 구분"
+      "reason": "실제 동작 연결과 조건/버튼 표시 연결을 구분. 조건 근거는 해당 동작을 실행했다는 의미가 아님.",
+      "condition_rules": [
+        "KM-T025"
+      ]
     },
     {
       "id": "S27",
@@ -9269,10 +9298,9 @@
         "KM-T008"
       ],
       "fields": [
-        "KMONG-P05-F03",
         "KMONG-P05-F04"
       ],
-      "reason": "동일 상태·동작의 근거; 원본과 실행 여부 구분"
+      "reason": "프로필 진입·소개 필수 표시 근거; 학력 항목은 캡처에 없음."
     },
     {
       "id": "S42",
@@ -9638,11 +9666,13 @@
       "after": "https://github.com/ik-e/chaja-you/blob/9e037eecf18d3000b4929cad9927c1fe88674e74/docs/artifacts/research/kmong-click-flow-20261214/S64-2after.jpg",
       "decision": "정의 근거 연결",
       "rules": [
-        "KM-T007",
-        "KM-T091"
+        "KM-T007"
       ],
       "fields": [],
-      "reason": "동일 상태·동작의 근거; 원본과 실행 여부 구분; 기업 인증 버튼 위치 근거, 클릭 미실행"
+      "reason": "실제 동작 연결과 조건/버튼 표시 연결을 구분. 조건 근거는 해당 동작을 실행했다는 의미가 아님.",
+      "condition_rules": [
+        "KM-T091"
+      ]
     },
     {
       "id": "S65",
@@ -9741,7 +9771,7 @@
     "scope": "레슨 등록물 CRUD 및 필수 계정 준비(로그인, 전문가 인증, 프로필 등록). 준비는 사용자가 수행하고 레슨 변환·자동 대행과 분리. 거래/광고/기타 계정 변경은 범위 밖.",
     "resolution": "현재 URL과 식별 가능한 하위 상태, CRUD, 요청 대상 ID/신규, 등록물 상태 및 실제 제어를 대조. 다른 필터는 같은 목록의 전이 집합을 현재 제어 표시 조건에서 재사용. 팝업은 부모 URL을 상속하되 현재 탭/필터 쿼리 유지. 각 규칙의 from/to 및 also_from이 출발 정의; observed_from_url과 R05 step은 실제 관측 위치를 별도로 나타낸다. 신규 등록/제출 전에 KM-READY-01의 필수 조건을 확인한다.",
     "execution": "확인되지 않은 상태·도착·요소를 추정하지 않음. 쓰기 전 대상/효과/사용자 승인 확인, 불명 결과는 동일 대상 조회로 확인 후 재시도 여부 판단. 제품 실행 권고이며 플랫폼 관측 사실 아님.",
-    "validation": "입력 필드별 규격은 UI 안내/메타/실제 저장 보고의 근거 수준을 구분하고, 실측한 카테고리·상태 범위 밖에서는 최신 폼 정의 확인. 화면 라벨 및 scope는 동작 후보 식별용이며 검증된 안정 selector와 동일하지 않음.",
+    "validation": "입력 필드별 규격은 UI 안내/메타/실제 저장 보고의 근거 수준을 구분하고, 실측한 카테고리·상태 범위 밖에서는 최신 폼 정의 확인. 화면 라벨 및 scope는 동작 후보 식별용이며 검증된 안정 selector와 동일하지 않음. R05 직접 동작 단계(r05_steps)와 조건/표시 단계(r05_condition_steps)를 구분; 조건 단계는 실제 동작 결과의 근거가 아님.",
     "reference_standard": "전이도, 페이지/전이 정의, 입력/개별·복합 조건의 3형태. 정의가 같으면 공통으로 참조하고 실제 상태·동작·결과가 달라지는 분기만 분리. 원본 자료를 복제하거나 범위 밖 메뉴를 실행 규칙화하지 않음. 팀 검토 전 후보 기준."
   },
   "diagrams": [
@@ -9769,7 +9799,7 @@
         "KM-T093",
         "KM-T094"
       ],
-      "mermaid": "flowchart TD\nKMONG_P01[\"P01 대표 홈<br/>/\"]\nKMONG_P02[\"P02 로그인·연동<br/>URL/결과 미확인\"]\nKMONG_P01_1[\"P01.1 계정 메뉴<br/>부모 P01 URL 내부\"]\nKMONG_P03[\"P03 마이크몽(판매자 대시보드)<br/>/seller/dashboard\"]\nKMONG_P06[\"P06 내 서비스<br/>/my-gigs\"]\nKMONG_P03_1[\"P03.1 전문가 정보<br/>/my_profile/seller/settings\"]\nKMONG_P04[\"P04 전문가 인증<br/>/my_profile/seller/certifications\"]\nKMONG_P05[\"P05 본인 공개 프로필 관리<br/>/@{nickname}\"]\nKMONG_P03_2[\"P03.2 계정 설정<br/>/my_profile\"]\nKMONG_P01_2[\"P01.2 첫 판매 준비 안내<br/>부모 P01 URL 내부\"]\nKMONG_P08[\"P08 서비스 편집<br/>/my-gigs/edit/{gigId}?<br/>rootCategoryId={rootCategoryId}<br/>subCategoryId={subCategoryId}<br/>thirdCategoryId={thirdCategoryId}\"]\nKMONG_P04_1[\"P04.1 기업 전문가 인증 신청 폼<br/>URL/결과 미확인\"]\nKMONG_P04_2[\"P04.2 기업 인증 심사 대기 결과<br/>URL/결과 미확인\"]\nUNKNOWN_KM_T006[\"KM-T006 · 도착/결과 미확인\"]\nUNKNOWN_KM_T009[\"KM-T009 · 도착/결과 미확인\"]\nUNKNOWN_KM_T090[\"KM-T090 · 도착/결과 미확인\"]\nUNKNOWN_KM_T093[\"KM-T093 · 도착/결과 미확인\"]\nUNKNOWN_KM_T094[\"KM-T094 · 도착/결과 미확인\"]\nKMONG_P01 -.->|\"KM-T001 공통 · 계정<br/>비로그인 홈<br/>로그인 선택\"| KMONG_P02\nKMONG_P02 -.->|\"KM-T002 공통 · 기존 계정<br/>Google 계정 선택·연동<br/>사용자 인증 완료\"| KMONG_P01\nKMONG_P01 -->|\"KM-T003 공통 · 기존 계정<br/>로그인된 홈; 프로필 이미지 표시<br/>헤더 프로필 아이콘에 마우스 올리기(hover)\"| KMONG_P01_1\nKMONG_P01_1 -->|\"KM-T004 공통 · 기존 전문가<br/>계정 메뉴 펼침; 마이크몽 링크 표시<br/>마이크몽 클릭\"| KMONG_P03\nKMONG_P03 -->|\"KM-T005 공통 · 기존 전문가<br/>마이크몽 왼쪽 메뉴에 서비스 등록 · 편집 표시<br/>서비스 등록 · 편집 클릭\"| KMONG_P06\nKMONG_P01_1 -.->|\"KM-T006 공통 · 기존 전문가<br/>계정 메뉴의 내 정보 관리 &gt; 표시<br/>내 정보 관리 클릭/hover\"| UNKNOWN_KM_T006\nKMONG_P03_1 -->|\"KM-T007 공통 · 기존 전문가<br/>전문가 정보 왼쪽 하위 메뉴 인증 정보 표시<br/>인증 정보 클릭\"| KMONG_P04\nKMONG_P01_1 -->|\"KM-T008 공통 · 기존 전문가<br/>계정 메뉴에서 본인 프로필 관리 표시<br/>프로필 관리 클릭\"| KMONG_P05\nKMONG_P04 -.->|\"KM-T009 공통 · 미완료 개인 전문가 인증<br/>휴대폰 본인 인증/약관 동의 후 개인 인증 화면; 실명과 동일 예금주 계좌 정보 입력 조건(공식)<br/>개인 전문가 인증 정보 작성 후 확인\"| UNKNOWN_KM_T009\nKMONG_P03 -.->|\"KM-T055 공통 · 기존 전문가 계정<br/>마이크몽 공통 왼쪽 메뉴에 계정 설정 링크가 표시될 때<br/>계정 설정 클릭 · 새 탭\"| KMONG_P03_2\nKMONG_P03_2 -.->|\"KM-T056 공통 · 기존 전문가 계정<br/>계정 설정 왼쪽 공통 목록에서 전문가 정보 링크 표시<br/>전문가 정보 ∨ 클릭\"| KMONG_P03_1\nKMONG_P01 -->|\"KM-T057 공통 · 기존 전문가<br/>전문가로 시작하기 ∨ 안내 버튼 표시<br/>전문가로 시작하기 클릭\"| KMONG_P01_2\nKMONG_P01_2 -->|\"KM-T058 C/R · 내 서비스<br/>안내 창에 내 서비스 등록하기 링크 표시<br/>내 서비스 등록하기 &gt; 클릭 · 새 탭\"| KMONG_P06\nKMONG_P03 -->|\"KM-T059 C/R · 내 서비스<br/>지금 해야할 일 &gt; 내 서비스 등록하기 카드 표시<br/>서비스 등록하기 클릭 · 새 탭\"| KMONG_P06\nKMONG_P08 -->|\"KM-T080 공통 · 현재 편집 서비스<br/>R05 변경하지 않은 기존 TEMP 화면<br/>kmong 로고 클릭\"| KMONG_P01\nKMONG_P03_1 -.->|\"KM-T090 공통 · 신규 전문가 등록<br/>로그인 후 전문가 등록 미완료<br/>휴대폰 본인 인증 및 전문가 약관 동의\"| UNKNOWN_KM_T090\nKMONG_P04 -.->|\"KM-T091 공통 · 기업 전문가 인증<br/>기업 유형·사업자 인증 진입 버튼 표시<br/>사업자 인증하러 가기 선택\"| KMONG_P04_1\nKMONG_P04_1 -.->|\"KM-T092 공통 · 기업 전문가 인증 신청<br/>공식 제출 항목·증빙과 계좌 일치 조건<br/>입력·서류 첨부 후 저장\"| KMONG_P04_2\nKMONG_P04_2 -.->|\"KM-T093 공통 · 기업 인증 신청<br/>플랫폼 심사 진행<br/>플랫폼 심사 승인(사용자 행동 아님)\"| UNKNOWN_KM_T093\nKMONG_P04_2 -.->|\"KM-T094 공통 · 기업 인증 신청<br/>플랫폼 심사에서 증빙 불일치 등의 조건<br/>플랫폼 비승인(사용자 행동 아님)\"| UNKNOWN_KM_T094"
+      "mermaid": "flowchart TD\nKMONG_P01[\"P01 대표 홈<br/>/\"]\nKMONG_P02[\"P02 로그인·연동<br/>URL/결과 미확인\"]\nKMONG_P01_1[\"P01.1 계정 메뉴<br/>부모 P01 URL 내부\"]\nKMONG_P03[\"P03 마이크몽(판매자 대시보드)<br/>/seller/dashboard\"]\nKMONG_P06[\"P06 내 서비스<br/>/my-gigs\"]\nKMONG_P03_1[\"P03.1 전문가 정보<br/>/my_profile/seller/settings\"]\nKMONG_P04[\"P04 전문가 인증<br/>/my_profile/seller/certifications\"]\nKMONG_P05[\"P05 본인 공개 프로필 관리<br/>/@{nickname}\"]\nKMONG_P03_2[\"P03.2 계정 설정<br/>/my_profile\"]\nKMONG_P01_2[\"P01.2 첫 판매 준비 안내<br/>부모 P01 URL 내부\"]\nKMONG_P08[\"P08 서비스 편집<br/>/my-gigs/edit/{gigId}?<br/>rootCategoryId={rootCategoryId}<br/>subCategoryId={subCategoryId}<br/>thirdCategoryId={thirdCategoryId}\"]\nKMONG_P04_1[\"P04.1 기업 전문가 인증 신청 폼<br/>URL/결과 미확인\"]\nKMONG_P04_2[\"P04.2 기업 인증 심사 대기 결과<br/>URL/결과 미확인\"]\nUNKNOWN_KM_T006[\"KM-T006 · 도착/결과 미확인\"]\nUNKNOWN_KM_T009[\"KM-T009 · 도착/결과 미확인\"]\nUNKNOWN_KM_T090[\"KM-T090 · 도착/결과 미확인\"]\nUNKNOWN_KM_T093[\"KM-T093 · 도착/결과 미확인\"]\nUNKNOWN_KM_T094[\"KM-T094 · 도착/결과 미확인\"]\nKMONG_P01 -.->|\"KM-T001 공통 · 계정<br/>비로그인 홈<br/>로그인 선택\"| KMONG_P02\nKMONG_P02 -.->|\"KM-T002 공통 · 기존 계정<br/>Google 계정 선택·연동<br/>사용자 인증 완료\"| KMONG_P01\nKMONG_P01 -->|\"KM-T003 공통 · 기존 계정<br/>로그인된 홈; 프로필 이미지 표시<br/>헤더 프로필 아이콘에 마우스 올리기(hover) · 동일 URL 하위 상태\"| KMONG_P01_1\nKMONG_P01_1 -->|\"KM-T004 공통 · 기존 전문가<br/>계정 메뉴 펼침; 마이크몽 링크 표시<br/>마이크몽 클릭 · 동일 탭\"| KMONG_P03\nKMONG_P03 -->|\"KM-T005 공통 · 기존 전문가<br/>마이크몽 왼쪽 메뉴에 서비스 등록 · 편집 표시<br/>서비스 등록 · 편집 클릭 · 동일 탭\"| KMONG_P06\nKMONG_P01_1 -.->|\"KM-T006 공통 · 기존 전문가<br/>계정 메뉴의 내 정보 관리 &gt; 표시<br/>내 정보 관리 클릭/hover\"| UNKNOWN_KM_T006\nKMONG_P03_1 -->|\"KM-T007 공통 · 기존 전문가<br/>전문가 정보 왼쪽 하위 메뉴 인증 정보 표시<br/>인증 정보 클릭 · 동일 탭\"| KMONG_P04\nKMONG_P01_1 -->|\"KM-T008 공통 · 기존 전문가<br/>계정 메뉴에서 본인 프로필 관리 표시<br/>프로필 관리 클릭 · 동일 탭\"| KMONG_P05\nKMONG_P04 -.->|\"KM-T009 공통 · 미완료 개인 전문가 인증<br/>휴대폰 본인 인증/약관 동의 후 개인 인증 화면; 실명과 동일 예금주 계좌 정보 입력 조건(공식)<br/>개인 전문가 인증 정보 작성 후 확인\"| UNKNOWN_KM_T009\nKMONG_P03 -.->|\"KM-T055 공통 · 기존 전문가 계정<br/>마이크몽 공통 왼쪽 메뉴에 계정 설정 링크가 표시될 때<br/>계정 설정 클릭 · 새 탭\"| KMONG_P03_2\nKMONG_P03_2 -.->|\"KM-T056 공통 · 기존 전문가 계정<br/>계정 설정 왼쪽 공통 목록에서 전문가 정보 링크 표시<br/>전문가 정보 ∨ 클릭 · 동일 탭\"| KMONG_P03_1\nKMONG_P01 -->|\"KM-T057 공통 · 기존 전문가<br/>전문가로 시작하기 ∨ 안내 버튼 표시<br/>전문가로 시작하기 클릭 · 동일 URL 하위 상태\"| KMONG_P01_2\nKMONG_P01_2 -->|\"KM-T058 C/R · 내 서비스<br/>안내 창에 내 서비스 등록하기 링크 표시<br/>내 서비스 등록하기 &gt; 클릭 · 새 탭\"| KMONG_P06\nKMONG_P03 -->|\"KM-T059 C/R · 내 서비스<br/>지금 해야할 일 &gt; 내 서비스 등록하기 카드 표시<br/>서비스 등록하기 클릭 · 새 탭\"| KMONG_P06\nKMONG_P08 -->|\"KM-T080 공통 · 현재 편집 서비스<br/>R05 변경하지 않은 기존 TEMP 화면<br/>kmong 로고 클릭 · 동일 탭\"| KMONG_P01\nKMONG_P03_1 -.->|\"KM-T090 공통 · 신규 전문가 등록<br/>로그인 후 전문가 등록 미완료<br/>휴대폰 본인 인증 및 전문가 약관 동의\"| UNKNOWN_KM_T090\nKMONG_P04 -.->|\"KM-T091 공통 · 기업 전문가 인증<br/>기업 유형·사업자 인증 진입 버튼 표시<br/>사업자 인증하러 가기 선택\"| KMONG_P04_1\nKMONG_P04_1 -.->|\"KM-T092 공통 · 기업 전문가 인증 신청<br/>공식 제출 항목·증빙과 계좌 일치 조건<br/>입력·서류 첨부 후 저장\"| KMONG_P04_2\nKMONG_P04_2 -.->|\"KM-T093 공통 · 기업 인증 신청<br/>플랫폼 심사 진행<br/>플랫폼 심사 승인(사용자 행동 아님)\"| UNKNOWN_KM_T093\nKMONG_P04_2 -.->|\"KM-T094 공통 · 기업 인증 신청<br/>플랫폼 심사에서 증빙 불일치 등의 조건<br/>플랫폼 비승인(사용자 행동 아님)\"| UNKNOWN_KM_T094"
     },
     {
       "title": "본인 프로필 등록 준비",
@@ -9782,7 +9812,7 @@
         "KM-T085",
         "KM-T086"
       ],
-      "mermaid": "flowchart TD\nKMONG_P05[\"P05 본인 공개 프로필 관리<br/>/@{nickname}\"]\nKMONG_P05_1[\"P05.1 활동 지역 편집 창<br/>부모 P05 URL 내부\"]\nKMONG_P05_2[\"P05.2 소개 편집 창<br/>부모 P05 URL 내부\"]\nKMONG_P05_3[\"P05.3 닉네임 편집 창<br/>부모 P05 URL 내부\"]\nUNKNOWN_KM_T010[\"KM-T010 · 도착/결과 미확인\"]\nKMONG_P05 -.->|\"KM-T010 공통 · 미등록 본인 전문가 프로필<br/>본인 프로필 관리에서 등록/수정 제어 및 필수 입력란 확인<br/>필수 프로필 정보 작성 후 저장\"| UNKNOWN_KM_T010\nKMONG_P05 -->|\"KM-T081 공통 · 본인 프로필<br/>해당 편집 제어 표시<br/>+ 활동 정보 편집 클릭\"| KMONG_P05_1\nKMONG_P05_1 -->|\"KM-T082 공통 · 본인 프로필<br/>해당 편집 창 표시; 변경하지 않음<br/>취소 클릭\"| KMONG_P05\nKMONG_P05 -->|\"KM-T083 공통 · 본인 프로필<br/>해당 편집 제어 표시<br/>+ 편집 클릭\"| KMONG_P05_2\nKMONG_P05_2 -->|\"KM-T084 공통 · 본인 프로필<br/>해당 편집 창 표시; 변경하지 않음<br/>취소 클릭\"| KMONG_P05\nKMONG_P05 -->|\"KM-T085 공통 · 본인 프로필<br/>해당 편집 제어 표시<br/>편집 클릭\"| KMONG_P05_3\nKMONG_P05_3 -->|\"KM-T086 공통 · 본인 프로필<br/>해당 편집 창 표시; 변경하지 않음<br/>취소 클릭\"| KMONG_P05"
+      "mermaid": "flowchart TD\nKMONG_P05[\"P05 본인 공개 프로필 관리<br/>/@{nickname}\"]\nKMONG_P05_1[\"P05.1 활동 지역 편집 창<br/>부모 P05 URL 내부\"]\nKMONG_P05_2[\"P05.2 소개 편집 창<br/>부모 P05 URL 내부\"]\nKMONG_P05_3[\"P05.3 닉네임 편집 창<br/>부모 P05 URL 내부\"]\nUNKNOWN_KM_T010[\"KM-T010 · 도착/결과 미확인\"]\nKMONG_P05 -.->|\"KM-T010 공통 · 미등록 본인 전문가 프로필<br/>본인 프로필 관리에서 등록/수정 제어 및 필수 입력란 확인<br/>필수 프로필 정보 작성 후 저장\"| UNKNOWN_KM_T010\nKMONG_P05 -->|\"KM-T081 공통 · 본인 프로필<br/>해당 편집 제어 표시<br/>+ 활동 정보 편집 클릭 · 동일 URL 하위 상태\"| KMONG_P05_1\nKMONG_P05_1 -->|\"KM-T082 공통 · 본인 프로필<br/>해당 편집 창 표시; 변경하지 않음<br/>취소 클릭 · 동일 URL 하위 상태\"| KMONG_P05\nKMONG_P05 -->|\"KM-T083 공통 · 본인 프로필<br/>해당 편집 제어 표시<br/>+ 편집 클릭 · 동일 URL 하위 상태\"| KMONG_P05_2\nKMONG_P05_2 -->|\"KM-T084 공통 · 본인 프로필<br/>해당 편집 창 표시; 변경하지 않음<br/>취소 클릭 · 동일 URL 하위 상태\"| KMONG_P05\nKMONG_P05 -->|\"KM-T085 공통 · 본인 프로필<br/>해당 편집 제어 표시<br/>편집 클릭 · 동일 URL 하위 상태\"| KMONG_P05_3\nKMONG_P05_3 -->|\"KM-T086 공통 · 본인 프로필<br/>해당 편집 창 표시; 변경하지 않음<br/>취소 클릭 · 동일 URL 하위 상태\"| KMONG_P05"
     },
     {
       "title": "내 서비스 목록·대상 조회",
@@ -9799,7 +9829,7 @@
         "KM-T069",
         "KM-T087"
       ],
-      "mermaid": "flowchart TD\nKMONG_P06[\"P06 내 서비스<br/>/my-gigs\"]\nKMONG_P06_1[\"P06.1 상태별 목록<br/>/my-gigs?statusType={filter}\"]\nKMONG_P08[\"P08 서비스 편집<br/>/my-gigs/edit/{gigId}?<br/>rootCategoryId={rootCategoryId}<br/>subCategoryId={subCategoryId}<br/>thirdCategoryId={thirdCategoryId}\"]\nKMONG_P09[\"P09 공개 서비스 상세<br/>/gig/{gigId}\"]\nKMONG_P06_5[\"P06.5 삭제 실행 결과 대조 전<br/>URL/결과 미확인\"]\nKMONG_P06 -->|\"KM-T011 R · 서비스 목록<br/>판매자 세션; 현재 목록에 전체 탭 표시(건수는 동적)<br/>전체 탭 클릭\"| KMONG_P06_1\nKMONG_P06_1 -->|\"KM-T011 R · 서비스 목록<br/>판매자 세션; 현재 목록에 전체 탭 표시(건수는 동적)<br/>전체 탭 클릭\"| KMONG_P06_1\nKMONG_P06 -->|\"KM-T012 R · 서비스 목록<br/>판매자 세션; 현재 목록에 승인 전 탭 표시(건수는 동적)<br/>승인 전 탭 클릭\"| KMONG_P06_1\nKMONG_P06_1 -->|\"KM-T012 R · 서비스 목록<br/>판매자 세션; 현재 목록에 승인 전 탭 표시(건수는 동적)<br/>승인 전 탭 클릭\"| KMONG_P06_1\nKMONG_P06 -->|\"KM-T013 R · 서비스 목록<br/>판매자 세션; 현재 목록에 판매중 탭 표시(건수는 동적)<br/>판매 중 탭 클릭\"| KMONG_P06_1\nKMONG_P06_1 -->|\"KM-T013 R · 서비스 목록<br/>판매자 세션; 현재 목록에 판매중 탭 표시(건수는 동적)<br/>판매 중 탭 클릭\"| KMONG_P06_1\nKMONG_P06 -->|\"KM-T014 R · 서비스 목록<br/>판매자 세션; 현재 목록에 비승인 탭 표시(건수는 동적)<br/>비승인 탭 클릭\"| KMONG_P06_1\nKMONG_P06_1 -->|\"KM-T014 R · 서비스 목록<br/>판매자 세션; 현재 목록에 비승인 탭 표시(건수는 동적)<br/>비승인 탭 클릭\"| KMONG_P06_1\nKMONG_P06 -->|\"KM-T015 R · 서비스 목록<br/>판매자 세션; 현재 목록에 판매 중지 탭 표시(건수는 동적)<br/>판매 중지 탭 클릭\"| KMONG_P06_1\nKMONG_P06_1 -->|\"KM-T015 R · 서비스 목록<br/>판매자 세션; 현재 목록에 판매 중지 탭 표시(건수는 동적)<br/>판매 중지 탭 클릭\"| KMONG_P06_1\nKMONG_P06 -->|\"KM-T019 R/U · 본인 TEMP<br/>목록의 임시저장 대상; ID/분류 확인; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>편집하기 클릭\"| KMONG_P08\nKMONG_P06_1 -->|\"KM-T019 R/U · 본인 TEMP<br/>목록의 임시저장 대상; ID/분류 확인; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>편집하기 클릭\"| KMONG_P08\nKMONG_P06 -->|\"KM-T020 R/U · 본인 SELLING<br/>판매 중 대상; ID/분류 확인; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>편집하기 클릭\"| KMONG_P08\nKMONG_P06_1 -->|\"KM-T020 R/U · 본인 SELLING<br/>판매 중 대상; ID/분류 확인; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>편집하기 클릭\"| KMONG_P08\nKMONG_P06 -->|\"KM-T021 R · 공개 서비스<br/>판매 중 공개 대상; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>서비스 제목/보기 링크 클릭\"| KMONG_P09\nKMONG_P06_1 -->|\"KM-T021 R · 공개 서비스<br/>판매 중 공개 대상; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>서비스 제목/보기 링크 클릭\"| KMONG_P09\nKMONG_P09 -->|\"KM-T022 R · 공개 서비스<br/>앵커 메뉴 표시<br/>서비스 설명/가격/FAQ/전문가/리뷰 선택\"| KMONG_P09\nKMONG_P06 -->|\"KM-T069 R/U · 가장 최근 임시저장 대상<br/>최근 임시저장 배너 표시; 요청 대상 ID와 일치하는지 편집 진입 후 확인<br/>최근 임시저장 내역을 불러와 이어서 작성해 보세요 배너 클릭\"| KMONG_P08\nKMONG_P06_5 -->|\"KM-T087 R · 삭제한 신규 시험 TEMP<br/>삭제 확인 후; 동일 대상 ID와 기존 항목 비교<br/>내 서비스 목록 새로고침·대상 재조회\"| KMONG_P06"
+      "mermaid": "flowchart TD\nKMONG_P06[\"P06 내 서비스<br/>/my-gigs\"]\nKMONG_P06_1[\"P06.1 상태별 목록<br/>/my-gigs?statusType={filter}\"]\nKMONG_P08[\"P08 서비스 편집<br/>/my-gigs/edit/{gigId}?<br/>rootCategoryId={rootCategoryId}<br/>subCategoryId={subCategoryId}<br/>thirdCategoryId={thirdCategoryId}\"]\nKMONG_P09[\"P09 공개 서비스 상세<br/>/gig/{gigId}\"]\nKMONG_P06_5[\"P06.5 삭제 실행 결과 대조 전<br/>URL/결과 미확인\"]\nKMONG_P06 -->|\"KM-T011 R · 서비스 목록<br/>판매자 세션; 현재 목록에 전체 탭 표시(건수는 동적)<br/>전체 탭 클릭 · 동일 탭\"| KMONG_P06_1\nKMONG_P06_1 -->|\"KM-T011 R · 서비스 목록<br/>판매자 세션; 현재 목록에 전체 탭 표시(건수는 동적)<br/>전체 탭 클릭 · 동일 탭\"| KMONG_P06_1\nKMONG_P06 -->|\"KM-T012 R · 서비스 목록<br/>판매자 세션; 현재 목록에 승인 전 탭 표시(건수는 동적)<br/>승인 전 탭 클릭 · 동일 탭\"| KMONG_P06_1\nKMONG_P06_1 -->|\"KM-T012 R · 서비스 목록<br/>판매자 세션; 현재 목록에 승인 전 탭 표시(건수는 동적)<br/>승인 전 탭 클릭 · 동일 탭\"| KMONG_P06_1\nKMONG_P06 -->|\"KM-T013 R · 서비스 목록<br/>판매자 세션; 현재 목록에 판매중 탭 표시(건수는 동적)<br/>판매 중 탭 클릭 · 동일 탭\"| KMONG_P06_1\nKMONG_P06_1 -->|\"KM-T013 R · 서비스 목록<br/>판매자 세션; 현재 목록에 판매중 탭 표시(건수는 동적)<br/>판매 중 탭 클릭 · 동일 탭\"| KMONG_P06_1\nKMONG_P06 -->|\"KM-T014 R · 서비스 목록<br/>판매자 세션; 현재 목록에 비승인 탭 표시(건수는 동적)<br/>비승인 탭 클릭 · 동일 탭\"| KMONG_P06_1\nKMONG_P06_1 -->|\"KM-T014 R · 서비스 목록<br/>판매자 세션; 현재 목록에 비승인 탭 표시(건수는 동적)<br/>비승인 탭 클릭 · 동일 탭\"| KMONG_P06_1\nKMONG_P06 -->|\"KM-T015 R · 서비스 목록<br/>판매자 세션; 현재 목록에 판매 중지 탭 표시(건수는 동적)<br/>판매 중지 탭 클릭 · 동일 탭\"| KMONG_P06_1\nKMONG_P06_1 -->|\"KM-T015 R · 서비스 목록<br/>판매자 세션; 현재 목록에 판매 중지 탭 표시(건수는 동적)<br/>판매 중지 탭 클릭 · 동일 탭\"| KMONG_P06_1\nKMONG_P06 -->|\"KM-T019 R/U · 본인 TEMP<br/>목록의 임시저장 대상; ID/분류 확인; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>편집하기 클릭\"| KMONG_P08\nKMONG_P06_1 -->|\"KM-T019 R/U · 본인 TEMP<br/>목록의 임시저장 대상; ID/분류 확인; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>편집하기 클릭\"| KMONG_P08\nKMONG_P06 -->|\"KM-T020 R/U · 본인 SELLING<br/>판매 중 대상; ID/분류 확인; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>편집하기 클릭\"| KMONG_P08\nKMONG_P06_1 -->|\"KM-T020 R/U · 본인 SELLING<br/>판매 중 대상; ID/분류 확인; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>편집하기 클릭\"| KMONG_P08\nKMONG_P06 -->|\"KM-T021 R · 공개 서비스<br/>판매 중 공개 대상; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>서비스 제목/보기 링크 클릭\"| KMONG_P09\nKMONG_P06_1 -->|\"KM-T021 R · 공개 서비스<br/>판매 중 공개 대상; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>서비스 제목/보기 링크 클릭\"| KMONG_P09\nKMONG_P09 -->|\"KM-T022 R · 공개 서비스<br/>앵커 메뉴 표시<br/>서비스 설명/가격/FAQ/전문가/리뷰 선택\"| KMONG_P09\nKMONG_P06 -->|\"KM-T069 R/U · 가장 최근 임시저장 대상<br/>최근 임시저장 배너 표시; 요청 대상 ID와 일치하는지 편집 진입 후 확인<br/>최근 임시저장 내역을 불러와 이어서 작성해 보세요 배너 클릭 · 동일 탭\"| KMONG_P08\nKMONG_P06_5 -->|\"KM-T087 R · 삭제한 신규 시험 TEMP<br/>삭제 확인 후; 동일 대상 ID와 기존 항목 비교<br/>내 서비스 목록 새로고침·대상 재조회\"| KMONG_P06"
     },
     {
       "title": "신규 등록·입력 분기",
@@ -9817,7 +9847,7 @@
         "KM-T067",
         "KM-T068"
       ],
-      "mermaid": "flowchart TD\nKMONG_P06[\"P06 내 서비스<br/>/my-gigs\"]\nKMONG_P06_1[\"P06.1 상태별 목록<br/>/my-gigs?statusType={filter}\"]\nKMONG_P07[\"P07 신규 등록<br/>/my-gigs/new\"]\nKMONG_P07_7[\"P07.7 3차 분류 선택 완료<br/>부모 P07 URL 내부\"]\nKMONG_P08[\"P08 서비스 편집<br/>/my-gigs/edit/{gigId}?<br/>rootCategoryId={rootCategoryId}<br/>subCategoryId={subCategoryId}<br/>thirdCategoryId={thirdCategoryId}\"]\nKMONG_P07_1[\"P07.1 신규 기본 정보 오류 표시<br/>부모 P07 URL 내부\"]\nKMONG_P07_2[\"P07.2 1차 분류 목록 펼침<br/>부모 P07 URL 내부\"]\nKMONG_P07_3[\"P07.3 1차 선택 · 2차 활성<br/>부모 P07 URL 내부\"]\nKMONG_P07_4[\"P07.4 2차 분류 목록 펼침<br/>부모 P07 URL 내부\"]\nKMONG_P07_5[\"P07.5 2차 선택 · 3차 표시<br/>부모 P07 URL 내부\"]\nKMONG_P07_6[\"P07.6 3차 분류 목록 펼침<br/>부모 P07 URL 내부\"]\nKMONG_P06 -->|\"KM-T016 C · 신규 서비스<br/>내 서비스 목록에서 우측 상단 서비스 등록하기 버튼 표시; R05 실제 전체 필터<br/>서비스 등록하기 클릭\"| KMONG_P07\nKMONG_P06_1 -->|\"KM-T016 C · 신규 서비스<br/>내 서비스 목록에서 우측 상단 서비스 등록하기 버튼 표시; R05 실제 전체 필터<br/>서비스 등록하기 클릭\"| KMONG_P07\nKMONG_P07 -->|\"KM-T017 C · 신규 작성<br/>신규 기본정보 입력 폼 제목 입력칸 표시<br/>제목 입력\"| KMONG_P07\nKMONG_P07_7 -->|\"KM-T018 C · 신규 서비스<br/>보컬·랩 분류 3차 선택 완료 및 유효 제목 설정; 실제 모든 서버 허용 조건은 부분; KM-READY-01 확인(신규 등록/제출 선행 조건)<br/>다음 클릭\"| KMONG_P08\nKMONG_P07 -->|\"KM-T060 C · 신규 서비스<br/>제목과 카테고리가 모두 공란인 관측 사례<br/>다음 클릭\"| KMONG_P07_1\nKMONG_P07_1 -.->|\"KM-T061 C · 신규 기본정보<br/>제목 오류 및 제목칸 표시<br/>제목 보완 입력\"| KMONG_P07_1\nKMONG_P07 -->|\"KM-T062 C · 신규 1차 분류<br/>1차 선택 상자 표시; 공란 또는 오류 상태<br/>1차 카테고리 선택 상자 클릭\"| KMONG_P07_2\nKMONG_P07_1 -->|\"KM-T062 C · 신규 1차 분류<br/>1차 선택 상자 표시; 공란 또는 오류 상태<br/>1차 카테고리 선택 상자 클릭\"| KMONG_P07_2\nKMONG_P07_2 -->|\"KM-T063 C · 신규 1차 분류<br/>1차 목록 펼침; 취미 레슨 표시<br/>취미 레슨 클릭\"| KMONG_P07_3\nKMONG_P07_3 -->|\"KM-T064 C · 신규 2차 분류<br/>1차 취미 레슨 선택, 2차 활성<br/>2차 카테고리 선택 상자 클릭\"| KMONG_P07_4\nKMONG_P07_4 -->|\"KM-T065 C · 신규 2차 분류<br/>취미 레슨 하위 목록에서 보컬·랩 레슨 표시<br/>보컬·랩 레슨 클릭\"| KMONG_P07_5\nKMONG_P07_5 -->|\"KM-T066 C · 신규 3차 분류<br/>보컬·랩 선택 후 3차 선택 상자 표시<br/>3차 카테고리 선택 상자 클릭\"| KMONG_P07_6\nKMONG_P07_6 -->|\"KM-T067 C · 신규 3차 분류<br/>3차 목록에서 보컬 레슨 표시<br/>보컬 레슨 클릭\"| KMONG_P07_7\nKMONG_P07_6 -.->|\"KM-T068 C · 신규 3차 분류<br/>3차 목록에서 랩 레슨 표시<br/>랩 레슨 선택\"| KMONG_P07_7"
+      "mermaid": "flowchart TD\nKMONG_P06[\"P06 내 서비스<br/>/my-gigs\"]\nKMONG_P06_1[\"P06.1 상태별 목록<br/>/my-gigs?statusType={filter}\"]\nKMONG_P07[\"P07 신규 등록<br/>/my-gigs/new\"]\nKMONG_P07_7[\"P07.7 3차 분류 선택 완료<br/>부모 P07 URL 내부\"]\nKMONG_P08[\"P08 서비스 편집<br/>/my-gigs/edit/{gigId}?<br/>rootCategoryId={rootCategoryId}<br/>subCategoryId={subCategoryId}<br/>thirdCategoryId={thirdCategoryId}\"]\nKMONG_P07_1[\"P07.1 신규 기본 정보 오류 표시<br/>부모 P07 URL 내부\"]\nKMONG_P07_2[\"P07.2 1차 분류 목록 펼침<br/>부모 P07 URL 내부\"]\nKMONG_P07_3[\"P07.3 1차 선택 · 2차 활성<br/>부모 P07 URL 내부\"]\nKMONG_P07_4[\"P07.4 2차 분류 목록 펼침<br/>부모 P07 URL 내부\"]\nKMONG_P07_5[\"P07.5 2차 선택 · 3차 표시<br/>부모 P07 URL 내부\"]\nKMONG_P07_6[\"P07.6 3차 분류 목록 펼침<br/>부모 P07 URL 내부\"]\nUNKNOWN_KM_T061[\"KM-T061 · 도착/결과 미확인\"]\nKMONG_P06 -->|\"KM-T016 C · 신규 서비스<br/>내 서비스 목록에서 우측 상단 서비스 등록하기 버튼 표시; R05 실제 전체 필터<br/>서비스 등록하기 클릭 · 동일 탭\"| KMONG_P07\nKMONG_P06_1 -->|\"KM-T016 C · 신규 서비스<br/>내 서비스 목록에서 우측 상단 서비스 등록하기 버튼 표시; R05 실제 전체 필터<br/>서비스 등록하기 클릭 · 동일 탭\"| KMONG_P07\nKMONG_P07 -->|\"KM-T017 C · 신규 작성<br/>신규 기본정보 입력 폼 제목 입력칸 표시<br/>제목 입력\"| KMONG_P07\nKMONG_P07_7 -->|\"KM-T018 C · 신규 서비스<br/>보컬·랩 분류 3차 선택 완료 및 유효 제목 설정; 실제 모든 서버 허용 조건은 부분; KM-READY-01 확인(신규 등록/제출 선행 조건)<br/>다음 클릭\"| KMONG_P08\nKMONG_P07 -->|\"KM-T060 C · 신규 서비스<br/>제목과 카테고리가 모두 공란인 관측 사례<br/>다음 클릭 · 동일 URL 하위 상태\"| KMONG_P07_1\nKMONG_P07_1 -.->|\"KM-T061 C · 신규 기본정보<br/>제목 오류 및 제목칸 표시<br/>제목 보완 입력\"| UNKNOWN_KM_T061\nKMONG_P07 -->|\"KM-T062 C · 신규 1차 분류<br/>1차 선택 상자 표시; 공란 또는 오류 상태<br/>1차 카테고리 선택 상자 클릭 · 동일 URL 하위 상태\"| KMONG_P07_2\nKMONG_P07_1 -->|\"KM-T062 C · 신규 1차 분류<br/>1차 선택 상자 표시; 공란 또는 오류 상태<br/>1차 카테고리 선택 상자 클릭 · 동일 URL 하위 상태\"| KMONG_P07_2\nKMONG_P07_2 -->|\"KM-T063 C · 신규 1차 분류<br/>1차 목록 펼침; 취미 레슨 표시<br/>취미 레슨 클릭 · 동일 URL 하위 상태\"| KMONG_P07_3\nKMONG_P07_3 -->|\"KM-T064 C · 신규 2차 분류<br/>1차 취미 레슨 선택, 2차 활성<br/>2차 카테고리 선택 상자 클릭 · 동일 URL 하위 상태\"| KMONG_P07_4\nKMONG_P07_4 -->|\"KM-T065 C · 신규 2차 분류<br/>취미 레슨 하위 목록에서 보컬·랩 레슨 표시<br/>보컬·랩 레슨 클릭 · 동일 URL 하위 상태\"| KMONG_P07_5\nKMONG_P07_5 -->|\"KM-T066 C · 신규 3차 분류<br/>보컬·랩 선택 후 3차 선택 상자 표시<br/>3차 카테고리 선택 상자 클릭 · 동일 URL 하위 상태\"| KMONG_P07_6\nKMONG_P07_6 -->|\"KM-T067 C · 신규 3차 분류<br/>3차 목록에서 보컬 레슨 표시<br/>보컬 레슨 클릭 · 동일 URL 하위 상태\"| KMONG_P07_7\nKMONG_P07_6 -.->|\"KM-T068 C · 신규 3차 분류<br/>3차 목록에서 랩 레슨 표시<br/>랩 레슨 선택 · 동일 URL 하위 상태\"| KMONG_P07_7"
     },
     {
       "title": "편집 화면 내부 전이",
@@ -9849,7 +9879,7 @@
         "KM-T077",
         "KM-T078"
       ],
-      "mermaid": "flowchart TD\nKMONG_P08[\"P08 서비스 편집<br/>/my-gigs/edit/{gigId}?<br/>rootCategoryId={rootCategoryId}<br/>subCategoryId={subCategoryId}<br/>thirdCategoryId={thirdCategoryId}\"]\nKMONG_P08_1[\"P08.1 제목 편집<br/>부모 P08 URL 내부\"]\nKMONG_P08_2[\"P08.2 상세 정보<br/>부모 P08 URL 내부\"]\nKMONG_P08_3[\"P08.3 가격 정보<br/>부모 P08 URL 내부\"]\nKMONG_P08_4_0[\"P08.4.0 판매 핵심 정보 — 접힌 카드<br/>부모 P08 URL 내부\"]\nKMONG_P08_5_0[\"P08.5.0 추가 정보 — 접힌 카드<br/>부모 P08 URL 내부\"]\nKMONG_P08_2_1[\"P08.2.1 지역 조건부 폼<br/>부모 P08.2 URL 내부\"]\nKMONG_P08_3_1[\"P08.3.1 패키지·추가 옵션<br/>부모 P08.3 URL 내부\"]\nKMONG_P08_4[\"P08.4 판매 핵심 정보 — 펼친 카드<br/>부모 P08 URL 내부\"]\nKMONG_P08_5[\"P08.5 추가 정보 — 입력 영역<br/>부모 P08 URL 내부\"]\nKMONG_P08_2_2[\"P08.2.2 모집 형태 선택 목록<br/>부모 P08.2 URL 내부\"]\nKMONG_P08_2_3[\"P08.2.3 취소 및 환불 규정 안내<br/>부모 P08.2 URL 내부\"]\nKMONG_P08_10[\"P08.10 카테고리 변경 확인창<br/>부모 P08 URL 내부\"]\nKMONG_P08 -->|\"KM-T023 U · 편집 대상<br/>제목 편집 버튼 표시<br/>편집 클릭\"| KMONG_P08_1\nKMONG_P08_1 -->|\"KM-T024 U · 편집 대상<br/>제목 모달 표시<br/>취소 클릭\"| KMONG_P08\nKMONG_P08_1 -.->|\"KM-T025 U · 기존 TEMP<br/>제목 입력 및 변경 허용<br/>변경하기 클릭\"| KMONG_P08\nKMONG_P08 -->|\"KM-T026 C/R/U · 편집 대상<br/>편집기 로드; 해당 메뉴 표시<br/>상세 정보 메뉴 클릭\"| KMONG_P08_2\nKMONG_P08 -->|\"KM-T027 C/R/U · 편집 대상<br/>편집기 로드; 해당 메뉴 표시<br/>가격 정보 메뉴 클릭\"| KMONG_P08_3\nKMONG_P08 -->|\"KM-T028 C/R/U · 편집 대상<br/>편집기 로드; 판매 핵심 정보가 접힌 상태; 왼쪽 목차 표시<br/>왼쪽 목차 판매 핵심 정보 클릭\"| KMONG_P08_4_0\nKMONG_P08 -.->|\"KM-T029 C/R/U · 편집 대상<br/>편집기 로드; 추가 정보가 접힌 상태<br/>왼쪽 목차 추가 정보 클릭\"| KMONG_P08_5_0\nKMONG_P08_2 -.->|\"KM-T030 C/U · 편집 대상<br/>편집기 설명 등 입력 가능<br/>설명·모집 형태·절차·준비사항 입력\"| KMONG_P08_2\nKMONG_P08_2 -.->|\"KM-T031 C/U · 기존 TEMP<br/>메인 이미지 입력 허용<br/>메인 이미지 파일 업로드\"| KMONG_P08_2\nKMONG_P08_2 -.->|\"KM-T032 C/U · 편집 대상<br/>지역 영역 표시<br/>진행 방식 선택 영역 접근\"| KMONG_P08_2_1\nKMONG_P08_2_1 -.->|\"KM-T033 U · 기존 보컬 TEMP<br/>오프라인 선택 상태<br/>온라인 선택\"| KMONG_P08_2_1\nKMONG_P08_3 -->|\"KM-T034 C/U · 편집 대상<br/>가격 섹션 표시<br/>패키지·옵션 영역 접근\"| KMONG_P08_3_1\nKMONG_P08_3_1 -.->|\"KM-T035 U · 기존 보컬 TEMP<br/>패키지 ON<br/>패키지 설정 끄기\"| KMONG_P08_3_1\nKMONG_P08_3_1 -.->|\"KM-T036 C/U · 기존 TEMP<br/>활성 패키지<br/>가격·기간·횟수·시간 입력\"| KMONG_P08_3_1\nKMONG_P08_3 -.->|\"KM-T037 C/U · 편집 대상<br/>수정 횟수 조건<br/>수정 횟수 변경\"| KMONG_P08_3\nKMONG_P08_4 -.->|\"KM-T038 C/U · 기존 TEMP<br/>판매 핵심 정보 섹션<br/>키워드·FAQ·요청사항 행 추가/입력\"| KMONG_P08_4\nKMONG_P08_5 -.->|\"KM-T039 C/U · 기존 TEMP<br/>추가 정보 섹션<br/>요약·커리큘럼·가능 시간 입력\"| KMONG_P08_5\nKMONG_P08_4_0 -->|\"KM-T070 C/R/U · 판매 핵심 정보<br/>접힌 판매 핵심 정보 카드 표시<br/>카드 머리글 펼침(∨) 클릭\"| KMONG_P08_4\nKMONG_P08 -.->|\"KM-T071 C/R/U · 판매 핵심 정보<br/>이미 펼쳐진 카드 및 왼쪽 목차 표시<br/>왼쪽 목차 판매 핵심 정보 클릭\"| KMONG_P08_4\nKMONG_P08_5_0 -.->|\"KM-T072 C/R/U · 추가 정보<br/>접힌 추가 정보 카드 표시<br/>추가 정보 카드 펼침 클릭\"| KMONG_P08_5\nKMONG_P08_2 -->|\"KM-T073 C/R/U · 모집 형태<br/>상세 정보의 주요 특징 모집 형태 선택 상자 표시<br/>모집 형태 선택 상자 클릭\"| KMONG_P08_2_2\nKMONG_P08_2_2 -->|\"KM-T074 C/R/U · 모집 형태<br/>선택 목록 열림; 선택하지 않은 상태<br/>Esc 키\"| KMONG_P08_2\nKMONG_P08_2 -->|\"KM-T075 R · 취소 및 환불 규정<br/>서비스 설명 옆 안내 링크 표시<br/>취소 및 환불 규정 &gt; 클릭\"| KMONG_P08_2_3\nKMONG_P08_2_3 -->|\"KM-T076 R · 취소 및 환불 규정<br/>규정 안내 창 표시<br/>X 클릭\"| KMONG_P08_2\nKMONG_P08 -->|\"KM-T077 U · 기존 보컬 TEMP 카테고리<br/>편집 상단 카테고리 변경하기 표시<br/>카테고리 옆 변경하기 클릭\"| KMONG_P08_10\nKMONG_P08_10 -->|\"KM-T078 U · 기존 보컬 TEMP 카테고리<br/>카테고리 변경 확인창 표시<br/>아니요 클릭\"| KMONG_P08"
+      "mermaid": "flowchart TD\nKMONG_P08[\"P08 서비스 편집<br/>/my-gigs/edit/{gigId}?<br/>rootCategoryId={rootCategoryId}<br/>subCategoryId={subCategoryId}<br/>thirdCategoryId={thirdCategoryId}\"]\nKMONG_P08_1[\"P08.1 제목 편집<br/>부모 P08 URL 내부\"]\nKMONG_P08_2[\"P08.2 상세 정보<br/>부모 P08 URL 내부\"]\nKMONG_P08_3[\"P08.3 가격 정보<br/>부모 P08 URL 내부\"]\nKMONG_P08_4_0[\"P08.4.0 판매 핵심 정보 — 접힌 카드<br/>부모 P08 URL 내부\"]\nKMONG_P08_5_0[\"P08.5.0 추가 정보 — 접힌 카드<br/>부모 P08 URL 내부\"]\nKMONG_P08_2_1[\"P08.2.1 지역 조건부 폼<br/>부모 P08.2 URL 내부\"]\nKMONG_P08_3_1[\"P08.3.1 패키지·추가 옵션<br/>부모 P08.3 URL 내부\"]\nKMONG_P08_4[\"P08.4 판매 핵심 정보 — 펼친 카드<br/>부모 P08 URL 내부\"]\nKMONG_P08_5[\"P08.5 추가 정보 — 입력 영역<br/>부모 P08 URL 내부\"]\nKMONG_P08_2_2[\"P08.2.2 모집 형태 선택 목록<br/>부모 P08.2 URL 내부\"]\nKMONG_P08_2_3[\"P08.2.3 취소 및 환불 규정 안내<br/>부모 P08.2 URL 내부\"]\nKMONG_P08_10[\"P08.10 카테고리 변경 확인창<br/>부모 P08 URL 내부\"]\nKMONG_P08 -->|\"KM-T023 U · 편집 대상<br/>제목 편집 버튼 표시<br/>편집 클릭 · 동일 URL 하위 상태\"| KMONG_P08_1\nKMONG_P08_1 -->|\"KM-T024 U · 편집 대상<br/>제목 모달 표시<br/>취소 클릭 · 동일 URL 하위 상태\"| KMONG_P08\nKMONG_P08_1 -.->|\"KM-T025 U · 기존 TEMP<br/>제목 입력 및 변경 허용<br/>변경하기 클릭\"| KMONG_P08\nKMONG_P08 -->|\"KM-T026 C/R/U · 편집 대상<br/>편집기 로드; 해당 메뉴 표시<br/>상세 정보 메뉴 클릭 · 동일 URL 하위 상태\"| KMONG_P08_2\nKMONG_P08 -->|\"KM-T027 C/R/U · 편집 대상<br/>편집기 로드; 해당 메뉴 표시<br/>가격 정보 메뉴 클릭 · 동일 URL 하위 상태\"| KMONG_P08_3\nKMONG_P08 -->|\"KM-T028 C/R/U · 편집 대상<br/>편집기 로드; 판매 핵심 정보가 접힌 상태; 왼쪽 목차 표시<br/>왼쪽 목차 판매 핵심 정보 클릭 · 동일 URL 하위 상태\"| KMONG_P08_4_0\nKMONG_P08 -.->|\"KM-T029 C/R/U · 편집 대상<br/>편집기 로드; 추가 정보가 접힌 상태<br/>왼쪽 목차 추가 정보 클릭 · 동일 URL 하위 상태\"| KMONG_P08_5_0\nKMONG_P08_2 -.->|\"KM-T030 C/U · 편집 대상<br/>편집기 설명 등 입력 가능<br/>설명·모집 형태·절차·준비사항 입력 · 동일 URL 하위 상태\"| KMONG_P08_2\nKMONG_P08_2 -.->|\"KM-T031 C/U · 기존 TEMP<br/>메인 이미지 입력 허용<br/>메인 이미지 파일 업로드 · 동일 URL 하위 상태\"| KMONG_P08_2\nKMONG_P08_2 -.->|\"KM-T032 C/U · 편집 대상<br/>지역 영역 표시<br/>진행 방식 선택 영역 접근 · 동일 URL 하위 상태\"| KMONG_P08_2_1\nKMONG_P08_2_1 -.->|\"KM-T033 U · 기존 보컬 TEMP<br/>오프라인 선택 상태<br/>온라인 선택 · 동일 URL 하위 상태\"| KMONG_P08_2_1\nKMONG_P08_3 -->|\"KM-T034 C/U · 편집 대상<br/>가격 섹션 표시<br/>패키지·옵션 영역 접근 · 동일 URL 하위 상태\"| KMONG_P08_3_1\nKMONG_P08_3_1 -.->|\"KM-T035 U · 기존 보컬 TEMP<br/>패키지 ON<br/>패키지 설정 끄기 · 동일 URL 하위 상태\"| KMONG_P08_3_1\nKMONG_P08_3_1 -.->|\"KM-T036 C/U · 기존 TEMP<br/>활성 패키지<br/>가격·기간·횟수·시간 입력 · 동일 URL 하위 상태\"| KMONG_P08_3_1\nKMONG_P08_3 -.->|\"KM-T037 C/U · 편집 대상<br/>수정 횟수 조건<br/>수정 횟수 변경 · 동일 URL 하위 상태\"| KMONG_P08_3\nKMONG_P08_4 -.->|\"KM-T038 C/U · 기존 TEMP<br/>판매 핵심 정보 섹션<br/>키워드·FAQ·요청사항 행 추가/입력 · 동일 URL 하위 상태\"| KMONG_P08_4\nKMONG_P08_5 -.->|\"KM-T039 C/U · 기존 TEMP<br/>추가 정보 섹션<br/>요약·커리큘럼·가능 시간 입력 · 동일 URL 하위 상태\"| KMONG_P08_5\nKMONG_P08_4_0 -->|\"KM-T070 C/R/U · 판매 핵심 정보<br/>접힌 판매 핵심 정보 카드 표시<br/>카드 머리글 펼침(∨) 클릭 · 동일 URL 하위 상태\"| KMONG_P08_4\nKMONG_P08 -.->|\"KM-T071 C/R/U · 판매 핵심 정보<br/>이미 펼쳐진 카드 및 왼쪽 목차 표시<br/>왼쪽 목차 판매 핵심 정보 클릭 · 동일 URL 하위 상태\"| KMONG_P08_4\nKMONG_P08_5_0 -.->|\"KM-T072 C/R/U · 추가 정보<br/>접힌 추가 정보 카드 표시<br/>추가 정보 카드 펼침 클릭 · 동일 URL 하위 상태\"| KMONG_P08_5\nKMONG_P08_2 -->|\"KM-T073 C/R/U · 모집 형태<br/>상세 정보의 주요 특징 모집 형태 선택 상자 표시<br/>모집 형태 선택 상자 클릭 · 동일 URL 하위 상태\"| KMONG_P08_2_2\nKMONG_P08_2_2 -->|\"KM-T074 C/R/U · 모집 형태<br/>선택 목록 열림; 선택하지 않은 상태<br/>Esc 키 · 동일 URL 하위 상태\"| KMONG_P08_2\nKMONG_P08_2 -->|\"KM-T075 R · 취소 및 환불 규정<br/>서비스 설명 옆 안내 링크 표시<br/>취소 및 환불 규정 &gt; 클릭 · 동일 URL 하위 상태\"| KMONG_P08_2_3\nKMONG_P08_2_3 -->|\"KM-T076 R · 취소 및 환불 규정<br/>규정 안내 창 표시<br/>X 클릭 · 동일 URL 하위 상태\"| KMONG_P08_2\nKMONG_P08 -->|\"KM-T077 U · 기존 보컬 TEMP 카테고리<br/>편집 상단 카테고리 변경하기 표시<br/>카테고리 옆 변경하기 클릭 · 동일 URL 하위 상태\"| KMONG_P08_10\nKMONG_P08_10 -->|\"KM-T078 U · 기존 보컬 TEMP 카테고리<br/>카테고리 변경 확인창 표시<br/>아니요 클릭 · 동일 URL 하위 상태\"| KMONG_P08"
     },
     {
       "title": "저장·제출·심사·취소·未확인 쓰기",
@@ -9868,7 +9898,7 @@
         "KM-T088",
         "KM-T089"
       ],
-      "mermaid": "flowchart TD\nKMONG_P08[\"P08 서비스 편집<br/>/my-gigs/edit/{gigId}?<br/>rootCategoryId={rootCategoryId}<br/>subCategoryId={subCategoryId}<br/>thirdCategoryId={thirdCategoryId}\"]\nKMONG_P08_6[\"P08.6 임시저장 안내<br/>부모 P08 URL 내부\"]\nKMONG_P06[\"P06 내 서비스<br/>/my-gigs\"]\nKMONG_P08_7[\"P08.7 제출 확인<br/>부모 P08 URL 내부\"]\nKMONG_P08_8[\"P08.8 제출 결과<br/>URL/결과 미확인\"]\nKMONG_P06_1[\"P06.1 상태별 목록<br/>/my-gigs?statusType={filter}\"]\nKMONG_P06_2[\"P06.2 제출 취소 확인<br/>부모 P06 URL 내부\"]\nKMONG_P08_10[\"P08.10 카테고리 변경 확인창<br/>부모 P08 URL 내부\"]\nUNKNOWN_KM_T042[\"KM-T042 · 도착/결과 미확인\"]\nUNKNOWN_KM_T052[\"KM-T052 · 도착/결과 미확인\"]\nUNKNOWN_KM_T053[\"KM-T053 · 도착/결과 미확인\"]\nUNKNOWN_KM_T079[\"KM-T079 · 도착/결과 미확인\"]\nUNKNOWN_KM_T088[\"KM-T088 · 도착/결과 미확인\"]\nUNKNOWN_KM_T089[\"KM-T089 · 도착/결과 미확인\"]\nKMONG_P08 -.->|\"KM-T040 U · 기존 TEMP<br/>상세값 입력 후 임시 저장하기 표시<br/>임시 저장하기 클릭\"| KMONG_P08_6\nKMONG_P08_6 -.->|\"KM-T041 R · 기존 TEMP<br/>저장 안내 이후<br/>별도로 내 서비스 목록 이동\"| KMONG_P06\nKMONG_P08 -.->|\"KM-T042 C · 방금 생성된 TEMP<br/>신규 생성 후 상세 입력; KM-READY-01 확인(신규 등록/제출 선행 조건)<br/>임시 저장하기 클릭\"| UNKNOWN_KM_T042\nKMONG_P08 -.->|\"KM-T043 C · 기존 TEMP<br/>제출하기 표시; 폼 검증 충족 필요; KM-READY-01 확인(신규 등록/제출 선행 조건)<br/>제출하기 클릭\"| KMONG_P08_7\nKMONG_P08_7 -.->|\"KM-T044 C · 기존 TEMP<br/>확인란 체크 후 제출 허용; KM-READY-01 확인(신규 등록/제출 선행 조건)<br/>제출하기 클릭\"| KMONG_P08_8\nKMONG_P08_8 -.->|\"KM-T045 R · 심사 접수 대상<br/>접수 보고 이후<br/>별도 내 서비스 조회\"| KMONG_P06\nKMONG_P06 -.->|\"KM-T046 U · 본인 WAITING<br/>제출 취소 표시; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>제출 취소 클릭\"| KMONG_P06_2\nKMONG_P06_1 -.->|\"KM-T046 U · 본인 WAITING<br/>제출 취소 표시; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>제출 취소 클릭\"| KMONG_P06_2\nKMONG_P06_2 -.->|\"KM-T047 U · 본인 WAITING<br/>제출 취소 확인<br/>제출 취소하기 클릭\"| KMONG_P06\nKMONG_P08_8 -.->|\"KM-T052 C · 심사 접수 대상<br/>WAITING<br/>플랫폼 심사 승인(사용자 동작 아님)\"| UNKNOWN_KM_T052\nKMONG_P08 -.->|\"KM-T053 U · 본인 SELLING<br/>편집 가능; 저장/제출 버튼 표시<br/>임시 저장하기 클릭\"| UNKNOWN_KM_T053\nKMONG_P08_10 -.->|\"KM-T079 U · 기존 보컬 TEMP 카테고리<br/>카테고리 변경 확인창에서 저장 후 변경하기 표시<br/>저장 후 변경하기 클릭\"| UNKNOWN_KM_T079\nKMONG_P08_8 -.->|\"KM-T088 C · 심사 접수 대상<br/>WAITING<br/>플랫폼 심사 반려(사용자 동작 아님)\"| UNKNOWN_KM_T088\nKMONG_P08 -.->|\"KM-T089 U · 본인 SELLING<br/>편집 화면의 제출하기 표시<br/>제출하기 클릭\"| UNKNOWN_KM_T089"
+      "mermaid": "flowchart TD\nKMONG_P08[\"P08 서비스 편집<br/>/my-gigs/edit/{gigId}?<br/>rootCategoryId={rootCategoryId}<br/>subCategoryId={subCategoryId}<br/>thirdCategoryId={thirdCategoryId}\"]\nKMONG_P08_6[\"P08.6 임시저장 안내<br/>부모 P08 URL 내부\"]\nKMONG_P06[\"P06 내 서비스<br/>/my-gigs\"]\nKMONG_P08_7[\"P08.7 제출 확인<br/>부모 P08 URL 내부\"]\nKMONG_P08_8[\"P08.8 제출 결과<br/>URL/결과 미확인\"]\nKMONG_P06_1[\"P06.1 상태별 목록<br/>/my-gigs?statusType={filter}\"]\nKMONG_P06_2[\"P06.2 제출 취소 확인<br/>부모 P06 URL 내부\"]\nKMONG_P08_10[\"P08.10 카테고리 변경 확인창<br/>부모 P08 URL 내부\"]\nUNKNOWN_KM_T042[\"KM-T042 · 도착/결과 미확인\"]\nUNKNOWN_KM_T052[\"KM-T052 · 도착/결과 미확인\"]\nUNKNOWN_KM_T053[\"KM-T053 · 도착/결과 미확인\"]\nUNKNOWN_KM_T079[\"KM-T079 · 도착/결과 미확인\"]\nUNKNOWN_KM_T088[\"KM-T088 · 도착/결과 미확인\"]\nUNKNOWN_KM_T089[\"KM-T089 · 도착/결과 미확인\"]\nKMONG_P08 -.->|\"KM-T040 U · 기존 TEMP<br/>상세값 입력 후 임시 저장하기 표시<br/>임시 저장하기 클릭 · 동일 URL 하위 상태\"| KMONG_P08_6\nKMONG_P08_6 -.->|\"KM-T041 R · 기존 TEMP<br/>저장 안내 이후<br/>별도로 내 서비스 목록 이동\"| KMONG_P06\nKMONG_P08 -.->|\"KM-T042 C · 방금 생성된 TEMP<br/>신규 생성 후 상세 입력; KM-READY-01 확인(신규 등록/제출 선행 조건)<br/>임시 저장하기 클릭\"| UNKNOWN_KM_T042\nKMONG_P08 -.->|\"KM-T043 C · 기존 TEMP<br/>제출하기 표시; 폼 검증 충족 필요; KM-READY-01 확인(신규 등록/제출 선행 조건)<br/>제출하기 클릭 · 동일 URL 하위 상태\"| KMONG_P08_7\nKMONG_P08_7 -.->|\"KM-T044 C · 기존 TEMP<br/>확인란 체크 후 제출 허용; KM-READY-01 확인(신규 등록/제출 선행 조건)<br/>제출하기 클릭\"| KMONG_P08_8\nKMONG_P08_8 -.->|\"KM-T045 R · 심사 접수 대상<br/>접수 보고 이후<br/>별도 내 서비스 조회\"| KMONG_P06\nKMONG_P06 -.->|\"KM-T046 U · 본인 WAITING<br/>제출 취소 표시; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>제출 취소 클릭 · 동일 URL 하위 상태\"| KMONG_P06_2\nKMONG_P06_1 -.->|\"KM-T046 U · 본인 WAITING<br/>제출 취소 표시; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>제출 취소 클릭 · 동일 URL 하위 상태\"| KMONG_P06_2\nKMONG_P06_2 -.->|\"KM-T047 U · 본인 WAITING<br/>제출 취소 확인<br/>제출 취소하기 클릭\"| KMONG_P06\nKMONG_P08_8 -.->|\"KM-T052 C · 심사 접수 대상<br/>WAITING<br/>플랫폼 심사 승인(사용자 동작 아님)\"| UNKNOWN_KM_T052\nKMONG_P08 -.->|\"KM-T053 U · 본인 SELLING<br/>편집 가능; 저장/제출 버튼 표시<br/>임시 저장하기 클릭\"| UNKNOWN_KM_T053\nKMONG_P08_10 -.->|\"KM-T079 U · 기존 보컬 TEMP 카테고리<br/>카테고리 변경 확인창에서 저장 후 변경하기 표시<br/>저장 후 변경하기 클릭\"| UNKNOWN_KM_T079\nKMONG_P08_8 -.->|\"KM-T088 C · 심사 접수 대상<br/>WAITING<br/>플랫폼 심사 반려(사용자 동작 아님)\"| UNKNOWN_KM_T088\nKMONG_P08 -.->|\"KM-T089 U · 본인 SELLING<br/>편집 화면의 제출하기 표시<br/>제출하기 클릭\"| UNKNOWN_KM_T089"
     },
     {
       "title": "삭제·결과 확인",
@@ -9879,7 +9909,7 @@
         "KM-T051",
         "KM-T054"
       ],
-      "mermaid": "flowchart TD\nKMONG_P06[\"P06 내 서비스<br/>/my-gigs\"]\nKMONG_P06_1[\"P06.1 상태별 목록<br/>/my-gigs?statusType={filter}\"]\nKMONG_P06_3[\"P06.3 더보기 메뉴<br/>부모 P06 URL 내부\"]\nKMONG_P06_4[\"P06.4 삭제 확인<br/>부모 P06 URL 내부\"]\nKMONG_P06_5[\"P06.5 삭제 실행 결과 대조 전<br/>URL/결과 미확인\"]\nUNKNOWN_KM_T054[\"KM-T054 · 도착/결과 미확인\"]\nKMONG_P06 -->|\"KM-T048 D · 본인 TEMP<br/>해당 목록 행; 더보기 표시; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>더보기 클릭\"| KMONG_P06_3\nKMONG_P06_1 -->|\"KM-T048 D · 본인 TEMP<br/>해당 목록 행; 더보기 표시; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>더보기 클릭\"| KMONG_P06_3\nKMONG_P06_3 -->|\"KM-T049 D · 본인 TEMP<br/>삭제 항목 표시<br/>삭제 선택\"| KMONG_P06_4\nKMONG_P06_4 -->|\"KM-T050 D · 본인 TEMP<br/>삭제 미승인<br/>아니오 클릭\"| KMONG_P06\nKMONG_P06_4 -->|\"KM-T051 D · 신규 시험 TEMP<br/>해당 대상 ID·상태 확인 및 별도 삭제 승인<br/>네 클릭\"| KMONG_P06_5\nKMONG_P06 -.->|\"KM-T054 D · 본인 SELLING<br/>판매 중 목록 행; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>더보기 메뉴의 삭제 지원 확인\"| UNKNOWN_KM_T054\nKMONG_P06_1 -.->|\"KM-T054 D · 본인 SELLING<br/>판매 중 목록 행; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>더보기 메뉴의 삭제 지원 확인\"| UNKNOWN_KM_T054"
+      "mermaid": "flowchart TD\nKMONG_P06[\"P06 내 서비스<br/>/my-gigs\"]\nKMONG_P06_1[\"P06.1 상태별 목록<br/>/my-gigs?statusType={filter}\"]\nKMONG_P06_3[\"P06.3 더보기 메뉴<br/>부모 P06 URL 내부\"]\nKMONG_P06_4[\"P06.4 삭제 확인<br/>부모 P06 URL 내부\"]\nKMONG_P06_5[\"P06.5 삭제 실행 결과 대조 전<br/>URL/결과 미확인\"]\nUNKNOWN_KM_T054[\"KM-T054 · 도착/결과 미확인\"]\nKMONG_P06 -->|\"KM-T048 D · 본인 TEMP<br/>해당 목록 행; 더보기 표시; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>더보기 클릭 · 동일 URL 하위 상태\"| KMONG_P06_3\nKMONG_P06_1 -->|\"KM-T048 D · 본인 TEMP<br/>해당 목록 행; 더보기 표시; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>더보기 클릭 · 동일 URL 하위 상태\"| KMONG_P06_3\nKMONG_P06_3 -->|\"KM-T049 D · 본인 TEMP<br/>삭제 항목 표시<br/>삭제 선택 · 동일 URL 하위 상태\"| KMONG_P06_4\nKMONG_P06_4 -->|\"KM-T050 D · 본인 TEMP<br/>삭제 미승인<br/>아니오 클릭\"| KMONG_P06\nKMONG_P06_4 -->|\"KM-T051 D · 신규 시험 TEMP<br/>해당 대상 ID·상태 확인 및 별도 삭제 승인<br/>네 클릭\"| KMONG_P06_5\nKMONG_P06 -.->|\"KM-T054 D · 본인 SELLING<br/>판매 중 목록 행; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>더보기 메뉴의 삭제 지원 확인\"| UNKNOWN_KM_T054\nKMONG_P06_1 -.->|\"KM-T054 D · 본인 SELLING<br/>판매 중 목록 행; 현재 목록/필터에서 해당 ID 행 및 동작 제어가 표시될 때<br/>더보기 메뉴의 삭제 지원 확인\"| UNKNOWN_KM_T054"
     }
   ],
   "readiness_gate": {
@@ -10098,6 +10128,43 @@
         "OFF_REG"
       ],
       "scope": "공식 안내에 따른 항목 종류와 조건만 참조; 현재 폼 DOM·서버 집행·실제 값 미검증"
+    }
+  ],
+  "review_updates": [
+    {
+      "review": "R05 6e68505 독립 검토",
+      "date": "2026-12-14",
+      "baseline": "6e6850565e62aeb4ab2884379759c85be9ab7571",
+      "decisions": [
+        {
+          "item": "S02-T055",
+          "decision": "실제 클릭 연결 제거; 메뉴 존재 조건 근거만 유지, S58 클릭 근거 유지"
+        },
+        {
+          "item": "S41-P05-F03",
+          "decision": "R5CLICK 및 S41 연결 제거, 간접 근거/미확인 유지"
+        },
+        {
+          "item": "T017",
+          "decision": "실제 입력 근거 L1만, S09/S10 조건 근거 분리"
+        },
+        {
+          "item": "탭 12건",
+          "decision": "same_tab 7건, same_url_ui_state 5건; T056은 다른 출발 URL에서의 실측 범위 유지, T080 미변경 상태 명시"
+        }
+      ],
+      "similar_corrections": [
+        "KM-T018",
+        "KM-T025",
+        "KM-T029",
+        "KM-T061",
+        "KM-T068",
+        "KM-T071",
+        "KM-T072",
+        "KM-T079",
+        "KM-T091"
+      ],
+      "limitations": "추가 외부 실행 없음. S41 after 직접 판독; 기존 4장 이외 전수 캡처 재판독 아님. T061은 도착 상태 미확인으로 정정. 검토 의견 원문은 Discord 공유; 이 기록은 반영 요약."
     }
   ]
 }
