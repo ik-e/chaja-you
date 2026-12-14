@@ -4,6 +4,10 @@
 
 사람 응답은 AI 원본을 직접 편집하는 대신 **의도·승인·수정 지시의 출처**가 됩니다. AI는 응답을 읽고 관련 ADR·state·spec·task를 갱신하며, 중요한 결정에는 이 응답 파일을 근거 경로로 연결합니다.
 
+## 최근 작업 지시
+
+- [HRESP-20261214-01 · 7개 플랫폼 레퍼런스 완성 및 검증](HRESP-20261214-01_platform-reference-completion.md)
+
 ## 최근 적용 응답
 
 - [HRESP-20261210-01 · 중간발표 및 7개 플랫폼 독립 조사](HRESP-20261210-01_midterm-and-independent-platform-research.md)
