@@ -1,228 +1,301 @@
-# 크몽 URL별 CRUD
+# 크몽 — 팀원 관측 자료 기반 URL별 CRUD
 
-등록 대상: 서비스 1건(`gigId`). 신규는 아직 ID가 없는 대상. 기준 도메인: `https://kmong.com`. 관측 조건은 로그인된 전문가의 보컬/랩 레슨 사례. [상세 관측 근거·이전 버전](https://github.com/ik-e/chaja-you/blob/496f3d3684b281eaa23b2fd40ac7d7ef1ccc2624/docs/artifacts/research/platform-reference-20261212/page-crud/kmong.md) · [JSON](kmong.json)
+등록 대상: 서비스 1건(`gigId`). 기준 도메인: `https://kmong.com`. **12/09~12/11 R03·R04·R05 기존 관측 자료만 사용.** 12/14 R01 브라우저 확인 및 예시의 추정 전이는 제외. 보컬/랩, 신규/기존, 실제 화면/서버 메타/실행 결과를 구분한다. [JSON 원본](kmong.json) · [이전 형식 예시](https://github.com/ik-e/chaja-you/blob/b45379d374a876911d26592072103351b05b13d3/docs/artifacts/research/platform-reference-20261212/page-crud/kmong.md).
 
 ## 1. 도식
 
 ```mermaid
 flowchart TD
     H["홈 /"]
-    A["전문가 관리·인증·프로필<br/>URL 미확인"]
+    A["전문가 인증<br/>URL 미확인"]
+    Q["프로필 관리<br/>URL 미확인"]
     M["내 서비스 /my-gigs"]
-    L["상태별 목록 /my-gigs?statusType=..."]
-    N["신규 등록 /my-gigs/new"]
-    F["신규 입력 폼<br/>URL 미확인"]
+    N["신규 제목·카테고리<br/>URL 미확인"]
+    F["레슨 입력 폼<br/>URL·신규 연결 미확인"]
     E["서비스 편집 /my-gigs/edit/ID"]
-    P["공개 서비스 /gig/ID"]
-    D["삭제 확인창<br/>동일 /my-gigs"]
+    S["제출 확인창<br/>편집 URL"]
+    W["제출 응답 WAITING<br/>직후 화면 URL 미확인"]
+    D["D 삭제: 실행 전이 미관측"]
+    P["공개 상세 URL·진입 미확인"]
 
-    H -.->|"공통 · 대상 무관<br/>계정 메뉴 → 서비스 관리"| M
-    H -.->|"공통 · 대상 무관<br/>필요 시 전문가 관리·인증·프로필 진입"| A
-    A -.->|"공통 · 대상 무관<br/>준비 후 서비스 관리 진입"| M
-    M -->|"C · 신규(등록물 없음)<br/>서비스 등록하기"| N
-    N -.->|"C · 신규<br/>제목·카테고리 입력 → 다음"| F
-    F -.->|"C · 신규<br/>입력 → 임시 저장하기 또는 제출하기"| M
-    M -.->|"R · 전체/특정 상태<br/>상태 탭 선택 → 대상 gigId 확인"| L
-    M -->|"R/U · TEMP<br/>편집하기 또는 최근 임시저장 내역"| E
-    M -.->|"U · SELLING<br/>편집하기"| E
-    M -.->|"C/U · WAITING<br/>제출 취소 → 제출 취소하기 (TEMP 복귀)"| M
-    E -.->|"C/U · TEMP<br/>제목·필드 입력, 선택, 추가·삭제"| E
-    E -->|"U · TEMP<br/>임시 저장하기 → 목록 확인"| M
-    E -.->|"C · TEMP<br/>임시 저장하기 → 목록 확인"| M
-    E -.->|"C/U · TEMP<br/>제출하기 → 확인란 선택 → 제출 (WAITING)"| M
-    E -.->|"U · SELLING<br/>수정 후 저장/제출"| M
-    M -.->|"R · SELLING<br/>서비스 제목 클릭"| P
-    M -->|"D · TEMP<br/>대상 더보기 → 삭제"| D
-    D -.->|"D · TEMP<br/>아니오/아니요/닫기"| M
-    D -.->|"D · TEMP<br/>네 → 동일 gigId 재조회"| M
+    H -->|"공통 · 대상 무관<br/>계정 아이콘에 마우스 올리기"| H
+    M -.->|"C · 신규<br/>서비스 등록하기"| N
+    N -.->|"C · 신규<br/>제목 입력·분류 선택 (연속성 미확인)"| F
+    M -->|"R · 전체/특정 상태<br/>목록 행·상태별 개수 확인"| M
+    M -->|"R/U · TEMP<br/>최근 임시저장 내역 또는 편집하기"| E
+    E -->|"U · TEMP<br/>제목 변경·필드 입력·임시 저장하기 (URL 유지)"| E
+    E -->|"R · TEMP<br/>별도로 내 서비스 목록 이동"| M
+    E -.->|"C · 기존 TEMP<br/>제출하기"| S
+    S -.->|"C · 기존 TEMP<br/>확인란 2개 선택 → 제출하기"| W
+    W -.->|"R · WAITING<br/>이후 내 서비스 상태 확인"| M
+    M -.->|"U · WAITING<br/>제출 취소 → 제출 취소하기 (TEMP 복귀)"| M
 ```
 
-연결선: 목적 · 대상(등록물 상태) / 사용자 행동. 실선: 관측된 전이(조건 한정). 점선: 부분·보고·미확인. 심사 승인 및 공개는 외부 상태 변화이며 사용자 버튼 전이와 구별.
+연결선: 목적 · 대상(등록물 상태) / 사용자 행동. 실선: 스크린샷과 관측 기록으로 연결된 전이. 점선: 관측 보고·부분/연속성 미확인. 분리된 노드는 실제 연결을 확인하지 못한 화면/업무다. 홈에서 내 서비스까지 진입 전이, 신규 최초 저장·공개, 판매중 편집·삭제는 연결하지 않는다.
 
-## 2. URL별 전이 규칙과 입력
+## 2. URL별 전이 규칙과 입력 폼
 
-### / — 홈페이지
+### `/` — 홈페이지 (KMONG-P01)
 
-상태 조건: 로그인 완료. 전문가 모드/준비 여부에 따라 분기.
+**상태 조건:** R04 로그인 전문가 계정에서 관측. 주문 관리·마이크몽·프로필 관리·전문가센터·로그아웃 표시. 해당 사례 전문가 인증/프로필 등록 완료 표시(보편적 필수 전제 아님). [A](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_크몽_MVP5단계_실제진행_화면녹화_상세보고서.md#L73-L85) · [H1](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-mvp-20261210/04_login_account_menu.png)
 
-| 목적 | 대상 상태 | 추가 조건 | 사용자 행동 | 도착·결과 |
+| 목적 | 대상 상태 | 추가 조건 | 사용자 행동 | 도착·결과 | 근거 |
+| --- | --- | --- | --- | --- | --- |
+| 공통 | 무관 | 로그인 유지 | 계정 아이콘에 마우스를 올림 | `/` · 동일 URL 계정 메뉴 표시; 내 서비스까지 연속 전이 미관측 (관측) | [A](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_크몽_MVP5단계_실제진행_화면녹화_상세보고서.md#L73-L85) · [H1](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-mvp-20261210/04_login_account_menu.png) |
+
+
+입력 폼 없음(레슨 CRUD 관련).
+
+
+### URL 미확인 — 전문가 인증 (KMONG-P04)
+
+**상태 조건:** R05 로그인 전문가, 인증 진입/안내 영상 1-1·1-2 기록. 등록에 필요한 조건·접근 URL 미확인. [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139)
+
+실행 전이 추가 확인 필요. 관측되지 않은 행동·URL을 임의로 연결하지 않음.
+
+
+입력 규격 미확인.
+미확인: 정확 URL·폼·완료 후 경로
+
+### URL 미확인 — 프로필 관리 (KMONG-P05)
+
+**상태 조건:** R05 로그인 전문가, 1-3-1~1-3-3 기록. 주소·작성 완료 필수 조건 미확인. [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) · [H1](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-mvp-20261210/04_login_account_menu.png)
+
+실행 전이 추가 확인 필요. 관측되지 않은 행동·URL을 임의로 연결하지 않음.
+
+
+**프로필 항목(파일명 기반, 상세 미기록)**
+
+| 입력 | 형식 | 필수·조건 | 제약 | 근거 |
 | --- | --- | --- | --- | --- |
-| 공통 | 무관 | 로그인 완료·전문가 모드 | 계정 메뉴/서비스 등록·편집 선택 | `/my-gigs` · 내 서비스 진입; 홈부터 연속 전이 미확인 [부분] |
-| 공통 | 무관 | 전문가 관리 경유 필요 여부 미확인 | 마이크몽/전문가 관리 진입 | 전문가 관리 후보 (URL 미확인) · 경유 화면·URL 미확인 [미확인] |
-| 공통 | 무관 | 전문가 인증 필요 조건 미확인 | 전문가 인증 진입 | 전문가 인증 (URL 미확인) · 인증 화면 [부분] |
-| 공통 | 무관 | 프로필 준비 필요 조건 미확인 | 프로필 관리 선택 | 프로필 관리 (URL 미확인) · 프로필 화면 [부분] |
+| 활동 지역 | 미확인 | 미확인 | 영상 파일명에 항목 존재, 세부 형식·필수·허용값 미기록 | [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
+| 총 경력 | 미확인 | 미확인 | 영상 파일명에 항목 존재, 세부 형식·필수·허용값 미기록 | [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
+| 학력 | 미확인 | 미확인 | 영상 파일명에 항목 존재, 세부 형식·필수·허용값 미기록 | [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
+| 소개 | 미확인 | 미확인 | 영상 파일명에 항목 존재, 세부 형식·필수·허용값 미기록 | [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
+| 상세 경력 | 미확인 | 미확인 | 영상 파일명에 항목 존재, 세부 형식·필수·허용값 미기록 | [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
 
-입력 폼 없음(공통 진입). 인증·프로필 등 준비 화면 URL은 미확인. 프로필 입력은 활동 지역·총 경력·학력·소개·상세 경력(필수/제약 미확인). 최초 전문가 등록 및 로그인 만료 복귀 미확인. 준비 완료→내 서비스 전이도 미검증.
 
-### /my-gigs — 내 서비스
 
-상태 조건: 로그인 전문가. `?statusType=ALL / WAITING / SELLING / REJECTED / SUSPEND` 탭 href 확인. 보유 100개·하루 제출 5개 안내.
+### `/my-gigs` — 내 서비스 (KMONG-P06)
 
-| 목적 | 대상 상태 | 추가 조건 | 사용자 행동 | 도착·결과 |
-| --- | --- | --- | --- | --- |
-| C | 신규(등록물 없음) | 등록 한도 확인 | 서비스 등록하기 | `/my-gigs/new` · 신규 제목·분류 화면 [관측] |
-| C | WAITING | 최초 등록을 이어가는 기존 초안; 제출 취소 가능; 편집하려는 경우 | 제출 취소 → 제출 취소하기 | `/my-gigs` · TEMP 복귀 보고; 당일 제출 횟수 복원 안 됨 [보고] |
-| R | 등록 대상 전체/특정 상태 | gigId 식별; 필터 탭 선택 | 전체/승인 전/판매중/비승인/판매 중지 → 대상 행 확인 | `/my-gigs` · 상태별 목록 URL; ID·제목·가격·상태·시각 조회. 탭 href 확인, 전수 클릭 미확인 [부분] |
-| R | TEMP | 본인 편집 가능 대상 | 편집하기 또는 최근 임시저장 내역 | `/my-gigs/edit/{gigId}` · 동일 gigId 관리본 조회 [관측] |
-| R | SELLING | 동일 gigId의 공개 제목 링크 | 서비스 제목 클릭 | `/gig/{gigId}` · 공개본 href 확인, 클릭·내용 미검증 [부분] |
-| U | TEMP | 본인 편집 가능 대상 | 편집하기 또는 최근 임시저장 내역 | `/my-gigs/edit/{gigId}` · 기존 TEMP 수정 준비 [관측] |
-| U | SELLING | 판매중 대상의 편집 버튼 표시 | 편집하기 | `/my-gigs/edit/{gigId}` · 편집 도착 및 재심사 조건 미확인 [부분] |
-| U | WAITING | 기존 등록물 변경 목적; 제출 취소 가능; 편집하려는 경우 | 제출 취소 → 제출 취소하기 | `/my-gigs` · TEMP 복귀 보고; 당일 제출 횟수 복원 안 됨 [보고] |
-| D | TEMP | 대상 행의 삭제 메뉴 표시 | 더보기 (…) → 삭제 | `/my-gigs` · 동일 URL 삭제 확인 팝업 표시 [관측] |
-| D | TEMP | 삭제 확인창; 사용자가 취소 선택 | 아니오/아니요/닫기 | `/my-gigs` · 팝업 닫힘 예상; 버튼만 확인 [부분] |
-| D | TEMP | 삭제 가능 상태; 별도 사용자 승인·실행 허용 | 네 → 동일 gigId 재조회 | `/my-gigs` · 삭제 결과 및 대상 부재 확인 필요. 실행 안 함 [미확인] |
+**상태 조건:** 로그인 전문가 모드. R04 화면의 프로필·인증 완료는 해당 사례만. R05 별도 보컬 TEMP 3건. 탭 전체/승인 전/판매중/비승인/판매 중지. [L1](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-mvp-20261210/07_result_mygigs_tempsaved.png) · [N1](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.json) · [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) · [S](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본_v0.6.md#L321-L343)
 
-입력 폼 없음. 대상 행의 gigId·상태·제목·카테고리·가격·등록/수정/임시저장 시각 확인. 승인 전 탭과 실제 TEMP/WAITING 구분. 삭제 확인창은 동일 URL이며 되돌릴 수 없음. 다른 상태의 편집·삭제 가능 조건 및 삭제 API/결과는 미확인.
+| 목적 | 대상 상태 | 추가 조건 | 사용자 행동 | 도착·결과 | 근거 |
+| --- | --- | --- | --- | --- | --- |
+| C | 신규(등록물 없음) | 로그인 전문가; 화면에서 등록 한도 확인 | 서비스 등록하기 | `URL 미확인` · 신규 등록 폼 진입(영상 기록); 실제 주소 미확인 (보고) | [L1](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-mvp-20261210/07_result_mygigs_tempsaved.png) · [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
+| R | 전체/기존 등록 대상 | 로그인 전문가 | 내 서비스 목록 열어 대상 행/최근 임시저장·상태별 개수 확인 | `/my-gigs` · 상태·ID 표시·제목·분류·가격·등록/수정일·최근 저장 시각 조회. 필터별 실제 쿼리/클릭 결과 미확인 (관측) | [L1](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-mvp-20261210/07_result_mygigs_tempsaved.png) · [N1](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.json) · [A](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_크몽_MVP5단계_실제진행_화면녹화_상세보고서.md#L73-L85) |
+| R | TEMP | 본인 기존 대상 | 최근 임시저장 내역 또는 편집 링크 선택 | `/my-gigs/edit/{gigId}` · 기존 입력값 표시; GET draft/status, TEMP 확인. 수정 작업의 재조회와 구별 (관측) | [A](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_크몽_MVP5단계_실제진행_화면녹화_상세보고서.md#L73-L85) · [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) · [N2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.json) |
+| U | TEMP | 본인 기존 대상 | 최근 임시저장 내역 또는 편집 링크 선택 | `/my-gigs/edit/{gigId}` · 기존 대상 편집 진입 (관측) | [A](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_크몽_MVP5단계_실제진행_화면녹화_상세보고서.md#L73-L85) · [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) · [N2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.json) |
+| U | WAITING | 12/09 기존 랩 초안 제출 사례 | 제출 취소 → 확인창 → 제출 취소하기 | `/my-gigs` · 동일 ID TEMP 복귀·보유수 4→3, 당일 제출수 1 유지. 확인창 원본 미보존 (보고) | [S](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본_v0.6.md#L321-L343) |
+| U | SELLING | 판매중 행 | 편집하기 버튼 표시(클릭 미관측) | 미확인 · 도착·수정·재심사 결과 미확인 (부분) | [L1](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-mvp-20261210/07_result_mygigs_tempsaved.png) |
+| D | SELLING | 판매중 행 | 더보기 (…) 버튼 표시(클릭 미관측) | 미확인 · 삭제 메뉴·확인창·삭제 전이/결과 미관측. 정적 DELETE 보고와 구별 (부분) | [L1](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-mvp-20261210/07_result_mygigs_tempsaved.png) · [J](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본_v0.6.md#L245-L249) · [D0](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서_v0.2.md#L167-L222) |
 
-### /my-gigs/new — 신규 등록
+- 한도: 보유 100, 하루 신규 제출 5(N1 200, L1 화면). TEMP 및 WAITING 집계 차이 주의.
+- 실제 상태값 관측 기록: TEMP/WAITING/SELLING/SELLING_HIDDEN/REJECTED/SUSPEND. 승인 전 탭 이름만으로 심사 접수 판단 금지.
+조회 항목: 서비스 ID(gigId) · 제목 · 카테고리 · 가격 · 상태 · 등록일 · 수정일 · 최근 임시저장 시각 · 상태별 건수
+입력 폼 없음(레슨 CRUD 관련).
 
-상태 조건: 로그인 전문가, 신규 작성 대상.
 
-| 목적 | 대상 상태 | 추가 조건 | 사용자 행동 | 도착·결과 |
-| --- | --- | --- | --- | --- |
-| C | 신규 | 제목/해당 카테고리 유효 | 다음 | 신규 입력 폼(주소 미확인) (URL 미확인) · 등록 입력 폼 진입 보고; 정확한 URL 및 gigId 생성 시점 미확인 [부분] |
+### URL 미확인 — 신규 제목·카테고리 화면 (KMONG-P07)
+
+**상태 조건:** R05 로그인 전문가·신규 보컬 레슨 작성. 영상 2-1-2/2-2 기록. 정확 URL은 팀원 기록에 없음. [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) · [L1](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-mvp-20261210/07_result_mygigs_tempsaved.png)
+
+| 목적 | 대상 상태 | 추가 조건 | 사용자 행동 | 도착·결과 | 근거 |
+| --- | --- | --- | --- | --- | --- |
+| C | 신규 | 제목과 단계별 분류 선택 | 제목 입력 및 1~3차 카테고리 선택 | `URL 미확인` · 보컬 레슨 입력 폼 관측 기록; 클릭 버튼명·정확 URL·ID 생성 시점 및 두 영상의 연속성 미확인 (부분) | [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
+
 
 **신규 등록**
 
-| 입력 | 형식 | 필수·조건 | 제약 |
-| --- | --- | --- | --- |
-| 제목 | 문자열 | 필수 표시 | 10~30자; 허용 특수문자 : + - # / . ( ) |
-| 카테고리 1차 | 선택 | 필수 | 취미 레슨 관측 code 15; 최상위 18개 보고, 전체 선택지 미확인 |
-| 카테고리 2차 | 선택 | 필수 | 보컬·랩 레슨 관측 code 1507 |
-| 카테고리 3차 | 선택 | 하위 분류가 있는 경우 조건부; 보컬/랩 기존 조사 필수 | 보컬 150701(R05), 랩 150702(R04 기존 초안); 신규 랩 경로와 타 분류 규격 미확인 |
-
-상위 카테고리에 따라 하위 선택지 표시.
-
-### 신규 입력 폼 — URL 미확인
-
-상태 조건: 신규 등록에서 다음 선택 후. 기존 편집 폼과 공통 구역 관측, 정확한 URL/ID 생성 시점·동일 규격 여부 미확인.
-
-| 목적 | 대상 상태 | 추가 조건 | 사용자 행동 | 도착·결과 |
+| 입력 | 형식 | 필수·조건 | 제약 | 근거 |
 | --- | --- | --- | --- | --- |
-| C | 신규 | 신규 입력 후 저장 조건 미확인 | 임시 저장하기 | `/my-gigs` · 신규 gigId·TEMP·저장값 확인 필요; 미실행 [미확인] |
-| C | 신규 | 제출 규격·한도 충족 및 확인란 조건 | 제출하기 → 확인란 선택 → 제출하기 | `/my-gigs` · 최초 심사 접수 결과 미확인(기존 TEMP 사례와 구별) [미확인] |
+| 제목 | 한 줄 문자열 | 필수 표시 | 최소 10자 안내, 30자 카운터, 특수문자 제한 안내(신규 영상 기록에는 허용문자 목록 미기록) | [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
+| 1차 카테고리 | 단계별 단일 선택 | 필수 표시 | 취미 레슨 선택 | [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
+| 2차 카테고리 | 단계별 단일 선택 | 필수 표시 | 1차에 종속; 보컬·랩 레슨 선택 | [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
+| 3차 카테고리 | 단계별 단일 선택 | 보컬 분류 필수 표시 | 2차에 종속; 보컬 레슨 선택; 다른 분류의 하위 단계 미확인 | [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
 
-입력 규격은 아래 편집 폼 참조(공통 구역만 관측; 신규의 모든 제약이 동일한지는 미확인).
 
-### /my-gigs/edit/{gigId} — 서비스 편집
+
+### URL 미확인 — 레슨 입력 폼(신규 경로 연결 미확인) (KMONG-P07-FORM)
+
+**상태 조건:** R05 영상 3-1 화면 기록. 앞 신규 세션과 같은 ID인지 미확인. 3-2는 R03 대조에서 기존 편집 URL 확인, 신규 분기 증거로 쓰지 않음. [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) · [Q](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_교차검토.md#L9-L37)
+
+실행 전이 추가 확인 필요. 관측되지 않은 행동·URL을 임의로 연결하지 않음.
+
+
+**R05 화면 기록에서 확인 가능한 규격만**
+
+| 입력 | 형식 | 필수·조건 | 제약 | 근거 |
+| --- | --- | --- | --- | --- |
+| 모집 형태 | 선택 | 필수 표시 | 개인레슨 관측; 전체 선택·복수 여부 미확인 | [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
+| 서비스 설명 | 서식 편집기 | 필수 표시 | 최소 100자, 20,000자 카운터 | [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
+| 메인 이미지 | 복수 파일 입력 | 필수 표시 | 1~4장 | [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
+| 상세 이미지 | 복수 파일 입력 | 선택 표시 | 최대 9장 | [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
+| 서비스 제공 절차 | 서식 편집기 | 필수 표시 | 최소 50자, 20,000자 카운터 | [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
+| 의뢰인 준비사항 | 서식 편집기 | 필수 표시 | 최소 50자, 20,000자 카운터 | [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
+| 진행 방식·지역 | 선택 및 텍스트 | 지역 필수 표시 | 오프라인 지역/상세 지역/상세 주소 표시; 온라인 미팅 장소 필수 미확인 | [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
+| 기본 가격 및 추가 가격 | 텍스트/숫자/드롭다운·옵션 | 기본 가격 필수 표시 | 공통 입력 구역 확인, 신규 조건의 정확한 범위 미확인 | [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
+| 검색 키워드·FAQ·작업 전 요청사항 | 목록/추가 항목 | 기본 선택 | 요청 질문·답변유형·답변 필수 설정 표시; 하위 규격 미확인 | [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
+| 추가 정보 | 접힌 영역 | 미확인 | 실제 하위 필드·규격 신규 조건에서 미확인 | [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
+
+미확인: 신규 입력 폼 정확 URL·기존 편집 폼과 동일성 · 하단 임시 저장하기/제출하기 버튼 표시 보고, 신규 저장·최초 접수 실제 클릭/결과 미관측
+
+### `/my-gigs/edit/{gigId}` — 서비스 편집 (KMONG-P08)
+
+**상태 조건:** 로그인 전문가, 본인 기존 TEMP. 랩 15/1507/150702: R04 12/10~11, 보컬 15/1507/150701: R05 12/11 및 R03 3-2 재판독. WAITING/SELLING 편집 가능 여부는 실제 전이 미검증. [A](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_크몽_MVP5단계_실제진행_화면녹화_상세보고서.md#L73-L85) · [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [N2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.json) · [Q](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_교차검토.md#L9-L37) · [E1](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/01_editor_start.png) · [E6](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-mvp-20261210/06b_tempsaved_toast_videoframe.png) · [S](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본_v0.6.md#L321-L343)
 
 전체 URL: `/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}`
 
-상태 조건: 로그인 전문가, 본인 gigId와 카테고리, 편집 가능한 상태. TEMP 관측; WAITING은 제출 취소 후 편집, SELLING은 추가 검증 필요.
+| 목적 | 대상 상태 | 추가 조건 | 사용자 행동 | 도착·결과 | 근거 |
+| --- | --- | --- | --- | --- | --- |
+| R | TEMP | 편집 화면 진입 | 기존 제목·상세·가격·핵심·추가 정보 확인 | `/my-gigs/edit/{gigId}` · 기존 값 조회(GET draft/status 200). 저장 후 재진입에서도 값 일치 보고 (관측) | [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) · [N2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.json) · [E1](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/01_editor_start.png) · [E11](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/14_reopened_timetable.png) |
+| U | TEMP | 기존 편집 화면 | 제목 편집 → 입력 → 변경하기 | `/my-gigs/edit/{gigId}` · 제목 팝업 닫힘·변경 안내·즉시 PUT 200 보고; 전체 20모듈 전송 (관측) | [A](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_크몽_MVP5단계_실제진행_화면녹화_상세보고서.md#L73-L85) · [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [E5](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-mvp-20261210/02_basic_title_changed.png) |
+| U | TEMP | 상세 정보 | 서비스 설명·모집 형태·절차·준비사항 입력/선택 | `/my-gigs/edit/{gigId}` · 같은 URL 폼 값 변경. 전체 저장 후 대조 (관측) | [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) · [E1](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/01_editor_start.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) |
+| U | TEMP | 이미지 규격에 맞는 기존 파일 | 메인 이미지 삭제 → 추가·파일 선택 | `/my-gigs/edit/{gigId}` · 메인 이미지 POST 200 보고·업로드, 폼 값 변경 (관측) | [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) · [E2](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/03_detail_desc_meta_image.png) |
+| U | TEMP | 진행 방식 오프라인/온라인 | 온라인 선택 또는 지역/상세 지역 선택 | `/my-gigs/edit/{gigId}` · 온라인 미팅 장소 또는 오프라인 지역·상세주소 폼 표시; 협의 분기 전체 미검증 (관측) | [Q](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_교차검토.md#L9-L37) · [E3](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/04_detail_place.png) · [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) |
+| U | TEMP | 패키지 켜짐 | 패키지로 설정 스위치 끄기 | `/my-gigs/edit/{gigId}` · STANDARD 활성·DELUXE/PREMIUM 비활성 표시, 이전 값 저장 여부 미확인 (보고) | [Q](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_교차검토.md#L9-L37) · [V2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) |
+| U | TEMP | 활성 등급 | 가격·작업 기간·수정 횟수·레슨 시간·레슨 횟수 입력/선택 | `/my-gigs/edit/{gigId}` · 화면 값 변경; 금액 입력만으로는 저장되지 않았음(12/10 리허설) (관측) | [A](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_크몽_MVP5단계_실제진행_화면녹화_상세보고서.md#L73-L85) · [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) · [E4](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/06_price_selects.png) |
+| U | TEMP | 판매 핵심/추가 정보 | 키워드 입력·FAQ/요청사항/요약/커리큘럼/가능일 추가 및 값 입력 | `/my-gigs/edit/{gigId}` · 행 추가·입력 표시; 8개 모듈 저장 후 반영 기록 (관측) | [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) · [E7](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/07_core_keyword_faq.png) · [E8](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/08_core_instruction.png) · [E9](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/09_additional_summary.png) · [E10](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/10_additional_curriculum.png) · [E11](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/14_reopened_timetable.png) |
+| U | TEMP | 기존 초안 값 입력 후 | 임시 저장하기 | `/my-gigs/edit/{gigId}` · 같은 편집 URL 유지·저장 안내, PUT 200 및 TEMP 유지 기록 (관측) | [A](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_크몽_MVP5단계_실제진행_화면녹화_상세보고서.md#L73-L85) · [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) · [E6](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-mvp-20261210/06b_tempsaved_toast_videoframe.png) |
+| R | TEMP | 저장 안내 이후 | 별도로 내 서비스 목록 이동(정확 버튼/경로 미기록) | `/my-gigs` · 최근 임시저장 시각 갱신; 같은 대상 재열기와 값 비교 (관측) | [A](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_크몽_MVP5단계_실제진행_화면녹화_상세보고서.md#L73-L85) · [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) · [L1](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-mvp-20261210/07_result_mygigs_tempsaved.png) · [E11](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/14_reopened_timetable.png) |
+| C | 기존 TEMP(첫 생성 아님) | 12/09 기존 초안 제출 | 제출하기 → 확인창 표시 | `/my-gigs/edit/{gigId}` · 확인란 2개·심사 중 편집 불가 안내 보고. 팝업 원본 미보존 (보고) | [S](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본_v0.6.md#L321-L343) |
+| C | 기존 TEMP(첫 생성 아님) | 확인창 2개 확인 후 | 제출하기 | 미확인 · POST 200→WAITING, 보유 3→4, 당일 0→1. 후속 자동 호출 차단·오류창; 직후 URL 미확인. 이후 목록에서 상태 확인 (보고) | [S](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본_v0.6.md#L321-L343) |
 
-| 목적 | 대상 상태 | 추가 조건 | 사용자 행동 | 도착·결과 |
+- 20모듈 일괄 PUT 보고; TITLE 변경하기도 즉시 전체 스냅샷 저장. 가격 입력만은 저장 아님.
+- 제출 확인란 두 개를 체크하지 않은 실행, 판매중 수정, 신규 등록 폼과의 동일성, 실제 서버 거부/최신 전체 선택지 미확인.
+**제목·카테고리**
+
+| 입력 | 형식 | 필수·조건 | 제약 | 근거 |
 | --- | --- | --- | --- | --- |
-| C | TEMP | 최초 등록을 이어가는 기존 초안; 제목 변경 필요·입력 유효 | 제목 편집 → 변경하기 | `/my-gigs/edit/{gigId}` · 동일 URL 제목 팝업 및 기존 TEMP 즉시 저장; 최초 등록 전체 경로 연결 미검증 [부분] |
-| C | TEMP | 최초 등록을 이어가는 기존 초안; 상세/가격/핵심/추가 정보 표시 | 구역 이동·필드 입력·선택·추가/삭제 | `/my-gigs/edit/{gigId}` · 동일 URL 내 조건부 폼 변화; 옵션 세부 분기 일부 미확인 [부분] |
-| C | TEMP | 최초 등록을 이어가는 기존 초안; 파일 규격 충족 | 이미지 선택 | `/my-gigs/edit/{gigId}` · 폼에 업로드 이미지 반영(기존 TEMP); 최초 등록 전체 경로 연결 미검증 [부분] |
-| C | TEMP | 최초 등록을 이어가는 기존 초안; 기존 초안; 임시저장 | 임시 저장하기 → 목록 확인 | `/my-gigs` · TEMP 유지·최근 임시저장 시각·변경값 재조회 확인; 최초 등록 전체 경로 연결 미검증 [부분] |
-| C | TEMP | 최초 등록을 이어가는 기존 초안; 제출 조건 및 보유/당일 한도 충족 | 제출하기 → 확인란 2개 선택 → 제출하기 | `/my-gigs` · 기존 TEMP→WAITING 보고; 신규 최초 접수 아님 [보고] |
-| C | TEMP | 최초 등록을 이어가는 기존 초안; 제출 실패/차단 | 제출하기 | `/my-gigs/edit/{gigId}` · 실패 안내/도착 URL 미확인 [부분] |
-| U | TEMP | 기존 등록물 변경 목적; 제목 변경 필요·입력 유효 | 제목 편집 → 변경하기 | `/my-gigs/edit/{gigId}` · 동일 URL 제목 팝업 및 기존 TEMP 즉시 저장 [관측] |
-| U | TEMP | 기존 등록물 변경 목적; 상세/가격/핵심/추가 정보 표시 | 구역 이동·필드 입력·선택·추가/삭제 | `/my-gigs/edit/{gigId}` · 동일 URL 내 조건부 폼 변화; 옵션 세부 분기 일부 미확인 [부분] |
-| U | TEMP | 기존 등록물 변경 목적; 파일 규격 충족 | 이미지 선택 | `/my-gigs/edit/{gigId}` · 폼에 업로드 이미지 반영(기존 TEMP) [관측] |
-| U | TEMP | 기존 등록물 변경 목적; 기존 초안; 임시저장 | 임시 저장하기 → 목록 확인 | `/my-gigs` · TEMP 유지·최근 임시저장 시각·변경값 재조회 확인 [관측] |
-| U | TEMP | 기존 등록물 변경 목적; 제출 조건 및 보유/당일 한도 충족 | 제출하기 → 확인란 2개 선택 → 제출하기 | `/my-gigs` · 기존 TEMP→WAITING 보고; 신규 최초 접수 아님 [보고] |
-| U | TEMP | 기존 등록물 변경 목적; 제출 실패/차단 | 제출하기 | `/my-gigs/edit/{gigId}` · 실패 안내/도착 URL 미확인 [부분] |
-| U | SELLING | 편집 가능 조건 미확인 | 수정 후 저장/제출 | `/my-gigs` · 판매중 수정·재심사·공개 반영 미확인 [미확인] |
-
-**입력 폼 및 제약**
-
-| 구역 | 입력·제약(관측 분류 기준) |
-| --- | --- |
-| 제목 | 필수 10~30자, 허용 특수문자 및 금칙어 조건 |
-| 상세 정보 | 설명 100~20,000자; 모집 형태; 메인 이미지 1~4장/652×488 PNG·JPG; 상세 0~9장; 동영상 0~6개/500MB; 제공 절차·준비사항 각 50~20,000자; 온라인/오프라인·협의 여부에 따라 지역/주소 조건 |
-| 가격 정보 | 단일/3등급; 제목 1~20자·설명 1~60자·금액 5,000~99,900,000원(1,000원 단위)·기간 1~90일·수정 0~15회·회당 30~540분(15분 단위)·횟수 1~50회; 선택 옵션·수정 안내 조건 |
-| 판매 핵심 정보 | 키워드 최대 5개(각 20자); FAQ 최대 50건(질문/답변 각 255자); 요청사항 행 추가 시 질문·답변 유형 필수 |
-| 추가 정보 | 대상자·서비스 내용·준비물 각각 최대 4개(1~50자); 커리큘럼 최대 20개(설명 20~500자); URL·요일별 시작/종료 시간 |
-
-<details>
-<summary>상세 입력 필드 전체 (47개)</summary>
-
-**제목 편집**
-
-| 입력 | 형식 | 필수·조건 | 제약 |
-| --- | --- | --- | --- |
-| 제목 | 문자열 | 필수 | 10~30자; 화면/JS 허용 특수문자 : + - # / . ( ); 금칙어 목록 별도 응답 |
+| 제목 | 문자열 | 필수 | 10~30자; 특수문자 : + - # / . ( ) 허용; 제목 금지어 별도 응답 | [A](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_크몽_MVP5단계_실제진행_화면녹화_상세보고서.md#L73-L85) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [N2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.json) · [V2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) · [E5](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-mvp-20261210/02_basic_title_changed.png) |
+| 카테고리 | 코드 3단 | 메타 필수 | 기존 랩 15/1507/150702, 보컬 15/1507/150701; 변경하기 버튼은 표시됨; isOverwritable:false 기록, 실제 카테고리 변경 클릭/허용 여부 미확인 | [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [N2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.json) · [E1](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/01_editor_start.png) |
 
 **상세 정보**
 
-| 입력 | 형식 | 필수·조건 | 제약 |
-| --- | --- | --- | --- |
-| 서비스 설명 | HTML | 필수 | 100~20,000자; 화면은 태그 제외 문자수 계산 보고 |
-| 모집 형태 | 선택 | 필수 | 개인레슨·그룹교육·기업강의; 서버 메타 복수 제한 없음, R05 화면 단일 선택 기록과 차이 |
-| 메인 이미지 | 파일 배열 | 필수 | 1~4장; 화면 안내 652×488px, PNG/JPG. 실제 허용 규격 및 서버 집행 미확인 |
-| 상세 이미지 | 파일 배열 | 선택 | 0~9장; 화면 안내 가로 652~2000px, 세로 3000px 이하, PNG/JPG/GIF |
-| 동영상 | 파일 배열 | 선택 | 0~6개; 화면 안내 MP4, 합계 500MB 이하. 실제 업로드 집행 미확인 |
-| 서비스 제공 절차 | HTML | 필수 | 50~20,000자 |
-| 의뢰인 준비사항 | HTML | 필수 | 50~20,000자 |
-| 진행 방식 | 선택 | 필수 표시 | 온라인/오프라인 |
-| 협의 가능 | 선택 | 미확인 | 상세 위치 필수 조건에 영향 |
-| 지역 | 선택 | 오프라인 필수 표시 | 최대 5개 장소 |
-| 상세 지역 | 선택 | 오프라인 필수 표시 | 상위 지역 종속 |
-| 상세 주소 | 문자열 | 조건부 | 오프라인+협의 불가일 때 필수(JS 보고) |
-| 온라인 미팅 장소 | 문자열 | 미확인 | 온라인 선택 시 표시 |
+| 입력 | 형식 | 필수·조건 | 제약 | 근거 |
+| --- | --- | --- | --- | --- |
+| 서비스 설명 | HTML 문자열/서식 편집기 | 필수 | 100~20,000자(태그 제외 표시); 화면 안내 꺾쇠(&lt;)·백틱 금지; 금지어 응답 별도 | [S](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본_v0.6.md#L321-L343) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [N2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.json) · [E1](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/01_editor_start.png) |
+| 모집 형태 | 선택 그룹 | 필수 | 개인레슨·그룹교육·기업강의. 화면 개인레슨/단일 선택 기록, 응답 최대 선택 제한 없음 기록: 실제 복수 선택 가능 여부 미확인 | [D0](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서_v0.2.md#L167-L222) · [V2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) · [E1](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/01_editor_start.png) · [Q2](https://github.com/ik-e/chaja-you/blob/a6109d0eba46df212da49f6fcce46441233301ca/docs/members/R03/workspace/test/LIVE-KMONG-EXPERIMENT.md#L73-L91) |
+| 메인 이미지 | 파일 배열 | 필수 | 1~4장; 652×488px PNG/JPG 안내, 추가·삭제·순서 변경 안내. 실제 거부 경계 미검증 | [E2](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/03_detail_desc_meta_image.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) |
+| 상세 이미지 | 파일 배열 | 선택 | 0~9장; 가로 652~2000px, 세로 3000px 이하, PNG/JPG/GIF | [E2](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/03_detail_desc_meta_image.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) |
+| 동영상 | 파일 배열 | 선택 | 0~6개; 합계 500MB 이하, MP4 | [E2](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/03_detail_desc_meta_image.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) |
+| 서비스 제공 절차 | HTML 문자열 | 필수 | 50~20,000자 | [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) · [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
+| 의뢰인 준비사항 | HTML 문자열 | 필수 | 50~20,000자 | [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) · [V](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) |
+| 진행 방식 | 온라인/오프라인 선택 | 지역 모듈 필수 | 장소 최대 5곳; 선택에 따라 하위 폼 전환 | [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [E3](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/04_detail_place.png) · [Q](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_교차검토.md#L9-L37) |
+| 지역 | 드롭다운 | 오프라인 필수 표시 | 상위 지역 코드, 관측 예 강남/서초; 전체 선택지 미기록 | [E3](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/04_detail_place.png) · [N2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.json) · [Q2](https://github.com/ik-e/chaja-you/blob/a6109d0eba46df212da49f6fcce46441233301ca/docs/members/R03/workspace/test/LIVE-KMONG-EXPERIMENT.md#L73-L91) |
+| 상세 지역 | 드롭다운 | 오프라인 필수 표시 | 지역 종속; 관측 예 신사. R03 지역 선택 후 상세 지역 필수 표시 | [E3](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/04_detail_place.png) · [Q2](https://github.com/ik-e/chaja-you/blob/a6109d0eba46df212da49f6fcce46441233301ca/docs/members/R03/workspace/test/LIVE-KMONG-EXPERIMENT.md#L73-L91) · [N2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.json) |
+| 상세 주소 | 문자열 | 오프라인·협의 불가에서 필수 표시 | 공란 시 입력 경고 직접 확인; 협의 가능일 때의 완화는 정적 JS 기록(D0), 실행 미검증 | [E3](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/04_detail_place.png) · [D0](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서_v0.2.md#L167-L222) |
+| 상호 협의 가능 | 스위치 | 미확인 | OFF 화면 확인; 상세 주소 조건은 정적 기록만 | [E3](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/04_detail_place.png) · [D0](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서_v0.2.md#L167-L222) |
+| 온라인 미팅 장소 | 문자열 | 미확인 | 온라인 선택 시 표시(R03 재판독). R04 12/09 공란 저장·제출 성공 기록 1사례, 일반화 금지 | [Q](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_교차검토.md#L9-L37) · [S](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본_v0.6.md#L321-L343) |
 
 **가격 정보**
 
-| 입력 | 형식 | 필수·조건 | 제약 |
-| --- | --- | --- | --- |
-| 패키지 설정 | 토글 | 미확인 | PACKAGE 3등급/SINGLE 1등급(JS 보고) |
-| 패키지 제목 | 문자열 | 필수 | 1~20자 |
-| 패키지 설명 | 문자열 | 필수 | 1~60자 |
-| 금액(VAT 포함) | 숫자 | 필수 | 5,000~99,900,000원, 1,000원 단위 |
-| 작업 기간 | 선택 | 필수 | 1~90일 |
-| 수정 횟수 | 선택 | 필수 | 0~15회 |
-| 1회당 레슨시간 | 선택 | 필수 | 30~540분, 15분 단위 |
-| 레슨 횟수 | 선택 | 필수 | 1~50회 |
-| 준비물 제공 포함 | 체크/수량 | 선택 | 1~30세트 |
-| 강의실 제공 포함 | 체크/수량 | 선택 | 1~30시간 |
-| 빠른 작업 | 추가 옵션 | 선택 | R05 서버 제공 메타 보고: 1~90일; 활성화 후 하위 필드/저장 규칙 미확인 |
-| 추가 수정 | 추가 옵션 | 선택 | R05 서버 제공 메타 보고: 0~15회; 활성화 후 하위 필드/저장 규칙 미확인 |
-| 레슨 시간 추가 | 추가 옵션 | 선택 | R05 서버 제공 메타 보고: 30~540분, 15분 단위; 활성화 후 하위 필드/저장 규칙 미확인 |
-| 레슨 횟수 추가 | 추가 옵션 | 선택 | R05 서버 제공 메타 보고: 1~50회; 활성화 후 하위 필드/저장 규칙 미확인 |
-| 준비물 제공 비용 추가 | 추가 옵션 | 선택 | R05 서버 제공 메타 보고: 1~30세트; 활성화 후 하위 필드/저장 규칙 미확인 |
-| 강의실 제공 추가 | 추가 옵션 | 선택 | R05 서버 제공 메타 보고: 1~30시간; 활성화 후 하위 필드/저장 규칙 미확인 |
-| 맞춤 옵션 | 추가 옵션 | 선택 | R05 서버 제공 메타 보고: 메타 범위 없음; 활성화 후 하위 필드/저장 규칙 미확인 |
-| 수정 및 재진행 안내 | 문자열 | 메타 필수/화면 조건부 | 20~20,000자; 모든 수정 횟수가 0일 때 숨김/null 전송(JS), 서버 수락 미확인 |
+| 입력 | 형식 | 필수·조건 | 제약 | 근거 |
+| --- | --- | --- | --- | --- |
+| 패키지로 설정 | 체크박스 기반 스위치 | 선택 | ON STANDARD/DELUXE/PREMIUM, OFF STANDARD만 활성. 나머지 표시값 회색 유지, 실제 저장·복원 미확인 | [Q](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_교차검토.md#L9-L37) · [V2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) · [E4](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/06_price_selects.png) |
+| 패키지 제목 | 문자열 | 활성 등급별 필수 | 1~20자 | [E4](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/06_price_selects.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [V2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) |
+| 패키지 설명 | 문자열 | 활성 등급별 필수 | 1~60자 | [E4](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/06_price_selects.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [V2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) |
+| 금액(VAT 포함) | 숫자 | 활성 등급별 필수 | 5,000~99,900,000원, 1,000원 단위(서버 메타); 천 단위 쉼표 표시 | [E4](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/06_price_selects.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [V2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) · [A](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_크몽_MVP5단계_실제진행_화면녹화_상세보고서.md#L73-L85) |
+| 작업 기간 | 드롭다운 | 활성 등급별 필수 | 1~90일(메타) | [E4](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/06_price_selects.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [V2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) |
+| 수정 횟수 | 드롭다운 | 활성 등급별 필수 | 0~15회(메타) | [E4](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/06_price_selects.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [V2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) |
+| 1회당 레슨시간 | 드롭다운 | 활성 등급별 필수 | 30~540분, 15분 단위(메타) | [E4](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/06_price_selects.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [V2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) |
+| 레슨 횟수 | 드롭다운 | 활성 등급별 필수 | 1~50회(메타) | [E4](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/06_price_selects.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [V2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) |
+| 준비물 제공 포함 | 체크/수량 | 선택 | 1~30세트(메타), 수량 활성화 후 UI/전송 미관측 | [E4](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/06_price_selects.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [V2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) |
+| 강의실 제공 포함 | 체크/수량 | 선택 | 1~30시간(메타), 수량 활성화 후 UI/전송 미관측 | [E4](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/06_price_selects.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [V2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) |
+| 빠른 작업 | 추가 가격 옵션 | 선택 | 1~90일(R05 메타 기록); 활성화 후 하위 입력·가격·저장 조건 미확인 | [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [V2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) · [E4](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/06_price_selects.png) |
+| 추가 수정 | 추가 가격 옵션 | 선택 | 0~15회(R05 메타 기록); 활성화 후 하위 입력·가격·저장 조건 미확인 | [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [V2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) · [E4](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/06_price_selects.png) |
+| 레슨 시간 추가 | 추가 가격 옵션 | 선택 | 30~540분, 15분 단위(R05 메타 기록); 활성화 후 하위 입력·가격·저장 조건 미확인 | [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [V2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) · [E4](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/06_price_selects.png) |
+| 레슨 횟수 추가 | 추가 가격 옵션 | 선택 | 1~50회(R05 메타 기록); 활성화 후 하위 입력·가격·저장 조건 미확인 | [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [V2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) · [E4](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/06_price_selects.png) |
+| 준비물 제공 비용 추가 | 추가 가격 옵션 | 선택 | 1~30세트(R05 메타 기록); 활성화 후 하위 입력·가격·저장 조건 미확인 | [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [V2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) · [E4](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/06_price_selects.png) |
+| 강의실 제공 추가 | 추가 가격 옵션 | 선택 | 1~30시간(R05 메타 기록); 활성화 후 하위 입력·가격·저장 조건 미확인 | [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [V2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) · [E4](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/06_price_selects.png) |
+| 맞춤 옵션 | 추가 가격 옵션 | 선택 | 메타 범위 없음(R05 메타 기록); 활성화 후 하위 입력·가격·저장 조건 미확인 | [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [V2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) · [E4](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/06_price_selects.png) |
+| 수정 및 재진행 안내 | 문자열 | 메타 필수 | 20~20,000자. 수정 횟수 1회 이상인 사례에서 입력·저장. 전부 0회일 때 숨김/null은 JS 기록, 실제 수락 미확인 | [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) · [D0](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서_v0.2.md#L167-L222) |
 
 **판매 핵심 정보**
 
-| 입력 | 형식 | 필수·조건 | 제약 |
-| --- | --- | --- | --- |
-| 검색 키워드 | 문자열 배열 | 선택 | 0~5개 각 20자 |
-| FAQ 질문 | 문자열 반복 | 선택 | 최대 50건, 255자 |
-| FAQ 답변 | 문자열 반복 | 선택 | 최대 50건, 255자 |
-| 요청할 질문 | 문자열 반복 | 조건부: 요청사항 행을 추가한 경우 화면 필수 표시 | 255자 |
-| 요청사항 필수 설정 | 스위치 | 선택 | 실제 클릭 대상 스위치 (의뢰인이 이 질문에 답해야 하는지(판매자 입력 필수 여부와 별개)) |
-| 답변유형 | 선택 | 조건부: 요청사항 행을 추가한 경우 화면 필수 표시 | 서술형 선택 확인, 전체 선택지 미확인 |
-| 요청사항 선택지 | 배열 | 조건부 미확인 | 구체 조건 미확인 |
+| 입력 | 형식 | 필수·조건 | 제약 | 근거 |
+| --- | --- | --- | --- | --- |
+| 검색 키워드 | 문자열 배열 | 선택 | 0~5개, 각 20자; 꺾쇠(&lt;)·백틱 금지 안내; 금지어 응답 | [E7](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/07_core_keyword_faq.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [V2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) · [N2](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.json) |
+| FAQ 질문 | 반복 문자열 | 행 추가 시 필수 표시 | 최대 50건, 질문 각 255자 | [E7](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/07_core_keyword_faq.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) |
+| FAQ 답변 | 반복 문자열 | 행 추가 시 필수 표시 | 최대 50건, 답변 각 255자 | [E7](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/07_core_keyword_faq.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) |
+| 요청할 질문 | 반복 문자열 | 행 추가 시 필수 표시 | 255자 | [E8](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/08_core_instruction.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) |
+| 답변 유형 | 선택 | 행 추가 시 필수 표시 | 서술형 관측; 전체 옵션 미확인 | [E8](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/08_core_instruction.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) |
+| 필수로 요청할게요 | 스위치 | 선택 | 의뢰인의 답변 필수 여부. 판매자 필드 필수와 구분 | [E8](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/08_core_instruction.png) · [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) |
+| 답변 선택지 | 배열(서버 구조) | 미확인 | selections 키 확인; 선택형 분기의 화면·필수·범위 미확인 | [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) |
 
 **추가 정보**
 
-| 입력 | 형식 | 필수·조건 | 제약 |
+| 입력 | 형식 | 필수·조건 | 제약 | 근거 |
+| --- | --- | --- | --- | --- |
+| 대상자 | 문자열 목록 | 선택 | 각 0~4개(빈 모듈 화면 관측); 항목을 입력하면 1~50자(서버 메타) | [E8](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/08_core_instruction.png) · [E9](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/09_additional_summary.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) |
+| 서비스 내용 | 문자열 목록 | 선택 | 각 0~4개(빈 모듈 화면 관측); 항목을 입력하면 1~50자(서버 메타) | [E8](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/08_core_instruction.png) · [E9](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/09_additional_summary.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) |
+| 준비물 | 문자열 목록 | 선택 | 각 0~4개(빈 모듈 화면 관측); 항목을 입력하면 1~50자(서버 메타) | [E8](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/08_core_instruction.png) · [E9](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/09_additional_summary.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) |
+| 커리큘럼 설명 | 회차별 문자열 | 선택 모듈 | 최대 20회차, 각 20~500자, 꺾쇠(&lt;)·백틱 금지 안내 | [E10](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/10_additional_curriculum.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) |
+| 커리큘럼 이미지 | 이미지 추가 버튼 | 선택/필수 미확인 | 회차마다 이미지 추가 표시. 파일 규격·개수·업로드·서버 url 필드와의 매핑 미확인 | [E10](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/10_additional_curriculum.png) · [E11](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/14_reopened_timetable.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) |
+| 커리큘럼 URL | 서버 구조 키 | 미확인 | curriculums[].url 존재 보고; 직접 URL 입력 칸인지 이미지 참조인지 미확인 | [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) · [E10](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/10_additional_curriculum.png) |
+| 가능 요일 | 드롭다운 | 선택 모듈 | 행 단위 반복; 화·목·토 3행 입력 후 재조회 확인; 전체 옵션/최대 행 미확인 | [E11](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/14_reopened_timetable.png) · [B](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) |
+| 가능 시작 시간 | 드롭다운(시각) | 선택 모듈 | 요일별 시작 시간; 시간 범위·간격 미확인(validation null) | [E11](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/14_reopened_timetable.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) |
+| 가능 종료 시간 | 드롭다운(시각) | 선택 모듈 | 요일별 종료 시간; 시작/종료 조합 제약 미확인 | [E11](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/14_reopened_timetable.png) · [M](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) |
+
+**제출 확인 팝업(12/09 보고; 원본 미보존)**
+
+| 입력 | 형식 | 필수·조건 | 제약 | 근거 |
+| --- | --- | --- | --- | --- |
+| 자격 증빙 안내 확인 | 체크박스 | 미확인 | 선택하고 제출한 사례만 | [S](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본_v0.6.md#L321-L343) |
+| 금지 표현 삭제 확인 | 체크박스 | 미확인 | 선택하고 제출한 사례만 | [S](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본_v0.6.md#L321-L343) |
+
+
+
+### URL 미확인 — 공개 서비스(후보) (KMONG-P09)
+
+**상태 조건:** 팀원 자료에 판매중 상태·행 표시는 있으나 공개 상세 실제 URL 및 클릭 진입 기록 미확인. [L1](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-mvp-20261210/07_result_mygigs_tempsaved.png) · [S](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본_v0.6.md#L321-L343)
+
+실행 전이 추가 확인 필요. 관측되지 않은 행동·URL을 임의로 연결하지 않음.
+
+
+입력 규격 미확인.
+미확인: 공개 상세 URL/내용, 심사 승인→공개, 동일 gigId의 공개값 일치
+
+## 3. 기존 관측 자료로 채울 수 없는 항목
+
+- 홈→내 서비스 연속 진입 행동/URL, 비로그인·세션 만료, 전문가 인증·프로필의 필수 전제 및 URL.
+- 신규 등록 첫 URL, 다음 버튼 정확 라벨과 이후 URL, 신규 gigId 생성·최초 저장/심사 접수/심사 승인·공개. 기존 TEMP 결과로 대체 금지.
+- 상태 탭별 실제 URL/요청, 공개 서비스 URL/조회, SELLING 편집 및 재심사·WAITING 편집 차단 실제 동작.
+- 서비스 삭제: 판매중 더보기 버튼 표시 외 메뉴·확인창·삭제 가능 상태·실제 DELETE/결과 미관측. 정적 분석 경로 공개본 가림.
+- 입력: 신규·기존 규격 동일성, 타 카테고리, 모집 형태 복수 여부, 카테고리 변경하기 동작, 추가 가격의 활성화 후 하위 필드·가격, 커리큘럼 이미지/URL 연결, 시간 조합·전체 선택지, 실제 서버 거부.
+- 원시 HTML/DOM/JS/HAR 및 12/09 확인창은 미보존/접근 제한. R05 영상 직접 재생 미수행(저장소 원본 접근 시도 실패). 기록과 13장 화면 직접 대조 범위로 한정.
+
+<details>
+<summary>관측 근거 색인 및 이번 확인 범위</summary>
+
+| ID | 출처 | 관측 조건/범위 | 한계·확인 사항 |
 | --- | --- | --- | --- |
-| 대상자 | 문자열 배열 | 선택 | 선택 모듈; 각각 입력 시 1~4개·1~50자 메타; 빈 상태 0/4 화면 직접 관측 |
-| 서비스 내용 | 문자열 배열 | 선택 | 선택 모듈; 각각 입력 시 1~4개·1~50자 메타; 빈 상태 0/4 화면 직접 관측 |
-| 준비물 | 문자열 배열 | 선택 | 선택 모듈; 각각 입력 시 1~4개·1~50자 메타; 빈 상태 0/4 화면 직접 관측 |
-| 커리큘럼 설명 | 문자열 반복 | 선택 | 최대 20개, 20~500자 |
-| 커리큘럼 URL | 문자열 반복 | 미확인 | 형식/표시 조건 미확인 |
-| 가능 요일 | 선택 반복 | 선택 | 규격 메타 null |
-| 가능 시작 시간 | 시간 반복 | 선택 | 요일별; 허용 범위 미확인 |
-| 가능 종료 시간 | 시간 반복 | 선택 | 요일별; 조합 검증 미확인 |
+| A | [R04 12/10 실제 편집·저장 기록](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_크몽_MVP5단계_실제진행_화면녹화_상세보고서.md#L73-L85) | 로그인 전문가·기존 랩 TEMP, 제출 없음. 00:00~01:41  | 보고서의 영상 구간과 실행 기록. 이번 MP4 직접 재생 아님. |
+| B | [R04 12/11 전 구역 재입력 기록](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L44-L87) | 로그인 판매자·기존 랩 TEMP(15/1507/150702). 00:00~03:18, 쓰기 3건 200  | 보고서 및 연결 캡처. 원시 요청/응답 직접 미열람. |
+| M | [R04 12/11 GET draft 서버 메타](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_크몽_임시저장본_재입력_화면녹화_상세보고서_v0.1.md#L92-L127) | 동일 랩 TEMP; 서버 제공 validation·extraData와 모듈 구조  | 메타 수치 보고; 경계값 실제 서버 거부 미시험. |
+| S | [R04 12/09 제출·취소 실호출 기록](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본_v0.6.md#L321-L343) | 기존 랩 TEMP의 제출 200→WAITING, 후속 요청 시험 차단·오류창, 취소 200→TEMP  | 원문·팝업 캡처 미보존/접근 제한. 신규 생성·심사 승인 아님. |
+| J | [R04 JS 정적 분석 기록](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본_v0.6.md#L245-L249) | 12/09 내려받은 JS 정적 분석  | 삭제 후보 경로 발견 보고. 실제 클릭/DELETE/응답 아님; 정확 URL 가림, JS 원본 미열람. |
+| V | [R05 영상·화면 관측 기록](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L57-L139) | 12/10 영상 1-1~3-2, 보컬 레슨. 신규 진입 및 기존 편집 관측 구분.  | 기존 영상 구간 보고·색인; 이번 MP4 재생 불가. 신규 URL과 2-2→3-1 연속성/ID 생성 미확인. |
+| N1 | [R05 NW-KM-01 목록 네트워크](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.json) | 12/11 로그인 전문가·기존 TEMP 3건; GET 6건 200 관측 자료/NW-KM-01 | 한도·상태 개수, 목록 항목 API 및 상태별 쿼리는 미관측. |
+| N2 | [R05 NW-KM-02 편집 네트워크](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.json) | 12/11 기존 보컬 TEMP(15/1507/150701); GET 6건 200 관측 자료/NW-KM-02 | draft/status/authentication/categories/forbidden-keywords/places. 가림 구조 기록, 원문 미보존. |
+| V2 | [R05 서버 폼 정의·조건 분기](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L141-L190) | 기존 보컬 TEMP의 validation 및 영상·DOM 기록  | 신규 규격에 전부 일반화하지 않음; 서버 거부 미관측. |
+| Q | [R03 R05 영상 교차검토](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_교차검토.md#L9-L37) | 3-2 00:00.5 기존 보컬 편집 URL·온라인 전환·패키지 OFF 확인  | R03의 기존 원본 재판독 기록. 별도 플랫폼 실행 아님. |
+| Q2 | [R03 기존 랩 편집 실험](https://github.com/ik-e/chaja-you/blob/a6109d0eba46df212da49f6fcce46441233301ca/docs/members/R03/workspace/test/LIVE-KMONG-EXPERIMENT.md#L73-L91) | 12/09 Playwright 기존 초안 입력, 저장·심사 차단  | 관측된 화면 입력에 한정, 도구 검증값/계획은 근거 제외. |
+| D0 | [R04 자체검증의 삭제·준비·입력 조건](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서_v0.2.md#L167-L222) | 기존 조사 자료 자체 대조  | 삭제 미관측. JS 정적 조건은 실제 동작과 구분. |
+| H1 | [R04 kmong-mvp-20261210/04_login_account_menu.png](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-mvp-20261210/04_login_account_menu.png) | 12/10 로그인 전문가, 기존 랩 TEMP 사례  | 로그인 메뉴, 프로필·인증 완료 표시, 첫 판매 준비 80% |
+| L1 | [R04 kmong-mvp-20261210/07_result_mygigs_tempsaved.png](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-mvp-20261210/07_result_mygigs_tempsaved.png) | 12/10 로그인 전문가, 기존 랩 TEMP 사례  | 내 서비스·전문가 모드·등록 한도·최근 임시저장·상태 탭 및 판매중 행 버튼 |
+| E1 | [R04 kmong-reentry-20261211/01_editor_start.png](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/01_editor_start.png) | 12/11 기존 랩 TEMP 사례  | 카테고리 변경하기 버튼 표시, 4구역, 설명 필수·최소100·20000 카운터·특수문자 제한 |
+| E2 | [R04 kmong-reentry-20261211/03_detail_desc_meta_image.png](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/03_detail_desc_meta_image.png) | 12/11 기존 랩 TEMP 사례  | 메인/상세 이미지 및 동영상 개수·크기·형식·추가·삭제 |
+| E3 | [R04 kmong-reentry-20261211/04_detail_place.png](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/04_detail_place.png) | 12/11 기존 랩 TEMP 사례  | 오프라인 지역/상세지역/상세주소 필수 표시 및 협의 토글, 주소 공란 경고 |
+| E4 | [R04 kmong-reentry-20261211/06_price_selects.png](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/06_price_selects.png) | 12/11 기존 랩 TEMP 사례  | 패키지 3등급·필수 행·선택 체크·추가 가격 버튼 |
+| E5 | [R04 kmong-mvp-20261210/02_basic_title_changed.png](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-mvp-20261210/02_basic_title_changed.png) | 12/10 로그인 전문가, 기존 랩 TEMP 사례  | 제목이 변경되었다는 안내 |
+| E6 | [R04 kmong-mvp-20261210/06b_tempsaved_toast_videoframe.png](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-mvp-20261210/06b_tempsaved_toast_videoframe.png) | 12/10 로그인 전문가, 기존 랩 TEMP 사례  | 저장 완료 안내, 주소창에 기존 랩 편집 URL 유지 |
+| E7 | [R04 kmong-reentry-20261211/07_core_keyword_faq.png](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/07_core_keyword_faq.png) | 12/11 기존 랩 TEMP 사례  | 키워드 5/5·20자, FAQ 행의 질문·답변 필수 표시·255자, 추가/삭제 |
+| E8 | [R04 kmong-reentry-20261211/08_core_instruction.png](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/08_core_instruction.png) | 12/11 기존 랩 TEMP 사례  | 작업 전 요청사항·서술형·필수로 요청 스위치; 요약 3종 0/4 |
+| E9 | [R04 kmong-reentry-20261211/09_additional_summary.png](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/09_additional_summary.png) | 12/11 기존 랩 TEMP 사례  | 대상자·서비스 내용 각 3/4, 50자 카운터, 추가/삭제 |
+| E10 | [R04 kmong-reentry-20261211/10_additional_curriculum.png](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/10_additional_curriculum.png) | 12/11 기존 랩 TEMP 사례  | 회차 설명 20~500자·이미지 추가 버튼·특수문자 안내 |
+| E11 | [R04 kmong-reentry-20261211/14_reopened_timetable.png](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/14_reopened_timetable.png) | 12/11 기존 랩 TEMP 사례  | 재진입 뒤 4회차·가능일 3행과 요일별 시작/종료 드롭다운 |
+
+직접 열람: R04 기존 스크린샷 13장. R03/R04/R05의 보고와 네트워크 구조 기록 대조. MP4·원시 HTML/DOM/JS/HAR 전체 재판독 및 독립 실행 검증은 하지 않았다. 팀원 자료에서 확인되지 않은 사항은 미확인으로 유지. 본문은 작성·자체 검토본으로, 플랫폼 지원·실행 승인·DB 채택 판정이 아니다.
 
 </details>
-
-기존 TEMP 카테고리 변경 불가 보고. 온라인/오프라인·협의 여부·패키지·수정 횟수·요청사항에 따라 입력 구성 변화. 실제 서버 거부 및 추가 옵션 세부 조건 미확인.
-
-### /gig/{gigId} — 공개 서비스
-
-상태 조건: 공개된 동일 gigId(판매중 제목 링크 확인). 비로그인 접근 및 실제 내용 독립 확인 미수행.
-
-| 목적 | 대상 상태 | 추가 조건 | 사용자 행동 | 도착·결과 |
-| --- | --- | --- | --- | --- |
-| R | SELLING | 대상 공개 URL 보유 | 공개 상세 열기 | `/gig/{gigId}` · 공개된 레슨 내용과 ID 비교; href만 확인 [부분] |
-
-입력 폼 없음. 고객 공개본의 제목·가격·설명 등 확인 대상. 관리본과 공개본 동일성 가정 금지.
-
-**남은 확인:** 신규 URL/ID 생성·최초 저장/접수/공개, 준비 조건, 판매중 수정·재심사 및 상태별 삭제 가능 조건, 실제 삭제 결과, 미확인 입력 제약. [상세 근거와 한계](https://github.com/ik-e/chaja-you/blob/496f3d3684b281eaa23b2fd40ac7d7ef1ccc2624/docs/artifacts/research/platform-reference-20261212/page-crud/kmong.json). 실제 외부 쓰기/삭제 실행하지 않음.
