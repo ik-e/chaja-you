@@ -8,9 +8,9 @@
 
 [CRUD 페이지 단위 관측 자료 체크리스트](PAGE-TRANSITION-CHECKLIST.md) — 페이지별 실제 관측 조건값, 자료 확보 여부 및 CRUD 전이(행동 포함) 점검 항목. 팝업·탭은 하위 행으로 구성. 직접 확보(O)와 간접 참조(I)를 인정하며 조건별 상태는 미점검으로 두고 팀원이 기존 자료를 대조해 채운다. HTML·JS 변경 비교는 리소스별 실제 콘텐츠 해시로 관리한다. 조사 완료·DB 채택 상태를 변경하지 않는다.
 
-## 12/14 페이지 중심 CRUD 작성 기준
+## 12/14 URL 중심 CRUD 작성 기준
 
-[공통 작성 형식](page-crud/FORMAT.md) · [복사용 JSON 템플릿](page-crud/template.json) · [크몽 예시](page-crud/kmong.md) ([JSON 원본](page-crud/kmong.json)). 기존 134개 페이지 체크리스트와 7개 원본은 보존. 자료별 수집률이 아니라 등록 대상의 입력·조건·행동·전이·결과와 근거 연결을 기준으로 나머지 6개 플랫폼을 작성한다. 크몽 예시는 12/14 브라우저 읽기 관측을 추가한 공동 검증 전 작업본이며 기존 집계 및 설계 채택 상태는 바꾸지 않는다.
+[간결한 작성 기준](page-crud/FORMAT.md) · [크몽 예시](page-crud/kmong.md) · [JSON 템플릿](page-crud/template.json). 도식·URL별 상태조건/목적/대상상태/행동 전이·입력 폼/제약 중심. 기존 134개 체크리스트·7개 조사 원본과 [크몽 상세 1차본](https://github.com/ik-e/chaja-you/blob/496f3d3684b281eaa23b2fd40ac7d7ef1ccc2624/docs/artifacts/research/platform-reference-20261212/page-crud/kmong.md) 보존. 나머지 6개 플랫폼 작성용이며 조사 완료·DB 채택 아님.
 
 ## 레퍼런스 현황
 
