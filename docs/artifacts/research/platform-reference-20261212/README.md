@@ -4,6 +4,10 @@
 - 기준: [관측 기록 잠정 형식](https://github.com/ik-e/chaja-you/blob/8622242cc1655fec531b3f41126ea9419b91599e/docs/artifacts/research/PLATFORM-OBSERVATION-WORKING-FORMAT.md), [상위 완료 기준](https://github.com/ik-e/chaja-you/blob/8622242cc1655fec531b3f41126ea9419b91599e/docs/human/responses/HRESP-20261210-02_platform-evidence-standard.md).
 - 입력: [R03 통합 초안](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json), [R03 원본 재판독 기록](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_교차검토.md), [R04 최신 자체검증](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서_v0.2.md), [R04 최신 추가 조사](https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_입력절차_재점검_종합보고서_v0.2.md), [R05 관측 기록](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.json), [R05 네트워크](https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.json), [R05 영상 색인](https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/README.md).
 
+## 12/14 팀원 공동 검토
+
+[CRUD 페이지 전환·관측 자료 체크리스트](PAGE-TRANSITION-CHECKLIST.md) — 기존 조사 흐름에서 도출한 7개 플랫폼 점검 항목. 상태는 미점검으로 두며 팀원이 원본을 대조해 채운다. 조사 완료·DB 채택 상태를 변경하지 않는다.
+
 ## 레퍼런스 현황
 
 | 플랫폼 | 레퍼런스 | 업무 | 화면/영역 | 필드 정의 항목 | 보완 묶음 | 직접 확인 스크린샷 |
