@@ -1,0 +1,2214 @@
+{
+  "schema_version": 1,
+  "kind": "research",
+  "id": "R05-HIPHOPPLAYA-PLATFORM-REFERENCE-20261214",
+  "owner": "R05",
+  "checked_on": "2026-12-14",
+  "status": "기존 팀 자료 대조 · 팀 교차 검증 전",
+  "title": "힙합플레이야 홍보 게시글 CRUD 레퍼런스",
+  "purpose": "힙합플레이야 홍보 게시판의 페이지 ID별 CRUD, 입력 조건, 화면 전이, 결과 확인 방법과 미확인 사유를 기존 근거에 연결한다.",
+  "scope": [
+    "기존 팀 자료만 대조했다. R05의 12/11 보컬 레슨 글 촬영과 HTML 읽기 관측, R04의 12/10 별도 랩 레슨 게시·삭제 시연을 구분했다. R03은 R05 자료의 교차검토다.",
+    "체크리스트 페이지 ID 13개를 유지했다. R04 자료로 별도 글의 실명 안내·게시 상세·삭제 후 재조회를 보완했다. R05 작성 글의 실제 적용 분류와 수동 저장·게시 결과는 미확인이다.",
+    "홍보 게시판 이름, 작성 폼의 카테고리 선택, 게시 후 목록에 표시되는 분류를 각각 기록했다. 자동 저장 안내 문구와 수동 임시저장·불러오기 결과도 별도 근거로 판정했다."
+  ],
+  "references": [
+    {
+      "label": "R05 페이지 전이 체크리스트",
+      "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md"
+    },
+    {
+      "label": "R05 페이지 전이 체크리스트 JSON",
+      "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.json"
+    },
+    {
+      "label": "R05 힙합플레이야 플랫폼 관측",
+      "path": "docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md",
+      "fragment": "L623"
+    },
+    {
+      "label": "R05 영상 색인과 작성 구간",
+      "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+      "fragment": "L341"
+    },
+    {
+      "label": "R01 힙합플레이야 통합 검토",
+      "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/hiphopplaya.json"
+    },
+    {
+      "label": "팀 근거 기준",
+      "url": "https://github.com/ik-e/chaja-you/blob/8622242cc1655fec531b3f41126ea9419b91599e/docs/human/responses/HRESP-20261210-02_platform-evidence-standard.md"
+    },
+    {
+      "label": "R05 작성 HTML·등록 전 검사 기록",
+      "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+      "fragment": "L365"
+    },
+    {
+      "label": "R05 NW-HP-01 HTML 조회·정적 전송 정의",
+      "path": "docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.md",
+      "fragment": "L88"
+    },
+    {
+      "label": "R03 R05 영상 교차검토",
+      "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L220"
+    },
+    {
+      "label": "R04 12/10 영상 구간표",
+      "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L78"
+    },
+    {
+      "label": "R04 게시·삭제·조회 자체검증",
+      "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L317"
+    },
+    {
+      "label": "R05의 R04 별도 시연 대조",
+      "path": "docs/artifacts/research/R05-R04-VERIFICATION-20261211.md",
+      "fragment": "L179"
+    }
+  ],
+  "workflows": [
+    {
+      "operation": "C",
+      "resource": "홍보 글 작성·게시",
+      "status": "R05 작성 확인 · 적용 분류·수동 임시저장·게시 미확인",
+      "page_ids": [
+        "HIPHOPPLAYA-P02",
+        "HIPHOPPLAYA-P04",
+        "HIPHOPPLAYA-P04.1",
+        "HIPHOPPLAYA-P05",
+        "HIPHOPPLAYA-P05.1",
+        "HIPHOPPLAYA-P05.2",
+        "HIPHOPPLAYA-P06"
+      ],
+      "route_summary": [
+        "P04 → P05 → P05.1",
+        "P04 → P04.1 → P02 비로그인 분기",
+        "P05 → P05.2 → P06은 R04 별도 시연"
+      ],
+      "path": "로그인된 목록에서 글쓰기 → 카테고리·제목·본문·옵션. R04는 별도 글 등록 뒤 실명 안내 확인을 거쳐 상세·목록에 노출됐다.",
+      "result_verification": "수동 임시저장은 클릭 뒤 저장본과 재열기를, 실제 게시는 같은 글 번호의 상세·목록 및 분류를 확인한다. R05에는 두 결과가 없다.",
+      "evidence": [
+        {
+          "label": "R05 로그인·비로그인 조건과 게시 관측 범위",
+          "path": "docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md",
+          "fragment": "L650"
+        },
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        },
+        {
+          "label": "R05 글 옵션과 하단 버튼 · 00:10.50–00:16.50",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-2_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%A0%9C%EB%AA%A9_%EB%B3%B8%EB%AC%B8_%EA%B8%80_%EC%98%B5%EC%85%98.mp4",
+          "segment": "00:10.50–00:16.50"
+        },
+        {
+          "label": "R04 작성·실명 안내 · 00:29–00:39",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:29–00:39"
+        },
+        {
+          "label": "R04 글 상세·홍보 목록 노출 · 00:39–00:55",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:39–00:55"
+        }
+      ]
+    },
+    {
+      "operation": "R",
+      "resource": "홍보 목록·기존 글 상세·내가 쓴 글",
+      "status": "R05 목록 관측 · R04 별도 상세와 재조회 확인",
+      "page_ids": [
+        "HIPHOPPLAYA-P01.1",
+        "HIPHOPPLAYA-P03",
+        "HIPHOPPLAYA-P04",
+        "HIPHOPPLAYA-P06",
+        "HIPHOPPLAYA-P08"
+      ],
+      "route_summary": [
+        "P04 → P06 R04 상세·목록 근거",
+        "P01.1 → P03 본인 글 보기 경로, 세부 전이 미확인"
+      ],
+      "path": "홍보 글 목록의 대상 글 상세를 연다. R04는 삭제 후 같은 주소와 목록을 대조하고 내가 쓴 글에서도 부재라고 보고했다.",
+      "result_verification": "글 번호·제목·분류를 대조한다. 목록 제목이 잘릴 수 있어 상세의 글 번호가 기준이 된다. R05 작성한 글 자체의 재조회는 미확인이다.",
+      "evidence": [
+        {
+          "label": "R05 1-1 1-1_힙합플레이야_홍보_게시판.mp4",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/1-1_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%ED%99%8D%EB%B3%B4_%EA%B2%8C%EC%8B%9C%ED%8C%90.mp4"
+        },
+        {
+          "label": "R04 글 상세·홍보 목록 노출 · 00:39–00:55",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:39–00:55"
+        },
+        {
+          "label": "R04 게시한 글 상세·수정/삭제 버튼 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/06_result_post_view.png"
+        },
+        {
+          "label": "R04 게시 후 같은 글의 홍보 분류 목록 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/07_result_board_list.png"
+        },
+        {
+          "label": "R04 삭제 후 목록과 기존 주소 · 01:07–01:27",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "01:07–01:27"
+        },
+        {
+          "label": "R04 별도 시연의 작성 입력·게시·삭제 대조",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L37"
+        }
+      ]
+    },
+    {
+      "operation": "U",
+      "resource": "기존 홍보 글 수정",
+      "status": "진입 버튼 표시 · 편집·저장 미확인",
+      "page_ids": [
+        "HIPHOPPLAYA-P06",
+        "HIPHOPPLAYA-P07"
+      ],
+      "route_summary": [
+        "P06 → P07 → P06 후보"
+      ],
+      "path": "R04 본인 글 상세의 수정 버튼이 보인다. 실제 편집 폼과 저장 동작은 기존 자료에 없다.",
+      "result_verification": "같은 글 번호의 편집 전후 값과 저장 후 공개 상세·목록을 확인해야 한다.",
+      "evidence": [
+        {
+          "label": "R04 게시한 글 상세·수정/삭제 버튼 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/06_result_post_view.png"
+        },
+        {
+          "label": "R04 게시·삭제·조회 자체검증",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L317"
+        },
+        {
+          "label": "R03 R05 영상 교차검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L220"
+        }
+      ]
+    },
+    {
+      "operation": "D",
+      "resource": "본인 홍보 글 삭제",
+      "status": "R04 별도 삭제·부재 재조회 확인 · R05 대상은 미확인",
+      "page_ids": [
+        "HIPHOPPLAYA-P06",
+        "HIPHOPPLAYA-P06.1",
+        "HIPHOPPLAYA-P08",
+        "HIPHOPPLAYA-P04",
+        "HIPHOPPLAYA-P03"
+      ],
+      "route_summary": [
+        "P06 → P06.1 → P04",
+        "P06.1 → P08 동일 주소 재조회",
+        "P03 부재는 R04 보고"
+      ],
+      "path": "본인 글 상세에서 삭제 → 복구 불가 안내 확인 → 목록 복귀 → 같은 글 주소를 다시 연다.",
+      "result_verification": "R04는 목록 부재와 같은 주소의 글 없음 알림을 확인했다. 내 글 목록 부재는 R04 보고 근거이며 취소와 HTTP 상태는 미확인이다.",
+      "evidence": [
+        {
+          "label": "R04 삭제 확인·목록 이동 · 00:55–01:07",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:55–01:07"
+        },
+        {
+          "label": "R04 삭제 후 목록과 기존 주소 · 01:07–01:27",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "01:07–01:27"
+        },
+        {
+          "label": "R04 삭제 후 목록 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/09_restore_verified_list.png"
+        },
+        {
+          "label": "R04 별도 시연의 작성 입력·게시·삭제 대조",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L37"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "page_id": "HIPHOPPLAYA-P01",
+      "name": "대표 홈",
+      "type": "페이지",
+      "checklist_work": "P",
+      "status": "R04 로그인된 홈 방문 확인 · 홈에서 홍보 목록으로 이동 미확인",
+      "access": "https://hiphopplaya.com/ · R04 기존 로그인 세션",
+      "action": "대표 홈과 상단 메뉴·계정 아이콘을 확인한다.",
+      "observed_transition": "R04는 작성 중 별도 탭으로 홈에 갔다가 작성 탭으로 돌아왔다. R05는 홍보 게시판에서 관측을 시작했다.",
+      "result_verification": "홈에서 정확한 홍보 링크를 선택해 P04의 게시판 제목과 URL이 표시되는지 대조해야 한다.",
+      "unresolved": [
+        {
+          "missing": "대표 홈의 … 메뉴에서 홍보 게시판으로 가는 클릭과 경로, 비로그인 홈",
+          "reason": "기존 R04 홈 구간은 로그인 상태 확인용이었고 R05 영상은 P04에서 시작한다."
+        }
+      ],
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L203"
+        },
+        {
+          "label": "R04 홈·계정 메뉴 · 00:22–00:29",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:22–00:29"
+        },
+        {
+          "label": "R04 계정 메뉴·기존 로그인 기록",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L129"
+        }
+      ],
+      "connected_page_ids": [
+        "HIPHOPPLAYA-P01.1",
+        "HIPHOPPLAYA-P04"
+      ]
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P01.1",
+      "name": "계정 메뉴",
+      "type": "메뉴",
+      "checklist_work": "P/R",
+      "status": "R04 계정 메뉴 확인",
+      "access": "대표 홈의 계정 아이콘 · 로그인된 기존 회원",
+      "action": "계정 아이콘을 눌러 내가 쓴 글 메뉴를 확인한다.",
+      "observed_transition": "R04 영상 홈에서 내가 쓴 글 등 계정 메뉴를 확인했다. 삭제 뒤 해당 목록을 별도로 확인했다는 R04 보고가 있다.",
+      "result_verification": "메뉴 표시를 확인하고, 실제로 열렸다면 같은 계정의 본인 글 목록인지 대조한다.",
+      "unresolved": [
+        {
+          "missing": "계정 메뉴에서 P03으로 들어가는 상세 전이와 주소, 계정 조건별 노출",
+          "reason": "계정 메뉴 화면과 삭제 뒤 목록 대조 보고는 있으나 메뉴 클릭부터 P03으로 이어지는 전체 원본은 없다."
+        }
+      ],
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L204"
+        },
+        {
+          "label": "R04 홈·계정 메뉴 · 00:22–00:29",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:22–00:29"
+        },
+        {
+          "label": "R04 계정 메뉴·기존 로그인 기록",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L129"
+        },
+        {
+          "label": "R04 기존 세션 계정 메뉴 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/04_login_session.png"
+        },
+        {
+          "label": "R04 별도 시연의 작성 입력·게시·삭제 대조",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L37"
+        }
+      ],
+      "connected_page_ids": [
+        "HIPHOPPLAYA-P01",
+        "HIPHOPPLAYA-P03"
+      ]
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P02",
+      "name": "로그인 화면 후보",
+      "type": "페이지 후보",
+      "checklist_work": "P",
+      "status": "비로그인 글쓰기에서 로그인 진입 확인 · 복귀 미확인",
+      "access": "P04.1에서 이동한 로그인 화면 · 정확한 URL 미확인",
+      "action": "비로그인 안내 뒤 로그인 화면을 확인한다. R04는 별도로 이메일·비밀번호 로그인을 했다고 기록했다.",
+      "observed_transition": "R05 비로그인 요청이 로그인 화면으로 이어졌다. 해당 요청에서 로그인 완료 후 같은 작성 화면으로 복귀는 관측되지 않았다.",
+      "result_verification": "로그인 완료 후 같은 게시판과 P05 작성 폼에 접근 가능한지 확인한다.",
+      "unresolved": [
+        {
+          "missing": "로그인 정확한 URL과 실제 입력 조건·오류, 로그인 뒤 복귀, 세션 만료와 신규 회원 제한",
+          "reason": "R05 비로그인 분기와 이후 로그인 계정 조회는 별도 관측이다. 연속 화면과 로그인 폼 원본이 없다."
+        }
+      ],
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L205"
+        },
+        {
+          "label": "R05 로그인·비로그인 조건과 게시 관측 범위",
+          "path": "docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md",
+          "fragment": "L650"
+        },
+        {
+          "label": "R04 계정 메뉴·기존 로그인 기록",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L129"
+        },
+        {
+          "label": "R04 12/10 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L78"
+        }
+      ],
+      "connected_page_ids": [
+        "HIPHOPPLAYA-P04.1",
+        "HIPHOPPLAYA-P05"
+      ]
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P03",
+      "name": "내가 쓴 글",
+      "type": "페이지 후보",
+      "checklist_work": "R/D",
+      "status": "R04 삭제 후 본인 글 목록 부재 보고",
+      "access": "계정 메뉴의 내가 쓴 글 · 정확한 URL 미확인",
+      "action": "삭제한 글의 번호나 제목을 기준으로 본인 글 목록을 대조한다.",
+      "observed_transition": "R04는 삭제한 별도 시연 글이 내가 쓴 글에 없었다고 보고했다. 목록에서 대상 글을 선택해 상세로 이동하는 녹화 구간은 미확인이다.",
+      "result_verification": "같은 계정·글 번호로 내 글 목록의 존재/부재와 동일 글 주소를 확인한다.",
+      "unresolved": [
+        {
+          "missing": "P03 정확한 URL·페이지 조건·목록에서 상세 클릭, R05 대상의 본인 글 재조회",
+          "reason": "본인 글 목록 부재는 R04 보고 범위다. R04 영상의 후속 확인은 홍보 목록과 기존 글 주소 중심이다."
+        }
+      ],
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L206"
+        },
+        {
+          "label": "R04 별도 시연의 작성 입력·게시·삭제 대조",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L37"
+        },
+        {
+          "label": "R04 실제 본 시연과 예행연습 기록",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L54"
+        },
+        {
+          "label": "R04 삭제 후 재조회",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L157"
+        },
+        {
+          "label": "R04 삭제 후 목록과 기존 주소 · 01:07–01:27",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "01:07–01:27"
+        }
+      ],
+      "connected_page_ids": [
+        "HIPHOPPLAYA-P01.1",
+        "HIPHOPPLAYA-P06",
+        "HIPHOPPLAYA-P06.1"
+      ]
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P04",
+      "name": "홍보 게시판",
+      "type": "페이지",
+      "checklist_work": "C/R/U/D",
+      "status": "목록·작성 진입 관측 · R04 별도 게시 노출 보완",
+      "access": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise · 로그인·비로그인 별도 관측",
+      "action": "홍보 목록과 전체·음악홍보·구인·홍보 필터 표시를 확인하고 글쓰기를 누른다.",
+      "observed_transition": "R05 로그인 시 P05, 비로그인 시 P04.1로 이어졌다. R04 별도 게시 글은 목록 일반 글 상단에 홍보 분류로 표시됐다.",
+      "result_verification": "대상 글의 번호를 기준으로 목록 행과 상세를 대조한다. 제목은 목록에서 줄임표로 잘릴 수 있다.",
+      "unresolved": [
+        {
+          "missing": "R05 보컬 레슨 글의 게시 여부·실제 분류, 필터 변경·페이징 결과",
+          "reason": "R05는 기존 목록·작성 화면까지 확인했다. 게시된 목록 행은 다른 R04 글의 근거다."
+        }
+      ],
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L207"
+        },
+        {
+          "label": "R05 1-1 00:00–00:09.00",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/1-1_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%ED%99%8D%EB%B3%B4_%EA%B2%8C%EC%8B%9C%ED%8C%90.mp4",
+          "segment": "1-1 00:00–00:09.00"
+        },
+        {
+          "label": "R05 1-2 00:00–00:03.80",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/1-2_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EA%B8%80%EC%93%B0%EA%B8%B0_%EC%A7%84%EC%9E%85.mp4",
+          "segment": "1-2 00:00–00:03.80"
+        },
+        {
+          "label": "R05 로그인·비로그인 조건과 게시 관측 범위",
+          "path": "docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md",
+          "fragment": "L650"
+        },
+        {
+          "label": "R05 NW-HP-01 HTML 조회·정적 전송 정의",
+          "path": "docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.md",
+          "fragment": "L88"
+        },
+        {
+          "label": "R04 글 상세·홍보 목록 노출 · 00:39–00:55",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:39–00:55"
+        },
+        {
+          "label": "R04 게시 후 같은 글의 홍보 분류 목록 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/07_result_board_list.png"
+        }
+      ],
+      "connected_page_ids": [
+        "HIPHOPPLAYA-P01",
+        "HIPHOPPLAYA-P04.1",
+        "HIPHOPPLAYA-P05",
+        "HIPHOPPLAYA-P06",
+        "HIPHOPPLAYA-P06.1",
+        "HIPHOPPLAYA-P08"
+      ]
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P04.1",
+      "name": "로그인 안내",
+      "type": "알림/이동",
+      "checklist_work": "C/P",
+      "status": "비로그인 안내·로그인 이동 확인",
+      "access": "비로그인 상태로 P04에서 글쓰기를 요청한 경우",
+      "action": "글쓰기를 누르고 로그인 필요 안내를 확인한다.",
+      "observed_transition": "R05 12/11 기록에서 로그인 해 주세요 안내 후 P02가 열렸다. 로그인 상태의 작성 폼 전이와 다른 조건이다.",
+      "result_verification": "비로그인 상태에서 안내와 로그인 화면을 모두 확인한다.",
+      "unresolved": [
+        {
+          "missing": "알림 취소·닫기의 동작, 로그인 성공 후 원래 작성 화면 복귀",
+          "reason": "기존 자료에는 안내와 로그인 화면 이동 기록만 있고 취소 또는 연속 로그인·복귀 촬영이 없다."
+        }
+      ],
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L208"
+        },
+        {
+          "label": "R05 로그인·비로그인 조건과 게시 관측 범위",
+          "path": "docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md",
+          "fragment": "L650"
+        },
+        {
+          "label": "R05 힙합플레이야 플랫폼 관측",
+          "path": "docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md",
+          "fragment": "L623"
+        }
+      ],
+      "connected_page_ids": [
+        "HIPHOPPLAYA-P02",
+        "HIPHOPPLAYA-P04"
+      ]
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05",
+      "name": "글쓰기",
+      "type": "페이지",
+      "checklist_work": "C",
+      "status": "작성 폼·입력 관측 · R05 적용 분류·게시 미확인",
+      "access": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise · 로그인된 기존 회원",
+      "action": "음악홍보·구인·홍보 중 분류를 고르는 폼, 제목·본문과 글 옵션을 확인한다.",
+      "observed_transition": "R05 영상에 제목·본문과 글 옵션, 세 선택지 및 임시저장·글 등록이 표시된다. 검사 함수에는 카테고리 미선택·본문 공란 차단 분기가 있다.",
+      "result_verification": "카테고리 선택 상태는 작성 폼에서 확인한다. 실제 적용 분류와 게시 성공은 같은 글 번호의 상세와 목록 분류를 확인해야 한다.",
+      "unresolved": [
+        {
+          "missing": "R05 실제 적용 분류, 수동 게시·저장 응답, 서버 필수·길이·첨부 범위, 작성 뒤 재조회",
+          "reason": "R05 영상과 읽기 기록에 대상 글 등록 실행·결과·전송 원문이 없다. R04 시연은 별도 글이다."
+        }
+      ],
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L209"
+        },
+        {
+          "label": "R05 1-2 00:00–00:03.80",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/1-2_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EA%B8%80%EC%93%B0%EA%B8%B0_%EC%A7%84%EC%9E%85.mp4",
+          "segment": "1-2 00:00–00:03.80"
+        },
+        {
+          "label": "R05 2-1 00:00–00:06.23",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-1_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%B9%B4%ED%85%8C%EA%B3%A0%EB%A6%AC_%EC%84%A0%ED%83%9D%EC%A7%80.mp4",
+          "segment": "2-1 00:00–00:06.23"
+        },
+        {
+          "label": "R05 2-2 00:00–00:16.73",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-2_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%A0%9C%EB%AA%A9_%EB%B3%B8%EB%AC%B8_%EA%B8%80_%EC%98%B5%EC%85%98.mp4",
+          "segment": "2-2 00:00–00:16.73"
+        },
+        {
+          "label": "R05 카테고리 선택지 · 00:00.50–00:06",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-1_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%B9%B4%ED%85%8C%EA%B3%A0%EB%A6%AC_%EC%84%A0%ED%83%9D%EC%A7%80.mp4",
+          "segment": "00:00.50–00:06"
+        },
+        {
+          "label": "R05 제목·본문 입력 · 00:01–00:08",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-2_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%A0%9C%EB%AA%A9_%EB%B3%B8%EB%AC%B8_%EA%B8%80_%EC%98%B5%EC%85%98.mp4",
+          "segment": "00:01–00:08"
+        },
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        },
+        {
+          "label": "R05 NW-HP-01 HTML 조회·정적 전송 정의",
+          "path": "docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.md",
+          "fragment": "L88"
+        },
+        {
+          "label": "R04 글 등록 전 카테고리·옵션 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/05_review_before_submit.png"
+        }
+      ],
+      "connected_page_ids": [
+        "HIPHOPPLAYA-P02",
+        "HIPHOPPLAYA-P04",
+        "HIPHOPPLAYA-P05.1",
+        "HIPHOPPLAYA-P05.2"
+      ]
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05.1",
+      "name": "글 옵션·임시저장/불러오기",
+      "type": "영역",
+      "checklist_work": "C",
+      "status": "글 옵션·저장 버튼·자동 저장 안내 확인 · 수동 결과 미확인",
+      "access": "P05 하단 글 옵션과 우측 글쓰기 도구 · 같은 페이지",
+      "action": "글 옵션을 펼치고 다섯 선택지와 임시저장·글 불러오기 도구를 확인한다.",
+      "observed_transition": "R05 영상에서 옵션 펼치기와 임시저장 버튼, 자동 저장 안내 문구를 확인했다. R04는 별도 게시 전에 구독자 알림방지·검색엔진 노출방지를 체크했다.",
+      "result_verification": "수동 저장 결과 판정에는 버튼 클릭 뒤 완료나 저장본 식별, 같은 저장본을 불러와 제목·본문·옵션을 대조한 자료가 필요하다.",
+      "unresolved": [
+        {
+          "missing": "수동 임시저장·불러오기 결과, 자동 저장된 내용의 지속 여부, 옵션별 전이·실제 노출 효과",
+          "reason": "영상은 안내와 도구 표시에서 끝난다. R05에서 수동 클릭 이후 응답이나 초안 복원 자료가 없고 R04는 자동 저장을 끈 별도 사례다."
+        }
+      ],
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L210"
+        },
+        {
+          "label": "R05 2-2 00:10.50–00:16.50",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-2_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%A0%9C%EB%AA%A9_%EB%B3%B8%EB%AC%B8_%EA%B8%80_%EC%98%B5%EC%85%98.mp4",
+          "segment": "2-2 00:10.50–00:16.50"
+        },
+        {
+          "label": "R05 글 옵션과 하단 버튼 · 00:10.50–00:16.50",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-2_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%A0%9C%EB%AA%A9_%EB%B3%B8%EB%AC%B8_%EA%B8%80_%EC%98%B5%EC%85%98.mp4",
+          "segment": "00:10.50–00:16.50"
+        },
+        {
+          "label": "R05 자동 저장 안내 문구 표본 · 00:00.60–00:03.40",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-1_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%B9%B4%ED%85%8C%EA%B3%A0%EB%A6%AC_%EC%84%A0%ED%83%9D%EC%A7%80.mp4",
+          "segment": "00:00.60–00:03.40"
+        },
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        },
+        {
+          "label": "R04 글 등록 전 카테고리·옵션 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/05_review_before_submit.png"
+        },
+        {
+          "label": "R04 실제 본 시연과 예행연습 기록",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L54"
+        }
+      ],
+      "connected_page_ids": [
+        "HIPHOPPLAYA-P05"
+      ]
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05.2",
+      "name": "실명 정보 안내",
+      "type": "알림",
+      "checklist_work": "C",
+      "status": "R04 별도 게시의 실명 안내 확인 · R05 미확인",
+      "access": "P05의 브라우저 알림 · R04 12/10 로그인 회원에서 발생",
+      "action": "R04 시연은 글 등록을 눌러 실명 정보 안내를 확인했다.",
+      "observed_transition": "R04는 안내 확인 뒤 같은 시연글 P06을 확인했다. R05는 제출하지 않아 이 분기를 관측하지 않았다.",
+      "result_verification": "같은 작성 건의 알림과 확인 뒤 상세·목록을 연결한다. 알림만으로 등록 완료를 판정하지 않는다.",
+      "unresolved": [
+        {
+          "missing": "실명 안내의 발생·면제 조건, R05 계정에서의 전이, 취소·닫기 분기, HTTP 결과",
+          "reason": "다른 계정의 사례와 읽어 둔 검사 함수만 있다. 보고된 변수 조건이 발생 원인이라는 설명은 추정이다."
+        }
+      ],
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L211"
+        },
+        {
+          "label": "R04 작성·실명 안내 · 00:29–00:39",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:29–00:39"
+        },
+        {
+          "label": "R04 글 상세·홍보 목록 노출 · 00:39–00:55",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:39–00:55"
+        },
+        {
+          "label": "R04 실제 본 시연과 예행연습 기록",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L54"
+        },
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        }
+      ],
+      "connected_page_ids": [
+        "HIPHOPPLAYA-P05",
+        "HIPHOPPLAYA-P06"
+      ]
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P06",
+      "name": "글 보기",
+      "type": "페이지",
+      "checklist_work": "C/R/U/D",
+      "status": "R04 별도 게시 상세 확인 · R05 작성 글 상세 미확인",
+      "access": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise&wr_id={postId} · R04 경로, 번호 치환",
+      "action": "게시 뒤 글 상세를 확인하고 본인 글의 수정·삭제 진입점을 확인한다.",
+      "observed_transition": "R04 상세에서 제목·본문·게시 시각과 본인 글 수정·삭제 버튼이 보였다. 같은 글의 목록 분류는 홍보였다. 삭제는 P06.1로 이어졌다.",
+      "result_verification": "같은 글 번호와 내용·분류를 상세·목록에서 대조한다. R05 작성 글의 게시 상세는 별도 확인이 필요하다.",
+      "unresolved": [
+        {
+          "missing": "R05 글의 공개 상세·실제 분류, 비로그인 공개 조회와 타인 글 권한, 수정 클릭 후 도착",
+          "reason": "R04의 별도 작성자·글만 게시 뒤 확인했다. R05 촬영은 작성에서 끝났다."
+        }
+      ],
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L212"
+        },
+        {
+          "label": "R04 글 상세·홍보 목록 노출 · 00:39–00:55",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:39–00:55"
+        },
+        {
+          "label": "R04 게시한 글 상세·수정/삭제 버튼 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/06_result_post_view.png"
+        },
+        {
+          "label": "R04 게시 후 같은 글의 홍보 분류 목록 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/07_result_board_list.png"
+        }
+      ],
+      "connected_page_ids": [
+        "HIPHOPPLAYA-P03",
+        "HIPHOPPLAYA-P04",
+        "HIPHOPPLAYA-P05.2",
+        "HIPHOPPLAYA-P06.1",
+        "HIPHOPPLAYA-P07"
+      ]
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P06.1",
+      "name": "삭제 확인",
+      "type": "팝업",
+      "checklist_work": "D",
+      "status": "R04 별도 글 삭제 확인 분기 관측",
+      "access": "P06의 브라우저 삭제 확인창 · R04 본인 글",
+      "action": "본인 글 삭제를 눌러 삭제한 글 복구 불가 안내와 확인·취소를 확인한다.",
+      "observed_transition": "R04에서 확인을 누르자 홍보 목록으로 돌아갔다. 해당 팝업에서 포인트 안내는 관측되지 않았다.",
+      "result_verification": "확인 후 같은 번호의 글이 P08 글 없음으로 이어지고 목록에 없는지 비교한다.",
+      "unresolved": [
+        {
+          "missing": "취소·오류 분기, 다른 글 상태의 삭제 조건과 서버 응답",
+          "reason": "R04 본인 시연글의 확인 분기만 실행됐다. R05 작성 글은 삭제 단계에 도달하지 않았다."
+        }
+      ],
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L213"
+        },
+        {
+          "label": "R04 삭제 확인·목록 이동 · 00:55–01:07",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:55–01:07"
+        },
+        {
+          "label": "R04 본인 글 삭제 버튼 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/08_delete_button.png"
+        },
+        {
+          "label": "R04 삭제 후 재조회",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L157"
+        }
+      ],
+      "connected_page_ids": [
+        "HIPHOPPLAYA-P03",
+        "HIPHOPPLAYA-P04",
+        "HIPHOPPLAYA-P06",
+        "HIPHOPPLAYA-P08"
+      ]
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P07",
+      "name": "수정 화면 후보",
+      "type": "페이지 후보",
+      "checklist_work": "U",
+      "status": "R04 수정 버튼 표시 · 실제 변경·저장 미확인",
+      "access": "P06 본인 글 수정 버튼의 목적지 URL 미확인",
+      "action": "R04 시연글 상세 하단에서 수정 버튼을 확인한다.",
+      "observed_transition": "수정 클릭 이후 기존값이 채워지는 화면, 변경 저장 및 상세 복귀는 관측되지 않았다.",
+      "result_verification": "수정 후 같은 글 번호에서 변경한 필드와 보존할 필드를 재조회한다.",
+      "unresolved": [
+        {
+          "missing": "편집 폼 URL·필수값·권한·수정 저장·오류·게시 후 적용 분류 변경",
+          "reason": "상세의 수정 버튼만 보인다. R04와 R05 모두 실제 수정 동작을 수행한 기록이 없다."
+        }
+      ],
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L214"
+        },
+        {
+          "label": "R04 게시한 글 상세·수정/삭제 버튼 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/06_result_post_view.png"
+        },
+        {
+          "label": "R04 게시 직후 상세·목록",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L142"
+        },
+        {
+          "label": "R04 게시·삭제·조회 자체검증",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L317"
+        },
+        {
+          "label": "R03 R05 영상 교차검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L220"
+        }
+      ],
+      "connected_page_ids": [
+        "HIPHOPPLAYA-P06"
+      ]
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P08",
+      "name": "글 없음 안내",
+      "type": "알림 및 목록 복귀",
+      "checklist_work": "D/R",
+      "status": "R04 동일 주소 글 없음·목록 부재 확인",
+      "access": "P06의 같은 글 주소 재조회 · R04 시연글 삭제 후",
+      "action": "원래 주소와 홍보 목록을 다시 열어 대상 글의 부재를 확인한다.",
+      "observed_transition": "R04 영상에서 글이 존재하지 않습니다 안내 뒤 목록으로 복귀했다. 본인 글 목록 부재는 R04 보고에 기록됐다.",
+      "result_verification": "기존 번호의 글 없음 안내와 홍보 목록에 대상 행이 없는지를 함께 대조한다.",
+      "unresolved": [
+        {
+          "missing": "HTTP 상태, 권한 제한·이동과의 구분, R05 글 삭제 결과",
+          "reason": "원래 주소의 화면과 목록 근거는 R04 삭제 사례에 한정된다. 원시 응답 및 R05 대상 재조회는 없다."
+        }
+      ],
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L215"
+        },
+        {
+          "label": "R04 삭제 후 목록과 기존 주소 · 01:07–01:27",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "01:07–01:27"
+        },
+        {
+          "label": "R04 삭제 후 목록 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/09_restore_verified_list.png"
+        },
+        {
+          "label": "R04 기존 주소 재조회 알림을 닫은 뒤 화면",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/10_restore_verified_post_url.png"
+        },
+        {
+          "label": "R04 별도 시연의 작성 입력·게시·삭제 대조",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L37"
+        }
+      ],
+      "connected_page_ids": [
+        "HIPHOPPLAYA-P04",
+        "HIPHOPPLAYA-P06.1"
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "from_page_id": "HIPHOPPLAYA-P01",
+      "to_page_id": "HIPHOPPLAYA-P01.1",
+      "operation": "P/R",
+      "action": "로그인된 홈에서 계정 아이콘 선택",
+      "status": "R04 메뉴 확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L203"
+        },
+        {
+          "label": "R04 홈·계정 메뉴 · 00:22–00:29",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:22–00:29"
+        },
+        {
+          "label": "R04 기존 세션 계정 메뉴 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/04_login_session.png"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L204"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P01",
+      "to_page_id": "HIPHOPPLAYA-P04",
+      "operation": "P",
+      "action": "대표 홈의 메뉴에서 홍보 게시판 진입",
+      "status": "전이 미확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L203"
+        },
+        {
+          "label": "R04 홈·계정 메뉴 · 00:22–00:29",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:22–00:29"
+        },
+        {
+          "label": "R05 1-1 1-1_힙합플레이야_홍보_게시판.mp4",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/1-1_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%ED%99%8D%EB%B3%B4_%EA%B2%8C%EC%8B%9C%ED%8C%90.mp4"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L207"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P01.1",
+      "to_page_id": "HIPHOPPLAYA-P03",
+      "operation": "P/R",
+      "action": "내가 쓴 글 열기",
+      "status": "메뉴 확인 · 클릭 연속 경로 미확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L204"
+        },
+        {
+          "label": "R04 기존 세션 계정 메뉴 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/04_login_session.png"
+        },
+        {
+          "label": "R04 별도 시연의 작성 입력·게시·삭제 대조",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L37"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L206"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P03",
+      "to_page_id": "HIPHOPPLAYA-P06",
+      "operation": "R",
+      "action": "목록에서 같은 내 글 열기",
+      "status": "미확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L206"
+        },
+        {
+          "label": "R04 별도 시연의 작성 입력·게시·삭제 대조",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L37"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L212"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P04",
+      "to_page_id": "HIPHOPPLAYA-P05",
+      "operation": "C",
+      "action": "로그인 상태에서 글쓰기 누르기",
+      "status": "R05 작성 폼 도착 확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L207"
+        },
+        {
+          "label": "R05 1-2 1-2_힙합플레이야_글쓰기_진입.mp4",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/1-2_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EA%B8%80%EC%93%B0%EA%B8%B0_%EC%A7%84%EC%9E%85.mp4"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L209"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P04",
+      "to_page_id": "HIPHOPPLAYA-P04.1",
+      "operation": "C/P",
+      "action": "비로그인 상태로 글쓰기 요청",
+      "status": "R05 로그인 안내 확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L207"
+        },
+        {
+          "label": "R05 로그인·비로그인 조건과 게시 관측 범위",
+          "path": "docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md",
+          "fragment": "L650"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L208"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P04.1",
+      "to_page_id": "HIPHOPPLAYA-P02",
+      "operation": "P",
+      "action": "로그인 안내 후 로그인 화면으로 이동",
+      "status": "R05 확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L208"
+        },
+        {
+          "label": "R05 로그인·비로그인 조건과 게시 관측 범위",
+          "path": "docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md",
+          "fragment": "L650"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L205"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P02",
+      "to_page_id": "HIPHOPPLAYA-P05",
+      "operation": "P/C",
+      "action": "로그인 완료 후 원래 글쓰기 화면 복귀",
+      "status": "연속 전이 미확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L205"
+        },
+        {
+          "label": "R05 로그인·비로그인 조건과 게시 관측 범위",
+          "path": "docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md",
+          "fragment": "L650"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L209"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P05",
+      "to_page_id": "HIPHOPPLAYA-P05.1",
+      "operation": "C",
+      "action": "글 옵션 펼치고 임시저장 버튼 확인",
+      "status": "R05 확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L209"
+        },
+        {
+          "label": "R05 글 옵션과 하단 버튼 · 00:10.50–00:16.50",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-2_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%A0%9C%EB%AA%A9_%EB%B3%B8%EB%AC%B8_%EA%B8%80_%EC%98%B5%EC%85%98.mp4",
+          "segment": "00:10.50–00:16.50"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L210"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P05.1",
+      "to_page_id": "HIPHOPPLAYA-P05",
+      "operation": "C",
+      "action": "수동 임시저장 후 저장본을 불러오기",
+      "status": "R05 미확인 · 자동 저장 문구 표본 확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L210"
+        },
+        {
+          "label": "R05 자동 저장 안내 문구 표본 · 00:00.60–00:03.40",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-1_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%B9%B4%ED%85%8C%EA%B3%A0%EB%A6%AC_%EC%84%A0%ED%83%9D%EC%A7%80.mp4",
+          "segment": "00:00.60–00:03.40"
+        },
+        {
+          "label": "R05 글 옵션과 하단 버튼 · 00:10.50–00:16.50",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-2_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%A0%9C%EB%AA%A9_%EB%B3%B8%EB%AC%B8_%EA%B8%80_%EC%98%B5%EC%85%98.mp4",
+          "segment": "00:10.50–00:16.50"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L209"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P05",
+      "to_page_id": "HIPHOPPLAYA-P05",
+      "operation": "C",
+      "action": "분류 미선택·공란으로 등록 시 검사",
+      "status": "JS 코드 분기 · 테스트 실행 미확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L209"
+        },
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P05",
+      "to_page_id": "HIPHOPPLAYA-P05.2",
+      "operation": "C",
+      "action": "글 등록 후 실명 정보 안내 표시",
+      "status": "R04 별도 확인 · R05 미확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L209"
+        },
+        {
+          "label": "R04 작성·실명 안내 · 00:29–00:39",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:29–00:39"
+        },
+        {
+          "label": "R04 실제 본 시연과 예행연습 기록",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L54"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L211"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P05.2",
+      "to_page_id": "HIPHOPPLAYA-P06",
+      "operation": "C",
+      "action": "실명 안내 확인 후 글 상세 표시",
+      "status": "R04 별도 게시 확인 · R05 미확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L211"
+        },
+        {
+          "label": "R04 글 상세·홍보 목록 노출 · 00:39–00:55",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:39–00:55"
+        },
+        {
+          "label": "R04 게시한 글 상세·수정/삭제 버튼 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/06_result_post_view.png"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L212"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P06",
+      "to_page_id": "HIPHOPPLAYA-P04",
+      "operation": "C/R",
+      "action": "게시 후 목록의 대상 글·분류 확인",
+      "status": "R04 별도 글 홍보 표시 확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L212"
+        },
+        {
+          "label": "R04 게시 후 같은 글의 홍보 분류 목록 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/07_result_board_list.png"
+        },
+        {
+          "label": "R04 글 상세·홍보 목록 노출 · 00:39–00:55",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:39–00:55"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L207"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P04",
+      "to_page_id": "HIPHOPPLAYA-P06",
+      "operation": "R",
+      "action": "같은 글 번호로 목록·상세를 대조",
+      "status": "R04 별도 글 목록·상세 확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L207"
+        },
+        {
+          "label": "R04 게시 후 같은 글의 홍보 분류 목록 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/07_result_board_list.png"
+        },
+        {
+          "label": "R04 게시한 글 상세·수정/삭제 버튼 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/06_result_post_view.png"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L212"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P06",
+      "to_page_id": "HIPHOPPLAYA-P07",
+      "operation": "U",
+      "action": "본인 글의 수정 버튼으로 편집 열기",
+      "status": "R04 버튼 표시 · 클릭 결과 미확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L212"
+        },
+        {
+          "label": "R04 게시한 글 상세·수정/삭제 버튼 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/06_result_post_view.png"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L214"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P07",
+      "to_page_id": "HIPHOPPLAYA-P06",
+      "operation": "U",
+      "action": "기존 글 수정 저장 후 상세로 복귀",
+      "status": "미확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L214"
+        },
+        {
+          "label": "R04 게시·삭제·조회 자체검증",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L317"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L212"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P06",
+      "to_page_id": "HIPHOPPLAYA-P06.1",
+      "operation": "D",
+      "action": "본인 글 삭제 → 확인·취소 팝업",
+      "status": "R04 별도 사례 확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L212"
+        },
+        {
+          "label": "R04 삭제 확인·목록 이동 · 00:55–01:07",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:55–01:07"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L213"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P06.1",
+      "to_page_id": "HIPHOPPLAYA-P04",
+      "operation": "D",
+      "action": "확인 후 홍보 목록으로 이동",
+      "status": "R04 별도 사례 확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L213"
+        },
+        {
+          "label": "R04 삭제 확인·목록 이동 · 00:55–01:07",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:55–01:07"
+        },
+        {
+          "label": "R04 삭제 후 목록 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/09_restore_verified_list.png"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L207"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P06.1",
+      "to_page_id": "HIPHOPPLAYA-P06",
+      "operation": "D",
+      "action": "취소 후 글이 유지되는지 확인",
+      "status": "미확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L213"
+        },
+        {
+          "label": "R04 삭제 확인·목록 이동 · 00:55–01:07",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:55–01:07"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L212"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P06.1",
+      "to_page_id": "HIPHOPPLAYA-P08",
+      "operation": "D/R",
+      "action": "삭제 후 동일 주소에서 글 없음 확인",
+      "status": "R04 별도 사례 확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L213"
+        },
+        {
+          "label": "R04 삭제 후 목록과 기존 주소 · 01:07–01:27",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "01:07–01:27"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L215"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P06.1",
+      "to_page_id": "HIPHOPPLAYA-P03",
+      "operation": "D/R",
+      "action": "삭제 뒤 본인 글 목록에서 대상 부재 확인",
+      "status": "R04 별도 사례 보고",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L213"
+        },
+        {
+          "label": "R04 별도 시연의 작성 입력·게시·삭제 대조",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L37"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L206"
+        }
+      ]
+    },
+    {
+      "from_page_id": "HIPHOPPLAYA-P08",
+      "to_page_id": "HIPHOPPLAYA-P04",
+      "operation": "D/R",
+      "action": "글 없음 안내 닫은 뒤 홍보 목록 표시",
+      "status": "R04 확인",
+      "evidence": [
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L215"
+        },
+        {
+          "label": "R04 삭제 후 목록과 기존 주소 · 01:07–01:27",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "01:07–01:27"
+        },
+        {
+          "label": "R04 기존 주소 재조회 알림을 닫은 뒤 화면",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/10_restore_verified_post_url.png"
+        },
+        {
+          "label": "R05 체크리스트 원행",
+          "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md",
+          "fragment": "L207"
+        }
+      ]
+    }
+  ],
+  "outcome_verification": [
+    {
+      "id": "r05_applied_category",
+      "title": "R05 작성 글의 실제 적용 분류",
+      "status": "미확인",
+      "page_ids": [
+        "HIPHOPPLAYA-P04",
+        "HIPHOPPLAYA-P05",
+        "HIPHOPPLAYA-P06"
+      ],
+      "missing": "R05 대상 글의 제출·저장 시 분류값이나 같은 글 번호가 표시된 상세와 목록의 분류 원본.",
+      "reason": "R05 영상은 게시판의 홍보 제목과 음악홍보·구인·홍보 선택지를 보여준다. 상단의 … 메뉴와 게시판 제목은 글의 적용 분류를 결정할 근거가 아니다. R04 별도 게시 글의 홍보 표시는 R05 글에 적용할 수 없다.",
+      "evidence": [
+        {
+          "label": "R05 카테고리 선택지 · 00:00.50–00:06",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-1_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%B9%B4%ED%85%8C%EA%B3%A0%EB%A6%AC_%EC%84%A0%ED%83%9D%EC%A7%80.mp4",
+          "segment": "00:00.50–00:06"
+        },
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        },
+        {
+          "label": "R03 R05 영상 교차검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L220"
+        },
+        {
+          "label": "R04 게시 후 같은 글의 홍보 분류 목록 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/07_result_board_list.png"
+        }
+      ]
+    },
+    {
+      "id": "r05_manual_draft",
+      "title": "R05 수동 임시저장 결과",
+      "status": "미확인",
+      "page_ids": [
+        "HIPHOPPLAYA-P05",
+        "HIPHOPPLAYA-P05.1"
+      ],
+      "missing": "임시저장 버튼 클릭 뒤 대상 초안 저장 성공·저장본 식별 또는 다시 열어 제목·본문·분류가 복원되는 근거.",
+      "reason": "하단 버튼과 별도 글쓰기 도구, 자동 저장 안내 문구를 확인했다. 수동 버튼 클릭 이후의 상태·통신·복원 근거가 없다.",
+      "evidence": [
+        {
+          "label": "R05 글 옵션과 하단 버튼 · 00:10.50–00:16.50",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-2_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%A0%9C%EB%AA%A9_%EB%B3%B8%EB%AC%B8_%EA%B8%80_%EC%98%B5%EC%85%98.mp4",
+          "segment": "00:10.50–00:16.50"
+        },
+        {
+          "label": "R05 자동 저장 안내 문구 표본 · 00:00.60–00:03.40",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-1_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%B9%B4%ED%85%8C%EA%B3%A0%EB%A6%AC_%EC%84%A0%ED%83%9D%EC%A7%80.mp4",
+          "segment": "00:00.60–00:03.40"
+        },
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        },
+        {
+          "label": "R05 NW-HP-01 HTML 조회·정적 전송 정의",
+          "path": "docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.md",
+          "fragment": "L88"
+        }
+      ]
+    },
+    {
+      "id": "r05_manual_publish",
+      "title": "R05 글 등록·게시 결과",
+      "status": "미확인",
+      "page_ids": [
+        "HIPHOPPLAYA-P05",
+        "HIPHOPPLAYA-P05.2",
+        "HIPHOPPLAYA-P06",
+        "HIPHOPPLAYA-P04"
+      ],
+      "missing": "R05 대상 글의 글 등록 실행, 필요한 알림과 완료 뒤 글 번호, 상세·목록에서 같은 글을 재조회한 결과.",
+      "reason": "R05 촬영·HTML/네트워크 보고는 글쓰기 화면·읽기 구조까지다. R04 시연의 게시 성공과 실명 안내는 별도 계정·글에 한정된다.",
+      "evidence": [
+        {
+          "label": "R05 영상 색인과 작성 구간",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L341"
+        },
+        {
+          "label": "R05 글 옵션과 하단 버튼 · 00:10.50–00:16.50",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-2_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%A0%9C%EB%AA%A9_%EB%B3%B8%EB%AC%B8_%EA%B8%80_%EC%98%B5%EC%85%98.mp4",
+          "segment": "00:10.50–00:16.50"
+        },
+        {
+          "label": "R05 NW-HP-01 HTML 조회·정적 전송 정의",
+          "path": "docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.md",
+          "fragment": "L88"
+        },
+        {
+          "label": "R04 글 상세·홍보 목록 노출 · 00:39–00:55",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:39–00:55"
+        }
+      ]
+    }
+  ],
+  "observation_cases": [
+    {
+      "id": "r05_before_submit",
+      "page_ids": [
+        "HIPHOPPLAYA-P04",
+        "HIPHOPPLAYA-P04.1",
+        "HIPHOPPLAYA-P05",
+        "HIPHOPPLAYA-P05.1"
+      ],
+      "title": "R05 · 작성과 옵션 화면",
+      "observation": "1-1의 목록과 1-2 글쓰기 진입, 2-2 00:01–00:08의 제목·본문을 확인했다. 2-1 00:00.50–00:06에는 세 카테고리, 2-2 00:10.50–00:16.50에는 글 옵션과 하단 두 버튼이 표시된다. 2-1 초반 화면에는 자동 저장 안내 문구도 표시된다.",
+      "verification_and_limits": "작성 화면 표시를 확인했다. R05의 게시 글 번호·최종 분류, 수동 임시저장·복원과 게시 완료는 미확인이다. 비로그인 안내와 로그인 상태의 글쓰기는 별도 관측이다.",
+      "evidence": [
+        {
+          "label": "R05 1-1 1-1_힙합플레이야_홍보_게시판.mp4",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/1-1_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%ED%99%8D%EB%B3%B4_%EA%B2%8C%EC%8B%9C%ED%8C%90.mp4"
+        },
+        {
+          "label": "R05 1-2 1-2_힙합플레이야_글쓰기_진입.mp4",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/1-2_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EA%B8%80%EC%93%B0%EA%B8%B0_%EC%A7%84%EC%9E%85.mp4"
+        },
+        {
+          "label": "R05 제목·본문 입력 · 00:01–00:08",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-2_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%A0%9C%EB%AA%A9_%EB%B3%B8%EB%AC%B8_%EA%B8%80_%EC%98%B5%EC%85%98.mp4",
+          "segment": "00:01–00:08"
+        },
+        {
+          "label": "R05 카테고리 선택지 · 00:00.50–00:06",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-1_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%B9%B4%ED%85%8C%EA%B3%A0%EB%A6%AC_%EC%84%A0%ED%83%9D%EC%A7%80.mp4",
+          "segment": "00:00.50–00:06"
+        },
+        {
+          "label": "R05 글 옵션과 하단 버튼 · 00:10.50–00:16.50",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-2_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%A0%9C%EB%AA%A9_%EB%B3%B8%EB%AC%B8_%EA%B8%80_%EC%98%B5%EC%85%98.mp4",
+          "segment": "00:10.50–00:16.50"
+        },
+        {
+          "label": "R05 자동 저장 안내 문구 표본 · 00:00.60–00:03.40",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-1_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%B9%B4%ED%85%8C%EA%B3%A0%EB%A6%AC_%EC%84%A0%ED%83%9D%EC%A7%80.mp4",
+          "segment": "00:00.60–00:03.40"
+        },
+        {
+          "label": "R05 로그인·비로그인 조건과 게시 관측 범위",
+          "path": "docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md",
+          "fragment": "L650"
+        }
+      ]
+    },
+    {
+      "id": "r04_other_post",
+      "page_ids": [
+        "HIPHOPPLAYA-P05",
+        "HIPHOPPLAYA-P05.2",
+        "HIPHOPPLAYA-P06",
+        "HIPHOPPLAYA-P04"
+      ],
+      "title": "R04 · 별도 글의 게시 전이와 목록 분류",
+      "observation": "00:29–00:39 글 옵션·등록·실명 정보 안내, 00:39–00:55 별도 글의 상세와 홍보 목록 노출이 기록됐다. 같은 글의 목록 행에 홍보 분류가 표시되는 것을 캡처에서 확인했다.",
+      "verification_and_limits": "R04 시연글의 결과다. 실명 안내의 계정별 조건, R05 작성 글의 분류·게시 결과, 옵션의 실제 알림·검색 노출 효과는 미확인이다.",
+      "evidence": [
+        {
+          "label": "R04 12/10 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L78"
+        },
+        {
+          "label": "R04 실제 본 시연과 예행연습 기록",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L54"
+        },
+        {
+          "label": "R04 작성·실명 안내 · 00:29–00:39",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:29–00:39"
+        },
+        {
+          "label": "R04 글 상세·홍보 목록 노출 · 00:39–00:55",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:39–00:55"
+        },
+        {
+          "label": "R04 글 등록 전 카테고리·옵션 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/05_review_before_submit.png"
+        },
+        {
+          "label": "R04 게시한 글 상세·수정/삭제 버튼 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/06_result_post_view.png"
+        },
+        {
+          "label": "R04 게시 후 같은 글의 홍보 분류 목록 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/07_result_board_list.png"
+        }
+      ]
+    },
+    {
+      "id": "r04_other_delete",
+      "page_ids": [
+        "HIPHOPPLAYA-P06",
+        "HIPHOPPLAYA-P06.1",
+        "HIPHOPPLAYA-P08",
+        "HIPHOPPLAYA-P04",
+        "HIPHOPPLAYA-P03"
+      ],
+      "title": "R04 · 별도 글의 삭제와 부재 재조회",
+      "observation": "00:55–01:07 복구 불가 안내를 확인하고 삭제를 진행했다. 01:07–01:27 홍보 목록에서 대상 부재와 같은 글 주소의 글 없음 안내, 목록 복귀를 기록했다. 내가 쓴 글에서도 대상 부재가 보고됐다.",
+      "verification_and_limits": "해당 글 번호의 화면 결과를 확인했다. 취소 결과와 HTTP 상태는 확보되지 않았다. 목록의 내가 쓴 글 부재는 R04 보고 범위다.",
+      "evidence": [
+        {
+          "label": "R04 삭제 확인·목록 이동 · 00:55–01:07",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:55–01:07"
+        },
+        {
+          "label": "R04 삭제 후 목록과 기존 주소 · 01:07–01:27",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "01:07–01:27"
+        },
+        {
+          "label": "R04 삭제 후 목록 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/09_restore_verified_list.png"
+        },
+        {
+          "label": "R04 별도 시연의 작성 입력·게시·삭제 대조",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L37"
+        },
+        {
+          "label": "R04 삭제 후 재조회",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L157"
+        }
+      ]
+    }
+  ],
+  "fields": [
+    {
+      "page_id": "HIPHOPPLAYA-P04",
+      "field": "목록 카테고리 보기",
+      "input_type": "분류 필터",
+      "required": "해당 없음",
+      "rules": "전체 / 음악홍보 / 구인 / 홍보 표시. 목록 필터 선택과 글쓰기의 실제 게시 분류를 별도 기록한다.",
+      "evidence_scope": "R05 목록과 R04 목록 캡처",
+      "evidence": [
+        {
+          "label": "R05 1-1 1-1_힙합플레이야_홍보_게시판.mp4",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/1-1_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%ED%99%8D%EB%B3%B4_%EA%B2%8C%EC%8B%9C%ED%8C%90.mp4"
+        },
+        {
+          "label": "R04 게시 후 같은 글의 홍보 분류 목록 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/07_result_board_list.png"
+        }
+      ]
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05",
+      "field": "카테고리",
+      "input_type": "라디오 3택",
+      "required": "HTML required · JS 미선택 검사",
+      "rules": "음악홍보 / 구인 / 홍보. 초기 HTML에서 미리 선택된 값이 없다. 검사 함수는 미선택 시 안내를 띄우고 제출을 중단하도록 구성됐다. R05 글의 실제 적용 분류 미확인.",
+      "evidence_scope": "R05 HTML·JS 보고와 화면 선택지",
+      "evidence": [
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        },
+        {
+          "label": "R05 카테고리 선택지 · 00:00.50–00:06",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-1_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%B9%B4%ED%85%8C%EA%B3%A0%EB%A6%AC_%EC%84%A0%ED%83%9D%EC%A7%80.mp4",
+          "segment": "00:00.50–00:06"
+        }
+      ],
+      "observed_identifier": "input type=radio name=ca_name required",
+      "allowed_values_html": [
+        "음악홍보",
+        "구인",
+        "홍보"
+      ],
+      "initial_value": null,
+      "submit_validation_source": "HTML 및 읽어 둔 JS"
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05",
+      "field": "제목",
+      "input_type": "한 줄 문자열",
+      "required": "HTML required",
+      "rules": "확인한 HTML에 maxlength가 없고 조사한 검사 함수에서 길이 검사를 찾지 못했다. 서버 최대 길이는 미확인. 목록의 제목 줄임은 표시 방식이다.",
+      "evidence_scope": "R05 HTML 보고와 작성 영상, R04 목록 캡처",
+      "evidence": [
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        },
+        {
+          "label": "R05 제목·본문 입력 · 00:01–00:08",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-2_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%A0%9C%EB%AA%A9_%EB%B3%B8%EB%AC%B8_%EA%B8%80_%EC%98%B5%EC%85%98.mp4",
+          "segment": "00:01–00:08"
+        },
+        {
+          "label": "R04 게시 후 같은 글의 홍보 분류 목록 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/07_result_board_list.png"
+        }
+      ],
+      "observed_identifier": "input id=wr_subject name=wr_subject"
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05",
+      "field": "본문",
+      "input_type": "TinyMCE 서식 본문",
+      "required": "JS 공란 검사",
+      "rules": "검사 함수가 공백 제거 뒤 비어 있으면 안내 후 제출을 막도록 작성됐다. 길이·허용 서식의 서버 검사는 미확인. R04의 가격과 장소는 본문으로 입력됐다.",
+      "evidence_scope": "R05 HTML·JS 보고, R04 게시 화면",
+      "evidence": [
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        },
+        {
+          "label": "R05 제목·본문 입력 · 00:01–00:08",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-2_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%A0%9C%EB%AA%A9_%EB%B3%B8%EB%AC%B8_%EA%B8%80_%EC%98%B5%EC%85%98.mp4",
+          "segment": "00:01–00:08"
+        },
+        {
+          "label": "R04 작성 화면·TinyMCE 입력",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L110"
+        },
+        {
+          "label": "R04 게시한 글 상세·수정/삭제 버튼 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/06_result_post_view.png"
+        }
+      ],
+      "observed_identifier": "textarea id=editor name=wr_content"
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05",
+      "field": "첨부",
+      "input_type": "편집기 내 파일 업로드",
+      "required": "미확인",
+      "rules": "초기 HTML에 별도 파일 입력이 없고 편집기 내 업로드 도구가 보인다. 설정값 200개 및 314572800바이트(300MiB, 안내에는 300MB). 실제 파일 형식·허용 수·크기 범위 및 동영상 60초 조건은 미확인.",
+      "evidence_scope": "R05 HTML 설정과 편집기 안내",
+      "evidence": [
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        },
+        {
+          "label": "R04 글 등록 전 카테고리·옵션 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/05_review_before_submit.png"
+        }
+      ],
+      "observed_identifier": "g4_file_upload_max_count / g4_file_upload_max_size",
+      "reported_page_config": {
+        "file_count": 200,
+        "file_size_bytes": 314572800
+      }
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05",
+      "field": "레슨 정보",
+      "input_type": "본문 서술",
+      "required": "별도 입력란 미관측",
+      "rules": "관측한 홍보 폼에 레슨 전용 분류·가격·지역 입력란이 없다. R04 사례에서 가격과 장소는 본문 문장으로 표시됐다.",
+      "evidence_scope": "R05 화면 및 HTML 보고, R04 결과",
+      "evidence": [
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        },
+        {
+          "label": "R04 게시한 글 상세·수정/삭제 버튼 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/06_result_post_view.png"
+        }
+      ]
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05.1",
+      "field": "설문조사",
+      "input_type": "체크",
+      "required": "선택",
+      "rules": "초기 미선택. 하위 질문·기간·재투표·복수 선택과 비회원에게도 설문이 열린다는 안내가 기록됐다. 실제 활성 전이·응답 조건·게시 결과 미확인.",
+      "evidence_scope": "R05 HTML 구조와 글 옵션 화면",
+      "evidence": [
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        },
+        {
+          "label": "R05 글 옵션과 하단 버튼 · 00:10.50–00:16.50",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-2_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%A0%9C%EB%AA%A9_%EB%B3%B8%EB%AC%B8_%EA%B8%80_%EC%98%B5%EC%85%98.mp4",
+          "segment": "00:10.50–00:16.50"
+        }
+      ],
+      "observed_identifier": "do_poll"
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05.1",
+      "field": "설문 질문",
+      "input_type": "문자열",
+      "required": "조건부 미확인",
+      "rules": "설문 옵션 하위 항목. 질문·응답 항목의 필수·반복 조건과 실제 저장 미확인.",
+      "evidence_scope": "R05 HTML 보고",
+      "evidence": [
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        }
+      ],
+      "observed_identifier": "wr_9"
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05.1",
+      "field": "설문 응답 선택지",
+      "input_type": "반복 입력 후보",
+      "required": "조건부 미확인",
+      "rules": "R04 정적 보고에 응답 선택지 이름이 있다. 화면 구성, 최소·최대 항목 수와 실제 서버 수락·저장 미확인.",
+      "evidence_scope": "R04 과거 정적 폼 요약",
+      "evidence": [
+        {
+          "label": "R04 12/09 정적 폼 기록",
+          "path": "docs/members/R04/workspace/2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본.md",
+          "fragment": "L457"
+        }
+      ],
+      "observed_identifier": "pollOptions[] (정적 보고)"
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05.1",
+      "field": "설문 기간",
+      "input_type": "기간 입력",
+      "required": "조건부 미확인",
+      "rules": "관측 기본값 15일, maxlength 2, 최대 30일 화면 안내. 최소 기간 및 서버 집행 미확인.",
+      "evidence_scope": "R05 HTML 보고",
+      "evidence": [
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        }
+      ],
+      "observed_identifier": "PollTime",
+      "observed_html_and_helper": {
+        "default_days": 15,
+        "maxlength": 2,
+        "help_max_days": 30
+      }
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05.1",
+      "field": "재투표 허용",
+      "input_type": "체크",
+      "required": "선택지 표시",
+      "rules": "설문 하위 선택. 실제 재투표 가능 여부와 적용 조건 미확인.",
+      "evidence_scope": "R05 HTML 보고",
+      "evidence": [
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        }
+      ],
+      "observed_identifier": "allowRePoll"
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05.1",
+      "field": "다중 선택",
+      "input_type": "체크",
+      "required": "선택지 표시",
+      "rules": "설문 하위 선택. 실제 선택 제한 및 공개 설문 반영 미확인.",
+      "evidence_scope": "R05 HTML 보고",
+      "evidence": [
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        }
+      ],
+      "observed_identifier": "multiPoll"
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05.1",
+      "field": "경고문구",
+      "input_type": "체크",
+      "required": "선택",
+      "rules": "초기 미선택. 하위 경고 유형이 관측됐다. 게시 뒤 유형별 표시·필수 조건 미확인.",
+      "evidence_scope": "R05 HTML과 글 옵션 화면",
+      "evidence": [
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        },
+        {
+          "label": "R05 글 옵션과 하단 버튼 · 00:10.50–00:16.50",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-2_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%A0%9C%EB%AA%A9_%EB%B3%B8%EB%AC%B8_%EA%B8%80_%EC%98%B5%EC%85%98.mp4",
+          "segment": "00:10.50–00:16.50"
+        }
+      ],
+      "observed_identifier": "warning_checkbox"
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05.1",
+      "field": "경고문구 종류",
+      "input_type": "라디오 3택",
+      "required": "조건부 미확인",
+      "rules": "스포일러 포함 / 혐오자료 포함 / 후방 주의. 실제 하위 선택 가능 분기와 서버 수락 미확인.",
+      "evidence_scope": "R05 HTML 보고",
+      "evidence": [
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        }
+      ],
+      "observed_identifier": "radio name=wr_8",
+      "allowed_values_html": [
+        "스포일러 포함",
+        "혐오자료 포함",
+        "후방 주의"
+      ]
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05.1",
+      "field": "시리즈",
+      "input_type": "체크",
+      "required": "선택",
+      "rules": "초기 미선택. 시리즈 제목 하위 입력이 있다. 공개 화면에서 묶이는지 미확인.",
+      "evidence_scope": "R05 HTML과 글 옵션 화면",
+      "evidence": [
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        },
+        {
+          "label": "R05 글 옵션과 하단 버튼 · 00:10.50–00:16.50",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-2_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%A0%9C%EB%AA%A9_%EB%B3%B8%EB%AC%B8_%EA%B8%80_%EC%98%B5%EC%85%98.mp4",
+          "segment": "00:10.50–00:16.50"
+        }
+      ],
+      "observed_identifier": "series_open"
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05.1",
+      "field": "시리즈 제목",
+      "input_type": "문자열",
+      "required": "조건부 미확인",
+      "rules": "시리즈 제목 입력 안내. 이름 길이·기존 시리즈 선택·저장 후 반영 미확인.",
+      "evidence_scope": "R05 HTML 보고",
+      "evidence": [
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        }
+      ],
+      "observed_identifier": "wr_trackback"
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05.1",
+      "field": "구독자 알림방지",
+      "input_type": "체크",
+      "required": "선택",
+      "rules": "초기 미선택. R04가 체크한 시연 사례가 있다. 구독자에게 실제 알림이 전달되지 않았는지는 미확인.",
+      "evidence_scope": "R05 HTML·R04 옵션 캡처",
+      "evidence": [
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        },
+        {
+          "label": "R04 글 등록 전 카테고리·옵션 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/05_review_before_submit.png"
+        }
+      ],
+      "observed_identifier": "no_push"
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05.1",
+      "field": "검색엔진 노출방지",
+      "input_type": "체크",
+      "required": "선택",
+      "rules": "초기 미선택. R04가 체크한 시연 사례가 있다. 검색엔진 노출 변화와 비회원 접근 범위 미확인.",
+      "evidence_scope": "R05 HTML·R04 옵션 캡처",
+      "evidence": [
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        },
+        {
+          "label": "R04 글 등록 전 카테고리·옵션 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/05_review_before_submit.png"
+        }
+      ],
+      "observed_identifier": "member_only"
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05.1",
+      "field": "수동 임시저장·불러오기",
+      "input_type": "버튼·글쓰기 도구",
+      "required": "해당 없음",
+      "rules": "하단 임시저장과 우측 현재 내용 임시저장·연습장 글 가져오기 표시. 각 도구가 같은 저장본을 쓰는지, 저장·불러오기 성공 여부 미확인.",
+      "evidence_scope": "R05 화면·HTML 보고, R04 작성 화면",
+      "evidence": [
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        },
+        {
+          "label": "R05 글 옵션과 하단 버튼 · 00:10.50–00:16.50",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-2_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%A0%9C%EB%AA%A9_%EB%B3%B8%EB%AC%B8_%EA%B8%80_%EC%98%B5%EC%85%98.mp4",
+          "segment": "00:10.50–00:16.50"
+        },
+        {
+          "label": "R04 작성 화면·TinyMCE 입력",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L110"
+        }
+      ],
+      "observed_identifier": "임시저장 onclick=autoSaveContent()"
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05.1",
+      "field": "자동 저장 안내",
+      "input_type": "화면 상태 표시",
+      "required": "해당 없음",
+      "rules": "R05 표본에서 자동 저장 안내 문구가 표시된다. R04 30초 주기는 코드 요약이다. 자동 저장 요청 성공·유지·복원 및 수동 저장과의 관계 미확인.",
+      "evidence_scope": "R05 영상 표본, R04 기록",
+      "evidence": [
+        {
+          "label": "R05 자동 저장 안내 문구 표본 · 00:00.60–00:03.40",
+          "url": "https://github.com/ik-e/chaja-you/blob/89035d44e2f24c68a7ae2628d58522507c89851d/docs/members/R05/workspace/recordings/%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC/2-1_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_%EC%B9%B4%ED%85%8C%EA%B3%A0%EB%A6%AC_%EC%84%A0%ED%83%9D%EC%A7%80.mp4",
+          "segment": "00:00.60–00:03.40"
+        },
+        {
+          "label": "R04 실제 본 시연과 예행연습 기록",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L54"
+        },
+        {
+          "label": "R04 게시·삭제·조회 자체검증",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L317"
+        }
+      ]
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P05",
+      "field": "글 등록",
+      "input_type": "제출 버튼",
+      "required": "해당 없음",
+      "rules": "HTML에 제출 버튼·multipart POST·등록 전 검사 함수가 기록됐다. R05 대상의 버튼 실행과 게시 결과 미확인.",
+      "evidence_scope": "R05 HTML과 읽기 네트워크 기록",
+      "evidence": [
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        },
+        {
+          "label": "R05 NW-HP-01 HTML 조회·정적 전송 정의",
+          "path": "docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.md",
+          "fragment": "L88"
+        }
+      ],
+      "observed_identifier": "submit_button / fwrite_submit"
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P06",
+      "field": "수정·삭제",
+      "input_type": "본인 글 동작 버튼",
+      "required": "해당 없음",
+      "rules": "R04 상세에 둘 다 표시된다. 삭제는 확인창과 재조회가 확인됐고 수정 결과는 미확인.",
+      "evidence_scope": "R04 본인 글 상세·삭제 영상",
+      "evidence": [
+        {
+          "label": "R04 게시한 글 상세·수정/삭제 버튼 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/hiphopplaya-mvp-20261210/06_result_post_view.png"
+        },
+        {
+          "label": "R04 삭제 확인·목록 이동 · 00:55–01:07",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:55–01:07"
+        }
+      ]
+    },
+    {
+      "page_id": "HIPHOPPLAYA-P06.1",
+      "field": "확인·취소",
+      "input_type": "브라우저 팝업 버튼",
+      "required": "해당 없음",
+      "rules": "삭제 글 복구 불가 안내를 확인하고 R04 사례는 확인으로 진행했다. 취소 결과와 다른 오류 분기 미확인.",
+      "evidence_scope": "R04 삭제 영상",
+      "evidence": [
+        {
+          "label": "R04 삭제 확인·목록 이동 · 00:55–01:07",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%EB%85%B9%ED%99%94_v0.1.mp4",
+          "segment": "00:55–01:07"
+        },
+        {
+          "label": "R04 삭제 후 재조회",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L157"
+        }
+      ]
+    }
+  ],
+  "network_evidence": [
+    {
+      "id": "NW-HP-01",
+      "page_ids": [
+        "HIPHOPPLAYA-P04",
+        "HIPHOPPLAYA-P05"
+      ],
+      "type": "R05 읽기 관측",
+      "observation": "홍보 목록에서 업무 관련 XHR은 관측하지 않았고 작성 화면 HTML GET과 폼 필드 이름 29개를 기록했다.",
+      "limits": "이 수는 조사 시점 HTML 폼의 필드 이름 기록이다. 필수 업무 입력 필드 개수나 실제 쓰기 요청 키·결과로 볼 근거는 없다.",
+      "evidence": [
+        {
+          "label": "R05 NW-HP-01 HTML 조회·정적 전송 정의",
+          "path": "docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.md",
+          "fragment": "L88"
+        },
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        }
+      ]
+    },
+    {
+      "id": "R05-HP-FORM",
+      "page_ids": [
+        "HIPHOPPLAYA-P05",
+        "HIPHOPPLAYA-P05.1",
+        "HIPHOPPLAYA-P05.2"
+      ],
+      "type": "폼·검사 코드 정적 관찰",
+      "observation": "작성 HTML의 multipart POST, 등록 검사 함수, 선택 없음·본문 공란 차단 분기와 임시저장 버튼 함수를 읽었다.",
+      "limits": "이 조사에서는 해당 코드를 실행하거나 수동 임시저장·등록 요청을 보내지 않았다. 성공·오류 응답, 자동 저장 처리 상태 미확인.",
+      "evidence": [
+        {
+          "label": "R05 작성 HTML·등록 전 검사 기록",
+          "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md",
+          "fragment": "L365"
+        },
+        {
+          "label": "R05 NW-HP-01 HTML 조회·정적 전송 정의",
+          "path": "docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.md",
+          "fragment": "L88"
+        }
+      ]
+    },
+    {
+      "id": "R04-HP-OUTCOME",
+      "page_ids": [
+        "HIPHOPPLAYA-P05.2",
+        "HIPHOPPLAYA-P06",
+        "HIPHOPPLAYA-P06.1",
+        "HIPHOPPLAYA-P08"
+      ],
+      "type": "R04 별도 실행 결과",
+      "observation": "본 시연의 실명 정보 안내 뒤 게시와 이후 삭제를 기록했다. 예행연습 중에도 안내를 닫은 뒤 의도하지 않은 별도 게시 및 삭제가 기록됐다.",
+      "limits": "화면 전이 보고다. 서버 응답 코드·전송 원문, 계정별 알림 분기, 자동 임시저장·수동 저장의 성공은 확인되지 않았다.",
+      "evidence": [
+        {
+          "label": "R04 실제 본 시연과 예행연습 기록",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L54"
+        },
+        {
+          "label": "R04 12/10 영상 구간표",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%9E%99%ED%95%A9%ED%94%8C%EB%A0%88%EC%9D%B4%EC%95%BC_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L78"
+        },
+        {
+          "label": "R04 게시·삭제·조회 자체검증",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L317"
+        }
+      ]
+    }
+  ]
+}
