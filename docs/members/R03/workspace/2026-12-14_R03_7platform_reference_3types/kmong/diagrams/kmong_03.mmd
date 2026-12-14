@@ -1,0 +1,32 @@
+flowchart TD
+  %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
+  n_KMONG_P08["KMONG-P08 · 서비스 편집<br/>https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}#38;subCategoryId={subCategoryId}#38;thirdCategoryId={thirdCategoryId}<br/>상태(사례): 로그인(기존 기록) / 기존 랩 레슨 TEMP"]
+  n_KMONG_P08_2["KMONG-P08.2 · 상세 정보<br/>부모 KMONG-P08 · P08 상세 정보<br/>상태(사례): 로그인(기존 기록) / 기존 랩 레슨 TEMP"]
+  n_KMONG_P08_2_1["KMONG-P08.2.1 · 지역 조건부 폼<br/>부모 KMONG-P08.2 · P08.2 지역 조건부 폼<br/>상태(사례): 로그인(보고) / 기존 보컬 TEMP 편집"]
+  n_KMONG_P08_3["KMONG-P08.3 · 가격 정보<br/>부모 KMONG-P08 · P08 가격 정보<br/>상태(사례): 로그인(기존 기록) / 기존 랩 레슨 TEMP"]
+  n_KMONG_P08_3_1["KMONG-P08.3.1 · 패키지·추가 가격 옵션<br/>부모 KMONG-P08.3 · P08.3 패키지·추가 옵션<br/>상태(사례): 로그인(보고) / 기존 보컬 TEMP 편집"]
+  n_KMONG_P08_4["KMONG-P08.4 · 판매 핵심 정보<br/>부모 KMONG-P08 · P08 판매 핵심 정보<br/>상태(사례): 로그인 / 기존 TEMP 대상; 목록 승인 전 1·판매중 3"]
+  n_KMONG_P08_5["KMONG-P08.5 · 추가 정보<br/>부모 KMONG-P08 · P08 추가 정보<br/>상태(사례): 로그인 / 기존 TEMP 대상; 목록 승인 전 1·판매중 3"]
+  n_KMONG_P08 -.->|"KMONG-T019 · C/R/U · 기존 관측·보고<br/>R04 기존 랩/R05 보컬 별도<br/>상세 정보 구역 열기"| n_KMONG_P08_2
+  s_n_KMONG_T020["KMONG-P08.2 · 동일 화면 상태<br/>화면 입력값 변화; 저장은 상위 편집"]:::substate
+  n_KMONG_P08_2 -.->|"KMONG-T020 · C/U · 기존 관측·보고<br/>기존 TEMP/신규 입력 사례 구분<br/>설명 입력·모집 형태 선택·미디어 입력"| s_n_KMONG_T020
+  n_KMONG_P08_2 -.->|"KMONG-T021 · C/U · 기존 관측·보고<br/>K5OLD 기존 보컬<br/>지역 설정 영역 진입"| n_KMONG_P08_2_1
+  s_n_KMONG_T022["KMONG-P08.2.1 · 동일 화면 상태<br/>온라인 미팅 장소 vs 지역·상세 지역·주소; 협의 불가일 때 상세 주소 필수(JS 보고)"]:::substate
+  n_KMONG_P08_2_1 -.->|"KMONG-T022 · C/U · 이전 화면 (인과 별도)<br/>K5OLD 기존 보컬; 랩 사례 별도<br/>온라인/오프라인 전환·협의 여부 선택"| s_n_KMONG_T022
+  n_KMONG_P08 -.->|"KMONG-T023 · C/R/U · 기존 관측·보고<br/>R04 기존 랩/R05 기존 보컬<br/>가격 정보 열기"| n_KMONG_P08_3
+  n_KMONG_P08_3 -.->|"KMONG-T024 · C/U · 기존 관측·보고<br/>기존 TEMP<br/>패키지 옵션 열기"| n_KMONG_P08_3_1
+  s_n_KMONG_T025["KMONG-P08.3.1 · 동일 화면 상태<br/>ON 세 등급; OFF STANDARD 활성, 나머지 회색"]:::substate
+  n_KMONG_P08_3_1 -.->|"KMONG-T025 · C/U · 이전 화면 (인과 별도)<br/>K5OLD 기존 보컬<br/>패키지 ON/OFF 전환"| s_n_KMONG_T025
+  s_n_KMONG_T026["KMONG-P08.3.1 · 동일 화면 상태<br/>패키지별 표시값 변화"]:::substate
+  n_KMONG_P08_3_1 -.->|"KMONG-T026 · C/U · 기존 관측·보고<br/>기존 활성 패키지<br/>가격·기간·횟수 입력 및 옵션 선택"| s_n_KMONG_T026
+  s_n_KMONG_T027["KMONG-P08.3 · 동일 화면 상태<br/>모두 0이면 숨김/null 구조 보고"]:::substate
+  n_KMONG_P08_3 -.->|"KMONG-T027 · C/U · 기존 관측·보고<br/>R04 메타/JS 보고<br/>수정 횟수 설정·수정 및 재진행 안내 입력"| s_n_KMONG_T027
+  n_KMONG_P08 -.->|"KMONG-T028 · C/R/U · 기존 관측·보고<br/>R04/R05 기존 편집·신규 입력 사례 구분<br/>판매 핵심 정보 펼치기"| n_KMONG_P08_4
+  s_n_KMONG_T029["KMONG-P08.4 · 동일 화면 상태<br/>추가된 질문·답변 유형의 화면 필수 표시"]:::substate
+  n_KMONG_P08_4 -.->|"KMONG-T029 · C/U · 기존 관측·보고<br/>선택 모듈<br/>키워드 입력·FAQ/요청사항 행 추가·필수 스위치·답변 유형 선택"| s_n_KMONG_T029
+  n_KMONG_P08 -.->|"KMONG-T030 · C/R/U · 기존 관측·보고<br/>R04 K11 재입력/R05 별도<br/>추가 정보 펼치기"| n_KMONG_P08_5
+  s_n_KMONG_T031["KMONG-P08.5 · 동일 화면 상태<br/>값 표시 변경; 저장은 P08"]:::substate
+  n_KMONG_P08_5 -.->|"KMONG-T031 · C/U · 기존 관측·보고<br/>기존 TEMP<br/>대상·내용·준비물·커리큘럼·가능 시간 입력"| s_n_KMONG_T031
+  classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
+  classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
+  classDef substate stroke:#50817a;

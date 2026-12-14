@@ -1,0 +1,22 @@
+flowchart TD
+  %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
+  n_PROMPIE_P04["PROMPIE-P04 · 전문가 프로필<br/>https://prompie.com/partners/profile/me/<br/>상태(사례): 로그인(보고) / 기존 보컬·랩 분야"]
+  n_PROMPIE_P12["PROMPIE-P12 · 위치 및 이동<br/>https://prompie.com/partners/profile/me/location/<br/>상태(사례): 로그인(보고) / 기존 보컬·랩 분야"]
+  n_PROMPIE_P13["PROMPIE-P13 · 전문가 소개<br/>https://prompie.com/partners/profile/me/description/<br/>상태(사례): 로그인(보고) / 기존 보컬·랩 분야"]
+  n_PROMPIE_P14["PROMPIE-P14 · 이력<br/>https://prompie.com/partners/profile/me/career/<br/>상태(사례): 로그인(보고) / 기존 보컬·랩 분야"]
+  n_PROMPIE_P14_1["PROMPIE-P14.1 · 이력 추가·수정 양식<br/>부모 PROMPIE-P14 · P14 이력 추가 양식<br/>상태(사례): 로그인(보고) / 기존 보컬·랩 분야"]
+  n_PROMPIE_P04 -.->|"PROMPIE-T018 · R/U · 기존 관측·보고<br/>R05 기존 전문가<br/>위치 및 이동 선택"| n_PROMPIE_P12
+  x_n_PROMPIE_T019["PROMPIE-T019 · 도착 미확인"]:::unresolved
+  n_PROMPIE_P12 -.->|"PROMPIE-T019 · U · 미확인<br/>R05 GET/DOM 보고<br/>이동·방문·온라인 및 거리 입력·저장"| x_n_PROMPIE_T019
+  n_PROMPIE_P04 -.->|"PROMPIE-T020 · R/U · 기존 관측·보고<br/>R05 기존 전문가<br/>전문가 소개 선택"| n_PROMPIE_P13
+  x_n_PROMPIE_T021["PROMPIE-T021 · 도착 미확인"]:::unresolved
+  n_PROMPIE_P13 -.->|"PROMPIE-T021 · U · 미확인<br/>소개 GET 및 required 보고<br/>소개 입력·저장"| x_n_PROMPIE_T021
+  n_PROMPIE_P04 -.->|"PROMPIE-T022 · R/U · 기존 관측·보고<br/>R05 기존 전문가<br/>이력 선택"| n_PROMPIE_P14
+  n_PROMPIE_P14 -.->|"PROMPIE-T023 · U · 기존 관측·보고<br/>R05 기존 전문가<br/>경력·레슨지도 경험 추가"| n_PROMPIE_P14_1
+  x_n_PROMPIE_T024["PROMPIE-T024 · 도착 미확인"]:::unresolved
+  n_PROMPIE_P14_1 -.->|"PROMPIE-T024 · U · 미확인<br/>추가 양식까지<br/>내용·기간·종료일 없음·설명 입력 및 저장"| x_n_PROMPIE_T024
+  x_n_PROMPIE_T050["PROMPIE-T050 · 도착 미확인"]:::unresolved
+  n_PROMPIE_P14 -.->|"PROMPIE-T050 · U · 미확인<br/>학력·교육 이수 목록/추가 진입만 관측<br/>학력·교육 이수 입력·저장"| x_n_PROMPIE_T050
+  classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
+  classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
+  classDef substate stroke:#50817a;

@@ -1,0 +1,31 @@
+flowchart TD
+  %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
+  n_PROMPIE_P04["PROMPIE-P04 · 전문가 프로필<br/>https://prompie.com/partners/profile/me/<br/>상태(사례): 로그인(보고) / 기존 보컬·랩 분야"]
+  n_PROMPIE_P05["PROMPIE-P05 · 기본 정보<br/>https://prompie.com/partners/profile/me/basic/<br/>상태(사례): 로그인(보고) / 기존 보컬·랩 분야"]
+  n_PROMPIE_P06["PROMPIE-P06 · 프로필 제목<br/>https://prompie.com/partners/profile/me/basic/title/<br/>상태(사례): 로그인(보고) / 기존 프로필/랩 레슨 커리큘럼"]
+  n_PROMPIE_P07["PROMPIE-P07 · 기본 정보 하위 폼 — 활동명<br/>부모 미확인 · https://prompie.com/partners/profile/me/basic/name/<br/>상태(사례): 미확인 / 미확인"]
+  n_PROMPIE_P08["PROMPIE-P08 · 기본 정보 하위 폼 — 주소<br/>부모 미확인 · https://prompie.com/partners/profile/me/basic/address/<br/>상태(사례): 미확인 / 미확인"]
+  n_PROMPIE_P09["PROMPIE-P09 · 기본 정보 하위 폼 — 가격 정보<br/>부모 미확인 · https://prompie.com/partners/profile/me/basic/price/<br/>상태(사례): 미확인 / 미확인"]
+  n_PROMPIE_P10["PROMPIE-P10 · 기본 정보 하위 폼 — 연령대<br/>부모 미확인 · https://prompie.com/partners/profile/me/basic/age/<br/>상태(사례): 미확인 / 미확인"]
+  n_PROMPIE_P11["PROMPIE-P11 · 기본 정보 하위 폼 — 사진<br/>부모 미확인 · https://prompie.com/partners/profile/me/basic/picture/<br/>상태(사례): 미확인 / 미확인"]
+  n_PROMPIE_P04 -.->|"PROMPIE-T005 · R/U · 기존 관측·보고<br/>기존 전문가<br/>기본 정보 선택"| n_PROMPIE_P05
+  n_PROMPIE_P05 -.->|"PROMPIE-T006 · R/U · 기존 관측·보고<br/>P10/P11 기존 전문가<br/>제목 수정 선택"| n_PROMPIE_P06
+  n_PROMPIE_P06 -.->|"PROMPIE-T007 · U · 기존 관측·보고<br/>P11 같은 값; P10 변경 별도<br/>제목 입력·확인"| n_PROMPIE_P05
+  n_PROMPIE_P05 -.->|"PROMPIE-T008 · R/U · 후보<br/>기본 정보 활동명 수정 링크<br/>활동명 수정 선택"| n_PROMPIE_P07
+  x_n_PROMPIE_T009["PROMPIE-T009 · 도착 미확인"]:::unresolved
+  n_PROMPIE_P07 -.->|"PROMPIE-T009 · U · 미확인<br/>하위 폼 미확인<br/>활동명 입력·저장"| x_n_PROMPIE_T009
+  n_PROMPIE_P05 -.->|"PROMPIE-T010 · R/U · 후보<br/>주소 수정 링크<br/>주소 수정 선택"| n_PROMPIE_P08
+  x_n_PROMPIE_T011["PROMPIE-T011 · 도착 미확인"]:::unresolved
+  n_PROMPIE_P08 -.->|"PROMPIE-T011 · U · 미확인<br/>하위 폼 미확인<br/>주소 입력·저장"| x_n_PROMPIE_T011
+  n_PROMPIE_P05 -.->|"PROMPIE-T012 · R/U · 후보<br/>제안 가격 공개 설정 링크<br/>가격 정보 수정 선택"| n_PROMPIE_P09
+  x_n_PROMPIE_T013["PROMPIE-T013 · 도착 미확인"]:::unresolved
+  n_PROMPIE_P09 -.->|"PROMPIE-T013 · U · 미확인<br/>하위 폼 미확인<br/>가격 공개 설정 변경·저장"| x_n_PROMPIE_T013
+  n_PROMPIE_P05 -.->|"PROMPIE-T014 · R/U · 후보<br/>연령대 표시 링크<br/>연령대 수정 선택"| n_PROMPIE_P10
+  x_n_PROMPIE_T015["PROMPIE-T015 · 도착 미확인"]:::unresolved
+  n_PROMPIE_P10 -.->|"PROMPIE-T015 · U · 미확인<br/>하위 폼 미확인<br/>연령대 공개 설정·저장"| x_n_PROMPIE_T015
+  n_PROMPIE_P05 -.->|"PROMPIE-T016 · R/U · 후보<br/>프로필 사진 수정 링크<br/>사진 수정 선택"| n_PROMPIE_P11
+  x_n_PROMPIE_T017["PROMPIE-T017 · 도착 미확인"]:::unresolved
+  n_PROMPIE_P11 -.->|"PROMPIE-T017 · U · 미확인<br/>하위 폼 미확인<br/>사진 선택·저장"| x_n_PROMPIE_T017
+  classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
+  classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
+  classDef substate stroke:#50817a;

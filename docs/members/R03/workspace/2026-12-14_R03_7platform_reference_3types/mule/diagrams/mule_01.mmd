@@ -1,0 +1,20 @@
+flowchart TD
+  %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
+  n_MULE_P01["MULE-P01 · 대표 홈<br/>https://www.mule.co.kr/<br/>상태(사례): 로그인(12/10 홈 캡처) / 홈에서 미확인"]
+  n_MULE_P02["MULE-P02 · 로그인 화면 후보<br/>URL/진입 위치 미확인<br/>상태(사례): 미확인 / 미확인"]
+  n_MULE_P03["MULE-P03 · 개인레슨 게시판<br/>https://www.mule.co.kr/bbs/info/lesson<br/>상태(사례): 로그인(보고) / 새 글 작성 세션; 시작시 본인 글 없음 보고"]
+  n_MULE_P04["MULE-P04 · 개인레슨 글 작성하기<br/>https://www.mule.co.kr/bbs/info/lesson?v=w<br/>상태(사례): 로그인(로그아웃 표시) / 새 글(기존 글 없음 기록)"]
+  n_MULE_P04_1["MULE-P04.1 · 주소검색<br/>부모 MULE-P04 · P04 주소검색 영역<br/>상태(사례): 로그인(보고) / 새 글 작성 세션; 시작시 본인 글 없음 보고"]
+  n_MULE_P01 -.->|"MULE-T001 · 공통/R · 후보<br/>기존 로그인 홈·개인레슨 메뉴 표시<br/>개인레슨 메뉴 선택"| n_MULE_P03
+  x_n_MULE_T002["MULE-T002 · 도착 미확인"]:::unresolved
+  n_MULE_P02 -.->|"MULE-T002 · 공통 · 미확인<br/>비로그인/만료 미관측<br/>로그인·작업 복귀"| x_n_MULE_T002
+  n_MULE_P03 -.->|"MULE-T003 · C · 기존 관측·보고<br/>R05 기존 로그인 회원<br/>글쓰기"| n_MULE_P04
+  s_n_MULE_T004["MULE-P04 · 동일 화면 상태<br/>작성값 표시"]:::substate
+  n_MULE_P04 -.->|"MULE-T004 · C · 기존 관측·보고<br/>M5/R04 별도 새 글<br/>구분·지역·내용·가격 등 입력 및 약관 동의"| s_n_MULE_T004
+  n_MULE_P04 -.->|"MULE-T005 · C · 기존 관측·보고<br/>R05 12/11 읽기 전용<br/>주소검색 열기"| n_MULE_P04_1
+  n_MULE_P04_1 -.->|"MULE-T006 · C · 기존 관측·보고<br/>R05 검색 창<br/>취소"| n_MULE_P04
+  x_n_MULE_T007["MULE-T007 · 도착 미확인"]:::unresolved
+  n_MULE_P04_1 -.->|"MULE-T007 · C · 미확인<br/>실제 선택 미관측<br/>주소 검색·결과 선택"| x_n_MULE_T007
+  classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
+  classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
+  classDef substate stroke:#50817a;

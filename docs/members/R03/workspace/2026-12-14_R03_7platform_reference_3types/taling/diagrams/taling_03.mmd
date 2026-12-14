@@ -1,0 +1,35 @@
+flowchart TD
+  %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
+  n_TALING_P06["TALING-P06 · 클래스 편집<br/>https://studio.taling.me/talent/{talentId}<br/>상태(사례): 로그인(보고) / 오프라인 1:1 클래스 TEMP"]
+  n_TALING_P06_1["TALING-P06.1 · 기본 정보<br/>부모 TALING-P06 · P06 기본 정보 탭<br/>상태(사례): 로그인(보고) / 오프라인 1:1 클래스 TEMP"]
+  n_TALING_P06_2["TALING-P06.2 · 클래스 소개<br/>부모 TALING-P06 · P06 클래스 소개 탭<br/>상태(사례): 로그인(보고) / 오프라인 1:1 클래스 TEMP"]
+  n_TALING_P06_3["TALING-P06.3 · 회차·커리큘럼<br/>https://studio.taling.me/talent/{talentId}?tab=p2pCurriculum<br/>상태(사례): 로그인(보고) / 기존 오프라인 1:1 보컬 클래스 TEMP"]
+  n_TALING_P06_4["TALING-P06.4 · 인원·수강료<br/>https://studio.taling.me/talent/{talentId}?tab=p2pPricing<br/>상태(사례): 로그인(보고) / 기존 오프라인 1:1 보컬 클래스 TEMP"]
+  n_TALING_P06_5["TALING-P06.5 · 기타 설정<br/>부모 TALING-P06 · P06 기타 설정 탭<br/>상태(사례): 로그인(보고) / 오프라인 1:1 클래스 TEMP"]
+  n_TALING_P06_6["TALING-P06.6 · 공지사항<br/>부모 TALING-P06 · P06 공지사항 탭<br/>상태(사례): 로그인(보고) / 오프라인 1:1 클래스 TEMP"]
+  n_TALING_P06_7["TALING-P06.7 · 일정·장소<br/>부모 TALING-P06 · P06 일정·장소 탭; 오픈 전 잠김<br/>상태(사례): 로그인(보고) / 오프라인 1:1 클래스 TEMP"]
+  n_TALING_P06 -.->|"TALING-T021 · C/R/U · 기존 관측·보고<br/>기존 오프라인 임시저장<br/>기본 정보 탭 선택"| n_TALING_P06_1
+  s_n_TALING_T022["TALING-P06.1 · 동일 화면 상태<br/>하위 카테고리/값 변경"]:::substate
+  n_TALING_P06_1 -.->|"TALING-T022 · C/U · 기존 관측·보고<br/>T11/R05 기존 오프라인<br/>카테고리·명칭·썸네일·대상 입력"| s_n_TALING_T022
+  n_TALING_P06 -.->|"TALING-T023 · C/R/U · 기존 관측·보고<br/>T11/R05 기존/신규 구분<br/>클래스 소개 탭 선택"| n_TALING_P06_2
+  s_n_TALING_T024["TALING-P06.2 · 동일 화면 상태<br/>서식 값 변경"]:::substate
+  n_TALING_P06_2 -.->|"TALING-T024 · C/U · 기존 관측·보고<br/>T11 기존 편집<br/>요약·상세 소개 입력"| s_n_TALING_T024
+  n_TALING_P06 -.->|"TALING-T025 · C/R/U · 기존 관측·보고<br/>T11/R05 오프라인<br/>회차·커리큘럼 탭 열기"| n_TALING_P06_3
+  s_n_TALING_T026["TALING-P06.3 · 동일 화면 상태<br/>4회 입력 시 4칸 표시"]:::substate
+  n_TALING_P06_3 -.->|"TALING-T026 · C/U · 이전 화면 (인과 별도)<br/>T5OLD/T11 별도<br/>회차 입력 및 설명/파일 입력"| s_n_TALING_T026
+  n_TALING_P06_3 -.->|"TALING-T027 · C/R/U · 이전 화면 (인과 별도)<br/>T5OLD 저장 전 사례<br/>인원·수강료 탭 이동"| n_TALING_P06_4
+  n_TALING_P06 -.->|"TALING-T028 · C/R/U · 기존 관측·보고<br/>기존 오프라인<br/>인원·수강료 탭 선택"| n_TALING_P06_4
+  s_n_TALING_T029["TALING-P06.4 · 동일 화면 상태<br/>총 수강료 계산 표시"]:::substate
+  n_TALING_P06_4 -.->|"TALING-T029 · C/U · 기존 관측·보고<br/>T11 1:1; R05 별도<br/>인원·회당 시간·시간당 가격 입력"| s_n_TALING_T029
+  n_TALING_P06 -.->|"TALING-T030 · C/R/U · 기존 관측·보고<br/>T11 기존 오프라인<br/>기타 설정 탭 선택"| n_TALING_P06_5
+  s_n_TALING_T031["TALING-P06.5 · 동일 화면 상태<br/>입력값 변경"]:::substate
+  n_TALING_P06_5 -.->|"TALING-T031 · C/U · 기존 관측·보고<br/>T11 기존 오프라인<br/>승인 메시지·태그 입력"| s_n_TALING_T031
+  n_TALING_P06 -.->|"TALING-T032 · C/R/U · 기존 관측·보고<br/>T11 기존 오프라인<br/>공지사항 탭 선택"| n_TALING_P06_6
+  s_n_TALING_T033["TALING-P06.6 · 동일 화면 상태<br/>내용 표시 변경"]:::substate
+  n_TALING_P06_6 -.->|"TALING-T033 · C/U · 기존 관측·보고<br/>T11 기존 오프라인<br/>공지사항 입력"| s_n_TALING_T033
+  n_TALING_P06 -.->|"TALING-T034 · C/R/U · 이전 화면 (인과 별도)<br/>임시저장, 오픈 전<br/>일정·장소 탭 접근 시도"| n_TALING_P06_7
+  x_n_TALING_T035["TALING-T035 · 도착 미확인"]:::unresolved
+  n_TALING_P06_7 -.->|"TALING-T035 · C/U · 미확인<br/>오픈 상태 미관측<br/>일정·장소 입력 및 저장"| x_n_TALING_T035
+  classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
+  classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
+  classDef substate stroke:#50817a;

@@ -1,0 +1,24 @@
+flowchart TD
+  %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
+  n_PROMPIE_P04["PROMPIE-P04 · 전문가 프로필<br/>https://prompie.com/partners/profile/me/<br/>상태(사례): 로그인(보고) / 기존 보컬·랩 분야"]
+  n_PROMPIE_P19["PROMPIE-P19 · 레슨 비용<br/>https://prompie.com/partners/profile/me/lesson-price/<br/>상태(사례): 로그인(보고) / 기존 랩 레슨 커리큘럼 가격 행"]
+  n_PROMPIE_P19_1["PROMPIE-P19.1 · 시간별 가격 행<br/>부모 PROMPIE-P19 · P19 시간별 가격 행<br/>상태(사례): 로그인(보고) / 기존 랩 레슨 커리큘럼 가격 행"]
+  n_PROMPIE_P19_2["PROMPIE-P19.2 · 저장 확인 안내 후보<br/>부모 PROMPIE-P19 · P19 레슨 비용 저장 완료 팝업(별도 주소 미확인)<br/>상태(사례): 로그인(보고) / 기존 랩 레슨 커리큘럼 가격 행"]
+  n_PROMPIE_P19_3["PROMPIE-P19.3 · 커리큘럼 삭제 확인 후보<br/>부모 PROMPIE-P19 · P19 삭제 제어만; 확인창 미확인<br/>상태(사례): 미확인 / 미확인"]
+  n_PROMPIE_P23["PROMPIE-P23 · 공개 프로필<br/>https://prompie.com/partners/profile/detail/{id}/<br/>상태(사례): 로그인 세션에서 조회(보고); 비로그인 미확인 / 공개 프로필, 기존 랩 레슨"]
+  n_PROMPIE_P04 -.->|"PROMPIE-T034 · R/C/U/D · 기존 관측·보고<br/>P10/P11 기존 랩/R05 별도 GET<br/>레슨 비용 선택"| n_PROMPIE_P19
+  n_PROMPIE_P19 -.->|"PROMPIE-T035 · U/R · 이전 화면 (인과 별도)<br/>P10 기존 가격 행<br/>수정 상태 진입"| n_PROMPIE_P19_1
+  s_n_PROMPIE_T036["PROMPIE-P19.1 · 동일 화면 상태<br/>70,000원 및 환산 표시 이상 사례"]:::substate
+  n_PROMPIE_P19_1 -.->|"PROMPIE-T036 · U · 이전 화면 (인과 별도)<br/>P10 90분 기존 행<br/>시간·금액 입력"| s_n_PROMPIE_T036
+  n_PROMPIE_P19_1 -.->|"PROMPIE-T037 · U · 이전 화면 (인과 별도)<br/>P10 가격 저장<br/>저장"| n_PROMPIE_P19_2
+  n_PROMPIE_P19_2 -.->|"PROMPIE-T038 · R/U · 기존 관측·보고<br/>P10 저장 후 공개 프로필<br/>공개 프로필 확인"| n_PROMPIE_P23
+  x_n_PROMPIE_T039["PROMPIE-T039 · 도착 미확인"]:::unresolved
+  n_PROMPIE_P19_1 -.->|"PROMPIE-T039 · C · 후보<br/>+ 가격 행 추가 버튼 표시<br/>가격 행 추가"| x_n_PROMPIE_T039
+  x_n_PROMPIE_T040["PROMPIE-T040 · 도착 미확인"]:::unresolved
+  n_PROMPIE_P19_1 -.->|"PROMPIE-T040 · D · 후보<br/>- 행 제거 버튼 표시<br/>가격 행 제거"| x_n_PROMPIE_T040
+  n_PROMPIE_P19 -.->|"PROMPIE-T041 · D · 후보<br/>커리큘럼 삭제 버튼 표시<br/>커리큘럼 삭제"| n_PROMPIE_P19_3
+  x_n_PROMPIE_T042["PROMPIE-T042 · 도착 미확인"]:::unresolved
+  n_PROMPIE_P19_3 -.->|"PROMPIE-T042 · D · 미확인<br/>확인창 미관측<br/>확인/취소"| x_n_PROMPIE_T042
+  classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
+  classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
+  classDef substate stroke:#50817a;

@@ -1,0 +1,18 @@
+flowchart TD
+  %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
+  n_TALING_P04["TALING-P04 · 튜터 프로필<br/>https://studio.taling.me/profile<br/>상태(사례): 로그인 / 클래스 0건(후속 목록 보고)"]
+  n_TALING_P05["TALING-P05 · 내 클래스<br/>https://studio.taling.me/talent<br/>상태(사례): 로그인 / 클래스 0건; 취소 뒤 0건"]
+  n_TALING_P05_1["TALING-P05.1 · 클래스 만들기 메뉴<br/>부모 TALING-P05 · P05 클래스 만들기 메뉴<br/>상태(사례): 로그인 / 클래스 0건; 취소 뒤 0건"]
+  n_TALING_P05_2["TALING-P05.2 · 생성 창<br/>https://studio.taling.me/talent#create-talent-p2p<br/>상태(사례): 로그인 / 클래스 0건; 취소 뒤 0건"]
+  n_TALING_P06["TALING-P06 · 클래스 편집<br/>https://studio.taling.me/talent/{talentId}<br/>상태(사례): 로그인(보고) / 오프라인 1:1 클래스 TEMP"]
+  n_TALING_P05 -.->|"TALING-T014 · C · 기존 관측·보고<br/>T11AM 준비된 튜터 0건<br/>클래스 만들기 메뉴"| n_TALING_P05_1
+  n_TALING_P04 -.->|"TALING-T015 · C · 기존 관측·보고<br/>R05 튜터 프로필에서 시작<br/>상단 클래스 만들기 메뉴 열기"| n_TALING_P05_1
+  n_TALING_P05_1 -.->|"TALING-T016 · C · 기존 관측·보고<br/>기존 튜터 오프라인<br/>오프라인 선택"| n_TALING_P05_2
+  x_n_TALING_T017["TALING-T017 · 도착 미확인"]:::unresolved
+  n_TALING_P05_1 -.->|"TALING-T017 · C · 미확인<br/>멤버십/VOD/전자책 선택지 표시<br/>다른 운영 유형 선택"| x_n_TALING_T017
+  n_TALING_P05_2 -.->|"TALING-T018 · C · 기존 관측·보고<br/>T11AM 읽기 전용 0건<br/>취소"| n_TALING_P05
+  n_TALING_P05_2 -.->|"TALING-T019 · C · 기존 관측·보고<br/>T10/T11 오후 별도; 준비된 튜터<br/>클래스명 입력 후 클래스 만들기"| n_TALING_P06
+  n_TALING_P05 -.->|"TALING-T020 · R/U · 기존 관측·보고<br/>T10OLD/T11/R05 기존 임시저장 별도<br/>클래스명 클릭"| n_TALING_P06
+  classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
+  classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
+  classDef substate stroke:#50817a;

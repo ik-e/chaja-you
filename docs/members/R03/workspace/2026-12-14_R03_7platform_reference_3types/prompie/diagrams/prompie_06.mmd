@@ -1,0 +1,20 @@
+flowchart TD
+  %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
+  n_PROMPIE_P04["PROMPIE-P04 · 전문가 프로필<br/>https://prompie.com/partners/profile/me/<br/>상태(사례): 로그인(보고) / 기존 보컬·랩 분야"]
+  n_PROMPIE_P20["PROMPIE-P20 · FAQ<br/>https://prompie.com/partners/profile/me/faq/<br/>상태(사례): 로그인(보고) / 기존 프로필/랩 레슨 커리큘럼"]
+  n_PROMPIE_P21["PROMPIE-P21 · 포트폴리오<br/>https://prompie.com/partners/profile/me/portfolio/<br/>상태(사례): 미확인 / 미확인"]
+  n_PROMPIE_P22["PROMPIE-P22 · 링크 및 리뷰<br/>https://prompie.com/partners/profile/me/link-review/<br/>상태(사례): 로그인(보고) / 기존 프로필/랩 레슨 커리큘럼"]
+  n_PROMPIE_P23["PROMPIE-P23 · 공개 프로필<br/>https://prompie.com/partners/profile/detail/{id}/<br/>상태(사례): 로그인 세션에서 조회(보고); 비로그인 미확인 / 공개 프로필, 기존 랩 레슨"]
+  n_PROMPIE_P04 -.->|"PROMPIE-T043 · R/U · 기존 관측·보고<br/>P11/R05 기존 전문가<br/>FAQ 선택"| n_PROMPIE_P20
+  s_n_PROMPIE_T044["PROMPIE-P20 · 동일 화면 상태<br/>문항 아래 표시 및 200 보고"]:::substate
+  n_PROMPIE_P20 -.->|"PROMPIE-T044 · U · 기존 관측·보고<br/>P11 동일값 답변<br/>문항 수정·답변 입력 후 저장하기"| s_n_PROMPIE_T044
+  n_PROMPIE_P04 -.->|"PROMPIE-T045 · R/U · 기존 관측·보고<br/>R05 섹션 GET/기존 표시<br/>포트폴리오 선택"| n_PROMPIE_P21
+  x_n_PROMPIE_T046["PROMPIE-T046 · 도착 미확인"]:::unresolved
+  n_PROMPIE_P21 -.->|"PROMPIE-T046 · U · 미확인<br/>폼 상세 미확인<br/>영상 링크 입력·저장"| x_n_PROMPIE_T046
+  n_PROMPIE_P04 -.->|"PROMPIE-T047 · R/U · 기존 관측·보고<br/>R05 섹션 GET<br/>링크 및 리뷰 선택"| n_PROMPIE_P22
+  x_n_PROMPIE_T048["PROMPIE-T048 · 도착 미확인"]:::unresolved
+  n_PROMPIE_P22 -.->|"PROMPIE-T048 · U · 미확인<br/>링크/리뷰 저장 미확인<br/>외부 링크 편집·저장"| x_n_PROMPIE_T048
+  n_PROMPIE_P04 -.->|"PROMPIE-T049 · R · 기존 관측·보고<br/>P10/P11 기존 전문가<br/>공개 프로필 보기"| n_PROMPIE_P23
+  classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
+  classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
+  classDef substate stroke:#50817a;

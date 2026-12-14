@@ -1,0 +1,38 @@
+flowchart TD
+  %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
+  n_MULE_P01["MULE-P01 · 대표 홈<br/>https://www.mule.co.kr/<br/>상태(사례): 로그인(12/10 홈 캡처) / 홈에서 미확인"]
+  n_MULE_P02["MULE-P02 · 로그인 화면 후보<br/>URL/진입 위치 미확인<br/>상태(사례): 미확인 / 미확인"]
+  n_MULE_P03["MULE-P03 · 개인레슨 게시판<br/>https://www.mule.co.kr/bbs/info/lesson<br/>상태(사례): 로그인(보고) / 새 글 작성 세션; 시작시 본인 글 없음 보고"]
+  n_MULE_P04["MULE-P04 · 개인레슨 글 작성하기<br/>https://www.mule.co.kr/bbs/info/lesson?v=w<br/>상태(사례): 로그인(로그아웃 표시) / 새 글(기존 글 없음 기록)"]
+  n_MULE_P04_1["MULE-P04.1 · 주소검색<br/>부모 MULE-P04 · P04 주소검색 영역<br/>상태(사례): 로그인(보고) / 새 글 작성 세션; 시작시 본인 글 없음 보고"]
+  n_MULE_P05["MULE-P05 · 프리미엄 결제<br/>https://www.mule.co.kr/premium/lesson/{글번호}<br/>상태(사례): 로그인(보고) / 신규 시연 글, 무료 게시 분기(보고)"]
+  n_MULE_P06["MULE-P06 · 게시글 상세<br/>https://www.mule.co.kr/bbs/info/lesson?v=v#38;idx={글번호}<br/>상태(사례): 로그인(보고) / 신규 시연 글, 무료 게시 분기(보고)"]
+  n_MULE_P06_1["MULE-P06.1 · 삭제 확인<br/>부모 MULE-P06 · P06 삭제 확인<br/>상태(사례): 로그인(보고) / 신규 시연 글, 무료 게시 분기(보고)"]
+  n_MULE_P06_2["MULE-P06.2 · 삭제 결과 안내 후보<br/>부모 MULE-P06 · P06 동일 글 주소 재조회 및 P03 목록<br/>상태(사례): 로그인(보고) / 신규 시연 글 삭제 후 조회(보고)"]
+  n_MULE_P07["MULE-P07 · 수정 화면 후보<br/>URL/진입 위치 미확인<br/>상태(사례): 미확인 / 미확인"]
+  n_MULE_P01 -.->|"MULE-T001 · 공통/R · 후보<br/>기존 로그인 홈·개인레슨 메뉴 표시<br/>개인레슨 메뉴 선택"| n_MULE_P03
+  x_n_MULE_T002["MULE-T002 · 도착 미확인"]:::unresolved
+  n_MULE_P02 -.->|"MULE-T002 · 공통 · 미확인<br/>비로그인/만료 미관측<br/>로그인·작업 복귀"| x_n_MULE_T002
+  n_MULE_P03 -.->|"MULE-T003 · C · 기존 관측·보고<br/>R05 기존 로그인 회원<br/>글쓰기"| n_MULE_P04
+  s_n_MULE_T004["MULE-P04 · 동일 화면 상태<br/>작성값 표시"]:::substate
+  n_MULE_P04 -.->|"MULE-T004 · C · 기존 관측·보고<br/>M5/R04 별도 새 글<br/>구분·지역·내용·가격 등 입력 및 약관 동의"| s_n_MULE_T004
+  n_MULE_P04 -.->|"MULE-T005 · C · 기존 관측·보고<br/>R05 12/11 읽기 전용<br/>주소검색 열기"| n_MULE_P04_1
+  n_MULE_P04_1 -.->|"MULE-T006 · C · 기존 관측·보고<br/>R05 검색 창<br/>취소"| n_MULE_P04
+  x_n_MULE_T007["MULE-T007 · 도착 미확인"]:::unresolved
+  n_MULE_P04_1 -.->|"MULE-T007 · C · 미확인<br/>실제 선택 미관측<br/>주소 검색·결과 선택"| x_n_MULE_T007
+  n_MULE_P04 -.->|"MULE-T008 · C · 기존 관측·보고<br/>M5/R04 무료 게시 별도 사례<br/>입력·약관 동의 후 저장"| n_MULE_P05
+  n_MULE_P05 -.->|"MULE-T009 · C · 기존 관측·보고<br/>M5 무료 분기<br/>유료서비스 이용안함"| n_MULE_P06
+  x_n_MULE_T010["MULE-T010 · 도착 미확인"]:::unresolved
+  n_MULE_P05 -.->|"MULE-T010 · C · 미확인<br/>유료 안내 1주 5,500원 사례<br/>결제하기"| x_n_MULE_T010
+  n_MULE_P03 -.->|"MULE-T011 · R · 기존 관측·보고<br/>M10POST 기존 게시글<br/>대상 글 열기"| n_MULE_P06
+  n_MULE_P06 -.->|"MULE-T012 · R · 기존 관측·보고<br/>M10POST 무료 게시<br/>개인레슨 목록 확인"| n_MULE_P03
+  n_MULE_P06 -.->|"MULE-T013 · U · 후보<br/>M10POST 수정 버튼 표시<br/>수정 버튼 클릭"| n_MULE_P07
+  x_n_MULE_T014["MULE-T014 · 도착 미확인"]:::unresolved
+  n_MULE_P07 -.->|"MULE-T014 · U · 미확인<br/>수정 화면 미관측<br/>변경 입력·저장"| x_n_MULE_T014
+  n_MULE_P06 -.->|"MULE-T015 · D · 기존 관측·보고<br/>M5/M10POST 본인 무료 글 별도<br/>삭제 선택"| n_MULE_P06_1
+  n_MULE_P06_1 -.->|"MULE-T016 · D · 기존 관측·보고<br/>M5/M10POST 별도<br/>삭제 확인"| n_MULE_P06_2
+  n_MULE_P06_1 -.->|"MULE-T017 · D · 후보<br/>확인창 취소 버튼<br/>취소"| n_MULE_P06
+  n_MULE_P06_2 -.->|"MULE-T018 · D/R · 기존 관측·보고<br/>M10POST<br/>목록 복귀·기존 주소 재조회"| n_MULE_P03
+  classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
+  classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
+  classDef substate stroke:#50817a;

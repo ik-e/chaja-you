@@ -1,0 +1,26 @@
+flowchart TD
+  %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
+  n_SOOMGO_P06["SOOMGO-P06 · 고수 프로필<br/>https://soomgo.com/profile<br/>상태(사례): 로그인(보고) / 기존 대표 보컬 레슨/제공 서비스"]
+  n_SOOMGO_P07["SOOMGO-P07 · 제공 서비스 관리<br/>https://soomgo.com/profile/services<br/>상태(사례): 로그인(보고) / 기존 대표 보컬 레슨/제공 서비스"]
+  n_SOOMGO_P07_1["SOOMGO-P07.1 · 서비스 추가<br/>부모 SOOMGO-P07 · P07 서비스 추가 팝업<br/>상태(사례): 로그인(기존 고수 화면) / 기존 대표 보컬 레슨 및 선택 3/20"]
+  n_SOOMGO_P07_1_1["SOOMGO-P07.1.1 · 검색·선택 상태<br/>부모 SOOMGO-P07.1 · P07.1 검색·선택<br/>상태(사례): 로그인(기존 고수 화면) / 기존 대표 보컬 레슨 및 선택 3/20"]
+  n_SOOMGO_P07_1_2["SOOMGO-P07.1.2 · 대표 서비스 해제 차단 안내<br/>부모 SOOMGO-P07.1 · P07.1 대표 해제 차단 조건<br/>상태(사례): 로그인(기존 고수 화면) / 기존 대표 보컬 레슨 및 선택 3/20"]
+  n_SOOMGO_P08["SOOMGO-P08 · 서비스별 질문지<br/>부모 SOOMGO-P07 · P07 서비스별 질문지(11/24)<br/>상태(사례): 로그인(보고) / 기존 고수 프로필"]
+  n_SOOMGO_P06 -.->|"SOOMGO-T021 · C/R/D · 기존 관측·보고<br/>기존 고수<br/>제공 서비스 관리 선택"| n_SOOMGO_P07
+  n_SOOMGO_P07 -.->|"SOOMGO-T022 · C/D · 기존 관측·보고<br/>S3/R05 기존 대표 보컬, S24 별도<br/>서비스 추가"| n_SOOMGO_P07_1
+  n_SOOMGO_P07_1 -.->|"SOOMGO-T023 · C/D · 기존 관측·보고<br/>R05 기존 대표 보컬 3/20<br/>서비스 검색"| n_SOOMGO_P07_1_1
+  s_n_SOOMGO_T024["SOOMGO-P07.1.1 · 동일 화면 상태<br/>4/20 및 등록 버튼 활성"]:::substate
+  n_SOOMGO_P07_1_1 -.->|"SOOMGO-T024 · C · 이전 화면 (인과 별도)<br/>S3 기존 3/20<br/>미선택 보컬 공연 선택"| s_n_SOOMGO_T024
+  s_n_SOOMGO_T025["SOOMGO-P07.1.1 · 동일 화면 상태<br/>3/20, 버튼 활성 유지"]:::substate
+  n_SOOMGO_P07_1_1 -.->|"SOOMGO-T025 · C · 이전 화면 (인과 별도)<br/>S3 이번에 선택한 공연<br/>다시 해제"| s_n_SOOMGO_T025
+  n_SOOMGO_P07_1_1 -.->|"SOOMGO-T026 · D · 이전 화면 (인과 별도)<br/>S3 기존 대표 보컬<br/>대표 서비스 체크 해제 시도"| n_SOOMGO_P07_1_2
+  n_SOOMGO_P07_1_2 -.->|"SOOMGO-T027 · D · 이전 화면 (인과 별도)<br/>S3 동일 대표 해제 차단 사례<br/>차단 뒤 체크 상태 확인"| n_SOOMGO_P07_1_1
+  n_SOOMGO_P07_1_1 -.->|"SOOMGO-T028 · C/D · 후보<br/>등록하기 활성 관측; 실제 클릭 없음<br/>등록하기(신규 선택/일반 해제 조건)"| n_SOOMGO_P07
+  x_n_SOOMGO_T029["SOOMGO-T029 · 도착 미확인"]:::unresolved
+  n_SOOMGO_P07 -.->|"SOOMGO-T029 · D · 후보<br/>S24 휴지통 아이콘 표시<br/>일반 서비스 삭제 아이콘 클릭"| x_n_SOOMGO_T029
+  n_SOOMGO_P07 -.->|"SOOMGO-T030 · C/U · 기존 관측·보고<br/>S24 미디·컴퓨터작곡 서비스<br/>서비스별 질문지 진입"| n_SOOMGO_P08
+  x_n_SOOMGO_T031["SOOMGO-T031 · 도착 미확인"]:::unresolved
+  n_SOOMGO_P08 -.->|"SOOMGO-T031 · C/U · 미확인<br/>S24 미디 질문지만<br/>프로그램·목적 선택 후 저장"| x_n_SOOMGO_T031
+  classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
+  classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
+  classDef substate stroke:#50817a;

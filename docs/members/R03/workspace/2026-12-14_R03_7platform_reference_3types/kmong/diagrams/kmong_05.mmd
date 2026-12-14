@@ -1,0 +1,12 @@
+flowchart TD
+  %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
+  n_KMONG_P06["KMONG-P06 · 내 서비스<br/>https://kmong.com/my-gigs<br/>상태(사례): 로그인 / 기존 TEMP 대상; 목록 승인 전 1·판매중 3"]
+  n_KMONG_P06_3["KMONG-P06.3 · 더보기 메뉴 후보<br/>부모 KMONG-P06 · P06 더보기 버튼만<br/>상태(사례): 미확인 / 미확인"]
+  n_KMONG_P06_4["KMONG-P06.4 · 삭제 확인 후보<br/>URL/진입 위치 미확인<br/>상태(사례): 미확인 / 미확인"]
+  n_KMONG_P06 -.->|"KMONG-T040 · D · 후보<br/>더보기 버튼 관측<br/>더보기 열기"| n_KMONG_P06_3
+  n_KMONG_P06_3 -.->|"KMONG-T041 · D · 후보<br/>삭제 항목 자체 미확인<br/>삭제 항목 선택(존재 시)"| n_KMONG_P06_4
+  x_n_KMONG_T042["KMONG-T042 · 도착 미확인"]:::unresolved
+  n_KMONG_P06_4 -.->|"KMONG-T042 · D · 미확인<br/>삭제 확인 미관측<br/>삭제 확인/취소"| x_n_KMONG_T042
+  classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
+  classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
+  classDef substate stroke:#50817a;

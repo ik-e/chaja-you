@@ -1,0 +1,17 @@
+flowchart TD
+  %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
+  n_HIPHOPLE_P01["HIPHOPLE-P01 · 대표 홈<br/>https://hiphople.com/<br/>상태(사례): 미확인 / 미확인"]
+  n_HIPHOPLE_P02["HIPHOPLE-P02 · 로그인 화면 후보<br/>URL/진입 위치 미확인<br/>상태(사례): 미확인 / 미확인"]
+  n_HIPHOPLE_P03["HIPHOPLE-P03 · 거래·장터<br/>부모 HIPHOPLE-P01 · P01 거래·장터 메뉴 및 레슨 탭 영상; 홈 출발 실제 전이 별도<br/>상태(사례): 로그인(보고) / 신규 폼; 이전 자동저장 상태는 별도 기술 사례"]
+  n_HIPHOPLE_P04["HIPHOPLE-P04 · 레슨 목록<br/>https://hiphople.com/market/category/27718911<br/>상태(사례): 로그인(보고) / 신규 폼; 이전 자동저장 상태는 별도 기술 사례"]
+  n_HIPHOPLE_P05["HIPHOPLE-P05 · 쓰기<br/>부모 HIPHOPLE-P04 · P04 쓰기 링크; act=dispBoardWrite, mid=market<br/>상태(사례): 로그인(보고) / 신규 시연 글 작성"]
+  n_HIPHOPLE_P09["HIPHOPLE-P09 · 회원 정보<br/>부모 HIPHOPLE-P01 · P01 회원 정보 화면 확보; 홈에서 진입 경로 미확인<br/>상태(사례): 로그인(L10) / 이전 작성 글 표시; 시연 글은 별도 관측"]
+  n_HIPHOPLE_P01 -.->|"HIPHOPLE-T001 · 공통/R · 후보<br/>상단 거래·장터 메뉴 표시 기록<br/>거래·장터 진입"| n_HIPHOPLE_P03
+  n_HIPHOPLE_P01 -.->|"HIPHOPLE-T002 · 공통/R · 후보<br/>L10 별도 탭 회원 정보 화면<br/>회원 정보 열기"| n_HIPHOPLE_P09
+  x_n_HIPHOPLE_T003["HIPHOPLE-T003 · 도착 미확인"]:::unresolved
+  n_HIPHOPLE_P02 -.->|"HIPHOPLE-T003 · 공통 · 미확인<br/>비로그인/만료 미관측<br/>로그인·원래 작성 복귀"| x_n_HIPHOPLE_T003
+  n_HIPHOPLE_P03 -.->|"HIPHOPLE-T004 · R · 기존 관측·보고<br/>R05 로그인 장터<br/>레슨 탭 선택"| n_HIPHOPLE_P04
+  n_HIPHOPLE_P04 -.->|"HIPHOPLE-T005 · C · 기존 관측·보고<br/>R05 레슨 목록 시작<br/>쓰기"| n_HIPHOPLE_P05
+  classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
+  classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
+  classDef substate stroke:#50817a;

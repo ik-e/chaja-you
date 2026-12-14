@@ -1,0 +1,16 @@
+flowchart TD
+  %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
+  n_KMONG_P06["KMONG-P06 · 내 서비스<br/>https://kmong.com/my-gigs<br/>상태(사례): 로그인 / 기존 TEMP 대상; 목록 승인 전 1·판매중 3"]
+  n_KMONG_P07["KMONG-P07 · 신규 등록<br/>https://kmong.com/my-gigs/new<br/>상태(사례): 로그인(보고) / 신규 등록 폼; 생성 시점 미확인"]
+  n_KMONG_P08["KMONG-P08 · 서비스 편집<br/>https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}#38;subCategoryId={subCategoryId}#38;thirdCategoryId={thirdCategoryId}<br/>상태(사례): 로그인(기존 기록) / 기존 랩 레슨 TEMP"]
+  n_KMONG_P08_1["KMONG-P08.1 · 제목 편집<br/>부모 KMONG-P08 · P08 제목 편집<br/>상태(사례): 로그인 / 기존 TEMP(랩 레슨)"]
+  n_KMONG_P06 -.->|"KMONG-T013 · C · 기존 관측·보고<br/>R05 K5NEW 기존 전문가<br/>서비스 등록하기"| n_KMONG_P07
+  s_n_KMONG_T014["KMONG-P07 · 동일 화면 상태<br/>취미→보컬·랩→보컬 레슨 종속 목록"]:::substate
+  n_KMONG_P07 -.->|"KMONG-T014 · C · 기존 관측·보고<br/>R05 신규 보컬 작성<br/>제목 입력·상위/하위 카테고리 선택"| s_n_KMONG_T014
+  n_KMONG_P07 -.->|"KMONG-T015 · C · 기존 관측·보고<br/>R05 K5NEW 제목·분류 설정 후<br/>다음 클릭"| n_KMONG_P08
+  n_KMONG_P06 -.->|"KMONG-T016 · R/U · 기존 관측·보고<br/>K10/K11 기존 랩 TEMP; R05 기존 보컬 별도<br/>기존 대상 편집 열기"| n_KMONG_P08
+  n_KMONG_P08 -.->|"KMONG-T017 · U · 이전 화면 (인과 별도)<br/>K10 기존 TEMP<br/>제목 편집 팝업 열기"| n_KMONG_P08_1
+  n_KMONG_P08_1 -.->|"KMONG-T018 · U · 기존 관측·보고<br/>K10/K11 기존 TEMP; 리허설 별도<br/>제목 입력 후 변경하기"| n_KMONG_P08
+  classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
+  classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
+  classDef substate stroke:#50817a;

@@ -1,0 +1,31 @@
+flowchart TD
+  %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
+  n_TALING_P01["TALING-P01 · 대표 홈<br/>https://taling.me/<br/>상태(사례): 미확인 / 미확인"]
+  n_TALING_P02["TALING-P02 · 로그인 화면 후보<br/>URL/진입 위치 미확인<br/>상태(사례): 미확인 / 미확인"]
+  n_TALING_P03["TALING-P03 · 탈잉 스튜디오<br/>https://studio.taling.me/talent<br/>상태(사례): 로그인(보고) / 미확인"]
+  n_TALING_P04["TALING-P04 · 튜터 프로필<br/>https://studio.taling.me/profile<br/>상태(사례): 로그인 / 클래스 0건(후속 목록 보고)"]
+  n_TALING_P04_1["TALING-P04.1 · 이력 추가<br/>부모 TALING-P04 · P04 이력 추가 팝업<br/>상태(사례): 로그인(보고) / 오프라인 1:1 클래스 TEMP"]
+  n_TALING_P04_2["TALING-P04.2 · 클래스 장소 추가<br/>부모 TALING-P04 · P04 클래스 장소 추가 팝업<br/>상태(사례): 로그인(보고) / 오프라인 1:1 클래스 TEMP"]
+  n_TALING_P05["TALING-P05 · 내 클래스<br/>https://studio.taling.me/talent<br/>상태(사례): 로그인 / 클래스 0건; 취소 뒤 0건"]
+  n_TALING_P04_ADD01["TALING-P04.ADD01 · 튜터 프로필 사진 선택·확인 영역 [추가 후보]<br/>부모 TALING-P04; 별도 URL 미확인 / 부모 후보 TALING-P04<br/>상태(사례): 로그인 / 클래스 0건(후속 목록 보고)"]
+  n_TALING_P04_ADD02["TALING-P04.ADD02 · 튜터 소개 편집·확인 영역 [추가 후보]<br/>부모 TALING-P04; 별도 URL 미확인 / 부모 후보 TALING-P04<br/>상태(사례): 로그인 / 클래스 0건(후속 목록 보고)"]
+  n_TALING_P01 -.->|"TALING-T001 · 공통 · 기존 관측·보고<br/>R05 로그인 기존 튜터<br/>스튜디오 진입"| n_TALING_P03
+  x_n_TALING_T002["TALING-T002 · 도착 미확인"]:::unresolved
+  n_TALING_P02 -.->|"TALING-T002 · 공통 · 미확인<br/>로그인/만료 사례 미확인<br/>로그인 및 원래 작업 복귀"| x_n_TALING_T002
+  n_TALING_P03 -.->|"TALING-T003 · 공통 · 기존 관측·보고<br/>R05 기존 튜터<br/>프로필·계정 관리 선택"| n_TALING_P04
+  n_TALING_P03 -.->|"TALING-T004 · 공통/R · 기존 관측·보고<br/>R05 스튜디오 내 클래스 동일 URL<br/>클래스 관리 선택"| n_TALING_P05
+  n_TALING_P04 -.->|"TALING-T005 · 공통 · 후보<br/>T10PRE 준비 전후 캡처<br/>프로필 사진 선택"| n_TALING_P04_ADD01
+  n_TALING_P04_ADD01 -.->|"TALING-T006 · 공통 · 기존 관측·보고<br/>T10PRE 준비 전후<br/>사진 선택/확인 후 저장(보고)"| n_TALING_P04
+  n_TALING_P04 -.->|"TALING-T007 · 공통 · 후보<br/>T10PRE 준비 전후<br/>튜터 소개 편집"| n_TALING_P04_ADD02
+  n_TALING_P04_ADD02 -.->|"TALING-T008 · 공통 · 기존 관측·보고<br/>T10PRE 및 T11 별도<br/>소개 입력·확인/저장"| n_TALING_P04
+  x_n_TALING_T009["TALING-T009 · 도착 미확인"]:::unresolved
+  n_TALING_P04 -.->|"TALING-T009 · 공통 · 미확인<br/>전화 인증 이미 완료 표시<br/>전화 인증/소셜 링크 편집"| x_n_TALING_T009
+  n_TALING_P04 -.->|"TALING-T010 · 공통 · 이전 화면 (인과 별도)<br/>T11 기존 튜터<br/>이력 추가 열기"| n_TALING_P04_1
+  n_TALING_P04_1 -.->|"TALING-T011 · 공통 · 기존 관측·보고<br/>T11 증빙 없이 닫음<br/>파일 선택 안내 확인 후 닫기"| n_TALING_P04
+  n_TALING_P04 -.->|"TALING-T012 · 공통 · 기존 관측·보고<br/>T11 기존 튜터<br/>클래스 장소 추가"| n_TALING_P04_2
+  n_TALING_P04_2 -.->|"TALING-T013 · 공통 · 기존 관측·보고<br/>T11 주소 검색 및 장소 추가 보고<br/>주소 검색·상세 입력·저장"| n_TALING_P04
+  classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
+  classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
+  classDef substate stroke:#50817a;
+  class n_TALING_P04_ADD01 candidate;
+  class n_TALING_P04_ADD02 candidate;

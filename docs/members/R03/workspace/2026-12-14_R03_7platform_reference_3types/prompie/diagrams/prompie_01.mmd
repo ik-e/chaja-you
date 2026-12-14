@@ -1,0 +1,16 @@
+flowchart TD
+  %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
+  n_PROMPIE_P01["PROMPIE-P01 · 대표 홈<br/>https://prompie.com/<br/>상태(사례): 미확인 / 미확인"]
+  n_PROMPIE_P01_1["PROMPIE-P01.1 · 사이드 메뉴<br/>부모 PROMPIE-P01 · P01 사이드 메뉴<br/>상태(사례): 로그인(보고) / 기존 보컬·랩 분야"]
+  n_PROMPIE_P02["PROMPIE-P02 · 로그인 화면 후보<br/>URL/진입 위치 미확인<br/>상태(사례): 미확인 / 미확인"]
+  n_PROMPIE_P03["PROMPIE-P03 · 최초 전문가 준비 화면 후보<br/>URL/진입 위치 미확인<br/>상태(사례): 미확인 / 미확인"]
+  n_PROMPIE_P04["PROMPIE-P04 · 전문가 프로필<br/>https://prompie.com/partners/profile/me/<br/>상태(사례): 로그인(보고) / 기존 보컬·랩 분야"]
+  n_PROMPIE_P01 -.->|"PROMPIE-T001 · 공통 · 기존 관측·보고<br/>R05 기존 전문가 로그인<br/>전문가 메뉴 열기"| n_PROMPIE_P01_1
+  n_PROMPIE_P01_1 -.->|"PROMPIE-T002 · 공통/R · 기존 관측·보고<br/>R05 기존 전문가<br/>내 프로필 관리 선택"| n_PROMPIE_P04
+  x_n_PROMPIE_T003["PROMPIE-T003 · 도착 미확인"]:::unresolved
+  n_PROMPIE_P02 -.->|"PROMPIE-T003 · 공통 · 미확인<br/>비로그인/만료 미관측<br/>로그인·작업 복귀"| x_n_PROMPIE_T003
+  x_n_PROMPIE_T004["PROMPIE-T004 · 도착 미확인"]:::unresolved
+  n_PROMPIE_P03 -.->|"PROMPIE-T004 · 공통 · 미확인<br/>최초 전문가 준비 미관측<br/>전문가 등록/인증"| x_n_PROMPIE_T004
+  classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
+  classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
+  classDef substate stroke:#50817a;

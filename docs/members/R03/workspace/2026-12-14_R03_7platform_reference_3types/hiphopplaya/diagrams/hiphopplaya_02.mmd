@@ -1,0 +1,18 @@
+flowchart TD
+  %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
+  n_HIPHOPPLAYA_P05["HIPHOPPLAYA-P05 · 글쓰기<br/>https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise<br/>상태(사례): 로그인(보고) / 신규 작성 폼"]
+  n_HIPHOPPLAYA_P05_1["HIPHOPPLAYA-P05.1 · 글 옵션·임시저장/불러오기<br/>부모 HIPHOPPLAYA-P05 · P05 글 옵션·임시저장 도구<br/>상태(사례): 로그인(보고) / 신규 작성 폼"]
+  n_HIPHOPPLAYA_P05_2["HIPHOPPLAYA-P05.2 · 실명 정보 안내<br/>부모 HIPHOPPLAYA-P05 · P05 실명 안내<br/>상태(사례): 로그인(보고) / 신규 시연 글 작성"]
+  n_HIPHOPPLAYA_P06["HIPHOPPLAYA-P06 · 글 보기<br/>https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise#38;wr_id={id}<br/>상태(사례): 로그인(보고) / 신규 시연 공개 글 및 삭제 대상(보고)"]
+  s_n_HIPHOPPLAYA_T008["HIPHOPPLAYA-P05 · 동일 화면 상태<br/>입력값 변화; 공란 검사 JS 보고"]:::substate
+  n_HIPHOPPLAYA_P05 -.->|"HIPHOPPLAYA-T008 · C · 기존 관측·보고<br/>H10/R05 별도 작성<br/>카테고리·제목·본문·첨부 입력"| s_n_HIPHOPPLAYA_T008
+  n_HIPHOPPLAYA_P05 -.->|"HIPHOPPLAYA-T009 · C · 기존 관측·보고<br/>R05 작성폼/H10 별도<br/>글 옵션·임시저장 도구 확인"| n_HIPHOPPLAYA_P05_1
+  s_n_HIPHOPPLAYA_T010["HIPHOPPLAYA-P05.1 · 동일 화면 상태<br/>선택 상태/조건부 입력 표시"]:::substate
+  n_HIPHOPPLAYA_P05_1 -.->|"HIPHOPPLAYA-T010 · C · 기존 관측·보고<br/>H10 알림방지·검색 노출방지 선택; R05 HTML<br/>옵션 체크·하위 입력"| s_n_HIPHOPPLAYA_T010
+  x_n_HIPHOPPLAYA_T011["HIPHOPPLAYA-T011 · 도착 미확인"]:::unresolved
+  n_HIPHOPPLAYA_P05_1 -.->|"HIPHOPPLAYA-T011 · C · 미확인<br/>임시저장 도구 표시<br/>임시저장·연습장 가져오기"| x_n_HIPHOPPLAYA_T011
+  n_HIPHOPPLAYA_P05 -.->|"HIPHOPPLAYA-T012 · C · 기존 관측·보고<br/>H10 R04 본인 계정<br/>글 등록"| n_HIPHOPPLAYA_P05_2
+  n_HIPHOPPLAYA_P05_2 -.->|"HIPHOPPLAYA-T013 · C · 기존 관측·보고<br/>H10 실명 안내 사례<br/>확인"| n_HIPHOPPLAYA_P06
+  classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
+  classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
+  classDef substate stroke:#50817a;

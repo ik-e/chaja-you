@@ -1,0 +1,30 @@
+flowchart TD
+  %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
+  n_SOOMGO_P06["SOOMGO-P06 · 고수 프로필<br/>https://soomgo.com/profile<br/>상태(사례): 로그인(보고) / 기존 대표 보컬 레슨/제공 서비스"]
+  n_SOOMGO_P06_1["SOOMGO-P06.1 · 내 소개 편집<br/>부모 SOOMGO-P06 · P06 내 소개 편집<br/>상태(사례): 로그인(보고) / 기존 프로필; 마켓 별도 자원"]
+  n_SOOMGO_P06_2["SOOMGO-P06.2 · 서비스 상세 설명<br/>부모 SOOMGO-P06 · P06 서비스 상세 설명<br/>상태(사례): 로그인(보고) / 기존 프로필; 마켓 별도 자원"]
+  n_SOOMGO_P06_3["SOOMGO-P06.3 · 경력<br/>부모 SOOMGO-P06 · P06 경력 편집<br/>상태(사례): 로그인(보고) / 기존 대표 보컬 레슨/제공 서비스"]
+  n_SOOMGO_P06_4["SOOMGO-P06.4 · 활동 지역·범위<br/>부모 SOOMGO-P06 · P06 활동 지역·범위<br/>상태(사례): 로그인(보고) / 기존 고수 프로필"]
+  n_SOOMGO_P06_5["SOOMGO-P06.5 · 포트폴리오<br/>부모 SOOMGO-P06 · P06 포트폴리오 진입; 별도 주소 미확인<br/>상태(사례): 로그인(보고) / 기존 고수 프로필"]
+  n_SOOMGO_P06_6["SOOMGO-P06.6 · 기타 프로필 구역<br/>부모 SOOMGO-P06 · P06 기타 구역<br/>상태(사례): 로그인(보고) / 기존 프로필; 마켓 별도 자원"]
+  n_SOOMGO_P06 -.->|"SOOMGO-T008 · R/U · 이전 화면 (인과 별도)<br/>S10/S11/R05 별도 기존 고수<br/>내 소개 편집 열기"| n_SOOMGO_P06_1
+  s_n_SOOMGO_T009["SOOMGO-P06.1 · 동일 화면 상태<br/>저장 버튼 활성 보고"]:::substate
+  n_SOOMGO_P06_1 -.->|"SOOMGO-T009 · U · 기존 관측·보고<br/>S11 같은 값 재입력<br/>소개·연락시간 등 편집"| s_n_SOOMGO_T009
+  n_SOOMGO_P06_1 -.->|"SOOMGO-T010 · U · 기존 관측·보고<br/>S10 변경·복구; S11 같은 값 재저장 별도<br/>저장"| n_SOOMGO_P06
+  n_SOOMGO_P06 -.->|"SOOMGO-T011 · R/U · 기존 관측·보고<br/>기존 지정 고수<br/>서비스 상세 설명 편집 열기"| n_SOOMGO_P06_2
+  n_SOOMGO_P06_2 -.->|"SOOMGO-T012 · U · 기존 관측·보고<br/>S11 같은 값 저장<br/>상세 설명 입력 후 저장하기"| n_SOOMGO_P06
+  n_SOOMGO_P06 -.->|"SOOMGO-T013 · R/U · 기존 관측·보고<br/>R05 기존 고수<br/>경력 편집 열기"| n_SOOMGO_P06_3
+  x_n_SOOMGO_T014["SOOMGO-T014 · 도착 미확인"]:::unresolved
+  n_SOOMGO_P06_3 -.->|"SOOMGO-T014 · U · 미확인<br/>경력 영역만<br/>경력 입력·추가·저장"| x_n_SOOMGO_T014
+  n_SOOMGO_P06 -.->|"SOOMGO-T015 · R/U · 기존 관측·보고<br/>R05 활동지역 팝업 사례<br/>활동 지역 편집 진입"| n_SOOMGO_P06_4
+  x_n_SOOMGO_T016["SOOMGO-T016 · 도착 미확인"]:::unresolved
+  n_SOOMGO_P06_4 -.->|"SOOMGO-T016 · U · 미확인<br/>지역·범위 변경 미검증<br/>지역/범위 입력·저장"| x_n_SOOMGO_T016
+  n_SOOMGO_P06 -.->|"SOOMGO-T017 · R/U · 이전 화면 (인과 별도)<br/>S24 프로필 15%, 별도 사례<br/>포트폴리오 관리 열기"| n_SOOMGO_P06_5
+  x_n_SOOMGO_T018["SOOMGO-T018 · 도착 미확인"]:::unresolved
+  n_SOOMGO_P06_5 -.->|"SOOMGO-T018 · U · 미확인<br/>포트폴리오 폼 미완<br/>포트폴리오 입력·저장"| x_n_SOOMGO_T018
+  n_SOOMGO_P06 -.->|"SOOMGO-T019 · R/U · 기존 관측·보고<br/>기존 고수<br/>대표 서비스·기타 편집 구역 열기"| n_SOOMGO_P06_6
+  x_n_SOOMGO_T020["SOOMGO-T020 · 도착 미확인"]:::unresolved
+  n_SOOMGO_P06_6 -.->|"SOOMGO-T020 · U · 미확인<br/>기타 프로필 구역<br/>대표 서비스 변경/다른 구역 저장"| x_n_SOOMGO_T020
+  classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
+  classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
+  classDef substate stroke:#50817a;

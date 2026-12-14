@@ -1,0 +1,20 @@
+flowchart TD
+  %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
+  n_HIPHOPPLAYA_P01["HIPHOPPLAYA-P01 · 대표 홈<br/>https://hiphopplaya.com/<br/>상태(사례): 로그인(H10) / 신규 시연 글 작성"]
+  n_HIPHOPPLAYA_P01_1["HIPHOPPLAYA-P01.1 · 계정 메뉴<br/>부모 HIPHOPPLAYA-P01 · P01 계정 메뉴<br/>상태(사례): 로그인(보고) / 신규 시연 글 작성"]
+  n_HIPHOPPLAYA_P02["HIPHOPPLAYA-P02 · 로그인 화면 후보<br/>URL/진입 위치 미확인<br/>상태(사례): 미확인 / 미확인"]
+  n_HIPHOPPLAYA_P03["HIPHOPPLAYA-P03 · 내가 쓴 글<br/>부모 HIPHOPPLAYA-P01.1 · P01.1 내가 쓴 글 메뉴만; 진입 미확인<br/>상태(사례): 로그인(보고) / 신규 시연 공개 글 및 삭제 대상(보고)"]
+  n_HIPHOPPLAYA_P04["HIPHOPPLAYA-P04 · 홍보 게시판<br/>https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise<br/>상태(사례): 로그인(보고) / 신규 작성 폼"]
+  n_HIPHOPPLAYA_P04_1["HIPHOPPLAYA-P04.1 · 로그인 안내<br/>부모 HIPHOPPLAYA-P04 · P04 비로그인 글쓰기 안내; 실제 주소/형태 미확인<br/>상태(사례): 비로그인(보고) / 미확인"]
+  n_HIPHOPPLAYA_P05["HIPHOPPLAYA-P05 · 글쓰기<br/>https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise<br/>상태(사례): 로그인(보고) / 신규 작성 폼"]
+  n_HIPHOPPLAYA_P01 -.->|"HIPHOPPLAYA-T001 · 공통 · 이전 화면 (인과 별도)<br/>H10 기존 로그인 회원<br/>계정 메뉴 열기"| n_HIPHOPPLAYA_P01_1
+  n_HIPHOPPLAYA_P01 -.->|"HIPHOPPLAYA-T002 · 공통/R · 후보<br/>대표 홈/홍보 목록 별도<br/>홍보 게시판 메뉴 진입"| n_HIPHOPPLAYA_P04
+  n_HIPHOPPLAYA_P01_1 -.->|"HIPHOPPLAYA-T003 · 공통/R · 후보<br/>내가 쓴 글 메뉴 표시<br/>내가 쓴 글 선택"| n_HIPHOPPLAYA_P03
+  x_n_HIPHOPPLAYA_T004["HIPHOPPLAYA-T004 · 도착 미확인"]:::unresolved
+  n_HIPHOPPLAYA_P02 -.->|"HIPHOPPLAYA-T004 · 공통 · 미확인<br/>비로그인 글쓰기 차단 보고<br/>로그인·원래 작성 복귀"| x_n_HIPHOPPLAYA_T004
+  n_HIPHOPPLAYA_P04 -.->|"HIPHOPPLAYA-T005 · 공통/C · 기존 관측·보고<br/>R05 12/11 비로그인<br/>글쓰기"| n_HIPHOPPLAYA_P04_1
+  n_HIPHOPPLAYA_P04_1 -.->|"HIPHOPPLAYA-T006 · 공통 · 기존 관측·보고<br/>R05 비로그인<br/>로그인 안내 경로 진행"| n_HIPHOPPLAYA_P02
+  n_HIPHOPPLAYA_P04 -.->|"HIPHOPPLAYA-T007 · C · 기존 관측·보고<br/>R05 로그인 기존 회원<br/>글쓰기"| n_HIPHOPPLAYA_P05
+  classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
+  classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
+  classDef substate stroke:#50817a;

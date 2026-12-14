@@ -1,0 +1,22 @@
+flowchart TD
+  %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
+  n_SOOMGO_P01["SOOMGO-P01 · 대표 홈<br/>https://soomgo.com/<br/>상태(사례): 로그인(보고) / 기존 고수 프로필"]
+  n_SOOMGO_P01_1["SOOMGO-P01.1 · 고수 계정 메뉴<br/>부모 SOOMGO-P01 · P01 고수 계정 메뉴<br/>상태(사례): 로그인(보고) / 기존 고수 프로필"]
+  n_SOOMGO_P02["SOOMGO-P02 · 로그인 화면 후보<br/>URL/진입 위치 미확인<br/>상태(사례): 미확인 / 미확인"]
+  n_SOOMGO_P03["SOOMGO-P03 · 고객 모드 홈<br/>부모 SOOMGO-P01.1 · P01.1 고객 전환(11/24)<br/>상태(사례): 로그인 / 고객 받은 견적 표시; 레슨 등록물 미확인"]
+  n_SOOMGO_P03_1["SOOMGO-P03.1 · 고객 계정 메뉴<br/>부모 SOOMGO-P03 · P03 고객 계정 메뉴<br/>상태(사례): 로그인 / 고객 받은 견적 표시; 레슨 등록물 미확인"]
+  n_SOOMGO_P04["SOOMGO-P04 · 최초 고수 준비 화면 후보<br/>URL/진입 위치 미확인<br/>상태(사례): 미확인 / 미확인"]
+  n_SOOMGO_P05["SOOMGO-P05 · 고수 요청·견적 홈<br/>부모 SOOMGO-P03.1 · P03.1 고수 전환(11/24)<br/>상태(사례): 로그인(보고) / 기존 고수 프로필"]
+  n_SOOMGO_P06["SOOMGO-P06 · 고수 프로필<br/>https://soomgo.com/profile<br/>상태(사례): 로그인(보고) / 기존 대표 보컬 레슨/제공 서비스"]
+  n_SOOMGO_P01 -.->|"SOOMGO-T001 · 공통 · 기존 관측·보고<br/>기존 고수 로그인<br/>계정 메뉴 열기"| n_SOOMGO_P01_1
+  n_SOOMGO_P01_1 -.->|"SOOMGO-T002 · 공통 · 기존 관측·보고<br/>S24 기존 고수 사례<br/>고객 전환"| n_SOOMGO_P03
+  n_SOOMGO_P03 -.->|"SOOMGO-T003 · 공통 · 이전 화면 (인과 별도)<br/>S24 기존 전환 가능 계정<br/>고객 계정 메뉴 열기"| n_SOOMGO_P03_1
+  n_SOOMGO_P03_1 -.->|"SOOMGO-T004 · 공통 · 기존 관측·보고<br/>R05/S24 기존 고수 권한<br/>고수 전환"| n_SOOMGO_P05
+  x_n_SOOMGO_T005["SOOMGO-T005 · 도착 미확인"]:::unresolved
+  n_SOOMGO_P02 -.->|"SOOMGO-T005 · 공통 · 미확인<br/>비로그인/만료 미관측<br/>로그인 및 원래 경로 복귀"| x_n_SOOMGO_T005
+  x_n_SOOMGO_T006["SOOMGO-T006 · 도착 미확인"]:::unresolved
+  n_SOOMGO_P04 -.->|"SOOMGO-T006 · 공통 · 미확인<br/>신규 계정 미관측<br/>최초 고수 준비/인증"| x_n_SOOMGO_T006
+  n_SOOMGO_P05 -.->|"SOOMGO-T007 · 공통/R · 기존 관측·보고<br/>기존 고수 모드<br/>프로필 열기"| n_SOOMGO_P06
+  classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
+  classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
+  classDef substate stroke:#50817a;

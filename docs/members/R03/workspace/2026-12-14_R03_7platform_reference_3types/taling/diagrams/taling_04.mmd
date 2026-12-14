@@ -1,0 +1,24 @@
+flowchart TD
+  %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
+  n_TALING_P05["TALING-P05 · 내 클래스<br/>https://studio.taling.me/talent<br/>상태(사례): 로그인 / 클래스 0건; 취소 뒤 0건"]
+  n_TALING_P06["TALING-P06 · 클래스 편집<br/>https://studio.taling.me/talent/{talentId}<br/>상태(사례): 로그인(보고) / 오프라인 1:1 클래스 TEMP"]
+  n_TALING_P06_4["TALING-P06.4 · 인원·수강료<br/>https://studio.taling.me/talent/{talentId}?tab=p2pPricing<br/>상태(사례): 로그인(보고) / 기존 오프라인 1:1 보컬 클래스 TEMP"]
+  n_TALING_P06_8["TALING-P06.8 · 저장 안내<br/>부모 TALING-P06 · P06 저장 안내<br/>상태(사례): 로그인(보고) / 오프라인 1:1 클래스 TEMP"]
+  n_TALING_P06_9["TALING-P06.9 · 심사 제출 화면 후보<br/>부모 TALING-P06 · P06 제출 버튼만; 실제 제출 화면 미확인<br/>상태(사례): 미확인 / 미확인"]
+  n_TALING_P06_10["TALING-P06.10 · 클래스 삭제 확인<br/>부모 TALING-P06 · P06 삭제 확인 팝업<br/>상태(사례): 로그인(보고) / 본인 오프라인 TEMP 클래스"]
+  n_TALING_P07["TALING-P07 · 수강생 미리보기<br/>부모 TALING-P06 · P06 미리보기 버튼과 수강생 화면<br/>상태(사례): 로그인(보고) / 오프라인 1:1 클래스 TEMP"]
+  n_TALING_P08["TALING-P08 · 공개 클래스 후보<br/>URL/진입 위치 미확인<br/>상태(사례): 미확인 / 미확인"]
+  n_TALING_P06 -.->|"TALING-T036 · C/U · 이전 화면 (인과 별도)<br/>T11 오후 기존/생성된 임시저장<br/>변경사항 저장"| n_TALING_P06_8
+  n_TALING_P06_8 -.->|"TALING-T037 · R/U · 이전 화면 (인과 별도)<br/>T11 45,000원 사례; R05 50,000원 별도<br/>저장 후 가격 탭 조회"| n_TALING_P06_4
+  n_TALING_P06_8 -.->|"TALING-T038 · R · 기존 관측·보고<br/>T11 저장 후<br/>목록 돌아가기"| n_TALING_P05
+  n_TALING_P06 -.->|"TALING-T039 · C/R/U · 기존 관측·보고<br/>T11 임시저장<br/>미리보기 선택"| n_TALING_P07
+  n_TALING_P06 -.->|"TALING-T040 · C/U · 후보<br/>저장 뒤 심사 버튼 활성<br/>심사 제출하기"| n_TALING_P06_9
+  n_TALING_P06_9 -.->|"TALING-T041 · C/R/U · 후보<br/>심사 미실행<br/>심사 결과 및 공개 클래스 조회"| n_TALING_P08
+  x_n_TALING_T042["TALING-T042 · 도착 미확인"]:::unresolved
+  n_TALING_P08 -.->|"TALING-T042 · R · 미확인<br/>공개 클래스 시연 미관측<br/>공개 대상 조회"| x_n_TALING_T042
+  n_TALING_P06 -.->|"TALING-T043 · D · 이전 화면 (인과 별도)<br/>T10 본인 TEMP<br/>클래스 삭제"| n_TALING_P06_10
+  n_TALING_P06_10 -.->|"TALING-T044 · D · 기존 관측·보고<br/>T10 본인 TEMP; T11AM 다음날 별도<br/>예, 삭제할게요"| n_TALING_P05
+  n_TALING_P06_10 -.->|"TALING-T045 · D · 후보<br/>취소 버튼 표시<br/>취소"| n_TALING_P06
+  classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
+  classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
+  classDef substate stroke:#50817a;
