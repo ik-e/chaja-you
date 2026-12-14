@@ -19,6 +19,8 @@ from datetime import datetime
 from html import escape
 from pathlib import Path
 
+from playwright.async_api import expect
+
 from live_kmong import LEVELS, SkyvernLiveAdapter
 
 EDITOR = "div.tiptap.ProseMirror[contenteditable='true']"
@@ -156,6 +158,9 @@ class PlaywrightKmongAdapter(SkyvernLiveAdapter):
         - ``optional``: when nothing matches, leave the field empty and note it instead of asking the owner."""
         try:
             control = combobox.locator("xpath=ancestor::div[contains(@class,'-control')][1]")
+            if same_text(await control.inner_text(timeout=5000), value):
+                self._ok(label)
+                return
             if await combobox.is_disabled():
                 raise RuntimeError("선택 칸이 잠겨 있음")
             await self._click(control)
@@ -175,6 +180,12 @@ class PlaywrightKmongAdapter(SkyvernLiveAdapter):
                     return self._say(f"  선택 안 함(선택 항목): {label} → '{value}' (선택지: {', '.join(options[:20])})")
                 return self._miss(label, value, "선택지에 없음: " + ", ".join(options[:20]))
             await self._click(listbox.locator("[role='option']").filter(has_text=re.compile(f"^{re.escape(value)}$")).first)
+            # React can update the displayed value after the option click returns.
+            expected_text = re.compile(r"^\s*" + r"\s*".join(map(re.escape, re.sub(r"\s+", "", value))) + r"\s*$")
+            try:
+                await expect(control).to_have_text(expected_text, use_inner_text=True, timeout=1500)
+            except AssertionError:
+                pass  # Read the actual value below for the manual-input report.
             shown = await control.inner_text()
         except Exception as exc:
             await self.page.keyboard.press("Escape")

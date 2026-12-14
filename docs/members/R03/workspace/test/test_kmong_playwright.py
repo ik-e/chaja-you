@@ -174,6 +174,31 @@ def test_dropdown_verification_is_exact_not_a_substring(tmp_path):
     assert ("STANDARD 수정 횟수", "0회") in missed, missed
 
 
+def test_dropdown_preserves_existing_values_and_waits_for_delayed_selection(tmp_path):
+    data, image = fixture(tmp_path)
+    data["packages"]["DELUXE"]["minutes_per_session"] = 120
+    existing = PAGE.replace(
+        "<span class=\"shown\"></span>",
+        """<span class="shown">${({
+          'react-select-gig-metadata-0-input': '개인 수업',
+          'react-select-2-input': '4일', 'react-select-5-input': '0회',
+          'react-select-8-input': '90분', 'react-select-11-input': '4회'
+        })[id] || ''}</span>""",
+    )
+    existing = existing.replace(
+        "control.querySelector('.shown').textContent = o;",
+        """const shown = control.querySelector('.shown');
+        const next = shown.textContent === o ? '' : o;
+        if (id === 'react-select-9-input') setTimeout(() => { shown.textContent = next; }, 300);
+        else shown.textContent = next;""",
+    )
+    _, missed, state = fill(data, image, page_html=existing)
+    assert missed == []
+    assert [state["shown"][i] for i in (0, 1, 4, 7, 8, 10)] == [
+        "개인 수업", "4일", "0회", "90분", "120분", "4회",
+    ]
+
+
 def test_attached_image_name_is_checked_against_the_validated_file(tmp_path):
     from kmong_playwright import attached_image_names
     page_html = """<!doctype html><meta charset=utf-8>
