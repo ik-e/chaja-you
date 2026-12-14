@@ -1,0 +1,3595 @@
+{
+  "schema_version": 1,
+  "kind": "research",
+  "id": "R05-KMONG-PLATFORM-REFERENCE-20261214",
+  "owner": "R05",
+  "checked_on": "2026-12-14",
+  "status": "기존 팀 자료 대조 · 팀 교차 검증 전",
+  "title": "크몽 레슨 서비스 CRUD 레퍼런스",
+  "purpose": "기존 페이지 ID에 관측한 조건, CRUD 전이, 필드 규격, 결과 확인 기준 및 부족한 근거를 연결한다.",
+  "scope": [
+    "R05 12/10 신규 보컬 레슨 입력 경로, R05 12/11 기존 보컬 TEMP 읽기 전용 기록, R04 12/10~11 기존 랩 레슨 TEMP 쓰기·재조회 기록, R04 12/09 기존 초안 심사 접수·취소 보고를 각각 대조했다.",
+    "R03의 3-2 재판독은 기존 보컬 편집 URL에서 지역·패키지 전환을 확인했다. 이 영상만으로 새 초안이 생성되거나 저장됐다고 판정할 수 없다.",
+    "관측은 화면·행동·결과가 기록된 경우다. 실행 보고는 기존 보고서가 전후를 기술한 경우다. 폼 정의와 JS의 제한은 화면에서 내려받은 규칙이며, 실제 서버 거부·정상 복구는 별도 근거가 필요하다.",
+    "상태와 외부 요청은 당시 관측 기록이다. URL의 서비스 ID는 자리표시자로 쓴다. 보컬과 랩의 일치한 제약도 모든 카테고리로 확장할 근거는 미확인이다."
+  ],
+  "references": [
+    {
+      "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.md"
+    },
+    {
+      "path": "docs/artifacts/research/R05-PAGE-TRANSITION-CHECKLIST-20261214.json"
+    },
+    {
+      "path": "docs/artifacts/research/R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md"
+    },
+    {
+      "path": "docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.md"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json",
+      "label": "R01 크몽 통합 검토"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/dd68d704/docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json",
+      "label": "R03 통합 대조"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L24",
+      "label": "R03 지역·패키지 영상 재판독"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44",
+      "label": "R04 12/11 재입력 · 통신과 재조회 보고"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L188",
+      "label": "R04 기존 랩 레슨 입력·JS 자체검증"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%81%AC%EB%AA%BD_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L140",
+      "label": "R04 12/10 상세 보고 · 미리보기 관측"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_크몽_MVP5단계_실제진행_녹화_v0.1.mp4",
+      "label": "R04 12/10 영상 K10 · 제목 00:11 / 저장 안내 00:45 / 목록 00:57"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/recordings/2026-12-11_R04_크몽_임시저장본_재입력_녹화_v0.1.mp4",
+      "label": "R04 12/11 K11 · 재입력·저장 00:07–03:18"
+    }
+  ],
+  "counts": {
+    "page_ids": 26,
+    "field_rows": 63,
+    "editor_modules": 20
+  },
+  "workflows": [
+    {
+      "operation": "C 등록",
+      "page_ids": [
+        "KMONG-P06",
+        "KMONG-P07",
+        "KMONG-P08",
+        "KMONG-P08.6",
+        "KMONG-P08.7",
+        "KMONG-P08.8",
+        "KMONG-P09"
+      ],
+      "observed": "R05 신규 보컬 레슨 작성 폼까지. R04 기존 랩 레슨 12/10·11의 TEMP 저장과 12/09의 심사 접수 보고는 별개 사례다.",
+      "verification": "신규 동일 대상을 식별하고 임시저장(TEMP), 심사 접수(WAITING), 심사 승인 후 판매 상태와 공개 상세를 요청 목적별로 구분해 확인한다.",
+      "unverified": "신규 생성·저장·심사 접수·공개의 연속 경로. R04 12/09 접수 사례는 취소했다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L60"
+        },
+        {
+          "key": "re",
+          "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+        },
+        {
+          "key": "q9",
+          "label": "R04 12/09 제출·취소 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L173"
+        },
+        {
+          "key": "r1",
+          "label": "R01 크몽 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+        }
+      ],
+      "route": "신규 폼 `KMONG-P06 → KMONG-P07 → KMONG-P08` / 초안 저장 `KMONG-P08 → KMONG-P08.6 → KMONG-P06` / 심사 접수 `KMONG-P08 → KMONG-P08.7 → KMONG-P08.8` / 공개 확인 후보 `KMONG-P09`"
+    },
+    {
+      "operation": "R 조회",
+      "page_ids": [
+        "KMONG-P06",
+        "KMONG-P06.1",
+        "KMONG-P08",
+        "KMONG-P09"
+      ],
+      "observed": "로그인된 전문가 목록과 기존 TEMP 대상 편집 조회. R05는 상태별 건수 및 기존 보컬 초안의 폼·상태를 확인했다.",
+      "verification": "대상 식별값·목록 상태·저장 시각과 동일 초안의 폼 값을 비교한다. 공개 조회는 동일 대상의 공개 URL을 별도로 확인한다.",
+      "unverified": "필터별 재조회·다른 계정 권한·공개 상세 조회.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L55"
+        },
+        {
+          "key": "nw1",
+          "label": "R05 NW-KM-01 내 서비스",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L45"
+        },
+        {
+          "key": "nw2",
+          "label": "R05 NW-KM-02 기존 보컬 TEMP 폼 조회",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L57"
+        },
+        {
+          "key": "k10",
+          "label": "R04 12/10 영상 K10 · 제목 00:11 / 저장 안내 00:45 / 목록 00:57",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_크몽_MVP5단계_실제진행_녹화_v0.1.mp4"
+        }
+      ],
+      "route": "판매자 조회 `KMONG-P06 → KMONG-P06.1 또는 KMONG-P08` / 공개 조회 후보 `KMONG-P09`"
+    },
+    {
+      "operation": "U 수정",
+      "page_ids": [
+        "KMONG-P06",
+        "KMONG-P08",
+        "KMONG-P08.1",
+        "KMONG-P08.6",
+        "KMONG-P06.2"
+      ],
+      "observed": "R04 기존 TEMP에서 제목 변경과 저장 후 재조회가 기록됐다. R04 12/09 제출 취소(TEMP 복귀)는 별도 상태 변경 사례다.",
+      "verification": "저장 응답 또는 안내 뒤 같은 초안을 열어 의도한 필드가 일치하는지 확인한다. 제목 변경하기도 해당 사례에서 쓰기 요청을 만들었다.",
+      "unverified": "판매중 수정·재심사, 심사 대기 상태 편집 제약과 실패 복구.",
+      "evidence": [
+        {
+          "key": "re",
+          "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+        },
+        {
+          "key": "k10",
+          "label": "R04 12/10 영상 K10 · 제목 00:11 / 저장 안내 00:45 / 목록 00:57",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_크몽_MVP5단계_실제진행_녹화_v0.1.mp4"
+        },
+        {
+          "key": "k11save",
+          "label": "R04 12/11 K11 · 저장 안내 02:39–02:42 / 목록·재조회 02:52–03:18",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/recordings/2026-12-11_R04_크몽_임시저장본_재입력_녹화_v0.1.mp4"
+        },
+        {
+          "key": "q9",
+          "label": "R04 12/09 제출·취소 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L173"
+        },
+        {
+          "key": "r3",
+          "label": "R03 통합 대조",
+          "url": "https://github.com/ik-e/chaja-you/blob/dd68d704/docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json"
+        }
+      ],
+      "route": "편집 `KMONG-P06 → KMONG-P08` / 제목 즉시 저장 `KMONG-P08.1 → KMONG-P08` / 임시 저장·재조회 `KMONG-P08.6 → KMONG-P06 또는 KMONG-P08` / 별도 제출 취소 `KMONG-P06.2 → KMONG-P06`"
+    },
+    {
+      "operation": "D 삭제",
+      "page_ids": [
+        "KMONG-P06",
+        "KMONG-P06.3",
+        "KMONG-P06.4",
+        "KMONG-P09"
+      ],
+      "observed": "팀 자료에 실제 서비스 삭제 실행·결과가 없다. 기존 보고에서 삭제 또는 판매 중지의 정적 단서만 있다.",
+      "verification": "삭제 가능한 같은 대상을 찾고 완료 이후 목록·상세 재조회에서 부재를 확인하는 기준을 둔다.",
+      "unverified": "삭제 가능 상태, 메뉴·확인 창·실행 응답·대상 부재. 판매 중지와 제출 취소의 결과를 삭제 성공으로 기록하지 않는다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L59"
+        },
+        {
+          "key": "q9",
+          "label": "R04 12/09 제출·취소 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L173"
+        },
+        {
+          "key": "r3",
+          "label": "R03 통합 대조",
+          "url": "https://github.com/ik-e/chaja-you/blob/dd68d704/docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json"
+        },
+        {
+          "key": "r1",
+          "label": "R01 크몽 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+        }
+      ],
+      "route": "후보 `KMONG-P06 → KMONG-P06.3 → KMONG-P06.4` / 동일 대상 재조회 후보 `KMONG-P06 또는 KMONG-P09`"
+    }
+  ],
+  "pages": [
+    {
+      "page_id": "KMONG-P01",
+      "page": "대표 홈",
+      "type": "페이지",
+      "operations": "P",
+      "connected_page_ids": [
+        "KMONG-P02",
+        "KMONG-P01.1"
+      ],
+      "status": "관측",
+      "url_and_access": "https://kmong.com/ · 비로그인 및 기존 계정 로그인",
+      "action": "로그인 버튼 또는 로그인 후 계정 메뉴를 연다.",
+      "observed_transition": "비로그인 홈 → KMONG-P02. 로그인된 홈 → KMONG-P01.1 계정 메뉴.",
+      "result_verification": "계정 메뉴 표시와 로그인 전후 헤더를 확인한다.",
+      "missing_information": "만료 세션, 신규 계정 및 다른 인증 경로",
+      "reason": "영상이 기존 계정으로 홈에 복귀한 한 사례다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L48"
+        }
+      ],
+      "fields": []
+    },
+    {
+      "page_id": "KMONG-P01.1",
+      "page": "계정 메뉴",
+      "type": "메뉴",
+      "operations": "P",
+      "connected_page_ids": [
+        "KMONG-P03.1",
+        "KMONG-P03"
+      ],
+      "status": "관측",
+      "url_and_access": "KMONG-P01의 계정 메뉴 · 기존 전문가 로그인",
+      "action": "내 정보 관리 또는 마이크몽의 관리 메뉴로 진입한다.",
+      "observed_transition": "전문가 정보 KMONG-P03.1 또는 관리 화면 KMONG-P03.",
+      "result_verification": "메뉴 선택 후 도착 화면의 제목·주소를 대조한다.",
+      "missing_information": "일반 계정에 노출되는 메뉴와 전문가 전환 조건",
+      "reason": "기존 전문가 메뉴만 촬영됐다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L49"
+        }
+      ],
+      "fields": []
+    },
+    {
+      "page_id": "KMONG-P02",
+      "page": "로그인 화면 후보",
+      "type": "페이지 후보",
+      "operations": "P",
+      "connected_page_ids": [
+        "KMONG-P01"
+      ],
+      "status": "부분 관측",
+      "url_and_access": "로그인·연동 화면의 고정 URL 미확인 · 비로그인 크몽 홈",
+      "action": "Google 계정 선택과 연동 안내를 거친다.",
+      "observed_transition": "로그인된 KMONG-P01 홈으로 복귀한 사례를 관측했다.",
+      "result_verification": "크몽 홈의 로그인 상태와 계정 메뉴 접근을 확인한다.",
+      "missing_information": "로그인 폼 전체, 다른 로그인 수단·실패·원래 CRUD 페이지 복귀",
+      "reason": "Google 로그인 사례의 화면 일부만 있으며 콜백 및 원래 페이지 복귀는 기록되지 않았다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L50"
+        }
+      ],
+      "fields": [
+        {
+          "page_id": "KMONG-P02",
+          "label": "Google 계정 선택",
+          "type": "계정 선택 화면",
+          "required": "해당 로그인 방식에서 관측",
+          "constraint": "기존 계정 선택·연동 안내. 사용자 ID·콜백 규격 미확인",
+          "wire": "미확인",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 해당 페이지·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L50"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_id": "KMONG-P03",
+      "page": "전문가 관리 화면 후보",
+      "type": "페이지 후보",
+      "operations": "P",
+      "connected_page_ids": [
+        "KMONG-P06"
+      ],
+      "status": "부분 관측",
+      "url_and_access": "마이크몽 관리 메뉴 · 독립 관리 URL 미확인 · 기존 전문가",
+      "action": "서비스 등록·편집 메뉴를 선택한다.",
+      "observed_transition": "KMONG-P06 내 서비스로 이동했다.",
+      "result_verification": "내 서비스 제목과 /my-gigs 주소를 확인한다.",
+      "missing_information": "독립 관리 페이지와 전문가 미전환 계정의 경로",
+      "reason": "영상은 마이크몽 메뉴에서 이동한 사례이며 미준비 계정 비교가 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L51"
+        }
+      ],
+      "fields": []
+    },
+    {
+      "page_id": "KMONG-P03.1",
+      "page": "전문가 정보(계정 설정)",
+      "type": "페이지",
+      "operations": "P",
+      "connected_page_ids": [
+        "KMONG-P04"
+      ],
+      "status": "관측",
+      "url_and_access": "https://kmong.com/my_profile/seller/settings · 로그인한 기존 전문가",
+      "action": "전문가 정보 화면에서 인증 정보로 이동한다.",
+      "observed_transition": "KMONG-P04 인증 정보로 전환. 화면에 프로필 완성도 30%가 표시됐다.",
+      "result_verification": "도착 주소와 인증 정보 안내를 확인한다.",
+      "missing_information": "완성도 계산 기준과 편집·등록에 필요한 최저 수준",
+      "reason": "표시값은 관측했으나 완성도를 바꾸며 CRUD 접근을 비교한 자료가 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L52"
+        }
+      ],
+      "fields": []
+    },
+    {
+      "page_id": "KMONG-P04",
+      "page": "전문가 인증",
+      "type": "페이지",
+      "operations": "P",
+      "connected_page_ids": [
+        "KMONG-P07"
+      ],
+      "status": "부분 관측",
+      "url_and_access": "https://kmong.com/my_profile/seller/certifications · 기존 전문가",
+      "action": "개인·사업자 관련 인증 정보와 안내를 연다.",
+      "observed_transition": "인증 정보 페이지가 표시된다. 인증 완료 뒤 KMONG-P07 진입 영향은 미확인.",
+      "result_verification": "인증 성공은 해당 항목의 완료 표시와 등록 진입을 같은 계정에서 확인하는 방식이 후보이다.",
+      "missing_information": "전체 인증 입력·제약·완료 결과와 등록 차단 조건",
+      "reason": "인증 화면까지만 관측했으며 신규·미인증 계정의 전후 자료가 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L53"
+        },
+        {
+          "key": "r1",
+          "label": "R01 크몽 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+        }
+      ],
+      "fields": [
+        {
+          "page_id": "KMONG-P04",
+          "label": "개인·사업자 인증 안내",
+          "type": "유형별 안내·버튼",
+          "required": "완료/필수 여부 미확인",
+          "constraint": "인증 페이지와 안내만 관측. 인증 제출 폼·값 미확인",
+          "wire": "미확인",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 해당 페이지·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L53"
+            },
+            {
+              "key": "r1",
+              "label": "R01 크몽 통합 검토",
+              "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_id": "KMONG-P05",
+      "page": "프로필 관리",
+      "type": "페이지",
+      "operations": "P",
+      "connected_page_ids": [],
+      "status": "부분 관측",
+      "url_and_access": "프로필 관리 · 고정 URL 미확인 · 기존 로그인 계정",
+      "action": "활동 지역·총 경력·학력·소개·상세 경력 편집 구역을 연다.",
+      "observed_transition": "각 입력·편집 영역이 표시된다.",
+      "result_verification": "저장 성공은 같은 프로필을 열어 수정값·공개 반영을 대조하는 방식이 후보이다.",
+      "missing_information": "필수 항목, 전체 선택지·길이·중첩 필드와 저장 결과",
+      "reason": "분할 영상은 폼 진입·항목 확인까지다. 저장 이후와 원시 폼 정의 자료가 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L54"
+        },
+        {
+          "key": "r1",
+          "label": "R01 크몽 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+        }
+      ],
+      "fields": [
+        {
+          "page_id": "KMONG-P05",
+          "label": "활동 지역",
+          "type": "선택",
+          "required": "미확인",
+          "constraint": "전체 옵션 미확인",
+          "wire": "미확인",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 해당 페이지·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L54"
+            },
+            {
+              "key": "r1",
+              "label": "R01 크몽 통합 검토",
+              "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P05",
+          "label": "총 경력",
+          "type": "선택",
+          "required": "미확인",
+          "constraint": "기간 조건 미확인",
+          "wire": "미확인",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 해당 페이지·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L54"
+            },
+            {
+              "key": "r1",
+              "label": "R01 크몽 통합 검토",
+              "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P05",
+          "label": "학력",
+          "type": "목록",
+          "required": "미확인",
+          "constraint": "하위 폼 미확인",
+          "wire": "미확인",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 해당 페이지·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L54"
+            },
+            {
+              "key": "r1",
+              "label": "R01 크몽 통합 검토",
+              "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P05",
+          "label": "소개",
+          "type": "문자열",
+          "required": "미확인",
+          "constraint": "길이 미확인",
+          "wire": "미확인",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 해당 페이지·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L54"
+            },
+            {
+              "key": "r1",
+              "label": "R01 크몽 통합 검토",
+              "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P05",
+          "label": "상세 경력",
+          "type": "목록",
+          "required": "미확인",
+          "constraint": "하위 폼 미확인",
+          "wire": "미확인",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 해당 페이지·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L54"
+            },
+            {
+              "key": "r1",
+              "label": "R01 크몽 통합 검토",
+              "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_id": "KMONG-P06",
+      "page": "내 서비스",
+      "type": "페이지",
+      "operations": "C/R/U/D",
+      "connected_page_ids": [
+        "KMONG-P07",
+        "KMONG-P08",
+        "KMONG-P06.1",
+        "KMONG-P06.3",
+        "KMONG-P06.2"
+      ],
+      "status": "관측",
+      "url_and_access": "https://kmong.com/my-gigs · 기존 전문가 로그인",
+      "action": "서비스 등록하기, 기존 서비스 편집, 상태별 목록을 연다.",
+      "observed_transition": "C → KMONG-P07. R/U 기존 TEMP 선택 → KMONG-P08. 상태별 표시 → KMONG-P06.1. 삭제 후보 → KMONG-P06.3.",
+      "result_verification": "목록 행의 동일 대상·상태·임시저장 시각을 확인한다. 상태별 집계는 보조 자료로 사용한다.",
+      "missing_information": "목록 항목을 주는 별도 요청, 더보기 삭제 지원, 판매중·WAITING 권한 차이",
+      "reason": "기존 TEMP 목록은 확보했으나 기타 상태의 선택·관리 분기와 목록 응답 본문이 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L55"
+        },
+        {
+          "key": "nw1",
+          "label": "R05 NW-KM-01 내 서비스",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L45"
+        },
+        {
+          "key": "k10",
+          "label": "R04 12/10 영상 K10 · 제목 00:11 / 저장 안내 00:45 / 목록 00:57",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_크몽_MVP5단계_실제진행_녹화_v0.1.mp4"
+        },
+        {
+          "key": "k11",
+          "label": "R04 12/11 K11 · 재입력·저장 00:07–03:18",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/recordings/2026-12-11_R04_크몽_임시저장본_재입력_녹화_v0.1.mp4"
+        }
+      ],
+      "fields": []
+    },
+    {
+      "page_id": "KMONG-P06.1",
+      "page": "상태별 목록",
+      "type": "탭",
+      "operations": "R",
+      "connected_page_ids": [
+        "KMONG-P08"
+      ],
+      "status": "부분 관측",
+      "url_and_access": "KMONG-P06 상태별 목록 탭 · 기존 전문가",
+      "action": "대상 상태 탭과 해당 행을 찾는다.",
+      "observed_transition": "내 서비스 안에 목록과 상태 구분 표시. 기존 TEMP 행 → KMONG-P08 편집.",
+      "result_verification": "탭에 표시된 상태와 대상 행을 대조한다. API 집계의 count만으로 특정 대상의 상태를 판정하지 않는다.",
+      "missing_information": "탭별 실제 필터 전이와 UI 이름 ↔ API 상태 코드 전체 대응",
+      "reason": "상태별 건수 응답과 주요 탭 UI는 있으나 탭 전환에 따른 동일 대상 재조회 기록이 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L56"
+        },
+        {
+          "key": "qa",
+          "label": "R04 기존 랩 레슨 입력·JS 자체검증",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L188"
+        },
+        {
+          "key": "nw1",
+          "label": "R05 NW-KM-01 내 서비스",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L45"
+        }
+      ],
+      "fields": [
+        {
+          "page_id": "KMONG-P06.1",
+          "label": "서비스 상태 필터",
+          "type": "탭",
+          "required": "선택",
+          "constraint": "전체·승인 전·판매중·비승인·판매 중지 화면 관측. 상태 코드와 일대일 매핑 미확인",
+          "wire": "필터 요청 키 미확인",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 해당 페이지·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L56"
+            },
+            {
+              "key": "nw1",
+              "label": "R05 NW-KM-01 내 서비스",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L45"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_id": "KMONG-P06.2",
+      "page": "제출 취소 확인",
+      "type": "팝업",
+      "operations": "U",
+      "connected_page_ids": [
+        "KMONG-P06"
+      ],
+      "status": "기존 실행 보고",
+      "url_and_access": "KMONG-P06 제출 취소 확인 · 기존 WAITING 초안 사례",
+      "action": "제출 취소를 선택하고 확인 창에서 제출 취소하기를 누른 것으로 기록됐다.",
+      "observed_transition": "R04 12/09 보고에 WAITING → TEMP. 당일 제출 건수는 줄지 않았다고 기록됐다.",
+      "result_verification": "같은 대상의 TEMP 복귀를 재조회하고 당일 제출 건수와 별도로 대조한다.",
+      "missing_information": "확인 창 원본·라벨, 취소 요청·응답 원문과 상태별 가능 범위",
+      "reason": "R04 OD-09 서술이 남아 있으며 해당 화면·원시 교환은 팀 공유 자료로 재대조할 수 없다.",
+      "evidence": [
+        {
+          "key": "q9",
+          "label": "R04 12/09 제출·취소 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L173"
+        },
+        {
+          "key": "r1",
+          "label": "R01 크몽 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+        }
+      ],
+      "fields": [
+        {
+          "page_id": "KMONG-P06.2",
+          "label": "제출 취소 확인",
+          "type": "확인 버튼",
+          "required": "보고된 분기",
+          "constraint": "기존 WAITING 초안 사례. 정확한 팝업 양식 미확인",
+          "wire": "취소 요청 원문 미확인",
+          "evidence": [
+            {
+              "key": "q9",
+              "label": "R04 12/09 제출·취소 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L173"
+            },
+            {
+              "key": "r1",
+              "label": "R01 크몽 통합 검토",
+              "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_id": "KMONG-P06.3",
+      "page": "더보기 메뉴 후보",
+      "type": "메뉴 후보",
+      "operations": "D",
+      "connected_page_ids": [
+        "KMONG-P06.4"
+      ],
+      "status": "미확인",
+      "url_and_access": "KMONG-P06 더보기 후보 · 삭제 가능 상태 미확인",
+      "action": "삭제 후보를 찾고 기능이 있으면 확인 화면을 연결한다.",
+      "observed_transition": "KMONG-P06.4는 점검 대상이다.",
+      "result_verification": "실제 서비스 삭제 메뉴인지, 제출 취소·판매 중지인지 문구와 대상 상태를 확인해야 한다.",
+      "missing_information": "더보기 메뉴 내 삭제 기능·권한·대상 상태",
+      "reason": "R04에 JS 단서만 있고 팀 자료에 실제 삭제 메뉴 이동 및 실행이 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L58"
+        },
+        {
+          "key": "q9",
+          "label": "R04 12/09 제출·취소 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L173"
+        },
+        {
+          "key": "r3",
+          "label": "R03 통합 대조",
+          "url": "https://github.com/ik-e/chaja-you/blob/dd68d704/docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json"
+        }
+      ],
+      "fields": []
+    },
+    {
+      "page_id": "KMONG-P06.4",
+      "page": "삭제 확인 후보",
+      "type": "화면 후보",
+      "operations": "D",
+      "connected_page_ids": [],
+      "status": "미확인",
+      "url_and_access": "삭제 확인 화면·부모 URL 미확인",
+      "action": "삭제 기능이 확인되면 동일 대상을 지정해 확인하는 경로가 후보이다.",
+      "observed_transition": "완료/취소/실패 도착 화면 미확인.",
+      "result_verification": "같은 서비스가 목록과 상세 재조회에서 제거됐는지 대조하는 것이 확인 기준이다.",
+      "missing_information": "팝업·확인 문구·요청·응답·재조회 부재",
+      "reason": "팀 자료에 삭제 결과 또는 동일 대상의 부재 증거가 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L59"
+        },
+        {
+          "key": "q9",
+          "label": "R04 12/09 제출·취소 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L173"
+        },
+        {
+          "key": "r3",
+          "label": "R03 통합 대조",
+          "url": "https://github.com/ik-e/chaja-you/blob/dd68d704/docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json"
+        }
+      ],
+      "fields": []
+    },
+    {
+      "page_id": "KMONG-P07",
+      "page": "신규 등록",
+      "type": "페이지",
+      "operations": "C",
+      "connected_page_ids": [
+        "KMONG-P08"
+      ],
+      "status": "관측",
+      "url_and_access": "https://kmong.com/my-gigs/new · 기존 전문가가 새 보컬 레슨 작성",
+      "action": "제목을 적고 취미 레슨 → 보컬·랩 레슨 → 보컬 레슨을 고른 다음 다음을 누른다.",
+      "observed_transition": "상위 분류를 선택하면 하위 선택지가 표시된다. 다음 → KMONG-P08 상세 입력 폼 표시.",
+      "result_verification": "선택한 분류와 상세·가격 입력 폼의 표시를 확인한다.",
+      "missing_information": "신규 서버 식별자 생성 시점·첫 쓰기 여부·요청과 신규 임시저장 결과",
+      "reason": "R05의 영상은 화면 전이까지만 있고 신규 요청 본문이나 결과 상태가 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L60"
+        },
+        {
+          "key": "xc",
+          "label": "R05 보컬 레슨 캡처·응답 대조",
+          "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+        },
+        {
+          "key": "r1",
+          "label": "R01 크몽 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+        }
+      ],
+      "fields": [
+        {
+          "page_id": "KMONG-P07",
+          "label": "제목",
+          "type": "문자열",
+          "required": "필수 표시",
+          "constraint": "화면 최소 10자 안내·30자 카운터와 특수문자 안내. 10~30자는 기존 초안 응답에도 있음. 신규 생성 요청의 실제 검증 미확인",
+          "wire": "제출 필드 미확인",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 해당 페이지·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L60"
+            },
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nw2",
+              "label": "R05 NW-KM-02 기존 보컬 TEMP 폼 조회",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L57"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P07",
+          "label": "카테고리 1차",
+          "type": "선택",
+          "required": "필수",
+          "constraint": "취미 레슨 15 사용. R04 기존 편집 조회에는 최상위 18개 보고. 전체 신규 분류 규격은 미확인",
+          "wire": "미확인",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 해당 페이지·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L60"
+            },
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nw2",
+              "label": "R05 NW-KM-02 기존 보컬 TEMP 폼 조회",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L57"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P07",
+          "label": "카테고리 2차",
+          "type": "선택",
+          "required": "필수",
+          "constraint": "보컬·랩 레슨 관측 code 1507",
+          "wire": "미확인",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 해당 페이지·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L60"
+            },
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nw2",
+              "label": "R05 NW-KM-02 기존 보컬 TEMP 폼 조회",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L57"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P07",
+          "label": "카테고리 3차",
+          "type": "선택",
+          "required": "필수",
+          "constraint": "보컬 레슨 150701 신규 폼 영상. 랩 레슨 150702는 R04 기존 초안. 타 분류의 신규 필수값 미확인",
+          "wire": "미확인",
+          "evidence": [
+            {
+              "key": "r5",
+              "label": "R05 해당 페이지·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L60"
+            },
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nw2",
+              "label": "R05 NW-KM-02 기존 보컬 TEMP 폼 조회",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L57"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_id": "KMONG-P08",
+      "page": "서비스 편집",
+      "type": "페이지",
+      "operations": "C/R/U",
+      "connected_page_ids": [
+        "KMONG-P08.1",
+        "KMONG-P08.5",
+        "KMONG-P08.6",
+        "KMONG-P08.7",
+        "KMONG-P08.2",
+        "KMONG-P08.3",
+        "KMONG-P08.4",
+        "KMONG-P08.9"
+      ],
+      "status": "부분 관측",
+      "url_and_access": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId} · 기존 TEMP 접근 관측",
+      "action": "기존 대상을 열어 구역별 값을 확인한다. 제목 수정, 임시 저장, 제출 동작을 각각 선택한다.",
+      "observed_transition": "신규 경로의 상세 폼은 P07에서 확인. 기존 편집에서 KMONG-P08.1~KMONG-P08.5로 이동. 저장 → KMONG-P08.6, 제출 → KMONG-P08.7(보고).",
+      "result_verification": "대상 식별자·카테고리·편집값을 맞춰 확인하고 결과별 재조회를 한다. 요청 결과 상태 및 성공 조건은 하위 행을 따른다.",
+      "missing_information": "신규 화면과 기존 초안 폼의 완전 일치, 판매중 수정·재심사, 다중 변경·오류 처리",
+      "reason": "보컬 레슨 R05의 조회와 랩 레슨 R04의 기존 TEMP 저장이 별도 사례다. 승인·판매 계정 전이가 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L61"
+        },
+        {
+          "key": "nw2",
+          "label": "R05 NW-KM-02 기존 보컬 TEMP 폼 조회",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L57"
+        },
+        {
+          "key": "re",
+          "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+        },
+        {
+          "key": "k11",
+          "label": "R04 12/11 K11 · 재입력·저장 00:07–03:18",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/recordings/2026-12-11_R04_크몽_임시저장본_재입력_녹화_v0.1.mp4"
+        },
+        {
+          "key": "r1",
+          "label": "R01 크몽 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+        }
+      ],
+      "fields": []
+    },
+    {
+      "page_id": "KMONG-P08.1",
+      "page": "제목 편집",
+      "type": "팝업",
+      "operations": "U",
+      "connected_page_ids": [
+        "KMONG-P08"
+      ],
+      "status": "관측·실행 기록",
+      "url_and_access": "KMONG-P08 제목 편집 팝업 · R04 기존 TEMP 랩 사례",
+      "action": "제목 편집 → 제목 입력 → 변경하기.",
+      "observed_transition": "같은 페이지에서 제목 표시가 바뀐다. R04 12/11은 같은 제목을 재입력했을 때도 초안 저장 PUT 200과 20개 모듈 전송을 기록했다.",
+      "result_verification": "R04 12/10 리허설 기록의 새로고침 유지와 12/11의 동일 초안 재조회로 대조한다. 200만으로 변경값 일치를 판정하지 않는다.",
+      "missing_information": "타 상태에서 팝업, 값이 같은 경우를 포함한 동시 수정·충돌·검증 오류",
+      "reason": "기존 TEMP의 제한된 시연과 쓰기 요약만 있다.",
+      "evidence": [
+        {
+          "key": "k10",
+          "label": "R04 12/10 영상 K10 · 제목 00:11 / 저장 안내 00:45 / 목록 00:57",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_크몽_MVP5단계_실제진행_녹화_v0.1.mp4"
+        },
+        {
+          "key": "re",
+          "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+        },
+        {
+          "key": "k11",
+          "label": "R04 12/11 K11 · 재입력·저장 00:07–03:18",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/recordings/2026-12-11_R04_크몽_임시저장본_재입력_녹화_v0.1.mp4"
+        }
+      ],
+      "fields": [
+        {
+          "page_id": "KMONG-P08.1",
+          "label": "제목",
+          "type": "문자열",
+          "required": "필수",
+          "constraint": "10~30자 · 화면/JS 허용 특수문자 : + - # / . ( ) · 금칙어 목록 별도 응답",
+          "wire": "TITLE.title",
+          "evidence": [
+            {
+              "key": "re",
+              "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+            },
+            {
+              "key": "qa",
+              "label": "R04 기존 랩 레슨 입력·JS 자체검증",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L188"
+            },
+            {
+              "key": "r5",
+              "label": "R05 해당 페이지·영상 시각",
+              "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L62"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_id": "KMONG-P08.2",
+      "page": "상세 정보",
+      "type": "영역",
+      "operations": "C/R/U",
+      "connected_page_ids": [
+        "KMONG-P08.6",
+        "KMONG-P08.2.1"
+      ],
+      "status": "관측·실행 기록",
+      "url_and_access": "KMONG-P08 상세 정보 · 신규 작성 영상 및 기존 TEMP 편집",
+      "action": "설명·모집 형태·이미지·절차·준비사항을 입력한다. 지역은 하위 행을 따른다.",
+      "observed_transition": "동일 편집 페이지 내 폼. R04 12/11 메인 이미지 재업로드의 POST 200이 기록됐다. 초안 저장은 KMONG-P08.6.",
+      "result_verification": "재업로드 후 이미지 목록과 저장 뒤 동일 초안의 상세 값·첨부 참조를 대조한다.",
+      "missing_information": "모집 형태 단일/복수 선택, 이미지·동영상 업로드 최종 수락, 모든 DOM·전송 필드",
+      "reason": "R05는 단일 선택이라고 기록했고 R04 응답은 복수 무제한으로 기술했다. R04 영상은 메인 이미지 한 파일만 재업로드했다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L63"
+        },
+        {
+          "key": "xc",
+          "label": "R05 보컬 레슨 캡처·응답 대조",
+          "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+        },
+        {
+          "key": "re",
+          "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+        },
+        {
+          "key": "qa",
+          "label": "R04 기존 랩 레슨 입력·JS 자체검증",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L188"
+        },
+        {
+          "key": "im",
+          "label": "R04 12/11 상세 정보 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/03_detail_desc_meta_image.png"
+        }
+      ],
+      "fields": [
+        {
+          "page_id": "KMONG-P08.2",
+          "label": "서비스 설명",
+          "type": "HTML",
+          "required": "필수",
+          "constraint": "100~20,000자. R04는 화면이 HTML 태그를 제외한 문자를 센다고 보고. 보컬 레슨의 서버 집행 미확인",
+          "wire": "DESCRIPTION.description",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nwforms",
+              "label": "R05 보컬 레슨 폼 정의",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.2",
+          "label": "모집 형태",
+          "type": "선택",
+          "required": "필수",
+          "constraint": "개인레슨·그룹교육·기업강의. R05 화면은 단일로 기록했고 R04 랩 레슨 메타는 복수 무제한으로 기록. 복수 선택·저장 허용은 미확인",
+          "wire": "METADATA.gigMetaGroups[].gigMetaGroupItems[]",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nwforms",
+              "label": "R05 보컬 레슨 폼 정의",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.2",
+          "label": "메인 이미지",
+          "type": "파일 배열",
+          "required": "필수",
+          "constraint": "1~4장 · 화면 안내 652×488px, PNG/JPG. 실제 허용 규격 및 서버 집행 미확인",
+          "wire": "MAIN_GALLERY.items[].fileName / sort (R04 보고)",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            },
+            {
+              "key": "im",
+              "label": "R04 12/11 상세 정보 캡처",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/03_detail_desc_meta_image.png"
+            },
+            {
+              "key": "re",
+              "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.2",
+          "label": "상세 이미지",
+          "type": "파일 배열",
+          "required": "선택",
+          "constraint": "0~9장 · 화면 안내 가로 652~2000px, 세로 3000px 이하, PNG/JPG/GIF",
+          "wire": "IMAGE_GALLERY.items[]",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            },
+            {
+              "key": "im",
+              "label": "R04 12/11 상세 정보 캡처",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/03_detail_desc_meta_image.png"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.2",
+          "label": "동영상",
+          "type": "파일 배열",
+          "required": "선택",
+          "constraint": "0~6개 · 화면 안내 MP4, 합계 500MB 이하. 실제 업로드 집행 미확인",
+          "wire": "VIDEO_GALLERY.items[]",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            },
+            {
+              "key": "im",
+              "label": "R04 12/11 상세 정보 캡처",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/03_detail_desc_meta_image.png"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.2",
+          "label": "서비스 제공 절차",
+          "type": "HTML",
+          "required": "필수",
+          "constraint": "50~20,000자",
+          "wire": "DESCRIPTION_PROGRESS.description",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nwforms",
+              "label": "R05 보컬 레슨 폼 정의",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.2",
+          "label": "의뢰인 준비사항",
+          "type": "HTML",
+          "required": "필수",
+          "constraint": "50~20,000자",
+          "wire": "DESCRIPTION_PREPARATION.description",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nwforms",
+              "label": "R05 보컬 레슨 폼 정의",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_id": "KMONG-P08.2.1",
+      "page": "지역 조건부 폼",
+      "type": "영역",
+      "operations": "C/U",
+      "connected_page_ids": [
+        "KMONG-P08.6"
+      ],
+      "status": "관측",
+      "url_and_access": "KMONG-P08 상세 정보 → 지역 · 온라인/오프라인 표시 사례",
+      "action": "진행 방식을 선택하고 오프라인이면 지역·상세 지역·주소 및 협의 여부를 확인한다.",
+      "observed_transition": "온라인 → 미팅 장소 입력란. 오프라인 → 지역·상세 지역·상세 주소. 오프라인+협의 불가 시 상세 주소 필수는 R04 JS 보고.",
+      "result_verification": "전환 전후 각 입력란 및 필수 안내를 대조한다. 저장 결과는 KMONG-P08.6 기준으로 확인한다.",
+      "missing_information": "온라인 미팅 장소 필수·전송 키, 협의 토글을 바꾼 뒤 서버의 실제 수락, 위치 하위 키 전체",
+      "reason": "R05 영상은 표시 분기를 관측했고 R04는 상세 주소의 JS 조건을 보고했다. 온라인 쓰기 원문과 실패 사례가 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L64"
+        },
+        {
+          "key": "xc",
+          "label": "R05 보컬 레슨 캡처·응답 대조",
+          "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+        },
+        {
+          "key": "qa",
+          "label": "R04 기존 랩 레슨 입력·JS 자체검증",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L188"
+        },
+        {
+          "key": "r3x",
+          "label": "R03 지역·패키지 영상 재판독",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L24"
+        }
+      ],
+      "fields": [
+        {
+          "page_id": "KMONG-P08.2.1",
+          "label": "진행 방식",
+          "type": "선택",
+          "required": "필수 표시",
+          "constraint": "온라인/오프라인",
+          "wire": "GIG_PLACE.places[].isOnline",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "qa",
+              "label": "R04 기존 랩 레슨 입력·JS 자체검증",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L188"
+            },
+            {
+              "key": "r3x",
+              "label": "R03 지역·패키지 영상 재판독",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L24"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.2.1",
+          "label": "협의 가능",
+          "type": "선택",
+          "required": "미확인",
+          "constraint": "오프라인에서 토글 표시. 협의 불가 시 상세 주소 필수라는 R04 JS 보고",
+          "wire": "GIG_PLACE.places[].isMutualAgreement",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "qa",
+              "label": "R04 기존 랩 레슨 입력·JS 자체검증",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L188"
+            },
+            {
+              "key": "r3x",
+              "label": "R03 지역·패키지 영상 재판독",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L24"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.2.1",
+          "label": "지역",
+          "type": "선택",
+          "required": "오프라인 필수 표시",
+          "constraint": "오프라인 상위 지역 선택. 장소 목록 전체 최대 5곳(기존 draft 폼 정의)",
+          "wire": "GIG_PLACE.places[].rootPlaceId",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "qa",
+              "label": "R04 기존 랩 레슨 입력·JS 자체검증",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L188"
+            },
+            {
+              "key": "r3x",
+              "label": "R03 지역·패키지 영상 재판독",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L24"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.2.1",
+          "label": "상세 지역",
+          "type": "선택",
+          "required": "오프라인 필수 표시",
+          "constraint": "상위 지역 종속",
+          "wire": "GIG_PLACE.places[].subPlaceId",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "qa",
+              "label": "R04 기존 랩 레슨 입력·JS 자체검증",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L188"
+            },
+            {
+              "key": "r3x",
+              "label": "R03 지역·패키지 영상 재판독",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L24"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.2.1",
+          "label": "상세 주소",
+          "type": "문자열",
+          "required": "조건부",
+          "constraint": "오프라인에서 공란 안내 관측. 협의 불가 때 필수는 R04 JS 조건이며 서버에서의 적용은 미확인",
+          "wire": "GIG_PLACE.places[].location",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "qa",
+              "label": "R04 기존 랩 레슨 입력·JS 자체검증",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L188"
+            },
+            {
+              "key": "r3x",
+              "label": "R03 지역·패키지 영상 재판독",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L24"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.2.1",
+          "label": "온라인 미팅 장소",
+          "type": "문자열",
+          "required": "미확인",
+          "constraint": "온라인 선택 시 표시",
+          "wire": "미확인",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "qa",
+              "label": "R04 기존 랩 레슨 입력·JS 자체검증",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L188"
+            },
+            {
+              "key": "r3x",
+              "label": "R03 지역·패키지 영상 재판독",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L24"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_id": "KMONG-P08.3",
+      "page": "가격 정보",
+      "type": "영역",
+      "operations": "C/R/U",
+      "connected_page_ids": [
+        "KMONG-P08.3.1"
+      ],
+      "status": "관측·실행 기록",
+      "url_and_access": "KMONG-P08 가격 정보 · 보컬(조회·전환) 및 랩(TEMP 저장) 조건",
+      "action": "등급별 제목·설명·금액·기간·수정 횟수·시간·레슨 횟수와 제공 체크를 입력한다.",
+      "observed_transition": "동일 페이지에서 가격 정보 표시. 금액 표시의 쉼표와 입력 후 저장 버튼이 별도라는 R04 관측. 수정 횟수에 따라 재진행 안내 표시 조건이 있음.",
+      "result_verification": "실제 변경값을 저장한 뒤 동일 서비스 편집을 열어 등급별 금액·시간·횟수와 비교한다.",
+      "missing_information": "가격·기간 경계값의 서버 거부, 판매중 가격 수정, REVISION 전 등급 수정 0회일 때 수락",
+      "reason": "응답 규격과 TEMP 정상 저장 사례는 있으나 경계값·오류 및 판매중 사례가 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L65"
+        },
+        {
+          "key": "xc",
+          "label": "R05 보컬 레슨 캡처·응답 대조",
+          "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+        },
+        {
+          "key": "k10",
+          "label": "R04 12/10 영상 K10 · 제목 00:11 / 저장 안내 00:45 / 목록 00:57",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_크몽_MVP5단계_실제진행_녹화_v0.1.mp4"
+        },
+        {
+          "key": "re",
+          "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+        },
+        {
+          "key": "nw2",
+          "label": "R05 NW-KM-02 기존 보컬 TEMP 폼 조회",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L57"
+        },
+        {
+          "key": "price",
+          "label": "R04 12/11 가격 정보 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/06_price_selects.png"
+        }
+      ],
+      "fields": [
+        {
+          "page_id": "KMONG-P08.3",
+          "label": "패키지 제목",
+          "type": "문자열",
+          "required": "필수",
+          "constraint": "1~20자",
+          "wire": "PACKAGE_OPTION_GROUP.packages[]",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nwforms",
+              "label": "R05 보컬 레슨 폼 정의",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.3",
+          "label": "패키지 설명",
+          "type": "문자열",
+          "required": "필수",
+          "constraint": "1~60자",
+          "wire": "PACKAGE_OPTION_GROUP.packages[]",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nwforms",
+              "label": "R05 보컬 레슨 폼 정의",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.3",
+          "label": "금액(VAT 포함)",
+          "type": "숫자",
+          "required": "필수",
+          "constraint": "5,000~99,900,000원, 1,000원 단위",
+          "wire": "PACKAGE_OPTION_GROUP.packages[]",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nwforms",
+              "label": "R05 보컬 레슨 폼 정의",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.3",
+          "label": "작업 기간",
+          "type": "선택",
+          "required": "필수",
+          "constraint": "1~90일",
+          "wire": "PACKAGE_OPTION_GROUP.packages[]",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nwforms",
+              "label": "R05 보컬 레슨 폼 정의",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.3",
+          "label": "수정 횟수",
+          "type": "선택",
+          "required": "필수",
+          "constraint": "0~15회",
+          "wire": "PACKAGE_OPTION_GROUP.packages[]",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nwforms",
+              "label": "R05 보컬 레슨 폼 정의",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.3",
+          "label": "1회당 레슨시간",
+          "type": "선택",
+          "required": "필수",
+          "constraint": "30~540분, 15분 단위",
+          "wire": "PACKAGE_OPTION_GROUP.packages[]",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nwforms",
+              "label": "R05 보컬 레슨 폼 정의",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.3",
+          "label": "레슨 횟수",
+          "type": "선택",
+          "required": "필수",
+          "constraint": "1~50회",
+          "wire": "PACKAGE_OPTION_GROUP.packages[]",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nwforms",
+              "label": "R05 보컬 레슨 폼 정의",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.3",
+          "label": "준비물 제공 포함",
+          "type": "체크/수량",
+          "required": "선택",
+          "constraint": "1~30세트",
+          "wire": "PACKAGE_OPTION_GROUP.packages[]",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nwforms",
+              "label": "R05 보컬 레슨 폼 정의",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.3",
+          "label": "강의실 제공 포함",
+          "type": "체크/수량",
+          "required": "선택",
+          "constraint": "1~30시간",
+          "wire": "PACKAGE_OPTION_GROUP.packages[]",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nwforms",
+              "label": "R05 보컬 레슨 폼 정의",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.3",
+          "label": "수정 및 재진행 안내",
+          "type": "문자열",
+          "required": "메타 필수/화면 조건부",
+          "constraint": "메타 20~20,000자. 수정 횟수 1회 이상에서 입력·저장 보고. 전 등급 0회 때 숨김 및 null은 기존 JS 보고이며 서버 수락 미확인",
+          "wire": "REVISION.revision",
+          "evidence": [
+            {
+              "key": "qa",
+              "label": "R04 기존 랩 레슨 입력·JS 자체검증",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L188"
+            },
+            {
+              "key": "re",
+              "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+            },
+            {
+              "key": "nwforms",
+              "label": "R05 보컬 레슨 폼 정의",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_id": "KMONG-P08.3.1",
+      "page": "패키지·추가 가격 옵션",
+      "type": "영역",
+      "operations": "C/U",
+      "connected_page_ids": [],
+      "status": "관측",
+      "url_and_access": "KMONG-P08 가격 정보 → 패키지 설정·추가 가격",
+      "action": "패키지 토글을 바꾸고 기본 가격 열·추가 옵션을 확인한다.",
+      "observed_transition": "ON에서 STANDARD·DELUXE·PREMIUM 활성. OFF에서 STANDARD만 활성, 다른 두 열에 회색 값 표시. SINGLE은 R04 JS 정의다.",
+      "result_verification": "토글 전후 활성 상태를 비교한다. 개별 옵션이 저장됐는지는 동일 초안 조회로 확인하는 것이 후보이다.",
+      "missing_information": "OFF의 실제 전송값과 비활성 값 복원, 옵션 활성화 후 입력 키·필수·실제 저장",
+      "reason": "R05 영상은 토글 화면만 관측했고 R04 재입력에서는 추가 옵션을 켜지 않았다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L66"
+        },
+        {
+          "key": "xc",
+          "label": "R05 보컬 레슨 캡처·응답 대조",
+          "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+        },
+        {
+          "key": "qa",
+          "label": "R04 기존 랩 레슨 입력·JS 자체검증",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L188"
+        },
+        {
+          "key": "re",
+          "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+        },
+        {
+          "key": "r3x",
+          "label": "R03 지역·패키지 영상 재판독",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L24"
+        }
+      ],
+      "fields": [
+        {
+          "page_id": "KMONG-P08.3.1",
+          "label": "패키지 설정",
+          "type": "토글",
+          "required": "미확인",
+          "constraint": "켜면 STANDARD·DELUXE·PREMIUM 활성. 끄면 STANDARD만 활성, 나머지 값은 회색으로 남음. PACKAGE/SINGLE은 R04 JS 기록. OFF의 실제 저장값 미확인",
+          "wire": "PACKAGE_OPTION_GROUP.packageType",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "r3x",
+              "label": "R03 지역·패키지 영상 재판독",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L24"
+            },
+            {
+              "key": "qa",
+              "label": "R04 기존 랩 레슨 입력·JS 자체검증",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L188"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.3.1",
+          "label": "빠른 작업",
+          "type": "추가 옵션",
+          "required": "선택",
+          "constraint": "R05 서버 제공 메타 보고: 1~90일 · 활성화 후 하위 필드/저장 규칙 미확인",
+          "wire": "PACKAGE_OPTION_GROUP.options[]",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nwforms",
+              "label": "R05 보컬 레슨 폼 정의",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+            },
+            {
+              "key": "qa",
+              "label": "R04 기존 랩 레슨 입력·JS 자체검증",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L188"
+            },
+            {
+              "key": "re",
+              "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.3.1",
+          "label": "추가 수정",
+          "type": "추가 옵션",
+          "required": "선택",
+          "constraint": "R05 서버 제공 메타 보고: 0~15회 · 활성화 후 하위 필드/저장 규칙 미확인",
+          "wire": "PACKAGE_OPTION_GROUP.options[]",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nwforms",
+              "label": "R05 보컬 레슨 폼 정의",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+            },
+            {
+              "key": "qa",
+              "label": "R04 기존 랩 레슨 입력·JS 자체검증",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L188"
+            },
+            {
+              "key": "re",
+              "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.3.1",
+          "label": "레슨 시간 추가",
+          "type": "추가 옵션",
+          "required": "선택",
+          "constraint": "R05 서버 제공 메타 보고: 30~540분, 15분 단위 · 활성화 후 하위 필드/저장 규칙 미확인",
+          "wire": "PACKAGE_OPTION_GROUP.options[]",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nwforms",
+              "label": "R05 보컬 레슨 폼 정의",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+            },
+            {
+              "key": "qa",
+              "label": "R04 기존 랩 레슨 입력·JS 자체검증",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L188"
+            },
+            {
+              "key": "re",
+              "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.3.1",
+          "label": "레슨 횟수 추가",
+          "type": "추가 옵션",
+          "required": "선택",
+          "constraint": "R05 서버 제공 메타 보고: 1~50회 · 활성화 후 하위 필드/저장 규칙 미확인",
+          "wire": "PACKAGE_OPTION_GROUP.options[]",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nwforms",
+              "label": "R05 보컬 레슨 폼 정의",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+            },
+            {
+              "key": "qa",
+              "label": "R04 기존 랩 레슨 입력·JS 자체검증",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L188"
+            },
+            {
+              "key": "re",
+              "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.3.1",
+          "label": "준비물 제공 비용 추가",
+          "type": "추가 옵션",
+          "required": "선택",
+          "constraint": "R05 서버 제공 메타 보고: 1~30세트 · 활성화 후 하위 필드/저장 규칙 미확인",
+          "wire": "PACKAGE_OPTION_GROUP.options[]",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nwforms",
+              "label": "R05 보컬 레슨 폼 정의",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+            },
+            {
+              "key": "qa",
+              "label": "R04 기존 랩 레슨 입력·JS 자체검증",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L188"
+            },
+            {
+              "key": "re",
+              "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.3.1",
+          "label": "강의실 제공 추가",
+          "type": "추가 옵션",
+          "required": "선택",
+          "constraint": "R05 서버 제공 메타 보고: 1~30시간 · 활성화 후 하위 필드/저장 규칙 미확인",
+          "wire": "PACKAGE_OPTION_GROUP.options[]",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nwforms",
+              "label": "R05 보컬 레슨 폼 정의",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+            },
+            {
+              "key": "qa",
+              "label": "R04 기존 랩 레슨 입력·JS 자체검증",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L188"
+            },
+            {
+              "key": "re",
+              "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.3.1",
+          "label": "맞춤 옵션",
+          "type": "추가 옵션",
+          "required": "선택",
+          "constraint": "R05 서버 제공 메타 보고: 메타 범위 없음 · 활성화 후 하위 필드/저장 규칙 미확인",
+          "wire": "PACKAGE_OPTION_GROUP.options[]",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "nwforms",
+              "label": "R05 보컬 레슨 폼 정의",
+              "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+            },
+            {
+              "key": "qa",
+              "label": "R04 기존 랩 레슨 입력·JS 자체검증",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L188"
+            },
+            {
+              "key": "re",
+              "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_id": "KMONG-P08.4",
+      "page": "판매 핵심 정보",
+      "type": "영역",
+      "operations": "C/R/U",
+      "connected_page_ids": [
+        "KMONG-P08.6"
+      ],
+      "status": "관측·실행 기록",
+      "url_and_access": "KMONG-P08 판매 핵심 정보 · 신규 입력 및 기존 랩 TEMP",
+      "action": "검색 키워드, FAQ의 질문·답변, 요청할 질문·답변유형·필수 응답 스위치를 편집한다.",
+      "observed_transition": "같은 페이지에서 행 추가 시 하위 입력 노출. 전체 저장은 KMONG-P08.6. R04는 서술형 요청사항과 FAQ·키워드 저장을 보고했다.",
+      "result_verification": "동일 초안 재조회에서 행·텍스트·의뢰인 필수 응답 설정을 대조한다.",
+      "missing_information": "답변 유형 전체, 선택지 조건·정렬 키, 빈 행 및 경계값의 서버 처리",
+      "reason": "열거나 저장한 유형이 일부이며 서버 오류·다른 유형의 요청 원문이 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L67"
+        },
+        {
+          "key": "xc",
+          "label": "R05 보컬 레슨 캡처·응답 대조",
+          "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+        },
+        {
+          "key": "re",
+          "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+        },
+        {
+          "key": "k11",
+          "label": "R04 12/11 K11 · 재입력·저장 00:07–03:18",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/recordings/2026-12-11_R04_크몽_임시저장본_재입력_녹화_v0.1.mp4"
+        },
+        {
+          "key": "core",
+          "label": "R04 12/11 판매 핵심 정보 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/08_core_instruction.png"
+        }
+      ],
+      "fields": [
+        {
+          "page_id": "KMONG-P08.4",
+          "label": "검색 키워드",
+          "type": "문자열 배열",
+          "required": "선택",
+          "constraint": "0~5개 각 20자",
+          "wire": "SEARCH_KEYWORD.keywords[]",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            },
+            {
+              "key": "core",
+              "label": "R04 12/11 판매 핵심 정보 캡처",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/08_core_instruction.png"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.4",
+          "label": "FAQ 질문",
+          "type": "문자열 반복",
+          "required": "모듈 선택 / 추가된 행의 화면 필수",
+          "constraint": "최대 50행, 각 255자. R05 캡처에서 행을 추가한 뒤 질문 필수 표시 관측",
+          "wire": "FAQ.faqs[].question",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            },
+            {
+              "key": "core",
+              "label": "R04 12/11 판매 핵심 정보 캡처",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/08_core_instruction.png"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.4",
+          "label": "FAQ 답변",
+          "type": "문자열 반복",
+          "required": "모듈 선택 / 추가된 행의 화면 필수",
+          "constraint": "최대 50행, 각 255자. R05 캡처에서 행을 추가한 뒤 답변 필수 표시 관측",
+          "wire": "FAQ.faqs[].answer",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            },
+            {
+              "key": "core",
+              "label": "R04 12/11 판매 핵심 정보 캡처",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/08_core_instruction.png"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.4",
+          "label": "요청할 질문",
+          "type": "문자열 반복",
+          "required": "조건부: 요청사항 행을 추가한 경우 화면 필수 표시",
+          "constraint": "255자",
+          "wire": "GIG_INSTRUCTION.gigInstructions[].content",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            },
+            {
+              "key": "core",
+              "label": "R04 12/11 판매 핵심 정보 캡처",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/08_core_instruction.png"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.4",
+          "label": "요청사항 필수 설정",
+          "type": "스위치",
+          "required": "선택",
+          "constraint": "의뢰인의 응답을 필수로 지정하는 스위치. 판매자의 질문·답변유형 필수 입력과 구분",
+          "wire": "GIG_INSTRUCTION.gigInstructions[].isMandatory",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            },
+            {
+              "key": "core",
+              "label": "R04 12/11 판매 핵심 정보 캡처",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/08_core_instruction.png"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.4",
+          "label": "답변유형",
+          "type": "선택",
+          "required": "조건부: 요청사항 행을 추가한 경우 화면 필수 표시",
+          "constraint": "서술형 선택 확인, 전체 선택지 미확인",
+          "wire": "GIG_INSTRUCTION.gigInstructions[].selectedType",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            },
+            {
+              "key": "core",
+              "label": "R04 12/11 판매 핵심 정보 캡처",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/08_core_instruction.png"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.4",
+          "label": "요청사항 선택지",
+          "type": "배열",
+          "required": "조건부 미확인",
+          "constraint": "구체 조건 미확인",
+          "wire": "GIG_INSTRUCTION.gigInstructions[].selections",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            },
+            {
+              "key": "core",
+              "label": "R04 12/11 판매 핵심 정보 캡처",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/08_core_instruction.png"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.4",
+          "label": "요청사항 순서",
+          "type": "배열 행의 값",
+          "required": "미확인",
+          "constraint": "제목·타입·증감 규칙 미확인. 보고된 저장 구조에 포함",
+          "wire": "GIG_INSTRUCTION.gigInstructions[].sort",
+          "evidence": [
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_id": "KMONG-P08.5",
+      "page": "추가 정보",
+      "type": "영역",
+      "operations": "C/R/U",
+      "connected_page_ids": [],
+      "status": "관측·실행 기록",
+      "url_and_access": "KMONG-P08 추가 정보 · 상세 입력 화면 및 기존 랩 TEMP",
+      "action": "대상자·서비스 내용·준비물·커리큘럼·가능일에 항목을 추가한다.",
+      "observed_transition": "동일 페이지에서 추가 정보와 하위 구역이 표시된다. R04 기록에서 요약·커리큘럼·요일별 시간 값을 저장하고 다시 열었다.",
+      "result_verification": "동일 TEMP 재조회에서 각 항목과 요일·시작·종료 시간을 확인한다.",
+      "missing_information": "커리큘럼 URL 제약, 시간 중복·자정 경계·요일별 개수, 보컬 레슨의 하위 값 전송 구조",
+      "reason": "R05는 구역 노출, R04는 기존 랩 TEMP 정상 예시 및 응답 구조를 기록했다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L68"
+        },
+        {
+          "key": "xc",
+          "label": "R05 보컬 레슨 캡처·응답 대조",
+          "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+        },
+        {
+          "key": "re",
+          "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+        },
+        {
+          "key": "k11",
+          "label": "R04 12/11 K11 · 재입력·저장 00:07–03:18",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/recordings/2026-12-11_R04_크몽_임시저장본_재입력_녹화_v0.1.mp4"
+        }
+      ],
+      "fields": [
+        {
+          "page_id": "KMONG-P08.5",
+          "label": "대상자",
+          "type": "문자열 배열",
+          "required": "선택",
+          "constraint": "선택 모듈 · 각각 입력 시 1~4개·1~50자 메타 · 빈 상태 0/4 화면 직접 관측",
+          "wire": "SUMMARY_RECOMMEND.items[].value",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            },
+            {
+              "key": "re",
+              "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.5",
+          "label": "서비스 내용",
+          "type": "문자열 배열",
+          "required": "선택",
+          "constraint": "선택 모듈 · 각각 입력 시 1~4개·1~50자 메타 · 빈 상태 0/4 화면 직접 관측",
+          "wire": "SUMMARY_ACQUIRE.items[].value",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            },
+            {
+              "key": "re",
+              "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.5",
+          "label": "준비물",
+          "type": "문자열 배열",
+          "required": "선택",
+          "constraint": "선택 모듈 · 각각 입력 시 1~4개·1~50자 메타 · 빈 상태 0/4 화면 직접 관측",
+          "wire": "SUMMARY_READY.items[].value",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            },
+            {
+              "key": "re",
+              "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.5",
+          "label": "커리큘럼 설명",
+          "type": "문자열 반복",
+          "required": "선택",
+          "constraint": "최대 20개, 20~500자",
+          "wire": "CURRICULUM.curriculums[].description",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            },
+            {
+              "key": "re",
+              "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.5",
+          "label": "커리큘럼 URL",
+          "type": "문자열 반복",
+          "required": "미확인",
+          "constraint": "형식/표시 조건 미확인",
+          "wire": "CURRICULUM.curriculums[].url",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            },
+            {
+              "key": "re",
+              "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.5",
+          "label": "가능 요일",
+          "type": "선택 반복",
+          "required": "선택",
+          "constraint": "요일 선택으로 시간대 추가. 폼 메타 규칙 null. 허용 요일·개수 제약의 최종 집행 미확인",
+          "wire": "TIMETABLE.timetables[].dayOfWeek",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            },
+            {
+              "key": "re",
+              "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.5",
+          "label": "가능 시작 시간",
+          "type": "시간 반복",
+          "required": "선택",
+          "constraint": "요일별 · 허용 범위 미확인",
+          "wire": "TIMETABLE.timetables[].availableTimes[].startTime",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            },
+            {
+              "key": "re",
+              "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.5",
+          "label": "가능 종료 시간",
+          "type": "시간 반복",
+          "required": "선택",
+          "constraint": "요일별 · 조합 검증 미확인",
+          "wire": "TIMETABLE.timetables[].availableTimes[].endTime",
+          "evidence": [
+            {
+              "key": "xc",
+              "label": "R05 보컬 레슨 캡처·응답 대조",
+              "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+            },
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            },
+            {
+              "key": "re",
+              "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+            }
+          ]
+        },
+        {
+          "page_id": "KMONG-P08.5",
+          "label": "커리큘럼 순서",
+          "type": "배열 행의 값",
+          "required": "미확인",
+          "constraint": "화면 조작·정렬 규칙 미확인. 보고된 저장 구조에 포함",
+          "wire": "CURRICULUM.curriculums[].sort",
+          "evidence": [
+            {
+              "key": "rfields",
+              "label": "R04 20개 모듈 · 랩 레슨",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_id": "KMONG-P08.6",
+      "page": "임시저장 안내",
+      "type": "알림",
+      "operations": "C/U",
+      "connected_page_ids": [
+        "KMONG-P06"
+      ],
+      "status": "관측·실행 기록",
+      "url_and_access": "KMONG-P08 임시저장 안내 · R04 기존 TEMP 케이스",
+      "action": "임시 저장하기 → 저장 안내 확인 → 내 서비스에서 같은 초안을 다시 연다.",
+      "observed_transition": "기존 대상 PUT 200 및 저장 안내·최근 임시 저장 시각 갱신. R04 기록의 재조회 상태 TEMP. 재업로드한 메인 이미지의 파일 식별값은 달라졌다.",
+      "result_verification": "같은 대상의 TEMP 상태, 갱신 시각, 입력값 재조회 일치를 확인한다. 12/11은 기존 12개 동일·새 값 8개 반영 보고.",
+      "missing_information": "신규 보컬 레슨의 초안 첫 저장, 부분 실패·타임아웃·중복 재시도와 복구",
+      "reason": "R04 두 세션은 기존 TEMP 저장과 재조회만 다뤘고, R05는 저장 버튼까지만 관측했다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L69"
+        },
+        {
+          "key": "re",
+          "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+        },
+        {
+          "key": "k10",
+          "label": "R04 12/10 영상 K10 · 제목 00:11 / 저장 안내 00:45 / 목록 00:57",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_크몽_MVP5단계_실제진행_녹화_v0.1.mp4"
+        },
+        {
+          "key": "k11save",
+          "label": "R04 12/11 K11 · 저장 안내 02:39–02:42 / 목록·재조회 02:52–03:18",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/recordings/2026-12-11_R04_크몽_임시저장본_재입력_녹화_v0.1.mp4"
+        },
+        {
+          "key": "saved",
+          "label": "R04 12/10 임시저장 안내 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/screenshots/kmong-mvp-20261210/06b_tempsaved_toast_videoframe.png"
+        }
+      ],
+      "fields": []
+    },
+    {
+      "page_id": "KMONG-P08.7",
+      "page": "제출 확인",
+      "type": "팝업",
+      "operations": "C/U",
+      "connected_page_ids": [
+        "KMONG-P08.8"
+      ],
+      "status": "기존 실행 보고",
+      "url_and_access": "KMONG-P08 제출 확인 팝업 · 기존 TEMP의 12/09 사례",
+      "action": "제출하기 → 확인란 2개 확인 → 제출한 것으로 보고됐다.",
+      "observed_transition": "같은 편집 화면에서 제출 확인 → KMONG-P08.8의 접수 상태. 확인 창에서 취소 시 경로는 미확인.",
+      "result_verification": "확인 항목과 대상이 일치한 뒤, 같은 대상의 WAITING을 별도 조회한다.",
+      "missing_information": "확인란 2개의 라벨·필수 조건, 제출 취소 버튼과 오류 화면",
+      "reason": "R04 12/09 보고에만 팝업이 있고 원본은 보존되지 않았다. R05는 제출 버튼까지만 조사했다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L70"
+        },
+        {
+          "key": "q9",
+          "label": "R04 12/09 제출·취소 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L173"
+        },
+        {
+          "key": "r1",
+          "label": "R01 크몽 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+        }
+      ],
+      "fields": [
+        {
+          "page_id": "KMONG-P08.7",
+          "label": "제출 확인란 2개",
+          "type": "확인란",
+          "required": "미확인",
+          "constraint": "12/09 기존 초안 기록. 실제 라벨과 각각 필수 여부 미확인",
+          "wire": "미확인",
+          "evidence": [
+            {
+              "key": "q9",
+              "label": "R04 12/09 제출·취소 보고",
+              "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L173"
+            },
+            {
+              "key": "r1",
+              "label": "R01 크몽 통합 검토",
+              "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_id": "KMONG-P08.8",
+      "page": "제출 결과·오류 안내 후보",
+      "type": "화면 후보",
+      "operations": "C/U",
+      "connected_page_ids": [
+        "KMONG-P09"
+      ],
+      "status": "기존 실행 보고",
+      "url_and_access": "제출 결과·오류 화면 URL 미확인 · R04 기존 TEMP 랩 레슨",
+      "action": "제출 후 동일 대상을 내 서비스 목록과 상태 조회에서 확인하는 경로.",
+      "observed_transition": "R04 12/09 보고에 POST …/submit 200, TEMP → WAITING, 집계 증가. 실제 도착 페이지와 오류 분기는 미확인.",
+      "result_verification": "동일 대상의 WAITING은 심사 접수 확인으로 기록한다. 심사 승인 및 공개는 별도로 KMONG-P09에서 확인해야 한다.",
+      "missing_information": "결과 화면·상태 재조회 원문, 서버 오류 본문, 신규 보컬 레슨 심사 접수",
+      "reason": "12/09의 결과는 사후 보고 수준이고 그 뒤 취소했다. R05에는 제출 실행 근거가 없다.",
+      "evidence": [
+        {
+          "key": "q9",
+          "label": "R04 12/09 제출·취소 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L173"
+        },
+        {
+          "key": "r1",
+          "label": "R01 크몽 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+        },
+        {
+          "key": "r3",
+          "label": "R03 통합 대조",
+          "url": "https://github.com/ik-e/chaja-you/blob/dd68d704/docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json"
+        },
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L71"
+        }
+      ],
+      "fields": []
+    },
+    {
+      "page_id": "KMONG-P08.9",
+      "page": "미리보기 결과 후보",
+      "type": "화면 후보",
+      "operations": "C/R/U",
+      "connected_page_ids": [],
+      "status": "미확인",
+      "url_and_access": "미리보기 결과 후보 · 도착 URL 미확인",
+      "action": "후보 화면의 진입점 확인이 필요하다.",
+      "observed_transition": "R04 기존 TEMP 편집 화면에서는 미리보기 버튼을 찾지 못했다는 기록이 있다. R05에서는 결과 미확인.",
+      "result_verification": "기능이 관측되면 미리보기 화면과 동일 초안 입력값을 대조하는 것이 후보이다.",
+      "missing_information": "다른 상태나 진입 경로의 미리보기 기능과 도착 화면",
+      "reason": "R04 관찰은 한 편집 경로에 한정된다. R05와 팀 자료에 해당 미리보기 결과가 없다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L72"
+        },
+        {
+          "key": "mvp",
+          "label": "R04 12/10 상세 보고 · 미리보기 관측",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%81%AC%EB%AA%BD_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L140"
+        }
+      ],
+      "fields": []
+    },
+    {
+      "page_id": "KMONG-P09",
+      "page": "공개 서비스 후보",
+      "type": "페이지 후보",
+      "operations": "C/R/U",
+      "connected_page_ids": [],
+      "status": "미확인",
+      "url_and_access": "공개 서비스 후보 · 대상 URL 및 공개 접근 조건 미확인",
+      "action": "승인된 동일 서비스를 판매자 상태와 공개 상세에서 비교하는 확인 경로가 후보이다.",
+      "observed_transition": "SELLING은 상태 목록에 보인다. 동일 서비스의 심사 승인→공개 전이는 미확인.",
+      "result_verification": "판매자 상태 SELLING과 동일 서비스 상세의 비로그인 접근·내용을 함께 대조하는 기준을 둔다.",
+      "missing_information": "심사 승인, 공개 상세 주소·반영 결과, 판매 숨김·중지의 공개 효과",
+      "reason": "12/09 사례는 WAITING 뒤 취소됐다. R05는 기존 TEMP 데이터로 한정된다.",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L73"
+        },
+        {
+          "key": "q9",
+          "label": "R04 12/09 제출·취소 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L173"
+        },
+        {
+          "key": "nw1",
+          "label": "R05 NW-KM-01 내 서비스",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L45"
+        },
+        {
+          "key": "r1",
+          "label": "R01 크몽 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+        }
+      ],
+      "fields": []
+    }
+  ],
+  "transitions": [
+    {
+      "from_page_id": "KMONG-P01",
+      "to_page_id": "KMONG-P02",
+      "action": "로그인 선택",
+      "condition": "비로그인 홈",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L48"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P01",
+      "to_page_id": "KMONG-P01.1",
+      "action": "계정 메뉴 열기",
+      "condition": "기존 로그인",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L48"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P02",
+      "to_page_id": "KMONG-P01",
+      "action": "Google 인증·연동 후 복귀",
+      "condition": "기존 계정",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L50"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P01.1",
+      "to_page_id": "KMONG-P03",
+      "action": "마이크몽 관리 메뉴 선택",
+      "condition": "기존 전문가",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L49"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P01.1",
+      "to_page_id": "KMONG-P03.1",
+      "action": "내 정보 관리 열기",
+      "condition": "기존 전문가",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L49"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P03",
+      "to_page_id": "KMONG-P06",
+      "action": "서비스 등록·편집 메뉴 선택",
+      "condition": "기존 전문가",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L51"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P03.1",
+      "to_page_id": "KMONG-P04",
+      "action": "인증 정보 열기",
+      "condition": "기존 전문가",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L52"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P06",
+      "to_page_id": "KMONG-P06.1",
+      "action": "상태별 목록 조회",
+      "condition": "기존 전문가",
+      "status": "탭과 집계 관측 / 개별 탭 전이 미확인",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L55"
+        },
+        {
+          "key": "nw1",
+          "label": "R05 NW-KM-01 내 서비스",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L45"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P06",
+      "to_page_id": "KMONG-P07",
+      "action": "서비스 등록하기",
+      "condition": "기존 전문가",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L55"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P06",
+      "to_page_id": "KMONG-P08",
+      "action": "기존 서비스 편집",
+      "condition": "기존 보컬·랩 TEMP",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L55"
+        },
+        {
+          "key": "nw2",
+          "label": "R05 NW-KM-02 기존 보컬 TEMP 폼 조회",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L57"
+        },
+        {
+          "key": "k10",
+          "label": "R04 12/10 영상 K10 · 제목 00:11 / 저장 안내 00:45 / 목록 00:57",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_크몽_MVP5단계_실제진행_녹화_v0.1.mp4"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P07",
+      "to_page_id": "KMONG-P08",
+      "action": "제목·보컬 레슨 분류 선택 후 다음",
+      "condition": "신규 보컬 레슨 입력",
+      "status": "폼 화면 전이 관측 / 신규 서버 생성 미확인",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L60"
+        },
+        {
+          "key": "xc",
+          "label": "R05 보컬 레슨 캡처·응답 대조",
+          "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P08",
+      "to_page_id": "KMONG-P08.1",
+      "action": "제목 편집 팝업 열기",
+      "condition": "기존 랩 TEMP",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "k10",
+          "label": "R04 12/10 영상 K10 · 제목 00:11 / 저장 안내 00:45 / 목록 00:57",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_크몽_MVP5단계_실제진행_녹화_v0.1.mp4"
+        },
+        {
+          "key": "re",
+          "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P08.1",
+      "to_page_id": "KMONG-P08",
+      "action": "변경하기 → 제목 반영 및 즉시 저장",
+      "condition": "기존 랩 TEMP",
+      "status": "R04 실행 기록",
+      "evidence": [
+        {
+          "key": "k10",
+          "label": "R04 12/10 영상 K10 · 제목 00:11 / 저장 안내 00:45 / 목록 00:57",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_크몽_MVP5단계_실제진행_녹화_v0.1.mp4"
+        },
+        {
+          "key": "re",
+          "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P08",
+      "to_page_id": "KMONG-P08.2",
+      "action": "상세 정보 표시",
+      "condition": "신규 작성 영상·기존 TEMP 편집",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L61"
+        },
+        {
+          "key": "xc",
+          "label": "R05 보컬 레슨 캡처·응답 대조",
+          "url": "R05-LESSON-REGISTRATION-CROSSCHECK-20261210.md?plain=1#L139"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P08.2",
+      "to_page_id": "KMONG-P08.2.1",
+      "action": "온라인/오프라인 선택",
+      "condition": "보컬 레슨 편집 화면",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L63"
+        },
+        {
+          "key": "r3x",
+          "label": "R03 지역·패키지 영상 재판독",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L24"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P08",
+      "to_page_id": "KMONG-P08.3",
+      "action": "가격 정보 표시",
+      "condition": "기존 보컬·랩 편집",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L61"
+        },
+        {
+          "key": "price",
+          "label": "R04 12/11 가격 정보 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/06_price_selects.png"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P08.3",
+      "to_page_id": "KMONG-P08.3.1",
+      "action": "패키지 토글 변경",
+      "condition": "기존 보컬 편집 화면",
+      "status": "관측 / 저장 후 복원 미확인",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L65"
+        },
+        {
+          "key": "r3x",
+          "label": "R03 지역·패키지 영상 재판독",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R03/workspace/platform-observation/09_R05_%EA%B5%90%EC%B0%A8%EA%B2%80%ED%86%A0.md?plain=1#L24"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P08",
+      "to_page_id": "KMONG-P08.4",
+      "action": "판매 핵심 정보 펼치기",
+      "condition": "보컬·랩 레슨 화면",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L61"
+        },
+        {
+          "key": "core",
+          "label": "R04 12/11 판매 핵심 정보 캡처",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/screenshots/kmong-reentry-20261211/08_core_instruction.png"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P08",
+      "to_page_id": "KMONG-P08.5",
+      "action": "추가 정보 펼치기",
+      "condition": "보컬·랩 레슨 화면",
+      "status": "관측",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L61"
+        },
+        {
+          "key": "re",
+          "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P08",
+      "to_page_id": "KMONG-P08.6",
+      "action": "임시 저장하기",
+      "condition": "기존 랩 TEMP",
+      "status": "R04 실행 기록",
+      "evidence": [
+        {
+          "key": "re",
+          "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+        },
+        {
+          "key": "k11save",
+          "label": "R04 12/11 K11 · 저장 안내 02:39–02:42 / 목록·재조회 02:52–03:18",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/recordings/2026-12-11_R04_크몽_임시저장본_재입력_녹화_v0.1.mp4"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P08.6",
+      "to_page_id": "KMONG-P06",
+      "action": "저장 안내 뒤 내 서비스 조회",
+      "condition": "기존 랩 TEMP",
+      "status": "R04 실행 기록",
+      "evidence": [
+        {
+          "key": "re",
+          "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+        },
+        {
+          "key": "k11save",
+          "label": "R04 12/11 K11 · 저장 안내 02:39–02:42 / 목록·재조회 02:52–03:18",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/recordings/2026-12-11_R04_크몽_임시저장본_재입력_녹화_v0.1.mp4"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P06",
+      "to_page_id": "KMONG-P06.2",
+      "action": "제출 취소 확인 열기",
+      "condition": "기존 WAITING",
+      "status": "R04 12/09 보고",
+      "evidence": [
+        {
+          "key": "q9",
+          "label": "R04 12/09 제출·취소 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L173"
+        },
+        {
+          "key": "r1",
+          "label": "R01 크몽 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P06.2",
+      "to_page_id": "KMONG-P06",
+      "action": "제출 취소하기 뒤 TEMP 복귀",
+      "condition": "기존 WAITING",
+      "status": "R04 12/09 보고",
+      "evidence": [
+        {
+          "key": "q9",
+          "label": "R04 12/09 제출·취소 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L173"
+        },
+        {
+          "key": "r1",
+          "label": "R01 크몽 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P08",
+      "to_page_id": "KMONG-P08.7",
+      "action": "제출하기 → 확인 창",
+      "condition": "기존 랩 TEMP",
+      "status": "R04 12/09 보고",
+      "evidence": [
+        {
+          "key": "q9",
+          "label": "R04 12/09 제출·취소 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L173"
+        },
+        {
+          "key": "r1",
+          "label": "R01 크몽 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P08.7",
+      "to_page_id": "KMONG-P08.8",
+      "action": "확인 및 제출 → WAITING",
+      "condition": "기존 랩 TEMP",
+      "status": "R04 12/09 보고 / 결과 화면 URL 미확인",
+      "evidence": [
+        {
+          "key": "q9",
+          "label": "R04 12/09 제출·취소 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L173"
+        },
+        {
+          "key": "r1",
+          "label": "R01 크몽 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P08.8",
+      "to_page_id": "KMONG-P09",
+      "action": "심사 승인 후 공개 상세 확인",
+      "condition": "같은 서비스가 승인·공개인 경우",
+      "status": "미확인",
+      "evidence": [
+        {
+          "key": "q9",
+          "label": "R04 12/09 제출·취소 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_7%EA%B0%9C%ED%94%8C%EB%9E%AB%ED%8F%BC_%EC%A1%B0%EC%82%AC%EC%9E%90%EB%A3%8C_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.2.md?plain=1#L173"
+        },
+        {
+          "key": "r1",
+          "label": "R01 크몽 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P08",
+      "to_page_id": "KMONG-P08.9",
+      "action": "미리보기 진입",
+      "condition": "미확인",
+      "status": "미확인",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L61"
+        },
+        {
+          "key": "mvp",
+          "label": "R04 12/10 상세 보고 · 미리보기 관측",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-10_R04_%ED%81%AC%EB%AA%BD_MVP5%EB%8B%A8%EA%B3%84_%EC%8B%A4%EC%A0%9C%EC%A7%84%ED%96%89_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C.md?plain=1#L140"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P06",
+      "to_page_id": "KMONG-P06.3",
+      "action": "더보기에서 삭제 기능 찾기",
+      "condition": "삭제 가능 상태 미확인",
+      "status": "후보",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L55"
+        },
+        {
+          "key": "r3",
+          "label": "R03 통합 대조",
+          "url": "https://github.com/ik-e/chaja-you/blob/dd68d704/docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json"
+        }
+      ]
+    },
+    {
+      "from_page_id": "KMONG-P06.3",
+      "to_page_id": "KMONG-P06.4",
+      "action": "삭제 확인 열기",
+      "condition": "삭제 기능 존재 시",
+      "status": "후보",
+      "evidence": [
+        {
+          "key": "r5",
+          "label": "R05 해당 페이지·영상 시각",
+          "url": "R05-PAGE-TRANSITION-CHECKLIST-20261214.md?plain=1#L58"
+        },
+        {
+          "key": "r3",
+          "label": "R03 통합 대조",
+          "url": "https://github.com/ik-e/chaja-you/blob/dd68d704/docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json"
+        }
+      ]
+    }
+  ],
+  "editor_modules": [
+    {
+      "type": "TITLE",
+      "page_id": "KMONG-P08.1",
+      "reported_value_shape": "title",
+      "evidence": [
+        {
+          "key": "rfields",
+          "label": "R04 20개 모듈 · 랩 레슨",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+        },
+        {
+          "key": "nwforms",
+          "label": "R05 보컬 레슨 폼 정의",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+        }
+      ]
+    },
+    {
+      "type": "CATEGORY",
+      "page_id": "KMONG-P07",
+      "reported_value_shape": "rootCategoryId, subCategoryId, thirdCategoryId",
+      "evidence": [
+        {
+          "key": "rfields",
+          "label": "R04 20개 모듈 · 랩 레슨",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+        },
+        {
+          "key": "nwforms",
+          "label": "R05 보컬 레슨 폼 정의",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+        }
+      ]
+    },
+    {
+      "type": "DESCRIPTION",
+      "page_id": "KMONG-P08.2",
+      "reported_value_shape": "description",
+      "evidence": [
+        {
+          "key": "rfields",
+          "label": "R04 20개 모듈 · 랩 레슨",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+        },
+        {
+          "key": "nwforms",
+          "label": "R05 보컬 레슨 폼 정의",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+        }
+      ]
+    },
+    {
+      "type": "METADATA",
+      "page_id": "KMONG-P08.2",
+      "reported_value_shape": "gigMetaGroups[].name, gigMetaGroups[].gigMetaGroupItems[]",
+      "evidence": [
+        {
+          "key": "rfields",
+          "label": "R04 20개 모듈 · 랩 레슨",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+        },
+        {
+          "key": "nwforms",
+          "label": "R05 보컬 레슨 폼 정의",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+        }
+      ]
+    },
+    {
+      "type": "MAIN_GALLERY",
+      "page_id": "KMONG-P08.2",
+      "reported_value_shape": "items[].fileName, items[].sort",
+      "evidence": [
+        {
+          "key": "rfields",
+          "label": "R04 20개 모듈 · 랩 레슨",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+        },
+        {
+          "key": "nwforms",
+          "label": "R05 보컬 레슨 폼 정의",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+        }
+      ]
+    },
+    {
+      "type": "IMAGE_GALLERY",
+      "page_id": "KMONG-P08.2",
+      "reported_value_shape": "items[]",
+      "evidence": [
+        {
+          "key": "rfields",
+          "label": "R04 20개 모듈 · 랩 레슨",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+        },
+        {
+          "key": "nwforms",
+          "label": "R05 보컬 레슨 폼 정의",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+        }
+      ]
+    },
+    {
+      "type": "VIDEO_GALLERY",
+      "page_id": "KMONG-P08.2",
+      "reported_value_shape": "items[]",
+      "evidence": [
+        {
+          "key": "rfields",
+          "label": "R04 20개 모듈 · 랩 레슨",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+        },
+        {
+          "key": "nwforms",
+          "label": "R05 보컬 레슨 폼 정의",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+        }
+      ]
+    },
+    {
+      "type": "DESCRIPTION_PROGRESS",
+      "page_id": "KMONG-P08.2",
+      "reported_value_shape": "description",
+      "evidence": [
+        {
+          "key": "rfields",
+          "label": "R04 20개 모듈 · 랩 레슨",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+        },
+        {
+          "key": "nwforms",
+          "label": "R05 보컬 레슨 폼 정의",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+        }
+      ]
+    },
+    {
+      "type": "DESCRIPTION_PREPARATION",
+      "page_id": "KMONG-P08.2",
+      "reported_value_shape": "description",
+      "evidence": [
+        {
+          "key": "rfields",
+          "label": "R04 20개 모듈 · 랩 레슨",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+        },
+        {
+          "key": "nwforms",
+          "label": "R05 보컬 레슨 폼 정의",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+        }
+      ]
+    },
+    {
+      "type": "GIG_PLACE",
+      "page_id": "KMONG-P08.2.1",
+      "reported_value_shape": "places[].isOnline, places[].isMutualAgreement, places[].rootPlaceId, places[].subPlaceId, places[].location",
+      "evidence": [
+        {
+          "key": "rfields",
+          "label": "R04 20개 모듈 · 랩 레슨",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+        },
+        {
+          "key": "nwforms",
+          "label": "R05 보컬 레슨 폼 정의",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+        }
+      ]
+    },
+    {
+      "type": "PACKAGE_OPTION_GROUP",
+      "page_id": "KMONG-P08.3",
+      "reported_value_shape": "packageType, packages[], options[]. 개별 행의 키·자료형 미확인",
+      "evidence": [
+        {
+          "key": "rfields",
+          "label": "R04 20개 모듈 · 랩 레슨",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+        },
+        {
+          "key": "nwforms",
+          "label": "R05 보컬 레슨 폼 정의",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+        }
+      ]
+    },
+    {
+      "type": "REVISION",
+      "page_id": "KMONG-P08.3",
+      "reported_value_shape": "revision",
+      "evidence": [
+        {
+          "key": "rfields",
+          "label": "R04 20개 모듈 · 랩 레슨",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+        },
+        {
+          "key": "nwforms",
+          "label": "R05 보컬 레슨 폼 정의",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+        }
+      ]
+    },
+    {
+      "type": "SEARCH_KEYWORD",
+      "page_id": "KMONG-P08.4",
+      "reported_value_shape": "keywords[]",
+      "evidence": [
+        {
+          "key": "rfields",
+          "label": "R04 20개 모듈 · 랩 레슨",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+        },
+        {
+          "key": "nwforms",
+          "label": "R05 보컬 레슨 폼 정의",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+        }
+      ]
+    },
+    {
+      "type": "FAQ",
+      "page_id": "KMONG-P08.4",
+      "reported_value_shape": "faqs[].question, faqs[].answer",
+      "evidence": [
+        {
+          "key": "rfields",
+          "label": "R04 20개 모듈 · 랩 레슨",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+        },
+        {
+          "key": "nwforms",
+          "label": "R05 보컬 레슨 폼 정의",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+        }
+      ]
+    },
+    {
+      "type": "GIG_INSTRUCTION",
+      "page_id": "KMONG-P08.4",
+      "reported_value_shape": "gigInstructions[].content, gigInstructions[].isMandatory, gigInstructions[].selectedType, gigInstructions[].selections, gigInstructions[].sort",
+      "evidence": [
+        {
+          "key": "rfields",
+          "label": "R04 20개 모듈 · 랩 레슨",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+        },
+        {
+          "key": "nwforms",
+          "label": "R05 보컬 레슨 폼 정의",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+        }
+      ]
+    },
+    {
+      "type": "SUMMARY_RECOMMEND",
+      "page_id": "KMONG-P08.5",
+      "reported_value_shape": "items[].value",
+      "evidence": [
+        {
+          "key": "rfields",
+          "label": "R04 20개 모듈 · 랩 레슨",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+        },
+        {
+          "key": "nwforms",
+          "label": "R05 보컬 레슨 폼 정의",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+        }
+      ]
+    },
+    {
+      "type": "SUMMARY_ACQUIRE",
+      "page_id": "KMONG-P08.5",
+      "reported_value_shape": "items[].value",
+      "evidence": [
+        {
+          "key": "rfields",
+          "label": "R04 20개 모듈 · 랩 레슨",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+        },
+        {
+          "key": "nwforms",
+          "label": "R05 보컬 레슨 폼 정의",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+        }
+      ]
+    },
+    {
+      "type": "SUMMARY_READY",
+      "page_id": "KMONG-P08.5",
+      "reported_value_shape": "items[].value",
+      "evidence": [
+        {
+          "key": "rfields",
+          "label": "R04 20개 모듈 · 랩 레슨",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+        },
+        {
+          "key": "nwforms",
+          "label": "R05 보컬 레슨 폼 정의",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+        }
+      ]
+    },
+    {
+      "type": "CURRICULUM",
+      "page_id": "KMONG-P08.5",
+      "reported_value_shape": "curriculums[].description, curriculums[].url, curriculums[].sort",
+      "evidence": [
+        {
+          "key": "rfields",
+          "label": "R04 20개 모듈 · 랩 레슨",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+        },
+        {
+          "key": "nwforms",
+          "label": "R05 보컬 레슨 폼 정의",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+        }
+      ]
+    },
+    {
+      "type": "TIMETABLE",
+      "page_id": "KMONG-P08.5",
+      "reported_value_shape": "timetables[].dayOfWeek, timetables[].availableTimes[].startTime, timetables[].availableTimes[].endTime",
+      "evidence": [
+        {
+          "key": "rfields",
+          "label": "R04 20개 모듈 · 랩 레슨",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+        },
+        {
+          "key": "nwforms",
+          "label": "R05 보컬 레슨 폼 정의",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+        }
+      ]
+    }
+  ],
+  "status_and_request_observations": [
+    {
+      "id": "KMONG-P06",
+      "summary": "R05 관측 계정의 한도 응답에 하루 제출 5건·보유 100건이 표시됐다. 상태별 건수로 TEMP·WAITING·SELLING·SELLING_HIDDEN·REJECTED·SUSPEND를 확인했다. 계정·시점 범위의 집계이며 개별 대상 상태 확인에는 목록 행 또는 대상 조회가 필요하다.",
+      "evidence": [
+        {
+          "key": "nw1",
+          "label": "R05 NW-KM-01 내 서비스",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L45"
+        },
+        {
+          "key": "r1",
+          "label": "R01 크몽 통합 검토",
+          "url": "https://github.com/ik-e/chaja-you/blob/a57b14c66e69e1a2b14b3f710325565f82da3a81/docs/artifacts/research/platform-reference-20261212/kmong.json"
+        }
+      ]
+    },
+    {
+      "id": "KMONG-P08",
+      "summary": "기존 보컬 TEMP 편집에서 draft·status·categories·forbidden-keywords·places 조회가 기록됐다. 제목·설명·검색 키워드 금칙어 목록은 당시 각각 17·9·6개로 기록됐다. 실제 차단·최신 목록 미확인.",
+      "evidence": [
+        {
+          "key": "nw2",
+          "label": "R05 NW-KM-02 기존 보컬 TEMP 폼 조회",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L57"
+        },
+        {
+          "key": "nwforms",
+          "label": "R05 보컬 레슨 폼 정의",
+          "url": "R05-NETWORK-API-OBSERVATION-20261211.md?plain=1#L93"
+        }
+      ]
+    },
+    {
+      "id": "KMONG-P08.1",
+      "summary": "R04 랩 레슨의 제목 변경하기와 전체 임시 저장은 같은 draft PUT 경로와 20개 모듈 스냅샷으로 보고됐다. 제목만 변경해도 다른 화면 입력값이 함께 들어갈 수 있는 기록이므로, 제목 변경 시 쓰기 여부와 저장 대조를 경로에 별도로 둔다.",
+      "evidence": [
+        {
+          "key": "re",
+          "label": "R04 12/11 재입력 · 통신과 재조회 보고",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L44"
+        },
+        {
+          "key": "rfields",
+          "label": "R04 20개 모듈 · 랩 레슨",
+          "url": "https://github.com/ik-e/chaja-you/blob/cefa1aa3d12aa7268d88c5940847a84a6dea95dd/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md?plain=1#L92"
+        },
+        {
+          "key": "k10",
+          "label": "R04 12/10 영상 K10 · 제목 00:11 / 저장 안내 00:45 / 목록 00:57",
+          "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_크몽_MVP5단계_실제진행_녹화_v0.1.mp4"
+        }
+      ]
+    }
+  ]
+}
