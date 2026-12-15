@@ -1,0 +1,284 @@
+{
+  "source_commit": "594948c43b9ed9f485a0793844d9cc8f1c4de4e3",
+  "note": "Only removed review metadata. Retain source audits and mapping guards; prior transform strings are not discarded or treated as executable contracts.",
+  "platforms": {
+    "kmong": [
+      {
+        "page_url": "https://kmong.com/my-gigs/new",
+        "locator": "placeholder=제목을 입력해 주세요",
+        "source_item_pointer": "/8/items/0",
+        "constraint_evidence": [
+          {
+            "constraint_index": 0,
+            "kind": "required",
+            "evidence": [
+              "KMONG-P07-F01"
+            ]
+          },
+          {
+            "constraint_index": 1,
+            "kind": "length",
+            "evidence": [
+              "KMONG-P07-F01"
+            ]
+          },
+          {
+            "constraint_index": 2,
+            "kind": "characters",
+            "evidence": [
+              "KMONG-P07-F01"
+            ]
+          }
+        ]
+      },
+      {
+        "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+        "locator": "css=#package-type-switch",
+        "source_item_pointer": "/9/items/0",
+        "prior_transform": "사용자가 선택한 1개 또는 3개 구성과 플랫폼 모드 일치; 2개를 임의 복제/삭제 금지."
+      },
+      {
+        "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+        "locator": "placeholder=키워드를 입력해 주세요",
+        "source_item_pointer": "/9/items/1",
+        "constraint_evidence": [
+          {
+            "constraint_index": 0,
+            "kind": "length",
+            "evidence": [
+              "KMONG-P08.4-F01"
+            ]
+          },
+          {
+            "constraint_index": 1,
+            "kind": "characters",
+            "evidence": [
+              "KMONG-P08.4-F01"
+            ]
+          }
+        ],
+        "prior_transform": "키워드 개수·길이 제한 검증. 사용자 확인 없이 잘라내지 않음."
+      },
+      {
+        "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+        "locator": "css=[name=\"FAQ.valueData.faqs.{index}.answer\"]",
+        "source_item_pointer": "/9/items/2",
+        "constraint_evidence": [
+          {
+            "constraint_index": 0,
+            "kind": "required",
+            "evidence": [
+              "KMONG-P08.4-F03"
+            ]
+          },
+          {
+            "constraint_index": 1,
+            "kind": "length",
+            "evidence": [
+              "KMONG-P08.4-F03"
+            ]
+          }
+        ]
+      },
+      {
+        "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+        "locator": "css=[name=\"CURRICULUM.valueData.curriculums.{index}.description\"]",
+        "source_item_pointer": "/9/items/3",
+        "constraint_evidence": [
+          {
+            "constraint_index": 0,
+            "kind": "length",
+            "evidence": [
+              "KMONG-P08.5-F04"
+            ]
+          }
+        ],
+        "prior_transform": "단계/회차 중 사용자 의도에 맞는 내용을 선택, 행수와 설명 길이 검사"
+      }
+    ],
+    "soomgo": [
+      {
+        "page_url": "https://soomgo.com/profile",
+        "locator": "css=input[name=\"nickName\"]",
+        "source_item_pointer": "/1/items/0",
+        "constraint_evidence": [
+          {
+            "constraint_index": 0,
+            "kind": "length",
+            "evidence": [
+              "SOOMGO-P06.1-F01"
+            ]
+          }
+        ]
+      },
+      {
+        "page_url": "https://soomgo.com/profile",
+        "locator": "css=textarea[name=\"introduce\"]",
+        "source_item_pointer": "/1/items/1",
+        "constraint_evidence": [
+          {
+            "constraint_index": 0,
+            "kind": "length",
+            "evidence": [
+              "SOOMGO-P06.1-F02"
+            ]
+          }
+        ]
+      }
+    ],
+    "prompie": [
+      {
+        "page_url": "https://prompie.com/partners/profile/me/description/",
+        "locator": "css=#id_text",
+        "source_item_pointer": "/10/items/0",
+        "constraint_evidence": [
+          {
+            "constraint_index": 0,
+            "kind": "length",
+            "evidence": [
+              "PROMPIE-P13-F01"
+            ]
+          },
+          {
+            "constraint_index": 1,
+            "kind": "required",
+            "evidence": [
+              "PROMPIE-P13-F01"
+            ]
+          }
+        ]
+      },
+      {
+        "page_url": "https://prompie.com/partners/profile/me/services/",
+        "locator": "css=#category_2",
+        "source_item_pointer": "/12/items/0",
+        "prior_transform": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인."
+      },
+      {
+        "page_url": "https://prompie.com/partners/profile/me/service-intro/?service_code={service_code}",
+        "locator": "css=textarea[name=\"text\"]",
+        "source_item_pointer": "/13/items/0",
+        "constraint_evidence": [
+          {
+            "constraint_index": 0,
+            "kind": "length",
+            "evidence": [
+              "PROMPIE-P16-F01"
+            ]
+          }
+        ],
+        "prior_transform": "선택된 옵션·공통 원본을 의미 보존하여 서술/HTML로 구성. 별도 공개할 값만 포함, 생성 내용 사용자 확인."
+      }
+    ],
+    "mule": [
+      {
+        "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+        "locator": "css=#input-category",
+        "source_item_pointer": "/2/items/0",
+        "constraint_evidence": [
+          {
+            "constraint_index": 0,
+            "kind": "choices",
+            "evidence": [
+              "MULE-P04-F01"
+            ]
+          }
+        ],
+        "prior_transform": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인."
+      },
+      {
+        "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+        "locator": "css=#input-sell-tel",
+        "source_item_pointer": "/2/items/1",
+        "constraint_evidence": [
+          {
+            "constraint_index": 0,
+            "kind": "length",
+            "evidence": [
+              "MULE-P04-F05"
+            ]
+          },
+          {
+            "constraint_index": 1,
+            "kind": "prefix",
+            "evidence": [
+              "MULE-P04-F05"
+            ]
+          }
+        ]
+      },
+      {
+        "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+        "locator": "css=#input-main-img",
+        "source_item_pointer": "/2/items/2",
+        "prior_transform": "자료 역할·순서·실물 규격 확인 후 메인사진 선택. 역할/파일 부족 시 사용자 보완."
+      }
+    ],
+    "hiphopplaya": [
+      {
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"ca_name\"]",
+        "source_item_pointer": "/2/items/0",
+        "constraint_evidence": [
+          {
+            "constraint_index": 0,
+            "kind": "choices",
+            "evidence": [
+              "HIPHOPPLAYA-P05-F01"
+            ]
+          },
+          {
+            "constraint_index": 1,
+            "kind": "required",
+            "evidence": [
+              "HIPHOPPLAYA-P05-F01"
+            ]
+          }
+        ]
+      },
+      {
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"wr_subject\"]",
+        "source_item_pointer": "/2/items/1",
+        "constraint_evidence": [
+          {
+            "constraint_index": 0,
+            "kind": "required",
+            "evidence": [
+              "HIPHOPPLAYA-P05-F02"
+            ]
+          }
+        ]
+      },
+      {
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"wr_8\"]",
+        "source_item_pointer": "/2/items/7",
+        "constraint_evidence": [
+          {
+            "constraint_index": 0,
+            "kind": "choices",
+            "evidence": [
+              "HIPHOPPLAYA-P05.1-F06"
+            ]
+          }
+        ]
+      },
+      {
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"PollTime\"]",
+        "source_item_pointer": "/2/items/9",
+        "constraint_evidence": [
+          {
+            "constraint_index": 0,
+            "kind": "range",
+            "evidence": [
+              "HIPHOPPLAYA-P05.1-F08"
+            ]
+          }
+        ]
+      }
+    ],
+    "hiphople": []
+  }
+}
