@@ -41,6 +41,8 @@
 
 <a id="page-hiphople-p02"></a>
 
+> 후속 공개 웹 재관측: 비로그인 상태로 쓰기 URL 접근 시 같은 URL에 권한 오류와 아이디·비밀번호 로그인 창이 함께 표시됐다. [재조회 기록](#public-browser-recheck)
+
 ### HIPHOPLE-P02 (page)
 
 **판정:** 미확보 · 전체 접근·폼 완전성 미충족
@@ -137,6 +139,8 @@
 
 <a id="page-hiphople-p05"></a>
 
+> 정합성 보완: R04 영상에서 직접 글쓰기 주소는 https://hiphople.com/index.php?mid=market&act=dispBoardWrite 이다. R05 레슨 목록으로부터의 진입 주소 전체는 별도 미확인이다. [대조 근거](#보완-요청-재검토)
+
 ### HIPHOPLE-P05 (page)
 
 **판정:** 이전 직접 기록(재판독 제한) · 전체 접근·폼 완전성 미충족
@@ -164,7 +168,7 @@
 | --- | --- | --- | --- |
 | G08-2222 | standalone_url_or_state_identifier | 부모/진입 위치로만 식별; 독립 URL 또는 조건별 상태 식별자 미확인. 별도 URL 필수 여부는 미확인 | R / HIPHOPLE-G02 |
 | G08-2223 | required_access_conditions | 관측 사례의 로그인·계정·준비·등록물 상태는 확보 수준별 기록; 신규·미준비·세션 만료 및 권한별 차단/허용 규칙을 전수 입증하지 못함 | R / HIPHOPLE-G02 |
-| G08-2224 | case_specific_limit | 목록에서 진입 시 초기 레슨 분류 vs 직접 쓰기 초기 분류 없음. 전체 조합 URL은 미확인; act/mid 기록만. | R / HIPHOPLE-G02 |
+| G08-2224 | case_specific_limit | 목록에서 진입 시 초기 레슨 분류 vs 직접 쓰기 초기 분류 없음. 직접 진입 URL은 영상에서 확인. 레슨 목록에서 진입할 때의 전체 주소는 미확인. | R / HIPHOPLE-G02 |
 | G08-2225 | input_form_completeness | 장터 레슨 쓰기 폼; 파일 허용 실제 결과·공개 범위 서버 처리·숨은 자동저장 상태·서버 POST 미확인. | R / HIPHOPLE-G02 |
 | G08-2226 | 원천 대응/접근 조건 | 개별 로그인·준비·등록물 상태와 실제 URL 또는 부모 전이의 일치 여부를 해당 계정·대상별 확인; 원본을 전수 재판독하지 않음. | R / HIPHOPLE-G02 |
 
@@ -294,7 +298,7 @@
 | --- | --- | --- | --- |
 | G08-2240 | url_or_entry | R01 및 비교 자료에서 정확 주소/진입 위치 미확인; 다른 화면 또는 보고만 있을 수 있음 | N / HIPHOPLE-G04 |
 | G08-2241 | required_access_conditions | 관측 사례의 로그인·계정·준비·등록물 상태는 확보 수준별 기록; 신규·미준비·세션 만료 및 권한별 차단/허용 규칙을 전수 입증하지 못함 | N / HIPHOPLE-G04 |
-| G08-2242 | input_form_completeness | 기존 글 수정 폼 미관측; 신규 폼 동일성 미확인. | R / HIPHOPLE-G04 |
+| G08-2242 | input_form_completeness | 수정 폼 초기값 일부 직접 관측. 신규 폼과의 전체 필드·제약 대조는 미완료. [직접 열람](#live-form-observation) | R / HIPHOPLE-G04 |
 | G08-2243 | 원천 대응/접근 조건 | 개별 로그인·준비·등록물 상태와 실제 URL 또는 부모 전이의 일치 여부를 해당 계정·대상별 확인; 원본을 전수 재판독하지 않음. | N / HIPHOPLE-G04 |
 
 <a id="page-hiphople-p08"></a>
@@ -2207,6 +2211,8 @@ HIPHOPLE-P06 → HIPHOPLE-P07 / 수정 클릭 / candidate / 수정 폼 후보
 
 <a id="action-hiphople-a019"></a>
 
+> 후속 확인: 기존 로그인 세션에서 본인 글 수정 폼과 상세·수정 URL의 동일 ID를 확인했다. 아래 기존 자료의 판정은 당시 범위다. 저장·재조회는 미검증이다. [직접 열람](#live-form-observation)
+
 ### HIPHOPLE-A019 (action)
 
 **판정:** 일부 확인 · 실제 행위/후속 효과 미충족
@@ -2279,6 +2285,8 @@ HIPHOPLE-P07 → None / 변경 입력·저장 / gap / 미확인
 | G08-2377 | 전이 인과·조건·동일 대상 | 동일 세션·대상에서 출발 동작과 도착 화면/상태의 연속 원천 및 조건별 재현성 부족. | N / HIPHOPLE-G04 |
 
 <a id="action-hiphople-a020"></a>
+
+> 후속 확인: 기존 로그인 세션에서 본인 글 수정 폼과 상세·수정 URL의 동일 ID를 확인했다. 아래 기존 자료의 판정은 당시 범위다. 저장·재조회는 미검증이다. [직접 열람](#live-form-observation)
 
 ### HIPHOPLE-A020 (action)
 
@@ -2401,6 +2409,8 @@ HIPHOPLE-P06 → HIPHOPLE-P08 / 삭제 선택 / screen / 별도 삭제 확인 �
 | G08-2383 | 정확 URL 및 권한 분기 미확인 | 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | R / HIPHOPLE-G05 |
 
 <a id="transition-hiphople-t022"></a>
+
+> 정합성 보완: 같은 상세 URL의 부재 알림까지 판정한다. 이후 레슨 목록 화면은 T025에서 판정한다. [대조 근거](#보완-요청-재검토)
 
 ### HIPHOPLE-T022 (transition)
 
@@ -2644,6 +2654,8 @@ HIPHOPLE-P11 → HIPHOPLE-P10 / 작성 글 첫 페이지 확인 / screen / 시�
 
 <a id="transition-hiphople-t025"></a>
 
+> 정합성 보완: 영상에서 보이는 레슨 탭 목록의 제목을 대조했다. L04 정지 화면은 전체 장터이고, 목록의 ID 링크와 전체 페이지는 미확인이다. [대조 근거](#보완-요청-재검토)
+
 ### HIPHOPLE-T025 (transition)
 
 **판정:** 일부 확인 · 동일 사례 연속성·조건 일반화 미충족
@@ -2856,6 +2868,8 @@ REF07 발견: V07-06, V07-09
 | G08-2407 | 동일 대상 결과·재조회/응답 | 결과 확인 방법은 제안이며 실제 성공 입증 아님. 제목/가격 대조. 게시 당시 ID, 전체 작성 글·비로그인 조건 미확인; 원시 해당 게시글/목록 응답 없음 | R / HIPHOPLE-G01 |
 
 <a id="result-hiphople-u-res01"></a>
+
+> 후속 확인: 기존 로그인 세션에서 본인 글 수정 폼과 상세·수정 URL의 동일 ID를 확인했다. 아래 기존 자료의 판정은 당시 범위다. 저장·재조회는 미검증이다. [직접 열람](#live-form-observation)
 
 ### HIPHOPLE-U-RES01 (result)
 
@@ -3180,6 +3194,19 @@ REF07 발견: V07-06
 
 ## REF07/08 후속 검토 (기존 미해결 사항)
 
+### 기존 원본 재판독 (2026-12-15)
+
+| 기존 정의 | 재판독 원본·구간 | 직접 확인한 내용 | 남은 한계 |
+| --- | --- | --- | --- |
+| HIPHOPLE-T014, HIPHOPLE-U-RES01 | [R04 영상](../SOURCE_INDEX.md#source-ref-bcc832c3d2d9), 약 00:39–00:48; [상세 화면](../SOURCE_INDEX.md#source-ref-0b57ead611fc) | 신규 등록 뒤 동일 시연 게시글의 `/market/33839079` 상세에서 제목·가격·수정/삭제 버튼 확인 | 수정 클릭 후 URL·폼, 신규 폼과의 차이, 저장 결과 미관측 |
+| HIPHOPLE-D-RES01, HIPHOPLE-T021–T022 | [R04 영상](../SOURCE_INDEX.md#source-ref-bcc832c3d2d9), 약 00:55–01:15; [삭제 확인 화면](../SOURCE_INDEX.md#source-raw-015); [레슨 목록](../SOURCE_INDEX.md#source-ref-8b4504e20528) | 확인창의 제목·가격, 삭제 뒤 같은 ID URL의 “대상을 찾을 수 없습니다” 안내 및 레슨 목록 복귀 확인 | 같은 ID의 목록 행 대응, 전체 목록/페이지 탐색, 서버 지속성·삭제 결과 코드는 미확인 |
+| HIPHOPLE-P06, HIPHOPLE-C-RES01 | [R04 영상](../SOURCE_INDEX.md#source-ref-bcc832c3d2d9), 게시 안내가 보이는 구간 | 유사 내용·동일 계정은 3일 내 최대 1회 게재 가능하다는 화면 안내 확인 | 안내 문구의 실제 서버 차단 집행은 검증하지 않음 |
+| HIPHOPLE-C-RES02–C-RES03 / L5AUTO 기존 정의 | 기존 자동저장 사례 참조 유지 | 자동저장 복구 안내/확인 분기는 게시글 수정과 별도 사례로 유지 | 복구 확인·취소 뒤 값 복원 결과는 이번에도 미검증 |
+
+이번에는 기존 영상과 화면 자료만 다시 읽었다. 신규 라이브 조작은 없으며 기존 CRUD 확신도와 G08 상태를 승격하지 않았다.
+
+R05 교차검토 자료는 작성 화면에서 가격 입력, 자동저장 안내, 공개·알림 설정, 첨부·태그 및 임시저장·불러오기·등록 버튼을 기록한다([R05 레슨 작성 영상](../SOURCE_INDEX.md#source-ref-b29907e98743), [R03의 R05 교차검토 정리](../SOURCE_INDEX.md#source-ref-3d75a9e85dcb)). 이는 화면 보고이며 가격 수락/등록 검증, 설정 적용, 수동 저장 및 자동저장 복구 결과는 미확인이다. 이번에는 R05 영상 자체를 재생하지 않았다.
+
 | ID | 대상 | 해석/한계 | 후속 |
 | --- | --- | --- | --- |
 | V07-06 | HIPHOPLE-P10, HIPHOPLE-T018, HIPHOPLE-R-RES01, HIPHOPLE-D-RES01, HIPHOPLE-R, HIPHOPLE-D | 작성글 스크린샷에 제목 선택, 검색어 칸, 검색 버튼, 페이지 1/3 및 Total 13 표시. 조회/삭제 확인 범위에 영향을 주는 제어 존재 확인; 입력 필드·동작 ID 신규 부여는 하지 않음. 검색 결과·전체 페이지 미확인. | 오버레이 적용 및 근거 역할 재확인; 원본 불변. V07-06은 누락 조회 제어 정의 후보, 팀 승인 후 ID 부여. V07-09는 이미 정정된 46건이며 중복 오류 금지. |
@@ -3189,3 +3216,29 @@ REF07 발견: V07-06
 | J08-21 | HIPHOPLE-T010, HIPHOPLE-T014 | followup_id=J08-21; category=REF07 인접 전이 점검; definition_ids=HIPHOPLE-T010, HIPHOPLE-T014; page_ids=HIPHOPLE-P05.2, HIPHOPLE-P05; packages=HIPHOPLE-G02; operation_id=HIPHOPLE-C; fragment=R04 L10 직접 쓰기 별도; interpretation=상위/하위 화면 문맥 또는 별도 분기; 실제 복귀/연속 미입증; route=C; next=같은 사례인지, 상하위 화면 문맥/별도 분기/누락 전이인지 기존 근거 대조. 실제 연속 경로 미입증이면 분리/공백 유지; 새 전이 추정 금지. | 같은 사례인지, 상하위 화면 문맥/별도 분기/누락 전이인지 기존 근거 대조. 실제 연속 경로 미입증이면 분리/공백 유지; 새 전이 추정 금지. |
 | J08-22 | HIPHOPLE-T009, HIPHOPLE-T013 | followup_id=J08-22; category=REF07 인접 전이 점검; definition_ids=HIPHOPLE-T009, HIPHOPLE-T013; page_ids=HIPHOPLE-P05; packages=HIPHOPLE-G03; operation_id=HIPHOPLE-C; fragment=L5AUTO 별도; interpretation=도착 미확인; route=C; next=같은 사례인지, 상하위 화면 문맥/별도 분기/누락 전이인지 기존 근거 대조. 실제 연속 경로 미입증이면 분리/공백 유지; 새 전이 추정 금지. | 같은 사례인지, 상하위 화면 문맥/별도 분기/누락 전이인지 기존 근거 대조. 실제 연속 경로 미입증이면 분리/공백 유지; 새 전이 추정 금지. |
 
+
+## 보완 요청 재검토
+
+| 기존 정의 | 교차 확인 결과 | 남은 검증 | 근거 |
+| --- | --- | --- | --- |
+| HIPHOPLE-P05 · HIPHOPLE-C | R02와 R05는 [거래·장터 공지](https://hiphople.com/market/28806084)에서 2025-05-10 적용 2일 정정을 확인했다. 공개 [장터 목록](https://hiphople.com/market)에도 고정 공지 제목이 표시된다. 상세 하단 영상에는 3일 문구가 남아 있다. 별도 [가입 안내](https://hiphople.com/join)에는 가입 신청일로부터 6일째 로그인·글쓰기가 가능하다고 표시된다. | 공지 기준은 2일로 기록한다. 날짜 경계·유사 글 판단·서버 차단 및 계정별 자격 해제는 미확인. R04 기존 회원 등록 사례로 신규 회원 자격을 검증할 수 없다. | [R02 LE-P02](../../../../../artifacts/planning/lesson-registration-20261126/R02/hiphople-user-confirmation.json) · [R05 LE04/LE07](../../../../../artifacts/planning/lesson-registration-20261126/R05/hiphople-db-research.json) · [상세 화면](../SOURCE_INDEX.md#source-ref-0b57ead611fc) |
+| HIPHOPLE-P05-F03 · HIPHOPLE-P05.1 · HIPHOPLE-P10 | R04 조회 응답 보고는 파일별·합계 한도와 허용 확장자 관련 필드를 구분한다. 화면의 복구 확인, 자동저장 표시, 수동 저장과 불러오기는 각각 별도 단계다. 작성 글 캡처에서 제목 검색 선택, 검색어, 검색 버튼, 1/3쪽이 표시된다. | 업로드 경계·거부, 복구 전후 값 일치, 검색 결과·전체 페이지·동일 ID 조회는 미확인. 정적 폼의 `document_srl`로 수정 URL을 확정할 수 없다. | [R04 공개본 §4.7](../../../../R04/workspace/2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본_v0.6.md#L476-L492) · [R05 분할 영상 색인](../SOURCE_INDEX.md#source-ref-b29907e98743) · [R04 작성 글 화면](../../../../R04/workspace/screenshots/hiphople-mvp-20261210/10_restore_verified_own_docs.png) |
+
+<a id="live-form-observation"></a>
+
+## 로그인 세션에서 신규·수정 폼 열람 (2026-12-15)
+
+- **준비 조건 및 경로** — 기존 로그인 세션에서 장터 ‘내가 쓴 글’ → 작성자 검색 결과 → 본인 레슨 상세 → 수정. 직접 신규 쓰기 URL은 `https://hiphople.com/index.php?mid=market&act=dispBoardWrite`. 공개 가입 안내는 신청 6일째 글쓰기 가능으로 안내하며 이 세션은 기존 회원이다. [공식 가입 안내](https://hiphople.com/join)
+- **직접 관측** — 거래·장터 ‘내가 쓴 글’ 검색 결과에서 본인 레슨 글을 열고 수정 선택. 상세 경로의 글 번호와 수정 URL의 document_srl 일치 확인.
+- **입력 비교와 한계** — 직접 신규 폼에서 제목·가격·태그가 비어 있었고 수정 폼에서는 레슨 분류·제목·가격·태그가 채워져 있었다. 양쪽에 `category_srl`, `title`, `extra_vars1`, `Filedata`, `tags`가 보였으며 수정에서도 버튼 표시는 `등록`이었다. 가격·제목의 HTML required는 없었다. 실제 제출 필수성, 편집기 본문 값과 첨부 유지·삭제·서버 저장 결과는 미검증.
+- **수정 URL** — https://hiphople.com/index.php?search_target=nick_name&search_keyword={작성자검색값}&mid=market&document_srl={글번호}&act=dispBoardWrite.
+
+Chrome 기존 로그인 세션에서 보이는 화면 및 필드 속성을 읽었다. 로그인 주소와 비로그인 복귀는 이번에 확인하지 못했다. 실번호·작성자명·입력값은 기록에서 생략했다. 게시·수정 저장·삭제·임시저장 복구는 실행하지 않았다.
+
+<a id="public-browser-recheck"></a>
+
+## 비로그인 공개 화면 재관측
+
+- 비로그인 상태로 쓰기 URL 접근 시 같은 URL에 권한 오류와 아이디·비밀번호 로그인 창이 함께 표시됐다.
+- 장터 고정 공지 https://hiphople.com/market/28806084 에서 2025-05-10 정정의 3일→2일과 하단의 3일 문구를 함께 확인했다. 기존 시연 /market/33839079의 비로그인 재조회 시 alert 표시. 문구와 서버 결과는 미확인.
+- 별도 브라우저에서 주소·화면만 확인했다. 로그인 제출과 글 작성·저장·삭제는 실행하지 않았다.

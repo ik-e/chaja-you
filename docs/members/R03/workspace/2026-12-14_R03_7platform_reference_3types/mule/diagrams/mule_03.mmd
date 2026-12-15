@@ -4,14 +4,14 @@ flowchart TD
   n_MULE_P06["MULE-P06 · 게시글 상세<br/>https://www.mule.co.kr/bbs/info/lesson?v=v#38;idx={글번호}<br/>상태(사례): 로그인(보고) / 신규 시연 글, 무료 게시 분기(보고)"]
   n_MULE_P06_1["MULE-P06.1 · 삭제 확인<br/>부모 MULE-P06 · P06 삭제 확인<br/>상태(사례): 로그인(보고) / 신규 시연 글, 무료 게시 분기(보고)"]
   n_MULE_P06_2["MULE-P06.2 · 삭제 결과 안내 후보<br/>부모 MULE-P06 · P06 동일 글 주소 재조회 및 P03 목록<br/>상태(사례): 로그인(보고) / 신규 시연 글 삭제 후 조회(보고)"]
-  n_MULE_P07["MULE-P07 · 수정 화면 후보<br/>URL/진입 위치 미확인<br/>상태(사례): 미확인 / 미확인"]
-  n_MULE_P06 -.->|"MULE-T013 · U · 후보<br/>M10POST 수정 버튼 표시<br/>수정 버튼 클릭"| n_MULE_P07
+  n_MULE_P07["MULE-P07 · 수정 화면<br/>https://www.mule.co.kr/bbs/info/lesson?idx={글번호}&amp;…&amp;v=w<br/>본인 글 기존값 표시"]
+  n_MULE_P06 -->|"MULE-T013 · U · 수정 URL 진입<br/>동일 글 ID와 기존값 확인"| n_MULE_P07
   x_n_MULE_T014["MULE-T014 · 도착 미확인"]:::unresolved
-  n_MULE_P07 -.->|"MULE-T014 · U · 미확인<br/>수정 화면 미관측<br/>변경 입력·저장"| x_n_MULE_T014
+  n_MULE_P07 -.->|"MULE-T014 · U · 기존값이 채워진 수정 폼 확인<br/>변경 저장과 재조회 미검증"| x_n_MULE_T014
   n_MULE_P06 -.->|"MULE-T015 · D · 기존 관측·보고<br/>M5/M10POST 본인 무료 글 별도<br/>삭제 선택"| n_MULE_P06_1
-  n_MULE_P06_1 -.->|"MULE-T016 · D · 기존 관측·보고<br/>M5/M10POST 별도<br/>삭제 확인"| n_MULE_P06_2
+  n_MULE_P06_1 -.->|"MULE-T016 · D · R04 영상<br/>삭제 확인 뒤 목록 복귀, 같은 idx 재조회 시 부재 안내"| n_MULE_P06_2
   n_MULE_P06_1 -.->|"MULE-T017 · D · 후보<br/>확인창 취소 버튼<br/>취소"| n_MULE_P06
-  n_MULE_P06_2 -.->|"MULE-T018 · D/R · 기존 관측·보고<br/>M10POST<br/>목록 복귀·기존 주소 재조회"| n_MULE_P03
+  n_MULE_P06_2 -.->|"MULE-T018 · D/R · 삭제 후 목록 화면 대조<br/>시연 제목 미표시, 목록 ID 대응 미확인"| n_MULE_P03
   classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
   classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
   classDef substate stroke:#50817a;

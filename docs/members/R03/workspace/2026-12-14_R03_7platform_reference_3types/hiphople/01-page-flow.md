@@ -12,14 +12,14 @@
 flowchart TD
   %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
   n_HIPHOPLE_P01["HIPHOPLE-P01 · 대표 홈<br/>https://hiphople.com/<br/>상태(사례): 미확인 / 미확인"]
-  n_HIPHOPLE_P02["HIPHOPLE-P02 · 로그인 화면 후보<br/>URL/진입 위치 미확인<br/>상태(사례): 미확인 / 미확인"]
+  n_HIPHOPLE_P02["HIPHOPLE-P02 · 권한 오류 화면의 로그인 창<br/>https://hiphople.com/index.php?mid=market&amp;act=dispBoardWrite<br/>비로그인 사례"]
   n_HIPHOPLE_P03["HIPHOPLE-P03 · 거래·장터<br/>부모 HIPHOPLE-P01 · P01 거래·장터 메뉴 및 레슨 탭 영상; 홈 출발 실제 전이 별도<br/>상태(사례): 로그인(보고) / 신규 폼; 이전 자동저장 상태는 별도 기술 사례"]
   n_HIPHOPLE_P04["HIPHOPLE-P04 · 레슨 목록<br/>https://hiphople.com/market/category/27718911<br/>상태(사례): 로그인(보고) / 신규 폼; 이전 자동저장 상태는 별도 기술 사례"]
-  n_HIPHOPLE_P05["HIPHOPLE-P05 · 쓰기<br/>부모 HIPHOPLE-P04 · P04 쓰기 링크; act=dispBoardWrite, mid=market<br/>상태(사례): 로그인(보고) / 신규 시연 글 작성"]
+  n_HIPHOPLE_P05["HIPHOPLE-P05 · 쓰기<br/>https://hiphople.com/index.php?mid=market&act=dispBoardWrite<br/>상태(사례): 로그인(보고) / 신규 시연 글 작성"]
   n_HIPHOPLE_P05_1["HIPHOPLE-P05.1 · 자동 저장 복구 확인<br/>부모 HIPHOPLE-P05 · P05 자동저장 복구 확인창<br/>상태(사례): 로그인(보고) / 이전 자동 저장본 있음(보고)"]
   n_HIPHOPLE_P05_2["HIPHOPLE-P05.2 · 분류·가격 표시<br/>부모 HIPHOPLE-P05 · P05 분류·가격 표시<br/>상태(사례): 로그인(보고) / 신규 시연 글 작성"]
   n_HIPHOPLE_P06["HIPHOPLE-P06 · 게시글 상세<br/>https://hiphople.com/market/{글번호}<br/>상태(사례): 로그인(보고) / 신규 시연 공개 글/삭제 대상(보고)"]
-  n_HIPHOPLE_P07["HIPHOPLE-P07 · 수정 화면 후보<br/>URL/진입 위치 미확인<br/>상태(사례): 미확인 / 미확인"]
+  n_HIPHOPLE_P07["HIPHOPLE-P07 · 수정 화면<br/>https://hiphople.com/index.php?search_target=nick_name&amp;search_keyword={작성자검색값}&amp;mid=market&amp;document_srl={글번호}&amp;act=dispBoardWrite<br/>본인 글 기존값 표시"]
   n_HIPHOPLE_P08["HIPHOPLE-P08 · 삭제 확인<br/>부모 HIPHOPLE-P06 · P06 삭제 버튼→별도 확인 화면<br/>상태(사례): 로그인(보고) / 신규 시연 공개 글/삭제 대상(보고)"]
   n_HIPHOPLE_P09["HIPHOPLE-P09 · 회원 정보<br/>부모 HIPHOPLE-P01 · P01 회원 정보 화면 확보; 홈에서 진입 경로 미확인<br/>상태(사례): 로그인(L10) / 이전 작성 글 표시; 시연 글은 별도 관측"]
   n_HIPHOPLE_P10["HIPHOPLE-P10 · 작성 글<br/>부모 HIPHOPLE-P09 · P09 작성 글 선택 보고; 상위 주소 미확인<br/>상태(사례): 로그인(보고) / 신규 시연 공개 글/삭제 대상(보고)"]
@@ -43,19 +43,19 @@ flowchart TD
   n_HIPHOPLE_P05 -.->|"HIPHOPLE-T012 · C · 기존 관측·보고<br/>L10/R05 작성 폼 별도<br/>제목·본문·파일·태그·공개 설정 입력"| s_n_HIPHOPLE_T012
   x_n_HIPHOPLE_T013["HIPHOPLE-T013 · 도착 미확인"]:::unresolved
   n_HIPHOPLE_P05 -.->|"HIPHOPLE-T013 · C · 미확인<br/>수동 저장/불러오기 도구<br/>임시 저장/불러오기"| x_n_HIPHOPLE_T013
-  n_HIPHOPLE_P05 -.->|"HIPHOPLE-T014 · C · 기존 관측·보고<br/>L10 직접 쓰기 및 레슨 선택<br/>등록"| n_HIPHOPLE_P06
+  n_HIPHOPLE_P05 -.->|"HIPHOPLE-T014 · C · URL 변경<br/>레슨 선택·등록 뒤 상세 33839079"| n_HIPHOPLE_P06
   n_HIPHOPLE_P04 -.->|"HIPHOPLE-T015 · R · 기존 관측·보고<br/>L10POST<br/>레슨 목록에서 대상 글 열기"| n_HIPHOPLE_P06
   n_HIPHOPLE_P06 -.->|"HIPHOPLE-T016 · R · 이전 화면 (인과 별도)<br/>L10POST<br/>레슨 목록 확인"| n_HIPHOPLE_P04
   n_HIPHOPLE_P09 -.->|"HIPHOPLE-T017 · R · 기존 관측·보고<br/>L10 회원 정보 별도 탭<br/>작성 글 조회"| n_HIPHOPLE_P10
   n_HIPHOPLE_P10 -.->|"HIPHOPLE-T018 · R · 후보<br/>작성 글 목록<br/>대상 글 선택"| n_HIPHOPLE_P06
-  n_HIPHOPLE_P06 -.->|"HIPHOPLE-T019 · U · 후보<br/>L10POST 수정 링크 표시<br/>수정 클릭"| n_HIPHOPLE_P07
+  n_HIPHOPLE_P06 -->|"HIPHOPLE-T019 · U · 수정 URL 진입<br/>동일 글 ID와 기존값 확인"| n_HIPHOPLE_P07
   x_n_HIPHOPLE_T020["HIPHOPLE-T020 · 도착 미확인"]:::unresolved
-  n_HIPHOPLE_P07 -.->|"HIPHOPLE-T020 · U · 미확인<br/>수정 폼 미관측<br/>변경 입력·저장"| x_n_HIPHOPLE_T020
+  n_HIPHOPLE_P07 -.->|"HIPHOPLE-T020 · U · 기존값이 채워진 수정 폼 확인<br/>변경 저장과 재조회 미검증"| x_n_HIPHOPLE_T020
   n_HIPHOPLE_P06 -.->|"HIPHOPLE-T021 · D · 이전 화면 (인과 별도)<br/>L10POST 본인 글<br/>삭제 선택"| n_HIPHOPLE_P08
-  n_HIPHOPLE_P08 -.->|"HIPHOPLE-T022 · D · 기존 관측·보고<br/>L10POST<br/>삭제 확인 후 기존 글 주소 재조회"| n_HIPHOPLE_P11
+  n_HIPHOPLE_P08 -.->|"HIPHOPLE-T022 · D · R04 영상<br/>같은 상세 ID 33839079 부재 알림"| n_HIPHOPLE_P11
   n_HIPHOPLE_P08 -.->|"HIPHOPLE-T023 · D · 후보<br/>취소 제어 표시<br/>취소"| n_HIPHOPLE_P06
   n_HIPHOPLE_P11 -.->|"HIPHOPLE-T024 · D/R · 이전 화면 (인과 별도)<br/>L10POST 삭제 후<br/>작성 글 첫 페이지 확인"| n_HIPHOPLE_P10
-  n_HIPHOPLE_P11 -.->|"HIPHOPLE-T025 · D/R · 후보<br/>L04 전체 장터 목록; 레슨 탭 아님<br/>레슨 목록 재조회"| n_HIPHOPLE_P04
+  n_HIPHOPLE_P11 -.->|"HIPHOPLE-T025 · D/R · 영상의 레슨 탭 표시 범위 대조<br/>동일 ID와 전체 페이지 미확인"| n_HIPHOPLE_P04
   classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
   classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
   classDef substate stroke:#50817a;
@@ -69,21 +69,21 @@ flowchart TD
 ### HIPHOPLE-C — 장터 레슨 게시글 신규 등록
 
 - 기존 판정: 한정 결과 근거; 사례: L10/L10POST 기존 회원 Lv.1(보고); L5AUTO 별도
-- 관측 결과: L01 레슨 상세 및 회당/월 가격 문자열, L02 레슨 탭 동일 제목·가격
-- 동일 대상 한계: 제목과 가격 문자열 일치, 문서 ID 연속 미확인
-- 미확인: 자동 저장 복구와 신규 등록 구별, 등록 제한/실제 서버 가격 검증 및 동일 ID
+- 관측 결과: R04 영상에서 쓰기 URL `index.php?mid=market&act=dispBoardWrite` 등록 뒤 상세 URL `/market/33839079`에 제목·가격 표시
+- 동일 대상 한계: 상세 URL에서 ID `33839079` 확인; 제목·가격은 레슨 목록에서도 일치하나 목록 DOM/요청의 문서 ID와 연결되지는 않음
+- 미확인: 자동 저장 복구와 신규 등록 구별, 같은 ID의 목록 연결, 등록 제한·가격 서버 검증·실제 요청/응답
 
 | 구간 | 전이 ID | 범위·한계 |
 | --- | --- | --- |
 | R05 레슨 목록 진입 | HIPHOPLE-T004 → HIPHOPLE-T005 → HIPHOPLE-T010 → HIPHOPLE-T011 → HIPHOPLE-T012 | 초기 레슨 분류; 게시 미실행 |
-| R04 L10 직접 쓰기 별도 | HIPHOPLE-T010 → HIPHOPLE-T014 → HIPHOPLE-T016 | 초기 분류 없음→레슨 선택, 등록·상세/목록 보고 |
-| L5AUTO 별도 | HIPHOPLE-T006 → HIPHOPLE-T007 → HIPHOPLE-T008 → HIPHOPLE-T009 → HIPHOPLE-T013 | 자동 저장 안내와 복구 결과 분리 |
+| R04 L10 직접 쓰기 사례 | HIPHOPLE-T010 → HIPHOPLE-T014 → HIPHOPLE-T016 | 상세 `/market/33839079`의 제목·가격 확인; 목록 제목·가격은 일치하나 동일 ID 미확인 |
+| L5AUTO 별도 | HIPHOPLE-T006 → HIPHOPLE-T007 → HIPHOPLE-T008 → HIPHOPLE-T009 → HIPHOPLE-T013 | 자동 저장 안내 및 복구 확인창 기록; 복구 확인/취소 뒤 값 복원은 미관측, 기존 게시글 수정과 별개 |
 
 ### HIPHOPLE-R — 레슨 목록·게시글 상세·작성 글
 
 - 기존 판정: 한정 결과 근거; 사례: L10POST
-- 관측 결과: L01/L02 동일 시연 제목·가격, L05 기존 작성 글 목록(삭제 뒤)
-- 동일 대상 한계: 제목/가격 대조. 게시 당시 ID, 전체 작성 글·비로그인 조건 미확인
+- 관측 결과: 상세 URL `/market/33839079`와 레슨 목록에 같은 제목·가격이 표시됨; 게시글 상세 하단에 `수정`·`삭제` 제어가 표시됨
+- 동일 대상 한계: 상세·삭제 확인 중 주소의 ID는 `33839079`; 목록 항목과 ID 대조 및 작성 글 전체/검색·페이지네이션은 미확인
 - 미확인: 정확한 동일 ID와 작성 글 페이지네이션 및 공개 조회
 
 | 구간 | 전이 ID | 범위·한계 |
@@ -94,27 +94,29 @@ flowchart TD
 ### HIPHOPLE-U — 기존 레슨 게시글 수정
 
 - 기존 판정: 버튼 확인; 사례: L10POST
-- 관측 결과: 수정 화면·저장·재조회 없음. 자동 저장 안내는 기존 게시글 수정 성공 아님
-- 동일 대상 한계: 기존 글 제목 확인, 수정 경로 미실행
-- 미확인: 수정 폼·기존 데이터 복원·동일 ID 저장 및 공개 반영
+- 관측 결과: 기존 로그인 세션에서 본인 글 상세 → 수정 폼 진입을 직접 확인했다. [수정 URL 및 입력 비교](04-evidence.md#live-form-observation)
+- 동일 대상: 상세와 수정 화면의 게시글 ID가 같았다. 저장은 실행하지 않았다.
+- 미확인: 신규·수정 폼의 전체 제약, 권한 분기, 같은 ID의 저장 결과.
 
 | 구간 | 전이 ID | 범위·한계 |
 | --- | --- | --- |
-| 수정 링크 후보 | HIPHOPLE-T019 → HIPHOPLE-T020 | 수정 폼·저장 미확인 |
+| 수정 폼 진입 | HIPHOPLE-T019 → HIPHOPLE-T020 | 수정 폼 확인, 저장 미확인 |
 
 ### HIPHOPLE-D — 본인 레슨 게시글 삭제
 
 - 기존 판정: 부분 확인; 사례: L10POST
-- 관측 결과: L04 전체 장터 목록(레슨 탭 아님), L05 작성 글 첫 페이지에는 시연 글 없음
-- 동일 대상 한계: L03 대상 제목/가격 일치. L04 동일 문서 ID/오류 알림 없음, 전체 목록 비교 부적절
-- 미확인: 대상 없음 알림 프레임, 동일 ID, 레슨 탭 재조회 및 작성 글 전체 검색
+- 관측 결과: 삭제 확인 화면에 제목·가격이 표시되고, 영상 주소 `/market/33839079`에서 삭제 뒤 `대상을 찾을 수 없습니다` 알림과 레슨 탭 목록을 확인; 목록 화면 범위에 시연 제목 없음
+- 동일 대상 한계: 상세 URL과 삭제 확인 행동의 ID는 `33839079`; 목록 항목 ID 대조·전체 페이지 부재·HTTP 상태는 미확인
+- 미확인: 알림 문구의 정확한 처리 의미와 지속성, 레슨 탭/작성 글 전체 검색, 삭제 후 같은 ID 직접 재조회 결과
 
 | 구간 | 전이 ID | 범위·한계 |
 | --- | --- | --- |
-| L10POST 본인 글 삭제 | HIPHOPLE-T021 → HIPHOPLE-T022 → HIPHOPLE-T024 | 확인 화면/글 없음 보고, 작성 글 첫 페이지 부재 |
-| 레슨 탭 재조회 후보 | HIPHOPLE-T025 | L04는 전체 장터, 레슨 목록 아님 |
+| L10POST 본인 글 삭제 | HIPHOPLE-T021 → HIPHOPLE-T022 → HIPHOPLE-T025 | 확인 화면·주소 ID `33839079`·알림·레슨 탭 목록의 제한된 화면을 연결; HTTP·전체 목록 미확인 |
+| 작성 글 조회 | HIPHOPLE-T024 | 삭제 뒤 작성 글 첫 페이지 부재 보고; 전체 페이지/ID 대조 미확인 |
 | 취소 후보 | HIPHOPLE-T023 | 미실행 |
 
 ## 3. 보기 안내
 
 전체 전이도의 작은 화면 가독성을 위해 동일 전이 집합을 기존 분할도 단위로 나눈 파일을 `diagrams/`에 제공한다. 전체도와 분할도는 같은 전이 정의에서 생성했다.
+
+2026-12-15 직접 열람: 거래·장터 ‘내가 쓴 글’ 검색 결과에서 본인 레슨 글을 열고 수정 선택. 상세 경로의 글 번호와 수정 URL의 document_srl 일치 확인. [경로·입력 대조 근거](04-evidence.md#live-form-observation)

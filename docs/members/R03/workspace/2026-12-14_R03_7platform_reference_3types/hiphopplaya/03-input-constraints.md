@@ -12,7 +12,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | HIPHOPPLAYA-P01 | 대표 홈 | https://hiphopplaya.com/ | 별도 업무 입력 미관측 (없음 확정 아님) | 기록 없음<br>하위: 기록 없음 | 독립 입력 폼 존재/전체 입력 및 제약 — 목록/안내/메뉴/결과 등의 관측 범위에서 별도 업무 입력 정의 없음; 검색·필터·확인 동작 또는 조건별 폼은 후속 검토. 공식 N/A 아님. | [HIPHOPPLAYA-P01](04-evidence.md#page-hiphopplaya-p01) · 일부 확인 |
 | HIPHOPPLAYA-P01.1 | 계정 메뉴 | 부모 HIPHOPPLAYA-P01 · P01 계정 메뉴 | 별도 업무 입력 미관측 (없음 확정 아님) | 기록 없음<br>하위: 기록 없음 | 독립 입력 폼 존재/전체 입력 및 제약 — 목록/안내/메뉴/결과 등의 관측 범위에서 별도 업무 입력 정의 없음; 검색·필터·확인 동작 또는 조건별 폼은 후속 검토. 공식 N/A 아님. | [HIPHOPPLAYA-P01.1](04-evidence.md#page-hiphopplaya-p01-1) · 일부 확인 |
-| HIPHOPPLAYA-P02 | 로그인 화면 후보 | URL/진입 위치 미확인 | 폼 존재/규격 미확인 | 기록 없음<br>하위: 기록 없음 | 독립 입력 폼 존재/전체 입력 및 제약 — 이 페이지의 전체 입력 원본 또는 정확한 하위 화면 관측이 없어 필드 정의 불가. | [HIPHOPPLAYA-P02](04-evidence.md#page-hiphopplaya-p02) · 미확보 |
+| HIPHOPPLAYA-P02 | 로그인 페이지 | https://hiphopplaya.com/g2/bbs/login.php | 로그인 폼 표시 확인 | 기록 없음<br>하위: 기록 없음 | 아이디·비밀번호 로그인 진입 확인. 인증 결과·복귀·전체 필드 규격 미검증. | [HIPHOPPLAYA-P02](04-evidence.md#page-hiphopplaya-p02) · 직접 화면 관측 |
 | HIPHOPPLAYA-P03 | 내가 쓴 글 | 부모 HIPHOPPLAYA-P01.1 · P01.1 내가 쓴 글 메뉴만; 진입 미확인 | 별도 업무 입력 미관측 (없음 확정 아님) | 기록 없음<br>하위: 기록 없음 | 독립 입력 폼 존재/전체 입력 및 제약 — 목록/안내/메뉴/결과 등의 관측 범위에서 별도 업무 입력 정의 없음; 검색·필터·확인 동작 또는 조건별 폼은 후속 검토. 공식 N/A 아님. | [HIPHOPPLAYA-P03](04-evidence.md#page-hiphopplaya-p03) · 일부 확인 |
 | HIPHOPPLAYA-P04 | 홍보 게시판 | https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise | 별도 업무 입력 미관측 (없음 확정 아님) | 기록 없음<br>하위: 기록 없음 | 독립 입력 폼 존재/전체 입력 및 제약 — 목록/안내/메뉴/결과 등의 관측 범위에서 별도 업무 입력 정의 없음; 검색·필터·확인 동작 또는 조건별 폼은 후속 검토. 공식 N/A 아님. | [HIPHOPPLAYA-P04](04-evidence.md#page-hiphopplaya-p04) · 이전 직접 기록(재판독 제한) |
 | HIPHOPPLAYA-P04.1 | 로그인 안내 | 부모 HIPHOPPLAYA-P04 · P04 비로그인 글쓰기 안내; 실제 주소/형태 미확인 | 별도 업무 입력 미관측 (없음 확정 아님) | 기록 없음<br>하위: 기록 없음 | 독립 입력 폼 존재/전체 입력 및 제약 — 목록/안내/메뉴/결과 등의 관측 범위에서 별도 업무 입력 정의 없음; 검색·필터·확인 동작 또는 조건별 폼은 후속 검토. 공식 N/A 아님. | [HIPHOPPLAYA-P04.1](04-evidence.md#page-hiphopplaya-p04-1) · 일부 확인 |
@@ -22,7 +22,7 @@
 | HIPHOPPLAYA-P06 | 글 보기 | https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise&wr_id={id} | 별도 업무 입력 미관측 (없음 확정 아님) | 기록 없음<br>하위: 기록 없음 | 독립 입력 폼 존재/전체 입력 및 제약 — 목록/안내/메뉴/결과 등의 관측 범위에서 별도 업무 입력 정의 없음; 검색·필터·확인 동작 또는 조건별 폼은 후속 검토. 공식 N/A 아님. | [HIPHOPPLAYA-P06](04-evidence.md#page-hiphopplaya-p06) · 직접 근거(일부 속성) · [RAW-014](../SOURCE_INDEX.md#source-raw-014) |
 | HIPHOPPLAYA-P06.1 | 삭제 확인 | 부모 HIPHOPPLAYA-P06 · P06 삭제 확인 | 별도 업무 입력 미관측 (없음 확정 아님) | 기록 없음<br>하위: 기록 없음 | 독립 입력 폼 존재/전체 입력 및 제약 — 목록/안내/메뉴/결과 등의 관측 범위에서 별도 업무 입력 정의 없음; 검색·필터·확인 동작 또는 조건별 폼은 후속 검토. 공식 N/A 아님. | [HIPHOPPLAYA-P06.1](04-evidence.md#page-hiphopplaya-p06-1) · 일부 확인 |
 | HIPHOPPLAYA-P07 | 수정 화면 후보 | URL/진입 위치 미확인 | 폼 존재/규격 미확인 | 기록 없음<br>하위: 기록 없음 | 독립 입력 폼 존재/전체 입력 및 제약 — 기존 글 수정 폼 미관측; 신규 폼 동일성 미확인. | [HIPHOPPLAYA-P07](04-evidence.md#page-hiphopplaya-p07) · 미확보 |
-| HIPHOPPLAYA-P08 | 글 없음 안내 화면 후보 | 부모 HIPHOPPLAYA-P06 · P06 동일 글 주소 재조회 및 P04 목록 | 별도 업무 입력 미관측 (없음 확정 아님) | 기록 없음<br>하위: 기록 없음 | 독립 입력 폼 존재/전체 입력 및 제약 — 목록/안내/메뉴/결과 등의 관측 범위에서 별도 업무 입력 정의 없음; 검색·필터·확인 동작 또는 조건별 폼은 후속 검토. 공식 N/A 아님. | [HIPHOPPLAYA-P08](04-evidence.md#page-hiphopplaya-p08) · 일부 확인 |
+| HIPHOPPLAYA-P08 | 글 없음 안내 화면 후보 | 기존 상세 주소 재조회 보고 · 영상 미확인 | 별도 업무 입력 미관측 (없음 확정 아님) | 기록 없음<br>하위: 기록 없음 | 독립 입력 폼 존재/전체 입력 및 제약 — 목록/안내/메뉴/결과 등의 관측 범위에서 별도 업무 입력 정의 없음; 검색·필터·확인 동작 또는 조건별 폼은 후속 검토. 공식 N/A 아님. | [HIPHOPPLAYA-P08](04-evidence.md#page-hiphopplaya-p08) · 일부 확인 |
 
 ## 2. 개별 필드 및 제약
 
@@ -70,3 +70,8 @@ URL/위치: `부모 HIPHOPPLAYA-P05 · P05 글 옵션·임시저장 도구`
 - 입력 폼의 전체 필드 및 대표 분기 완전성은 확정되지 않았다.
 - 필수 표시와 DOM required, JS 검사와 서버 집행, 실제 업로드/저장 결과를 구별한다.
 - REF07의 원문 문구 차이는 별도 근거 문서에 기록한다. 문구 차이 자체를 오류나 신규 조사 필요로 판정하지 않는다.
+- 등록 직후 실명 정보 안내창은 입력 폼의 필드가 아니라 제출 후 표시된 UI 안내다. 확인을 누른 뒤 같은 시연 글 상세로 이동한 화면은 있으나 실명·계좌값 입력 또는 계정 정보 저장은 관측되지 않았다([HIPHOPPLAYA-T012–T013](04-evidence.md#transition-hiphopplaya-t012)).
+
+- 설문 활성 시 선택지 반복 입력 후보(`pollOptions[]`)가 정적 분석에 있다. 화면의 최소·최대 개수와 설문 필수 조합은 미확인이다. 공식 편집기 안내의 300MB·60초 표기는 실제 업로드 허용 범위와 구분한다. [교차 근거](04-evidence.md#보완-요청-재검토)
+
+2026-12-15 직접 열람: 홍보 목록의 글쓰기를 눌러 기존 로그인 세션에서 신규 작성 폼에 도달했다. [경로·입력 대조 근거](04-evidence.md#live-form-observation)

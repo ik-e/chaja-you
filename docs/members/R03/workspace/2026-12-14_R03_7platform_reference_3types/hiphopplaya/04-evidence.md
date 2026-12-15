@@ -72,6 +72,8 @@
 
 <a id="page-hiphopplaya-p02"></a>
 
+> 후속 공개 웹 재관측: 비로그인 작성 주소 접근 시 alert 표시 후 로그인 페이지로 이동했다. 로그인 주소의 url 쿼리는 홍보 작성 주소를 가리켰고 실제 로그인 이후 복귀는 미검증이다. [재조회 기록](#public-browser-recheck)
+
 ### HIPHOPPLAYA-P02 (page)
 
 **판정:** 미확보 · 전체 접근·폼 완전성 미충족
@@ -399,6 +401,8 @@
 | G08-2033 | 원천 대응/접근 조건 | 개별 로그인·준비·등록물 상태와 실제 URL 또는 부모 전이의 일치 여부를 해당 계정·대상별 확인; 원본을 전수 재판독하지 않음. | N / HIPHOPPLAYA-G04 |
 
 <a id="page-hiphopplaya-p08"></a>
+
+> 정합성 보완: 같은 상세 주소 재조회 후 글 없음은 기존 보고에 남아 있다. R04 영상과 정지 화면에서 확인한 결과는 홍보 목록이다. [대조 근거](#보완-요청-재검토)
 
 ### HIPHOPPLAYA-P08 (page)
 
@@ -2417,6 +2421,8 @@ HIPHOPPLAYA-P06 → HIPHOPPLAYA-P06.1 / 삭제 선택 / report / 복구 불가 �
 
 <a id="transition-hiphopplaya-t020"></a>
 
+> 정합성 보완: 삭제 확인 직후 직접 관측된 도착은 홍보 목록 P04다. 같은 상세 주소 재조회 보고는 P08에 남긴다. [대조 근거](#보완-요청-재검토)
+
 ### HIPHOPPLAYA-T020 (transition)
 
 **판정:** 간접 근거 · 동일 사례 연속성·조건 일반화 미충족
@@ -2576,6 +2582,8 @@ HIPHOPPLAYA-P06.1 → HIPHOPPLAYA-P06 / 취소 / candidate / 글 보기 유지 �
 | G08-2178 | 실제 취소 전이 미확인 | 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | N / HIPHOPPLAYA-G05 |
 
 <a id="transition-hiphopplaya-t022"></a>
+
+> 정합성 보완: 홍보 목록에 표시된 범위에서 시연 제목의 부재를 대조한다. 전체 목록이나 같은 ID 주소의 부재까지 입증하지 않는다. [대조 근거](#보완-요청-재검토)
 
 ### HIPHOPPLAYA-T022 (transition)
 
@@ -3075,9 +3083,55 @@ REF07 발견: V07-08, V07-09
 
 ## REF07/08 후속 검토 (기존 미해결 사항)
 
+### 기존 원본 재판독 (2026-12-15)
+
+| 기존 정의 | 재판독 원본·구간 | 직접 확인한 내용 | 남은 한계 |
+| --- | --- | --- | --- |
+| HIPHOPPLAYA-T012–T013 | [R04 영상](../SOURCE_INDEX.md#source-ref-0eee180fd8fc), 약 00:39–00:55 | 제출 뒤 실명 정보 안내창이 뜨고 확인 후 `wr_id=176485` 상세 URL로 이동 | 계정 실명·계좌 정보 입력 및 저장 여부 미관측 |
+| HIPHOPPLAYA-T014, T017 | [R04 영상](../SOURCE_INDEX.md#source-ref-0eee180fd8fc), 약 00:43–00:58; [상세 화면](../SOURCE_INDEX.md#source-raw-014) | 동일 `wr_id=176485` 상세에서 제목·본문과 수정/삭제 버튼 표시 | 신규 폼과 수정 폼 차이, 수정 URL·저장 결과 미관측 |
+| HIPHOPPLAYA-T019–T020 | [R04 영상](../SOURCE_INDEX.md#source-ref-0eee180fd8fc), 약 00:57–01:27; [삭제 뒤 목록 캡처](../SOURCE_INDEX.md#source-ref-15605cab20c7); [목록](../SOURCE_INDEX.md#source-ref-5a6c6d5ced40) | 영상에서 삭제 확인 뒤 홍보 목록으로 복귀 | 캡처도 목록만 보이며 같은 `wr_id` 재조회 오류 화면은 아님. 해당 결과는 기존 보고와 구분하며, 삭제 지속성·HTTP 결과·전체 목록 검증은 미확인 |
+
+이번에는 기존 영상과 화면 자료만 다시 읽었다. 신규 라이브 조작은 없으며 기존 CRUD 확신도와 G08 상태를 승격하지 않았다.
+
+R05 교차검토 자료는 신규 폼에서 `음악홍보·구인·홍보` 분류 선택지, 설문·경고·시리즈·알림/검색 노출 옵션, 임시저장·글 등록 버튼을 기록한다([R05 분류 영상](../SOURCE_INDEX.md#source-ref-e41dbb23dc5e), [R05 옵션 영상](../SOURCE_INDEX.md#source-ref-60016f2459ee), [R03의 R05 교차검토 정리](../SOURCE_INDEX.md#source-ref-3d75a9e85dcb)). 이는 R05 보고의 화면 범위이며 각 옵션의 실제 적용, 수동 임시저장 또는 게시 결과는 미확인이다. 이번에는 R05 영상 자체를 재생하지 않았다.
+
 | ID | 대상 | 해석/한계 | 후속 |
 | --- | --- | --- | --- |
 | V07-05 | HIPHOPPLAYA-P05-F02 | R01 원문은 maxlength 미표시. DOM/HTML 속성 부재를 이번 직접 판독하지 않았으므로 maxlength 미표시(기존 보고); 실제 속성 존재 여부 및 서버 길이 미확인으로 해석. | 오버레이 적용 및 근거 역할 재확인; 원본 불변. V07-06은 누락 조회 제어 정의 후보, 팀 승인 후 ID 부여. V07-09는 이미 정정된 46건이며 중복 오류 금지. |
 | V07-08 | TALING-D-RES01, TALING-T043, TALING-T044, MULE-D-RES01, HIPHOPPLAYA-D-RES01, HIPHOPLE-D-RES01 | 새 판독 6장으로 확인창·0건·존재하지 않는 글·목록 상태를 구분. 동일 ID·인과·권한·지속성은 미입증. 기존 판정 승격하지 않음. | 오버레이 적용 및 근거 역할 재확인; 원본 불변. V07-06은 누락 조회 제어 정의 후보, 팀 승인 후 ID 부여. V07-09는 이미 정정된 46건이며 중복 오류 금지. |
 | V07-09 | TALING-C-RES01, TALING-C-RES02, TALING-C-RES03, TALING-R-RES01, TALING-R-RES02, TALING-R-RES03, TALING-U-RES01, TALING-U-RES02, TALING-D-RES01, SOOMGO-C-RES01, SOOMGO-C-RES02, SOOMGO-R-RES01, SOOMGO-R-RES02, SOOMGO-U-RES01, SOOMGO-U-RES02, SOOMGO-U-RES03, SOOMGO-D-RES01, SOOMGO-D-RES02, PROMPIE-C-RES01, PROMPIE-C-RES02, PROMPIE-C-RES03, PROMPIE-R-RES01, PROMPIE-R-RES02, PROMPIE-U-RES01, PROMPIE-U-RES02, PROMPIE-U-RES03, PROMPIE-U-RES04, PROMPIE-D-RES01, PROMPIE-D-RES02, PROMPIE-D-RES03, MULE-C-RES01, MULE-C-RES02, MULE-R-RES01, MULE-U-RES01, MULE-D-RES01, HIPHOPPLAYA-C-RES01, HIPHOPPLAYA-C-RES02, HIPHOPPLAYA-R-RES01, HIPHOPPLAYA-U-RES01, HIPHOPPLAYA-D-RES01, HIPHOPLE-C-RES01, HIPHOPLE-C-RES02, HIPHOPLE-C-RES03, HIPHOPLE-R-RES01, HIPHOPLE-U-RES01, HIPHOPLE-D-RES01 | REF06의 46개 resolved evidence_id S20~S25 검증; REF05/06 원본은 보존. REF07은 유효 출처 ID 참조. | 오버레이 적용 및 근거 역할 재확인; 원본 불변. V07-06은 누락 조회 제어 정의 후보, 팀 승인 후 ID 부여. V07-09는 이미 정정된 46건이며 중복 오류 금지. |
 
+
+## 보완 요청 재검토
+
+| 기존 정의 | 교차 확인 결과 | 남은 검증 | 근거 |
+| --- | --- | --- | --- |
+| HIPHOPPLAYA-P05.1 · HIPHOPPLAYA-P05-F04 | R05 HP05/HP06에서 임시저장 도구와 옵션이 표시됐다. R04 정적 분석에는 설문 옵션 반복 항목 `pollOptions[]`가 있어 설문 질문·기간과 별개 입력 후보로 기록한다. R02는 공식 편집기 안내의 미디어 300MB·60초 및 기기 간 이어쓰기를 기록했다. | 설문 선택지 표시·반복 한도·최소 조합, 첨부 용량의 적용 범위 및 영상 제한, 임시저장 실제 복원은 미확인. 화면 필드 수에 정적 후보를 합산하지 않는다. | [R04 공개본 §4.6](../../../../R04/workspace/2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본_v0.6.md#L461-L474) · [R05 HP05/HP06](../../../../../artifacts/planning/lesson-registration-20261126/R05/hiphopplaya-db-research.json) · [R02 HP-EDITOR](../../../../../artifacts/planning/lesson-registration-20261126/R02/hiphopplaya-user-confirmation.json) |
+| HIPHOPPLAYA-P07 · HIPHOPPLAYA-U-RES01 | 상세의 복합 키는 `bo_table=advertise`와 `wr_id=176485`. 정적 분석은 쓰기 폼 후보의 `w`, `bo_table`, `wr_id`를 기록했다. R02에는 공개 반영에 대한 사용자 경험 기록이 있다. | 실제 수정 링크 주소·방문 URL과 채운 값은 미확인. 정적 전송 키나 사용자 경험을 실제 수정 경로로 채택할 수 없다. | [R04 공개본 §4.6](../../../../R04/workspace/2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본_v0.6.md#L461-L474) · [R02 HP-U01](../../../../../artifacts/planning/lesson-registration-20261126/R02/hiphopplaya-user-confirmation.json) |
+
+<a id="live-form-observation"></a>
+
+## 로그인 세션에서 신규·수정 폼 열람 (2026-12-15)
+
+- **준비 조건 및 경로** — 홍보 목록 → 글쓰기 → `https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise`. [2015년 게시판 글](https://hiphopplaya.com/g2/bbs/board.php?bo_table=notice&wr_id=2131)은 가입 후 7일, [2014년 이용규칙](https://hiphopplaya.com/g2/bbs/board.php?bo_table=notice&wr_id=1705)은 15일을 안내한다. 현행 홍보 게시판의 신규 계정 대기 및 계정별 글쓰기 제한은 미확인이다.
+- **직접 관측** — 홍보 목록의 글쓰기를 눌러 기존 로그인 세션에서 신규 작성 폼에 도달했다.
+- **입력 비교와 한계** — 제목 `wr_subject`는 HTML required, maxlength 미표시였다. 카테고리 `ca_name` 라디오 3개는 required였다. 이전 임시저장 글이 있다는 문구와 삭제 버튼이 표시됐다. 실제 임시저장 복원, 수정 폼, 실명 정보 여부의 서버 판정은 미확인.
+
+Chrome 기존 로그인 세션에서 보이는 화면 및 필드 속성을 읽었다. 로그인 주소와 비로그인 복귀는 이번에 확인하지 못했다. 실번호·작성자명·입력값은 기록에서 생략했다. 게시·수정 저장·삭제·임시저장 복구는 실행하지 않았다.
+
+<a id="public-browser-recheck"></a>
+
+## 비로그인 공개 화면 재관측
+
+- 비로그인 작성 주소 접근 시 alert 표시 후 로그인 페이지로 이동했다. 로그인 주소의 url 쿼리는 홍보 작성 주소를 가리켰고 실제 로그인 이후 복귀는 미검증이다.
+- 기존 시연 wr_id=176485를 비로그인 상태에서 다시 열자 alert가 표시됐고 닫은 뒤 홍보 목록으로 이동했다. alert 문구·비로그인 권한과 삭제의 인과는 미확인.
+- 별도 브라우저에서 주소·화면만 확인했다. 로그인 제출과 글 작성·저장·삭제는 실행하지 않았다.
+
+<a id="hiphopplaya-domestic-edit-reference"></a>
+
+## 국내 게시판 수정 폼 비교 관측
+
+- 사용자가 열어 둔 기존 상세에서 수정 링크를 선택했다. 출발 게시판은 국내(`bo_table=hiphoptalk`)였으며, 수정 화면은 `https://hiphopplaya.com/g2/bbs/write.php?w=u&bo_table=hiphoptalk&wr_id={글번호}&page=…&mode=…`였다. 상세와 수정 주소의 `wr_id`가 일치했다.
+- 제목과 본문에 기존값이 채워져 있고 분류 라디오 한 항목이 선택돼 있었다. 제목과 분류에 HTML required가 표시됐다. 수정 모드에서도 저장 제어의 화면명은 ‘글 등록’이었다. 입력값과 실제 ID는 기록에서 생략했다.
+- 대상 게시판이 다르므로 홍보 게시판 `HIPHOPPLAYA-P07/T017`의 확정 근거로 적용하지 않는다. 홍보 게시판의 수정 링크·기존값과 두 게시판의 제약 차이는 미확인이다. 변경 입력·저장·삭제는 실행하지 않았다.
+- 사용자 확인: 현재 사용 중인 계정으로 홍보 게시판에 작성한 글이 없어 본인 글 수정 화면을 열람할 표본이 없다. 과거 R04 시연은 홍보 게시글 상세의 수정 버튼 표시까지만 뒷받침한다. 홍보 수정 폼 검증은 팀의 기존 본인 글 수정 자료 또는 별도로 합의된 시험 게시글을 확보하면 이어갈 수 있다.

@@ -1,0 +1,814 @@
+{
+  "schema_version": 1,
+  "id": "R03-KMONG-HANDOFF-REVIEW-20261214",
+  "kind": "research",
+  "owner": "R03",
+  "status": "partial_browser_restored_waiting_upload_scope_confirmation",
+  "purpose": "레슨 등록 CRUD에 필요한 페이지·전이·입력 제약을 기존 관측과 연결하고 남은 전이를 검증",
+  "authority_refs": [
+    "docs/human/INTENT.md#intent-design-003",
+    "docs/human/responses/HRESP-20261214-01_platform-reference-completion.md"
+  ],
+  "inputs": {
+    "current_remote_main": "not_verified; connector returned 404",
+    "handoff": "2026-12-14_KMONG_transition_handoff.md",
+    "archive": "2026-12-14_KMONG_handoff_with_evidence.zip",
+    "local_checkout": "4e3328611b0fc5ddb5636889c5e4688e018eecf6",
+    "official_reference_path": "docs/artifacts/research/platform-reference-20261212/page-crud/kmong.json",
+    "local_main": "22ed47acc0ffcb0a4aad3dbdc10e863e55af6914",
+    "official_reference_commit": "4c7dea26da7280c7710e7b506f81c4551cb43fb5"
+  },
+  "outputs": {
+    "working_projection": "KMONG-reference-working.md (private local working package; not published)",
+    "evidence": "evidence_manifest",
+    "observations": "observations"
+  },
+  "official_id_mapping": [
+    {
+      "note": "guide/menu are same-URL substates",
+      "page_id": "KMONG-P01",
+      "observations": [
+        "KMONG-OBS-001",
+        "KMONG-OBS-002",
+        "KMONG-OBS-003"
+      ]
+    },
+    {
+      "note": "dashboard /seller/dashboard; preserve pending canonical ID reconciliation",
+      "page_id": null,
+      "observations": [
+        "KMONG-OBS-004"
+      ]
+    },
+    {
+      "page_id": "KMONG-P06",
+      "observations": [
+        "KMONG-OBS-005",
+        "KMONG-OBS-006"
+      ]
+    },
+    {
+      "note": "new URL /my-gigs/new confirmed in attached screenshots",
+      "page_id": "KMONG-P07",
+      "observations": [
+        "KMONG-OBS-007..026"
+      ]
+    },
+    {
+      "note": "same edit URL; do not assume TEMP/server creation",
+      "page_id": "KMONG-P08",
+      "observations": [
+        "KMONG-OBS-027..041"
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "id": "KMONG-OBS-001",
+      "reported_action_and_result": "메인 화면/URL 확인",
+      "evidence": [
+        "evidence/image(2).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-002",
+      "reported_action_and_result": "전문가로 시작하기 → 가이드 패널 표시, URL 동일",
+      "evidence": [
+        "evidence/image(3).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-003",
+      "reported_action_and_result": "프로필 메뉴 펼침, 가이드 패널 닫힌 상태",
+      "evidence": [
+        "evidence/image(4).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-004",
+      "reported_action_and_result": "마이크몽 → 전문가 대시보드, 스크롤하여 내 서비스 현황 확인",
+      "evidence": [
+        "evidence/image(5).png",
+        "evidence/image(6).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-005",
+      "reported_action_and_result": "서비스 등록·편집 → 내 서비스, 상태 탭/제한/임시저장 표시",
+      "evidence": [
+        "evidence/image(7).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-006",
+      "reported_action_and_result": "서비스 상태 안내 팝오버 표시",
+      "evidence": [
+        "evidence/image(8).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-007",
+      "reported_action_and_result": "서비스 등록하기 → 기본 정보 빈 폼",
+      "evidence": [
+        "evidence/image(9).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-008",
+      "reported_action_and_result": "전체 빈 입력에서 다음 → 오류 및 동일 URL 유지",
+      "evidence": [
+        "evidence/image(10).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-009",
+      "reported_action_and_result": "1차 카테고리 목록 열림, 18개",
+      "evidence": [
+        "evidence/image(20261214-064717).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-010",
+      "reported_action_and_result": "취미 레슨 선택, 2차 활성 형태, 제목 오류 유지",
+      "evidence": [
+        "evidence/image(20261214-064824).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-011",
+      "reported_action_and_result": "2차 목록 열림, 취미 레슨 하위 16개",
+      "evidence": [
+        "evidence/image(20261214-064924).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-012",
+      "reported_action_and_result": "보컬·랩 레슨 선택 → 3차 필수 필드 생성",
+      "evidence": [
+        "evidence/image(20261214-065025).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-013",
+      "reported_action_and_result": "3차 목록 열림, 보컬 레슨/랩 레슨",
+      "evidence": [
+        "evidence/image(20261214-065121).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-014",
+      "reported_action_and_result": "제목/3차 미입력 상태 다음 → 두 오류 표시",
+      "evidence": [
+        "evidence/image(20261214-065314).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-015",
+      "reported_action_and_result": "10자 제목 입력 후 다음 → 제목 통과, 3차 누락 단독 차단, 추천 표시",
+      "evidence": [
+        "evidence/image(20261214-065439).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-016",
+      "reported_action_and_result": "추천 클릭 → 랩 레슨 반영, 3차 오류 해제",
+      "evidence": [
+        "evidence/image(20261214-065555).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-017",
+      "reported_action_and_result": "제목 9자, 모든 카테고리 선택 상태 다음 → 제목 오류/전이 차단",
+      "evidence": [
+        "evidence/image(20261214-065728).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-018",
+      "reported_action_and_result": "30자 정상 표시, 31자 시도 후 30자 유지, 별도 초과 오류 없음",
+      "evidence": [
+        "evidence/image(20261214-065852).png",
+        "evidence/image(20261214-065922).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-019",
+      "reported_action_and_result": "허용 특수문자 8개 동시 입력 → 두 검증 초록색",
+      "evidence": [
+        "evidence/image(20261214-070114).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-020",
+      "reported_action_and_result": "느낌표 입력 → 길이 통과/특수문자 오류, 입력값 유지",
+      "evidence": [
+        "evidence/image(20261214-070123).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-021",
+      "reported_action_and_result": "2차를 악기 레슨으로 변경 → 3차 값 초기화, 필드 유지",
+      "evidence": [
+        "evidence/image(20261214-070246).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-022",
+      "reported_action_and_result": "추천 클릭 → 2차 기존값 덮어쓰기, 3차 자동 선택",
+      "evidence": [
+        "evidence/image(20261214-070334).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-023",
+      "reported_action_and_result": "1차를 디자인으로 변경 → 2차 초기화/3차 필드 제거, 직후 기존 추천 표시",
+      "evidence": [
+        "evidence/image(20261214-070448).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-024",
+      "reported_action_and_result": "제목 동일한 상태에서 디자인 추천 3개로 갱신",
+      "evidence": [
+        "evidence/image(20261214-070700).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-025",
+      "reported_action_and_result": "1차 취미 레슨으로 복귀 → 랩 레슨 추천 1개로 갱신, 하위 미선택",
+      "evidence": [
+        "evidence/image(20261214-070832).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-026",
+      "reported_action_and_result": "추천 클릭 → 2차 선택/3차 필드 재생성 및 선택, 제목 오류 유지",
+      "evidence": [
+        "evidence/image(20261214-070927).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-027",
+      "reported_action_and_result": "느낌표 제거한 정상 제목과 카테고리로 다음 → ID 포함 편집 URL",
+      "evidence": [
+        "evidence/image(20261214-071034).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-028",
+      "reported_action_and_result": "상세 정보 스크롤 관측: 모집 형태/이미지/동영상/제공 절차/준비사항/지역",
+      "evidence": [
+        "evidence/image(20261214-071205).png",
+        "evidence/image(20261214-071213).png",
+        "evidence/image(20261214-071219).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-029",
+      "reported_action_and_result": "가격 정보 스크롤 관측: 패키지 3열 및 가격 필드",
+      "evidence": [
+        "evidence/image(20261214-071230).png",
+        "evidence/image(20261214-071237).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-030",
+      "reported_action_and_result": "추가 가격 7개, 판매 핵심 정보/추가 정보 접힘",
+      "evidence": [
+        "evidence/image(20261214-071247).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-031",
+      "reported_action_and_result": "모집 형태 드롭다운 열림, 검색창/3개 선택지, 서비스 설명 제약 안내",
+      "evidence": [
+        "evidence/image(20261214-071438).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-032",
+      "reported_action_and_result": "개인레슨 선택, 체크 활성, 드롭다운 열림 유지",
+      "evidence": [
+        "evidence/image(20261214-071557).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-033",
+      "reported_action_and_result": "그룹교육 추가 → 복수 선택 및 쉼표 구분",
+      "evidence": [
+        "evidence/image(20261214-071652).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-034",
+      "reported_action_and_result": "기업강의 추가 → 전체 3개 동시 선택",
+      "evidence": [
+        "evidence/image(20261214-071757).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-035",
+      "reported_action_and_result": "그룹교육 재클릭 → 해당 항목만 해제",
+      "evidence": [
+        "evidence/image(20261214-071849).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-036",
+      "reported_action_and_result": "남은 2개 재클릭 → 전체 해제, 0개, 열린 상태 오류 미표시",
+      "evidence": [
+        "evidence/image(20261214-071945).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-037",
+      "reported_action_and_result": "검색어 개인 → 개인레슨만 표시, 미선택 상태 빨간 테두리 발생",
+      "evidence": [
+        "evidence/image(20261214-072045).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-038",
+      "reported_action_and_result": "외부 클릭 → 드롭다운 닫힘, 오류 문구 노출",
+      "evidence": [
+        "evidence/image(20261214-072142).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-039",
+      "reported_action_and_result": "검색어 피아노 → 결과 없음 메시지",
+      "evidence": [
+        "evidence/image(20261214-072319).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-040",
+      "reported_action_and_result": "검색어 삭제 → 전체 3개 복원, 오류 유지",
+      "evidence": [
+        "evidence/image(20261214-072327).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-041",
+      "reported_action_and_result": "개인레슨 선택 및 드롭다운 닫기 → 오류 해제",
+      "evidence": [
+        "evidence/image(20261214-072339).png"
+      ],
+      "verification": "original_screenshots_visually_reviewed; action_sequence_from_handoff; no_live_reexecution",
+      "server_result": "not_established_by_screenshots"
+    },
+    {
+      "id": "KMONG-OBS-042",
+      "page_id": "KMONG-P08",
+      "action": "메인 이미지 추가 클릭",
+      "result": "Windows 열기 파일 선택창 확인. 파일 이름 빈값, 파일 형식 사용자 지정 파일. URL 동일",
+      "transition_kind": "same_page_native_file_picker",
+      "evidence": [
+        "evidence/KMONG-OBS-042-picker-1.png",
+        "evidence/KMONG-OBS-042-picker-2.png"
+      ],
+      "verification": "직접 클릭 및 OS 접근성 트리 확인; 스크린샷은 다른 창에 가려 선택창 일부만 보임",
+      "limits": [
+        "확장자 필터 목록·복수선택·업로드 미검증",
+        "파일 형식 콤보 클릭은 도구 좌표 범위 오류; 필터 변경 결과 없음"
+      ]
+    },
+    {
+      "id": "KMONG-OBS-043",
+      "page_id": "KMONG-P08",
+      "action": "파일 선택 없이 Escape",
+      "result": "OS 선택창 닫힘; 동일 URL, 메인 이미지 0/4 유지",
+      "transition_kind": "same_page_native_picker_cancel",
+      "evidence": [
+        "evidence/KMONG-OBS-043-after-cancel.png"
+      ],
+      "verification": "취소 후 OS AX·웹 스크린샷·URL 확인",
+      "server_result": "파일선택/업로드/저장/제출 없음; 서버 전체 상태를 별도 검증하지 않음"
+    }
+  ],
+  "evidence_manifest": [
+    {
+      "file": "evidence/image(10).png",
+      "sha256": "652533fb4f003bac4e58c4d30d6655f8c516ebd58ce88917a264274deb25fbaa",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(2).png",
+      "sha256": "7360a208623dee3a2ae6ba12e543dc0b98e4789986aa28062f1a075b17bcb169",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-064717).png",
+      "sha256": "86ca3bc479f6e190ab87cf2744ff43b2fa7d406b070af5168e83d388742d765d",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-064824).png",
+      "sha256": "4851262840fb14218848f586cb3ac3263d0b3000afff0ee580bab4ed053ec0a3",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-064924).png",
+      "sha256": "9d9dc7450b0858de40a8378fce35ef9c38efe5a1ccfac20e78e77020da2d10a1",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-065025).png",
+      "sha256": "2cc7dc28f4808d783f6150e31785cdb6639c790e21a6e53ca954bb45f900f82c",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-065121).png",
+      "sha256": "e07c2ee717f223523afd8fa235f6d3769776ca256f52aff6459ba40cc861a056",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-065314).png",
+      "sha256": "2be9a939c8c9b9cb2c0f7b26aaf50f4c59810935c8001acc95dc9121d6a55baa",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-065439).png",
+      "sha256": "8097e6ed5b7852a5d13146ccb42b7fe33cef56299eee30436fd2c54b92723fde",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-065555).png",
+      "sha256": "c88f003cd4c0785f5245ed113823df83e2efad61382b138d06fbd79cbc4ef6ee",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-065728).png",
+      "sha256": "10ae576b3d95fcb8be58b1fa3bcf349889e3c2f0562ed0ab67601668270828f9",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-065852).png",
+      "sha256": "dfd5346b358c66e70a3077df7cff39bfc688e730326d753afb7595bd4bdc307e",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-065922).png",
+      "sha256": "2acf32d5d84d8f8727bd3ee9b45eb9cad72c326ebe6fb3202341ef13fd88e447",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-070114).png",
+      "sha256": "c324da91fb81e46620f598f219ca781ff6ec2f73d8e917297136c763d863b6dd",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-070123).png",
+      "sha256": "f093db7ead9d6e5c3c0f072203a960a0b007f877eb0c0c64a2282f4550695f95",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-070246).png",
+      "sha256": "7e2615d897a9d15e6115e4daa430377b44cffb39fb379412facd4c68d05f568a",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-070334).png",
+      "sha256": "390fa19273a1432e352edb7329d4cba60db11162155071e52229ef03f623112b",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-070448).png",
+      "sha256": "b4fce3182f4ff047e1c4387a72c90ba275bf74dc795b630d96be21416661a77e",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-070700).png",
+      "sha256": "b3e0461b12572d421d33d814097ad667caa3b953cd765b5ad9eaff7344b096ab",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-070832).png",
+      "sha256": "10d6bbec24307699abad9cd3da9a79b1d1c5378e5c445def4ca74542bde12186",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-070927).png",
+      "sha256": "dbad74f0ed407e55783bf983b07b192e7a52899e465eeae6521129acec006265",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-071034).png",
+      "sha256": "d1d5383e83a5463a570496446f2df103c0e44468a8484c0efec33a1a32a159f3",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-071205).png",
+      "sha256": "7537ce67acb1af3f02d4904037d37e6b6de7c9f61e43c13fce18271f7d0fb34a",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-071213).png",
+      "sha256": "c5e0724fe8b9690050d244ca882102b81c49e4687a298048dd428b33405d09c0",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-071219).png",
+      "sha256": "716d3f9ed109c7e10b5093f277812dbfc64c6a0a4fdc398f3d24b3645650c61d",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-071230).png",
+      "sha256": "1c38124fd548de2b9c35d71d3a1befddd7084dd0290034146a72ff6e6ceda17d",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-071237).png",
+      "sha256": "8c6a5b362196caa6a799bd10d77a20aa48cb0fcbaa426bcd6727472de52d9a47",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-071247).png",
+      "sha256": "b4860a26f58ea2a1c66e6902df04ed4e03c5dffd444cab810a34c51d0c6d28c6",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-071438).png",
+      "sha256": "1827e59c91a09e2de305d7a217a4f4271307aabaf170913f4dc258d40b5c7b90",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-071557).png",
+      "sha256": "001e1d56165242e59340f1f36c0ee4275c942f3799f6fb6ba2f080e0a2031497",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-071652).png",
+      "sha256": "b8efb71c931002a7a3afa465705382ddd13739141a6569505e76120f2f758c6a",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-071757).png",
+      "sha256": "51a939bd09978b810b25edb75571d2ab7afa8985e98c8a6949602ac6ee541c71",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-071849).png",
+      "sha256": "24bf61b17b191ef3ab7b5b27458eea720d6dbaeccf19031e7214074ff94db1a1",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-071945).png",
+      "sha256": "81d5b330d4782d043dcb109be0e4d05271f31b72bb7935f0971b3f411017f50f",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-072045).png",
+      "sha256": "134a9aa35695547b227546c10d7f59614f1acb3f78511c6b62be2e186e46529b",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-072142).png",
+      "sha256": "442788dfc0ec63a145cc6d88c57d91106997d805ec95b5150e98f52ea8c1d84c",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-072319).png",
+      "sha256": "e661821e161f2f6b56ed7c23d44c950bd4bdcbb015be53fbf6268e5bf767ab04",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-072327).png",
+      "sha256": "dc4ae983cede43586b31ff8ef262b13a92cd5098c3f40f9c76a9b99c21674e67",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(20261214-072339).png",
+      "sha256": "8fe848ff12f00cdbc8bf2ac35dbeec0552f8781f743d31a8cc4cab4460954c65",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(3).png",
+      "sha256": "a9d660fac77480c1e64a22dde0ddcd5119792ac4829e900486305b2ca8651973",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(4).png",
+      "sha256": "9435670e812b0563606d3d6620ca07b816604b702c9d1f24a07fbe5fb6dd02f9",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(5).png",
+      "sha256": "305915864f99ea1e19d1dd42d42bb26e012c80cb50febb5f7c512d6802eb3e2e",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(6).png",
+      "sha256": "3582abc6e85009bca337d3c9441a98c3de5c6d0bcc5113fd93d589b6f35eff1f",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(7).png",
+      "sha256": "e0c90bec7e721090cd14cb0a9d5accccf493dfc1e728de4d5fb9fa6511ee25df",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(8).png",
+      "sha256": "283ead6be6e7eb24836ff0326224753a7e4a36e8176a9e7424f98303c5c60b26",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/image(9).png",
+      "sha256": "74e86362b10553b0ccc5c12e6254c9aa4182ffd5ed8ab9d463104d50f19472b8",
+      "verified": true,
+      "visually_reviewed": true
+    },
+    {
+      "file": "evidence/KMONG-OBS-042-picker-1.png",
+      "sha256": "d89ed54b6689046f8ee899e1fdc444136f486d317f56519bd27472e2f4830a68",
+      "verified": true,
+      "visually_reviewed": true,
+      "capture_limit": "occluded by another window"
+    },
+    {
+      "file": "evidence/KMONG-OBS-042-picker-2.png",
+      "sha256": "5d1eab569557633bffe900d7da4fe3e41151c003dcdb080b178c22b8e868e897",
+      "verified": true,
+      "visually_reviewed": true,
+      "capture_limit": "occluded by another window"
+    },
+    {
+      "file": "evidence/KMONG-OBS-043-after-cancel.png",
+      "sha256": "5ed9fbf5b142a96bc13f607ec85c64039bf47d74a3b6da348bb000fd46be5546",
+      "verified": true,
+      "visually_reviewed": true,
+      "capture_limit": "browser viewport"
+    }
+  ],
+  "findings": [
+    "기존 모집 형태 복수 선택 미확인은 OBS-033/034의 2개/3개 동시 선택 화면으로 보완 가능",
+    "OBS-023 직후 추천과 OBS-024 갱신을 구분; 영구 유지로 해석하지 않음",
+    "메인 이미지 규격·수량은 화면 안내; 파일선택/업로드/거부 경계 미검증",
+    "OBS-028/029/030은 스크롤 영역 관측이며 별도 URL 페이지 전이 아님",
+    "재개 시 모집 형태는 빈값; OBS-041 개인레슨과 차이. 원인 및 복원 여부 미확인; 임의 변경 안 함"
+  ],
+  "validation": {
+    "observation_records": 43,
+    "live_actions": 3,
+    "original_screenshots_viewed": 46,
+    "independent_verification": "not_performed",
+    "external_writes": 0,
+    "sha256_matched": 46,
+    "projection_check": "uv and direct Python generation did not return within observation window; interrupted; --check not completed",
+    "browser_update_recheck": "Browser read/click and OS picker Escape succeeded; file-format click had coordinate error"
+  },
+  "next": {
+    "order": [
+      "A 이미지/파일 선택창 및 취소",
+      "B 상세 텍스트/지역",
+      "C 가격/패키지",
+      "D 판매 핵심/추가 정보",
+      "E 승인 후 저장/제출 결과",
+      "F 상태별 CRUD",
+      "G 공식 레퍼런스 병합/검증"
+    ],
+    "action": "대상 초안 및 비민감 테스트 이미지 1개 업로드 허용 확인 후 진행",
+    "observation_id": "KMONG-OBS-044",
+    "field_id": "OBS-F023",
+    "state": "pending_upload_scope_confirmation",
+    "constraint_id": "OBS-CST-086"
+  },
+  "blockers": [
+    {
+      "detail": "공식 파일은 현재 checkout/local main에 없음; 고정 commit으로 조회; 현재 remote main 미검증",
+      "type": "source_drift"
+    }
+  ],
+  "limits": [
+    "Screenshots show outcomes, not complete click/event histories",
+    "No server validation inferred from UI",
+    "No upload/save/submit/delete/sales-state actions authorized or performed in this continuation",
+    "No private screenshots copied into repository",
+    "Canonical field/action/transition/result ID reconciliation beyond fixed reference remains pending; no new official IDs assigned"
+  ]
+}

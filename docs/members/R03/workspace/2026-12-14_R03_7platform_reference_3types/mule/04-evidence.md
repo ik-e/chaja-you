@@ -40,6 +40,8 @@
 
 <a id="page-mule-p02"></a>
 
+> 후속 공개 웹 재관측: 비로그인 상태에서 글쓰기를 선택하니 같은 URL에서 아이디·비밀번호 로그인 창이 열렸다. 네이버·카카오 로그인 선택지도 표시됐다. [재조회 기록](#public-browser-recheck)
+
 ### MULE-P02 (page)
 
 **판정:** 미확보 · 전체 접근·폼 완전성 미충족
@@ -310,6 +312,8 @@ REF07 발견: V07-01
 
 <a id="page-mule-p07"></a>
 
+> 정합성 보완: R02 별도 사례는 기존값이 채워진 폼과 저장 버튼을 뒷받침한다. 시연 글의 수정 URL이나 저장 결과는 미확인이다. [대조 근거](#보완-요청-재검토)
+
 ### MULE-P07 (page)
 
 **판정:** 미확보 · 전체 접근·폼 완전성 미충족
@@ -337,7 +341,7 @@ REF07 발견: V07-01
 | --- | --- | --- | --- |
 | G08-1833 | url_or_entry | R01 및 비교 자료에서 정확 주소/진입 위치 미확인; 다른 화면 또는 보고만 있을 수 있음 | N / MULE-G04 |
 | G08-1834 | required_access_conditions | 관측 사례의 로그인·계정·준비·등록물 상태는 확보 수준별 기록; 신규·미준비·세션 만료 및 권한별 차단/허용 규칙을 전수 입증하지 못함 | N / MULE-G04 |
-| G08-1835 | input_form_completeness | 기존 글 수정 폼 미관측; 신규 글쓰기 폼 재사용 여부 미확인. | R / MULE-G04 |
+| G08-1835 | input_form_completeness | 수정 폼 초기값 일부 직접 관측. 신규 폼과의 전체 필드·제약 대조는 미완료. [직접 열람](#live-form-observation) | R / MULE-G04 |
 | G08-1836 | 원천 대응/접근 조건 | 개별 로그인·준비·등록물 상태와 실제 URL 또는 부모 전이의 일치 여부를 해당 계정·대상별 확인; 원본을 전수 재판독하지 않음. | N / MULE-G04 |
 
 <a id="field-mule-p04-f01"></a>
@@ -1491,6 +1495,8 @@ MULE-P04 → MULE-P05 / 입력·약관 동의 후 저장 / report / 프리미엄
 
 <a id="transition-mule-t009"></a>
 
+> 정합성 보완: 무료 선택 이후 목록과 상세가 보인다. 첫 도착 화면과 URL은 미확인이다. [대조 근거](#보완-요청-재검토)
+
 ### MULE-T009 (transition)
 
 **판정:** 간접 근거 · 동일 사례 연속성·조건 일반화 미충족
@@ -1838,6 +1844,8 @@ MULE-P06 → MULE-P07 / 수정 버튼 클릭 / candidate / 수정 폼 후보
 
 <a id="action-mule-a013"></a>
 
+> 후속 확인: 기존 로그인 세션에서 본인 글 수정 폼과 상세·수정 URL의 동일 ID를 확인했다. 아래 기존 자료의 판정은 당시 범위다. 저장·재조회는 미검증이다. [직접 열람](#live-form-observation)
+
 ### MULE-A013 (action)
 
 **판정:** 일부 확인 · 실제 행위/후속 효과 미충족
@@ -1878,6 +1886,8 @@ MULE-P06 → MULE-P07 / 수정 버튼 클릭 / candidate / 수정 폼 후보
 
 <a id="transition-mule-t014"></a>
 
+> 정합성 보완: R02의 수정 폼 초기값과 저장 버튼은 기록돼 있다. 변경 저장이나 재조회 결과는 미확인이다. [대조 근거](#보완-요청-재검토)
+
 ### MULE-T014 (transition)
 
 **판정:** 미확보 · 동일 사례 연속성·조건 일반화 미충족
@@ -1910,6 +1920,8 @@ MULE-P07 → None / 변경 입력·저장 / gap / 미확인
 | G08-1941 | 전이 인과·조건·동일 대상 | 동일 세션·대상에서 출발 동작과 도착 화면/상태의 연속 원천 및 조건별 재현성 부족. | N / MULE-G04 |
 
 <a id="action-mule-a014"></a>
+
+> 후속 확인: 기존 로그인 세션에서 본인 글 수정 폼과 상세·수정 URL의 동일 ID를 확인했다. 아래 기존 자료의 판정은 당시 범위다. 저장·재조회는 미검증이다. [직접 열람](#live-form-observation)
 
 ### MULE-A014 (action)
 
@@ -2185,6 +2197,8 @@ MULE-P06.1 → MULE-P06 / 취소 / candidate / 기존 상세 유지 후보
 
 <a id="transition-mule-t018"></a>
 
+> 정합성 보완: 삭제 후 개인레슨 목록의 화면 범위만 대조한다. 같은 상세 주소의 부재 안내는 T016에 둔다. [대조 근거](#보완-요청-재검토)
+
 ### MULE-T018 (transition)
 
 **판정:** 간접 근거 · 동일 사례 연속성·조건 일반화 미충족
@@ -2364,6 +2378,8 @@ REF07 발견: V07-09
 | G08-1965 | 동일 대상 결과·재조회/응답 | 결과 확인 방법은 제안이며 실제 성공 입증 아님. 목록 제목과 상세 제목 일치, 상세 객체 ID는 가려 기록; 원시 목록/상세 GET 미확보; R05 제외 | R / MULE-G01 |
 
 <a id="result-mule-u-res01"></a>
+
+> 후속 확인: 기존 로그인 세션에서 본인 글 수정 폼과 상세·수정 URL의 동일 ID를 확인했다. 아래 기존 자료의 판정은 당시 범위다. 저장·재조회는 미검증이다. [직접 열람](#live-form-observation)
 
 ### MULE-U-RES01 (result)
 
@@ -2675,3 +2691,43 @@ REF07 발견: V07-08, V07-09
 | V07-09 | TALING-C-RES01, TALING-C-RES02, TALING-C-RES03, TALING-R-RES01, TALING-R-RES02, TALING-R-RES03, TALING-U-RES01, TALING-U-RES02, TALING-D-RES01, SOOMGO-C-RES01, SOOMGO-C-RES02, SOOMGO-R-RES01, SOOMGO-R-RES02, SOOMGO-U-RES01, SOOMGO-U-RES02, SOOMGO-U-RES03, SOOMGO-D-RES01, SOOMGO-D-RES02, PROMPIE-C-RES01, PROMPIE-C-RES02, PROMPIE-C-RES03, PROMPIE-R-RES01, PROMPIE-R-RES02, PROMPIE-U-RES01, PROMPIE-U-RES02, PROMPIE-U-RES03, PROMPIE-U-RES04, PROMPIE-D-RES01, PROMPIE-D-RES02, PROMPIE-D-RES03, MULE-C-RES01, MULE-C-RES02, MULE-R-RES01, MULE-U-RES01, MULE-D-RES01, HIPHOPPLAYA-C-RES01, HIPHOPPLAYA-C-RES02, HIPHOPPLAYA-R-RES01, HIPHOPPLAYA-U-RES01, HIPHOPPLAYA-D-RES01, HIPHOPLE-C-RES01, HIPHOPLE-C-RES02, HIPHOPLE-C-RES03, HIPHOPLE-R-RES01, HIPHOPLE-U-RES01, HIPHOPLE-D-RES01 | REF06의 46개 resolved evidence_id S20~S25 검증; REF05/06 원본은 보존. REF07은 유효 출처 ID 참조. | 오버레이 적용 및 근거 역할 재확인; 원본 불변. V07-06은 누락 조회 제어 정의 후보, 팀 승인 후 ID 부여. V07-09는 이미 정정된 46건이며 중복 오류 금지. |
 | J08-19 | MULE-T006, MULE-T007 | followup_id=J08-19; category=REF07 인접 전이 점검; definition_ids=MULE-T006, MULE-T007; page_ids=MULE-P04, MULE-P04.1; packages=MULE-G02; operation_id=MULE-C; fragment=주소검색 취소 별도 읽기 사례; interpretation=상위/하위 화면 문맥 또는 별도 분기; 실제 복귀/연속 미입증; route=C; next=같은 사례인지, 상하위 화면 문맥/별도 분기/누락 전이인지 기존 근거 대조. 실제 연속 경로 미입증이면 분리/공백 유지; 새 전이 추정 금지. | 같은 사례인지, 상하위 화면 문맥/별도 분기/누락 전이인지 기존 근거 대조. 실제 연속 경로 미입증이면 분리/공백 유지; 새 전이 추정 금지. |
 
+### 2026-12-15 원본 재판독 — 기존 전이 ID에 근거 보강
+
+| 기존 정의 | 재판독한 원본·구간 | 확인된 사실 | 한계 |
+| --- | --- | --- | --- |
+| MULE-T008, T009, T011 | [R04 영상](../SOURCE_INDEX.md#source-ref-f6f92b0ec2fd), 00:37–01:03 | 프리미엄 URL `/premium/lesson/69982326`; `유료서비스 이용안함` 선택 뒤 상세 `/bbs/info/lesson?v=v&idx=69982326`; 제목·지역·가격 표시 | 요청/응답 및 유료 분기는 미확인 |
+| MULE-T012 | [목록 화면](../SOURCE_INDEX.md#source-ref-7e522424e819) | 시연 제목·작성자·작성일이 목록에 표시되고 행 번호 `53,814`가 보임 | 행 번호와 상세 URL `idx=69982326`의 매핑을 확인할 수 없어 동일 ID로 연결하지 않음 |
+| MULE-T013 | [R04 영상](../SOURCE_INDEX.md#source-ref-f6f92b0ec2fd), 01:04; [상세 하단 캡처](../SOURCE_INDEX.md#source-ref-eed8017140b2) | 같은 상세 화면에 `수정` 버튼 표시 | 수정 클릭·편집 URL·폼·저장 미관측 |
+| MULE-T015, T016, T018 | [R04 영상](../SOURCE_INDEX.md#source-ref-f6f92b0ec2fd), 01:04–01:20; [삭제 후 목록](../SOURCE_INDEX.md#source-ref-2bd4ca86faea); [기존 주소 결과](../SOURCE_INDEX.md#source-ref-ff6bbd6ef803) | 확인창 포인트 차감 안내; 삭제 확인 뒤 목록 복귀; 같은 `idx=69982326` 주소에서 `존재하지 않는 글입니다` 화면 | 실제 포인트 변동·서버 상태·목록 ID 대조 미확인 |
+
+이 재판독은 기존 R04 원본을 다시 본 결과다. 위 UI 경로·화면은 직접 확인했지만 서버 반영·지속성은 증명하지 않는다. 기존 G08 공백과 CRUD 판정은 승격하지 않았다.
+
+R05 교차검토 보고는 뮬 분할 영상에서 저장 후 프리미엄 안내, 무료 선택, 삭제 완료 문구를 별도 구간으로 기록한다([R05 뮬 영상 색인](../SOURCE_INDEX.md#source-ref-af43cd72d273), [R03의 R05 교차검토 정리](../SOURCE_INDEX.md#source-ref-3d75a9e85dcb)). 이는 보고된 추가 화면 증거로 보존한다. 영상 원본 자체를 이번에 별도 재생해 확인한 것은 아니며, R04 원본에서 직접 확인한 상세/삭제 후 같은 `idx` 재조회와 구분한다. 실제 포인트 잔액은 양 자료 모두 미확인이다.
+
+
+## 보완 요청 재검토
+
+| 기존 정의 | 교차 확인 결과 | 남은 검증 | 근거 |
+| --- | --- | --- | --- |
+| MULE-P07 · MULE-T013 · MULE-U-RES01 | R02의 별도 본인 글 사례에서 수정 양식에 기존 항목·본문이 채워져 있고 저장 버튼이 표시됐다고 기록했다. R04 시연의 `idx=69982326`은 수정 버튼까지만 확인했다. | 수정 주소, 세부 필드 차이, 약관 재동의, 같은 ID의 변경값 저장·재조회는 미확인. R02의 공개 반영 경험은 회상이다. | [R02 MU-F17/MU-FORM/MU-U01](../../../../../artifacts/planning/lesson-registration-20261126/R02/mule-user-confirmation.json) · [R04 상세 하단](../SOURCE_INDEX.md#source-ref-eed8017140b2) |
+| MULE-P04-F11 · MULE-P04-F12 | 본문 편집기의 그림 삽입에 30MB 안내, 동영상 삽입은 YouTube·Instagram·Vimeo URL 입력으로 R02가 기록했다. 신규 글 약관 동의가 별도 입력으로 표시된다. | 이미지 개수·형식·실제 크기 집행 및 수정 시 약관 재동의 미확인. 메인사진과 본문 첨부에 같은 규격을 적용할 근거가 없다. | [R02 MU-F12–F14](../../../../../artifacts/planning/lesson-registration-20261126/R02/mule-user-confirmation.json) |
+| MULE-P04 · MULE-T008 | R04 네트워크 보고는 작성 한도 응답에 한도·작성 수·남은 수·안내가 포함됐다고 기록했다. R05의 로그인 사례에서는 구분·제목·약관 동의 표시가 확인된다. | 네트워크 관측이 동일 시연 등록과 연결되는지, 계정별 한도와 포인트 거래·잔액은 미확인. | [R04 공개본 §4.5](../../../../R04/workspace/2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본_v0.6.md#L442-L459) · [R05 M05](../../../../../artifacts/planning/lesson-registration-20261126/R05/mule-db-research.json) |
+
+<a id="live-form-observation"></a>
+
+## 로그인 세션에서 신규·수정 폼 열람 (2026-12-15)
+
+- **준비 조건 및 경로** — 기존 로그인 세션에서 개인레슨 목록 → 글쓰기 → `https://www.mule.co.kr/bbs/info/lesson?v=w&`. 별도 본인 글은 마이뮬 → `https://www.mule.co.kr/mymule/mybbs` → 개인레슨 글 → 수정. `…`는 관측된 목록 문맥 쿼리를 줄인 표시다.
+- **직접 관측** — 본인 글 상세에서 수정 선택. 상세와 수정 URL의 idx 일치 확인.
+- **입력 비교와 한계** — 신규와 수정 모두 구분·지역·수강료·제목·본문 영역을 표시했다. 신규 수강료의 DOM은 min=0, step=1000이고 제목·구분은 HTML required 속성이 없었다. 신규에는 약관 동의 표시가 있었고, 수정에서는 해당 표시를 찾지 못했다. 수정 폼에는 기존 구분·제목·본문·수강료가 채워져 있었다. 수정에서 약관 검증이 면제되는지, 업로드 규격 및 저장 결과는 미확인.
+- **수정 URL** — https://www.mule.co.kr/bbs/info/lesson?idx={글번호}&…&v=w.
+
+Chrome 기존 로그인 세션에서 보이는 화면 및 필드 속성을 읽었다. 로그인 주소와 비로그인 복귀는 이번에 확인하지 못했다. 실번호·작성자명·입력값은 기록에서 생략했다. 게시·수정 저장·삭제·임시저장 복구는 실행하지 않았다.
+
+<a id="public-browser-recheck"></a>
+
+## 비로그인 공개 화면 재관측
+
+- 비로그인 상태에서 글쓰기를 선택하니 같은 URL에서 아이디·비밀번호 로그인 창이 열렸다. 네이버·카카오 로그인 선택지도 표시됐다.
+- 기존 시연 상세 https://www.mule.co.kr/bbs/info/lesson?v=v&idx=69982326 를 다시 열어 동일 주소에서 존재하지 않는 글 안내를 확인했다. 서버 삭제 방식이나 포인트 차감 결과는 미확인.
+- 별도 브라우저에서 주소·화면만 확인했다. 로그인 제출과 글 작성·저장·삭제는 실행하지 않았다.

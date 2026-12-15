@@ -1,14 +1,14 @@
 flowchart TD
   %% 기존 관측/보고는 연속 실행이나 보편 조건을 증명하지 않음.
   n_HIPHOPLE_P01["HIPHOPLE-P01 · 대표 홈<br/>https://hiphople.com/<br/>상태(사례): 미확인 / 미확인"]
-  n_HIPHOPLE_P02["HIPHOPLE-P02 · 로그인 화면 후보<br/>URL/진입 위치 미확인<br/>상태(사례): 미확인 / 미확인"]
+  n_HIPHOPLE_P02["HIPHOPLE-P02 · 권한 오류 화면의 로그인 창<br/>https://hiphople.com/index.php?mid=market&amp;act=dispBoardWrite<br/>비로그인 사례"]
   n_HIPHOPLE_P03["HIPHOPLE-P03 · 거래·장터<br/>부모 HIPHOPLE-P01 · P01 거래·장터 메뉴 및 레슨 탭 영상; 홈 출발 실제 전이 별도<br/>상태(사례): 로그인(보고) / 신규 폼; 이전 자동저장 상태는 별도 기술 사례"]
   n_HIPHOPLE_P04["HIPHOPLE-P04 · 레슨 목록<br/>https://hiphople.com/market/category/27718911<br/>상태(사례): 로그인(보고) / 신규 폼; 이전 자동저장 상태는 별도 기술 사례"]
-  n_HIPHOPLE_P05["HIPHOPLE-P05 · 쓰기<br/>부모 HIPHOPLE-P04 · P04 쓰기 링크; act=dispBoardWrite, mid=market<br/>상태(사례): 로그인(보고) / 신규 시연 글 작성"]
+  n_HIPHOPLE_P05["HIPHOPLE-P05 · 쓰기<br/>https://hiphople.com/index.php?mid=market&act=dispBoardWrite<br/>상태(사례): 로그인(보고) / 신규 시연 글 작성"]
   n_HIPHOPLE_P05_1["HIPHOPLE-P05.1 · 자동 저장 복구 확인<br/>부모 HIPHOPLE-P05 · P05 자동저장 복구 확인창<br/>상태(사례): 로그인(보고) / 이전 자동 저장본 있음(보고)"]
   n_HIPHOPLE_P05_2["HIPHOPLE-P05.2 · 분류·가격 표시<br/>부모 HIPHOPLE-P05 · P05 분류·가격 표시<br/>상태(사례): 로그인(보고) / 신규 시연 글 작성"]
   n_HIPHOPLE_P06["HIPHOPLE-P06 · 게시글 상세<br/>https://hiphople.com/market/{글번호}<br/>상태(사례): 로그인(보고) / 신규 시연 공개 글/삭제 대상(보고)"]
-  n_HIPHOPLE_P07["HIPHOPLE-P07 · 수정 화면 후보<br/>URL/진입 위치 미확인<br/>상태(사례): 미확인 / 미확인"]
+  n_HIPHOPLE_P07["HIPHOPLE-P07 · 수정 화면<br/>https://hiphople.com/index.php?search_target=nick_name&amp;search_keyword={작성자검색값}&amp;mid=market&amp;document_srl={글번호}&amp;act=dispBoardWrite<br/>본인 글 기존값 표시"]
   n_HIPHOPLE_P08["HIPHOPLE-P08 · 삭제 확인<br/>부모 HIPHOPLE-P06 · P06 삭제 버튼→별도 확인 화면<br/>상태(사례): 로그인(보고) / 신규 시연 공개 글/삭제 대상(보고)"]
   n_HIPHOPLE_P09["HIPHOPLE-P09 · 회원 정보<br/>부모 HIPHOPLE-P01 · P01 회원 정보 화면 확보; 홈에서 진입 경로 미확인<br/>상태(사례): 로그인(L10) / 이전 작성 글 표시; 시연 글은 별도 관측"]
   n_HIPHOPLE_P10["HIPHOPLE-P10 · 작성 글<br/>부모 HIPHOPLE-P09 · P09 작성 글 선택 보고; 상위 주소 미확인<br/>상태(사례): 로그인(보고) / 신규 시연 공개 글/삭제 대상(보고)"]
@@ -32,19 +32,19 @@ flowchart TD
   n_HIPHOPLE_P05 -.->|"HIPHOPLE-T012 · C · 기존 관측·보고<br/>L10/R05 작성 폼 별도<br/>제목·본문·파일·태그·공개 설정 입력"| s_n_HIPHOPLE_T012
   x_n_HIPHOPLE_T013["HIPHOPLE-T013 · 도착 미확인"]:::unresolved
   n_HIPHOPLE_P05 -.->|"HIPHOPLE-T013 · C · 미확인<br/>수동 저장/불러오기 도구<br/>임시 저장/불러오기"| x_n_HIPHOPLE_T013
-  n_HIPHOPLE_P05 -.->|"HIPHOPLE-T014 · C · 기존 관측·보고<br/>L10 직접 쓰기 및 레슨 선택<br/>등록"| n_HIPHOPLE_P06
+  n_HIPHOPLE_P05 -.->|"HIPHOPLE-T014 · C · URL 변경<br/>레슨 선택·등록 뒤 상세 33839079"| n_HIPHOPLE_P06
   n_HIPHOPLE_P04 -.->|"HIPHOPLE-T015 · R · 기존 관측·보고<br/>L10POST<br/>레슨 목록에서 대상 글 열기"| n_HIPHOPLE_P06
   n_HIPHOPLE_P06 -.->|"HIPHOPLE-T016 · R · 이전 화면 (인과 별도)<br/>L10POST<br/>레슨 목록 확인"| n_HIPHOPLE_P04
   n_HIPHOPLE_P09 -.->|"HIPHOPLE-T017 · R · 기존 관측·보고<br/>L10 회원 정보 별도 탭<br/>작성 글 조회"| n_HIPHOPLE_P10
   n_HIPHOPLE_P10 -.->|"HIPHOPLE-T018 · R · 후보<br/>작성 글 목록<br/>대상 글 선택"| n_HIPHOPLE_P06
-  n_HIPHOPLE_P06 -.->|"HIPHOPLE-T019 · U · 후보<br/>L10POST 수정 링크 표시<br/>수정 클릭"| n_HIPHOPLE_P07
+  n_HIPHOPLE_P06 -->|"HIPHOPLE-T019 · U · 수정 URL 진입<br/>동일 글 ID와 기존값 확인"| n_HIPHOPLE_P07
   x_n_HIPHOPLE_T020["HIPHOPLE-T020 · 도착 미확인"]:::unresolved
-  n_HIPHOPLE_P07 -.->|"HIPHOPLE-T020 · U · 미확인<br/>수정 폼 미관측<br/>변경 입력·저장"| x_n_HIPHOPLE_T020
+  n_HIPHOPLE_P07 -.->|"HIPHOPLE-T020 · U · 기존값이 채워진 수정 폼 확인<br/>변경 저장과 재조회 미검증"| x_n_HIPHOPLE_T020
   n_HIPHOPLE_P06 -.->|"HIPHOPLE-T021 · D · 이전 화면 (인과 별도)<br/>L10POST 본인 글<br/>삭제 선택"| n_HIPHOPLE_P08
-  n_HIPHOPLE_P08 -.->|"HIPHOPLE-T022 · D · 기존 관측·보고<br/>L10POST<br/>삭제 확인 후 기존 글 주소 재조회"| n_HIPHOPLE_P11
+  n_HIPHOPLE_P08 -.->|"HIPHOPLE-T022 · D · R04 영상<br/>같은 상세 ID 33839079 부재 알림"| n_HIPHOPLE_P11
   n_HIPHOPLE_P08 -.->|"HIPHOPLE-T023 · D · 후보<br/>취소 제어 표시<br/>취소"| n_HIPHOPLE_P06
   n_HIPHOPLE_P11 -.->|"HIPHOPLE-T024 · D/R · 이전 화면 (인과 별도)<br/>L10POST 삭제 후<br/>작성 글 첫 페이지 확인"| n_HIPHOPLE_P10
-  n_HIPHOPLE_P11 -.->|"HIPHOPLE-T025 · D/R · 후보<br/>L04 전체 장터 목록; 레슨 탭 아님<br/>레슨 목록 재조회"| n_HIPHOPLE_P04
+  n_HIPHOPLE_P11 -.->|"HIPHOPLE-T025 · D/R · 영상의 레슨 탭 표시 범위 대조<br/>동일 ID와 전체 페이지 미확인"| n_HIPHOPLE_P04
   classDef candidate stroke:#a66b22,stroke-dasharray:5 3;
   classDef unresolved stroke:#a05b50,stroke-dasharray:5 3;
   classDef substate stroke:#50817a;

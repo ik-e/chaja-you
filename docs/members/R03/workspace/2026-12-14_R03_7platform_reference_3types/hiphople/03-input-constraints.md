@@ -11,14 +11,14 @@
 | 페이지 ID | 화면 | URL·진입 위치 | 폼 상태 | 필드 ID/하위 참조 | 미확인 정보 | 근거 |
 | --- | --- | --- | --- | --- | --- | --- |
 | HIPHOPLE-P01 | 대표 홈 | https://hiphople.com/ | 별도 업무 입력 미관측 (없음 확정 아님) | 기록 없음<br>하위: 기록 없음 | 독립 입력 폼 존재/전체 입력 및 제약 — 목록/안내/메뉴/결과 등의 관측 범위에서 별도 업무 입력 정의 없음; 검색·필터·확인 동작 또는 조건별 폼은 후속 검토. 공식 N/A 아님. | [HIPHOPLE-P01](04-evidence.md#page-hiphople-p01) · 일부 확인 |
-| HIPHOPLE-P02 | 로그인 화면 후보 | URL/진입 위치 미확인 | 폼 존재/규격 미확인 | 기록 없음<br>하위: 기록 없음 | 독립 입력 폼 존재/전체 입력 및 제약 — 이 페이지의 전체 입력 원본 또는 정확한 하위 화면 관측이 없어 필드 정의 불가. | [HIPHOPLE-P02](04-evidence.md#page-hiphople-p02) · 미확보 |
+| HIPHOPLE-P02 | 권한 오류 화면의 로그인 창 | https://hiphople.com/index.php?mid=market&act=dispBoardWrite | 로그인 폼 표시 확인 | 기록 없음<br>하위: 기록 없음 | 아이디·비밀번호 로그인 진입 확인. 인증 결과·복귀·전체 필드 규격 미검증. | [HIPHOPLE-P02](04-evidence.md#page-hiphople-p02) · 직접 화면 관측 |
 | HIPHOPLE-P03 | 거래·장터 | 부모 HIPHOPLE-P01 · P01 거래·장터 메뉴 및 레슨 탭 영상; 홈 출발 실제 전이 별도 | 별도 업무 입력 미관측 (없음 확정 아님) | 기록 없음<br>하위: 기록 없음 | 독립 입력 폼 존재/전체 입력 및 제약 — 목록/안내/메뉴/결과 등의 관측 범위에서 별도 업무 입력 정의 없음; 검색·필터·확인 동작 또는 조건별 폼은 후속 검토. 공식 N/A 아님. | [HIPHOPLE-P03](04-evidence.md#page-hiphople-p03) · 이전 직접 기록(재판독 제한) |
 | HIPHOPLE-P04 | 레슨 목록 | https://hiphople.com/market/category/27718911 | 별도 업무 입력 미관측 (없음 확정 아님) | 기록 없음<br>하위: 기록 없음 | 독립 입력 폼 존재/전체 입력 및 제약 — 목록/안내/메뉴/결과 등의 관측 범위에서 별도 업무 입력 정의 없음; 검색·필터·확인 동작 또는 조건별 폼은 후속 검토. 공식 N/A 아님. | [HIPHOPLE-P04](04-evidence.md#page-hiphople-p04) · 이전 직접 기록(재판독 제한) |
-| HIPHOPLE-P05 | 쓰기 | 부모 HIPHOPLE-P04 · P04 쓰기 링크; act=dispBoardWrite, mid=market | 일부 필드 정의 | HIPHOPLE-P05-F01, HIPHOPLE-P05-F02, HIPHOPLE-P05-F03, HIPHOPLE-P05-F04, HIPHOPLE-P05-F05, HIPHOPLE-P05-F06, HIPHOPLE-P05-F07<br>하위: HIPHOPLE-P05.2 | 전체 필드·제약 및 조건별 입력 계약 — 장터 레슨 쓰기 폼; 파일 허용 실제 결과·공개 범위 서버 처리·숨은 자동저장 상태·서버 POST 미확인. | [HIPHOPLE-P05](04-evidence.md#page-hiphople-p05) · 이전 직접 기록(재판독 제한) |
+| HIPHOPLE-P05 | 쓰기 | https://hiphople.com/index.php?mid=market&act=dispBoardWrite | 일부 필드 정의 | HIPHOPLE-P05-F01, HIPHOPLE-P05-F02, HIPHOPLE-P05-F03, HIPHOPLE-P05-F04, HIPHOPLE-P05-F05, HIPHOPLE-P05-F06, HIPHOPLE-P05-F07<br>하위: HIPHOPLE-P05.2 | 전체 필드·제약 및 조건별 입력 계약 — 장터 레슨 쓰기 폼; 파일 허용 실제 결과·공개 범위 서버 처리·숨은 자동저장 상태·서버 POST 미확인. | [HIPHOPLE-P05](04-evidence.md#page-hiphople-p05) · 이전 직접 기록(재판독 제한) |
 | HIPHOPLE-P05.1 | 자동 저장 복구 확인 | 부모 HIPHOPLE-P05 · P05 자동저장 복구 확인창 | 별도 업무 입력 미관측 (없음 확정 아님) | 기록 없음<br>하위: 기록 없음 | 독립 입력 폼 존재/전체 입력 및 제약 — 자동저장 복구 확인창; 실제 복구/취소 미확인; 숨은 상태는 사용자 입력 아님. | [HIPHOPLE-P05.1](04-evidence.md#page-hiphople-p05-1) · 일부 확인 |
 | HIPHOPLE-P05.2 | 분류·가격 표시 | 부모 HIPHOPLE-P05 · P05 분류·가격 표시 | 일부 필드 정의 | HIPHOPLE-P05.2-F01, HIPHOPLE-P05.2-F02<br>하위: 기록 없음 | 전체 필드·제약 및 조건별 입력 계약 — 레슨 목록 진입과 직접 진입의 초기 분류 차이; 가격은 문자열. 분류 없음 및 가격 공란 서버 수용 미확인. | [HIPHOPLE-P05.2](04-evidence.md#page-hiphople-p05-2) · 이전 직접 기록(재판독 제한) |
 | HIPHOPLE-P06 | 게시글 상세 | https://hiphople.com/market/{글번호} | 별도 업무 입력 미관측 (없음 확정 아님) | 기록 없음<br>하위: 기록 없음 | 독립 입력 폼 존재/전체 입력 및 제약 — 목록/안내/메뉴/결과 등의 관측 범위에서 별도 업무 입력 정의 없음; 검색·필터·확인 동작 또는 조건별 폼은 후속 검토. 공식 N/A 아님. | [HIPHOPLE-P06](04-evidence.md#page-hiphople-p06) · 이전 직접 기록(재판독 제한) |
-| HIPHOPLE-P07 | 수정 화면 후보 | URL/진입 위치 미확인 | 폼 존재/규격 미확인 | 기록 없음<br>하위: 기록 없음 | 독립 입력 폼 존재/전체 입력 및 제약 — 기존 글 수정 폼 미관측; 신규 폼 동일성 미확인. | [HIPHOPLE-P07](04-evidence.md#page-hiphople-p07) · 미확보 |
+| HIPHOPLE-P07 | 수정 화면 | https://hiphople.com/index.php?search_target=nick_name&search_keyword={작성자검색값}&mid=market&document_srl={글번호}&act=dispBoardWrite | 일부 확인 · 직접 열람 | 신규 정의 중 화면상 공통으로 확인된 참조: HIPHOPLE-P05-F01 제목, HIPHOPLE-P05-F03 첨부 입력, HIPHOPLE-P05-F04 태그, HIPHOPLE-P05.2-F01 분류, HIPHOPLE-P05.2-F02 가격. 신규 제약의 수정 폼 적용은 별도 확인.<br>하위: 기록 없음 | 직접 신규 폼에서 제목·가격·태그가 비어 있었고 수정 폼에서는 레슨 분류·제목·가격·태그가 채워져 있었다. 양쪽에 `category_srl`, `title`, `extra_vars1`, `Filedata`, `tags`가 보였으며 수정에서도 버튼 표시는 `등록`이었다. 가격·제목의 HTML required는 없었다. 실제 제출 필수성, 편집기 본문 값과 첨부 유지·삭제·서버 저장 결과는 미검증. | [HIPHOPLE-P07](04-evidence.md#page-hiphople-p07) · 직접 화면 관측 |
 | HIPHOPLE-P08 | 삭제 확인 | 부모 HIPHOPLE-P06 · P06 삭제 버튼→별도 확인 화면 | 별도 업무 입력 미관측 (없음 확정 아님) | 기록 없음<br>하위: 기록 없음 | 독립 입력 폼 존재/전체 입력 및 제약 — 목록/안내/메뉴/결과 등의 관측 범위에서 별도 업무 입력 정의 없음; 검색·필터·확인 동작 또는 조건별 폼은 후속 검토. 공식 N/A 아님. | [HIPHOPLE-P08](04-evidence.md#page-hiphople-p08) · 직접 근거(일부 속성) · [RAW-015](../SOURCE_INDEX.md#source-raw-015) |
 | HIPHOPLE-P09 | 회원 정보 | 부모 HIPHOPLE-P01 · P01 회원 정보 화면 확보; 홈에서 진입 경로 미확인 | 별도 업무 입력 미관측 (없음 확정 아님) | 기록 없음<br>하위: 기록 없음 | 독립 입력 폼 존재/전체 입력 및 제약 — 목록/안내/메뉴/결과 등의 관측 범위에서 별도 업무 입력 정의 없음; 검색·필터·확인 동작 또는 조건별 폼은 후속 검토. 공식 N/A 아님. | [HIPHOPLE-P09](04-evidence.md#page-hiphople-p09) · 일부 확인 |
 | HIPHOPLE-P10 | 작성 글 | 부모 HIPHOPLE-P09 · P09 작성 글 선택 보고; 상위 주소 미확인 | 별도 업무 입력 미관측 (없음 확정 아님) | 기록 없음<br>하위: 기록 없음 | 독립 입력 폼 존재/전체 입력 및 제약 — 목록/안내/메뉴/결과 등의 관측 범위에서 별도 업무 입력 정의 없음; 검색·필터·확인 동작 또는 조건별 폼은 후속 검토. 공식 N/A 아님. | [HIPHOPLE-P10](04-evidence.md#page-hiphople-p10) · 이전 직접 기록(재판독 제한) |
@@ -31,7 +31,7 @@
 
 ### HIPHOPLE-P05 — 쓰기
 
-URL/위치: `부모 HIPHOPLE-P04 · P04 쓰기 링크; act=dispBoardWrite, mid=market`
+URL/위치: `https://hiphople.com/index.php?mid=market&act=dispBoardWrite`
 
 | 필드 ID | 명칭·의미 | 형식/타입(기록) | 필수·선택·조건 | 허용값/범위/규격 | 구조화 제약(기존 층위) | 화면 식별 정보/데이터 키 보고 | 식별 확인 상태 | 근거 층위/서버 수락 | 근거 및 공백 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -66,3 +66,9 @@ URL/위치: `부모 HIPHOPLE-P05 · P05 분류·가격 표시`
 - 입력 폼의 전체 필드 및 대표 분기 완전성은 확정되지 않았다.
 - 필수 표시와 DOM required, JS 검사와 서버 집행, 실제 업로드/저장 결과를 구별한다.
 - REF07의 원문 문구 차이는 별도 근거 문서에 기록한다. 문구 차이 자체를 오류나 신규 조사 필요로 판정하지 않는다.
+- 동일 계정·유사 게시물의 간격은 장터 고정 공지의 **2일 정정**을 안내 기준으로 기록한다. 상세 하단에는 3일 문구가 남아 있다. 가입 안내의 **신청일로부터 6일째**는 별도의 계정 준비 조건이다. 서버 기산점·제한 적용은 미확인이다. [교차 근거](04-evidence.md#보완-요청-재검토)
+- 자동저장 안내와 복구 확인창은 별도 `L5AUTO` 사례다. 확인/취소 후 복원값·지속성은 관측되지 않았으며, 이를 신규 등록이나 기존 글 수정으로 간주하지 않는다([HIPHOPLE-T006–T009](04-evidence.md#transition-hiphople-t006), [HIPHOPLE-C-RES03](04-evidence.md#result-hiphople-c-res03)).
+
+- 작성 글 목록의 제목 검색 기준·검색어 입력·검색 버튼·페이지 선택은 조회 범위에 영향을 주는 기존 후보 `V07-06`이다. 표시를 확인했으며 검색 실행이나 전체 페이지 검증은 하지 않았다. [교차 근거](04-evidence.md#보완-요청-재검토)
+
+2026-12-15 직접 열람: 거래·장터 ‘내가 쓴 글’ 검색 결과에서 본인 레슨 글을 열고 수정 선택. 상세 경로의 글 번호와 수정 URL의 document_srl 일치 확인. [경로·입력 대조 근거](04-evidence.md#live-form-observation)
