@@ -2675,3 +2675,16 @@ REF07 발견: V07-08, V07-09
 | V07-09 | TALING-C-RES01, TALING-C-RES02, TALING-C-RES03, TALING-R-RES01, TALING-R-RES02, TALING-R-RES03, TALING-U-RES01, TALING-U-RES02, TALING-D-RES01, SOOMGO-C-RES01, SOOMGO-C-RES02, SOOMGO-R-RES01, SOOMGO-R-RES02, SOOMGO-U-RES01, SOOMGO-U-RES02, SOOMGO-U-RES03, SOOMGO-D-RES01, SOOMGO-D-RES02, PROMPIE-C-RES01, PROMPIE-C-RES02, PROMPIE-C-RES03, PROMPIE-R-RES01, PROMPIE-R-RES02, PROMPIE-U-RES01, PROMPIE-U-RES02, PROMPIE-U-RES03, PROMPIE-U-RES04, PROMPIE-D-RES01, PROMPIE-D-RES02, PROMPIE-D-RES03, MULE-C-RES01, MULE-C-RES02, MULE-R-RES01, MULE-U-RES01, MULE-D-RES01, HIPHOPPLAYA-C-RES01, HIPHOPPLAYA-C-RES02, HIPHOPPLAYA-R-RES01, HIPHOPPLAYA-U-RES01, HIPHOPPLAYA-D-RES01, HIPHOPLE-C-RES01, HIPHOPLE-C-RES02, HIPHOPLE-C-RES03, HIPHOPLE-R-RES01, HIPHOPLE-U-RES01, HIPHOPLE-D-RES01 | REF06의 46개 resolved evidence_id S20~S25 검증; REF05/06 원본은 보존. REF07은 유효 출처 ID 참조. | 오버레이 적용 및 근거 역할 재확인; 원본 불변. V07-06은 누락 조회 제어 정의 후보, 팀 승인 후 ID 부여. V07-09는 이미 정정된 46건이며 중복 오류 금지. |
 | J08-19 | MULE-T006, MULE-T007 | followup_id=J08-19; category=REF07 인접 전이 점검; definition_ids=MULE-T006, MULE-T007; page_ids=MULE-P04, MULE-P04.1; packages=MULE-G02; operation_id=MULE-C; fragment=주소검색 취소 별도 읽기 사례; interpretation=상위/하위 화면 문맥 또는 별도 분기; 실제 복귀/연속 미입증; route=C; next=같은 사례인지, 상하위 화면 문맥/별도 분기/누락 전이인지 기존 근거 대조. 실제 연속 경로 미입증이면 분리/공백 유지; 새 전이 추정 금지. | 같은 사례인지, 상하위 화면 문맥/별도 분기/누락 전이인지 기존 근거 대조. 실제 연속 경로 미입증이면 분리/공백 유지; 새 전이 추정 금지. |
 
+### 2026-12-15 원본 재판독 — 기존 전이 ID에 근거 보강
+
+| 기존 정의 | 재판독한 원본·구간 | 확인된 사실 | 한계 |
+| --- | --- | --- | --- |
+| MULE-T008, T009, T011 | [R04 영상](../SOURCE_INDEX.md#source-ref-f6f92b0ec2fd), 00:37–01:03 | 프리미엄 URL `/premium/lesson/69982326`; `유료서비스 이용안함` 선택 뒤 상세 `/bbs/info/lesson?v=v&idx=69982326`; 제목·지역·가격 표시 | 요청/응답 및 유료 분기는 미확인 |
+| MULE-T012 | [목록 화면](../SOURCE_INDEX.md#source-ref-7e522424e819) | 시연 제목·작성자·작성일이 목록에 표시되고 행 번호 `53,814`가 보임 | 행 번호와 상세 URL `idx=69982326`의 매핑을 확인할 수 없어 동일 ID로 연결하지 않음 |
+| MULE-T013 | [R04 영상](../SOURCE_INDEX.md#source-ref-f6f92b0ec2fd), 01:04; [상세 하단 캡처](../SOURCE_INDEX.md#source-ref-eed8017140b2) | 같은 상세 화면에 `수정` 버튼 표시 | 수정 클릭·편집 URL·폼·저장 미관측 |
+| MULE-T015, T016, T018 | [R04 영상](../SOURCE_INDEX.md#source-ref-f6f92b0ec2fd), 01:04–01:20; [삭제 후 목록](../SOURCE_INDEX.md#source-ref-2bd4ca86faea); [기존 주소 결과](../SOURCE_INDEX.md#source-ref-ff6bbd6ef803) | 확인창 포인트 차감 안내; 삭제 확인 뒤 목록 복귀; 같은 `idx=69982326` 주소에서 `존재하지 않는 글입니다` 화면 | 실제 포인트 변동·서버 상태·목록 ID 대조 미확인 |
+
+이 재판독은 기존 R04 원본을 다시 본 결과다. 위 UI 경로·화면은 직접 확인했지만 서버 반영·지속성은 증명하지 않는다. 기존 G08 공백과 CRUD 판정은 승격하지 않았다.
+
+R05 교차검토 보고는 뮬 분할 영상에서 저장 후 프리미엄 안내, 무료 선택, 삭제 완료 문구를 별도 구간으로 기록한다([R05 뮬 영상 색인](../SOURCE_INDEX.md#source-ref-af43cd72d273), [R03의 R05 교차검토 정리](../SOURCE_INDEX.md#source-ref-3d75a9e85dcb)). 이는 보고된 추가 화면 증거로 보존한다. 영상 원본 자체를 이번에 별도 재생해 확인한 것은 아니며, R04 원본에서 직접 확인한 상세/삭제 후 같은 `idx` 재조회와 구분한다. 실제 포인트 잔액은 양 자료 모두 미확인이다.
+

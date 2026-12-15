@@ -66,8 +66,8 @@
 | MULE-T005 | MULE-A005 | MULE-P04 | R05 12/11 읽기 전용 | 주소검색 열기 | MULE-P04.1 · page_or_subscreen · 부모 MULE-P04 · P04 주소검색 영역 | 검색·취소 표시 | 기존 관측·보고 / 간접 근거 | 원본 주소 팝업 캡처 미확보 — 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | [MULE-T005](04-evidence.md#transition-mule-t005) · 간접 근거<br>공백 G08-1904, G08-1905 |
 | MULE-T006 | MULE-A006 | MULE-P04.1 | R05 검색 창 | 취소 | MULE-P04 · page_or_subscreen · https://www.mule.co.kr/bbs/info/lesson?v=w | 원래 주소검색 버튼 상태 | 기존 관측·보고 / 간접 근거 | 실제 주소 선택 및 반영 미확인 — 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | [MULE-T006](04-evidence.md#transition-mule-t006) · 간접 근거<br>공백 G08-1908, G08-1909 |
 | MULE-T007 | MULE-A007 | MULE-P04.1 | 실제 선택 미관측 | 주소 검색·결과 선택 | 도착 미확인 · unresolved · 미확인 | 반영 미확인 | 미확인 / 미확보 | 저장 및 지도 결과 미관측 — 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | [MULE-T007](04-evidence.md#transition-mule-t007) · 미확보<br>공백 G08-1912, G08-1913 |
-| MULE-T008 | MULE-A008 | MULE-P04 | M5/R04 무료 게시 별도 사례 | 입력·약관 동의 후 저장 | MULE-P05 · page_or_subscreen · https://www.mule.co.kr/premium/lesson/{글번호} | 프리미엄 안내 | 기존 관측·보고 / 간접 근거 | 쓰기 원문·ID 발급 시점 미확인 — 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | [MULE-T008](04-evidence.md#transition-mule-t008) · 간접 근거<br>공백 G08-1916, G08-1917 |
-| MULE-T009 | MULE-A009 | MULE-P05 | M5 무료 분기 | 유료서비스 이용안함 | MULE-P06 · page_or_subscreen · https://www.mule.co.kr/bbs/info/lesson?v=v&idx={글번호} | 작성한 글 상세 표시 | 기존 관측·보고 / 간접 근거 | 유료 분기 및 실제 비용 미확인 — 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | [MULE-T009](04-evidence.md#transition-mule-t009) · 간접 근거<br>공백 G08-1920, G08-1921 |
+| MULE-T008 | MULE-A008 | MULE-P04 | R04 신규 게시 시연 사례 | 입력·약관 동의 후 저장 | MULE-P05 · page_or_subscreen · https://www.mule.co.kr/premium/lesson/69982326 | 프리미엄 안내; URL 경로의 ID 확인 | 직접 영상 관측 / 생성 요청·응답 원문 없음 | ID 발급 시점·요청 결과 미확인 — 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | [MULE-T008](04-evidence.md#transition-mule-t008) · 직접 영상 관측<br>공백 G08-1916, G08-1917 |
+| MULE-T009 | MULE-A009 | MULE-P05 | R04 신규 게시 시연; 프리미엄 안내의 무료 분기 표시 | `유료서비스 이용안함` 선택 | MULE-P06 · page_or_subscreen · https://www.mule.co.kr/bbs/info/lesson?v=v&idx=69982326 | 무료 선택 뒤 같은 ID의 상세 제목·가격 표시 | 직접 영상 관측 / 서버 효과 원문 없음 | 유료 선택·실제 결제 비용·전 게시글 일반화 미확인 — 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | [MULE-T009](04-evidence.md#transition-mule-t009) · 직접 영상 관측<br>공백 G08-1920, G08-1921 |
 | MULE-T010 | MULE-A010 | MULE-P05 | 유료 안내 1주 5,500원 사례 | 결제하기 | 도착 미확인 · unresolved · 미확인 | 미확인 | 미확인 / 미확보 | 유료 결제 미실행, 실행 금지 — 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | [MULE-T010](04-evidence.md#transition-mule-t010) · 미확보<br>공백 G08-1924, G08-1925 |
 
 ### R — 개인레슨 목록/해당 게시글 상세
@@ -75,25 +75,25 @@
 | 전이 ID | 동작 ID | 출발 | 대상·상태 및 추가 조건 (사례) | 행동/동작 대상 | 도착 ID/종류/URL | 결과 상태·데이터 변화 | 관측 판정 | 미확인 | 근거 및 공백 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | MULE-T001 | MULE-A001 | MULE-P01 | 기존 로그인 홈·개인레슨 메뉴 표시 | 개인레슨 메뉴 선택 | MULE-P03 · page_or_subscreen · https://www.mule.co.kr/bbs/info/lesson | 목록 진입 후보 | 후보 / 일부 확인 | 홈부터 목록 연속 경로 미확인 — 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | [MULE-T001](04-evidence.md#transition-mule-t001) · 일부 확인<br>공백 G08-1888, G08-1889 |
-| MULE-T011 | MULE-A011 | MULE-P03 | M10POST 기존 게시글 | 대상 글 열기 | MULE-P06 · page_or_subscreen · https://www.mule.co.kr/bbs/info/lesson?v=v&idx={글번호} | 상세 제목·가격 표시 | 기존 관측·보고 / 간접 근거 | 공유 주소와 상세 패턴 동일성 미확인 — 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | [MULE-T011](04-evidence.md#transition-mule-t011) · 간접 근거<br>공백 G08-1928, G08-1929 |
-| MULE-T012 | MULE-A012 | MULE-P06 | M10POST 무료 게시 | 개인레슨 목록 확인 | MULE-P03 · page_or_subscreen · https://www.mule.co.kr/bbs/info/lesson | 같은 제목 목록 표시 | 기존 관측·보고 / 간접 근거 | 같은 ID 연속성/비로그인 미확인 — 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | [MULE-T012](04-evidence.md#transition-mule-t012) · 간접 근거<br>공백 G08-1932, G08-1933 |
+| MULE-T011 | MULE-A011 | MULE-P03 | R04 신규 시연 게시; 직접 상세 주소 | 대상 글 열기 | MULE-P06 · page_or_subscreen · https://www.mule.co.kr/bbs/info/lesson?v=v&idx=69982326 | 제목·서울·수강료 240,000원 표시 | 직접 영상 관측 | 비로그인 공개 조건·canonical URL 미확인 — 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | [MULE-T011](04-evidence.md#transition-mule-t011) · 직접 영상 관측<br>공백 G08-1928, G08-1929 |
+| MULE-T012 | MULE-A012 | MULE-P06 | R04 동일 시연 제목·작성자·날짜를 목록에서 확인 | 개인레슨 목록 확인 | MULE-P03 · page_or_subscreen · https://www.mule.co.kr/bbs/info/lesson | 제목 일치 행 표시; 화면상 행 번호 `53,814` | 직접 화면 관측; 상세 URL ID는 `69982326` | 목록 행 번호와 URL `idx` 식별자 매핑 미확인; 동일 제목만으로 같은 ID 단정 금지 — 기존 관측의 범위 및 원본 제약 | [MULE-T012](04-evidence.md#transition-mule-t012) · 직접 화면 관측<br>공백 G08-1932, G08-1933 |
 | MULE-T018 | MULE-A018 | MULE-P06.2 | M10POST | 목록 복귀·기존 주소 재조회 | MULE-P03 · page_or_subscreen · https://www.mule.co.kr/bbs/info/lesson | 글 없음 안내/목록 기록 | 기존 관측·보고 / 간접 근거 | 동일 주소와 목록 위치 연속 검증 미완 — 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | [MULE-T018](04-evidence.md#transition-mule-t018) · 간접 근거<br>공백 G08-1956, G08-1957 |
 
 ### U — 기존 개인레슨 게시글 수정
 
 | 전이 ID | 동작 ID | 출발 | 대상·상태 및 추가 조건 (사례) | 행동/동작 대상 | 도착 ID/종류/URL | 결과 상태·데이터 변화 | 관측 판정 | 미확인 | 근거 및 공백 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| MULE-T013 | MULE-A013 | MULE-P06 | M10POST 수정 버튼 표시 | 수정 버튼 클릭 | MULE-P07 · page_or_subscreen · URL/진입 위치 미확인 | 수정 폼 후보 | 후보 / 일부 확인 | 실제 클릭 및 전체 입력 미관측 — 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | [MULE-T013](04-evidence.md#transition-mule-t013) · 일부 확인<br>공백 G08-1936, G08-1937 |
+| MULE-T013 | MULE-A013 | MULE-P06 | R04 본인 시연 상세 `idx=69982326`; `수정` 제어 표시 | 수정 버튼 클릭 | MULE-P07 · page_or_subscreen · URL/진입 위치 미확인 | 해당 상세의 수정 제어 확인; 수정 폼은 미확인 | 직접 영상 관측(버튼만) | 클릭·도착 URL·수정 폼·기존값·필드 차이 미관측 — 기존 관측의 범위 및 원본 제약 | [MULE-T013](04-evidence.md#transition-mule-t013) · 직접 영상 관측(버튼만)<br>공백 G08-1936, G08-1937 |
 | MULE-T014 | MULE-A014 | MULE-P07 | 수정 화면 미관측 | 변경 입력·저장 | 도착 미확인 · unresolved · 미확인 | 미확인 | 미확인 / 미확보 | 동일 글 재조회 및 권한 미관측 — 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | [MULE-T014](04-evidence.md#transition-mule-t014) · 미확보<br>공백 G08-1940, G08-1941 |
 
 ### D — 본인 게시글 삭제
 
 | 전이 ID | 동작 ID | 출발 | 대상·상태 및 추가 조건 (사례) | 행동/동작 대상 | 도착 ID/종류/URL | 결과 상태·데이터 변화 | 관측 판정 | 미확인 | 근거 및 공백 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| MULE-T015 | MULE-A015 | MULE-P06 | M5/M10POST 본인 무료 글 별도 | 삭제 선택 | MULE-P06.1 · page_or_subscreen · 부모 MULE-P06 · P06 삭제 확인 | 포인트 차감 확인창 | 기존 관측·보고 / 간접 근거 | 다른 대상·취소 조건 미확인 — 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | [MULE-T015](04-evidence.md#transition-mule-t015) · 간접 근거<br>공백 G08-1944, G08-1945 |
-| MULE-T016 | MULE-A016 | MULE-P06.1 | M5/M10POST 별도 | 삭제 확인 | MULE-P06.2 · page_or_subscreen · 부모 MULE-P06 · P06 동일 글 주소 재조회 및 P03 목록 | 삭제되었습니다 안내 보고 | 기존 관측·보고 / 간접 근거 | 실제 포인트 잔액·동일 ID/원시 응답 미확인 — 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | [MULE-T016](04-evidence.md#transition-mule-t016) · 간접 근거<br>공백 G08-1948, G08-1949 |
+| MULE-T015 | MULE-A015 | MULE-P06 | R04 본인 시연 글 `idx=69982326`의 상세; 삭제 제어 표시 | 삭제 선택 | MULE-P06.1 · page_or_subscreen · 부모 MULE-P06 · 상세의 삭제 확인 | 포인트 안내문이 있는 확인창 표시 | 직접 영상 관측 / 차감 안내만 관측 | 확인 취소 분기·실제 포인트 변화 미확인 — 기존 관측의 범위 및 원본 제약 | [MULE-T015](04-evidence.md#transition-mule-t015) · 직접 영상 관측<br>공백 G08-1944, G08-1945 |
+| MULE-T016 | MULE-A016 | MULE-P06.1 | R04 시연 삭제 확인창의 동일 대상 | 삭제 확인 | MULE-P06.2 · page_or_subscreen · 부모 MULE-P06 · 동일 상세 주소 및 P03 목록 재조회 | 목록 복귀 뒤 같은 `idx=69982326` 주소에 `존재하지 않는 글입니다` 표시 | 직접 영상 관측 / UI 결과 | 실제 포인트 차감·HTTP/영구 삭제·목록 행 번호와 ID 관계 미확인 — 기존 관측의 범위 및 원본 제약 | [MULE-T016](04-evidence.md#transition-mule-t016) · 직접 영상 관측<br>공백 G08-1948, G08-1949 |
 | MULE-T017 | MULE-A017 | MULE-P06.1 | 확인창 취소 버튼 | 취소 | MULE-P06 · page_or_subscreen · https://www.mule.co.kr/bbs/info/lesson?v=v&idx={글번호} | 기존 상세 유지 후보 | 후보 / 일부 확인 | 취소 실행 결과 미확인 — 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | [MULE-T017](04-evidence.md#transition-mule-t017) · 일부 확인<br>공백 G08-1952, G08-1953 |
-| MULE-T018 | MULE-A018 | MULE-P06.2 | M10POST | 목록 복귀·기존 주소 재조회 | MULE-P03 · page_or_subscreen · https://www.mule.co.kr/bbs/info/lesson | 글 없음 안내/목록 기록 | 기존 관측·보고 / 간접 근거 | 동일 주소와 목록 위치 연속 검증 미완 — 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | [MULE-T018](04-evidence.md#transition-mule-t018) · 간접 근거<br>공백 G08-1956, G08-1957 |
+| MULE-T018 | MULE-A018 | MULE-P06.2 | R04 삭제 결과; 대상 `idx=69982326` | 개인레슨 목록 재조회 | MULE-P03 · page_or_subscreen · https://www.mule.co.kr/bbs/info/lesson | 목록 화면에서 시연 제목 행 미표시 | 직접 화면 관측 / 목록은 제목 기반 대조 | 목록 행 번호 `53,814`와 URL `idx` 관계, 페이지 전체 범위 미확인 — 기존 관측의 범위 및 원본 제약 | [MULE-T018](04-evidence.md#transition-mule-t018) · 직접 화면 관측<br>공백 G08-1956, G08-1957 |
 
 ## 4. CRUD 대상·결과 확인 기준
 
