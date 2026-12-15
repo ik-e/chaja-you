@@ -1,4 +1,4 @@
--- V10 fresh review DDL candidate only; operations inherited as provisional pending API. No production migration. PostgreSQL execution NOT VERIFIED.
+-- V10 fresh review DDL candidate only; operations inherited as provisional pending API. No production migration. PostgreSQL execution status recorded separately in core validation evidence.
 BEGIN;
 CREATE SCHEMA chaja_db_review;
 SET LOCAL search_path = chaja_db_review, pg_catalog;
@@ -51,7 +51,7 @@ BEGIN
  IF jsonb_typeof(v) IS DISTINCT FROM 'object' OR NOT (v ?& ARRAY['content','applied_refs']) OR v - 'content' - 'applied_refs'<>'{}'::jsonb OR jsonb_typeof(v->'content') IS DISTINCT FROM 'object' OR jsonb_typeof(v->'applied_refs') IS DISTINCT FROM 'array' THEN RETURN false; END IF;
  IF jsonb_array_length(v->'applied_refs')=0 OR jsonb_array_length(v->'applied_refs')<>(SELECT count(DISTINCT x) FROM jsonb_array_elements(v->'applied_refs') AS q(x)) THEN RETURN false; END IF;
  FOR item IN SELECT x FROM jsonb_array_elements(v->'applied_refs') AS q(x) LOOP
-  IF jsonb_typeof(item) IS DISTINCT FROM 'object' OR NOT (item ?& ARRAY['platform_id','url','record_id']) OR item - 'platform_id' - 'url' - 'record_id'<>'{}'::jsonb OR jsonb_typeof(item->'platform_id') IS DISTINCT FROM 'number' OR jsonb_typeof(item->'record_id') IS DISTINCT FROM 'number' OR jsonb_typeof(item->'url') IS DISTINCT FROM 'string' OR (item->>'url') !~ '^https?://[^[:space:]#]+$' THEN RETURN false; END IF;
+  IF jsonb_typeof(item) IS DISTINCT FROM 'object' OR NOT (item ?& ARRAY['platform_id','url','record_id']) OR item - 'platform_id' - 'url' - 'record_id'<>'{}'::jsonb OR jsonb_typeof(item->'platform_id') IS DISTINCT FROM 'number' OR jsonb_typeof(item->'record_id') IS DISTINCT FROM 'number' OR jsonb_typeof(item->'url') IS DISTINCT FROM 'string' OR ((item->>'url') !~ '^https?://[^[:space:]/?#@%{}]+([/?][^[:space:]#{}]*)?$' OR position(chr(92) in item->>'url')>0) THEN RETURN false; END IF;
   pid := (item->>'platform_id')::numeric; rid := (item->>'record_id')::numeric;
   IF pid<1 OR pid>9007199254740991 OR trunc(pid)<>pid OR rid<1 OR rid>9007199254740991 OR trunc(rid)<>rid THEN RETURN false; END IF;
  END LOOP;
@@ -73,21 +73,24 @@ CREATE TABLE lessons (
  CHECK(valid_material_targets(materials,jsonb_build_object('draft',draft,'latest',latest,'applied',applied)))
 );
 CREATE FUNCTION valid_platform_reference(v jsonb) RETURNS boolean LANGUAGE plpgsql IMMUTABLE STRICT AS $$
-DECLARE p jsonb;
+DECLARE p jsonb; u text; seen_urls text[] := ARRAY[]::text[];
 BEGIN
  IF jsonb_typeof(v) IS DISTINCT FROM 'array' THEN RETURN false; END IF;
  IF jsonb_array_length(v)=0 THEN RETURN false; END IF;
  FOR p IN SELECT x FROM jsonb_array_elements(v) AS q(x) LOOP
   IF jsonb_typeof(p) IS DISTINCT FROM 'object' OR NOT (p ?& ARRAY['page_url','items']) OR p - 'page_url' - 'items' - 'access'<>'{}'::jsonb OR jsonb_typeof(p->'page_url') IS DISTINCT FROM 'string' OR (p->>'page_url') !~ '^https?://[^[:space:]]+$' OR jsonb_typeof(p->'items') IS DISTINCT FROM 'array' OR (p ? 'access' AND jsonb_typeof(p->'access') IS DISTINCT FROM 'array') THEN RETURN false; END IF;
+  u := p->>'page_url';
+  IF u=ANY(seen_urls) THEN RETURN false; END IF;
+  seen_urls := array_append(seen_urls,u);
  END LOOP;
  RETURN true;
 END $$;
 CREATE TABLE platforms (
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY CHECK(id BETWEEN 1 AND 9007199254740991),
  version integer NOT NULL CHECK(version>0),
- name text NOT NULL CHECK(btrim(name)<>''),
+ name text NOT NULL CHECK(name ~ '[^[:space:]]'),
  is_supported boolean NOT NULL DEFAULT false,
- homepage_url text NOT NULL CHECK(homepage_url ~ '^https?://[^[:space:]]+$'),
+ homepage_url text NOT NULL CHECK(homepage_url ~ '^https?://[^[:space:]/?#@%{}]+([/?#][^[:space:]{}]*)?$' AND position(chr(92) in homepage_url)=0),
  reference jsonb CHECK(reference IS NULL OR valid_platform_reference(reference)),
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  updated_at timestamptz NOT NULL DEFAULT clock_timestamp(), CHECK(updated_at>=created_at)

@@ -9,3 +9,7 @@
 - V09 source path 해석/51 input one-to-one 및 경계 fixtures 통과. 실행 결과는 conversion-validation-20261216.json, 재현 스크립트 verify-conversion.mjs. 이 스크립트는 review fixture이며 실제 adapter/DB/브라우저/CI 검증 아님. 전체 운영 규격, 실제 외부 효과 및 대상 식별, 반복 scope, 별도 일정 범위, 표준 스키마/DB, 독립 검증과 API/writer는 남음.
 
 Reference 근거: ../reference-v05-six-platform-review/v06.2-source-recheck/source-recheck.json. V09/V06.1/V06.2 및 이전 통합 후보 이력 보존. 실제 배포·병합·DB migration 없음.
+
+## 계정·레슨·플랫폼 통합 상세 검토
+
+[물리 및 JSONB 상세](core-design-review-20261216.md), [정적 검사](core-static-validation-20261216.json). 4/32 유지. 실제 엔진 검증은 별도 증거 확인 전까지 보류. operations 상세는 API 이후.
