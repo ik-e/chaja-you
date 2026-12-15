@@ -1,0 +1,147 @@
+[
+  {
+    "page_url": "https://www.mule.co.kr/",
+    "items": []
+  },
+  {
+    "page_url": "https://www.mule.co.kr/bbs/info/lesson",
+    "items": []
+  },
+  {
+    "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+    "items": [
+      {
+        "locator": {
+          "fixed": "css=#input-category"
+        },
+        "input": {
+          "type": null,
+          "constraints": [
+            {
+              "kind": "choices",
+              "value": {
+                "values": [
+                  "기타레슨",
+                  "베이스레슨",
+                  "드럼레슨",
+                  "이론/작편곡",
+                  "보컬레슨",
+                  "음향/믹싱/미디",
+                  "건반/피아노",
+                  "교환레슨",
+                  "그외"
+                ],
+                "complete": true,
+                "value_kind": "label"
+              },
+              "evidence": [
+                "MULE-P04-F01"
+              ]
+            }
+          ],
+          "lesson": {
+            "paths": [
+              "lesson.keywords[]",
+              "lesson.title",
+              "lesson.description"
+            ],
+            "transform": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인."
+          }
+        },
+        "evidence": [
+          "MULE-P04-F01"
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "css=#input-sell-tel"
+        },
+        "input": {
+          "type": "string",
+          "constraints": [
+            {
+              "kind": "length",
+              "value": {
+                "min": 9,
+                "max": 11,
+                "basis": "characters"
+              },
+              "evidence": [
+                "MULE-P04-F05"
+              ]
+            },
+            {
+              "kind": "prefix",
+              "value": {
+                "forbidden": [
+                  "0504"
+                ]
+              },
+              "evidence": [
+                "MULE-P04-F05"
+              ]
+            }
+          ]
+        },
+        "evidence": [
+          "MULE-P04-F05"
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "css=#input-main-img"
+        },
+        "input": {
+          "type": "file",
+          "constraints": null,
+          "lesson": {
+            "paths": [
+              "material_links[]"
+            ],
+            "transform": "자료 역할·순서·실물 규격 확인 후 메인사진 선택. 역할/파일 부족 시 사용자 보완."
+          }
+        },
+        "evidence": [
+          "MULE-P04-F08"
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "css=#input-title"
+        },
+        "input": {
+          "type": "string",
+          "constraints": null,
+          "lesson": {
+            "paths": [
+              "lesson.title"
+            ]
+          }
+        },
+        "evidence": [
+          "MULE-P04-F10"
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "css=#search-map-text"
+        },
+        "input": {
+          "type": "string",
+          "constraints": null
+        },
+        "evidence": [
+          "MULE-P04.1-F01"
+        ]
+      }
+    ]
+  },
+  {
+    "page_url": "https://www.mule.co.kr/premium/lesson/{postId}",
+    "items": []
+  },
+  {
+    "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=v&idx={postId}",
+    "items": []
+  }
+]
