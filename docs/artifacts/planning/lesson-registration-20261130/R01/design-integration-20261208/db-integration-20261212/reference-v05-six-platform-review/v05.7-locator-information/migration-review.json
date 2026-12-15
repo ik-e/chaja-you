@@ -1,0 +1,1048 @@
+{
+  "source_commit": "aad11a7b224abbbf866e7097a3e075e277cb9a52",
+  "note": "Review-only original item snapshots preserve all prior evidence and read definitions; original source blobs remain authoritative. Not part of runtime reference.",
+  "platforms": {
+    "kmong": [
+      {
+        "source_item_pointer": "/0/items/0",
+        "page_url": "https://kmong.com/",
+        "locator": "css=header a > img[alt=avatar]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=header a > img[alt=avatar]"
+          },
+          "flow": {
+            "hover": {
+              "outcomes": [
+                {
+                  "checks": null,
+                  "writes": null,
+                  "evidence": [
+                    "KM-T003"
+                  ]
+                }
+              ]
+            }
+          },
+          "evidence": [
+            "KM-T003"
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/0/items/1",
+        "page_url": "https://kmong.com/",
+        "locator": "css=a[href='/seller/dashboard']",
+        "original_item": {
+          "locator": {
+            "fixed": "css=a[href='/seller/dashboard']"
+          },
+          "flow": {
+            "click": {
+              "outcomes": [
+                {
+                  "checks": [
+                    {
+                      "phase": "after",
+                      "test": {
+                        "left": {
+                          "source": "url"
+                        },
+                        "op": "matches",
+                        "right": {
+                          "value": "https://kmong.com/seller/dashboard"
+                        }
+                      }
+                    }
+                  ],
+                  "writes": null,
+                  "evidence": [
+                    "KM-T004"
+                  ]
+                }
+              ]
+            }
+          },
+          "evidence": [
+            "KM-T004"
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/1/items/0",
+        "page_url": "https://kmong.com/seller/dashboard",
+        "locator": "css=a[href='/my_profile']",
+        "original_item": {
+          "locator": {
+            "fixed": "css=a[href='/my_profile']"
+          },
+          "flow": {
+            "click": {
+              "outcomes": [
+                {
+                  "checks": [
+                    {
+                      "phase": "after",
+                      "test": {
+                        "left": {
+                          "source": "url"
+                        },
+                        "op": "matches",
+                        "right": {
+                          "value": "https://kmong.com/my_profile"
+                        }
+                      }
+                    }
+                  ],
+                  "writes": null,
+                  "evidence": [
+                    "KM-T055"
+                  ]
+                }
+              ]
+            }
+          },
+          "evidence": [
+            "KM-T055"
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/3/items/0",
+        "page_url": "https://kmong.com/my_profile",
+        "locator": "css=a[href='/my_profile/seller']",
+        "original_item": {
+          "locator": {
+            "fixed": "css=a[href='/my_profile/seller']"
+          },
+          "flow": {
+            "click": {
+              "outcomes": [
+                {
+                  "checks": [
+                    {
+                      "phase": "after",
+                      "test": {
+                        "left": {
+                          "source": "url"
+                        },
+                        "op": "matches",
+                        "right": {
+                          "value": "https://kmong.com/my_profile/seller/settings"
+                        }
+                      }
+                    }
+                  ],
+                  "writes": null,
+                  "evidence": [
+                    "KM-T056"
+                  ]
+                }
+              ]
+            }
+          },
+          "evidence": [
+            "KM-T056"
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/8/items/0",
+        "page_url": "https://kmong.com/my-gigs/new",
+        "locator": "placeholder=제목을 입력해 주세요",
+        "original_item": {
+          "locator": {
+            "fixed": "placeholder=제목을 입력해 주세요"
+          },
+          "input": {
+            "type": "string",
+            "constraints": [
+              {
+                "kind": "value_required",
+                "value": true
+              },
+              {
+                "kind": "string_length",
+                "value": {
+                  "min": 10,
+                  "max": 30
+                }
+              }
+            ],
+            "lesson_field_mapping": [
+              "lesson.title"
+            ]
+          },
+          "evidence": [
+            "KMONG-P07-F01"
+          ],
+          "flow": {
+            "fill": {
+              "outcomes": [
+                {
+                  "checks": [
+                    {
+                      "phase": "after",
+                      "test": {
+                        "left": {
+                          "ref": {
+                            "property": "value"
+                          }
+                        },
+                        "op": "eq",
+                        "right": {
+                          "arg": "value"
+                        }
+                      }
+                    }
+                  ],
+                  "writes": null,
+                  "evidence": [
+                    "KM-T017"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "source_item_pointer": "/9/items/0",
+        "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+        "locator": "css=#package-type-switch",
+        "original_item": {
+          "locator": {
+            "fixed": "css=#package-type-switch"
+          },
+          "input": {
+            "type": "boolean",
+            "constraints": null,
+            "lesson_field_mapping": [
+              "lesson.packages[]"
+            ]
+          },
+          "evidence": [
+            "KMONG-P08.3.1-F01"
+          ],
+          "read": [
+            {
+              "name": "checked",
+              "from": {
+                "method": "property",
+                "key": "checked"
+              }
+            }
+          ],
+          "flow": {
+            "uncheck": {
+              "outcomes": [
+                {
+                  "checks": null,
+                  "writes": null,
+                  "evidence": [
+                    "KM-T035"
+                  ],
+                  "when": {
+                    "left": {
+                      "ref": {
+                        "read": "checked"
+                      },
+                      "at": "before"
+                    },
+                    "op": "eq",
+                    "right": {
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "source_item_pointer": "/9/items/1",
+        "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+        "locator": "placeholder=키워드를 입력해 주세요",
+        "original_item": {
+          "locator": {
+            "fixed": "placeholder=키워드를 입력해 주세요"
+          },
+          "input": {
+            "type": "string",
+            "constraints": [
+              {
+                "kind": "string_length",
+                "value": {
+                  "max": 20
+                }
+              },
+              {
+                "kind": "string_forbidden",
+                "value": {
+                  "match": "contains",
+                  "values": [
+                    "<",
+                    "`"
+                  ]
+                }
+              }
+            ],
+            "lesson_field_mapping": [
+              "lesson.keywords[]"
+            ]
+          },
+          "evidence": [
+            "KMONG-P08.4-F01"
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/9/items/2",
+        "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+        "locator": "css=[name=\"FAQ.valueData.faqs.{index}.answer\"]",
+        "original_item": {
+          "locator": {
+            "pattern": "css=[name=\"FAQ.valueData.faqs.{index}.answer\"]"
+          },
+          "input": {
+            "type": "string",
+            "constraints": [
+              {
+                "kind": "value_required",
+                "value": true
+              },
+              {
+                "kind": "string_length",
+                "value": {
+                  "max": 255
+                }
+              }
+            ]
+          },
+          "evidence": [
+            "KMONG-P08.4-F03"
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/9/items/3",
+        "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+        "locator": "css=[name=\"CURRICULUM.valueData.curriculums.{index}.description\"]",
+        "original_item": {
+          "locator": {
+            "pattern": "css=[name=\"CURRICULUM.valueData.curriculums.{index}.description\"]"
+          },
+          "input": {
+            "type": "string",
+            "constraints": [
+              {
+                "kind": "string_length",
+                "value": {
+                  "min": 20,
+                  "max": 500
+                }
+              }
+            ],
+            "lesson_field_mapping": [
+              "lesson.packages[].curriculum.items[]",
+              "lesson.packages[].curriculum.groups[]"
+            ]
+          },
+          "evidence": [
+            "KMONG-P08.5-F04"
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/9/items/4",
+        "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+        "locator": "css=a[href='/']",
+        "original_item": {
+          "locator": {
+            "fixed": "css=a[href='/']"
+          },
+          "flow": {
+            "click": {
+              "outcomes": [
+                {
+                  "checks": [
+                    {
+                      "phase": "after",
+                      "test": {
+                        "left": {
+                          "source": "url"
+                        },
+                        "op": "matches",
+                        "right": {
+                          "value": "https://kmong.com/"
+                        }
+                      }
+                    }
+                  ],
+                  "writes": null,
+                  "evidence": [
+                    "KM-T080"
+                  ]
+                }
+              ]
+            }
+          },
+          "evidence": [
+            "KM-T080"
+          ]
+        }
+      }
+    ],
+    "soomgo": [
+      {
+        "source_item_pointer": "/1/items/0",
+        "page_url": "https://soomgo.com/profile",
+        "locator": "css=input[name=\"nickName\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=input[name=\"nickName\"]"
+          },
+          "input": {
+            "type": "string",
+            "constraints": [
+              {
+                "kind": "string_length",
+                "value": {
+                  "max": 30
+                }
+              }
+            ],
+            "lesson_field_mapping": [
+              "profile.display_name"
+            ]
+          },
+          "evidence": [
+            "SOOMGO-P06.1-F01"
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/1/items/1",
+        "page_url": "https://soomgo.com/profile",
+        "locator": "css=textarea[name=\"introduce\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=textarea[name=\"introduce\"]"
+          },
+          "input": {
+            "type": "string",
+            "constraints": [
+              {
+                "kind": "string_length",
+                "value": {
+                  "max": 80
+                }
+              }
+            ],
+            "lesson_field_mapping": [
+              "profile.summary"
+            ]
+          },
+          "evidence": [
+            "SOOMGO-P06.1-F02"
+          ]
+        }
+      }
+    ],
+    "prompie": [
+      {
+        "source_item_pointer": "/10/items/0",
+        "page_url": "https://prompie.com/partners/profile/me/description/",
+        "locator": "css=#id_text",
+        "original_item": {
+          "locator": {
+            "fixed": "css=#id_text"
+          },
+          "input": {
+            "type": "string",
+            "constraints": [
+              {
+                "kind": "string_length",
+                "value": {
+                  "min": 50,
+                  "max": 10000
+                }
+              },
+              {
+                "kind": "value_required",
+                "value": true
+              }
+            ],
+            "lesson_field_mapping": [
+              "profile.description"
+            ]
+          },
+          "evidence": [
+            "PROMPIE-P13-F01"
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/12/items/0",
+        "page_url": "https://prompie.com/partners/profile/me/services/",
+        "locator": "css=#category_2",
+        "original_item": {
+          "locator": {
+            "fixed": "css=#category_2"
+          },
+          "input": {
+            "type": null,
+            "constraints": null,
+            "lesson_field_mapping": [
+              "lesson.keywords[]",
+              "lesson.title",
+              "lesson.description"
+            ]
+          },
+          "evidence": [
+            "PROMPIE-P15-F01"
+          ],
+          "flow": {
+            "select": {
+              "outcomes": [
+                {
+                  "checks": null,
+                  "writes": null,
+                  "evidence": [
+                    "PROMPIE-A026",
+                    "PROMPIE-T026"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "source_item_pointer": "/13/items/0",
+        "page_url": "https://prompie.com/partners/profile/me/service-intro/?service_code={service_code}",
+        "locator": "css=textarea[name=\"text\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=textarea[name=\"text\"]"
+          },
+          "input": {
+            "type": "string",
+            "constraints": [
+              {
+                "kind": "string_length",
+                "value": {
+                  "min": 50,
+                  "max": 10000
+                }
+              }
+            ],
+            "lesson_field_mapping": [
+              "lesson.description",
+              "lesson.packages[].description",
+              "lesson.packages[].curriculum.items[]",
+              "lesson.packages[].curriculum.groups[]",
+              "lesson.packages[].curriculum",
+              "lesson.packages[].participants",
+              "lesson.packages[].schedule[]",
+              "lesson.packages[].pricing",
+              "lesson.packages[].preparations[]"
+            ]
+          },
+          "evidence": [
+            "PROMPIE-P16-F01"
+          ]
+        }
+      }
+    ],
+    "mule": [
+      {
+        "source_item_pointer": "/2/items/0",
+        "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+        "locator": "css=#input-category",
+        "original_item": {
+          "locator": {
+            "fixed": "css=#input-category"
+          },
+          "input": {
+            "type": null,
+            "constraints": [
+              {
+                "kind": "value_choices",
+                "value": {
+                  "values": [
+                    {
+                      "label": "기타레슨"
+                    },
+                    {
+                      "label": "베이스레슨"
+                    },
+                    {
+                      "label": "드럼레슨"
+                    },
+                    {
+                      "label": "이론/작편곡"
+                    },
+                    {
+                      "label": "보컬레슨"
+                    },
+                    {
+                      "label": "음향/믹싱/미디"
+                    },
+                    {
+                      "label": "건반/피아노"
+                    },
+                    {
+                      "label": "교환레슨"
+                    },
+                    {
+                      "label": "그외"
+                    }
+                  ]
+                }
+              }
+            ],
+            "lesson_field_mapping": [
+              "lesson.keywords[]",
+              "lesson.title",
+              "lesson.description"
+            ]
+          },
+          "evidence": [
+            "MULE-P04-F01"
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/1",
+        "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+        "locator": "css=#input-sell-tel",
+        "original_item": {
+          "locator": {
+            "fixed": "css=#input-sell-tel"
+          },
+          "input": {
+            "type": "string",
+            "constraints": [
+              {
+                "kind": "string_length",
+                "value": {
+                  "min": 9,
+                  "max": 11
+                }
+              },
+              {
+                "kind": "string_forbidden",
+                "value": {
+                  "match": "prefix",
+                  "values": [
+                    "0504"
+                  ]
+                }
+              }
+            ]
+          },
+          "evidence": [
+            "MULE-P04-F05"
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/2",
+        "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+        "locator": "css=#input-main-img",
+        "original_item": {
+          "locator": {
+            "fixed": "css=#input-main-img"
+          },
+          "input": {
+            "type": "file",
+            "constraints": null,
+            "lesson_field_mapping": [
+              "material_links[]"
+            ]
+          },
+          "evidence": [
+            "MULE-P04-F08"
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/3",
+        "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+        "locator": "css=#input-title",
+        "original_item": {
+          "locator": {
+            "fixed": "css=#input-title"
+          },
+          "input": {
+            "type": "string",
+            "constraints": null,
+            "lesson_field_mapping": [
+              "lesson.title"
+            ]
+          },
+          "evidence": [
+            "MULE-P04-F10"
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/4",
+        "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+        "locator": "css=#search-map-text",
+        "original_item": {
+          "locator": {
+            "fixed": "css=#search-map-text"
+          },
+          "input": {
+            "type": "string",
+            "constraints": null
+          },
+          "evidence": [
+            "MULE-P04.1-F01"
+          ]
+        }
+      }
+    ],
+    "hiphopplaya": [
+      {
+        "source_item_pointer": "/2/items/0",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"ca_name\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"ca_name\"]"
+          },
+          "input": {
+            "type": null,
+            "constraints": [
+              {
+                "kind": "value_choices",
+                "value": {
+                  "values": [
+                    {
+                      "label": "음악홍보"
+                    },
+                    {
+                      "label": "구인"
+                    },
+                    {
+                      "label": "홍보"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "value_required",
+                "value": true
+              }
+            ]
+          },
+          "evidence": [
+            "HIPHOPPLAYA-P05-F01"
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/1",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"wr_subject\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"wr_subject\"]"
+          },
+          "input": {
+            "type": "string",
+            "constraints": [
+              {
+                "kind": "value_required",
+                "value": true
+              }
+            ],
+            "lesson_field_mapping": [
+              "lesson.title"
+            ]
+          },
+          "evidence": [
+            "HIPHOPPLAYA-P05-F02"
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/2",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"do_poll\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"do_poll\"]"
+          },
+          "input": {
+            "type": "boolean",
+            "constraints": null
+          },
+          "evidence": [
+            "HIPHOPPLAYA-P05.1-F01"
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/3",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"warning_checkbox\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"warning_checkbox\"]"
+          },
+          "input": {
+            "type": "boolean",
+            "constraints": null
+          },
+          "evidence": [
+            "HIPHOPPLAYA-P05.1-F02"
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/4",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"series_open\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"series_open\"]"
+          },
+          "input": {
+            "type": "boolean",
+            "constraints": null
+          },
+          "evidence": [
+            "HIPHOPPLAYA-P05.1-F03"
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/5",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"no_push\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"no_push\"]"
+          },
+          "input": {
+            "type": "boolean",
+            "constraints": null
+          },
+          "evidence": [
+            "HIPHOPPLAYA-P05.1-F04"
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/6",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"member_only\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"member_only\"]"
+          },
+          "input": {
+            "type": "boolean",
+            "constraints": null
+          },
+          "evidence": [
+            "HIPHOPPLAYA-P05.1-F05"
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/7",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"wr_8\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"wr_8\"]"
+          },
+          "input": {
+            "type": null,
+            "constraints": [
+              {
+                "kind": "value_choices",
+                "value": {
+                  "values": [
+                    {
+                      "label": "스포일러"
+                    },
+                    {
+                      "label": "혐오자료"
+                    },
+                    {
+                      "label": "후방 주의"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "evidence": [
+            "HIPHOPPLAYA-P05.1-F06"
+          ],
+          "requires": [
+            {
+              "target": {
+                "locator": "css=[name=\"warning_checkbox\"]",
+                "property": "checked"
+              },
+              "op": "eq",
+              "compare_to": true
+            }
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/8",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"wr_9\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"wr_9\"]"
+          },
+          "input": {
+            "type": "string",
+            "constraints": null
+          },
+          "evidence": [
+            "HIPHOPPLAYA-P05.1-F07"
+          ],
+          "requires": [
+            {
+              "target": {
+                "locator": "css=[name=\"do_poll\"]",
+                "property": "checked"
+              },
+              "op": "eq",
+              "compare_to": true
+            }
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/9",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"PollTime\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"PollTime\"]"
+          },
+          "input": {
+            "type": "number",
+            "constraints": [
+              {
+                "kind": "number_limits",
+                "value": {
+                  "max": 30,
+                  "unit": "days"
+                }
+              }
+            ]
+          },
+          "evidence": [
+            "HIPHOPPLAYA-P05.1-F08"
+          ],
+          "requires": [
+            {
+              "target": {
+                "locator": "css=[name=\"do_poll\"]",
+                "property": "checked"
+              },
+              "op": "eq",
+              "compare_to": true
+            }
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/10",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"allowRePoll\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"allowRePoll\"]"
+          },
+          "input": {
+            "type": "boolean",
+            "constraints": null
+          },
+          "evidence": [
+            "HIPHOPPLAYA-P05.1-F09"
+          ],
+          "requires": [
+            {
+              "target": {
+                "locator": "css=[name=\"do_poll\"]",
+                "property": "checked"
+              },
+              "op": "eq",
+              "compare_to": true
+            }
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/11",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"multiPoll\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"multiPoll\"]"
+          },
+          "input": {
+            "type": "boolean",
+            "constraints": null
+          },
+          "evidence": [
+            "HIPHOPPLAYA-P05.1-F10"
+          ],
+          "requires": [
+            {
+              "target": {
+                "locator": "css=[name=\"do_poll\"]",
+                "property": "checked"
+              },
+              "op": "eq",
+              "compare_to": true
+            }
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/12",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"wr_trackback\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"wr_trackback\"]"
+          },
+          "input": {
+            "type": "string",
+            "constraints": null
+          },
+          "evidence": [
+            "HIPHOPPLAYA-P05.1-F11"
+          ],
+          "requires": [
+            {
+              "target": {
+                "locator": "css=[name=\"series_open\"]",
+                "property": "checked"
+              },
+              "op": "eq",
+              "compare_to": true
+            }
+          ]
+        }
+      }
+    ],
+    "hiphople": []
+  }
+}
