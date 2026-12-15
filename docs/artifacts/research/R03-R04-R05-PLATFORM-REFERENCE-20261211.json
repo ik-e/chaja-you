@@ -1115,6 +1115,69 @@
             "label": "튜터 등록 가이드"
           }
         ]
+      },
+      "same_id_result_reconciliation": {
+        "checked_on": "2026-12-15",
+        "purpose": "R04/R05 기존 결과를 클래스 ID 연속성 및 저장 반영 관점에서 대조",
+        "conclusions": [
+          {
+            "id": "TL-SAME-ID-R04-TEMP-DRAFT",
+            "status": "부분 확인 · 공개 자료의 실제 talentId 미보존",
+            "claim": "R04 보고는 임시 저장 생성(POST 201) 이후 수정 저장(PATCH 200), 다시 열었을 때 분류·대상 값 일치, 삭제(DELETE 200), 클래스 목록 0건 및 다음 날 재조회 0건을 같은 시연 대상의 연속 흐름으로 기록한다.",
+            "result_check": "UI 목록에서 삭제 대상이 더 이상 조회되지 않는 것까지 확인. 서버 보관·완전 삭제 여부는 미확인.",
+            "boundary": "보고서와 영상 위치는 연결되지만 실제 talentId 값이나 요청/응답 본문은 공개 자료에 없어 시스템이 동일 ID를 직접 대조할 수는 없다.",
+            "evidence": [
+              {
+                "source": "R04 자체검증 보고서",
+                "revision": "260272278f1e3d5f4c328527b693bb3c35fc2166",
+                "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md#L196-L220",
+                "support": "OD-10a 08·09·10, OD-10b; 임시저장 범위·화면 목록 기준"
+              }
+            ]
+          },
+          {
+            "id": "TL-SAME-ID-R05-UNSAVED-PRICING",
+            "status": "직접 영상 관측 · 저장/재조회 미확인",
+            "claim": "R05 영상 3-2와 3-3-2는 같은 임시저장 편집 대상을 가리키며, 커리큘럼 4회차와 수강료 탭 총 1회 표시, 회당 시간 1→4 변경에 따른 계산 결과 50,000→200,000을 보인다. 다만 저장이나 재열기는 관찰되지 않았다.",
+            "result_check": "현재 증거는 화면 입력 중 계산만 입증한다. 총 회차(totalTimes)와 시간당 가격·회당 시간·총 수강료의 서버 저장 후 반영 관계는 확인되지 않는다.",
+            "boundary": "R05 자료의 실제 talentId, 저장 요청 본문, 변경 전후 GET 응답 본문이 없다. 따라서 영상 간 편집 대상 연속성은 R05 기록상 동일 대상으로 보고되나 R04 클래스나 직접 관측한 운영 클래스와 같은 ID로 묶지 않는다.",
+            "evidence": [
+              {
+                "source": "R03가 열람한 R05 영상 3-2·3-3-2 기록",
+                "revision": "1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b",
+                "url": "https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L240-L305",
+                "support": "동일 임시 편집 흐름의 4회차, 총 1회 화면, 시간 변경 시 계산 결과"
+              }
+            ]
+          },
+          {
+            "id": "TL-API-FIELDS-NOT-PERSISTENCE-PROOF",
+            "status": "관측 필드와 저장 계약 구분",
+            "claim": "R05 네트워크 기록은 GET 편집 응답에 time, totalTimes, talentCurriculum[], talentPrice 등이 있음을 보고한다. 입력 필드와의 매핑은 저장 요청을 보기 전까지 추정으로 명시되어 있다.",
+            "result_check": "저장 요청 본문을 관측하지 않았고, 목록 GET 응답 본문도 확보되지 않아 API 수준의 생성/수정 후 동일 talentId 재조회 검증은 미완료다.",
+            "boundary": "응답 필드 존재는 서버 저장 성공이나 개별 UI 입력과의 확정 매핑을 의미하지 않는다.",
+            "evidence": [
+              {
+                "source": "R05 네트워크/API 관측",
+                "revision": "1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b",
+                "url": "https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.md#L69-L74",
+                "support": "GET 응답 필드 존재, 목록 본문 미확보, 저장 요청 미관측"
+              }
+            ]
+          },
+          {
+            "id": "TL-LIVE-OPERATING-CLASS-SEPARATE-TARGET",
+            "status": "직접 관측 · 다른 대상으로 분리",
+            "claim": "2026-12-15 기존 운영 클래스의 회차/가격 표시 및 일정 폼 관측은 읽기 전용이며 R04 임시저장 또는 R05 임시 클래스와 동일 talentId라는 연결 근거가 없다.",
+            "result_check": "운영 중 대상의 현재 UI 표시 근거로만 사용하며 기존 임시 클래스의 저장·수정·삭제 규칙으로 일반화하지 않는다.",
+            "boundary": "실제 ID와 클래스 데이터는 공개 기록에서 제외했고 클래스 저장·삭제·상태 변경은 하지 않았다."
+          }
+        ],
+        "unresolved_and_next_evidence": {
+          "exact_same_talent_id": "공개 보고서에 실제 ID가 없어 미확인. 공개 자료에서는 비식별 동일 대상 키로 생성·저장·재조회 결과를 연결하고, 민감한 실제 ID는 공유 범위가 허용되는 원본에만 보존해야 함.",
+          "pricing_persistence": "현재 입력 화면 계산만 관측. 저장 직후 화면과 새로고침/재진입 후 GET 응답의 totalTimes, time, talentPrice 및 curriculum 개수를 같은 클래스 키로 비교해야 확정 가능.",
+          "write_scope": "기존 승인 클래스 또는 외부 공개를 수반하는 심사 제출·공개는 별도 실행 조건·영향 범위 협의 전까지 하지 않는다. R04 임시 저장 관측만 기존 근거로 사용."
+        }
       }
     },
     {
