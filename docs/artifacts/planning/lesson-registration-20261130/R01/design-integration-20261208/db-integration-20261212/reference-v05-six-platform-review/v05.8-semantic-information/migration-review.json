@@ -1,0 +1,335 @@
+{
+  "source_commit": "ddce040daae3aa153449be02448c753ef7df20f6",
+  "note": "Original changed item snapshots for inverse migration; runtime reference contains names and optional relative locators only. Prior evidence and research remain in V05.7 and earlier.",
+  "platforms": {
+    "kmong": [
+      {
+        "source_item_pointer": "/8/items/0",
+        "page_url": "https://kmong.com/my-gigs/new",
+        "locator": "placeholder=제목을 입력해 주세요",
+        "original_item": {
+          "locator": {
+            "fixed": "placeholder=제목을 입력해 주세요",
+            "information": [
+              "value"
+            ]
+          },
+          "input": {
+            "type": "string",
+            "constraints": [
+              {
+                "kind": "value_required",
+                "value": true
+              },
+              {
+                "kind": "string_length",
+                "value": {
+                  "min": 10,
+                  "max": 30
+                }
+              }
+            ],
+            "lesson_field_mapping": [
+              "lesson.title"
+            ]
+          },
+          "flow": {
+            "fill": {
+              "outcomes": [
+                {
+                  "checks": [
+                    {
+                      "phase": "after",
+                      "test": {
+                        "left": {
+                          "ref": {
+                            "locator": "placeholder=제목을 입력해 주세요",
+                            "information": "value"
+                          }
+                        },
+                        "op": "eq",
+                        "right": {
+                          "arg": "value"
+                        }
+                      }
+                    }
+                  ],
+                  "writes": null
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "source_item_pointer": "/9/items/0",
+        "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+        "locator": "css=#package-type-switch",
+        "original_item": {
+          "locator": {
+            "fixed": "css=#package-type-switch",
+            "information": [
+              "checked"
+            ]
+          },
+          "input": {
+            "type": "boolean",
+            "constraints": null,
+            "lesson_field_mapping": [
+              "lesson.packages[]"
+            ]
+          },
+          "flow": {
+            "uncheck": {
+              "outcomes": [
+                {
+                  "checks": null,
+                  "writes": null,
+                  "when": {
+                    "left": {
+                      "ref": {
+                        "locator": "css=#package-type-switch",
+                        "information": "checked"
+                      },
+                      "at": "before"
+                    },
+                    "op": "eq",
+                    "right": {
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "soomgo": [],
+    "prompie": [],
+    "mule": [],
+    "hiphopplaya": [
+      {
+        "source_item_pointer": "/2/items/2",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"do_poll\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"do_poll\"]",
+            "information": [
+              "checked"
+            ]
+          },
+          "input": {
+            "type": "boolean",
+            "constraints": null
+          }
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/3",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"warning_checkbox\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"warning_checkbox\"]",
+            "information": [
+              "checked"
+            ]
+          },
+          "input": {
+            "type": "boolean",
+            "constraints": null
+          }
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/4",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"series_open\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"series_open\"]",
+            "information": [
+              "checked"
+            ]
+          },
+          "input": {
+            "type": "boolean",
+            "constraints": null
+          }
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/7",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"wr_8\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"wr_8\"]"
+          },
+          "input": {
+            "type": null,
+            "constraints": [
+              {
+                "kind": "value_choices",
+                "value": {
+                  "values": [
+                    {
+                      "label": "스포일러"
+                    },
+                    {
+                      "label": "혐오자료"
+                    },
+                    {
+                      "label": "후방 주의"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "requires": [
+            {
+              "target": {
+                "locator": "css=[name=\"warning_checkbox\"]",
+                "information": "checked"
+              },
+              "op": "eq",
+              "compare_to": true
+            }
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/8",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"wr_9\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"wr_9\"]"
+          },
+          "input": {
+            "type": "string",
+            "constraints": null
+          },
+          "requires": [
+            {
+              "target": {
+                "locator": "css=[name=\"do_poll\"]",
+                "information": "checked"
+              },
+              "op": "eq",
+              "compare_to": true
+            }
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/9",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"PollTime\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"PollTime\"]"
+          },
+          "input": {
+            "type": "number",
+            "constraints": [
+              {
+                "kind": "number_limits",
+                "value": {
+                  "max": 30,
+                  "unit": "days"
+                }
+              }
+            ]
+          },
+          "requires": [
+            {
+              "target": {
+                "locator": "css=[name=\"do_poll\"]",
+                "information": "checked"
+              },
+              "op": "eq",
+              "compare_to": true
+            }
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/10",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"allowRePoll\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"allowRePoll\"]"
+          },
+          "input": {
+            "type": "boolean",
+            "constraints": null
+          },
+          "requires": [
+            {
+              "target": {
+                "locator": "css=[name=\"do_poll\"]",
+                "information": "checked"
+              },
+              "op": "eq",
+              "compare_to": true
+            }
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/11",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"multiPoll\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"multiPoll\"]"
+          },
+          "input": {
+            "type": "boolean",
+            "constraints": null
+          },
+          "requires": [
+            {
+              "target": {
+                "locator": "css=[name=\"do_poll\"]",
+                "information": "checked"
+              },
+              "op": "eq",
+              "compare_to": true
+            }
+          ]
+        }
+      },
+      {
+        "source_item_pointer": "/2/items/12",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"wr_trackback\"]",
+        "original_item": {
+          "locator": {
+            "fixed": "css=[name=\"wr_trackback\"]"
+          },
+          "input": {
+            "type": "string",
+            "constraints": null
+          },
+          "requires": [
+            {
+              "target": {
+                "locator": "css=[name=\"series_open\"]",
+                "information": "checked"
+              },
+              "op": "eq",
+              "compare_to": true
+            }
+          ]
+        }
+      }
+    ],
+    "hiphople": []
+  }
+}
