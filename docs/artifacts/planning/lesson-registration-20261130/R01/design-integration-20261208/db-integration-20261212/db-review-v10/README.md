@@ -17,3 +17,8 @@ Reference 근거: ../reference-v05-six-platform-review/v06.2-source-recheck/sour
 ## Reference V06.3 조건·결과 검토
 
 [설계/검증](../reference-v05-six-platform-review/v06.3-condition-review/README.md) · [근거 및 검사](../reference-v05-six-platform-review/v06.3-condition-review/semantic-validation.json). 선택 op(수량 조건 lt/gte, 변화 delta) 하나 보완. 51 INPUT/199 규칙/51 binding 유지, 무조건 크몽 로고 CLICK 보류(55 actions). V09 및 물리 DDL 변경 없음. 실제 행 scope/alert/쓰기·결과/접근 조건 전체 검증은 남음. 기존 core 검증 결과는 당시 V06.2 기준; 표준 엔진 및 PG 미실행.
+
+
+## Core design freeze — 2026-12-16
+
+R01 approved the current V10 core baseline. See [freeze record](freeze-20261216.json). Accounts, lessons and platforms are frozen at the verified baseline; operations remains provisional pending API design. Reference candidate completeness and execution admission are separate. No main merge is implied.
