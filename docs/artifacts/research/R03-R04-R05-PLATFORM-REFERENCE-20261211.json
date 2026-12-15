@@ -1046,6 +1046,86 @@
               "limitations": "접근성 화면만 관찰. 저장 요청·응답 body, HTML/DOM 원본, network log는 보존하지 않음. 심사 제출·공개하지 않음. 삭제는 복구 불가 확인창에서 대기 중이며 실행하지 않음."
             }
           ]
+        },
+        {
+          "screen": "일정·장소 탭 > 상시 일정 추가 모달",
+          "field": "장소 유형",
+          "visible_input_type": "필수 라디오: 비대면 / 오프라인",
+          "rules_conditions_and_gaps": "화면에서 필수 표시. 비대면 선택 시 지역/장소 선택 필드는 사라짐. 오프라인 선택 시 장소 선택(필수) 필드가 나타나며 지역 선택과 지역별 세부 장소 선택 UI가 순차 표시됨. DOM 속성·서버 검증 미확인.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 편집기 UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=p2pSchedule",
+              "scope": "운영 중인 기존 클래스의 일정 탭에서 새 상시 일정·날짜별 일정 모달을 열어 읽기 전용 관측. 입력 저장 없이 취소함. 클래스 ID·제목·기존 위치는 공개 artifact에 기록하지 않음."
+            }
+          ]
+        },
+        {
+          "screen": "일정·장소 탭 > 상시 일정 추가 모달",
+          "field": "장소 선택",
+          "visible_input_type": "조건부 필수 연쇄 선택 메뉴",
+          "rules_conditions_and_gaps": "오프라인 선택 시 지역 8개 선택지(서울, 경기, 인천, 부산, 경상/대구/울산, 대전/충청, 강원, 광주/전라/제주) 노출. 지역 선택 후 세부 장소 목록이 추가 노출됨. 모든 지역의 세부 목록을 열거하지 않았으며 개별 클래스가 실제 사용한 장소는 기록하지 않음. DOM/API 식별자와 서버 검증 미확인.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 편집기 UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=p2pSchedule",
+              "scope": "운영 중인 기존 클래스의 일정 탭에서 새 상시 일정·날짜별 일정 모달을 열어 읽기 전용 관측. 입력 저장 없이 취소함. 클래스 ID·제목·기존 위치는 공개 artifact에 기록하지 않음."
+            }
+          ]
+        },
+        {
+          "screen": "일정·장소 탭 > 상시 일정 추가 모달",
+          "field": "추가 정보",
+          "visible_input_type": "선택 한 줄 텍스트 입력",
+          "rules_conditions_and_gaps": "필수 표시 없음. 비대면/오프라인 모두에 노출됨. 문자수·허용 범위·DOM 식별자·전송 필드·서버 검증 미확인.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 편집기 UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=p2pSchedule",
+              "scope": "운영 중인 기존 클래스의 일정 탭에서 새 상시 일정·날짜별 일정 모달을 열어 읽기 전용 관측. 입력 저장 없이 취소함. 클래스 ID·제목·기존 위치는 공개 artifact에 기록하지 않음."
+            }
+          ]
+        },
+        {
+          "screen": "일정·장소 탭 > 시작일이 있는 일정 추가 모달",
+          "field": "날짜 및 회차별 시간",
+          "visible_input_type": "달력 선택 + 회차별 시간 선택 메뉴",
+          "rules_conditions_and_gaps": "달력에서 날짜를 선택하면 일정 날짜와 회차별 시간 행이 표시됨. 시간 메뉴는 00:00부터 23:30까지 30분 간격. 관측 화면에서 한 날짜에 회차 시간 행이 추가되는 구조를 확인했으나 같은 날짜에 여러 회차를 배치할 수 있는지, 최소/최대 날짜, 과거 날짜 허용, 서버 검증은 미확인.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 편집기 UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=p2pSchedule",
+              "scope": "운영 중인 기존 클래스의 일정 탭에서 새 상시 일정·날짜별 일정 모달을 열어 읽기 전용 관측. 입력 저장 없이 취소함. 클래스 ID·제목·기존 위치는 공개 artifact에 기록하지 않음."
+            }
+          ]
+        },
+        {
+          "screen": "일정·장소 탭 > 시작일이 있는 일정 추가 모달",
+          "field": "장소 유형·장소 선택·추가 정보",
+          "visible_input_type": "필수 라디오 + 조건부 연쇄 메뉴 + 선택 텍스트",
+          "rules_conditions_and_gaps": "장소 유형은 비대면/오프라인 라디오 필수. 오프라인일 때만 지역/세부 장소(필수) 선택 UI 추가. 추가 정보 텍스트는 선택. 저장 버튼은 필수 입력 전 비활성으로 관측했으나 완료 입력 조합과 서버 검증은 실행하지 않음.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 편집기 UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=p2pSchedule",
+              "scope": "운영 중인 기존 클래스의 일정 탭에서 새 상시 일정·날짜별 일정 모달을 열어 읽기 전용 관측. 입력 저장 없이 취소함. 클래스 ID·제목·기존 위치는 공개 artifact에 기록하지 않음."
+            }
+          ]
         }
       ],
       "transitions": [
@@ -1595,6 +1675,52 @@
               "path": null,
               "url": "https://studio.taling.me/talent/{talentId}?tab=commonInfo",
               "scope": "임시 저장 초안에서 일정·장소 탭 클릭 시 접근 제한 안내 관측; 폼 입력란을 관측하지 못함."
+            }
+          ]
+        },
+        {
+          "id": "TL-LIVE-OPEN-CLASS-SCHEDULE-FORMS-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}?tab=p2pSchedule",
+            "screen_state": "운영 중 클래스의 일정·장소 탭"
+          },
+          "purpose": "READ 일정 폼 구조 확인 (추가/수정 저장 미실행)",
+          "target": "TL-LIVE-OPEN-OPS-CLASS-SCHEDULE-20261215 상관 별칭으로 식별한 기존 운영 클래스",
+          "conditions": [
+            "튜터 스튜디오 로그인 상태",
+            "운영 중 클래스 편집 URL 접근",
+            "읽기 전용 관측"
+          ],
+          "action": "기존 운영 클래스의 일정 탭에서 새 상시 일정 추가 버튼 및 달력의 날짜 셀을 눌러 모달 열기. 장소 유형 라디오·선택 메뉴를 전환해 조건부 필드를 확인하고 취소.",
+          "target_identification": "같은 운영 클래스 편집 URL의 talentId. 실제 ID·제목은 공개 artifact에 기록하지 않음.",
+          "destination": "동일 URL ?tab=p2pSchedule 내부 상시 일정 추가 또는 시작일이 있는 일정 추가 모달",
+          "result": "상시 일정과 날짜별 일정 입력 폼의 필수 필드, 비대면/오프라인 조건부 필드, 30분 단위 시간 선택을 직접 확인. 취소 후 편집기 변경사항 저장 버튼이 비활성 상태임을 재확인.",
+          "branches": [
+            {
+              "condition": "장소 유형=비대면",
+              "result": "지역·세부 장소 선택은 숨겨지고 추가 정보 필드만 표시."
+            },
+            {
+              "condition": "장소 유형=오프라인",
+              "result": "지역(8개 선택지) 및 지역별 세부 장소 선택이 순차 표시."
+            },
+            {
+              "condition": "저장 동작",
+              "result": "필수 선택이 채워지기 전 저장 버튼 비활성 확인. 완성 폼 저장·API·서버 검증은 미실행."
+            }
+          ],
+          "verification": "폼 모달의 접근성 트리/화면을 확인. 모두 취소했고 편집기 변경사항 저장 버튼은 비활성 상태. 기존 일정 데이터 및 개인 식별 정보를 artifact에 복사하지 않음.",
+          "evidence_ids": [
+            "TL-LIVE-OPEN-CLASS-SCHEDULE-FORMS-20261215"
+          ],
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 편집기 UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=p2pSchedule",
+              "scope": "운영 중인 기존 클래스의 일정 탭에서 새 상시 일정·날짜별 일정 모달을 열어 읽기 전용 관측. 입력 저장 없이 취소함. 클래스 ID·제목·기존 위치는 공개 artifact에 기록하지 않음."
             }
           ]
         }
