@@ -685,6 +685,14 @@
       "kind": "redacted_screenshot",
       "level": "live",
       "url": "https://github.com/ik-e/chaja-you/blob/codex/r05-platform-crosscheck-20261210/docs/artifacts/research/soomgo-supplement-20261215/s2-05-add-service-modal.jpg"
+    },
+    "L2-08": {
+      "path": "docs/artifacts/research/R05-SOOMGO-REFERENCE-INTEGRATED-20261214.md",
+      "fragment": "s810r",
+      "case": "승인 실행(묶음 B, 팀장 승인) — 질문지·활동 범위·상세 설명·내 소개 빈 값 저장 후 원복",
+      "kind": "live_write_then_restore_20261215",
+      "level": "live",
+      "url": "https://github.com/ik-e/chaja-you/blob/codex/r05-platform-crosscheck-20261210/docs/artifacts/research/R05-SOOMGO-REFERENCE-INTEGRATED-20261214.md#s810r"
     }
   },
   "pages": [
@@ -1915,18 +1923,19 @@
         "label": "저장",
         "scope": "내 소개 편집",
         "selector": null,
-        "confidence": "pattern_20261215",
-        "resolve": "2차 보완: 같은 화면의 확인된 패턴에서 추정, 실행 확인 필요"
+        "confidence": "live_write_20261215",
+        "resolve": "승인 실행으로 확인"
       },
       "tab": "same_url_ui_state",
-      "result": "R04 변경·복구와 동일값 재저장 관측",
-      "level": "team",
+      "result": "PUT /v2/user/{id}/profile (nickName,intro,basic,additional,links 전체 전송) 200, 창 닫힘·프로필 즉시 반영",
+      "level": "live",
       "proof": [
         "E019",
         "E025",
         "E028",
         "E029",
         "L2-04",
+        "L2-08",
         "R5"
       ],
       "limit": "미준비 계정에서 메뉴 차단, 전체 조회 본문, 프로필 자체 생성·삭제 · 기존 고수 프로필 진입 자료와 일부 GET 기록만 있으며 전체 작업 결과를 확인한 것은 아니다.",
@@ -1981,18 +1990,19 @@
         "label": "저장하기",
         "scope": "서비스 상세 설명",
         "selector": null,
-        "confidence": "pattern_20261215",
-        "resolve": "2차 보완: 같은 화면의 확인된 패턴에서 추정, 실행 확인 필요"
+        "confidence": "live_write_20261215",
+        "resolve": "승인 실행으로 확인"
       },
       "tab": "same_url_ui_state",
-      "result": "R04 동일값 재저장만 관측",
-      "level": "team",
+      "result": "PUT /v2/user/{id}/profile {serviceDescription} 성공, 창 닫힘",
+      "level": "live",
       "proof": [
         "E019",
         "E029",
         "E031",
         "E033",
         "L2-04",
+        "L2-08",
         "R5"
       ],
       "limit": "미준비 계정에서 메뉴 차단, 전체 조회 본문, 프로필 자체 생성·삭제 · 기존 고수 프로필 진입 자료와 일부 GET 기록만 있으며 전체 작업 결과를 확인한 것은 아니다.",
@@ -2316,9 +2326,9 @@
         "type": "button(아이콘)",
         "label": "휴지통",
         "scope": "제공 서비스 관리",
-        "selector": "행의 두 번째 아이콘 버튼",
+        "selector": "행 안 두 번째 아이콘 버튼(class css-bvcadb)",
         "confidence": "pattern_20261215",
-        "resolve": "2차 보완: 같은 화면의 확인된 패턴에서 추정, 실행 확인 필요"
+        "resolve": "2차 보완: 실수로 열린 확인창 관측 — \"서비스를 삭제할까요? 스마트견적을 이용 중인 서비스라면 견적 발송이 중지돼요. [취소][삭제]\", 취소함(삭제 없음)"
       },
       "tab": "same_url_ui_state",
       "result": "휴지통 표시 관측 · 삭제 및 재조회 미확인",
@@ -2349,7 +2359,7 @@
         "type": "button(아이콘)",
         "label": "연필",
         "scope": "제공 서비스 관리",
-        "selector": "button.css-bvcadb (행 순서로 대상 서비스 식별)",
+        "selector": "행 안 첫 번째 아이콘 버튼(연필). 연필·휴지통 모두 class css-bvcadb라 class만으로 고르면 휴지통이 잡힐 수 있음",
         "confidence": "live_dom_20261215",
         "resolve": "2차 보완: 직접 클릭 확인"
       },
@@ -2379,23 +2389,24 @@
       "to": "SOOMGO-P07",
       "target": "같은 고수의 제공 서비스 연결과 대상 서비스",
       "condition": "/profile/services의 서비스별 세부 항목 팝업 · R04 11/24 미디/컴퓨터작곡 레슨 사례 · 동일 계정과 대상의 현재 상태를 대조",
-      "action": "질문지 저장 및 같은 서비스 재조회",
+      "action": "질문지 저장 → 목록 재조회",
       "element": {
         "type": "button[type=submit]",
         "label": "저장하기",
         "scope": "서비스별 질문지",
         "selector": null,
-        "confidence": "pattern_20261215",
-        "resolve": "2차 보완: 같은 화면의 확인된 패턴에서 추정, 실행 확인 필요"
+        "confidence": "live_write_20261215",
+        "resolve": "승인 실행으로 확인"
       },
       "tab": "same_url_ui_state",
-      "result": "미확인",
-      "level": "unknown",
+      "result": "토스트 \"세부 항목을 수정했습니다\", 창 닫힘, 행 상태 갱신(0개면 미설정). 요청: /v1/preference-requests/services/{serviceId}/settings → 목록 /v1/preference-requests/services 재조회",
+      "level": "live",
       "proof": [
         "E048",
         "E060",
         "E062",
         "L2-02",
+        "L2-08",
         "R5"
       ],
       "limit": "휴지통 클릭 후 확인·삭제 결과, 추천 버튼의 실제 동작·신규 등록 저장과 조회 본문 · 목록과 아이콘 관측은 있으나 삭제 확인·실제 저장·재조회가 없다.",
@@ -2932,53 +2943,58 @@
       "page": "SOOMGO-P06.1",
       "name": "활동명",
       "type": "문자열",
-      "required": "미확인",
+      "required": "아님(서버 허용 — 빈 값 저장 200)",
       "constraint": "화면 카운터와 DOM 최대 30자.",
       "proof": [
         "E027",
-        "E030",
         "E029",
+        "E030",
+        "L2-08",
         "R3F"
       ],
       "identifier": "input name=nickName, maxlength=30 (R05 DOM 기록)",
       "wire_report": "nickName",
       "scope": "화면·DOM 및 R04 저장 요청 요약. 서버 필수·유효성 검사 미확인.",
       "r05_steps": [],
-      "level": "team"
+      "level": "team",
+      "verdict": "확인(저장 실행·원복)"
     },
     {
       "id": "SOOMGO-P06.1-F02",
       "page": "SOOMGO-P06.1",
       "name": "한 줄 소개",
       "type": "문자열",
-      "required": "미확인",
-      "constraint": "화면 카운터와 DOM 최대 80자. 요청 보고의 키는 intro.",
+      "required": "아님(서버 허용 — 빈 값 저장 200)",
+      "constraint": "화면 카운터와 DOM 최대 80자. 요청 보고의 키는 intro. 비우면 프로필 머리말에 기본 문구 \"{활동명} 고수의 {대표 서비스} 서비스\"가 대신 표시됨.",
       "proof": [
         "E027",
-        "E030",
         "E029",
+        "E030",
+        "L2-08",
         "R3F"
       ],
       "identifier": "textarea name=introduce, maxlength=80 (R05 DOM 기록)",
       "wire_report": "intro",
       "scope": "화면·DOM 및 R04 저장 요청 요약. 서버 필수·유효성 검사 미확인.",
       "r05_steps": [],
-      "level": "team"
+      "level": "team",
+      "verdict": "확인(저장 실행·원복)"
     },
     {
       "id": "SOOMGO-P06.1-F03",
       "page": "SOOMGO-P06.1",
       "name": "연락 시작 시간",
       "type": "선택(커스텀)",
-      "required": "미확인",
+      "required": "아님(미설정 -1 저장 상태로 운영 중 — 현재 계정이 미선택으로 저장됨)",
       "constraint": "24개: 오전 12시~오전 11시, 오후 12시~오후 11시(1시간 단위). API callStartTm, 미설정 -1.",
       "identifier": "버튼 '시간 선택' 커스텀 드롭다운(native select 아님)",
       "proof": [
+        "E027",
         "L2-04",
-        "E027"
+        "L2-08"
       ],
       "level": "live",
-      "verdict": "확인",
+      "verdict": "확인(저장 요청에 미설정 값이 함께 전송·200)",
       "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
       "r05_steps": []
     },
@@ -2987,15 +3003,16 @@
       "page": "SOOMGO-P06.1",
       "name": "연락 종료 시간",
       "type": "선택(커스텀)",
-      "required": "미확인",
+      "required": "아님(미설정 -1 저장 상태로 운영 중 — 현재 계정이 미선택으로 저장됨)",
       "constraint": "24개, 시작과 같은 목록. API callEndTm, 미설정 -1. 시작>종료 조합 검증 미확인.",
       "identifier": "버튼 '시간 선택'",
       "proof": [
+        "E027",
         "L2-04",
-        "E027"
+        "L2-08"
       ],
       "level": "live",
-      "verdict": "확인",
+      "verdict": "확인(저장 요청에 미설정 값이 함께 전송·200)",
       "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
       "r05_steps": []
     },
@@ -3004,15 +3021,16 @@
       "page": "SOOMGO-P06.1",
       "name": "직원 수",
       "type": "선택(커스텀)",
-      "required": "미확인",
+      "required": "아님(미설정 -1 저장 상태로 운영 중 — 현재 계정이 미선택으로 저장됨)",
       "constraint": "10개: 직원 1명 (본인포함)/2/3/4/5/10/20/30/40/50명. API additional.staffs, 미설정 -1.",
       "identifier": "버튼 '직원수 선택'",
       "proof": [
+        "E027",
         "L2-04",
-        "E027"
+        "L2-08"
       ],
       "level": "live",
-      "verdict": "확인",
+      "verdict": "확인(저장 요청에 미설정 값이 함께 전송·200)",
       "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
       "r05_steps": []
     },
@@ -3021,15 +3039,16 @@
       "page": "SOOMGO-P06.1",
       "name": "홈페이지 링크",
       "type": "URL 문자열",
-      "required": "미확인",
+      "required": "아님(빈 링크로 저장 200)",
       "constraint": "maxlength 없음, URL 형식 검사 속성 없음. API links[].type=homepage.",
       "identifier": "input type=text, name 없음, placeholder 'mywebsite.com'",
       "proof": [
+        "E027",
         "L2-04",
-        "E027"
+        "L2-08"
       ],
       "level": "live",
-      "verdict": "확인",
+      "verdict": "확인(저장 실행)",
       "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
       "r05_steps": []
     },
@@ -3038,15 +3057,16 @@
       "page": "SOOMGO-P06.1",
       "name": "Facebook 링크",
       "type": "URL 문자열",
-      "required": "미확인",
+      "required": "아님(빈 링크로 저장 200)",
       "constraint": "maxlength 없음, URL 형식 검사 속성 없음. API links[].type=facebook.",
       "identifier": "input type=text, name 없음, placeholder 'facebook.com'",
       "proof": [
+        "E027",
         "L2-04",
-        "E027"
+        "L2-08"
       ],
       "level": "live",
-      "verdict": "확인",
+      "verdict": "확인(저장 실행)",
       "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
       "r05_steps": []
     },
@@ -3055,15 +3075,16 @@
       "page": "SOOMGO-P06.1",
       "name": "X 링크",
       "type": "URL 문자열",
-      "required": "미확인",
+      "required": "아님(빈 링크로 저장 200)",
       "constraint": "maxlength 없음, URL 형식 검사 속성 없음. API links[].type=twitter.",
       "identifier": "input type=text, name 없음, placeholder 'x.com'",
       "proof": [
+        "E027",
         "L2-04",
-        "E027"
+        "L2-08"
       ],
       "level": "live",
-      "verdict": "확인",
+      "verdict": "확인(저장 실행)",
       "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
       "r05_steps": []
     },
@@ -3072,15 +3093,16 @@
       "page": "SOOMGO-P06.1",
       "name": "Instagram 링크",
       "type": "URL 문자열",
-      "required": "미확인",
+      "required": "아님(빈 링크로 저장 200)",
       "constraint": "maxlength 없음, URL 형식 검사 속성 없음. API links[].type=instagram.",
       "identifier": "input type=text, name 없음, placeholder 'instagram.com'",
       "proof": [
+        "E027",
         "L2-04",
-        "E027"
+        "L2-08"
       ],
       "level": "live",
-      "verdict": "확인",
+      "verdict": "확인(저장 실행)",
       "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
       "r05_steps": []
     },
@@ -3089,15 +3111,16 @@
       "page": "SOOMGO-P06.1",
       "name": "블로그 링크",
       "type": "URL 문자열",
-      "required": "미확인",
+      "required": "아님(빈 링크로 저장 200)",
       "constraint": "maxlength 없음, URL 형식 검사 속성 없음. API links[].type=blog.",
       "identifier": "input type=text, name 없음, placeholder 'blog.naver.com'",
       "proof": [
+        "E027",
         "L2-04",
-        "E027"
+        "L2-08"
       ],
       "level": "live",
-      "verdict": "확인",
+      "verdict": "확인(저장 실행)",
       "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
       "r05_steps": []
     },
@@ -3106,15 +3129,16 @@
       "page": "SOOMGO-P06.1",
       "name": "카카오스토리 링크",
       "type": "URL 문자열",
-      "required": "미확인",
+      "required": "아님(빈 링크로 저장 200)",
       "constraint": "maxlength 없음, URL 형식 검사 속성 없음. API links[].type=kakaostory.",
       "identifier": "input type=text, name 없음, placeholder 'story.kakao.com'",
       "proof": [
+        "E027",
         "L2-04",
-        "E027"
+        "L2-08"
       ],
       "level": "live",
-      "verdict": "확인",
+      "verdict": "확인(저장 실행)",
       "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
       "r05_steps": []
     },
@@ -3123,14 +3147,15 @@
       "page": "SOOMGO-P06.2",
       "name": "서비스 상세 설명",
       "type": "문자열(여러 줄)",
-      "required": "미확인(안내상 30자 이상)",
-      "constraint": "placeholder '최소 30자 이상 입력해 주세요', 카운터 '현재 n자', maxlength 없음, TIP 200자 이상 권장. 프로필 공통 1개 값(API serviceDescription) — 서비스별 아님.",
+      "required": "아님(30자 미만도 저장됨)",
+      "constraint": "placeholder '최소 30자 이상 입력해 주세요', 카운터 '현재 n자', maxlength 없음, TIP 200자 이상 권장. 프로필 공통 1개 값(API serviceDescription) — 서비스별 아님. 29자 저장 시 [저장하기] 활성, PUT /v2/user/{id}/profile {serviceDescription} 성공.",
       "identifier": "textarea, name 없음 / [저장하기] 처음 비활성",
       "proof": [
-        "L2-04"
+        "L2-04",
+        "L2-08"
       ],
       "level": "live",
-      "verdict": "확인(DOM) / 추정(30자 최소의 서버 집행)",
+      "verdict": "확인(29자 저장 실행·원복) — 30자 최소는 안내 문구일 뿐 서버 미집행",
       "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
       "r05_steps": []
     },
@@ -3192,13 +3217,14 @@
       "name": "활동 가능 범위",
       "type": "범위 슬라이더",
       "required": "미확인",
-      "constraint": "range 0~12 step1 ↔ 2·5·10·15·20·25·30·35·40·50·75·100Km·전국. API basic.distance는 km 수(10 ↔ index 2 관측). '전국'의 API 값 미확인(X06).",
+      "constraint": "range 0~12 step1 ↔ 2·5·10·15·20·25·30·35·40·50·75·100Km·전국. API basic.distance는 km 수, 전국=1000(확인). 저장 PUT /v2/user/{id}/profile body {basic}.",
       "identifier": "input type=range min=0 max=12, datalist distance-list",
       "proof": [
-        "L2-04"
+        "L2-04",
+        "L2-08"
       ],
       "level": "live",
-      "verdict": "확인 / 미확인(전국 값)",
+      "verdict": "확인(저장 실행·원복) — 전국 = distance 1000",
       "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
       "r05_steps": []
     },
@@ -3273,11 +3299,12 @@
       "page": "SOOMGO-P08",
       "name": "[보컬 레슨] 레슨받는 목적이 무엇인가요?",
       "type": "체크박스 복수 선택",
-      "required": "아님(추정)",
+      "required": "아님(0개 저장 허용 확인)",
       "constraint": "1 취미 / 2 음치 탈출 / 4 오디션 준비 / 5 음반 준비 / 3 입시 준비. 선택지 순서와 코드 순서가 다를 수 있음(화면 순서대로 기재).",
       "identifier": "input[type=checkbox] value=코드, name 없음, id 동적, required 없음 — 문항은 모달 내 순서로 식별",
       "proof": [
-        "L2-02"
+        "L2-02",
+        "L2-08"
       ],
       "level": "live",
       "verdict": "확인(코드·라벨) / 추정(비필수)",
@@ -3289,11 +3316,12 @@
       "page": "SOOMGO-P08",
       "name": "[보컬 레슨] 어떤 레슨 형태를 원하시나요?",
       "type": "체크박스 복수 선택",
-      "required": "아님(추정)",
+      "required": "아님(0개 저장 허용 확인)",
       "constraint": "1 개인 레슨 / 2 그룹 레슨 / 4 온라인/화상 레슨 / 3 학원. 선택지 순서와 코드 순서가 다를 수 있음(화면 순서대로 기재).",
       "identifier": "input[type=checkbox] value=코드, name 없음, id 동적, required 없음 — 문항은 모달 내 순서로 식별",
       "proof": [
-        "L2-02"
+        "L2-02",
+        "L2-08"
       ],
       "level": "live",
       "verdict": "확인(코드·라벨) / 추정(비필수)",
@@ -3305,11 +3333,12 @@
       "page": "SOOMGO-P08",
       "name": "[보컬 레슨] 어떻게 진행하기 원하시나요?",
       "type": "체크박스 복수 선택",
-      "required": "아님(추정)",
+      "required": "아님(0개 저장 허용 확인)",
       "constraint": "1 어떤 방식이든 상관없어요. / 2 고수가 있는 곳으로 갈게요. / 3 제가 있는 곳으로 와주세요. / 4 온라인/화상 수업 원해요.. 선택지 순서와 코드 순서가 다를 수 있음(화면 순서대로 기재).",
       "identifier": "input[type=checkbox] value=코드, name 없음, id 동적, required 없음 — 문항은 모달 내 순서로 식별",
       "proof": [
-        "L2-02"
+        "L2-02",
+        "L2-08"
       ],
       "level": "live",
       "verdict": "확인(코드·라벨) / 추정(비필수)",
@@ -3321,11 +3350,12 @@
       "page": "SOOMGO-P08",
       "name": "[보컬 레슨] 레슨생의 연령대는 어떻게 되나요?",
       "type": "체크박스 복수 선택",
-      "required": "아님(추정)",
+      "required": "아님(0개 저장 허용 확인)",
       "constraint": "1 10대 미만 / 2 10대 / 3 20대 / 4 30대 / 5 40대 / 6 50대 이상. 선택지 순서와 코드 순서가 다를 수 있음(화면 순서대로 기재).",
       "identifier": "input[type=checkbox] value=코드, name 없음, id 동적, required 없음 — 문항은 모달 내 순서로 식별",
       "proof": [
-        "L2-02"
+        "L2-02",
+        "L2-08"
       ],
       "level": "live",
       "verdict": "확인(코드·라벨) / 추정(비필수)",
@@ -3337,11 +3367,12 @@
       "page": "SOOMGO-P08",
       "name": "[보컬 레슨] 레슨생의 성별은 무엇인가요?",
       "type": "체크박스 복수 선택",
-      "required": "아님(추정)",
+      "required": "아님(0개 저장 허용 확인)",
       "constraint": "1 남자 / 2 여자. 선택지 순서와 코드 순서가 다를 수 있음(화면 순서대로 기재).",
       "identifier": "input[type=checkbox] value=코드, name 없음, id 동적, required 없음 — 문항은 모달 내 순서로 식별",
       "proof": [
-        "L2-02"
+        "L2-02",
+        "L2-08"
       ],
       "level": "live",
       "verdict": "확인(코드·라벨) / 추정(비필수)",
@@ -3353,11 +3384,12 @@
       "page": "SOOMGO-P08",
       "name": "[보컬 레슨] 선호하는 고수의 성별이 있나요?",
       "type": "체크박스 복수 선택",
-      "required": "아님(추정)",
+      "required": "아님(0개 저장 허용 확인)",
       "constraint": "1 남 / 2 여. 선택지 순서와 코드 순서가 다를 수 있음(화면 순서대로 기재).",
       "identifier": "input[type=checkbox] value=코드, name 없음, id 동적, required 없음 — 문항은 모달 내 순서로 식별",
       "proof": [
-        "L2-02"
+        "L2-02",
+        "L2-08"
       ],
       "level": "live",
       "verdict": "확인(코드·라벨) / 추정(비필수)",
@@ -3369,11 +3401,12 @@
       "page": "SOOMGO-P08",
       "name": "[랩 레슨] 레슨을 받는 목적이 무엇인가요?",
       "type": "체크박스 복수 선택",
-      "required": "아님(추정)",
+      "required": "아님(0개 저장 허용 확인)",
       "constraint": "1 취미 / 2 입시 준비 / 3 오디션 준비 / 4 음반 준비. 선택지 순서와 코드 순서가 다를 수 있음(화면 순서대로 기재).",
       "identifier": "input[type=checkbox] value=코드, name 없음, id 동적, required 없음 — 문항은 모달 내 순서로 식별",
       "proof": [
-        "L2-02"
+        "L2-02",
+        "L2-08"
       ],
       "level": "live",
       "verdict": "확인(코드·라벨) / 추정(비필수)",
@@ -3385,11 +3418,12 @@
       "page": "SOOMGO-P08",
       "name": "[랩 레슨] 레슨생의 연령대는 어떻게 되나요?",
       "type": "체크박스 복수 선택",
-      "required": "아님(추정)",
+      "required": "아님(0개 저장 허용 확인)",
       "constraint": "1 10대 미만 / 2 10대 / 3 20대 / 4 30대 / 5 40대 / 6 50대 이상. 선택지 순서와 코드 순서가 다를 수 있음(화면 순서대로 기재).",
       "identifier": "input[type=checkbox] value=코드, name 없음, id 동적, required 없음 — 문항은 모달 내 순서로 식별",
       "proof": [
-        "L2-02"
+        "L2-02",
+        "L2-08"
       ],
       "level": "live",
       "verdict": "확인(코드·라벨) / 추정(비필수)",
@@ -3401,11 +3435,12 @@
       "page": "SOOMGO-P08",
       "name": "[랩 레슨] 레슨생의 성별은 무엇인가요?",
       "type": "체크박스 복수 선택",
-      "required": "아님(추정)",
+      "required": "아님(0개 저장 허용 확인)",
       "constraint": "1 남자 / 2 여자. 선택지 순서와 코드 순서가 다를 수 있음(화면 순서대로 기재).",
       "identifier": "input[type=checkbox] value=코드, name 없음, id 동적, required 없음 — 문항은 모달 내 순서로 식별",
       "proof": [
-        "L2-02"
+        "L2-02",
+        "L2-08"
       ],
       "level": "live",
       "verdict": "확인(코드·라벨) / 추정(비필수)",
@@ -3417,11 +3452,12 @@
       "page": "SOOMGO-P08",
       "name": "[랩 레슨] 어떻게 진행하기 원하시나요?",
       "type": "체크박스 복수 선택",
-      "required": "아님(추정)",
+      "required": "아님(0개 저장 허용 확인)",
       "constraint": "1 온라인/화상 수업 원해요. / 2 제가 있는 곳으로 와주세요. / 3 고수가 있는 곳으로 갈게요. / 4 어떤 방식이든 상관없어요.. 선택지 순서와 코드 순서가 다를 수 있음(화면 순서대로 기재).",
       "identifier": "input[type=checkbox] value=코드, name 없음, id 동적, required 없음 — 문항은 모달 내 순서로 식별",
       "proof": [
-        "L2-02"
+        "L2-02",
+        "L2-08"
       ],
       "level": "live",
       "verdict": "확인(코드·라벨) / 추정(비필수)",
@@ -3594,13 +3630,14 @@
       "name": "저장하기",
       "type": "버튼",
       "required": "해당 없음",
-      "constraint": "처음 비활성, 체크 변경 시 활성. 누름 결과·요청 미실행(X01).",
+      "constraint": "처음 비활성, 체크 변경 시 활성. 저장 → 토스트 \"세부 항목을 수정했습니다\", 창 닫힘, 다시 열면 유지. 0개 선택 저장도 허용 → 행 상태가 \"세부 항목 미설정\"으로 바뀜.",
       "identifier": "button[type=submit] '저장하기'",
       "proof": [
-        "L2-02"
+        "L2-02",
+        "L2-08"
       ],
       "level": "live",
-      "verdict": "확인(활성 규칙)",
+      "verdict": "확인(저장 실행·원복)",
       "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
       "r05_steps": []
     }
@@ -3776,13 +3813,14 @@
     {
       "id": "SOOMGO-C101",
       "page": "SOOMGO-P08",
-      "rule": "질문지의 [저장하기]는 체크 상태가 한 번이라도 바뀌면 활성이 되고, 원래대로 되돌려도 활성이 유지된다. 선택 0개 저장 허용 여부는 미확인(required 없음).",
+      "rule": "질문지의 [저장하기]는 체크 상태가 바뀌면 활성이 되고 되돌려도 유지된다. 0개 선택 저장도 허용되며, 그러면 행 상태가 \"세부 항목 미설정\"으로 바뀐다(확인). 즉 \"설정됨\"은 체크가 1개 이상 저장된 상태다.",
       "proof": [
         "L2-02",
-        "L2-04"
+        "L2-04",
+        "L2-08"
       ],
       "level": "live",
-      "verdict": "확인/미확인",
+      "verdict": "확인(승인 실행)",
       "r05_steps": []
     },
     {
@@ -3840,6 +3878,28 @@
       "proof": [
         "L2-02",
         "L2-04"
+      ],
+      "level": "live",
+      "verdict": "확인",
+      "r05_steps": []
+    },
+    {
+      "id": "SOOMGO-C107",
+      "page": "SOOMGO-P06.1",
+      "rule": "내 소개 편집의 [저장]은 활동명·한 줄 소개·연락 시간·직원 수·링크 전체를 한 번에 PUT한다(body nickName,intro,basic,additional,links). 활동명·한 줄 소개를 비워도 서버가 받아들인다(200). 등록 대행 시 빈 값이 그대로 공개되므로 클라이언트에서 막아야 한다.",
+      "proof": [
+        "L2-08"
+      ],
+      "level": "live",
+      "verdict": "확인(승인 실행·원복)",
+      "r05_steps": []
+    },
+    {
+      "id": "SOOMGO-C108",
+      "page": "SOOMGO-P06",
+      "rule": "프로필 값은 화면별로 다른 범위만 PUT /v2/user/{id}/profile로 보낸다: 활동 범위 {basic}, 상세 설명 {serviceDescription}, 내 소개 {nickName,intro,basic,additional,links}. 활동 범위 전국 = distance 1000.",
+      "proof": [
+        "L2-08"
       ],
       "level": "live",
       "verdict": "확인",
@@ -10856,9 +10916,9 @@
     "control_count": 5,
     "proof_raster_pair_count": 8,
     "transition_levels": {
-      "team": 13,
-      "unknown": 8,
-      "live": 18,
+      "team": 11,
+      "unknown": 7,
+      "live": 21,
       "partial": 5
     },
     "live_text_pair_count": 6,
@@ -10866,7 +10926,7 @@
     "live_raster_ocr_pattern_hits": 0,
     "empty_element_type_unconfirmed": 12,
     "tab_not_recorded": 12,
-    "fields_required_unconfirmed": 17,
+    "fields_required_unconfirmed": 6,
     "sources_without_url": 0
   },
   "diagrams": {
@@ -11053,7 +11113,7 @@
     "observed_on": "2026-12-15",
     "scope": "기존 고수 계정의 제공 서비스 3개 중 레슨 2개(보컬 251, 랩 46). 반려견 산책 651은 레슨 범위 밖이라 생략.",
     "common_ui": {
-      "entry": "P07 행의 연필 button(class css-bvcadb, aria-label·텍스트 없음) → 같은 URL 모달",
+      "entry": "P07 행 안 첫 번째 아이콘 버튼(연필). 두 번째는 휴지통이며 둘 다 class css-bvcadb → 같은 URL 모달",
       "title": "서비스명",
       "notice": "선택한 항목에 맞는 고객 요청을 우선 받을 수 있어요. 선택하지 않은 항목의 요청도 계속 받아요.",
       "input": "모든 문항 checkbox 복수 선택, value=숫자 코드",
@@ -11065,7 +11125,7 @@
     "origin_hypothesis": {
       "text": "문구가 고객 요청서 문체('~원하시나요?')와 같아 고객 견적 요청 질문지에서 파생된 것으로 보인다.",
       "verdict": "추정",
-      "check": "X04"
+      "check": "X04(묶음 D, 미승인)"
     },
     "services": [
       {
@@ -11319,7 +11379,13 @@
         ]
       }
     ],
-    "not_covered": "그 외 레슨 서비스(306개 합집합)의 질문지는 해당 서비스를 제공 서비스로 추가해야 열린다 → X03"
+    "not_covered": "그 외 레슨 서비스(306개 합집합)의 질문지는 해당 서비스를 제공 서비스로 추가해야 열린다 → X03",
+    "save": {
+      "request": "/v1/services/{serviceId}/questions(질문 GET) · /v1/preference-requests/services/{serviceId}/settings(현재값 GET, 저장) · /v1/preference-requests/services(목록 재조회)",
+      "result": "토스트 \"세부 항목을 수정했습니다\"",
+      "zero_selection": "허용 — 행 상태 \"세부 항목 미설정\"으로 변경",
+      "verdict": "확인(승인 실행·원복)"
+    }
   },
   "identification_20261215": {
     "profile_common": {
@@ -11348,49 +11414,56 @@
       "item": "질문지 저장",
       "how": "임의 서비스 1개 체크 변경 → 저장하기 → 행 상태·재열기 확인. 0개 선택 저장 허용 여부.",
       "why_not_run": "외부 저장",
-      "owner": "사용자 승인 후 R05 또는 지정 담당"
+      "owner": "사용자 승인 후 R05 또는 지정 담당",
+      "status": "완료(12/15, 승인 묶음 B) — 0개 저장 허용, 원복 확인"
     },
     {
       "id": "X02",
       "item": "제공 서비스 추가/삭제",
       "how": "서비스 추가 모달 등록하기, 휴지통 삭제, 추천 서비스 칩(+) 즉시 추가 여부.",
       "why_not_run": "외부 저장·삭제",
-      "owner": "사용자 승인 후 R05 또는 지정 담당"
+      "owner": "사용자 승인 후 R05 또는 지정 담당",
+      "status": "미실행(승인 묶음 C 대기)"
     },
     {
       "id": "X03",
       "item": "다른 레슨 서비스의 질문지",
       "how": "보컬·랩 외 서비스는 추가해야 질문지가 열림 → X02 이후 수집.",
       "why_not_run": "X02 의존",
-      "owner": "사용자 승인 후 R05 또는 지정 담당"
+      "owner": "사용자 승인 후 R05 또는 지정 담당",
+      "status": "미실행(승인 묶음 C 대기)"
     },
     {
       "id": "X04",
       "item": "고객 요청서 문항 대조",
       "how": "고객 모드 또는 비로그인 별도 브라우저에서 /hire/보컬 문항·코드와 P08 비교.",
       "why_not_run": "계정 모드 변경",
-      "owner": "사용자 승인 후 R05 또는 지정 담당"
+      "owner": "사용자 승인 후 R05 또는 지정 담당",
+      "status": "미실행(승인 묶음 D 대기)"
     },
     {
       "id": "X05",
       "item": "경력·학력 등록·수정·삭제",
       "how": "등록 결과, 서버 검증(공란·미래 연월), '현재 진행 중' 체크 시 종료 연월 처리.",
       "why_not_run": "외부 저장",
-      "owner": "사용자 승인 후 R05 또는 지정 담당"
+      "owner": "사용자 승인 후 R05 또는 지정 담당",
+      "status": "미실행(승인 묶음 D 대기)"
     },
     {
       "id": "X06",
       "item": "활동 가능 범위 '전국' 값",
       "how": "전국 선택 저장 후 basic.distance 값.",
       "why_not_run": "외부 저장",
-      "owner": "사용자 승인 후 R05 또는 지정 담당"
+      "owner": "사용자 승인 후 R05 또는 지정 담당",
+      "status": "완료 — 전국 = 1000, 원복(10) 확인"
     },
     {
       "id": "X07",
       "item": "서비스 상세 설명 30자 미만",
       "how": "29자 저장 시 거부 여부.",
       "why_not_run": "외부 저장",
-      "owner": "사용자 승인 후 R05 또는 지정 담당"
+      "owner": "사용자 승인 후 R05 또는 지정 담당",
+      "status": "완료 — 29자 저장됨(서버 최소 없음), 원문 원복 확인"
     }
   ],
   "supplement_20261215": {
@@ -11439,103 +11512,12 @@
       }
     ],
     "execution_required": [
-      "X01",
       "X02",
       "X03",
       "X04",
-      "X05",
-      "X06",
-      "X07"
+      "X05"
     ],
     "fields": [
-      {
-        "id": "SOOMGO-P06.1-F01",
-        "name": "활동명",
-        "page": "SOOMGO-P06.1",
-        "what": "필수 여부",
-        "how": "DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도",
-        "need": "저장 시도 필요(서버 검증)"
-      },
-      {
-        "id": "SOOMGO-P06.1-F02",
-        "name": "한 줄 소개",
-        "page": "SOOMGO-P06.1",
-        "what": "필수 여부",
-        "how": "DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도",
-        "need": "저장 시도 필요(서버 검증)"
-      },
-      {
-        "id": "SOOMGO-P06.1-F03",
-        "name": "연락 시작 시간",
-        "page": "SOOMGO-P06.1",
-        "what": "필수 여부",
-        "how": "DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도",
-        "need": "저장 시도 필요(서버 검증)"
-      },
-      {
-        "id": "SOOMGO-P06.1-F04",
-        "name": "연락 종료 시간",
-        "page": "SOOMGO-P06.1",
-        "what": "필수 여부",
-        "how": "DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도",
-        "need": "저장 시도 필요(서버 검증)"
-      },
-      {
-        "id": "SOOMGO-P06.1-F05",
-        "name": "직원 수",
-        "page": "SOOMGO-P06.1",
-        "what": "필수 여부",
-        "how": "DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도",
-        "need": "저장 시도 필요(서버 검증)"
-      },
-      {
-        "id": "SOOMGO-P06.1-F06",
-        "name": "홈페이지 링크",
-        "page": "SOOMGO-P06.1",
-        "what": "필수 여부",
-        "how": "DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도",
-        "need": "저장 시도 필요(서버 검증)"
-      },
-      {
-        "id": "SOOMGO-P06.1-F07",
-        "name": "Facebook 링크",
-        "page": "SOOMGO-P06.1",
-        "what": "필수 여부",
-        "how": "DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도",
-        "need": "저장 시도 필요(서버 검증)"
-      },
-      {
-        "id": "SOOMGO-P06.1-F08",
-        "name": "X 링크",
-        "page": "SOOMGO-P06.1",
-        "what": "필수 여부",
-        "how": "DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도",
-        "need": "저장 시도 필요(서버 검증)"
-      },
-      {
-        "id": "SOOMGO-P06.1-F09",
-        "name": "Instagram 링크",
-        "page": "SOOMGO-P06.1",
-        "what": "필수 여부",
-        "how": "DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도",
-        "need": "저장 시도 필요(서버 검증)"
-      },
-      {
-        "id": "SOOMGO-P06.1-F10",
-        "name": "블로그 링크",
-        "page": "SOOMGO-P06.1",
-        "what": "필수 여부",
-        "how": "DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도",
-        "need": "저장 시도 필요(서버 검증)"
-      },
-      {
-        "id": "SOOMGO-P06.1-F11",
-        "name": "카카오스토리 링크",
-        "page": "SOOMGO-P06.1",
-        "what": "필수 여부",
-        "how": "DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도",
-        "need": "저장 시도 필요(서버 검증)"
-      },
       {
         "id": "SOOMGO-P06.3-F01",
         "name": "총 경력 기간",
@@ -11556,8 +11538,8 @@
         "id": "SOOMGO-P06.4-F02",
         "name": "활동 가능 범위",
         "page": "SOOMGO-P06.4.1",
-        "what": "필수 여부 · 확인 / 미확인(전국 값)",
-        "how": "판정 칸의 미확인 부분을 저장·경계값 입력으로 확인",
+        "what": "필수 여부",
+        "how": "DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도",
         "need": "저장 시도 필요(서버 검증)"
       },
       {
@@ -11680,13 +11662,6 @@
         "need": "읽기만으로 확인 가능(다시 열어 클릭)"
       },
       {
-        "id": "SOOMGO-T026",
-        "route": "SOOMGO-P08 → SOOMGO-P07",
-        "action": "질문지 저장 및 같은 서비스 재조회",
-        "what": "결과",
-        "need": "저장·전환 승인 필요"
-      },
-      {
         "id": "SOOMGO-T030",
         "route": "SOOMGO-P07 → SOOMGO-P09",
         "action": "신규 제공 서비스 연결을 저장한 뒤 공개 프로필 다시 확인",
@@ -11710,9 +11685,17 @@
     ],
     "counts": {
       "pages": 2,
-      "execution_required": 7,
-      "fields": 19,
-      "transitions": 15
+      "execution_required": 4,
+      "fields": 8,
+      "transitions": 14
     }
+  },
+  "approved_runs_20261215": {
+    "bundle": "B 숨고 프로필 값",
+    "approved_by": "사용자 확인: 팀장 승인 받음",
+    "run_at": "2026-12-15 11:40~11:55 KST",
+    "method": "원래 값을 탭 세션 저장소에만 보관(문서·출력에 미기록) → 테스트 저장 → 결과 확인 → 원래 값 재저장 → 새로고침 후 원래 값과 동일 확인 → 세션 저장소 삭제",
+    "restored_all": true,
+    "incident": "질문지 연필을 class로 고르다 휴지통이 눌려 삭제 확인창이 열림 → [취소], 요청 없음, 서비스 3개 유지 확인"
   }
 }
