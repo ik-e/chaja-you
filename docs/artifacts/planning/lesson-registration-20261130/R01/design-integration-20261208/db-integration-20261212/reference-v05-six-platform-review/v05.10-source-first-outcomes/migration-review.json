@@ -1,0 +1,264 @@
+{
+  "source_commit": "c1e8af4b0455e40857c6379f4e2851d934805cc9",
+  "source_research_blob": "18ccffdda525f5f7109bcbc2d72e46e76947aded",
+  "original_items": [
+    {
+      "pointer": "/0/items/0",
+      "locator": "css=header a > img[alt=avatar]",
+      "reason": "KM-T003+KM-T004 observed menu/link appears; proposed semantic observation, live extraction untested",
+      "original": {
+        "locator": {
+          "fixed": "css=header a > img[alt=avatar]"
+        },
+        "flow": {
+          "hover": {
+            "outcomes": [
+              {
+                "checks": null,
+                "writes": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "pointer": "/0/items/1",
+      "locator": "css=a[href='/seller/dashboard']",
+      "reason": "KM-T004 observed link display, exact destination and same tab",
+      "original": {
+        "locator": {
+          "fixed": "css=a[href='/seller/dashboard']"
+        },
+        "flow": {
+          "click": {
+            "outcomes": [
+              {
+                "checks": [
+                  {
+                    "phase": "after",
+                    "test": {
+                      "left": {
+                        "source": "url"
+                      },
+                      "op": "matches",
+                      "right": {
+                        "value": "https://kmong.com/seller/dashboard"
+                      }
+                    }
+                  }
+                ],
+                "writes": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "pointer": "/1/items/0",
+      "locator": "css=a[href='/my_profile']",
+      "reason": "KM-T055: actual click from /seller/message-reaction-settings; modeled dashboard origin not verified",
+      "original": {
+        "locator": {
+          "fixed": "css=a[href='/my_profile']"
+        },
+        "flow": {
+          "click": {
+            "outcomes": [
+              {
+                "checks": [
+                  {
+                    "phase": "after",
+                    "test": {
+                      "left": {
+                        "source": "url"
+                      },
+                      "op": "matches",
+                      "right": {
+                        "value": "https://kmong.com/my_profile"
+                      }
+                    }
+                  }
+                ],
+                "writes": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "pointer": "/3/items/0",
+      "locator": "css=a[href='/my_profile/seller']",
+      "reason": "KM-T056: actual click from /my_profile/leave; modeled /my_profile origin not verified",
+      "original": {
+        "locator": {
+          "fixed": "css=a[href='/my_profile/seller']"
+        },
+        "flow": {
+          "click": {
+            "outcomes": [
+              {
+                "checks": [
+                  {
+                    "phase": "after",
+                    "test": {
+                      "left": {
+                        "source": "url"
+                      },
+                      "op": "matches",
+                      "right": {
+                        "value": "https://kmong.com/my_profile/seller/settings"
+                      }
+                    }
+                  }
+                ],
+                "writes": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "pointer": "/8/items/0",
+      "locator": "placeholder=제목을 입력해 주세요",
+      "reason": "KM-T017 same-page title input; existing check unchanged",
+      "original": {
+        "locator": {
+          "fixed": "placeholder=제목을 입력해 주세요",
+          "information": [
+            {
+              "name": "제목 입력값"
+            }
+          ]
+        },
+        "input": {
+          "type": "string",
+          "constraints": [
+            {
+              "kind": "value_required",
+              "value": true
+            },
+            {
+              "kind": "string_length",
+              "value": {
+                "min": 10,
+                "max": 30
+              }
+            }
+          ],
+          "lesson_field_mapping": [
+            "lesson.title"
+          ]
+        },
+        "flow": {
+          "set": {
+            "outcomes": [
+              {
+                "checks": [
+                  {
+                    "phase": "after",
+                    "test": {
+                      "left": {
+                        "ref": {
+                          "locator": "placeholder=제목을 입력해 주세요",
+                          "information": "제목 입력값"
+                        }
+                      },
+                      "op": "eq",
+                      "right": {
+                        "arg": "value"
+                      }
+                    }
+                  }
+                ],
+                "writes": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "pointer": "/9/items/0",
+      "locator": "css=#package-type-switch",
+      "reason": "KM-T035/K-C04 observed OFF; precondition retained; inactive package details unverified",
+      "original": {
+        "locator": {
+          "fixed": "css=#package-type-switch",
+          "information": [
+            {
+              "name": "패키지 활성화 여부"
+            }
+          ]
+        },
+        "input": {
+          "type": "boolean",
+          "constraints": null,
+          "lesson_field_mapping": [
+            "lesson.packages[]"
+          ]
+        },
+        "flow": {
+          "set": {
+            "outcomes": [
+              {
+                "checks": null,
+                "writes": null,
+                "when": {
+                  "left": {
+                    "ref": {
+                      "locator": "css=#package-type-switch",
+                      "information": "패키지 활성화 여부"
+                    },
+                    "at": "before"
+                  },
+                  "op": "eq",
+                  "right": {
+                    "value": true
+                  }
+                }
+              }
+            ],
+            "fixed_value": false
+          }
+        }
+      }
+    },
+    {
+      "pointer": "/9/items/4",
+      "locator": "css=a[href='/']",
+      "reason": "KM-T080: unchanged existing TEMP only; safe guard not identified",
+      "original": {
+        "locator": {
+          "fixed": "css=a[href='/']"
+        },
+        "flow": {
+          "click": {
+            "outcomes": [
+              {
+                "checks": [
+                  {
+                    "phase": "after",
+                    "test": {
+                      "left": {
+                        "source": "url"
+                      },
+                      "op": "matches",
+                      "right": {
+                        "value": "https://kmong.com/"
+                      }
+                    }
+                  }
+                ],
+                "writes": null
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
