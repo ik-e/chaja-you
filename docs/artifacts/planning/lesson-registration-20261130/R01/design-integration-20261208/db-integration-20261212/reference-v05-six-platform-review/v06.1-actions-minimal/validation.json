@@ -1,0 +1,106 @@
+{
+  "id": "R01-REFERENCE-MINIMAL-20261216",
+  "status": "STATIC_PROJECTION_REVIEW_ONLY",
+  "source_commit": "f96e7946c6900d6337f4d6d74b422c76a22bd675",
+  "source_schema": "reference-v05-six-platform-review/v05.11-target-observe/reference.v05.11.schema.json",
+  "counts": {
+    "pages": 48,
+    "items": 33,
+    "inputs": 28,
+    "old_flow": 5,
+    "actions": 30,
+    "old_targets": 6,
+    "old_mappings": 12,
+    "removed_generic_checks": 2,
+    "removed_same_page": 3,
+    "empty_pages": 37,
+    "locators_only": 3,
+    "unknown_input_types": 4,
+    "unknown_constraints": 14,
+    "unknown_write_outcomes": 5,
+    "unknown_observe_outcomes": 1,
+    "known_changes": 1,
+    "known_transitions": 1,
+    "concrete_effects": 0
+  },
+  "source_candidate_schema_subset_pass": 6,
+  "new_candidate_schema_subset_pass": 6,
+  "combined_schema_subset_pass": 6,
+  "conversion_rules": 185,
+  "conversion_bindings_rejoined": 28,
+  "relocated_mappings_verified": 12,
+  "sql_column_count": {
+    "accounts": 6,
+    "lessons": 10,
+    "platforms": 8,
+    "operations": 8
+  },
+  "operations_sql_tail_unchanged": true,
+  "tests": [
+    {
+      "name": "same URL state change",
+      "expected_valid": true,
+      "result": "PASS"
+    },
+    {
+      "name": "independent READ",
+      "expected_valid": true,
+      "result": "PASS"
+    },
+    {
+      "name": "READ missing attribute",
+      "expected_valid": false,
+      "result": "PASS"
+    },
+    {
+      "name": "fixed false input",
+      "expected_valid": true,
+      "result": "PASS"
+    },
+    {
+      "name": "conditional input and pattern",
+      "expected_valid": true,
+      "result": "PASS"
+    },
+    {
+      "name": "write effect shape only synthetic",
+      "expected_valid": true,
+      "result": "PASS"
+    },
+    {
+      "name": "legacy flow not accepted",
+      "expected_valid": false,
+      "result": "PASS"
+    },
+    {
+      "name": "missing INPUT constraints",
+      "expected_valid": false,
+      "result": "PASS"
+    },
+    {
+      "name": "READ must not contain write effect",
+      "expected_valid": false,
+      "result": "PASS"
+    },
+    {
+      "name": "unknown types explicitly null",
+      "expected_valid": true,
+      "result": "PASS"
+    },
+    {
+      "name": "PRESS key mandatory",
+      "expected_valid": false,
+      "result": "PASS"
+    }
+  ],
+  "limitations": [
+    "In-session JavaScript subset checks; not an independent or full Draft 2020-12 engine run.",
+    "No PostgreSQL, browser, deployed application or CI execution.",
+    "48 existing page URLs including 37 locator-free pages retained pending evidence/necessity audit; 3 locator-only items do not imply executable action.",
+    "Existing audit has more observations than the 33 projected items. Full original evidence reconciliation, access, nested repeat cardinalities, independent READ and external effect/identity coverage remain open.",
+    "No observed external write effect in V05.11; all actions remain REVIEW_ONLY; absent effect is not confirmed no-write.",
+    "Taling excluded from this six-platform projection, separate research preserved.",
+    "API and operations detail deferred; prior SQL operations fragment is a placeholder, not adopted.",
+    "READ/effect/access/press schema branches provisional, synthetic checks not observation evidence."
+  ]
+}

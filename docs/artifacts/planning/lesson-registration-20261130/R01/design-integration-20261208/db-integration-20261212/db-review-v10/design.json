@@ -1,0 +1,271 @@
+{
+  "status": "V10_REVIEW_ONLY_NOT_DEPLOYED",
+  "base_commit": "f96e7946c6900d6337f4d6d74b422c76a22bd675",
+  "prior_design": "../db-review-v09/design.json",
+  "physical": {
+    "table_count": 4,
+    "column_count": 32,
+    "tables": {
+      "accounts": [
+        [
+          "id",
+          "BIGINT",
+          "PK identity; 불변"
+        ],
+        [
+          "version",
+          "INTEGER",
+          "양의 정의 버전, 명시"
+        ],
+        [
+          "google_sub",
+          "TEXT",
+          "UNIQUE; verified subject"
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "최초 생성"
+        ],
+        [
+          "updated_at",
+          "TIMESTAMPTZ",
+          "실제 변경"
+        ],
+        [
+          "retired_at",
+          "TIMESTAMPTZ",
+          "nullable; 현재 종료"
+        ]
+      ],
+      "lessons": [
+        [
+          "id",
+          "UUID",
+          "PK"
+        ],
+        [
+          "version",
+          "INTEGER",
+          "양의 정의 버전, 명시"
+        ],
+        [
+          "account_id",
+          "BIGINT",
+          "NOT NULL FK accounts"
+        ],
+        [
+          "draft",
+          "JSONB",
+          "nullable common Content"
+        ],
+        [
+          "latest",
+          "JSONB",
+          "nullable common Content; 명시 확정"
+        ],
+        [
+          "applied",
+          "JSONB",
+          "nullable Applied; 공통 Content 1개"
+        ],
+        [
+          "materials",
+          "JSONB",
+          "Materials object array: unique owned URL + exact row-rooted targets; semantic gates"
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "최초 생성"
+        ],
+        [
+          "updated_at",
+          "TIMESTAMPTZ",
+          "실제 변경"
+        ],
+        [
+          "retired_at",
+          "TIMESTAMPTZ",
+          "nullable; 마지막 본 보존 후 논리 종료"
+        ]
+      ],
+      "platforms": [
+        [
+          "id",
+          "BIGINT",
+          "PK identity; 불변"
+        ],
+        [
+          "version",
+          "INTEGER",
+          "양의 테이블 정의 버전"
+        ],
+        [
+          "name",
+          "TEXT",
+          "표시명"
+        ],
+        [
+          "is_supported",
+          "BOOLEAN",
+          "전체 지원 표시; default false"
+        ],
+        [
+          "homepage_url",
+          "TEXT",
+          "대표 URL"
+        ],
+        [
+          "reference",
+          "JSONB",
+          "nullable action-centered V06.1 review candidate; not executable"
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "최초 생성"
+        ],
+        [
+          "updated_at",
+          "TIMESTAMPTZ",
+          "실제 변경"
+        ]
+      ],
+      "operations": [
+        [
+          "id",
+          "BIGINT",
+          "PK identity"
+        ],
+        [
+          "account_id",
+          "BIGINT",
+          "nullable FK accounts.id, restricted system/pre-account exceptions"
+        ],
+        [
+          "version",
+          "INTEGER",
+          "NOT NULL >0"
+        ],
+        [
+          "type",
+          "TEXT",
+          "REQUEST/RESPONSE/TASK/END"
+        ],
+        [
+          "action",
+          "TEXT",
+          "REQUEST/TASK required, RESPONSE/END null"
+        ],
+        [
+          "record_refs",
+          "BIGINT[]",
+          "NOT NULL default []; distinct prior exact references"
+        ],
+        [
+          "data",
+          "JSONB",
+          "NOT NULL object"
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "NOT NULL record creation time"
+        ]
+      ]
+    }
+  },
+  "json_schema_file": "json-values.schema.json",
+  "ddl": "schema.sql",
+  "lesson_content": {
+    "status": "V09_UNCHANGED",
+    "schema": "../lesson-content-v09/json-values.schema.json",
+    "conversion": "conversion-rules.json"
+  },
+  "accounts": {
+    "decision": "REMOVE_SETTINGS",
+    "external_auth": "Temporary work session only; discard at work end; no persistent credential/session locator or long-term settings.",
+    "migration": "Fresh DDL candidate only; no production drop/migration."
+  },
+  "platform_reference": {
+    "status": "SIX_PLATFORM_REVIEW_ONLY_NOT_EXECUTABLE",
+    "schema": "../reference-v05-six-platform-review/v06.1-actions-minimal/reference.v06.1.schema.json",
+    "files": [
+      {
+        "platform": "kmong",
+        "file": "../reference-v05-six-platform-review/v06.1-actions-minimal/kmong.candidate.json",
+        "status": "REVIEW_ONLY"
+      },
+      {
+        "platform": "soomgo",
+        "file": "../reference-v05-six-platform-review/v06.1-actions-minimal/soomgo.candidate.json",
+        "status": "REVIEW_ONLY"
+      },
+      {
+        "platform": "prompie",
+        "file": "../reference-v05-six-platform-review/v06.1-actions-minimal/prompie.candidate.json",
+        "status": "REVIEW_ONLY"
+      },
+      {
+        "platform": "mule",
+        "file": "../reference-v05-six-platform-review/v06.1-actions-minimal/mule.candidate.json",
+        "status": "REVIEW_ONLY"
+      },
+      {
+        "platform": "hiphopplaya",
+        "file": "../reference-v05-six-platform-review/v06.1-actions-minimal/hiphopplaya.candidate.json",
+        "status": "REVIEW_ONLY"
+      },
+      {
+        "platform": "hiphople",
+        "file": "../reference-v05-six-platform-review/v06.1-actions-minimal/hiphople.candidate.json",
+        "status": "REVIEW_ONLY"
+      }
+    ],
+    "taling": "HOLD separate observation/structured projection not completed",
+    "unknown_policy": "Missing action/effect/access does not prove permission, absence of effect or public access. No runtime admission.",
+    "validation": "../reference-v05-six-platform-review/v06.1-actions-minimal/validation.json"
+  },
+  "operations": {
+    "status": "DEFERRED_UNTIL_API_DESIGN",
+    "physical_fields": "Provisional V09 inherited; no final log contract asserted",
+    "historical_contract": "../db-review-v09/design.json#operation_contract_v17",
+    "historical_target_binding": "../db-review-v09/operations-target-binding.json",
+    "next": "Derive log fields and request/response/task/end payloads after API and workflow decisions; eliminate long-term auth/settings-related operation types then."
+  },
+  "hold": [
+    {
+      "id": "B01",
+      "scope": "물리 DDL 실행",
+      "status": "OPEN_OR_SUPERSEDED_IN_PART_SEE_V09"
+    },
+    {
+      "id": "B02",
+      "scope": "플랫폼 참조 규격",
+      "status": "OPEN_OR_SUPERSEDED_IN_PART_SEE_V09"
+    },
+    {
+      "id": "B03",
+      "scope": "레슨 콘텐츠/IO",
+      "status": "OPEN_OR_SUPERSEDED_IN_PART_SEE_V09"
+    },
+    {
+      "id": "B04",
+      "scope": "APPLIED 실제 대상",
+      "status": "OPEN_OR_SUPERSEDED_IN_PART_SEE_V09"
+    },
+    {
+      "id": "B05",
+      "scope": "정의 버전·변경 모니터링",
+      "status": "OPEN_OR_SUPERSEDED_IN_PART_SEE_V09"
+    },
+    {
+      "id": "B06",
+      "scope": "권한·운영 writer",
+      "status": "OPEN_OR_SUPERSEDED_IN_PART_SEE_V09",
+      "note": "Prior long-term auth storage/settings assumptions superseded; runtime writer remaining checks open."
+    }
+  ],
+  "version_policy": "Design revision only; no runtime version or deployment allocated."
+}
