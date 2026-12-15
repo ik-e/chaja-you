@@ -50,6 +50,29 @@
         "locator": {
           "fixed": "css=a[href='/my_profile']"
         }
+      },
+      {
+        "locator": {
+          "fixed": "text=서비스 등록 · 편집"
+        },
+        "actions": [
+          {
+            "type": "CLICK",
+            "to": "https://kmong.com/my-gigs"
+          }
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "text=서비스 등록하기"
+        },
+        "actions": [
+          {
+            "type": "CLICK",
+            "to": "https://kmong.com/my-gigs",
+            "tab": "new"
+          }
+        ]
       }
     ]
   },
@@ -77,7 +100,19 @@
   },
   {
     "page_url": "https://kmong.com/my-gigs",
-    "items": [],
+    "items": [
+      {
+        "locator": {
+          "fixed": "text=서비스 등록하기"
+        },
+        "actions": [
+          {
+            "type": "CLICK",
+            "to": "https://kmong.com/my-gigs/new"
+          }
+        ]
+      }
+    ],
     "access": [
       "LOGIN",
       "SELLER"
@@ -235,6 +270,45 @@
         "locator": {
           "fixed": "css=a[href='/']"
         }
+      },
+      {
+        "locator": {
+          "fixed": "text=취소 및 환불 규정"
+        },
+        "actions": [
+          {
+            "type": "CLICK",
+            "changes": [
+              {
+                "target": {
+                  "locator": "text=서비스 등록 시 취소 및 환불 규정이 자동으로 적용돼요",
+                  "property": "visible"
+                },
+                "expected": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "text=가격 정보"
+        },
+        "actions": [
+          {
+            "type": "CLICK"
+          }
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "text=판매 핵심 정보"
+        },
+        "actions": [
+          {
+            "type": "CLICK"
+          }
+        ]
       }
     ],
     "access": [
@@ -245,5 +319,25 @@
   {
     "page_url": "https://kmong.com/gig/{gigId}",
     "items": []
+  },
+  {
+    "page_url": "https://kmong.com/my-gigs?statusType=ALL",
+    "access": [
+      "LOGIN",
+      "SELLER"
+    ],
+    "items": [
+      {
+        "locator": {
+          "fixed": "text=서비스 등록하기"
+        },
+        "actions": [
+          {
+            "type": "CLICK",
+            "to": "https://kmong.com/my-gigs/new"
+          }
+        ]
+      }
+    ]
   }
 ]
