@@ -1,0 +1,319 @@
+{
+  "status": "INTEGRATED_REVIEW_CANDIDATE_NOT_DEPLOYED",
+  "db_base": "bbcb1182bb7be44b265c04126adadc0b8300627d",
+  "reference_source_revision": "32026734482b051db766b107e3716ebc91cbfbf4",
+  "reference_files": [
+    {
+      "platform": "kmong",
+      "file": "../reference-v05-six-platform-review/v05.11-target-observe/kmong.candidate.json",
+      "status": "REVIEW_ONLY"
+    },
+    {
+      "platform": "soomgo",
+      "file": "../reference-v05-six-platform-review/v05.11-target-observe/soomgo.candidate.json",
+      "status": "REVIEW_ONLY"
+    },
+    {
+      "platform": "prompie",
+      "file": "../reference-v05-six-platform-review/v05.11-target-observe/prompie.candidate.json",
+      "status": "REVIEW_ONLY"
+    },
+    {
+      "platform": "mule",
+      "file": "../reference-v05-six-platform-review/v05.11-target-observe/mule.candidate.json",
+      "status": "REVIEW_ONLY"
+    },
+    {
+      "platform": "hiphopplaya",
+      "file": "../reference-v05-six-platform-review/v05.11-target-observe/hiphopplaya.candidate.json",
+      "status": "REVIEW_ONLY"
+    },
+    {
+      "platform": "hiphople",
+      "file": "../reference-v05-six-platform-review/v05.11-target-observe/hiphople.candidate.json",
+      "status": "REVIEW_ONLY"
+    },
+    {
+      "platform": "taling",
+      "file": null,
+      "status": "HOLD_NO_V05_11_STRUCTURED_REFERENCE",
+      "prior": "../reference-data/taling.json"
+    }
+  ],
+  "version_policy": "accounts/lessons/platforms/operations each independent table-wide positive integer definition version; initial 1; explicit active version on write; no data revision counter; immutable prior definitions packaged with runtime; platform references also retain exact platform id+version history in repository/deployed package. This V08 review revision is not runtime version 8. V09 is a design revision, not runtime operations.version=9. Neither V09 nor V05.11 allocates a deployed version.",
+  "physical": {
+    "table_count": 4,
+    "column_count": 33,
+    "tables": {
+      "accounts": [
+        [
+          "id",
+          "BIGINT",
+          "PK identity; 불변"
+        ],
+        [
+          "version",
+          "INTEGER",
+          "양의 정의 버전, 명시"
+        ],
+        [
+          "google_sub",
+          "TEXT",
+          "UNIQUE; verified subject"
+        ],
+        [
+          "settings",
+          "JSONB",
+          "StoredSettings; non-secret"
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "최초 생성"
+        ],
+        [
+          "updated_at",
+          "TIMESTAMPTZ",
+          "실제 변경"
+        ],
+        [
+          "retired_at",
+          "TIMESTAMPTZ",
+          "nullable; 현재 종료"
+        ]
+      ],
+      "lessons": [
+        [
+          "id",
+          "UUID",
+          "PK"
+        ],
+        [
+          "version",
+          "INTEGER",
+          "양의 정의 버전, 명시"
+        ],
+        [
+          "account_id",
+          "BIGINT",
+          "NOT NULL FK accounts"
+        ],
+        [
+          "draft",
+          "JSONB",
+          "nullable common Content"
+        ],
+        [
+          "latest",
+          "JSONB",
+          "nullable common Content; 명시 확정"
+        ],
+        [
+          "applied",
+          "JSONB",
+          "nullable Applied; 공통 Content 1개"
+        ],
+        [
+          "materials",
+          "JSONB",
+          "Materials object array: unique owned URL + exact row-rooted targets; semantic gates"
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "최초 생성"
+        ],
+        [
+          "updated_at",
+          "TIMESTAMPTZ",
+          "실제 변경"
+        ],
+        [
+          "retired_at",
+          "TIMESTAMPTZ",
+          "nullable; 마지막 본 보존 후 논리 종료"
+        ]
+      ],
+      "platforms": [
+        [
+          "id",
+          "BIGINT",
+          "PK identity; 불변"
+        ],
+        [
+          "version",
+          "INTEGER",
+          "양의 테이블 정의 버전"
+        ],
+        [
+          "name",
+          "TEXT",
+          "표시명"
+        ],
+        [
+          "is_supported",
+          "BOOLEAN",
+          "전체 지원 표시; default false"
+        ],
+        [
+          "homepage_url",
+          "TEXT",
+          "대표 URL"
+        ],
+        [
+          "reference",
+          "JSONB",
+          "nullable PlatformReference V05.11 array candidate; Taling held"
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "최초 생성"
+        ],
+        [
+          "updated_at",
+          "TIMESTAMPTZ",
+          "실제 변경"
+        ]
+      ],
+      "operations": [
+        [
+          "id",
+          "BIGINT",
+          "PK identity"
+        ],
+        [
+          "account_id",
+          "BIGINT",
+          "nullable FK accounts.id, restricted system/pre-account exceptions"
+        ],
+        [
+          "version",
+          "INTEGER",
+          "NOT NULL >0"
+        ],
+        [
+          "type",
+          "TEXT",
+          "REQUEST/RESPONSE/TASK/END"
+        ],
+        [
+          "action",
+          "TEXT",
+          "REQUEST/TASK required, RESPONSE/END null"
+        ],
+        [
+          "record_refs",
+          "BIGINT[]",
+          "NOT NULL default []; distinct prior exact references"
+        ],
+        [
+          "data",
+          "JSONB",
+          "NOT NULL object"
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "NOT NULL record creation time"
+        ]
+      ]
+    }
+  },
+  "json_schema_file": "json-values.schema.json",
+  "lesson_crosswalk": "../lesson-content-v09/conversion-rules.json",
+  "operation_contract": {
+    "authority": "V16 binding and four success projections; V09 base, V10 TASK/END patch, V11 refs/material, V12 API binding, V13/V15/V16 overrides",
+    "source": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-recording-contract-v16.json",
+    "commit": "bbcb1182bb7be44b265c04126adadc0b8300627d"
+  },
+  "hold": [
+    {
+      "id": "B01",
+      "scope": "물리 DDL 실행",
+      "status": "OPEN",
+      "finding": "현재 실행환경에 PostgreSQL 서버·클라이언트가 없고 패키지 네트워크 접근 불가. SQL은 정적 대조만 수행. 실제 PG 구문·CHECK·trigger·index 및 동시성/권한 시험 필요."
+    },
+    {
+      "id": "B02",
+      "scope": "플랫폼 참조 규격",
+      "status": "OPEN",
+      "finding": "175개 중 required=null 89개, 결과 기준 미정 9개 업무, 목적 화면 미확인 3개 행동. reference는 관측 범위 모델이며 전체 서버 규격 또는 자동 실행 가능성 확정 아님."
+    },
+    {
+      "id": "B03",
+      "scope": "레슨 콘텐츠/IO",
+      "status": "REVIEW",
+      "finding": "기존 Content에 profile/lesson 필수, MaterialRef.id, 문자열 PlatformId 등 구형 API 정의 남음. DB 후보의 공통 콘텐츠/URL 참조/numeric PlatformId와 실제 API DTO·서비스 registry를 맞춰야 함. V16 API authority 유지; 기존 파일 일괄 치환하지 않음."
+    },
+    {
+      "id": "B04",
+      "scope": "APPLIED 실제 대상",
+      "status": "CONTRACT_REVIEWED_EVIDENCE_AND_RUNTIME_OPEN",
+      "finding": "공통 content 1개 + applied_refs(platform_id,url,record_id). 숨고·프람피 공유 프로필/제공 서비스/가격 행의 정확한 외부 자원·등록 범위 미결. 동일 URL이 여러 하위 자원을 나타낼 수 있으므로 URL만으로 relation uniqueness 확정 금지. 실제 source END ancestry/owner/platform/lesson/field equality writer 검증.; 단계 2 후속 계약 applied-review-20261212.md: current head/anchor 및 정확한 관측·부분값 처리 구체화. 실제 외부 자원/관측 coverage 및 writer 검증 미결."
+    },
+    {
+      "id": "B05",
+      "scope": "정의 버전·변경 모니터링",
+      "status": "CONTRACT_REVIEWED_ACTUAL_RELEASE_AND_MONITORING_OPEN",
+      "finding": "V04를 실제 platforms.version=4로 쓰지 않음. immutable exact platform id+release version 참조, 이전 배포 정의 보존, 변경 감지와 검토 반영 분리. 실제 릴리스 등록·동시성·기준 변경 중 승인 재검증·자동 감시 cadence/허용 읽기 범위 미확정.; platform-reference-review-20261212.md: table-wide allocation/current row pin, scoped observation, review/activation and affected approval guards specified. Actual registry/normalizer/reviewer/atomicity/cadence remain open."
+    },
+    {
+      "id": "B06",
+      "scope": "권한·운영 writer",
+      "status": "OPEN",
+      "finding": "JSON 내부 플랫폼/record FK, 계정 없는 기록의 제한 역할, 동일 owner/scope 및 실제 prior durable 기록, 승인/입력/버전 pin, 소재 불변 URL, 자료/인증 폐기, 순차 수락/실행 fence와 불명 결과 복구는 기존 V16 및 정책 writer 의무. DDL 기본 검사만으로 충족 아님. runtime/API binding과 독립 검증 미실행.; materials-review-20261212.md: 정확 저장소 및 관계별 보호 참조, STAGED 및 제거/폐기 분리 구체화; Q42 stage API binding, actual writer/저장소/H04 미결.; accounts-settings-review-20261212.md: date/locator semantic checks, activation and old resource isolation, LOCAL PRESERVE_AUTH result conflict and Q06/Q40 actual binding open.; operations-data-v17-review.md: service registry materialized; LOCAL/server preserve result, URL-only sync and staged material role candidate refinements. Actual API/service/evidence/PG writer validation remains open."
+    }
+  ],
+  "lesson_content": {
+    "status": "V09_REVIEW_ONLY",
+    "schema": "../lesson-content-v09/json-values.schema.json",
+    "mapping": "../lesson-content-v09/conversion-rules.json",
+    "regression": "../lesson-content-v09/material-content-regression.json"
+  },
+  "applied_review": {
+    "status": "CONTRACT_REVIEWED_ACTUAL_SCOPE_AND_WRITER_OPEN",
+    "document": "applied-review-20261212.md",
+    "validation": "applied-validation-20261212.json",
+    "schema": "lesson-content-v02/json-values.schema.json#/$defs/Applied",
+    "basis": "7783f9ad8a697ab7c6db71bdb9478ab0875aa096",
+    "decision": "Existing shape retained. Exact committed relation head, prior anchor, normalized common confirmed facts and unknown/absence policy; actual evidence and writer gates remain."
+  },
+  "materials_review": {
+    "status": "CONTRACT_REVIEWED_STORAGE_BINDING_RETENTION_OPEN",
+    "document": "materials-review-20261212.md",
+    "validation": "materials-validation-20261212.json",
+    "schema": "lesson-content-v02/json-values.schema.json#/$defs/Materials",
+    "basis": "eb48a874a1223bebb65945ce537c2d01355b735b",
+    "decision": "URL array retained; exact owned immutable storage, all live uses incl relation-specific evidence, stage and remove/dispose distinction. H04 and writer/binding open."
+  },
+  "platform_reference_review": {
+    "status": "V05.11_REVIEW_ONLY",
+    "document": "platform-reference-review-20261212.md",
+    "validation": "../reference-v05-six-platform-review/v05.11-target-observe/semantic-recheck.json",
+    "schema": "../reference-v05-six-platform-review/v05.11-target-observe/reference.v05.11.schema.json",
+    "basis": "521d78790dce8e3fe0c34f506bc5cc2a3606ac1e",
+    "decision": "Six exact candidate projections; Taling held. No concrete writes or runtime release assigned."
+  },
+  "accounts_settings_review": {
+    "status": "CONTRACT_REVIEWED_AUTH_BINDING_RUNTIME_OPEN",
+    "document": "accounts-settings-review-20261212.md",
+    "validation": "accounts-settings-validation-20261212.json",
+    "schema": "lesson-content-v02/json-values.schema.json#/$defs/StoredSettings",
+    "basis": "e07e346edb1d5dbf081565d54c08312ab5e23c79",
+    "decision": "Retain 3 keys and account 7 fields; real time/locator checks, current authorization/lifecycle, separate block/disposal, DBR10 restoration. Reproduced LOCAL PRESERVE_AUTH result mismatch and Q06/Q40 binding gaps; operations follow-up, runtime open."
+  },
+  "operation_contract_v17": {
+    "status": "REVIEW_ONLY_WITH_MATERIAL_TARGET_BINDING_OVERLAY",
+    "document": "operations-data-v17-review.md",
+    "contract": "../operations-data-v17.json",
+    "validation": "operations-data-v17-validation.json",
+    "basis": "e8baf325cddc75ea1680a1b101c405dc36976d33",
+    "authority": "V17 integrated candidate; historical V16 and V09-V15 immutable; V12/V16 API reference authority unchanged; no runtime version assigned",
+    "decision": "25 TASK/25 END materialized; two conditional result refinements and exact staged material role. Actual source/API/runtime and existing HOLD open.",
+    "overlay": "operations-target-binding.json"
+  },
+  "base_commit": "271f9c7171774d188ba736466d7c962736d381fa",
+  "prior_design": "../design.json",
+  "ddl": "schema.sql"
+}

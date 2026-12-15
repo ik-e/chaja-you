@@ -1,0 +1,85 @@
+{
+  "status": "REVIEW_ONLY_NOT_API_CONTRACT",
+  "prior_contract": "../operations-data-v17.json",
+  "authority": "Actual API request/response and service input/result remain authoritative; do not add duplicated DB data fields or new TASK types. This overlay specifies changed storage/writer obligations only.",
+  "tasks": [
+    {
+      "action": "SAVE_DRAFT",
+      "existing_task": true,
+      "existing_end": true,
+      "requirement": "Persist exact draft and its target associations atomically. Validate retained latest/applied associations; historical approved content and target evidence unchanged. No automatic transfer from another snapshot."
+    },
+    {
+      "action": "CONFIRM_LESSON",
+      "existing_task": true,
+      "existing_end": true,
+      "requirement": "Copy explicitly approved draft/content and exact target set into latest in one transaction; preserve draft and applied; verify digest and ownership from actual request/evidence."
+    },
+    {
+      "action": "DELETE_DRAFT",
+      "existing_task": true,
+      "existing_end": true,
+      "requirement": "Remove draft and its own targets only when draft actually removed. If last snapshot preserved by existing logical retirement rule, preserve its targets too."
+    },
+    {
+      "action": "DELETE_LESSON",
+      "existing_task": true,
+      "existing_end": true,
+      "requirement": "Logical retirement does not discard retained content or targets; physical disposal remains separately gated."
+    },
+    {
+      "action": "SAVE_MATERIAL",
+      "existing_task": true,
+      "existing_end": true,
+      "requirement": "Existing URL reservation and stage/attach contract retained. Newly attached file row entry {url,targets:[]} until exact assignment is approved; stage is outside lesson row. Existing attached entry must not be reset."
+    },
+    {
+      "action": "REMOVE_MATERIAL",
+      "existing_task": true,
+      "existing_end": true,
+      "requirement": "Detach owned URL only if no active target, staged dependency, approved/historical protected reference or unresolved impact. Removing a single target belongs to exact snapshot update, not whole material removal. No physical delete."
+    },
+    {
+      "action": "DISPOSE_MATERIAL",
+      "existing_task": true,
+      "existing_end": true,
+      "requirement": "Physical disposal separately HOLD, only after verified eligibility and historical/reference protection. Empty targets alone do not authorize disposal."
+    },
+    {
+      "action": "SYNC_APPLIED_LESSON",
+      "existing_task": true,
+      "existing_end": true,
+      "requirement": "Exact observed external facts and confirmed current head; update applied.content and corresponding target associations atomically, preserve other snapshots. No inference from local upload alone."
+    },
+    {
+      "action": "CONVERT_PLATFORM_INPUT",
+      "existing_task": true,
+      "existing_end": true,
+      "requirement": "Resolve exact selected snapshot, material URL/target and assignment role/order; protect immutable approved source and exact outbound values."
+    },
+    {
+      "action": "CREATE_EXTERNAL",
+      "existing_task": true,
+      "existing_end": true,
+      "requirement": "Use exact approved snapshot and material assignment evidence; no runtime release or action admission."
+    },
+    {
+      "action": "UPDATE_EXTERNAL",
+      "existing_task": true,
+      "existing_end": true,
+      "requirement": "Use exact approved snapshot and material assignment evidence; no runtime release or action admission."
+    },
+    {
+      "action": "DELETE_EXTERNAL",
+      "existing_task": true,
+      "existing_end": true,
+      "requirement": "Keep confirmed external effects and exact relationship identity; no implicit material disposal."
+    }
+  ],
+  "unresolved": [
+    "actual API DTO and source projections for exact targets/owner/digest and assignments",
+    "writer transaction and concurrency tests",
+    "historical immutable material evidence and disposal policy",
+    "old API and V17 projection version bindings"
+  ]
+}
