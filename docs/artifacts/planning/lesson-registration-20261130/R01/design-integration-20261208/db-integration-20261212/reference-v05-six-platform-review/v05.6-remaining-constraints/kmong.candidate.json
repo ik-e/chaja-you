@@ -1,0 +1,391 @@
+[
+  {
+    "page_url": "https://kmong.com/",
+    "items": [
+      {
+        "locator": {
+          "fixed": "css=header a > img[alt=avatar]"
+        },
+        "flow": {
+          "hover": {
+            "outcomes": [
+              {
+                "checks": null,
+                "writes": null,
+                "evidence": [
+                  "KM-T003"
+                ]
+              }
+            ]
+          }
+        },
+        "evidence": [
+          "KM-T003"
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "css=a[href='/seller/dashboard']"
+        },
+        "flow": {
+          "click": {
+            "outcomes": [
+              {
+                "checks": [
+                  {
+                    "phase": "after",
+                    "test": {
+                      "left": {
+                        "source": "url"
+                      },
+                      "op": "matches",
+                      "right": {
+                        "value": "https://kmong.com/seller/dashboard"
+                      }
+                    }
+                  }
+                ],
+                "writes": null,
+                "evidence": [
+                  "KM-T004"
+                ]
+              }
+            ]
+          }
+        },
+        "evidence": [
+          "KM-T004"
+        ]
+      }
+    ]
+  },
+  {
+    "page_url": "https://kmong.com/seller/dashboard",
+    "items": [
+      {
+        "locator": {
+          "fixed": "css=a[href='/my_profile']"
+        },
+        "flow": {
+          "click": {
+            "outcomes": [
+              {
+                "checks": [
+                  {
+                    "phase": "after",
+                    "test": {
+                      "left": {
+                        "source": "url"
+                      },
+                      "op": "matches",
+                      "right": {
+                        "value": "https://kmong.com/my_profile"
+                      }
+                    }
+                  }
+                ],
+                "writes": null,
+                "evidence": [
+                  "KM-T055"
+                ]
+              }
+            ]
+          }
+        },
+        "evidence": [
+          "KM-T055"
+        ]
+      }
+    ]
+  },
+  {
+    "page_url": "https://kmong.com/my_profile/seller/settings",
+    "items": []
+  },
+  {
+    "page_url": "https://kmong.com/my_profile",
+    "items": [
+      {
+        "locator": {
+          "fixed": "css=a[href='/my_profile/seller']"
+        },
+        "flow": {
+          "click": {
+            "outcomes": [
+              {
+                "checks": [
+                  {
+                    "phase": "after",
+                    "test": {
+                      "left": {
+                        "source": "url"
+                      },
+                      "op": "matches",
+                      "right": {
+                        "value": "https://kmong.com/my_profile/seller/settings"
+                      }
+                    }
+                  }
+                ],
+                "writes": null,
+                "evidence": [
+                  "KM-T056"
+                ]
+              }
+            ]
+          }
+        },
+        "evidence": [
+          "KM-T056"
+        ]
+      }
+    ]
+  },
+  {
+    "page_url": "https://kmong.com/my_profile/seller/certifications",
+    "items": []
+  },
+  {
+    "page_url": "https://kmong.com/@{nickname}",
+    "items": []
+  },
+  {
+    "page_url": "https://kmong.com/my-gigs",
+    "items": []
+  },
+  {
+    "page_url": "https://kmong.com/my-gigs?statusType={filter}",
+    "items": []
+  },
+  {
+    "page_url": "https://kmong.com/my-gigs/new",
+    "items": [
+      {
+        "locator": {
+          "fixed": "placeholder=제목을 입력해 주세요"
+        },
+        "input": {
+          "type": "string",
+          "constraints": [
+            {
+              "kind": "value_required",
+              "value": true
+            },
+            {
+              "kind": "string_length",
+              "value": {
+                "min": 10,
+                "max": 30
+              }
+            }
+          ],
+          "lesson_field_mapping": [
+            "lesson.title"
+          ]
+        },
+        "evidence": [
+          "KMONG-P07-F01"
+        ],
+        "flow": {
+          "fill": {
+            "outcomes": [
+              {
+                "checks": [
+                  {
+                    "phase": "after",
+                    "test": {
+                      "left": {
+                        "ref": {
+                          "property": "value"
+                        }
+                      },
+                      "op": "eq",
+                      "right": {
+                        "arg": "value"
+                      }
+                    }
+                  }
+                ],
+                "writes": null,
+                "evidence": [
+                  "KM-T017"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+    "items": [
+      {
+        "locator": {
+          "fixed": "css=#package-type-switch"
+        },
+        "input": {
+          "type": "boolean",
+          "constraints": null,
+          "lesson_field_mapping": [
+            "lesson.packages[]"
+          ]
+        },
+        "evidence": [
+          "KMONG-P08.3.1-F01"
+        ],
+        "read": [
+          {
+            "name": "checked",
+            "from": {
+              "method": "property",
+              "key": "checked"
+            }
+          }
+        ],
+        "flow": {
+          "uncheck": {
+            "outcomes": [
+              {
+                "checks": null,
+                "writes": null,
+                "evidence": [
+                  "KM-T035"
+                ],
+                "when": {
+                  "left": {
+                    "ref": {
+                      "read": "checked"
+                    },
+                    "at": "before"
+                  },
+                  "op": "eq",
+                  "right": {
+                    "value": true
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "locator": {
+          "fixed": "placeholder=키워드를 입력해 주세요"
+        },
+        "input": {
+          "type": "string",
+          "constraints": [
+            {
+              "kind": "string_length",
+              "value": {
+                "max": 20
+              }
+            },
+            {
+              "kind": "string_forbidden",
+              "value": {
+                "match": "contains",
+                "values": [
+                  "<",
+                  "`"
+                ]
+              }
+            }
+          ],
+          "lesson_field_mapping": [
+            "lesson.keywords[]"
+          ]
+        },
+        "evidence": [
+          "KMONG-P08.4-F01"
+        ]
+      },
+      {
+        "locator": {
+          "pattern": "css=[name=\"FAQ.valueData.faqs.{index}.answer\"]"
+        },
+        "input": {
+          "type": "string",
+          "constraints": [
+            {
+              "kind": "value_required",
+              "value": true
+            },
+            {
+              "kind": "string_length",
+              "value": {
+                "max": 255
+              }
+            }
+          ]
+        },
+        "evidence": [
+          "KMONG-P08.4-F03"
+        ]
+      },
+      {
+        "locator": {
+          "pattern": "css=[name=\"CURRICULUM.valueData.curriculums.{index}.description\"]"
+        },
+        "input": {
+          "type": "string",
+          "constraints": [
+            {
+              "kind": "string_length",
+              "value": {
+                "min": 20,
+                "max": 500
+              }
+            }
+          ],
+          "lesson_field_mapping": [
+            "lesson.packages[].curriculum.items[]",
+            "lesson.packages[].curriculum.groups[]"
+          ]
+        },
+        "evidence": [
+          "KMONG-P08.5-F04"
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "css=a[href='/']"
+        },
+        "flow": {
+          "click": {
+            "outcomes": [
+              {
+                "checks": [
+                  {
+                    "phase": "after",
+                    "test": {
+                      "left": {
+                        "source": "url"
+                      },
+                      "op": "matches",
+                      "right": {
+                        "value": "https://kmong.com/"
+                      }
+                    }
+                  }
+                ],
+                "writes": null,
+                "evidence": [
+                  "KM-T080"
+                ]
+              }
+            ]
+          }
+        },
+        "evidence": [
+          "KM-T080"
+        ]
+      }
+    ]
+  },
+  {
+    "page_url": "https://kmong.com/gig/{gigId}",
+    "items": []
+  }
+]
