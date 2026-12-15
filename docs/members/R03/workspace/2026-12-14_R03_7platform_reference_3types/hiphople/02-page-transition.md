@@ -115,6 +115,12 @@
 | HIPHOPLE-T024 | HIPHOPLE-A024 | HIPHOPLE-P11 | L10POST 삭제 후 | 작성 글 첫 페이지 확인 | HIPHOPLE-P10 · page_or_subscreen · 부모 HIPHOPLE-P09 · P09 작성 글 선택 보고; 상위 주소 미확인 | 시연 글 부재 화면 | 이전 화면 (인과 별도) / 이전 직접 기록(재판독 제한) | 전체 목록/페이지네이션 및 ID 대조 미완 — 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | [HIPHOPLE-T024](04-evidence.md#transition-hiphople-t024) · 이전 직접 기록(재판독 제한)<br>공백 G08-2392, G08-2393 |
 | HIPHOPLE-T025 | HIPHOPLE-A025 | HIPHOPLE-P11 | L04 전체 장터 목록; 레슨 탭 아님 | 레슨 목록 재조회 | HIPHOPLE-P04 · page_or_subscreen · https://hiphople.com/market/category/27718911 | 레슨 목록 부재 확인 후보 | 후보 / 일부 확인 | 레슨 탭의 동일 대상 부재 미확인 — 기존 관측의 범위 및 원본 제약; 신규 조사 없이 확정 불가 | [HIPHOPLE-T025](04-evidence.md#transition-hiphople-t025) · 일부 확인<br>공백 G08-2396, G08-2397 |
 
+
+### 조건별 출발·도착과 결과 판정 보완
+
+- **등록과 계정 준비** — R04 기존 회원의 신규 쓰기 주소는 `https://hiphople.com/index.php?mid=market&act=dispBoardWrite`이고, 레슨 선택 후 상세 `https://hiphople.com/market/33839079`가 표시됐다. R05의 레슨 목록 진입 사례는 분류가 미리 선택됐다. 가입 안내의 6일째 접근과 장터 2일 정정은 별도의 조건이며 서버 집행은 미확인이다. [교차 근거](04-evidence.md#보완-요청-재검토)
+- **복구 분기** — 이전 자동저장본이 있던 L5AUTO 사례에서 쓰기 화면에 복구 확인창이 표시됐다고 기록됐다. 확인은 기존 초안 값 복원, 취소는 이어쓰지 않은 폼 상태를 각각 비교해야 한다. 두 선택의 결과 URL·값·초안 지속성은 확인되지 않았다. [복구 결과 규칙](04-evidence.md#result-hiphople-c-res03)
+
 ## 4. CRUD 대상·결과 확인 기준
 
 완료 판단 조건(제안)과 기존 관측 결과는 별개다. 신규 저장, 심사 접수, 공개, 수정, 삭제·취소·중지는 서로 다른 효과로 구분한다.
@@ -168,7 +174,7 @@
 | 업무·결과 요약 근거 | [HIPHOPLE-R](04-evidence.md#workflow-hiphople-r) · 일부 확인 / [HIPHOPLE-R](04-evidence.md#crud-result-summary-hiphople-r) · 일부 확인<br>공백 G08-2415, G08-2416 / G08-2417 |
 
 - L10POST 레슨 목록·상세: HIPHOPLE-T015 → HIPHOPLE-T016 — 제목·가격 표시
-- 회원 정보 및 작성 글 별도: HIPHOPLE-T017 → HIPHOPLE-T018 — 목록 경로/실제 선택 미확인
+- 회원 정보 및 작성 글 별도: HIPHOPLE-T017 → HIPHOPLE-T018 — 작성 글 첫 페이지와 검색 제어 표시 확인. 대상 행 선택은 미확인.
 
 | 결과 ID | 목표/대상 범위 | 확인 위치·동작·전이 | 성공 판단 조건 (제안) | 기존 관측 및 지지 범위 | 성공 아님/미확인 | 근거 및 공백 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -224,5 +230,5 @@
 
 | 결과 ID | 목표/대상 범위 | 확인 위치·동작·전이 | 성공 판단 조건 (제안) | 기존 관측 및 지지 범위 | 성공 아님/미확인 | 근거 및 공백 |
 | --- | --- | --- | --- | --- | --- | --- |
-| HIPHOPLE-D-RES01 | 본인 레슨 게시글 삭제 · L10POST | HIPHOPLE-P06, HIPHOPLE-P08, HIPHOPLE-P11, HIPHOPLE-P10, HIPHOPLE-P04<br>동작 HIPHOPLE-A021, HIPHOPLE-A022, HIPHOPLE-A024, HIPHOPLE-A025<br>전이 HIPHOPLE-T021, HIPHOPLE-T022, HIPHOPLE-T024, HIPHOPLE-T025<br>관련 필드 기록 없음 | 같은 문서 ID의 확인 화면 및 삭제 후 정상 권한에서 기존 주소 부재 안내, 레슨 탭과 작성 글 범위에서 부재 확인. | description=L03 확인 화면, L04 전체 장터, L05 작성 글 첫 페이지 부재. 대상 없음 안내는 기존 보고.; support_scope=부분 근거; prior_operation_judgment=부분 확인; case_scope=L10POST; identity_limit=L03 대상 제목/가격 일치. L04 동일 문서 ID/오류 알림 없음, 전체 목록 비교 부적절; request_response_limit=R04 삭제 행동 보고, 실제 HTTP 미확보; new_raw_review_this_stage=아니오 | 전체 장터 일부와 레슨 탭 혼용 또는 첫 페이지 부재만으로 삭제 확정 금지.<br>L04 레슨 탭 아님; 동일 문서 ID/오류 프레임 및 작성 글 전체 조회 미확보. — 기존 관측 조건과 원본/실행 범위의 한계. 신규 조사 없이 확정하지 않음. | [HIPHOPLE-D-RES01](04-evidence.md#result-hiphople-d-res01) · 직접 근거(일부 속성) · [RAW-015](../SOURCE_INDEX.md#source-raw-015)<br>공백 G08-2410, G08-2411 |
+| HIPHOPLE-D-RES01 | 본인 레슨 게시글 삭제 · L10POST | HIPHOPLE-P06, HIPHOPLE-P08, HIPHOPLE-P11, HIPHOPLE-P10, HIPHOPLE-P04<br>동작 HIPHOPLE-A021, HIPHOPLE-A022, HIPHOPLE-A024, HIPHOPLE-A025<br>전이 HIPHOPLE-T021, HIPHOPLE-T022, HIPHOPLE-T024, HIPHOPLE-T025<br>관련 필드 기록 없음 | 같은 문서 ID의 확인 화면 및 삭제 후 정상 권한에서 기존 주소 부재 안내, 레슨 탭과 작성 글 범위에서 부재 확인. | description=L03 확인 화면, L04 전체 장터, L05 작성 글 첫 페이지 부재. R04 영상은 동일 ID 33839079의 대상 없음 알림 및 레슨 탭 복귀를 보여준다.; support_scope=부분 근거; prior_operation_judgment=부분 확인; case_scope=L10POST; identity_limit=L03 대상 제목/가격 일치. L04 동일 문서 ID/오류 알림 없음, 전체 목록 비교 부적절; request_response_limit=R04 삭제 행동 보고, 실제 HTTP 미확보; new_raw_review_this_stage=아니오 | 전체 장터 일부와 레슨 탭 혼용 또는 첫 페이지 부재만으로 삭제 확정 금지.<br>L04 정지 화면은 전체 장터이고, 별도 영상은 같은 문서 ID의 오류 알림을 보여준다. 작성 글 전체 조회와 삭제 지속성은 미확인. — 기존 관측 조건과 원본/실행 범위의 한계. 신규 조사 없이 확정하지 않음. | [HIPHOPLE-D-RES01](04-evidence.md#result-hiphople-d-res01) · 직접 근거(일부 속성) · [RAW-015](../SOURCE_INDEX.md#source-raw-015)<br>공백 G08-2410, G08-2411 |
 

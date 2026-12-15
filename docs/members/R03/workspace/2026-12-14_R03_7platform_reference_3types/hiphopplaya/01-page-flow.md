@@ -39,8 +39,8 @@ flowchart TD
   n_HIPHOPPLAYA_P05_1 -.->|"HIPHOPPLAYA-T010 · C · 기존 관측·보고<br/>H10 알림방지·검색 노출방지 선택; R05 HTML<br/>옵션 체크·하위 입력"| s_n_HIPHOPPLAYA_T010
   x_n_HIPHOPPLAYA_T011["HIPHOPPLAYA-T011 · 도착 미확인"]:::unresolved
   n_HIPHOPPLAYA_P05_1 -.->|"HIPHOPPLAYA-T011 · C · 미확인<br/>임시저장 도구 표시<br/>임시저장·연습장 가져오기"| x_n_HIPHOPPLAYA_T011
-  n_HIPHOPPLAYA_P05 -.->|"HIPHOPPLAYA-T012 · C · 기존 관측·보고<br/>H10 R04 본인 계정<br/>글 등록"| n_HIPHOPPLAYA_P05_2
-  n_HIPHOPPLAYA_P05_2 -.->|"HIPHOPPLAYA-T013 · C · 기존 관측·보고<br/>H10 실명 안내 사례<br/>확인"| n_HIPHOPPLAYA_P06
+  n_HIPHOPPLAYA_P05 -.->|"HIPHOPPLAYA-T012 · C · 같은 URL 안내창<br/>R04 시연에서 글 등록 후 실명 안내"| n_HIPHOPPLAYA_P05_2
+  n_HIPHOPPLAYA_P05_2 -.->|"HIPHOPPLAYA-T013 · C · URL 변경<br/>안내 확인 뒤 상세 wr_id=176485"| n_HIPHOPPLAYA_P06
   n_HIPHOPPLAYA_P04 -.->|"HIPHOPPLAYA-T014 · R · 기존 관측·보고<br/>H10POST<br/>대상 글 열기"| n_HIPHOPPLAYA_P06
   n_HIPHOPPLAYA_P06 -.->|"HIPHOPPLAYA-T015 · R · 이전 화면 (인과 별도)<br/>H10POST<br/>홍보 목록 조회"| n_HIPHOPPLAYA_P04
   n_HIPHOPPLAYA_P03 -.->|"HIPHOPPLAYA-T016 · R · 후보<br/>본인 목록 경로 불명<br/>작성 글 선택"| n_HIPHOPPLAYA_P06
@@ -48,7 +48,7 @@ flowchart TD
   x_n_HIPHOPPLAYA_T018["HIPHOPPLAYA-T018 · 도착 미확인"]:::unresolved
   n_HIPHOPPLAYA_P07 -.->|"HIPHOPPLAYA-T018 · U · 미확인<br/>수정 폼 미관측<br/>변경 입력·저장"| x_n_HIPHOPPLAYA_T018
   n_HIPHOPPLAYA_P06 -.->|"HIPHOPPLAYA-T019 · D · 기존 관측·보고<br/>H10POST 본인 글<br/>삭제 선택"| n_HIPHOPPLAYA_P06_1
-  n_HIPHOPPLAYA_P06_1 -.->|"HIPHOPPLAYA-T020 · D · 기존 관측·보고<br/>H10POST<br/>삭제 확인·기존 주소 재조회"| n_HIPHOPPLAYA_P08
+  n_HIPHOPPLAYA_P06_1 -.->|"HIPHOPPLAYA-T020 · D · 목록 복귀 관측<br/>같은 주소 오류는 기존 보고"| n_HIPHOPPLAYA_P08
   n_HIPHOPPLAYA_P06_1 -.->|"HIPHOPPLAYA-T021 · D · 후보<br/>취소 선택지<br/>취소"| n_HIPHOPPLAYA_P06
   n_HIPHOPPLAYA_P08 -.->|"HIPHOPPLAYA-T022 · D/R · 이전 화면 (인과 별도)<br/>H10POST<br/>홍보 목록 확인"| n_HIPHOPPLAYA_P04
   classDef candidate stroke:#a66b22,stroke-dasharray:5 3;

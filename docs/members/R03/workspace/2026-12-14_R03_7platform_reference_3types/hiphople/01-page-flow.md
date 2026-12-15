@@ -43,7 +43,7 @@ flowchart TD
   n_HIPHOPLE_P05 -.->|"HIPHOPLE-T012 · C · 기존 관측·보고<br/>L10/R05 작성 폼 별도<br/>제목·본문·파일·태그·공개 설정 입력"| s_n_HIPHOPLE_T012
   x_n_HIPHOPLE_T013["HIPHOPLE-T013 · 도착 미확인"]:::unresolved
   n_HIPHOPLE_P05 -.->|"HIPHOPLE-T013 · C · 미확인<br/>수동 저장/불러오기 도구<br/>임시 저장/불러오기"| x_n_HIPHOPLE_T013
-  n_HIPHOPLE_P05 -.->|"HIPHOPLE-T014 · C · 기존 관측·보고<br/>L10 직접 쓰기 및 레슨 선택<br/>등록"| n_HIPHOPLE_P06
+  n_HIPHOPLE_P05 -.->|"HIPHOPLE-T014 · C · URL 변경<br/>레슨 선택·등록 뒤 상세 33839079"| n_HIPHOPLE_P06
   n_HIPHOPLE_P04 -.->|"HIPHOPLE-T015 · R · 기존 관측·보고<br/>L10POST<br/>레슨 목록에서 대상 글 열기"| n_HIPHOPLE_P06
   n_HIPHOPLE_P06 -.->|"HIPHOPLE-T016 · R · 이전 화면 (인과 별도)<br/>L10POST<br/>레슨 목록 확인"| n_HIPHOPLE_P04
   n_HIPHOPLE_P09 -.->|"HIPHOPLE-T017 · R · 기존 관측·보고<br/>L10 회원 정보 별도 탭<br/>작성 글 조회"| n_HIPHOPLE_P10
@@ -52,7 +52,7 @@ flowchart TD
   x_n_HIPHOPLE_T020["HIPHOPLE-T020 · 도착 미확인"]:::unresolved
   n_HIPHOPLE_P07 -.->|"HIPHOPLE-T020 · U · 미확인<br/>수정 폼 미관측<br/>변경 입력·저장"| x_n_HIPHOPLE_T020
   n_HIPHOPLE_P06 -.->|"HIPHOPLE-T021 · D · 이전 화면 (인과 별도)<br/>L10POST 본인 글<br/>삭제 선택"| n_HIPHOPLE_P08
-  n_HIPHOPLE_P08 -.->|"HIPHOPLE-T022 · D · 기존 관측·보고<br/>L10POST<br/>삭제 확인 후 기존 글 주소 재조회"| n_HIPHOPLE_P11
+  n_HIPHOPLE_P08 -.->|"HIPHOPLE-T022 · D · R04 영상<br/>같은 상세 ID 33839079 부재 알림"| n_HIPHOPLE_P11
   n_HIPHOPLE_P08 -.->|"HIPHOPLE-T023 · D · 후보<br/>취소 제어 표시<br/>취소"| n_HIPHOPLE_P06
   n_HIPHOPLE_P11 -.->|"HIPHOPLE-T024 · D/R · 이전 화면 (인과 별도)<br/>L10POST 삭제 후<br/>작성 글 첫 페이지 확인"| n_HIPHOPLE_P10
   n_HIPHOPLE_P11 -.->|"HIPHOPLE-T025 · D/R · 후보<br/>L04 전체 장터 목록; 레슨 탭 아님<br/>레슨 목록 재조회"| n_HIPHOPLE_P04

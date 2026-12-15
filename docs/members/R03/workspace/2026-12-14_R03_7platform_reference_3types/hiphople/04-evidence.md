@@ -3186,8 +3186,8 @@ REF07 발견: V07-06
 | --- | --- | --- | --- |
 | HIPHOPLE-T014, HIPHOPLE-U-RES01 | [R04 영상](../SOURCE_INDEX.md#source-ref-bcc832c3d2d9), 약 00:39–00:48; [상세 화면](../SOURCE_INDEX.md#source-ref-0b57ead611fc) | 신규 등록 뒤 동일 시연 게시글의 `/market/33839079` 상세에서 제목·가격·수정/삭제 버튼 확인 | 수정 클릭 후 URL·폼, 신규 폼과의 차이, 저장 결과 미관측 |
 | HIPHOPLE-D-RES01, HIPHOPLE-T021–T022 | [R04 영상](../SOURCE_INDEX.md#source-ref-bcc832c3d2d9), 약 00:55–01:15; [삭제 확인 화면](../SOURCE_INDEX.md#source-raw-015); [레슨 목록](../SOURCE_INDEX.md#source-ref-8b4504e20528) | 확인창의 제목·가격, 삭제 뒤 같은 ID URL의 “대상을 찾을 수 없습니다” 안내 및 레슨 목록 복귀 확인 | 같은 ID의 목록 행 대응, 전체 목록/페이지 탐색, 서버 지속성·삭제 결과 코드는 미확인 |
-| HIPHOPLE-C-RES03, HIPHOPLE-T009 | [R04 영상](../SOURCE_INDEX.md#source-ref-bcc832c3d2d9), 게시 안내가 보이는 구간 | 유사 내용·동일 계정은 3일 내 최대 1회 게재 가능하다는 화면 안내 확인 | 안내 문구의 실제 서버 차단 집행은 검증하지 않음 |
-| HIPHOPLE-C-RES02 / L5AUTO 기존 정의 | 기존 자동저장 사례 참조 유지 | 자동저장 복구 안내/확인 분기는 게시글 수정과 별도 사례로 유지 | 복구 확인·취소 뒤 값 복원 결과는 이번에도 미검증 |
+| HIPHOPLE-P06, HIPHOPLE-C-RES01 | [R04 영상](../SOURCE_INDEX.md#source-ref-bcc832c3d2d9), 게시 안내가 보이는 구간 | 유사 내용·동일 계정은 3일 내 최대 1회 게재 가능하다는 화면 안내 확인 | 안내 문구의 실제 서버 차단 집행은 검증하지 않음 |
+| HIPHOPLE-C-RES02–C-RES03 / L5AUTO 기존 정의 | 기존 자동저장 사례 참조 유지 | 자동저장 복구 안내/확인 분기는 게시글 수정과 별도 사례로 유지 | 복구 확인·취소 뒤 값 복원 결과는 이번에도 미검증 |
 
 이번에는 기존 영상과 화면 자료만 다시 읽었다. 신규 라이브 조작은 없으며 기존 CRUD 확신도와 G08 상태를 승격하지 않았다.
 
@@ -3202,3 +3202,10 @@ R05 교차검토 자료는 작성 화면에서 가격 입력, 자동저장 안�
 | J08-21 | HIPHOPLE-T010, HIPHOPLE-T014 | followup_id=J08-21; category=REF07 인접 전이 점검; definition_ids=HIPHOPLE-T010, HIPHOPLE-T014; page_ids=HIPHOPLE-P05.2, HIPHOPLE-P05; packages=HIPHOPLE-G02; operation_id=HIPHOPLE-C; fragment=R04 L10 직접 쓰기 별도; interpretation=상위/하위 화면 문맥 또는 별도 분기; 실제 복귀/연속 미입증; route=C; next=같은 사례인지, 상하위 화면 문맥/별도 분기/누락 전이인지 기존 근거 대조. 실제 연속 경로 미입증이면 분리/공백 유지; 새 전이 추정 금지. | 같은 사례인지, 상하위 화면 문맥/별도 분기/누락 전이인지 기존 근거 대조. 실제 연속 경로 미입증이면 분리/공백 유지; 새 전이 추정 금지. |
 | J08-22 | HIPHOPLE-T009, HIPHOPLE-T013 | followup_id=J08-22; category=REF07 인접 전이 점검; definition_ids=HIPHOPLE-T009, HIPHOPLE-T013; page_ids=HIPHOPLE-P05; packages=HIPHOPLE-G03; operation_id=HIPHOPLE-C; fragment=L5AUTO 별도; interpretation=도착 미확인; route=C; next=같은 사례인지, 상하위 화면 문맥/별도 분기/누락 전이인지 기존 근거 대조. 실제 연속 경로 미입증이면 분리/공백 유지; 새 전이 추정 금지. | 같은 사례인지, 상하위 화면 문맥/별도 분기/누락 전이인지 기존 근거 대조. 실제 연속 경로 미입증이면 분리/공백 유지; 새 전이 추정 금지. |
 
+
+## 보완 요청 재검토
+
+| 기존 정의 | 교차 확인 결과 | 남은 검증 | 근거 |
+| --- | --- | --- | --- |
+| HIPHOPLE-P05 · HIPHOPLE-C | R02와 R05는 [거래·장터 공지](https://hiphople.com/market/28806084)에서 2025-05-10 적용 2일 정정을 확인했다. 공개 [장터 목록](https://hiphople.com/market)에도 고정 공지 제목이 표시된다. 상세 하단 영상에는 3일 문구가 남아 있다. 별도 [가입 안내](https://hiphople.com/join)에는 가입 신청일로부터 6일째 로그인·글쓰기가 가능하다고 표시된다. | 공지 기준은 2일로 기록한다. 날짜 경계·유사 글 판단·서버 차단 및 계정별 자격 해제는 미확인. R04 기존 회원 등록 사례로 신규 회원 자격을 검증할 수 없다. | [R02 LE-P02](../../../../../artifacts/planning/lesson-registration-20261126/R02/hiphople-user-confirmation.json) · [R05 LE04/LE07](../../../../../artifacts/planning/lesson-registration-20261126/R05/hiphople-db-research.json) · [상세 화면](../SOURCE_INDEX.md#source-ref-0b57ead611fc) |
+| HIPHOPLE-P05-F03 · HIPHOPLE-P05.1 · HIPHOPLE-P10 | R04 조회 응답 보고는 파일별·합계 한도와 허용 확장자 관련 필드를 구분한다. 화면의 복구 확인, 자동저장 표시, 수동 저장과 불러오기는 각각 별도 단계다. 작성 글 캡처에서 제목 검색 선택, 검색어, 검색 버튼, 1/3쪽이 표시된다. | 업로드 경계·거부, 복구 전후 값 일치, 검색 결과·전체 페이지·동일 ID 조회는 미확인. 정적 폼의 `document_srl`로 수정 URL을 확정할 수 없다. | [R04 공개본 §4.7](../../../../R04/workspace/2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본_v0.6.md#L476-L492) · [R05 분할 영상 색인](../SOURCE_INDEX.md#source-ref-b29907e98743) · [R04 작성 글 화면](../../../../R04/workspace/screenshots/hiphople-mvp-20261210/10_restore_verified_own_docs.png) |

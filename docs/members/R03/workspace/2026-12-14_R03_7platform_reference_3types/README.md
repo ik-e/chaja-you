@@ -46,3 +46,5 @@
 - 원본 ZIP: `2026-12-14_REF-STEP08_R03_results (1).zip` (SHA-256 `953df18b9c308d79a4bf4a4eace80e20b080e0439e55c6d8d32a4b517912f002`). STEP08 플랫폼 JSON 원본을 재복제하지 않았다. 원본은 제공 ZIP에서 확인할 수 있다.
 
 [구조 검증 결과](VALIDATION.md) · [공통 출처 색인](SOURCE_INDEX.md)
+
+보완 요청 재검토 결과와 잔여 확인 범위는 [검증 기록](VALIDATION.md#보완-요청-재검토)과 각 플랫폼 근거 문서에 연결했다.
