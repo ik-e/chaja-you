@@ -4,10 +4,10 @@ from pathlib import Path
 from jsonschema import Draft202012Validator as V
 here=Path(__file__).resolve().parent
 parent=here.parent
-rr=parent/"reference-v05-six-platform-review/v06.2-source-recheck"
+rr=parent/"reference-v05-six-platform-review/v06.3-condition-review"
 load=lambda p:json.loads(p.read_text(encoding="utf-8"))
 lesson=load(parent/"lesson-content-v09/json-values.schema.json")
-ref=load(rr/"reference.v06.2.schema.json")
+ref=load(rr/"reference.v06.3.schema.json")
 integrated=load(here/"json-values.schema.json")
 rules=load(here/"conversion-rules.json")
 checks=[]

@@ -1,0 +1,249 @@
+[
+  {
+    "page_url": "https://kmong.com/",
+    "items": [
+      {
+        "locator": {
+          "fixed": "css=header a > img[alt=avatar]"
+        },
+        "actions": [
+          {
+            "type": "HOVER",
+            "changes": [
+              {
+                "target": {
+                  "locator": "css=a[href='/seller/dashboard']",
+                  "property": "visible"
+                },
+                "expected": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "css=a[href='/seller/dashboard']"
+        },
+        "actions": [
+          {
+            "type": "CLICK",
+            "requires": [
+              {
+                "target": {
+                  "locator": "css=a[href='/seller/dashboard']",
+                  "property": "visible"
+                },
+                "expected": true
+              }
+            ],
+            "to": "https://kmong.com/seller/dashboard"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "page_url": "https://kmong.com/seller/dashboard",
+    "items": [
+      {
+        "locator": {
+          "fixed": "css=a[href='/my_profile']"
+        }
+      }
+    ]
+  },
+  {
+    "page_url": "https://kmong.com/my_profile/seller/settings",
+    "items": []
+  },
+  {
+    "page_url": "https://kmong.com/my_profile",
+    "items": [
+      {
+        "locator": {
+          "fixed": "css=a[href='/my_profile/seller']"
+        }
+      }
+    ]
+  },
+  {
+    "page_url": "https://kmong.com/my_profile/seller/certifications",
+    "items": []
+  },
+  {
+    "page_url": "https://kmong.com/@{nickname}",
+    "items": []
+  },
+  {
+    "page_url": "https://kmong.com/my-gigs",
+    "items": [],
+    "access": [
+      "LOGIN",
+      "SELLER"
+    ]
+  },
+  {
+    "page_url": "https://kmong.com/my-gigs?statusType={filter}",
+    "items": []
+  },
+  {
+    "page_url": "https://kmong.com/my-gigs/new",
+    "items": [
+      {
+        "locator": {
+          "fixed": "placeholder=제목을 입력해 주세요"
+        },
+        "actions": [
+          {
+            "type": "INPUT",
+            "value_type": "string",
+            "constraints": [
+              {
+                "kind": "value_required",
+                "value": true
+              },
+              {
+                "kind": "string_length",
+                "value": {
+                  "min": 10,
+                  "max": 30
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "access": [
+      "LOGIN",
+      "SELLER"
+    ]
+  },
+  {
+    "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+    "items": [
+      {
+        "locator": {
+          "fixed": "css=#package-type-switch"
+        },
+        "actions": [
+          {
+            "type": "INPUT",
+            "value_type": "boolean",
+            "constraints": null,
+            "requires": [
+              {
+                "target": {
+                  "locator": "css=#package-type-switch",
+                  "property": "checked"
+                },
+                "expected": true
+              }
+            ],
+            "value": false
+          }
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "placeholder=키워드를 입력해 주세요"
+        },
+        "actions": [
+          {
+            "type": "INPUT",
+            "value_type": "string",
+            "constraints": [
+              {
+                "kind": "string_length",
+                "value": {
+                  "max": 20
+                }
+              },
+              {
+                "kind": "string_forbidden",
+                "value": {
+                  "match": "contains",
+                  "values": [
+                    "<",
+                    "`"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "PRESS",
+            "key": "Enter"
+          }
+        ]
+      },
+      {
+        "locator": {
+          "pattern": "css=[name=\"FAQ.valueData.faqs.{index}.answer\"]"
+        },
+        "actions": [
+          {
+            "type": "INPUT",
+            "value_type": "string",
+            "constraints": [
+              {
+                "kind": "value_required",
+                "value": true
+              },
+              {
+                "kind": "string_length",
+                "value": {
+                  "max": 255
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "locator": {
+          "pattern": "css=[name=\"CURRICULUM.valueData.curriculums.{index}.description\"]"
+        },
+        "actions": [
+          {
+            "type": "INPUT",
+            "value_type": "string",
+            "constraints": [
+              {
+                "kind": "string_length",
+                "value": {
+                  "min": 20,
+                  "max": 500
+                }
+              },
+              {
+                "kind": "string_forbidden",
+                "value": {
+                  "match": "contains",
+                  "values": [
+                    "<",
+                    "`"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "css=a[href='/']"
+        }
+      }
+    ],
+    "access": [
+      "LOGIN",
+      "SELLER"
+    ]
+  },
+  {
+    "page_url": "https://kmong.com/gig/{gigId}",
+    "items": []
+  }
+]
