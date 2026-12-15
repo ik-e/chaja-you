@@ -85,13 +85,13 @@ function model(){
  function assignMaterial(content,assignment,ctx){
    const a=assignment;if(!a||!a.fieldId||!a.role||!a.snapshot||a.snapshot!==ctx.snapshot||a.fieldId!==ctx.fieldId||a.role!==ctx.role||!Number.isSafeInteger(a.order)||a.order<0)return hold("ASSIGNMENT_SCOPE");
    if(!safeUrl(a.url)||!pointer(content,a.target).found||!content.material_links?.some(x=>x.url===a.url&&x.target===a.target))return hold("ASSIGNMENT_NOT_IN_SOURCE");
-   if(ctx.exactAssignmentConfirmed!==true)return hold("EXACT_ASSIGNMENT_UNCONFIRMED");
+   if(ctx.exactAssignmentConfirmed!==true||!ctx.confirmedAssignment||canonical(ctx.confirmedAssignment)!==canonical(a))return hold("EXACT_ASSIGNMENT_UNCONFIRMED");
    if(a.kind==="upload"){if(!safeUrl(a.url,true)||a.url.includes("#")||!ctx.ownedUrls?.includes(a.url)||ctx.storageIdentityVerified!==true||ctx.bytesVerified!==true||ctx.nonSecretStableUrlVerified!==true)return hold("OWNED_BYTES_UNVERIFIED");}
    else if(a.kind==="public_link"){if(ctx.publicLinkConfirmed!==true||ctx.nonSecretStableUrlVerified!==true)return hold("LINK_PUBLICATION_UNCONFIRMED");}
    else return hold("UNKNOWN_MATERIAL_KIND");
    return {candidate:copy(a),admission:"REVIEW_ONLY"};
  }
- function assignMaterials(content,assignments,contexts){if(assignments.length!==contexts.length)return hold("ASSIGNMENT_CONTEXT_COUNT");const keys=new Set();for(let i=0;i<assignments.length;i++){const a=assignments[i],k=canonical([a.fieldId,a.role,a.order]);if(keys.has(k))return hold("DUPLICATE_ROLE_ORDER");keys.add(k);const x=assignMaterial(content,a,contexts[i]);if(x.hold)return x;}return {candidates:copy(assignments),admission:"REVIEW_ONLY"};}
+ function assignMaterials(content,assignments,contexts){if(assignments.length!==contexts.length)return hold("ASSIGNMENT_CONTEXT_COUNT");const keys=new Set();for(let i=0;i<assignments.length;i++){const a=assignments[i],k=canonical([a.fieldId,a.order]);if(keys.has(k))return hold("DUPLICATE_ROLE_ORDER");keys.add(k);const x=assignMaterial(content,a,contexts[i]);if(x.hold)return x;}return {candidates:copy(assignments),admission:"REVIEW_ONLY"};}
  // Source fact scope check: retain original evidence on hold; do not average durations or drop independent offers.
  function representability({perClassMinutes,quotes,sameOfferProven,originalEvidence}={}){
    const holds=[];if(Array.isArray(perClassMinutes)&&(perClassMinutes.some(m=>!positive(m))||new Set(perClassMinutes).size>1))holds.push("VARIABLE_CLASS_DURATION");
@@ -99,7 +99,7 @@ function model(){
    return holds.length?{holds,originalEvidence:originalEvidence??null,admission:"NEEDS_SCOPE_DECISION_OR_EXPLICIT_INPUT"}:{admission:"REPRESENTABLE_CANDIDATE"};
  }
  function talingRequery(p,o){if(o?.state!=="TEMP"||o.mode!=="1:1")return hold("UNVERIFIED_TARGET_BRANCH");if(o.sameTarget!==true||o.saved!==true||o.requeried!==true)return hold("PERSISTENCE_UNCONFIRMED");if(!positive(p.class_count)||p.class_count!==o.curriculumCount||p.class_count!==o.displayCount)return hold("COUNT_RECONCILIATION");const h=price(p,"HOUR",{sameOffer:o.sameOffer===true}),total=price(p,"PACKAGE",{sameOffer:o.sameOffer===true});if(h.hold)return h;if(total.hold)return total;if(o.hourPrice!==h.value||o.minutes!==p.minutes_per_class||o.displayTotal!==total.value)return hold("REQUERY_VALUE_MISMATCH");return {hour:h.value,total:total.value,admission:"OBSERVED_UI_REVIEW_ONLY"};}
- function commonPrice(confirmed){if(!confirmed?.length||confirmed.some(x=>x?.confirmed!==true||x.sameOffer!==true||!x.price||!own(x.price,"tax_included")||!own(x.price,"charge_basis")))return null;const x=confirmed[0].price;if(confirmed.some(y=>y.price.class_count!==x.class_count||y.price.minutes_per_class!==x.minutes_per_class||y.price.tax_included!==x.tax_included||y.price.charge_basis!==x.charge_basis))return null;return confirmed.every(y=>price(y.price,x.amount_basis,{sameOffer:true}).value===x.amount)?copy(x):null;}
+ function commonPrice(confirmed){if(!confirmed?.length||confirmed.some(x=>x?.confirmed!==true||x.sameOffer!==true||!x.price||!own(x.price,"tax_included")||!own(x.price,"charge_basis")))return null;const x=confirmed[0].price;if(!nonnegative(x.amount)||!bases.includes(x.amount_basis)||price(x,x.amount_basis).hold)return null;if(confirmed.some(y=>y.price.class_count!==x.class_count||y.price.minutes_per_class!==x.minutes_per_class||y.price.tax_included!==x.tax_included||y.price.charge_basis!==x.charge_basis))return null;return confirmed.every(y=>price(y.price,x.amount_basis,{sameOffer:true}).value===x.amount)?copy(x):null;}
  return {semantic,price,priceText,curriculum,classReady,compose,facts,assignMaterial,assignMaterials,representability,talingRequery,commonPrice};
 }
 export const review = model();
