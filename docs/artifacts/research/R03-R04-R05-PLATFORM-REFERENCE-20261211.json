@@ -1190,6 +1190,54 @@
               "scope": "운영 중 기존 클래스에서 소개·회차/커리큘럼·가격 탭 및 운영 상태 안내 모달을 읽기 전용 확인. 개인 제목·ID·설명·가격은 공개 artifact에 기록하지 않음. 입력·저장·상태변경 없음."
             }
           ]
+        },
+        {
+          "screen": "클래스 관리 > 모든 클래스 > 운영 중지 상태 편집기 기본 정보",
+          "field": "심사 제출·삭제 제어",
+          "visible_input_type": "심사 제출 버튼 disabled; 클래스 삭제 제어가 해당 화면의 접근성 트리에서 관측되지 않음",
+          "rules_conditions_and_gaps": "중지 상태 편집기에서 심사 제출 버튼은 비활성. 검사한 기본 정보 화면에서는 클래스 삭제 버튼을 찾지 못함. 이는 해당 화면에서의 부재 관측이며 다른 서비스 경로에서 삭제가 불가능하다는 보장은 아님. 값을 변경하거나 제출하지 않았음.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 스튜디오 목록 및 중지 클래스 편집기",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=commonInfo",
+              "scope": "기존 운영 중지 상태 클래스의 기본 정보 및 소개 탭을 읽기 전용 조사. 클래스 제목·ID·소개 원문·개인 이력 내용은 공개 artifact에 저장하지 않음. 값 변경·저장·삭제 미실행."
+            }
+          ]
+        },
+        {
+          "screen": "운영 중지 클래스 > 클래스 소개 탭",
+          "field": "요약·유의사항·튜터 소개",
+          "visible_input_type": "클래스 요약 optional settable textarea; 기존 유의사항 disabled textarea; 튜터 소개 disabled textarea",
+          "rules_conditions_and_gaps": "요약 UI 카운터는 최대 200자로 표시. 화면 안내상 기존 유의사항은 수정 불가이며 2024-01-08부터 상세페이지 비노출, 공지사항 탭에서 작성하도록 안내. 튜터 소개도 수정 불가이며 프로필의 튜터 소개에서 작성하도록 안내. 실제 저장·DOM·API 검증은 미실행.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 스튜디오 목록 및 중지 클래스 편집기",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=commonInfo",
+              "scope": "기존 운영 중지 상태 클래스의 기본 정보 및 소개 탭을 읽기 전용 조사. 클래스 제목·ID·소개 원문·개인 이력 내용은 공개 artifact에 저장하지 않음. 값 변경·저장·삭제 미실행."
+            }
+          ]
+        },
+        {
+          "screen": "스튜디오 클래스 관리 목록",
+          "field": "계정에서 관측된 클래스 상태",
+          "visible_input_type": "운영 중인 클래스 표 + 모든 클래스 목록",
+          "rules_conditions_and_gaps": "직접 관측한 표에는 운영 중·운영 중지·임시 저장 상태가 있음. 심사 중·반려·승인 대기 상태는 목록에서 관측되지 않음. 계정 관측 한계이며 플랫폼 전체 상태 전이의 부재를 뜻하지 않음.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 스튜디오 목록 및 중지 클래스 편집기",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent",
+              "scope": "클래스 관리 목록에 표시된 상태 라벨만 확인. 개별 이름·ID 미기록."
+            }
+          ]
         }
       ],
       "transitions": [
@@ -1902,6 +1950,84 @@
               "path": null,
               "url": "https://studio.taling.me/talent/{talentId}?tab={tab}",
               "scope": "운영 중 기존 클래스에서 소개·회차/커리큘럼·가격 탭 및 운영 상태 안내 모달을 읽기 전용 확인. 개인 제목·ID·설명·가격은 공개 artifact에 기록하지 않음. 입력·저장·상태변경 없음."
+            }
+          ]
+        },
+        {
+          "id": "TL-LIVE-STOPPED-CLASS-REQUERY-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent",
+            "screen_state": "클래스 관리 목록의 모든 클래스 구역"
+          },
+          "purpose": "READ 중지 클래스 재조회 경로 확인",
+          "target": "계정 내 운영 중지 상태 클래스를 목록 라우트로부터 열람",
+          "conditions": [
+            "튜터 스튜디오 로그인",
+            "클래스 관리 목록에 해당 중지 클래스 노출"
+          ],
+          "action": "목록 행에 표시된 편집 링크 경로 /talent/{talentId}를 따라 기본 정보 탭 URL로 이동",
+          "target_identification": "동일 목록 행 링크의 talentId; 실제 ID·제목은 artifact에 기록하지 않음.",
+          "destination": "https://studio.taling.me/talent/{talentId}?tab=commonInfo",
+          "result": "운영 중지 상태 뱃지와 disabled 심사 제출 버튼이 보임. 기본 정보 화면에서 클래스 삭제 버튼은 관측되지 않음.",
+          "branches": [
+            {
+              "condition": "상태=운영 중지",
+              "result": "클래스 관리 > 모든 클래스 목록에서 행으로 확인 후 동일 talentId 편집 경로 재조회 가능."
+            }
+          ],
+          "verification": "클래스 목록의 실제 링크 패턴과 대상 편집기 상태 확인; 파일·필드 변경, 심사 제출, 삭제 없음.",
+          "evidence_ids": [
+            "TL-LIVE-STOPPED-CLASS-SCOPE-20261215"
+          ],
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 스튜디오 목록 및 중지 클래스 편집기",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=commonInfo",
+              "scope": "기존 운영 중지 상태 클래스의 기본 정보 및 소개 탭을 읽기 전용 조사. 클래스 제목·ID·소개 원문·개인 이력 내용은 공개 artifact에 저장하지 않음. 값 변경·저장·삭제 미실행."
+            }
+          ]
+        },
+        {
+          "id": "TL-LIVE-STOPPED-INTRO-FIELDS-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}?tab=commonInfo",
+            "screen_state": "운영 중지 클래스 기본 정보 편집기"
+          },
+          "purpose": "READ 상태별 소개 필드의 수정 제한 확인",
+          "target": "동일 talentId 클래스 소개·요약·유의사항·튜터 소개 필드",
+          "conditions": [
+            "클래스 상태=운영 중지",
+            "튜터 스튜디오 로그인"
+          ],
+          "action": "클래스 소개 탭 선택",
+          "target_identification": "같은 운영 중지 클래스의 talentId; 실제 값과 식별자 비기록.",
+          "destination": "동일 편집기 내부 클래스 소개 화면; 관측 스냅샷에서는 commonInfo query 유지",
+          "result": "요약 입력은 settable, 유의사항과 튜터 소개는 disabled. 제한 항목의 대체 작성 위치에 대한 화면 안내가 표시됨. 저장하지 않음.",
+          "branches": [
+            {
+              "condition": "클래스 요약",
+              "result": "입력 가능 UI이며 화면 카운터는 200자 한도 표시."
+            },
+            {
+              "condition": "기존 유의사항·튜터 소개",
+              "result": "비활성 UI와 별도 작성 경로 안내."
+            }
+          ],
+          "verification": "AX 접근성 트리에서 disabled/settable 상태 및 문자 카운터 확인; 입력·저장/API 요청 미실행.",
+          "evidence_ids": [
+            "TL-LIVE-STOPPED-CLASS-SCOPE-20261215"
+          ],
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 스튜디오 목록 및 중지 클래스 편집기",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=commonInfo",
+              "scope": "기존 운영 중지 상태 클래스의 기본 정보 및 소개 탭을 읽기 전용 조사. 클래스 제목·ID·소개 원문·개인 이력 내용은 공개 artifact에 저장하지 않음. 값 변경·저장·삭제 미실행."
             }
           ]
         }
