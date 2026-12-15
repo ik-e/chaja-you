@@ -1,0 +1,189 @@
+[
+  {
+    "page_url": "https://prompie.com/",
+    "items": []
+  },
+  {
+    "page_url": "https://prompie.com/partners/profile/me/",
+    "items": []
+  },
+  {
+    "page_url": "https://prompie.com/partners/profile/me/basic/",
+    "items": []
+  },
+  {
+    "page_url": "https://prompie.com/partners/profile/me/basic/title/",
+    "items": []
+  },
+  {
+    "page_url": "https://prompie.com/partners/profile/me/basic/name/",
+    "items": []
+  },
+  {
+    "page_url": "https://prompie.com/partners/profile/me/basic/address/",
+    "items": []
+  },
+  {
+    "page_url": "https://prompie.com/partners/profile/me/basic/price/",
+    "items": []
+  },
+  {
+    "page_url": "https://prompie.com/partners/profile/me/basic/age/",
+    "items": []
+  },
+  {
+    "page_url": "https://prompie.com/partners/profile/me/basic/picture/",
+    "items": []
+  },
+  {
+    "page_url": "https://prompie.com/partners/profile/me/location/",
+    "items": []
+  },
+  {
+    "page_url": "https://prompie.com/partners/profile/me/description/",
+    "items": [
+      {
+        "locator": {
+          "fixed": "css=#id_text"
+        },
+        "input": {
+          "type": "string",
+          "constraints": [
+            {
+              "kind": "length",
+              "value": {
+                "min": 50,
+                "max": 10000,
+                "basis": "characters"
+              },
+              "evidence": [
+                "PROMPIE-P13-F01"
+              ]
+            },
+            {
+              "kind": "required",
+              "value": true,
+              "evidence": [
+                "PROMPIE-P13-F01"
+              ]
+            }
+          ],
+          "lesson": {
+            "paths": [
+              "profile.description"
+            ]
+          }
+        },
+        "evidence": [
+          "PROMPIE-P13-F01"
+        ]
+      }
+    ]
+  },
+  {
+    "page_url": "https://prompie.com/partners/profile/me/career/",
+    "items": []
+  },
+  {
+    "page_url": "https://prompie.com/partners/profile/me/services/",
+    "items": [
+      {
+        "locator": {
+          "fixed": "css=#category_2"
+        },
+        "input": {
+          "type": null,
+          "constraints": null,
+          "lesson": {
+            "paths": [
+              "lesson.keywords[]",
+              "lesson.title",
+              "lesson.description"
+            ],
+            "transform": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인."
+          }
+        },
+        "evidence": [
+          "PROMPIE-P15-F01"
+        ],
+        "flow": {
+          "select": {
+            "outcomes": [
+              {
+                "checks": null,
+                "writes": null,
+                "evidence": [
+                  "PROMPIE-A026",
+                  "PROMPIE-T026"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "page_url": "https://prompie.com/partners/profile/me/service-intro/?service_code={service_code}",
+    "items": [
+      {
+        "locator": {
+          "fixed": "css=textarea[name=\"text\"]"
+        },
+        "input": {
+          "type": "string",
+          "constraints": [
+            {
+              "kind": "length",
+              "value": {
+                "min": 50,
+                "max": 10000,
+                "basis": "characters"
+              },
+              "evidence": [
+                "PROMPIE-P16-F01"
+              ]
+            }
+          ],
+          "lesson": {
+            "paths": [
+              "lesson.description",
+              "lesson.packages[].description",
+              "lesson.packages[].curriculum.items[]",
+              "lesson.packages[].curriculum.groups[]",
+              "lesson.packages[].curriculum",
+              "lesson.packages[].participants",
+              "lesson.packages[].schedule[]",
+              "lesson.packages[].pricing",
+              "lesson.packages[].preparations[]"
+            ],
+            "transform": "선택된 옵션·공통 원본을 의미 보존하여 서술/HTML로 구성. 별도 공개할 값만 포함, 생성 내용 사용자 확인."
+          }
+        },
+        "evidence": [
+          "PROMPIE-P16-F01"
+        ]
+      }
+    ]
+  },
+  {
+    "page_url": "https://prompie.com/partners/profile/me/lesson-price/",
+    "items": []
+  },
+  {
+    "page_url": "https://prompie.com/partners/profile/me/faq/",
+    "items": []
+  },
+  {
+    "page_url": "https://prompie.com/partners/profile/me/portfolio/",
+    "items": []
+  },
+  {
+    "page_url": "https://prompie.com/partners/profile/me/link-review/",
+    "items": []
+  },
+  {
+    "page_url": "https://prompie.com/partners/profile/detail/{id}/",
+    "items": []
+  }
+]

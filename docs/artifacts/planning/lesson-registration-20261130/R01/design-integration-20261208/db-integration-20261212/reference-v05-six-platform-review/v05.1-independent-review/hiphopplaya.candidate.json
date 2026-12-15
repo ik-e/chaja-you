@@ -1,0 +1,332 @@
+[
+  {
+    "page_url": "https://hiphopplaya.com/",
+    "items": []
+  },
+  {
+    "page_url": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise",
+    "items": []
+  },
+  {
+    "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+    "items": [
+      {
+        "locator": {
+          "fixed": "css=[name=\"ca_name\"]"
+        },
+        "input": {
+          "type": null,
+          "constraints": [
+            {
+              "kind": "choices",
+              "value": {
+                "values": [
+                  {
+                    "label": "음악홍보"
+                  },
+                  {
+                    "label": "구인"
+                  },
+                  {
+                    "label": "홍보"
+                  }
+                ],
+                "complete": true
+              },
+              "evidence": [
+                "HIPHOPPLAYA-P05-F01"
+              ]
+            },
+            {
+              "kind": "required",
+              "value": true,
+              "evidence": [
+                "HIPHOPPLAYA-P05-F01"
+              ]
+            }
+          ]
+        },
+        "evidence": [
+          "HIPHOPPLAYA-P05-F01"
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "css=[name=\"wr_subject\"]"
+        },
+        "input": {
+          "type": "string",
+          "constraints": [
+            {
+              "kind": "required",
+              "value": true,
+              "evidence": [
+                "HIPHOPPLAYA-P05-F02"
+              ]
+            }
+          ],
+          "lesson": {
+            "paths": [
+              "lesson.title"
+            ]
+          }
+        },
+        "evidence": [
+          "HIPHOPPLAYA-P05-F02"
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "css=[name=\"do_poll\"]"
+        },
+        "input": {
+          "type": "boolean",
+          "constraints": null
+        },
+        "evidence": [
+          "HIPHOPPLAYA-P05.1-F01"
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "css=[name=\"warning_checkbox\"]"
+        },
+        "input": {
+          "type": "boolean",
+          "constraints": null
+        },
+        "evidence": [
+          "HIPHOPPLAYA-P05.1-F02"
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "css=[name=\"series_open\"]"
+        },
+        "input": {
+          "type": "boolean",
+          "constraints": null
+        },
+        "evidence": [
+          "HIPHOPPLAYA-P05.1-F03"
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "css=[name=\"no_push\"]"
+        },
+        "input": {
+          "type": "boolean",
+          "constraints": null
+        },
+        "evidence": [
+          "HIPHOPPLAYA-P05.1-F04"
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "css=[name=\"member_only\"]"
+        },
+        "input": {
+          "type": "boolean",
+          "constraints": null
+        },
+        "evidence": [
+          "HIPHOPPLAYA-P05.1-F05"
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "css=[name=\"wr_8\"]"
+        },
+        "input": {
+          "type": null,
+          "constraints": [
+            {
+              "kind": "choices",
+              "value": {
+                "values": [
+                  {
+                    "label": "스포일러"
+                  },
+                  {
+                    "label": "혐오자료"
+                  },
+                  {
+                    "label": "후방 주의"
+                  }
+                ],
+                "complete": true
+              },
+              "evidence": [
+                "HIPHOPPLAYA-P05.1-F06"
+              ]
+            }
+          ]
+        },
+        "evidence": [
+          "HIPHOPPLAYA-P05.1-F06"
+        ],
+        "requires": [
+          {
+            "left": {
+              "ref": {
+                "locator": "css=[name=\"warning_checkbox\"]",
+                "property": "checked"
+              }
+            },
+            "op": "eq",
+            "right": {
+              "value": true
+            }
+          }
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "css=[name=\"wr_9\"]"
+        },
+        "input": {
+          "type": "string",
+          "constraints": null
+        },
+        "evidence": [
+          "HIPHOPPLAYA-P05.1-F07"
+        ],
+        "requires": [
+          {
+            "left": {
+              "ref": {
+                "locator": "css=[name=\"do_poll\"]",
+                "property": "checked"
+              }
+            },
+            "op": "eq",
+            "right": {
+              "value": true
+            }
+          }
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "css=[name=\"PollTime\"]"
+        },
+        "input": {
+          "type": "number",
+          "constraints": [
+            {
+              "kind": "range",
+              "value": {
+                "max": 30,
+                "unit": "days"
+              },
+              "evidence": [
+                "HIPHOPPLAYA-P05.1-F08"
+              ]
+            }
+          ]
+        },
+        "evidence": [
+          "HIPHOPPLAYA-P05.1-F08"
+        ],
+        "requires": [
+          {
+            "left": {
+              "ref": {
+                "locator": "css=[name=\"do_poll\"]",
+                "property": "checked"
+              }
+            },
+            "op": "eq",
+            "right": {
+              "value": true
+            }
+          }
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "css=[name=\"allowRePoll\"]"
+        },
+        "input": {
+          "type": "boolean",
+          "constraints": null
+        },
+        "evidence": [
+          "HIPHOPPLAYA-P05.1-F09"
+        ],
+        "requires": [
+          {
+            "left": {
+              "ref": {
+                "locator": "css=[name=\"do_poll\"]",
+                "property": "checked"
+              }
+            },
+            "op": "eq",
+            "right": {
+              "value": true
+            }
+          }
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "css=[name=\"multiPoll\"]"
+        },
+        "input": {
+          "type": "boolean",
+          "constraints": null
+        },
+        "evidence": [
+          "HIPHOPPLAYA-P05.1-F10"
+        ],
+        "requires": [
+          {
+            "left": {
+              "ref": {
+                "locator": "css=[name=\"do_poll\"]",
+                "property": "checked"
+              }
+            },
+            "op": "eq",
+            "right": {
+              "value": true
+            }
+          }
+        ]
+      },
+      {
+        "locator": {
+          "fixed": "css=[name=\"wr_trackback\"]"
+        },
+        "input": {
+          "type": "string",
+          "constraints": null
+        },
+        "evidence": [
+          "HIPHOPPLAYA-P05.1-F11"
+        ],
+        "requires": [
+          {
+            "left": {
+              "ref": {
+                "locator": "css=[name=\"series_open\"]",
+                "property": "checked"
+              }
+            },
+            "op": "eq",
+            "right": {
+              "value": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "page_url": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise&wr_id={id}",
+    "items": []
+  }
+]
