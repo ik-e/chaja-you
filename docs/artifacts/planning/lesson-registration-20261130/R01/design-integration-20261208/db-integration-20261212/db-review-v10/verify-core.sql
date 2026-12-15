@@ -60,7 +60,7 @@ SELECT pg_temp.verify('reference template and fragment valid',$q$UPDATE platform
 SELECT pg_temp.verify('duplicate page URL',$q$UPDATE platforms SET reference='[{"page_url":"https://example.invalid/{id}","items":[]},{"page_url":"https://example.invalid/{id}","items":[]}]' WHERE id=1$q$,'23514');
 SELECT pg_temp.verify('empty reference array',$q$UPDATE platforms SET reference='[]' WHERE id=1$q$,'23514');
 SELECT pg_temp.verify('items invalid type',$q$UPDATE platforms SET reference='[{"page_url":"https://example.invalid/","items":{}}]' WHERE id=1$q$,'23514');
-SELECT pg_temp.verify('platform ID immutable',$q$UPDATE platforms SET id=2 WHERE id=1$q$,'P0001');
+SELECT pg_temp.verify('platform ID immutable',$q$UPDATE platforms SET id=2 WHERE id=1$q$,'428C9');
 SELECT pg_temp.verify('logical lesson retire preserves content',$q$UPDATE lessons SET retired_at=clock_timestamp(),updated_at=clock_timestamp() WHERE id='00000000-0000-4000-8000-000000000001'$q$,NULL);
 SELECT pg_temp.truth('support false default',(SELECT NOT is_supported FROM platforms WHERE id=1));
 SELECT pg_temp.truth('retired contents retained',(SELECT latest IS NOT NULL AND applied IS NOT NULL FROM lessons WHERE id='00000000-0000-4000-8000-000000000001'));
