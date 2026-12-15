@@ -498,10 +498,10 @@
               "id": "TL-3-2",
               "platform": "탈잉",
               "file": "3-2_총_회차와_회차별_커리큘럼.mp4",
-              "duration_seconds": 25.0,
+              "duration_seconds": 25,
               "condition": "같은 오프라인 1:1 보컬 클래스의 임시저장 편집. 회차·커리큘럼 입력.",
               "address": "studio.taling.me/talent/{talentId}?tab=p2pCurriculum",
-              "address_seen_seconds": 4.0,
+              "address_seen_seconds": 4,
               "access": "팀 내부 공유본"
             },
             {
@@ -511,7 +511,7 @@
               "duration_seconds": 23.167979,
               "condition": "같은 초안에서 입력된 4회차 커리큘럼을 훑고 인원·수강료 탭으로 이동.",
               "address": "studio.taling.me/talent/{talentId}?tab=p2pPricing",
-              "address_seen_seconds": 13.0,
+              "address_seen_seconds": 13,
               "access": "팀 내부 공유본"
             }
           ],
@@ -768,6 +768,57 @@
               "url": "https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L269-L290"
             }
           ]
+        },
+        {
+          "screen": "일정·장소 · 시작일이 있는 일정 추가 (직접 관측)",
+          "field": "날짜, 회차별 시간, 장소 유형, 지역·세부 장소, 추가 정보",
+          "visible_input_type": "달력 날짜 선택·시간 드롭다운·비대면/오프라인 라디오·조건부 지역 드롭다운 2단계·텍스트 입력",
+          "rules_conditions_and_gaps": "기존 운영 클래스의 일정·장소 탭에서 날짜를 선택하면 URL은 편집 경로에 tab=p2pSchedule을 유지하고 같은 URL의 모달이 열린다. 모달은 클래스에 등록된 총 4회차 중 선택한 회차를 표시했다. 장소 유형은 필수이며 비대면/오프라인 분기를 제공한다. 오프라인 선택 시 장소 선택(필수) 지역 드롭다운과 세부 장소 드롭다운이 나타났다. 지역 선택지는 서울·경기·인천·부산·경상/대구/울산·대전/충청·강원·광주/전라/제주였고, 서울 선택 뒤 세부 지역 선택란이 추가로 보였다. 추가 정보 텍스트란은 필수 표시가 없었다. 시간은 선택란이 있었으나 필수 표시와 전체 범위는 미확인. 누락 입력 때 저장 버튼이 비활성인 화면 제약은 관측했으나 서버 검증은 미확인.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 접근성 화면",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=p2pSchedule",
+              "scope": "로그인된 튜터 계정의 기존 운영 클래스 편집 화면. 실제 talentId·클래스명·장소는 공개 기록에서 제외.",
+              "limitations": "화면 관측만 기록. 캡처·HTML 원본·네트워크 로그는 보존하지 않았고 저장 버튼을 실행하지 않아 서버 검증·저장 결과는 확인하지 않음."
+            }
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "id": "TL-LIVE-SCHEDULE-DATE-ADD-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}?tab=p2pSchedule",
+            "screen_state": "로그인된 튜터가 소유한 기존 운영 클래스의 일정·장소 탭"
+          },
+          "purpose": "일정 생성 (클래스 운영 정보)",
+          "target": "선택 날짜의 특정 회차 일정",
+          "conditions": [
+            "튜터 로그인",
+            "해당 talentId의 편집 권한",
+            "일정·장소 탭 진입"
+          ],
+          "action": "달력에서 날짜를 클릭한 뒤 회차별 시간, 장소 유형과 유형별 장소를 모달에서 입력",
+          "target_identification": "편집 URL의 talentId와 모달의 선택 날짜·회차",
+          "destination": "동일 URL의 시작일이 있는 일정 추가 모달; 경로 변화 없음",
+          "result": "선택한 날짜와 클래스 회차가 모달에 표시됨. 저장 전 취소하여 서버 변경 없음.",
+          "branches": [
+            {
+              "condition": "비대면",
+              "result": "장소 유형 선택 상태; 서버 저장·필수 추가정보 범위는 미확인."
+            },
+            {
+              "condition": "오프라인",
+              "result": "필수 지역 선택 후 지역별 필수 세부 장소 선택란 표시."
+            }
+          ],
+          "verification": "모달의 날짜·회차 표시, 필수 표기, 조건부 입력, 저장 버튼 활성 상태를 화면에서 확인. 저장·후속 재조회·API 응답은 미확인.",
+          "evidence_ids": [
+            "TL-LIVE-SCHEDULE-20261215"
+          ]
         }
       ]
     },
@@ -847,7 +898,7 @@
               "duration_seconds": 16.7,
               "condition": "기존 고수 계정. 서비스 추가 팝업이 이미 열려 있고 대표 보컬 레슨이 선택돼 있음.",
               "address": "soomgo.com/profile/services",
-              "address_seen_seconds": 6.0,
+              "address_seen_seconds": 6,
               "access": "팀 내부 공유본"
             }
           ],
