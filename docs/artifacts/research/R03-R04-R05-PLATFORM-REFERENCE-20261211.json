@@ -667,7 +667,7 @@
           "screen": "클래스 만들기",
           "field": "유형·클래스명",
           "visible_input_type": "단일 선택·한 줄 문자열",
-          "rules_conditions_and_gaps": "오프라인 등 4종 메뉴. 화면 10~30자, DOM maxlength=30. 취소 시 R04 목록 0건 유지.",
+          "rules_conditions_and_gaps": "오프라인 등 4종 메뉴. 화면 10~30자, DOM maxlength=30. 취소 시 R04 목록 0건 유지. 화면 안내는 10~30자 및 한글·영문·숫자·쉼표·마침표·대시·공백 허용. R04 DOM 캡처는 maxlength=30만 있고 minlength/required/pattern은 null. 빈 입력에서 생성 버튼은 화면상 회색으로 보였으나 DOM disabled=false. 화면 안내·DOM 속성·실제 서버 검증은 구분하며 최소길이 서버 검증은 미확인. DOM name=title가 API body 실제 필드명인지도 미확인(POST body 미보존).",
           "evidence": [
             {
               "source": "R04",
@@ -686,8 +686,26 @@
               "revision": "1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b",
               "path": "docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md",
               "url": "https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L159-L162"
+            },
+            {
+              "source": "R04 저장 DOM JSON",
+              "revision": "260272278f1e3d5f4c328527b693bb3c35fc2166",
+              "path": "docs/members/R04/workspace/observations/recheck-20261211/taling-create-p2p-modal.dom.json",
+              "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/observations/recheck-20261211/taling-create-p2p-modal.dom.json",
+              "support": "fragment URL, input name/type/placeholder/maxlength, missing minlength/required/pattern, button disabled flags"
             }
-          ]
+          ],
+          "dom_observation": {
+            "tag": "input",
+            "type": "text",
+            "name": "title",
+            "placeholder": "제목을 입력해주세요.",
+            "maxlength": 30,
+            "minlength": null,
+            "required": null,
+            "pattern": null,
+            "source": "R04 저장 DOM JSON"
+          }
         },
         {
           "screen": "기본 정보·소개",
@@ -1219,6 +1237,225 @@
           "verification": "모달의 텍스트·입력·버튼을 읽고 닫음. 상태 스위치·제출 미실행; 클래스 상태는 변경되지 않음.",
           "evidence_ids": [
             "TL-LIVE-STATUS-MODAL-20261215"
+          ]
+        },
+        {
+          "id": "TL-R04-CREATE-MODAL-OPEN",
+          "from": {
+            "url": "https://studio.taling.me/talent",
+            "screen_state": "로그인 튜터의 클래스 관리 목록"
+          },
+          "purpose": "CREATE 준비",
+          "target": "오프라인 클래스 생성 모달",
+          "conditions": [
+            "로그인 튜터 세션",
+            "R04 보고서상 프로필 사진·전화 인증·튜터 소개 선행조건 충족"
+          ],
+          "action": "클래스 만들기 메뉴에서 오프라인 유형 선택",
+          "target_identification": "운영 유형 p2p 및 모달 제목",
+          "destination": "동일한 목록 path의 fragment URL https://studio.taling.me/talent#create-talent-p2p",
+          "result": "클래스명 title 입력 모달 표시. 취소하면 새 클래스 생성 요청 없이 목록 유지.",
+          "branches": [
+            {
+              "condition": "취소 선택",
+              "result": "R04 재확인 시 목록 0건으로 클래스 생성 없음."
+            },
+            {
+              "condition": "생성 버튼 실행",
+              "result": "별도 생성 transition TL-R04-CREATE-TEMP-DRAFT-20261211 참조."
+            }
+          ],
+          "verification": "R04 DOM JSON과 보고서에서 fragment URL, 오프라인 유형, title 필드를 확인.",
+          "evidence_ids": [
+            "R04-OD-10b",
+            "R04-TL-CREATE-DOM"
+          ],
+          "evidence": [
+            {
+              "source": "R04 자체검증 보고서",
+              "revision": "260272278f1e3d5f4c328527b693bb3c35fc2166",
+              "path": "docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md",
+              "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md#L196-L220"
+            },
+            {
+              "source": "R04 저장 DOM JSON",
+              "revision": "260272278f1e3d5f4c328527b693bb3c35fc2166",
+              "path": "docs/members/R04/workspace/observations/recheck-20261211/taling-create-p2p-modal.dom.json",
+              "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/observations/recheck-20261211/taling-create-p2p-modal.dom.json"
+            }
+          ]
+        },
+        {
+          "id": "TL-R04-CREATE-TEMP-DRAFT-20261211",
+          "from": {
+            "url": "https://studio.taling.me/talent#create-talent-p2p",
+            "screen_state": "오프라인 클래스 생성 모달에서 title 입력"
+          },
+          "purpose": "CREATE",
+          "target": "신규 오프라인 클래스 초안",
+          "conditions": [
+            "튜터 로그인",
+            "R04 기록상 프로필 사진·전화 인증·튜터 소개 충족",
+            "화면 안내상 클래스명 10~30자"
+          ],
+          "action": "모달의 클래스 만들기 버튼 선택",
+          "target_identification": "POST 응답에서 서버가 발급한 talentId가 대상 키여야 하나 실제 ID/본문은 공개 근거에 없음",
+          "destination": "생성 완료 직후 화면 URL은 미기록. 보고서에 POST endpoint만 기록.",
+          "result": "POST /studio/talent 응답 201, 화면 상태는 임시 저장으로 보고됨.",
+          "branches": [
+            {
+              "condition": "POST 성공",
+              "result": "임시 저장 클래스 결과 보고; 심사 제출 버튼 비활성이라 다음 단계 미실행."
+            },
+            {
+              "condition": "생성 validation 실패",
+              "result": "서버 실패 응답·본문 미확인."
+            }
+          ],
+          "verification": "R04 보고서의 POST 201·임시 저장 관찰. 응답 talentId, request body, 새로고침 후 GET 대조는 미보존.",
+          "evidence_ids": [
+            "R04-OD-10b"
+          ],
+          "evidence": [
+            {
+              "source": "R04 자체검증 보고서",
+              "revision": "260272278f1e3d5f4c328527b693bb3c35fc2166",
+              "path": "docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md",
+              "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md#L196-L220"
+            }
+          ]
+        },
+        {
+          "id": "TL-R04-EDIT-SAVE-REQUERY-TEMP-20261211",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}",
+            "screen_state": "R04가 생성한 임시 저장 클래스 편집 화면"
+          },
+          "purpose": "UPDATE 및 후속 조회",
+          "target": "동일 임시 저장 클래스의 분류·클래스 대상",
+          "conditions": [
+            "튜터 로그인",
+            "R04 임시 저장 클래스 편집 권한",
+            "심사 전 임시 저장 상태"
+          ],
+          "action": "변경사항 저장 후 동일 대상으로 다시 열기",
+          "target_identification": "보고서는 같은 대상 순서를 기록하지만 실제 talentId와 요청 body는 공개 자료에 없음.",
+          "destination": "저장·재조회 뒤 화면 URL 세부값은 미보존; 재열기 화면에서 값 확인.",
+          "result": "PATCH …/common 200 및 PATCH /studio/talent/{id} 200. 다시 연 화면에서 분류·대상 값 일치가 보고됨.",
+          "branches": [
+            {
+              "condition": "저장 후 재열기",
+              "result": "분류·클래스 대상 UI 값 일치(임시저장 범위)."
+            },
+            {
+              "condition": "운영 중 클래스",
+              "result": "R04는 검증하지 않음; 운영 클래스 필드별 권한은 별도 직접 관찰 항목 참조."
+            }
+          ],
+          "verification": "재열기 화면의 저장값 비교를 R04 보고서가 확인. 실제 ID 기준 시스템 대조 및 PATCH body·GET 응답 본문은 미확인.",
+          "evidence_ids": [
+            "R04-OD-10b",
+            "R04-OD-10a-08"
+          ],
+          "evidence": [
+            {
+              "source": "R04 자체검증 보고서",
+              "revision": "260272278f1e3d5f4c328527b693bb3c35fc2166",
+              "path": "docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md",
+              "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md#L196-L220"
+            }
+          ]
+        },
+        {
+          "id": "TL-R04-DELETE-TEMP-REQUERY-20261211",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}",
+            "screen_state": "R04 임시 저장 클래스 편집 화면"
+          },
+          "purpose": "DELETE 및 후속 조회",
+          "target": "선택한 임시 저장 클래스",
+          "conditions": [
+            "튜터 로그인",
+            "대상 임시 저장 클래스 접근",
+            "삭제 확인 팝업의 비가역 안내 확인"
+          ],
+          "action": "클래스 삭제 선택 후 경고 팝업에서 '예, 삭제할게요' 선택",
+          "target_identification": "동일 시연 대상이 삭제 전후로 이어졌다고 보고됨; 실제 talentId는 공개 자료에 없음.",
+          "destination": "https://studio.taling.me/talent 목록",
+          "result": "DELETE 200, 화면 목록 0건. 다음 날 재조회도 0건.",
+          "branches": [
+            {
+              "condition": "삭제 전 취소",
+              "result": "취소 분기 서버 결과는 미보존."
+            },
+            {
+              "condition": "삭제 확정",
+              "result": "R04 임시저장 대상은 화면 목록에서 사라짐. 서버 보관 여부 미확인."
+            },
+            {
+              "condition": "운영 중 클래스 삭제",
+              "result": "조건 미확인; R04가 조사하지 않음."
+            }
+          ],
+          "verification": "R04 영상 01:05~01:28·OD-10a 09/10·OD-11의 목록 및 다음날 재조회. 실제 ID·백엔드 보관 검증 없음.",
+          "evidence_ids": [
+            "R04-OD-10a-09",
+            "R04-OD-10a-10",
+            "R04-OD-11"
+          ],
+          "evidence": [
+            {
+              "source": "R04 자체검증 보고서",
+              "revision": "260272278f1e3d5f4c328527b693bb3c35fc2166",
+              "path": "docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md",
+              "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md#L196-L220"
+            },
+            {
+              "source": "R04 영상",
+              "revision": "260272278f1e3d5f4c328527b693bb3c35fc2166",
+              "path": "docs/members/R04/workspace/recordings/2026-12-10_R04_탈잉_MVP5단계_실제진행_녹화_v0.1.mp4",
+              "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_탈잉_MVP5단계_실제진행_녹화_v0.1.mp4",
+              "support": "01:05~01:28 삭제 동작 구간"
+            }
+          ]
+        },
+        {
+          "id": "TL-R04-REVIEW-SUBMIT-BLOCKED-20261211",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}",
+            "screen_state": "R04가 생성한 임시 저장 클래스 편집 화면"
+          },
+          "purpose": "심사 제출 상태 확인",
+          "target": "동일 임시 저장 클래스",
+          "conditions": [
+            "튜터 로그인",
+            "심사 제출 버튼의 화면 상태 확인"
+          ],
+          "action": "버튼 상태만 확인; 비활성이라 제출 클릭하지 않음",
+          "target_identification": "임시저장 클래스의 실제 talentId는 공개 근거에 없음",
+          "destination": "같은 편집 화면에 머묾; 제출 결과 URL 없음",
+          "result": "심사 제출 버튼 비활성. 심사중·반려·승인 결과는 만들어지지 않아 미확인.",
+          "branches": [
+            {
+              "condition": "버튼 비활성",
+              "result": "실행 불가. 비활성 사유의 서버 검증/필수값별 원인은 미확인."
+            },
+            {
+              "condition": "실제 심사 제출",
+              "result": "이번 조사에서 실행하지 않았고 별도 영향 범위 협의 대상."
+            }
+          ],
+          "verification": "R04 보고서의 화면 관측. 제출 요청과 후속 상태 조회 없음.",
+          "evidence_ids": [
+            "R04-OD-10b"
+          ],
+          "evidence": [
+            {
+              "source": "R04 자체검증 보고서",
+              "revision": "260272278f1e3d5f4c328527b693bb3c35fc2166",
+              "path": "docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md",
+              "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md#L196-L220"
+            }
           ]
         }
       ],
