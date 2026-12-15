@@ -17,14 +17,20 @@
 
 | 요청 | 반영 위치 | 판정 |
 | --- | --- | --- |
-| 신규 커리큘럼 입력 폼(우선) — URL 전이와 전체 입력 형식 | [§8-1](#s81) · [§8-2](#s82) | 확인 |
-| 커리큘럼별 입력 형식·필수·범위·복합 제약 | [§8-1](#s81) · [§8-2](#s82) | 확인(DOM·정적 JS) / 미확인(서버) |
-| 프로필·제공 분야·커리큘럼·가격 행의 관계와 식별 | [§8-3](#s83) | 확인(속성) / 미확인(실제 키 값) |
-| 가격 행 추가·수정·삭제 조건, 행 수 제한, 중복 제한 | [§8-3](#s83) | 1~10행 확인 / 중복 미확인(X02) |
-| 기존 커리큘럼 수정·삭제 전이와 결과 확인 | [§8-3](#s83) · [§8-6](#s86) | 정적 분석 / 실행 X01·X04 |
-| 공개 카테고리 ↔ 등록 폼 선택값 일치 | [§8-4](#s84) | 확인 137/137 |
+| 신규 커리큘럼 입력 폼(우선) — URL 전이와 전체 입력 형식 | [8-1](#s81) · [8-2](#s82) | 확인 |
+| 커리큘럼별 입력 형식·필수·범위·복합 제약 | [8-1](#s81) · [8-2](#s82) | 확인(DOM·정적 JS) / 미확인(서버) |
+| 프로필·제공 분야·커리큘럼·가격 행의 관계와 식별 | [8-3](#s83) | 확인(속성) / 미확인(실제 키 값) |
+| 가격 행 추가·수정·삭제 조건, 행 수 제한, 중복 제한 | [8-3](#s83) | 1~10행 확인 / 중복 미확인(X02) |
+| 기존 커리큘럼 수정·삭제 전이와 결과 확인 | [8-3](#s83) · [8-6](#s86) | 정적 분석 / 실행 X01·X04 |
+| 공개 카테고리 ↔ 등록 폼 선택값 일치 | [8-4](#s84) | 확인 137/137 |
 
-판정 기준: **확인** · **보고** · **추정** · **미확인**(위 §8-6). 저장·삭제·제공 분야 변경은 하지 않았다.
+아직 모르는 것 전부: [8-8 미확인 전체 목록](#s88u).
+
+아직 모르는 것 전부: [8-8 미확인 전체 목록](#s88u).
+
+아직 모르는 것 전부: [8-8 미확인 전체 목록](#s88u).
+
+판정 기준: **확인** · **보고** · **추정** · **미확인**(위 8-6). 저장·삭제·제공 분야 변경은 하지 않았다.
 
 
 ## 0. 필수 등록 준비 (PROMPIE-READY-01)
@@ -48,94 +54,157 @@ flowchart TD
 
 ## 1. 전이도
 
-실선은 팀 자료에서 관측된 전이, 점선은 일부 확인 또는 미확인이다. 현재 탭에서 변하는 팝업·옵션은 정의표에도 있다.
+실선은 확인(live) 또는 팀 자료(team)로 관측된 전이, 점선은 일부 확인(partial) 또는 미확인(unknown)이다. 같은 URL에서 열리는 창·대화상자는 노드에 URL을 적지 않았다(2장 표의 URL 판정 참고).
 
-### 주요 읽기·입력 진입
+### 직접 확인한 전이 (live 14개)
 
 ~~~mermaid
 flowchart LR
   N1["PROMPIE-P04 전문가 프로필<br/>/partners/profile/me/"]
-  N2["PROMPIE-P13 전문가 소개<br/>/partners/profile/me/description/"]
+  N2["PROMPIE-P05 기본 정보<br/>/partners/profile/me/basic/"]
   N3["PROMPIE-P15 제공 레슨 분야<br/>/partners/profile/me/services/"]
   N4["PROMPIE-P15.1 하위 분야 체크 목록"]
-  N5["PROMPIE-P01 대표 홈<br/>/"]
-  N6["PROMPIE-P01.2 상단 전문가 메뉴"]
-  N7["PROMPIE-P12 위치 및 이동<br/>/partners/profile/me/location/"]
-  N8["PROMPIE-P05 기본 정보<br/>/partners/profile/me/basic/"]
-  N1 -->|"T014 S03 U/R"| N2
-  N1 -->|"T017 S05 C/R/D"| N3
-  N3 -->|"T018 S07 C/R"| N4
-  N5 -->|"T041 S01 공통"| N6
-  N6 -->|"T042 S02 공통"| N1
-  N7 -->|"T043 S04 공통"| N8
+  N5["PROMPIE-P16 레슨 소개<br/>/partners/profile/me/service-intro/?service_code={service_code}"]
+  N6["PROMPIE-P19 레슨 비용<br/>/partners/profile/me/lesson-price/"]
+  N7["PROMPIE-P19.4 레슨 비용 인라인 커리큘럼 폼"]
+  N8["PROMPIE-P01 대표 홈<br/>/"]
+  N9["PROMPIE-P01.2 상단 전문가 메뉴"]
+  N10["PROMPIE-P13 전문가 소개<br/>/partners/profile/me/description/"]
+  N11["PROMPIE-P12 위치 및 이동<br/>/partners/profile/me/location/"]
+  N12["PROMPIE-P18 신규 커리큘럼 등록(커리큘럼 등록하기)<br/>/partners/profile/me/service-intro/{service_code}/lesson/add/"]
+  N1 -->|"T005 R"| N2
+  N3 -->|"T018 C/R"| N4
+  N1 -->|"T020 R"| N5
+  N6 -->|"T024 C"| N7
+  N8 -->|"T041 공통"| N9
+  N9 -->|"T042 공통"| N1
+  N3 -->|"T044 C"| N3
+  N2 -->|"T046 R/U"| N10
+  N10 -->|"T047 R/U"| N11
+  N11 -->|"T048 R"| N3
+  N5 -->|"T101 C"| N12
+  N12 -->|"T102 C"| N12
+  N12 -->|"T104 C"| N12
+  N7 -->|"T107 C"| N6
 ~~~
 
-### 저장·제거 및 결과 재조회
+### 팀 자료·일부 확인·미확인 전이 (42개)
 
 ~~~mermaid
 flowchart LR
-  N1["PROMPIE-P02 로그인 화면 후보"]
-  N2["PROMPIE-P03 최초 전문가 준비 화면 후보<br/>/partners/register/%EB%A0%88%EC%8A%A8/"]
-  N3["PROMPIE-P15.1 하위 분야 체크 목록"]
-  N4["PROMPIE-P15 제공 레슨 분야<br/>/partners/profile/me/services/"]
-  N5["PROMPIE-P16 레슨 소개<br/>/partners/profile/me/service-intro/"]
-  N6["PROMPIE-P17 커리큘럼 수정"]
-  N7["PROMPIE-P18 신규 커리큘럼 화면 후보"]
-  N8["PROMPIE-P19 레슨 비용<br/>/partners/profile/me/lesson-price/"]
-  N9["PROMPIE-P19.1 시간별 가격 행"]
-  N10["PROMPIE-P19.2 저장 확인 안내 후보"]
-  N11["PROMPIE-P19.3 커리큘럼 삭제 확인 후보"]
-  N12["PROMPIE-P06 프로필 제목<br/>/partners/profile/me/basic/title/"]
-  N13["PROMPIE-P23 공개 프로필<br/>/partners/profile/detail/{id}/"]
-  N14["PROMPIE-P20 FAQ<br/>/partners/profile/me/faq/"]
-  N1 -.->|"T003 공통"| N2
-  N3 -.->|"T019 C/D"| N4
-  N5 -.->|"T021 U/R"| N6
-  N6 -.->|"T022 U"| N5
-  N7 -.->|"T025 C"| N8
-  N9 -->|"T028 U"| N10
-  N10 -.->|"T029 U/R"| N8
-  N8 -.->|"T030 D"| N11
-  N11 -.->|"T031 D/R"| N8
-  N12 -->|"T038 U/R"| N13
-  N10 -->|"T039 U/R"| N13
-  N14 -->|"T040 U/R"| N13
+  N1["PROMPIE-P01 대표 홈<br/>/"]
+  N2["PROMPIE-P02 로그인 화면 후보"]
+  N3["PROMPIE-P04 전문가 프로필<br/>/partners/profile/me/"]
+  N4["PROMPIE-P03 최초 전문가 준비 화면 후보<br/>/partners/register/%EB%A0%88%EC%8A%A8/"]
+  N5["PROMPIE-P05 기본 정보<br/>/partners/profile/me/basic/"]
+  N6["PROMPIE-P06 프로필 제목<br/>/partners/profile/me/basic/title/"]
+  N7["PROMPIE-P07 기본 정보 하위 폼 — 활동명<br/>/partners/profile/me/basic/name/"]
+  N8["PROMPIE-P08 기본 정보 하위 폼 — 주소<br/>/partners/profile/me/basic/address/"]
+  N9["PROMPIE-P09 기본 정보 하위 폼 — 가격 정보<br/>/partners/profile/me/basic/price/"]
+  N10["PROMPIE-P10 기본 정보 하위 폼 — 연령대<br/>/partners/profile/me/basic/age/"]
+  N11["PROMPIE-P11 기본 정보 하위 폼 — 사진<br/>/partners/profile/me/basic/picture/"]
+  N12["PROMPIE-P12 위치 및 이동<br/>/partners/profile/me/location/"]
+  N13["PROMPIE-P13 전문가 소개<br/>/partners/profile/me/description/"]
+  N14["PROMPIE-P14 이력<br/>/partners/profile/me/career/"]
+  N15["PROMPIE-P14.1 이력 추가·수정 양식"]
+  N16["PROMPIE-P15 제공 레슨 분야<br/>/partners/profile/me/services/"]
+  N17["PROMPIE-P15.1 하위 분야 체크 목록"]
+  N18["PROMPIE-P16 레슨 소개<br/>/partners/profile/me/service-intro/?service_code={service_code}"]
+  N19["PROMPIE-P17 커리큘럼 수정"]
+  N20["PROMPIE-P19 레슨 비용<br/>/partners/profile/me/lesson-price/"]
+  N21["PROMPIE-P19.4 레슨 비용 인라인 커리큘럼 폼"]
+  N22["PROMPIE-P19.1 시간별 가격 행"]
+  N23["PROMPIE-P19.2 저장 확인 안내"]
+  N24["PROMPIE-P19.3 커리큘럼 삭제 확인 후보"]
+  N25["PROMPIE-P20 FAQ<br/>/partners/profile/me/faq/"]
+  N26["PROMPIE-P21 포트폴리오<br/>/partners/profile/me/portfolio/"]
+  N27["PROMPIE-P22 링크 및 리뷰<br/>/partners/profile/me/link-review/"]
+  N28["PROMPIE-P23 공개 프로필<br/>/partners/profile/detail/{id}/"]
+  N29["PROMPIE-P01.1 사이드 메뉴"]
+  N30["PROMPIE-P18 신규 커리큘럼 등록(커리큘럼 등록하기)<br/>/partners/profile/me/service-intro/{service_code}/lesson/add/"]
+  N1 -.->|"T001 공통"| N2
+  N2 -.->|"T002 공통"| N3
+  N2 -.->|"T003 공통"| N4
+  N4 -.->|"T004 공통"| N3
+  N5 -->|"T006 U"| N6
+  N6 -->|"T007 U"| N5
+  N5 -.->|"T008 U"| N7
+  N5 -.->|"T009 U"| N8
+  N5 -.->|"T010 U"| N9
+  N5 -.->|"T011 U"| N10
+  N5 -.->|"T012 U"| N11
+  N3 -.->|"T013 U/R"| N12
+  N3 -->|"T014 U/R"| N13
+  N3 -->|"T015 U/R"| N14
+  N14 -.->|"T016 U"| N15
+  N3 -->|"T017 C/R/D"| N16
+  N17 -.->|"T019 C/D"| N16
+  N18 -.->|"T021 U/R"| N19
+  N19 -.->|"T022 U"| N18
+  N3 -->|"T023 R"| N20
+  N21 -.->|"T025 C"| N20
+  N20 -->|"T026 U"| N22
+  N22 -.->|"T027 C/D"| N22
+  N22 -->|"T028 U"| N23
+  N23 -.->|"T029 U/R"| N20
+  N20 -.->|"T030 D"| N24
+  N24 -.->|"T031 D/R"| N20
+  N3 -->|"T032 R"| N25
+  N25 -->|"T033 U"| N25
+  N25 -.->|"T034 D"| N25
+  N3 -->|"T035 R"| N26
+  N3 -->|"T036 R"| N27
+  N3 -->|"T037 R"| N28
+  N6 -->|"T038 U/R"| N28
+  N23 -->|"T039 U/R"| N28
+  N25 -->|"T040 U/R"| N28
+  N12 -->|"T043 공통"| N5
+  N29 -.->|"T045 R"| N3
+  N30 -.->|"T103 D"| N30
+  N30 -.->|"T105 C"| N18
+  N30 -.->|"T106 공통"| N18
+  N16 -.->|"T108 U"| N16
 ~~~
 
 ## 2. 페이지·하위 화면 및 전이 규칙
 
-| 페이지 ID | 화면 | 유형·상위 | 관측 URL | 관측 상태·접근 조건 | 판정 | 근거 | 남은 범위 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| PROMPIE-P01 | 대표 홈 | url | `https://prompie.com/` | https://prompie.com/ · 로그인된 기존 전문가 계정 | team | E001 · E002 · E003 · R01 · R3 · S01 | 비로그인 대표 홈에서 로그인으로 들어가는 정확한 경로와 복귀 · 팀 자료의 해당 영상은 기존 로그인 세션으로 시작했다. |
-| PROMPIE-P01.1 | 사이드 메뉴 | ui_state · PROMPIE-P01 | `https://prompie.com/` · 부모 URL | 홈의 사이드 메뉴 · 기존 전문가 로그인 | team | E004 · E005 · E006 · R01 · R3 | 계정 유형·인증에 따른 메뉴 숨김, 접근 거부와 복귀 · 기존 전문가의 메뉴만 시연했다. |
-| PROMPIE-P01.2 | 상단 전문가 메뉴 | ui_state · PROMPIE-P01 | `https://prompie.com/` · 부모 URL | 대표 홈 전문가 하위 메뉴 | team | R01 · R3 · S01 · S02 | 메뉴 열림 방식의 세부 이벤트와 계정별 노출 · 영상 전후 상태까지만 근거가 있다. |
-| PROMPIE-P02 | 로그인 화면 후보 | candidate | 미확인 | 로그인 화면 URL과 실제 입력 폼 미확인 | unknown | E007 · E006 · R01 · R3 | 로그인 URL·인증 단계·필수 입력·오류·복귀 경로 · R04와 R05 영상은 로그인된 계정에서 시작했다. 기존 로그인 방식 요약은 이 사례의 실제 전이 근거로 부족하다. |
-| PROMPIE-P03 | 최초 전문가 준비 화면 후보 | url | `https://prompie.com/partners/register/%EB%A0%88%EC%8A%A8/` | 최초 전문가 준비 URL·권한 조건 미확인 · 공개 시작 화면 주소 확인. 준비 완료·관리 진입은 미확인. | unknown | E008 · E009 · R01 · R3 · PREP | 신규 가입 입력, 승인·인증 단계, 준비 필수 항목, 완료 후 CRUD 접근 조건 · 팀 자료는 이미 관리 메뉴를 볼 수 있는 기존 전문가 계정 사례다. |
-| PROMPIE-P04 | 전문가 프로필 | url | `https://prompie.com/partners/profile/me/` | https://prompie.com/partners/profile/me/ · 기존 전문가 로그인 | team | E010 · E011 · E012 · E013 · E014 · E015 · E016 · R01 · R3 · S02 · S03 · S05 | 최초 생성·프로필 자체 삭제, 미준비 계정의 접근 조건, 관리 URL 응답 원문 전체 · 기존 계정의 화면·하위 GET 기록이며 최초·삭제 실행 자료가 없다. |
-| PROMPIE-P05 | 기본 정보 | url | `https://prompie.com/partners/profile/me/basic/` | https://prompie.com/partners/profile/me/basic/ · 기존 전문가 | team | E017 · E018 · E019 · E014 · R01 · R3 · S04 | 제목 외 항목별 편집 필드와 실제 저장, 입력 조건·오류 · R04 저장 시연은 제목만 수행했다. 항목별 경로 외 다섯 폼의 세부 원본은 확인되지 않았다. |
-| PROMPIE-P06 | 프로필 제목 | url | `https://prompie.com/partners/profile/me/basic/title/` | https://prompie.com/partners/profile/me/basic/title/ · 기본 정보의 제목 수정 | team | E020 · E021 · E019 · E022 · E003 · E023 · E016 · R01 · R3 | 공란·31자 이상·문자 정책의 서버 거부, 실패 응답, 다른 항목과의 동시 수정 · 30자 최대는 R04 화면 기록이다. 성공 사례는 정해진 입력과 동일값이며 경계나 실패 사례는 없다. |
-| PROMPIE-P07 | 기본 정보 하위 폼 — 활동명 | url | `https://prompie.com/partners/profile/me/basic/name/` | /partners/profile/me/basic/name/ · R01·R04 경로 보고 | partial | E024 · E021 · E014 · E009 · R01 · R3 | 활동명 길이·필수·허용 문자·중복 검사와 저장 결과 · 경로 목록과 기본 정보 화면만 확보됐다. |
-| PROMPIE-P08 | 기본 정보 하위 폼 — 주소 | url | `https://prompie.com/partners/profile/me/basic/address/` | /partners/profile/me/basic/address/ · R01·R04 경로 보고 | partial | E025 · E021 · E026 · E027 · E014 · E009 · R01 · R3 | 주소 검색·상세주소 필드·유효값 및 저장·공개 범위의 실제 반영 · 기존 주소 표시·안내와 별도 이동 화면만 관측했고 주소 수정 폼·저장은 확보되지 않았다. |
-| PROMPIE-P09 | 기본 정보 하위 폼 — 가격 정보 | url | `https://prompie.com/partners/profile/me/basic/price/` | /partners/profile/me/basic/price/ · R01·R04 경로 보고 | partial | E028 · E021 · E029 · E014 · E009 · R01 · R3 | 정확한 컨트롤·설정값·기본값·어떤 가격에 적용되는지·실제 저장 · 기본 정보 목록과 경로 보고만 있으며 독립 폼이나 공개 전후 대조 자료가 없다. |
-| PROMPIE-P10 | 기본 정보 하위 폼 — 연령대 | url | `https://prompie.com/partners/profile/me/basic/age/` | /partners/profile/me/basic/age/ · R01·R04 경로 보고 | partial | E030 · E021 · E029 · E014 · E009 · R01 · R3 | 공개 선택지·기본값·본인인증 선행 조건·저장·공개 반영 · 항목 표시와 경로 보고만 있고 독립 폼·변경 촬영은 없다. |
-| PROMPIE-P11 | 기본 정보 하위 폼 — 사진 | url | `https://prompie.com/partners/profile/me/basic/picture/` | /partners/profile/me/basic/picture/ · R01·R04 경로 보고 | partial | E031 · E021 · E029 · E014 · E009 · R01 · R3 | 파일 형식·용량·최소 해상도·자르기·교체·제거와 반영 · 독립 사진 폼이나 파일 첨부 전후 자료가 없다. |
-| PROMPIE-P12 | 위치 및 이동 | url | `https://prompie.com/partners/profile/me/location/` | https://prompie.com/partners/profile/me/location/ · 기존 전문가 | team | E032 · E033 · E027 · E034 · R01 · R3 · S04 | 공란·조합 제한, 출장 체크에 따른 거리 필드 표시·필수 여부, 변경 저장과 반영 · 영상과 DOM 기록은 기존 표시·선택지까지다. 조합 변경 및 저장 결과는 없다. |
-| PROMPIE-P13 | 전문가 소개 | url | `https://prompie.com/partners/profile/me/description/` | https://prompie.com/partners/profile/me/description/ · 프로필 공통 소개 | team | E035 · E036 · E027 · E014 · R01 · R3 · S03 | 50·10,000자 경계·공란의 서버 수락, 소개 수정 요청과 반영 · R05는 화면과 일부 DOM을 봤고 R04 재입력 대상에도 소개가 들어 있지 않다. |
-| PROMPIE-P14 | 이력 | url | `https://prompie.com/partners/profile/me/career/` | https://prompie.com/partners/profile/me/career/ · 기존 전문가 | team | E037 · E038 · E039 · E027 · E014 · R01 · R3 | 학력·교육 이수 상세 폼과 검증, 이력별 수 제한, 수정·삭제 경로와 반영 · 목록과 경력 추가 양식 자료만 있고 실제 저장·삭제가 없다. |
-| PROMPIE-P14.1 | 이력 추가·수정 양식 | ui_state · PROMPIE-P14 | `https://prompie.com/partners/profile/me/career/` · 부모 URL | PROMPIE-P14 하위 양식 · 별도 URL 미확인 | partial | E040 · E041 · E027 · E042 · R01 · R3 | 종료일 없음 선택 시 종료 연월 처리, 날짜 범위·순서·상세설명 한도 집행과 반영 · 화면의 필수 표시와 안내만 확인했고 조합 변경 및 저장은 기록되지 않았다. |
-| PROMPIE-P15 | 제공 레슨 분야 | url | `https://prompie.com/partners/profile/me/services/` | https://prompie.com/partners/profile/me/services/ · 보컬과 랩이 등록된 기존 전문가 | team | E043 · E013 · E044 · E045 · E027 · E046 · E042 · R01 · R3 · S05 · S06 · S07 | 신규 보컬 레슨 연결 저장·일반 분야 해제 저장, 실제 요청·상태·오류와 공개 반영 · R05 영상의 보컬·랩은 시작부터 등록돼 있었다. 통신 기록은 선택지 조회까지다. |
-| PROMPIE-P15.1 | 하위 분야 체크 목록 | ui_state · PROMPIE-P15 | `https://prompie.com/partners/profile/me/services/` · 부모 URL | PROMPIE-P15 음악을 선택한 상태 · 같은 화면의 하위 영역 | team | E047 · E044 · E048 · E027 · E046 · E049 · E042 · R01 · R3 · S07 | 다른 카테고리·전체 코드 목록, 최소·최대 선택 수, 중복 및 제거 저장의 제약 · 실제 분기 관측은 음악에 한정된다. 과거 1~9개 기록은 정적 관찰이며 현재 원문 및 제한 집행 자료가 없다. |
-| PROMPIE-P16 | 레슨 소개 | url_pattern | `https://prompie.com/partners/profile/me/service-intro/?service_code={code}` | https://prompie.com/partners/profile/me/service-intro/ · R04 분야별 ?service_code={code} 보고 | partial | E050 · E015 · E034 · E014 · E049 · R01 · R3 | 분야 전환 전후 전체 화면과 기존·빈 분야 차이, 소개 저장·커리큘럼 생성·삭제 반영 · 기존 프로필 자료 일부와 커리큘럼 읽기만 있고 분야별 소개 쓰기 원본은 없다. |
-| PROMPIE-P17 | 커리큘럼 수정 | candidate | 미확인 | R04 상대 경로 lesson/{id}/ · 전체 URL 미확인 · 기존 랩 레슨 | partial | E051 · E052 · E016 · E053 · E054 · R01 · R3 | 전체 URL·DOM, 17개 항목 보고와 명시된 입력 구조의 차이, 항목별 필수·반복 한도·저장·공개 반영 · R04 12/11 자료는 기존 랩 레슨을 읽은 기록이다. 단계 3쌍과 17칸은 보고서 값이며 저장은 실행하지 않았다. |
-| PROMPIE-P18 | 신규 커리큘럼 화면 후보 | candidate | 미확인 | PROMPIE-P19의 새 커리큘럼 추가 버튼 · 목적지 URL 미확인 | partial | E055 · E056 · E052 · E016 · R01 · R3 | 빈 폼 URL·선행 분야·기본값·필수 조건·첫 저장·새 식별 또는 목록 반영 · R04는 추가 버튼을 누르지 않았다. PROMPIE-P17은 기존 값이 있는 편집 캡처다. |
-| PROMPIE-P19 | 레슨 비용 | url | `https://prompie.com/partners/profile/me/lesson-price/` | https://prompie.com/partners/profile/me/lesson-price/ · R04 기존 랩 레슨 | team | E057 · E058 · E003 · E056 · E059 · E060 · E061 · E015 · R01 · R3 | 금액 서버 범위·숫자 형식, 가격 저장 정확한 요청·본문·상태, 참고 사항 저장, 행 추가·제거 · 기존 가격 행 한 개의 값만 바꿨다. 쓰기 동작은 보고와 화면으로 확인되나 통신 원문은 확보되지 않았다. |
-| PROMPIE-P19.1 | 시간별 가격 행 | ui_state · PROMPIE-P19 | `https://prompie.com/partners/profile/me/lesson-price/` · 부모 URL | PROMPIE-P19의 같은 커리큘럼 내 1회 시간·금액 행 | partial | E062 · E058 · E056 · E034 · E049 · R01 · R3 | 시간 중복·최소·최대 행 수, 마지막 행 삭제, ＋·− 적용과 저장 후 반영, 시간당 표시 계산·반올림 규칙 · 보고와 캡처의 기존 한 행 사례이며 추가·제거 및 실패 시연 자료가 없다. |
-| PROMPIE-P19.2 | 저장 확인 안내 후보 | result_state · PROMPIE-P19 | `https://prompie.com/partners/profile/me/lesson-price/` · 부모 URL | PROMPIE-P19 저장 직후 완료 팝업 · 같은 페이지 | team | E063 · E022 · E003 · E059 · E060 · R01 · R3 | 저장 오류·다른 안내·확인 닫기의 세부 동작, 저장 전 취소 분기 · 원본은 저장 뒤 완료 팝업의 확인 버튼을 보여준다. 취소 버튼이나 오류 사례는 없다. |
-| PROMPIE-P19.3 | 커리큘럼 삭제 확인 후보 | ui_state · PROMPIE-P19 | `https://prompie.com/partners/profile/me/lesson-price/` · 부모 URL | PROMPIE-P19의 커리큘럼 카드 삭제 버튼 · 확인창 URL 미확인 | partial | E064 · E058 · E056 · E049 · R01 · R3 | 확인·취소·삭제 동작, 삭제 범위, 의존 항목 영향 및 공개 재조회 · 팀은 삭제 버튼을 누르지 않았다. 가격 편집 캡처와 정적 보고에서만 단서가 있다. |
-| PROMPIE-P20 | FAQ | url | `https://prompie.com/partners/profile/me/faq/` | https://prompie.com/partners/profile/me/faq/ · 기존 전문가 | team | E065 · E023 · E016 · E066 · E067 · R01 · R3 | 다른 값 저장 결과, 길이 경계·빈값·다른 문항 규칙, 답변 삭제의 요청·결과 · R04 12/11 한 건 같은 값 저장 사례다. 삭제는 선택하지 않았다. |
-| PROMPIE-P21 | 포트폴리오 | url | `https://prompie.com/partners/profile/me/portfolio/` | https://prompie.com/partners/profile/me/portfolio/ · 기존 전문가 | partial | E068 · E069 · E015 · E014 · R01 · R3 | 전체 필드·링크 허용 주소·첨부 규격·추가/편집/삭제·저장 · R05는 페이지 GET, R04는 구역별 항목 요약만 제공한다. |
-| PROMPIE-P22 | 링크 및 리뷰 | url | `https://prompie.com/partners/profile/me/link-review/` | https://prompie.com/partners/profile/me/link-review/ · 기존 전문가 | partial | E070 · E015 · E014 · R01 · R3 | 전체 URL 입력·필수·허용 형식, 리뷰 요청 조건·응답·편집·삭제 결과 · 탭 조회와 화면 구성을 기록했지만 개별 폼과 쓰기 결과는 없다. |
-| PROMPIE-P23 | 공개 프로필 | url_pattern | `https://prompie.com/partners/profile/detail/{id}/` | https://prompie.com/partners/profile/detail/{id}/ · R04 기존 전문가가 내 프로필 보기로 확인 | team | E071 · E003 · E016 · E060 · E061 · E067 · R01 · R3 | 로그아웃·제3자·검색 결과의 접근과 노출, 새 분야·커리큘럼·가격 행의 공개 반영 · 공개 화면은 기존 로그인 세션에서 확인했다. 신규 생성과 비로그인 독립 조회가 없다. |
+URL 판정: **확인(직접 이동)** 이번에 그 URL로 직접 이동 · **확인(같은 URL 창·대화상자)** 부모 URL 그대로 창만 열림을 직접 봄 · **보고(…)** 팀 자료에 기록, 이번에 다시 열지 않음 · **추정(…)** 정적 스크립트 근거 · **미확인(미방문)** 아직 가 보지 못함(이유 표기).
+
+| 페이지 ID | 화면 | 유형·상위 | URL | URL 판정 | 관측 상태·접근 조건 | 판정 | 근거 | 남은 범위 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P01 | 대표 홈 | url | `/` | 확인(직접 이동) | https://prompie.com/ · 로그인된 기존 전문가 계정 | team | E001 · E002 · E003 · R01 · R3 · S01 · [S08](R05-PROMPIE-CLICK-FLOW-20261214.md#s08) | 비로그인 대표 홈에서 로그인으로 들어가는 정확한 경로와 복귀 · 팀 자료의 해당 영상은 기존 로그인 세션으로 시작했다. |
+| PROMPIE-P01.1 | 사이드 메뉴 | ui_state · PROMPIE-P01 | `/` | 보고(같은 URL 창·대화상자) — 부모 화면과 같은 URL | 홈의 사이드 메뉴 · 기존 전문가 로그인 | team | E004 · E005 · E006 · R01 · R3 | 계정 유형·인증에 따른 메뉴 숨김, 접근 거부와 복귀 · 기존 전문가의 메뉴만 시연했다. |
+| PROMPIE-P01.2 | 상단 전문가 메뉴 | ui_state · PROMPIE-P01 | `/` | 확인(같은 URL 창·대화상자) — 부모 화면과 같은 URL | 대표 홈 전문가 하위 메뉴 | team | R01 · R3 · S01 · S02 · [S08](R05-PROMPIE-CLICK-FLOW-20261214.md#s08) · [S09](R05-PROMPIE-CLICK-FLOW-20261214.md#s09) | 메뉴 열림 방식의 세부 이벤트와 계정별 노출 · 영상 전후 상태까지만 근거가 있다. |
+| PROMPIE-P02 | 로그인 화면 후보 | candidate | 미확인 | 미확인(미방문) — 로그인 화면 미방문 — 처음부터 로그인된 상태로 작업 | 로그인 화면 미방문(로그인된 상태로만 작업) | unknown | E007 · E006 · R01 · R3 | 로그인 URL·인증 단계·필수 입력·오류·복귀 경로 · R04와 R05 영상은 로그인된 계정에서 시작했다. 기존 로그인 방식 요약은 이 사례의 실제 전이 근거로 부족하다. |
+| PROMPIE-P03 | 최초 전문가 준비 화면 후보 | url | `/partners/register/%EB%A0%88%EC%8A%A8/` | 보고(직접 이동) — URL은 팀 자료에서 확인. 신규 가입 조건·완료 후 진입은 미확인 | URL 확인(팀 자료) · 신규 가입 조건·완료 후 관리 진입은 미확인 | unknown | E008 · E009 · R01 · R3 · PREP | 신규 가입 입력, 승인·인증 단계, 준비 필수 항목, 완료 후 CRUD 접근 조건 · 팀 자료는 이미 관리 메뉴를 볼 수 있는 기존 전문가 계정 사례다. |
+| PROMPIE-P04 | 전문가 프로필 | url | `/partners/profile/me/` | 확인(직접 이동) | https://prompie.com/partners/profile/me/ · 기존 전문가 로그인 | team | E010 · E011 · E012 · E013 · E014 · E015 · E016 · R01 · R3 · S02 · S03 · S05 · [S09](R05-PROMPIE-CLICK-FLOW-20261214.md#s09) · [S10](R05-PROMPIE-CLICK-FLOW-20261214.md#s10) | 최초 생성·프로필 자체 삭제, 미준비 계정의 접근 조건, 관리 URL 응답 원문 전체 · 기존 계정의 화면·하위 GET 기록이며 최초·삭제 실행 자료가 없다. |
+| PROMPIE-P05 | 기본 정보 | url | `/partners/profile/me/basic/` | 확인(직접 이동) | https://prompie.com/partners/profile/me/basic/ · 기존 전문가 | team | E017 · E018 · E019 · E014 · R01 · R3 · S04 · [S10](R05-PROMPIE-CLICK-FLOW-20261214.md#s10) · [S11](R05-PROMPIE-CLICK-FLOW-20261214.md#s11) | 제목 외 항목별 편집 필드와 실제 저장, 입력 조건·오류 · R04 저장 시연은 제목만 수행했다. 항목별 경로 외 다섯 폼의 세부 원본은 확인되지 않았다. |
+| PROMPIE-P06 | 프로필 제목 | url | `/partners/profile/me/basic/title/` | 보고(직접 이동) | https://prompie.com/partners/profile/me/basic/title/ · 기본 정보의 제목 수정 | team | E020 · E021 · E019 · E022 · E003 · E023 · E016 · R01 · R3 | 공란·31자 이상·문자 정책의 서버 거부, 실패 응답, 다른 항목과의 동시 수정 · 30자 최대는 R04 화면 기록이다. 성공 사례는 정해진 입력과 동일값이며 경계나 실패 사례는 없다. |
+| PROMPIE-P07 | 기본 정보 하위 폼 — 활동명 | url | `/partners/profile/me/basic/name/` | 보고(직접 이동) | /partners/profile/me/basic/name/ · R01·R04 경로 보고 | partial | E024 · E021 · E014 · E009 · R01 · R3 | 활동명 길이·필수·허용 문자·중복 검사와 저장 결과 · 경로 목록과 기본 정보 화면만 확보됐다. |
+| PROMPIE-P08 | 기본 정보 하위 폼 — 주소 | url | `/partners/profile/me/basic/address/` | 보고(직접 이동) | /partners/profile/me/basic/address/ · R01·R04 경로 보고 | partial | E025 · E021 · E026 · E027 · E014 · E009 · R01 · R3 | 주소 검색·상세주소 필드·유효값 및 저장·공개 범위의 실제 반영 · 기존 주소 표시·안내와 별도 이동 화면만 관측했고 주소 수정 폼·저장은 확보되지 않았다. |
+| PROMPIE-P09 | 기본 정보 하위 폼 — 가격 정보 | url | `/partners/profile/me/basic/price/` | 보고(직접 이동) | /partners/profile/me/basic/price/ · R01·R04 경로 보고 | partial | E028 · E021 · E029 · E014 · E009 · R01 · R3 | 정확한 컨트롤·설정값·기본값·어떤 가격에 적용되는지·실제 저장 · 기본 정보 목록과 경로 보고만 있으며 독립 폼이나 공개 전후 대조 자료가 없다. |
+| PROMPIE-P10 | 기본 정보 하위 폼 — 연령대 | url | `/partners/profile/me/basic/age/` | 보고(직접 이동) | /partners/profile/me/basic/age/ · R01·R04 경로 보고 | partial | E030 · E021 · E029 · E014 · E009 · R01 · R3 | 공개 선택지·기본값·본인인증 선행 조건·저장·공개 반영 · 항목 표시와 경로 보고만 있고 독립 폼·변경 촬영은 없다. |
+| PROMPIE-P11 | 기본 정보 하위 폼 — 사진 | url | `/partners/profile/me/basic/picture/` | 보고(직접 이동) | /partners/profile/me/basic/picture/ · R01·R04 경로 보고 | partial | E031 · E021 · E029 · E014 · E009 · R01 · R3 | 파일 형식·용량·최소 해상도·자르기·교체·제거와 반영 · 독립 사진 폼이나 파일 첨부 전후 자료가 없다. |
+| PROMPIE-P12 | 위치 및 이동 | url | `/partners/profile/me/location/` | 확인(직접 이동) | https://prompie.com/partners/profile/me/location/ · 기존 전문가 | team | E032 · E033 · E027 · E034 · R01 · R3 · S04 · [S12](R05-PROMPIE-CLICK-FLOW-20261214.md#s12) · [S13](R05-PROMPIE-CLICK-FLOW-20261214.md#s13) | 공란·조합 제한, 출장 체크에 따른 거리 필드 표시·필수 여부, 변경 저장과 반영 · 영상과 DOM 기록은 기존 표시·선택지까지다. 조합 변경 및 저장 결과는 없다. |
+| PROMPIE-P13 | 전문가 소개 | url | `/partners/profile/me/description/` | 확인(직접 이동) | https://prompie.com/partners/profile/me/description/ · 프로필 공통 소개 | team | E035 · E036 · E027 · E014 · R01 · R3 · S03 · [S11](R05-PROMPIE-CLICK-FLOW-20261214.md#s11) · [S12](R05-PROMPIE-CLICK-FLOW-20261214.md#s12) | 50·10,000자 경계·공란의 서버 수락, 소개 수정 요청과 반영 · R05는 화면과 일부 DOM을 봤고 R04 재입력 대상에도 소개가 들어 있지 않다. |
+| PROMPIE-P14 | 이력 | url | `/partners/profile/me/career/` | 보고(직접 이동) | https://prompie.com/partners/profile/me/career/ · 기존 전문가 | team | E037 · E038 · E039 · E027 · E014 · R01 · R3 | 학력·교육 이수 상세 폼과 검증, 이력별 수 제한, 수정·삭제 경로와 반영 · 목록과 경력 추가 양식 자료만 있고 실제 저장·삭제가 없다. |
+| PROMPIE-P14.1 | 이력 추가·수정 양식 | ui_state · PROMPIE-P14 | `/partners/profile/me/career/` | 보고(같은 URL 양식) — 이력 화면 안에서 열리는 양식 | PROMPIE-P14 하위 양식(같은 URL) | partial | E040 · E041 · E027 · E042 · R01 · R3 | 종료일 없음 선택 시 종료 연월 처리, 날짜 범위·순서·상세설명 한도 집행과 반영 · 화면의 필수 표시와 안내만 확인했고 조합 변경 및 저장은 기록되지 않았다. |
+| PROMPIE-P15 | 제공 레슨 분야 | url · PROMPIE-P04 | `/partners/profile/me/services/` | 확인(직접 이동) | 로그인 + 전문가 | live | [L2-04](#s84) · [L2-05](#s85) | '현재 서비스' 칩(#보컬 레슨 ×, #랩 레슨 ×) + 카테고리 select + 서비스 선택 목록. 칩 ×/서비스 체크는 즉시 form submit(정적 분석) → 미클릭. |
+| PROMPIE-P15.1 | 하위 분야 체크 목록 | ui_state · PROMPIE-P15 | `/partners/profile/me/services/` | 보고(같은 URL 창·대화상자) — 부모 화면과 같은 URL | PROMPIE-P15 음악을 선택한 상태 · 같은 화면의 하위 영역 | team | E047 · E044 · E048 · E027 · E046 · E049 · E042 · R01 · R3 · S07 | 다른 카테고리·전체 코드 목록, 최소·최대 선택 수, 중복 및 제거 저장의 제약 · 실제 분기 관측은 음악에 한정된다. 과거 1~9개 기록은 정적 관찰이며 현재 원문 및 제한 집행 자료가 없다. |
+| PROMPIE-P16 | 레슨 소개 | url · PROMPIE-P04 | `/partners/profile/me/service-intro/?service_code={service_code}` | 확인(직접 이동) — {service_code}는 서비스·분류마다 바뀌는 값 | 로그인 + 전문가. 상단 탭 '레슨 소개' | live | [L2-01](#s81) | '서비스 선택' 목록(제공 서비스별), 선택 서비스의 소개 textarea 0/10000 + [저장하기], 하단 '{서비스} 커리큘럼 추가하기' 링크. |
+| PROMPIE-P17 | 커리큘럼 수정 | candidate | `/partners/profile/me/service-intro/{service_code}/lesson/{id}/` (추정) | 미확인(미방문) — 커리큘럼 수정 화면 미방문 — 현재 계정의 커리큘럼이 0개라 들어갈 대상이 없음(실행 확인 X01 이후) | R04 상대 경로 lesson/{id}/ · 현재 계정 커리큘럼 0개라 미방문 | partial | E051 · E052 · E016 · E053 · E054 · R01 · R3 | 전체 URL·DOM, 17개 항목 보고와 명시된 입력 구조의 차이, 항목별 필수·반복 한도·저장·공개 반영 · R04 12/11 자료는 기존 랩 레슨을 읽은 기록이다. 단계 3쌍과 17칸은 보고서 값이며 저장은 실행하지 않았다. |
+| PROMPIE-P18 | 신규 커리큘럼 등록(커리큘럼 등록하기) | url · PROMPIE-P16 | `/partners/profile/me/service-intro/{service_code}/lesson/add/` | 확인(직접 이동) — {service_code}는 서비스·분류마다 바뀌는 값 | P16에서 '{서비스} 커리큘럼 추가하기' 클릭(같은 탭) | live | [L2-01](#s81) · [L2-02](#s82) · [L2-IMG4](prompie-supplement-20261215/p2-04-lesson-add-form-top.jpg) · [L2-IMG5](prompie-supplement-20261215/p2-05-lesson-add-price-rows.jpg) | 화면 제목 '커리큘럼 등록하기'. 단일 form method=POST action=자기 URL(네이티브 제출, ajax 아님). 저장 미실행. |
+| PROMPIE-P19 | 레슨 비용 | url | `/partners/profile/me/lesson-price/` | 확인(직접 이동) | https://prompie.com/partners/profile/me/lesson-price/ · R04 기존 랩 레슨 | team | E003 · E015 · E056 · E057 · E058 · E059 · E060 · E061 · [L2-03](#s83) · [L2-IMG1](prompie-supplement-20261215/p2-01-lesson-price-add-btn.jpg) · R01 · R3 | 금액 서버 범위·숫자 형식, 가격 저장 정확한 요청·본문·상태, 참고 사항 저장, 행 추가·제거 · 기존 가격 행 한 개의 값만 바꿨다. 쓰기 동작은 보고와 화면으로 확인되나 통신 원문은 확보되지 않았다. |
+| PROMPIE-P19.1 | 시간별 가격 행 | ui_state · PROMPIE-P19 | `/partners/profile/me/lesson-price/` | 보고(같은 URL 창·대화상자) — 부모 화면과 같은 URL | PROMPIE-P19의 같은 커리큘럼 내 1회 시간·금액 행 | partial | E062 · E058 · E056 · E034 · E049 · R01 · R3 | 시간 중복·최소·최대 행 수, 마지막 행 삭제, ＋·− 적용과 저장 후 반영, 시간당 표시 계산·반올림 규칙 · 보고와 캡처의 기존 한 행 사례이며 추가·제거 및 실패 시연 자료가 없다. |
+| PROMPIE-P19.2 | 저장 확인 안내 | result_state · PROMPIE-P19 | `/partners/profile/me/lesson-price/` | 보고(같은 URL 대화상자) — 저장 완료 안내창(sweetalert2) | PROMPIE-P19 저장 직후 완료 팝업 · 같은 페이지 | team | E063 · E022 · E003 · E059 · E060 · R01 · R3 | 저장 오류·다른 안내·확인 닫기의 세부 동작, 저장 전 취소 분기 · 원본은 저장 뒤 완료 팝업의 확인 버튼을 보여준다. 취소 버튼이나 오류 사례는 없다. |
+| PROMPIE-P19.3 | 커리큘럼 삭제 확인 후보 | ui_state · PROMPIE-P19 | `/partners/profile/me/lesson-price/` | 추정(같은 URL 대화상자) — 삭제 버튼 → 확인창 "[…] 레슨을 삭제 하시겠습니까?" — 정적 JS 근거, 누르지 않음 | PROMPIE-P19 커리큘럼 삭제 버튼 → 같은 URL 확인창(정적 JS) | partial | E064 · E058 · E056 · E049 · R01 · R3 | 확인·취소·삭제 동작, 삭제 범위, 의존 항목 영향 및 공개 재조회 · 팀은 삭제 버튼을 누르지 않았다. 가격 편집 캡처와 정적 보고에서만 단서가 있다. |
+| PROMPIE-P20 | FAQ | url | `/partners/profile/me/faq/` | 보고(직접 이동) | https://prompie.com/partners/profile/me/faq/ · 기존 전문가 | team | E065 · E023 · E016 · E066 · E067 · R01 · R3 | 다른 값 저장 결과, 길이 경계·빈값·다른 문항 규칙, 답변 삭제의 요청·결과 · R04 12/11 한 건 같은 값 저장 사례다. 삭제는 선택하지 않았다. |
+| PROMPIE-P21 | 포트폴리오 | url | `/partners/profile/me/portfolio/` | 보고(직접 이동) | https://prompie.com/partners/profile/me/portfolio/ · 기존 전문가 | partial | E068 · E069 · E015 · E014 · R01 · R3 | 전체 필드·링크 허용 주소·첨부 규격·추가/편집/삭제·저장 · R05는 페이지 GET, R04는 구역별 항목 요약만 제공한다. |
+| PROMPIE-P22 | 링크 및 리뷰 | url | `/partners/profile/me/link-review/` | 보고(직접 이동) | https://prompie.com/partners/profile/me/link-review/ · 기존 전문가 | partial | E070 · E015 · E014 · R01 · R3 | 전체 URL 입력·필수·허용 형식, 리뷰 요청 조건·응답·편집·삭제 결과 · 탭 조회와 화면 구성을 기록했지만 개별 폼과 쓰기 결과는 없다. |
+| PROMPIE-P23 | 공개 프로필 | url_pattern | `/partners/profile/detail/{id}/` | 보고(직접 이동) — {id}는 개인 식별값이라 가림 | https://prompie.com/partners/profile/detail/{id}/ · R04 기존 전문가가 내 프로필 보기로 확인 | team | E071 · E003 · E016 · E060 · E061 · E067 · R01 · R3 | 로그아웃·제3자·검색 결과의 접근과 노출, 새 분야·커리큘럼·가격 행의 공개 반영 · 공개 화면은 기존 로그인 세션에서 확인했다. 신규 생성과 비로그인 독립 조회가 없다. |
+| PROMPIE-P19.4 | 레슨 비용 인라인 커리큘럼 폼 | same_url_ui_state · PROMPIE-P19 | `/partners/profile/me/lesson-price/` | 확인(같은 URL 창·대화상자) — 부모 화면과 같은 URL | P19 서비스 구역의 '새 커리큘럼 추가 ⊕'(a.curriculum-add) | live | [L2-03](#s83) · [L2-IMG2](prompie-supplement-20261215/p2-02-inline-curriculum-form.jpg) · [L2-IMG3](prompie-supplement-20261215/p2-03-inline-cancelled.jpg) | 커리큘럼 타이틀 + 1회당 수업시간(기본 60분) + 1회당 레슨비용 + 취소/저장. 저장 시 ajax POST /api/partners/profile/me/curriculums/(정적 분석). 취소로 닫힘 확인, 요청 없음. |
+
+URL 미확인(미방문) 2개: PROMPIE-P02 로그인 화면 후보, PROMPIE-P17 커리큘럼 수정. 나머지는 모두 URL이 확인 또는 보고됐다.
 
 ### 공통
 
@@ -148,18 +217,24 @@ flowchart LR
 | PROMPIE-T041 | PROMPIE-P01 → PROMPIE-P01.2 | 상단 전문가 메뉴의 계정·프로필 · https://prompie.com/ · 로그인된 기존 전문가 계정 | 전문가 메뉴 노출 · 상단 메뉴 버튼 / 전문가 | same_url_ui_state | 전문가 메뉴가 펼쳐지고 전문가 프로필 링크가 표시됐다. | live | S01 · R5 · [S08](R05-PROMPIE-CLICK-FLOW-20261214.md#s08) |
 | PROMPIE-T042 | PROMPIE-P01.2 → PROMPIE-P04 | 전문가 프로필의 계정·프로필 · 대표 홈 전문가 하위 메뉴 | 전문가 프로필 선택 · 메뉴 링크 / 전문가 프로필 | same_tab | 최종 주소는 /partners/profile/me/였다. 기본 정보·소개·위치 및 이동·제공 레슨 분야 링크가 표시됐다. | live | S02 · R5 · [S09](R05-PROMPIE-CLICK-FLOW-20261214.md#s09) |
 | PROMPIE-T043 | PROMPIE-P12 → PROMPIE-P05 | 기본 정보의 계정·프로필 · https://prompie.com/partners/profile/me/location/ · 기존 전문가 | 기본 정보 클릭 · 관리 탭 / 기본 정보 | same_tab | 기본 정보 항목별 수정 링크가 나타남 | team | S04 · R5 |
+| PROMPIE-T106 | PROMPIE-P18 → PROMPIE-P16 | — · 로그인된 기존 계정, 해당 화면 | 뒤로 · a / 뒤로 `상단 '< 뒤로'` | same_tab | 레슨 소개 | partial | [L2-01](#s81) |
 
 ### C
 
 | 전이 ID | 출발 → 도착 | 대상·조건 | 동작·요소 | 탭 | 결과 | 판정 | 근거 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | PROMPIE-T017 | PROMPIE-P04 → PROMPIE-P15 | 같은 전문가의 제공 분야 연결과 대상 분야 코드 · https://prompie.com/partners/profile/me/ · 기존 전문가 로그인 | 제공 레슨 분야와 기존 목록 표시 · 프로필 구역 버튼 / 제공 레슨 분야 수정 | same_tab | 현재 서비스와 카테고리 선택이 보이는 관리 화면 관측 | team | E010 · E043 · E013 · E044 · E045 · E027 · E046 · E042 · R5 · S05 |
-| PROMPIE-T018 | PROMPIE-P15 → PROMPIE-P15.1 | 같은 전문가의 제공 분야 연결과 대상 분야 코드 · https://prompie.com/partners/profile/me/services/ · 보컬과 랩이 등록된 기존 전문가 | 음악 선택 후 서버 하위 목록과 기존 체크 표시 · 선택 상자 항목 / 음악 | same_url_ui_state | 음악 하위 체크 목록 표시 관측, GET 200 | team | E043 · E047 · E044 · E048 · E027 · E046 · E049 · E042 · R5 · S07 |
-| PROMPIE-T019 | PROMPIE-P15.1 → PROMPIE-P15 | 같은 전문가의 제공 분야 연결과 대상 분야 코드 · PROMPIE-P15 음악을 선택한 상태 · 같은 화면의 하위 영역 · 동일 계정과 대상의 현재 상태를 대조 | 분야 선택·해제 저장 뒤 같은 목록 재조회 · unconfirmed / 분야 선택·해제 저장 뒤 같은 목록 재조회 | not_recorded | 미확인 | unknown | E047 · E043 · E013 · E044 · E045 · E027 · E046 · E042 · R5 |
-| PROMPIE-T024 | PROMPIE-P19 → PROMPIE-P18 | 커리큘럼과 해당 1회 시간·금액 행 · https://prompie.com/partners/profile/me/lesson-price/ · R04 기존 랩 레슨 | 새 커리큘럼 추가 클릭 및 빈 폼 진입 · unconfirmed / 새 커리큘럼 추가 클릭 및 빈 폼 진입 | not_recorded | 버튼 관측, 클릭 전이 미확인 | partial | E057 · E055 · E056 · E052 · E016 · R5 |
-| PROMPIE-T025 | PROMPIE-P18 → PROMPIE-P19 | 커리큘럼과 해당 1회 시간·금액 행 · PROMPIE-P19의 새 커리큘럼 추가 버튼 · 목적지 URL 미확인 · 동일 계정과 대상의 현재 상태를 대조 | 신규 커리큘럼 저장 후 목록에 표시 · unconfirmed / 신규 커리큘럼 저장 후 목록에 표시 | not_recorded | 미확인 | unknown | E055 · E057 · E058 · E003 · E056 · E059 · E060 · E061 · E015 · R5 |
-| PROMPIE-T027 | PROMPIE-P19.1 → PROMPIE-P19.1 | 커리큘럼과 해당 1회 시간·금액 행 · PROMPIE-P19의 같은 커리큘럼 내 1회 시간·금액 행 | ＋ 또는 −로 시간별 가격 행 추가·제거 · unconfirmed / ＋ 또는 −로 시간별 가격 행 추가·제거 | not_recorded | 버튼 관측, 실행·저장 미확인 | partial | E062 · E058 · E056 · E034 · E049 · R5 |
+| PROMPIE-T018 | PROMPIE-P15 → PROMPIE-P15.1 | 같은 전문가의 제공 분야 연결과 대상 분야 코드 · https://prompie.com/partners/profile/me/services/ · 보컬과 랩이 등록된 기존 전문가 | 카테고리 select 변경 → GET /partners/service/레슨/{data-code}/ → 하위 목록 렌더 · select / 세부 서비스 선택 `select.service-select` | same_url_ui_state | 음악 하위 체크 목록 표시 관측, GET 200 | live | E043 · E047 · E044 · E048 · E027 · E046 · E049 · E042 · R5 · S07 |
+| PROMPIE-T019 | PROMPIE-P15.1 → PROMPIE-P15 | 같은 전문가의 제공 분야 연결과 대상 분야 코드 · PROMPIE-P15 음악을 선택한 상태 · 같은 화면의 하위 영역 · 동일 계정과 대상의 현재 상태를 대조 | 분야 선택·해제 저장 뒤 같은 목록 재조회 · checkbox / span / 하위 분야 체크 · 현재 서비스 칩 × `하위 목록 checkbox[data-code] / .current-service` | same_tab | 미확인 | unknown | E013 · E027 · E042 · E043 · E044 · E045 · E046 · E047 · [L2-05](#s85) · R5 |
+| PROMPIE-T024 | PROMPIE-P19 → PROMPIE-P19.4 | 커리큘럼과 해당 1회 시간·금액 행 · https://prompie.com/partners/profile/me/lesson-price/ · R04 기존 랩 레슨 | 서비스 구역의 '새 커리큘럼 추가 ⊕' 클릭 → 같은 화면에 인라인 폼 · a / ⊕ (새 커리큘럼 추가) `a.curriculum-add (서비스 구역 순서 = 보컬, 랩)` | same_url_ui_state | 버튼 관측, 클릭 전이 미확인 | live | E016 · E052 · E055 · E056 · E057 · [L2-03](#s83) · [L2-IMG2](prompie-supplement-20261215/p2-02-inline-curriculum-form.jpg) · R5 |
+| PROMPIE-T025 | PROMPIE-P19.4 → PROMPIE-P19 | 커리큘럼과 해당 1회 시간·금액 행 · PROMPIE-P19.4 인라인 커리큘럼 폼(같은 URL) · 동일 계정과 대상의 현재 상태를 대조 | 인라인 폼 저장 → ajax POST /api/partners/profile/me/curriculums/ → 목록 표시(예상) · a / 저장 `.curriculum-submit` | same_url_ui_state | 미확인 | unknown | E055 · E057 · E058 · E003 · E056 · E059 · E060 · E061 · E015 · R5 |
+| PROMPIE-T027 | PROMPIE-P19.1 → PROMPIE-P19.1 | 커리큘럼과 해당 1회 시간·금액 행 · PROMPIE-P19의 같은 커리큘럼 내 1회 시간·금액 행 | ＋ 또는 −로 시간별 가격 행 추가·제거 · a / ＋ / − `.price-add / .price-delete` | same_url_ui_state | 버튼 관측, 실행·저장 미확인 | partial | E062 · E058 · E056 · E034 · E049 · R5 |
 | PROMPIE-T044 | PROMPIE-P15 → PROMPIE-P15 | 같은 전문가의 제공 분야 연결과 대상 분야 코드 · https://prompie.com/partners/profile/me/services/ · 보컬과 랩이 등록된 기존 전문가 | 카테고리 선택 목록 열기 · 콤보 상자 / 카테고리 선택 | same_url_ui_state | 외국어·스포츠·댄스·음악·예술·요리·실무교육·교과목의 상위 옵션 6개와 비활성 기본 문구인 세부 서비스 선택이 표시됐다. 값을 고르지 않고 Esc로 닫았다. | live | S06 · R5 · [S14](R05-PROMPIE-CLICK-FLOW-20261214.md#s14) |
+| PROMPIE-T101 | PROMPIE-P16 → PROMPIE-P18 | 선택 서비스 · 로그인된 기존 계정, 해당 화면 | '{서비스} 커리큘럼 추가하기' 클릭 · a / 보컬 레슨 커리큘럼 추가하기 `레슨 소개 하단 링크` | same_tab | URL …/service-intro/{service_code}/lesson/add/, 제목 '커리큘럼 등록하기' | live | [L2-01](#s81) · [L2-IMG4](prompie-supplement-20261215/p2-04-lesson-add-form-top.jpg) |
+| PROMPIE-T102 | PROMPIE-P18 → PROMPIE-P18 | 가격 행 · 로그인된 기존 계정, 해당 화면 | ＋ 클릭 · a / ＋ `a.add-price` | same_url_ui_state | 가격 행 1→2, − 버튼 표시 | live | [L2-01](#s81) · [L2-IMG5](prompie-supplement-20261215/p2-05-lesson-add-price-rows.jpg) · [L2-IMG6](prompie-supplement-20261215/p2-06-price-row-limit-alert.jpg) |
+| PROMPIE-T104 | PROMPIE-P18 → PROMPIE-P18 | 레슨 계획 단계 · 로그인된 기존 계정, 해당 화면 | ＋ 클릭 · a / ＋ `a.add-step` | same_url_ui_state | 단계 1→2 | live | [L2-01](#s81) |
+| PROMPIE-T105 | PROMPIE-P18 → PROMPIE-P16 | 신규 커리큘럼 · 로그인된 기존 계정, 해당 화면 | 저장하기 · button / 저장하기 `#save-lesson → form POST(같은 URL)` | same_tab | 레슨 소개 목록에 새 커리큘럼(예상) | unknown | [L2-02](#s82) |
+| PROMPIE-T107 | PROMPIE-P19.4 → PROMPIE-P19 | 인라인 폼 · 로그인된 기존 계정, 해당 화면 | 취소 · a / 취소 `.curriculum-cancel` | same_url_ui_state | 폼 닫힘, ⊕ 복귀 | live | [L2-03](#s83) · [L2-IMG3](prompie-supplement-20261215/p2-03-inline-cancelled.jpg) |
 
 ### R
 
@@ -170,20 +245,23 @@ flowchart LR
 | PROMPIE-T014 | PROMPIE-P04 → PROMPIE-P13 | 전문가 소개의 계정·프로필 · https://prompie.com/partners/profile/me/ · 기존 전문가 로그인 | 전문가 소개 편집 열기 · 관리 탭 / 소개 | same_tab | 소개 편집 영역과 저장하기 표시 관측, 저장 미확인 | team | E010 · E035 · E036 · E027 · E014 · R5 · S03 |
 | PROMPIE-T015 | PROMPIE-P04 → PROMPIE-P14 | 이력의 계정·프로필 · https://prompie.com/partners/profile/me/ · 기존 전문가 로그인 | 이력 관리 열기 · unconfirmed / 이력 관리 열기 | not_recorded | 관측 | team | E010 · E037 · E038 · E039 · E027 · E014 · R5 |
 | PROMPIE-T017 | PROMPIE-P04 → PROMPIE-P15 | 같은 전문가의 제공 분야 연결과 대상 분야 코드 · https://prompie.com/partners/profile/me/ · 기존 전문가 로그인 | 제공 레슨 분야와 기존 목록 표시 · 프로필 구역 버튼 / 제공 레슨 분야 수정 | same_tab | 현재 서비스와 카테고리 선택이 보이는 관리 화면 관측 | team | E010 · E043 · E013 · E044 · E045 · E027 · E046 · E042 · R5 · S05 |
-| PROMPIE-T018 | PROMPIE-P15 → PROMPIE-P15.1 | 같은 전문가의 제공 분야 연결과 대상 분야 코드 · https://prompie.com/partners/profile/me/services/ · 보컬과 랩이 등록된 기존 전문가 | 음악 선택 후 서버 하위 목록과 기존 체크 표시 · 선택 상자 항목 / 음악 | same_url_ui_state | 음악 하위 체크 목록 표시 관측, GET 200 | team | E043 · E047 · E044 · E048 · E027 · E046 · E049 · E042 · R5 · S07 |
-| PROMPIE-T020 | PROMPIE-P04 → PROMPIE-P16 | 레슨 소개의 계정·프로필 · https://prompie.com/partners/profile/me/ · 기존 전문가 로그인 | 레슨 소개 관리 열기 · unconfirmed / 레슨 소개 관리 열기 | not_recorded | HTML 조회 관측 | team | E010 · E050 · E015 · E034 · E014 · E049 · R5 |
-| PROMPIE-T021 | PROMPIE-P16 → PROMPIE-P17 | 커리큘럼과 해당 1회 시간·금액 행 · https://prompie.com/partners/profile/me/service-intro/ · R04 분야별 ?service_code={code} 보고 | 기등록 커리큘럼 수정 화면 열기 · unconfirmed / 기등록 커리큘럼 수정 화면 열기 | not_recorded | R04 편집 폼 보고 및 캡처 | partial | E050 · E051 · E052 · E016 · E053 · E054 · R5 |
+| PROMPIE-T018 | PROMPIE-P15 → PROMPIE-P15.1 | 같은 전문가의 제공 분야 연결과 대상 분야 코드 · https://prompie.com/partners/profile/me/services/ · 보컬과 랩이 등록된 기존 전문가 | 카테고리 select 변경 → GET /partners/service/레슨/{data-code}/ → 하위 목록 렌더 · select / 세부 서비스 선택 `select.service-select` | same_url_ui_state | 음악 하위 체크 목록 표시 관측, GET 200 | live | E043 · E047 · E044 · E048 · E027 · E046 · E049 · E042 · R5 · S07 |
+| PROMPIE-T020 | PROMPIE-P04 → PROMPIE-P16 | 레슨 소개의 계정·프로필 · https://prompie.com/partners/profile/me/ · 기존 전문가 로그인 | 레슨 소개 관리 열기 · a / 레슨 소개 `상단 프로필 탭 링크` | same_tab | HTML 조회 관측 | live | E010 · E050 · E015 · E034 · E014 · E049 · R5 |
+| PROMPIE-T021 | PROMPIE-P16 → PROMPIE-P17 | 커리큘럼과 해당 1회 시간·금액 행 · https://prompie.com/partners/profile/me/service-intro/ · R04 분야별 ?service_code={code} 보고 | 기등록 커리큘럼 수정 화면 열기 · a(추정) / 커리큘럼 카드/수정 | same_tab | R04 편집 폼 보고 및 캡처 | partial | E016 · E050 · E051 · E052 · E053 · E054 · [L2-02](#s82) · R5 |
 | PROMPIE-T023 | PROMPIE-P04 → PROMPIE-P19 | 커리큘럼과 해당 1회 시간·금액 행 · https://prompie.com/partners/profile/me/ · 기존 전문가 로그인 | 레슨 비용 목록 열기 · unconfirmed / 레슨 비용 목록 열기 | not_recorded | 관측 | team | E010 · E057 · E058 · E003 · E056 · E059 · E060 · E061 · E015 · R5 |
-| PROMPIE-T029 | PROMPIE-P19.2 → PROMPIE-P19 | 커리큘럼과 해당 1회 시간·금액 행 · PROMPIE-P19 저장 직후 완료 팝업 · 같은 페이지 · 동일 계정과 대상의 현재 상태를 대조 | 저장 안내와 같은 화면의 가격 값 대조 · unconfirmed / 저장 안내와 같은 화면의 가격 값 대조 | not_recorded | 관측, 확인 버튼 이후 세부 동작 미확인 | partial | E063 · E057 · E058 · E003 · E056 · E059 · E060 · E061 · E015 · R5 |
-| PROMPIE-T031 | PROMPIE-P19.3 → PROMPIE-P19 | 커리큘럼과 해당 1회 시간·금액 행 · PROMPIE-P19의 커리큘럼 카드 삭제 버튼 · 확인창 URL 미확인 · 동일 계정과 대상의 현재 상태를 대조 | 삭제 후 동일 대상의 부재 확인 · unconfirmed / 삭제 후 동일 대상의 부재 확인 | not_recorded | 미확인 | unknown | E064 · E057 · E058 · E003 · E056 · E059 · E060 · E061 · E015 · R5 |
+| PROMPIE-T029 | PROMPIE-P19.2 → PROMPIE-P19 | 커리큘럼과 해당 1회 시간·금액 행 · PROMPIE-P19 저장 직후 완료 팝업 · 같은 페이지 · 동일 계정과 대상의 현재 상태를 대조 | 저장 안내와 같은 화면의 가격 값 대조 · button / 확인 `sweetalert2 확인 버튼(.swal2-confirm)` | same_url_ui_state | 관측, 확인 버튼 이후 세부 동작 미확인 | partial | E003 · E015 · E056 · E057 · E058 · E059 · E060 · E061 · E063 · [L2-03](#s83) · R5 |
+| PROMPIE-T031 | PROMPIE-P19.3 → PROMPIE-P19 | 커리큘럼과 해당 1회 시간·금액 행 · PROMPIE-P19.3 같은 URL 확인창(정적 JS) · 동일 계정과 대상의 현재 상태를 대조 | 삭제 후 동일 대상의 부재 확인 · button / 확인 `sweetalert2 확인 → DELETE /api/partners/profile/me/lesson/` | same_url_ui_state | 미확인 | unknown | E003 · E015 · E056 · E057 · E058 · E059 · E060 · E061 · E064 · [L2-03](#s83) · R5 |
 | PROMPIE-T032 | PROMPIE-P04 → PROMPIE-P20 | FAQ의 계정·프로필 · https://prompie.com/partners/profile/me/ · 기존 전문가 로그인 | FAQ 관리 열기 · unconfirmed / FAQ 관리 열기 | not_recorded | 관측 | team | E010 · E065 · E023 · E016 · E066 · E067 · R5 |
 | PROMPIE-T035 | PROMPIE-P04 → PROMPIE-P21 | 포트폴리오의 계정·프로필 · https://prompie.com/partners/profile/me/ · 기존 전문가 로그인 | 포트폴리오 표시 열기 · unconfirmed / 포트폴리오 표시 열기 | not_recorded | 화면·HTML 조회 관측 | team | E010 · E068 · E069 · E015 · E014 · R5 |
 | PROMPIE-T036 | PROMPIE-P04 → PROMPIE-P22 | 링크 및 리뷰의 계정·프로필 · https://prompie.com/partners/profile/me/ · 기존 전문가 로그인 | 링크 및 리뷰 열기 · unconfirmed / 링크 및 리뷰 열기 | not_recorded | HTML 조회 관측 | team | E010 · E070 · E015 · E014 · R5 |
 | PROMPIE-T037 | PROMPIE-P04 → PROMPIE-P23 | 공개 프로필의 계정·프로필 · https://prompie.com/partners/profile/me/ · 기존 전문가 로그인 | 내 프로필 보기에서 공개 화면 확인 · unconfirmed / 내 프로필 보기에서 공개 화면 확인 | not_recorded | R04 로그인 세션 조회 확인 | team | E010 · E071 · E003 · E016 · E060 · E061 · E067 · R5 |
 | PROMPIE-T038 | PROMPIE-P06 → PROMPIE-P23 | 공개 프로필의 계정·프로필 · https://prompie.com/partners/profile/me/basic/title/ · 기본 정보의 제목 수정 · 동일 계정과 대상의 현재 상태를 대조 | 제목 저장 뒤 공개 화면에서 대조 · unconfirmed / 제목 저장 뒤 공개 화면에서 대조 | not_recorded | R04 변경·복구 확인 | team | E020 · E071 · E003 · E016 · E060 · E061 · E067 · R5 |
-| PROMPIE-T039 | PROMPIE-P19.2 → PROMPIE-P23 | 커리큘럼과 해당 1회 시간·금액 행 · PROMPIE-P19 저장 직후 완료 팝업 · 같은 페이지 · 동일 계정과 대상의 현재 상태를 대조 | 가격 저장 뒤 공개 수강료 대조 · unconfirmed / 가격 저장 뒤 공개 수강료 대조 | not_recorded | R04 변경·복구 확인 | team | E063 · E071 · E003 · E016 · E060 · E061 · E067 · R5 |
+| PROMPIE-T039 | PROMPIE-P19.2 → PROMPIE-P23 | 커리큘럼과 해당 1회 시간·금액 행 · PROMPIE-P19 저장 직후 완료 팝업 · 같은 페이지 · 동일 계정과 대상의 현재 상태를 대조 | 가격 저장 뒤 공개 수강료 대조 · a / 내 프로필 보기 `상단 탭 링크` | same_tab | R04 변경·복구 확인 | team | E003 · E016 · E060 · E061 · E063 · E067 · E071 · [L2-03](#s83) · R5 |
 | PROMPIE-T040 | PROMPIE-P20 → PROMPIE-P23 | 공개 프로필의 계정·프로필 · https://prompie.com/partners/profile/me/faq/ · 기존 전문가 · 동일 계정과 대상의 현재 상태를 대조 | FAQ 답변 저장 뒤 공개 화면 재조회 · unconfirmed / FAQ 답변 저장 뒤 공개 화면 재조회 | not_recorded | R04 같은 값 재저장 확인 | team | E065 · E071 · E003 · E016 · E060 · E061 · E067 · R5 |
 | PROMPIE-T045 | PROMPIE-P01.1 → PROMPIE-P04 | 전문가 프로필의 계정·프로필 · 홈의 사이드 메뉴 · 기존 전문가 로그인 | 사이드 메뉴의 내 프로필 수정 선택 · unconfirmed / 사이드 메뉴의 내 프로필 수정 선택 | not_recorded | 별도 R03/R04 계정 메뉴 진입 보고 | partial | R01 · R3 · R3E |
+| PROMPIE-T046 | PROMPIE-P05 → PROMPIE-P13 | 전문가 소개 · 로그인한 기존 전문가 계정 | 소개 클릭 · 관리 탭 링크 / 소개 | same_tab | 소개 관리 화면과 소개 제목이 표시됐다. | live | [S11](R05-PROMPIE-CLICK-FLOW-20261214.md#s11) |
+| PROMPIE-T047 | PROMPIE-P13 → PROMPIE-P12 | 위치 및 이동 · 로그인한 기존 전문가 계정 | 위치 및 이동 클릭 · 관리 탭 링크 / 위치 및 이동 | same_tab | 위치 및 이동 주소에 도착했고 제공 레슨 분야 링크가 표시됐다. | live | [S12](R05-PROMPIE-CLICK-FLOW-20261214.md#s12) |
+| PROMPIE-T048 | PROMPIE-P12 → PROMPIE-P15 | 제공 레슨 분야 · 로그인한 기존 전문가 계정 | 제공 레슨 분야 클릭 · 관리 탭 링크 / 제공 레슨 분야 | same_tab | 기존 보컬·랩, 카테고리 선택, 서비스 선택, 저장하기가 표시됐다. | live | [S13](R05-PROMPIE-CLICK-FLOW-20261214.md#s13) |
 
 ### U
 
@@ -200,34 +278,30 @@ flowchart LR
 | PROMPIE-T014 | PROMPIE-P04 → PROMPIE-P13 | 전문가 소개의 계정·프로필 · https://prompie.com/partners/profile/me/ · 기존 전문가 로그인 | 전문가 소개 편집 열기 · 관리 탭 / 소개 | same_tab | 소개 편집 영역과 저장하기 표시 관측, 저장 미확인 | team | E010 · E035 · E036 · E027 · E014 · R5 · S03 |
 | PROMPIE-T015 | PROMPIE-P04 → PROMPIE-P14 | 이력의 계정·프로필 · https://prompie.com/partners/profile/me/ · 기존 전문가 로그인 | 이력 관리 열기 · unconfirmed / 이력 관리 열기 | not_recorded | 관측 | team | E010 · E037 · E038 · E039 · E027 · E014 · R5 |
 | PROMPIE-T016 | PROMPIE-P14 → PROMPIE-P14.1 | 이력 추가·수정 양식의 계정·프로필 · https://prompie.com/partners/profile/me/career/ · 기존 전문가 | 경력 혹은 레슨지도 경험 추가 양식 열기 · unconfirmed / 경력 혹은 레슨지도 경험 추가 양식 열기 | not_recorded | 관측, 저장 미확인 | partial | E037 · E040 · E041 · E027 · E042 · R5 |
-| PROMPIE-T021 | PROMPIE-P16 → PROMPIE-P17 | 커리큘럼과 해당 1회 시간·금액 행 · https://prompie.com/partners/profile/me/service-intro/ · R04 분야별 ?service_code={code} 보고 | 기등록 커리큘럼 수정 화면 열기 · unconfirmed / 기등록 커리큘럼 수정 화면 열기 | not_recorded | R04 편집 폼 보고 및 캡처 | partial | E050 · E051 · E052 · E016 · E053 · E054 · R5 |
-| PROMPIE-T022 | PROMPIE-P17 → PROMPIE-P16 | 커리큘럼과 해당 1회 시간·금액 행 · R04 상대 경로 lesson/{id}/ · 전체 URL 미확인 · 기존 랩 레슨 · 동일 계정과 대상의 현재 상태를 대조 | 커리큘럼 저장하고 같은 분야를 재조회 · unconfirmed / 커리큘럼 저장하고 같은 분야를 재조회 | not_recorded | 미확인 | unknown | E051 · E050 · E015 · E034 · E014 · E049 · R5 |
-| PROMPIE-T026 | PROMPIE-P19 → PROMPIE-P19.1 | 커리큘럼과 해당 1회 시간·금액 행 · https://prompie.com/partners/profile/me/lesson-price/ · R04 기존 랩 레슨 | 기존 커리큘럼 비용 수정 → 시간·금액 편집 · unconfirmed / 기존 커리큘럼 비용 수정 → 시간·금액 편집 | not_recorded | R04 기존 가격 행 편집 확인 | team | E057 · E062 · E058 · E056 · E034 · E049 · R5 |
-| PROMPIE-T028 | PROMPIE-P19.1 → PROMPIE-P19.2 | 커리큘럼과 해당 1회 시간·금액 행 · PROMPIE-P19의 같은 커리큘럼 내 1회 시간·금액 행 · 동일 계정과 대상의 현재 상태를 대조 | 기존 가격 입력의 저장 버튼 선택 · unconfirmed / 기존 가격 입력의 저장 버튼 선택 | not_recorded | R04 목록 재표시와 완료 팝업 확인 | team | E062 · E063 · E022 · E003 · E059 · E060 · R5 |
-| PROMPIE-T029 | PROMPIE-P19.2 → PROMPIE-P19 | 커리큘럼과 해당 1회 시간·금액 행 · PROMPIE-P19 저장 직후 완료 팝업 · 같은 페이지 · 동일 계정과 대상의 현재 상태를 대조 | 저장 안내와 같은 화면의 가격 값 대조 · unconfirmed / 저장 안내와 같은 화면의 가격 값 대조 | not_recorded | 관측, 확인 버튼 이후 세부 동작 미확인 | partial | E063 · E057 · E058 · E003 · E056 · E059 · E060 · E061 · E015 · R5 |
+| PROMPIE-T021 | PROMPIE-P16 → PROMPIE-P17 | 커리큘럼과 해당 1회 시간·금액 행 · https://prompie.com/partners/profile/me/service-intro/ · R04 분야별 ?service_code={code} 보고 | 기등록 커리큘럼 수정 화면 열기 · a(추정) / 커리큘럼 카드/수정 | same_tab | R04 편집 폼 보고 및 캡처 | partial | E016 · E050 · E051 · E052 · E053 · E054 · [L2-02](#s82) · R5 |
+| PROMPIE-T022 | PROMPIE-P17 → PROMPIE-P16 | 커리큘럼과 해당 1회 시간·금액 행 · PROMPIE-P17 커리큘럼 수정(미방문) · 동일 계정과 대상의 현재 상태를 대조 | 커리큘럼 저장하고 같은 분야를 재조회 · button / 저장하기 `#save-lesson (P18과 같은 폼으로 추정)` | same_tab | 미확인 | unknown | E014 · E015 · E034 · E049 · E050 · E051 · [L2-02](#s82) · R5 |
+| PROMPIE-T026 | PROMPIE-P19 → PROMPIE-P19.1 | 커리큘럼과 해당 1회 시간·금액 행 · https://prompie.com/partners/profile/me/lesson-price/ · R04 기존 랩 레슨 | 기존 커리큘럼 비용 수정 → 시간·금액 편집 · a / 수정 `.price-modify` | same_url_ui_state | R04 기존 가격 행 편집 확인 | team | E034 · E049 · E056 · E057 · E058 · E062 · [L2-03](#s83) · R5 |
+| PROMPIE-T028 | PROMPIE-P19.1 → PROMPIE-P19.2 | 커리큘럼과 해당 1회 시간·금액 행 · PROMPIE-P19의 같은 커리큘럼 내 1회 시간·금액 행 · 동일 계정과 대상의 현재 상태를 대조 | 기존 가격 입력의 저장 버튼 선택 · a / 저장 `.price-submit` | same_url_ui_state | R04 목록 재표시와 완료 팝업 확인 | team | E062 · E063 · E022 · E003 · E059 · E060 · R5 |
+| PROMPIE-T029 | PROMPIE-P19.2 → PROMPIE-P19 | 커리큘럼과 해당 1회 시간·금액 행 · PROMPIE-P19 저장 직후 완료 팝업 · 같은 페이지 · 동일 계정과 대상의 현재 상태를 대조 | 저장 안내와 같은 화면의 가격 값 대조 · button / 확인 `sweetalert2 확인 버튼(.swal2-confirm)` | same_url_ui_state | 관측, 확인 버튼 이후 세부 동작 미확인 | partial | E003 · E015 · E056 · E057 · E058 · E059 · E060 · E061 · E063 · [L2-03](#s83) · R5 |
 | PROMPIE-T033 | PROMPIE-P20 → PROMPIE-P20 | FAQ의 계정·프로필 · https://prompie.com/partners/profile/me/faq/ · 기존 전문가 · 동일 계정과 대상의 현재 상태를 대조 | 기존 답변 한 건을 같은 값으로 문항별 저장 · unconfirmed / 기존 답변 한 건을 같은 값으로 문항별 저장 | not_recorded | R04 POST 200과 결과 확인 | team | E065 · E023 · E016 · E066 · E067 · R5 |
 | PROMPIE-T038 | PROMPIE-P06 → PROMPIE-P23 | 공개 프로필의 계정·프로필 · https://prompie.com/partners/profile/me/basic/title/ · 기본 정보의 제목 수정 · 동일 계정과 대상의 현재 상태를 대조 | 제목 저장 뒤 공개 화면에서 대조 · unconfirmed / 제목 저장 뒤 공개 화면에서 대조 | not_recorded | R04 변경·복구 확인 | team | E020 · E071 · E003 · E016 · E060 · E061 · E067 · R5 |
-| PROMPIE-T039 | PROMPIE-P19.2 → PROMPIE-P23 | 커리큘럼과 해당 1회 시간·금액 행 · PROMPIE-P19 저장 직후 완료 팝업 · 같은 페이지 · 동일 계정과 대상의 현재 상태를 대조 | 가격 저장 뒤 공개 수강료 대조 · unconfirmed / 가격 저장 뒤 공개 수강료 대조 | not_recorded | R04 변경·복구 확인 | team | E063 · E071 · E003 · E016 · E060 · E061 · E067 · R5 |
+| PROMPIE-T039 | PROMPIE-P19.2 → PROMPIE-P23 | 커리큘럼과 해당 1회 시간·금액 행 · PROMPIE-P19 저장 직후 완료 팝업 · 같은 페이지 · 동일 계정과 대상의 현재 상태를 대조 | 가격 저장 뒤 공개 수강료 대조 · a / 내 프로필 보기 `상단 탭 링크` | same_tab | R04 변경·복구 확인 | team | E003 · E016 · E060 · E061 · E063 · E067 · E071 · [L2-03](#s83) · R5 |
 | PROMPIE-T040 | PROMPIE-P20 → PROMPIE-P23 | 공개 프로필의 계정·프로필 · https://prompie.com/partners/profile/me/faq/ · 기존 전문가 · 동일 계정과 대상의 현재 상태를 대조 | FAQ 답변 저장 뒤 공개 화면 재조회 · unconfirmed / FAQ 답변 저장 뒤 공개 화면 재조회 | not_recorded | R04 같은 값 재저장 확인 | team | E065 · E071 · E003 · E016 · E060 · E061 · E067 · R5 |
+| PROMPIE-T046 | PROMPIE-P05 → PROMPIE-P13 | 전문가 소개 · 로그인한 기존 전문가 계정 | 소개 클릭 · 관리 탭 링크 / 소개 | same_tab | 소개 관리 화면과 소개 제목이 표시됐다. | live | [S11](R05-PROMPIE-CLICK-FLOW-20261214.md#s11) |
+| PROMPIE-T047 | PROMPIE-P13 → PROMPIE-P12 | 위치 및 이동 · 로그인한 기존 전문가 계정 | 위치 및 이동 클릭 · 관리 탭 링크 / 위치 및 이동 | same_tab | 위치 및 이동 주소에 도착했고 제공 레슨 분야 링크가 표시됐다. | live | [S12](R05-PROMPIE-CLICK-FLOW-20261214.md#s12) |
+| PROMPIE-T108 | PROMPIE-P15 → PROMPIE-P15 | 현재 서비스 · 로그인된 기존 계정, 해당 화면 | 칩 × 또는 하위 분야 체크 · span/checkbox / × / 서비스명 `.current-service / 하위 목록` | same_tab | 즉시 form submit 후 재로딩(정적 분석) | unknown | [L2-05](#s85) |
 
 ### D
 
 | 전이 ID | 출발 → 도착 | 대상·조건 | 동작·요소 | 탭 | 결과 | 판정 | 근거 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | PROMPIE-T017 | PROMPIE-P04 → PROMPIE-P15 | 같은 전문가의 제공 분야 연결과 대상 분야 코드 · https://prompie.com/partners/profile/me/ · 기존 전문가 로그인 | 제공 레슨 분야와 기존 목록 표시 · 프로필 구역 버튼 / 제공 레슨 분야 수정 | same_tab | 현재 서비스와 카테고리 선택이 보이는 관리 화면 관측 | team | E010 · E043 · E013 · E044 · E045 · E027 · E046 · E042 · R5 · S05 |
-| PROMPIE-T019 | PROMPIE-P15.1 → PROMPIE-P15 | 같은 전문가의 제공 분야 연결과 대상 분야 코드 · PROMPIE-P15 음악을 선택한 상태 · 같은 화면의 하위 영역 · 동일 계정과 대상의 현재 상태를 대조 | 분야 선택·해제 저장 뒤 같은 목록 재조회 · unconfirmed / 분야 선택·해제 저장 뒤 같은 목록 재조회 | not_recorded | 미확인 | unknown | E047 · E043 · E013 · E044 · E045 · E027 · E046 · E042 · R5 |
-| PROMPIE-T027 | PROMPIE-P19.1 → PROMPIE-P19.1 | 커리큘럼과 해당 1회 시간·금액 행 · PROMPIE-P19의 같은 커리큘럼 내 1회 시간·금액 행 | ＋ 또는 −로 시간별 가격 행 추가·제거 · unconfirmed / ＋ 또는 −로 시간별 가격 행 추가·제거 | not_recorded | 버튼 관측, 실행·저장 미확인 | partial | E062 · E058 · E056 · E034 · E049 · R5 |
-| PROMPIE-T030 | PROMPIE-P19 → PROMPIE-P19.3 | 커리큘럼과 해당 1회 시간·금액 행 · https://prompie.com/partners/profile/me/lesson-price/ · R04 기존 랩 레슨 · 동일 계정과 대상의 현재 상태를 대조 | 커리큘럼 카드 삭제 클릭 후 확인 · unconfirmed / 커리큘럼 카드 삭제 클릭 후 확인 | not_recorded | 버튼 관측, 확인창과 실행 미확인 | partial | E057 · E064 · E058 · E056 · E049 · R5 |
-| PROMPIE-T031 | PROMPIE-P19.3 → PROMPIE-P19 | 커리큘럼과 해당 1회 시간·금액 행 · PROMPIE-P19의 커리큘럼 카드 삭제 버튼 · 확인창 URL 미확인 · 동일 계정과 대상의 현재 상태를 대조 | 삭제 후 동일 대상의 부재 확인 · unconfirmed / 삭제 후 동일 대상의 부재 확인 | not_recorded | 미확인 | unknown | E064 · E057 · E058 · E003 · E056 · E059 · E060 · E061 · E015 · R5 |
+| PROMPIE-T019 | PROMPIE-P15.1 → PROMPIE-P15 | 같은 전문가의 제공 분야 연결과 대상 분야 코드 · PROMPIE-P15 음악을 선택한 상태 · 같은 화면의 하위 영역 · 동일 계정과 대상의 현재 상태를 대조 | 분야 선택·해제 저장 뒤 같은 목록 재조회 · checkbox / span / 하위 분야 체크 · 현재 서비스 칩 × `하위 목록 checkbox[data-code] / .current-service` | same_tab | 미확인 | unknown | E013 · E027 · E042 · E043 · E044 · E045 · E046 · E047 · [L2-05](#s85) · R5 |
+| PROMPIE-T027 | PROMPIE-P19.1 → PROMPIE-P19.1 | 커리큘럼과 해당 1회 시간·금액 행 · PROMPIE-P19의 같은 커리큘럼 내 1회 시간·금액 행 | ＋ 또는 −로 시간별 가격 행 추가·제거 · a / ＋ / − `.price-add / .price-delete` | same_url_ui_state | 버튼 관측, 실행·저장 미확인 | partial | E062 · E058 · E056 · E034 · E049 · R5 |
+| PROMPIE-T030 | PROMPIE-P19 → PROMPIE-P19.3 | 커리큘럼과 해당 1회 시간·금액 행 · https://prompie.com/partners/profile/me/lesson-price/ · R04 기존 랩 레슨 · 동일 계정과 대상의 현재 상태를 대조 | 커리큘럼 카드 삭제 클릭 후 확인 · a / 삭제 `.delete-btn / .price-delete → DELETE /api/partners/profile/me/lesson/` | same_url_ui_state | 버튼 관측, 확인창과 실행 미확인 | partial | E057 · E064 · E058 · E056 · E049 · R5 |
+| PROMPIE-T031 | PROMPIE-P19.3 → PROMPIE-P19 | 커리큘럼과 해당 1회 시간·금액 행 · PROMPIE-P19.3 같은 URL 확인창(정적 JS) · 동일 계정과 대상의 현재 상태를 대조 | 삭제 후 동일 대상의 부재 확인 · button / 확인 `sweetalert2 확인 → DELETE /api/partners/profile/me/lesson/` | same_url_ui_state | 미확인 | unknown | E003 · E015 · E056 · E057 · E058 · E059 · E060 · E061 · E064 · [L2-03](#s83) · R5 |
 | PROMPIE-T034 | PROMPIE-P20 → PROMPIE-P20 | FAQ의 계정·프로필 · https://prompie.com/partners/profile/me/faq/ · 기존 전문가 · 동일 계정과 대상의 현재 상태를 대조 | FAQ 답변 삭제하기로 제거 · unconfirmed / FAQ 답변 삭제하기로 제거 | not_recorded | 버튼 관측, 결과 미확인 | partial | E065 · E023 · E016 · E066 · E067 · R5 |
-
-### 로그인 화면에서 추가로 확인한 전이
-
-| 전이 ID | 출발 → 도착 | 대상·조건 | 동작·요소 | 탭 | 결과 | 판정 | 근거 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| PROMPIE-T046 | PROMPIE-P05 → PROMPIE-P13 | 전문가 소개 · 로그인한 기존 전문가 계정 | 소개 클릭 · 관리 탭 링크 / 소개 | same_tab | 소개 관리 화면과 소개 제목이 표시됐다. | live | [S11](R05-PROMPIE-CLICK-FLOW-20261214.md#s11) |
-| PROMPIE-T047 | PROMPIE-P13 → PROMPIE-P12 | 위치 및 이동 · 로그인한 기존 전문가 계정 | 위치 및 이동 클릭 · 관리 탭 링크 / 위치 및 이동 | same_tab | 위치 및 이동 주소에 도착했고 제공 레슨 분야 링크가 표시됐다. | live | [S12](R05-PROMPIE-CLICK-FLOW-20261214.md#s12) |
-| PROMPIE-T048 | PROMPIE-P12 → PROMPIE-P15 | 제공 레슨 분야 · 로그인한 기존 전문가 계정 | 제공 레슨 분야 클릭 · 관리 탭 링크 / 제공 레슨 분야 | same_tab | 기존 보컬·랩, 카테고리 선택, 서비스 선택, 저장하기가 표시됐다. | live | [S13](R05-PROMPIE-CLICK-FLOW-20261214.md#s13) |
+| PROMPIE-T103 | PROMPIE-P18 → PROMPIE-P18 | 가격 행 · 로그인된 기존 계정, 해당 화면 | − 클릭 · a / − `a.delete-price` | same_url_ui_state | 행 제거 | partial | [L2-02](#s82) |
 
 ### 목적별 결과 확인 기준
 
@@ -237,169 +311,197 @@ flowchart LR
 | R | 내 프로필 · 제공 분야 · 공개 프로필 조회 | 로그인 관리 및 공개 화면 조회 확인 | 동일 전문가의 관리 화면과 공개 화면에서 제목·대상 문항·시간별 수강료를 대조한다. 로그인 없이 직접 진입·검색했을 때의 접근 조건은 미확인이다. | E015 · E003 · E016 |
 | U | 전문가 프로필 · 기존 레슨 비용 · FAQ 수정 | 제목·기존 비용은 변경·복구 확인 · FAQ 한 건은 같은 값 저장 확인 | 저장 안내와 각각의 관리 화면·공개 프로필에서 같은 항목을 확인한다. 제목·가격은 실제 값 변화와 복구까지, FAQ는 동일값 표시까지 근거가 있다. 소개·위치·이력·커리큘럼 본문 저장 결과는 미확인이다. | E072 · E003 · E023 · E016 · E053 |
 | D | 분야 · 커리큘럼 · 가격 행 · FAQ 답변 삭제 | 보이는 삭제 진입점 일부 확인 · 실제 삭제 미확인 | 확인 이후 같은 대상이 관리·공개 화면에서 사라졌는지 검증해야 한다. 커리큘럼 삭제가 가격 행이나 공개 정보에 미치는 영향도 미확인이다. | E027 · E056 · E066 |
+| C | 신규 커리큘럼 | 미실행 | P16 '서비스 소개' 아래 커리큘럼 목록과 P19 해당 서비스 구역에 제목·시간·금액이 나타나는지, 공개 프로필 P23에서 같은 값 확인. | [L2-01](#s81) · [L2-03](#s83) |
 
 ## 3. 입력 폼 및 제약
 
-버튼과 진입 링크는 별도 행으로 묶었다. 서버 필수·거부 여부는 해당 검증 자료가 있을 때만 표시했다.
-
-### PROMPIE-P06 프로필 제목
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| PROMPIE-P06-F01 | 프로필 제목 | 한 줄 문자열 | 미확인 | 최대 30자 화면 관측. 30자 시연값 저장과 같은 값 재저장 사례가 있다. 빈값·초과·허용 문자 제한의 서버 거부 미확인. title | E019 · E072 · E023 · R3F |
-
-### PROMPIE-P07 기본 정보 하위 폼 — 활동명
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| PROMPIE-P07-F01 | 전문가 활동명 | 문자열 후보 | 미확인 | 기본 정보에 기존 활동명과 수정 링크 표시. 독립 폼의 길이·형식·중복 규칙 미확인. 정확한 DOM 식별값 미확인 | E014 · E009 · R3F |
-
-### PROMPIE-P08 기본 정보 하위 폼 — 주소
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| PROMPIE-P08-F01 | 주소 | 주소 후보 | 미확인 | 읍·면·동 단위까지 표시된다는 안내. 세부 입력의 단위·검색·유효성은 미확인. 정확한 DOM 식별값 미확인 | E027 · E014 · R3F |
-
-### PROMPIE-P09 기본 정보 하위 폼 — 가격 정보
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| PROMPIE-P09-F01 | 제안 가격정보 공개 | 설정 후보 | 미확인 | 기본 정보의 공개 설정 표시. 컨트롤과 선택값·적용 범위는 미확인. 정확한 DOM 식별값 미확인 | E029 · E014 · R3F |
-
-### PROMPIE-P10 기본 정보 하위 폼 — 연령대
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| PROMPIE-P10-F01 | 연령대 공개 | 설정 후보 | 미확인 | 본인인증 연령대 항목의 공개 여부를 다룬다고 보고됐다. 실제 선택값·기본 상태 미확인. 정확한 DOM 식별값 미확인 | E029 · E014 · R3F |
-
-### PROMPIE-P11 기본 정보 하위 폼 — 사진
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| PROMPIE-P11-F01 | 프로필 사진 | 이미지 항목 | 미확인 | 현재 사진과 수정 링크 관측. 업로드 규격과 편집·교체는 미확인. 정확한 DOM 식별값 미확인 | E029 · E014 · R3F |
-
-### PROMPIE-P12 위치 및 이동
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| PROMPIE-P12-F01 | 진행 방식 | 체크박스 3종 | 미확인 | 의뢰인 위치로 이동 location_client / 전문가 위치 방문 location_partner / 온라인·화상 location_online. 조합 제한과 조건부 저장 미확인. input type=checkbox name=travel_option | E027 · R3F |
-| PROMPIE-P12-F02 | 이동 거리 | 선택 | 미확인 | 5km / 10km / 25km / 전국. 정적 보고 값은 5 / 10 / 25 / -1. 출장 체크와 거리의 종속·저장 조건 미확인. distance (R04 정적 보고) | E034 · E049 · R3F |
-| PROMPIE-P12-F03 | 활동 지역 | 주소·지역 표시 | 미확인 | 지역 표시를 확인했다. 검색 및 거리와의 관계·저장 규칙 미확인. 정확한 DOM 식별값 미확인 | E027 · E014 · R3F |
-
-### PROMPIE-P13 전문가 소개
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| PROMPIE-P13-F01 | 전문가 소개 | 여러 줄 문자열 | HTML required | 화면 안내 50~10,000자. 관측한 요소에 minlength·maxlength는 표시되지 않았다. 길이 집행 및 서버 거부 미확인. textarea id=id_text name=text required | E027 · R3F |
-
-### PROMPIE-P14 이력
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| PROMPIE-P14-F01 | 학력·교육 이수·경력 구역 | 유형별 목록 | 해당 없음 | 유형별 추가·수정 진입 표시. 학력과 교육 이수 상세 폼·저장 조건 미확인. 정확한 DOM 식별값 미확인 | E027 · R3F |
-
-### PROMPIE-P14.1 이력 추가·수정 양식
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| PROMPIE-P14.1-F01 | 경력 혹은 레슨지도 경험 | 문자열 | 화면 필수 표시 | 필수 표시를 확인했다. 길이와 공란 제출 결과 미확인. 정확한 DOM 식별값 미확인 | E027 · E042 · R3F |
-| PROMPIE-P14.1-F02 | 시작 연월 | 연·월 선택 | 미확인 | 허용 연월의 범위 및 시작·종료 순서 검증 미확인. 정확한 DOM 식별값 미확인 | E027 · E042 · R3F |
-| PROMPIE-P14.1-F03 | 종료 연월 | 연·월 선택 | 미확인 | 허용 연월 범위와 종료일 없음과의 상호 제어 미확인. 정확한 DOM 식별값 미확인 | E027 · E042 · R3F |
-| PROMPIE-P14.1-F04 | 종료일 없음 | 체크 | 미확인 | 체크 옵션의 표시 확인. 선택 시 종료 연월의 비활성화·전송 여부 미확인. 정확한 DOM 식별값 미확인 | E027 · E042 · R3F |
-| PROMPIE-P14.1-F05 | 경력 상세설명 | 여러 줄 문자열 | 미확인 | 최대 200자 화면 안내. 실제 차단과 공란 수락 미확인. 정확한 DOM 식별값 미확인 | E027 · E042 · R3F |
-
-### PROMPIE-P15 제공 레슨 분야
-
-> **2차 보완:** select 표시값↔data-code, 6개 분기 137/137 일치, 1~10개·즉시 저장 규칙은 [§8-4](#s84)·[§8-5](#s85).
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| PROMPIE-P15-F01 | 제공 레슨 상위 카테고리 | 단일 선택 | 미확인 | 외국어 / 스포츠·댄스 / 음악 / 예술·요리 / 실무교육 / 교과목. 선택에 따라 하위 분야 요청. 저장 때 필수인지는 미확인. select id=category_2 | E027 · E046 · R3F · S06 · S07 · CAT · CAT1 · CAT2 · CAT3 · CAT4 · CAT5 · CAT6 |
-
-### PROMPIE-P15.1 하위 분야 체크 목록
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| PROMPIE-P15.1-F01 | 제공 레슨 하위 분야 | 복수 체크 | 미확인 | 음악 36개 응답 중 보컬 레슨 식별값은 보컬-레슨. 기존 보컬·랩 체크 표시. 이전 보고의 1~9개는 정적 기록이고 실제 제한은 미확인. input type=checkbox data-code=보컬-레슨 | E027 · E046 · E049 · R3F · S07 · CAT · CAT1 · CAT2 · CAT3 · CAT4 · CAT5 · CAT6 |
-
-### PROMPIE-P16 레슨 소개
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| PROMPIE-P16-F01 | 분야별 레슨 소개 | 여러 줄 문자열 | HTML required 보고 | R04가 50~10,000자 화면 안내를 보고했다. 분야별 선택과 실제 서버 범위·저장 미확인. P13은 공통 전문가 소개다. textarea name=text, service_code는 R04 정적 보고 | E034 · E049 · E015 · R3F |
-
-### PROMPIE-P17 커리큘럼 수정
-
-> **2차 보완:** 신규 커리큘럼 폼(P18)의 실제 URL·필드·한도는 [§8-1](#s81). P17은 같은 구성의 수정 모드로 추정한다.
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| PROMPIE-P17-F01 | 커리큘럼 제목 | 한 줄 문자열 | 미확인 | 기존 제목이 입력된 화면 확인. 상세보고의 10자는 관측값이다. 이 편집 폼의 최대 길이는 미확인. title | E053 · E052 · R3F |
-| PROMPIE-P17-F02 | 수강 목적 | 한 줄 문자열 | 미확인 | 자유 문장 입력란과 기존값 확인. 길이·금칙 조건 미확인. purpose | E053 · E052 · R3F |
-| PROMPIE-P17-F03 | 수강생 수준 | 한 줄 문자열 | 미확인 | 자유 문장 입력란과 기존값 확인. 표준 코드나 허용값 목록 미확인. level | E053 · E052 · R3F |
-| PROMPIE-P17-F04 | 레슨 장소 | 한 줄 문자열 | 미확인 | 자유 문장 입력란. 주소 검색·좌표 연동 여부 미확인. location | E053 · E052 · R3F |
-| PROMPIE-P17-F05 | 기간·횟수 | 한 줄 문자열 | 미확인 | 1달/4회 같은 자유 문장 표시. 숫자 분리 입력이나 값의 집행 조건 미확인. period | E053 · E052 · R3F |
-| PROMPIE-P17-F06 | 모집 형태 | 라디오 3택 | 미확인 | 개인레슨 / 소그룹(2~4명) / 대그룹(5명 이상). 실제 전송 코드와 조합 검증 미확인. type | E053 · E052 · R3F |
-| PROMPIE-P17-F07 | 1회당 수업시간 | 선택 | 미확인 | 15·30·45·60·90·120·150·180·240·300분. 캡처에서는 90분. 시간·금액 쌍 행의 개수·중복 제약 미확인. time_select | E054 · E052 · R3F |
-| PROMPIE-P17-F08 | 1회당 비용 | 금액 입력 | 미확인 | 원 단위와 시간당 환산 표기 관측. 허용 금액 및 이 폼의 최대 자릿수 미확인. 정확한 DOM 식별값 미확인 | E054 · E052 · R3F |
-| PROMPIE-P17-F09 | 레슨 설명 | 본문 | 미확인 | 설명 입력과 예시 보기 항목 표시. 본문 최대 길이·형식·저장 검증 미확인. description | E054 · E052 · R3F |
-| PROMPIE-P17-F10 | 단계별 제목 | 반복 문자열 | 미확인 | R04 보고의 단계별 제목·설명 3쌍 중 제목. 고정 개수·추가 및 제거 가능 여부 미확인. 정확한 DOM 식별값 미확인 | E052 · E016 · R3F |
-| PROMPIE-P17-F11 | 단계별 설명 | 반복 본문 | 미확인 | R04 보고의 단계별 제목·설명 3쌍 중 설명. 항목별 형식·길이·최소 수 미확인. 정확한 DOM 식별값 미확인 | E052 · E016 · R3F |
-
-### PROMPIE-P19 레슨 비용
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| PROMPIE-P19-F02 | 참고 사항 | 여러 줄 문자열 | 미확인 | 목록에서 별도 수정 표시. R04 비용 관련 DOM 요약 최대 500자. 실제 저장·공개 반영 미확인. 정확한 DOM 식별값 미확인 | E056 · E034 · R3F |
-| PROMPIE-P19-F01 | 커리큘럼 타이틀 | 목록 표시·문자열 보고 | 미확인 | 비용 목록에 제목이 표시된다. R04 자체검증의 레슨 비용 타이틀 최대 10자 DOM 보고는 이 화면의 제목 입력 위젯이나 P17 동일 한도를 입증하지 않는다. 정확한 DOM 식별값 미확인 | E056 · E034 · R3F |
-
-### PROMPIE-P19.1 시간별 가격 행
-
-> **2차 보완:** 행 1~10 제한·삭제 최소 1·버튼 선택자·API는 [§8-3](#s83). 같은 시간 중복 검사는 클라이언트에 없음.
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| PROMPIE-P19.1-F01 | 1회당 수업시간 | 선택 | 미확인 | 15·30·45·60·90·120·150·180·240·300분 보고. 각 금액 행의 회당 수업시간을 지정한다. 동일 시간 중복 허용 여부 미확인. 정확한 DOM 식별값 미확인 | E056 · E034 · R3F |
-| PROMPIE-P19.1-F02 | 1회당 레슨비용 | 금액 문자열 UI | 미확인 | 최대 10자 DOM 보고. 70000을 입력하면 70,000원으로 표시. 90분 70,000원 저장 관측. 원문 요청 형식과 서버 범위·반올림 미확인. 정확한 DOM 식별값 미확인 | E058 · E056 · E059 · E034 · R3F |
-| PROMPIE-P19.1-F03 | 같은 커리큘럼의 시간별 가격 행 | 반복되는 시간·금액 쌍 | 미확인 | ＋와 − 및 별도 시간 수강료 추가 안내. 최소 한 행은 과거 정적 보고이며 실제 삭제·최대 개수 미확인. 정확한 DOM 식별값 미확인 | E056 · E049 · R3F |
-
-### PROMPIE-P20 FAQ
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| PROMPIE-P20-F01 | FAQ 문항 | 플랫폼 고정 문항 | 해당 없음 | 정해진 질문의 답변을 문항별 수정한다. 저장 보고에 문항 ID가 포함됐다. 질문 자체의 사용자 편집 근거는 없다. faq_id (R04 요청 요약) | E066 · E023 · R3F |
-| PROMPIE-P20-F02 | FAQ 답변 | 여러 줄 문자열 | 미확인 | 15~1,000자 안내 보고. 기존 답변과 같은 값 1건 저장·재조회 확인. 경계값 거부 미확인. faq_answer_text (R04 요청 요약) | E066 · E014 · E023 · R3F |
-
-### PROMPIE-P21 포트폴리오
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| PROMPIE-P21-F01 | 포트폴리오 영상 링크 등 | URL 후보 | 미확인 | R04 구역 요약에 영상 링크가 기록됐다. 전체 필드·허용 링크와 저장 결과 미확인. 정확한 DOM 식별값 미확인 | E015 · E014 · R3F |
-
-### PROMPIE-P22 링크 및 리뷰
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| PROMPIE-P22-F01 | 외부 링크·리뷰 요청 | 링크 입력·동작 후보 | 미확인 | R04 보고는 외부 링크와 리뷰 요청의 구역 진입까지다. 입력의 필수·형식·실행 결과 미확인. 정확한 DOM 식별값 미확인 | E015 · E014 · R3F |
+버튼과 진입 링크도 같은 표에 넣었다. 서버 필수·거부 여부는 실행 근거가 있을 때만 표시했다.
 
 ### PROMPIE-P05 기본 정보
 
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| PROMPIE-P05-F01 | 기본 정보 항목별 수정 | 진입 링크 | 해당 없음 | 사진·제목·활동명·주소·제안 가격 공개·연령대 공개가 각각 표시된다. 항목별 하위 화면의 저장 범위는 각 페이지에 기록했다. 정확한 DOM 식별값 미확인 | E029 · E014 · R3F |
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P05-F01 | 기본 정보 항목별 수정 | 진입 링크 | 해당 없음 | 사진·제목·활동명·주소·제안 가격 공개·연령대 공개가 각각 표시된다. 항목별 하위 화면의 저장 범위는 각 페이지에 기록했다. 정확한 DOM 식별값 미확인 | team | E029 · E014 · R3F |
+
+### PROMPIE-P06 프로필 제목
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P06-F01 | 프로필 제목 | 한 줄 문자열 | 미확인 | 최대 30자 화면 관측. 30자 시연값 저장과 같은 값 재저장 사례가 있다. 빈값·초과·허용 문자 제한의 서버 거부 미확인. title | partial | E019 · E072 · E023 · R3F |
+
+### PROMPIE-P07 기본 정보 하위 폼 — 활동명
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P07-F01 | 전문가 활동명 | 문자열 후보 | 미확인 | 기본 정보에 기존 활동명과 수정 링크 표시. 독립 폼의 길이·형식·중복 규칙 미확인. 정확한 DOM 식별값 미확인 | partial | E014 · E009 · R3F |
+
+### PROMPIE-P08 기본 정보 하위 폼 — 주소
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P08-F01 | 주소 | 주소 후보 | 미확인 | 읍·면·동 단위까지 표시된다는 안내. 세부 입력의 단위·검색·유효성은 미확인. 정확한 DOM 식별값 미확인 | partial | E027 · E014 · R3F |
+
+### PROMPIE-P09 기본 정보 하위 폼 — 가격 정보
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P09-F01 | 제안 가격정보 공개 | 설정 후보 | 미확인 | 기본 정보의 공개 설정 표시. 컨트롤과 선택값·적용 범위는 미확인. 정확한 DOM 식별값 미확인 | partial | E029 · E014 · R3F |
+
+### PROMPIE-P10 기본 정보 하위 폼 — 연령대
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P10-F01 | 연령대 공개 | 설정 후보 | 미확인 | 본인인증 연령대 항목의 공개 여부를 다룬다고 보고됐다. 실제 선택값·기본 상태 미확인. 정확한 DOM 식별값 미확인 | partial | E029 · E014 · R3F |
+
+### PROMPIE-P11 기본 정보 하위 폼 — 사진
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P11-F01 | 프로필 사진 | 이미지 항목 | 미확인 | 현재 사진과 수정 링크 관측. 업로드 규격과 편집·교체는 미확인. 정확한 DOM 식별값 미확인 | partial | E029 · E014 · R3F |
+
+### PROMPIE-P12 위치 및 이동
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P12-F01 | 진행 방식 | 체크박스 3종 | 미확인 | 의뢰인 위치로 이동 location_client / 전문가 위치 방문 location_partner / 온라인·화상 location_online. 조합 제한과 조건부 저장 미확인. input type=checkbox name=travel_option | partial | E027 · R3F |
+| PROMPIE-P12-F02 | 이동 거리 | 선택 | 미확인 | 5km / 10km / 25km / 전국. 정적 보고 값은 5 / 10 / 25 / -1. 출장 체크와 거리의 종속·저장 조건 미확인. distance (R04 정적 보고) | partial | E034 · E049 · R3F |
+| PROMPIE-P12-F03 | 활동 지역 | 주소·지역 표시 | 미확인 | 지역 표시를 확인했다. 검색 및 거리와의 관계·저장 규칙 미확인. 정확한 DOM 식별값 미확인 | partial | E027 · E014 · R3F |
+
+### PROMPIE-P13 전문가 소개
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P13-F01 | 전문가 소개 | 여러 줄 문자열 | HTML required | 화면 안내 50~10,000자. 관측한 요소에 minlength·maxlength는 표시되지 않았다. 길이 집행 및 서버 거부 미확인. textarea id=id_text name=text required | partial | E027 · R3F |
+
+### PROMPIE-P14 이력
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P14-F01 | 학력·교육 이수·경력 구역 | 유형별 목록 | 해당 없음 | 유형별 추가·수정 진입 표시. 학력과 교육 이수 상세 폼·저장 조건 미확인. 정확한 DOM 식별값 미확인 | partial | E027 · R3F |
+
+### PROMPIE-P14.1 이력 추가·수정 양식
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P14.1-F01 | 경력 혹은 레슨지도 경험 | 문자열 | 화면 필수 표시 | 필수 표시를 확인했다. 길이와 공란 제출 결과 미확인. 정확한 DOM 식별값 미확인 | partial | E027 · E042 · R3F |
+| PROMPIE-P14.1-F02 | 시작 연월 | 연·월 선택 | 미확인 | 허용 연월의 범위 및 시작·종료 순서 검증 미확인. 정확한 DOM 식별값 미확인 | partial | E027 · E042 · R3F |
+| PROMPIE-P14.1-F03 | 종료 연월 | 연·월 선택 | 미확인 | 허용 연월 범위와 종료일 없음과의 상호 제어 미확인. 정확한 DOM 식별값 미확인 | partial | E027 · E042 · R3F |
+| PROMPIE-P14.1-F04 | 종료일 없음 | 체크 | 미확인 | 체크 옵션의 표시 확인. 선택 시 종료 연월의 비활성화·전송 여부 미확인. 정확한 DOM 식별값 미확인 | partial | E027 · E042 · R3F |
+| PROMPIE-P14.1-F05 | 경력 상세설명 | 여러 줄 문자열 | 미확인 | 최대 200자 화면 안내. 실제 차단과 공란 수락 미확인. 정확한 DOM 식별값 미확인 | partial | E027 · E042 · R3F |
+
+### PROMPIE-P15 제공 레슨 분야
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P15-F01 | 제공 레슨 상위 카테고리 | 선택 | 해당 없음(조회용) | option 표시값/data-code: 외국어/외국어, 스포츠·댄스/스포츠-댄스, 음악/음악, 예술·요리/예술-요리, 실무교육/실무교육, 교과목/교과목-전공. 선택 시 GET /partners/service/레슨/{data-code}/ (JSON name·code·type). select.service-select (option[data-code]) | 확인 | [L2-04](#s84) · [L2-05](#s85) |
+
+### PROMPIE-P15.1 하위 분야 체크 목록
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P15.1-F01 | 제공 레슨 하위 분야 | 복수 선택 | 최소 1 | 137개(8-4). 1~10개 — 10개 초과 시 alert '…10개 이상의 서비스를 선택…', 0개 시 '최소한 한 개 이상의 서비스를 선택하셔야 합니다.' 선택·해제 즉시 form submit(정적 분석). checkbox data-code=서비스 code(예: 보컬-레슨) / 현재 서비스 칩 .current-service | 확인(정적 JS) / 미확인(서버) | [L2-04](#s84) · [L2-05](#s85) |
+
+### PROMPIE-P16 레슨 소개
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P16-F01 | 분야별 레슨 소개 | 여러 줄 문자열 | HTML required 보고 | R04가 50~10,000자 화면 안내를 보고했다. 분야별 선택과 실제 서버 범위·저장 미확인. P13은 공통 전문가 소개다. textarea name=text, service_code는 R04 정적 보고 | partial | E034 · E049 · E015 · R3F |
+
+### PROMPIE-P17 커리큘럼 수정
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P17-F01 | 커리큘럼 제목 | 한 줄 문자열 | 미확인 | 기존 제목이 입력된 화면 확인. 상세보고의 10자는 관측값이다. 이 편집 폼의 최대 길이는 미확인. title | 추정(P18 대응) | E053 · E052 · R3F |
+| PROMPIE-P17-F02 | 수강 목적 | 한 줄 문자열 | 미확인 | 자유 문장 입력란과 기존값 확인. 길이·금칙 조건 미확인. purpose | 추정(P18 대응) | E053 · E052 · R3F |
+| PROMPIE-P17-F03 | 수강생 수준 | 한 줄 문자열 | 미확인 | 자유 문장 입력란과 기존값 확인. 표준 코드나 허용값 목록 미확인. level | 추정(P18 대응) | E053 · E052 · R3F |
+| PROMPIE-P17-F04 | 레슨 장소 | 한 줄 문자열 | 미확인 | 자유 문장 입력란. 주소 검색·좌표 연동 여부 미확인. location | 추정(P18 대응) | E053 · E052 · R3F |
+| PROMPIE-P17-F05 | 기간·횟수 | 한 줄 문자열 | 미확인 | 1달/4회 같은 자유 문장 표시. 숫자 분리 입력이나 값의 집행 조건 미확인. period | 추정(P18 대응) | E053 · E052 · R3F |
+| PROMPIE-P17-F06 | 모집 형태 | 라디오 3택 | 미확인 | 개인레슨 / 소그룹(2~4명) / 대그룹(5명 이상). 실제 전송 코드와 조합 검증 미확인. type | 추정(P18 대응) | E053 · E052 · R3F |
+| PROMPIE-P17-F07 | 1회당 수업시간 | 선택 | 미확인 | 15·30·45·60·90·120·150·180·240·300분. 캡처에서는 90분. 시간·금액 쌍 행의 개수·중복 제약 미확인. time_select | 추정(P18 대응) | E054 · E052 · R3F |
+| PROMPIE-P17-F08 | 1회당 비용 | 금액 입력 | 미확인 | 원 단위와 시간당 환산 표기 관측. 허용 금액 및 이 폼의 최대 자릿수 미확인. 정확한 DOM 식별값 미확인 | 추정(P18 대응) | E054 · E052 · R3F |
+| PROMPIE-P17-F09 | 레슨 설명 | 본문 | 미확인 | 설명 입력과 예시 보기 항목 표시. 본문 최대 길이·형식·저장 검증 미확인. description | 추정(P18 대응) | E054 · E052 · R3F |
+| PROMPIE-P17-F10 | 단계별 제목 | 반복 문자열 | 미확인 | R04 보고의 단계별 제목·설명 3쌍 중 제목. 고정 개수·추가 및 제거 가능 여부 미확인. 정확한 DOM 식별값 미확인 | 추정(P18 대응) | E052 · E016 · R3F |
+| PROMPIE-P17-F11 | 단계별 설명 | 반복 본문 | 미확인 | R04 보고의 단계별 제목·설명 3쌍 중 설명. 항목별 형식·길이·최소 수 미확인. 정확한 DOM 식별값 미확인 | 추정(P18 대응) | E052 · E016 · R3F |
+
+### PROMPIE-P18 신규 커리큘럼 등록(커리큘럼 등록하기)
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P18-F01 | 제목 | 문자열 | 필수(required) | maxlength 20, placeholder '제목을 입력 해주세요' input name=title | 확인(DOM·정적 JS) / 미확인(서버 집행) | [L2-01](#s81) · [L2-02](#s82) |
+| PROMPIE-P18-F02 | 수강목적 | 문자열 | 필수(required) | maxlength 20, 예 '입시, 취미, 자격증 및 시험 대비 등'. 자유 입력(코드 없음). input name=purpose | 확인(DOM·정적 JS) / 미확인(서버 집행) | [L2-01](#s81) · [L2-02](#s82) |
+| PROMPIE-P18-F03 | 수강생 수준 | 문자열 | 필수(required) | maxlength 20, 예 '초보, 중급 고급, 무관'. 자유 입력. input name=level | 확인(DOM·정적 JS) / 미확인(서버 집행) | [L2-01](#s81) · [L2-02](#s82) |
+| PROMPIE-P18-F04 | 레슨 장소 | 문자열 | 필수(required) | maxlength 20, 예 '스튜디오, 카페, 의뢰인 위치'. 주소 검색 연동 없음. input name=location | 확인(DOM·정적 JS) / 미확인(서버 집행) | [L2-01](#s81) · [L2-02](#s82) |
+| PROMPIE-P18-F05 | 기간/횟수 | 문자열 | 필수(required) | maxlength 20, 예 '1개월, 주 3회'. 숫자 분리 없음. input name=period | 확인(DOM·정적 JS) / 미확인(서버 집행) | [L2-01](#s81) · [L2-02](#s82) |
+| PROMPIE-P18-F06 | 모집 형태 | 단일 선택(radio) | 필수(required) | private=개인레슨 / small_group=소그룹(2~4명) / big_group=대그룹(5명이상) input type=radio name=type | 확인(DOM·정적 JS) / 미확인(서버 집행) | [L2-01](#s81) · [L2-02](#s82) |
+| PROMPIE-P18-F07 | 1회당 수업시간(가격 행) | 선택 | 기본값 있음(60분) | 15·30·45·60·90·120·150·180·240·300(분). 전송 이름 price-N-time select.price-time-input(name 없음 → 제출 시 price-N-time 부여) | 확인(DOM·정적 JS) | [L2-01](#s81) · [L2-02](#s82) |
+| PROMPIE-P18-F08 | 비용(가격 행) | 숫자 문자열 | 필수(required) | maxlength 10, 천 단위 콤마 표시, '(원/시간)' 환산 표기. 전송 이름 price-N-price input.price-price-input → price-N-price | 확인(DOM·정적 JS) / 미확인(서버 집행) | [L2-01](#s81) · [L2-02](#s82) |
+| PROMPIE-P18-F09 | 가격 행 목록 | formset | 최소 1행(화면 기본) | ＋(a.add-price)/−(a.delete-price). 최대 10행 — 10행이 되는 ＋ 클릭(1행에서 9번째)에서 브라우저 기본 경고창 'prompie.com 내용: 레슨 비용은 10개까지 작성 가능합니다 [확인]' 표시(12/15 재현·캡처). 9행까지는 경고 없음, 10행 이후 ＋는 행 추가 안 됨. 자동화 시 dialog 처리 필요. 관리 필드 price-TOTAL_FORMS/INITIAL_FORMS/MIN_NUM_FORMS(0)/MAX_NUM_FORMS(10). Django formset prefix price | 확인(재현·캡처) / 미확인(서버 집행) | [L2-01](#s81) · [L2-02](#s82) · [L2-IMG6](prompie-supplement-20261215/p2-06-price-row-limit-alert.jpg) |
+| PROMPIE-P18-F10 | 레슨 설명 | 문자열(여러 줄) | 아님(required 없음) | maxlength 10000, '고용률을 높여주는 예시 보기' 접이식 textarea name=description | 확인(DOM·정적 JS) / 미확인(서버 집행) | [L2-01](#s81) · [L2-02](#s82) |
+| PROMPIE-P18-F11 | 레슨 계획 단계 제목 | 문자열 | 필수(required) | maxlength 50, 예 '레벨 테스트 및 목표 설정'. 전송 이름 step-N-title input(name 없음 → step-N-title) | 확인(DOM·정적 JS) / 미확인(서버 집행) | [L2-01](#s81) · [L2-02](#s82) |
+| PROMPIE-P18-F12 | 레슨 계획 단계 설명 | 문자열(여러 줄) | 아님 | maxlength 1000. 전송 이름 step-N-text textarea → step-N-text | 확인(DOM·정적 JS) | [L2-01](#s81) · [L2-02](#s82) |
+| PROMPIE-P18-F13 | 레슨 계획 단계 목록 | formset | 최소 1단계(화면 기본) | ＋(a.add-step)/−(a.delete-step). 최대 10 — alert '레슨 계획은 10개까지 작성 가능합니다'. 관리 필드 step-*. Django formset prefix step | 확인(DOM·정적 JS) / 미확인(서버 집행) | [L2-01](#s81) · [L2-02](#s82) |
+| PROMPIE-P18-F14 | 저장하기 | 버튼 | 해당 없음 | #save-lesson 클릭 → 가격·단계 입력에 name 부여 후 form 제출(POST, 같은 URL). 결과·리다이렉트 미실행. #save-lesson | 확인(DOM·정적 JS) | [L2-01](#s81) · [L2-02](#s82) |
+
+### PROMPIE-P19 레슨 비용
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P19-F02 | 참고 사항 | 문자열 | 아님(추정) | maxlength 500, 자체 취소/저장. 저장 POST /api/partners/profile/me/price-note/(정적 분석). textarea + #partnerPriceNoteSubmit/#partnerPriceNoteModify/#partnerPriceNoteCancel | 확인(DOM·정적 JS) | [L2-03](#s83) |
+| PROMPIE-P19-F01 | 커리큘럼 타이틀 | 목록 표시·문자열 보고 | 미확인 | 비용 목록에 제목이 표시된다. R04 자체검증의 레슨 비용 타이틀 최대 10자 DOM 보고는 이 화면의 제목 입력 위젯이나 P17 동일 한도를 입증하지 않는다. 정확한 DOM 식별값 미확인 | team | E056 · E034 · R3F |
+
+### PROMPIE-P19.1 시간별 가격 행
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P19.1-F01 | 1회당 수업시간 | 선택 | 기본값 60분 | 15~300분 10개. 새 행 템플릿 기본 60분 선택. 같은 시간 중복 검사 코드는 정적 분석에서 찾지 못함(미확인). select.price-time | 확인 / 미확인(중복) | [L2-03](#s83) |
+| PROMPIE-P19.1-F02 | 1회당 레슨비용 | 숫자 문자열 | 필수(클라이언트 메시지) | maxlength 10, keyup 시 콤마. 빈 값이면 '1회당 레슨비용을 입력 해주세요'. 전송 키 price_price(정수, uncomma 후 parseInt). input.price-price | 확인(정적 JS) | [L2-03](#s83) |
+| PROMPIE-P19.1-F03 | 시간별 가격 행 | 목록 | 최소 1 | 최대 10 — '가격은 커리큘럼당 10개 이상 저장 할 수 없습니다.' / 1행 이하에서 삭제 불가 — '커리큘럼 가격은 최소 하나 이상 작성해야 합니다.' 행 추가 .price-add, 수정 .price-modify, 저장 .price-submit, 삭제 .price-delete(DELETE /api/partners/profile/me/lesson/, 확인 '[…] 레슨을 삭제 하시겠습니까?'). data-curriculum-key / data-lesson-key | 확인(정적 JS) / 미확인(서버) | [L2-03](#s83) |
+
+### PROMPIE-P20 FAQ
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P20-F01 | FAQ 문항 | 플랫폼 고정 문항 | 해당 없음 | 정해진 질문의 답변을 문항별 수정한다. 저장 보고에 문항 ID가 포함됐다. 질문 자체의 사용자 편집 근거는 없다. faq_id (R04 요청 요약) | team | E066 · E023 · R3F |
+| PROMPIE-P20-F02 | FAQ 답변 | 여러 줄 문자열 | 미확인 | 15~1,000자 안내 보고. 기존 답변과 같은 값 1건 저장·재조회 확인. 경계값 거부 미확인. faq_answer_text (R04 요청 요약) | partial | E066 · E014 · E023 · R3F |
+
+### PROMPIE-P21 포트폴리오
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P21-F01 | 포트폴리오 영상 링크 등 | URL 후보 | 미확인 | R04 구역 요약에 영상 링크가 기록됐다. 전체 필드·허용 링크와 저장 결과 미확인. 정확한 DOM 식별값 미확인 | partial | E015 · E014 · R3F |
+
+### PROMPIE-P22 링크 및 리뷰
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P22-F01 | 외부 링크·리뷰 요청 | 링크 입력·동작 후보 | 미확인 | R04 보고는 외부 링크와 리뷰 요청의 구역 진입까지다. 입력의 필수·형식·실행 결과 미확인. 정확한 DOM 식별값 미확인 | partial | E015 · E014 · R3F |
+
+### PROMPIE-P19.4 레슨 비용 인라인 커리큘럼 폼
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROMPIE-P19.4-F01 | 커리큘럼 타이틀 | 문자열 | 필수(클라이언트 메시지) | maxlength 10(인라인 폼). 빈 값 '커리큘럼 제목을 입력해주세요.' P18 제목(20자)과 한도가 다르다. input.curriculum-title | 확인 | [L2-03](#s83) |
+| PROMPIE-P19.4-F02 | 1회당 수업시간 | 선택 | 필수(클라이언트 메시지) | 기본 60분. 빈 값 '시간을 입력해주세요'. 전송 키 price_time. select.price-time | 확인 | [L2-03](#s83) |
+| PROMPIE-P19.4-F03 | 1회당 레슨비용 | 숫자 문자열 | 필수(클라이언트 메시지) | maxlength 10. 전송 키 price_price. 저장 = POST /api/partners/profile/me/curriculums/ (curriculum_title, price_time, price_price, service_code — 이름은 정적 분석). input.price-price | 확인(정적 JS) / 미확인(서버) | [L2-03](#s83) |
+
 
 ## 4. 복합 제약
 
-| 규칙 | 화면 | 조건·결과 | 근거 |
-| --- | --- | --- | --- |
-| PROMPIE-C01 | PROMPIE-P05 | 기본 정보 목록의 항목별 수정 링크와 실제 하위 폼을 구분한다. 제목 변경·반영은 R04 별도 사례고 활동명·주소·사진·연령대·제안가격의 세부 폼과 저장은 미확인. | R01 · S04 · R5 |
-| PROMPIE-C02 | PROMPIE-P12 | 진행 방식은 이동·방문·온라인의 복수 체크. 주소, 출장 선택 및 이동 거리의 조건부 표시·필수 규칙과 실제 저장은 미확인. | R5 · R3F |
-| PROMPIE-C03 | PROMPIE-P14.1 | 경력의 시작·종료 연월과 종료일 없음이 보인다. 종료일 없음 선택 시 종료 연월 초기화·비활성 및 저장 수락은 미확인. | R5 · R3F |
-| PROMPIE-C04 | PROMPIE-P15.1 | 최상위 레슨 범위에서 상위 분류 코드를 먼저 확정하고 같은 상위 코드의 응답에서 하위 코드 존재 여부를 확인한다. 표시명과 코드는 다를 수 있다. 분야 추가·해제 저장은 미확인. | CAT · S06 · S07 · R5N |
-| PROMPIE-C05 | PROMPIE-P17 | 커리큘럼의 기간·횟수는 자유 문장이고 모집 형태는 선택이다. 가격의 1회 시간과 금액 입력쌍을 구분한다. 기존 수정 폼을 신규 빈 폼과 동일시할 근거가 없다. | R5 · R3F |
-| PROMPIE-C06 | PROMPIE-P19.1 | 커리큘럼 하나에 1회 시간·금액 행 여러 개를 표시할 수 있다는 화면 안내. 같은 시간 중복, 마지막 행 제거, 최소·최대 행 수는 미확인. 기존 행 금액 변경만 R04에서 확인. | R5 · R01 |
-| PROMPIE-C07 | PROMPIE-P19.2 | 레슨 비용에는 저장 뒤 완료 안내가 표시됐다. R04의 기존 행 금액 변경·복구 사례이며 생성·삭제 확인이나 HTTP 성공 코드의 근거가 아니다. | R5 · R01 |
-| PROMPIE-C08 | PROMPIE-P20 | FAQ 저장은 문항별이다. R04는 답변 1건의 같은 값 재저장과 공개 표시만 대조했다. 변경 입력, 길이 오류, 삭제와 전체 응답은 미확인. | R5 · R3F |
+| 규칙 | 화면 | 조건·결과 | 판정 | 근거 |
+| --- | --- | --- | --- | --- |
+| PROMPIE-C01 | PROMPIE-P05 | 기본 정보 목록의 항목별 수정 링크와 실제 하위 폼을 구분한다. 제목 변경·반영은 R04 별도 사례고 활동명·주소·사진·연령대·제안가격의 세부 폼과 저장은 미확인. | partial | R01 · S04 · R5 |
+| PROMPIE-C02 | PROMPIE-P12 | 진행 방식은 이동·방문·온라인의 복수 체크. 주소, 출장 선택 및 이동 거리의 조건부 표시·필수 규칙과 실제 저장은 미확인. | partial | R5 · R3F |
+| PROMPIE-C03 | PROMPIE-P14.1 | 경력의 시작·종료 연월과 종료일 없음이 보인다. 종료일 없음 선택 시 종료 연월 초기화·비활성 및 저장 수락은 미확인. | partial | R5 · R3F |
+| PROMPIE-C04 | PROMPIE-P15.1 | 최상위 레슨 범위에서 상위 분류 코드를 먼저 확정하고 같은 상위 코드의 응답에서 하위 코드 존재 여부를 확인한다. 표시명과 코드는 다를 수 있다. 분야 추가·해제 저장은 미확인. | partial | CAT · S06 · S07 · R5N |
+| PROMPIE-C05 | PROMPIE-P17 | 커리큘럼의 기간·횟수는 자유 문장이고 모집 형태는 선택이다. 가격의 1회 시간과 금액 입력쌍을 구분한다. 기존 수정 폼을 신규 빈 폼과 동일시할 근거가 없다. | partial | R5 · R3F |
+| PROMPIE-C06 | PROMPIE-P19.1 | 커리큘럼 하나에 1회 시간·금액 행 여러 개를 표시할 수 있다는 화면 안내. 같은 시간 중복, 마지막 행 제거, 최소·최대 행 수는 미확인. 기존 행 금액 변경만 R04에서 확인. | partial | R5 · R01 |
+| PROMPIE-C07 | PROMPIE-P19.2 | 레슨 비용에는 저장 뒤 완료 안내가 표시됐다. R04의 기존 행 금액 변경·복구 사례이며 생성·삭제 확인이나 HTTP 성공 코드의 근거가 아니다. | partial | R5 · R01 |
+| PROMPIE-C08 | PROMPIE-P20 | FAQ 저장은 문항별이다. R04는 답변 1건의 같은 값 재저장과 공개 표시만 대조했다. 변경 입력, 길이 오류, 삭제와 전체 응답은 미확인. | partial | R5 · R3F |
+| PROMPIE-C101 | PROMPIE-P18 | 가격 행 1~10, 단계 1~10. 가격 행은 10행이 되는 ＋ 클릭에서 경고창 '레슨 비용은 10개까지 작성 가능합니다'가 뜨고 이후 추가되지 않는다(재현 확인). 단계는 같은 방식으로 '레슨 계획은 10개까지 작성 가능합니다'(정적 분석). formset MAX_NUM_FORMS=10, MIN_NUM_FORMS=0이지만 화면 기본 1행(서버 최소 미확인). | 확인(클라이언트) / 미확인(서버) | [L2-02](#s82) · [L2-03](#s83) · [L2-05](#s85) · [L2-IMG6](prompie-supplement-20261215/p2-06-price-row-limit-alert.jpg) |
+| PROMPIE-C102 | PROMPIE-P18 | 가격·단계 입력은 name이 비어 있고 #save-lesson 클릭 때 price-N-time/price-N-price/step-N-title/step-N-text로 이름이 붙는다. 직접 POST로 대행할 때 이 규칙과 TOTAL_FORMS를 맞춰야 한다. | 확인(정적 JS) | [L2-02](#s82) · [L2-03](#s83) · [L2-05](#s85) |
+| PROMPIE-C103 | PROMPIE-P19.4 | 같은 '커리큘럼'이라도 레슨 비용 인라인 폼(타이틀 10자, ajax)과 레슨 소개 등록 폼(제목 20자, 폼 POST)의 제목 한도·저장 방식이 다르다. 어느 경로로 만든 커리큘럼이 다른 화면에 어떻게 보이는지는 미확인. | 확인(차이) / 미확인(연결) | [L2-02](#s82) · [L2-03](#s83) · [L2-05](#s85) |
+| PROMPIE-C104 | PROMPIE-P19.1 | 기존 커리큘럼의 가격 행은 최대 10(GT 10 차단), 1행 이하에서 삭제 차단(LE 1). 같은 시간 중복 검사 코드는 없음(서버 미확인). | 확인(정적 JS) | [L2-02](#s82) · [L2-03](#s83) · [L2-05](#s85) |
+| PROMPIE-C105 | PROMPIE-P15 | 제공 서비스 1~10개. 선택 변경이 곧 저장(form submit)이라 '보기만' 하려면 select 변경까지만 해야 한다. | 확인(정적 JS) | [L2-02](#s82) · [L2-03](#s83) · [L2-05](#s85) |
 
 ## 5. 카테고리 1→2→3 대응표
 
@@ -682,14 +784,16 @@ flowchart LR
 
 | 항목 | 부족한 정보 | 이유 | 근거 |
 | --- | --- | --- | --- |
-| 카테고리 전체와 저장 유효성 | 신규 계정과 제공 서비스 한도에 따른 노출 제한, 저장 시의 분류 수락·실제 연결. | 레슨 이외 전문 서비스 루트 제외. 이 공개 GET은 이번에 직접 실행. 로그인 폼에서는 기존 R05 음악 한 분기와 대조했고 기타 다섯 분기 렌더링 및 저장은 미실행. | CAT · R5N |
+| 카테고리 저장 유효성 | 선택한 분류로 실제 저장했을 때 수락·반영 여부(실행 확인 필요 목록) | 2차 보완에서 카테고리 전체·선택값은 확인(8-4/8-6). 남은 것은 저장 시 서버의 분류 수락. | CAT · R5N |
 | 새 대상·쓰기·제거 실행 | 외부 쓰기 결과와 상태·실패 분기의 재조회. 기존 보고가 있는 값은 해당 계정·사례에 한정. | 이번 작업의 실행 범위는 읽기. 저장·다음·삭제·인증을 실행한 새 근거가 없음. | R5 · R01 |
+| 2차 보완 이후 남은 미확인 | execution_required_20261215 X01~X05 | 외부 저장·삭제는 승인 없이 실행하지 않음(R01 규칙). 현재 계정에 커리큘럼이 없어 수정·삭제 화면 실측 불가. | R01 |
 
-페이지 30개 · 전이 48개 · 입력/값 정의 38개 · 제어 요소 2개. 전이 판정은 live 7개 · team 19개 · partial 14개 · unknown 8개.
+페이지 31개(URL 미확인 2개) · 전이 56개 · 입력/값 정의 55개. 전이 판정은 live 14개 · team 17개 · partial 15개 · unknown 10개. 미확인 항목 전체는 [8-8](#s88u).
+
 
 ## 8. 2차 보완 상세 (2026-12-15)
 
-R01 12/15 피드백 반영분이다. 로그인된 기존 전문가 계정에서 **읽기만** 했다(클릭·DOM·브라우저 안 정적 스크립트 분석). 저장·삭제·제공 분야 변경은 하지 않았고, 건드린 폼은 [취소] 또는 페이지 이탈로 폐기했다(이후 레슨 비용 화면에 커리큘럼이 생기지 않았음을 다시 확인). 판정: **확인** · **보고** · **추정** · **미확인**(§8-6 실행 확인 필요).
+R01 12/15 피드백 반영분이다. 로그인된 기존 전문가 계정에서 **읽기만** 했다(클릭·DOM·브라우저 안 정적 스크립트 분석). 저장·삭제·제공 분야 변경은 하지 않았고, 건드린 폼은 [취소] 또는 페이지 이탈로 폐기했다(이후 레슨 비용 화면에 커리큘럼이 생기지 않았음을 다시 확인). 판정: **확인** · **보고** · **추정** · **미확인**(8-6 실행 확인 필요).
 
 <a id="s81"></a>
 ### 8-1. 신규 커리큘럼 입력 폼 — 확인
@@ -762,7 +866,7 @@ R01 12/15 피드백 반영분이다. 로그인된 기존 전문가 계정에서 
 | 실무교육 | 실무교육 | 11 | 일치 |
 | 교과목 | 교과목-전공 | 18 | 일치(공개 표기 '교과목·전공') |
 
-- 이름·code 137개 모두 §5 대응표와 같다. **표시값으로 요청하면 빈 배열**이 오므로 반드시 data-code를 쓴다.
+- 이름·code 137개 모두 5장 대응표와 같다. **표시값으로 요청하면 빈 배열**이 오므로 반드시 data-code를 쓴다.
 - 하위 code = 이름의 공백·'·'·'/'를 '-'로 바꾼 값. 예외 1건: '일대일 러시아어 회화 과외' → `일대일-러시아어회화-과외`.
 
 <a id="s85"></a>
@@ -798,3 +902,107 @@ R01 12/15 피드백 반영분이다. 로그인된 기존 전문가 계정에서 
 | 등록 폼 ↔ 공개 분류 대조 | 음악 1개 분기 | 6개 분기 137/137 |
 
 남은 요소·탭 미확인 전이는 대부분 이번에 다시 열지 않은 기본 정보·이력·FAQ·링크 화면이다(신규 커리큘럼·레슨 비용·제공 분야 경로는 모두 채움).
+
+<a id="s88u"></a>
+### 8-8. 미확인 전체 목록
+
+아직 모르는 것을 한곳에 모았다. 화면 미방문 2개 · 저장·삭제 실행 필요 5개 · 필드 42개 · 이동 경로 30개. "필요 조건"이 **읽기만**인 항목은 승인 없이 다시 열어 확인할 수 있고, **저장·삭제 승인 필요**·**신규 계정 필요**는 사용자 승인이나 준비가 있어야 한다.
+
+**① 들어가 보지 못한 화면 (2)**
+
+| 페이지 | 화면 | 못 본 이유 | 확인 방법 | 필요 조건 |
+| --- | --- | --- | --- | --- |
+| PROMPIE-P02 | 로그인 화면 후보 | 로그인 화면 미방문 — 처음부터 로그인된 상태로 작업 | 로그아웃 상태(또는 시크릿 창)에서 프람피 로그인 화면을 열어 URL·입력 칸만 기록 | 읽기만 — 로그인 정보 입력은 사용자가 직접 |
+| PROMPIE-P17 | 커리큘럼 수정 | 커리큘럼 수정 화면 미방문 — 현재 계정의 커리큘럼이 0개라 들어갈 대상이 없음(실행 확인 X01 이후) | 커리큘럼을 하나 만든 뒤(X01) 수정 화면 URL·필드 기록, 확인 후 삭제(X04) | 저장·삭제 승인 필요 |
+
+**② 저장·삭제를 해 봐야 아는 것 (5)** — 자세한 내용은 바로 위 실행 확인 필요 표
+
+| ID | 항목 | 필요 조건 |
+| --- | --- | --- |
+| X01 | 신규 커리큘럼 저장(P18·P19.4 각각) | 저장·삭제 승인 필요 |
+| X02 | 가격 행 수정·삭제·중복 시간 | 저장·삭제 승인 필요 |
+| X03 | 제공 레슨 분야 추가·해제 | 저장·삭제 승인 필요 |
+| X04 | 커리큘럼 삭제 | 저장·삭제 승인 필요 |
+| X05 | 서버 검증 | 저장·삭제 승인 필요 |
+
+**③ 필수 여부·제약이 미확인인 필드 (42)** — 저장 시도 필요(서버 검증) 31 · 화면 미방문 11
+
+| 필드 | 항목 | 화면 | 모르는 것 | 확인 방법 | 필요 조건 |
+| --- | --- | --- | --- | --- | --- |
+| PROMPIE-P06-F01 | 프로필 제목 | PROMPIE-P06 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P07-F01 | 전문가 활동명 | PROMPIE-P07 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P08-F01 | 주소 | PROMPIE-P08 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P09-F01 | 제안 가격정보 공개 | PROMPIE-P09 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P10-F01 | 연령대 공개 | PROMPIE-P10 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P11-F01 | 프로필 사진 | PROMPIE-P11 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P12-F01 | 진행 방식 | PROMPIE-P12 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P12-F02 | 이동 거리 | PROMPIE-P12 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P12-F03 | 활동 지역 | PROMPIE-P12 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P14.1-F02 | 시작 연월 | PROMPIE-P14.1 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P14.1-F03 | 종료 연월 | PROMPIE-P14.1 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P14.1-F04 | 종료일 없음 | PROMPIE-P14.1 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P14.1-F05 | 경력 상세설명 | PROMPIE-P14.1 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P15.1-F01 | 제공 레슨 하위 분야 | PROMPIE-P15.1 | 확인(정적 JS) / 미확인(서버) | 판정 칸의 미확인 부분을 저장·경계값 입력으로 확인 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P17-F01 | 커리큘럼 제목 | PROMPIE-P17 | 필수 여부 | 해당 화면 방문 후 DOM 확인 | 화면 미방문 |
+| PROMPIE-P17-F02 | 수강 목적 | PROMPIE-P17 | 필수 여부 | 해당 화면 방문 후 DOM 확인 | 화면 미방문 |
+| PROMPIE-P17-F03 | 수강생 수준 | PROMPIE-P17 | 필수 여부 | 해당 화면 방문 후 DOM 확인 | 화면 미방문 |
+| PROMPIE-P17-F04 | 레슨 장소 | PROMPIE-P17 | 필수 여부 | 해당 화면 방문 후 DOM 확인 | 화면 미방문 |
+| PROMPIE-P17-F05 | 기간·횟수 | PROMPIE-P17 | 필수 여부 | 해당 화면 방문 후 DOM 확인 | 화면 미방문 |
+| PROMPIE-P17-F06 | 모집 형태 | PROMPIE-P17 | 필수 여부 | 해당 화면 방문 후 DOM 확인 | 화면 미방문 |
+| PROMPIE-P17-F07 | 1회당 수업시간 | PROMPIE-P17 | 필수 여부 | 해당 화면 방문 후 DOM 확인 | 화면 미방문 |
+| PROMPIE-P17-F08 | 1회당 비용 | PROMPIE-P17 | 필수 여부 | 해당 화면 방문 후 DOM 확인 | 화면 미방문 |
+| PROMPIE-P17-F09 | 레슨 설명 | PROMPIE-P17 | 필수 여부 | 해당 화면 방문 후 DOM 확인 | 화면 미방문 |
+| PROMPIE-P17-F10 | 단계별 제목 | PROMPIE-P17 | 필수 여부 | 해당 화면 방문 후 DOM 확인 | 화면 미방문 |
+| PROMPIE-P17-F11 | 단계별 설명 | PROMPIE-P17 | 필수 여부 | 해당 화면 방문 후 DOM 확인 | 화면 미방문 |
+| PROMPIE-P19.1-F01 | 1회당 수업시간 | PROMPIE-P19.1 | 확인 / 미확인(중복) | 판정 칸의 미확인 부분을 저장·경계값 입력으로 확인 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P19.1-F03 | 시간별 가격 행 | PROMPIE-P19.1 | 확인(정적 JS) / 미확인(서버) | 판정 칸의 미확인 부분을 저장·경계값 입력으로 확인 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P20-F02 | FAQ 답변 | PROMPIE-P20 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P21-F01 | 포트폴리오 영상 링크 등 | PROMPIE-P21 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P22-F01 | 외부 링크·리뷰 요청 | PROMPIE-P22 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P18-F01 | 제목 | PROMPIE-P18 | 확인(DOM·정적 JS) / 미확인(서버 집행) | 판정 칸의 미확인 부분을 저장·경계값 입력으로 확인 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P18-F02 | 수강목적 | PROMPIE-P18 | 확인(DOM·정적 JS) / 미확인(서버 집행) | 판정 칸의 미확인 부분을 저장·경계값 입력으로 확인 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P18-F03 | 수강생 수준 | PROMPIE-P18 | 확인(DOM·정적 JS) / 미확인(서버 집행) | 판정 칸의 미확인 부분을 저장·경계값 입력으로 확인 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P18-F04 | 레슨 장소 | PROMPIE-P18 | 확인(DOM·정적 JS) / 미확인(서버 집행) | 판정 칸의 미확인 부분을 저장·경계값 입력으로 확인 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P18-F05 | 기간/횟수 | PROMPIE-P18 | 확인(DOM·정적 JS) / 미확인(서버 집행) | 판정 칸의 미확인 부분을 저장·경계값 입력으로 확인 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P18-F06 | 모집 형태 | PROMPIE-P18 | 확인(DOM·정적 JS) / 미확인(서버 집행) | 판정 칸의 미확인 부분을 저장·경계값 입력으로 확인 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P18-F08 | 비용(가격 행) | PROMPIE-P18 | 확인(DOM·정적 JS) / 미확인(서버 집행) | 판정 칸의 미확인 부분을 저장·경계값 입력으로 확인 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P18-F09 | 가격 행 목록 | PROMPIE-P18 | 확인(재현·캡처) / 미확인(서버 집행) | 판정 칸의 미확인 부분을 저장·경계값 입력으로 확인 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P18-F10 | 레슨 설명 | PROMPIE-P18 | 확인(DOM·정적 JS) / 미확인(서버 집행) | 판정 칸의 미확인 부분을 저장·경계값 입력으로 확인 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P18-F11 | 레슨 계획 단계 제목 | PROMPIE-P18 | 확인(DOM·정적 JS) / 미확인(서버 집행) | 판정 칸의 미확인 부분을 저장·경계값 입력으로 확인 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P18-F13 | 레슨 계획 단계 목록 | PROMPIE-P18 | 확인(DOM·정적 JS) / 미확인(서버 집행) | 판정 칸의 미확인 부분을 저장·경계값 입력으로 확인 | 저장 시도 필요(서버 검증) |
+| PROMPIE-P19.4-F03 | 1회당 레슨비용 | PROMPIE-P19.4 | 확인(정적 JS) / 미확인(서버) | 판정 칸의 미확인 부분을 저장·경계값 입력으로 확인 | 저장 시도 필요(서버 검증) |
+
+**④ 누를 요소·탭·결과가 미기록인 이동 경로 (30)** — 화면 미방문 4 · 신규 계정 필요(최초 전문가 등록 흐름) 1 · 읽기만으로 확인 가능(다시 열어 클릭) 17 · 저장·전환 승인 필요 8
+
+| 전이 | 경로 | 동작 | 빠진 것 | 필요 조건 |
+| --- | --- | --- | --- | --- |
+| PROMPIE-T001 | PROMPIE-P01 → PROMPIE-P02 | 세션 없음 또는 만료에서 로그인 | 누를 요소·탭·결과 | 화면 미방문 |
+| PROMPIE-T002 | PROMPIE-P02 → PROMPIE-P04 | 로그인 후 전문가 관리 복귀 | 누를 요소·탭·결과 | 화면 미방문 |
+| PROMPIE-T003 | PROMPIE-P02 → PROMPIE-P03 | 신규 전문가 등록·준비 진입 | 누를 요소·탭·결과 | 화면 미방문 |
+| PROMPIE-T004 | PROMPIE-P03 → PROMPIE-P04 | 준비 완료 후 전문가 관리 접근 | 누를 요소·탭·결과 | 신규 계정 필요(최초 전문가 등록 흐름) |
+| PROMPIE-T006 | PROMPIE-P05 → PROMPIE-P06 | 제목 수정 선택 | 누를 요소·탭 | 읽기만으로 확인 가능(다시 열어 클릭) |
+| PROMPIE-T007 | PROMPIE-P06 → PROMPIE-P05 | 확인 후 기본 정보 목록에서 제목 표시 | 누를 요소·탭 | 읽기만으로 확인 가능(다시 열어 클릭) |
+| PROMPIE-T008 | PROMPIE-P05 → PROMPIE-P07 | 활동명 수정 진입 | 누를 요소·탭 | 읽기만으로 확인 가능(다시 열어 클릭) |
+| PROMPIE-T009 | PROMPIE-P05 → PROMPIE-P08 | 주소 수정 진입 | 누를 요소·탭 | 읽기만으로 확인 가능(다시 열어 클릭) |
+| PROMPIE-T010 | PROMPIE-P05 → PROMPIE-P09 | 제안 가격정보 공개 설정 진입 | 누를 요소·탭 | 읽기만으로 확인 가능(다시 열어 클릭) |
+| PROMPIE-T011 | PROMPIE-P05 → PROMPIE-P10 | 연령대 공개 설정 진입 | 누를 요소·탭 | 읽기만으로 확인 가능(다시 열어 클릭) |
+| PROMPIE-T012 | PROMPIE-P05 → PROMPIE-P11 | 사진 수정 진입 | 누를 요소·탭 | 읽기만으로 확인 가능(다시 열어 클릭) |
+| PROMPIE-T013 | PROMPIE-P04 → PROMPIE-P12 | 위치 및 이동 관리 열기 | 누를 요소·탭 | 읽기만으로 확인 가능(다시 열어 클릭) |
+| PROMPIE-T015 | PROMPIE-P04 → PROMPIE-P14 | 이력 관리 열기 | 누를 요소·탭 | 읽기만으로 확인 가능(다시 열어 클릭) |
+| PROMPIE-T016 | PROMPIE-P14 → PROMPIE-P14.1 | 경력 혹은 레슨지도 경험 추가 양식 열기 | 누를 요소·탭 | 읽기만으로 확인 가능(다시 열어 클릭) |
+| PROMPIE-T019 | PROMPIE-P15.1 → PROMPIE-P15 | 분야 선택·해제 저장 뒤 같은 목록 재조회 | 결과 | 저장·전환 승인 필요 |
+| PROMPIE-T022 | PROMPIE-P17 → PROMPIE-P16 | 커리큘럼 저장하고 같은 분야를 재조회 | 결과 | 화면 미방문 |
+| PROMPIE-T023 | PROMPIE-P04 → PROMPIE-P19 | 레슨 비용 목록 열기 | 누를 요소·탭 | 읽기만으로 확인 가능(다시 열어 클릭) |
+| PROMPIE-T025 | PROMPIE-P19.4 → PROMPIE-P19 | 인라인 폼 저장 → ajax POST /api/partners/profile/me/curriculums/ → 목록 표시(예상) | 결과 | 저장·전환 승인 필요 |
+| PROMPIE-T031 | PROMPIE-P19.3 → PROMPIE-P19 | 삭제 후 동일 대상의 부재 확인 | 결과 | 저장·전환 승인 필요 |
+| PROMPIE-T032 | PROMPIE-P04 → PROMPIE-P20 | FAQ 관리 열기 | 누를 요소·탭 | 읽기만으로 확인 가능(다시 열어 클릭) |
+| PROMPIE-T033 | PROMPIE-P20 → PROMPIE-P20 | 기존 답변 한 건을 같은 값으로 문항별 저장 | 누를 요소·탭 | 저장·전환 승인 필요 |
+| PROMPIE-T034 | PROMPIE-P20 → PROMPIE-P20 | FAQ 답변 삭제하기로 제거 | 누를 요소·탭 | 저장·전환 승인 필요 |
+| PROMPIE-T035 | PROMPIE-P04 → PROMPIE-P21 | 포트폴리오 표시 열기 | 누를 요소·탭 | 읽기만으로 확인 가능(다시 열어 클릭) |
+| PROMPIE-T036 | PROMPIE-P04 → PROMPIE-P22 | 링크 및 리뷰 열기 | 누를 요소·탭 | 읽기만으로 확인 가능(다시 열어 클릭) |
+| PROMPIE-T037 | PROMPIE-P04 → PROMPIE-P23 | 내 프로필 보기에서 공개 화면 확인 | 누를 요소·탭 | 읽기만으로 확인 가능(다시 열어 클릭) |
+| PROMPIE-T038 | PROMPIE-P06 → PROMPIE-P23 | 제목 저장 뒤 공개 화면에서 대조 | 누를 요소·탭 | 저장·전환 승인 필요 |
+| PROMPIE-T040 | PROMPIE-P20 → PROMPIE-P23 | FAQ 답변 저장 뒤 공개 화면 재조회 | 누를 요소·탭 | 저장·전환 승인 필요 |
+| PROMPIE-T045 | PROMPIE-P01.1 → PROMPIE-P04 | 사이드 메뉴의 내 프로필 수정 선택 | 누를 요소·탭 | 읽기만으로 확인 가능(다시 열어 클릭) |
+| PROMPIE-T105 | PROMPIE-P18 → PROMPIE-P16 | 저장하기 | 결과 | 저장·전환 승인 필요 |
+| PROMPIE-T108 | PROMPIE-P15 → PROMPIE-P15 | 칩 × 또는 하위 분야 체크 | 결과 | 읽기만으로 확인 가능(다시 열어 클릭) |

@@ -17,12 +17,18 @@
 
 | 요청 | 반영 위치 | 판정 |
 | --- | --- | --- |
-| 고수 프로필 공통 정보 vs 서비스별 정보와 식별 방법 | [§8-3](#s83) · [§8-1](#s81) | 확인 |
-| 서비스별 질문지(우선) — 문항·선택지·코드, 진입·닫기·저장 규칙 | [§8-2](#s82) | 확인(저장 결과는 X01) |
-| 제공 서비스 추가·수정·삭제의 전이와 결과 확인 | [§8-1](#s81) · [§8-5](#s85) · 전이 T025·T101~T104 | 확인(열기·닫기) / 미확인(저장·삭제, X02) |
-| 레슨 카테고리 전체와 실제 선택값·식별값 | [§8-6](#s86) · [§8-5](#s85) | 확인(306 서비스, 서비스 id 키) |
-| 프로필·상세 설명·경력·학력·활동 지역 폼과 제약 | [§8-4](#s84) | 확인(DOM) / 미확인(서버 검증) |
-| 실행이 필요한 항목 분리 | [§8-8](#s88) | X01~X07 |
+| 고수 프로필 공통 정보 vs 서비스별 정보와 식별 방법 | [8-3](#s83) · [8-1](#s81) | 확인 |
+| 서비스별 질문지(우선) — 문항·선택지·코드, 진입·닫기·저장 규칙 | [8-2](#s82) | 확인(저장 결과는 X01) |
+| 제공 서비스 추가·수정·삭제의 전이와 결과 확인 | [8-1](#s81) · [8-5](#s85) · 전이 T025·T101~T104 | 확인(열기·닫기) / 미확인(저장·삭제, X02) |
+| 레슨 카테고리 전체와 실제 선택값·식별값 | [8-6](#s86) · [8-5](#s85) | 확인(306 서비스, 서비스 id 키) |
+| 프로필·상세 설명·경력·학력·활동 지역 폼과 제약 | [8-4](#s84) | 확인(DOM) / 미확인(서버 검증) |
+| 실행이 필요한 항목 분리 | [8-8](#s88) | X01~X07 |
+
+아직 모르는 것 전부: [8-10 미확인 전체 목록](#s810).
+
+아직 모르는 것 전부: [8-10 미확인 전체 목록](#s810).
+
+아직 모르는 것 전부: [8-10 미확인 전체 목록](#s810).
 
 판정 기준: **확인**(이번 로그인 화면 DOM·UI 실측) · **보고**(기존 팀 자료) · **추정**(근거에서 유도, 미실행) · **미확인**(실행 확인 필요). 저장·등록·삭제·고객 전환은 하지 않았다.
 
@@ -48,74 +54,141 @@ flowchart TD
 
 ## 1. 전이도
 
-실선은 팀 자료에서 관측된 전이, 점선은 일부 확인 또는 미확인이다. 현재 탭에서 변하는 팝업·옵션은 정의표에도 있다.
+실선은 확인(live) 또는 팀 자료(team)로 관측된 전이, 점선은 일부 확인(partial) 또는 미확인(unknown)이다. 같은 URL에서 열리는 창·대화상자는 노드에 URL을 적지 않았다(2장 표의 URL 판정 참고).
 
-### 주요 읽기·입력 진입
+### 직접 확인한 전이 (live 18개)
 
 ~~~mermaid
 flowchart LR
   N1["SOOMGO-P01 대표 홈<br/>/"]
   N2["SOOMGO-P06 고수 프로필<br/>/profile"]
   N3["SOOMGO-P06.1 내 소개 편집"]
-  N4["SOOMGO-P07 제공 서비스 관리<br/>/profile/services"]
-  N5["SOOMGO-P07.1 서비스 추가"]
-  N6["SOOMGO-P07.1.1 검색·선택 상태"]
-  N7["SOOMGO-P07.1.2 대표 서비스 해제 차단 안내"]
-  N1 -->|"T010 S01 R"| N2
-  N2 -->|"T011 S02 U"| N3
-  N2 -->|"T019 S03 R"| N4
-  N4 -->|"T021 S04 C/D"| N5
-  N6 -->|"T022 S06 D"| N7
-  N5 -->|"T027 S05 C"| N6
+  N4["SOOMGO-P06.2 서비스 상세 설명"]
+  N5["SOOMGO-P06.3 경력<br/>/profile/career"]
+  N6["SOOMGO-P07 제공 서비스 관리<br/>/profile/services"]
+  N7["SOOMGO-P07.1 서비스 추가"]
+  N8["SOOMGO-P08 서비스별 질문지(세부 항목)"]
+  N9["SOOMGO-P08.1 질문지 나가기 확인"]
+  N10["SOOMGO-P06.7 학력<br/>/profile/education"]
+  N11["SOOMGO-P06.7.1 학력 추가 모달"]
+  N12["SOOMGO-P06.3.1 경력 추가 모달"]
+  N13["SOOMGO-P06.4.1 활동 가능 범위 모달"]
+  N14["SOOMGO-P13 공개 카테고리<br/>/categories/{category1Slug}"]
+  N15["SOOMGO-P12 고객 요청서 진입<br/>/hire/{serviceSlug}"]
+  N16["SOOMGO-P05 고수 요청·견적 홈<br/>/"]
+  N1 -->|"T010 R"| N2
+  N2 -->|"T011 U"| N3
+  N2 -->|"T013 U"| N4
+  N2 -->|"T015 U"| N5
+  N2 -->|"T019 R"| N6
+  N6 -->|"T021 C/D"| N7
+  N6 -->|"T025 C/U"| N8
+  N3 -->|"T031 U"| N2
+  N7 -->|"T032 C/D"| N6
+  N8 -->|"T101 U"| N6
+  N8 -->|"T102 U"| N9
+  N9 -->|"T103 U"| N6
+  N2 -->|"T105 공통"| N10
+  N10 -->|"T106 C"| N11
+  N5 -->|"T107 C"| N12
+  N2 -->|"T108 U"| N13
+  N14 -->|"T111 R"| N15
+  N15 -->|"T112 공통"| N16
 ~~~
 
-### 저장·제거 및 결과 재조회
+### 팀 자료·일부 확인·미확인 전이 (26개)
 
 ~~~mermaid
 flowchart LR
-  N1["SOOMGO-P03.1 고객 계정 메뉴"]
-  N2["SOOMGO-P04 최초 고수 준비 화면 후보"]
-  N3["SOOMGO-P06.1 내 소개 편집"]
-  N4["SOOMGO-P06 고수 프로필<br/>/profile"]
-  N5["SOOMGO-P06.2 서비스 상세 설명"]
-  N6["SOOMGO-P07.1.1 검색·선택 상태"]
-  N7["SOOMGO-P07 제공 서비스 관리<br/>/profile/services"]
-  N8["SOOMGO-P08 서비스별 질문지"]
-  N9["SOOMGO-P09 공개 프로필<br/>/profile/users/{userId}"]
-  N1 -.->|"T007 공통"| N2
-  N3 -->|"T012 U"| N4
-  N5 -->|"T014 U"| N4
-  N6 -.->|"T023 C"| N7
-  N8 -.->|"T026 C/U"| N7
-  N7 -.->|"T030 C/R"| N9
+  N1["SOOMGO-P01 대표 홈<br/>/"]
+  N2["SOOMGO-P01.1 고수 계정 메뉴"]
+  N3["SOOMGO-P03 고객 모드 홈<br/>/"]
+  N4["SOOMGO-P03.1 고객 계정 메뉴"]
+  N5["SOOMGO-P02 로그인 화면 후보"]
+  N6["SOOMGO-P06 고수 프로필<br/>/profile"]
+  N7["SOOMGO-P04 최초 고수 준비 화면 후보"]
+  N8["SOOMGO-P05 고수 요청·견적 홈<br/>/"]
+  N9["SOOMGO-P06.1 내 소개 편집"]
+  N10["SOOMGO-P06.2 서비스 상세 설명"]
+  N11["SOOMGO-P06.4 활동 지역·범위"]
+  N12["SOOMGO-P06.5 포트폴리오"]
+  N13["SOOMGO-P06.6 기타 프로필 구역"]
+  N14["SOOMGO-P09 공개 프로필<br/>/profile/users/{userId}?from=my_info_preview"]
+  N15["SOOMGO-P07.1.1 검색·선택 상태"]
+  N16["SOOMGO-P07.1.2 대표 서비스 해제 차단 안내"]
+  N17["SOOMGO-P07 제공 서비스 관리<br/>/profile/services"]
+  N18["SOOMGO-P08 서비스별 질문지(세부 항목)"]
+  N19["SOOMGO-P07.1 서비스 추가"]
+  N20["SOOMGO-P08.1 질문지 나가기 확인"]
+  N21["SOOMGO-P06.7.1 학력 추가 모달"]
+  N22["SOOMGO-P06.7 학력<br/>/profile/education"]
+  N23["SOOMGO-P06.3.1 경력 추가 모달"]
+  N24["SOOMGO-P06.3 경력<br/>/profile/career"]
+  N1 -->|"T001 공통"| N2
+  N2 -->|"T002 공통"| N3
+  N3 -->|"T003 공통"| N4
+  N4 -->|"T004 공통"| N1
+  N1 -.->|"T005 공통"| N5
+  N5 -.->|"T006 공통"| N6
+  N4 -.->|"T007 공통"| N7
+  N7 -.->|"T008 공통"| N6
+  N1 -->|"T009 R"| N8
+  N9 -->|"T012 U"| N6
+  N10 -->|"T014 U"| N6
+  N6 -->|"T016 U"| N11
+  N6 -.->|"T017 C"| N12
+  N6 -.->|"T018 U"| N13
+  N6 -->|"T020 R"| N14
+  N15 -->|"T022 D"| N16
+  N15 -.->|"T023 C"| N17
+  N17 -.->|"T024 D"| N17
+  N18 -.->|"T026 C/U"| N17
+  N19 -->|"T027 C"| N15
+  N15 -->|"T028 C"| N15
+  N15 -->|"T029 C"| N15
+  N17 -.->|"T030 C/R"| N14
+  N20 -.->|"T104 U"| N18
+  N21 -.->|"T109 C"| N22
+  N23 -.->|"T110 C"| N24
 ~~~
 
 ## 2. 페이지·하위 화면 및 전이 규칙
 
-| 페이지 ID | 화면 | 유형·상위 | 관측 URL | 관측 상태·접근 조건 | 판정 | 근거 | 남은 범위 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| SOOMGO-P01 | 대표 홈 | url | `https://soomgo.com/` | https://soomgo.com/ · 로그인된 기존 고수 계정 | team | E001 · E002 · E003 · E004 · R01 · R3 · S01 | 비로그인·세션 만료 때 홈의 로그인 진입과 복귀 · 현재 자료의 홈 전환은 로그인된 기존 계정에서 시작했다. |
-| SOOMGO-P01.1 | 고수 계정 메뉴 | ui_state · SOOMGO-P01 | `https://soomgo.com/` · 부모 URL | SOOMGO-P01의 고수 계정 메뉴 · 기존 고수 로그인 | team | E005 · E006 · E007 · R01 · R3 | 전환할 수 없는 권한 조건·실패 응답 · 이미 두 모드를 사용할 수 있는 계정의 화면 흐름만 기록됐다. |
-| SOOMGO-P02 | 로그인 화면 후보 | candidate | 미확인 | 독립 로그인 URL·인증 방식 미확인 | unknown | E008 · E004 · R01 · R3 | 로그인·재인증 입력 필드, 실패, 세션 만료·복귀 경로 · R04·R05의 해당 시연은 기존 세션에서 진행했다. |
-| SOOMGO-P03 | 고객 모드 홈 | url | `https://soomgo.com/` | https://soomgo.com/ · 기존 고수 계정이 고객 모드인 상태 | team | E009 · E010 · E007 · R01 · R3 | 고수 미등록 고객의 최초 전환 결과 · R04·R05의 모드 전환은 기등록 계정이다. |
-| SOOMGO-P03.1 | 고객 계정 메뉴 | ui_state · SOOMGO-P03 | `https://soomgo.com/` · 부모 URL | SOOMGO-P03 계정 메뉴 · 로그인된 고객 모드 | team | E011 · E012 · E007 · R01 · R3 | 고수 권한이 없는 계정의 추가 인증·가입 화면 · 기존 권한 계정의 전환 화면만 확보했다. |
-| SOOMGO-P04 | 최초 고수 준비 화면 후보 | candidate | 미확인 | 최초 고수 준비 화면의 고정 URL과 대상 계정 미확인 | unknown | E013 · E007 · E014 · R01 · R3 | 최초 등록 필수값·본인인증·서류·준비 완료 후 CRUD 권한 · 기존 고수 모드의 프로필 완성도와 인증 표시를 관측했지만 최초 가입 케이스가 없다. |
-| SOOMGO-P05 | 고수 요청·견적 홈 | url | `https://soomgo.com/` | https://soomgo.com/ 고수 헤더 · 요청·견적 화면 https://soomgo.com/requests/received (R04 11/24) | team | E015 · E016 · E017 · E018 · R01 · R3 | 요청·견적 목록의 응답·필터 전이, 프로필이나 제공 서비스 CRUD의 필수 경유 여부 · R04는 요청·견적 화면을 촬영했고 R05는 홈에서 프로필로 갔다. 필수 경유를 증명한 자료는 없다. |
-| SOOMGO-P06 | 고수 프로필 | url | `https://soomgo.com/profile` | https://soomgo.com/profile · 로그인된 기존 고수 | team | E019 · E020 · E021 · E022 · E023 · E004 · E024 · R01 · R3 · S01 · S02 · S03 | 미준비 계정에서 메뉴 차단, 전체 조회 본문, 프로필 자체 생성·삭제 · 기존 고수 프로필 진입 자료와 일부 GET 기록만 있으며 전체 작업 결과를 확인한 것은 아니다. |
-| SOOMGO-P06.1 | 내 소개 편집 | ui_state · SOOMGO-P06 | `https://soomgo.com/profile` · 부모 URL | SOOMGO-P06의 내 소개 편집 팝업 · 로그인된 기존 고수 | team | E025 · E026 · E027 · E023 · E004 · E028 · E029 · E030 · R01 · R3 · S02 | 활동명·직원 수·링크 변경·공란·길이·형식 서버 거부, 닫기 확인창 조건 · R04의 서로 다른 값 변경은 한 줄 소개·연락 시간에만 해당한다. 다음 날 일부 값은 동일값 재저장으로 확인했고 R05는 편집창 열기·닫기까지다. |
-| SOOMGO-P06.2 | 서비스 상세 설명 | ui_state · SOOMGO-P06 | `https://soomgo.com/profile` · 부모 URL | SOOMGO-P06의 서비스 상세 설명 팝업 · 기존 고수 | team | E031 · E032 · E029 · E024 · E033 · R01 · R3 | 변경된 다른 값의 실제 반영, 최소 길이·금지 형식·공란 거부, 프로필 공통과 카테고리별 설명 구분 · R04는 기존 값을 지우고 같은 값만 저장했다. R05 영상은 편집 화면까지만 보여준다. |
-| SOOMGO-P06.3 | 경력 | ui_state · SOOMGO-P06 | `https://soomgo.com/profile` · 부모 URL | SOOMGO-P06 경력 영역·편집창 · 별도 URL 미확인 | team | E034 · E035 · E027 · E014 · R01 · R3 | 기간 전체 범위·경력 항목 하위 폼, 추가·삭제·저장과 상한 집행 · R05는 기간과 추가 버튼까지 관측했고 저장한 경력 항목 자료는 없다. |
-| SOOMGO-P06.4 | 활동 지역·범위 | ui_state · SOOMGO-P06 | `https://soomgo.com/profile` · 부모 URL | SOOMGO-P06 활동 지역·활동 가능 범위 · 같은 페이지 | team | E036 · E037 · E038 · E027 · E039 · E024 · R01 · R3 | 주소 검색·좌표 매핑, 거리 선택지와 필수 여부, 저장·공개 반영 · 영상과 보고는 지도 팝업·표시 상태를 보여준다. 변경 저장 후 결과는 없다. |
-| SOOMGO-P06.5 | 포트폴리오 | ui_state · SOOMGO-P06 | `https://soomgo.com/profile` · 부모 URL | SOOMGO-P06 포트폴리오 영역 · 별도 작성 URL 미확인 | team | E040 · E041 · E023 · E042 · E043 · R01 · R3 | 글쓰기·영상 업로드 개별 폼, 파일 규격, 저장·삭제 결과와 조회 본문 · 기존 캡처는 선택 팝업까지이며 R05 네트워크 기록은 본문을 보존하지 않았다. |
-| SOOMGO-P06.6 | 기타 프로필 구역 | ui_state · SOOMGO-P06 | `https://soomgo.com/profile` · 부모 URL | SOOMGO-P06 기타 영역과 대표 서비스 선택 팝업 | team | E044 · E045 · E046 · E024 · E047 · R01 · R3 | 대표 서비스 변경·해제 영향, 다른 섹션의 전체 필드·권한·저장 및 민감 영역 공개 범위 · 팀 자료는 해당 구역의 노출·일부 팝업까지만 있다. 보안·정산 원값이나 검증 자료를 재구성하지 않았다. |
-| SOOMGO-P07 | 제공 서비스 관리 | url | `https://soomgo.com/profile/services` | https://soomgo.com/profile/services · 기존 고수 계정 | team | E048 · E049 · E050 · E051 · E052 · R01 · R3 · S03 · S04 | 휴지통 클릭 후 확인·삭제 결과, 추천 버튼의 실제 동작·신규 등록 저장과 조회 본문 · 목록과 아이콘 관측은 있으나 삭제 확인·실제 저장·재조회가 없다. |
-| SOOMGO-P07.1 | 서비스 추가 | ui_state · SOOMGO-P07 | `https://soomgo.com/profile/services` · 부모 URL | SOOMGO-P07의 서비스 추가 팝업 · 같은 URL | team | E053 · E054 · E055 · E050 · E052 · R01 · R3 · S04 · S05 | 등록하기 실제 요청·응답·오류, 신규 서비스 반영, 일반 서비스의 삭제 분기 · R05는 클릭 가능한 표시까지, R04 11/24는 폼과 검색까지 확인했다. |
-| SOOMGO-P07.1.1 | 검색·선택 상태 | ui_state · SOOMGO-P07.1 | `https://soomgo.com/profile/services` · 부모 URL | SOOMGO-P07.1 검색·선택 영역 · 기존 대표 보컬 레슨 포함 | team | E056 · E057 · E027 · E052 · R01 · R3 · S05 · S06 · S07 · S08 | 검색 규칙·결과 전체, 20개 한도 실제 집행, 버튼 활성 정확한 조건과 신규 보컬 레슨 저장 · R03이 R05 같은 영상의 해제 구간을 보완했다. 끝 구간까지 등록하기를 클릭하지 않았다. |
-| SOOMGO-P07.1.2 | 대표 서비스 해제 차단 안내 | result_state · SOOMGO-P07.1 | `https://soomgo.com/profile/services` · 부모 URL | SOOMGO-P07.1 대표 서비스 선택 해제 경고 · 기존 대표 보컬 레슨 | team | E058 · E059 · E052 · R01 · R3 · S06 | 대표 변경 뒤 이전 대표 해제, 일반 서비스 삭제, 차단 시 서버 요청 · 대표 서비스의 한 UI 분기만 실행했고 일반 서비스 삭제를 시험하지 않았다. |
-| SOOMGO-P08 | 서비스별 질문지 | candidate | 미확인 | /profile/services의 서비스별 세부 항목 팝업 · R04 11/24 미디/컴퓨터작곡 레슨 사례 | partial | E060 · E061 · E062 · R01 · R3 | 보컬 레슨 질문지, 팝업 진입 경로 전체, 필수·조합·저장 결과와 통신 · 직접 캡처는 미디/컴퓨터작곡 레슨 상단만 보여준다. 다른 다섯 문항은 R04 서술이며 저장 전후 원본은 없다. |
-| SOOMGO-P09 | 공개 프로필 | url_pattern | `https://soomgo.com/profile/users/{userId}?from=my_info_preview` | https://soomgo.com/profile/users/{userId}?from=my_info_preview · R04 로그인 고수가 미리보기로 진입 | team | E063 · E064 · E004 · E028 · E024 · E065 · E066 · R01 · R3 | 비로그인 직접 조회·검색 노출·없어진 대상 응답, 신규 서비스 등록 뒤 공개 반영 · 미리보기 URL과 공개 화면은 관측했다. 비로그인 제3자의 별도 접근, 신규 제공 서비스 저장 사례는 없다. |
-| SOOMGO-P10 | 마켓 상품 관리 | url | `https://soomgo.com/mypage/market/my-products` | https://soomgo.com/mypage/market/my-products · R04 기존 고수 계정 | team | E067 · E024 · E033 · E014 · R01 · R3 | 마켓 상품 상세, 생성·가격 수정·판매 검수·삭제, 보컬 레슨 제공 서비스와의 관계 · R04가 나의 상품 관리의 목록만 읽었다. 상품 행의 상세 진입 및 쓰기를 실행하지 않았다. |
-| SOOMGO-P11 | 스마트견적 | url | `https://soomgo.com/instant-match` | https://soomgo.com/instant-match · R04 기존 고수 메뉴 | team | E068 · E024 · E033 · E069 · E014 · R01 · R3 | 자동 견적 폼 전체·가격 정책·저장·발송, 레슨 제공 서비스 CRUD 선행 여부 · R04 자료는 화면 진입·읽기이고 저장이나 실제 견적 발송 자료가 없다. |
+URL 판정: **확인(직접 이동)** 이번에 그 URL로 직접 이동 · **확인(같은 URL 창·대화상자)** 부모 URL 그대로 창만 열림을 직접 봄 · **보고(…)** 팀 자료에 기록, 이번에 다시 열지 않음 · **추정(…)** 정적 스크립트 근거 · **미확인(미방문)** 아직 가 보지 못함(이유 표기).
+
+| 페이지 ID | 화면 | 유형·상위 | URL | URL 판정 | 관측 상태·접근 조건 | 판정 | 근거 | 남은 범위 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| SOOMGO-P01 | 대표 홈 | url | `/` | 확인(직접 이동) | https://soomgo.com/ · 로그인된 기존 고수 계정 | team | E001 · E002 · E003 · E004 · R01 · R3 · S01 · [S09](R05-SOOMGO-CLICK-FLOW-20261214.md#s09) | 비로그인·세션 만료 때 홈의 로그인 진입과 복귀 · 현재 자료의 홈 전환은 로그인된 기존 계정에서 시작했다. |
+| SOOMGO-P01.1 | 고수 계정 메뉴 | ui_state · SOOMGO-P01 | `/` | 보고(같은 URL 창·대화상자) — 부모 화면과 같은 URL | SOOMGO-P01의 고수 계정 메뉴 · 기존 고수 로그인 | team | E005 · E006 · E007 · R01 · R3 | 전환할 수 없는 권한 조건·실패 응답 · 이미 두 모드를 사용할 수 있는 계정의 화면 흐름만 기록됐다. |
+| SOOMGO-P02 | 로그인 화면 후보 | candidate | 미확인 | 미확인(미방문) — 로그인 화면 미방문 — 처음부터 로그인된 상태로 작업 | 로그인 화면 미방문(로그인된 상태로만 작업) | unknown | E008 · E004 · R01 · R3 | 로그인·재인증 입력 필드, 실패, 세션 만료·복귀 경로 · R04·R05의 해당 시연은 기존 세션에서 진행했다. |
+| SOOMGO-P03 | 고객 모드 홈 | url | `/` | 보고(직접 이동) | https://soomgo.com/ · 기존 고수 계정이 고객 모드인 상태 | team | E009 · E010 · E007 · R01 · R3 | 고수 미등록 고객의 최초 전환 결과 · R04·R05의 모드 전환은 기등록 계정이다. |
+| SOOMGO-P03.1 | 고객 계정 메뉴 | ui_state · SOOMGO-P03 | `/` | 보고(같은 URL 창·대화상자) — 부모 화면과 같은 URL | SOOMGO-P03 계정 메뉴 · 로그인된 고객 모드 | team | E011 · E012 · E007 · R01 · R3 | 고수 권한이 없는 계정의 추가 인증·가입 화면 · 기존 권한 계정의 전환 화면만 확보했다. |
+| SOOMGO-P04 | 최초 고수 준비 화면 후보 | candidate | 미확인 | 미확인(미방문) — 최초 고수 준비 화면 미방문 — 이미 고수인 계정이라 이 화면이 나오지 않음 | 최초 고수 준비 화면 미방문(기존 고수 계정) | unknown | E013 · E007 · E014 · R01 · R3 | 최초 등록 필수값·본인인증·서류·준비 완료 후 CRUD 권한 · 기존 고수 모드의 프로필 완성도와 인증 표시를 관측했지만 최초 가입 케이스가 없다. |
+| SOOMGO-P05 | 고수 요청·견적 홈 | url | `/` | 보고(직접 이동) | https://soomgo.com/ 고수 헤더 · 요청·견적 화면 https://soomgo.com/requests/received (R04 11/24) | team | E015 · E016 · E017 · E018 · R01 · R3 | 요청·견적 목록의 응답·필터 전이, 프로필이나 제공 서비스 CRUD의 필수 경유 여부 · R04는 요청·견적 화면을 촬영했고 R05는 홈에서 프로필로 갔다. 필수 경유를 증명한 자료는 없다. |
+| SOOMGO-P06 | 고수 프로필 | url | `/profile` | 확인(직접 이동) | https://soomgo.com/profile · 로그인된 기존 고수 | team | E019 · E020 · E021 · E022 · E023 · E004 · E024 · R01 · R3 · S01 · S02 · S03 · [S09](R05-SOOMGO-CLICK-FLOW-20261214.md#s09) · [S10](R05-SOOMGO-CLICK-FLOW-20261214.md#s10) · [S11](R05-SOOMGO-CLICK-FLOW-20261214.md#s11) · [S12](R05-SOOMGO-CLICK-FLOW-20261214.md#s12) | 미준비 계정에서 메뉴 차단, 전체 조회 본문, 프로필 자체 생성·삭제 · 기존 고수 프로필 진입 자료와 일부 GET 기록만 있으며 전체 작업 결과를 확인한 것은 아니다. |
+| SOOMGO-P06.1 | 내 소개 편집 | ui_state · SOOMGO-P06 | `/profile` | 확인(같은 URL 창·대화상자) — 부모 화면과 같은 URL | SOOMGO-P06의 내 소개 편집 팝업 · 로그인된 기존 고수 | team | E025 · E026 · E027 · E023 · E004 · E028 · E029 · E030 · R01 · R3 · S02 · [S10](R05-SOOMGO-CLICK-FLOW-20261214.md#s10) · [S11](R05-SOOMGO-CLICK-FLOW-20261214.md#s11) | 활동명·직원 수·링크 변경·공란·길이·형식 서버 거부, 닫기 확인창 조건 · R04의 서로 다른 값 변경은 한 줄 소개·연락 시간에만 해당한다. 다음 날 일부 값은 동일값 재저장으로 확인했고 R05는 편집창 열기·닫기까지다. |
+| SOOMGO-P06.2 | 서비스 상세 설명 | ui_state · SOOMGO-P06 | `/profile` | 확인(같은 URL 창·대화상자) — 부모 화면과 같은 URL | SOOMGO-P06의 서비스 상세 설명 팝업 · 기존 고수 | team | E024 · E029 · E031 · E032 · E033 · [L2-04](#s84) · R01 · R3 | 변경된 다른 값의 실제 반영, 최소 길이·금지 형식·공란 거부, 프로필 공통과 카테고리별 설명 구분 · R04는 기존 값을 지우고 같은 값만 저장했다. R05 영상은 편집 화면까지만 보여준다. |
+| SOOMGO-P06.3 | 경력 | url · SOOMGO-P06 | `/profile/career` | 확인(직접 이동) | 프로필의 '경력' 행 클릭 | live | [L2-04](#s84) | 총 경력 기간 select + 경력사항 n/10 목록 + [+ 추가하기] |
+| SOOMGO-P06.4 | 활동 지역·범위 | ui_state · SOOMGO-P06 | `/profile` | 보고(같은 URL 창·대화상자) — 부모 화면과 같은 URL | SOOMGO-P06 활동 지역·활동 가능 범위 · 같은 페이지 | team | E036 · E037 · E038 · E027 · E039 · E024 · R01 · R3 | 주소 검색·좌표 매핑, 거리 선택지와 필수 여부, 저장·공개 반영 · 영상과 보고는 지도 팝업·표시 상태를 보여준다. 변경 저장 후 결과는 없다. |
+| SOOMGO-P06.5 | 포트폴리오 | ui_state · SOOMGO-P06 | `/profile` | 보고(같은 URL 선택창) — 선택창은 /profile 같은 URL. 그 뒤 글쓰기·영상 작성 화면의 URL은 미방문 | SOOMGO-P06 포트폴리오 선택창(같은 URL) · 작성 화면은 미방문 | team | E040 · E041 · E023 · E042 · E043 · R01 · R3 | 글쓰기·영상 업로드 개별 폼, 파일 규격, 저장·삭제 결과와 조회 본문 · 기존 캡처는 선택 팝업까지이며 R05 네트워크 기록은 본문을 보존하지 않았다. |
+| SOOMGO-P06.6 | 기타 프로필 구역 | ui_state · SOOMGO-P06 | `/profile` | 보고(같은 URL 창·대화상자) — 부모 화면과 같은 URL | SOOMGO-P06 기타 영역과 대표 서비스 선택 팝업 | team | E044 · E045 · E046 · E024 · E047 · R01 · R3 | 대표 서비스 변경·해제 영향, 다른 섹션의 전체 필드·권한·저장 및 민감 영역 공개 범위 · 팀 자료는 해당 구역의 노출·일부 팝업까지만 있다. 보안·정산 원값이나 검증 자료를 재구성하지 않았다. |
+| SOOMGO-P07 | 제공 서비스 관리 | url · SOOMGO-P06 | `/profile/services` | 확인(직접 이동) | 로그인 + 고수 모드 | live | [L2-01](#s81) · [L2-IMG1](soomgo-supplement-20261215/s2-01-services-pencil.jpg) · S05 | 행마다 서비스명 · '세부 항목 설정됨\|미설정 · 요청 받는 중' · 연필(세부 항목) · 휴지통(삭제). 추천 서비스 칩은 즉시 추가 가능성이 있어 미클릭. |
+| SOOMGO-P07.1 | 서비스 추가 | ui_state · SOOMGO-P07 | `/profile/services` | 확인(같은 URL 창·대화상자) — 부모 화면과 같은 URL | SOOMGO-P07의 서비스 추가 팝업 · 같은 URL | team | E053 · E054 · E055 · E050 · E052 · R01 · R3 · S04 · S05 · [S13](R05-SOOMGO-CLICK-FLOW-20261214.md#s13) · [S14](R05-SOOMGO-CLICK-FLOW-20261214.md#s14) | 등록하기 실제 요청·응답·오류, 신규 서비스 반영, 일반 서비스의 삭제 분기 · R05는 클릭 가능한 표시까지, R04 11/24는 폼과 검색까지 확인했다. |
+| SOOMGO-P07.1.1 | 검색·선택 상태 | ui_state · SOOMGO-P07.1 | `/profile/services` | 보고(같은 URL 창·대화상자) — 부모 화면과 같은 URL | SOOMGO-P07.1 검색·선택 영역 · 기존 대표 보컬 레슨 포함 | team | E056 · E057 · E027 · E052 · R01 · R3 · S05 · S06 · S07 · S08 | 검색 규칙·결과 전체, 20개 한도 실제 집행, 버튼 활성 정확한 조건과 신규 보컬 레슨 저장 · R03이 R05 같은 영상의 해제 구간을 보완했다. 끝 구간까지 등록하기를 클릭하지 않았다. |
+| SOOMGO-P07.1.2 | 대표 서비스 해제 차단 안내 | result_state · SOOMGO-P07.1 | `/profile/services` | 보고(같은 URL 창·대화상자) — 부모 화면과 같은 URL | SOOMGO-P07.1 대표 서비스 선택 해제 경고 · 기존 대표 보컬 레슨 | team | E058 · E059 · E052 · R01 · R3 · S06 | 대표 변경 뒤 이전 대표 해제, 일반 서비스 삭제, 차단 시 서버 요청 · 대표 서비스의 한 UI 분기만 실행했고 일반 서비스 삭제를 시험하지 않았다. |
+| SOOMGO-P08 | 서비스별 질문지(세부 항목) | same_url_modal · SOOMGO-P07 | `/profile/services` | 확인(같은 URL 창·대화상자) — 부모 화면과 같은 URL | 제공 서비스 행의 연필 클릭. URL 변화 없음 | live | [L2-02](#s82) · [L2-IMG2](soomgo-supplement-20261215/s2-02-questionnaire-vocal.jpg) · [L2-IMG4](soomgo-supplement-20261215/s2-04-questionnaire-rap.jpg) | 질문·선택지·코드는 서비스마다 다르다(8-2). 저장 결과와 서버 검증은 미실행. |
+| SOOMGO-P09 | 공개 프로필 | url_pattern | `/profile/users/{userId}?from=my_info_preview` | 보고(직접 이동) — {userId}는 개인 식별값이라 가림 | https://soomgo.com/profile/users/{userId}?from=my_info_preview · R04 로그인 고수가 미리보기로 진입 | team | E063 · E064 · E004 · E028 · E024 · E065 · E066 · R01 · R3 | 비로그인 직접 조회·검색 노출·없어진 대상 응답, 신규 서비스 등록 뒤 공개 반영 · 미리보기 URL과 공개 화면은 관측했다. 비로그인 제3자의 별도 접근, 신규 제공 서비스 저장 사례는 없다. |
+| SOOMGO-P10 | 마켓 상품 관리 | url | `/mypage/market/my-products` | 보고(직접 이동) | https://soomgo.com/mypage/market/my-products · R04 기존 고수 계정 | team | E067 · E024 · E033 · E014 · R01 · R3 | 마켓 상품 상세, 생성·가격 수정·판매 검수·삭제, 보컬 레슨 제공 서비스와의 관계 · R04가 나의 상품 관리의 목록만 읽었다. 상품 행의 상세 진입 및 쓰기를 실행하지 않았다. |
+| SOOMGO-P11 | 스마트견적 | url | `/instant-match` | 보고(직접 이동) | https://soomgo.com/instant-match · R04 기존 고수 메뉴 | team | E068 · E024 · E033 · E069 · E014 · R01 · R3 | 자동 견적 폼 전체·가격 정책·저장·발송, 레슨 제공 서비스 CRUD 선행 여부 · R04 자료는 화면 진입·읽기이고 저장이나 실제 견적 발송 자료가 없다. |
+| SOOMGO-P08.1 | 질문지 나가기 확인 | same_url_dialog · SOOMGO-P08 | `/profile/services` | 확인(같은 URL 창·대화상자) — 부모 화면과 같은 URL | 질문지에서 체크를 바꾼 뒤 X | live | [L2-02](#s82) · [L2-IMG3](soomgo-supplement-20261215/s2-03-leave-confirm.jpg) | '변경된 내용은 저장되지 않고 사라져요 / 정말 나가시겠어요?' [나가기]=폐기 [계속하기]=모달 유지. 변경 없이 X는 확인창 없이 닫힘. |
+| SOOMGO-P06.3.1 | 경력 추가 모달 | same_url_modal · SOOMGO-P06.3 | `/profile/career` | 확인(같은 URL 창·대화상자) — 부모 화면과 같은 URL | [+ 추가하기] | live | [L2-04](#s84) | [등록] 처음 비활성. 저장 미실행. |
+| SOOMGO-P06.7 | 학력 | url · SOOMGO-P06 | `/profile/education` | 확인(직접 이동) | 프로필의 '학력' 행 클릭 | live | [L2-04](#s84) | 학력 n/10 목록 + [추가하기] |
+| SOOMGO-P06.7.1 | 학력 추가 모달 | same_url_modal · SOOMGO-P06.7 | `/profile/education` | 확인(같은 URL 창·대화상자) — 부모 화면과 같은 URL | [추가하기] | live | [L2-04](#s84) | [등록]. 저장 미실행. |
+| SOOMGO-P06.4.1 | 활동 가능 범위 모달 | same_url_modal · SOOMGO-P06 | `/profile` | 확인(같은 URL 창·대화상자) — 부모 화면과 같은 URL | 프로필의 '활동 가능 범위' 행 클릭 | live | [L2-04](#s84) | 지도 + range 0~12. 변경 후 X는 확인창([계속하기]가 주 버튼, 나가기는 작은 글씨 — P08.1과 배치 반대). |
+| SOOMGO-P12 | 고객 요청서 진입 | url | `/hire/{serviceSlug}` | 확인(직접 이동) — {serviceSlug}는 서비스·분류마다 바뀌는 값 | 공개 카테고리의 서비스 링크. 고수 모드면 '고객으로 전환' 안내 모달 | partial | [L2-07](#s87) | 고수 모드에서 [취소] → /requests/received 이동. 고객 전환은 계정 모드 변경이라 미실행(실행 확인 필요 X04). |
+| SOOMGO-P13 | 공개 카테고리 | url | `/categories/{category1Slug}` | 확인(직접 이동) — {category1Slug}는 서비스·분류마다 바뀌는 값 | 비로그인 가능(공개) | live | [L2-06](#s86) | 표시 대분류 11개 → 중분류 → 서비스. 서비스 링크 /hire/{serviceSlug} |
+
+URL 미확인(미방문) 2개: SOOMGO-P02 로그인 화면 후보, SOOMGO-P04 최초 고수 준비 화면 후보. 나머지는 모두 URL이 확인 또는 보고됐다.
 
 ### 공통
 
@@ -129,6 +202,8 @@ flowchart LR
 | SOOMGO-T006 | SOOMGO-P02 → SOOMGO-P06 | 고수 프로필의 계정·프로필 · 독립 로그인 URL·인증 방식 미확인 | 로그인 후 고수 화면 재진입 또는 원래 화면 복귀 · unconfirmed / 로그인 후 고수 화면 재진입 또는 원래 화면 복귀 | not_recorded | 미확인 | unknown | E008 · E019 · R5 |
 | SOOMGO-T007 | SOOMGO-P03.1 → SOOMGO-P04 | 최초 고수 준비 화면 후보의 계정·프로필 · SOOMGO-P03 계정 메뉴 · 로그인된 고객 모드 | 고수 미등록 고객이 최초 전환 · unconfirmed / 고수 미등록 고객이 최초 전환 | not_recorded | 미확인 | unknown | E011 · E013 · R5 |
 | SOOMGO-T008 | SOOMGO-P04 → SOOMGO-P06 | 고수 프로필의 계정·프로필 · 최초 고수 준비 화면의 고정 URL과 대상 계정 미확인 | 최초 가입·인증·준비 완료 후 프로필 진입 · unconfirmed / 최초 가입·인증·준비 완료 후 프로필 진입 | not_recorded | 미확인 | unknown | E013 · E019 · R5 |
+| SOOMGO-T105 | SOOMGO-P06 → SOOMGO-P06.7 | 학력 · 로그인된 기존 계정, 해당 화면 | 학력 행 클릭 · div(행) / 학력 `/profile 행 텍스트 '학력'` | same_tab | URL /profile/education | live | [L2-04](#s84) |
+| SOOMGO-T112 | SOOMGO-P12 → SOOMGO-P05 | 고객 전환 안내 · 로그인된 기존 계정, 해당 화면 | 취소 · button / 취소 | same_tab | URL /requests/received | live | [L2-07](#s87) |
 
 ### C
 
@@ -136,13 +211,18 @@ flowchart LR
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SOOMGO-T017 | SOOMGO-P06 → SOOMGO-P06.5 | 포트폴리오의 계정·프로필 · https://soomgo.com/profile · 로그인된 기존 고수 | 포트폴리오 추가 유형 선택지 열기 · unconfirmed / 포트폴리오 추가 유형 선택지 열기 | not_recorded | 선택창 관측 · 작성 화면 미확인 | partial | E043 · E019 · E040 · R5 |
 | SOOMGO-T021 | SOOMGO-P07 → SOOMGO-P07.1 | 같은 고수의 제공 서비스 연결과 대상 서비스 · https://soomgo.com/profile/services · 기존 고수 계정 | 서비스 추가 열기 · 버튼 / 서비스 추가 | same_url_ui_state | 팝업에 서비스 검색, 선택한 서비스 3/20, 비활성 등록하기 버튼이 표시됐다. | live | E048 · E053 · R5 · S04 · [S13](R05-SOOMGO-CLICK-FLOW-20261214.md#s13) |
-| SOOMGO-T023 | SOOMGO-P07.1.1 → SOOMGO-P07 | 같은 고수의 제공 서비스 연결과 대상 서비스 · SOOMGO-P07.1 검색·선택 영역 · 기존 대표 보컬 레슨 포함 · 동일 계정과 대상의 현재 상태를 대조 | 등록하기 후 같은 목록 재조회 · unconfirmed / 등록하기 후 같은 목록 재조회 | not_recorded | 실제 등록·반영 미확인 | partial | E052 · E056 · E048 · R5 |
-| SOOMGO-T025 | SOOMGO-P07 → SOOMGO-P08 | 같은 고수의 제공 서비스 연결과 대상 서비스 · https://soomgo.com/profile/services · 기존 고수 계정 | 미디/컴퓨터작곡 레슨 세부 설정 열기 · unconfirmed / 미디/컴퓨터작곡 레슨 세부 설정 열기 | not_recorded | 팝업 상단 직접 확인 · 행 연필 경로는 R04 서술 | partial | E062 · E061 · E048 · E060 · R5 |
-| SOOMGO-T026 | SOOMGO-P08 → SOOMGO-P07 | 같은 고수의 제공 서비스 연결과 대상 서비스 · /profile/services의 서비스별 세부 항목 팝업 · R04 11/24 미디/컴퓨터작곡 레슨 사례 · 동일 계정과 대상의 현재 상태를 대조 | 질문지 저장 및 같은 서비스 재조회 · unconfirmed / 질문지 저장 및 같은 서비스 재조회 | not_recorded | 미확인 | unknown | E062 · E060 · E048 · R5 |
+| SOOMGO-T023 | SOOMGO-P07.1.1 → SOOMGO-P07 | 같은 고수의 제공 서비스 연결과 대상 서비스 · SOOMGO-P07.1 검색·선택 영역 · 기존 대표 보컬 레슨 포함 · 동일 계정과 대상의 현재 상태를 대조 | 등록하기 후 같은 목록 재조회 · button / 등록하기 | same_url_ui_state | 실제 등록·반영 미확인 | partial | E048 · E052 · E056 · [L2-02](#s82) · R5 |
+| SOOMGO-T025 | SOOMGO-P07 → SOOMGO-P08 | 행의 서비스(id는 SSR services[] 순서로 대응) · https://soomgo.com/profile/services · 기존 고수 계정 | 제공 서비스 행의 연필 클릭 → 해당 서비스의 세부 항목 모달 · button(아이콘) / 연필 `button.css-bvcadb (행 순서로 대상 서비스 식별)` | same_url_ui_state | 팝업 상단 직접 확인 · 행 연필 경로는 R04 서술 | live | E048 · E060 · E061 · E062 · [L2-02](#s82) · R5 |
+| SOOMGO-T026 | SOOMGO-P08 → SOOMGO-P07 | 같은 고수의 제공 서비스 연결과 대상 서비스 · /profile/services의 서비스별 세부 항목 팝업 · R04 11/24 미디/컴퓨터작곡 레슨 사례 · 동일 계정과 대상의 현재 상태를 대조 | 질문지 저장 및 같은 서비스 재조회 · button[type=submit] / 저장하기 | same_url_ui_state | 미확인 | unknown | E048 · E060 · E062 · [L2-02](#s82) · R5 |
 | SOOMGO-T027 | SOOMGO-P07.1 → SOOMGO-P07.1.1 | 같은 고수의 제공 서비스 연결과 대상 서비스 · SOOMGO-P07의 서비스 추가 팝업 · 같은 URL | 서비스 검색 보컬 입력 · 텍스트 입력 / 서비스 검색 | same_url_ui_state | 보컬 레슨과 보컬 공연이 구분되어 표시 | team | S05 · R5 |
 | SOOMGO-T028 | SOOMGO-P07.1.1 → SOOMGO-P07.1.1 | 같은 고수의 제공 서비스 연결과 대상 서비스 · SOOMGO-P07.1 검색·선택 영역 · 기존 대표 보컬 레슨 포함 | 보컬 공연 선택 · 체크 모양 버튼 / 보컬 공연 | same_url_ui_state | 임시 선택 수 3/20→4/20와 등록하기 활성 | team | S07 · R5 |
 | SOOMGO-T029 | SOOMGO-P07.1.1 → SOOMGO-P07.1.1 | 같은 고수의 제공 서비스 연결과 대상 서비스 · SOOMGO-P07.1 검색·선택 영역 · 기존 대표 보컬 레슨 포함 | 보컬 공연 선택 해제 · 체크 모양 버튼 / 보컬 공연 | same_url_ui_state | 임시 3/20으로 복귀, 등록하기 색 유지 | team | S08 · R5 |
 | SOOMGO-T030 | SOOMGO-P07 → SOOMGO-P09 | 같은 고수의 제공 서비스 연결과 대상 서비스 · https://soomgo.com/profile/services · 기존 고수 계정 · 동일 계정과 대상의 현재 상태를 대조 | 신규 제공 서비스 연결을 저장한 뒤 공개 프로필 다시 확인 · unconfirmed / 신규 제공 서비스 연결을 저장한 뒤 공개 프로필 다시 확인 | not_recorded | 신규 연결이 어느 공개 영역에 나타나는지 미확인 | unknown | R01 · R3 · GUIDE |
+| SOOMGO-T032 | SOOMGO-P07.1 → SOOMGO-P07 | 제공 서비스 관리 · 로그인한 기존 고수 계정 | 상단 닫기 클릭 · 머리글 아이콘 / 상단 닫기 | same_url_ui_state | 추가 팝업이 닫히고 기존 제공 서비스 목록이 표시됐다. | live | [S14](R05-SOOMGO-CLICK-FLOW-20261214.md#s14) |
+| SOOMGO-T106 | SOOMGO-P06.7 → SOOMGO-P06.7.1 | 학력 항목 · 로그인된 기존 계정, 해당 화면 | 추가하기 · button / 추가하기 | same_url_ui_state | 학력 모달 | live | [L2-04](#s84) |
+| SOOMGO-T107 | SOOMGO-P06.3 → SOOMGO-P06.3.1 | 경력 항목 · 로그인된 기존 계정, 해당 화면 | + 추가하기 · button / + 추가하기 | same_url_ui_state | 경력 모달 | live | [L2-04](#s84) |
+| SOOMGO-T109 | SOOMGO-P06.7.1 → SOOMGO-P06.7 | 학력 항목 · 로그인된 기존 계정, 해당 화면 | 등록 · button / 등록 | same_url_ui_state | 목록 n+1(예상) | unknown |  |
+| SOOMGO-T110 | SOOMGO-P06.3.1 → SOOMGO-P06.3 | 경력 항목 · 로그인된 기존 계정, 해당 화면 | 등록 · button / 등록 | same_url_ui_state | 목록 n+1(예상) | unknown |  |
 
 ### R
 
@@ -153,20 +233,27 @@ flowchart LR
 | SOOMGO-T019 | SOOMGO-P06 → SOOMGO-P07 | 같은 고수의 제공 서비스 연결과 대상 서비스 · https://soomgo.com/profile · 로그인된 기존 고수 | 제공 서비스 관리 열기 · 프로필 행 / 제공 서비스 | same_tab | 제공 서비스 페이지에 기존 보컬 레슨과 서비스 추가가 표시됐다. | live | E051 · E019 · E048 · R5 · S03 · [S12](R05-SOOMGO-CLICK-FLOW-20261214.md#s12) |
 | SOOMGO-T020 | SOOMGO-P06 → SOOMGO-P09 | 공개 프로필의 계정·프로필 · https://soomgo.com/profile · 로그인된 기존 고수 | 미리보기 열기 · unconfirmed / 미리보기 열기 | not_recorded | 로그인된 고수의 공개 화면 조회 관측 | team | E065 · E066 · E019 · E063 · R5 |
 | SOOMGO-T030 | SOOMGO-P07 → SOOMGO-P09 | 같은 고수의 제공 서비스 연결과 대상 서비스 · https://soomgo.com/profile/services · 기존 고수 계정 · 동일 계정과 대상의 현재 상태를 대조 | 신규 제공 서비스 연결을 저장한 뒤 공개 프로필 다시 확인 · unconfirmed / 신규 제공 서비스 연결을 저장한 뒤 공개 프로필 다시 확인 | not_recorded | 신규 연결이 어느 공개 영역에 나타나는지 미확인 | unknown | R01 · R3 · GUIDE |
+| SOOMGO-T111 | SOOMGO-P13 → SOOMGO-P12 | 서비스 · 로그인된 기존 계정, 해당 화면 | 서비스 링크 · a / 서비스명 `a[href^='/hire/']` | same_tab | 고수 모드: 고객 전환 안내 모달 | live | [L2-07](#s87) |
 
 ### U
 
 | 전이 ID | 출발 → 도착 | 대상·조건 | 동작·요소 | 탭 | 결과 | 판정 | 근거 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SOOMGO-T011 | SOOMGO-P06 → SOOMGO-P06.1 | 내 소개 편집의 계정·프로필 · https://soomgo.com/profile · 로그인된 기존 고수 | 내 소개 편집 열기 · 프로필 버튼 / 내 소개 편집 | same_url_ui_state | 숨고 활동명·한 줄 소개·연락 가능 시간·직원수·링크와 비활성 저장 버튼이 표시됐다. | live | E030 · E023 · E019 · E025 · R5 · S02 · [S10](R05-SOOMGO-CLICK-FLOW-20261214.md#s10) |
-| SOOMGO-T012 | SOOMGO-P06.1 → SOOMGO-P06 | 고수 프로필의 계정·프로필 · SOOMGO-P06의 내 소개 편집 팝업 · 로그인된 기존 고수 · 동일 계정과 대상의 현재 상태를 대조 | 내 소개 저장 후 돌아가기 · unconfirmed / 내 소개 저장 후 돌아가기 | not_recorded | R04 변경·복구와 동일값 재저장 관측 | team | E028 · E029 · E025 · E019 · R5 |
-| SOOMGO-T013 | SOOMGO-P06 → SOOMGO-P06.2 | 서비스 상세 설명의 계정·프로필 · https://soomgo.com/profile · 로그인된 기존 고수 | 서비스 상세 설명 편집 열기 · unconfirmed / 서비스 상세 설명 편집 열기 | not_recorded | 편집 팝업 관측 | team | E019 · E031 · R5 |
-| SOOMGO-T014 | SOOMGO-P06.2 → SOOMGO-P06 | 고수 프로필의 계정·프로필 · SOOMGO-P06의 서비스 상세 설명 팝업 · 기존 고수 · 동일 계정과 대상의 현재 상태를 대조 | 같은 상세 설명 재입력 후 저장하고 재열기 · unconfirmed / 같은 상세 설명 재입력 후 저장하고 재열기 | not_recorded | R04 동일값 재저장만 관측 | team | E029 · E033 · E031 · E019 · R5 |
-| SOOMGO-T015 | SOOMGO-P06 → SOOMGO-P06.3 | 경력의 계정·프로필 · https://soomgo.com/profile · 로그인된 기존 고수 | 경력 영역 열기 · unconfirmed / 경력 영역 열기 | not_recorded | 기간과 경력사항 카운터 관측 | team | E019 · E034 · R5 |
-| SOOMGO-T016 | SOOMGO-P06 → SOOMGO-P06.4 | 활동 지역·범위의 계정·프로필 · https://soomgo.com/profile · 로그인된 기존 고수 | 활동 지역 팝업 열기 · unconfirmed / 활동 지역 팝업 열기 | not_recorded | 지도와 저장 버튼 표시 관측 | team | E019 · E036 · R5 |
-| SOOMGO-T018 | SOOMGO-P06 → SOOMGO-P06.6 | 기타 프로필 구역의 계정·프로필 · https://soomgo.com/profile · 로그인된 기존 고수 | 대표 서비스 후보 열기 · unconfirmed / 대표 서비스 후보 열기 | not_recorded | 선택 팝업 관측 · 변경 미확인 | partial | E019 · E044 · R5 |
-| SOOMGO-T025 | SOOMGO-P07 → SOOMGO-P08 | 같은 고수의 제공 서비스 연결과 대상 서비스 · https://soomgo.com/profile/services · 기존 고수 계정 | 미디/컴퓨터작곡 레슨 세부 설정 열기 · unconfirmed / 미디/컴퓨터작곡 레슨 세부 설정 열기 | not_recorded | 팝업 상단 직접 확인 · 행 연필 경로는 R04 서술 | partial | E062 · E061 · E048 · E060 · R5 |
-| SOOMGO-T026 | SOOMGO-P08 → SOOMGO-P07 | 같은 고수의 제공 서비스 연결과 대상 서비스 · /profile/services의 서비스별 세부 항목 팝업 · R04 11/24 미디/컴퓨터작곡 레슨 사례 · 동일 계정과 대상의 현재 상태를 대조 | 질문지 저장 및 같은 서비스 재조회 · unconfirmed / 질문지 저장 및 같은 서비스 재조회 | not_recorded | 미확인 | unknown | E062 · E060 · E048 · R5 |
+| SOOMGO-T012 | SOOMGO-P06.1 → SOOMGO-P06 | 고수 프로필의 계정·프로필 · SOOMGO-P06의 내 소개 편집 팝업 · 로그인된 기존 고수 · 동일 계정과 대상의 현재 상태를 대조 | 내 소개 저장 후 돌아가기 · button / 저장 | same_url_ui_state | R04 변경·복구와 동일값 재저장 관측 | team | E019 · E025 · E028 · E029 · [L2-04](#s84) · R5 |
+| SOOMGO-T013 | SOOMGO-P06 → SOOMGO-P06.2 | 서비스 상세 설명의 계정·프로필 · https://soomgo.com/profile · 로그인된 기존 고수 | 서비스 상세 설명 편집 열기 · div(행) / 서비스 상세 설명 `/profile 행 텍스트 '서비스 상세 설명'` | same_url_ui_state | 편집 팝업 관측 | live | E019 · E031 · [L2-04](#s84) · R5 |
+| SOOMGO-T014 | SOOMGO-P06.2 → SOOMGO-P06 | 고수 프로필의 계정·프로필 · SOOMGO-P06의 서비스 상세 설명 팝업 · 기존 고수 · 동일 계정과 대상의 현재 상태를 대조 | 같은 상세 설명 재입력 후 저장하고 재열기 · button / 저장하기 | same_url_ui_state | R04 동일값 재저장만 관측 | team | E019 · E029 · E031 · E033 · [L2-04](#s84) · R5 |
+| SOOMGO-T015 | SOOMGO-P06 → SOOMGO-P06.3 | 경력의 계정·프로필 · https://soomgo.com/profile · 로그인된 기존 고수 | 경력 영역 열기 · div(행) / 경력 `/profile 행 텍스트 '경력'` | same_tab | 기간과 경력사항 카운터 관측 | live | E019 · E034 · [L2-04](#s84) · R5 |
+| SOOMGO-T016 | SOOMGO-P06 → SOOMGO-P06.4 | 활동 지역·범위의 계정·프로필 · https://soomgo.com/profile · 로그인된 기존 고수 | 활동 지역 팝업 열기 · div(행) / 활동 지역 `/profile 행 텍스트 '활동 지역'` | same_url_ui_state | 지도와 저장 버튼 표시 관측 | team | E019 · E036 · [L2-04](#s84) · R5 |
+| SOOMGO-T018 | SOOMGO-P06 → SOOMGO-P06.6 | 기타 프로필 구역의 계정·프로필 · https://soomgo.com/profile · 로그인된 기존 고수 | 대표 서비스 후보 열기 · div(행) / 대표 서비스 `/profile 행 텍스트 '대표 서비스'` | same_url_ui_state | 선택 팝업 관측 · 변경 미확인 | partial | E019 · E044 · [L2-04](#s84) · R5 |
+| SOOMGO-T025 | SOOMGO-P07 → SOOMGO-P08 | 행의 서비스(id는 SSR services[] 순서로 대응) · https://soomgo.com/profile/services · 기존 고수 계정 | 제공 서비스 행의 연필 클릭 → 해당 서비스의 세부 항목 모달 · button(아이콘) / 연필 `button.css-bvcadb (행 순서로 대상 서비스 식별)` | same_url_ui_state | 팝업 상단 직접 확인 · 행 연필 경로는 R04 서술 | live | E048 · E060 · E061 · E062 · [L2-02](#s82) · R5 |
+| SOOMGO-T026 | SOOMGO-P08 → SOOMGO-P07 | 같은 고수의 제공 서비스 연결과 대상 서비스 · /profile/services의 서비스별 세부 항목 팝업 · R04 11/24 미디/컴퓨터작곡 레슨 사례 · 동일 계정과 대상의 현재 상태를 대조 | 질문지 저장 및 같은 서비스 재조회 · button[type=submit] / 저장하기 | same_url_ui_state | 미확인 | unknown | E048 · E060 · E062 · [L2-02](#s82) · R5 |
+| SOOMGO-T031 | SOOMGO-P06.1 → SOOMGO-P06 | 고수 프로필 · 로그인한 기존 고수 계정 | 상단 닫기 클릭 · 머리글 아이콘 / 상단 닫기 | same_url_ui_state | 편집 화면이 닫히고 고수 프로필이 표시됐다. | live | [S11](R05-SOOMGO-CLICK-FLOW-20261214.md#s11) |
+| SOOMGO-T101 | SOOMGO-P08 → SOOMGO-P07 | 질문지 모달 · 로그인된 기존 계정, 해당 화면 | 변경 없이 X · button(아이콘) / X `모달 머리글 닫기` | same_url_ui_state | 모달 닫힘, 목록 유지 | live | [L2-02](#s82) |
+| SOOMGO-T102 | SOOMGO-P08 → SOOMGO-P08.1 | 질문지 모달 · 로그인된 기존 계정, 해당 화면 | 체크 변경 후 X · button(아이콘) / X `모달 머리글 닫기` | same_url_ui_state | 나가기 확인창 | live | [L2-02](#s82) · [L2-IMG3](soomgo-supplement-20261215/s2-03-leave-confirm.jpg) |
+| SOOMGO-T103 | SOOMGO-P08.1 → SOOMGO-P07 | 변경분 · 로그인된 기존 계정, 해당 화면 | 나가기 · button / 나가기 `확인창 주 버튼(보라)` | same_url_ui_state | 변경 폐기, 요청 없음 | live | [L2-02](#s82) |
+| SOOMGO-T104 | SOOMGO-P08.1 → SOOMGO-P08 | 변경분 · 로그인된 기존 계정, 해당 화면 | 계속하기 · button(텍스트) / 계속하기 `확인창 보조` | same_url_ui_state | 모달 유지 | partial | [L2-02](#s82) |
+| SOOMGO-T108 | SOOMGO-P06 → SOOMGO-P06.4.1 | 활동 가능 범위 · 로그인된 기존 계정, 해당 화면 | 행 클릭 · div(행) / 활동 가능 범위 `/profile 행 텍스트` | same_url_ui_state | 범위 모달 | live | [L2-04](#s84) |
 
 ### D
 
@@ -174,13 +261,7 @@ flowchart LR
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SOOMGO-T021 | SOOMGO-P07 → SOOMGO-P07.1 | 같은 고수의 제공 서비스 연결과 대상 서비스 · https://soomgo.com/profile/services · 기존 고수 계정 | 서비스 추가 열기 · 버튼 / 서비스 추가 | same_url_ui_state | 팝업에 서비스 검색, 선택한 서비스 3/20, 비활성 등록하기 버튼이 표시됐다. | live | E048 · E053 · R5 · S04 · [S13](R05-SOOMGO-CLICK-FLOW-20261214.md#s13) |
 | SOOMGO-T022 | SOOMGO-P07.1.1 → SOOMGO-P07.1.2 | 같은 고수의 제공 서비스 연결과 대상 서비스 · SOOMGO-P07.1 검색·선택 영역 · 기존 대표 보컬 레슨 포함 | 대표 보컬 레슨 체크 해제 시도 · 체크 모양 버튼 / 보컬 레슨 | same_url_ui_state | 대표 서비스 해제 차단과 체크·3/20 유지 차단 및 체크 유지 관측 | team | E052 · E056 · E058 · R5 · S06 |
-| SOOMGO-T024 | SOOMGO-P07 → SOOMGO-P07 | 같은 고수의 제공 서비스 연결과 대상 서비스 · https://soomgo.com/profile/services · 기존 고수 계정 · 동일 계정과 대상의 현재 상태를 대조 | 일반 서비스 휴지통 선택 후 삭제 및 목록 재조회 · unconfirmed / 일반 서비스 휴지통 선택 후 삭제 및 목록 재조회 | not_recorded | 휴지통 표시 관측 · 삭제 및 재조회 미확인 | partial | E051 · E048 · R5 |
-
-### 로그인 화면에서 추가로 확인한 전이
-
-| 전이 ID | 출발 → 도착 | 대상·조건 | 동작·요소 | 탭 | 결과 | 판정 | 근거 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| SOOMGO-T031 | SOOMGO-P06.1 → SOOMGO-P06 | 고수 프로필 · 로그인한 기존 고수 계정 | 상단 닫기 클릭 · 머리글 아이콘 / 상단 닫기 | same_url_ui_state | 편집 화면이 닫히고 고수 프로필이 표시됐다. | live | [S11](R05-SOOMGO-CLICK-FLOW-20261214.md#s11) |
+| SOOMGO-T024 | SOOMGO-P07 → SOOMGO-P07 | 같은 고수의 제공 서비스 연결과 대상 서비스 · https://soomgo.com/profile/services · 기존 고수 계정 · 동일 계정과 대상의 현재 상태를 대조 | 일반 서비스 휴지통 선택 후 삭제 및 목록 재조회 · button(아이콘) / 휴지통 `행의 두 번째 아이콘 버튼` | same_url_ui_state | 휴지통 표시 관측 · 삭제 및 재조회 미확인 | partial | E048 · E051 · [L2-02](#s82) · R5 |
 | SOOMGO-T032 | SOOMGO-P07.1 → SOOMGO-P07 | 제공 서비스 관리 · 로그인한 기존 고수 계정 | 상단 닫기 클릭 · 머리글 아이콘 / 상단 닫기 | same_url_ui_state | 추가 팝업이 닫히고 기존 제공 서비스 목록이 표시됐다. | live | [S14](R05-SOOMGO-CLICK-FLOW-20261214.md#s14) |
 
 ### 목적별 결과 확인 기준
@@ -191,115 +272,158 @@ flowchart LR
 | R | 고수 프로필·제공 서비스 조회 | 로그인 관리 화면·미리보기 확인 | R05 목록과 대표 서비스 표시, R04 관리 화면에서 미리보기로 공개 프로필 표시를 확인했다. 같은 프로필의 값과 서비스 목록을 대조한다. 로그인 없이 직접 URL로 조회하거나 검색으로 찾을 수 있는지는 미확인이다. | E028 · E033 · E023 |
 | U | 프로필 편집과 서비스별 설정 | 소개·연락시간 변경 및 복구 확인 · 상세 설명은 동일값 저장 확인 | R04 12/10 소개와 연락 시간의 변경·복구를 화면으로 확인했다. R04 12/11에는 소개 팝업 및 상세 설명의 같은 값 재입력·저장 요청과 재조회를 확인했다. 서비스별 질문지 저장과 대표 서비스 변경은 미확인이다. | E004 · E028 · E029 · E062 |
 | D | 제공 서비스 삭제 | 대표 해제 차단 확인 · 일반 삭제 미확인 | 대표 보컬 레슨에서 차단 문구와 체크 유지를 확인했다. 일반 삭제 성공은 저장 후 같은 목록에서 해당 서비스가 없어지는지 확인해야 한다. 프로필 자체 삭제는 자료가 없다. | E052 · E051 |
+| U | 서비스별 질문지 저장 | 미실행 | 저장 후 P07 행 상태가 '세부 항목 미설정'→'설정됨'으로 바뀌는지, 다시 연필을 열어 체크가 유지되는지 확인. 요청은 /v1/preference-requests/services 계열로 추정(경로만 관측). | [L2-01](#s81) · [L2-02](#s82) |
 
 ## 3. 입력 폼 및 제약
 
-버튼과 진입 링크는 별도 행으로 묶었다. 서버 필수·거부 여부는 해당 검증 자료가 있을 때만 표시했다.
+버튼과 진입 링크도 같은 표에 넣었다. 서버 필수·거부 여부는 실행 근거가 있을 때만 표시했다.
 
 ### SOOMGO-P06.1 내 소개 편집
 
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| SOOMGO-P06.1-F01 | 활동명 | 문자열 | 미확인 | 화면 카운터와 DOM 최대 30자. input name=nickName, maxlength=30 (R05 DOM 기록) | E027 · E030 · E029 · R3F |
-| SOOMGO-P06.1-F02 | 한 줄 소개 | 문자열 | 미확인 | 화면 카운터와 DOM 최대 80자. 요청 보고의 키는 intro. textarea name=introduce, maxlength=80 (R05 DOM 기록) | E027 · E030 · E029 · R3F |
-| SOOMGO-P06.1-F03 | 연락 시작 시간 | 선택 | 미확인 | 24개, 1시간 단위. 고객 연락 가능 시간이며 수업 시간으로 해석할 근거는 없다. 시간 조합 검증 미확인. 정확한 DOM 식별값 미확인 | E027 · E030 · E029 · E070 · R3F |
-| SOOMGO-P06.1-F04 | 연락 종료 시간 | 선택 | 미확인 | 24개, 1시간 단위. 고객 연락 가능 시간이며 수업 시간으로 해석할 근거는 없다. 시간 조합 검증 미확인. 정확한 DOM 식별값 미확인 | E027 · E030 · E029 · E070 · R3F |
-| SOOMGO-P06.1-F05 | 직원 수 | 선택 | 미확인 | 본인 포함 직원 수. 선택 범위·공란 저장 미확인. 정확한 DOM 식별값 미확인 | E027 · E030 · E029 · R3F |
-| SOOMGO-P06.1-F06 | 홈페이지 링크 | URL | 미확인 | 해당 채널 링크 입력란. 허용 URL 형식, 입력값 저장 및 필수 여부 미확인. 정확한 DOM 식별값 미확인 | E027 · E030 · E029 · R3F |
-| SOOMGO-P06.1-F07 | Facebook 링크 | URL | 미확인 | 해당 채널 링크 입력란. 허용 URL 형식, 입력값 저장 및 필수 여부 미확인. 정확한 DOM 식별값 미확인 | E027 · E030 · E029 · R3F |
-| SOOMGO-P06.1-F08 | X 링크 | URL | 미확인 | 해당 채널 링크 입력란. 허용 URL 형식, 입력값 저장 및 필수 여부 미확인. 정확한 DOM 식별값 미확인 | E027 · E030 · E029 · R3F |
-| SOOMGO-P06.1-F09 | Instagram 링크 | URL | 미확인 | 해당 채널 링크 입력란. 허용 URL 형식, 입력값 저장 및 필수 여부 미확인. 정확한 DOM 식별값 미확인 | E027 · E030 · E029 · R3F |
-| SOOMGO-P06.1-F10 | 블로그 링크 | URL | 미확인 | 해당 채널 링크 입력란. 허용 URL 형식, 입력값 저장 및 필수 여부 미확인. 정확한 DOM 식별값 미확인 | E027 · E030 · E029 · R3F |
-| SOOMGO-P06.1-F11 | 카카오스토리 링크 | URL | 미확인 | 해당 채널 링크 입력란. 허용 URL 형식, 입력값 저장 및 필수 여부 미확인. 정확한 DOM 식별값 미확인 | E027 · E030 · E029 · R3F |
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| SOOMGO-P06.1-F01 | 활동명 | 문자열 | 미확인 | 화면 카운터와 DOM 최대 30자. input name=nickName, maxlength=30 (R05 DOM 기록) | team | E027 · E030 · E029 · R3F |
+| SOOMGO-P06.1-F02 | 한 줄 소개 | 문자열 | 미확인 | 화면 카운터와 DOM 최대 80자. 요청 보고의 키는 intro. textarea name=introduce, maxlength=80 (R05 DOM 기록) | team | E027 · E030 · E029 · R3F |
+| SOOMGO-P06.1-F03 | 연락 시작 시간 | 선택(커스텀) | 미확인 | 24개: 오전 12시~오전 11시, 오후 12시~오후 11시(1시간 단위). API callStartTm, 미설정 -1. 버튼 '시간 선택' 커스텀 드롭다운(native select 아님) | 확인 | [L2-04](#s84) · E027 |
+| SOOMGO-P06.1-F04 | 연락 종료 시간 | 선택(커스텀) | 미확인 | 24개, 시작과 같은 목록. API callEndTm, 미설정 -1. 시작>종료 조합 검증 미확인. 버튼 '시간 선택' | 확인 | [L2-04](#s84) · E027 |
+| SOOMGO-P06.1-F05 | 직원 수 | 선택(커스텀) | 미확인 | 10개: 직원 1명 (본인포함)/2/3/4/5/10/20/30/40/50명. API additional.staffs, 미설정 -1. 버튼 '직원수 선택' | 확인 | [L2-04](#s84) · E027 |
+| SOOMGO-P06.1-F06 | 홈페이지 링크 | URL 문자열 | 미확인 | maxlength 없음, URL 형식 검사 속성 없음. API links[].type=homepage. input type=text, name 없음, placeholder 'mywebsite.com' | 확인 | [L2-04](#s84) · E027 |
+| SOOMGO-P06.1-F07 | Facebook 링크 | URL 문자열 | 미확인 | maxlength 없음, URL 형식 검사 속성 없음. API links[].type=facebook. input type=text, name 없음, placeholder 'facebook.com' | 확인 | [L2-04](#s84) · E027 |
+| SOOMGO-P06.1-F08 | X 링크 | URL 문자열 | 미확인 | maxlength 없음, URL 형식 검사 속성 없음. API links[].type=twitter. input type=text, name 없음, placeholder 'x.com' | 확인 | [L2-04](#s84) · E027 |
+| SOOMGO-P06.1-F09 | Instagram 링크 | URL 문자열 | 미확인 | maxlength 없음, URL 형식 검사 속성 없음. API links[].type=instagram. input type=text, name 없음, placeholder 'instagram.com' | 확인 | [L2-04](#s84) · E027 |
+| SOOMGO-P06.1-F10 | 블로그 링크 | URL 문자열 | 미확인 | maxlength 없음, URL 형식 검사 속성 없음. API links[].type=blog. input type=text, name 없음, placeholder 'blog.naver.com' | 확인 | [L2-04](#s84) · E027 |
+| SOOMGO-P06.1-F11 | 카카오스토리 링크 | URL 문자열 | 미확인 | maxlength 없음, URL 형식 검사 속성 없음. API links[].type=kakaostory. input type=text, name 없음, placeholder 'story.kakao.com' | 확인 | [L2-04](#s84) · E027 |
 
 ### SOOMGO-P06.2 서비스 상세 설명
 
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| SOOMGO-P06.2-F01 | 서비스 상세 설명 | 문자열 | 미확인 | R05 영상에서 200자 이상 작성 권장 안내 확인. 30자 최소는 R04 재점검 보고의 기록이며 서버 집행과 공란 거부 미확인. 정확한 DOM 식별값 미확인 | E027 · E024 · E029 · E071 · R3F |
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| SOOMGO-P06.2-F01 | 서비스 상세 설명 | 문자열(여러 줄) | 미확인(안내상 30자 이상) | placeholder '최소 30자 이상 입력해 주세요', 카운터 '현재 n자', maxlength 없음, TIP 200자 이상 권장. 프로필 공통 1개 값(API serviceDescription) — 서비스별 아님. textarea, name 없음 / [저장하기] 처음 비활성 | 확인(DOM) / 추정(30자 최소의 서버 집행) | [L2-04](#s84) |
 
 ### SOOMGO-P06.3 경력
 
-> **2차 보완:** 경력 `/profile/career`, 학력 `/profile/education`, 추가 모달 필드·제약은 [§8-4](#s84).
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| SOOMGO-P06.3-F01 | 총 경력 기간 | 선택 | 미확인 | 기간 전체 선택 범위 미확인. 정확한 DOM 식별값 미확인 | E027 · E014 · R3F |
-| SOOMGO-P06.3-F02 | 경력사항 | 목록 | 미확인 | 추가 버튼과 0/10 카운터 표시. 하위 폼과 10개 제한 집행 미확인. 정확한 DOM 식별값 미확인 | E027 · E014 · R3F |
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| SOOMGO-P06.3-F01 | 총 경력 기간 | 선택 | 미확인 | -1(미선택), 1~40년. API additional.career. select(native) | 확인 | [L2-04](#s84) |
+| SOOMGO-P06.3-F02 | 경력사항 목록 | 목록 | 아님(추정) | n/10 카운터 → 최대 10개 표시. 서버 상한 미확인. [+ 추가하기] 버튼 | 확인(표시) | [L2-04](#s84) |
 
 ### SOOMGO-P06.4 활동 지역·범위
 
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| SOOMGO-P06.4-F01 | 활동 지역 | 주소 | 미확인 | R05 영상에서 지도·검색 입력과 저장하기 확인. 주소 확정·공개 반영 미확인. 정확한 DOM 식별값 미확인 | E036 · E037 · E039 · E024 · R3F |
-| SOOMGO-P06.4-F02 | 활동 가능 범위 | 숫자/선택 미확인 | 미확인 | 전국 이동 가능 또는 거리 표시 사례. 전체 선택지와 단위 변환·저장 미확인. 정확한 DOM 식별값 미확인 | E036 · E037 · E039 · E024 · R3F |
-
-### SOOMGO-P07.1.1 검색·선택 상태
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| SOOMGO-P07.1.1-F01 | 서비스 검색 | 문자열 | 미확인 | 보컬 검색에서 보컬 레슨·보컬 공연 별도 표시. 검색어 길이 및 결과 범위 미확인. input type=text, autocomplete=off | E027 · E052 · R3F · S05 |
-| SOOMGO-P07.1.1-F02 | 제공 서비스 선택 | 복수 선택 | 미확인 | 버튼으로 서비스 항목 복수 선택. 3/20→4/20→3/20 관측. 서버 상한과 등록 미확인. 검색 결과 항목과 선택된 항목은 button | E027 · E052 · R3F · S06 · S07 · S08 |
-
-### SOOMGO-P06.6 기타 프로필 구역
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| SOOMGO-P06.6-F01 | 대표 서비스 선택 | 기등록 서비스 후보 선택 | 미확인 | 기등록 제공 서비스가 후보이며 하나의 대표가 화면에 표시됐다. 변경 결과·제약 미확인. 정확한 DOM 식별값 미확인 | E044 · E045 · E014 · E027 · R3F |
-
-### SOOMGO-P08 서비스별 질문지
-
-> **2차 보완:** 아래 7개 행은 미디/컴퓨터작곡 레슨(추정) 질문지 사례로 재분류했다. 질문지는 서비스마다 다르므로 보컬 251·랩 46의 실제 문항·코드는 [§8-2](#s82)를 따른다.
-
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| SOOMGO-P08-F01 | 사용 프로그램 | 체크 선택 | 미확인 | 고수와 상담 후 결정 / Logic Pro X / Cubase / Ableton / FL Studio / GarageBand. 정확한 DOM 식별값 미확인 | E062 · E061 · R3F |
-| SOOMGO-P08-F02 | 레슨 목적 | 체크 선택 | 미확인 | 취미 / 입시 준비 / 작업 준비. 정확한 DOM 식별값 미확인 | E062 · E061 · R3F |
-| SOOMGO-P08-F03 | 건반 연주 여부 | 선택 | 미확인 | 연주 가능 / 코드만 가능 / 불가. 정확한 DOM 식별값 미확인 | E061 · R3F |
-| SOOMGO-P08-F04 | 레슨생 연령대 | 선택 | 미확인 | 10대 미만 / 10대 / 20대 / 30대 / 40대 / 50대 이상. 정확한 DOM 식별값 미확인 | E061 · R3F |
-| SOOMGO-P08-F05 | 레슨생 성별 | 선택 | 미확인 | 남자 / 여자. 정확한 DOM 식별값 미확인 | E061 · R3F |
-| SOOMGO-P08-F06 | 레슨 형태 | 선택 | 미확인 | 개인 / 그룹 / 온라인·화상 / 학원. 정확한 DOM 식별값 미확인 | E061 · R3F |
-| SOOMGO-P08-F07 | 진행 방식 | 선택 | 미확인 | 상관없음 / 고수 위치 방문 / 레슨생 위치 방문 / 온라인 원격. 정확한 DOM 식별값 미확인 | E061 · R3F |
-| SOOMGO-P08-F08 | 저장하기 | 버튼 | 해당 없음 | 캡처는 비활성 상태. 활성 조건·제출 필수 조합과 결과 미확인. 정확한 DOM 식별값 미확인 | E062 · R3F |
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| SOOMGO-P06.4-F01 | 활동 지역 | 주소 | 미확인 | R05 영상에서 지도·검색 입력과 저장하기 확인. 주소 확정·공개 반영 미확인. 정확한 DOM 식별값 미확인 | partial | E036 · E037 · E039 · E024 · R3F |
 
 ### SOOMGO-P06.5 포트폴리오
 
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| SOOMGO-P06.5-F01 | 포트폴리오 진입 유형 | 동작 선택 | 해당 없음 | 글쓰기 또는 영상 올리기. 뒤의 입력·첨부·저장 조건 미확인. 정확한 DOM 식별값 미확인 | E043 · E042 · R3F |
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| SOOMGO-P06.5-F01 | 포트폴리오 진입 유형 | 동작 선택 | 해당 없음 | 글쓰기 또는 영상 올리기. 뒤의 입력·첨부·저장 조건 미확인. 정확한 DOM 식별값 미확인 | partial | E043 · E042 · R3F |
+
+### SOOMGO-P06.6 기타 프로필 구역
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| SOOMGO-P06.6-F01 | 대표 서비스 선택 | 기등록 서비스 후보 선택 | 미확인 | 기등록 제공 서비스가 후보이며 하나의 대표가 화면에 표시됐다. 변경 결과·제약 미확인. 정확한 DOM 식별값 미확인 | partial | E044 · E045 · E014 · E027 · R3F |
 
 ### SOOMGO-P07.1 서비스 추가
 
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| SOOMGO-P07.1-F01 | 등록하기 | 버튼 | 해당 없음 | 촬영한 초기 상태에서 비활성. 미선택 보컬 공연 선택 후 활성, 그 항목을 해제해 3/20으로 돌아간 뒤에도 활성 표시 유지. 정확한 DOM 식별값 미확인 | E052 · E027 · R3F |
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| SOOMGO-P07.1-F01 | 등록하기 | 버튼 | 해당 없음 | 촬영한 초기 상태에서 비활성. 미선택 보컬 공연 선택 후 활성, 그 항목을 해제해 3/20으로 돌아간 뒤에도 활성 표시 유지. 정확한 DOM 식별값 미확인 | team | E052 · E027 · R3F |
+
+### SOOMGO-P07.1.1 검색·선택 상태
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| SOOMGO-P07.1.1-F01 | 서비스 검색 | 문자열 | 미확인 | 보컬 검색에서 보컬 레슨·보컬 공연 별도 표시. 검색어 길이 및 결과 범위 미확인. input type=text, autocomplete=off | partial | E027 · E052 · R3F · S05 |
+| SOOMGO-P07.1.1-F02 | 제공 서비스 선택 | 복수 선택 | 미확인 | 버튼으로 서비스 항목 복수 선택. 3/20→4/20→3/20 관측. 서버 상한과 등록 미확인. 검색 결과 항목과 선택된 항목은 button | partial | E027 · E052 · R3F · S06 · S07 · S08 |
 
 ### SOOMGO-P07.1.2 대표 서비스 해제 차단 안내
 
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| SOOMGO-P07.1.2-F01 | 기존 대표 보컬 레슨 해제 | 해제 시도 | 해당 없음 | 차단 안내 표시와 기존 체크 및 3/20 유지. 일반 서비스 삭제 조건은 미확인. 정확한 DOM 식별값 미확인 | E052 · E027 · R3F |
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| SOOMGO-P07.1.2-F01 | 기존 대표 보컬 레슨 해제 | 해제 시도 | 해당 없음 | 차단 안내 표시와 기존 체크 및 3/20 유지. 일반 서비스 삭제 조건은 미확인. 정확한 DOM 식별값 미확인 | partial | E052 · E027 · R3F |
+
+### SOOMGO-P08 서비스별 질문지(세부 항목)
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| SOOMGO-P08-S251-Q1 | [보컬 레슨] 레슨받는 목적이 무엇인가요? | 체크박스 복수 선택 | 아님(추정) | 1 취미 / 2 음치 탈출 / 4 오디션 준비 / 5 음반 준비 / 3 입시 준비. 선택지 순서와 코드 순서가 다를 수 있음(화면 순서대로 기재). input[type=checkbox] value=코드, name 없음, id 동적, required 없음 — 문항은 모달 내 순서로 식별 | 확인(코드·라벨) / 추정(비필수) | [L2-02](#s82) |
+| SOOMGO-P08-S251-Q2 | [보컬 레슨] 어떤 레슨 형태를 원하시나요? | 체크박스 복수 선택 | 아님(추정) | 1 개인 레슨 / 2 그룹 레슨 / 4 온라인/화상 레슨 / 3 학원. 선택지 순서와 코드 순서가 다를 수 있음(화면 순서대로 기재). input[type=checkbox] value=코드, name 없음, id 동적, required 없음 — 문항은 모달 내 순서로 식별 | 확인(코드·라벨) / 추정(비필수) | [L2-02](#s82) |
+| SOOMGO-P08-S251-Q3 | [보컬 레슨] 어떻게 진행하기 원하시나요? | 체크박스 복수 선택 | 아님(추정) | 1 어떤 방식이든 상관없어요. / 2 고수가 있는 곳으로 갈게요. / 3 제가 있는 곳으로 와주세요. / 4 온라인/화상 수업 원해요.. 선택지 순서와 코드 순서가 다를 수 있음(화면 순서대로 기재). input[type=checkbox] value=코드, name 없음, id 동적, required 없음 — 문항은 모달 내 순서로 식별 | 확인(코드·라벨) / 추정(비필수) | [L2-02](#s82) |
+| SOOMGO-P08-S251-Q4 | [보컬 레슨] 레슨생의 연령대는 어떻게 되나요? | 체크박스 복수 선택 | 아님(추정) | 1 10대 미만 / 2 10대 / 3 20대 / 4 30대 / 5 40대 / 6 50대 이상. 선택지 순서와 코드 순서가 다를 수 있음(화면 순서대로 기재). input[type=checkbox] value=코드, name 없음, id 동적, required 없음 — 문항은 모달 내 순서로 식별 | 확인(코드·라벨) / 추정(비필수) | [L2-02](#s82) |
+| SOOMGO-P08-S251-Q5 | [보컬 레슨] 레슨생의 성별은 무엇인가요? | 체크박스 복수 선택 | 아님(추정) | 1 남자 / 2 여자. 선택지 순서와 코드 순서가 다를 수 있음(화면 순서대로 기재). input[type=checkbox] value=코드, name 없음, id 동적, required 없음 — 문항은 모달 내 순서로 식별 | 확인(코드·라벨) / 추정(비필수) | [L2-02](#s82) |
+| SOOMGO-P08-S251-Q6 | [보컬 레슨] 선호하는 고수의 성별이 있나요? | 체크박스 복수 선택 | 아님(추정) | 1 남 / 2 여. 선택지 순서와 코드 순서가 다를 수 있음(화면 순서대로 기재). input[type=checkbox] value=코드, name 없음, id 동적, required 없음 — 문항은 모달 내 순서로 식별 | 확인(코드·라벨) / 추정(비필수) | [L2-02](#s82) |
+| SOOMGO-P08-S46-Q1 | [랩 레슨] 레슨을 받는 목적이 무엇인가요? | 체크박스 복수 선택 | 아님(추정) | 1 취미 / 2 입시 준비 / 3 오디션 준비 / 4 음반 준비. 선택지 순서와 코드 순서가 다를 수 있음(화면 순서대로 기재). input[type=checkbox] value=코드, name 없음, id 동적, required 없음 — 문항은 모달 내 순서로 식별 | 확인(코드·라벨) / 추정(비필수) | [L2-02](#s82) |
+| SOOMGO-P08-S46-Q2 | [랩 레슨] 레슨생의 연령대는 어떻게 되나요? | 체크박스 복수 선택 | 아님(추정) | 1 10대 미만 / 2 10대 / 3 20대 / 4 30대 / 5 40대 / 6 50대 이상. 선택지 순서와 코드 순서가 다를 수 있음(화면 순서대로 기재). input[type=checkbox] value=코드, name 없음, id 동적, required 없음 — 문항은 모달 내 순서로 식별 | 확인(코드·라벨) / 추정(비필수) | [L2-02](#s82) |
+| SOOMGO-P08-S46-Q3 | [랩 레슨] 레슨생의 성별은 무엇인가요? | 체크박스 복수 선택 | 아님(추정) | 1 남자 / 2 여자. 선택지 순서와 코드 순서가 다를 수 있음(화면 순서대로 기재). input[type=checkbox] value=코드, name 없음, id 동적, required 없음 — 문항은 모달 내 순서로 식별 | 확인(코드·라벨) / 추정(비필수) | [L2-02](#s82) |
+| SOOMGO-P08-S46-Q4 | [랩 레슨] 어떻게 진행하기 원하시나요? | 체크박스 복수 선택 | 아님(추정) | 1 온라인/화상 수업 원해요. / 2 제가 있는 곳으로 와주세요. / 3 고수가 있는 곳으로 갈게요. / 4 어떤 방식이든 상관없어요.. 선택지 순서와 코드 순서가 다를 수 있음(화면 순서대로 기재). input[type=checkbox] value=코드, name 없음, id 동적, required 없음 — 문항은 모달 내 순서로 식별 | 확인(코드·라벨) / 추정(비필수) | [L2-02](#s82) |
+| SOOMGO-P08-F99 | 저장하기 | 버튼 | 해당 없음 | 처음 비활성, 체크 변경 시 활성. 누름 결과·요청 미실행(X01). button[type=submit] '저장하기' | 확인(활성 규칙) | [L2-02](#s82) |
+| SOOMGO-P08-F08 | 저장하기 | 버튼 | 해당 없음 | 캡처는 비활성 상태. 활성 조건·제출 필수 조합과 결과 미확인. 정확한 DOM 식별값 미확인 | partial | E062 · R3F |
 
 ### SOOMGO-P10 마켓 상품 관리
 
-| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 근거 |
-| --- | --- | --- | --- | --- | --- |
-| SOOMGO-P10-F01 | 판매중 상품 가격 | 목록 표시 | 해당 없음 | R04 판매중 상품 목록의 300,000원~ 표시 사례. 입력 제한 및 견적 가격과의 관계 미확인. 정확한 DOM 식별값 미확인 | E024 · E033 · R3F |
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| SOOMGO-P10-F01 | 판매중 상품 가격 | 목록 표시 | 해당 없음 | R04 판매중 상품 목록의 300,000원~ 표시 사례. 입력 제한 및 견적 가격과의 관계 미확인. 정확한 DOM 식별값 미확인 | partial | E024 · E033 · R3F |
+
+### SOOMGO-P06.3.1 경력 추가 모달
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| SOOMGO-P06.3.1-F01 | 경력 타이틀 | 문자열 | 필수(* 표시) | maxlength 20. 예시 '회사명, 직함'. input name=title | 확인 | [L2-04](#s84) |
+| SOOMGO-P06.3.1-F02 | 시작 연월 | 연·월 선택 | 필수(* 표시) | 연 -1, 2026~1960(67개) / 월은 연 선택 전 비어 있음 → 연 선택 후 1~12. select 2개 | 확인 | [L2-04](#s84) |
+| SOOMGO-P06.3.1-F03 | 종료 연월 | 연·월 선택 + 체크 | 필수(* 표시) / '현재 진행 중' 대체 | '현재 진행 중' checkbox. 체크 시 종료 연월 비활성 여부 미확인. select 2개 + checkbox | 확인(구성) / 미확인(체크 시 동작) | [L2-04](#s84) |
+| SOOMGO-P06.3.1-F04 | 상세 설명 | 문자열 | 아님 | maxlength 40. textarea name=description | 확인 | [L2-04](#s84) |
+
+### SOOMGO-P06.7 학력
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| SOOMGO-P06.7-F01 | 학력 목록 | 목록 | 아님(추정) | n/10 카운터. [추가하기] 버튼 | 확인(표시) | [L2-04](#s84) |
+
+### SOOMGO-P06.7.1 학력 추가 모달
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| SOOMGO-P06.7.1-F01 | 학교명 | 문자열 | 필수(* 표시) | maxlength 50. input name=school | 확인 | [L2-04](#s84) |
+| SOOMGO-P06.7.1-F02 | 전공명 | 문자열 | 아님 | maxlength 20. input name=major | 확인 | [L2-04](#s84) |
+| SOOMGO-P06.7.1-F03 | 입학 연월 | 연·월 선택 | 필수(* 표시) | 연 -1, 2027~1960 / 월은 연 선택 후 1~12. select 2개 | 확인 | [L2-04](#s84) |
+| SOOMGO-P06.7.1-F04 | 졸업 연월 | 연·월 선택 + 체크 | 필수(* 표시) / '현재 재학 중' 대체 | 입학 연도 이상만 선택 가능(입학 2020 → 졸업 2026~2020). select 2개 + checkbox | 확인 | [L2-04](#s84) |
+| SOOMGO-P06.7.1-F05 | 증빙 자료 | 파일 | 아님 | 허용 형식·크기 미확인. input type=file | 확인(존재) / 미확인(제약) | [L2-04](#s84) |
+
+### SOOMGO-P06.4.1 활동 가능 범위 모달
+
+| 필드 ID | 항목 | 형식 | 필수 | 조건·식별 정보 | 판정 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| SOOMGO-P06.4-F02 | 활동 가능 범위 | 범위 슬라이더 | 미확인 | range 0~12 step1 ↔ 2·5·10·15·20·25·30·35·40·50·75·100Km·전국. API basic.distance는 km 수(10 ↔ index 2 관측). '전국'의 API 값 미확인(X06). input type=range min=0 max=12, datalist distance-list | 확인 / 미확인(전국 값) | [L2-04](#s84) |
+
+### 재분류한 항목
+
+- SOOMGO-P08-F01 사용 프로그램, SOOMGO-P08-F02 레슨 목적, SOOMGO-P08-F03 건반 연주 여부, SOOMGO-P08-F04 레슨생 연령대, SOOMGO-P08-F05 레슨생 성별, SOOMGO-P08-F06 레슨 형태, SOOMGO-P08-F07 진행 방식
+- 이유: E061·E062 캡처는 '사용 프로그램/Logic Pro/건반 연주' 문항으로 보아 미디/컴퓨터작곡 레슨(594 추정)의 질문지 사례다. 질문지는 서비스마다 문항·선택지·코드가 달라 P08 고정 필드로 쓰지 않고, 8-2 서비스별 정의(service_questionnaires)로 옮겼다. (추정(서비스 594 대응은 미실행 대조))
+
 
 ## 4. 복합 제약
 
-| 규칙 | 화면 | 조건·결과 | 근거 |
-| --- | --- | --- | --- |
-| SOOMGO-C01 | SOOMGO-P06.1 | 소개 닉네임·한 줄 소개의 표시 한도와 DOM 속성을 확인했다. 연락 시작·종료는 각각 시간 선택이며 날짜·레슨 예약 가능 시간으로 해석할 근거가 없다. 공란·서버 오류 및 링크별 필수 여부 미확인. | R5 |
-| SOOMGO-C02 | SOOMGO-P06.2 | 서비스 상세 설명의 200자 이상 작성 권장과 R04 기록의 최소 30자 안내를 구분한다. 다른 값 저장·경계값 집행 미확인. | R5 · R3F |
-| SOOMGO-C03 | SOOMGO-P07.1 | 제공 서비스는 공식 안내 최대 20개. 기존 3→4→3/20 사례를 확인했으며 20개 경계와 실제 저장은 미확인. | GUIDE · S07 · S08 |
-| SOOMGO-C04 | SOOMGO-P07.1.1 | 검색 결과의 보컬 레슨과 보컬 공연은 다른 제공 서비스다. 보컬 공연을 선택·되돌리면 개수는 원래로 돌아오지만 등록 버튼은 활성 표시 유지. 서버 영속 상태 증거가 아님. | S05 · S07 · S08 |
-| SOOMGO-C05 | SOOMGO-P07.1.2 | 대표 서비스는 해제 차단 사례 확인. 공식 안내상 삭제하려면 대표를 먼저 변경해야 하고, 필수인증 서비스가 포함될 경우 대표는 그 집합에서 선택한다. 이번 작업의 대표 변경·일반 삭제는 미확인. | S06 · GUIDE |
-| SOOMGO-C06 | SOOMGO-P08 | 질문지는 서비스별로 다르다. 미디/컴퓨터작곡 레슨의 프로그램과 목적 화면을 보컬·랩 질문지로 재사용하지 않는다. 선택 조합과 저장 미확인. | R5 · R3F |
+| 규칙 | 화면 | 조건·결과 | 판정 | 근거 |
+| --- | --- | --- | --- | --- |
+| SOOMGO-C01 | SOOMGO-P06.1 | 소개 닉네임·한 줄 소개의 표시 한도와 DOM 속성을 확인했다. 연락 시작·종료는 각각 시간 선택이며 날짜·레슨 예약 가능 시간으로 해석할 근거가 없다. 공란·서버 오류 및 링크별 필수 여부 미확인. | partial | R5 |
+| SOOMGO-C02 | SOOMGO-P06.2 | 서비스 상세 설명의 200자 이상 작성 권장과 R04 기록의 최소 30자 안내를 구분한다. 다른 값 저장·경계값 집행 미확인. | partial | R5 · R3F |
+| SOOMGO-C03 | SOOMGO-P07.1 | 제공 서비스는 공식 안내 최대 20개. 기존 3→4→3/20 사례를 확인했으며 20개 경계와 실제 저장은 미확인. | partial | GUIDE · S07 · S08 |
+| SOOMGO-C04 | SOOMGO-P07.1.1 | 검색 결과의 보컬 레슨과 보컬 공연은 다른 제공 서비스다. 보컬 공연을 선택·되돌리면 개수는 원래로 돌아오지만 등록 버튼은 활성 표시 유지. 서버 영속 상태 증거가 아님. | partial | S05 · S07 · S08 |
+| SOOMGO-C05 | SOOMGO-P07.1.2 | 대표 서비스는 해제 차단 사례 확인. 공식 안내상 삭제하려면 대표를 먼저 변경해야 하고, 필수인증 서비스가 포함될 경우 대표는 그 집합에서 선택한다. 이번 작업의 대표 변경·일반 삭제는 미확인. | partial | S06 · GUIDE |
+| SOOMGO-C06 | SOOMGO-P08 | 질문지는 서비스별로 다르다. 미디/컴퓨터작곡 레슨의 프로그램과 목적 화면을 보컬·랩 질문지로 재사용하지 않는다. 선택 조합과 저장 미확인. | partial | R5 · R3F |
+| SOOMGO-C101 | SOOMGO-P08 | 질문지의 [저장하기]는 체크 상태가 한 번이라도 바뀌면 활성이 되고, 원래대로 되돌려도 활성이 유지된다. 선택 0개 저장 허용 여부는 미확인(required 없음). | 확인/미확인 | [L2-02](#s82) · [L2-04](#s84) |
+| SOOMGO-C102 | SOOMGO-P08 | 같은 의미의 선택지도 서비스별로 코드·순서가 다르다(보컬 진행 방식 '온라인/화상'=4, 랩=1). 질문 수도 다르다(보컬 6, 랩 4). 서비스 id 단위 매핑 필요. | 확인 | [L2-02](#s82) · [L2-04](#s84) |
+| SOOMGO-C103 | SOOMGO-P06.7.1 | 입학 연도 선택 전 월 목록은 비어 있고, 선택하면 1~12가 생긴다. 졸업 연도는 입학 연도 이상으로 좁혀진다. 경력 폼의 월도 같은 방식. | 확인 | [L2-02](#s82) · [L2-04](#s84) |
+| SOOMGO-C104 | SOOMGO-P07.1 | 서비스 추가 모달은 기등록 포함 '선택한 서비스 n/20'을 표시한다(상한 20 표시). 서버 상한과 대표 서비스 해제 차단은 기존 기록(T022). | 확인(표시) | [L2-02](#s82) · [L2-04](#s84) |
+| SOOMGO-C105 | SOOMGO-P06 | 서비스 상세 설명·한 줄 소개·연락 시간·결제 수단·질문답변·경력·학력은 프로필 공통(1개 값)이다. 서비스별로 다른 값은 제공 서비스 목록과 질문지 체크뿐이다. | 확인(SSR 구조) | [L2-02](#s82) · [L2-04](#s84) |
+| SOOMGO-C106 | SOOMGO-P08.1 | 나가기 확인창은 화면마다 버튼 배치가 다르다: 질문지는 [나가기]가 주 버튼, 활동 가능 범위는 [계속하기]가 주 버튼. 자동화 시 라벨로 찾아야 한다. | 확인 | [L2-02](#s82) · [L2-04](#s84) |
 
 ## 5. 카테고리 1→2→3 대응표
 
-> **2차 보완:** 레슨 관련 표시 대분류 2개 전체(306 서비스)와 식별 규칙은 [§8-6](#s86), JSON `category_mapping.rows` 412행. 아래 표는 12/14 공개 예상금액 기준 기록이다.
+> **2차 보완:** 레슨 관련 표시 대분류 2개 전체(306 서비스)와 식별 규칙은 [8-6](#s86), JSON `category_mapping.rows` 412행. 아래 표는 12/14 공개 예상금액 기준 기록이다.
 
 2026-12-14 조회 기준 · 고수 프로필 제공 서비스의 1→2→3 전체는 미확인. 공개 예상금액은 교차 대조 범위.
 
@@ -451,14 +575,16 @@ flowchart LR
 
 | 항목 | 부족한 정보 | 이유 | 근거 |
 | --- | --- | --- | --- |
-| 카테고리 전체와 저장 유효성 | 고수 화면 레슨 관련 1·2차 부모, 전체 분류와 실제 선택 ID; 공개 가격 URL 슬러그와 고수 ID의 동일성. | 이용자 공개 예상금액 카탈로그의 음악 구역만 전부 목록화. 공급자 관리 팝업의 전체 트리·ID·승인 제약과 동치 미확인. | CAT · R5N |
+| 카테고리 저장 유효성 | 선택한 분류로 실제 저장했을 때 수락·반영 여부(실행 확인 필요 목록) | 2차 보완에서 카테고리 전체·선택값은 확인(8-4/8-6). 남은 것은 저장 시 서버의 분류 수락. | CAT · R5N |
 | 새 대상·쓰기·제거 실행 | 외부 쓰기 결과와 상태·실패 분기의 재조회. 기존 보고가 있는 값은 해당 계정·사례에 한정. | 이번 작업의 실행 범위는 읽기. 저장·다음·삭제·인증을 실행한 새 근거가 없음. | R5 · R01 |
+| 2차 보완 이후 남은 미확인 | execution_required_20261215 X01~X07 | 외부 저장·삭제·계정 모드 변경은 승인 없이 실행하지 않음(R01 규칙). | R01 |
 
-페이지 22개 · 전이 32개 · 입력/값 정의 26개 · 제어 요소 5개. 전이 판정은 live 6개 · team 15개 · partial 5개 · unknown 6개.
+페이지 29개(URL 미확인 2개) · 전이 44개 · 입력/값 정의 40개. 전이 판정은 live 18개 · team 13개 · partial 5개 · unknown 8개. 미확인 항목 전체는 [8-10](#s810).
+
 
 ## 8. 2차 보완 상세 (2026-12-15)
 
-R01 12/15 피드백 반영분이다. 로그인된 기존 고수 계정에서 **읽기만** 했다(클릭·DOM·SSR 구조). 저장·등록·삭제·고객 전환은 하지 않았고, 건드린 폼은 [나가기] 또는 페이지 이탈로 폐기했다. 판정: **확인**(이번 DOM·UI 실측) · **보고**(기존 팀 자료) · **추정**(근거에서 유도, 미실행) · **미확인**(실행 확인 필요 목록 §8-8).
+R01 12/15 피드백 반영분이다. 로그인된 기존 고수 계정에서 **읽기만** 했다(클릭·DOM·SSR 구조). 저장·등록·삭제·고객 전환은 하지 않았고, 건드린 폼은 [나가기] 또는 페이지 이탈로 폐기했다. 판정: **확인**(이번 DOM·UI 실측) · **보고**(기존 팀 자료) · **추정**(근거에서 유도, 미실행) · **미확인**(실행 확인 필요 목록 8-8).
 
 <a id="s81"></a>
 ### 8-1. 제공 서비스 목록과 식별값 — 확인
@@ -622,3 +748,71 @@ R01 12/15 피드백 반영분이다. 로그인된 기존 고수 계정에서 **�
 | 필수 미확인 필드 | 26 | 17 |
 | URL 없는 근거 | 33 | 0 |
 | 카테고리 행 | 16(음악 일부) | 412(306 서비스) |
+
+<a id="s810"></a>
+### 8-10. 미확인 전체 목록
+
+아직 모르는 것을 한곳에 모았다. 화면 미방문 2개 · 저장·삭제 실행 필요 7개 · 필드 19개 · 이동 경로 15개. "필요 조건"이 **읽기만**인 항목은 승인 없이 다시 열어 확인할 수 있고, **저장·삭제 승인 필요**·**신규 계정 필요**는 사용자 승인이나 준비가 있어야 한다.
+
+**① 들어가 보지 못한 화면 (2)**
+
+| 페이지 | 화면 | 못 본 이유 | 확인 방법 | 필요 조건 |
+| --- | --- | --- | --- | --- |
+| SOOMGO-P02 | 로그인 화면 후보 | 로그인 화면 미방문 — 처음부터 로그인된 상태로 작업 | 로그아웃 상태(또는 시크릿 창)에서 숨고 로그인 화면을 열어 URL·입력 칸만 기록 | 읽기만 — 로그인 정보 입력은 사용자가 직접 |
+| SOOMGO-P04 | 최초 고수 준비 화면 후보 | 최초 고수 준비 화면 미방문 — 이미 고수인 계정이라 이 화면이 나오지 않음 | 고수 등록을 하지 않은 별도 계정으로 고수 전환 화면 진입 | 신규 계정 필요 · 가입·인증은 사용자가 직접 |
+
+**② 저장·삭제를 해 봐야 아는 것 (7)** — 자세한 내용은 바로 위 실행 확인 필요 표
+
+| ID | 항목 | 필요 조건 |
+| --- | --- | --- |
+| X01 | 질문지 저장 | 저장·삭제 승인 필요 |
+| X02 | 제공 서비스 추가/삭제 | 저장·삭제 승인 필요 |
+| X03 | 다른 레슨 서비스의 질문지 | X02 의존 |
+| X04 | 고객 요청서 문항 대조 | 계정 모드 변경 |
+| X05 | 경력·학력 등록·수정·삭제 | 저장·삭제 승인 필요 |
+| X06 | 활동 가능 범위 '전국' 값 | 저장·삭제 승인 필요 |
+| X07 | 서비스 상세 설명 30자 미만 | 저장·삭제 승인 필요 |
+
+**③ 필수 여부·제약이 미확인인 필드 (19)** — 저장 시도 필요(서버 검증) 19
+
+| 필드 | 항목 | 화면 | 모르는 것 | 확인 방법 | 필요 조건 |
+| --- | --- | --- | --- | --- | --- |
+| SOOMGO-P06.1-F01 | 활동명 | SOOMGO-P06.1 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| SOOMGO-P06.1-F02 | 한 줄 소개 | SOOMGO-P06.1 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| SOOMGO-P06.1-F03 | 연락 시작 시간 | SOOMGO-P06.1 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| SOOMGO-P06.1-F04 | 연락 종료 시간 | SOOMGO-P06.1 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| SOOMGO-P06.1-F05 | 직원 수 | SOOMGO-P06.1 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| SOOMGO-P06.1-F06 | 홈페이지 링크 | SOOMGO-P06.1 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| SOOMGO-P06.1-F07 | Facebook 링크 | SOOMGO-P06.1 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| SOOMGO-P06.1-F08 | X 링크 | SOOMGO-P06.1 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| SOOMGO-P06.1-F09 | Instagram 링크 | SOOMGO-P06.1 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| SOOMGO-P06.1-F10 | 블로그 링크 | SOOMGO-P06.1 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| SOOMGO-P06.1-F11 | 카카오스토리 링크 | SOOMGO-P06.1 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| SOOMGO-P06.3-F01 | 총 경력 기간 | SOOMGO-P06.3 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| SOOMGO-P06.4-F01 | 활동 지역 | SOOMGO-P06.4 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| SOOMGO-P06.4-F02 | 활동 가능 범위 | SOOMGO-P06.4.1 | 필수 여부 · 확인 / 미확인(전국 값) | 판정 칸의 미확인 부분을 저장·경계값 입력으로 확인 | 저장 시도 필요(서버 검증) |
+| SOOMGO-P07.1.1-F01 | 서비스 검색 | SOOMGO-P07.1.1 | 필수 여부 | 검색 입력이라 필수 개념이 없을 가능성이 높음 — 등록하기에 영향이 없는지만 확인 | 저장 시도 필요(서버 검증) |
+| SOOMGO-P07.1.1-F02 | 제공 서비스 선택 | SOOMGO-P07.1.1 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| SOOMGO-P06.6-F01 | 대표 서비스 선택 | SOOMGO-P06.6 | 필수 여부 | DOM에 required 표시가 없어 화면만으로는 판정 불가 → 빈 값 저장 시도 | 저장 시도 필요(서버 검증) |
+| SOOMGO-P06.3.1-F03 | 종료 연월 | SOOMGO-P06.3.1 | 확인(구성) / 미확인(체크 시 동작) | 판정 칸의 미확인 부분을 저장·경계값 입력으로 확인 | 저장 시도 필요(서버 검증) |
+| SOOMGO-P06.7.1-F05 | 증빙 자료 | SOOMGO-P06.7.1 | 확인(존재) / 미확인(제약) | 판정 칸의 미확인 부분을 저장·경계값 입력으로 확인 | 저장 시도 필요(서버 검증) |
+
+**④ 누를 요소·탭·결과가 미기록인 이동 경로 (15)** — 읽기만으로 확인 가능(다시 열어 클릭) 6 · 저장·전환 승인 필요 3 · 저장·전환 승인 필요(고객 모드 전환 상태에서만 열림) 2 · 화면 미방문 4
+
+| 전이 | 경로 | 동작 | 빠진 것 | 필요 조건 |
+| --- | --- | --- | --- | --- |
+| SOOMGO-T001 | SOOMGO-P01 → SOOMGO-P01.1 | 프로필 또는 계정 메뉴 중 계정 메뉴 열기 | 누를 요소·탭 | 읽기만으로 확인 가능(다시 열어 클릭) |
+| SOOMGO-T002 | SOOMGO-P01.1 → SOOMGO-P03 | 기존 고수가 고객 전환 선택 | 누를 요소·탭 | 저장·전환 승인 필요 |
+| SOOMGO-T003 | SOOMGO-P03 → SOOMGO-P03.1 | 고객 계정 메뉴 열기 | 누를 요소·탭 | 저장·전환 승인 필요(고객 모드 전환 상태에서만 열림) |
+| SOOMGO-T004 | SOOMGO-P03.1 → SOOMGO-P01 | 고수 전환 선택 | 누를 요소·탭 | 저장·전환 승인 필요(고객 모드 전환 상태에서만 열림) |
+| SOOMGO-T005 | SOOMGO-P01 → SOOMGO-P02 | 세션 없음 또는 만료 때 로그인 진입 | 누를 요소·탭·결과 | 화면 미방문 |
+| SOOMGO-T006 | SOOMGO-P02 → SOOMGO-P06 | 로그인 후 고수 화면 재진입 또는 원래 화면 복귀 | 누를 요소·탭·결과 | 화면 미방문 |
+| SOOMGO-T007 | SOOMGO-P03.1 → SOOMGO-P04 | 고수 미등록 고객이 최초 전환 | 누를 요소·탭·결과 | 화면 미방문 |
+| SOOMGO-T008 | SOOMGO-P04 → SOOMGO-P06 | 최초 가입·인증·준비 완료 후 프로필 진입 | 누를 요소·탭·결과 | 화면 미방문 |
+| SOOMGO-T009 | SOOMGO-P01 → SOOMGO-P05 | 고수 요청·견적 메뉴 선택 | 누를 요소·탭 | 읽기만으로 확인 가능(다시 열어 클릭) |
+| SOOMGO-T017 | SOOMGO-P06 → SOOMGO-P06.5 | 포트폴리오 추가 유형 선택지 열기 | 누를 요소·탭 | 읽기만으로 확인 가능(다시 열어 클릭) |
+| SOOMGO-T020 | SOOMGO-P06 → SOOMGO-P09 | 미리보기 열기 | 누를 요소·탭 | 읽기만으로 확인 가능(다시 열어 클릭) |
+| SOOMGO-T026 | SOOMGO-P08 → SOOMGO-P07 | 질문지 저장 및 같은 서비스 재조회 | 결과 | 저장·전환 승인 필요 |
+| SOOMGO-T030 | SOOMGO-P07 → SOOMGO-P09 | 신규 제공 서비스 연결을 저장한 뒤 공개 프로필 다시 확인 | 누를 요소·탭·결과 | 저장·전환 승인 필요 |
+| SOOMGO-T109 | SOOMGO-P06.7.1 → SOOMGO-P06.7 | 등록 | 결과 | 읽기만으로 확인 가능(다시 열어 클릭) |
+| SOOMGO-T110 | SOOMGO-P06.3.1 → SOOMGO-P06.3 | 등록 | 결과 | 읽기만으로 확인 가능(다시 열어 클릭) |
