@@ -5,7 +5,7 @@
   "id": "R05-PROMPIE-REFERENCE-INTEGRATED-20261214",
   "owner": "R05",
   "date": "2026-12-14",
-  "status": "2차 보완(2026-12-15) 반영",
+  "status": "3차 보완 일부 확인 — 인라인 생성·조회·삭제 및 상세 등록·수정 차단 분기",
   "title": "프람피 플랫폼 레퍼런스 — R05 통합 검토본",
   "scope": "독립된 레슨 공고에 가장 가까운 대상은 분야 아래의 커리큘럼과 가격 행이다. 제공 분야 연결은 요청 수신과 프로필 자원에 관한 별도 C/D이다. 기존 커리큘럼 가격은 레슨 비용 화면에서 수정·공개 반영 관측. 신규 커리큘럼이 모이는 URL과 생성 결과는 미확인.",
   "sources": {
@@ -715,6 +715,54 @@
       "kind": "screenshot",
       "level": "live",
       "url": "https://github.com/ik-e/chaja-you/blob/codex/r05-platform-crosscheck-20261210/docs/artifacts/research/prompie-supplement-20261215/p2-06-price-row-limit-alert.jpg"
+    },
+    "L3-01": {
+      "path": "docs/artifacts/research/R05-PROMPIE-REFERENCE-INTEGRATED-20261214.md",
+      "fragment": "s89-p18",
+      "case": "P18 상세 저장 2회 POST HTTP 200, 동일 URL 오류와 목록 유지",
+      "level": "live",
+      "kind": "live_ui_network_metadata",
+      "url": "https://github.com/ik-e/chaja-you/blob/codex/r05-platform-crosscheck-20261210/docs/artifacts/research/R05-PROMPIE-REFERENCE-INTEGRATED-20261214.md#s89-p18"
+    },
+    "L3-02": {
+      "path": "docs/artifacts/research/R05-PROMPIE-REFERENCE-INTEGRATED-20261214.md",
+      "fragment": "s89-inline",
+      "case": "P19.4 보컬 인라인 POST HTTP 200, 저장 확인 및 새 가격 카드",
+      "level": "live",
+      "kind": "live_ui_network_metadata",
+      "url": "https://github.com/ik-e/chaja-you/blob/codex/r05-platform-crosscheck-20261210/docs/artifacts/research/R05-PROMPIE-REFERENCE-INTEGRATED-20261214.md#s89-inline"
+    },
+    "L3-03": {
+      "path": "docs/artifacts/research/R05-PROMPIE-REFERENCE-INTEGRATED-20261214.md",
+      "fragment": "s89-read",
+      "case": "생성 전후 P16 수정 링크 차집합과 로그인 내 프로필·P19 대조",
+      "level": "live",
+      "kind": "live_ui",
+      "url": "https://github.com/ik-e/chaja-you/blob/codex/r05-platform-crosscheck-20261210/docs/artifacts/research/R05-PROMPIE-REFERENCE-INTEGRATED-20261214.md#s89-read"
+    },
+    "L3-04": {
+      "path": "docs/artifacts/research/R05-PROMPIE-REFERENCE-INTEGRATED-20261214.md",
+      "fragment": "s89-edit",
+      "case": "P17 실제 수정 URL과 P18 필드 대조, 제목만 저장 시 필수 입력 경고",
+      "level": "live",
+      "kind": "live_ui",
+      "url": "https://github.com/ik-e/chaja-you/blob/codex/r05-platform-crosscheck-20261210/docs/artifacts/research/R05-PROMPIE-REFERENCE-INTEGRATED-20261214.md#s89-edit"
+    },
+    "L3-05": {
+      "path": "docs/artifacts/research/R05-PROMPIE-REFERENCE-INTEGRATED-20261214.md",
+      "fragment": "s89-delete",
+      "case": "P16 삭제하기·확인 후 세 화면 재조회 및 기존 2개 유지",
+      "level": "live",
+      "kind": "live_ui",
+      "url": "https://github.com/ik-e/chaja-you/blob/codex/r05-platform-crosscheck-20261210/docs/artifacts/research/R05-PROMPIE-REFERENCE-INTEGRATED-20261214.md#s89-delete"
+    },
+    "L3-06": {
+      "path": "docs/artifacts/research/prompie-supplement-20261215/p2-07-inline-created-curriculum-card.jpg",
+      "fragment": "",
+      "case": "P16의 시험 카드만 캡처. 테스트·60분·10,000원·등록된 레슨 없음 표시",
+      "level": "live",
+      "kind": "screenshot",
+      "url": "https://github.com/ik-e/chaja-you/blob/codex/r05-platform-crosscheck-20261210/docs/artifacts/research/prompie-supplement-20261215/p2-07-inline-created-curriculum-card.jpg"
     }
   },
   "pages": [
@@ -893,7 +941,9 @@
         "S03",
         "S05",
         "S09",
-        "S10"
+        "S10",
+        "L3-03",
+        "L3-05"
       ],
       "limit": "최초 생성·프로필 자체 삭제, 미준비 계정의 접근 조건, 관리 URL 응답 원문 전체 · 기존 계정의 화면·하위 GET 기록이며 최초·삭제 실행 자료가 없다.",
       "observed_condition": {
@@ -904,7 +954,7 @@
         "기타": "기존 분야 체크; 신규 저장 미확인"
       },
       "access_rule": "로그인 상태 증거와 신규 입점·권한 판정은 분리",
-      "level": "team",
+      "level": "live",
       "r05_steps": [
         "S02",
         "S03",
@@ -915,7 +965,7 @@
       "effective_url": "https://prompie.com/partners/profile/me/",
       "url_effective": "https://prompie.com/partners/profile/me/",
       "url_verdict": "확인(직접 이동)",
-      "url_note": ""
+      "url_note": "내 프로필 보기에서 로그인 상태로 확인. R04의 별도 공개 주소는 P23."
     },
     {
       "id": "PROMPIE-P05",
@@ -1364,11 +1414,15 @@
       "type": "url",
       "url": "https://prompie.com/partners/profile/me/service-intro/?service_code={service_code}",
       "parent": "PROMPIE-P04",
-      "condition": "로그인 + 전문가. 상단 탭 '레슨 소개'",
+      "condition": "로그인된 기존 전문가 · 보컬 레슨",
       "proof": [
-        "L2-01"
+        "L2-01",
+        "L3-01",
+        "L3-03",
+        "L3-05",
+        "L3-06"
       ],
-      "limit": "'서비스 선택' 목록(제공 서비스별), 선택 서비스의 소개 textarea 0/10000 + [저장하기], 하단 '{서비스} 커리큘럼 추가하기' 링크.",
+      "limit": "시험 카드와 수정·삭제 링크 확인. 레슨 소개 본문 자체의 저장·빈 분야는 미확인.",
       "observed_condition": {
         "로그인": "로그인(보고)",
         "계정": "기존 지정 전문가",
@@ -1392,10 +1446,10 @@
     {
       "id": "PROMPIE-P17",
       "name": "커리큘럼 수정",
-      "type": "candidate",
-      "url": null,
-      "parent": null,
-      "condition": "R04 상대 경로 lesson/{id}/ · 현재 계정 커리큘럼 0개라 미방문",
+      "type": "url",
+      "url": "https://prompie.com/partners/profile/me/lesson/{id}/",
+      "parent": "PROMPIE-P16",
+      "condition": "로그인된 기존 전문가 · P16 보컬 시험 카드에서 확인한 수정하기 링크 사용",
       "proof": [
         "E051",
         "E052",
@@ -1403,23 +1457,26 @@
         "E053",
         "E054",
         "R01",
-        "R3"
+        "R3",
+        "L3-03",
+        "L3-04",
+        "L3-06"
       ],
-      "limit": "전체 URL·DOM, 17개 항목 보고와 명시된 입력 구조의 차이, 항목별 필수·반복 한도·저장·공개 반영 · R04 12/11 자료는 기존 랩 레슨을 읽은 기록이다. 단계 3쌍과 17칸은 보고서 값이며 저장은 실행하지 않았다.",
+      "limit": "P18과 입력 구성 대조. 제목만 변경 시 필수 입력 경고. 개별 제약·저장 성공·성공 URL 미확인.",
       "observed_condition": {
-        "로그인": "로그인(보고)",
-        "계정": "기존 지정 전문가",
-        "준비": "인증·프로필 전체 완료 미확인",
-        "등록물": "기존 프로필/랩 레슨 커리큘럼",
-        "기타": "제목·FAQ 같은값, 비용 화면 관찰"
+        "로그인": "로그인",
+        "계정": "기존 전문가",
+        "준비": "별도 인증 상태 미검증",
+        "등록물": "보컬 인라인으로 생성한 시험 커리큘럼",
+        "기타": "제목 변경 입력 확인, 성공 저장 미확인"
       },
       "access_rule": "로그인 상태 증거와 신규 입점·권한 판정은 분리",
-      "level": "partial",
+      "level": "live",
       "r05_steps": [],
-      "effective_url": null,
-      "url_effective": "https://prompie.com/partners/profile/me/service-intro/{service_code}/lesson/{id}/ (R04 상대 경로 기준 추정)",
-      "url_verdict": "미확인(미방문)",
-      "url_note": "커리큘럼 수정 화면 미방문 — 현재 계정의 커리큘럼이 0개라 들어갈 대상이 없음(실행 확인 X01 이후)"
+      "effective_url": "https://prompie.com/partners/profile/me/lesson/{id}/",
+      "url_effective": "https://prompie.com/partners/profile/me/lesson/{id}/",
+      "url_verdict": "확인(직접 이동)",
+      "url_note": "수정 링크의 id는 가림. 경로에 서비스 코드 없음."
     },
     {
       "id": "PROMPIE-P18",
@@ -1432,9 +1489,10 @@
         "L2-01",
         "L2-02",
         "L2-IMG4",
-        "L2-IMG5"
+        "L2-IMG5",
+        "L3-01"
       ],
-      "limit": "화면 제목 '커리큘럼 등록하기'. 단일 form method=POST action=자기 URL(네이티브 제출, ajax 아님). 저장 미실행.",
+      "limit": "자기 URL POST 두 번 HTTP 200과 동일 폼 오류. 성공·리다이렉트와 거부 원인 미확인.",
       "observed_condition": {
         "로그인": "미확인",
         "계정": "미확인",
@@ -1461,7 +1519,7 @@
       "type": "url",
       "url": "https://prompie.com/partners/profile/me/lesson-price/",
       "parent": null,
-      "condition": "https://prompie.com/partners/profile/me/lesson-price/ · R04 기존 랩 레슨",
+      "condition": "로그인된 기존 전문가 · 보컬 레슨 가격 구역",
       "proof": [
         "E003",
         "E015",
@@ -1474,9 +1532,11 @@
         "L2-03",
         "L2-IMG1",
         "R01",
-        "R3"
+        "R3",
+        "L3-02",
+        "L3-05"
       ],
-      "limit": "금액 서버 범위·숫자 형식, 가격 저장 정확한 요청·본문·상태, 참고 사항 저장, 행 추가·제거 · 기존 가격 행 한 개의 값만 바꿨다. 쓰기 동작은 보고와 화면으로 확인되나 통신 원문은 확보되지 않았다.",
+      "limit": "인라인 생성·삭제에 따른 카드 표시와 부재 확인. 개별 가격 행 변경·금액 경계는 미확인.",
       "observed_condition": {
         "로그인": "로그인(보고)",
         "계정": "기존 지정 전문가",
@@ -1485,7 +1545,7 @@
         "기타": "레슨 비용 변경 사례"
       },
       "access_rule": "로그인 상태 증거와 신규 입점·권한 판정은 분리",
-      "level": "team",
+      "level": "live",
       "r05_steps": [],
       "effective_url": "https://prompie.com/partners/profile/me/lesson-price/",
       "url_effective": "https://prompie.com/partners/profile/me/lesson-price/",
@@ -1695,9 +1755,10 @@
         "E061",
         "E067",
         "R01",
-        "R3"
+        "R3",
+        "L3-03"
       ],
-      "limit": "로그아웃·제3자·검색 결과의 접근과 노출, 새 분야·커리큘럼·가격 행의 공개 반영 · 공개 화면은 기존 로그인 세션에서 확인했다. 신규 생성과 비로그인 독립 조회가 없다.",
+      "limit": "R04 /detail/{id}/ 팀 관측. 이번 직접 실측은 로그인 내 프로필의 /me/ 화면(P04). 비로그인 접근·검색 노출 미확인.",
       "observed_condition": {
         "로그인": "로그인 세션에서 조회(보고); 비로그인 미확인",
         "계정": "대상: 기존 전문가; 방문자 계정 미확인",
@@ -1723,13 +1784,30 @@
       "proof": [
         "L2-03",
         "L2-IMG2",
-        "L2-IMG3"
+        "L2-IMG3",
+        "L3-02"
       ],
       "level": "live",
-      "limit": "커리큘럼 타이틀 + 1회당 수업시간(기본 60분) + 1회당 레슨비용 + 취소/저장. 저장 시 ajax POST /api/partners/profile/me/curriculums/(정적 분석). 취소로 닫힘 확인, 요청 없음.",
+      "limit": "제목·1회 시간(기본 60분)·비용·취소/저장. 실제 POST /api/partners/profile/me/{service_code}/curriculums/ HTTP 200. 본문 키는 L2-03 정적 근거.",
       "url_effective": "https://prompie.com/partners/profile/me/lesson-price/",
       "url_verdict": "확인(같은 URL 창·대화상자)",
       "url_note": "부모 화면과 같은 URL"
+    },
+    {
+      "id": "PROMPIE-P16.1",
+      "name": "레슨 소개 커리큘럼 삭제 확인창",
+      "type": "same_url_ui_state",
+      "parent": "PROMPIE-P16",
+      "url": null,
+      "url_effective": "https://prompie.com/partners/profile/me/service-intro/?service_code={service_code}",
+      "url_verdict": "확인(같은 URL 창·대화상자)",
+      "url_note": "P16에서 열린 브라우저 대화상자",
+      "condition": "보컬 시험 카드의 삭제하기",
+      "level": "live",
+      "proof": [
+        "L3-05"
+      ],
+      "limit": "확인·취소 표시. 취소 결과와 실제 삭제 요청 메타데이터 미확인."
     }
   ],
   "transitions": [
@@ -2445,19 +2523,19 @@
       "from": "PROMPIE-P16",
       "to": "PROMPIE-P17",
       "target": "커리큘럼과 해당 1회 시간·금액 행",
-      "condition": "https://prompie.com/partners/profile/me/service-intro/ · R04 분야별 ?service_code={code} 보고",
-      "action": "기등록 커리큘럼 수정 화면 열기",
+      "condition": "로그인된 기존 전문가 · 보컬 레슨",
+      "action": "같은 시험 카드의 수정 링크 주소를 확인하고 이동",
       "element": {
-        "type": "a(추정)",
-        "label": "커리큘럼 카드/수정",
-        "scope": "레슨 소개",
+        "type": "a",
+        "label": "수정하기",
+        "scope": "P16 시험 카드",
         "selector": null,
-        "confidence": "static_js_20261215",
-        "resolve": "2차 보완: 현재 계정 커리큘럼 0개라 미관측. P18 경로 체계상 …/lesson/{id}/ 로 추정"
+        "confidence": "live_ui_20261215",
+        "resolve": "3차 화면 근거"
       },
       "tab": "same_tab",
-      "result": "R04 편집 폼 보고 및 캡처",
-      "level": "partial",
+      "result": "P17 /partners/profile/me/lesson/{id}/ 열림. 제목·가격은 기존값, 상세 필드·단계는 빈 상태.",
+      "level": "live",
       "proof": [
         "E016",
         "E050",
@@ -2466,12 +2544,15 @@
         "E053",
         "E054",
         "L2-02",
-        "R5"
+        "R5",
+        "L3-03",
+        "L3-04",
+        "L3-06"
       ],
-      "limit": "전체 URL·DOM, 17개 항목 보고와 명시된 입력 구조의 차이, 항목별 필수·반복 한도·저장·공개 반영 · R04 12/11 자료는 기존 랩 레슨을 읽은 기록이다. 단계 3쌍과 17칸은 보고서 값이며 저장은 실행하지 않았다.",
+      "limit": "주소창에 관측 href로 이동. 성공 저장은 미확인.",
       "r05_steps": [],
-      "execution": "not_executed_in_this_task",
-      "tab_verdict": "추정(P18과 같은 경로 체계)"
+      "execution": "executed_read_only_20261215",
+      "tab_verdict": "확인(실제 링크 주소로 같은 탭 이동)"
     },
     {
       "id": "PROMPIE-T022",
@@ -2481,18 +2562,18 @@
       "from": "PROMPIE-P17",
       "to": "PROMPIE-P16",
       "target": "커리큘럼과 해당 1회 시간·금액 행",
-      "condition": "PROMPIE-P17 커리큘럼 수정(미방문) · 동일 계정과 대상의 현재 상태를 대조",
-      "action": "커리큘럼 저장하고 같은 분야를 재조회",
+      "condition": "로그인된 기존 전문가 · 보컬 레슨 · P17",
+      "action": "유효 입력으로 수정 저장 성공 후 같은 분야 재조회",
       "element": {
         "type": "button",
         "label": "저장하기",
-        "scope": "커리큘럼 수정",
-        "selector": "#save-lesson (P18과 같은 폼으로 추정)",
-        "confidence": "static_js_20261215",
-        "resolve": "2차 보완: 추정, 실행 X01"
+        "scope": "P17",
+        "selector": "#save-lesson",
+        "confidence": "live_ui_20261215",
+        "resolve": "3차 화면 근거"
       },
       "tab": "same_tab",
-      "result": "미확인",
+      "result": "정상 저장과 성공 이동 미확인. 제목만 저장하면 T110에서 차단.",
       "level": "unknown",
       "proof": [
         "E014",
@@ -2502,11 +2583,12 @@
         "E050",
         "E051",
         "L2-02",
-        "R5"
+        "R5",
+        "L3-04"
       ],
-      "limit": "분야 전환 전후 전체 화면과 기존·빈 분야 차이, 소개 저장·커리큘럼 생성·삭제 반영 · 기존 프로필 자료 일부와 커리큘럼 읽기만 있고 분야별 소개 쓰기 원본은 없다.",
+      "limit": "성공 저장 사례 필요.",
       "r05_steps": [],
-      "execution": "not_executed_in_this_task"
+      "execution": "attempted_blocked_20261215"
     },
     {
       "id": "PROMPIE-T023",
@@ -2553,7 +2635,7 @@
       "from": "PROMPIE-P19",
       "to": "PROMPIE-P19.4",
       "target": "커리큘럼과 해당 1회 시간·금액 행",
-      "condition": "https://prompie.com/partners/profile/me/lesson-price/ · R04 기존 랩 레슨",
+      "condition": "로그인된 기존 전문가 · 보컬 레슨",
       "action": "서비스 구역의 '새 커리큘럼 추가 ⊕' 클릭 → 같은 화면에 인라인 폼",
       "element": {
         "type": "a",
@@ -2564,7 +2646,7 @@
         "resolve": "2차 보완 실측. 네트워크 요청 없음."
       },
       "tab": "same_url_ui_state",
-      "result": "버튼 관측, 클릭 전이 미확인",
+      "result": "보컬 구역의 ⊕ 클릭으로 같은 URL에 인라인 폼이 열림.",
       "level": "live",
       "proof": [
         "E016",
@@ -2574,11 +2656,12 @@
         "E057",
         "L2-03",
         "L2-IMG2",
-        "R5"
+        "R5",
+        "L3-02"
       ],
-      "limit": "빈 폼 URL·선행 분야·기본값·필수 조건·첫 저장·새 식별 또는 목록 반영 · R04는 추가 버튼을 누르지 않았다. PROMPIE-P17은 기존 값이 있는 편집 캡처다.",
+      "limit": "보컬 직접 실행. 다른 서비스 저장은 미확인.",
       "r05_steps": [],
-      "execution": "not_executed_in_this_task"
+      "execution": "executed_read_only_20261215"
     },
     {
       "id": "PROMPIE-T025",
@@ -2588,19 +2671,19 @@
       "from": "PROMPIE-P19.4",
       "to": "PROMPIE-P19",
       "target": "커리큘럼과 해당 1회 시간·금액 행",
-      "condition": "PROMPIE-P19.4 인라인 커리큘럼 폼(같은 URL) · 동일 계정과 대상의 현재 상태를 대조",
-      "action": "인라인 폼 저장 → ajax POST /api/partners/profile/me/curriculums/ → 목록 표시(예상)",
+      "condition": "로그인된 기존 전문가 · 보컬 레슨 · P19.4",
+      "action": "보컬 인라인 저장 → POST /api/partners/profile/me/{service_code}/curriculums/",
       "element": {
-        "type": "a",
+        "type": "button",
         "label": "저장",
-        "scope": "신규 커리큘럼 화면 후보",
-        "selector": ".curriculum-submit",
-        "confidence": "static_js_20261215",
-        "resolve": "정적 분석, 실행 확인 필요(X01)"
+        "scope": "보컬 구역",
+        "selector": ".curriculum-submit (정적 식별)",
+        "confidence": "live_ui_20261215",
+        "resolve": "3차 화면 근거"
       },
       "tab": "same_url_ui_state",
-      "result": "미확인",
-      "level": "unknown",
+      "result": "HTTP 200 및 ‘저장 되었습니다.’ → 확인 뒤 P19 보컬 구역에 제목·60분·10,000원 카드.",
+      "level": "live",
       "proof": [
         "E055",
         "E057",
@@ -2611,11 +2694,14 @@
         "E060",
         "E061",
         "E015",
-        "R5"
+        "R5",
+        "L2-03",
+        "L3-02",
+        "L3-03"
       ],
-      "limit": "금액 서버 범위·숫자 형식, 가격 저장 정확한 요청·본문·상태, 참고 사항 저장, 행 추가·제거 · 기존 가격 행 한 개의 값만 바꿨다. 쓰기 동작은 보고와 화면으로 확인되나 통신 원문은 확보되지 않았다.",
+      "limit": "요청 경로·상태 직접 확인. 본문 키는 2차 정적 분석, 서버 금액 경계 미확인.",
       "r05_steps": [],
-      "execution": "not_executed_in_this_task"
+      "execution": "executed_20261215"
     },
     {
       "id": "PROMPIE-T026",
@@ -3538,14 +3624,15 @@
         "resolve": "정적 스크립트·DOM 근거, 실행 확인 필요"
       },
       "tab": "same_tab",
-      "result": "레슨 소개 목록에 새 커리큘럼(예상)",
+      "result": "정상 생성 성공 미확인. 지정 사례는 T109에서 두 번 거부.",
       "level": "unknown",
       "proof": [
-        "L2-02"
+        "L2-02",
+        "L3-01"
       ],
-      "limit": "X01",
+      "limit": "성공 조건과 도착 URL 미확인.",
       "r05_steps": [],
-      "execution": "not_executed_in_this_task"
+      "execution": "attempted_rejected_20261215"
     },
     {
       "id": "PROMPIE-T106",
@@ -3631,6 +3718,178 @@
       "limit": "X03 — 미클릭",
       "r05_steps": [],
       "execution": "not_executed_in_this_task"
+    },
+    {
+      "id": "PROMPIE-T109",
+      "purpose": [
+        "C"
+      ],
+      "from": "PROMPIE-P18",
+      "to": "PROMPIE-P18",
+      "target": "보컬 레슨 시험 커리큘럼",
+      "condition": "로그인된 기존 전문가 · 보컬 레슨",
+      "action": "상세 폼 저장하기 클릭",
+      "element": {
+        "type": "button",
+        "label": "저장하기",
+        "scope": "P18",
+        "selector": null,
+        "confidence": "live_ui_20261215",
+        "resolve": "3차 화면 근거"
+      },
+      "tab": "same_tab",
+      "result": "동일 URL POST HTTP 200 두 번. ‘레슨 입력이 잘못되었습니다. 다시 한번 확인 후 입력해주세요.’ P16 재조회에서 생성 없음.",
+      "level": "live",
+      "proof": [
+        "L3-01"
+      ],
+      "limit": "서버 거부 원인과 정상 전이 미확인.",
+      "r05_steps": [],
+      "execution": "executed_20261215"
+    },
+    {
+      "id": "PROMPIE-T110",
+      "purpose": [
+        "U"
+      ],
+      "from": "PROMPIE-P17",
+      "to": "PROMPIE-P17",
+      "target": "보컬 레슨 시험 커리큘럼",
+      "condition": "로그인된 기존 전문가 · 보컬 레슨",
+      "action": "제목만 테스트2로 바꿔 저장",
+      "element": {
+        "type": "button",
+        "label": "저장하기",
+        "scope": "P17",
+        "selector": null,
+        "confidence": "live_ui_20261215",
+        "resolve": "3차 화면 근거"
+      },
+      "tab": "same_url_ui_state",
+      "result": "‘이 입력란을 작성하세요.’ 브라우저 경고. 같은 화면에 머물고 P16 재조회에서 원래 시험 제목 유지.",
+      "level": "live",
+      "proof": [
+        "L3-04"
+      ],
+      "limit": "최초 차단 필드 이름·나머지 필수 조건·수정 성공 미확인.",
+      "r05_steps": [],
+      "execution": "executed_20261215"
+    },
+    {
+      "id": "PROMPIE-T111",
+      "purpose": [
+        "D"
+      ],
+      "from": "PROMPIE-P16",
+      "to": "PROMPIE-P16.1",
+      "target": "보컬 레슨 시험 커리큘럼",
+      "condition": "로그인된 기존 전문가 · 보컬 레슨",
+      "action": "생성 전후 링크를 대조한 동일 시험 카드의 삭제하기 클릭",
+      "element": {
+        "type": "a",
+        "label": "삭제하기",
+        "scope": "P16",
+        "selector": null,
+        "confidence": "live_ui_20261215",
+        "resolve": "3차 화면 근거"
+      },
+      "tab": "same_url_ui_state",
+      "result": "‘[테스트] 레슨을 삭제 하시겠습니까?’ 확인·취소 표시.",
+      "level": "live",
+      "proof": [
+        "L3-05",
+        "L3-06"
+      ],
+      "limit": "개별 가격 행 삭제와 별개.",
+      "r05_steps": [],
+      "execution": "executed_20261215"
+    },
+    {
+      "id": "PROMPIE-T112",
+      "purpose": [
+        "D",
+        "R"
+      ],
+      "from": "PROMPIE-P16.1",
+      "to": "PROMPIE-P16",
+      "target": "보컬 레슨 시험 커리큘럼",
+      "condition": "로그인된 기존 전문가 · 보컬 레슨",
+      "action": "시험 제목 일치 확인 후 확인 클릭 및 새로고침",
+      "element": {
+        "type": "button",
+        "label": "확인",
+        "scope": "P16.1",
+        "selector": null,
+        "confidence": "live_ui_20261215",
+        "resolve": "3차 화면 근거"
+      },
+      "tab": "same_tab",
+      "result": "시험 카드와 수정 링크가 사라지고 기존 링크 두 개 유지.",
+      "level": "live",
+      "proof": [
+        "L3-05"
+      ],
+      "limit": "삭제 요청 메서드·경로·상태 코드 미확인.",
+      "r05_steps": [],
+      "execution": "executed_20261215"
+    },
+    {
+      "id": "PROMPIE-T113",
+      "purpose": [
+        "R"
+      ],
+      "from": "PROMPIE-P16",
+      "to": "PROMPIE-P19",
+      "target": "보컬 레슨 시험 커리큘럼",
+      "condition": "로그인된 기존 전문가 · 보컬 레슨",
+      "action": "측정한 레슨 비용 URL 재조회",
+      "element": {
+        "type": "주소창",
+        "label": "레슨 비용 URL",
+        "scope": "P16",
+        "selector": null,
+        "confidence": "live_ui_20261215",
+        "resolve": "3차 화면 근거"
+      },
+      "tab": "same_tab",
+      "result": "보컬 카드 수 생성 뒤 3개, 삭제 뒤 2개. 시험 제목·가격 카드 부재.",
+      "level": "live",
+      "proof": [
+        "L3-02",
+        "L3-05"
+      ],
+      "limit": "개별 가격 행 변경 검증과 별개.",
+      "r05_steps": [],
+      "execution": "executed_20261215"
+    },
+    {
+      "id": "PROMPIE-T114",
+      "purpose": [
+        "R"
+      ],
+      "from": "PROMPIE-P16",
+      "to": "PROMPIE-P04",
+      "target": "보컬 레슨 시험 커리큘럼",
+      "condition": "로그인된 기존 전문가 · 보컬 레슨",
+      "action": "내 프로필 보기 클릭",
+      "element": {
+        "type": "a",
+        "label": "내 프로필 보기",
+        "scope": "P16",
+        "selector": null,
+        "confidence": "live_ui_20261215",
+        "resolve": "3차 화면 근거"
+      },
+      "tab": "observed_route",
+      "result": "로그인 상태 /partners/profile/me/ 레슨 소개의 커리큘럼에 시험 항목 표시. 삭제 후 같은 URL에서 기존 2개만 표시.",
+      "level": "live",
+      "proof": [
+        "L3-03",
+        "L3-05"
+      ],
+      "limit": "제3자·비로그인 /detail/{id}/ 및 검색 노출 미확인.",
+      "r05_steps": [],
+      "execution": "executed_20261215"
     }
   ],
   "fields": [
@@ -4011,19 +4270,20 @@
       "name": "커리큘럼 제목",
       "type": "한 줄 문자열",
       "required": "미확인",
-      "constraint": "기존 제목이 입력된 화면 확인. 상세보고의 10자는 관측값이다. 이 편집 폼의 최대 길이는 미확인.",
+      "constraint": "기존 시험 제목 표시 및 수정 입력 가능. 제목만 변경하면 필수 입력 경고. 길이 경계 미확인.",
       "proof": [
         "E053",
         "E052",
-        "R3F"
+        "R3F",
+        "L3-04"
       ],
-      "identifier": "title",
+      "identifier": "id_title",
       "wire_report": "미확인",
       "scope": "기존 폼 화면과 R04 항목 기록",
       "r05_steps": [],
-      "level": "partial",
-      "relation_20261215": "P18 신규 폼과 같은 입력 구성(제목·수강목적·수준·장소·기간·모집 형태·가격 행·설명·단계)으로 보아 같은 폼의 수정 모드로 추정. 제약은 P18 값을 적용(추정).",
-      "verdict": "추정(P18 대응)"
+      "level": "live",
+      "relation_20261215": "P18과 입력 구성 대응 확인. 제약과 저장 계약은 별도 검증.",
+      "verdict": "확인(입력란) / 미확인(개별 제약)"
     },
     {
       "id": "PROMPIE-P17-F02",
@@ -4035,15 +4295,16 @@
       "proof": [
         "E053",
         "E052",
-        "R3F"
+        "R3F",
+        "L3-04"
       ],
-      "identifier": "purpose",
+      "identifier": "id_purpose",
       "wire_report": "미확인",
       "scope": "기존 폼 화면과 R04 항목 기록",
       "r05_steps": [],
-      "level": "partial",
-      "relation_20261215": "P18 신규 폼과 같은 입력 구성(제목·수강목적·수준·장소·기간·모집 형태·가격 행·설명·단계)으로 보아 같은 폼의 수정 모드로 추정. 제약은 P18 값을 적용(추정).",
-      "verdict": "추정(P18 대응)"
+      "level": "live",
+      "relation_20261215": "P18과 입력 구성 대응 확인. 제약과 저장 계약은 별도 검증.",
+      "verdict": "확인(입력란) / 미확인(개별 제약)"
     },
     {
       "id": "PROMPIE-P17-F03",
@@ -4055,15 +4316,16 @@
       "proof": [
         "E053",
         "E052",
-        "R3F"
+        "R3F",
+        "L3-04"
       ],
-      "identifier": "level",
+      "identifier": "id_level",
       "wire_report": "미확인",
       "scope": "기존 폼 화면과 R04 항목 기록",
       "r05_steps": [],
-      "level": "partial",
-      "relation_20261215": "P18 신규 폼과 같은 입력 구성(제목·수강목적·수준·장소·기간·모집 형태·가격 행·설명·단계)으로 보아 같은 폼의 수정 모드로 추정. 제약은 P18 값을 적용(추정).",
-      "verdict": "추정(P18 대응)"
+      "level": "live",
+      "relation_20261215": "P18과 입력 구성 대응 확인. 제약과 저장 계약은 별도 검증.",
+      "verdict": "확인(입력란) / 미확인(개별 제약)"
     },
     {
       "id": "PROMPIE-P17-F04",
@@ -4075,15 +4337,16 @@
       "proof": [
         "E053",
         "E052",
-        "R3F"
+        "R3F",
+        "L3-04"
       ],
-      "identifier": "location",
+      "identifier": "id_location",
       "wire_report": "미확인",
       "scope": "기존 폼 화면과 R04 항목 기록",
       "r05_steps": [],
-      "level": "partial",
-      "relation_20261215": "P18 신규 폼과 같은 입력 구성(제목·수강목적·수준·장소·기간·모집 형태·가격 행·설명·단계)으로 보아 같은 폼의 수정 모드로 추정. 제약은 P18 값을 적용(추정).",
-      "verdict": "추정(P18 대응)"
+      "level": "live",
+      "relation_20261215": "P18과 입력 구성 대응 확인. 제약과 저장 계약은 별도 검증.",
+      "verdict": "확인(입력란) / 미확인(개별 제약)"
     },
     {
       "id": "PROMPIE-P17-F05",
@@ -4095,15 +4358,16 @@
       "proof": [
         "E053",
         "E052",
-        "R3F"
+        "R3F",
+        "L3-04"
       ],
-      "identifier": "period",
+      "identifier": "id_period",
       "wire_report": "미확인",
       "scope": "기존 폼 화면과 R04 항목 기록",
       "r05_steps": [],
-      "level": "partial",
-      "relation_20261215": "P18 신규 폼과 같은 입력 구성(제목·수강목적·수준·장소·기간·모집 형태·가격 행·설명·단계)으로 보아 같은 폼의 수정 모드로 추정. 제약은 P18 값을 적용(추정).",
-      "verdict": "추정(P18 대응)"
+      "level": "live",
+      "relation_20261215": "P18과 입력 구성 대응 확인. 제약과 저장 계약은 별도 검증.",
+      "verdict": "확인(입력란) / 미확인(개별 제약)"
     },
     {
       "id": "PROMPIE-P17-F06",
@@ -4115,15 +4379,16 @@
       "proof": [
         "E053",
         "E052",
-        "R3F"
+        "R3F",
+        "L3-04"
       ],
-      "identifier": "type",
+      "identifier": "id_type_0 / id_type_1 / id_type_2",
       "wire_report": "미확인",
       "scope": "기존 폼 라디오 직접 대조, R04 이름 기록",
       "r05_steps": [],
-      "level": "partial",
-      "relation_20261215": "P18 신규 폼과 같은 입력 구성(제목·수강목적·수준·장소·기간·모집 형태·가격 행·설명·단계)으로 보아 같은 폼의 수정 모드로 추정. 제약은 P18 값을 적용(추정).",
-      "verdict": "추정(P18 대응)"
+      "level": "live",
+      "relation_20261215": "P18과 입력 구성 대응 확인. 제약과 저장 계약은 별도 검증.",
+      "verdict": "확인(입력란) / 미확인(개별 제약)"
     },
     {
       "id": "PROMPIE-P17-F07",
@@ -4131,17 +4396,18 @@
       "name": "1회당 수업시간",
       "type": "선택",
       "required": "미확인",
-      "constraint": "15·30·45·60·90·120·150·180·240·300분. 캡처에서는 90분. 시간·금액 쌍 행의 개수·중복 제약 미확인.",
+      "constraint": "15·30·45·60·90·120·150·180·240·300분. 캡처에서는 90분. 시간·금액 쌍 행의 개수·중복 제약 미확인. 시험 항목 60분·10,000원 표시.",
       "proof": [
         "E054",
         "E052",
-        "R3F"
+        "R3F",
+        "L3-04"
       ],
       "identifier": "time_select",
       "wire_report": "미확인",
       "scope": "기존 폼 캡처 및 선택지 보고",
       "r05_steps": [],
-      "level": "partial",
+      "level": "live",
       "reported_allowed_values": {
         "unit": "분",
         "values": [
@@ -4157,8 +4423,8 @@
           300
         ]
       },
-      "relation_20261215": "P18 신규 폼과 같은 입력 구성(제목·수강목적·수준·장소·기간·모집 형태·가격 행·설명·단계)으로 보아 같은 폼의 수정 모드로 추정. 제약은 P18 값을 적용(추정).",
-      "verdict": "추정(P18 대응)"
+      "relation_20261215": "P18과 입력 구성 대응 확인. 제약과 저장 계약은 별도 검증.",
+      "verdict": "확인(입력란) / 미확인(개별 제약)"
     },
     {
       "id": "PROMPIE-P17-F08",
@@ -4166,19 +4432,20 @@
       "name": "1회당 비용",
       "type": "금액 입력",
       "required": "미확인",
-      "constraint": "원 단위와 시간당 환산 표기 관측. 허용 금액 및 이 폼의 최대 자릿수 미확인.",
+      "constraint": "원 단위와 시간당 환산 표기 관측. 허용 금액 및 이 폼의 최대 자릿수 미확인. 시험 항목 60분·10,000원 표시.",
       "proof": [
         "E054",
         "E052",
-        "R3F"
+        "R3F",
+        "L3-04"
       ],
       "identifier": "정확한 DOM 식별값 미확인",
       "wire_report": "미확인",
       "scope": "기존 폼 캡처 및 R04 보고",
       "r05_steps": [],
-      "level": "partial",
-      "relation_20261215": "P18 신규 폼과 같은 입력 구성(제목·수강목적·수준·장소·기간·모집 형태·가격 행·설명·단계)으로 보아 같은 폼의 수정 모드로 추정. 제약은 P18 값을 적용(추정).",
-      "verdict": "추정(P18 대응)"
+      "level": "live",
+      "relation_20261215": "P18과 입력 구성 대응 확인. 제약과 저장 계약은 별도 검증.",
+      "verdict": "확인(입력란) / 미확인(개별 제약)"
     },
     {
       "id": "PROMPIE-P17-F09",
@@ -4190,15 +4457,16 @@
       "proof": [
         "E054",
         "E052",
-        "R3F"
+        "R3F",
+        "L3-04"
       ],
-      "identifier": "description",
+      "identifier": "id_description",
       "wire_report": "미확인",
       "scope": "기존 폼 캡처 및 R04 보고",
       "r05_steps": [],
-      "level": "partial",
-      "relation_20261215": "P18 신규 폼과 같은 입력 구성(제목·수강목적·수준·장소·기간·모집 형태·가격 행·설명·단계)으로 보아 같은 폼의 수정 모드로 추정. 제약은 P18 값을 적용(추정).",
-      "verdict": "추정(P18 대응)"
+      "level": "live",
+      "relation_20261215": "P18과 입력 구성 대응 확인. 제약과 저장 계약은 별도 검증.",
+      "verdict": "확인(입력란) / 미확인(개별 제약)"
     },
     {
       "id": "PROMPIE-P17-F10",
@@ -4206,19 +4474,20 @@
       "name": "단계별 제목",
       "type": "반복 문자열",
       "required": "미확인",
-      "constraint": "R04 보고의 단계별 제목·설명 3쌍 중 제목. 고정 개수·추가 및 제거 가능 여부 미확인.",
+      "constraint": "R04 보고의 단계별 제목·설명 3쌍 중 제목. 고정 개수·추가 및 제거 가능 여부 미확인. 시험 폼에서 입력란이 보이고 값은 비어 있음.",
       "proof": [
         "E052",
         "E016",
-        "R3F"
+        "R3F",
+        "L3-04"
       ],
       "identifier": "정확한 DOM 식별값 미확인",
       "wire_report": "미확인",
       "scope": "R04 문서 기록",
       "r05_steps": [],
-      "level": "partial",
-      "relation_20261215": "P18 신규 폼과 같은 입력 구성(제목·수강목적·수준·장소·기간·모집 형태·가격 행·설명·단계)으로 보아 같은 폼의 수정 모드로 추정. 제약은 P18 값을 적용(추정).",
-      "verdict": "추정(P18 대응)"
+      "level": "live",
+      "relation_20261215": "P18과 입력 구성 대응 확인. 제약과 저장 계약은 별도 검증.",
+      "verdict": "확인(입력란) / 미확인(개별 제약)"
     },
     {
       "id": "PROMPIE-P17-F11",
@@ -4226,19 +4495,20 @@
       "name": "단계별 설명",
       "type": "반복 본문",
       "required": "미확인",
-      "constraint": "R04 보고의 단계별 제목·설명 3쌍 중 설명. 항목별 형식·길이·최소 수 미확인.",
+      "constraint": "R04 보고의 단계별 제목·설명 3쌍 중 설명. 항목별 형식·길이·최소 수 미확인. 시험 폼에서 입력란이 보이고 값은 비어 있음.",
       "proof": [
         "E052",
         "E016",
-        "R3F"
+        "R3F",
+        "L3-04"
       ],
       "identifier": "정확한 DOM 식별값 미확인",
       "wire_report": "미확인",
       "scope": "R04 문서 기록",
       "r05_steps": [],
-      "level": "partial",
-      "relation_20261215": "P18 신규 폼과 같은 입력 구성(제목·수강목적·수준·장소·기간·모집 형태·가격 행·설명·단계)으로 보아 같은 폼의 수정 모드로 추정. 제약은 P18 값을 적용(추정).",
-      "verdict": "추정(P18 대응)"
+      "level": "live",
+      "relation_20261215": "P18과 입력 구성 대응 확인. 제약과 저장 계약은 별도 검증.",
+      "verdict": "확인(입력란) / 미확인(개별 제약)"
     },
     {
       "id": "PROMPIE-P19-F02",
@@ -4391,7 +4661,7 @@
       ],
       "level": "live",
       "verdict": "확인(DOM·정적 JS) / 미확인(서버 집행)",
-      "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
+      "scope": "2차 DOM·UI. 3차 지정 입력은 폼 오류. 항목별 서버 제약 미확인.",
       "r05_steps": []
     },
     {
@@ -4408,7 +4678,7 @@
       ],
       "level": "live",
       "verdict": "확인(DOM·정적 JS) / 미확인(서버 집행)",
-      "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
+      "scope": "2차 DOM·UI. 3차 지정 입력은 폼 오류. 항목별 서버 제약 미확인.",
       "r05_steps": []
     },
     {
@@ -4425,7 +4695,7 @@
       ],
       "level": "live",
       "verdict": "확인(DOM·정적 JS) / 미확인(서버 집행)",
-      "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
+      "scope": "2차 DOM·UI. 3차 지정 입력은 폼 오류. 항목별 서버 제약 미확인.",
       "r05_steps": []
     },
     {
@@ -4442,7 +4712,7 @@
       ],
       "level": "live",
       "verdict": "확인(DOM·정적 JS) / 미확인(서버 집행)",
-      "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
+      "scope": "2차 DOM·UI. 3차 지정 입력은 폼 오류. 항목별 서버 제약 미확인.",
       "r05_steps": []
     },
     {
@@ -4459,7 +4729,7 @@
       ],
       "level": "live",
       "verdict": "확인(DOM·정적 JS) / 미확인(서버 집행)",
-      "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
+      "scope": "2차 DOM·UI. 3차 지정 입력은 폼 오류. 항목별 서버 제약 미확인.",
       "r05_steps": []
     },
     {
@@ -4476,7 +4746,7 @@
       ],
       "level": "live",
       "verdict": "확인(DOM·정적 JS) / 미확인(서버 집행)",
-      "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
+      "scope": "2차 DOM·UI. 3차 지정 입력은 폼 오류. 항목별 서버 제약 미확인.",
       "r05_steps": []
     },
     {
@@ -4493,7 +4763,7 @@
       ],
       "level": "live",
       "verdict": "확인(DOM·정적 JS)",
-      "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
+      "scope": "2차 DOM·UI. 3차 지정 입력은 폼 오류. 항목별 서버 제약 미확인.",
       "r05_steps": []
     },
     {
@@ -4510,7 +4780,7 @@
       ],
       "level": "live",
       "verdict": "확인(DOM·정적 JS) / 미확인(서버 집행)",
-      "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
+      "scope": "2차 DOM·UI. 3차 지정 입력은 폼 오류. 항목별 서버 제약 미확인.",
       "r05_steps": []
     },
     {
@@ -4528,7 +4798,7 @@
       ],
       "level": "live",
       "verdict": "확인(재현·캡처) / 미확인(서버 집행)",
-      "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
+      "scope": "2차 DOM·UI. 3차 지정 입력은 폼 오류. 항목별 서버 제약 미확인.",
       "r05_steps": []
     },
     {
@@ -4545,7 +4815,7 @@
       ],
       "level": "live",
       "verdict": "확인(DOM·정적 JS) / 미확인(서버 집행)",
-      "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
+      "scope": "2차 DOM·UI. 3차 지정 입력은 폼 오류. 항목별 서버 제약 미확인.",
       "r05_steps": []
     },
     {
@@ -4562,7 +4832,7 @@
       ],
       "level": "live",
       "verdict": "확인(DOM·정적 JS) / 미확인(서버 집행)",
-      "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
+      "scope": "2차 DOM·UI. 3차 지정 입력은 폼 오류. 항목별 서버 제약 미확인.",
       "r05_steps": []
     },
     {
@@ -4579,7 +4849,7 @@
       ],
       "level": "live",
       "verdict": "확인(DOM·정적 JS)",
-      "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
+      "scope": "2차 DOM·UI. 3차 지정 입력은 폼 오류. 항목별 서버 제약 미확인.",
       "r05_steps": []
     },
     {
@@ -4596,7 +4866,7 @@
       ],
       "level": "live",
       "verdict": "확인(DOM·정적 JS) / 미확인(서버 집행)",
-      "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
+      "scope": "2차 DOM·UI. 3차 지정 입력은 폼 오류. 항목별 서버 제약 미확인.",
       "r05_steps": []
     },
     {
@@ -4605,15 +4875,16 @@
       "name": "저장하기",
       "type": "버튼",
       "required": "해당 없음",
-      "constraint": "#save-lesson 클릭 → 가격·단계 입력에 name 부여 후 form 제출(POST, 같은 URL). 결과·리다이렉트 미실행.",
+      "constraint": "#save-lesson 클릭 후 동일 URL POST. 두 번 HTTP 200 오류. 성공 리다이렉트 미확인.",
       "identifier": "#save-lesson",
       "proof": [
         "L2-01",
-        "L2-02"
+        "L2-02",
+        "L3-01"
       ],
       "level": "live",
-      "verdict": "확인(DOM·정적 JS)",
-      "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
+      "verdict": "확인(실패 분기) / 미확인(성공 분기)",
+      "scope": "2차 DOM·UI. 3차 지정 입력은 폼 오류. 항목별 서버 제약 미확인.",
       "r05_steps": []
     },
     {
@@ -4625,11 +4896,12 @@
       "constraint": "maxlength 10(인라인 폼). 빈 값 '커리큘럼 제목을 입력해주세요.' P18 제목(20자)과 한도가 다르다.",
       "identifier": "input.curriculum-title",
       "proof": [
-        "L2-03"
+        "L2-03",
+        "L3-02"
       ],
       "level": "live",
       "verdict": "확인",
-      "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
+      "scope": "2차 DOM·정적 분석과 3차 보컬 인라인 저장 사례(테스트·60분·10,000원). 경계는 미확인.",
       "r05_steps": []
     },
     {
@@ -4641,11 +4913,12 @@
       "constraint": "기본 60분. 빈 값 '시간을 입력해주세요'. 전송 키 price_time.",
       "identifier": "select.price-time",
       "proof": [
-        "L2-03"
+        "L2-03",
+        "L3-02"
       ],
       "level": "live",
       "verdict": "확인",
-      "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
+      "scope": "2차 DOM·정적 분석과 3차 보컬 인라인 저장 사례(테스트·60분·10,000원). 경계는 미확인.",
       "r05_steps": []
     },
     {
@@ -4654,14 +4927,15 @@
       "name": "1회당 레슨비용",
       "type": "숫자 문자열",
       "required": "필수(클라이언트 메시지)",
-      "constraint": "maxlength 10. 전송 키 price_price. 저장 = POST /api/partners/profile/me/curriculums/ (curriculum_title, price_time, price_price, service_code — 이름은 정적 분석).",
+      "constraint": "maxlength 10(정적). POST /api/partners/profile/me/{service_code}/curriculums/ HTTP 200. 키 curriculum_title·price_time·price_price·service_code는 정적 분석.",
       "identifier": "input.price-price",
       "proof": [
-        "L2-03"
+        "L2-03",
+        "L3-02"
       ],
       "level": "live",
-      "verdict": "확인(정적 JS) / 미확인(서버)",
-      "scope": "2차 보완 DOM·UI 관측. 서버 검증·저장 결과는 미실행.",
+      "verdict": "확인(시험값 저장) / 미확인(서버 경계)",
+      "scope": "2차 DOM·정적 분석과 3차 보컬 인라인 저장 사례(테스트·60분·10,000원). 경계는 미확인.",
       "r05_steps": []
     }
   ],
@@ -4759,13 +5033,15 @@
     {
       "id": "PROMPIE-C05",
       "page": "PROMPIE-P17",
-      "rule": "커리큘럼의 기간·횟수는 자유 문장이고 모집 형태는 선택이다. 가격의 1회 시간과 금액 입력쌍을 구분한다. 기존 수정 폼을 신규 빈 폼과 동일시할 근거가 없다.",
+      "rule": "P17과 P18에 제목·목적·수준·장소·기간·모집 형태·시간/가격·설명·단계가 표시된다. P17 제목만 저장 시 브라우저 필수 입력 경고가 난다.",
       "proof": [
         "R5",
-        "R3F"
+        "R3F",
+        "L3-04"
       ],
       "r05_steps": [],
-      "level": "partial"
+      "level": "live",
+      "verdict": "확인(화면 및 차단)"
     },
     {
       "id": "PROMPIE-C06",
@@ -4830,14 +5106,17 @@
     {
       "id": "PROMPIE-C103",
       "page": "PROMPIE-P19.4",
-      "rule": "같은 '커리큘럼'이라도 레슨 비용 인라인 폼(타이틀 10자, ajax)과 레슨 소개 등록 폼(제목 20자, 폼 POST)의 제목 한도·저장 방식이 다르다. 어느 경로로 만든 커리큘럼이 다른 화면에 어떻게 보이는지는 미확인.",
+      "rule": "인라인(타이틀 10자·서비스 코드 경로 POST)과 상세 신규(제목 20자·자기 URL POST)의 규격은 다르다. 인라인 생성 항목을 P19·P16·로그인 내 프로필에서 조회 확인했다.",
       "proof": [
         "L2-02",
         "L2-03",
-        "L2-05"
+        "L2-05",
+        "L3-01",
+        "L3-02",
+        "L3-03"
       ],
       "level": "live",
-      "verdict": "확인(차이) / 미확인(연결)",
+      "verdict": "확인(차이·인라인 연결) / 미확인(상세 생성 연결)",
       "r05_steps": []
     },
     {
@@ -4865,6 +5144,19 @@
       "level": "live",
       "verdict": "확인(정적 JS)",
       "r05_steps": []
+    },
+    {
+      "id": "PROMPIE-C106",
+      "page": "PROMPIE-P16",
+      "level": "live",
+      "proof": [
+        "L3-03",
+        "L3-05",
+        "L3-06"
+      ],
+      "r05_steps": [],
+      "rule": "분야·카드 제목 → 생성 전후의 수정 링크 id → 동일 카드의 버튼 라벨과 위치 순으로 작업 대상을 식별한다. 동명 제목이 있어도 새 링크를 기준으로 판단한다.",
+      "verdict": "확인(시험 항목 식별)"
     }
   ],
   "category_mapping": {
@@ -7242,58 +7534,67 @@
     {
       "purpose": "C",
       "target": "전문 분야 연결 · 커리큘럼 및 가격 행 추가",
-      "result": "기존 체크 상태와 신규 진입점 확인 · 신규 저장 미확인",
-      "verification": "신규 분야는 저장 뒤 현재 서비스 목록과 체크, 신규 커리큘럼과 가격은 동일 분야의 관리·공개 목록에서 새 대상과 시간·금액을 각각 확인해야 한다. 최초 전문가 가입은 P03에 별도 기록했다.",
+      "result": "보컬 인라인 커리큘럼과 가격 1행 생성 확인. 전문 분야 신규 연결 미확인.",
+      "verification": "P19 저장 안내 뒤 P19·P16·로그인 내 프로필에서 대조. 최초 가입은 P03.",
       "proof": [
         "E046",
         "E042",
         "E056",
-        "E052"
+        "E052",
+        "L3-02",
+        "L3-03"
       ]
     },
     {
       "purpose": "R",
       "target": "내 프로필 · 제공 분야 · 공개 프로필 조회",
-      "result": "로그인 관리 및 공개 화면 조회 확인",
-      "verification": "동일 전문가의 관리 화면과 공개 화면에서 제목·대상 문항·시간별 수강료를 대조한다. 로그인 없이 직접 진입·검색했을 때의 접근 조건은 미확인이다.",
+      "result": "로그인 프로필, 제공 분야 및 인라인 시험 항목의 세 화면 조회 확인.",
+      "verification": "P16 신규 수정 링크, P19 카드, 로그인 프로필의 커리큘럼을 대조. 비로그인 접근 미확인.",
       "proof": [
         "E015",
         "E003",
-        "E016"
+        "E016",
+        "L3-03",
+        "L3-05"
       ]
     },
     {
       "purpose": "U",
       "target": "전문가 프로필 · 기존 레슨 비용 · FAQ 수정",
-      "result": "제목·기존 비용은 변경·복구 확인 · FAQ 한 건은 같은 값 저장 확인",
-      "verification": "저장 안내와 각각의 관리 화면·공개 프로필에서 같은 항목을 확인한다. 제목·가격은 실제 값 변화와 복구까지, FAQ는 동일값 표시까지 근거가 있다. 소개·위치·이력·커리큘럼 본문 저장 결과는 미확인이다.",
+      "result": "제목·기존 비용은 변경·복구 확인 · FAQ 한 건은 같은 값 저장 확인 · 시험 커리큘럼 제목만 저장은 필수 입력 경고.",
+      "verification": "저장 안내와 각각의 관리 화면·공개 프로필에서 같은 항목을 확인한다. 제목·가격은 실제 값 변화와 복구까지, FAQ는 동일값 표시까지 근거가 있다. 소개·위치·이력·커리큘럼 본문 저장 결과는 미확인이다. P17 시험 항목의 원래 제목 유지 확인.",
       "proof": [
         "E072",
         "E003",
         "E023",
         "E016",
-        "E053"
+        "E053",
+        "L3-04"
       ]
     },
     {
       "purpose": "D",
       "target": "분야 · 커리큘럼 · 가격 행 · FAQ 답변 삭제",
-      "result": "보이는 삭제 진입점 일부 확인 · 실제 삭제 미확인",
-      "verification": "확인 이후 같은 대상이 관리·공개 화면에서 사라졌는지 검증해야 한다. 커리큘럼 삭제가 가격 행이나 공개 정보에 미치는 영향도 미확인이다.",
+      "result": "레슨 소개에서 시험 항목 1건 삭제 확인. 개별 가격 행·FAQ·분야 삭제 미확인.",
+      "verification": "레슨 소개·레슨 비용·로그인 내 프로필을 재조회. 시험 항목 부재 및 기존 두 항목 유지. 삭제 요청 미확인.",
       "proof": [
         "E027",
         "E056",
-        "E066"
+        "E066",
+        "L3-05"
       ]
     },
     {
       "purpose": "C",
       "target": "신규 커리큘럼",
-      "result": "미실행",
-      "verification": "P16 '서비스 소개' 아래 커리큘럼 목록과 P19 해당 서비스 구역에 제목·시간·금액이 나타나는지, 공개 프로필 P23에서 같은 값 확인.",
+      "result": "P19.4 인라인 생성 성공. P18 상세는 HTTP 200 입력 오류 두 번, 신규 없음.",
+      "verification": "P19 카드, P16 수정 링크, 로그인 내 프로필 표시를 대조. P18 정상 생성·전이는 미확인.",
       "proof": [
         "L2-01",
-        "L2-03"
+        "L2-03",
+        "L3-01",
+        "L3-02",
+        "L3-03"
       ],
       "verdict": "추정"
     }
@@ -7309,20 +7610,22 @@
       ]
     },
     {
-      "title": "새 대상·쓰기·제거 실행",
-      "reason": "이번 작업의 실행 범위는 읽기. 저장·다음·삭제·인증을 실행한 새 근거가 없음.",
-      "missing": "외부 쓰기 결과와 상태·실패 분기의 재조회. 기존 보고가 있는 값은 해당 계정·사례에 한정.",
+      "title": "커리큘럼 상세 생성·수정 성공",
+      "reason": "상세 폼은 일반 오류 2회, 제목만 수정은 필수 입력 경고. 설명 추가 재시도는 브라우저 연결 종료로 제출 전 중단.",
+      "missing": "P18 성공 입력 조합·도착 URL과 P17 유효 수정 저장.",
       "proof": [
-        "R5",
-        "R01"
+        "L3-01",
+        "L3-04"
       ]
     },
     {
-      "title": "2차 보완 이후 남은 미확인",
-      "reason": "외부 저장·삭제는 승인 없이 실행하지 않음(R01 규칙). 현재 계정에 커리큘럼이 없어 수정·삭제 화면 실측 불가.",
-      "missing": "execution_required_20261215 X01~X05",
+      "title": "삭제 요청·식별 속성·비로그인 공개",
+      "reason": "세 화면은 기존 로그인에서 재조회했다. 두 DOM 키와 삭제 요청 메타데이터는 관측되지 않았다.",
+      "missing": "삭제 메타데이터, data-curriculum-key와 data-lesson-key의 수정 id 대응, 비로그인 조회.",
       "proof": [
-        "R01"
+        "L2-03",
+        "L3-03",
+        "L3-05"
       ]
     }
   ],
@@ -7546,16 +7849,16 @@
   ],
   "reference_usage": "URL/화면 상태와 동일 대상 조건이 맞을 때만 근거를 연결한다. team은 기존 팀 기록, partial은 일부 정의만 확인, unknown은 미확인, live는 이번 로그인 화면의 클릭·결과를 직접 확인한 경우에만 부여.",
   "validation": {
-    "page_count": 31,
-    "transition_count": 56,
+    "page_count": 32,
+    "transition_count": 62,
     "field_count": 55,
     "control_count": 2,
     "proof_raster_pair_count": 7,
     "transition_levels": {
-      "unknown": 10,
-      "live": 14,
+      "unknown": 9,
+      "live": 22,
       "team": 17,
-      "partial": 15
+      "partial": 14
     },
     "live_text_pair_count": 7,
     "live_raster_pair_count": 7,
@@ -7568,8 +7871,9 @@
   "diagrams": {
     "readiness": "flowchart TD\n  A[\"작업 요청\"] --> B{\"로그인 확인?\"}\n  B -->|\"아니오 또는 미확인\"| C[\"사용자가 로그인\"]\n  B -->|\"확인\"| D{\"관리 접근과 대상 확인?\"}\n  D -->|\"미완료 또는 미확인\"| E[\"전문가 가입·인증·프로필 조건은 사용자 확인\"]\n  D -->|\"확인\"| F[\"전문가 프로필·분야·커리큘럼 열람\"]",
     "navigation": "flowchart LR\n  N1[\"PROMPIE-P04 전문가 프로필<br/>/partners/profile/me/\"]\n  N2[\"PROMPIE-P13 전문가 소개<br/>/partners/profile/me/description/\"]\n  N3[\"PROMPIE-P15 제공 레슨 분야<br/>/partners/profile/me/services/\"]\n  N4[\"PROMPIE-P15.1 하위 분야 체크 목록\"]\n  N5[\"PROMPIE-P01 대표 홈<br/>/\"]\n  N6[\"PROMPIE-P01.2 상단 전문가 메뉴\"]\n  N7[\"PROMPIE-P12 위치 및 이동<br/>/partners/profile/me/location/\"]\n  N8[\"PROMPIE-P05 기본 정보<br/>/partners/profile/me/basic/\"]\n  N1 -->|\"T014 S03 U/R\"| N2\n  N1 -->|\"T017 S05 C/R/D\"| N3\n  N3 -->|\"T018 S07 C/R\"| N4\n  N5 -->|\"T041 S01 공통\"| N6\n  N6 -->|\"T042 S02 공통\"| N1\n  N7 -->|\"T043 S04 공통\"| N8",
-    "write_paths": "flowchart LR\n  N1[\"PROMPIE-P02 로그인 화면 후보\"]\n  N2[\"PROMPIE-P03 최초 전문가 준비 화면 후보<br/>/partners/register/%EB%A0%88%EC%8A%A8/\"]\n  N3[\"PROMPIE-P15.1 하위 분야 체크 목록\"]\n  N4[\"PROMPIE-P15 제공 레슨 분야<br/>/partners/profile/me/services/\"]\n  N5[\"PROMPIE-P16 레슨 소개<br/>/partners/profile/me/service-intro/\"]\n  N6[\"PROMPIE-P17 커리큘럼 수정\"]\n  N7[\"PROMPIE-P18 신규 커리큘럼 화면 후보\"]\n  N8[\"PROMPIE-P19 레슨 비용<br/>/partners/profile/me/lesson-price/\"]\n  N9[\"PROMPIE-P19.1 시간별 가격 행\"]\n  N10[\"PROMPIE-P19.2 저장 확인 안내 후보\"]\n  N11[\"PROMPIE-P19.3 커리큘럼 삭제 확인 후보\"]\n  N12[\"PROMPIE-P06 프로필 제목<br/>/partners/profile/me/basic/title/\"]\n  N13[\"PROMPIE-P23 공개 프로필<br/>/partners/profile/detail/{id}/\"]\n  N14[\"PROMPIE-P20 FAQ<br/>/partners/profile/me/faq/\"]\n  N1 -.->|\"T003 공통\"| N2\n  N3 -.->|\"T019 C/D\"| N4\n  N5 -.->|\"T021 U/R\"| N6\n  N6 -.->|\"T022 U\"| N5\n  N7 -.->|\"T025 C\"| N8\n  N9 -->|\"T028 U\"| N10\n  N10 -.->|\"T029 U/R\"| N8\n  N8 -.->|\"T030 D\"| N11\n  N11 -.->|\"T031 D/R\"| N8\n  N12 -->|\"T038 U/R\"| N13\n  N10 -->|\"T039 U/R\"| N13\n  N14 -->|\"T040 U/R\"| N13",
-    "click_review": "flowchart LR\n  N1[\"PROMPIE-P01 대표 홈<br/>/\"]\n  N2[\"PROMPIE-P01.2 상단 전문가 메뉴\"]\n  N3[\"PROMPIE-P04 전문가 프로필<br/>/partners/profile/me/\"]\n  N4[\"PROMPIE-P13 전문가 소개<br/>/partners/profile/me/description/\"]\n  N5[\"PROMPIE-P12 위치 및 이동<br/>/partners/profile/me/location/\"]\n  N6[\"PROMPIE-P05 기본 정보<br/>/partners/profile/me/basic/\"]\n  N7[\"PROMPIE-P15 제공 레슨 분야<br/>/partners/profile/me/services/\"]\n  N8[\"PROMPIE-P15.1 하위 분야 체크 목록\"]\n  N1 -->|\"S01 전문가\"| N2\n  N2 -->|\"S02 전문가 프로필\"| N3\n  N3 -->|\"S03 소개\"| N4\n  N5 -->|\"S04 기본 정보\"| N6\n  N3 -->|\"S05 제공 레슨 분야 수정\"| N7\n  N7 -->|\"S07 음악\"| N8"
+    "write_paths": "flowchart LR\n  N1[\"PROMPIE-P02 로그인 화면 후보\"]\n  N2[\"PROMPIE-P03 최초 전문가 준비 화면 후보<br/>/partners/register/%EB%A0%88%EC%8A%A8/\"]\n  N3[\"PROMPIE-P15.1 하위 분야 체크 목록\"]\n  N4[\"PROMPIE-P15 제공 레슨 분야<br/>/partners/profile/me/services/\"]\n  N5[\"PROMPIE-P16 레슨 소개<br/>/partners/profile/me/service-intro/\"]\n  N6[\"PROMPIE-P17 커리큘럼 수정\"]\n  N7[\"PROMPIE-P18 신규 커리큘럼 화면 후보\"]\n  N8[\"PROMPIE-P19 레슨 비용<br/>/partners/profile/me/lesson-price/\"]\n  N9[\"PROMPIE-P19.1 시간별 가격 행\"]\n  N10[\"PROMPIE-P19.2 저장 확인 안내 후보\"]\n  N11[\"PROMPIE-P19.3 커리큘럼 삭제 확인 후보\"]\n  N12[\"PROMPIE-P06 프로필 제목<br/>/partners/profile/me/basic/title/\"]\n  N13[\"PROMPIE-P23 공개 프로필<br/>/partners/profile/detail/{id}/\"]\n  N14[\"PROMPIE-P20 FAQ<br/>/partners/profile/me/faq/\"]\n  N1 -.->|\"T003 공통\"| N2\n  N3 -.->|\"T019 C/D\"| N4\n  N5 -->|\"T021 U/R\"| N6\n  N6 -.->|\"T022 U\"| N5\n  N7 -->|\"T025 C\"| N8\n  N9 -->|\"T028 U\"| N10\n  N10 -.->|\"T029 U/R\"| N8\n  N8 -.->|\"T030 D\"| N11\n  N11 -.->|\"T031 D/R\"| N8\n  N12 -->|\"T038 U/R\"| N13\n  N10 -->|\"T039 U/R\"| N13\n  N14 -->|\"T040 U/R\"| N13",
+    "click_review": "flowchart LR\n  N1[\"PROMPIE-P01 대표 홈<br/>/\"]\n  N2[\"PROMPIE-P01.2 상단 전문가 메뉴\"]\n  N3[\"PROMPIE-P04 전문가 프로필<br/>/partners/profile/me/\"]\n  N4[\"PROMPIE-P13 전문가 소개<br/>/partners/profile/me/description/\"]\n  N5[\"PROMPIE-P12 위치 및 이동<br/>/partners/profile/me/location/\"]\n  N6[\"PROMPIE-P05 기본 정보<br/>/partners/profile/me/basic/\"]\n  N7[\"PROMPIE-P15 제공 레슨 분야<br/>/partners/profile/me/services/\"]\n  N8[\"PROMPIE-P15.1 하위 분야 체크 목록\"]\n  N1 -->|\"S01 전문가\"| N2\n  N2 -->|\"S02 전문가 프로필\"| N3\n  N3 -->|\"S03 소개\"| N4\n  N5 -->|\"S04 기본 정보\"| N6\n  N3 -->|\"S05 제공 레슨 분야 수정\"| N7\n  N7 -->|\"S07 음악\"| N8",
+    "r05_trial_20261215": "flowchart LR\n  N1[\"PROMPIE-P04 전문가 프로필<br/>/partners/profile/me/\"]\n  N2[\"PROMPIE-P05 기본 정보<br/>/partners/profile/me/basic/\"]\n  N3[\"PROMPIE-P15 제공 레슨 분야<br/>/partners/profile/me/services/\"]\n  N4[\"PROMPIE-P15.1 하위 분야 체크 목록\"]\n  N5[\"PROMPIE-P16 레슨 소개<br/>/partners/profile/me/service-intro/?service_code={service_code}\"]\n  N6[\"PROMPIE-P19 레슨 비용<br/>/partners/profile/me/lesson-price/\"]\n  N7[\"PROMPIE-P19.4 레슨 비용 인라인 커리큘럼 폼\"]\n  N8[\"PROMPIE-P01 대표 홈<br/>/\"]\n  N9[\"PROMPIE-P01.2 상단 전문가 메뉴\"]\n  N10[\"PROMPIE-P13 전문가 소개<br/>/partners/profile/me/description/\"]\n  N11[\"PROMPIE-P12 위치 및 이동<br/>/partners/profile/me/location/\"]\n  N12[\"PROMPIE-P18 신규 커리큘럼 등록(커리큘럼 등록하기)<br/>/partners/profile/me/service-intro/{service_code}/lesson/add/\"]\n  L17[\"PROMPIE-P17 커리큘럼 수정<br/>/partners/profile/me/lesson/{id}/\"]\n  L161[\"PROMPIE-P16.1 삭제 확인창\"]\n  N1 -->|\"T005 R\"| N2\n  N3 -->|\"T018 C/R\"| N4\n  N1 -->|\"T020 R\"| N5\n  N6 -->|\"T024 C\"| N7\n  N8 -->|\"T041 공통\"| N9\n  N9 -->|\"T042 공통\"| N1\n  N3 -->|\"T044 C\"| N3\n  N2 -->|\"T046 R/U\"| N10\n  N10 -->|\"T047 R/U\"| N11\n  N11 -->|\"T048 R\"| N3\n  N5 -->|\"T101 C\"| N12\n  N12 -->|\"T102 C\"| N12\n  N12 -->|\"T104 C\"| N12\n  N7 -->|\"T107 C\"| N6\n  N5 -->|\"T021 U/R\"| L17\n  N7 -->|\"T025 C\"| N6\n  N12 -->|\"T109 C 입력 오류\"| N12\n  L17 -->|\"T110 U 필수 입력\"| L17\n  N5 -->|\"T111 D\"| L161\n  L161 -->|\"T112 D/R\"| N5\n  N5 -->|\"T113 R\"| N6\n  N5 -->|\"T114 R 내 프로필 보기\"| N1\n"
   },
   "r05_live_observations": {
     "observed_window": "2026-12-14 23:44–23:48 KST",
@@ -7759,44 +8063,66 @@
     "service_code": "URL 경로·쿼리·data-service-code",
     "curriculum_key": "data-curriculum-key(레슨 비용 화면)",
     "lesson_key": "data-lesson-key(가격 행, 삭제 대상)",
-    "verdict": "확인(속성 이름·관계는 정적 JS·DOM) / 미확인(실제 키 값 — 현재 계정에 커리큘럼 0개)",
-    "masking": "실제 id 값은 {id}로 표기"
+    "verdict": "확인(수정 링크 id와 시험 카드 대응) / 보고(정적 data 속성 이름) / 미확인(두 DOM 키와 수정 id의 실제 관계)",
+    "masking": "실제 id 값은 {id}로 표기",
+    "edit_url": "/partners/profile/me/lesson/{id}/",
+    "proof": [
+      "L2-03",
+      "L3-03",
+      "L3-04",
+      "L3-05"
+    ]
   },
   "execution_required_20261215": [
     {
       "id": "X01",
       "item": "신규 커리큘럼 저장(P18·P19.4 각각)",
-      "how": "더미 값으로 저장 → 레슨 소개·레슨 비용·공개 프로필 반영, 리다이렉트 URL, 수정 URL 형식(…/lesson/{id}/ 추정) 확인 후 삭제.",
-      "why_not_run": "외부 저장",
-      "owner": "사용자 승인 후 R05 또는 지정 담당"
+      "how": "P18 정상 저장의 도착 URL 및 P17 정상 수정의 반영을 추가 확인.",
+      "why_not_run": "인라인 저장·세 화면 표시 확인. 상세는 일반 입력 오류, 제목만 수정은 필수 경고.",
+      "owner": "사용자 승인 후 R05 또는 지정 담당",
+      "status": "partial",
+      "proof": [
+        "L3-01",
+        "L3-02",
+        "L3-03",
+        "L3-04",
+        "L3-06"
+      ]
     },
     {
       "id": "X02",
       "item": "가격 행 수정·삭제·중복 시간",
       "how": "같은 시간 2행 저장 시 서버 거부 여부, 10행 저장, 마지막 행 삭제.",
       "why_not_run": "외부 저장·삭제",
-      "owner": "사용자 승인 후 R05 또는 지정 담당"
+      "owner": "사용자 승인 후 R05 또는 지정 담당",
+      "status": "not_run"
     },
     {
       "id": "X03",
       "item": "제공 레슨 분야 추가·해제",
       "how": "체크 즉시 저장되는지, 11개째·0개 거부.",
       "why_not_run": "외부 저장",
-      "owner": "사용자 승인 후 R05 또는 지정 담당"
+      "owner": "사용자 승인 후 R05 또는 지정 담당",
+      "status": "not_run"
     },
     {
       "id": "X04",
       "item": "커리큘럼 삭제",
-      "how": "'[…] 레슨을 삭제 하시겠습니까?' 확인 후 DELETE 결과와 목록 재조회.",
-      "why_not_run": "외부 삭제",
-      "owner": "사용자 승인 후 R05 또는 지정 담당"
+      "how": "P16 시험 카드 삭제 확인 → P16·P19·로그인 내 프로필 재조회.",
+      "why_not_run": "실행·원복 확인. 삭제 요청 메타데이터는 미확인.",
+      "owner": "사용자 승인 후 R05 또는 지정 담당",
+      "status": "confirmed_ui",
+      "proof": [
+        "L3-05"
+      ]
     },
     {
       "id": "X05",
       "item": "서버 검증",
       "how": "필수 공란·글자 수 초과·비숫자 금액 직접 전송 시 응답.",
       "why_not_run": "외부 저장",
-      "owner": "사용자 승인 후 R05 또는 지정 담당"
+      "owner": "사용자 승인 후 R05 또는 지정 담당",
+      "status": "not_run"
     }
   ],
   "supplement_20261215": {
@@ -7835,20 +8161,12 @@
         "why": "로그인 화면 미방문 — 처음부터 로그인된 상태로 작업",
         "how": "로그아웃 상태(또는 시크릿 창)에서 프람피 로그인 화면을 열어 URL·입력 칸만 기록",
         "need": "읽기만 — 로그인 정보 입력은 사용자가 직접"
-      },
-      {
-        "id": "PROMPIE-P17",
-        "name": "커리큘럼 수정",
-        "why": "커리큘럼 수정 화면 미방문 — 현재 계정의 커리큘럼이 0개라 들어갈 대상이 없음(실행 확인 X01 이후)",
-        "how": "커리큘럼을 하나 만든 뒤(X01) 수정 화면 URL·필드 기록, 확인 후 삭제(X04)",
-        "need": "저장·삭제 승인 필요"
       }
     ],
     "execution_required": [
       "X01",
       "X02",
       "X03",
-      "X04",
       "X05"
     ],
     "fields": [
@@ -7968,89 +8286,89 @@
         "id": "PROMPIE-P17-F01",
         "name": "커리큘럼 제목",
         "page": "PROMPIE-P17",
-        "what": "필수 여부",
-        "how": "해당 화면 방문 후 DOM 확인",
-        "need": "화면 미방문"
+        "what": "개별 필수 여부·허용 범위",
+        "how": "P17 화면 방문 완료. 항목별 경계와 빈 값 차단·정상 저장 비교 필요.",
+        "need": "저장 시도 필요(서버 검증)"
       },
       {
         "id": "PROMPIE-P17-F02",
         "name": "수강 목적",
         "page": "PROMPIE-P17",
-        "what": "필수 여부",
-        "how": "해당 화면 방문 후 DOM 확인",
-        "need": "화면 미방문"
+        "what": "개별 필수 여부·허용 범위",
+        "how": "P17 화면 방문 완료. 항목별 경계와 빈 값 차단·정상 저장 비교 필요.",
+        "need": "저장 시도 필요(서버 검증)"
       },
       {
         "id": "PROMPIE-P17-F03",
         "name": "수강생 수준",
         "page": "PROMPIE-P17",
-        "what": "필수 여부",
-        "how": "해당 화면 방문 후 DOM 확인",
-        "need": "화면 미방문"
+        "what": "개별 필수 여부·허용 범위",
+        "how": "P17 화면 방문 완료. 항목별 경계와 빈 값 차단·정상 저장 비교 필요.",
+        "need": "저장 시도 필요(서버 검증)"
       },
       {
         "id": "PROMPIE-P17-F04",
         "name": "레슨 장소",
         "page": "PROMPIE-P17",
-        "what": "필수 여부",
-        "how": "해당 화면 방문 후 DOM 확인",
-        "need": "화면 미방문"
+        "what": "개별 필수 여부·허용 범위",
+        "how": "P17 화면 방문 완료. 항목별 경계와 빈 값 차단·정상 저장 비교 필요.",
+        "need": "저장 시도 필요(서버 검증)"
       },
       {
         "id": "PROMPIE-P17-F05",
         "name": "기간·횟수",
         "page": "PROMPIE-P17",
-        "what": "필수 여부",
-        "how": "해당 화면 방문 후 DOM 확인",
-        "need": "화면 미방문"
+        "what": "개별 필수 여부·허용 범위",
+        "how": "P17 화면 방문 완료. 항목별 경계와 빈 값 차단·정상 저장 비교 필요.",
+        "need": "저장 시도 필요(서버 검증)"
       },
       {
         "id": "PROMPIE-P17-F06",
         "name": "모집 형태",
         "page": "PROMPIE-P17",
-        "what": "필수 여부",
-        "how": "해당 화면 방문 후 DOM 확인",
-        "need": "화면 미방문"
+        "what": "개별 필수 여부·허용 범위",
+        "how": "P17 화면 방문 완료. 항목별 경계와 빈 값 차단·정상 저장 비교 필요.",
+        "need": "저장 시도 필요(서버 검증)"
       },
       {
         "id": "PROMPIE-P17-F07",
         "name": "1회당 수업시간",
         "page": "PROMPIE-P17",
-        "what": "필수 여부",
-        "how": "해당 화면 방문 후 DOM 확인",
-        "need": "화면 미방문"
+        "what": "개별 필수 여부·허용 범위",
+        "how": "P17 화면 방문 완료. 항목별 경계와 빈 값 차단·정상 저장 비교 필요.",
+        "need": "저장 시도 필요(서버 검증)"
       },
       {
         "id": "PROMPIE-P17-F08",
         "name": "1회당 비용",
         "page": "PROMPIE-P17",
-        "what": "필수 여부",
-        "how": "해당 화면 방문 후 DOM 확인",
-        "need": "화면 미방문"
+        "what": "개별 필수 여부·허용 범위",
+        "how": "P17 화면 방문 완료. 항목별 경계와 빈 값 차단·정상 저장 비교 필요.",
+        "need": "저장 시도 필요(서버 검증)"
       },
       {
         "id": "PROMPIE-P17-F09",
         "name": "레슨 설명",
         "page": "PROMPIE-P17",
-        "what": "필수 여부",
-        "how": "해당 화면 방문 후 DOM 확인",
-        "need": "화면 미방문"
+        "what": "개별 필수 여부·허용 범위",
+        "how": "P17 화면 방문 완료. 항목별 경계와 빈 값 차단·정상 저장 비교 필요.",
+        "need": "저장 시도 필요(서버 검증)"
       },
       {
         "id": "PROMPIE-P17-F10",
         "name": "단계별 제목",
         "page": "PROMPIE-P17",
-        "what": "필수 여부",
-        "how": "해당 화면 방문 후 DOM 확인",
-        "need": "화면 미방문"
+        "what": "개별 필수 여부·허용 범위",
+        "how": "P17 화면 방문 완료. 항목별 경계와 빈 값 차단·정상 저장 비교 필요.",
+        "need": "저장 시도 필요(서버 검증)"
       },
       {
         "id": "PROMPIE-P17-F11",
         "name": "단계별 설명",
         "page": "PROMPIE-P17",
-        "what": "필수 여부",
-        "how": "해당 화면 방문 후 DOM 확인",
-        "need": "화면 미방문"
+        "what": "개별 필수 여부·허용 범위",
+        "how": "P17 화면 방문 완료. 항목별 경계와 빈 값 차단·정상 저장 비교 필요.",
+        "need": "저장 시도 필요(서버 검증)"
       },
       {
         "id": "PROMPIE-P19.1-F01",
@@ -8298,9 +8616,9 @@
       {
         "id": "PROMPIE-T022",
         "route": "PROMPIE-P17 → PROMPIE-P16",
-        "action": "커리큘럼 저장하고 같은 분야를 재조회",
-        "what": "결과",
-        "need": "화면 미방문"
+        "action": "유효 입력으로 수정 저장 성공 후 같은 분야 재조회",
+        "what": "성공 결과·도착 URL",
+        "need": "저장 성공 조건 검증"
       },
       {
         "id": "PROMPIE-T023",
@@ -8310,17 +8628,10 @@
         "need": "읽기만으로 확인 가능(다시 열어 클릭)"
       },
       {
-        "id": "PROMPIE-T025",
-        "route": "PROMPIE-P19.4 → PROMPIE-P19",
-        "action": "인라인 폼 저장 → ajax POST /api/partners/profile/me/curriculums/ → 목록 표시(예상)",
-        "what": "결과",
-        "need": "저장·전환 승인 필요"
-      },
-      {
         "id": "PROMPIE-T031",
         "route": "PROMPIE-P19.3 → PROMPIE-P19",
         "action": "삭제 후 동일 대상의 부재 확인",
-        "what": "결과",
+        "what": "레슨 비용 경로의 삭제 결과·요청 (P16 경로는 T111/T112 확인)",
         "need": "저장·전환 승인 필요"
       },
       {
@@ -8390,7 +8701,7 @@
         "id": "PROMPIE-T105",
         "route": "PROMPIE-P18 → PROMPIE-P16",
         "action": "저장하기",
-        "what": "결과",
+        "what": "성공 결과·도착 URL",
         "need": "저장·전환 승인 필요"
       },
       {
@@ -8402,10 +8713,76 @@
       }
     ],
     "counts": {
-      "pages": 2,
-      "execution_required": 5,
+      "pages": 1,
+      "execution_required": 4,
       "fields": 42,
-      "transitions": 30
-    }
+      "transitions": 29
+    },
+    "verified_ui_pending_metadata": [
+      {
+        "id": "X04",
+        "what": "레슨 소개 삭제 요청의 메서드·경로·상태",
+        "proof": [
+          "L3-05"
+        ]
+      },
+      {
+        "id": "X01",
+        "what": "data-curriculum-key·data-lesson-key와 실제 수정 id의 대응",
+        "proof": [
+          "L2-03",
+          "L3-03"
+        ]
+      }
+    ]
+  },
+  "third_feedback_20261215": {
+    "scope": [
+      "X01",
+      "X04"
+    ],
+    "before": 2,
+    "created": 1,
+    "deleted": 1,
+    "after": 2,
+    "visible_profile_path": "/partners/profile/me/",
+    "network": [
+      {
+        "method": "POST",
+        "path": "/partners/profile/me/service-intro/{service_code}/lesson/add/",
+        "status": 200,
+        "count": 2,
+        "observed_body_keys": [
+          "title",
+          "purpose",
+          "level",
+          "location",
+          "period",
+          "type",
+          "price-TOTAL_FORMS",
+          "price-0-time",
+          "price-0-price",
+          "step-TOTAL_FORMS",
+          "step-0-title",
+          "step-0-text",
+          "description"
+        ],
+        "proof": "L3-01"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partners/profile/me/{service_code}/curriculums/",
+        "status": 200,
+        "proof": "L3-02"
+      }
+    ],
+    "proof": [
+      "L3-01",
+      "L3-02",
+      "L3-03",
+      "L3-04",
+      "L3-05",
+      "L3-06"
+    ]
   }
 }
