@@ -1,0 +1,827 @@
+{
+  "counts": {
+    "total": 88,
+    "pass": 88,
+    "fail": 0
+  },
+  "matrix": {
+    "total": 2205,
+    "pass": 2205,
+    "fail": 0
+  },
+  "tests": [
+    {
+      "name": "HOUR to HOUR",
+      "actual": {
+        "value": 40000,
+        "basis": "HOUR"
+      },
+      "expected": {
+        "value": 40000,
+        "basis": "HOUR"
+      },
+      "pass": true
+    },
+    {
+      "name": "HOUR to SESSION",
+      "actual": {
+        "value": 60000,
+        "basis": "SESSION"
+      },
+      "expected": {
+        "value": 60000,
+        "basis": "SESSION"
+      },
+      "pass": true
+    },
+    {
+      "name": "HOUR to PACKAGE",
+      "actual": {
+        "value": 240000,
+        "basis": "PACKAGE"
+      },
+      "expected": {
+        "value": 240000,
+        "basis": "PACKAGE"
+      },
+      "pass": true
+    },
+    {
+      "name": "SESSION to HOUR",
+      "actual": {
+        "value": 40000,
+        "basis": "HOUR"
+      },
+      "expected": {
+        "value": 40000,
+        "basis": "HOUR"
+      },
+      "pass": true
+    },
+    {
+      "name": "SESSION to SESSION",
+      "actual": {
+        "value": 60000,
+        "basis": "SESSION"
+      },
+      "expected": {
+        "value": 60000,
+        "basis": "SESSION"
+      },
+      "pass": true
+    },
+    {
+      "name": "SESSION to PACKAGE",
+      "actual": {
+        "value": 240000,
+        "basis": "PACKAGE"
+      },
+      "expected": {
+        "value": 240000,
+        "basis": "PACKAGE"
+      },
+      "pass": true
+    },
+    {
+      "name": "PACKAGE to HOUR",
+      "actual": {
+        "value": 40000,
+        "basis": "HOUR"
+      },
+      "expected": {
+        "value": 40000,
+        "basis": "HOUR"
+      },
+      "pass": true
+    },
+    {
+      "name": "PACKAGE to SESSION",
+      "actual": {
+        "value": 60000,
+        "basis": "SESSION"
+      },
+      "expected": {
+        "value": 60000,
+        "basis": "SESSION"
+      },
+      "pass": true
+    },
+    {
+      "name": "PACKAGE to PACKAGE",
+      "actual": {
+        "value": 240000,
+        "basis": "PACKAGE"
+      },
+      "expected": {
+        "value": 240000,
+        "basis": "PACKAGE"
+      },
+      "pass": true
+    },
+    {
+      "name": "same-basis no count/duration needed",
+      "actual": {
+        "value": 5000,
+        "basis": "HOUR"
+      },
+      "expected": {
+        "value": 5000,
+        "basis": "HOUR"
+      },
+      "pass": true
+    },
+    {
+      "name": "offer equivalence required",
+      "actual": "OFFER_EQUIVALENCE_UNCONFIRMED",
+      "expected": "OFFER_EQUIVALENCE_UNCONFIRMED",
+      "pass": true
+    },
+    {
+      "name": "tax not inferred",
+      "actual": "TAX_UNCONFIRMED_OR_DIFFERENT",
+      "expected": "TAX_UNCONFIRMED_OR_DIFFERENT",
+      "pass": true
+    },
+    {
+      "name": "charge not guessed",
+      "actual": "CHARGE_UNCONFIRMED_OR_DIFFERENT",
+      "expected": "CHARGE_UNCONFIRMED_OR_DIFFERENT",
+      "pass": true
+    },
+    {
+      "name": "unknown count holds package",
+      "actual": "COUNT_UNCONFIRMED",
+      "expected": "COUNT_UNCONFIRMED",
+      "pass": true
+    },
+    {
+      "name": "unknown count does not block hour to session",
+      "actual": 60000,
+      "expected": 60000,
+      "pass": true
+    },
+    {
+      "name": "unknown duration holds hour conversion",
+      "actual": "DURATION_UNCONFIRMED",
+      "expected": "DURATION_UNCONFIRMED",
+      "pass": true
+    },
+    {
+      "name": "fractional intermediate exact final",
+      "actual": 100,
+      "expected": 100,
+      "pass": true
+    },
+    {
+      "name": "fractional final held",
+      "actual": "NONINTEGER_KRW",
+      "expected": "NONINTEGER_KRW",
+      "pass": true
+    },
+    {
+      "name": "overflow",
+      "actual": "OVERFLOW",
+      "expected": "OVERFLOW",
+      "pass": true
+    },
+    {
+      "name": "bad constraint",
+      "actual": "INVALID_TARGET_CONSTRAINT",
+      "expected": "INVALID_TARGET_CONSTRAINT",
+      "pass": true
+    },
+    {
+      "name": "offset step",
+      "actual": 5500,
+      "expected": 5500,
+      "pass": true
+    },
+    {
+      "name": "bad step",
+      "actual": "TARGET_RANGE_OR_STEP",
+      "expected": "TARGET_RANGE_OR_STEP",
+      "pass": true
+    },
+    {
+      "name": "hour formatter",
+      "actual": "시간당 40000원 / 4회 / 회당 90분 / 1인 기준 / 세금 포함",
+      "expected": "시간당 40000원 / 4회 / 회당 90분 / 1인 기준 / 세금 포함",
+      "pass": true
+    },
+    {
+      "name": "session formatter",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "package formatter",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "unknown count distinct",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "explicit zero",
+      "actual": "1회 0원",
+      "expected": "1회 0원",
+      "pass": true
+    },
+    {
+      "name": "all group types retained",
+      "actual": [
+        "STAGE",
+        "CLASS",
+        "PROCEDURE"
+      ],
+      "expected": [
+        "STAGE",
+        "CLASS",
+        "PROCEDURE"
+      ],
+      "pass": true
+    },
+    {
+      "name": "ordered repeats retained",
+      "actual": [
+        0,
+        3,
+        3
+      ],
+      "expected": [
+        0,
+        3,
+        3
+      ],
+      "pass": true
+    },
+    {
+      "name": "ungrouped retained",
+      "actual": [
+        2
+      ],
+      "expected": [
+        2
+      ],
+      "pass": true
+    },
+    {
+      "name": "dangling indices rejected",
+      "actual": "DANGLING_CURRICULUM_INDEX",
+      "expected": "DANGLING_CURRICULUM_INDEX",
+      "pass": true
+    },
+    {
+      "name": "partial draft no forced count",
+      "actual": [],
+      "expected": [],
+      "pass": true
+    },
+    {
+      "name": "count mismatch held at readiness",
+      "actual": "CLASS_COUNT_UNCONFIRMED_OR_MISMATCH",
+      "expected": "CLASS_COUNT_UNCONFIRMED_OR_MISMATCH",
+      "pass": true
+    },
+    {
+      "name": "empty class held at readiness",
+      "actual": "EMPTY_CLASS",
+      "expected": "EMPTY_CLASS",
+      "pass": true
+    },
+    {
+      "name": "title-only row not description",
+      "actual": "CLASS_DESCRIPTION_MISSING_OR_RANGE",
+      "expected": "CLASS_DESCRIPTION_MISSING_OR_RANGE",
+      "pass": true
+    },
+    {
+      "name": "description limits",
+      "actual": "CLASS_DESCRIPTION_MISSING_OR_RANGE",
+      "expected": "CLASS_DESCRIPTION_MISSING_OR_RANGE",
+      "pass": true
+    },
+    {
+      "name": "valid class rows",
+      "actual": [
+        {
+          "groupIndex": 0,
+          "description": "코드 학습"
+        }
+      ],
+      "expected": [
+        {
+          "groupIndex": 0,
+          "description": "코드 학습"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "preview never execution approval",
+      "actual": "PREVIEW_ONLY",
+      "expected": "PREVIEW_ONLY",
+      "pass": true
+    },
+    {
+      "name": "all source fact paths accounted",
+      "actual": [
+        "/lesson/description",
+        "/lesson/keywords/0",
+        "/lesson/packages/0/curriculum/groups/0/item_indices/0",
+        "/lesson/packages/0/curriculum/groups/0/title",
+        "/lesson/packages/0/curriculum/groups/0/type",
+        "/lesson/packages/0/curriculum/groups/1/item_indices/0",
+        "/lesson/packages/0/curriculum/groups/1/item_indices/1",
+        "/lesson/packages/0/curriculum/groups/1/item_indices/2",
+        "/lesson/packages/0/curriculum/groups/1/title",
+        "/lesson/packages/0/curriculum/groups/1/type",
+        "/lesson/packages/0/curriculum/groups/2/item_indices/0",
+        "/lesson/packages/0/curriculum/groups/2/type",
+        "/lesson/packages/0/curriculum/items/0/description",
+        "/lesson/packages/0/curriculum/items/0/title",
+        "/lesson/packages/0/curriculum/items/1/description",
+        "/lesson/packages/0/curriculum/items/2/title",
+        "/lesson/packages/0/curriculum/items/3/description",
+        "/lesson/packages/0/description",
+        "/lesson/packages/0/participants/description",
+        "/lesson/packages/0/participants/max",
+        "/lesson/packages/0/participants/min",
+        "/lesson/packages/0/preparations/0",
+        "/lesson/packages/0/pricing/amount",
+        "/lesson/packages/0/pricing/amount_basis",
+        "/lesson/packages/0/pricing/charge_basis",
+        "/lesson/packages/0/pricing/class_count",
+        "/lesson/packages/0/pricing/minutes_per_class",
+        "/lesson/packages/0/pricing/tax_included",
+        "/lesson/packages/0/schedule/0/availability/0/day",
+        "/lesson/packages/0/schedule/0/availability/0/end",
+        "/lesson/packages/0/schedule/0/availability/0/start",
+        "/lesson/packages/0/schedule/0/location/address",
+        "/lesson/packages/0/schedule/0/location/address_visibility",
+        "/lesson/packages/0/schedule/0/location/description",
+        "/lesson/packages/0/schedule/0/location/mode",
+        "/lesson/packages/0/schedule/0/location/region",
+        "/lesson/packages/0/title",
+        "/lesson/packages/1/pricing/amount",
+        "/lesson/packages/1/pricing/amount_basis",
+        "/lesson/packages/1/pricing/charge_basis",
+        "/lesson/packages/1/pricing/class_count",
+        "/lesson/packages/1/pricing/minutes_per_class",
+        "/lesson/packages/1/pricing/tax_included",
+        "/lesson/packages/1/title",
+        "/lesson/summary",
+        "/lesson/title",
+        "/material_links/0/target",
+        "/material_links/0/url",
+        "/material_links/1/target",
+        "/material_links/1/url",
+        "/profile/contacts/0/type",
+        "/profile/contacts/0/value",
+        "/profile/display_name"
+      ],
+      "expected": [
+        "/lesson/description",
+        "/lesson/keywords/0",
+        "/lesson/packages/0/curriculum/groups/0/item_indices/0",
+        "/lesson/packages/0/curriculum/groups/0/title",
+        "/lesson/packages/0/curriculum/groups/0/type",
+        "/lesson/packages/0/curriculum/groups/1/item_indices/0",
+        "/lesson/packages/0/curriculum/groups/1/item_indices/1",
+        "/lesson/packages/0/curriculum/groups/1/item_indices/2",
+        "/lesson/packages/0/curriculum/groups/1/title",
+        "/lesson/packages/0/curriculum/groups/1/type",
+        "/lesson/packages/0/curriculum/groups/2/item_indices/0",
+        "/lesson/packages/0/curriculum/groups/2/type",
+        "/lesson/packages/0/curriculum/items/0/description",
+        "/lesson/packages/0/curriculum/items/0/title",
+        "/lesson/packages/0/curriculum/items/1/description",
+        "/lesson/packages/0/curriculum/items/2/title",
+        "/lesson/packages/0/curriculum/items/3/description",
+        "/lesson/packages/0/description",
+        "/lesson/packages/0/participants/description",
+        "/lesson/packages/0/participants/max",
+        "/lesson/packages/0/participants/min",
+        "/lesson/packages/0/preparations/0",
+        "/lesson/packages/0/pricing/amount",
+        "/lesson/packages/0/pricing/amount_basis",
+        "/lesson/packages/0/pricing/charge_basis",
+        "/lesson/packages/0/pricing/class_count",
+        "/lesson/packages/0/pricing/minutes_per_class",
+        "/lesson/packages/0/pricing/tax_included",
+        "/lesson/packages/0/schedule/0/availability/0/day",
+        "/lesson/packages/0/schedule/0/availability/0/end",
+        "/lesson/packages/0/schedule/0/availability/0/start",
+        "/lesson/packages/0/schedule/0/location/address",
+        "/lesson/packages/0/schedule/0/location/address_visibility",
+        "/lesson/packages/0/schedule/0/location/description",
+        "/lesson/packages/0/schedule/0/location/mode",
+        "/lesson/packages/0/schedule/0/location/region",
+        "/lesson/packages/0/title",
+        "/lesson/packages/1/pricing/amount",
+        "/lesson/packages/1/pricing/amount_basis",
+        "/lesson/packages/1/pricing/charge_basis",
+        "/lesson/packages/1/pricing/class_count",
+        "/lesson/packages/1/pricing/minutes_per_class",
+        "/lesson/packages/1/pricing/tax_included",
+        "/lesson/packages/1/title",
+        "/lesson/summary",
+        "/lesson/title",
+        "/material_links/0/target",
+        "/material_links/0/url",
+        "/material_links/1/target",
+        "/material_links/1/url",
+        "/profile/contacts/0/type",
+        "/profile/contacts/0/value",
+        "/profile/display_name"
+      ],
+      "pass": true
+    },
+    {
+      "name": "no duplicate ledger",
+      "actual": 53,
+      "expected": 53,
+      "pass": true
+    },
+    {
+      "name": "all curriculum types in body",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "price label preserved",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "private address protected",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "private contact protected",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "free-form location needs review",
+      "actual": "PUBLICATION_REVIEW",
+      "expected": "PUBLICATION_REVIEW",
+      "pass": true
+    },
+    {
+      "name": "unselected option explicit",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "unselected option not included",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "ambiguous empty selection held",
+      "actual": "EXPLICIT_PACKAGE_SELECTION_REQUIRED",
+      "expected": "EXPLICIT_PACKAGE_SELECTION_REQUIRED",
+      "pass": true
+    },
+    {
+      "name": "invalid selection held",
+      "actual": "EXPLICIT_PACKAGE_SELECTION_REQUIRED",
+      "expected": "EXPLICIT_PACKAGE_SELECTION_REQUIRED",
+      "pass": true
+    },
+    {
+      "name": "review-only free text",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "reversed credentials",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "ongoing end",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "participant reversed",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "time order",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "overlap same schedule row",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "dangling index",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "orphan pointer",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "userinfo URL",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "duplicate pair",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "name": "partial count null accepted",
+      "actual": [],
+      "expected": [],
+      "pass": true
+    },
+    {
+      "name": "adjacent schedule nonoverlap",
+      "actual": [],
+      "expected": [],
+      "pass": true
+    },
+    {
+      "name": "explicit owned exact assignment",
+      "actual": "REVIEW_ONLY",
+      "expected": "REVIEW_ONLY",
+      "pass": true
+    },
+    {
+      "name": "second image same target not inferred",
+      "actual": "OWNED_BYTES_UNVERIFIED",
+      "expected": "OWNED_BYTES_UNVERIFIED",
+      "pass": true
+    },
+    {
+      "name": "role not inferred",
+      "actual": "ASSIGNMENT_SCOPE",
+      "expected": "ASSIGNMENT_SCOPE",
+      "pass": true
+    },
+    {
+      "name": "stale snapshot",
+      "actual": "ASSIGNMENT_SCOPE",
+      "expected": "ASSIGNMENT_SCOPE",
+      "pass": true
+    },
+    {
+      "name": "unconfirmed role",
+      "actual": "EXACT_ASSIGNMENT_UNCONFIRMED",
+      "expected": "EXACT_ASSIGNMENT_UNCONFIRMED",
+      "pass": true
+    },
+    {
+      "name": "unverified bytes",
+      "actual": "OWNED_BYTES_UNVERIFIED",
+      "expected": "OWNED_BYTES_UNVERIFIED",
+      "pass": true
+    },
+    {
+      "name": "no inferred public link",
+      "actual": "LINK_PUBLICATION_UNCONFIRMED",
+      "expected": "LINK_PUBLICATION_UNCONFIRMED",
+      "pass": true
+    },
+    {
+      "name": "explicit public link",
+      "actual": "REVIEW_ONLY",
+      "expected": "REVIEW_ONLY",
+      "pass": true
+    },
+    {
+      "name": "duplicate role order",
+      "actual": "DUPLICATE_ROLE_ORDER",
+      "expected": "DUPLICATE_ROLE_ORDER",
+      "pass": true
+    },
+    {
+      "name": "variable duration hold",
+      "actual": {
+        "holds": [
+          "VARIABLE_CLASS_DURATION"
+        ],
+        "originalEvidence": "60/90",
+        "admission": "NEEDS_SCOPE_DECISION_OR_EXPLICIT_INPUT"
+      },
+      "expected": {
+        "holds": [
+          "VARIABLE_CLASS_DURATION"
+        ],
+        "originalEvidence": "60/90",
+        "admission": "NEEDS_SCOPE_DECISION_OR_EXPLICIT_INPUT"
+      },
+      "pass": true
+    },
+    {
+      "name": "equal duration supported",
+      "actual": "REPRESENTABLE_CANDIDATE",
+      "expected": "REPRESENTABLE_CANDIDATE",
+      "pass": true
+    },
+    {
+      "name": "discount price not merged",
+      "actual": [
+        "DISTINCT_PRICE_FACTS"
+      ],
+      "expected": [
+        "DISTINCT_PRICE_FACTS"
+      ],
+      "pass": true
+    },
+    {
+      "name": "same arithmetic but unconfirmed offer held",
+      "actual": [
+        "DISTINCT_PRICE_FACTS"
+      ],
+      "expected": [
+        "DISTINCT_PRICE_FACTS"
+      ],
+      "pass": true
+    },
+    {
+      "name": "confirmed equivalent prices not duplicated",
+      "actual": "REPRESENTABLE_CANDIDATE",
+      "expected": "REPRESENTABLE_CANDIDATE",
+      "pass": true
+    },
+    {
+      "name": "latest Taling observed scenario",
+      "actual": {
+        "hour": 5000,
+        "total": 40000,
+        "admission": "OBSERVED_UI_REVIEW_ONLY"
+      },
+      "expected": {
+        "hour": 5000,
+        "total": 40000,
+        "admission": "OBSERVED_UI_REVIEW_ONLY"
+      },
+      "pass": true
+    },
+    {
+      "name": "pre-save stale count held",
+      "actual": "COUNT_RECONCILIATION",
+      "expected": "COUNT_RECONCILIATION",
+      "pass": true
+    },
+    {
+      "name": "not requeried held",
+      "actual": "PERSISTENCE_UNCONFIRMED",
+      "expected": "PERSISTENCE_UNCONFIRMED",
+      "pass": true
+    },
+    {
+      "name": "wrong total held",
+      "actual": "REQUERY_VALUE_MISMATCH",
+      "expected": "REQUERY_VALUE_MISMATCH",
+      "pass": true
+    },
+    {
+      "name": "wrong target held",
+      "actual": "PERSISTENCE_UNCONFIRMED",
+      "expected": "PERSISTENCE_UNCONFIRMED",
+      "pass": true
+    },
+    {
+      "name": "group not generalized",
+      "actual": "UNVERIFIED_TARGET_BRANCH",
+      "expected": "UNVERIFIED_TARGET_BRANCH",
+      "pass": true
+    },
+    {
+      "name": "equivalent common price original basis",
+      "actual": {
+        "amount": 40000,
+        "amount_basis": "HOUR",
+        "class_count": 4,
+        "minutes_per_class": 90,
+        "charge_basis": "PER_PERSON",
+        "tax_included": true
+      },
+      "expected": {
+        "amount": 40000,
+        "amount_basis": "HOUR",
+        "class_count": 4,
+        "minutes_per_class": 90,
+        "charge_basis": "PER_PERSON",
+        "tax_included": true
+      },
+      "pass": true
+    },
+    {
+      "name": "different count not common",
+      "actual": null,
+      "expected": null,
+      "pass": true
+    },
+    {
+      "name": "unconfirmed offer not common",
+      "actual": null,
+      "expected": null,
+      "pass": true
+    },
+    {
+      "name": "unknown tax not common",
+      "actual": null,
+      "expected": null,
+      "pass": true
+    },
+    {
+      "name": "seven representative target projections",
+      "actual": 7,
+      "expected": 7,
+      "pass": true
+    },
+    {
+      "name": "2205 rational matrix",
+      "actual": 2205,
+      "expected": 2205,
+      "pass": true
+    },
+    {
+      "name": "matrix mismatches",
+      "actual": [],
+      "expected": [],
+      "pass": true
+    }
+  ],
+  "examples": {
+    "kmong": {
+      "price": {
+        "value": 240000,
+        "basis": "PACKAGE"
+      },
+      "curriculum": {
+        "hold": "CLASS_COUNT_UNCONFIRMED_OR_MISMATCH"
+      }
+    },
+    "soomgo": {
+      "display_name": "강사",
+      "conditionalQuestions": "NEEDS_EXPLICIT_OPTION_AND_SCOPE"
+    },
+    "prompie": {
+      "price": {
+        "value": 60000,
+        "basis": "SESSION"
+      },
+      "minutes": 90
+    },
+    "mule": {
+      "body": "title\n기타 레슨\n\ndescription\n가상 수업\n\nsummary\n초급\n\nkeywords\n기타\n\n옵션 1 title\n기타 옵션\n\n옵션 1 description\n옵션 설명\n\n준비물\n기타\n\n참여 인원\n성인 / 최소 1명 / 최대 1명\n\n가격\n시간당 40000원 / 4회 / 회당 90분 / 1인 기준 / 세금 포함\n\n커리큘럼 STAGE\nSTAGE 기초 단계\n기초: 코드 학습\n\n커리큘럼 CLASS\nCLASS 1회\n기초: 코드 학습\n반복 연주\n반복 연주\n\n커리큘럼 PROCEDURE\nPROCEDURE\n전체 절차\n\n미분류 학습 항목\n미분류\n\n진행 방식\n대면\n\n지역\n서울\n\n가능 시간\nMON 10:00–11:00",
+      "numericFee": "HOLD_UNIT_UNKNOWN"
+    },
+    "hiphopplaya": {
+      "body": "title\n기타 레슨\n\ndescription\n가상 수업\n\nsummary\n초급\n\nkeywords\n기타\n\n옵션 1 title\n기타 옵션\n\n옵션 1 description\n옵션 설명\n\n준비물\n기타\n\n참여 인원\n성인 / 최소 1명 / 최대 1명\n\n가격\n시간당 40000원 / 4회 / 회당 90분 / 1인 기준 / 세금 포함\n\n커리큘럼 STAGE\nSTAGE 기초 단계\n기초: 코드 학습\n\n커리큘럼 CLASS\nCLASS 1회\n기초: 코드 학습\n반복 연주\n반복 연주\n\n커리큘럼 PROCEDURE\nPROCEDURE\n전체 절차\n\n미분류 학습 항목\n미분류\n\n진행 방식\n대면\n\n지역\n서울\n\n가능 시간\nMON 10:00–11:00",
+      "poll": "EXPLICIT_PLATFORM_INPUT"
+    },
+    "hiphople": {
+      "price": "시간당 40000원 / 4회 / 회당 90분 / 1인 기준 / 세금 포함",
+      "body": "title\n기타 레슨\n\ndescription\n가상 수업\n\nsummary\n초급\n\nkeywords\n기타\n\n옵션 1 title\n기타 옵션\n\n옵션 1 description\n옵션 설명\n\n준비물\n기타\n\n참여 인원\n성인 / 최소 1명 / 최대 1명\n\n가격\n시간당 40000원 / 4회 / 회당 90분 / 1인 기준 / 세금 포함\n\n커리큘럼 STAGE\nSTAGE 기초 단계\n기초: 코드 학습\n\n커리큘럼 CLASS\nCLASS 1회\n기초: 코드 학습\n반복 연주\n반복 연주\n\n커리큘럼 PROCEDURE\nPROCEDURE\n전체 절차\n\n미분류 학습 항목\n미분류\n\n진행 방식\n대면\n\n지역\n서울\n\n가능 시간\nMON 10:00–11:00"
+    },
+    "taling": {
+      "hour": 5000,
+      "total": 40000,
+      "admission": "OBSERVED_UI_REVIEW_ONLY"
+    }
+  },
+  "limits": [
+    "Executable offline reference implementation and synthetic tests; schema validation is a separate caller gate.",
+    "Not a production adapter, API/DB writer, actual publication, actual storage/approval proof or independent team review.",
+    "Free-form text is preview only. User review must cover exact snapshot and exact outbound values.",
+    "Seven platform examples are bounded projections, not proof that all 185 conversions execute."
+  ]
+}
