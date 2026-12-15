@@ -5,6 +5,7 @@
 ## 현행 외부 환경 신호 (판단 시 선택 조회)
 
 - [2026-12-04 AI 에이전트·플랫폼 접근 제도 동향](R01-AI-AGENT-REGULATORY-SIGNALS-20261204.json) · R01. 협의체·공정경쟁 논의·신고 보도·반대 신호·한계와 재검토 조건. 법적 허용이나 실행 승인 아님.
+- [크몽 실서비스 전이 관측](R01-KMONG-LIVE-TRANSITIONS-20261214.json) · R01. URL·화면 전이와 DOM 입력 바인딩을 직접 확인. 신규 진입 시 다음 동작으로 임시등록물이 자동 생성되는 부작용을 기록했으며, 네트워크/API 요청 매핑은 미확인.
 
 <details>
 <summary>이전 제품 조사·기술 제안 원본 (선택 참고)</summary>
@@ -27,3 +28,4 @@
 </details>
 
 [AI 산출물 목차](../README.md)
+- [R01 크몽 통합 플랫폼 레퍼런스 (2026-12-14)](R01-KMONG-PLATFORM-REFERENCE-20261214.md) — 직접 조사와 기존 R01/R03/R04/R05 기록의 정적 통합, [JSON](R01-KMONG-PLATFORM-REFERENCE-20261214.json); 미확인 및 팀 합의 전 상태 유지.

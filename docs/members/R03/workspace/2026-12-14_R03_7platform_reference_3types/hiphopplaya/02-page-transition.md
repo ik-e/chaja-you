@@ -114,6 +114,12 @@
 - **실명 안내 분기** — 홍보 글쓰기 `https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise`에서 제출한 R04 계정에 실명 안내가 표시됐다. 확인 후 같은 세션의 상세 `/g2/bbs/board.php?bo_table=advertise&wr_id=176485`로 이동했다. 안내가 없는 계정, 창을 닫은 경우, 계정 정보가 저장됐는지는 미확인이다. [R04 영상](../SOURCE_INDEX.md#source-ref-0eee180fd8fc)
 - **삭제 판정** — 출발 대상은 위 상세의 복합 키 `advertise/176485`. 확인 이후 영상으로 확인된 주소는 `/g2/bbs/board.php?bo_table=advertise` 목록이다. 기존 상세 주소의 부재는 보고에만 있으며, 목록 화면 파일명으로 같은 주소 재조회나 삭제 집행을 확인할 수 없다. [교차 근거](04-evidence.md#보완-요청-재검토) · [삭제 후 목록](../SOURCE_INDEX.md#source-ref-15605cab20c7)
 
+
+### 조건별 출발·도착과 결과 판정 보완
+
+- **실명 안내 분기** — 홍보 글쓰기 `https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise`에서 제출한 R04 계정에 실명 안내가 표시됐다. 확인 후 같은 세션의 상세 `/g2/bbs/board.php?bo_table=advertise&wr_id=176485`로 이동했다. 안내가 없는 계정, 창을 닫은 경우, 계정 정보가 저장됐는지는 미확인이다. [R04 영상](../SOURCE_INDEX.md#source-ref-0eee180fd8fc)
+- **삭제 판정** — 출발 대상은 위 상세의 복합 키 `advertise/176485`. 확인 이후 영상으로 확인된 주소는 `/g2/bbs/board.php?bo_table=advertise` 목록이다. 기존 상세 주소의 부재는 보고에만 있으며, 목록 화면 파일명으로 같은 주소 재조회나 삭제 집행을 확인할 수 없다. [교차 근거](04-evidence.md#보완-요청-재검토) · [삭제 후 목록](../SOURCE_INDEX.md#source-ref-15605cab20c7)
+
 ## 4. CRUD 대상·결과 확인 기준
 
 완료 판단 조건(제안)과 기존 관측 결과는 별개다. 신규 저장, 심사 접수, 공개, 수정, 삭제·취소·중지는 서로 다른 효과로 구분한다.
