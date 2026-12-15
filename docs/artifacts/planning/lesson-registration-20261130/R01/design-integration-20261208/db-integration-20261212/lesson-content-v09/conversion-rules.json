@@ -1,0 +1,5128 @@
+{
+  "status": "V09_REVIEW_ONLY",
+  "base_commit": "b929d36f1f9663d9decebe8b67479972a8aa305e",
+  "source_six_v06": "cd49ad30e4f782373dd63cf6c19d3f0cdf801d9f",
+  "latest_R03_observation_commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+  "taling_live_commit": "2e86c7e90d8577f999c3985d67779221c3050181",
+  "scope": [
+    "kmong",
+    "soomgo",
+    "prompie",
+    "mule",
+    "hiphopplaya",
+    "hiphople",
+    "taling"
+  ],
+  "runtime_reference_schema": "../reference-v05-six-platform-review/v05.10-source-first-outcomes/reference.v05.10.schema.json",
+  "counts": {
+    "fields": 185,
+    "platforms": {
+      "kmong": {
+        "fields": 60,
+        "bindings": 5
+      },
+      "soomgo": {
+        "fields": 20,
+        "bindings": 2
+      },
+      "prompie": {
+        "fields": 38,
+        "bindings": 3
+      },
+      "mule": {
+        "fields": 13,
+        "bindings": 5
+      },
+      "hiphopplaya": {
+        "fields": 15,
+        "bindings": 13
+      },
+      "hiphople": {
+        "fields": 9,
+        "bindings": 0
+      },
+      "taling": {
+        "fields": 30,
+        "bindings": 0
+      }
+    },
+    "bindings": 28,
+    "classification": {
+      "EXTERNAL_CONTEXT": 19,
+      "TRANSFORM": 99,
+      "SOURCE": 33,
+      "HOLD": 4,
+      "PLATFORM_INPUT": 24,
+      "ACTION_CONTROL": 6
+    },
+    "prior_six": 155,
+    "taling_original_rows": 26,
+    "taling_new_atomic": 4,
+    "taling_latest_grouped": 18
+  },
+  "rules": [
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P05-F01",
+      "field": "활동 지역",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P05.1",
+        "old_crosswalk_row": 1
+      },
+      "classification": "EXTERNAL_CONTEXT",
+      "mode": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "conversion": "강사 전체 활동 지역; 개별 레슨 장소와 다름.",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P05-F02",
+      "field": "총 경력",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P05",
+        "old_crosswalk_row": 2
+      },
+      "classification": "EXTERNAL_CONTEXT",
+      "mode": "EXTERNAL_CONTEXT",
+      "lesson_paths": [
+        "profile.credentials[]"
+      ],
+      "conversion": "총 경력 산출 기준·단위 미확인; 이력 합산 추정 금지.",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P05-F03",
+      "field": "학력",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P05",
+        "old_crosswalk_row": 3
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "profile.credentials[]"
+      ],
+      "conversion": "학력에 해당하는 경력 항목만 선택; 다른 경력과 혼합하지 않음.",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P05-F04",
+      "field": "소개",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P05.2",
+        "old_crosswalk_row": 4
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "profile.description"
+      ],
+      "conversion": "강사 소개",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P05-F05",
+      "field": "상세 경력",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P05",
+        "old_crosswalk_row": 5
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "profile.credentials[]"
+      ],
+      "conversion": "상세 경력에 해당하는 경력 항목만 선택; 다른 경력과 혼합하지 않음.",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P07-F01",
+      "field": "제목",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P07",
+        "old_crosswalk_row": 6
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "lesson.title"
+      ],
+      "conversion": "서비스 제목; 길이·문자 규격 적용",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.10-source-first-outcomes/kmong.candidate.json",
+          "page_url": "https://kmong.com/my-gigs/new",
+          "locator": "placeholder=제목을 입력해 주세요",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P07-F02",
+      "field": "카테고리 1차",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P07",
+        "old_crosswalk_row": 7
+      },
+      "classification": "TRANSFORM",
+      "mode": "SELECT_OR_BIND",
+      "lesson_paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "conversion": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P07-F03",
+      "field": "카테고리 2차",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P07",
+        "old_crosswalk_row": 8
+      },
+      "classification": "TRANSFORM",
+      "mode": "SELECT_OR_BIND",
+      "lesson_paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "conversion": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P07-F04",
+      "field": "카테고리 3차",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P07",
+        "old_crosswalk_row": 9
+      },
+      "classification": "TRANSFORM",
+      "mode": "SELECT_OR_BIND",
+      "lesson_paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "conversion": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.1-F01",
+      "field": "제목",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.1",
+        "old_crosswalk_row": 10
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "lesson.title"
+      ],
+      "conversion": "동일 서비스의 제목",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2-F01",
+      "field": "서비스 설명",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.2",
+        "old_crosswalk_row": 11
+      },
+      "classification": "TRANSFORM",
+      "mode": "COMPOSE",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.stages[]",
+        "lesson.packages[].curriculum.classes[]",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].pricing",
+        "lesson.packages[].preparations[]"
+      ],
+      "conversion": "선택된 옵션·공통 원본을 의미 보존하여 서술/HTML로 구성. 별도 공개할 값만 포함, 생성 내용 사용자 확인.",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences.",
+        "같은 package/행의 확정 amount + price_time_unit를 사용. TOTAL·PER_CLASS·PER_HOUR는 명시된 동일 판매 조건에서만 정확한 유리수 계산 후 정수 KRW로 환산. TOTAL 교차 환산은 확정 총 횟수, PER_HOUR 교차 환산은 확정 회당 분 필요. 동일 기준 금액에는 추가 환산 조건 불필요. 가격 의미/할인/청구 기준/세금 추정 또는 반올림 금지. 환산값은 승인 대상 후보이며 실제 판매 방식 변경 허용과 별개.",
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default.",
+        "Preserve min/max and audience; no widened range or corporate inference.",
+        "price_time_unit과 price_group_scope 독립 검증; 동일 판매 조건의 정확 정수 KRW 환산만 허용."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2-F02",
+      "field": "모집 형태",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.2",
+        "old_crosswalk_row": 12
+      },
+      "classification": "TRANSFORM",
+      "mode": "SELECT_OR_BIND",
+      "lesson_paths": [
+        "lesson.packages[].participants",
+        "lesson.packages[].participants.description",
+        "lesson.packages[].description"
+      ],
+      "conversion": "실제 수강 인원·모집 형태의 의미로 분류. 직원 수나 연락 시간 사용 금지. 상한 미상 임의 확정 금지.",
+      "guards": [
+        "Preserve min/max and audience; no widened range or corporate inference."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2-F03",
+      "field": "메인 이미지",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.2",
+        "old_crosswalk_row": 13
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [],
+      "conversion": "자료 역할·순서·실물 규격 확인 후 메인 이미지 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "선택 저장본의 정확한 target, 소유권, 불변 URL, 실제 bytes, 대상 필드별 역할·순서·공개 승인 확인."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "OWNED_FILE",
+        "source": "materials[].url",
+        "association": "materials[].targets[]"
+      }
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2-F04",
+      "field": "상세 이미지",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.2",
+        "old_crosswalk_row": 14
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [],
+      "conversion": "자료 역할·순서·실물 규격 확인 후 상세 이미지 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "선택 저장본의 정확한 target, 소유권, 불변 URL, 실제 bytes, 대상 필드별 역할·순서·공개 승인 확인."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "OWNED_FILE",
+        "source": "materials[].url",
+        "association": "materials[].targets[]"
+      }
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2-F05",
+      "field": "동영상",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.2",
+        "old_crosswalk_row": 15
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [],
+      "conversion": "자료 역할·순서·실물 규격 확인 후 영상 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "선택 저장본의 정확한 target, 소유권, 불변 URL, 실제 bytes, 대상 필드별 역할·순서·공개 승인 확인."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "OWNED_FILE",
+        "source": "materials[].url",
+        "association": "materials[].targets[]"
+      }
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2-F06",
+      "field": "서비스 제공 절차",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.2",
+        "old_crosswalk_row": 16
+      },
+      "classification": "TRANSFORM",
+      "mode": "ORDERED_CURRICULUM",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "conversion": "기존 설명에 실제 명시된 서비스 제공 순서를 추출. 학습 단계/회차로 추정 금지; 부족하면 기존 설명 보완. 신규 service_process 없음.",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences.",
+        "기존 PROCEDURE 그룹의 원문·순서는 확인 없이 삭제하거나 설명으로 합치지 않는다."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2-F07",
+      "field": "의뢰인 준비사항",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.2",
+        "old_crosswalk_row": 17
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].preparations[]"
+      ],
+      "conversion": "수강생 준비사항을 HTML 안내로 구성; 강사 제공물과 구별.",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2.1-F01",
+      "field": "진행 방식",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.2.1",
+        "old_crosswalk_row": 18
+      },
+      "classification": "TRANSFORM",
+      "mode": "SELECT_OR_BIND",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location.mode",
+        "lesson.packages[].schedule[].location.venue_type"
+      ],
+      "conversion": "실제 제공 방식과 플랫폼 선택 의미 일치 확인; 혼합 방식/옵션별 차이는 표현 가능 범위 확인.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2.1-F02",
+      "field": "협의 가능",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.2.1",
+        "old_crosswalk_row": 19
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location.negotiable"
+      ],
+      "conversion": "사용자가 명시한 협의 여부; 실제 UI 값 확인 필요.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2.1-F03",
+      "field": "지역",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.2.1",
+        "old_crosswalk_row": 20
+      },
+      "classification": "TRANSFORM",
+      "mode": "SELECT_OR_BIND",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "conversion": "해당 수업의 실제 장소를 선택하고 주소 입력 방식·공개 범위 검증.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2.1-F04",
+      "field": "상세 지역",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.2.1",
+        "old_crosswalk_row": 21
+      },
+      "classification": "TRANSFORM",
+      "mode": "SELECT_OR_BIND",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "conversion": "해당 수업의 실제 장소를 선택하고 주소 입력 방식·공개 범위 검증.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2.1-F05",
+      "field": "상세 주소",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.2.1",
+        "old_crosswalk_row": 22
+      },
+      "classification": "TRANSFORM",
+      "mode": "SELECT_OR_BIND",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "conversion": "해당 수업의 실제 장소를 선택하고 주소 입력 방식·공개 범위 검증.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2.1-F06",
+      "field": "온라인 미팅 장소",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.2.1",
+        "old_crosswalk_row": 23
+      },
+      "classification": "TRANSFORM",
+      "mode": "SELECT_OR_BIND",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location.mode",
+        "lesson.packages[].schedule[].location.online_meeting_place"
+      ],
+      "conversion": "ONLINE의 명시적 공개 가능한 online_meeting_place만 대응. 사적 접속 정보 및 토큰 금지.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3-F01",
+      "field": "수정 및 재진행 안내",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.3",
+        "old_crosswalk_row": 41
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "conversion": "사용자가 명시한 수정 및 재진행 안내 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F01",
+      "field": "패키지 설정",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.3.1",
+        "old_crosswalk_row": 24
+      },
+      "classification": "TRANSFORM",
+      "mode": "SELECT_OR_BIND",
+      "lesson_paths": [
+        "lesson.packages[]"
+      ],
+      "conversion": "사용자가 선택한 1개 또는 3개 구성과 플랫폼 모드 일치; 2개를 임의 복제/삭제 금지.",
+      "guards": [
+        "No silent package merge/split; verify shared-field compatibility and external row identity."
+      ],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.10-source-first-outcomes/kmong.candidate.json",
+          "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+          "locator": "css=#package-type-switch",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F02",
+      "field": "패키지 제목",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.3.1",
+        "old_crosswalk_row": 25
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "lesson.packages[].title"
+      ],
+      "conversion": "해당 옵션 이름; 없으면 사용자 확인",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F03",
+      "field": "패키지 설명",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.3.1",
+        "old_crosswalk_row": 26
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "conversion": "해당 옵션 설명",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F04",
+      "field": "금액(VAT 포함)",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.3.1",
+        "old_crosswalk_row": 27
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXACT_PRICE",
+      "lesson_paths": [
+        "lesson.packages[].pricing",
+        "lesson.packages[].pricing.amount",
+        "lesson.packages[].pricing.price_time_unit"
+      ],
+      "conversion": "TOTAL 총금액 기준. 같은 선택 package와 해당 가격 행을 정확히 결합. 필요한 환산 조건/실제 플랫폼 제약/세금·청구 기준 확인.",
+      "guards": [
+        "같은 package/행의 확정 amount + price_time_unit를 사용. TOTAL·PER_CLASS·PER_HOUR는 명시된 동일 판매 조건에서만 정확한 유리수 계산 후 정수 KRW로 환산. TOTAL 교차 환산은 확정 총 횟수, PER_HOUR 교차 환산은 확정 회당 분 필요. 동일 기준 금액에는 추가 환산 조건 불필요. 가격 의미/할인/청구 기준/세금 추정 또는 반올림 금지. 환산값은 승인 대상 후보이며 실제 판매 방식 변경 허용과 별개.",
+        "price_time_unit과 price_group_scope 독립 검증; 동일 판매 조건의 정확 정수 KRW 환산만 허용."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F05",
+      "field": "작업 기간",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.3.1",
+        "old_crosswalk_row": 28
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "conversion": "사용자가 명시한 작업 기간 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F06",
+      "field": "수정 횟수",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.3.1",
+        "old_crosswalk_row": 29
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "conversion": "사용자가 명시한 수정 횟수 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F07",
+      "field": "1회당 레슨시간",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.3.1",
+        "old_crosswalk_row": 30
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].pricing.minutes_per_class"
+      ],
+      "conversion": "분 단위 선택 규격 충족 확인.",
+      "guards": [
+        "같은 package/행의 확정 amount + price_time_unit를 사용. TOTAL·PER_CLASS·PER_HOUR는 명시된 동일 판매 조건에서만 정확한 유리수 계산 후 정수 KRW로 환산. TOTAL 교차 환산은 확정 총 횟수, PER_HOUR 교차 환산은 확정 회당 분 필요. 동일 기준 금액에는 추가 환산 조건 불필요. 가격 의미/할인/청구 기준/세금 추정 또는 반올림 금지. 환산값은 승인 대상 후보이며 실제 판매 방식 변경 허용과 별개.",
+        "price_time_unit과 price_group_scope 독립 검증; 동일 판매 조건의 정확 정수 KRW 환산만 허용."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F08",
+      "field": "레슨 횟수",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.3.1",
+        "old_crosswalk_row": 31
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].pricing.class_count"
+      ],
+      "conversion": "해당 옵션의 총 레슨 횟수인지 확인.",
+      "guards": [
+        "같은 package/행의 확정 amount + price_time_unit를 사용. TOTAL·PER_CLASS·PER_HOUR는 명시된 동일 판매 조건에서만 정확한 유리수 계산 후 정수 KRW로 환산. TOTAL 교차 환산은 확정 총 횟수, PER_HOUR 교차 환산은 확정 회당 분 필요. 동일 기준 금액에는 추가 환산 조건 불필요. 가격 의미/할인/청구 기준/세금 추정 또는 반올림 금지. 환산값은 승인 대상 후보이며 실제 판매 방식 변경 허용과 별개.",
+        "price_time_unit과 price_group_scope 독립 검증; 동일 판매 조건의 정확 정수 KRW 환산만 허용."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F09",
+      "field": "준비물 제공 포함",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.3.1",
+        "old_crosswalk_row": 32
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].preparations[]",
+        "lesson.packages[].description"
+      ],
+      "conversion": "사용자가 명시한 준비물 포함 및 제공 수량 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F10",
+      "field": "강의실 제공 포함",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.3.1",
+        "old_crosswalk_row": 33
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location",
+        "lesson.packages[].description"
+      ],
+      "conversion": "사용자가 명시한 강의실 포함 및 이용 시간 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default.",
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F11",
+      "field": "빠른 작업",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.3.1",
+        "old_crosswalk_row": 34
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "conversion": "사용자가 명시한 빠른 작업 추가 판매 조건 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F12",
+      "field": "추가 수정",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.3.1",
+        "old_crosswalk_row": 35
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "conversion": "사용자가 명시한 추가 수정 판매 조건 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F13",
+      "field": "레슨 시간 추가",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.3.1",
+        "old_crosswalk_row": 36
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "conversion": "사용자가 명시한 추가 레슨 시간 판매 조건 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F14",
+      "field": "레슨 횟수 추가",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.3.1",
+        "old_crosswalk_row": 37
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "conversion": "사용자가 명시한 추가 레슨 횟수 판매 조건 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F15",
+      "field": "준비물 제공 비용 추가",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.3.1",
+        "old_crosswalk_row": 38
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "conversion": "사용자가 명시한 추가 준비물 판매 조건 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F16",
+      "field": "강의실 제공 추가",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.3.1",
+        "old_crosswalk_row": 39
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "conversion": "사용자가 명시한 추가 강의실 판매 조건 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F17",
+      "field": "맞춤 옵션",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.3.1",
+        "old_crosswalk_row": 40
+      },
+      "classification": "HOLD",
+      "mode": "HOLD",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "conversion": "맞춤 옵션 활성 후 폼 미관측; 임의 구성 금지.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked.",
+        "No automatic conversion for unobserved branch."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.4-F01",
+      "field": "검색 키워드",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.4",
+        "old_crosswalk_row": 42
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.keywords[]"
+      ],
+      "conversion": "키워드 개수·길이 제한 검증. 사용자 확인 없이 잘라내지 않음.",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.10-source-first-outcomes/kmong.candidate.json",
+          "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+          "locator": "placeholder=키워드를 입력해 주세요",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.4-F02",
+      "field": "FAQ 질문",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.4",
+        "old_crosswalk_row": 43
+      },
+      "classification": "SOURCE",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "conversion": "같은 FAQ 행의 질문",
+      "guards": [
+        "Preserve exact question-answer association; confirm fixed questions."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.4-F03",
+      "field": "FAQ 답변",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.4",
+        "old_crosswalk_row": 44
+      },
+      "classification": "SOURCE",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "conversion": "같은 FAQ 행의 답변",
+      "guards": [
+        "Preserve exact question-answer association; confirm fixed questions."
+      ],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.10-source-first-outcomes/kmong.candidate.json",
+          "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+          "locator": "css=[name=\"FAQ.valueData.faqs.{index}.answer\"]",
+          "locator_kind": "pattern",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.4-F04",
+      "field": "요청할 질문",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.4",
+        "old_crosswalk_row": 45
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [],
+      "conversion": "작업 전 요청사항 질문; 플랫폼별 승인된 질문 묶음. 일반 FAQ와 의미 다름.",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.4-F05",
+      "field": "요청사항 필수 설정",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.4",
+        "old_crosswalk_row": 46
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [],
+      "conversion": "의뢰인 응답 필수 설정",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.4-F06",
+      "field": "답변유형",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.4",
+        "old_crosswalk_row": 47
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [],
+      "conversion": "답변유형 선택",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.4-F07",
+      "field": "요청사항 선택지",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.4",
+        "old_crosswalk_row": 48
+      },
+      "classification": "HOLD",
+      "mode": "HOLD",
+      "lesson_paths": [],
+      "conversion": "답변유형에 따른 선택지 조건 미확인; 기존 플랫폼 입력/현재 폼 필요.",
+      "guards": [
+        "No automatic conversion for unobserved branch."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.5-F01",
+      "field": "대상자",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.5",
+        "old_crosswalk_row": 49
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].participants.description"
+      ],
+      "conversion": "대상자 행수·길이 조건 검증",
+      "guards": [
+        "Preserve min/max and audience; no widened range or corporate inference."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.5-F02",
+      "field": "서비스 내용",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.5",
+        "old_crosswalk_row": 50
+      },
+      "classification": "TRANSFORM",
+      "mode": "COMPOSE",
+      "lesson_paths": [
+        "lesson.summary",
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.stages[]",
+        "lesson.packages[].curriculum.classes[]"
+      ],
+      "conversion": "서비스 내용 요약을 작성·승인; 실제 원본에 없는 사실 생성 금지.",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.5-F03",
+      "field": "준비물",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.5",
+        "old_crosswalk_row": 51
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].preparations[]"
+      ],
+      "conversion": "준비물 항목 변환",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.5-F04",
+      "field": "커리큘럼 설명",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.5",
+        "old_crosswalk_row": 52
+      },
+      "classification": "TRANSFORM",
+      "mode": "ORDERED_CURRICULUM",
+      "lesson_paths": [
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.stages[]",
+        "lesson.packages[].curriculum.classes[]"
+      ],
+      "conversion": "단계/회차 중 사용자 의도에 맞는 내용을 선택, 행수와 설명 길이 검사",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences."
+      ],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.10-source-first-outcomes/kmong.candidate.json",
+          "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+          "locator": "css=[name=\"CURRICULUM.valueData.curriculums.{index}.description\"]",
+          "locator_kind": "pattern",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.5-F05",
+      "field": "커리큘럼 URL",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.5",
+        "old_crosswalk_row": 53
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [],
+      "conversion": "같은 커리큘럼 행의 링크",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "위젯/자료 역할/정확 대상 확인 전 보류."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "FILE_OR_PUBLIC_LINK_HOLD",
+        "source": "materials[].url + targets[] or explicit public link"
+      }
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.5-F06",
+      "field": "가능 요일",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.5",
+        "old_crosswalk_row": 54
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].available_times[].day"
+      ],
+      "conversion": "요일 그룹",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.5-F07",
+      "field": "가능 시작 시간",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.5",
+        "old_crosswalk_row": 55
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].available_times[].start"
+      ],
+      "conversion": "같은 요일/시간대 시작",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.5-F08",
+      "field": "가능 종료 시간",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.5",
+        "old_crosswalk_row": 56
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].available_times[].end"
+      ],
+      "conversion": "같은 요일/시간대 종료",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08-F01",
+      "field": "카테고리 변경",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.10",
+        "old_crosswalk_row": null
+      },
+      "classification": "ACTION_CONTROL",
+      "mode": "ACTION_OR_APPROVAL",
+      "lesson_paths": [],
+      "conversion": "카테고리 변경은 기존 대상에 대한 동작. 초기화 및 재입력 효과는 별도 검증.",
+      "guards": [
+        "대상 ID와 상태, 실제 변경 및 영향 범위 확인."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.5-F09",
+      "field": "커리큘럼 이미지/URL 참조",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.5",
+        "old_crosswalk_row": null
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [
+        "lesson.packages[].curriculum.stages[]",
+        "lesson.packages[].curriculum.classes[]",
+        "lesson.packages[].curriculum.items[]"
+      ],
+      "conversion": "정확한 회차/그룹/항목의 자료 연결 후보. 이미지와 URL 입력 관계 미확정.",
+      "guards": [
+        "URL과 파일을 동일시하지 않음; 실제 입력 위치·행·자료 유형·실물·승인 확인.",
+        "위젯/자료 역할/정확 대상 확인 전 보류."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "FILE_OR_PUBLIC_LINK_HOLD",
+        "source": "materials[].url + targets[] or explicit public link"
+      }
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.7-F01",
+      "field": "제출 확인란 2개",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P08.7",
+        "old_crosswalk_row": null
+      },
+      "classification": "ACTION_CONTROL",
+      "mode": "ACTION_OR_APPROVAL",
+      "lesson_paths": [],
+      "conversion": "제출 확인란 2개. 실제 라벨과 조건 미확정.",
+      "guards": [
+        "체크를 기본값으로 선택하지 않음; 명시 확인과 승인 필요."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P05.3-F01",
+      "field": "닉네임",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/kmong.audit.json",
+        "page_id": "KMONG-P05.3",
+        "old_crosswalk_row": null
+      },
+      "classification": "EXTERNAL_CONTEXT",
+      "mode": "EXTERNAL_CONTEXT",
+      "lesson_paths": [
+        "profile.activity_name"
+      ],
+      "conversion": "계정 닉네임과 레슨 활동명이 실제 동일하며 계정 변경을 별도 승인한 경우에만 재사용.",
+      "guards": [
+        "계정 전체 영향, 변경 제한, 실제 계정 상태 확인."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F01",
+      "field": "활동명",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/soomgo.audit.json",
+        "page_id": "SOOMGO-P06.1",
+        "old_crosswalk_row": 83
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "profile.activity_name"
+      ],
+      "conversion": "고수 활동명; 공유 프로필",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.7-locator-information/soomgo.candidate.json",
+          "page_url": "https://soomgo.com/profile",
+          "locator": "css=input[name=\"nickName\"]",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F02",
+      "field": "한 줄 소개",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/soomgo.audit.json",
+        "page_id": "SOOMGO-P06.1",
+        "old_crosswalk_row": 84
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "profile.summary"
+      ],
+      "conversion": "한 줄 소개",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.7-locator-information/soomgo.candidate.json",
+          "page_url": "https://soomgo.com/profile",
+          "locator": "css=textarea[name=\"introduce\"]",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F03",
+      "field": "연락 시작 시간",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/soomgo.audit.json",
+        "page_id": "SOOMGO-P06.1",
+        "old_crosswalk_row": 85
+      },
+      "classification": "EXTERNAL_CONTEXT",
+      "mode": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "conversion": "고객 연락 가능 시작 시간; 수업 가능 시간 아님",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F04",
+      "field": "연락 종료 시간",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/soomgo.audit.json",
+        "page_id": "SOOMGO-P06.1",
+        "old_crosswalk_row": 86
+      },
+      "classification": "EXTERNAL_CONTEXT",
+      "mode": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "conversion": "고객 연락 가능 종료 시간; 수업 가능 시간 아님",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F05",
+      "field": "직원 수",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/soomgo.audit.json",
+        "page_id": "SOOMGO-P06.1",
+        "old_crosswalk_row": 87
+      },
+      "classification": "EXTERNAL_CONTEXT",
+      "mode": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "conversion": "고수 직원 수; 레슨 인원 아님",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F06",
+      "field": "홈페이지 링크",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/soomgo.audit.json",
+        "page_id": "SOOMGO-P06.1",
+        "old_crosswalk_row": 88
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "conversion": "역할이 홈페이지인 실제 공개 링크 선택.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "명시적인 공개 링크를 기존 설명 또는 플랫폼별 입력에서 선택. 외부 링크를 소유 파일로 저장하지 않는다."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "EXPLICIT_PUBLIC_LINK",
+        "owned_materials": false
+      }
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F07",
+      "field": "Facebook 링크",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/soomgo.audit.json",
+        "page_id": "SOOMGO-P06.1",
+        "old_crosswalk_row": 89
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "conversion": "역할이 Facebook인 실제 공개 링크 선택.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "명시적인 공개 링크를 기존 설명 또는 플랫폼별 입력에서 선택. 외부 링크를 소유 파일로 저장하지 않는다."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "EXPLICIT_PUBLIC_LINK",
+        "owned_materials": false
+      }
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F08",
+      "field": "X 링크",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/soomgo.audit.json",
+        "page_id": "SOOMGO-P06.1",
+        "old_crosswalk_row": 90
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "conversion": "역할이 X인 실제 공개 링크 선택.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "명시적인 공개 링크를 기존 설명 또는 플랫폼별 입력에서 선택. 외부 링크를 소유 파일로 저장하지 않는다."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "EXPLICIT_PUBLIC_LINK",
+        "owned_materials": false
+      }
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F09",
+      "field": "Instagram 링크",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/soomgo.audit.json",
+        "page_id": "SOOMGO-P06.1",
+        "old_crosswalk_row": 91
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "conversion": "역할이 Instagram인 실제 공개 링크 선택.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "명시적인 공개 링크를 기존 설명 또는 플랫폼별 입력에서 선택. 외부 링크를 소유 파일로 저장하지 않는다."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "EXPLICIT_PUBLIC_LINK",
+        "owned_materials": false
+      }
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F10",
+      "field": "블로그 링크",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/soomgo.audit.json",
+        "page_id": "SOOMGO-P06.1",
+        "old_crosswalk_row": 92
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "conversion": "역할이 블로그인 실제 공개 링크 선택.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "명시적인 공개 링크를 기존 설명 또는 플랫폼별 입력에서 선택. 외부 링크를 소유 파일로 저장하지 않는다."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "EXPLICIT_PUBLIC_LINK",
+        "owned_materials": false
+      }
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F11",
+      "field": "카카오스토리 링크",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/soomgo.audit.json",
+        "page_id": "SOOMGO-P06.1",
+        "old_crosswalk_row": 93
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "conversion": "역할이 카카오스토리인 실제 공개 링크 선택.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "명시적인 공개 링크를 기존 설명 또는 플랫폼별 입력에서 선택. 외부 링크를 소유 파일로 저장하지 않는다."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "EXPLICIT_PUBLIC_LINK",
+        "owned_materials": false
+      }
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.2-F01",
+      "field": "서비스 상세 설명",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/soomgo.audit.json",
+        "page_id": "SOOMGO-P06.2",
+        "old_crosswalk_row": 94
+      },
+      "classification": "HOLD",
+      "mode": "HOLD",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description"
+      ],
+      "conversion": "서비스 상세 설명의 공유 프로필 적용 범위와 강사 소개/개별 레슨 설명 중 실제 의미를 확인해야 함. 자동 매핑하지 않음.",
+      "guards": [
+        "No automatic conversion for unobserved branch."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.3-F01",
+      "field": "총 경력 기간",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/soomgo.audit.json",
+        "page_id": "SOOMGO-P06.3",
+        "old_crosswalk_row": 97
+      },
+      "classification": "EXTERNAL_CONTEXT",
+      "mode": "EXTERNAL_CONTEXT",
+      "lesson_paths": [
+        "profile.credentials[]"
+      ],
+      "conversion": "총 경력 산정 기준·단위 미확인.",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.3-F02",
+      "field": "경력사항",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/soomgo.audit.json",
+        "page_id": "SOOMGO-P06.3",
+        "old_crosswalk_row": 98
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "profile.credentials[]"
+      ],
+      "conversion": "경력에 해당하는 경력 항목만 선택; 다른 경력과 혼합하지 않음.",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.4-F01",
+      "field": "활동 지역",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/soomgo.audit.json",
+        "page_id": "SOOMGO-P06.4",
+        "old_crosswalk_row": 99
+      },
+      "classification": "EXTERNAL_CONTEXT",
+      "mode": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "conversion": "고수 활동 지역. 개별 레슨 장소와 다름.",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.4-F02",
+      "field": "활동 가능 범위",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/soomgo.audit.json",
+        "page_id": "SOOMGO-P06.4",
+        "old_crosswalk_row": 100
+      },
+      "classification": "EXTERNAL_CONTEXT",
+      "mode": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "conversion": "고수 활동 가능 범위. 개별 레슨과 다름.",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P07.1.1-F01",
+      "field": "서비스 검색",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/soomgo.audit.json",
+        "page_id": "SOOMGO-P07.1.1",
+        "old_crosswalk_row": 95
+      },
+      "classification": "ACTION_CONTROL",
+      "mode": "ACTION_OR_APPROVAL",
+      "lesson_paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "conversion": "현재 서비스 검색·선택 동작에 쓸 가변 검색어.",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P07.1.1-F02",
+      "field": "제공 서비스 선택",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/soomgo.audit.json",
+        "page_id": "SOOMGO-P07.1.1",
+        "old_crosswalk_row": 96
+      },
+      "classification": "TRANSFORM",
+      "mode": "SELECT_OR_BIND",
+      "lesson_paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "conversion": "제공 서비스의 실제 분류 선택. 공유 프로필 변경/대표 서비스 유지 확인. 신규 저장 결과 미확인.",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P08-F01",
+      "field": "사용 프로그램",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/soomgo.audit.json",
+        "page_id": "SOOMGO-P08",
+        "old_crosswalk_row": null
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]"
+      ],
+      "conversion": "사용 프로그램 명시 정보만 추출 후보. 미디·작곡 질문지 조건부 항목.",
+      "guards": [
+        "정확한 질문·선택지·단일/복수·저장 조건 확인. 모호하면 사용자 보완."
+      ],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P08-F02",
+      "field": "레슨 목적",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/soomgo.audit.json",
+        "page_id": "SOOMGO-P08",
+        "old_crosswalk_row": null
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].participants.description"
+      ],
+      "conversion": "레슨 목적 명시 정보만 추출 후보. 강사 제공 정보와 수강생 요청 구분.",
+      "guards": [
+        "질문 주체, 정확한 선택지, 분기 및 저장 조건 확인."
+      ],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P06-F01",
+      "field": "제목",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P06",
+        "old_crosswalk_row": 101
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "profile.headline"
+      ],
+      "conversion": "공개 프로필 제목",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P07-F01",
+      "field": "활동명",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P07",
+        "old_crosswalk_row": 102
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "profile.activity_name"
+      ],
+      "conversion": "활동명",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P08-F01",
+      "field": "주소",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P08",
+        "old_crosswalk_row": 103
+      },
+      "classification": "EXTERNAL_CONTEXT",
+      "mode": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "conversion": "전문가 프로필 주소와 공개 범위; 개별 레슨 주소 아님",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P09-F01",
+      "field": "제안 가격 공개",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P09",
+        "old_crosswalk_row": 104
+      },
+      "classification": "EXTERNAL_CONTEXT",
+      "mode": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "conversion": "전문가 제안 가격 공개 설정",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P10-F01",
+      "field": "연령대 공개",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P10",
+        "old_crosswalk_row": 105
+      },
+      "classification": "EXTERNAL_CONTEXT",
+      "mode": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "conversion": "전문가 연령대 공개 설정",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P11-F01",
+      "field": "프로필 사진",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P11",
+        "old_crosswalk_row": 106
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [],
+      "conversion": "자료 역할·순서·실물 규격 확인 후 전문가 프로필 사진 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "선택 저장본의 정확한 target, 소유권, 불변 URL, 실제 bytes, 대상 필드별 역할·순서·공개 승인 확인."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "OWNED_FILE",
+        "source": "materials[].url",
+        "association": "materials[].targets[]"
+      }
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P12-F01",
+      "field": "진행 방식",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P12",
+        "old_crosswalk_row": 107
+      },
+      "classification": "EXTERNAL_CONTEXT",
+      "mode": "EXTERNAL_CONTEXT",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location.mode",
+        "lesson.packages[].schedule[].location.venue_type"
+      ],
+      "conversion": "전문가 전체 이동 방식; 개별 레슨 정보와 실제 일치 및 공유 프로필 변경 승인 필요.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P12-F02",
+      "field": "이동 거리",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P12",
+        "old_crosswalk_row": 108
+      },
+      "classification": "EXTERNAL_CONTEXT",
+      "mode": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "conversion": "전문가 이동 거리",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P12-F03",
+      "field": "지역",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P12",
+        "old_crosswalk_row": 109
+      },
+      "classification": "EXTERNAL_CONTEXT",
+      "mode": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "conversion": "전문가 활동 지역",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P13-F01",
+      "field": "소개",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P13",
+        "old_crosswalk_row": 110
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "profile.description"
+      ],
+      "conversion": "전문가 소개",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.9-action-simplification/prompie.candidate.json",
+          "page_url": "https://prompie.com/partners/profile/me/description/",
+          "locator": "css=#id_text",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P14-F01",
+      "field": "학력",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P14",
+        "old_crosswalk_row": 111
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "profile.credentials[]"
+      ],
+      "conversion": "학력에 해당하는 경력 항목만 선택; 다른 경력과 혼합하지 않음.",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P14-F02",
+      "field": "교육 이수",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P14",
+        "old_crosswalk_row": 112
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "profile.credentials[]"
+      ],
+      "conversion": "교육 이수에 해당하는 경력 항목만 선택; 다른 경력과 혼합하지 않음.",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P14.1-F01",
+      "field": "경력/레슨지도 내용",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P14.1",
+        "old_crosswalk_row": 113
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "profile.credentials[]"
+      ],
+      "conversion": "경력/레슨지도에 해당하는 경력 항목만 선택; 다른 경력과 혼합하지 않음.",
+      "guards": [],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P14.1-F02",
+      "field": "시작 연월",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P14.1",
+        "old_crosswalk_row": 114
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "profile.credentials[].start_month"
+      ],
+      "conversion": "같은 경력의 시작 연월",
+      "guards": [],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P14.1-F03",
+      "field": "종료 연월",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P14.1",
+        "old_crosswalk_row": 115
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "profile.credentials[].end_month"
+      ],
+      "conversion": "같은 경력의 종료 연월",
+      "guards": [],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P14.1-F04",
+      "field": "종료일 없음",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P14.1",
+        "old_crosswalk_row": 116
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "profile.credentials[].ongoing"
+      ],
+      "conversion": "실제 진행 중 여부; 종료 미상 아님",
+      "guards": [],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P14.1-F05",
+      "field": "상세설명",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P14.1",
+        "old_crosswalk_row": 117
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "profile.credentials[].description"
+      ],
+      "conversion": "같은 경력의 상세 설명",
+      "guards": [],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P15-F01",
+      "field": "상위 카테고리",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P15",
+        "old_crosswalk_row": 122
+      },
+      "classification": "TRANSFORM",
+      "mode": "SELECT_OR_BIND",
+      "lesson_paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "conversion": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.9-action-simplification/prompie.candidate.json",
+          "page_url": "https://prompie.com/partners/profile/me/services/",
+          "locator": "css=#category_2",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P15.1-F01",
+      "field": "하위 레슨",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P15.1",
+        "old_crosswalk_row": 123
+      },
+      "classification": "TRANSFORM",
+      "mode": "SELECT_OR_BIND",
+      "lesson_paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "conversion": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P16-F01",
+      "field": "레슨 소개",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P16",
+        "old_crosswalk_row": 124
+      },
+      "classification": "TRANSFORM",
+      "mode": "COMPOSE",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.stages[]",
+        "lesson.packages[].curriculum.classes[]",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].pricing",
+        "lesson.packages[].preparations[]"
+      ],
+      "conversion": "선택된 옵션·공통 원본을 의미 보존하여 서술/HTML로 구성. 별도 공개할 값만 포함, 생성 내용 사용자 확인.",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences.",
+        "같은 package/행의 확정 amount + price_time_unit를 사용. TOTAL·PER_CLASS·PER_HOUR는 명시된 동일 판매 조건에서만 정확한 유리수 계산 후 정수 KRW로 환산. TOTAL 교차 환산은 확정 총 횟수, PER_HOUR 교차 환산은 확정 회당 분 필요. 동일 기준 금액에는 추가 환산 조건 불필요. 가격 의미/할인/청구 기준/세금 추정 또는 반올림 금지. 환산값은 승인 대상 후보이며 실제 판매 방식 변경 허용과 별개.",
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default.",
+        "Preserve min/max and audience; no widened range or corporate inference.",
+        "price_time_unit과 price_group_scope 독립 검증; 동일 판매 조건의 정확 정수 KRW 환산만 허용."
+      ],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.9-action-simplification/prompie.candidate.json",
+          "page_url": "https://prompie.com/partners/profile/me/service-intro/?service_code={service_code}",
+          "locator": "css=textarea[name=\"text\"]",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F01",
+      "field": "커리큘럼 제목",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P17",
+        "old_crosswalk_row": 125
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].title",
+        "lesson.title"
+      ],
+      "conversion": "커리큘럼 대상의 실제 제목; 외부 가격 묶음과 동일 대상인지 확인",
+      "guards": [
+        "No silent package merge/split; verify shared-field compatibility and external row identity."
+      ],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F02",
+      "field": "목적",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P17",
+        "old_crosswalk_row": 126
+      },
+      "classification": "SOURCE",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].participants.description"
+      ],
+      "conversion": "수업 목적",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences.",
+        "Preserve min/max and audience; no widened range or corporate inference."
+      ],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F03",
+      "field": "수준",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P17",
+        "old_crosswalk_row": 127
+      },
+      "classification": "SOURCE",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].participants.description"
+      ],
+      "conversion": "수업 수준",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences.",
+        "Preserve min/max and audience; no widened range or corporate inference."
+      ],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F04",
+      "field": "장소",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P17",
+        "old_crosswalk_row": 128
+      },
+      "classification": "TRANSFORM",
+      "mode": "SELECT_OR_BIND",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location.mode",
+        "lesson.packages[].schedule[].location.venue_type",
+        "lesson.packages[].schedule[].location"
+      ],
+      "conversion": "실제 수업 장소의 자유 문장 구성",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F05",
+      "field": "기간/횟수",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P17",
+        "old_crosswalk_row": 129
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].pricing.class_count",
+        "lesson.packages[].description"
+      ],
+      "conversion": "기간/횟수 의미를 보존한 문장; 전체 기간 추정 금지",
+      "guards": [
+        "같은 package/행의 확정 amount + price_time_unit를 사용. TOTAL·PER_CLASS·PER_HOUR는 명시된 동일 판매 조건에서만 정확한 유리수 계산 후 정수 KRW로 환산. TOTAL 교차 환산은 확정 총 횟수, PER_HOUR 교차 환산은 확정 회당 분 필요. 동일 기준 금액에는 추가 환산 조건 불필요. 가격 의미/할인/청구 기준/세금 추정 또는 반올림 금지. 환산값은 승인 대상 후보이며 실제 판매 방식 변경 허용과 별개.",
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked.",
+        "price_time_unit과 price_group_scope 독립 검증; 동일 판매 조건의 정확 정수 KRW 환산만 허용."
+      ],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F06",
+      "field": "인원",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P17",
+        "old_crosswalk_row": 130
+      },
+      "classification": "TRANSFORM",
+      "mode": "SELECT_OR_BIND",
+      "lesson_paths": [
+        "lesson.packages[].participants",
+        "lesson.packages[].participants.description",
+        "lesson.packages[].description"
+      ],
+      "conversion": "실제 수강 인원·모집 형태의 의미로 분류. 직원 수나 연락 시간 사용 금지. 상한 미상 임의 확정 금지.",
+      "guards": [
+        "Preserve min/max and audience; no widened range or corporate inference."
+      ],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F07",
+      "field": "1회 시간",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P17",
+        "old_crosswalk_row": 131
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].pricing.minutes_per_class"
+      ],
+      "conversion": "해당 편집 대상의 단일 시간 선택; 다중 가격 행 중 임의 선택 금지",
+      "guards": [
+        "같은 package/행의 확정 amount + price_time_unit를 사용. TOTAL·PER_CLASS·PER_HOUR는 명시된 동일 판매 조건에서만 정확한 유리수 계산 후 정수 KRW로 환산. TOTAL 교차 환산은 확정 총 횟수, PER_HOUR 교차 환산은 확정 회당 분 필요. 동일 기준 금액에는 추가 환산 조건 불필요. 가격 의미/할인/청구 기준/세금 추정 또는 반올림 금지. 환산값은 승인 대상 후보이며 실제 판매 방식 변경 허용과 별개.",
+        "No silent package merge/split; verify shared-field compatibility and external row identity.",
+        "price_time_unit과 price_group_scope 독립 검증; 동일 판매 조건의 정확 정수 KRW 환산만 허용."
+      ],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F08",
+      "field": "1회 비용",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P17",
+        "old_crosswalk_row": 132
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXACT_PRICE",
+      "lesson_paths": [
+        "lesson.packages[].pricing",
+        "lesson.packages[].pricing.amount",
+        "lesson.packages[].pricing.price_time_unit"
+      ],
+      "conversion": "PER_CLASS 회당 금액 기준. 같은 선택 package와 해당 가격 행을 정확히 결합. 필요한 환산 조건/실제 플랫폼 제약/세금·청구 기준 확인.",
+      "guards": [
+        "같은 package/행의 확정 amount + price_time_unit를 사용. TOTAL·PER_CLASS·PER_HOUR는 명시된 동일 판매 조건에서만 정확한 유리수 계산 후 정수 KRW로 환산. TOTAL 교차 환산은 확정 총 횟수, PER_HOUR 교차 환산은 확정 회당 분 필요. 동일 기준 금액에는 추가 환산 조건 불필요. 가격 의미/할인/청구 기준/세금 추정 또는 반올림 금지. 환산값은 승인 대상 후보이며 실제 판매 방식 변경 허용과 별개.",
+        "No silent package merge/split; verify shared-field compatibility and external row identity.",
+        "price_time_unit과 price_group_scope 독립 검증; 동일 판매 조건의 정확 정수 KRW 환산만 허용."
+      ],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F09",
+      "field": "레슨 설명",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P17",
+        "old_crosswalk_row": 133
+      },
+      "classification": "TRANSFORM",
+      "mode": "COMPOSE",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.stages[]",
+        "lesson.packages[].curriculum.classes[]",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].pricing",
+        "lesson.packages[].preparations[]"
+      ],
+      "conversion": "선택된 옵션·공통 원본을 의미 보존하여 서술/HTML로 구성. 별도 공개할 값만 포함, 생성 내용 사용자 확인.",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences.",
+        "같은 package/행의 확정 amount + price_time_unit를 사용. TOTAL·PER_CLASS·PER_HOUR는 명시된 동일 판매 조건에서만 정확한 유리수 계산 후 정수 KRW로 환산. TOTAL 교차 환산은 확정 총 횟수, PER_HOUR 교차 환산은 확정 회당 분 필요. 동일 기준 금액에는 추가 환산 조건 불필요. 가격 의미/할인/청구 기준/세금 추정 또는 반올림 금지. 환산값은 승인 대상 후보이며 실제 판매 방식 변경 허용과 별개.",
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default.",
+        "Preserve min/max and audience; no widened range or corporate inference.",
+        "price_time_unit과 price_group_scope 독립 검증; 동일 판매 조건의 정확 정수 KRW 환산만 허용."
+      ],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F10",
+      "field": "단계별 제목",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P17",
+        "old_crosswalk_row": 134
+      },
+      "classification": "SOURCE",
+      "mode": "ORDERED_CURRICULUM",
+      "lesson_paths": [
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.stages[]"
+      ],
+      "conversion": "같은 학습 단계 제목",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences."
+      ],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F11",
+      "field": "단계별 설명",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P17",
+        "old_crosswalk_row": 135
+      },
+      "classification": "SOURCE",
+      "mode": "ORDERED_CURRICULUM",
+      "lesson_paths": [
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.stages[]"
+      ],
+      "conversion": "같은 학습 단계 설명",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences."
+      ],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P19-F01",
+      "field": "커리큘럼 타이틀",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P19",
+        "old_crosswalk_row": 118
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].title",
+        "lesson.title"
+      ],
+      "conversion": "하나의 레슨을 한 커리큘럼 가격 묶음으로 대응하는 후보. 10자 제한 초과 시 임의 절단 금지; 사용자 확인된 플랫폼별 제목을 사용. 실제 외부 묶음 식별 및 커리큘럼 편집 대상 관계는 별도.",
+      "guards": [
+        "No silent package merge/split; verify shared-field compatibility and external row identity."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P19-F02",
+      "field": "참고 사항",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P19",
+        "old_crosswalk_row": 121
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "conversion": "해당 묶음/옵션에 실제 적용되는 가격 참고 사항만 표현.",
+      "guards": [
+        "Extract only explicit facts or approved platform-specific values; missing is not no add-on. Unobserved active branch blocked."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P19.1-F01",
+      "field": "1회당 수업시간",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P19.1",
+        "old_crosswalk_row": 119
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].pricing.minutes_per_class"
+      ],
+      "conversion": "같은 가격 묶음의 선택된 옵션별 시간; 실제 허용값 확인. 시간만 같고 가격/조건이 다른 옵션은 동일 행으로 합치지 않고 별도 표현 가능 여부 또는 실제 대상 선택을 확인.",
+      "guards": [
+        "같은 package/행의 확정 amount + price_time_unit를 사용. TOTAL·PER_CLASS·PER_HOUR는 명시된 동일 판매 조건에서만 정확한 유리수 계산 후 정수 KRW로 환산. TOTAL 교차 환산은 확정 총 횟수, PER_HOUR 교차 환산은 확정 회당 분 필요. 동일 기준 금액에는 추가 환산 조건 불필요. 가격 의미/할인/청구 기준/세금 추정 또는 반올림 금지. 환산값은 승인 대상 후보이며 실제 판매 방식 변경 허용과 별개.",
+        "No silent package merge/split; verify shared-field compatibility and external row identity.",
+        "price_time_unit과 price_group_scope 독립 검증; 동일 판매 조건의 정확 정수 KRW 환산만 허용."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P19.1-F02",
+      "field": "1회당 레슨비용",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P19.1",
+        "old_crosswalk_row": 120
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXACT_PRICE",
+      "lesson_paths": [
+        "lesson.packages[].pricing",
+        "lesson.packages[].pricing.amount",
+        "lesson.packages[].pricing.price_time_unit"
+      ],
+      "conversion": "PER_CLASS 회당 금액 기준. 같은 선택 package와 해당 가격 행을 정확히 결합. 필요한 환산 조건/실제 플랫폼 제약/세금·청구 기준 확인.",
+      "guards": [
+        "같은 package/행의 확정 amount + price_time_unit를 사용. TOTAL·PER_CLASS·PER_HOUR는 명시된 동일 판매 조건에서만 정확한 유리수 계산 후 정수 KRW로 환산. TOTAL 교차 환산은 확정 총 횟수, PER_HOUR 교차 환산은 확정 회당 분 필요. 동일 기준 금액에는 추가 환산 조건 불필요. 가격 의미/할인/청구 기준/세금 추정 또는 반올림 금지. 환산값은 승인 대상 후보이며 실제 판매 방식 변경 허용과 별개.",
+        "No silent package merge/split; verify shared-field compatibility and external row identity.",
+        "price_time_unit과 price_group_scope 독립 검증; 동일 판매 조건의 정확 정수 KRW 환산만 허용."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P20-F01",
+      "field": "문항별 답변",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P20",
+        "old_crosswalk_row": 136
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "profile.description"
+      ],
+      "conversion": "고정 질문과 사용자 질문이 의미상 동일할 경우만 답변 대응.",
+      "guards": [
+        "Preserve exact question-answer association; confirm fixed questions."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P21-F01",
+      "field": "영상 링크",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P21",
+        "old_crosswalk_row": 137
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "conversion": "역할이 영상인 실제 공개 링크 선택.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "명시적인 공개 링크를 기존 설명 또는 플랫폼별 입력에서 선택. 외부 링크를 소유 파일로 저장하지 않는다."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "EXPLICIT_PUBLIC_LINK",
+        "owned_materials": false
+      }
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P22-F01",
+      "field": "외부 링크",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/prompie.audit.json",
+        "page_id": "PROMPIE-P22",
+        "old_crosswalk_row": 138
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "conversion": "역할이 외부인 실제 공개 링크 선택.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "명시적인 공개 링크를 기존 설명 또는 플랫폼별 입력에서 선택. 외부 링크를 소유 파일로 저장하지 않는다."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "EXPLICIT_PUBLIC_LINK",
+        "owned_materials": false
+      }
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F01",
+      "field": "구분",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/mule.audit.json",
+        "page_id": "MULE-P04",
+        "old_crosswalk_row": 139
+      },
+      "classification": "TRANSFORM",
+      "mode": "SELECT_OR_BIND",
+      "lesson_paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "conversion": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.7-locator-information/mule.candidate.json",
+          "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+          "locator": "css=#input-category",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F02",
+      "field": "지역",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/mule.audit.json",
+        "page_id": "MULE-P04",
+        "old_crosswalk_row": 140
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "conversion": "해당 수업의 실제 장소를 선택하고 주소 입력 방식·공개 범위 검증.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F03",
+      "field": "주소",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/mule.audit.json",
+        "page_id": "MULE-P04",
+        "old_crosswalk_row": 141
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "conversion": "해당 수업의 실제 장소를 선택하고 주소 입력 방식·공개 범위 검증.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F04",
+      "field": "홈페이지",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/mule.audit.json",
+        "page_id": "MULE-P04",
+        "old_crosswalk_row": 142
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "conversion": "명시한 공개 홈페이지 선택",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "명시적인 공개 링크를 기존 설명 또는 플랫폼별 입력에서 선택. 외부 링크를 소유 파일로 저장하지 않는다."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "EXPLICIT_PUBLIC_LINK",
+        "owned_materials": false
+      }
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F05",
+      "field": "전화번호",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/mule.audit.json",
+        "page_id": "MULE-P04",
+        "old_crosswalk_row": 143
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [
+        "profile.contacts[]"
+      ],
+      "conversion": "해당 게시글에 공개할 연락처; 사용자의 명시적 값과 공개 의사. 계정 인증 번호 재사용 금지.",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.7-locator-information/mule.candidate.json",
+          "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+          "locator": "css=#input-sell-tel",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F06",
+      "field": "팩스",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/mule.audit.json",
+        "page_id": "MULE-P04",
+        "old_crosswalk_row": 144
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [
+        "profile.contacts[]"
+      ],
+      "conversion": "팩스 공개 입력; 필요할 때만",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F07",
+      "field": "수강료",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/mule.audit.json",
+        "page_id": "MULE-P04",
+        "old_crosswalk_row": 145
+      },
+      "classification": "HOLD",
+      "mode": "HOLD",
+      "lesson_paths": [
+        "lesson.packages[].pricing",
+        "lesson.packages[].pricing.amount",
+        "lesson.packages[].pricing.price_time_unit"
+      ],
+      "conversion": "숫자 수강료의 회당/월/총 의미 미확정; 자동 선택 및 단위 추정 금지.",
+      "guards": [
+        "같은 package/행의 확정 amount + price_time_unit를 사용. TOTAL·PER_CLASS·PER_HOUR는 명시된 동일 판매 조건에서만 정확한 유리수 계산 후 정수 KRW로 환산. TOTAL 교차 환산은 확정 총 횟수, PER_HOUR 교차 환산은 확정 회당 분 필요. 동일 기준 금액에는 추가 환산 조건 불필요. 가격 의미/할인/청구 기준/세금 추정 또는 반올림 금지. 환산값은 승인 대상 후보이며 실제 판매 방식 변경 허용과 별개.",
+        "No automatic conversion for unobserved branch.",
+        "price_time_unit과 price_group_scope 독립 검증; 동일 판매 조건의 정확 정수 KRW 환산만 허용."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F08",
+      "field": "메인사진",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/mule.audit.json",
+        "page_id": "MULE-P04",
+        "old_crosswalk_row": 146
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [],
+      "conversion": "자료 역할·순서·실물 규격 확인 후 메인사진 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "선택 저장본의 정확한 target, 소유권, 불변 URL, 실제 bytes, 대상 필드별 역할·순서·공개 승인 확인."
+      ],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.7-locator-information/mule.candidate.json",
+          "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+          "locator": "css=#input-main-img",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "OWNED_FILE",
+        "source": "materials[].url",
+        "association": "materials[].targets[]"
+      }
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F09",
+      "field": "사운드클라우드",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/mule.audit.json",
+        "page_id": "MULE-P04",
+        "old_crosswalk_row": 147
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "conversion": "역할이 SoundCloud인 실제 공개 링크 선택.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "명시적인 공개 링크를 기존 설명 또는 플랫폼별 입력에서 선택. 외부 링크를 소유 파일로 저장하지 않는다."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "EXPLICIT_PUBLIC_LINK",
+        "owned_materials": false
+      }
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F10",
+      "field": "제목",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/mule.audit.json",
+        "page_id": "MULE-P04",
+        "old_crosswalk_row": 148
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "lesson.title"
+      ],
+      "conversion": "개인레슨 게시글 제목",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.7-locator-information/mule.candidate.json",
+          "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+          "locator": "css=#input-title",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F11",
+      "field": "본문",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/mule.audit.json",
+        "page_id": "MULE-P04",
+        "old_crosswalk_row": 149
+      },
+      "classification": "TRANSFORM",
+      "mode": "COMPOSE",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.stages[]",
+        "lesson.packages[].curriculum.classes[]",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].pricing",
+        "lesson.packages[].preparations[]"
+      ],
+      "conversion": "선택된 옵션·공통 원본을 의미 보존하여 서술/HTML로 구성. 별도 공개할 값만 포함, 생성 내용 사용자 확인.",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences.",
+        "같은 package/행의 확정 amount + price_time_unit를 사용. TOTAL·PER_CLASS·PER_HOUR는 명시된 동일 판매 조건에서만 정확한 유리수 계산 후 정수 KRW로 환산. TOTAL 교차 환산은 확정 총 횟수, PER_HOUR 교차 환산은 확정 회당 분 필요. 동일 기준 금액에는 추가 환산 조건 불필요. 가격 의미/할인/청구 기준/세금 추정 또는 반올림 금지. 환산값은 승인 대상 후보이며 실제 판매 방식 변경 허용과 별개.",
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default.",
+        "Preserve min/max and audience; no widened range or corporate inference.",
+        "price_time_unit과 price_group_scope 독립 검증; 동일 판매 조건의 정확 정수 KRW 환산만 허용."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F12",
+      "field": "약관 동의",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/mule.audit.json",
+        "page_id": "MULE-P04",
+        "old_crosswalk_row": 150
+      },
+      "classification": "ACTION_CONTROL",
+      "mode": "ACTION_OR_APPROVAL",
+      "lesson_paths": [],
+      "conversion": "약관 동의는 실제 사용자 의사. 자동 고정 true 금지.",
+      "guards": [],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04.1-F01",
+      "field": "도로명주소·건물명",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/mule.audit.json",
+        "page_id": "MULE-P04.1",
+        "old_crosswalk_row": 151
+      },
+      "classification": "ACTION_CONTROL",
+      "mode": "ACTION_OR_APPROVAL",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "conversion": "실제 수업 주소의 검색 행동.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.7-locator-information/mule.candidate.json",
+          "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+          "locator": "css=#search-map-text",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05-F01",
+      "field": "카테고리",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphopplaya.audit.json",
+        "page_id": "HIPHOPPLAYA-P05",
+        "old_crosswalk_row": 152
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [],
+      "conversion": "홍보 게시판 카테고리의 실제 적합한 선택",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.8-semantic-information/hiphopplaya.candidate.json",
+          "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+          "locator": "css=[name=\"ca_name\"]",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05-F02",
+      "field": "제목",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphopplaya.audit.json",
+        "page_id": "HIPHOPPLAYA-P05",
+        "old_crosswalk_row": 153
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "lesson.title"
+      ],
+      "conversion": "홍보 게시글 제목",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.8-semantic-information/hiphopplaya.candidate.json",
+          "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+          "locator": "css=[name=\"wr_subject\"]",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05-F03",
+      "field": "본문",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphopplaya.audit.json",
+        "page_id": "HIPHOPPLAYA-P05",
+        "old_crosswalk_row": 154
+      },
+      "classification": "TRANSFORM",
+      "mode": "COMPOSE",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].pricing",
+        "lesson.packages[].pricing.minutes_per_class",
+        "lesson.packages[].pricing.class_count",
+        "lesson.packages[].schedule[].location",
+        "lesson.packages[].title",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].preparations[]"
+      ],
+      "conversion": "실제 공개 가능한 레슨 소개와 모든 선택 가격의 기준을 본문으로 표현. 옵션별 이름/설명·가격·시간·횟수를 동일 옵션에서 결합; 이름만으로 행 식별 금지. 가격 선택지 간 의미가 불명확하면 사용자 확인. 상세 주소 미동의 공개 금지.",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences.",
+        "같은 package/행의 확정 amount + price_time_unit를 사용. TOTAL·PER_CLASS·PER_HOUR는 명시된 동일 판매 조건에서만 정확한 유리수 계산 후 정수 KRW로 환산. TOTAL 교차 환산은 확정 총 횟수, PER_HOUR 교차 환산은 확정 회당 분 필요. 동일 기준 금액에는 추가 환산 조건 불필요. 가격 의미/할인/청구 기준/세금 추정 또는 반올림 금지. 환산값은 승인 대상 후보이며 실제 판매 방식 변경 허용과 별개.",
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default.",
+        "Preserve min/max and audience; no widened range or corporate inference.",
+        "price_time_unit과 price_group_scope 독립 검증; 동일 판매 조건의 정확 정수 KRW 환산만 허용."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05-F04",
+      "field": "첨부",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphopplaya.audit.json",
+        "page_id": "HIPHOPPLAYA-P05",
+        "old_crosswalk_row": 155
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [],
+      "conversion": "자료 역할·순서·실물 규격 확인 후 게시글 첨부 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "선택 저장본의 정확한 target, 소유권, 불변 URL, 실제 bytes, 대상 필드별 역할·순서·공개 승인 확인."
+      ],
+      "reference": {
+        "status": "hold_locator",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "OWNED_FILE",
+        "source": "materials[].url",
+        "association": "materials[].targets[]"
+      }
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F01",
+      "field": "설문조사",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphopplaya.audit.json",
+        "page_id": "HIPHOPPLAYA-P05.1",
+        "old_crosswalk_row": 156
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [],
+      "conversion": "설문조사 사용; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.8-semantic-information/hiphopplaya.candidate.json",
+          "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+          "locator": "css=[name=\"do_poll\"]",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F02",
+      "field": "경고문구",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphopplaya.audit.json",
+        "page_id": "HIPHOPPLAYA-P05.1",
+        "old_crosswalk_row": 157
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [],
+      "conversion": "경고문구 사용; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.8-semantic-information/hiphopplaya.candidate.json",
+          "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+          "locator": "css=[name=\"warning_checkbox\"]",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F03",
+      "field": "시리즈",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphopplaya.audit.json",
+        "page_id": "HIPHOPPLAYA-P05.1",
+        "old_crosswalk_row": 158
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [],
+      "conversion": "시리즈 사용; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.8-semantic-information/hiphopplaya.candidate.json",
+          "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+          "locator": "css=[name=\"series_open\"]",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F04",
+      "field": "구독자 알림방지",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphopplaya.audit.json",
+        "page_id": "HIPHOPPLAYA-P05.1",
+        "old_crosswalk_row": 159
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [],
+      "conversion": "구독자 알림방지; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.8-semantic-information/hiphopplaya.candidate.json",
+          "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+          "locator": "css=[name=\"no_push\"]",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F05",
+      "field": "검색엔진 노출방지",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphopplaya.audit.json",
+        "page_id": "HIPHOPPLAYA-P05.1",
+        "old_crosswalk_row": 160
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [],
+      "conversion": "검색엔진 노출방지; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.8-semantic-information/hiphopplaya.candidate.json",
+          "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+          "locator": "css=[name=\"member_only\"]",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F06",
+      "field": "경고문구 종류",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphopplaya.audit.json",
+        "page_id": "HIPHOPPLAYA-P05.1",
+        "old_crosswalk_row": 161
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [],
+      "conversion": "경고문구 종류; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.8-semantic-information/hiphopplaya.candidate.json",
+          "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+          "locator": "css=[name=\"wr_8\"]",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F07",
+      "field": "설문 질문",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphopplaya.audit.json",
+        "page_id": "HIPHOPPLAYA-P05.1",
+        "old_crosswalk_row": 162
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [],
+      "conversion": "설문 질문; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.8-semantic-information/hiphopplaya.candidate.json",
+          "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+          "locator": "css=[name=\"wr_9\"]",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F08",
+      "field": "설문 기간",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphopplaya.audit.json",
+        "page_id": "HIPHOPPLAYA-P05.1",
+        "old_crosswalk_row": 163
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [],
+      "conversion": "설문 기간; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.8-semantic-information/hiphopplaya.candidate.json",
+          "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+          "locator": "css=[name=\"PollTime\"]",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F09",
+      "field": "재투표 허용",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphopplaya.audit.json",
+        "page_id": "HIPHOPPLAYA-P05.1",
+        "old_crosswalk_row": 164
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [],
+      "conversion": "재투표 허용; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.8-semantic-information/hiphopplaya.candidate.json",
+          "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+          "locator": "css=[name=\"allowRePoll\"]",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F10",
+      "field": "복수 투표",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphopplaya.audit.json",
+        "page_id": "HIPHOPPLAYA-P05.1",
+        "old_crosswalk_row": 165
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [],
+      "conversion": "복수 투표; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.8-semantic-information/hiphopplaya.candidate.json",
+          "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+          "locator": "css=[name=\"multiPoll\"]",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F11",
+      "field": "시리즈 제목",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphopplaya.audit.json",
+        "page_id": "HIPHOPPLAYA-P05.1",
+        "old_crosswalk_row": 166
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [],
+      "conversion": "시리즈 제목; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "guards": [],
+      "reference": {
+        "status": "candidate",
+        "binding": {
+          "file": "../reference-v05-six-platform-review/v05.8-semantic-information/hiphopplaya.candidate.json",
+          "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+          "locator": "css=[name=\"wr_trackback\"]",
+          "locator_kind": "fixed",
+          "review_status": "PREVIOUS_CANDIDATE_PENDING_REBIND"
+        }
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphople",
+      "field_id": "HIPHOPLE-P05-F01",
+      "field": "제목",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphople.audit.json",
+        "page_id": "HIPHOPLE-P05",
+        "old_crosswalk_row": 168
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "lesson.title"
+      ],
+      "conversion": "장터 레슨 제목",
+      "guards": [],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphople",
+      "field_id": "HIPHOPLE-P05-F02",
+      "field": "본문",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphople.audit.json",
+        "page_id": "HIPHOPLE-P05",
+        "old_crosswalk_row": 170
+      },
+      "classification": "TRANSFORM",
+      "mode": "COMPOSE",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.stages[]",
+        "lesson.packages[].curriculum.classes[]",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].pricing",
+        "lesson.packages[].preparations[]"
+      ],
+      "conversion": "선택된 옵션·공통 원본을 의미 보존하여 서술/HTML로 구성. 별도 공개할 값만 포함, 생성 내용 사용자 확인.",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences.",
+        "같은 package/행의 확정 amount + price_time_unit를 사용. TOTAL·PER_CLASS·PER_HOUR는 명시된 동일 판매 조건에서만 정확한 유리수 계산 후 정수 KRW로 환산. TOTAL 교차 환산은 확정 총 횟수, PER_HOUR 교차 환산은 확정 회당 분 필요. 동일 기준 금액에는 추가 환산 조건 불필요. 가격 의미/할인/청구 기준/세금 추정 또는 반올림 금지. 환산값은 승인 대상 후보이며 실제 판매 방식 변경 허용과 별개.",
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default.",
+        "Preserve min/max and audience; no widened range or corporate inference.",
+        "price_time_unit과 price_group_scope 독립 검증; 동일 판매 조건의 정확 정수 KRW 환산만 허용."
+      ],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphople",
+      "field_id": "HIPHOPLE-P05-F03",
+      "field": "사진 및 파일 첨부",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphople.audit.json",
+        "page_id": "HIPHOPLE-P05",
+        "old_crosswalk_row": 171
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [],
+      "conversion": "자료 역할·순서·실물 규격 확인 후 게시글 첨부 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "선택 저장본의 정확한 target, 소유권, 불변 URL, 실제 bytes, 대상 필드별 역할·순서·공개 승인 확인."
+      ],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "OWNED_FILE",
+        "source": "materials[].url",
+        "association": "materials[].targets[]"
+      }
+    },
+    {
+      "platform": "hiphople",
+      "field_id": "HIPHOPLE-P05-F04",
+      "field": "태그",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphople.audit.json",
+        "page_id": "HIPHOPLE-P05",
+        "old_crosswalk_row": 172
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.keywords[]"
+      ],
+      "conversion": "쉼표 구분과 실제 태그 의미 검증",
+      "guards": [],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphople",
+      "field_id": "HIPHOPLE-P05-F05",
+      "field": "엮인글 허용",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphople.audit.json",
+        "page_id": "HIPHOPLE-P05",
+        "old_crosswalk_row": 173
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [],
+      "conversion": "엮인글 허용 설정",
+      "guards": [],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphople",
+      "field_id": "HIPHOPLE-P05-F06",
+      "field": "알림",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphople.audit.json",
+        "page_id": "HIPHOPLE-P05",
+        "old_crosswalk_row": 174
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [],
+      "conversion": "알림 설정",
+      "guards": [],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphople",
+      "field_id": "HIPHOPLE-P05-F07",
+      "field": "공개 범위",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphople.audit.json",
+        "page_id": "HIPHOPLE-P05",
+        "old_crosswalk_row": 175
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [],
+      "conversion": "공개 범위 설정",
+      "guards": [],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphople",
+      "field_id": "HIPHOPLE-P05.2-F01",
+      "field": "분류",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphople.audit.json",
+        "page_id": "HIPHOPLE-P05.2",
+        "old_crosswalk_row": 167
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [],
+      "conversion": "레슨 게시판 분류 선택",
+      "guards": [],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "hiphople",
+      "field_id": "HIPHOPLE-P05.2-F02",
+      "field": "가격",
+      "source": {
+        "audit": "../reference-v05-six-platform-review/hiphople.audit.json",
+        "page_id": "HIPHOPLE-P05.2",
+        "old_crosswalk_row": 169
+      },
+      "classification": "TRANSFORM",
+      "mode": "FORMAT_PRICE_TEXT",
+      "lesson_paths": [
+        "lesson.packages[].pricing",
+        "lesson.packages[].pricing.minutes_per_class",
+        "lesson.packages[].pricing.class_count",
+        "lesson.packages[].title",
+        "lesson.packages[].description",
+        "lesson.packages[].pricing.amount",
+        "lesson.packages[].pricing.price_time_unit"
+      ],
+      "conversion": "TOTAL/PER_CLASS/PER_HOUR 기준의 금액 및 동일 옵션의 시간·횟수·청구 범위·세금 의미를 문자열로 보존. 복수 옵션 수락 미확정.",
+      "guards": [
+        "같은 package/행의 확정 amount + price_time_unit를 사용. TOTAL·PER_CLASS·PER_HOUR는 명시된 동일 판매 조건에서만 정확한 유리수 계산 후 정수 KRW로 환산. TOTAL 교차 환산은 확정 총 횟수, PER_HOUR 교차 환산은 확정 회당 분 필요. 동일 기준 금액에는 추가 환산 조건 불필요. 가격 의미/할인/청구 기준/세금 추정 또는 반올림 금지. 환산값은 승인 대상 후보이며 실제 판매 방식 변경 허용과 별개.",
+        "price_time_unit과 price_group_scope 독립 검증; 동일 판매 조건의 정확 정수 KRW 환산만 허용."
+      ],
+      "reference": {
+        "status": "hold_url",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04-F01",
+      "field": "튜터 사진",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P04",
+        "old_crosswalk_row": 75
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [],
+      "conversion": "자료 역할·순서·실물 규격 확인 후 튜터 사진; 공유 프로필 변경 범위 별도 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "공유 튜터 프로필 변경은 레슨 수정과 별개 승인/대상 범위.",
+        "선택 저장본의 정확한 target, 소유권, 불변 URL, 실제 bytes, 대상 필드별 역할·순서·공개 승인 확인."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "OWNED_FILE",
+        "source": "materials[].url",
+        "association": "materials[].targets[]"
+      }
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04-F02",
+      "field": "전화 인증",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P04",
+        "old_crosswalk_row": 76
+      },
+      "classification": "ACTION_CONTROL",
+      "mode": "ACTION_OR_APPROVAL",
+      "lesson_paths": [],
+      "conversion": "전화 인증은 사용자가 인증 과정에서 수행; 레슨 값 아님",
+      "guards": [
+        "공유 튜터 프로필 변경은 레슨 수정과 별개 승인/대상 범위."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04-F03",
+      "field": "튜터 소개",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P04",
+        "old_crosswalk_row": 77
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "profile.description"
+      ],
+      "conversion": "튜터 소개; 공유 프로필 별도",
+      "guards": [
+        "공유 튜터 프로필 변경은 레슨 수정과 별개 승인/대상 범위."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04-F04",
+      "field": "인스타그램 주소",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P04",
+        "old_crosswalk_row": null
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "conversion": "명시적으로 제공된 해당 소셜 서비스 공개 링크만 대응. 정확한 서비스와 HTTPS, 공개/프로필 변경 승인; 실제 허용 URL/저장 미확정.",
+      "guards": [
+        "공유 튜터 프로필 변경은 레슨 수정과 별개 승인/대상 범위.",
+        "명시적인 공개 링크를 기존 설명 또는 플랫폼별 입력에서 선택. 외부 링크를 소유 파일로 저장하지 않는다."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "EXPLICIT_PUBLIC_LINK",
+        "owned_materials": false
+      }
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04-F05",
+      "field": "유튜브 주소",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P04",
+        "old_crosswalk_row": null
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "conversion": "명시적으로 제공된 해당 소셜 서비스 공개 링크만 대응. 정확한 서비스와 HTTPS, 공개/프로필 변경 승인; 실제 허용 URL/저장 미확정.",
+      "guards": [
+        "공유 튜터 프로필 변경은 레슨 수정과 별개 승인/대상 범위.",
+        "명시적인 공개 링크를 기존 설명 또는 플랫폼별 입력에서 선택. 외부 링크를 소유 파일로 저장하지 않는다."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "EXPLICIT_PUBLIC_LINK",
+        "owned_materials": false
+      }
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04-F06",
+      "field": "블로그 주소",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P04",
+        "old_crosswalk_row": null
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "conversion": "명시적으로 제공된 해당 소셜 서비스 공개 링크만 대응. 정확한 서비스와 HTTPS, 공개/프로필 변경 승인; 실제 허용 URL/저장 미확정.",
+      "guards": [
+        "공유 튜터 프로필 변경은 레슨 수정과 별개 승인/대상 범위.",
+        "명시적인 공개 링크를 기존 설명 또는 플랫폼별 입력에서 선택. 외부 링크를 소유 파일로 저장하지 않는다."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "EXPLICIT_PUBLIC_LINK",
+        "owned_materials": false
+      }
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04.1-F01",
+      "field": "증빙 파일",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P04.1",
+        "old_crosswalk_row": 78
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [],
+      "conversion": "자료 역할·순서·실물 규격 확인 후 해당 튜터 경력 증빙; 심사와 공개 의사 확인 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "공유 튜터 프로필 변경은 레슨 수정과 별개 승인/대상 범위.",
+        "선택 저장본의 정확한 target, 소유권, 불변 URL, 실제 bytes, 대상 필드별 역할·순서·공개 승인 확인."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "OWNED_FILE",
+        "source": "materials[].url",
+        "association": "materials[].targets[]"
+      }
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04.1-F02",
+      "field": "이력 텍스트",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P04.1",
+        "old_crosswalk_row": null
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "profile.credentials[]"
+      ],
+      "conversion": "정확한 동일 경력 항목의 이력 텍스트; 실제 증빙과 연결, 공유 튜터 프로필 별도 승인.",
+      "guards": [
+        "공유 튜터 프로필 변경은 레슨 수정과 별개 승인/대상 범위."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04.2-F01",
+      "field": "우편번호",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P04.2",
+        "old_crosswalk_row": 79
+      },
+      "classification": "EXTERNAL_CONTEXT",
+      "mode": "EXTERNAL_CONTEXT",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "conversion": "튜터 장소 주소 검색 우편번호; 선택한 레슨 장소와 일치 및 공유 프로필 변경 승인 확인.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04.2-F02",
+      "field": "주소",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P04.2",
+        "old_crosswalk_row": 80
+      },
+      "classification": "EXTERNAL_CONTEXT",
+      "mode": "EXTERNAL_CONTEXT",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location.address"
+      ],
+      "conversion": "튜터 장소의 실제 주소. 레슨 주소를 자동으로 공유 프로필에 쓰지 않음.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04.2-F03",
+      "field": "건물명",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P04.2",
+        "old_crosswalk_row": 81
+      },
+      "classification": "EXTERNAL_CONTEXT",
+      "mode": "EXTERNAL_CONTEXT",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "conversion": "튜터 장소의 실제 건물명/검색 결과.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04.2-F04",
+      "field": "상세주소",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P04.2",
+        "old_crosswalk_row": 82
+      },
+      "classification": "EXTERNAL_CONTEXT",
+      "mode": "EXTERNAL_CONTEXT",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location.address"
+      ],
+      "conversion": "튜터 장소 상세 주소와 공개/사용 범위 확인.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P05.1-F01",
+      "field": "운영 방식",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P05.1",
+        "old_crosswalk_row": 57
+      },
+      "classification": "TRANSFORM",
+      "mode": "SELECT_OR_BIND",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location.mode",
+        "lesson.packages[].description"
+      ],
+      "conversion": "운영 방식은 수업 장소 방식과 완전히 동일하지 않음. 오프라인 클래스 선택을 사용자 확인; VOD 등 추정 금지.",
+      "guards": [
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P05.2-F01",
+      "field": "클래스명",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P05.2",
+        "old_crosswalk_row": 58
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "lesson.title"
+      ],
+      "conversion": "생성 대상 클래스명; 선택한 옵션 별 클래스 생성은 사용자 결정",
+      "guards": [],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.1-F01",
+      "field": "상위 카테고리",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P06.1",
+        "old_crosswalk_row": 59
+      },
+      "classification": "TRANSFORM",
+      "mode": "SELECT_OR_BIND",
+      "lesson_paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "conversion": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "guards": [],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.1-F02",
+      "field": "하위 카테고리",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P06.1",
+        "old_crosswalk_row": 60
+      },
+      "classification": "TRANSFORM",
+      "mode": "SELECT_OR_BIND",
+      "lesson_paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "conversion": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "guards": [],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.1-F03",
+      "field": "클래스명",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P06.1",
+        "old_crosswalk_row": 61
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "lesson.title"
+      ],
+      "conversion": "동일 클래스명",
+      "guards": [],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.1-F04",
+      "field": "클래스 썸네일",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P06.1",
+        "old_crosswalk_row": 62
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [],
+      "conversion": "자료 역할·순서·실물 규격 확인 후 대표/추가 썸네일 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "선택 저장본의 정확한 target, 소유권, 불변 URL, 실제 bytes, 대상 필드별 역할·순서·공개 승인 확인."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "OWNED_FILE",
+        "source": "materials[].url",
+        "association": "materials[].targets[]"
+      }
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.1-F05",
+      "field": "클래스 대상",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P06.1",
+        "old_crosswalk_row": 63
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].participants.description"
+      ],
+      "conversion": "대상자 설명 50~500자; 단순 목록만으로 부족하면 보완",
+      "guards": [
+        "Preserve min/max and audience; no widened range or corporate inference."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.2-F01",
+      "field": "클래스 요약",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P06.2",
+        "old_crosswalk_row": 64
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "lesson.summary"
+      ],
+      "conversion": "실제 클래스 요약",
+      "guards": [],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.2-F02",
+      "field": "상세 소개",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P06.2",
+        "old_crosswalk_row": 65
+      },
+      "classification": "TRANSFORM",
+      "mode": "COMPOSE",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.stages[]",
+        "lesson.packages[].curriculum.classes[]",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].pricing",
+        "lesson.packages[].preparations[]"
+      ],
+      "conversion": "선택된 옵션·공통 원본을 의미 보존하여 서술/HTML로 구성. 별도 공개할 값만 포함, 생성 내용 사용자 확인.",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences.",
+        "Same schedule row; ONLINE separate from IN_PERSON; venue_type only for IN_PERSON; preserve address visibility, shared-profile scope; unknown mode/venue is not a default.",
+        "Preserve min/max and audience; no widened range or corporate inference.",
+        "같은 package/행의 확정 amount + price_time_unit를 사용. TOTAL·PER_CLASS·PER_HOUR는 명시된 동일 판매 조건에서만 정확한 유리수 계산 후 정수 KRW로 환산. TOTAL 교차 환산은 확정 총 횟수, PER_HOUR 교차 환산은 확정 회당 분 필요. 동일 기준 금액에는 추가 환산 조건 불필요. 가격 의미/할인/청구 기준/세금 추정 또는 반올림 금지. 환산값은 승인 대상 후보이며 실제 판매 방식 변경 허용과 별개.",
+        "price_time_unit과 price_group_scope 독립 검증; 동일 판매 조건의 정확 정수 KRW 환산만 허용."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.3-F01",
+      "field": "회차",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P06.3",
+        "old_crosswalk_row": 66
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].pricing.class_count"
+      ],
+      "conversion": "전체 횟수만 사용; 월간 횟수/단계 개수로 대체하지 않음.",
+      "guards": [
+        "같은 package/행의 확정 amount + price_time_unit를 사용. TOTAL·PER_CLASS·PER_HOUR는 명시된 동일 판매 조건에서만 정확한 유리수 계산 후 정수 KRW로 환산. TOTAL 교차 환산은 확정 총 횟수, PER_HOUR 교차 환산은 확정 회당 분 필요. 동일 기준 금액에는 추가 환산 조건 불필요. 가격 의미/할인/청구 기준/세금 추정 또는 반올림 금지. 환산값은 승인 대상 후보이며 실제 판매 방식 변경 허용과 별개.",
+        "price_time_unit과 price_group_scope 독립 검증; 동일 판매 조건의 정확 정수 KRW 환산만 허용."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.3-F02",
+      "field": "회차별 설명",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P06.3",
+        "old_crosswalk_row": 67
+      },
+      "classification": "SOURCE",
+      "mode": "ORDERED_CURRICULUM",
+      "lesson_paths": [
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.classes[]"
+      ],
+      "conversion": "실제 회차별 설명; 선택한 동일 옵션의 전체 회차 및 저장된 회차 수와 일치 필요. 제목만 있는 행·학습 단계·다른 옵션의 회차를 설명으로 자동 대체하지 않음. 관측된 50~500자 제약을 확인; 부족하면 사용자 보완.",
+      "guards": [
+        "Filter ordered groups by required type; resolve indices in same package; do not infer missing grouping. CLASS count must match confirmed total; retain distinct ordered occurrences."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.3-F03",
+      "field": "회차별 파일/썸네일",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P06.3",
+        "old_crosswalk_row": 68
+      },
+      "classification": "TRANSFORM",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "lesson_paths": [],
+      "conversion": "자료 역할·순서·실물 규격 확인 후 같은 회차의 파일/썸네일 선택. 역할/파일 부족 시 사용자 보완.",
+      "guards": [
+        "Resolve exact target and snapshot; approve file assignment, actual bytes/limits/publication. Group-specific attachment targets group; item attachment reused only on confirmed assignments.",
+        "선택 저장본의 정확한 target, 소유권, 불변 URL, 실제 bytes, 대상 필드별 역할·순서·공개 승인 확인."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "material_source": {
+        "kind": "OWNED_FILE",
+        "source": "materials[].url",
+        "association": "materials[].targets[]"
+      }
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.4-F01",
+      "field": "참여인원",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P06.4",
+        "old_crosswalk_row": 69
+      },
+      "classification": "TRANSFORM",
+      "mode": "SELECT_OR_BIND",
+      "lesson_paths": [
+        "lesson.packages[].participants",
+        "lesson.packages[].participants.description",
+        "lesson.packages[].description"
+      ],
+      "conversion": "실제 수강 인원·모집 형태의 의미로 분류. 직원 수나 연락 시간 사용 금지. 상한 미상 임의 확정 금지.",
+      "guards": [
+        "Preserve min/max and audience; no widened range or corporate inference."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.4-F02",
+      "field": "1회당 클래스 시간",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P06.4",
+        "old_crosswalk_row": 70
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.packages[].pricing.minutes_per_class"
+      ],
+      "conversion": "동일 package의 minutes_per_class를 정확한 시간 단위로 환산. 실제 허용 분수/증분 및 심사 후 비활성 조건 미확정. 임의 반올림 금지.",
+      "guards": [
+        "같은 package/행의 확정 amount + price_time_unit를 사용. TOTAL·PER_CLASS·PER_HOUR는 명시된 동일 판매 조건에서만 정확한 유리수 계산 후 정수 KRW로 환산. TOTAL 교차 환산은 확정 총 횟수, PER_HOUR 교차 환산은 확정 회당 분 필요. 동일 기준 금액에는 추가 환산 조건 불필요. 가격 의미/할인/청구 기준/세금 추정 또는 반올림 금지. 환산값은 승인 대상 후보이며 실제 판매 방식 변경 허용과 별개.",
+        "price_time_unit과 price_group_scope 독립 검증; 동일 판매 조건의 정확 정수 KRW 환산만 허용."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.4-F03",
+      "field": "시간당 가격",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P06.4",
+        "old_crosswalk_row": 71
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXACT_PRICE",
+      "lesson_paths": [
+        "lesson.packages[].pricing",
+        "lesson.packages[].pricing.amount",
+        "lesson.packages[].pricing.price_time_unit"
+      ],
+      "conversion": "PER_HOUR(60분당 KRW) 기준. 관측된 1:1의 표시 총액=시간당 금액×회당 분/60×확정 총 횟수. 10% 포함 안내와 청구 의미 확인; 그룹 분기/서버 저장/반올림 불명. 같은 offer의 동일 가격행·커리큘럼 및 수강료 표시 횟수 일치 전 실행 보류.",
+      "guards": [
+        "같은 package/행의 확정 amount + price_time_unit를 사용. TOTAL·PER_CLASS·PER_HOUR는 명시된 동일 판매 조건에서만 정확한 유리수 계산 후 정수 KRW로 환산. TOTAL 교차 환산은 확정 총 횟수, PER_HOUR 교차 환산은 확정 회당 분 필요. 동일 기준 금액에는 추가 환산 조건 불필요. 가격 의미/할인/청구 기준/세금 추정 또는 반올림 금지. 환산값은 승인 대상 후보이며 실제 판매 방식 변경 허용과 별개.",
+        "회차 편집 표시와 가격 표시 횟수 불일치 시 저장값으로 추정하지 않음. 1:1 외 분기 일반화 금지.",
+        "price_time_unit과 price_group_scope 독립 검증; 동일 판매 조건의 정확 정수 KRW 환산만 허용."
+      ],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.5-F01",
+      "field": "승인 메시지",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P06.5",
+        "old_crosswalk_row": 72
+      },
+      "classification": "PLATFORM_INPUT",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "lesson_paths": [],
+      "conversion": "클래스 승인 메시지; 플랫폼 기능용 입력",
+      "guards": [],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.5-F02",
+      "field": "태그",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P06.5",
+        "old_crosswalk_row": 73
+      },
+      "classification": "TRANSFORM",
+      "mode": "EXTRACT_OR_FORMAT",
+      "lesson_paths": [
+        "lesson.keywords[]"
+      ],
+      "conversion": "태그 개수 검사",
+      "guards": [],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.6-F01",
+      "field": "공지사항",
+      "source": {
+        "document": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/taling/03-input-constraints.md",
+        "commit": "df55a2ed676e1ab2fb27e54f167f3f456dd494a0",
+        "page_id": "TALING-P06.6",
+        "old_crosswalk_row": 74
+      },
+      "classification": "SOURCE",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "conversion": "실제 공통 수강 공지; 대상 플랫폼에만 해당하면 별도 입력",
+      "guards": [],
+      "reference": {
+        "status": "hold_db_reference_not_promoted",
+        "binding": null
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    }
+  ],
+  "supplement": [
+    {
+      "platform": "mule",
+      "source": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/mule/03-input-constraints.md",
+      "blob": "a4827c674bc260bf50f302ed97effefcb338f427",
+      "observation": "같은 idx 수정 URL과 기존 값 표시; 저장/수정 제약 및 포인트 불명.",
+      "disposition": "기존 의미 매핑 재사용; DB 실행 binding 별도 검토."
+    },
+    {
+      "platform": "hiphopplaya",
+      "source": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/hiphopplaya/03-input-constraints.md",
+      "blob": "89ec2a4d89729dc35fa2671490c221c88ee6d161",
+      "observation": "신규 작성 화면, pollOptions[] 정적 후보; 실명 안내는 실제 입력 아님.",
+      "disposition": "설문 옵션은 플랫폼 고유 HOLD; 새 공통 필드 불필요."
+    },
+    {
+      "platform": "hiphople",
+      "source": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/hiphople/03-input-constraints.md",
+      "blob": "542702a431248516bb67ebf8968d5ff21330aed0",
+      "observation": "신규/수정 URL 및 category_srl,title,extra_vars1,Filedata,tags 표시; 저장 결과 미확정.",
+      "disposition": "기존 9개 의미 매핑 유지. V05.10 DB 입력 binding에 미승격."
+    }
+  ],
+  "taling_latest_observations": [
+    {
+      "source": {
+        "commit": "2e86c7e90d8577f999c3985d67779221c3050181",
+        "path": "docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json",
+        "json_path": "/platforms/1/screen_fields/0"
+      },
+      "screen": "클래스 만들기",
+      "field": "유형·클래스명",
+      "classification": "ACTION_OR_APPROVAL",
+      "linked_rules": [
+        "TALING-P05.1-F01",
+        "TALING-P05.2-F01"
+      ],
+      "disposition": "오프라인 모달, DOM maxlength와 화면 최소길이 구분.",
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "source": {
+        "commit": "2e86c7e90d8577f999c3985d67779221c3050181",
+        "path": "docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json",
+        "json_path": "/platforms/1/screen_fields/1"
+      },
+      "screen": "기본 정보·소개",
+      "field": "카테고리, 대표 이미지, 클래스 대상, 요약·상세 소개",
+      "classification": "EXISTING_RULES",
+      "linked_rules": [
+        "TALING-P06.1-F01",
+        "TALING-P06.1-F02",
+        "TALING-P06.1-F04",
+        "TALING-P06.1-F05",
+        "TALING-P06.2-F01",
+        "TALING-P06.2-F02"
+      ],
+      "disposition": "원천 규격과 실제 서버 제약 분리.",
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "source": {
+        "commit": "2e86c7e90d8577f999c3985d67779221c3050181",
+        "path": "docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json",
+        "json_path": "/platforms/1/screen_fields/2"
+      },
+      "screen": "회차·커리큘럼",
+      "field": "회차, 회차별 소개 및 파일",
+      "classification": "EXISTING_RULES",
+      "linked_rules": [
+        "TALING-P06.3-F01",
+        "TALING-P06.3-F02",
+        "TALING-P06.3-F03"
+      ],
+      "disposition": "회차별 설명·자료, 동일 회차 그룹.",
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "source": {
+        "commit": "2e86c7e90d8577f999c3985d67779221c3050181",
+        "path": "docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json",
+        "json_path": "/platforms/1/screen_fields/3"
+      },
+      "screen": "인원·수강료",
+      "field": "1:1/그룹, 시간당 가격, 회당 시간, 표시 회차",
+      "classification": "EXISTING_RULES",
+      "linked_rules": [
+        "TALING-P06.4-F01",
+        "TALING-P06.4-F02",
+        "TALING-P06.4-F03"
+      ],
+      "disposition": "HOUR 추가; 표시 계산과 영속 효과 구분.",
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "source": {
+        "commit": "2e86c7e90d8577f999c3985d67779221c3050181",
+        "path": "docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json",
+        "json_path": "/platforms/1/screen_fields/4"
+      },
+      "screen": "기타 설정·공지·일정",
+      "field": "승인 메시지·태그",
+      "classification": "EXISTING_RULES",
+      "linked_rules": [
+        "TALING-P06.5-F01",
+        "TALING-P06.5-F02"
+      ],
+      "disposition": "기존 규격, 실제 공지/일정 후속 관측 참조.",
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "source": {
+        "commit": "2e86c7e90d8577f999c3985d67779221c3050181",
+        "path": "docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json",
+        "json_path": "/platforms/1/screen_fields/5"
+      },
+      "screen": "일정·장소 · 시작일이 있는 일정 추가 (직접 관측)",
+      "field": "날짜, 회차별 시간, 장소 유형, 지역·세부 장소, 추가 정보",
+      "classification": "OPERATION_SCOPE_HOLD",
+      "linked_rules": [],
+      "disposition": "날짜·회차별 시작시각·장소 유형/지역·세부 장소·추가정보는 운영 클래스에 대한 별도 일정 생성 업무. 주간 availability에서 날짜를 자동 생성하지 않음. 실제 일정 생성이 서비스 범위인지 결정 전 공통 content 변경 없음; 대상/회차/일시 승인·저장 결과 미확인.",
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "source": {
+        "commit": "2e86c7e90d8577f999c3985d67779221c3050181",
+        "path": "docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json",
+        "json_path": "/platforms/1/screen_fields/6"
+      },
+      "screen": "회차·커리큘럼 · 심사 완료된 기존 클래스 (직접 관측)",
+      "field": "회차와 회차별 커리큘럼",
+      "classification": "STATE_CONDITION",
+      "linked_rules": [
+        "TALING-P06.3-F01",
+        "TALING-P06.3-F02"
+      ],
+      "disposition": "심사 완료 회차 비활성; 운영 상태와 신규/임시 구분.",
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "source": {
+        "commit": "2e86c7e90d8577f999c3985d67779221c3050181",
+        "path": "docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json",
+        "json_path": "/platforms/1/screen_fields/7"
+      },
+      "screen": "인원·수강료 · 심사 완료된 기존 클래스 (직접 관측)",
+      "field": "참여 유형·시간당 가격·회당 시간·총 클래스 횟수·최종 수강료",
+      "classification": "STATE_CONDITION",
+      "linked_rules": [
+        "TALING-P06.4-F01",
+        "TALING-P06.4-F02",
+        "TALING-P06.4-F03"
+      ],
+      "disposition": "기존 운영 4회 표시 일치, 10% 포함 표시. 승인 클래스 쓰기 금지; 실제 저장 미확인.",
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "source": {
+        "commit": "2e86c7e90d8577f999c3985d67779221c3050181",
+        "path": "docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json",
+        "json_path": "/platforms/1/screen_fields/8"
+      },
+      "screen": "기타 설정 · 기존 운영 클래스 (직접 관측)",
+      "field": "선택 메시지·태그·영상",
+      "classification": "SUPPLEMENT_HOLD",
+      "linked_rules": [
+        "TALING-P06.5-F01",
+        "TALING-P06.5-F02"
+      ],
+      "disposition": "최대 5개 영상 안내는 새 관측 후보; material_links[] 재사용 가능, URL/파일/저장 조건 불명. 원천 원자 필드 ID 없는 별도 보류.",
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "source": {
+        "commit": "2e86c7e90d8577f999c3985d67779221c3050181",
+        "path": "docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json",
+        "json_path": "/platforms/1/screen_fields/9"
+      },
+      "screen": "공지사항 · 기존 운영 클래스 (직접 관측)",
+      "field": "선택 클래스 공지사항",
+      "classification": "EXISTING_RULES",
+      "linked_rules": [
+        "TALING-P06.6-F01"
+      ],
+      "disposition": "선택 1000자 표시. 레슨 원문의 실제 공지와 플랫폼 전용 공지 구분.",
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "source": {
+        "commit": "2e86c7e90d8577f999c3985d67779221c3050181",
+        "path": "docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json",
+        "json_path": "/platforms/1/screen_fields/10"
+      },
+      "screen": "계정 가입 약관 단계 (직접 관측)",
+      "field": "서비스 약관·개인정보 이용·만 14세 확인·마케팅 수신",
+      "classification": "ACCESS_ACTION",
+      "linked_rules": [],
+      "disposition": "서비스 업무/레슨 값 아님; 동의 및 가입 실행 금지.",
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "source": {
+        "commit": "2e86c7e90d8577f999c3985d67779221c3050181",
+        "path": "docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json",
+        "json_path": "/platforms/1/screen_fields/11"
+      },
+      "screen": "최초 튜터 등록 준비 (공식 가이드)",
+      "field": "프로필 이미지·전화번호 인증·튜터 소개",
+      "classification": "ACCESS_ACTION",
+      "linked_rules": [
+        "TALING-P04-F01",
+        "TALING-P04-F02",
+        "TALING-P04-F03"
+      ],
+      "disposition": "가이드의 이미지·전화인증·소개 선행 조건, 실제 저장·차단 미확인.",
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "source": {
+        "commit": "2e86c7e90d8577f999c3985d67779221c3050181",
+        "path": "docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json",
+        "json_path": "/platforms/1/screen_fields/12"
+      },
+      "screen": "튜터 프로필 선택 항목 (공식 가이드)",
+      "field": "이력 인증·소셜 미디어",
+      "classification": "EXISTING_RULES",
+      "linked_rules": [
+        "TALING-P04-F04",
+        "TALING-P04-F05",
+        "TALING-P04-F06",
+        "TALING-P04.1-F01",
+        "TALING-P04.1-F02"
+      ],
+      "disposition": "소셜 링크 제한 및 경력 증빙; 별도 프로필 승인.",
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "source": {
+        "commit": "2e86c7e90d8577f999c3985d67779221c3050181",
+        "path": "docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json",
+        "json_path": "/platforms/1/screen_fields/13"
+      },
+      "screen": "회원가입 수단 (공식 자료 불일치)",
+      "field": "이메일·카카오·네이버·Apple·Facebook",
+      "classification": "ACCESS_ACTION",
+      "linked_rules": [],
+      "disposition": "공식 가이드·공지 충돌(Facebook), 현재 지원 단정 금지.",
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "source": {
+        "commit": "2e86c7e90d8577f999c3985d67779221c3050181",
+        "path": "docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json",
+        "json_path": "/platforms/1/screen_fields/14"
+      },
+      "screen": "클래스 운영 채널 조건 (공식 가이드)",
+      "field": "클래스 등록·수정 화면",
+      "classification": "ACCESS_ACTION",
+      "linked_rules": [],
+      "disposition": "접근/편집 조건, 레슨 필드 아님.",
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "source": {
+        "commit": "2e86c7e90d8577f999c3985d67779221c3050181",
+        "path": "docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json",
+        "json_path": "/platforms/1/screen_fields/15"
+      },
+      "screen": "클래스 관리 목록 (직접 관측)",
+      "field": "운영 중인 클래스·모든 클래스 목록, 클래스명·운영 방식·운영 상태·등록일",
+      "classification": "READ_ONLY",
+      "linked_rules": [],
+      "disposition": "실제 대상 ID·상태 조회, 레슨 신규 값 아님.",
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "source": {
+        "commit": "2e86c7e90d8577f999c3985d67779221c3050181",
+        "path": "docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json",
+        "json_path": "/platforms/1/screen_fields/16"
+      },
+      "screen": "클래스 운영상태 변경 모달 · 기존 운영 클래스 (직접 관측)",
+      "field": "솔드아웃 스위치, 운영 중지 확인 문자열, 제출",
+      "classification": "ACTION_OR_APPROVAL",
+      "linked_rules": [],
+      "disposition": "별도 운영 상태 변경, 확인 문자열/외부 효과; 실행 미승인.",
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    },
+    {
+      "source": {
+        "commit": "2e86c7e90d8577f999c3985d67779221c3050181",
+        "path": "docs/artifacts/research/R03-R04-R05-PLATFORM-REFERENCE-20261211.json",
+        "json_path": "/platforms/1/screen_fields/17"
+      },
+      "screen": "클래스 소개 · 기존 운영 중지 클래스 (직접 관측)",
+      "field": "클래스 요약·상세 소개·클래스 유의사항·튜터 소개",
+      "classification": "STATE_CONDITION",
+      "linked_rules": [
+        "TALING-P06.2-F01",
+        "TALING-P06.2-F02"
+      ],
+      "disposition": "유의사항·튜터 소개 비활성, 공지/프로필 별도. detailInfo 직접 재진입 불일치; URL만으로 화면 판단 금지.",
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE"
+    }
+  ],
+  "taling_boundaries": {
+    "tab_direct_entry": "commonInfo/p2pSchedule confirmed in observed states; detailInfo direct entry fell back to commonInfo. No URL-only admission.",
+    "same_id": "R04 reported temp create/update/delete and requery; actual talentId and raw bodies not retained. R05 unsaved price display and current operating class are distinct cases.",
+    "scope": "No automatic promotion; exact scoped locator, server result and team review remain necessary."
+  },
+  "prior_mapping": "../lesson-content-v07/conversion-rules.json"
+}
