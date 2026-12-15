@@ -1,0 +1,240 @@
+{
+  "status": "TEAM_REVIEW_ONLY_NOT_ADOPTED",
+  "base_commit": "366d32ad9fb8d57a70527c45fcccf1fd81dadc9a",
+  "latest_observation": {
+    "main": "9f894967ebe24941232881f50dce1f041c173070",
+    "taling": "434625a184a5fee63237c39a60bee1e01dbbf3a2"
+  },
+  "checks": {
+    "fourTables": true,
+    "thirtyThreeColumns": true,
+    "allSourceLinksExist": true,
+    "operationKinds": true,
+    "fieldCount": true,
+    "pricingBases": true,
+    "knownCorruptedDDL": true,
+    "oldRootPointers": true
+  },
+  "source_blobs": {
+    "design.json": "2893d216db7dfd39e9ef296e89200854a70f593e",
+    "schema.sql": "d2e4ad6a01af958c46e9debce0df4eb246115c94",
+    "json-values.schema.json": "1ebf4e3e9fa63416570de4483d1f447f849542d1",
+    "accounts-settings-review-20261212.md": "b792b1b6c5eb622174a18841d862562e50a418c0",
+    "accounts-settings-validation-20261212.json": "fb1d526ed6535a2df50fcd0e9b7196bf06108421",
+    "applied-review-20261212.md": "8a659bee29af1d805ade7f08c0b28c2861c24560",
+    "applied-validation-20261212.json": "19c68d3190e6318f95622042c781c95ca5d58a07",
+    "materials-review-20261212.md": "807c4579de3b6131ab8cba1e8964aa636862f500",
+    "materials-validation-20261212.json": "fb950826e7976325c7d5a5480c0324301abe7f83",
+    "platform-reference-review-20261212.md": "c9bc27099dcfca063868b998248db163787405fd",
+    "platform-reference-validation-20261212.json": "7aeed30edefd208e50e890516a963d1e3a81f319",
+    "operations-data-v17.json": "88abc4e1544187e7a6783db532c1004ae646d847",
+    "operations-data-v17-review.md": "1370845b363395bb24b748acfde205cc7f292a73",
+    "operations-data-v17-validation.json": "5b882ffb4b4afe9634e9cdd993522c7088ff7635",
+    "lesson-content-v07/conversion-rules.json": "7b04145f5e85e4d381a9679c70caa0ab52d0e45b",
+    "lesson-content-v07/db-binding.json": "62b804faa7e5734ed26c3512bee2a233ec91a4c6",
+    "lesson-content-v08/json-values.schema.json": "97fdc179e10e7d2e22e060ccd60ce0890a87e98f",
+    "lesson-content-v08/semantic-review.mjs": "cd129882b79195a6bde6a677e91032ea32dfa0bf",
+    "lesson-content-v08/verify-semantic.mjs": "130669f3e4ba5fdaf43141fa68dae4e8b3be55af",
+    "lesson-content-v08/semantic-validation.json": "0db485857d033efbdf57773170ca90666fd7b331",
+    "lesson-content-v08/assignment-regression.json": "87e0ff791db00966d41d0b904db05a883b3bc574",
+    "lesson-content-v08/EXHAUSTIVE-REVIEW-20261215.md": "a426921788a808cf926f6df4f3beb031b330d865",
+    "lesson-content-v08/exhaustive-field-review.json": "c49e50f78c99826d90639e58c95eb6d96bcecf69",
+    "lesson-content-v08/verify-exhaustive.mjs": "a96a8f3f73aefb6ac55dd37c691f70dcebc1d9e3",
+    "reference-v05-six-platform-review/v05.10-source-first-outcomes/REVIEW.md": "173e030d8dfe27393a01b9bff4408d29574c2123",
+    "reference-v05-six-platform-review/v05.10-source-first-outcomes/reference.v05.10.schema.json": "2818b3eafb6c7a3f1f92151f1ba0bc42d8d345d3",
+    "reference-v05-six-platform-review/v05.10-source-first-outcomes/validation-summary.json": "dfe6003116bd8c06eef61d0d3539ecae98a43db8",
+    "reference-v05-six-platform-review/v05.10-source-first-outcomes/kmong.candidate.json": "cf89f04fe73b98a8a3f202ce7a81bb68ec5e774f"
+  },
+  "physical": {
+    "table_count": 4,
+    "column_count": 33,
+    "tables": {
+      "accounts": [
+        [
+          "id",
+          "BIGINT",
+          "PK identity; 불변"
+        ],
+        [
+          "version",
+          "INTEGER",
+          "양의 정의 버전, 명시"
+        ],
+        [
+          "google_sub",
+          "TEXT",
+          "UNIQUE; verified subject"
+        ],
+        [
+          "settings",
+          "JSONB",
+          "StoredSettings; non-secret"
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "최초 생성"
+        ],
+        [
+          "updated_at",
+          "TIMESTAMPTZ",
+          "실제 변경"
+        ],
+        [
+          "retired_at",
+          "TIMESTAMPTZ",
+          "nullable; 현재 종료"
+        ]
+      ],
+      "lessons": [
+        [
+          "id",
+          "UUID",
+          "PK"
+        ],
+        [
+          "version",
+          "INTEGER",
+          "양의 정의 버전, 명시"
+        ],
+        [
+          "account_id",
+          "BIGINT",
+          "NOT NULL FK accounts"
+        ],
+        [
+          "draft",
+          "JSONB",
+          "nullable common Content"
+        ],
+        [
+          "latest",
+          "JSONB",
+          "nullable common Content; 명시 확정"
+        ],
+        [
+          "applied",
+          "JSONB",
+          "nullable Applied; 공통 Content 1개"
+        ],
+        [
+          "materials",
+          "JSONB",
+          "Materials URL 배열"
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "최초 생성"
+        ],
+        [
+          "updated_at",
+          "TIMESTAMPTZ",
+          "실제 변경"
+        ],
+        [
+          "retired_at",
+          "TIMESTAMPTZ",
+          "nullable; 마지막 본 보존 후 논리 종료"
+        ]
+      ],
+      "platforms": [
+        [
+          "id",
+          "BIGINT",
+          "PK identity; 불변"
+        ],
+        [
+          "version",
+          "INTEGER",
+          "양의 테이블 정의 버전"
+        ],
+        [
+          "name",
+          "TEXT",
+          "표시명"
+        ],
+        [
+          "is_supported",
+          "BOOLEAN",
+          "전체 지원 표시; default false"
+        ],
+        [
+          "homepage_url",
+          "TEXT",
+          "대표 URL"
+        ],
+        [
+          "reference",
+          "JSONB",
+          "nullable PlatformReference; exact V04 bundle"
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "최초 생성"
+        ],
+        [
+          "updated_at",
+          "TIMESTAMPTZ",
+          "실제 변경"
+        ]
+      ],
+      "operations": [
+        [
+          "id",
+          "BIGINT",
+          "PK identity"
+        ],
+        [
+          "account_id",
+          "BIGINT",
+          "nullable FK accounts.id, restricted system/pre-account exceptions"
+        ],
+        [
+          "version",
+          "INTEGER",
+          "NOT NULL >0"
+        ],
+        [
+          "type",
+          "TEXT",
+          "REQUEST/RESPONSE/TASK/END"
+        ],
+        [
+          "action",
+          "TEXT",
+          "REQUEST/TASK required, RESPONSE/END null"
+        ],
+        [
+          "record_refs",
+          "BIGINT[]",
+          "NOT NULL default []; distinct prior exact references"
+        ],
+        [
+          "data",
+          "JSONB",
+          "NOT NULL object"
+        ],
+        [
+          "created_at",
+          "TIMESTAMPTZ",
+          "NOT NULL record creation time"
+        ]
+      ]
+    }
+  },
+  "scope": "Summary and pinned evidence only; no canonical design/schema/DDL/runtime change.",
+  "open": [
+    "L13",
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "V08 mapping/helper alignment and full regression",
+    "independent review",
+    "variable duration/multiple prices scope"
+  ]
+}
