@@ -572,8 +572,8 @@
         {
           "work": "등록",
           "verdict": "보완",
-          "observed_state": "R04 오프라인 생성 확인 뒤 POST 201·임시 저장을 보고. R05가 기본 정보에서 소개·회차·수강료·기타 설정까지 작성 화면을 보완.",
-          "completion_and_gaps": "심사 승인·공개 운영 미확인. 복수 등록 방식은 메뉴 관측만.",
+          "observed_state": "R04 오프라인 생성 확인 뒤 POST 201·임시 저장을 보고. R05가 기본 정보에서 소개·회차·수강료·기타 설정까지 작성 화면을 보완. 2026-12-15 현재 로그인 계정에서 검증용 오프라인 초안을 만들고 임시 저장 상태로 편집해 동일 ID 재조회 시험을 수행; 공개/심사 제출 안 함.",
+          "completion_and_gaps": "심사 승인·공개 운영 미확인. 복수 등록 방식은 메뉴 관측만. 화면상 review submit 비활성; 시험용 초안의 삭제 확인 모달에서 정리 대기 중.",
           "evidence": [
             {
               "source": "R04",
@@ -592,8 +592,8 @@
         {
           "work": "수정",
           "verdict": "보완",
-          "observed_state": "R04 임시 저장 클래스에서 변경사항 저장과 분류·대상 재열기. R05 같은 클래스의 회차 4개 상태에서 인원·수강료 탭 총 1회 표시는 R03이 원본 프레임에서 확인. 2026-12-15 기존 운영 클래스에서 7개 내부 탭 query 코드를 직접 확인; 클래스 소개는 수정 제한 안내로 route 값 미확인. 운영 중 클래스에서는 클래스 소개 수정 제한 안내, 별도 운영 중지 클래스에서는 클래스 소개 폼과 disabled legacy fields가 보임; detailInfo direct reload은 기본 정보로 되돌아감.",
-          "completion_and_gaps": "R04 변경값 재조회는 확보. R05 회차 저장 후 수강료 반영과 PATCH 본문은 미확인. 탭 query는 7개 화면에서 확인했으나 첫 클릭 직후 주소 지연이 있고 클래스 소개는 미확인; 운영 클래스 저장/수정 가능 범위와 서버 반영은 미검증. 클래스 소개 SPA query=detailInfo를 확인했으나 direct-entry 일치 여부가 실패했고, 운영 중/중지 대상 간 편집 차이는 서로 다른 클래스 사례라 상태가 원인이라고 단정하지 않음.",
+          "observed_state": "R04 임시 저장 클래스에서 변경사항 저장과 분류·대상 재열기. R05 같은 클래스의 회차 4개 상태에서 인원·수강료 탭 총 1회 표시는 R03이 원본 프레임에서 확인. 2026-12-15 기존 운영 클래스에서 7개 내부 탭 query 코드를 직접 확인; 클래스 소개는 수정 제한 안내로 route 값 미확인. 운영 중 클래스에서는 클래스 소개 수정 제한 안내, 별도 운영 중지 클래스에서는 클래스 소개 폼과 disabled legacy fields가 보임; detailInfo direct reload은 기본 정보로 되돌아감. 새 임시 검증 초안에서는 저장 직후 curriculum 4회가 가격 총 횟수 4로 반영되고 같은 talentId URL reload 후에도 curriculum/가격값이 유지되는 것을 직접 확인.",
+          "completion_and_gaps": "R04 변경값 재조회는 확보. R05 회차 저장 후 수강료 반영과 PATCH 본문은 미확인. 탭 query는 7개 화면에서 확인했으나 첫 클릭 직후 주소 지연이 있고 클래스 소개는 미확인; 운영 클래스 저장/수정 가능 범위와 서버 반영은 미검증. 클래스 소개 SPA query=detailInfo를 확인했으나 direct-entry 일치 여부가 실패했고, 운영 중/중지 대상 간 편집 차이는 서로 다른 클래스 사례라 상태가 원인이라고 단정하지 않음. 동일 브라우저 target의 UI save→reload→재조회는 합성 초안에서 확인. actual ID/API body는 공개하지 않았으며 서버 field mapping은 미확인. 새 테스트 초안 삭제 결과는 action-time 확인 대기.",
           "evidence": [
             {
               "source": "R04",
@@ -1027,6 +1027,25 @@
               "limitations": "접근성 화면만 관측하고 HTML/DOM 원본·캡처·네트워크 로그를 보존하지 않음. 저장하지 않았으며 disabled 원인과 서버 검증은 미확인."
             }
           ]
+        },
+        {
+          "screen": "회차·커리큘럼 ↔ 인원·수강료 저장 반영 (직접 same-ID UI requery)",
+          "field": "회차 수·회차별 설명·참여 유형·시간당 가격·회당 시간·총 수강료",
+          "visible_input_type": "정수·여러 줄 텍스트·라디오·숫자 입력·계산 표시",
+          "required": "회차와 각 설명, 참여 유형 및 가격 필드에 필수 표시",
+          "default_value": "신규 검증 초안 생성 시 curriculum 1회와 가격값 0/1/총 1이 표시됐으나 이는 초기 UI 값 관찰",
+          "rules_conditions_and_gaps": "합성 테스트 초안에서 curriculum count 1→4 및 각 설명 50자 이상을 입력하고 1:1·시간당 5,000·회당 2시간을 선택. 저장 전 가격 탭은 총 1회·10,000원, 저장 직후는 총 4회·40,000원 표시. 같은 editor URL reload 후 기본 정보가 먼저 표시됐고 가격 탭을 다시 선택하자 총 4회·40,000원과 입력값이 유지됨. 커리큘럼 탭을 다시 열어 count 4와 네 설명이 재조회됨. UI 계산/저장 결과이며 request/response body와 API field mapping은 미확인. 합성 테스트 값이며 서비스 이용자 가격/콘텐츠가 아님.",
+          "evidence": [
+            {
+              "source": "직접 관측 · 2026-12-15 로그인 Chrome UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=p2pPricing",
+              "scope": "동일한 새 임시 검증 초안 경로에서 저장 후 재조회. 실제 numeric talentId, 제목 및 자유 입력 본문은 공개하지 않음.",
+              "limitations": "접근성 화면만 관찰. 저장 요청·응답 body, HTML/DOM 원본, network log는 보존하지 않음. 심사 제출·공개하지 않음. 삭제는 복구 불가 확인창에서 대기 중이며 실행하지 않음."
+            }
+          ]
         }
       ],
       "transitions": [
@@ -1457,6 +1476,95 @@
               "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md#L196-L220"
             }
           ]
+        },
+        {
+          "id": "TL-LIVE-TEST-DRAFT-SAVE-REQUERY-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}?tab=p2pCurriculum and ?tab=p2pPricing",
+            "screen_state": "새로 생성한 비공개 임시 오프라인 초안의 unsaved 편집 입력"
+          },
+          "purpose": "UPDATE → 같은 talentId 조회",
+          "target": "동일 임시 검증 초안의 curriculum count·price·duration·total price",
+          "conditions": [
+            "튜터 로그인",
+            "해당 talentId 소유/편집 권한",
+            "클래스 상태 임시 저장",
+            "심사 제출/공개 없이 자체 입력 저장"
+          ],
+          "action": "1:1 선택, curriculum count 1→4 및 4개 설명 입력, 시간당 가격 5,000·회당 시간 2 입력 후 변경사항 저장; 동일 editor URL reload; 인원·수강료 탭과 curriculum 탭을 다시 열어 결과 확인",
+          "target_identification": "같은 브라우저 세션의 동일 talentId URL을 저장 전·저장 후·reload 후 재사용. 공개용 상관키 TL-LIVE-SAME-ID-TEST-20261215; 실제 numeric ID 미기록.",
+          "destination": "same https://studio.taling.me/talent/{talentId}?tab=p2pPricing editor route. Reload 후 기본 정보 패널이 우선 렌더링됐고, 탭 선택 후 pricing panel 표시.",
+          "result": "저장 전에는 curriculum 입력이 4개여도 가격 탭의 총 횟수 1, 최종액 10,000원으로 표시됐다. 저장 직후에는 총 횟수 4, 최종액 40,000원으로 바뀌고 저장 버튼이 비활성화됐다. 같은 talentId 경로 재조회 뒤 curriculum count 4 및 4개 설명, 1:1, 시간당 5,000, 회당 2시간, 총 4회, 최종 40,000원이 다시 표시됐다.",
+          "branches": [
+            {
+              "condition": "저장 전 화면 계산",
+              "result": "4개 curriculum 편집 중에도 가격 탭의 총 횟수 1·최종액 10,000원 표시."
+            },
+            {
+              "condition": "변경사항 저장 성공 표시",
+              "result": "가격 탭 합계가 총 4회·최종 40,000원으로 갱신되고 저장 버튼 비활성화."
+            },
+            {
+              "condition": "같은 URL로 reload 후 재진입",
+              "result": "URL query p2pPricing가 남아도 처음 화면은 기본 정보. 가격 탭을 다시 선택하면 4회·40,000원과 입력한 rate/duration 값 재확인."
+            }
+          ],
+          "verification": "same test draft URL/ID에서 저장 후 reload·재탭으로 curriculum 4개 및 가격 입력값·계산 결과가 UI에 남는 것을 확인. 저장 API body, server validation details, 실제 talentId는 공개 근거에 없음.",
+          "evidence_ids": [
+            "TL-LIVE-SAME-ID-TEST-20261215"
+          ],
+          "evidence": [
+            {
+              "source": "직접 관측 · 2026-12-15 로그인 Chrome UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=p2pPricing",
+              "scope": "동일한 새 임시 검증 초안 경로에서 저장 후 재조회. 실제 numeric talentId, 제목 및 자유 입력 본문은 공개하지 않음.",
+              "limitations": "접근성 화면만 관찰. 저장 요청·응답 body, HTML/DOM 원본, network log는 보존하지 않음. 심사 제출·공개하지 않음. 삭제는 복구 불가 확인창에서 대기 중이며 실행하지 않음."
+            }
+          ]
+        },
+        {
+          "id": "TL-LIVE-TEST-DRAFT-DELETE-CONFIRM-PENDING-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}?tab=commonInfo",
+            "screen_state": "저장·재조회 검증을 끝낸 임시 초안 기본 정보 화면"
+          },
+          "purpose": "DELETE 확인 대기",
+          "target": "TL-LIVE-SAME-ID-TEST-20261215 상관키의 임시 초안",
+          "conditions": [
+            "동일 계정의 방금 생성한 테스트 초안",
+            "삭제 버튼 클릭 후 복구 불가 경고 표시"
+          ],
+          "action": "클래스 삭제를 눌러 확인창을 열었고, 최종 확인 버튼은 누르지 않음",
+          "target_identification": "같은 test correlation alias 및 현재 탭의 동일 talentId URL; 실제 ID 미기록.",
+          "destination": "동일 URL 내 '클래스 삭제' confirmation modal",
+          "result": "화면에 '삭제된 클래스는 복구할 수 없습니다.' 및 확인/취소 버튼 표시. 삭제는 사용자 확인 대기 상태이며 클래스는 현재 남아 있음.",
+          "branches": [
+            {
+              "condition": "사용자가 확인",
+              "result": "별도 action-time confirmation 후 삭제·같은 계정 목록 재조회 가능."
+            },
+            {
+              "condition": "취소",
+              "result": "임시 클래스는 저장 상태로 남음."
+            }
+          ],
+          "verification": "modal 문구와 두 버튼 화면 확인; 삭제 API/결과 미관측.",
+          "evidence_ids": [
+            "TL-LIVE-SAME-ID-TEST-20261215"
+          ],
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 삭제 확인 모달",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "same https://studio.taling.me/talent/{talentId}; 실제 ID 공개 제외",
+              "scope": "새 임시 검증 초안의 삭제 경고만 열었으며 최종 삭제는 실행하지 않음."
+            }
+          ]
         }
       ],
       "tab_url_observations": [
@@ -1464,7 +1572,7 @@
           "id": "TL-LIVE-TAB-URL-OBS-20261215",
           "checked_on": "2026-12-15",
           "observed_url_pattern": "https://studio.taling.me/talent/{talentId}[?tab=…]",
-          "observation": "클래스 편집 탭은 대체로 동일 /talent/{talentId} 경로에서 query가 달라지는 SPA 화면 전이다. UI에서 확인한 탭 query는 기본 정보(commonInfo), 클래스 소개(detailInfo), 회차·커리큘럼(p2pCurriculum), 인원·수강료(p2pPricing), 기타 설정(p2pEtc), 공지사항(notice), 일정·장소(p2pSchedule), 리뷰(review)다. 탭을 한 번 클릭하면 패널은 바뀌어도 query가 직전 탭 값에 남을 수 있고, 이미 열린 같은 탭을 다시 선택하면 query가 새 패널 값으로 동기화됐다. 기본 정보(commonInfo)와 일정·장소(p2pSchedule)는 직접 재진입 후 해당 패널을 확인했다. 반대로 운영 중지 클래스의 ?tab=detailInfo 직접 재진입은 기본 정보 패널로 돌아와 SPA 클릭값과 URL 직접 진입이 일치하지 않았다. 운영 중 클래스의 클래스 소개 탭은 편집 제한 안내를 보였고, 중지 클래스에서는 소개 입력 화면을 열 수 있어 상태/대상별 차이가 관측됐다.",
+          "observation": "클래스 편집 탭은 대체로 동일 /talent/{talentId} 경로에서 query가 달라지는 SPA 화면 전이다. UI에서 확인한 탭 query는 기본 정보(commonInfo), 클래스 소개(detailInfo), 회차·커리큘럼(p2pCurriculum), 인원·수강료(p2pPricing), 기타 설정(p2pEtc), 공지사항(notice), 일정·장소(p2pSchedule), 리뷰(review)다. 탭을 한 번 클릭하면 패널은 바뀌어도 query가 직전 탭 값에 남을 수 있고, 이미 열린 같은 탭을 다시 선택하면 query가 새 패널 값으로 동기화됐다. 기본 정보(commonInfo)와 일정·장소(p2pSchedule)는 직접 재진입 후 해당 패널을 확인했다. 반대로 운영 중지 클래스의 ?tab=detailInfo 직접 재진입은 기본 정보 패널로 돌아와 SPA 클릭값과 URL 직접 진입이 일치하지 않았다. 운영 중 클래스의 클래스 소개 탭은 편집 제한 안내를 보였고, 중지 클래스에서는 소개 입력 화면을 열 수 있어 상태/대상별 차이가 관측됐다. 새 임시 검증 초안에서도 ?tab=p2pPricing 새로고침 직후에는 기본 정보가 표시됐고, 인원·수강료 탭을 선택한 뒤 저장값이 표시됐다.",
           "status": "부분 확인 · 8개 SPA 탭 코드 확인; direct-entry 일관성은 미확인",
           "evidence": [
             {
@@ -1555,6 +1663,12 @@
               "screen_after_reentry": "기본 정보",
               "result": "불일치 · SPA에서 선택한 클래스 소개 패널이 재현되지 않음",
               "target_state": "기존 운영 중지 클래스"
+            },
+            {
+              "query": "p2pPricing",
+              "screen_after_reentry": "reload showed basic info; selecting 인원·수강료 tab then showed saved pricing values",
+              "result": "partial mismatch · query did not restore the pricing panel on reload",
+              "target_state": "new temporary verification draft"
             }
           ]
         }
@@ -1648,11 +1762,29 @@
             "claim": "2026-12-15 기존 운영 클래스의 회차/가격 표시 및 일정 폼 관측은 읽기 전용이며 R04 임시저장 또는 R05 임시 클래스와 동일 talentId라는 연결 근거가 없다.",
             "result_check": "운영 중 대상의 현재 UI 표시 근거로만 사용하며 기존 임시 클래스의 저장·수정·삭제 규칙으로 일반화하지 않는다.",
             "boundary": "실제 ID와 클래스 데이터는 공개 기록에서 제외했고 클래스 저장·삭제·상태 변경은 하지 않았다."
+          },
+          {
+            "id": "TL-SAME-ID-LIVE-SAVE-REQUERY-20261215",
+            "status": "직접 확인 · 동일 브라우저 target의 UI 재조회",
+            "claim": "새로 만든 임시 검증 클래스에서 curriculum 4개 및 1:1·시간당 가격 5,000·회당 2시간을 설정했다. 저장 전 가격 탭은 총 1회·10,000원을 표시했으나 저장 직후에는 4회·40,000원으로 갱신됐다. 같은 편집 URL을 reload한 뒤 가격 탭을 다시 열자 커리큘럼 수·설명과 가격 입력값 및 40,000원 결과가 유지됐다.",
+            "result_check": "저장 직후 화면과 reload 후 재조회 화면을 구분해 같은 class route에서 확인. test alias TL-LIVE-SAME-ID-TEST-20261215로 연결.",
+            "boundary": "실제 numeric talentId, request/response body와 API name 매핑은 공개 자료에 없음. UI 재조회 검증이며 서버 field mapping·세금 계산 내부식에 대한 독립 API 증명은 아님. 클래스 삭제는 confirmation modal에서 대기 중.",
+            "evidence": [
+              {
+                "source": "직접 관측 · 2026-12-15 로그인 Chrome UI",
+                "checked_on": "2026-12-15",
+                "revision": null,
+                "path": null,
+                "url": "https://studio.taling.me/talent/{talentId}?tab=p2pPricing",
+                "scope": "동일한 새 임시 검증 초안 경로에서 저장 후 재조회. 실제 numeric talentId, 제목 및 자유 입력 본문은 공개하지 않음.",
+                "limitations": "접근성 화면만 관찰. 저장 요청·응답 body, HTML/DOM 원본, network log는 보존하지 않음. 심사 제출·공개하지 않음. 삭제는 복구 불가 확인창에서 대기 중이며 실행하지 않음."
+              }
+            ]
           }
         ],
         "unresolved_and_next_evidence": {
-          "exact_same_talent_id": "공개 보고서에 실제 ID가 없어 미확인. 공개 자료에서는 비식별 동일 대상 키로 생성·저장·재조회 결과를 연결하고, 민감한 실제 ID는 공유 범위가 허용되는 원본에만 보존해야 함.",
-          "pricing_persistence": "현재 입력 화면 계산만 관측. 저장 직후 화면과 새로고침/재진입 후 GET 응답의 totalTimes, time, talentPrice 및 curriculum 개수를 같은 클래스 키로 비교해야 확정 가능.",
+          "exact_same_talent_id": "이 세션에서는 같은 numeric talentId 편집 URL을 저장 전·후·재조회에 사용해 동일 대상으로 화면 결과를 연결했다. 공개 artifact에는 계정 식별값을 남기지 않고 TL-LIVE-SAME-ID-TEST-20261215 상관키만 기록. API body/응답에서 ID 대조는 미확인.",
+          "pricing_persistence": "새 임시 클래스에서 curriculum 4개·1:1·시간당 5,000·회당 2시간은 저장 후 재조회에서 유지됐고 가격 화면은 총 4회·최종 40,000원이었다. 저장 전에는 1회·10,000원을 표시했다. 이 값은 이번 합성 테스트 입력에 대한 UI 결과이며, API payload 및 운영 중 클래스 적용 범위는 별도.",
           "write_scope": "기존 승인 클래스 또는 외부 공개를 수반하는 심사 제출·공개는 별도 실행 조건·영향 범위 협의 전까지 하지 않는다. R04 임시 저장 관측만 기존 근거로 사용."
         }
       }
