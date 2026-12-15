@@ -26,7 +26,7 @@
   "open_for_owners": [
     {
       "platform": "탈잉",
-      "issue": "심사 중·반려 상태는 계정에서 관측되지 않아 제출·반려 유발 없이 미확인으로 유지한다. 운영 클래스 소개 잠금, 회차·운영방식 잠금, 가격·커리큘럼 UI 입력 가능 상태 및 상태 전환 안내는 직접 관측했다. 실제 저장/API 검증, 운영 클래스 수정·삭제 결과 및 초안 삭제 후 동일 ID 재조회는 미실행·미확인이다.",
+      "issue": "공식 튜터 가이드에서 심사 선행조건(정산 계좌·정책 동의), 승인 후 운영 중 전환, 반려 사유 경로·재심사 안내를 확인해 근거 연결했다. 계정의 실제 심사 중·반려 상태 화면·정확한 URL, 서버 반려 사유, 실제 수정 저장/API 계약, 운영·중지 클래스 삭제 경로는 미확인이다. 검증용 초안은 사용자 지시에 따라 보존하며 삭제 후 동일 ID 재조회는 수행하지 않는다.",
       "priority": "우선",
       "evidence": [
         {
@@ -1238,6 +1238,54 @@
               "scope": "클래스 관리 목록에 표시된 상태 라벨만 확인. 개별 이름·ID 미기록."
             }
           ]
+        },
+        {
+          "screen": "심사 제출 (공식 안내)",
+          "field": "정산 계좌·정책 동의",
+          "visible_input_type": "제출 전 필수 조건 (가이드 설명)",
+          "rules_conditions_and_gaps": "가이드는 클래스 내용을 모두 작성한 뒤 심사 제출을 선택하고, 정산 계좌 입력 및 클래스 정책 동의가 완료되어야 접수가 된다고 안내. 현재 직접 계정 폼의 필드·DOM 식별자·검증 응답은 미확인. 정책 동의나 실제 제출은 수행하지 않음.",
+          "evidence": [
+            {
+              "source": "공식 탈잉 튜터 가이드 · 클래스 심사",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://talingtutorguide.oopy.io/24141f37-bd7f-808a-a6a9-ed4160a5a7b1",
+              "scope": "가이드 본문에서 제출 조건, 안내 예정 시간, 반려 사유 확인 경로, 취소·재심사 안내 확인. 계정 내 실제 심사 제출·결과 화면은 관측하지 않음."
+            }
+          ]
+        },
+        {
+          "screen": "심사 제출·결과 (공식 안내)",
+          "field": "심사 결과 알림·반려 사유",
+          "visible_input_type": "가이드에 기재된 상태·후속 경로",
+          "rules_conditions_and_gaps": "가이드는 일반 심사 완료 예상 3–5영업일 및 카카오 알림 안내를 적고, 반려 사유는 PC 탈잉 스튜디오 > 클래스 관리 > 클래스명 선택 > 반려 사유 확인에서 확인한다고 안내. 재보완 후 재심사와 2–3영업일 안내도 설명. 계정 실제 화면·URL·기한은 확인하지 않았고 서비스 안내와 개별 실적을 구분함.",
+          "evidence": [
+            {
+              "source": "공식 탈잉 튜터 가이드 · 클래스 심사",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://talingtutorguide.oopy.io/24141f37-bd7f-808a-a6a9-ed4160a5a7b1",
+              "scope": "가이드 본문에서 제출 조건, 안내 예정 시간, 반려 사유 확인 경로, 취소·재심사 안내 확인. 계정 내 실제 심사 제출·결과 화면은 관측하지 않음."
+            }
+          ]
+        },
+        {
+          "screen": "클래스 내용 수정 (공식 안내)",
+          "field": "운영 상태별 수정 가능 범위",
+          "visible_input_type": "정책 안내",
+          "rules_conditions_and_gaps": "공식 FAQ는 운영 상황에 따라 일부 수정 가능하나 수강료를 단기간 여러 번 변경하면 운영 제한이 있을 수 있고, 일부 항목은 수정 불가할 수 있다고 안내. PC 스튜디오에서 수정 후 저장 경로. 어느 필드가 어떤 상태에서 제한되는지는 계정별로 달라질 수 있으므로 이 안내만으로 전체 필드 가능 여부를 확정하지 않음.",
+          "evidence": [
+            {
+              "source": "공식 탈잉 튜터 가이드 · 클래스 수정 FAQ",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://talingtutorguide.oopy.io/27041f37-bd7f-806f-a688-f596aff9c00e",
+              "scope": "클래스 내용 변경 허용 범위에 대한 일반 안내 확인. 실제 클래스 수정 저장하지 않음."
+            }
+          ]
         }
       ],
       "transitions": [
@@ -2028,6 +2076,133 @@
               "path": null,
               "url": "https://studio.taling.me/talent/{talentId}?tab=commonInfo",
               "scope": "기존 운영 중지 상태 클래스의 기본 정보 및 소개 탭을 읽기 전용 조사. 클래스 제목·ID·소개 원문·개인 이력 내용은 공개 artifact에 저장하지 않음. 값 변경·저장·삭제 미실행."
+            }
+          ]
+        },
+        {
+          "id": "TL-GUIDE-REVIEW-SUBMIT-AND-APPROVAL-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}",
+            "screen_state": "모든 클래스 내용을 입력한 클래스 편집기"
+          },
+          "purpose": "SUBMIT 클래스 심사 (공식 절차만, 실제 제출 미실행)",
+          "target": "동일 talentId 클래스의 심사 상태",
+          "conditions": [
+            "클래스 내용 작성 완료",
+            "정산 계좌 입력 완료",
+            "클래스 정책 동의 완료",
+            "튜터 스튜디오 권한"
+          ],
+          "action": "심사 제출하기 실행; guide says submission after account and policy prerequisites",
+          "target_identification": "클래스 편집 경로의 동일 talentId; 실제 계정 값이나 숫자 ID는 저장하지 않음.",
+          "destination": "심사 접수 상태; 정확한 query/결과 URL은 미확인",
+          "result": "공식 가이드는 접수 완료 및 보통 3–5 영업일의 심사 결과, 카카오톡 안내를 설명. live account submit route/result 미관측.",
+          "branches": [
+            {
+              "condition": "심사 승인",
+              "result": "공식 상태 가이드에 따르면 자동으로 운영 중 상태로 변경."
+            },
+            {
+              "condition": "심사 반려",
+              "result": "PC 스튜디오 > 클래스 관리 > 클래스명 > 반려 사유 확인 경로에서 보완사항 확인 후 재심사."
+            },
+            {
+              "condition": "접수 취소",
+              "result": "가이드는 심사 제출 취소 버튼을 안내하나 위치와 취소 후 상태는 실계정 미관측."
+            }
+          ],
+          "verification": "공식 가이드만 확인; 실 제출·정산 입력·정책 동의·알림 확인은 수행하지 않음.",
+          "evidence_ids": [
+            "TL-GUIDE-CLASS-REVIEW-20261215"
+          ],
+          "evidence": [
+            {
+              "source": "공식 탈잉 튜터 가이드 · 클래스 심사",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://talingtutorguide.oopy.io/24141f37-bd7f-808a-a6a9-ed4160a5a7b1",
+              "scope": "가이드 본문에서 제출 조건, 안내 예정 시간, 반려 사유 확인 경로, 취소·재심사 안내 확인. 계정 내 실제 심사 제출·결과 화면은 관측하지 않음."
+            }
+          ]
+        },
+        {
+          "id": "TL-GUIDE-REJECTED-RESUBMIT-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent",
+            "screen_state": "클래스 관리 목록에서 반려 상태 클래스 선택"
+          },
+          "purpose": "READ 반려 이유 → 수정 → 재심사 경로",
+          "target": "동일 반려 talentId 클래스",
+          "conditions": [
+            "해당 클래스 심사가 반려됨",
+            "튜터 계정 로그인"
+          ],
+          "action": "가이드가 안내한 반려 사유 확인 경로에서 피드백 확인, 내용 보완, 재심사 요청",
+          "target_identification": "반려된 같은 클래스 행의 클래스명/편집 경로; URL·실제 ID는 미확인.",
+          "destination": "반려 사유 확인 화면 또는 클래스 편집 화면; 정확한 URL은 미확인",
+          "result": "가이드는 보완 내용에 대한 재심사를 요청할 수 있고 통상 2–3 영업일 이내 카카오 알림으로 안내한다고 설명. 실제 계정의 반려 상태·화면은 미관측.",
+          "branches": [
+            {
+              "condition": "반려 사유 확인 후 보완",
+              "result": "재심사 요청 가능하다는 공식 안내."
+            }
+          ],
+          "verification": "가이드의 절차·시간 안내만 반영; 실제 반려·보완 저장·재심사 미실행.",
+          "evidence_ids": [
+            "TL-GUIDE-CLASS-REVIEW-20261215"
+          ],
+          "evidence": [
+            {
+              "source": "공식 탈잉 튜터 가이드 · 클래스 심사",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://talingtutorguide.oopy.io/24141f37-bd7f-808a-a6a9-ed4160a5a7b1",
+              "scope": "가이드 본문에서 제출 조건, 안내 예정 시간, 반려 사유 확인 경로, 취소·재심사 안내 확인. 계정 내 실제 심사 제출·결과 화면은 관측하지 않음."
+            }
+          ]
+        },
+        {
+          "id": "TL-GUIDE-STOPPED-REOPEN-REVIEW-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}?tab=commonInfo",
+            "screen_state": "운영 중지 클래스 편집기"
+          },
+          "purpose": "SUBMIT 운영 중지 클래스 재오픈 심사 (공식 경로, 실행 미실행)",
+          "target": "동일 운영 중지 클래스",
+          "conditions": [
+            "상태=운영 중지",
+            "PC 탈잉 스튜디오",
+            "최신 정보로 클래스 편집 완료"
+          ],
+          "action": "클래스 관리에서 대상 선택 후 상세 내용 업데이트, 심사 제출하기",
+          "target_identification": "동일 talentId 클래스; 실제 ID 비기록.",
+          "destination": "심사 접수 상태; 결과 URL은 미확인",
+          "result": "공식 가이드는 운영 중지 클래스 재오픈에 재심사가 필요하며 승인 뒤 운영 중이 된다고 설명.",
+          "branches": [
+            {
+              "condition": "승인",
+              "result": "운영 중으로 전환."
+            },
+            {
+              "condition": "반려",
+              "result": "가이드상 반려 사유 확인·보완·재심사 경로로 진행."
+            }
+          ],
+          "verification": "공식 가이드와 기존 UI의 disabled 제출 버튼을 구분; 현재 중지 클래스에서는 제출을 실행하지 않음.",
+          "evidence_ids": [
+            "TL-GUIDE-CLASS-REVIEW-20261215",
+            "TL-GUIDE-CLASS-STATUS-20261215"
+          ],
+          "evidence": [
+            {
+              "source": "공식 탈잉 튜터 가이드 · 클래스 운영상태 변경",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://talingtutorguide.oopy.io/27341f37-bd7f-812f-ad1f-dd609de1e9a1",
+              "scope": "운영 중/솔드아웃/운영 중지의 공개 안내와 상태전환 경로 확인. 상태 전환은 실제 실행하지 않음."
             }
           ]
         }
