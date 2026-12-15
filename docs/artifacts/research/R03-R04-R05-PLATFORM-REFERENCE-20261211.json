@@ -853,6 +853,105 @@
               "limitations": "읽기 전용. 화면 캡처·HTML 원본·네트워크 로그를 보존하지 않았으며, 입력 저장으로 서버 수락을 검증하지 않음."
             }
           ]
+        },
+        {
+          "screen": "계정 가입 약관 단계 (직접 관측)",
+          "field": "서비스 약관·개인정보 이용·만 14세 확인·마케팅 수신",
+          "visible_input_type": "체크박스",
+          "required": "서비스 약관, 개인정보 이용 동의, 만 14세 이상 확인은 필수 표시; 마케팅 동의는 선택",
+          "default_value": "모두 미선택",
+          "rules_conditions_and_gaps": "accounts.taling.me/auth/signup/email에서 다음 버튼은 필수 항목 미선택 상태로 비활성. 이메일 가입의 첫 단계로 확인했으며 기존 계정 로그인이나 회원가입 완료 경로는 조사하지 않음. 체크/다음 진행 및 법률 약관 동의는 하지 않음.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://accounts.taling.me/auth/signup/email",
+              "scope": "로그아웃 상태에서 새 탭으로 연 공식 이메일 가입 경로",
+              "limitations": "로그인 해제·기존 로그인 방식 선택·계정 생성·약관 동의·프로필 변경은 수행하지 않음. 캡처/HTML/네트워크는 보존하지 않음."
+            }
+          ]
+        },
+        {
+          "screen": "최초 튜터 등록 준비 (공식 가이드)",
+          "field": "프로필 이미지·전화번호 인증·튜터 소개",
+          "visible_input_type": "이미지 업로드·전화번호 인증·텍스트 소개",
+          "required": "세 항목 필수",
+          "default_value": "미확인",
+          "rules_conditions_and_gaps": "공식 튜터 가이드는 회원가입 후 PC 탈잉 스튜디오 > 프로필·채널 관리에서 등록한다고 안내한다. 프로필 이미지는 540×540px 권장, 전화번호 인증, 튜터 소개가 필수. 튜터 등록·활동은 만 18세 이상이며 미성년자는 취직인허증과 보호자 동의서를 제출하는 예외가 안내됨. 이력 증빙은 필요 시 요청될 수 있고, 빠른 오픈 희망 시 심사 전에 제출하라고 권고; 이력 입력 자체가 모든 신규 계정에서 필수인지는 미확인. 화면 DOM·서버 검증·정확한 텍스트 길이/파일 형식·저장은 미확인.",
+          "evidence": [
+            {
+              "source": "탈잉 공식 가이드/공지",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://talingtutorguide.oopy.io/tutorprofile",
+              "label": "튜터 등록; 프로필 필수항목, 이미지 권장 크기 및 연령 조건"
+            }
+          ]
+        },
+        {
+          "screen": "튜터 프로필 선택 항목 (공식 가이드)",
+          "field": "이력 인증·소셜 미디어",
+          "visible_input_type": "증빙 파일·URL 입력",
+          "required": "선택 입력으로 안내; 증빙 요청 가능",
+          "default_value": "미확인",
+          "rules_conditions_and_gaps": "공식 가이드는 소셜 미디어 3종(Instagram, YouTube, Blog) 등록, https:// 링크, 외부 홈페이지/상품 판매 링크 금지라고 안내한다. 이력 인증은 사실 확인을 위해 증빙 자료를 요청할 수 있다고 설명하며, 공인된 자료를 요구한다. UI 입력 범위와 실제 서버 검증은 미확인.",
+          "evidence": [
+            {
+              "source": "탈잉 공식 가이드/공지",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://talingtutorguide.oopy.io/tutorprofile",
+              "label": "소셜 미디어 및 이력 인증 안내"
+            }
+          ]
+        },
+        {
+          "screen": "회원가입 수단 (공식 자료 불일치)",
+          "field": "이메일·카카오·네이버·Apple·Facebook",
+          "visible_input_type": "각 인증 수단 선택",
+          "required": "선택",
+          "default_value": "미확인",
+          "rules_conditions_and_gaps": "회원가입 가이드는 다섯 방법과 동일한 이메일/연락처를 써도 로그인 방법이 다르면 별도 계정이 열린다고 안내한다. 별도 공식 공지는 Facebook 로그인 종료일을 2025-10-20으로 공지했다. Chrome에서는 현재 로그인 상태를 풀거나 소셜 버튼을 누르지 않았으므로 실제 로그인 화면 선택지·기존 Facebook 계정 복귀/연결은 미확인. 가이드와 공지가 충돌하므로 Facebook을 현재 지원 수단으로 간주하지 않는다.",
+          "evidence": [
+            {
+              "source": "탈잉 공식 가이드/공지",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://talingtutorguide.oopy.io/26341f37-bd7f-8049-b2dd-cdc835b14a19",
+              "label": "회원가입 방법 목록 및 계정 분리 안내"
+            },
+            {
+              "source": "탈잉 공식 가이드/공지",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://taling.oopy.io/27141f37-bd7f-8041-a121-fd78368b5d01",
+              "label": "Facebook 로그인 2025-10-20 종료 예정 공지"
+            }
+          ]
+        },
+        {
+          "screen": "클래스 운영 채널 조건 (공식 가이드)",
+          "field": "클래스 등록·수정 화면",
+          "visible_input_type": "PC 웹 편집",
+          "required": "해당 없음",
+          "default_value": "해당 없음",
+          "rules_conditions_and_gaps": "공식 운영 변경 안내는 PC/노트북 홈페이지에서 클래스 등록·수정이 가능하다고 안내한다. 회원가입 및 로그인 후 스튜디오 메뉴의 기존 튜터 자격을 요구하는 단계가 있다. 공지사항 수정은 별도 경로로 안내됨. 실제 로그인 후 복귀 URL/redirect와 초안 보존 여부는 미확인.",
+          "evidence": [
+            {
+              "source": "탈잉 공식 가이드/공지",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://talingtutor.oopy.io/talingone2",
+              "label": "PC 클래스 관리·수정 경로 안내"
+            }
+          ]
         }
       ],
       "transitions": [
@@ -887,6 +986,80 @@
           "evidence_ids": [
             "TL-LIVE-SCHEDULE-20261215"
           ]
+        },
+        {
+          "id": "TL-HOME-TO-STUDIO-20261215",
+          "from": {
+            "url": "https://www.taling.me/",
+            "screen_state": "로그인된 회원이 보는 대표 홈"
+          },
+          "purpose": "튜터 스튜디오 진입",
+          "target": "튜터의 스튜디오",
+          "conditions": [
+            "회원 로그인 세션 유효 (이번 관측에서 이미 로그인된 상태)"
+          ],
+          "action": "대표 홈의 ‘탈잉 스튜디오’ 링크 클릭",
+          "target_identification": "현재 로그인된 회원 계정",
+          "destination": "https://studio.taling.me/",
+          "result": "스튜디오 진입 화면; 실제 세션에서는 로그인 재요구나 return URL 발생 없음",
+          "branches": [
+            {
+              "condition": "로그아웃 또는 세션 만료",
+              "result": "미관측; 로그인/복귀 경로 미확인"
+            }
+          ],
+          "verification": "화면 링크와 도착 호스트 확인. 신규 튜터·비로그인 상태는 미검증.",
+          "evidence_ids": [
+            "TL-HOME-20261215"
+          ]
+        },
+        {
+          "id": "TL-STUDIO-TO-CLASS-LIST-20261215",
+          "from": {
+            "url": "https://studio.taling.me/",
+            "screen_state": "로그인된 튜터 스튜디오"
+          },
+          "purpose": "클래스 조회",
+          "target": "내 클래스 목록",
+          "conditions": [
+            "튜터 로그인 세션 유효"
+          ],
+          "action": "왼쪽 내비게이션의 ‘클래스 관리’ 클릭",
+          "target_identification": "로그인 튜터 소유 클래스 목록",
+          "destination": "https://studio.taling.me/talent",
+          "result": "운영 중 클래스 및 전체 클래스 목록 화면 표시",
+          "branches": [],
+          "verification": "직접 열린 화면의 내비게이션 href와 URL 확인. 클래스별 분기/요청 파라미터는 기존 통합 자료를 참조.",
+          "evidence_ids": [
+            "TL-STUDIO-CLASS-LIST-20261215"
+          ]
+        },
+        {
+          "id": "TL-STUDIO-TO-PROFILE-20261215",
+          "from": {
+            "url": "https://studio.taling.me/",
+            "screen_state": "로그인된 기존 튜터 계정"
+          },
+          "purpose": "튜터 프로필·채널 관리 진입",
+          "target": "현재 튜터 프로필",
+          "conditions": [
+            "튜터 로그인 세션 유효"
+          ],
+          "action": "왼쪽 내비게이션의 ‘프로필·채널 관리’ 클릭",
+          "target_identification": "로그인 튜터의 프로필",
+          "destination": "https://studio.taling.me/profile",
+          "result": "기존 튜터 프로필 화면 표시. ‘튜터 채널 만들기’ 버튼 존재 확인; 버튼 실행·최초 계정 경로는 미관측.",
+          "branches": [
+            {
+              "condition": "튜터 프로필 미등록 계정",
+              "result": "공식 가이드상 이미지·전화 인증·튜터 소개 필수. 실제 스튜디오 UI 분기 미관측."
+            }
+          ],
+          "verification": "기존 로그인 프로필 경로만 확인; 신규 계정 생성/프로필 저장은 하지 않음.",
+          "evidence_ids": [
+            "TL-PROFILE-ROUTE-20261215",
+            "TL-TUTOR-GUIDE-20261215"
+          ]
         }
       ],
       "tab_url_observations": [
@@ -908,7 +1081,41 @@
             }
           ]
         }
-      ]
+      ],
+      "account_registration_observations": {
+        "checked_on": "2026-12-15",
+        "signup_url": "https://accounts.taling.me/auth/signup/email",
+        "login_return_url": "미확인",
+        "login_state": "이번 관측은 기존 사용자 세션이 계속 활성; 로그아웃/세션 만료/인증 분기 미시험",
+        "partner_application": "별도 업무. 튜터/클래스 심사 제출과 혼동하지 않음.",
+        "evidence": [
+          {
+            "source": "직접 관측 · Chrome UI",
+            "checked_on": "2026-12-15",
+            "revision": null,
+            "path": null,
+            "url": "https://accounts.taling.me/auth/signup/email",
+            "scope": "공식 이메일 가입 화면; 약관 체크박스와 비활성 다음 버튼 확인",
+            "limitations": "로그인 해제·기존 로그인 방식 선택·계정 생성·약관 동의·프로필 변경은 수행하지 않음. 캡처/HTML/네트워크는 보존하지 않음."
+          },
+          {
+            "source": "탈잉 공식 가이드/공지",
+            "checked_on": "2026-12-15",
+            "revision": null,
+            "path": null,
+            "url": "https://talingtutorguide.oopy.io/26341f37-bd7f-8049-b2dd-cdc835b14a19",
+            "label": "회원가입 가이드"
+          },
+          {
+            "source": "탈잉 공식 가이드/공지",
+            "checked_on": "2026-12-15",
+            "revision": null,
+            "path": null,
+            "url": "https://talingtutorguide.oopy.io/tutorprofile",
+            "label": "튜터 등록 가이드"
+          }
+        ]
+      }
     },
     {
       "name": "숨고",
