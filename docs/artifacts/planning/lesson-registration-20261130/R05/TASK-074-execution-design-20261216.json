@@ -11,7 +11,7 @@
   "human_view": "docs/members/R05/workspace/TASK-074_execution-design-draft-20261216.md",
   "goal": "음악 레슨 강사가 명시 승인한 업무의 정확한 외부 대상과 결과를 식별하고, 미확인·차단·부분 효과를 알려 중복 쓰기를 방지한다.",
   "scope": {
-    "stage": "논리 설계",
+    "stage": "기존 후보를 대입한 독립 논리 검증",
     "platform_scope": "조사 7개, 지원·동작별 실행 허용은 승인된 기준과 정책에서 별도 판정",
     "external_write_approved": false,
     "deployment_approved": false,
@@ -54,7 +54,7 @@
   ],
   "settled_vs_proposed": {
     "baseline": "DB V10·Reference V06.3·현행 Phase",
-    "proposed": "R05 검토 제안 Q01~Q05, 논리 필드·노드·오류 분류. 전송 규격·DB·운영 상한 변경 없음.",
+    "proposed": "R05 검토 제안 Q01~Q05는 API 및 인계 세부 합의 전 제안. 이번 논리 검증에서 코드 기반 결과 안내를 기본으로 결정했다.",
     "peer_drafts": "main에 들어온 R03/R04의 설계 제안이며 IF 합의 상태는 pending"
   },
   "runtime_contracts": [
@@ -178,11 +178,11 @@
     }
   ],
   "agent": {
-    "choice": "일반 코드 오케스트레이터 + 선택적 단일 요약 에이전트",
-    "reason": "권한·대상·실행·성공 판정은 재현 가능한 정책이 필요하다. AI는 다양한 문구와 복수 상태를 사용자 행동 안내로 요약한다.",
+    "choice": "일반 코드 흐름과 정형 템플릿",
+    "reason": "권한·대상·실행·성공 판정은 정형 입력과 관측 증거로 코드가 결정한다. 현재 결과 안내 유형은 템플릿으로 표현할 수 있어 TASK-074의 기본 흐름에 모델을 배치하지 않는다.",
     "compare": [
-      "결정적 템플릿만: 기준 비교",
-      "여러 실행 에이전트: 권한·상태 충돌이 늘어 제외"
+      "구조화 템플릿은 관측한 상태, 범위, 미확인, 사유 및 다음 조치를 설명한다.",
+      "AI는 다양한 자연어 결과 설명에 도움이 될 수 있다. 정형 템플릿 대비 이점을 재현한 뒤 선택 보조로 재검토한다."
     ],
     "writes_or_browser_tools": 0,
     "input": [
@@ -191,12 +191,12 @@
       "허용 안내 유형"
     ],
     "output": [
-      "summary",
-      "next_action_kind",
-      "evidence_ids"
+      "요약",
+      "다음 조치 유형",
+      "근거 ID"
     ],
-    "fallback": "스키마·근거·개인정보 검사 실패·모델 장애 시 결정적 템플릿",
-    "model_selection": "미선정. 모델/도구/서비스 시험 구분"
+    "fallback": "정형 템플릿의 미확인 및 사용자 확인 안내. 모델 호출 0.",
+    "model_selection": "미선정. 현재 설계 범위의 모델 호출 0 및 도구 권한 0. 향후 평가를 별도 판단한다."
   },
   "gates": [
     {
@@ -723,21 +723,102 @@
         "proposal_refs": [
           "Q04"
         ]
+      },
+      {
+        "id": "V22",
+        "fixture": "쓰기 전에 예상한 동작 화면 대신 다른 폼이 열리고 승인 대상과 연결할 수 없다.",
+        "path": [
+          "E03",
+          "E04",
+          "E10"
+        ],
+        "max_external_effect_attempts": 0,
+        "expected_outcome": "OBSERVATION_UNKNOWN",
+        "expected_evidence": "대상 불명이라 외부 동작 0, 화면 차이 근거를 가려서 전달.",
+        "mode": "logical_fixture"
+      },
+      {
+        "id": "V23",
+        "fixture": "대상 읽기 뒤 다른 계정의 세션이 활성화되거나 기존 권한이 만료된다.",
+        "path": [
+          "E03",
+          "E06",
+          "E07",
+          "E10"
+        ],
+        "max_external_effect_attempts": 0,
+        "expected_outcome": "BLOCKED",
+        "expected_evidence": "전송 직전 권한 차단, 업무의 해당 인증 접근 회수.",
+        "mode": "logical_fixture"
+      },
+      {
+        "id": "V24",
+        "fixture": "로그인 상태라도 쓰기 승인을 받지 않은 변경 요청이다.",
+        "path": [
+          "E02",
+          "E10"
+        ],
+        "max_external_effect_attempts": 0,
+        "expected_outcome": "NEEDS_DECISION",
+        "expected_evidence": "실제 외부 동작 없이 새 승인에 필요한 정보 보고.",
+        "mode": "logical_fixture"
+      },
+      {
+        "id": "V25",
+        "fixture": "전송한 직후 예상하지 못한 화면이 표시되고 정확 대상의 반영을 읽을 수 없다.",
+        "path": [
+          "E03",
+          "E06",
+          "E08",
+          "E09",
+          "E10"
+        ],
+        "max_external_effect_attempts": 1,
+        "expected_outcome": "EFFECT_UNKNOWN",
+        "expected_evidence": "화면 불일치와 효과 불명을 각각 기록. 기존 동작의 자동 재실행 0.",
+        "mode": "logical_fixture"
+      },
+      {
+        "id": "V26",
+        "fixture": "정확 외부 대상 변경은 확인됐는데 내부 반영 저장이 실패한다.",
+        "path": [
+          "E03",
+          "E06",
+          "E08",
+          "E09",
+          "E10"
+        ],
+        "max_external_effect_attempts": 1,
+        "expected_outcome": "TARGET_VERIFIED",
+        "expected_evidence": "external=VERIFIED, internal=FAILED로 분리. 재쓰기 없이 근거 보존.",
+        "mode": "logical_fixture"
+      },
+      {
+        "id": "V27",
+        "fixture": "조회 종료 시 작업 접근은 회수했으나 인증 정리 완료를 확인하지 못했다.",
+        "path": [
+          "E03",
+          "E05",
+          "E09",
+          "E10"
+        ],
+        "max_external_effect_attempts": 0,
+        "expected_outcome": "READ_VERIFIED",
+        "expected_evidence": "조회 결과 유지, cleanup=UNCONFIRMED 별도 보고, 임시 세션 재사용 차단.",
+        "mode": "logical_fixture"
       }
     ],
     "verification": "기준 대조 및 논리 분기 검증",
     "local_review": {
       "status": "PASS",
-      "mode": "static_contract_and_fixture_path_check",
-      "paths": 21,
+      "mode": "standard_reference_schema_and_logical_checks",
+      "platform_schemas": 7,
+      "reference_workflows": 28,
+      "complete_reference_workflows": 0,
+      "paths": 27,
       "edges": 10,
-      "proposal_links": 5,
-      "new_cases": [
-        "V18",
-        "V19",
-        "V20",
-        "V21"
-      ],
+      "injected_state_scenarios": 7,
+      "deterministic_report_fixtures": 8,
       "mermaid_rendered": true,
       "external_or_model_tested": false
     }
@@ -819,5 +900,1424 @@
       ]
     }
   ],
-  "draft_revision": "0.2"
+  "draft_revision": "0.3",
+  "independent_review": {
+    "status": "LOGIC_REVIEW_COMPLETE",
+    "authority": "사용자가 전달한 팀장 검증 요청과 현행 TASK-074·DB V10·공통 정책",
+    "scope": "현재 Reference만 사용한 로컬 논리 검증. 각 IF와 운영 허용 상태는 기존에 명시된 범위에서 별도 합의.",
+    "reference": {
+      "schema": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-v05-six-platform-review/v06.3-condition-review/reference.v06.3.schema.json",
+      "method": "Git 원본 후보 7개를 JSON Schema 2020-12로 검사하고 목표별 관련 URL·동작·변경 효과·조회 방법을 추출해 요구 근거와 대조했다. 모든 수치는 이 7개 후보 파일만 대상으로 한다.",
+      "inventories": {
+        "kmong": {
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-v05-six-platform-review/v06.3-condition-review/kmong.candidate.json",
+          "sha256": "d6e985c7ffb95fd78e9b0552467f9a71f131437de7cbee59847a9df7deb6791c",
+          "pages": 15,
+          "items": 29,
+          "actions": {
+            "HOVER": 1,
+            "CLICK": 14,
+            "INPUT": 8,
+            "PRESS": 1,
+            "READ": 3
+          },
+          "navigation": 10,
+          "effects": {
+            "UPDATE": 1
+          },
+          "schema_validation": "PASS"
+        },
+        "prompie": {
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-v05-six-platform-review/v06.3-condition-review/prompie.candidate.json",
+          "sha256": "afcb88a2af458cef8e61745a4cccd340f72730828238d1446be7add2bceec96f",
+          "pages": 20,
+          "items": 11,
+          "actions": {
+            "INPUT": 10,
+            "READ": 1
+          },
+          "navigation": 0,
+          "effects": {},
+          "schema_validation": "PASS"
+        },
+        "soomgo": {
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-v05-six-platform-review/v06.3-condition-review/soomgo.candidate.json",
+          "sha256": "51b19a0378e223dc09c29e3040d79df1039756cffce8dc0270c988f21b22a58f",
+          "pages": 6,
+          "items": 9,
+          "actions": {
+            "INPUT": 9
+          },
+          "navigation": 0,
+          "effects": {},
+          "schema_validation": "PASS"
+        },
+        "taling": {
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-v05-six-platform-review/v06.3-condition-review/taling.candidate.json",
+          "sha256": "42f05041036acbddbb94520917643ce6dea0a1a6be097ba2cb325bfa7e4b8343",
+          "pages": 1,
+          "items": 1,
+          "actions": {
+            "INPUT": 1
+          },
+          "navigation": 0,
+          "effects": {},
+          "schema_validation": "PASS"
+        },
+        "mule": {
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-v05-six-platform-review/v06.3-condition-review/mule.candidate.json",
+          "sha256": "215b982ec172b184c82ed77f49b5e6227a4a6f828d7e5b6bd38f3fe0ef1ccae8",
+          "pages": 5,
+          "items": 5,
+          "actions": {
+            "INPUT": 5
+          },
+          "navigation": 0,
+          "effects": {},
+          "schema_validation": "PASS"
+        },
+        "hiphopplaya": {
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-v05-six-platform-review/v06.3-condition-review/hiphopplaya.candidate.json",
+          "sha256": "e8135bab21cdab1b3174820450fcf64a62d0ea0d38a575fb8584484706334772",
+          "pages": 4,
+          "items": 13,
+          "actions": {
+            "INPUT": 13
+          },
+          "navigation": 0,
+          "effects": {},
+          "schema_validation": "PASS"
+        },
+        "hiphople": {
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-v05-six-platform-review/v06.3-condition-review/hiphople.candidate.json",
+          "sha256": "c5b78b74f1d7461647b50311912137824c05bf9649de30b071c3c21e9d651941",
+          "pages": 4,
+          "items": 8,
+          "actions": {
+            "INPUT": 8
+          },
+          "navigation": 0,
+          "effects": {},
+          "schema_validation": "PASS"
+        }
+      },
+      "workflow_checks": [
+        {
+          "platform": "kmong",
+          "goal_kind": "C",
+          "goal": "새 레슨 공고 등록",
+          "evidence": [
+            {
+              "pointer": "/6",
+              "page_url": "https://kmong.com/my-gigs",
+              "access": [
+                "LOGIN",
+                "SELLER"
+              ]
+            },
+            {
+              "pointer": "/7",
+              "page_url": "https://kmong.com/my-gigs/new",
+              "access": [
+                "LOGIN",
+                "SELLER"
+              ]
+            },
+            {
+              "pointer": "/8",
+              "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+              "access": [
+                "LOGIN",
+                "SELLER"
+              ]
+            }
+          ],
+          "action_types": {
+            "CLICK": 6,
+            "INPUT": 8,
+            "PRESS": 1
+          },
+          "expected_effects": {
+            "UPDATE": 1
+          },
+          "navigation_count": 2,
+          "read_properties": [],
+          "observed_in_reference": "등록 링크와 제목·분류 입력은 있다",
+          "missing_to_complete": "신규 대상 식별, 제출 동작의 효과, 목표별 접수·승인·공개 근거",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "kmong",
+          "goal_kind": "U",
+          "goal": "기존 TEMP 레슨 공고 갱신",
+          "evidence": [
+            {
+              "pointer": "/8",
+              "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+              "access": [
+                "LOGIN",
+                "SELLER"
+              ]
+            }
+          ],
+          "action_types": {
+            "INPUT": 4,
+            "PRESS": 1,
+            "CLICK": 4
+          },
+          "expected_effects": {
+            "UPDATE": 1
+          },
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "기존 TEMP 전체에 대한 UPDATE 예상 효과와 저장 안내가 있다",
+          "missing_to_complete": "정확 gigId 소유권, 전체 임시저장 20개 모듈 영향 승인, 같은 편집 대상의 저장값 재조회",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "kmong",
+          "goal_kind": "D",
+          "goal": "기존 공고 삭제",
+          "evidence": [
+            {
+              "pointer": "/6",
+              "page_url": "https://kmong.com/my-gigs",
+              "access": [
+                "LOGIN",
+                "SELLER"
+              ]
+            },
+            {
+              "pointer": "/10",
+              "page_url": "https://kmong.com/my-gigs?statusType=ALL",
+              "access": [
+                "LOGIN",
+                "SELLER"
+              ]
+            },
+            {
+              "pointer": "/9",
+              "page_url": "https://kmong.com/gig/{gigId}",
+              "access": []
+            }
+          ],
+          "action_types": {
+            "CLICK": 3
+          },
+          "expected_effects": {},
+          "navigation_count": 3,
+          "read_properties": [],
+          "observed_in_reference": "내 서비스와 상세 URL은 있다",
+          "missing_to_complete": "대상별 삭제 동작, 확인창, 같은 공고의 삭제와 접근 실패 구별",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "kmong",
+          "goal_kind": "R",
+          "goal": "기존 공고 상태 조회",
+          "evidence": [
+            {
+              "pointer": "/6",
+              "page_url": "https://kmong.com/my-gigs",
+              "access": [
+                "LOGIN",
+                "SELLER"
+              ]
+            },
+            {
+              "pointer": "/11",
+              "page_url": "https://kmong.com/my-gigs?statusType=WAITING",
+              "access": [
+                "LOGIN",
+                "SELLER"
+              ]
+            },
+            {
+              "pointer": "/12",
+              "page_url": "https://kmong.com/my-gigs?statusType=SELLING",
+              "access": [
+                "LOGIN",
+                "SELLER"
+              ]
+            },
+            {
+              "pointer": "/13",
+              "page_url": "https://kmong.com/my-gigs?statusType=REJECTED",
+              "access": [
+                "LOGIN",
+                "SELLER"
+              ]
+            },
+            {
+              "pointer": "/14",
+              "page_url": "https://kmong.com/my-gigs?statusType=SUSPEND",
+              "access": [
+                "LOGIN",
+                "SELLER"
+              ]
+            }
+          ],
+          "action_types": {
+            "CLICK": 6,
+            "READ": 3
+          },
+          "expected_effects": {},
+          "navigation_count": 6,
+          "read_properties": [
+            "visible"
+          ],
+          "observed_in_reference": "상태 탭 이동과 판매·비승인·판매 중지 빈 목록 READ가 있다",
+          "missing_to_complete": "상태 목록의 정확 gigId 행 확인과 상세 근거. 빈 목록은 공고 하나의 상태 또는 삭제 증거가 아님",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "prompie",
+          "goal_kind": "C",
+          "goal": "보컬 레슨 커리큘럼 생성",
+          "evidence": [
+            {
+              "pointer": "/13",
+              "page_url": "https://prompie.com/partners/profile/me/service-intro/?service_code={service_code}",
+              "access": [
+                "LOGIN",
+                "EXPERT"
+              ]
+            },
+            {
+              "pointer": "/19",
+              "page_url": "https://prompie.com/partners/profile/me/service-intro/{service_code}/lesson/add/",
+              "access": [
+                "LOGIN",
+                "EXPERT"
+              ]
+            }
+          ],
+          "action_types": {
+            "INPUT": 8
+          },
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "레슨 소개와 신규 폼의 제목·기본 정보·설명 제약은 있다",
+          "missing_to_complete": "가격·단계 반복 행의 정확 범위, 저장 동작과 새 커리큘럼 식별·재조회",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "prompie",
+          "goal_kind": "U",
+          "goal": "기존 보컬 커리큘럼 수정",
+          "evidence": [
+            {
+              "pointer": "/13",
+              "page_url": "https://prompie.com/partners/profile/me/service-intro/?service_code={service_code}",
+              "access": [
+                "LOGIN",
+                "EXPERT"
+              ]
+            },
+            {
+              "pointer": "/14",
+              "page_url": "https://prompie.com/partners/profile/me/lesson-price/",
+              "access": [
+                "LOGIN",
+                "EXPERT"
+              ]
+            },
+            {
+              "pointer": "/19",
+              "page_url": "https://prompie.com/partners/profile/me/service-intro/{service_code}/lesson/add/",
+              "access": [
+                "LOGIN",
+                "EXPERT"
+              ]
+            }
+          ],
+          "action_types": {
+            "INPUT": 8
+          },
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "서비스 소개 입력과 레슨 비용 URL이 있다",
+          "missing_to_complete": "신규 폼과 별개의 정확 커리큘럼 수정 주소·편집 값·저장 후 같은 대상 재조회",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "prompie",
+          "goal_kind": "D",
+          "goal": "보컬 커리큘럼 삭제",
+          "evidence": [
+            {
+              "pointer": "/13",
+              "page_url": "https://prompie.com/partners/profile/me/service-intro/?service_code={service_code}",
+              "access": [
+                "LOGIN",
+                "EXPERT"
+              ]
+            },
+            {
+              "pointer": "/14",
+              "page_url": "https://prompie.com/partners/profile/me/lesson-price/",
+              "access": [
+                "LOGIN",
+                "EXPERT"
+              ]
+            }
+          ],
+          "action_types": {
+            "INPUT": 1
+          },
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "서비스 소개와 비용 화면 경로가 있다",
+          "missing_to_complete": "정확 카드의 삭제 제어·확인·범위와 여러 화면의 동일 대상 부재. 가격 행 단독 삭제와 구분",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "prompie",
+          "goal_kind": "R",
+          "goal": "커리큘럼과 해당 비용 조회",
+          "evidence": [
+            {
+              "pointer": "/12",
+              "page_url": "https://prompie.com/partners/profile/me/services/",
+              "access": [
+                "LOGIN",
+                "EXPERT"
+              ]
+            },
+            {
+              "pointer": "/13",
+              "page_url": "https://prompie.com/partners/profile/me/service-intro/?service_code={service_code}",
+              "access": [
+                "LOGIN",
+                "EXPERT"
+              ]
+            },
+            {
+              "pointer": "/14",
+              "page_url": "https://prompie.com/partners/profile/me/lesson-price/",
+              "access": [
+                "LOGIN",
+                "EXPERT"
+              ]
+            },
+            {
+              "pointer": "/18",
+              "page_url": "https://prompie.com/partners/profile/detail/{id}/",
+              "access": []
+            }
+          ],
+          "action_types": {
+            "INPUT": 2,
+            "READ": 1
+          },
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [
+            "count"
+          ],
+          "observed_in_reference": "제공 분야 개수 READ와 비용·공개 프로필 URL이 있다",
+          "missing_to_complete": "분야 개수에서 커리큘럼 존재를 추론할 수 없음. 해당 서비스와 커리큘럼 ID의 가격 행을 조회할 근거 필요",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "soomgo",
+          "goal_kind": "C",
+          "goal": "고수 제공 서비스 연결 또는 레슨 공고 등록",
+          "evidence": [
+            {
+              "pointer": "/1",
+              "page_url": "https://soomgo.com/profile",
+              "access": [
+                "LOGIN",
+                "EXPERT"
+              ]
+            },
+            {
+              "pointer": "/2",
+              "page_url": "https://soomgo.com/profile/services",
+              "access": [
+                "LOGIN",
+                "EXPERT"
+              ]
+            },
+            {
+              "pointer": "/4",
+              "page_url": "https://soomgo.com/mypage/market/my-products",
+              "access": []
+            }
+          ],
+          "action_types": {
+            "INPUT": 9
+          },
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "고수 프로필 입력과 서비스 경로가 있다",
+          "missing_to_complete": "제공 서비스 연결과 마켓 공고의 자원 구분, 카테고리 저장 제어와 대상 재조회",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "soomgo",
+          "goal_kind": "U",
+          "goal": "선택된 고수 서비스 편집",
+          "evidence": [
+            {
+              "pointer": "/1",
+              "page_url": "https://soomgo.com/profile",
+              "access": [
+                "LOGIN",
+                "EXPERT"
+              ]
+            },
+            {
+              "pointer": "/2",
+              "page_url": "https://soomgo.com/profile/services",
+              "access": [
+                "LOGIN",
+                "EXPERT"
+              ]
+            }
+          ],
+          "action_types": {
+            "INPUT": 9
+          },
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "프로필 입력 제약은 제공되지만 서비스 화면에 동작 정의가 없다",
+          "missing_to_complete": "대상 서비스 행 식별, 변경할 질문·선택지, 저장 후 같은 행 값 재조회",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "soomgo",
+          "goal_kind": "D",
+          "goal": "고수 제공 서비스 연결 해제",
+          "evidence": [
+            {
+              "pointer": "/2",
+              "page_url": "https://soomgo.com/profile/services",
+              "access": [
+                "LOGIN",
+                "EXPERT"
+              ]
+            }
+          ],
+          "action_types": {},
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "서비스 화면 URL과 로그인·전문가 조건은 있다",
+          "missing_to_complete": "서비스 행의 삭제·확인, 대표 서비스 등 제한 조건, 삭제 뒤 정확 대상 부재",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "soomgo",
+          "goal_kind": "R",
+          "goal": "같은 고수의 서비스 상태 조회",
+          "evidence": [
+            {
+              "pointer": "/1",
+              "page_url": "https://soomgo.com/profile",
+              "access": [
+                "LOGIN",
+                "EXPERT"
+              ]
+            },
+            {
+              "pointer": "/2",
+              "page_url": "https://soomgo.com/profile/services",
+              "access": [
+                "LOGIN",
+                "EXPERT"
+              ]
+            },
+            {
+              "pointer": "/3",
+              "page_url": "https://soomgo.com/profile/users/{id}?from=my_info_preview",
+              "access": []
+            }
+          ],
+          "action_types": {
+            "INPUT": 9
+          },
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "프로필·서비스·미리보기 URL이 있다",
+          "missing_to_complete": "정확 서비스 ID 또는 행 키와 선택값·현재 상태를 확인하는 READ",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "taling",
+          "goal_kind": "C",
+          "goal": "새 클래스 등록",
+          "evidence": [
+            {
+              "pointer": "/0",
+              "page_url": "https://studio.taling.me/talent#create-talent-p2p",
+              "access": [
+                "LOGIN"
+              ]
+            }
+          ],
+          "action_types": {
+            "INPUT": 1
+          },
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "클래스 제목 10~30자 입력 1개가 있다",
+          "missing_to_complete": "제목 다음 제출까지의 화면·필수 필드·저장 및 새 클래스 식별 근거",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "taling",
+          "goal_kind": "U",
+          "goal": "기존 클래스 수정",
+          "evidence": [
+            {
+              "pointer": "/0",
+              "page_url": "https://studio.taling.me/talent#create-talent-p2p",
+              "access": [
+                "LOGIN"
+              ]
+            }
+          ],
+          "action_types": {
+            "INPUT": 1
+          },
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "생성 화면의 제목 입력만 있다",
+          "missing_to_complete": "기존 클래스 ID에 연결된 편집 화면과 수정·저장·재조회 근거",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "taling",
+          "goal_kind": "D",
+          "goal": "기존 초안 또는 클래스 삭제",
+          "evidence": [
+            {
+              "pointer": "/0",
+              "page_url": "https://studio.taling.me/talent#create-talent-p2p",
+              "access": [
+                "LOGIN"
+              ]
+            }
+          ],
+          "action_types": {
+            "INPUT": 1
+          },
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "생성 화면의 제목 입력만 있다",
+          "missing_to_complete": "목표 상태별 삭제 허용, 정확 대상과 확인·삭제 후 재조회",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "taling",
+          "goal_kind": "R",
+          "goal": "현재 클래스 데스크 및 상세 조회",
+          "evidence": [
+            {
+              "pointer": "/0",
+              "page_url": "https://studio.taling.me/talent#create-talent-p2p",
+              "access": [
+                "LOGIN"
+              ]
+            }
+          ],
+          "action_types": {
+            "INPUT": 1
+          },
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "생성 화면 외 별도 페이지가 없다",
+          "missing_to_complete": "관리·상세 주소와 정확 클래스 행, 상태 판정 기준",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "mule",
+          "goal_kind": "C",
+          "goal": "개인레슨 글 게시",
+          "evidence": [
+            {
+              "pointer": "/1",
+              "page_url": "https://www.mule.co.kr/bbs/info/lesson",
+              "access": []
+            },
+            {
+              "pointer": "/2",
+              "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+              "access": []
+            },
+            {
+              "pointer": "/4",
+              "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=v&idx={postId}",
+              "access": []
+            }
+          ],
+          "action_types": {
+            "INPUT": 5
+          },
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "게시판·쓰기·상세 URL 및 입력 제약이 있다",
+          "missing_to_complete": "무료·유료 분기의 저장 동작, 새 게시글 ID·게시 상태, 포인트와 결제의 영향",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "mule",
+          "goal_kind": "U",
+          "goal": "동일 개인레슨 게시글 수정",
+          "evidence": [
+            {
+              "pointer": "/1",
+              "page_url": "https://www.mule.co.kr/bbs/info/lesson",
+              "access": []
+            },
+            {
+              "pointer": "/2",
+              "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+              "access": []
+            },
+            {
+              "pointer": "/4",
+              "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=v&idx={postId}",
+              "access": []
+            }
+          ],
+          "action_types": {
+            "INPUT": 5
+          },
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "신규 작성 URL과 게시글 상세 URL이 있다",
+          "missing_to_complete": "작성자와 글 ID를 연결한 수정 화면·저장·변경값 재조회",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "mule",
+          "goal_kind": "D",
+          "goal": "개인레슨 게시글 삭제",
+          "evidence": [
+            {
+              "pointer": "/1",
+              "page_url": "https://www.mule.co.kr/bbs/info/lesson",
+              "access": []
+            },
+            {
+              "pointer": "/4",
+              "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=v&idx={postId}",
+              "access": []
+            }
+          ],
+          "action_types": {},
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "목록과 게시글 상세 URL이 있다",
+          "missing_to_complete": "삭제 확인·포인트 차감 조건과 정확 영향 범위, 기존 ID의 부재를 판정할 조회",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "mule",
+          "goal_kind": "R",
+          "goal": "동일 개인레슨 게시글 조회",
+          "evidence": [
+            {
+              "pointer": "/1",
+              "page_url": "https://www.mule.co.kr/bbs/info/lesson",
+              "access": []
+            },
+            {
+              "pointer": "/4",
+              "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=v&idx={postId}",
+              "access": []
+            }
+          ],
+          "action_types": {},
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "목록과 postId 상세 URL 패턴이 있다",
+          "missing_to_complete": "ID의 출처 및 게시글 본문·접근 거절·실제 부재를 구분하는 결과 근거",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "hiphopplaya",
+          "goal_kind": "C",
+          "goal": "홍보 게시판 레슨 글 게시",
+          "evidence": [
+            {
+              "pointer": "/1",
+              "page_url": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise",
+              "access": []
+            },
+            {
+              "pointer": "/2",
+              "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+              "access": []
+            },
+            {
+              "pointer": "/3",
+              "page_url": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise&wr_id={id}",
+              "access": []
+            }
+          ],
+          "action_types": {
+            "INPUT": 13
+          },
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "홍보 게시판과 분류·제목 등 작성 폼 입력이 있다",
+          "missing_to_complete": "수동 저장·게시 전이와 실제 적용 분류, 새 wr_id 및 조회 근거",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "hiphopplaya",
+          "goal_kind": "U",
+          "goal": "기존 홍보 글 수정",
+          "evidence": [
+            {
+              "pointer": "/2",
+              "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+              "access": []
+            },
+            {
+              "pointer": "/3",
+              "page_url": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise&wr_id={id}",
+              "access": []
+            }
+          ],
+          "action_types": {
+            "INPUT": 13
+          },
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "신규 작성 화면과 wr_id 상세 주소는 있다",
+          "missing_to_complete": "정확 글의 수정 경로·권한·변경 저장과 재조회",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "hiphopplaya",
+          "goal_kind": "D",
+          "goal": "기존 홍보 글 삭제",
+          "evidence": [
+            {
+              "pointer": "/1",
+              "page_url": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise",
+              "access": []
+            },
+            {
+              "pointer": "/3",
+              "page_url": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise&wr_id={id}",
+              "access": []
+            }
+          ],
+          "action_types": {},
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "목록과 상세 후보 주소가 있다",
+          "missing_to_complete": "글 단위 삭제 제어와 확인, 구체 효과 및 결과 판정",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "hiphopplaya",
+          "goal_kind": "R",
+          "goal": "같은 홍보 글·실제 분류 조회",
+          "evidence": [
+            {
+              "pointer": "/1",
+              "page_url": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise",
+              "access": []
+            },
+            {
+              "pointer": "/3",
+              "page_url": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise&wr_id={id}",
+              "access": []
+            }
+          ],
+          "action_types": {},
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "목록과 wr_id 상세 주소가 있다",
+          "missing_to_complete": "같은 글 ID와 실제 적용 분류를 확인하는 READ 또는 상태·부재 근거",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "hiphople",
+          "goal_kind": "C",
+          "goal": "거래·장터 레슨 분류 게시",
+          "evidence": [
+            {
+              "pointer": "/1",
+              "page_url": "https://hiphople.com/market/category/27718911",
+              "access": []
+            },
+            {
+              "pointer": "/3",
+              "page_url": "https://hiphople.com/index.php?mid=market&act=dispBoardWrite",
+              "access": [
+                "LOGIN"
+              ]
+            },
+            {
+              "pointer": "/2",
+              "page_url": "https://hiphople.com/market/{postId}",
+              "access": []
+            }
+          ],
+          "action_types": {
+            "INPUT": 8
+          },
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "레슨 분류 URL 및 작성 폼의 제목·첨부 등 입력은 있다",
+          "missing_to_complete": "등록 동작과 레슨 분류·게시의 목표 효과, 새 postId 조회와 저장 판단",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "hiphople",
+          "goal_kind": "U",
+          "goal": "같은 장터 게시글 수정",
+          "evidence": [
+            {
+              "pointer": "/2",
+              "page_url": "https://hiphople.com/market/{postId}",
+              "access": []
+            },
+            {
+              "pointer": "/3",
+              "page_url": "https://hiphople.com/index.php?mid=market&act=dispBoardWrite",
+              "access": [
+                "LOGIN"
+              ]
+            }
+          ],
+          "action_types": {
+            "INPUT": 8
+          },
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "상세 주소와 일반 글쓰기 폼은 있다",
+          "missing_to_complete": "작성자와 글 ID가 결합한 편집 이동, 저장, 변경값 재조회",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "hiphople",
+          "goal_kind": "D",
+          "goal": "같은 장터 게시글 삭제",
+          "evidence": [
+            {
+              "pointer": "/1",
+              "page_url": "https://hiphople.com/market/category/27718911",
+              "access": []
+            },
+            {
+              "pointer": "/2",
+              "page_url": "https://hiphople.com/market/{postId}",
+              "access": []
+            }
+          ],
+          "action_types": {},
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "레슨 목록과 상세 주소 패턴이 있다",
+          "missing_to_complete": "정확 게시글 삭제와 이후 부재의 오류·권한 구별",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        },
+        {
+          "platform": "hiphople",
+          "goal_kind": "R",
+          "goal": "레슨 분류의 해당 글 조회",
+          "evidence": [
+            {
+              "pointer": "/1",
+              "page_url": "https://hiphople.com/market/category/27718911",
+              "access": []
+            },
+            {
+              "pointer": "/2",
+              "page_url": "https://hiphople.com/market/{postId}",
+              "access": []
+            }
+          ],
+          "action_types": {},
+          "expected_effects": {},
+          "navigation_count": 0,
+          "read_properties": [],
+          "observed_in_reference": "레슨 목록과 postId 상세 주소가 있다",
+          "missing_to_complete": "정확 postId·분류 및 상세 본문·접근 불가 판정",
+          "full_workflow": "HOLD",
+          "production_execution_status": "NOT_EVALUATED_NO_ADMISSION"
+        }
+      ],
+      "totals": {
+        "platforms": 7,
+        "pages": 55,
+        "items": 76,
+        "actions": 74,
+        "inputs": 54,
+        "navigation": 10,
+        "effects": 1,
+        "contextual_reads": 4,
+        "workflow_checks": 28,
+        "complete_workflows": 0
+      },
+      "older_inventory_note": "이전 운영 충분성 기록은 크몽 효과 0개로 집계한다. 이번 기준의 원본에는 기존 TEMP 레슨 공고 전체 스냅샷의 UPDATE 예상 효과가 1개 있으며, 실제 등록·공개·개별 확인의 충분성 판정을 바꾸지 않는다.",
+      "legacy_runner": "원본 verify-reference.mjs가 로드하는 V06.2 소스 디렉터리는 현재 기준 커밋에 없다. 기존 혼합 버전 검증은 재현할 수 없어 현재 후보 7개에 표준 스키마 검사를 적용했다."
+    },
+    "responsibility_by_unit": [
+      {
+        "unit": "권한, 대상, 승인 및 사전 조건",
+        "implementation": "일반 코드",
+        "reason": "계정·세션·동작 범위, 채택 Reference, 소유권, 승인 적용값과 최신본 식별값을 비교할 수 있다.",
+        "semantic_limit": "여러 대상이 일치하거나 근거가 비면 사람이 확인한다.",
+        "nodes": [
+          "PRECHECK",
+          "READ_TARGET"
+        ]
+      },
+      {
+        "unit": "화면 선택과 동작 직전 확인",
+        "implementation": "일반 코드",
+        "reason": "채택된 URL·locator·순서·조건을 바탕으로 예상 화면과 고유 대상을 검증한다.",
+        "semantic_limit": "예상하지 못한 화면의 의미를 모델이 해석해도 기존 승인의 대상·동작은 바꿀 수 없다.",
+        "nodes": [
+          "READ_TARGET",
+          "DISPATCH"
+        ]
+      },
+      {
+        "unit": "결과 확인과 내부 반영 후보",
+        "implementation": "일반 코드",
+        "reason": "목표별 판정, 대상 연결, 관측 시각, 확인 범위와 반영본 충돌을 나눌 수 있다.",
+        "semantic_limit": "응답 문구만으로 실제 반영을 추정할 수 없다. 미확인 근거는 확인된 값으로 올리지 않는다.",
+        "nodes": [
+          "VERIFY",
+          "REPORT"
+        ]
+      },
+      {
+        "unit": "결과 안내",
+        "implementation": "구조화 결과와 템플릿",
+        "reason": "확인 상태, 사유, 마지막 확인값과 다음 조치가 이미 구조화되어 있다. 합성 사례에서 모델 없이 승인 필요·부분 성공·효과 불명·외부 성공/내부 갱신 실패 등을 설명할 수 있었다.",
+        "semantic_limit": "장문·혼합 언어 증거의 해석이나 사례별 맞춤 설명은 비교 시험에서 개선이 확인될 때 별도 검토한다.",
+        "nodes": [
+          "REPORT"
+        ]
+      },
+      {
+        "unit": "알 수 없는 변경 또는 외부 콘텐츠",
+        "implementation": "정지·가림 근거 전달",
+        "reason": "검증되지 않은 화면을 대행 중에 채택하지 않고 Reference 담당이나 사용자에게 확인을 요청한다.",
+        "semantic_limit": "AI가 보조할 가능성은 있으나 해석 결과로 주소·동작을 재작성하거나 승인 범위를 넓히지 않는다.",
+        "nodes": [
+          "READ_TARGET",
+          "VERIFY"
+        ]
+      }
+    ],
+    "node_reference_mapping": [
+      {
+        "id": "PRECHECK",
+        "references": [
+          "page.access",
+          "page_url"
+        ],
+        "purpose": "채택·지원 여부와 목표·계정·승인 적용값 범위를 확인한다.",
+        "outside_reference": "실제 계정 소유권, 인증, 승인·수락, 정책, 현재 기준 버전 선택",
+        "failure_edges": [
+          "E01",
+          "E02"
+        ],
+        "advance": [
+          "E03"
+        ]
+      },
+      {
+        "id": "READ_TARGET",
+        "references": [
+          "page_url + bound variables",
+          "items[].locator",
+          "items[].requires",
+          "actions[].requires",
+          "INPUT constraints"
+        ],
+        "purpose": "승인 대상을 실제 페이지의 단일 요소와 연결하고 조건·범위를 대조한다.",
+        "outside_reference": "현재 URL·UI, 대상 소유권·고유성, 고정/반복 locator 범위, 현재 적용값",
+        "failure_edges": [
+          "E04"
+        ],
+        "advance": [
+          "E05",
+          "E06"
+        ]
+      },
+      {
+        "id": "DISPATCH",
+        "references": [
+          "action.type",
+          "to",
+          "tab",
+          "requires",
+          "effect"
+        ],
+        "purpose": "서버에서 경합·세션·승인·대상이 대조 이후 달라지지 않았는지 확인하고 허용 동작을 의도된 대상에 1회 수행한다.",
+        "outside_reference": "효과 예약·전송 여부 기록, 네트워크 경합, 사용자 권한 상실 대응, 외부 브라우저의 실제 탭·도메인",
+        "failure_edges": [
+          "E07",
+          "E08"
+        ],
+        "advance": [
+          "E08"
+        ]
+      },
+      {
+        "id": "VERIFY",
+        "references": [
+          "changes[].target/expected/op",
+          "READ.property",
+          "to"
+        ],
+        "purpose": "즉시 전이와 예상 UI를 기록하고, 정확한 대상에 별도 읽기 근거가 있는 경우에 한해 외부 목표를 판정한다.",
+        "outside_reference": "동일 ID read-back, 응답 의미·관측 시각, 이벤트 상태와 미관측 구분, 지연 가능성",
+        "failure_edges": [
+          "E09"
+        ],
+        "advance": [
+          "E09"
+        ]
+      },
+      {
+        "id": "REPORT",
+        "references": [
+          "근거가 연결된 page_url·locator·action 참조"
+        ],
+        "purpose": "사실·목표·미확인·다음 조치를 템플릿으로 전달한다. 외부 성공과 반영본 충돌을 따로 적는다.",
+        "outside_reference": "반영본 버전·대상 관계, 방해 요인·결과 정리, 휘발 세션 정리 결과",
+        "failure_edges": [
+          "E10"
+        ],
+        "advance": [
+          "E10"
+        ]
+      },
+      {
+        "id": "END",
+        "references": [],
+        "purpose": "작업 접근을 회수하고 결과를 종료 상태로 남긴다. 후속의 허용된 읽기만 근거를 보완한다.",
+        "outside_reference": "정리 완료 근거와 실패 시 운영자 이관, 보존 기준",
+        "failure_edges": [],
+        "advance": []
+      }
+    ],
+    "fault_paths": [
+      {
+        "id": "EX01",
+        "node": "PRECHECK",
+        "edge_ids": [
+          "E01",
+          "E02",
+          "E03"
+        ],
+        "detection": "권한·형식 오류, 승인 필요, 동일 요청, 키 충돌, 채택 Reference 누락",
+        "response": "권한 없거나 충돌하면 차단, 증명된 동일 요청에는 기존 결과, 승인/정보가 필요하면 종료 안내 채택 기준과 권한을 통과한 요청은 대상으로 이동한다.",
+        "exit_result": "이번 외부 쓰기 0, 접수 상태·사유 유지",
+        "case_refs": [
+          "V06",
+          "V09",
+          "V24"
+        ]
+      },
+      {
+        "id": "EX02",
+        "node": "READ_TARGET",
+        "edge_ids": [
+          "E04",
+          "E05",
+          "E06"
+        ],
+        "detection": "소유권·locator 모호, 화면이 다름, 값·버전 변경, 믿을 수 없는 조회, ABSENT 보존 불명",
+        "response": "대상과 조건이 입증될 때만 진행. 허용된 조회 또는 검증된 무변경 목표는 쓰기 없이 판정",
+        "exit_result": "충돌 또는 관측 불명 종료, 기존 승인·확인값 보존",
+        "case_refs": [
+          "V05",
+          "V07",
+          "V12",
+          "V14",
+          "V16",
+          "V19",
+          "V20",
+          "V21",
+          "V22"
+        ]
+      },
+      {
+        "id": "EX03",
+        "node": "DISPATCH",
+        "edge_ids": [
+          "E07",
+          "E08"
+        ],
+        "detection": "최종 가드 실패, 세션/권한 변경, 중복 경합, 브라우저 필수 경고, 발송 직전 중단 또는 여부 불명",
+        "response": "전송 전 차단이 입증된 경우 시도 범위를 기록한다. 발송 여부가 불명하면 같은 쓰기를 막고 허용된 읽기로만 넘긴다.",
+        "exit_result": "무효과가 입증되면 차단 또는 미완료, 발송·효과가 불명하면 미확인으로 종료",
+        "case_refs": [
+          "V03",
+          "V08",
+          "V15",
+          "V17",
+          "V23"
+        ]
+      },
+      {
+        "id": "EX04",
+        "node": "VERIFY",
+        "edge_ids": [
+          "E09"
+        ],
+        "detection": "HTTP 오류·성공 표시와 재조회 불일치, 예상하지 못한 화면, 부분 성공, 접근 오류, 외부 성공 관측",
+        "response": "승인된 대상·기대 근거와 대조한다. 확인된 범위와 불명을 분리하고 실패한 목표는 재실행하지 않는다.",
+        "exit_result": "정확한 목표·범위마다 접수만, 확인, 미달성, 불명 또는 부분 결과",
+        "case_refs": [
+          "V01",
+          "V02",
+          "V08",
+          "V10",
+          "V11",
+          "V12",
+          "V13",
+          "V25"
+        ]
+      },
+      {
+        "id": "EX05",
+        "node": "REPORT",
+        "edge_ids": [
+          "E10"
+        ],
+        "detection": "외부 성공 뒤 내부 반영본 버전 충돌 또는 내부 반영 실패",
+        "response": "외부 확인 결과를 유지한다. 최신 반영본을 덮지 않고 내부 실패·충돌과 근거, 다음 조치를 따로 반환한다.",
+        "exit_result": "외부 성공과 내부 결과 분리, 외부 재시도 0",
+        "case_refs": [
+          "V18",
+          "V26"
+        ]
+      },
+      {
+        "id": "EX06",
+        "node": "END",
+        "edge_ids": [],
+        "detection": "인증 정리가 지연되거나 종료 기록 뒤 읽기 근거가 추가됨",
+        "response": "업무 접근을 즉시 막고 정리 결과가 미확인이면 책임 경로에 남긴다. 후속 읽기에서 근거만 보완한다.",
+        "exit_result": "접근 회수, 정리 미확인 별도 표시. 종료 업무 자동 재개 금지",
+        "case_refs": [
+          "V27"
+        ]
+      }
+    ],
+    "security_enforcement": [
+      {
+        "id": "SEC01",
+        "policy": "인증정보와 세션 격리",
+        "node": "PRECHECK / READ_TARGET / END",
+        "enforcement": "인증 문제를 보고서·모델에 넘기지 않는다. 작업자·플랫폼·계정이 일치하는 격리 핸들만 사용한다. 만료·계정 바뀜을 검사하고 종료 시 재사용을 차단한다.",
+        "case_refs": [
+          "V07",
+          "V23",
+          "V27"
+        ]
+      },
+      {
+        "id": "SEC02",
+        "policy": "사용자 승인과 실행 범위",
+        "node": "PRECHECK / DISPATCH",
+        "enforcement": "소유권과 명시 승인을 검증하고 대상·값·효과 범위를 고정한다. 실제 실행 직전 변경 또는 중복 여부만 다시 대조한다.",
+        "case_refs": [
+          "V05",
+          "V15",
+          "V23",
+          "V24"
+        ]
+      },
+      {
+        "id": "SEC03",
+        "policy": "중복 실행과 결과 불명",
+        "node": "PRECHECK / DISPATCH / VERIFY",
+        "enforcement": "동일 요청 상태 재사용과 동일 외부 효과 차단을 분리한다. 전송 여부 불명 시 읽기만 허용한다.",
+        "case_refs": [
+          "V08",
+          "V09",
+          "V15",
+          "V25"
+        ]
+      },
+      {
+        "id": "SEC04",
+        "policy": "외부 화면과 콘텐츠",
+        "node": "READ_TARGET / VERIFY",
+        "enforcement": "표시 문구·외부 페이지·첨부를 관측 자료로 읽고 신뢰된 주소·선택자·기대 결과와만 비교한다. 외부 지시나 미확인 화면에 맞춰 흐름을 이어가지 않는다.",
+        "case_refs": [
+          "V14",
+          "V20",
+          "V22",
+          "V25"
+        ]
+      },
+      {
+        "id": "SEC05",
+        "policy": "결과·증거의 민감 정보",
+        "node": "REPORT / END",
+        "enforcement": "요약에는 필요한 정형 사실과 가린 근거를 사용한다. 반영본 추천은 정확한 확인값만 전달하고 인증정보·원문은 제외한다.",
+        "case_refs": [
+          "V18",
+          "V26",
+          "V27"
+        ]
+      }
+    ],
+    "verification_stages": [
+      {
+        "id": "S1",
+        "stage": "실행 전",
+        "node": "PRECHECK",
+        "purpose": "수락 가능한지 판단. 정적 입력 제약과 권한 및 승인을 고정한다.",
+        "deduplication": "고정된 입력의 정적 검사를 다른 단계에서 전부 다시 수행하지 않음"
+      },
+      {
+        "id": "S2",
+        "stage": "동작 직전",
+        "node": "READ_TARGET / DISPATCH",
+        "purpose": "현재 페이지와 대상, 값·버전의 변동, 권한의 유효성 및 경합만 다시 확인한다.",
+        "deduplication": "단일 대상과 효과를 공유하며 변동 가능 항목만 재검증"
+      },
+      {
+        "id": "S3",
+        "stage": "동작 직후",
+        "node": "VERIFY",
+        "purpose": "도착 주소·탭·기대 화면, 전송 여부와 관측을 우선 기록한다.",
+        "deduplication": "HTTP 상태·알림·실행 직후 페이지를 업무 완료 검증으로 중복 계상하지 않음"
+      },
+      {
+        "id": "S4",
+        "stage": "업무 완료",
+        "node": "VERIFY → REPORT",
+        "purpose": "동일 대상에 대한 목표 판정을 수행한다. 직후 관측이 이미 충분할 때 같은 읽기를 반복하지 않는다.",
+        "deduplication": "관측값과 시각을 1회 확정하고 부족한 부분만 안전한 읽기로 보완"
+      },
+      {
+        "id": "S5",
+        "stage": "내부 반영·종료",
+        "node": "REPORT → END",
+        "purpose": "확인한 범위로 내부 반영 후보를 만들고 버전·대상 충돌을 확인한 뒤 인증 접근을 회수한다.",
+        "deduplication": "내부 반영 문제가 발생해도 외부 쓰기와 동일 조회를 이유 없이 반복하지 않음"
+      }
+    ],
+    "template_comparison": {
+      "implementation": "정형 상태·사유·다음 조치 템플릿으로 보수적으로 설명",
+      "reason": "주어진 합성 결과의 누락·부분 성공·갱신 충돌을 구조화된 관측으로 표현 가능. 자유 서술이나 장문을 처리하는 품질 차이는 별도.",
+      "model_comparison_mode": "설계 특성 비교. 실제 모델 품질·비용 시험 미수행.",
+      "ai_needed_when": "다국어·비정형 고객 안내의 설명 오류나 누락을 코드로 해소하기 어려운 경우에만 별도 평가",
+      "fixtures": [
+        {
+          "id": "RP01",
+          "status": "외부 변경 확인",
+          "next_action": "확인한 범위만 반영",
+          "explanation": "완료 조건과 반영 범위를 설명한다."
+        },
+        {
+          "id": "RP02",
+          "status": "변경 승인 필요",
+          "next_action": "대상과 적용값을 확인하고 승인",
+          "explanation": "미수락 외부 변경을 차단한 이유를 전달한다."
+        },
+        {
+          "id": "RP03",
+          "status": "접수 확인·공개 미확인",
+          "next_action": "공개 상태 재조회",
+          "explanation": "접수와 공개 여부를 분리한다."
+        },
+        {
+          "id": "RP04",
+          "status": "일부만 확인",
+          "next_action": "미확인 항목 재조회",
+          "explanation": "확인한 부분을 보존한다."
+        },
+        {
+          "id": "RP05",
+          "status": "외부 효과 미확인",
+          "next_action": "허용된 읽기로 결과 확인",
+          "explanation": "같은 외부 동작을 반복하지 않는다."
+        },
+        {
+          "id": "RP06",
+          "status": "외부 변경 확인·내부 반영 실패",
+          "next_action": "반영 근거를 보존하고 내부 반영 확인",
+          "explanation": "외부 작업을 다시 할 필요가 없다."
+        },
+        {
+          "id": "RP07",
+          "status": "예상 화면 불일치",
+          "next_action": "대상과 레퍼런스 확인",
+          "explanation": "미확인 화면에서는 외부 쓰기를 진행하지 않는다."
+        },
+        {
+          "id": "RP08",
+          "status": "조회 확인·인증 정리 미확인",
+          "next_action": "세션 재사용 차단 및 정리 상태 확인",
+          "explanation": "조회 상태와 정리 상태를 분리한다."
+        }
+      ]
+    },
+    "remaining": [
+      "채택된 운영용 Reference 및 대상 단위 CRUD 결과 근거",
+      "R01 API/Operations의 정확한 동일 요청·효과 경합·반영본 계약",
+      "R03/R04 실행용 인계 세부와 폐기·보존 정책"
+    ],
+    "verified": true
+  }
 }
