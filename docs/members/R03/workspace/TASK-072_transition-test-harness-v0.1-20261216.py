@@ -1,84 +1,46 @@
 #!/usr/bin/env python3
-"""Deterministic routing/guard harness generated from the v0.7 MT/ST ledger.
-This validates the transition map and selected safety guards, not live adapters.
-Run: python3 test_transition_harness.py
-"""
-import json
-import unittest
+"""Executable MT/ST transition ledger and selected safety-guard tests."""
+import json, unittest
 from pathlib import Path
-
-DATA = json.loads((Path(__file__).with_name("transition-fixtures.json")).read_text(encoding="utf-8"))
-TRANSITIONS = DATA["transitions"]
-BY_ID = {row["id"]: row for row in TRANSITIONS}
-
-def route(transition_id, context=None):
-    context = context or {}
-    row = BY_ID.get(transition_id)
-    if row is None:
-        return {"ok": False, "reason": "UNKNOWN_TRANSITION"}
-    guards = {
-        "MT-38": lambda c: c.get("health") == "PASS" and c.get("activeMatches") is True and c.get("consumerMatches") is True and c.get("gate") == "OPEN",
-        "MT-47": lambda c: c.get("health") == "PASS" and c.get("activeMatches") is True and c.get("consumerMatches") is True and c.get("gate") == "OPEN",
-        "MT-50": lambda c: c.get("previousHealth") == "PASS" and c.get("activeMatches") is True and c.get("consumerMatches") is True and c.get("gate") == "OPEN",
-        "MT-51": lambda c: c.get("oldHealth") == "FAIL" and c.get("newHealth") == "FAIL" and c.get("sameScope") is True and c.get("oldEvidenceFresh") is True and c.get("newEvidenceFresh") is True and c.get("independentEvidence") is True,
-        "MT-53": lambda c: c.get("incidentDurable") is True or c.get("existingHandoff") is True,
-        "ST-11": lambda c: c.get("executionMode") == "APPROVED_WORK" and c.get("approvalValid") is True and c.get("planValid") is True and c.get("pinsValid") is True and c.get("claimValid") is True and c.get("exceptionPolicyApproved") is True,
-        "ST-13": lambda c: c.get("executionMode") == "DIAGNOSTIC_ONLY" and c.get("externalWrite") is False,
-        "ST-15": lambda c: c.get("sendStatus") in ("SENT", "SEND_UNKNOWN") and c.get("sameWriteRetry") is False and c.get("readOnlyReconcile") is True,
-        "ST-16": lambda c: c.get("sendStatus") == "NOT_SENT_CONFIRMED" and c.get("blocked") is True,
-        "ST-24": lambda c: c.get("priorStatus") in ("STARTED", "UNKNOWN") and c.get("claimValid") is True and c.get("readOnlyAuthorized") is True,
-        "MT-44": lambda c: c.get("sameAttemptLookup") is True and c.get("rollbackReissue") is False,
-        "MT-29": lambda c: c.get("sameAttemptLookup") is True and c.get("writeReissue") is False,
-        "MT-36": lambda c: c.get("activationOutcome") == "UNKNOWN" and c.get("authoritativeRecheck") is True,
-        "MT-40": lambda c: c.get("authoritativeRecheck") is True and c.get("writeReissue") is False,
-    }
-    guard = guards.get(transition_id)
-    if guard and not guard(context):
-        return {"ok": False, "reason": "GUARD_REJECTED"}
-    return {"ok": True, "destination": row["destination"]}
-
-class TransitionLedgerTests(unittest.TestCase):
-    def test_exactly_85_rows(self):
-        self.assertEqual(len(TRANSITIONS), 85)
-    def test_60_normal_and_25_specialist(self):
-        self.assertEqual(sum(x["id"].startswith("MT-") for x in TRANSITIONS), 60)
-        self.assertEqual(sum(x["id"].startswith("ST-") for x in TRANSITIONS), 25)
-    def test_unique_ids(self):
-        self.assertEqual(len(BY_ID), 85)
-    def test_all_source_rows_were_not_run(self):
-        self.assertTrue(all(x["source_test_status"] == "NOT_RUN" for x in TRANSITIONS))
-    def test_every_transition_routes_to_ledger_destination(self):
-        for row in TRANSITIONS:
-            with self.subTest(transition=row["id"]):
-                result = route(row["id"])
-                self.assertTrue(result["ok"])
-                self.assertEqual(result["destination"], row["destination"])
-    def test_unknown_transition_rejected(self):
-        self.assertFalse(route("MT-99")["ok"])
-
-class CriticalGuardTests(unittest.TestCase):
-    def test_guard_cases(self):
-        cases = [
-            ("MT-38", {}, False),
-            ("MT-38", {"health":"PASS","activeMatches":True,"consumerMatches":True,"gate":"OPEN"}, True),
-            ("MT-51", {"oldHealth":"FAIL","newHealth":"FAIL","sameScope":True,"oldEvidenceFresh":True,"newEvidenceFresh":True,"independentEvidence":True}, True),
-            ("MT-51", {"oldHealth":"FAIL","newHealth":"FAIL","sameScope":True,"oldEvidenceFresh":True,"newEvidenceFresh":False,"independentEvidence":True}, False),
-            ("ST-11", {"executionMode":"APPROVED_WORK","approvalValid":True,"planValid":True,"pinsValid":True,"claimValid":True,"exceptionPolicyApproved":False}, False),
-            ("ST-11", {"executionMode":"APPROVED_WORK","approvalValid":True,"planValid":True,"pinsValid":True,"claimValid":True,"exceptionPolicyApproved":True}, True),
-            ("ST-13", {"executionMode":"DIAGNOSTIC_ONLY","externalWrite":False}, True),
-            ("ST-13", {"executionMode":"DIAGNOSTIC_ONLY","externalWrite":True}, False),
-            ("ST-15", {"sendStatus":"SEND_UNKNOWN","sameWriteRetry":False,"readOnlyReconcile":True}, True),
-            ("ST-15", {"sendStatus":"SEND_UNKNOWN","sameWriteRetry":True,"readOnlyReconcile":True}, False),
-            ("ST-24", {"priorStatus":"UNKNOWN","claimValid":True,"readOnlyAuthorized":True}, True),
-            ("ST-24", {"priorStatus":"UNKNOWN","claimValid":True,"readOnlyAuthorized":False}, False),
-            ("MT-44", {"sameAttemptLookup":True,"rollbackReissue":False}, True),
-            ("MT-44", {"sameAttemptLookup":True,"rollbackReissue":True}, False),
-            ("MT-53", {"incidentDurable":True}, True),
-            ("MT-53", {}, False),
-        ]
-        for transition_id, context, expected in cases:
-            with self.subTest(transition=transition_id, context=context):
-                self.assertEqual(route(transition_id, context)["ok"], expected)
-
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
+DATA=json.loads(Path(__file__).with_name("TASK-072_transition-fixtures-v0.1-20261216.json").read_text(encoding="utf-8"))
+TRANSITIONS=DATA["transitions"]
+BY_ID={x["id"]:x for x in TRANSITIONS}
+def resolve_transition(transition_id):
+    row=BY_ID.get(transition_id)
+    return {"ok":False,"reason":"UNKNOWN_TRANSITION"} if row is None else {"ok":True,"destination":row["destination"]}
+def guard_allows(transition_id,c=None):
+    c=c or {}
+    guards={
+      "MT-38":lambda x:x.get("health")=="PASS" and x.get("activeMatches") is True and x.get("consumerMatches") is True and x.get("gate")=="OPEN",
+      "MT-47":lambda x:x.get("health")=="PASS" and x.get("activeMatches") is True and x.get("consumerMatches") is True and x.get("gate")=="OPEN",
+      "MT-50":lambda x:x.get("previousHealth")=="PASS" and x.get("activeMatches") is True and x.get("consumerMatches") is True and x.get("gate")=="OPEN",
+      "MT-51":lambda x:x.get("oldHealth")=="FAIL" and x.get("newHealth")=="FAIL" and x.get("sameScope") is True and x.get("oldEvidenceFresh") is True and x.get("newEvidenceFresh") is True and x.get("independentEvidence") is True,
+      "MT-53":lambda x:x.get("incidentDurable") is True or x.get("existingHandoff") is True,
+      "ST-11":lambda x:x.get("executionMode")=="APPROVED_WORK" and x.get("approvalValid") is True and x.get("planValid") is True and x.get("pinsValid") is True and x.get("claimValid") is True and x.get("exceptionPolicyApproved") is True,
+      "ST-13":lambda x:x.get("executionMode")=="DIAGNOSTIC_ONLY" and x.get("externalWrite") is False,
+      "ST-15":lambda x:x.get("sendStatus") in ("SENT","SEND_UNKNOWN") and x.get("sameWriteRetry") is False and x.get("readOnlyReconcile") is True,
+      "ST-16":lambda x:x.get("sendStatus")=="NOT_SENT_CONFIRMED" and x.get("blocked") is True,
+      "ST-24":lambda x:x.get("priorStatus") in ("STARTED","UNKNOWN") and x.get("claimValid") is True and x.get("readOnlyAuthorized") is True,
+      "MT-44":lambda x:x.get("sameAttemptLookup") is True and x.get("rollbackReissue") is False,
+      "MT-29":lambda x:x.get("sameAttemptLookup") is True and x.get("writeReissue") is False,
+      "MT-36":lambda x:x.get("activationOutcome")=="UNKNOWN" and x.get("authoritativeRecheck") is True,
+      "MT-40":lambda x:x.get("authoritativeRecheck") is True and x.get("writeReissue") is False}
+    return True if transition_id not in guards else bool(guards[transition_id](c))
+class LedgerTests(unittest.TestCase):
+    def test_total_85(self): self.assertEqual(len(TRANSITIONS),85)
+    def test_mt60_st25(self):
+        self.assertEqual(sum(x["id"].startswith("MT-") for x in TRANSITIONS),60)
+        self.assertEqual(sum(x["id"].startswith("ST-") for x in TRANSITIONS),25)
+    def test_unique_ids(self): self.assertEqual(len(BY_ID),85)
+    def test_source_statuses_preserved(self): self.assertTrue(all(x["source_test_status"]=="NOT_RUN" for x in TRANSITIONS))
+    def test_all_routes_match_source_ledger(self):
+        for x in TRANSITIONS:
+            with self.subTest(id=x["id"]):
+                y=resolve_transition(x["id"]); self.assertTrue(y["ok"]); self.assertEqual(y["destination"],x["destination"])
+    def test_unknown_transition_rejected(self): self.assertFalse(resolve_transition("MT-99")["ok"])
+class GuardTests(unittest.TestCase):
+    def test_selected_critical_guards(self):
+        cases=[["MT-38",{},false],["MT-38",{"health":"PASS","activeMatches":true,"consumerMatches":true,"gate":"OPEN"},true],["MT-51",{"oldHealth":"FAIL","newHealth":"FAIL","sameScope":true,"oldEvidenceFresh":true,"newEvidenceFresh":true,"independentEvidence":true},true],["MT-51",{"oldHealth":"FAIL","newHealth":"FAIL","sameScope":true,"oldEvidenceFresh":true,"newEvidenceFresh":false,"independentEvidence":true},false],["ST-11",{"executionMode":"APPROVED_WORK","approvalValid":true,"planValid":true,"pinsValid":true,"claimValid":true,"exceptionPolicyApproved":false},false],["ST-11",{"executionMode":"APPROVED_WORK","approvalValid":true,"planValid":true,"pinsValid":true,"claimValid":true,"exceptionPolicyApproved":true},true],["ST-13",{"executionMode":"DIAGNOSTIC_ONLY","externalWrite":false},true],["ST-13",{"executionMode":"DIAGNOSTIC_ONLY","externalWrite":true},false],["ST-15",{"sendStatus":"SEND_UNKNOWN","sameWriteRetry":false,"readOnlyReconcile":true},true],["ST-15",{"sendStatus":"SEND_UNKNOWN","sameWriteRetry":true,"readOnlyReconcile":true},false],["ST-24",{"priorStatus":"UNKNOWN","claimValid":true,"readOnlyAuthorized":true},true],["ST-24",{"priorStatus":"UNKNOWN","claimValid":true,"readOnlyAuthorized":false},false],["MT-44",{"sameAttemptLookup":true,"rollbackReissue":false},true],["MT-44",{"sameAttemptLookup":true,"rollbackReissue":true},false],["MT-53",{"incidentDurable":true},true],["MT-53",{},false]]
+        for tid,ctx,expected in cases:
+            with self.subTest(id=tid,context=ctx): self.assertEqual(guard_allows(tid,ctx),expected)
+if __name__=="__main__": unittest.main(verbosity=2)
