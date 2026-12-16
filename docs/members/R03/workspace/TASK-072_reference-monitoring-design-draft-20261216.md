@@ -179,13 +179,13 @@ ABSENT_CONFIRMED는 페이지 로딩, 권한, 상태, 동적 표시 조건, 관�
 
 ### 5.4 판정 결과
 
-- NO_CHANGE: 요청한 비교 범위가 충분히 관측되었고 차이가 없음
-- CHANGE_DETECTED: 동일 대상의 비교 가능한 속성 차이가 확인됨
+- NO_CHANGE: 요청 범위의 필수 관측 대상이 모두 정상 확인되고 차이가 없음
+- CHANGE_DETECTED: 동일 대상으로 대응된 속성에서 비교 가능한 차이가 확인됨
 - UNKNOWN: 대상 매칭·조건·근거가 불충분
 - OBSERVATION_FAILED: 접근 또는 수집 실패
-- PARTIAL: 일부 페이지/요소만 관측됨
+- PARTIAL: 요청 범위 중 일부만 관측됨
 
-PARTIAL 결과를 플랫폼 전체 NO_CHANGE로 승격하지 않는다. 플랫폼 단위 최종 판정은 모든 필수 범위의 관측 완전성이 확인된 경우에만 가능하다.
+PARTIAL 결과를 플랫폼 전체 NO_CHANGE로 승격하지 않는다. 관측 판정(페이지/비교 결과)과 전체 실행 상태는 별도 필드로 관리한다.
 
 ## 6. 변경 후보와 근거 이력
 
@@ -321,7 +321,7 @@ DETECTED → DRAFTED → VALIDATING → READY_FOR_REVIEW → ACCEPTED / REJECTED
 - N04 → N07: UNKNOWN/PARTIAL/OBSERVATION_FAILED 결과 보고
 - N05 → N06: 후보 초안과 근거 연결 완료
 - N05 → N07: 의미 대응 불명·근거 부족으로 NEEDS_EVIDENCE
-- N06 → N07: READY_FOR_REVIEW / VALIDATION_FAILED / NEEDS_EVIDENCE
+- N06 → N07: READY_FOR_REVIEW / VALIDATION_FAILED / NEEDS_EVIDENCE / STALE_BASE
 
 N07은 실행 결과를 보고하고 종료한다. 후보 ACCEPTED 이후 Reference를 자동 변경하는 간선은 없다.
 
@@ -330,25 +330,25 @@ N07은 실행 결과를 보고하고 종료한다. 후보 ACCEPTED 이후 Refere
 | 상황 | 처리 | 후보 판정 |
 |---|---|---|
 | Reference 누락/Schema 오류 | 작업 중단 및 보고 | 생성 금지 |
-| 로그인 만료 | 해당 범위 관측 중단 | UNKNOWN/HOLD |
-| CAPTCHA/접근 거부 | 우회하지 않고 종료 | OBSERVATION_FAILED |
-| 일부 페이지 timeout | 완료 페이지와 미완료 페이지 분리 | PARTIAL |
-| 페이지 redirect | 최종 URL 및 redirect 근거 보존 | 비교 가능할 때만 진행 |
-| 요소 매칭 다중 후보 | AI는 후보만 제시 | NEEDS_EVIDENCE |
-| 필드가 화면에서 사라짐 | 숨김/조건/페이지 상태 재확인 | 확인 전 삭제 제안 금지 |
-| AI 출력 JSON 오류 | 출력 폐기·오류 기록 | VALIDATION_FAILED |
-| evidence와 제안값 불일치 | 후보 반려 | REJECTED 또는 NEEDS_EVIDENCE |
-| 기준 hash 변경 | 기존 후보 stale 처리 후 재비교 | READY_FOR_REVIEW 금지 |
-| 동일 후보 중복 | 기존 후보와 실행 이력 연결 | 중복 판정 대기 |
-| 보고 저장 실패 | 보고 실패를 별도 기록 | 후보 상태를 성공으로 바꾸지 않음 |
+| 로그인 만료 | 해당 페이지 관측 중단, Run 결과에 미완료 범위 기록 | Page AUTH_REQUIRED, Run PARTIAL/NEEDS_REVIEW |
+| CAPTCHA/접근 거부 | 우회하지 않고 해당 페이지 종료 | Page CAPTCHA/FORBIDDEN, Run PARTIAL |
+| 일부 페이지 timeout | 완료 페이지와 미완료 페이지 분리 | Page TIMEOUT, Run PARTIAL |
+| 페이지 redirect | 최종 URL 및 redirect 근거 보존 | 허용 범위·대상 동일성 확인 전 UNKNOWN |
+| 요소 매칭 다중 후보 | AI는 대응 후보만 제시 | Candidate NEEDS_EVIDENCE |
+| 필드가 화면에서 사라짐 | 숨김/조건/페이지 상태 재확인 | ABSENT_CONFIRMED 전 삭제 후보 금지 |
+| AI 출력 JSON 오류 | 출력 폐기 후 1회 재생성 | 재생성 실패 시 Candidate VALIDATION_FAILED |
+| evidence와 제안값 불일치 | 후보 검증 실패 및 사유 보존 | NEEDS_EVIDENCE 또는 REJECTED |
+| 기준 hash 변경 | 기존 후보 stale 처리 후 재비교 | Candidate STALE_BASE |
+| 동일 후보 중복 | 기존 후보와 실행 이력 연결 | 중복 후보 생성 억제, 원본 관측 보존 |
+| 보고 생성/전달 실패 | 보고 실패 코드 및 남은 결과 참조 보존 | Run FAILED/REPORT_FAILED |
 
 ### 9.4 재시도·중단 정책
 
-- 일시적 네트워크/페이지 로딩 오류만 재시도 후보로 인정한다.
-- 인증 만료·CAPTCHA·접근 거부·의미 불확실성은 재시도 반복으로 해결하지 않는다.
-- AI 출력 오류는 제한된 재생성 정책이 필요하나 횟수는 미확정이다.
-- 노드별/전체 실행 횟수, 시간 제한, 동시 실행, 중복 방지는 R01 API/운영 계약에서 확정한다.
-- 한도 초과는 FAILED 또는 NEEDS_EVIDENCE로 종료하고 무한 반복하지 않는다.
+- retry(동일 Tool/관측 호출 재시도)와 re-reason(LLM 재분석)은 별도 카운터로 관리한다.
+- 독립 설계의 임시 기준: 읽기 전용 페이지 관측의 일시적 네트워크/timeout은 최초 호출 후 1회 재시도(총 최대 2회)한다. 인증 만료·CAPTCHA·권한 거부·의미 불확실성은 자동 재시도하지 않는다.
+- LLM 출력 JSON 파싱/Schema 형식 오류는 출력 폐기 후 1회 재생성한다. 근거 부족으로 인한 의미 재추론은 새로운 evidence가 추가되지 않으면 반복하지 않는다.
+- 위 수치는 TASK-072 설계 초안의 제한 제안이며 R01 API/운영 계약과 일치 확인 전 운영 확정값이 아니다. 외부 쓰기/CRUD 실행의 재시도 정책을 허용하는 뜻이 아니다.
+- 노드별/전체 실행 시간, 동시 실행 및 저장 멱등성 계약은 R01 API/운영 설계 후 확정한다. 한도 초과는 FAILED 또는 NEEDS_EVIDENCE로 종료하고 무한 반복하지 않는다.
 
 ## 10. State 논리 구조
 
@@ -372,6 +372,40 @@ N07은 실행 결과를 보고하고 종료한다. 후보 ACCEPTED 이후 Refere
 | final_result | 실행 요약 | N07 |
 
 이는 그래프 실행 중 논리 State다. 물리 DB 컬럼, API payload, Operations 상세 필드로 확정하지 않는다. 민감정보 원문은 State나 로그에 넣지 않고 안전한 참조만 전달한다.
+
+State typing sketch (logical only; not a database/API model):
+
+```python
+from typing import TypedDict, NotRequired, Literal, Any
+
+RunStatus = Literal["QUEUED", "RUNNING", "SUCCESS", "PARTIAL", "NEEDS_REVIEW", "FAILED", "CANCELLED"]
+
+class ReferenceMonitorState(TypedDict):
+    task_id: str
+    observation_run_id: str
+    platform_id: str
+    adapter_version: str
+    base_reference_version: str
+    base_reference_hash: str
+    requested_scope: list[str]
+    completed_scope: list[str]
+    page_observations: list[dict[str, Any]]
+    normalized_observations: list[dict[str, Any]]
+    change_list: list[dict[str, Any]]
+    candidates: list[dict[str, Any]]
+    evidence_refs: list[str]
+    validation_results: list[dict[str, Any]]
+    reviewer_decision: NotRequired[dict[str, Any] | None]
+    current_node: str
+    run_status: RunStatus
+    retry_counters: dict[str, int]
+    reasoning_attempt_count: int
+    errors: list[dict[str, Any]]
+    final_result: NotRequired[dict[str, Any] | None]
+```
+
+The TypedDict field names above must match the logical State table exactly. Runtime implementation and persistence remain outside this design task.
+
 
 ## 11. AI 모델·도구·서비스 평가 계획
 
@@ -441,6 +475,20 @@ N07은 실행 결과를 보고하고 종료한다. 후보 ACCEPTED 이후 Refere
 | R05 / TASK-074 | 검증된 후보 Reference의 읽기 전용 조회 결과와 버전/hash, HOLD/미확인 표시 | 실행 모듈이 요구하는 Reference 최소 정보·검증 상태·실행 결과 연결 | 실행 계약 대기 |
 
 R03는 R04의 레슨 변환 결과나 R05의 외부 실행 요청을 대신 확정하지 않는다. R05가 사용할 수 있는 범위도 검증 상태와 사람 승인 정책이 연결된 경우로 제한하며, 본 TASK에서 외부 실행을 허가하지 않는다.
+
+### 13.1 담당자 간 논리 인계 필드 및 누락 처리
+
+아래는 협업 가이드의 필드 단위 인계 계약 형식에 맞춘 논리 제안이다. wire field명/필수 여부는 API 계약에서 재확정한다.
+
+| 송신자 → 수신자 | 논리 필드 | 필수 여부(설계 제안) | 누락 시 처리 |
+|---|---|---|---|
+| R03 → R01 | platform_id, base_reference_version/hash, run_status, requested/completed_scope, evidence_refs | 플랫폼·기준 버전·상태 필수, evidence는 결과가 있을 때 필수 | 기준/플랫폼 식별이 없으면 요청 거부 또는 보완 요청 |
+| R03 → R04 | platform_id, page/item/action target, change_type, before, observed, evidence_refs, candidate_status | 대상·변경 유형·근거 필수, before/observed는 해당 변경에 적용 | 근거 없는 매핑은 HOLD; 변환 규칙을 추정하지 않음 |
+| R03 → R05 | platform_id, reference_version/hash, validated_reference_ref, validation_status, unresolved_items | 버전·검증 상태·참조 필수 | READY_FOR_REVIEW 이하/불명 상태는 실행 규격으로 사용하지 않음 |
+| R01/R04/R05 → R03 | contract_version, producer, consumer, required_fields, optional_fields, error_codes | 계약 식별 및 필드 명세 필수 | 미정 계약은 미연결로 유지하고 임의 기본값 생성 금지 |
+
+각 메시지에는 공통 추적 ID가 필요하나 실제 필드명(correlation_id 등)은 R01 API 계약에서 확정한다. 본 TASK는 새로운 물리 API를 정의하지 않는다.
+
 
 ## 14. 기존 집계 불일치 정산
 
