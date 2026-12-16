@@ -33,15 +33,14 @@
     {
       "task_id": "TASK-072",
       "status": "working",
-      "summary": "TASK-072 독립 설계를 보완했다. 7개 플랫폼 어댑터 프로파일, 공통 Observation/evidence 논리 계약, 변경 매칭·정규화, 후보 검증 및 사람 검토, 상태 전이·예외·보안, AI/도구/서비스 평가 계획을 설계서에 반영했다. 현재 candidate JSON 7개 정적 재집계(55 pages/76 items/74 actions/54 INPUT)와 크몽 후보 보강에 따른 기존 V06.3 요약 수치 차이를 정산했다. 실서비스 관측·모델 시험·팀 계약 대조·승인·구현은 완료로 주장하지 않는다.",
-      "next": "R01 TASK-071 API, R04 TASK-073 변환, R05 TASK-074 실행 산출물이 확인되면 입출력·버전·근거 연결 계약을 대조한다. 그 전까지 독립 설계의 정적 자체 검증과 미확정 항목 정리를 유지한다.",
+      "summary": "TASK-072 독립 설계 마무리 보완을 진행했다. 7개 플랫폼 어댑터, 공통 Observation/evidence 구조, V06.3 매핑 경계, 실행·페이지·후보·검토 상태 분리, Step 3 9개 설계 항목, 전이별 테스트, Tool/LLM/Memory/Checkpoint/State, Step 4 보안 가드레일을 논리 설계서에 반영했다. 7개 candidate JSON 정적 집계는 55 pages/76 items/74 actions/54 INPUT이며, 기존 요약과의 차이는 크몽 후보 revision 보강(+4 pages/+19 items/+19 actions/+3 INPUT)으로 확인했다. conversion-rules.json의 전체 199 fields/51 bindings 중 크몽 카테고리 1~3차 필드는 hold_locator/null binding으로 미연결 상태임을 구체화했다.",
+      "next": "설계서 정적 자체 검증과 CI 결과 확인 후 PR #117에 반영한다. R01/R04/R05 산출물 확인 시 API·변환·실행 계약을 대조한다. TASK-072는 팀 검토 및 계약 연결 전까지 working 상태로 유지한다.",
       "blockers": [
-        "R01 TASK-071 API 요청/응답·오류·저장/버전 계약 미확인",
-        "R04 TASK-073 레슨 공통 데이터 및 플랫폼 변환 규칙과 Reference 키 연결 미확인",
+        "R01 TASK-071 API 요청/응답·오류·Reference 버전·저장 계약 미확인",
+        "R04 TASK-073 레슨 공통 데이터 및 플랫폼 변환 계약 미확인; 크몽 KMONG-P07-F02~F04의 hold_locator/null binding 매핑 협의 필요",
         "R05 TASK-074 실행 모듈이 요구하는 Reference 최소 출력 및 검증 상태 계약 미확인",
-        "크몽 신규 카테고리 INPUT 3개와 기존 변환 locator 51개 연결 집합 간 매핑 미완료(R04 대조 필요)",
-        "후보/evidence 저장 위치·보존 정책·모니터링 주기·모델·timeout/재시도 수치 미확정",
-        "실제 플랫폼 관측·모델/서비스 평가·통합 시험은 미실행; 실제 쓰기·Reference 자동 반영·배포 승인 없음"
+        "후보/evidence 저장 위치·보존 기간·실행 주기/배치 활성화·AI 모델·비용·timeout/동시성 운영값 미확정",
+        "실제 플랫폼 관측·모델/서비스 시험은 미실행; 실제 쓰기·Reference 자동 반영·배포 승인 없음"
       ],
       "evidence_refs": [
         "docs/members/R03/workspace/TASK-072_reference-monitoring-design-draft-20261216.md",
@@ -56,7 +55,8 @@
         "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-v05-six-platform-review/v06.3-condition-review/prompie.candidate.json",
         "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-v05-six-platform-review/v06.3-condition-review/mule.candidate.json",
         "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-v05-six-platform-review/v06.3-condition-review/hiphopplaya.candidate.json",
-        "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-v05-six-platform-review/v06.3-condition-review/hiphople.candidate.json"
+        "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-v05-six-platform-review/v06.3-condition-review/hiphople.candidate.json",
+        "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/conversion-rules.json"
       ]
     }
   ]
