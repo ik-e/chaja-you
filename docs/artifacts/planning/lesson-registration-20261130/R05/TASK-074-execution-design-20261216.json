@@ -54,8 +54,9 @@
   ],
   "settled_vs_proposed": {
     "baseline": "DB V10·Reference V06.3·현행 Phase",
-    "proposed": "R03·R05 연계 방향 확인. 운영 예외 실행 경로와 권한, 승인 유지 예외, R01·R04 관련 계약은 별도 협의. 실제 플랫폼 실행 허용은 미확정.",
-    "peer_drafts": "main에 들어온 R03/R04의 설계 제안이며 IF 합의 상태는 pending"
+    "proposed": "논리 설계와 검증 완료. API·프로토콜·Operations, 정책 저장·관리 UI, 플랫폼별 실제 운영 허용과 실측 검증은 후속 단계.",
+    "peer_drafts": "main에 들어온 R03/R04의 설계 제안이며 IF 합의 상태는 pending",
+    "r01_confirmed": "동일성 입증 시 기존 승인 유지, 검증된 AI 대체 경로의 조건부 허용, 기존 지원 범위 제한, 운영자 활성화·중지, 인증정보·세션 로컬 유지."
   },
   "runtime_contracts": [
     {
@@ -71,7 +72,7 @@
         "produced_by",
         "sources"
       ],
-      "policy": "필드 입력은 승인된 항목만. ABSENT는 NO_WRITE. UNBOUND/HOLD/CONSTRAINT_UNKNOWN은 쓰지 않고 목표에 필요한 경우 차단. 전체 입력안 및 개입 경계 합의 필요",
+      "policy": "승인된 항목만 적용. ABSENT는 기존값 보존. UNBOUND·HOLD·CONSTRAINT_UNKNOWN·BINDING_NOT_FOUND·OPERATION_SCOPE_UNKNOWN 및 PREVIEW_ONLY는 영향 범위의 쓰기 차단.",
       "status": "pending",
       "version_fields": [
         "lesson_id",
@@ -84,6 +85,11 @@
       "binding_policy": "페이지 URL의 변수는 R05가 승인한 대상을 조회해 해결하고 locator와 action은 채택 Reference로 대조. 필수 조건이 불명인 항목은 차단.",
       "decision_refs": [
         "Q04"
+      ],
+      "reference_metadata": [
+        "revision_id",
+        "generation",
+        "admission"
       ]
     },
     {
@@ -127,10 +133,9 @@
         "approved_values_digest",
         "approved_effect_scope",
         "acceptance_ref",
-        "supported_write_policy",
-        "session_handle"
+        "supported_write_policy"
       ],
-      "policy": "정책·계정·대상·승인을 코드에서 검증. 인증 핸들은 휘발성",
+      "policy": "프로젝트 서버 인계에는 인증정보·실제 세션·로컬 session_handle·세션 복원 가능 참조를 넣지 않는다. 코드는 정책·계정·대상·승인을 검증한다.",
       "status": "pending",
       "decision_refs": [
         "Q01",
@@ -154,7 +159,7 @@
         "evidence_refs",
         "applied_patch_proposal"
       ],
-      "policy": "정확 목표·시각·증거·미확인을 분리하며 승격 및 영속화는 API 계약 이후",
+      "policy": "정확 목표·시각·증거·미확인을 분리하며 승격 및 영속화는 API 계약 이후 인증정보와 로컬 세션 참조는 출력에서 제외.",
       "status": "pending",
       "decision_refs": [
         "Q01",
@@ -171,10 +176,27 @@
         "page/item/action",
         "mismatch_kind",
         "masked_evidence_ref",
-        "observed_at"
+        "observed_at",
+        "masked_expected_observation",
+        "masked_actual_observation_or_unknown_reason",
+        "send_state",
+        "effect_status"
       ],
-      "policy": "실행에서 관측한 차이를 검토용 신호로만 전달. 규격 자동 변경 금지",
+      "policy": "실행에서 관측한 차이를 검토용 신호로만 전달. 규격 자동 변경 금지 기대·실제 관측, 그 차이와 R05 효과 판정을 구분한다.",
       "status": "pending"
+    },
+    {
+      "id": "IF-LOCAL-AUTH",
+      "from": "사용자 로컬 브라우저 접근 관리자",
+      "to": "R05 로컬 실행 코드",
+      "fields": [
+        "session_handle",
+        "local_account_scope",
+        "expiry_state"
+      ],
+      "status": "logical_local_only",
+      "transport": "NONE",
+      "policy": "로컬 내부 참조만 사용. 중앙 API·모델·로그·증거·보고서에는 접근 가능한 값과 참조를 노출하지 않는다."
     }
   ],
   "agent": {
@@ -210,7 +232,7 @@
     },
     {
       "id": "G2",
-      "control": "플랫폼·동작별 허용과 채택 Reference 확인. 후보·숨겨진 정보 제외",
+      "control": "기존 지원 플랫폼·동작별 허용과 채택 Reference 확인. 검증된 대체 경로는 운영자가 활성화한 범위에서만 별도 검증.",
       "cases": [
         "V06",
         "V14"
@@ -253,7 +275,7 @@
     },
     {
       "id": "G6",
-      "control": "외부 지시 격리, 도구 권한 분리, 비밀값·원문·내부 추론 제외",
+      "control": "로컬 인증·세션과 외부 전송을 분리. 프로젝트 서버/AI 송신 전에 허용 목록 검사, 외부 지시 격리 및 도구 권한 분리.",
       "cases": [
         "V14"
       ]
@@ -429,7 +451,7 @@
     "terminal": "END",
     "checkpoints": "실행 직전 의도와 직후 관측을 논리적으로 연결. 미확정 Operations enum·저장 위치 및 보존기간 별도 합의. 중단 후 재쓰기·자동 재개 금지.",
     "in_flight": "안전한 동일 대상 read-back과 정리만. 승인·입력 대기 시 결과를 내고 종료.",
-    "one_writer": "node.writer는 논리 필드 소유자. 인증 핸들은 실행 환경만, 모델/보고에 전달하지 않는다."
+    "one_writer": "node.writer는 논리 필드 소유자. session_handle과 인증정보는 로컬 실행 코드만 사용한다. 서버·모델·로그·보고서로 전송하지 않는다."
   },
   "database_alignment": {
     "accounts": "외부 서비스 인증과 내부 소유권·Google SSO를 분리",
@@ -917,7 +939,7 @@
       "topic": "운영 채택/후보 구분과 실질 변경 범위, 필수 결과 근거, 불완전 레퍼런스 차단 형식",
       "status": "proposed",
       "title": "Reference 변경과 결과 판정 근거",
-      "proposal": "기준 변경 시 STALE 처리 후 새 기준으로 재검증한다. 승인 유지 예외는 대상·값·효과·영향 범위·결과 확인 기준이 동일하고 R01·R04·R05 공동 협의와 필요한 승인이 있을 때만 검토한다.",
+      "proposal": "경로 변경은 대상·적용값·실행 효과·영향 범위·결과 확인 기준을 R05에서 재검증한다. 모두 동일하고 기존 승인·권한이 유효하면 기존 승인 유지. 변경 또는 불명이면 STALE 이후 재승인.",
       "rationale": "레퍼런스 버전이 바뀌어도 영향이 없는 업무를 불필요하게 멈추지 않으면서, 잘못된 대상이나 저장 버튼을 고를 위험을 줄인다.",
       "review_question": "변경 신호에 이전·새 버전, 영향받는 페이지·항목·동작, 변경 유형 및 근거를 넣을 수 있는지 확인한다. 저장 안내와 같은 대상의 재조회 중 어느 근거가 목표 판정에 필요한지도 합의한다.",
       "case_refs": [
@@ -947,7 +969,7 @@
       "topic": "실제 허용 플랫폼·동작과 승인 범위, 모델·평가 상한. 계약 전 자동 재시도 0",
       "status": "proposed",
       "title": "자동 복구와 실행 허용",
-      "proposal": "두 기준 사용 불가 시 진단·검토 후보에 그친다. 별도 승인 경로와 R05 관문이 마련된 경우에만 예외 실행을 허용한다. 이미 전송했거나 불명이면 재실행 없이 기존 상태·효과를 확인한다.",
+      "proposal": "검증된 대체 경로는 운영자 활성화와 기존 지원·사용자 승인·권한 범위 안에서만 허용. R05가 기존 관문을 강제하며 전송/불명 후 재실행 금지.",
       "rationale": "전송이 지연된 경우나 같은 계정의 다른 목표가 진행 중인 경우에 쓰기 효과가 겹치는 것을 피할 수 있다.",
       "review_question": "안전한 읽기 허용 범위, 운영 활성화 근거, 재시도·모델 평가 상한을 별도로 합의한다.",
       "case_refs": [
@@ -957,7 +979,7 @@
       ]
     }
   ],
-  "draft_revision": "0.5",
+  "draft_revision": "1.0",
   "independent_review": {
     "status": "LOGIC_REVIEW_COMPLETE",
     "authority": "사용자가 전달한 팀장 검증 요청과 현행 TASK-074·DB V10·공통 정책",
@@ -2227,7 +2249,8 @@
           "V07",
           "V23",
           "V27"
-        ]
+        ],
+        "historical_note": "v0.3 당시 기록. 최종 비전송 정책은 final_logical_design.local_authentication."
       },
       {
         "id": "SEC02",
@@ -2379,7 +2402,7 @@
     "historical_revision": "0.3"
   },
   "exception_design": {
-    "status": "LOGICAL_DRAFT_NOT_ACTIVATED",
+    "status": "LOGIC_VERIFIED_RUNTIME_NOT_ACTIVATED",
     "scope": "확정 Reference 스키마와 합성 자료로 정상·예외 흐름을 검증. 기존 v0.3 실제 후보 대조는 역사 근거. 운영 데이터·API·DB·배포·외부 실행 범위 확정 없음.",
     "r03_design": "https://github.com/ik-e/chaja-you/blob/7924c281c747da1fb1c8f821d3141cad8ee75298/docs/members/R03/workspace/TASK-072_reference-monitoring-integrated-design-v0.7-20261216.md#g2-r05-task-074-q03q05와-전문-ai-연계",
     "selection": {
@@ -2410,7 +2433,8 @@
         "이미 전송했거나 전송 여부 불명·이미 종료한 목표"
       ],
       "synthetic_model_calls_limit": 1,
-      "synthetic_effect_attempts_limit": 1
+      "synthetic_effect_attempts_limit": 1,
+      "diagnosis_only_if_no_approved_route": true
     },
     "ai": {
       "role": "R03 전문 AI가 장애의 구조적 의미와 임시 대응 후보를 제안한다. R05의 기존 코드는 검증·실행·결과 판정을 소유한다.",
@@ -2426,7 +2450,8 @@
         "인증정보·세션 원문",
         "사용자 입력·연락처 원문",
         "외부 원시 HTML 전체",
-        "실행 토큰/권한 핸들"
+        "실행 토큰/권한 핸들",
+        "로컬 session_handle, 쿠키, 자격증명, 원격 제어 비밀 및 재접속 가능한 참조"
       ],
       "tools": {
         "direct_model_calls": 0,
@@ -2645,7 +2670,7 @@
       },
       {
         "id": "XG4",
-        "check": "별도 승인된 실행 경로, R05 관문, 계정·대상·값·효과·영향 범위·승인·중복, 미전송 증거, 관리자 중지와 정상 복구를 확인한다. 전송 직전에 다시 대조한다."
+        "check": "운영자가 활성화한 별도 허용 경로와 R05 관문, 기존 플랫폼·업무 지원, 계정·대상·값·효과·영향 범위·승인·중복, 미전송 증거를 확인하고 직전 정책 중지 여부를 재확인."
       },
       {
         "id": "XG5",
@@ -2656,10 +2681,10 @@
       "before_send": "두 기준이 사용 불가하면 진단·계획 제안까지만 진행한다. 별도 승인된 실행 경로 또는 R05 관문이 없으면 외부 실행 없이 종료한다. 정상 기준이 회복되면 예외 후보를 폐기하고 같은 시도는 종료한다.",
       "after_send": "전송 또는 효과 불명은 읽기·보고만. 부분 확인을 보존하고 새 요청·재실행을 만들지 않는다.",
       "cleanup": "회수·예산 정리, 활성 incident나 승인 정지 때 추가 호출·동작 중단. 임시 후보는 같은 목표의 계획에만 사용.",
-      "stale": "R04의 STALE 처리가 기본. 새 기준 재검증과 대상·적용값·효과·영향 범위·결과 확인 기준의 동일성을 입증하면 별도 승인 유지 예외를 검토할 수 있다. R01·R04·R05 공동 협의와 필요한 승인 전까지 STALE을 유지한다."
+      "stale": "기준 변경 시 동일성 확인 전에는 STALE로 실행을 차단한다. 다섯 조건과 기존 승인·권한 유효성 입증 시 기존 승인 유지. 불명확하거나 변경된 경우 STALE 유지 후 재승인."
     },
     "coordination": {
-      "status": "DIRECTION_AGREED_CONTRACTS_PENDING",
+      "status": "LOGICAL_POLICIES_CONFIRMED_CONTRACTS_DEFERRED",
       "R05_to_R03": [
         "장애·목표 참조, 플랫폼 및 영향 범위",
         "실행에 사용된 Reference 버전, 실패 페이지·항목·동작",
@@ -2671,12 +2696,13 @@
         "마스킹된 근거와 미확인 항목을 함께 담은 검토 후보 또는 보류 사유",
         "복구·중단 신호와 유효기간"
       ],
-      "authority": "R03는 재관측과 Reference 변경 여부를 검토하고 R05는 실행 관문, 실행 상태, 외부 효과 최종 판정을 소유한다. R01·R04와의 정책·계약·권한 세부는 별도 협의한다.",
+      "authority": "R03는 재관측·Reference 변경 후보 정리, R04는 변환과 STALE·인계 pins 관리, R05는 동일성·실행 관문과 외부 효과 판정, R01은 공통 정책·계약, 운영자는 예외 활성화·중지를 담당.",
       "reference_policy": "임시 계획은 해당 목표에서만 사용하며 채택 Reference를 갱신하거나 운영 데이터로 승격하지 않는다.",
       "handoff": "활성·이전 Reference가 모두 사용 불가능하면 R03 S05의 인계는 진단·검토 후보에 그친다. R05 상태 또는 전송을 변경하는 권한은 없다. 별도로 승인된 실행 경로와 R05 실행 관문이 갖춰진 경우에만 해당 후보를 검증해 기존 실행기(S06)에 전달할 수 있다.",
       "pending_collaboration": [
-        "R01·R04와 예외 실행 경로의 활성화 조건과 권한 범위, 증거·승인 기록 전달 계약 협의",
-        "R01·R04·R05와 승인 유지 예외의 동일성 판정 기준, 공동 검토 및 승인 기록 계약 협의"
+        "API·프로토콜·Operations 및 승인·정책·근거 보존 형식",
+        "로컬 실행기의 제어 방식과 운영자 정책 수명",
+        "Reference 확보 후 플랫폼별 실제 결과와 모델 평가"
       ]
     },
     "synthetic_cases": [
@@ -3599,7 +3625,7 @@
       {
         "id": "X31",
         "key": "stale_equivalent_no_joint_decision",
-        "scenario": "다섯 조건의 동일성은 입증됐으나 R01·R04·R05 공동 협의 미완료",
+        "scenario": "다섯 조건이 같다는 주장만 있고 검증 근거 누락",
         "result": "HOLD",
         "edges": [
           "E03",
@@ -3610,7 +3636,6 @@
         "max_effect_attempts": 0,
         "synthetic_input_overrides": {
           "pins_state": "STALE",
-          "retention_policy": true,
           "new_reference_revalidated": true,
           "equivalence": {
             "target": true,
@@ -3619,11 +3644,8 @@
             "scope": true,
             "verification": true
           },
-          "joint_decision": [
-            "R01",
-            "R04"
-          ],
-          "required_consent": true
+          "equivalence_evidence": false,
+          "approval_scope_confirmed": true
         },
         "observed_offline": {
           "result": "HOLD",
@@ -3639,7 +3661,7 @@
       {
         "id": "X32",
         "key": "stale_different_result_basis",
-        "scenario": "공동 검토 의사가 있으나 결과 확인 기준이 다름",
+        "scenario": "변경 경로의 결과 확인 기준이 다름",
         "result": "HOLD",
         "edges": [
           "E03",
@@ -3650,7 +3672,6 @@
         "max_effect_attempts": 0,
         "synthetic_input_overrides": {
           "pins_state": "STALE",
-          "retention_policy": true,
           "new_reference_revalidated": true,
           "equivalence": {
             "target": true,
@@ -3659,12 +3680,8 @@
             "scope": true,
             "verification": false
           },
-          "joint_decision": [
-            "R01",
-            "R04",
-            "R05"
-          ],
-          "required_consent": true
+          "equivalence_evidence": true,
+          "approval_scope_confirmed": true
         },
         "observed_offline": {
           "result": "HOLD",
@@ -3680,7 +3697,7 @@
       {
         "id": "X33",
         "key": "stale_formally_authorized_hypothetical",
-        "scenario": "향후 예외 정책·재검증·다섯 조건·공동 결정과 필요한 승인 충족을 가정",
+        "scenario": "새 경로 재검증 및 다섯 조건의 동일성·기존 승인 유효성이 확인됨",
         "result": "VERIFIED",
         "edges": [
           "E03",
@@ -3693,7 +3710,6 @@
         "max_effect_attempts": 1,
         "synthetic_input_overrides": {
           "pins_state": "STALE",
-          "retention_policy": true,
           "new_reference_revalidated": true,
           "equivalence": {
             "target": true,
@@ -3702,12 +3718,8 @@
             "scope": true,
             "verification": true
           },
-          "joint_decision": [
-            "R01",
-            "R04",
-            "R05"
-          ],
-          "required_consent": true
+          "equivalence_evidence": true,
+          "approval_scope_confirmed": true
         },
         "observed_offline": {
           "result": "VERIFIED",
@@ -3725,7 +3737,7 @@
       {
         "id": "X34",
         "key": "stale_new_reference_not_revalidated",
-        "scenario": "예외 정책과 동일성·공동 결정 근거가 있어도 새 기준 재검증 미완료",
+        "scenario": "동일성이 보고됐으나 새 경로 재검증 미완료",
         "result": "HOLD",
         "edges": [
           "E03",
@@ -3736,7 +3748,6 @@
         "max_effect_attempts": 0,
         "synthetic_input_overrides": {
           "pins_state": "STALE",
-          "retention_policy": true,
           "new_reference_revalidated": false,
           "equivalence": {
             "target": true,
@@ -3745,12 +3756,8 @@
             "scope": true,
             "verification": true
           },
-          "joint_decision": [
-            "R01",
-            "R04",
-            "R05"
-          ],
-          "required_consent": true
+          "equivalence_evidence": true,
+          "approval_scope_confirmed": true
         },
         "observed_offline": {
           "result": "HOLD",
@@ -3766,7 +3773,7 @@
       {
         "id": "X35",
         "key": "stale_required_approval_missing",
-        "scenario": "공동 결정과 재검증 근거가 있어도 필요한 승인 증거가 없음",
+        "scenario": "새 경로가 동일해도 기존 승인 범위 유효성 근거 미확인",
         "result": "HOLD",
         "edges": [
           "E03",
@@ -3777,7 +3784,6 @@
         "max_effect_attempts": 0,
         "synthetic_input_overrides": {
           "pins_state": "STALE",
-          "retention_policy": true,
           "new_reference_revalidated": true,
           "equivalence": {
             "target": true,
@@ -3786,15 +3792,351 @@
             "scope": true,
             "verification": true
           },
-          "joint_decision": [
-            "R01",
-            "R04",
-            "R05"
-          ],
-          "required_consent": false
+          "equivalence_evidence": true,
+          "approval_scope_confirmed": false
         },
         "observed_offline": {
           "result": "HOLD",
+          "edges": [
+            "E03",
+            "E04",
+            "E10"
+          ],
+          "model_calls": 0,
+          "effect_attempts": 0
+        }
+      },
+      {
+        "id": "X36",
+        "key": "operator_disabled",
+        "scenario": "AI 후보가 유효해도 운영자 정책이 비활성",
+        "result": "DIAGNOSIS_ONLY",
+        "edges": [
+          "E03",
+          "E11",
+          "E12",
+          "E15",
+          "E10"
+        ],
+        "max_model_calls": 1,
+        "max_effect_attempts": 0,
+        "synthetic_input_overrides": {
+          "failure": "LOCATOR",
+          "operator_enabled": false,
+          "separate_route_approved": true
+        },
+        "observed_offline": {
+          "result": "DIAGNOSIS_ONLY",
+          "edges": [
+            "E03",
+            "E11",
+            "E12",
+            "E15",
+            "E10"
+          ],
+          "model_calls": 1,
+          "effect_attempts": 0
+        }
+      },
+      {
+        "id": "X37",
+        "key": "server_input_session_handle",
+        "scenario": "서버 인계 입력에 로컬 session_handle이 들어옴",
+        "result": "AUTH_BOUNDARY_BLOCKED",
+        "edges": [
+          "E01",
+          "E10"
+        ],
+        "max_model_calls": 0,
+        "max_effect_attempts": 0,
+        "synthetic_input_overrides": {
+          "public_input_fields": [
+            "request_ref",
+            "session_handle"
+          ]
+        },
+        "observed_offline": {
+          "result": "AUTH_BOUNDARY_BLOCKED",
+          "edges": [
+            "E01",
+            "E10"
+          ],
+          "model_calls": 0,
+          "effect_attempts": 0
+        }
+      },
+      {
+        "id": "X38",
+        "key": "auth_cross_account",
+        "scenario": "로컬 세션의 계정과 승인 계정이 다름",
+        "result": "AUTH_BOUNDARY_BLOCKED",
+        "edges": [
+          "E01",
+          "E10"
+        ],
+        "max_model_calls": 0,
+        "max_effect_attempts": 0,
+        "synthetic_input_overrides": {
+          "local_account_match": false
+        },
+        "observed_offline": {
+          "result": "AUTH_BOUNDARY_BLOCKED",
+          "edges": [
+            "E01",
+            "E10"
+          ],
+          "model_calls": 0,
+          "effect_attempts": 0
+        }
+      },
+      {
+        "id": "X39",
+        "key": "operator_stop_before_send",
+        "scenario": "예외 관문을 통과했으나 전송 직전 운영자가 중지",
+        "result": "BLOCKED",
+        "edges": [
+          "E03",
+          "E11",
+          "E12",
+          "E14",
+          "E07",
+          "E10"
+        ],
+        "max_model_calls": 1,
+        "max_effect_attempts": 0,
+        "synthetic_input_overrides": {
+          "failure": "FORM",
+          "operator_enabled_immediately_before_send": false,
+          "separate_route_approved": true
+        },
+        "observed_offline": {
+          "result": "BLOCKED",
+          "edges": [
+            "E03",
+            "E11",
+            "E12",
+            "E14",
+            "E07",
+            "E10"
+          ],
+          "model_calls": 1,
+          "effect_attempts": 0
+        }
+      },
+      {
+        "id": "X40",
+        "key": "operator_stop_after_send",
+        "scenario": "이미 전송된 뒤 운영자 중지, 조회 권한 유지",
+        "result": "RETURN_EXISTING_AND_RECONCILE",
+        "edges": [
+          "E01",
+          "E10"
+        ],
+        "max_model_calls": 0,
+        "max_effect_attempts": 0,
+        "synthetic_input_overrides": {
+          "previous_send": "SENT",
+          "operator_enabled_immediately_before_send": false
+        },
+        "observed_offline": {
+          "result": "RETURN_EXISTING_AND_RECONCILE",
+          "edges": [
+            "E01",
+            "E10"
+          ],
+          "model_calls": 0,
+          "effect_attempts": 0
+        }
+      },
+      {
+        "id": "X41",
+        "key": "after_send_permission_revoked",
+        "scenario": "전송 여부 불명이며 읽기 권한도 회수됨",
+        "result": "EFFECT_UNKNOWN",
+        "edges": [
+          "E01",
+          "E10"
+        ],
+        "max_model_calls": 0,
+        "max_effect_attempts": 0,
+        "synthetic_input_overrides": {
+          "previous_send": "UNKNOWN",
+          "read_allowed": false
+        },
+        "observed_offline": {
+          "result": "EFFECT_UNKNOWN",
+          "edges": [
+            "E01",
+            "E10"
+          ],
+          "model_calls": 0,
+          "effect_attempts": 0
+        }
+      },
+      {
+        "id": "X42",
+        "key": "unsupported_platform",
+        "scenario": "예외 후보가 있어도 기존 지원 플랫폼 밖",
+        "result": "BLOCKED",
+        "edges": [
+          "E01",
+          "E10"
+        ],
+        "max_model_calls": 0,
+        "max_effect_attempts": 0,
+        "synthetic_input_overrides": {
+          "supported_platform": false,
+          "failure": "LOCATOR",
+          "separate_route_approved": true
+        },
+        "observed_offline": {
+          "result": "BLOCKED",
+          "edges": [
+            "E01",
+            "E10"
+          ],
+          "model_calls": 0,
+          "effect_attempts": 0
+        }
+      },
+      {
+        "id": "X43",
+        "key": "unsupported_operation",
+        "scenario": "지원 플랫폼이나 해당 업무는 허용 범위 밖",
+        "result": "BLOCKED",
+        "edges": [
+          "E01",
+          "E10"
+        ],
+        "max_model_calls": 0,
+        "max_effect_attempts": 0,
+        "synthetic_input_overrides": {
+          "supported_action": false,
+          "failure": "FORM",
+          "separate_route_approved": true
+        },
+        "observed_offline": {
+          "result": "BLOCKED",
+          "edges": [
+            "E01",
+            "E10"
+          ],
+          "model_calls": 0,
+          "effect_attempts": 0
+        }
+      },
+      {
+        "id": "X44",
+        "key": "r04_preview_only",
+        "scenario": "R04 인계 값이 PREVIEW_ONLY",
+        "result": "BLOCKED",
+        "edges": [
+          "E03",
+          "E04",
+          "E10"
+        ],
+        "max_model_calls": 0,
+        "max_effect_attempts": 0,
+        "synthetic_input_overrides": {
+          "plan_readiness": "PREVIEW_ONLY",
+          "failure": "FORM",
+          "separate_route_approved": true
+        },
+        "observed_offline": {
+          "result": "BLOCKED",
+          "edges": [
+            "E03",
+            "E04",
+            "E10"
+          ],
+          "model_calls": 0,
+          "effect_attempts": 0
+        }
+      },
+      {
+        "id": "X45",
+        "key": "r04_invalid_binding",
+        "scenario": "R04에서 승인 목표의 바인딩 위치 불명",
+        "result": "BLOCKED",
+        "edges": [
+          "E03",
+          "E04",
+          "E10"
+        ],
+        "max_model_calls": 0,
+        "max_effect_attempts": 0,
+        "synthetic_input_overrides": {
+          "plan_issue": "BINDING_NOT_FOUND",
+          "failure": "LOCATOR",
+          "separate_route_approved": true
+        },
+        "observed_offline": {
+          "result": "BLOCKED",
+          "edges": [
+            "E03",
+            "E04",
+            "E10"
+          ],
+          "model_calls": 0,
+          "effect_attempts": 0
+        }
+      },
+      {
+        "id": "X46",
+        "key": "r04_unknown_operation_scope",
+        "scenario": "R04에서 등록과 수정 업무 범위 구분 불가",
+        "result": "BLOCKED",
+        "edges": [
+          "E03",
+          "E04",
+          "E10"
+        ],
+        "max_model_calls": 0,
+        "max_effect_attempts": 0,
+        "synthetic_input_overrides": {
+          "plan_issue": "OPERATION_SCOPE_UNKNOWN",
+          "failure": "FORM",
+          "separate_route_approved": true
+        },
+        "observed_offline": {
+          "result": "BLOCKED",
+          "edges": [
+            "E03",
+            "E04",
+            "E10"
+          ],
+          "model_calls": 0,
+          "effect_attempts": 0
+        }
+      },
+      {
+        "id": "X47",
+        "key": "r04_latest_changed",
+        "scenario": "경로의 효과가 같아도 새 레슨 최신본으로 적용값 근거가 바뀜",
+        "result": "NEEDS_APPROVAL",
+        "edges": [
+          "E03",
+          "E04",
+          "E10"
+        ],
+        "max_model_calls": 0,
+        "max_effect_attempts": 0,
+        "synthetic_input_overrides": {
+          "pins_state": "STALE",
+          "new_reference_revalidated": true,
+          "equivalence": {
+            "target": true,
+            "value": true,
+            "effect": true,
+            "scope": true,
+            "verification": true
+          },
+          "equivalence_evidence": true,
+          "approval_scope_confirmed": true,
+          "latest_unchanged": false
+        },
+        "observed_offline": {
+          "result": "NEEDS_APPROVAL",
           "edges": [
             "E03",
             "E04",
@@ -3815,7 +4157,7 @@
         "READ",
         "UPDATE"
       ],
-      "workflow_cases": 35,
+      "workflow_cases": 47,
       "covered_edge_ids": [
         "E01",
         "E02",
@@ -4087,15 +4429,17 @@
           ]
         }
       },
+      "public_contract_local_auth_fields_rejected": 15,
+      "r03_r04_logical_interface_checks": "PASS",
       "actual_external_actions": 0,
       "actual_model_calls": 0,
       "deferred": "운영 Reference 확보 뒤 플랫폼별 대상 식별·동작·결과 검증. 모델 품질·지연·비용 및 운영 정책은 별도 검증.",
       "mermaid_diagrams_rendered": 2
     },
     "approval_retention_exception": {
-      "default": "변경 시 STALE 처리 후 새 Reference 기준 재검증",
-      "status": "FUTURE_EXCEPTION_PENDING_JOINT_DECISION",
-      "automatic_apply": false,
+      "default": "변경 영향 재검증. 동일성 입증 전 STALE로 실행 차단.",
+      "status": "R01_CONFIRMED_LOGICAL_POLICY",
+      "automatic_apply_on_version_notice": false,
       "equivalence_required": [
         "대상",
         "적용값",
@@ -4103,13 +4447,65 @@
         "영향 범위",
         "결과 확인 기준"
       ],
-      "decision_owners": [
-        "R01",
-        "R04",
-        "R05"
+      "retain_if": "R05 코드가 변경 경로를 재검증하고 다섯 항목의 동일성과 기존 사용자 승인·계정·권한 유효성을 증명한다. 정책이 정하는 현재 관문을 통과한다.",
+      "failure": "하나라도 불명 또는 변경이면 STALE로 유지하고 새 기준 검증 뒤 재승인 요청. 보관된 이전 승인·pins는 유지한다.",
+      "audit": [
+        "이전·새 기준 식별",
+        "원래 승인 참조와 확정 입력",
+        "각 동일성 비교 근거와 판정",
+        "현재 실행의 수락 또는 재승인 결과"
+      ]
+    },
+    "execution_policy": {
+      "owner": "운영자",
+      "default": "비활성. 정책이나 적용 범위를 확인할 수 없는 경우 실행 금지.",
+      "scope": "기존 지원 플랫폼·업무와 사용자 계정·대상·승인·권한에 대한 교집합",
+      "preconditions": [
+        "기존 Reference로 수행 불가 확인",
+        "가린 근거와 미확인 항목을 포함한 후보",
+        "운영자가 활성화한 별도 허용 경로",
+        "R05 독립 검증 및 전송 직전 기존 관문",
+        "기존 효과 미전송 입증"
       ],
-      "authorize_only_if": "새 기준 재검증, 모든 동일성 근거, 공동 협의 및 필요한 승인 기록, 현재 실행 관문을 모두 통과",
-      "failure": "동일성 일부·전체 미입증 또는 협의·승인 미완료 시 STALE 유지. 필요한 재준비 또는 재승인으로 연결."
+      "on_stop_before_send": "해당 효과의 전송 차단. 추가 시도 금지.",
+      "on_stop_after_send_or_unknown": "재실행 금지. 별도 읽기 권한이 남아 있으면 정확 대상의 상태와 결과만 확인. 그 권한도 없으면 효과 미확인으로 기록."
     }
+  },
+  "final_logical_design": {
+    "status": "COMPLETE_LOGICAL_DESIGN",
+    "local_authentication": {
+      "private_runtime": "사용자 로컬 브라우저·로컬 실행 코드",
+      "local_only": [
+        "자격증명",
+        "쿠키 및 브라우저 저장소",
+        "실제 세션",
+        "로컬 session_handle",
+        "원격 제어 비밀 또는 세션 복원 가능 참조"
+      ],
+      "session_handle": {
+        "scope": "LOCAL_ONLY",
+        "purpose": "현재 작업에 한해 로컬 실행기가 격리된 브라우저 세션을 찾는 로컬 내부 참조",
+        "server_transport": false,
+        "model_access": false
+      },
+      "server_input": "업무 식별·정책·승인 참조와 검증에 필요한 비인증 데이터",
+      "server_output": "식별자 및 비인증 상태·판정, 가린 근거 참조. 쓰기 재개나 세션 복원 권한 없음.",
+      "browser_owner": "원격 요청 수신, 브라우저 제어·인증은 일반 코드. 인증 실행은 사용자 로컬 경계에서 이뤄지고 프로젝트 서버로 비밀을 보내지 않는다.",
+      "enforcement": [
+        "로컬 작업과 계정·플랫폼·목표를 묶고 획득·전송 직전 확인",
+        "서버·모델 전송 전 허용 항목 목록의 형식과 비밀 누출 검사; 불일치 시 전송 차단",
+        "종료·중지·만료 시 업무 접근 회수, 정리 실패는 별도 보고"
+      ]
+    },
+    "handoff_sources": {
+      "r03": "https://github.com/ik-e/chaja-you/blob/7924c281c747da1fb1c8f821d3141cad8ee75298/docs/members/R03/workspace/TASK-072_reference-monitoring-integrated-design-v0.7-20261216.md",
+      "r04": "https://github.com/ik-e/chaja-you/blob/5ea2bf5e157d6cdbca0948abf1d00c5136c5fa38/docs/members/R04/workspace/2026-12-16_R04_TASK-073_%EB%A0%88%EC%8A%A8%EC%A0%95%EB%B3%B4%EB%B3%80%ED%99%98_AI%ED%99%9C%EC%9A%A9_%EB%85%BC%EB%A6%AC%EC%84%A4%EA%B3%84%EC%84%9C_v0.3.md"
+    },
+    "deferred": [
+      "API·프로토콜·Operations 및 승인·정책·근거 보존 형식",
+      "로컬 실행기의 제어 방식과 운영자 정책 수명",
+      "Reference 확보 후 플랫폼별 실제 결과와 모델 평가"
+    ],
+    "verification_ref": "#/exception_design/logical_verification"
   }
 }
