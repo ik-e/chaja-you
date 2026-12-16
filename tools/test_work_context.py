@@ -25,6 +25,24 @@ class WorkContextTests(unittest.TestCase):
                     self.assertTrue({"assignment", "evaluation"} <= ids)
                 self.assertEqual(ctx["selected_optional"], [])
 
+    def test_design_phase_routes_the_assigned_instructor_originals(self):
+        if not self.cfg["phase_ref"].endswith("/PHASE-20261216-01.md"):
+            self.skipTest("December 16 design assignment is not active")
+        expected = {"TASK-071": (2, {"/Step2/"}),
+                    "TASK-072": (4, {"/Step3/", "/Step4/"}),
+                    "TASK-073": (4, {"/Step3/", "/Step4/"}),
+                    "TASK-074": (4, {"/Step3/", "/Step4/"})}
+        for task, (count, steps) in expected.items():
+            with self.subTest(task=task):
+                ctx = wc.task_context(task, self.cfg, self.state, self.resolved)
+                guides = ctx["instructor_guides"]
+                self.assertEqual(len(guides), count)
+                self.assertEqual({step for p in guides for step in steps if step in p}, steps)
+                self.assertTrue(all(any(step in p for step in steps) for p in guides))
+                self.assertTrue(set(guides) <= set(ctx["live_required"]))
+                self.assertTrue(all(wc.safe_path(p).is_file() for p in guides))
+                self.assertEqual(ctx["selected_optional"], [])
+
     def test_reused_required_sections_are_explicit_and_authorized(self):
         required_ids = set()
         for task in self.state["active_task_ids"]:

@@ -243,8 +243,16 @@ def task_context(task_id, cfg, state, resolved, *, select=(), include_optional=F
                          else "historical_assignment")
     for group in item["optional"]:
         need(group["when"].strip(), f"optional source without trigger: {task_id}")
+    # Route explicitly assigned instructor originals from the TASK itself.
+    # Other historical/task inputs do not become default reads.
+    instructor_guides = list(dict.fromkeys(
+        p for p in task["inputs"]
+        if p.startswith("docs/guidelines/instructor-snapshots/")
+        and p.endswith(".html")
+    ))
     live = list(dict.fromkeys(cfg["live_common"] + [cfg["phase_ref"], path]
-                              + ([task["intent_ref"]] if task.get("intent_ref") else [])))
+                              + ([task["intent_ref"]] if task.get("intent_ref") else [])
+                              + instructor_guides))
     for p in live:
         need(p not in protected_paths and default_path(p) and safe_path(p).is_file(), f"invalid live input: {p}")
     # No file body or optional source hash is read for normal default selection.
@@ -255,6 +263,7 @@ def task_context(task_id, cfg, state, resolved, *, select=(), include_optional=F
             "precedence": cfg["policy"]["precedence"],
             "startup": cfg["policy"]["startup"],
             "live_required": live,
+            "instructor_guides": instructor_guides,
             "common_required": [mandatory[i] for i in common],
             "task_required": [mandatory[i] for i in required],
             "optional_triggers": item["optional"],
