@@ -763,6 +763,7 @@ def validate_working_design_sources():
         "mentor": r01 + "submission-and-mentoring/",
         "independent_reference": r01 + "independent-detail-design/",
         "io_reference": r01 + "io-contract-formalization/",
+        "db_v10": r01 + "design-integration-20261208/",
     }
     by_path = {}
     for item in manifest["working"]:

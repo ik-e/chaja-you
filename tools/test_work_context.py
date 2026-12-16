@@ -17,7 +17,30 @@ class WorkContextTests(unittest.TestCase):
             with self.subTest(task=task):
                 ctx = wc.task_context(task, self.cfg, self.state, self.resolved, check=True)
                 ids = {r["id"] for r in ctx["common_required"]}
-                self.assertTrue({"assignment", "evaluation"} <= ids)
+                if self.cfg["phase_ref"].endswith("/PHASE-20261216-01.md"):
+                    self.assertTrue({"planning", "common", "scope", "policy", "copies"} <= ids)
+                    self.assertTrue(any("HRESP-20261216-01" in p for p in ctx["live_required"]))
+                    self.assertNotIn("assignment", ids)
+                else:
+                    self.assertTrue({"assignment", "evaluation"} <= ids)
+                self.assertEqual(ctx["selected_optional"], [])
+
+    def test_design_phase_routes_the_assigned_instructor_originals(self):
+        if not self.cfg["phase_ref"].endswith("/PHASE-20261216-01.md"):
+            self.skipTest("December 16 design assignment is not active")
+        expected = {"TASK-071": (2, {"/Step2/"}),
+                    "TASK-072": (4, {"/Step3/", "/Step4/"}),
+                    "TASK-073": (4, {"/Step3/", "/Step4/"}),
+                    "TASK-074": (4, {"/Step3/", "/Step4/"})}
+        for task, (count, steps) in expected.items():
+            with self.subTest(task=task):
+                ctx = wc.task_context(task, self.cfg, self.state, self.resolved)
+                guides = ctx["instructor_guides"]
+                self.assertEqual(len(guides), count)
+                self.assertEqual({step for p in guides for step in steps if step in p}, steps)
+                self.assertTrue(all(any(step in p for step in steps) for p in guides))
+                self.assertTrue(set(guides) <= set(ctx["live_required"]))
+                self.assertTrue(all(wc.safe_path(p).is_file() for p in guides))
                 self.assertEqual(ctx["selected_optional"], [])
 
     def test_reused_required_sections_are_explicit_and_authorized(self):
@@ -27,7 +50,10 @@ class WorkContextTests(unittest.TestCase):
             required_ids.update(r["id"] for r in ctx["task_required"])
         reused_required = [source for source in required_ids & self.resolved.keys()
                            if self.resolved[source].get("role") == "REUSED_SOURCE"]
-        self.assertTrue(reused_required)
+        if self.cfg["phase_ref"].endswith("/PHASE-20261216-01.md"):
+            self.assertFalse(reused_required)
+        else:
+            self.assertTrue(reused_required)
         for source in reused_required:
             row = self.resolved[source]
             self.assertEqual(row["role"], "REUSED_SOURCE")
@@ -165,6 +191,11 @@ class WorkContextTests(unittest.TestCase):
                 required = {r["id"] for r in default["common_required"] + default["task_required"]}
                 self.assertNotIn(source, required)
                 self.assertEqual(default["selected_optional"], [])
+                if self.cfg["phase_ref"].endswith("/PHASE-20261216-01.md"):
+                    if not any(source in g["ids"] for g in default["optional_triggers"]):
+                        with self.assertRaises(ValueError):
+                            wc.task_context(task, self.cfg, self.state, self.resolved, select=[source])
+                        continue
                 self.assertTrue(any(source in g["ids"] and g.get("required_when")
                                     for g in default["optional_triggers"]))
                 selected = wc.task_context(task, self.cfg, self.state, self.resolved, select=[source])
