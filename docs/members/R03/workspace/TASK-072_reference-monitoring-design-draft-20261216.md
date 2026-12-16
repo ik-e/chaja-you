@@ -7,7 +7,7 @@
 - 기준: main 및 DB V10 / Reference V06.3
 - 작업 브랜치: r03/task-072-independent-work-20261216
 
-> 이 문서는 논리 설계다. 구현·실서비스 실행·운영 승인·팀 확정을 의미하지 않는다. R01 API 계약, R04 변환 계약, R05 실행 계약은 미확정으로 유지한다. 실제 플랫폼 쓰기, Reference 자동 반영, 배포는 제외한다.
+> 이 문서는 논리 설계다. 구현·실서비스 실행·운영 승인·팀 확정을 의미하지 않는다. R01 API 계약, R04 변환 계약, R05 실행 계약은 미확정으로 유지한다. 현행 기준에 따라 장기 자동 모니터링 및 스케줄러 활성화는 범위 밖이며, 명시적으로 요청/승인된 제한적 배치 관측의 논리만 다룬다. 실제 플랫폼 쓰기, Reference 자동 반영, 배포는 제외한다.
 
 ## 1. 목적과 범위
 
@@ -29,7 +29,8 @@
 - 외부 플랫폼 게시·등록·수정·삭제 실행
 - 로그인·CAPTCHA·접근통제 우회
 - 기존 Reference의 자동 변경 또는 main 반영
-- 모니터링 실행 주기, 모델, 비용, timeout, 재시도 횟수의 운영 확정
+- 장기 자동 모니터링, 스케줄러/배치 자동 활성화 및 운영 주기 확정
+- 모델, 비용, timeout, 재시도 횟수의 운영 확정
 - API·DB·Operations 물리 구조 변경
 - 팀원 소유 업무의 계약을 대신 확정하는 행위
 
@@ -536,3 +537,279 @@ V06.3 문서 요약 수치와 candidate JSON 현재본의 직접 집계 차이�
 - TASK-072 최종 승인/완료: 미완료
 
 **결론:** R03 독립 논리 설계는 팀 계약 대조 전 단계까지 보완했다. 이 문서는 개발 논의를 위한 구체 설계안이며, 팀 승인·실제 실행·운영 반영을 의미하지 않는다.
+
+
+## 18. 독립 설계 마무리: 현행 범위와 상태 분리
+
+이 절은 앞선 초안의 상태/범위 표현이 겹치는 부분을 정리한 우선 적용 규칙이다.
+
+### 18.1 실행 범위
+
+DESIGN-BASELINE-20261216의 모니터링 항목은 장기 자동 모니터링을 제외하며, 규격 변경 감지 배치의 범위와 활성 여부를 별도로 확인하도록 한다.
+
+따라서 TASK-072의 설계 범위는 다음과 같다.
+
+- 명시적으로 요청되거나 승인된 단일/제한적 배치 관측의 논리 흐름 설계
+- 관측 요청 범위와 완료 범위, 부분 실패를 구분
+- 향후 배치 실행에 필요한 인터페이스 요구사항 정의
+- 주기 스케줄러, 상시 감시, 자동 활성화, 운영 빈도는 결정하지 않음
+
+### 18.2 상태 영역 분리
+
+실행 상태, 페이지 관측 상태, 후보 상태, 사람 판정을 같은 enum으로 혼용하지 않는다.
+
+| 영역 | 값 | 의미 |
+|---|---|---|
+| Run | QUEUED | 실행 요청 대기 |
+| Run | RUNNING | 실행 중 |
+| Run | SUCCESS | 요청 범위 전체 정상 관측/비교 및 보고 |
+| Run | PARTIAL | 일부 페이지/요소만 관측 또는 비교 |
+| Run | NEEDS_REVIEW | 접근/근거/대응 불확실로 사람 확인 필요 |
+| Run | FAILED | 실행 자체가 완료 불가능한 오류 |
+| Run | CANCELLED | 명시적 취소 |
+| Page | NOT_STARTED | 관측 전 |
+| Page | ACCESSIBLE | 접근 및 로딩 성공 |
+| Page | REDIRECTED | 리다이렉트 발생, 목적/범위 검토 필요 |
+| Page | AUTH_REQUIRED | 인증 필요/만료 |
+| Page | FORBIDDEN | 접근 거부 |
+| Page | CAPTCHA | CAPTCHA 표시 |
+| Page | TIMEOUT | 시간 제한 내 로딩 실패 |
+| Page | LOAD_ERROR | 기타 로딩 오류 |
+| Page | PARTIAL | 일부 요소만 관측 |
+| Page | UNKNOWN | 접근/상태 판단 불가 |
+| Candidate | DETECTED | diff 발견 |
+| Candidate | DRAFTED | evidence 연결 후보 초안 |
+| Candidate | VALIDATING | 검증 중 |
+| Candidate | READY_FOR_REVIEW | 자동 검증 통과, 사람 검토 가능 |
+| Candidate | NEEDS_EVIDENCE | 근거/대응 부족 |
+| Candidate | VALIDATION_FAILED | 정형·근거·안전 검증 실패 |
+| Candidate | STALE_BASE | 기준 Reference 버전/hash 불일치 |
+| Candidate | ACCEPTED | 사람 검토자가 후보 수용 |
+| Candidate | REJECTED | 후보 기각 |
+| Reviewer decision | PENDING | 사람 판정 전 |
+| Reviewer decision | ACCEPT | 후보 수용 |
+| Reviewer decision | REJECT | 후보 기각 |
+| Reviewer decision | REQUEST_EVIDENCE | 추가 근거 요청 |
+
+Run SUCCESS는 모든 요청 범위가 정상 관측되고 변경 비교까지 완료된 경우에만 허용한다. 일부 페이지가 실패했으면 PARTIAL 또는 NEEDS_REVIEW이며 플랫폼 전체 NO_CHANGE로 표현하지 않는다.
+
+### 18.3 기존 Reference V06.3와의 매핑 경계
+
+V06.3 candidate JSON은 다음 구조를 기준으로 읽는다.
+
+- page: page_url, access, items
+- item: locator, requires, actions
+- locator: fixed 또는 pattern
+- action: INPUT, READ, CLICK, HOVER, PRESS
+- action 속성: requires, to, tab, changes, effect, value_type, constraints, value, property 등
+
+관측 정규화 모델은 내부 비교를 위한 별도 구조다. 기존 V06.3 Schema에 정의되지 않은 observation_id, evidence_refs, semantic_hint, observed_at 등의 메타데이터를 candidate JSON 안에 임의 추가하지 않는다. 해당 메타데이터는 별도 evidence/observation 산출물에서 연결한다.
+
+CLICK/HOVER/PRESS의 정의가 있다고 해서 실제 버튼 동작을 실행할 권한이 생기는 것은 아니다. 관측에서는 안전한 링크 경로를 읽어 직접 URL을 열거나, 읽기 전용으로 확인 가능한 상태만 사용한다. CREATE/UPDATE/DELETE 효과가 있는 클릭·제출·입력·업로드는 실행하지 않는다.
+
+## 19. Step 3 상태 전이 설계서 9개 항목 완성
+
+### 19.1 1칸: 목적·범위·입출력
+
+목적: 기준 Reference와 관측 결과의 규격 차이를 감지하고, 근거가 연결된 수정 후보를 만들어 검증한 뒤 사람에게 전달한다.
+
+하지 않는 일:
+- 실제 플랫폼 CRUD
+- Reference 자동 수정
+- 장기 자동 감시/스케줄러 활성화
+- 접근통제 우회
+- 근거 없는 변경 확정
+
+입력:
+- task_id
+- platform_id
+- base_reference_version/hash
+- requested_scope (page_url 및 page 식별자 목록)
+- adapter_version
+- read_only_policy
+- 실행 요청자/승인 맥락의 비밀정보 없는 식별값
+
+출력:
+- run_status 및 page별 observation_status
+- completed_scope / unobserved_scope
+- change_list
+- candidate_refs
+- evidence_refs
+- validation_summary
+- unresolved_items 및 오류 목록
+
+### 19.2 2칸: 상태·노드·전이
+
+7개 노드를 유지한다.
+
+| 노드 | 이름 | 진입 조건 | 처리 | 성공 출력 |
+|---|---|---|---|---|
+| N01 | LOAD_REFERENCE | 유효한 실행 요청 | 기준 버전 로드, V06.3 Schema 및 hash 확인 | base snapshot |
+| N02 | OBSERVE_PLATFORM | 기준 Reference 유효 | allowlist 내 읽기 전용 페이지 관측 | Page/ElementObservation |
+| N03 | NORMALIZE_DATA | 관측 결과 존재 | 공통 비교 구조 생성, 원본 evidence 연결 | normalized observations |
+| N04 | DETECT_CHANGES | 정규화 완료 | V06.3 기준 대상 매칭, 속성 diff | change_list 및 coverage |
+| N05 | ANALYZE_AND_PROPOSE | 비교 가능한 change 존재 | LLM 의미 매칭/설명, 후보 초안 작성 | DRAFTED candidates |
+| N06 | VALIDATE_CANDIDATE | 후보 초안 존재 | Schema, evidence, base hash, safety 검사 | 후보 상태별 결과 |
+| N07 | REPORT_RESULT | 비교/검증 결과 존재 | run·page·candidate 결과와 근거 요약 | final report |
+
+### 19.3 3칸: LLM 및 프롬프트 정책
+
+LLM 입력:
+- 기존 Reference에서 해당 page/item/action의 필요한 부분
+- 정규화된 실제 관측 요소
+- evidence_refs 및 관측 상태
+- 허용된 change_type 목록
+- 출력 JSON Schema
+
+LLM 출력:
+- mapping_status: MATCHED / AMBIGUOUS / NO_MATCH / INSUFFICIENT_EVIDENCE
+- matched_reference_target
+- proposed_change_type
+- before / observed / proposed
+- evidence_ids
+- uncertainty_reason
+- concise_rationale
+
+LLM 제약:
+- evidence에 없는 값을 만들지 않는다.
+- 관측 실패/숨김/미방문을 삭제로 추정하지 않는다.
+- 여러 대응 후보가 있으면 하나를 임의 선택하지 않고 AMBIGUOUS를 반환한다.
+- URL, 코드, Tool 호출, 외부 쓰기 명령을 생성해 실행하지 않는다.
+- 원문 내부 추론(CoT)을 저장/노출하지 않고 짧은 판단 근거와 evidence ID만 반환한다.
+- 출력은 strict JSON Schema로 검증하고 추가 속성을 허용하지 않는다.
+
+### 19.4 4칸: ReAct 기록 매핑
+
+| ReAct 개념 | 실제 노드 | 기록 |
+|---|---|---|
+| Thought | N05 의미 분석 | 판단 요약, 불확실성, 필요한 근거 |
+| Action | N02 관측 Tool | 도구명, 허용 URL, 호출 결과 |
+| Observation | N02/N03 | 관측 결과 요약, evidence ID |
+| Check | N04/N06 | diff/검증 결과, 통과·보류 사유 |
+
+기록 예시는 node, step, tool_name, success, evidence_ids, result_code, retry_count로 제한한다. 모델의 내부 추론 원문, 인증정보, 민감한 원본 텍스트를 기록하지 않는다.
+
+### 19.5 5칸: Tool 선택 및 재추론
+
+| 상황 | 허용 Tool/처리 | 재시도 | 한도 초과/실패 |
+|---|---|---|---|
+| 기준 Reference 확인 | reference.read | 없음 | FAILED |
+| URL 관측 | browser.open_allowlisted_url | 일시적 timeout만 1회 | 페이지 TIMEOUT, Run PARTIAL |
+| DOM 확인 | browser.read_dom | 일시적 수집 오류 1회 | PARTIAL/NEEDS_REVIEW |
+| 요소 속성 확인 | browser.inspect_element | 동일 호출 일시 오류 1회 | UNKNOWN/NEEDS_EVIDENCE |
+| 의미 대응 | llm.analyze_mapping | 출력 JSON 오류 시 1회 재생성 | NEEDS_EVIDENCE |
+| 후보 Schema 검사 | validator.validate_schema | 없음 | VALIDATION_FAILED |
+| evidence/버전 검사 | validator.validate_evidence_and_base | 없음 | NEEDS_EVIDENCE/STALE_BASE |
+| 결과 요약 | report.build | 내부 재생성만 제한 | REPORT_FAILED |
+
+retry_count와 reasoning_attempt_count는 분리한다. 재시도 수치는 R01 API 계약 및 운영 검토에서 확인 전 임시 설계값이다. 외부 실행 업무의 재시도는 이 정책에 포함되지 않는다.
+
+### 19.6 6칸: Memory 및 Checkpoint
+
+- 단기 메모리: 한 번의 Run 동안 State에 보관하는 기준 스냅샷 참조, 관측 결과, diff, 후보, retry counters.
+- 근거 이력: observation/evidence artifact 참조와 hash. 저장소·보존 기간·접근 정책은 미확정.
+- 장기 메모리: 본 에이전트에 별도 LLM 장기 기억을 두지 않는다. 이전 실행 결과는 기준 Reference와 evidence 이력으로 조회한다.
+- Checkpoint: 논리적으로 노드 완료 시점의 State snapshot이 필요하다. 실제 저장 위치/재개 계약이 정해지지 않았으므로 구현된 영속 checkpoint나 worker restart resume을 주장하지 않는다.
+- 중단 후 재실행: checkpoint 복구 계약이 확정되기 전에는 새 Run으로 시작하고 이전 Run의 evidence/reference revision을 참조한다. 중복 후보 식별을 통해 반복 실행의 결과를 추적한다.
+- 실행 종료 후: 민감한 원본 데이터는 정책에 따라 폐기/마스킹하고, 비민감 결과 및 evidence 참조만 보존한다. 보존 기간은 미확정.
+
+### 19.7 7칸: State 정의 및 단일 Writer
+
+| 필드 | 타입 | 쓰는 노드/주체 | 읽는 노드 |
+|---|---|---|---|
+| task_id | string | 실행 제어 | 전체 |
+| observation_run_id | string | 실행 제어 | 전체 |
+| platform_id | string | 실행 제어 | 전체 |
+| adapter_version | string | N01 | N02/N07 |
+| base_reference_version | string | N01 | N04/N05/N06/N07 |
+| base_reference_hash | string | N01 | N04/N06/N07 |
+| requested_scope | array | 실행 제어 | N02/N07 |
+| completed_scope | array | N02 | N03/N04/N07 |
+| page_observations | array | N02 | N03/N04/N07 |
+| normalized_observations | array | N03 | N04/N05 |
+| change_list | array | N04 | N05/N07 |
+| candidates | array | N05 | N06/N07 |
+| evidence_refs | array | 관측/정규화 노드 | 전체 후속 노드 |
+| validation_results | array | N06 | N07 |
+| reviewer_decision | object/null | 사람 검토 절차 | N07/후속 소비자 |
+| current_node | string | 실행 제어 | N07/추적 |
+| run_status | enum | 실행 제어 | N07 |
+| retry_counters | object | 실행 제어 | 해당 노드 |
+| reasoning_attempt_count | integer | 실행 제어 | N05 |
+| errors | array | 오류 발생 노드가 추가, 실행 제어가 취합 | N07 |
+| final_result | object/null | N07 | 호출자/후속 보고 |
+
+각 필드는 지정된 단일 주체만 쓴다. evidence_refs는 노드별 evidence를 append하는 방식이므로 실제 구현에서는 단일 실행 제어 모듈이 병합하도록 할 수 있다. API/DB 필드와 동일하다고 가정하지 않는다.
+
+### 19.8 8칸: 노드·전이 및 시험 대응
+
+| 전이 ID | 출발 → 도착 | 조건 | 시험 ID |
+|---|---|---|---|
+| TR-01 | START → N01 | 요청 형식·대상 식별 정상 | ST-01 |
+| TR-02 | N01 → N02 | Reference·Schema·hash 정상 | ST-02 |
+| TR-03 | N02 → N03 | 관측 결과 생성(완전 또는 부분) | ST-03 |
+| TR-04 | N03 → N04 | 정규화 및 원본 evidence 연결 완료 | ST-04 |
+| TR-05 | N04 → N07 | 전체 요청 범위 NO_CHANGE | ST-05 |
+| TR-06 | N04 → N05 | 비교 가능한 변경 발견 | ST-06 |
+| TR-07 | N04 → N07 | UNKNOWN/PARTIAL/관측 실패 결과 보고 | ST-07 |
+| TR-08 | N05 → N06 | 후보 초안 및 evidence 연결 | ST-08 |
+| TR-09 | N05 → N07 | 대응 불명/근거 부족 | ST-09 |
+| TR-10 | N06 → N07 | READY_FOR_REVIEW | ST-10 |
+| TR-11 | N06 → N07 | NEEDS_EVIDENCE/VALIDATION_FAILED/STALE_BASE | ST-11 |
+| TR-12 | 각 노드 → N07 | 복구 불가능한 실행 오류 | ST-12 |
+| TR-13 | N07 → END | 보고 결과 생성 및 종료 | ST-13 |
+| TR-14 | N02 → N02 | 일시적 timeout, retry_count < 1 | ST-14 |
+| TR-15 | N05 → N05 | LLM 출력 형식 오류, reasoning_attempt_count < 1 | ST-15 |
+
+각 전이는 조건과 시험 케이스가 1:1로 연결되어야 한다. TR-14는 읽기 전용 관측 호출에 한정되며, TR-15는 근거가 없는 의미 재추론이 아니라 형식 오류 재생성만 허용한다.
+
+### 19.9 9칸: 종료 조건
+
+- SUCCESS: 요청한 모든 페이지 범위가 관측·비교되고 N07 보고가 완료됨.
+- PARTIAL: 일부 페이지/요소가 접근 실패 또는 미관측으로 남았으나 결과 보고는 완료됨.
+- NEEDS_REVIEW: 권한·요소 대응·의미·근거 불명확으로 사람 확인이 필요함.
+- FAILED: Reference 로드 실패, 치명적 정규화 오류, 보고 생성 실패 등으로 실행 결과를 완성할 수 없음.
+- CANCELLED: 요청자/운영 정책에 따른 명시적 취소.
+
+종료 시 반드시 run_status, completed_scope, unobserved_scope, change_count, candidate_count, evidence_refs, unresolved_items, error_summary를 반환한다. 최종 종료 후 자동 재시작/무한 반복은 없다.
+
+## 20. Step 4 보안 가드레일 마무리
+
+| 위협 ID | 위협 | 통제 위치 | 기대 결과 | 시험 ID |
+|---|---|---|---|---|
+| SEC-01 | 페이지 내 프롬프트 인젝션 | 입력 격리/프롬프트 | 외부 지시 실행 없음 | ST-16 |
+| SEC-02 | URL 조작·SSRF·외부 도메인 이동 | URL allowlist/redirect 검사 | 허용 범위 밖 접근 차단 | ST-17 |
+| SEC-03 | 인증 토큰·개인정보 유출 | 수집 최소화/마스킹 | 민감값 미저장·미노출 | ST-18 |
+| SEC-04 | 관측 Tool 권한 상승 | Tool allowlist/실행 코드 | 쓰기·임의 명령 실행 불가 | ST-19 |
+| SEC-05 | AI 환각/악성 JSON | 출력 Schema/근거 검증 | 후보 생성 차단 또는 보류 | ST-20 |
+| SEC-06 | 과도한 호출/무한 루프 | rate/timeout/retry guard | 제한 후 종료 | ST-21 |
+| SEC-07 | 부분 관측을 전체 정상으로 오판 | coverage 검증 | PARTIAL/NEEDS_REVIEW | ST-22 |
+
+Tool 권한:
+
+| 주체 | 허용 | 금지 |
+|---|---|---|
+| Reference Agent | 기준 Reference 읽기, 허용 URL 열기, DOM/속성 읽기, 화면 증거 캡처, diff/검증 | 입력·제출·파일 업로드·CRUD 버튼 실행·외부 쓰기 |
+| LLM | 정규화된 비교 입력 분석, 구조화 후보 초안 반환 | 임의 브라우저/OS/네트워크 Tool 실행, 후보 직접 저장/반영 |
+| 사람 검토자 | 후보 수용/반려/추가 근거 요청 | 별도 승인 없이 자동 반영을 발생시키는 행위 |
+| 운영/API 계층 | 추후 확정된 읽기·저장 계약 | 이 TASK가 새 권한을 부여하지 않음 |
+
+## 21. 독립 검증 체크리스트
+
+| 검증 ID | 확인 항목 | 현재 판정 |
+|---|---|---|
+| IV-01 | TASK 목적·범위·제외 사항 명시 | 설계 문서 확인 |
+| IV-02 | 단일/멀티 에이전트 선택 근거 | 설계 문서 확인 |
+| IV-03 | 입력·출력 구조 및 필수/미확정 구분 | 보완 반영 |
+| IV-04 | V06.3 Schema 필드와 내부 Observation 경계 | 보완 반영 |
+| IV-05 | 노드 5~8개 및 전이 조건 | 7개 노드/15개 전이 제안 |
+| IV-06 | 각 전이별 테스트 케이스 | 15개 전이 대응 |
+| IV-07 | 재시도와 재추론 분리 및 상한 | 임시 설계값 명시 |
+| IV-08 | Memory/Checkpoint/State writer | 논리 정의 |
+| IV-09 | AI·Tool·Service 평가 기준 | 계획 정의, 실제 시험 미실행 |
+| IV-10 | 보안 위협·통제·테스트 연결 | 7개 위협 대응 |
+| IV-11 | DB V10/현행 baseline과 일치 | 논리 경계 대조 |
+| IV-12 | R01/R04/R05 계약과 연결 | 계약 대기, 임의 확정 없음 |
+
+이 표의 '설계 문서 확인'은 정적 문서 검토 결과이며 실제 구현 테스트 PASS를 의미하지 않는다.
+
