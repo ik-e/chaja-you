@@ -26,7 +26,7 @@
   "open_for_owners": [
     {
       "platform": "탈잉",
-      "issue": "클래스 소개·회차·기타 설정 일부는 R05 자료로 보완된다. 공지사항·일정·장소, 회차 저장 후 수강료 반영, API 필드 매핑은 미확인이다.",
+      "issue": "공식 튜터 가이드에서 심사 선행조건(정산 계좌·정책 동의), 승인 후 운영 중 전환, 반려 사유 경로·재심사 안내를 확인해 근거 연결했다. 계정의 실제 심사 중·반려 상태 화면·정확한 URL, 서버 반려 사유, 실제 수정 저장/API 계약, 운영·중지 클래스 삭제 경로는 미확인이다. 검증용 초안은 사용자 지시에 따라 보존하며 삭제 후 동일 ID 재조회는 수행하지 않는다.",
       "priority": "우선",
       "evidence": [
         {
@@ -572,8 +572,8 @@
         {
           "work": "등록",
           "verdict": "보완",
-          "observed_state": "R04 오프라인 생성 확인 뒤 POST 201·임시 저장을 보고. R05가 기본 정보에서 소개·회차·수강료·기타 설정까지 작성 화면을 보완.",
-          "completion_and_gaps": "심사 승인·공개 운영 미확인. 복수 등록 방식은 메뉴 관측만.",
+          "observed_state": "R04 오프라인 생성 확인 뒤 POST 201·임시 저장을 보고. R05가 기본 정보에서 소개·회차·수강료·기타 설정까지 작성 화면을 보완. 2026-12-15 현재 로그인 계정에서 검증용 오프라인 초안을 만들고 임시 저장 상태로 편집해 동일 ID 재조회 시험을 수행; 공개/심사 제출 안 함.",
+          "completion_and_gaps": "심사 승인·공개 운영 미확인. 복수 등록 방식은 메뉴 관측만. 화면상 review submit 비활성; 시험용 초안의 삭제 확인 모달에서 정리 대기 중.",
           "evidence": [
             {
               "source": "R04",
@@ -592,8 +592,8 @@
         {
           "work": "수정",
           "verdict": "보완",
-          "observed_state": "R04 임시 저장 클래스에서 변경사항 저장과 분류·대상 재열기. R05 같은 클래스의 회차 4개 상태에서 인원·수강료 탭 총 1회 표시는 R03이 원본 프레임에서 확인.",
-          "completion_and_gaps": "R04 변경값 재조회는 확보. R05 회차 저장 후 수강료 반영과 PATCH 본문은 미확인.",
+          "observed_state": "R04 임시 저장 클래스에서 변경사항 저장과 분류·대상 재열기. R05 같은 클래스의 회차 4개 상태에서 인원·수강료 탭 총 1회 표시는 R03이 원본 프레임에서 확인. 2026-12-15 기존 운영 클래스에서 7개 내부 탭 query 코드를 직접 확인; 클래스 소개는 수정 제한 안내로 route 값 미확인. 운영 중 클래스에서는 클래스 소개 수정 제한 안내, 별도 운영 중지 클래스에서는 클래스 소개 폼과 disabled legacy fields가 보임; detailInfo direct reload은 기본 정보로 되돌아감. 새 임시 검증 초안에서는 저장 직후 curriculum 4회가 가격 총 횟수 4로 반영되고 같은 talentId URL reload 후에도 curriculum/가격값이 유지되는 것을 직접 확인.",
+          "completion_and_gaps": "R04 변경값 재조회는 확보. R05 회차 저장 후 수강료 반영과 PATCH 본문은 미확인. 탭 query는 7개 화면에서 확인했으나 첫 클릭 직후 주소 지연이 있고 클래스 소개는 미확인; 운영 클래스 저장/수정 가능 범위와 서버 반영은 미검증. 클래스 소개 SPA query=detailInfo를 확인했으나 direct-entry 일치 여부가 실패했고, 운영 중/중지 대상 간 편집 차이는 서로 다른 클래스 사례라 상태가 원인이라고 단정하지 않음. 동일 브라우저 target의 UI save→reload→재조회는 합성 초안에서 확인. actual ID/API body는 공개하지 않았으며 서버 field mapping은 미확인. 새 테스트 초안 삭제 결과는 action-time 확인 대기.",
           "evidence": [
             {
               "source": "R04",
@@ -667,7 +667,7 @@
           "screen": "클래스 만들기",
           "field": "유형·클래스명",
           "visible_input_type": "단일 선택·한 줄 문자열",
-          "rules_conditions_and_gaps": "오프라인 등 4종 메뉴. 화면 10~30자, DOM maxlength=30. 취소 시 R04 목록 0건 유지.",
+          "rules_conditions_and_gaps": "오프라인 등 4종 메뉴. 화면 10~30자, DOM maxlength=30. 취소 시 R04 목록 0건 유지. 화면 안내는 10~30자 및 한글·영문·숫자·쉼표·마침표·대시·공백 허용. R04 DOM 캡처는 maxlength=30만 있고 minlength/required/pattern은 null. 빈 입력에서 생성 버튼은 화면상 회색으로 보였으나 DOM disabled=false. 화면 안내·DOM 속성·실제 서버 검증은 구분하며 최소길이 서버 검증은 미확인. DOM name=title가 API body 실제 필드명인지도 미확인(POST body 미보존).",
           "evidence": [
             {
               "source": "R04",
@@ -686,8 +686,26 @@
               "revision": "1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b",
               "path": "docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md",
               "url": "https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L159-L162"
+            },
+            {
+              "source": "R04 저장 DOM JSON",
+              "revision": "260272278f1e3d5f4c328527b693bb3c35fc2166",
+              "path": "docs/members/R04/workspace/observations/recheck-20261211/taling-create-p2p-modal.dom.json",
+              "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/observations/recheck-20261211/taling-create-p2p-modal.dom.json",
+              "support": "fragment URL, input name/type/placeholder/maxlength, missing minlength/required/pattern, button disabled flags"
             }
-          ]
+          ],
+          "dom_observation": {
+            "tag": "input",
+            "type": "text",
+            "name": "title",
+            "placeholder": "제목을 입력해주세요.",
+            "maxlength": 30,
+            "minlength": null,
+            "required": null,
+            "pattern": null,
+            "source": "R04 저장 DOM JSON"
+          }
         },
         {
           "screen": "기본 정보·소개",
@@ -713,7 +731,7 @@
           "screen": "회차·커리큘럼",
           "field": "회차, 회차별 소개 및 파일",
           "visible_input_type": "숫자·여러 줄·파일",
-          "rules_conditions_and_gaps": "R05 원본에서 4회차·최소 50자·500 카운터·파일 최대 10MB. 회차 수의 저장 반영 공백.",
+          "rules_conditions_and_gaps": "R05 원본에서 4회차·최소 50자·500 카운터·파일 최대 10MB. R05 단독 자료에는 저장 반영이 없음. 이후 직접 저장·재조회 확인은 TL-LIVE-TEST-DRAFT-SAVE-REQUERY-20261215 참조.",
           "evidence": [
             {
               "source": "R05",
@@ -727,7 +745,7 @@
           "screen": "인원·수강료",
           "field": "1:1/그룹, 시간당 가격, 회당 시간, 표시 회차",
           "visible_input_type": "라디오·숫자·표시값",
-          "rules_conditions_and_gaps": "최종 수강료는 단가×회당 시간×표시 회차. R05 원본에서 50,000×1×1에서 50,000×4×1로 변경. 저장된 회차와 API 매핑 미확인.",
+          "rules_conditions_and_gaps": "최종 수강료는 단가×회당 시간×표시 회차. R05 원본에서 50,000×1×1에서 50,000×4×1로 변경. 저장된 회차와 API 매핑 미확인. 12/15의 별도 초안에서 저장 전·직후·새로고침 후 동일 ID UI 결과는 TL-LIVE-TEST-DRAFT-SAVE-REQUERY-20261215 참조.",
           "evidence": [
             {
               "source": "R04",
@@ -785,6 +803,489 @@
               "limitations": "화면 관측만 기록. 캡처·HTML 원본·네트워크 로그는 보존하지 않았고 저장 버튼을 실행하지 않아 서버 검증·저장 결과는 확인하지 않음."
             }
           ]
+        },
+        {
+          "screen": "회차·커리큘럼 · 심사 완료된 기존 클래스 (직접 관측)",
+          "field": "회차와 회차별 커리큘럼",
+          "visible_input_type": "비활성 정수 입력·회차별 여러 줄 텍스트·이미지",
+          "rules_conditions_and_gaps": "같은 편집 화면의 클래스 회차 입력에는 4가 표시되고 비활성 상태였으며 ‘심사가 완료되어 회차를 변경할 수 없습니다’가 표시됐다. 커리큘럼 여러 개는 다회차, 1개는 원데이라는 화면 안내가 있다. 회차별 소개는 0~500 카운터 구조가 기존 R05 증거에 기록되어 있고, 현재 승인 클래스에서 입력값 저장·수정 허용 여부는 미검증.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 접근성 화면",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=p2pCurriculum",
+              "scope": "로그인된 튜터 계정의 기존 운영 클래스. 실제 ID·이름·가격은 공개 기록에서 제외.",
+              "limitations": "읽기 전용. 화면 캡처·HTML 원본·네트워크 로그를 보존하지 않았으며, 입력 저장으로 서버 수락을 검증하지 않음."
+            }
+          ]
+        },
+        {
+          "screen": "인원·수강료 · 심사 완료된 기존 클래스 (직접 관측)",
+          "field": "참여 유형·시간당 가격·회당 시간·총 클래스 횟수·최종 수강료",
+          "visible_input_type": "1:1/그룹 라디오·숫자 입력·표시값",
+          "rules_conditions_and_gaps": "현재 승인 클래스에서 참여 유형과 회당 시간 입력은 비활성, 시간당 가격 필드는 접근성 트리상 입력 가능, 총 클래스 횟수와 최종 수강료는 표시값이었다. 커리큘럼 화면과 같은 편집 대상에서 4회차 및 수강료 화면의 4회 총 횟수가 함께 표시됐다. 화면 안내는 최종 가격에 세금·공과 등 10%가 포함된다고 설명한다. 기존 R05 자료에 기록된 가격 변화는 별도 임시 클래스 관측이며 저장 후 반영을 뜻하지 않는다. 서버 수락·계산 필드 API 매핑은 미확인.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 접근성 화면",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=p2pPricing",
+              "scope": "로그인된 튜터 계정의 기존 운영 클래스. 실제 ID·이름·가격은 공개 기록에서 제외.",
+              "limitations": "읽기 전용. 화면 캡처·HTML 원본·네트워크 로그를 보존하지 않았으며, 입력 저장으로 서버 수락을 검증하지 않음."
+            }
+          ]
+        },
+        {
+          "screen": "기타 설정 · 기존 운영 클래스 (직접 관측)",
+          "field": "선택 메시지·태그·영상",
+          "visible_input_type": "여러 줄 텍스트·태그 입력·URL 입력",
+          "rules_conditions_and_gaps": "화면에는 선택 승인 메시지 500자, 최대 10개 태그, 최대 5개 영상 등록 안내가 표시됐다. 현재 값은 사용자 정보이므로 기록하지 않았다. 저장 검증은 수행하지 않았다.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 접근성 화면",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=p2pEtc",
+              "scope": "로그인된 튜터 계정의 기존 운영 클래스. 실제 ID·이름·가격은 공개 기록에서 제외.",
+              "limitations": "읽기 전용. 화면 캡처·HTML 원본·네트워크 로그를 보존하지 않았으며, 입력 저장으로 서버 수락을 검증하지 않음."
+            }
+          ]
+        },
+        {
+          "screen": "공지사항 · 기존 운영 클래스 (직접 관측)",
+          "field": "선택 클래스 공지사항",
+          "visible_input_type": "여러 줄 텍스트",
+          "rules_conditions_and_gaps": "선택 필드로 표시되며 화면 카운터는 0~1000이다. 저장·서버 검증은 수행하지 않았다.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 접근성 화면",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=notice",
+              "scope": "로그인된 튜터 계정의 기존 운영 클래스. 실제 ID·이름·가격은 공개 기록에서 제외.",
+              "limitations": "읽기 전용. 화면 캡처·HTML 원본·네트워크 로그를 보존하지 않았으며, 입력 저장으로 서버 수락을 검증하지 않음."
+            }
+          ]
+        },
+        {
+          "screen": "계정 가입 약관 단계 (직접 관측)",
+          "field": "서비스 약관·개인정보 이용·만 14세 확인·마케팅 수신",
+          "visible_input_type": "체크박스",
+          "required": "서비스 약관, 개인정보 이용 동의, 만 14세 이상 확인은 필수 표시; 마케팅 동의는 선택",
+          "default_value": "모두 미선택",
+          "rules_conditions_and_gaps": "accounts.taling.me/auth/signup/email에서 다음 버튼은 필수 항목 미선택 상태로 비활성. 이메일 가입의 첫 단계로 확인했으며 기존 계정 로그인이나 회원가입 완료 경로는 조사하지 않음. 체크/다음 진행 및 법률 약관 동의는 하지 않음.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://accounts.taling.me/auth/signup/email",
+              "scope": "로그아웃 상태에서 새 탭으로 연 공식 이메일 가입 경로",
+              "limitations": "로그인 해제·기존 로그인 방식 선택·계정 생성·약관 동의·프로필 변경은 수행하지 않음. 캡처/HTML/네트워크는 보존하지 않음."
+            }
+          ]
+        },
+        {
+          "screen": "최초 튜터 등록 준비 (공식 가이드)",
+          "field": "프로필 이미지·전화번호 인증·튜터 소개",
+          "visible_input_type": "이미지 업로드·전화번호 인증·텍스트 소개",
+          "required": "세 항목 필수",
+          "default_value": "미확인",
+          "rules_conditions_and_gaps": "공식 튜터 가이드는 회원가입 후 PC 탈잉 스튜디오 > 프로필·채널 관리에서 등록한다고 안내한다. 프로필 이미지는 540×540px 권장, 전화번호 인증, 튜터 소개가 필수. 튜터 등록·활동은 만 18세 이상이며 미성년자는 취직인허증과 보호자 동의서를 제출하는 예외가 안내됨. 이력 증빙은 필요 시 요청될 수 있고, 빠른 오픈 희망 시 심사 전에 제출하라고 권고; 이력 입력 자체가 모든 신규 계정에서 필수인지는 미확인. 화면 DOM·서버 검증·정확한 텍스트 길이/파일 형식·저장은 미확인.",
+          "evidence": [
+            {
+              "source": "탈잉 공식 가이드/공지",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://talingtutorguide.oopy.io/tutorprofile",
+              "label": "튜터 등록; 프로필 필수항목, 이미지 권장 크기 및 연령 조건"
+            }
+          ]
+        },
+        {
+          "screen": "튜터 프로필 선택 항목 (공식 가이드)",
+          "field": "이력 인증·소셜 미디어",
+          "visible_input_type": "증빙 파일·URL 입력",
+          "required": "선택 입력으로 안내; 증빙 요청 가능",
+          "default_value": "미확인",
+          "rules_conditions_and_gaps": "공식 가이드는 소셜 미디어 3종(Instagram, YouTube, Blog) 등록, https:// 링크, 외부 홈페이지/상품 판매 링크 금지라고 안내한다. 이력 인증은 사실 확인을 위해 증빙 자료를 요청할 수 있다고 설명하며, 공인된 자료를 요구한다. UI 입력 범위와 실제 서버 검증은 미확인.",
+          "evidence": [
+            {
+              "source": "탈잉 공식 가이드/공지",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://talingtutorguide.oopy.io/tutorprofile",
+              "label": "소셜 미디어 및 이력 인증 안내"
+            }
+          ]
+        },
+        {
+          "screen": "회원가입 수단 (공식 자료 불일치)",
+          "field": "이메일·카카오·네이버·Apple·Facebook",
+          "visible_input_type": "각 인증 수단 선택",
+          "required": "선택",
+          "default_value": "미확인",
+          "rules_conditions_and_gaps": "회원가입 가이드는 다섯 방법과 동일한 이메일/연락처를 써도 로그인 방법이 다르면 별도 계정이 열린다고 안내한다. 별도 공식 공지는 Facebook 로그인 종료일을 2025-10-20으로 공지했다. Chrome에서는 현재 로그인 상태를 풀거나 소셜 버튼을 누르지 않았으므로 실제 로그인 화면 선택지·기존 Facebook 계정 복귀/연결은 미확인. 가이드와 공지가 충돌하므로 Facebook을 현재 지원 수단으로 간주하지 않는다.",
+          "evidence": [
+            {
+              "source": "탈잉 공식 가이드/공지",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://talingtutorguide.oopy.io/26341f37-bd7f-8049-b2dd-cdc835b14a19",
+              "label": "회원가입 방법 목록 및 계정 분리 안내"
+            },
+            {
+              "source": "탈잉 공식 가이드/공지",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://taling.oopy.io/27141f37-bd7f-8041-a121-fd78368b5d01",
+              "label": "Facebook 로그인 2025-10-20 종료 예정 공지"
+            }
+          ]
+        },
+        {
+          "screen": "클래스 운영 채널 조건 (공식 가이드)",
+          "field": "클래스 등록·수정 화면",
+          "visible_input_type": "PC 웹 편집",
+          "required": "해당 없음",
+          "default_value": "해당 없음",
+          "rules_conditions_and_gaps": "공식 운영 변경 안내는 PC/노트북 홈페이지에서 클래스 등록·수정이 가능하다고 안내한다. 회원가입 및 로그인 후 스튜디오 메뉴의 기존 튜터 자격을 요구하는 단계가 있다. 공지사항 수정은 별도 경로로 안내됨. 실제 로그인 후 복귀 URL/redirect와 초안 보존 여부는 미확인.",
+          "evidence": [
+            {
+              "source": "탈잉 공식 가이드/공지",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://talingtutor.oopy.io/talingone2",
+              "label": "PC 클래스 관리·수정 경로 안내"
+            }
+          ]
+        },
+        {
+          "screen": "클래스 관리 목록 (직접 관측)",
+          "field": "운영 중인 클래스·모든 클래스 목록, 클래스명·운영 방식·운영 상태·등록일",
+          "visible_input_type": "같은 목록 페이지의 상태별 구역과 클래스 행 링크",
+          "required": "로그인 및 튜터 계정 소유 목록",
+          "default_value": "미확인",
+          "rules_conditions_and_gaps": "목록 URL은 https://studio.taling.me/talent. 운영 중인 클래스와 모든 클래스 구역이 같은 URL에 표시됐다. 행의 썸네일·명칭·운영방식·상태·등록일 링크가 /talent/{talentId}로 이동했다. 관측된 행에는 삭제 컨트롤이 보이지 않았으나 삭제가 불가능하다는 증거는 아니다. 실제 클래스 식별자와 계정별 값은 기록하지 않음.",
+          "evidence": [
+            {
+              "source": "직접 관측 · 2026-12-15 로그인 Chrome 접근성 화면",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent",
+              "scope": "튜터 계정 클래스 관리 목록; 개별 식별값·이름·상태 건수는 공개 기록에 복사하지 않음.",
+              "limitations": "목록 읽기와 행 링크 진입만 수행. 삭제/행별 메뉴는 실행하지 않았고 서버 응답 본문을 보존하지 않음."
+            }
+          ]
+        },
+        {
+          "screen": "클래스 운영상태 변경 모달 · 기존 운영 클래스 (직접 관측)",
+          "field": "솔드아웃 스위치, 운영 중지 확인 문자열, 제출",
+          "visible_input_type": "스위치·텍스트 입력·버튼",
+          "required": "운영 중지 시 화면 안내상 '운영중지' 입력 후 제출",
+          "default_value": "실제 스위치 현재 상태·모달 입력값은 기록하지 않음",
+          "rules_conditions_and_gaps": "화면 안내는 솔드아웃 시 신규 결제 일시중지와 썸네일 표시, 검색·상세·리뷰·메시지 가능을 설명한다. 운영 중지는 모든 서비스에서 노출을 중단하고 재오픈 시 재심사를 요구한다. 이는 UI 안내이며 서버 처리·실제 상태 변경·복구 결과를 검증하지 않았다.",
+          "evidence": [
+            {
+              "source": "직접 관측 · 2026-12-15 로그인 Chrome 접근성 화면",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab={currentTab}",
+              "scope": "기존 운영 클래스의 상태 변경 모달; ID·클래스별 자료는 기록하지 않음.",
+              "limitations": "읽기 전용으로 모달을 열고 닫음. 스위치와 확인·제출을 조작하지 않아 서버 상태 전이 미검증."
+            }
+          ]
+        },
+        {
+          "screen": "클래스 소개 · 기존 운영 중지 클래스 (직접 관측)",
+          "field": "클래스 요약·상세 소개·클래스 유의사항·튜터 소개",
+          "visible_input_type": "여러 줄 입력·서식 있는 텍스트 편집기",
+          "required": "요약 선택, 상세 소개 필수, 클래스 유의사항 선택, 튜터 소개 선택으로 표시",
+          "default_value": "기존 필드값은 공개 기록하지 않음",
+          "rules_conditions_and_gaps": "화면 카운터에 클래스 요약 최대 200자, 클래스 유의사항 500자, 튜터 소개 500자가 표시됨. 클래스 요약 입력과 상세 소개 서식 편집기가 화면에 존재. 클래스 유의사항 및 튜터 소개 입력은 disabled로 표시됨. UI 안내는 2024-01-08 이후 클래스 유의사항은 상세페이지에 노출되지 않아 공지사항 탭에서 작성하고, 튜터 소개는 프로필에서 작성하라고 안내. 운영 중지 상태의 기존 클래스 화면에서 관찰했으며 신규 클래스와 일반화하지 않음. 저장/API 검증 미수행.",
+          "evidence": [
+            {
+              "source": "직접 관측 · 2026-12-15 로그인 Chrome 접근성 화면",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=detailInfo",
+              "scope": "기존 운영 중지 클래스의 클래스 소개 패널; 기존 텍스트·개별 클래스 값은 기록하지 않음.",
+              "limitations": "접근성 화면만 관측하고 HTML/DOM 원본·캡처·네트워크 로그를 보존하지 않음. 저장하지 않았으며 disabled 원인과 서버 검증은 미확인."
+            }
+          ]
+        },
+        {
+          "screen": "회차·커리큘럼 ↔ 인원·수강료 저장 반영 (직접 same-ID UI requery)",
+          "field": "회차 수·회차별 설명·참여 유형·시간당 가격·회당 시간·총 수강료",
+          "visible_input_type": "정수·여러 줄 텍스트·라디오·숫자 입력·계산 표시",
+          "required": "회차와 각 설명, 참여 유형 및 가격 필드에 필수 표시",
+          "default_value": "신규 검증 초안 생성 시 curriculum 1회와 가격값 0/1/총 1이 표시됐으나 이는 초기 UI 값 관찰",
+          "rules_conditions_and_gaps": "합성 테스트 초안에서 curriculum count 1→4 및 각 설명 50자 이상을 입력하고 1:1·시간당 5,000·회당 2시간을 선택. 저장 전 가격 탭은 총 1회·10,000원, 저장 직후는 총 4회·40,000원 표시. 같은 editor URL reload 후 기본 정보가 먼저 표시됐고 가격 탭을 다시 선택하자 총 4회·40,000원과 입력값이 유지됨. 커리큘럼 탭을 다시 열어 count 4와 네 설명이 재조회됨. UI 계산/저장 결과이며 request/response body와 API field mapping은 미확인. 합성 테스트 값이며 서비스 이용자 가격/콘텐츠가 아님.",
+          "evidence": [
+            {
+              "source": "직접 관측 · 2026-12-15 로그인 Chrome UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=p2pPricing",
+              "scope": "동일한 새 임시 검증 초안 경로에서 저장 후 재조회. 실제 numeric talentId, 제목 및 자유 입력 본문은 공개하지 않음.",
+              "limitations": "접근성 화면만 관찰. 저장 요청·응답 body, HTML/DOM 원본, network log는 보존하지 않음. 심사 제출·공개하지 않음. 삭제는 복구 불가 확인창에서 대기 중이며 실행하지 않음."
+            }
+          ]
+        },
+        {
+          "screen": "일정·장소 탭 > 상시 일정 추가 모달",
+          "field": "장소 유형",
+          "visible_input_type": "필수 라디오: 비대면 / 오프라인",
+          "rules_conditions_and_gaps": "화면에서 필수 표시. 비대면 선택 시 지역/장소 선택 필드는 사라짐. 오프라인 선택 시 장소 선택(필수) 필드가 나타나며 지역 선택과 지역별 세부 장소 선택 UI가 순차 표시됨. DOM 속성·서버 검증 미확인.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 편집기 UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=p2pSchedule",
+              "scope": "운영 중인 기존 클래스의 일정 탭에서 새 상시 일정·날짜별 일정 모달을 열어 읽기 전용 관측. 입력 저장 없이 취소함. 클래스 ID·제목·기존 위치는 공개 artifact에 기록하지 않음."
+            }
+          ]
+        },
+        {
+          "screen": "일정·장소 탭 > 상시 일정 추가 모달",
+          "field": "장소 선택",
+          "visible_input_type": "조건부 필수 연쇄 선택 메뉴",
+          "rules_conditions_and_gaps": "오프라인 선택 시 지역 8개 선택지(서울, 경기, 인천, 부산, 경상/대구/울산, 대전/충청, 강원, 광주/전라/제주) 노출. 지역 선택 후 세부 장소 목록이 추가 노출됨. 모든 지역의 세부 목록을 열거하지 않았으며 개별 클래스가 실제 사용한 장소는 기록하지 않음. DOM/API 식별자와 서버 검증 미확인.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 편집기 UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=p2pSchedule",
+              "scope": "운영 중인 기존 클래스의 일정 탭에서 새 상시 일정·날짜별 일정 모달을 열어 읽기 전용 관측. 입력 저장 없이 취소함. 클래스 ID·제목·기존 위치는 공개 artifact에 기록하지 않음."
+            }
+          ]
+        },
+        {
+          "screen": "일정·장소 탭 > 상시 일정 추가 모달",
+          "field": "추가 정보",
+          "visible_input_type": "선택 한 줄 텍스트 입력",
+          "rules_conditions_and_gaps": "필수 표시 없음. 비대면/오프라인 모두에 노출됨. 문자수·허용 범위·DOM 식별자·전송 필드·서버 검증 미확인.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 편집기 UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=p2pSchedule",
+              "scope": "운영 중인 기존 클래스의 일정 탭에서 새 상시 일정·날짜별 일정 모달을 열어 읽기 전용 관측. 입력 저장 없이 취소함. 클래스 ID·제목·기존 위치는 공개 artifact에 기록하지 않음."
+            }
+          ]
+        },
+        {
+          "screen": "일정·장소 탭 > 시작일이 있는 일정 추가 모달",
+          "field": "날짜 및 회차별 시간",
+          "visible_input_type": "달력 선택 + 회차별 시간 선택 메뉴",
+          "rules_conditions_and_gaps": "달력에서 날짜를 선택하면 일정 날짜와 회차별 시간 행이 표시됨. 시간 메뉴는 00:00부터 23:30까지 30분 간격. 관측 화면에서 한 날짜에 회차 시간 행이 추가되는 구조를 확인했으나 같은 날짜에 여러 회차를 배치할 수 있는지, 최소/최대 날짜, 과거 날짜 허용, 서버 검증은 미확인.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 편집기 UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=p2pSchedule",
+              "scope": "운영 중인 기존 클래스의 일정 탭에서 새 상시 일정·날짜별 일정 모달을 열어 읽기 전용 관측. 입력 저장 없이 취소함. 클래스 ID·제목·기존 위치는 공개 artifact에 기록하지 않음."
+            }
+          ]
+        },
+        {
+          "screen": "일정·장소 탭 > 시작일이 있는 일정 추가 모달",
+          "field": "장소 유형·장소 선택·추가 정보",
+          "visible_input_type": "필수 라디오 + 조건부 연쇄 메뉴 + 선택 텍스트",
+          "rules_conditions_and_gaps": "장소 유형은 비대면/오프라인 라디오 필수. 오프라인일 때만 지역/세부 장소(필수) 선택 UI 추가. 추가 정보 텍스트는 선택. 저장 버튼은 필수 입력 전 비활성으로 관측했으나 완료 입력 조합과 서버 검증은 실행하지 않음.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 편집기 UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=p2pSchedule",
+              "scope": "운영 중인 기존 클래스의 일정 탭에서 새 상시 일정·날짜별 일정 모달을 열어 읽기 전용 관측. 입력 저장 없이 취소함. 클래스 ID·제목·기존 위치는 공개 artifact에 기록하지 않음."
+            }
+          ]
+        },
+        {
+          "screen": "운영 중 클래스 > 클래스 소개 탭",
+          "field": "소개 수정 가능 여부",
+          "visible_input_type": "수정 제한 안내",
+          "rules_conditions_and_gaps": "화면에 '클래스 소개 수정이 제한되어 있습니다. 수정이 필요하시면 고객센터로 문의해 주세요.' 표시. UI 안내로 직접 관측했으며 고객센터 처리 결과나 다른 클래스 상태에서의 예외는 미확인.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 운영 클래스 편집 UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab={tab}",
+              "scope": "운영 중 기존 클래스에서 소개·회차/커리큘럼·가격 탭 및 운영 상태 안내 모달을 읽기 전용 확인. 개인 제목·ID·설명·가격은 공개 artifact에 기록하지 않음. 입력·저장·상태변경 없음."
+            }
+          ]
+        },
+        {
+          "screen": "운영 중 클래스 > 회차·커리큘럼 탭",
+          "field": "회차 수·커리큘럼",
+          "visible_input_type": "회차 수 disabled 숫자 필드; 커리큘럼 소개 settable 텍스트 영역 및 이미지 조작 버튼",
+          "rules_conditions_and_gaps": "화면은 회차가 1개면 원데이, 여러 개면 다회차로 운영되고 심사 후 회차 변경 불가라고 안내. 직접 화면에서 회차 수 필드 disabled, 커리큘럼 소개 텍스트 영역은 settable로 보임. 변경·저장하지 않았으며 서버가 내용을 허용하는지는 미확인.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 운영 클래스 편집 UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab={tab}",
+              "scope": "운영 중 기존 클래스에서 소개·회차/커리큘럼·가격 탭 및 운영 상태 안내 모달을 읽기 전용 확인. 개인 제목·ID·설명·가격은 공개 artifact에 기록하지 않음. 입력·저장·상태변경 없음."
+            }
+          ]
+        },
+        {
+          "screen": "운영 중 클래스 > 인원·수강료 탭",
+          "field": "운영방식·시간당 가격·회당 시간·횟수",
+          "visible_input_type": "운영방식 disabled 라디오; 시간당 가격 settable 텍스트 필드; 회당 시간 disabled 필드; 총 횟수 텍스트; 최종 가격 표시",
+          "rules_conditions_and_gaps": "심사 완료 후 운영 유형을 바꿀 수 없다는 UI 안내 및 비활성 라디오를 확인. 가격 안내문은 세금·공과 등 10% 포함 최종 가격으로 설명. 시간당 가격 입력은 settable, 회당 시간 disabled, 총 횟수·최종 가격은 표시값으로 관측. 어떤 입력 저장도 하지 않아 수정 허용 조건·서버 계산 재검증은 미확인.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 운영 클래스 편집 UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab={tab}",
+              "scope": "운영 중 기존 클래스에서 소개·회차/커리큘럼·가격 탭 및 운영 상태 안내 모달을 읽기 전용 확인. 개인 제목·ID·설명·가격은 공개 artifact에 기록하지 않음. 입력·저장·상태변경 없음."
+            }
+          ]
+        },
+        {
+          "screen": "운영 중 클래스 > 운영상태 변경 모달",
+          "field": "솔드아웃·운영 중지",
+          "visible_input_type": "솔드아웃 switch; 운영 중지 확인 문구 입력 + 제출 버튼",
+          "rules_conditions_and_gaps": "화면 안내상 솔드아웃은 신규 결제를 멈추고 검색·상세·리뷰·메시지는 유지. 운영 중지는 탈잉 서비스 노출을 중단하고 재오픈에 재심사가 필요하며, 확인 문구 입력 후 제출하도록 표시. 안내 문구 직접 확인이며 실제 상태 변경·서비스 결과는 검증하지 않음.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 운영 클래스 편집 UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab={tab}",
+              "scope": "운영 중 기존 클래스에서 소개·회차/커리큘럼·가격 탭 및 운영 상태 안내 모달을 읽기 전용 확인. 개인 제목·ID·설명·가격은 공개 artifact에 기록하지 않음. 입력·저장·상태변경 없음."
+            }
+          ]
+        },
+        {
+          "screen": "클래스 관리 > 모든 클래스 > 운영 중지 상태 편집기 기본 정보",
+          "field": "심사 제출·삭제 제어",
+          "visible_input_type": "심사 제출 버튼 disabled; 클래스 삭제 제어가 해당 화면의 접근성 트리에서 관측되지 않음",
+          "rules_conditions_and_gaps": "중지 상태 편집기에서 심사 제출 버튼은 비활성. 검사한 기본 정보 화면에서는 클래스 삭제 버튼을 찾지 못함. 이는 해당 화면에서의 부재 관측이며 다른 서비스 경로에서 삭제가 불가능하다는 보장은 아님. 값을 변경하거나 제출하지 않았음.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 스튜디오 목록 및 중지 클래스 편집기",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=commonInfo",
+              "scope": "기존 운영 중지 상태 클래스의 기본 정보 및 소개 탭을 읽기 전용 조사. 클래스 제목·ID·소개 원문·개인 이력 내용은 공개 artifact에 저장하지 않음. 값 변경·저장·삭제 미실행."
+            }
+          ]
+        },
+        {
+          "screen": "운영 중지 클래스 > 클래스 소개 탭",
+          "field": "요약·유의사항·튜터 소개",
+          "visible_input_type": "클래스 요약 optional settable textarea; 기존 유의사항 disabled textarea; 튜터 소개 disabled textarea",
+          "rules_conditions_and_gaps": "요약 UI 카운터는 최대 200자로 표시. 화면 안내상 기존 유의사항은 수정 불가이며 2024-01-08부터 상세페이지 비노출, 공지사항 탭에서 작성하도록 안내. 튜터 소개도 수정 불가이며 프로필의 튜터 소개에서 작성하도록 안내. 실제 저장·DOM·API 검증은 미실행.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 스튜디오 목록 및 중지 클래스 편집기",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=commonInfo",
+              "scope": "기존 운영 중지 상태 클래스의 기본 정보 및 소개 탭을 읽기 전용 조사. 클래스 제목·ID·소개 원문·개인 이력 내용은 공개 artifact에 저장하지 않음. 값 변경·저장·삭제 미실행."
+            }
+          ]
+        },
+        {
+          "screen": "스튜디오 클래스 관리 목록",
+          "field": "계정에서 관측된 클래스 상태",
+          "visible_input_type": "운영 중인 클래스 표 + 모든 클래스 목록",
+          "rules_conditions_and_gaps": "직접 관측한 표에는 운영 중·운영 중지·임시 저장 상태가 있음. 심사 중·반려·승인 대기 상태는 목록에서 관측되지 않음. 계정 관측 한계이며 플랫폼 전체 상태 전이의 부재를 뜻하지 않음.",
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 스튜디오 목록 및 중지 클래스 편집기",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent",
+              "scope": "클래스 관리 목록에 표시된 상태 라벨만 확인. 개별 이름·ID 미기록."
+            }
+          ]
+        },
+        {
+          "screen": "심사 제출 (공식 안내)",
+          "field": "정산 계좌·정책 동의",
+          "visible_input_type": "제출 전 필수 조건 (가이드 설명)",
+          "rules_conditions_and_gaps": "가이드는 클래스 내용을 모두 작성한 뒤 심사 제출을 선택하고, 정산 계좌 입력 및 클래스 정책 동의가 완료되어야 접수가 된다고 안내. 현재 직접 계정 폼의 필드·DOM 식별자·검증 응답은 미확인. 정책 동의나 실제 제출은 수행하지 않음.",
+          "evidence": [
+            {
+              "source": "공식 탈잉 튜터 가이드 · 클래스 심사",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://talingtutorguide.oopy.io/24141f37-bd7f-808a-a6a9-ed4160a5a7b1",
+              "scope": "가이드 본문에서 제출 조건, 안내 예정 시간, 반려 사유 확인 경로, 취소·재심사 안내 확인. 계정 내 실제 심사 제출·결과 화면은 관측하지 않음."
+            }
+          ]
+        },
+        {
+          "screen": "심사 제출·결과 (공식 안내)",
+          "field": "심사 결과 알림·반려 사유",
+          "visible_input_type": "가이드에 기재된 상태·후속 경로",
+          "rules_conditions_and_gaps": "가이드는 일반 심사 완료 예상 3–5영업일 및 카카오 알림 안내를 적고, 반려 사유는 PC 탈잉 스튜디오 > 클래스 관리 > 클래스명 선택 > 반려 사유 확인에서 확인한다고 안내. 재보완 후 재심사와 2–3영업일 안내도 설명. 계정 실제 화면·URL·기한은 확인하지 않았고 서비스 안내와 개별 실적을 구분함.",
+          "evidence": [
+            {
+              "source": "공식 탈잉 튜터 가이드 · 클래스 심사",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://talingtutorguide.oopy.io/24141f37-bd7f-808a-a6a9-ed4160a5a7b1",
+              "scope": "가이드 본문에서 제출 조건, 안내 예정 시간, 반려 사유 확인 경로, 취소·재심사 안내 확인. 계정 내 실제 심사 제출·결과 화면은 관측하지 않음."
+            }
+          ]
+        },
+        {
+          "screen": "클래스 내용 수정 (공식 안내)",
+          "field": "운영 상태별 수정 가능 범위",
+          "visible_input_type": "정책 안내",
+          "rules_conditions_and_gaps": "공식 FAQ는 운영 상황에 따라 일부 수정 가능하나 수강료를 단기간 여러 번 변경하면 운영 제한이 있을 수 있고, 일부 항목은 수정 불가할 수 있다고 안내. PC 스튜디오에서 수정 후 저장 경로. 어느 필드가 어떤 상태에서 제한되는지는 계정별로 달라질 수 있으므로 이 안내만으로 전체 필드 가능 여부를 확정하지 않음.",
+          "evidence": [
+            {
+              "source": "공식 탈잉 튜터 가이드 · 클래스 수정 FAQ",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://talingtutorguide.oopy.io/27041f37-bd7f-806f-a688-f596aff9c00e",
+              "scope": "클래스 내용 변경 허용 범위에 대한 일반 안내 확인. 실제 클래스 수정 저장하지 않음."
+            }
+          ]
         }
       ],
       "transitions": [
@@ -819,8 +1320,1451 @@
           "evidence_ids": [
             "TL-LIVE-SCHEDULE-20261215"
           ]
+        },
+        {
+          "id": "TL-HOME-TO-STUDIO-20261215",
+          "from": {
+            "url": "https://www.taling.me/",
+            "screen_state": "로그인된 회원이 보는 대표 홈"
+          },
+          "purpose": "튜터 스튜디오 진입",
+          "target": "튜터의 스튜디오",
+          "conditions": [
+            "회원 로그인 세션 유효 (이번 관측에서 이미 로그인된 상태)"
+          ],
+          "action": "대표 홈의 ‘탈잉 스튜디오’ 링크 클릭",
+          "target_identification": "현재 로그인된 회원 계정",
+          "destination": "https://studio.taling.me/",
+          "result": "스튜디오 진입 화면; 실제 세션에서는 로그인 재요구나 return URL 발생 없음",
+          "branches": [
+            {
+              "condition": "로그아웃 또는 세션 만료",
+              "result": "미관측; 로그인/복귀 경로 미확인"
+            }
+          ],
+          "verification": "화면 링크와 도착 호스트 확인. 신규 튜터·비로그인 상태는 미검증.",
+          "evidence_ids": [
+            "TL-HOME-20261215"
+          ]
+        },
+        {
+          "id": "TL-STUDIO-TO-CLASS-LIST-20261215",
+          "from": {
+            "url": "https://studio.taling.me/",
+            "screen_state": "로그인된 튜터 스튜디오"
+          },
+          "purpose": "클래스 조회",
+          "target": "내 클래스 목록",
+          "conditions": [
+            "튜터 로그인 세션 유효"
+          ],
+          "action": "왼쪽 내비게이션의 ‘클래스 관리’ 클릭",
+          "target_identification": "로그인 튜터 소유 클래스 목록",
+          "destination": "https://studio.taling.me/talent",
+          "result": "이 계정에서 운영 중·운영 중지·임시 저장 상태를 확인. 심사 중·반려·승인 결과는 직접 관측하지 않음.",
+          "branches": [],
+          "verification": "로그인 후 /talent 목록 화면을 직접 확인. 실제 행 이름·ID를 artifact에 기록하지 않음.",
+          "evidence_ids": [
+            "TL-STUDIO-CLASS-LIST-20261215"
+          ]
+        },
+        {
+          "id": "TL-STUDIO-TO-PROFILE-20261215",
+          "from": {
+            "url": "https://studio.taling.me/",
+            "screen_state": "로그인된 기존 튜터 계정"
+          },
+          "purpose": "튜터 프로필·채널 관리 진입",
+          "target": "현재 튜터 프로필",
+          "conditions": [
+            "튜터 로그인 세션 유효"
+          ],
+          "action": "왼쪽 내비게이션의 ‘프로필·채널 관리’ 클릭",
+          "target_identification": "로그인 튜터의 프로필",
+          "destination": "https://studio.taling.me/profile",
+          "result": "기존 튜터 프로필 화면 표시. ‘튜터 채널 만들기’ 버튼 존재 확인; 버튼 실행·최초 계정 경로는 미관측.",
+          "branches": [
+            {
+              "condition": "튜터 프로필 미등록 계정",
+              "result": "공식 가이드상 이미지·전화 인증·튜터 소개 필수. 실제 스튜디오 UI 분기 미관측."
+            }
+          ],
+          "verification": "기존 로그인 프로필 경로만 확인; 신규 계정 생성/프로필 저장은 하지 않음.",
+          "evidence_ids": [
+            "TL-PROFILE-ROUTE-20261215",
+            "TL-TUTOR-GUIDE-20261215"
+          ]
+        },
+        {
+          "id": "TL-EDITOR-TAB-NAV-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}?tab={currentTab}",
+            "screen_state": "로그인된 튜터의 클래스 편집 화면에서 한 탭을 보고 있음"
+          },
+          "purpose": "조회 · 편집 화면 내부 탭 전이",
+          "target": "기본 정보·클래스 소개·회차/커리큘럼·인원/수강료·기타 설정·공지사항·일정/장소·리뷰 화면",
+          "conditions": [
+            "튜터 로그인 세션 유효",
+            "해당 talentId에 대한 튜터 편집 화면 접근 가능",
+            "심사/운영 상태에 따라 일부 필드 또는 탭 편집 제한 가능"
+          ],
+          "action": "화면의 탭 링크를 선택. 한 번 선택한 직후 화면 패널과 URL query가 어긋날 수 있어 전이 뒤 화면·query를 함께 확인.",
+          "target_identification": "편집 URL의 동일 talentId 및 탭별 화면 제목",
+          "destination": "독립 페이지 전환 없이 동일 https://studio.taling.me/talent/{talentId} 경로와 검증된 ?tab= query를 사용",
+          "result": "SPA 탭 선택으로 8개 화면의 query 코드를 확인. 다만 같은 query를 새로고침해도 동일 화면이 복구되는지는 코드별로 일치하지 않음. 운영 중 클래스의 클래스 소개 접근은 제한되었고, 운영 중지 클래스에서는 소개 폼이 열림.",
+          "branches": [
+            {
+              "condition": "기본 정보/클래스 소개/회차·커리큘럼/인원·수강료/기타 설정/공지사항/일정·장소/리뷰 선택",
+              "result": "같은 편집 경로에서 query 코드를 확인. 상세 route query 및 직접 재진입 결과는 tab_url_observations.verified_routes/direct_entry_results 참조."
+            },
+            {
+              "condition": "운영 중 클래스에서 클래스 소개 선택",
+              "result": "수정 제한 안내 표시. query는 직전 화면 값으로 남아 정확한 진입 주소를 확인하지 못함."
+            },
+            {
+              "condition": "운영 중지 클래스에서 클래스 소개 선택",
+              "result": "클래스 소개 화면이 열리고 클릭 후 query=detailInfo 확인. 같은 주소 새로고침에서는 기본 정보 패널로 복귀해 stable direct-entry는 미확인."
+            },
+            {
+              "condition": "탭을 한 번 선택한 직후 query 조회",
+              "result": "직전 탭 query가 남을 수 있음. 같은 탭 재선택 뒤 query가 동기화되는 동작을 관측했으나 제품 계약으로 일반화하지 않음."
+            }
+          ],
+          "verification": "탭 패널과 접근성 트리의 URL을 대조. commonInfo/p2pSchedule 직접 재진입 일치, detailInfo는 직접 재진입 불일치. 저장·API 검증은 미수행.",
+          "evidence_ids": [
+            "TL-LIVE-TAB-URL-OBS-20261215"
+          ]
+        },
+        {
+          "id": "TL-CLASS-LIST-TO-EDITOR-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent",
+            "screen_state": "로그인 튜터의 클래스 관리 목록. 운영 중인 클래스와 모든 클래스가 같은 목록 페이지에 구역으로 표시됨"
+          },
+          "purpose": "조회 · 선택 클래스 편집 화면 열기",
+          "target": "목록에서 선택한 클래스",
+          "conditions": [
+            "튜터 로그인 세션 유효",
+            "선택한 클래스가 현재 튜터 계정의 목록에 표시됨"
+          ],
+          "action": "클래스 행의 링크(썸네일/명칭/운영 방식/상태/등록일)를 선택",
+          "target_identification": "행의 실제 링크가 /talent/{talentId} 편집 경로로 향함. 공개 기록에는 실제 ID를 쓰지 않음.",
+          "destination": "https://studio.taling.me/talent/{talentId}",
+          "result": "해당 클래스 편집 화면으로 이동. 읽기 관측에서는 목록에 운영 중과 운영 중지 상태 항목이 표시됐고, 모든 클래스 목록의 행으로도 편집 URL을 열 수 있었음.",
+          "branches": [
+            {
+              "condition": "운영 중인 클래스 구역의 행 선택",
+              "result": "운영 중 상태의 편집 화면으로 이동."
+            },
+            {
+              "condition": "모든 클래스 구역의 운영 중지 행 선택",
+              "result": "운영 중지 상태 표시의 편집 화면으로 이동. 재심사 버튼이 비활성으로 보인 사례가 있었으나 필수 입력 누락 등 비활성 원인은 분리 검증하지 않음."
+            }
+          ],
+          "verification": "행별 링크 목적지가 /talent/{talentId}인 점을 접근성 트리에서 확인. 목록 행에는 별도 삭제 컨트롤이 보이지 않았으나, 삭제가 다른 편집 메뉴에서 가능한지와 운영 상태별 삭제 조건은 미확인.",
+          "evidence_ids": [
+            "TL-LIVE-CLASS-LIST-ROUTE-20261215"
+          ]
+        },
+        {
+          "id": "TL-EDITOR-STATUS-MODAL-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}?tab={currentTab}",
+            "screen_state": "로그인 튜터의 기존 운영 클래스 편집 화면"
+          },
+          "purpose": "운영 상태 변경 안내 조회",
+          "target": "동일 클래스의 솔드아웃/운영 중지 상태 옵션",
+          "conditions": [
+            "튜터 로그인 세션 유효",
+            "해당 talentId 편집 화면 접근 가능",
+            "운영 상태 변경 버튼 표시"
+          ],
+          "action": "운영 상태 변경 버튼을 클릭해 내부 모달을 읽고 닫음. 스위치·확인 입력·제출은 조작하지 않음.",
+          "target_identification": "편집 URL의 talentId",
+          "destination": "동일 편집 URL 안의 클래스 운영상태 변경 모달; URL 변화 없음",
+          "result": "UI 안내상 솔드아웃은 신규 결제를 일시중지하고 썸네일에 표시하되 검색·상세·리뷰·튜터 메시지는 가능. 운영 중지는 모든 탈잉 서비스 노출을 중단하며 다시 오픈하려면 심사를 다시 진행하고, '운영중지' 입력 후 제출하도록 안내.",
+          "branches": [
+            {
+              "condition": "솔드아웃 옵션 선택·상태 설정",
+              "result": "신규 결제 일시중지, 검색/상세/리뷰/메시지 노출 유지라는 화면 안내. 실제 전환 및 서버 결과 미검증."
+            },
+            {
+              "condition": "운영 중지 선택",
+              "result": "전 서비스 노출 중단, 재오픈 시 재심사 필요 및 확인 문자열 입력·제출 요구라는 화면 안내. 실제 전환 및 복귀 흐름 미검증."
+            }
+          ],
+          "verification": "모달의 텍스트·입력·버튼을 읽고 닫음. 상태 스위치·제출 미실행; 클래스 상태는 변경되지 않음.",
+          "evidence_ids": [
+            "TL-LIVE-STATUS-MODAL-20261215"
+          ]
+        },
+        {
+          "id": "TL-R04-CREATE-MODAL-OPEN",
+          "from": {
+            "url": "https://studio.taling.me/talent",
+            "screen_state": "로그인 튜터의 클래스 관리 목록"
+          },
+          "purpose": "CREATE 준비",
+          "target": "오프라인 클래스 생성 모달",
+          "conditions": [
+            "로그인 튜터 세션",
+            "R04 보고서상 프로필 사진·전화 인증·튜터 소개 선행조건 충족"
+          ],
+          "action": "클래스 만들기 메뉴에서 오프라인 유형 선택",
+          "target_identification": "운영 유형 p2p 및 모달 제목",
+          "destination": "동일한 목록 path의 fragment URL https://studio.taling.me/talent#create-talent-p2p",
+          "result": "클래스명 title 입력 모달 표시. 취소하면 새 클래스 생성 요청 없이 목록 유지.",
+          "branches": [
+            {
+              "condition": "취소 선택",
+              "result": "R04 재확인 시 목록 0건으로 클래스 생성 없음."
+            },
+            {
+              "condition": "생성 버튼 실행",
+              "result": "별도 생성 transition TL-R04-CREATE-TEMP-DRAFT-20261211 참조."
+            }
+          ],
+          "verification": "R04 DOM JSON과 보고서에서 fragment URL, 오프라인 유형, title 필드를 확인.",
+          "evidence_ids": [
+            "OD-10b",
+            "OD-11"
+          ],
+          "evidence": [
+            {
+              "source": "R04 자체검증 보고서",
+              "revision": "260272278f1e3d5f4c328527b693bb3c35fc2166",
+              "path": "docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md",
+              "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md#L196-L220"
+            },
+            {
+              "source": "R04 저장 DOM JSON",
+              "revision": "260272278f1e3d5f4c328527b693bb3c35fc2166",
+              "path": "docs/members/R04/workspace/observations/recheck-20261211/taling-create-p2p-modal.dom.json",
+              "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/observations/recheck-20261211/taling-create-p2p-modal.dom.json"
+            }
+          ]
+        },
+        {
+          "id": "TL-R04-CREATE-TEMP-DRAFT-20261211",
+          "from": {
+            "url": "https://studio.taling.me/talent#create-talent-p2p",
+            "screen_state": "오프라인 클래스 생성 모달에서 title 입력"
+          },
+          "purpose": "CREATE",
+          "target": "신규 오프라인 클래스 초안",
+          "conditions": [
+            "튜터 로그인",
+            "R04 기록상 프로필 사진·전화 인증·튜터 소개 충족",
+            "화면 안내상 클래스명 10~30자"
+          ],
+          "action": "모달의 클래스 만들기 버튼 선택",
+          "target_identification": "POST 응답에서 서버가 발급한 talentId가 대상 키여야 하나 실제 ID/본문은 공개 근거에 없음",
+          "destination": "생성 완료 직후 화면 URL은 미기록. 보고서에 POST endpoint만 기록.",
+          "result": "POST /studio/talent 응답 201, 화면 상태는 임시 저장으로 보고됨.",
+          "branches": [
+            {
+              "condition": "POST 성공",
+              "result": "임시 저장 클래스 결과 보고; 심사 제출 버튼 비활성이라 다음 단계 미실행."
+            },
+            {
+              "condition": "생성 validation 실패",
+              "result": "서버 실패 응답·본문 미확인."
+            }
+          ],
+          "verification": "R04 보고서의 POST 201·임시 저장 관찰. 응답 talentId, request body, 새로고침 후 GET 대조는 미보존.",
+          "evidence_ids": [
+            "OD-10b"
+          ],
+          "evidence": [
+            {
+              "source": "R04 자체검증 보고서",
+              "revision": "260272278f1e3d5f4c328527b693bb3c35fc2166",
+              "path": "docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md",
+              "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md#L196-L220"
+            }
+          ]
+        },
+        {
+          "id": "TL-R04-EDIT-SAVE-REQUERY-TEMP-20261211",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}",
+            "screen_state": "R04가 생성한 임시 저장 클래스 편집 화면"
+          },
+          "purpose": "UPDATE 및 후속 조회",
+          "target": "동일 임시 저장 클래스의 분류·클래스 대상",
+          "conditions": [
+            "튜터 로그인",
+            "R04 임시 저장 클래스 편집 권한",
+            "심사 전 임시 저장 상태"
+          ],
+          "action": "변경사항 저장 후 동일 대상으로 다시 열기",
+          "target_identification": "보고서는 같은 대상 순서를 기록하지만 실제 talentId와 요청 body는 공개 자료에 없음.",
+          "destination": "저장·재조회 뒤 화면 URL 세부값은 미보존; 재열기 화면에서 값 확인.",
+          "result": "PATCH …/common 200 및 PATCH /studio/talent/{id} 200. 다시 연 화면에서 분류·대상 값 일치가 보고됨.",
+          "branches": [
+            {
+              "condition": "저장 후 재열기",
+              "result": "분류·클래스 대상 UI 값 일치(임시저장 범위)."
+            },
+            {
+              "condition": "운영 중 클래스",
+              "result": "R04는 검증하지 않음; 운영 클래스 필드별 권한은 별도 직접 관찰 항목 참조."
+            }
+          ],
+          "verification": "재열기 화면의 저장값 비교를 R04 보고서가 확인. 실제 ID 기준 시스템 대조 및 PATCH body·GET 응답 본문은 미확인.",
+          "evidence_ids": [
+            "OD-10b",
+            "OD-10a 08"
+          ],
+          "evidence": [
+            {
+              "source": "R04 자체검증 보고서",
+              "revision": "260272278f1e3d5f4c328527b693bb3c35fc2166",
+              "path": "docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md",
+              "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md#L196-L220"
+            }
+          ]
+        },
+        {
+          "id": "TL-R04-DELETE-TEMP-REQUERY-20261211",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}",
+            "screen_state": "R04 임시 저장 클래스 편집 화면"
+          },
+          "purpose": "DELETE 및 후속 조회",
+          "target": "선택한 임시 저장 클래스",
+          "conditions": [
+            "튜터 로그인",
+            "대상 임시 저장 클래스 접근",
+            "삭제 확인 팝업의 비가역 안내 확인"
+          ],
+          "action": "클래스 삭제 선택 후 경고 팝업에서 '예, 삭제할게요' 선택",
+          "target_identification": "동일 시연 대상이 삭제 전후로 이어졌다고 보고됨; 실제 talentId는 공개 자료에 없음.",
+          "destination": "https://studio.taling.me/talent 목록",
+          "result": "DELETE 200, 화면 목록 0건. 다음 날 재조회도 0건.",
+          "branches": [
+            {
+              "condition": "삭제 전 취소",
+              "result": "취소 분기 서버 결과는 미보존."
+            },
+            {
+              "condition": "삭제 확정",
+              "result": "R04 임시저장 대상은 화면 목록에서 사라짐. 서버 보관 여부 미확인."
+            },
+            {
+              "condition": "운영 중 클래스 삭제",
+              "result": "조건 미확인; R04가 조사하지 않음."
+            }
+          ],
+          "verification": "R04 영상 01:05~01:28·OD-10a 09/10·OD-11의 목록 및 다음날 재조회. 실제 ID·백엔드 보관 검증 없음.",
+          "evidence_ids": [
+            "OD-10a 09",
+            "OD-10a 10",
+            "OD-11"
+          ],
+          "evidence": [
+            {
+              "source": "R04 자체검증 보고서",
+              "revision": "260272278f1e3d5f4c328527b693bb3c35fc2166",
+              "path": "docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md",
+              "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md#L196-L220"
+            },
+            {
+              "source": "R04 영상",
+              "revision": "260272278f1e3d5f4c328527b693bb3c35fc2166",
+              "path": "docs/members/R04/workspace/recordings/2026-12-10_R04_탈잉_MVP5단계_실제진행_녹화_v0.1.mp4",
+              "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/recordings/2026-12-10_R04_탈잉_MVP5단계_실제진행_녹화_v0.1.mp4",
+              "support": "01:05~01:28 삭제 동작 구간"
+            }
+          ]
+        },
+        {
+          "id": "TL-R04-REVIEW-SUBMIT-BLOCKED-20261211",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}",
+            "screen_state": "R04가 생성한 임시 저장 클래스 편집 화면"
+          },
+          "purpose": "심사 제출 상태 확인",
+          "target": "동일 임시 저장 클래스",
+          "conditions": [
+            "튜터 로그인",
+            "심사 제출 버튼의 화면 상태 확인"
+          ],
+          "action": "버튼 상태만 확인; 비활성이라 제출 클릭하지 않음",
+          "target_identification": "임시저장 클래스의 실제 talentId는 공개 근거에 없음",
+          "destination": "같은 편집 화면에 머묾; 제출 결과 URL 없음",
+          "result": "심사 제출 버튼 비활성. 심사중·반려·승인 결과는 만들어지지 않아 미확인.",
+          "branches": [
+            {
+              "condition": "버튼 비활성",
+              "result": "실행 불가. 비활성 사유의 서버 검증/필수값별 원인은 미확인."
+            },
+            {
+              "condition": "실제 심사 제출",
+              "result": "이번 조사에서 실행하지 않았고 별도 영향 범위 협의 대상."
+            }
+          ],
+          "verification": "R04 보고서의 화면 관측. 제출 요청과 후속 상태 조회 없음.",
+          "evidence_ids": [
+            "OD-10b"
+          ],
+          "evidence": [
+            {
+              "source": "R04 자체검증 보고서",
+              "revision": "260272278f1e3d5f4c328527b693bb3c35fc2166",
+              "path": "docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md",
+              "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md#L196-L220"
+            }
+          ]
+        },
+        {
+          "id": "TL-LIVE-TEST-DRAFT-SAVE-REQUERY-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}?tab=p2pCurriculum and ?tab=p2pPricing",
+            "screen_state": "새로 생성한 비공개 임시 오프라인 초안의 unsaved 편집 입력"
+          },
+          "purpose": "UPDATE → 같은 talentId 조회",
+          "target": "동일 임시 검증 초안의 curriculum count·price·duration·total price",
+          "conditions": [
+            "튜터 로그인",
+            "해당 talentId 소유/편집 권한",
+            "클래스 상태 임시 저장",
+            "심사 제출/공개 없이 자체 입력 저장"
+          ],
+          "action": "1:1 선택, curriculum count 1→4 및 4개 설명 입력, 시간당 가격 5,000·회당 시간 2 입력 후 변경사항 저장; 동일 editor URL reload; 인원·수강료 탭과 curriculum 탭을 다시 열어 결과 확인",
+          "target_identification": "같은 브라우저 세션의 동일 talentId URL을 저장 전·저장 후·reload 후 재사용. 공개용 상관키 TL-LIVE-SAME-ID-TEST-20261215; 실제 numeric ID 미기록.",
+          "destination": "same https://studio.taling.me/talent/{talentId}?tab=p2pPricing editor route. Reload 후 기본 정보 패널이 우선 렌더링됐고, 탭 선택 후 pricing panel 표시.",
+          "result": "저장 전에는 curriculum 입력이 4개여도 가격 탭의 총 횟수 1, 최종액 10,000원으로 표시됐다. 저장 직후에는 총 횟수 4, 최종액 40,000원으로 바뀌고 저장 버튼이 비활성화됐다. 같은 talentId 경로 재조회 뒤 curriculum count 4 및 4개 설명, 1:1, 시간당 5,000, 회당 2시간, 총 4회, 최종 40,000원이 다시 표시됐다.",
+          "branches": [
+            {
+              "condition": "저장 전 화면 계산",
+              "result": "4개 curriculum 편집 중에도 가격 탭의 총 횟수 1·최종액 10,000원 표시."
+            },
+            {
+              "condition": "변경사항 저장 성공 표시",
+              "result": "가격 탭 합계가 총 4회·최종 40,000원으로 갱신되고 저장 버튼 비활성화."
+            },
+            {
+              "condition": "같은 URL로 reload 후 재진입",
+              "result": "URL query p2pPricing가 남아도 처음 화면은 기본 정보. 가격 탭을 다시 선택하면 4회·40,000원과 입력한 rate/duration 값 재확인."
+            }
+          ],
+          "verification": "same test draft URL/ID에서 저장 후 reload·재탭으로 curriculum 4개 및 가격 입력값·계산 결과가 UI에 남는 것을 확인. 저장 API body, server validation details, 실제 talentId는 공개 근거에 없음.",
+          "evidence_ids": [
+            "TL-LIVE-SAME-ID-TEST-20261215"
+          ],
+          "evidence": [
+            {
+              "source": "직접 관측 · 2026-12-15 로그인 Chrome UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=p2pPricing",
+              "scope": "동일한 새 임시 검증 초안 경로에서 저장 후 재조회. 실제 numeric talentId, 제목 및 자유 입력 본문은 공개하지 않음.",
+              "limitations": "접근성 화면만 관찰. 저장 요청·응답 body, HTML/DOM 원본, network log는 보존하지 않음. 심사 제출·공개하지 않음. 삭제는 복구 불가 확인창에서 대기 중이며 실행하지 않음."
+            }
+          ]
+        },
+        {
+          "id": "TL-LIVE-TEST-DRAFT-DELETE-RETAINED-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}?tab=commonInfo",
+            "screen_state": "저장·재조회 검증을 끝낸 임시 초안 기본 정보 화면"
+          },
+          "purpose": "DELETE 미실행 · 임시 초안 유지",
+          "target": "TL-LIVE-SAME-ID-TEST-20261215 상관키의 임시 초안",
+          "conditions": [
+            "동일 계정의 방금 생성한 테스트 초안",
+            "삭제 버튼 클릭 후 복구 불가 경고 표시"
+          ],
+          "action": "클래스 삭제 확인창을 열었으나 사용자가 삭제하지 말라고 지시하여 Escape로 닫음; 최종 삭제 버튼 미선택.",
+          "target_identification": "같은 test correlation alias 및 현재 탭의 동일 talentId URL; 실제 ID 미기록.",
+          "destination": "동일 URL의 기본 정보 화면 (확인창 닫힘)",
+          "result": "삭제하지 않음. 검증용 임시 초안은 저장된 상태로 남아 있음.",
+          "branches": [
+            {
+              "condition": "현재 확인된 사용자 지시",
+              "result": "초안을 유지하고 삭제를 실행하지 않음."
+            }
+          ],
+          "verification": "확인창이 닫히고 같은 편집 화면 및 저장된 임시 초안이 보임. 서버 목록 재조회로 존속 여부를 별도 확인하지 않음.",
+          "evidence_ids": [
+            "TL-LIVE-SAME-ID-TEST-20261215"
+          ],
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 삭제 확인 모달",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "same https://studio.taling.me/talent/{talentId}; 실제 ID 공개 제외",
+              "scope": "삭제 확인창에서 취소(Escape)를 수행해 닫음. 최종 삭제는 실행하지 않았고 초안을 유지함."
+            }
+          ]
+        },
+        {
+          "id": "TL-LIVE-DRAFT-SCHEDULE-ACCESS-GATE-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}?tab=commonInfo",
+            "screen_state": "임시 저장 상태 클래스 편집기 기본 정보 화면"
+          },
+          "purpose": "일정·장소 조회 (READ 시도)",
+          "target": "현재 편집 중인 동일 클래스의 일정·장소 탭",
+          "conditions": [
+            "클래스가 아직 오픈 전인 임시 저장 상태"
+          ],
+          "action": "편집기 일정·장소 탭 선택",
+          "target_identification": "현재 편집 중인 클래스의 talentId 경로; 공개 artifact에는 실제 ID 비기록.",
+          "destination": "동일 URL 내 접근 제한 안내; URL query는 commonInfo 유지",
+          "result": "폼 대신 '일정•장소는 클래스 오픈 상태일 때만 사용 가능합니다' 안내가 표시됨. 필드·입력 제약은 노출되지 않음.",
+          "branches": [
+            {
+              "condition": "클래스가 오픈 상태가 아님",
+              "result": "일정·장소 폼에 접근할 수 없음. 오픈 이후 폼 확인은 미완료."
+            }
+          ],
+          "verification": "Chrome 접근성 트리에서 안내 문구 및 unchanged URL 확인; 저장·제출·공개 동작 없음.",
+          "evidence_ids": [
+            "TL-LIVE-DRAFT-SCHEDULE-GATE-20261215"
+          ],
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 편집 화면",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=commonInfo",
+              "scope": "임시 저장 초안에서 일정·장소 탭 클릭 시 접근 제한 안내 관측; 폼 입력란을 관측하지 못함."
+            }
+          ]
+        },
+        {
+          "id": "TL-LIVE-OPEN-CLASS-SCHEDULE-FORMS-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}?tab=p2pSchedule",
+            "screen_state": "운영 중 클래스의 일정·장소 탭"
+          },
+          "purpose": "READ 일정 폼 구조 확인 (추가/수정 저장 미실행)",
+          "target": "TL-LIVE-OPEN-OPS-CLASS-SCHEDULE-20261215 상관 별칭으로 식별한 기존 운영 클래스",
+          "conditions": [
+            "튜터 스튜디오 로그인 상태",
+            "운영 중 클래스 편집 URL 접근",
+            "읽기 전용 관측"
+          ],
+          "action": "기존 운영 클래스의 일정 탭에서 새 상시 일정 추가 버튼 및 달력의 날짜 셀을 눌러 모달 열기. 장소 유형 라디오·선택 메뉴를 전환해 조건부 필드를 확인하고 취소.",
+          "target_identification": "같은 운영 클래스 편집 URL의 talentId. 실제 ID·제목은 공개 artifact에 기록하지 않음.",
+          "destination": "동일 URL ?tab=p2pSchedule 내부 상시 일정 추가 또는 시작일이 있는 일정 추가 모달",
+          "result": "상시 일정과 날짜별 일정 입력 폼의 필수 필드, 비대면/오프라인 조건부 필드, 30분 단위 시간 선택을 직접 확인. 취소 후 편집기 변경사항 저장 버튼이 비활성 상태임을 재확인.",
+          "branches": [
+            {
+              "condition": "장소 유형=비대면",
+              "result": "지역·세부 장소 선택은 숨겨지고 추가 정보 필드만 표시."
+            },
+            {
+              "condition": "장소 유형=오프라인",
+              "result": "지역(8개 선택지) 및 지역별 세부 장소 선택이 순차 표시."
+            },
+            {
+              "condition": "저장 동작",
+              "result": "필수 선택이 채워지기 전 저장 버튼 비활성 확인. 완성 폼 저장·API·서버 검증은 미실행."
+            }
+          ],
+          "verification": "폼 모달의 접근성 트리/화면을 확인. 모두 취소했고 편집기 변경사항 저장 버튼은 비활성 상태. 기존 일정 데이터 및 개인 식별 정보를 artifact에 복사하지 않음.",
+          "evidence_ids": [
+            "TL-LIVE-OPEN-CLASS-SCHEDULE-FORMS-20261215"
+          ],
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 편집기 UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=p2pSchedule",
+              "scope": "운영 중인 기존 클래스의 일정 탭에서 새 상시 일정·날짜별 일정 모달을 열어 읽기 전용 관측. 입력 저장 없이 취소함. 클래스 ID·제목·기존 위치는 공개 artifact에 기록하지 않음."
+            }
+          ]
+        },
+        {
+          "id": "TL-LIVE-OPERATING-INTRO-LOCK-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}?tab=p2pSchedule",
+            "screen_state": "운영 중 클래스 편집기"
+          },
+          "purpose": "READ 클래스 소개 수정 가능 조건 확인",
+          "target": "현재 편집 클래스의 소개 탭",
+          "conditions": [
+            "운영 중 클래스 편집 URL 접근"
+          ],
+          "action": "클래스 소개 탭 선택",
+          "target_identification": "같은 편집기 talentId 경로; 실제 ID 비기록.",
+          "destination": "동일 편집 화면 내 수정 제한 안내",
+          "result": "클래스 소개 수정 제한 및 고객센터 문의 안내 표시. 소개 내용 저장 불가 상태로 관측.",
+          "branches": [
+            {
+              "condition": "클래스 소개 수정 시도",
+              "result": "이 화면에서는 편집 대신 고객센터 문의 안내 표시."
+            }
+          ],
+          "verification": "안내 문구를 접근성 트리에서 확인. 다른 필드 변경·저장은 하지 않음.",
+          "evidence_ids": [
+            "TL-LIVE-OPERATING-EDIT-SCOPE-20261215"
+          ],
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 운영 클래스 편집 UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab={tab}",
+              "scope": "운영 중 기존 클래스에서 소개·회차/커리큘럼·가격 탭 및 운영 상태 안내 모달을 읽기 전용 확인. 개인 제목·ID·설명·가격은 공개 artifact에 기록하지 않음. 입력·저장·상태변경 없음."
+            }
+          ]
+        },
+        {
+          "id": "TL-LIVE-OPERATING-STATUS-GUIDANCE-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}?tab=p2pSchedule",
+            "screen_state": "운영 중 클래스 일정 탭"
+          },
+          "purpose": "READ 운영 상태 전환 조건 안내",
+          "target": "현재 클래스의 솔드아웃/운영 중지 상태 전환 UI",
+          "conditions": [
+            "운영 중 클래스 편집 권한"
+          ],
+          "action": "운영상태 변경 모달을 열어 안내와 컨트롤 확인; 값 변경 없이 닫음",
+          "target_identification": "동일 편집기 talentId 경로; 실제 ID 비기록.",
+          "destination": "동일 URL 내부 상태변경 모달 (실제 URL query는 UI 탭에 따라 다를 수 있음)",
+          "result": "솔드아웃 결제 일시중지·노출 일부 유지, 운영 중지 전 서비스 비노출·재오픈 시 재심사 안내; 운영 중지 입력 후 제출 UI 확인.",
+          "branches": [
+            {
+              "condition": "솔드아웃 선택",
+              "result": "화면 안내상 신규 결제 중지, 검색·상세·리뷰·메시지는 계속 노출."
+            },
+            {
+              "condition": "운영 중지 선택",
+              "result": "화면 안내상 모든 탈잉 서비스에서 비노출, 재오픈에 재심사 필요; 확인 문구 입력 후 제출하도록 표시."
+            }
+          ],
+          "verification": "모달 UI 안내만 관측. switch 변경, 확인문구 입력, 제출 및 실제 상태 결과는 미실행.",
+          "evidence_ids": [
+            "TL-LIVE-OPERATING-STATUS-GUIDANCE-20261215"
+          ],
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 운영 클래스 편집 UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab={tab}",
+              "scope": "운영 중 기존 클래스에서 소개·회차/커리큘럼·가격 탭 및 운영 상태 안내 모달을 읽기 전용 확인. 개인 제목·ID·설명·가격은 공개 artifact에 기록하지 않음. 입력·저장·상태변경 없음."
+            }
+          ]
+        },
+        {
+          "id": "TL-LIVE-OPERATING-EDIT-SCOPE-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}?tab=p2pSchedule",
+            "screen_state": "운영 중 클래스 편집기 회차·커리큘럼 및 가격 탭"
+          },
+          "purpose": "READ 수정 가능 필드 범위 확인",
+          "target": "현재 운영 클래스의 커리큘럼·가격 설정",
+          "conditions": [
+            "운영 중 클래스 편집 권한",
+            "심사 완료 상태"
+          ],
+          "action": "회차·커리큘럼 및 인원·수강료 화면을 조회",
+          "target_identification": "동일 편집기 talentId 경로; 실제 ID 비기록.",
+          "destination": "클릭한 인원·수강료 탭에서 최종 확인된 https://studio.taling.me/talent/{talentId}?tab=p2pPricing (정확한 화면 URL).",
+          "result": "심사 후 회차 수와 참여 유형은 비활성, 커리큘럼 소개와 시간당 가격 입력은 settable, 회당 시간은 disabled, 총 횟수/최종가격은 화면 표시값. 어떠한 값도 바꾸거나 저장하지 않음.",
+          "branches": [
+            {
+              "condition": "심사 완료 후 회차·운영 유형 변경",
+              "result": "UI에서 필드 비활성."
+            },
+            {
+              "condition": "커리큘럼 설명 또는 시간당 가격 수정",
+              "result": "UI 컨트롤은 입력 가능 상태로 보이지만 저장·서버 검증은 미확인."
+            }
+          ],
+          "verification": "접근성 트리에서 disabled/settable 상태 확인; 변경사항 초기화 및 저장 버튼 비활성 상태였고 편집하지 않음.",
+          "evidence_ids": [
+            "TL-LIVE-OPERATING-EDIT-SCOPE-20261215"
+          ],
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 운영 클래스 편집 UI",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab={tab}",
+              "scope": "운영 중 기존 클래스에서 소개·회차/커리큘럼·가격 탭 및 운영 상태 안내 모달을 읽기 전용 확인. 개인 제목·ID·설명·가격은 공개 artifact에 기록하지 않음. 입력·저장·상태변경 없음."
+            }
+          ]
+        },
+        {
+          "id": "TL-LIVE-STOPPED-CLASS-REQUERY-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent",
+            "screen_state": "클래스 관리 목록의 모든 클래스 구역"
+          },
+          "purpose": "READ 중지 클래스 재조회 경로 확인",
+          "target": "계정 내 운영 중지 상태 클래스를 목록 라우트로부터 열람",
+          "conditions": [
+            "튜터 스튜디오 로그인",
+            "클래스 관리 목록에 해당 중지 클래스 노출"
+          ],
+          "action": "목록 행에 표시된 편집 링크 경로 /talent/{talentId}를 따라 기본 정보 탭 URL로 이동",
+          "target_identification": "동일 목록 행 링크의 talentId; 실제 ID·제목은 artifact에 기록하지 않음.",
+          "destination": "https://studio.taling.me/talent/{talentId}?tab=commonInfo",
+          "result": "운영 중지 상태 뱃지와 disabled 심사 제출 버튼이 보임. 기본 정보 화면에서 클래스 삭제 버튼은 관측되지 않음.",
+          "branches": [
+            {
+              "condition": "상태=운영 중지",
+              "result": "클래스 관리 > 모든 클래스 목록에서 행으로 확인 후 동일 talentId 편집 경로 재조회 가능."
+            }
+          ],
+          "verification": "클래스 목록의 실제 링크 패턴과 대상 편집기 상태 확인; 파일·필드 변경, 심사 제출, 삭제 없음.",
+          "evidence_ids": [
+            "TL-LIVE-STOPPED-CLASS-SCOPE-20261215"
+          ],
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 스튜디오 목록 및 중지 클래스 편집기",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=commonInfo",
+              "scope": "기존 운영 중지 상태 클래스의 기본 정보 및 소개 탭을 읽기 전용 조사. 클래스 제목·ID·소개 원문·개인 이력 내용은 공개 artifact에 저장하지 않음. 값 변경·저장·삭제 미실행."
+            }
+          ]
+        },
+        {
+          "id": "TL-LIVE-STOPPED-INTRO-FIELDS-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}?tab=commonInfo",
+            "screen_state": "운영 중지 클래스 기본 정보 편집기"
+          },
+          "purpose": "READ 상태별 소개 필드의 수정 제한 확인",
+          "target": "동일 talentId 클래스 소개·요약·유의사항·튜터 소개 필드",
+          "conditions": [
+            "클래스 상태=운영 중지",
+            "튜터 스튜디오 로그인"
+          ],
+          "action": "클래스 소개 탭 선택",
+          "target_identification": "같은 운영 중지 클래스의 talentId; 실제 값과 식별자 비기록.",
+          "destination": "동일 편집기 내부 클래스 소개 화면; 관측 스냅샷에서는 commonInfo query 유지",
+          "result": "요약 입력은 settable, 유의사항과 튜터 소개는 disabled. 제한 항목의 대체 작성 위치에 대한 화면 안내가 표시됨. 저장하지 않음.",
+          "branches": [
+            {
+              "condition": "클래스 요약",
+              "result": "입력 가능 UI이며 화면 카운터는 200자 한도 표시."
+            },
+            {
+              "condition": "기존 유의사항·튜터 소개",
+              "result": "비활성 UI와 별도 작성 경로 안내."
+            }
+          ],
+          "verification": "AX 접근성 트리에서 disabled/settable 상태 및 문자 카운터 확인; 입력·저장/API 요청 미실행.",
+          "evidence_ids": [
+            "TL-LIVE-STOPPED-CLASS-SCOPE-20261215"
+          ],
+          "evidence": [
+            {
+              "source": "직접 관측 · Chrome 스튜디오 목록 및 중지 클래스 편집기",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab=commonInfo",
+              "scope": "기존 운영 중지 상태 클래스의 기본 정보 및 소개 탭을 읽기 전용 조사. 클래스 제목·ID·소개 원문·개인 이력 내용은 공개 artifact에 저장하지 않음. 값 변경·저장·삭제 미실행."
+            }
+          ]
+        },
+        {
+          "id": "TL-GUIDE-REVIEW-SUBMIT-AND-APPROVAL-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}",
+            "screen_state": "모든 클래스 내용을 입력한 클래스 편집기"
+          },
+          "purpose": "SUBMIT 클래스 심사 (공식 절차만, 실제 제출 미실행)",
+          "target": "동일 talentId 클래스의 심사 상태",
+          "conditions": [
+            "클래스 내용 작성 완료",
+            "정산 계좌 입력 완료",
+            "클래스 정책 동의 완료",
+            "튜터 스튜디오 권한"
+          ],
+          "action": "심사 제출하기 실행; guide says submission after account and policy prerequisites",
+          "target_identification": "클래스 편집 경로의 동일 talentId; 실제 계정 값이나 숫자 ID는 저장하지 않음.",
+          "destination": "심사 접수 상태; 정확한 query/결과 URL은 미확인",
+          "result": "공식 가이드는 접수 완료 및 보통 3–5 영업일의 심사 결과, 카카오톡 안내를 설명. live account submit route/result 미관측.",
+          "branches": [
+            {
+              "condition": "심사 승인",
+              "result": "공식 상태 가이드에 따르면 자동으로 운영 중 상태로 변경."
+            },
+            {
+              "condition": "심사 반려",
+              "result": "PC 스튜디오 > 클래스 관리 > 클래스명 > 반려 사유 확인 경로에서 보완사항 확인 후 재심사."
+            },
+            {
+              "condition": "접수 취소",
+              "result": "가이드는 심사 제출 취소 버튼을 안내하나 위치와 취소 후 상태는 실계정 미관측."
+            }
+          ],
+          "verification": "공식 가이드만 확인; 실 제출·정산 입력·정책 동의·알림 확인은 수행하지 않음.",
+          "evidence_ids": [
+            "TL-GUIDE-CLASS-REVIEW-20261215"
+          ],
+          "evidence": [
+            {
+              "source": "공식 탈잉 튜터 가이드 · 클래스 심사",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://talingtutorguide.oopy.io/24141f37-bd7f-808a-a6a9-ed4160a5a7b1",
+              "scope": "가이드 본문에서 제출 조건, 안내 예정 시간, 반려 사유 확인 경로, 취소·재심사 안내 확인. 계정 내 실제 심사 제출·결과 화면은 관측하지 않음."
+            }
+          ]
+        },
+        {
+          "id": "TL-GUIDE-REJECTED-RESUBMIT-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent",
+            "screen_state": "클래스 관리 목록에서 반려 상태 클래스 선택"
+          },
+          "purpose": "READ 반려 이유 → 수정 → 재심사 경로",
+          "target": "동일 반려 talentId 클래스",
+          "conditions": [
+            "해당 클래스 심사가 반려됨",
+            "튜터 계정 로그인"
+          ],
+          "action": "가이드가 안내한 반려 사유 확인 경로에서 피드백 확인, 내용 보완, 재심사 요청",
+          "target_identification": "반려된 같은 클래스 행의 클래스명/편집 경로; URL·실제 ID는 미확인.",
+          "destination": "반려 사유 확인 화면 또는 클래스 편집 화면; 정확한 URL은 미확인",
+          "result": "가이드는 보완 내용에 대한 재심사를 요청할 수 있고 통상 2–3 영업일 이내 카카오 알림으로 안내한다고 설명. 실제 계정의 반려 상태·화면은 미관측.",
+          "branches": [
+            {
+              "condition": "반려 사유 확인 후 보완",
+              "result": "재심사 요청 가능하다는 공식 안내."
+            }
+          ],
+          "verification": "가이드의 절차·시간 안내만 반영; 실제 반려·보완 저장·재심사 미실행.",
+          "evidence_ids": [
+            "TL-GUIDE-CLASS-REVIEW-20261215"
+          ],
+          "evidence": [
+            {
+              "source": "공식 탈잉 튜터 가이드 · 클래스 심사",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://talingtutorguide.oopy.io/24141f37-bd7f-808a-a6a9-ed4160a5a7b1",
+              "scope": "가이드 본문에서 제출 조건, 안내 예정 시간, 반려 사유 확인 경로, 취소·재심사 안내 확인. 계정 내 실제 심사 제출·결과 화면은 관측하지 않음."
+            }
+          ]
+        },
+        {
+          "id": "TL-GUIDE-STOPPED-REOPEN-REVIEW-20261215",
+          "from": {
+            "url": "https://studio.taling.me/talent/{talentId}?tab=commonInfo",
+            "screen_state": "운영 중지 클래스 편집기"
+          },
+          "purpose": "SUBMIT 운영 중지 클래스 재오픈 심사 (공식 경로, 실행 미실행)",
+          "target": "동일 운영 중지 클래스",
+          "conditions": [
+            "상태=운영 중지",
+            "PC 탈잉 스튜디오",
+            "최신 정보로 클래스 편집 완료"
+          ],
+          "action": "클래스 관리에서 대상 선택 후 상세 내용 업데이트, 심사 제출하기",
+          "target_identification": "동일 talentId 클래스; 실제 ID 비기록.",
+          "destination": "심사 접수 상태; 결과 URL은 미확인",
+          "result": "공식 가이드는 운영 중지 클래스 재오픈에 재심사가 필요하며 승인 뒤 운영 중이 된다고 설명.",
+          "branches": [
+            {
+              "condition": "승인",
+              "result": "운영 중으로 전환."
+            },
+            {
+              "condition": "반려",
+              "result": "가이드상 반려 사유 확인·보완·재심사 경로로 진행."
+            }
+          ],
+          "verification": "공식 가이드와 기존 UI의 disabled 제출 버튼을 구분; 현재 중지 클래스에서는 제출을 실행하지 않음.",
+          "evidence_ids": [
+            "TL-GUIDE-CLASS-REVIEW-20261215",
+            "TL-GUIDE-CLASS-STATUS-20261215"
+          ],
+          "evidence": [
+            {
+              "source": "공식 탈잉 튜터 가이드 · 클래스 운영상태 변경",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://talingtutorguide.oopy.io/27341f37-bd7f-812f-ad1f-dd609de1e9a1",
+              "scope": "운영 중/솔드아웃/운영 중지의 공개 안내와 상태전환 경로 확인. 상태 전환은 실제 실행하지 않음."
+            }
+          ]
         }
-      ]
+      ],
+      "tab_url_observations": [
+        {
+          "id": "TL-LIVE-TAB-URL-OBS-20261215",
+          "checked_on": "2026-12-15",
+          "observed_url_pattern": "https://studio.taling.me/talent/{talentId}[?tab=…]",
+          "observation": "클래스 편집 탭은 대체로 동일 /talent/{talentId} 경로에서 query가 달라지는 SPA 화면 전이다. UI에서 확인한 탭 query는 기본 정보(commonInfo), 클래스 소개(detailInfo), 회차·커리큘럼(p2pCurriculum), 인원·수강료(p2pPricing), 기타 설정(p2pEtc), 공지사항(notice), 일정·장소(p2pSchedule), 리뷰(review)다. 탭을 한 번 클릭하면 패널은 바뀌어도 query가 직전 탭 값에 남을 수 있고, 이미 열린 같은 탭을 다시 선택하면 query가 새 패널 값으로 동기화됐다. 기본 정보(commonInfo)와 일정·장소(p2pSchedule)는 직접 재진입 후 해당 패널을 확인했다. 반대로 운영 중지 클래스의 ?tab=detailInfo 직접 재진입은 기본 정보 패널로 돌아와 SPA 클릭값과 URL 직접 진입이 일치하지 않았다. 운영 중 클래스의 클래스 소개 탭은 편집 제한 안내를 보였고, 중지 클래스에서는 소개 입력 화면을 열 수 있어 상태/대상별 차이가 관측됐다. 새 임시 검증 초안에서도 ?tab=p2pPricing 새로고침 직후에는 기본 정보가 표시됐고, 인원·수강료 탭을 선택한 뒤 저장값이 표시됐다.",
+          "status": "부분 확인 · 8개 SPA 탭 코드 확인; direct-entry 일관성은 미확인",
+          "evidence": [
+            {
+              "source": "직접 관측 · 2026-12-15 로그인 Chrome 접근성 화면",
+              "checked_on": "2026-12-15",
+              "revision": null,
+              "path": null,
+              "url": "https://studio.taling.me/talent/{talentId}?tab={tab}",
+              "scope": "로그인된 튜터 계정의 기존 운영 클래스와 기존 운영 중지 클래스. 각 실제 ID·이름·입력값은 공개 기록에서 제외.",
+              "method": "탭 링크 클릭 후 화면 패널과 접근성 트리에 표시된 URL을 대조. commonInfo와 p2pSchedule은 해당 쿼리로 재진입해 패널을 재확인.",
+              "limitations": "캡처·HTML 원본·네트워크 로그는 보존하지 않음. 운영 중 클래스는 클래스 소개 편집 제한 문구, 운영 중지 클래스는 클래스 소개 폼을 확인. detailInfo query 재진입 후 기본 정보 화면으로 복귀함. 저장·상태 변경은 하지 않음."
+            }
+          ],
+          "verified_routes": [
+            {
+              "screen": "기본 정보",
+              "query": "commonInfo",
+              "destination": "https://studio.taling.me/talent/{talentId}?tab=commonInfo",
+              "verification": "직접 재진입 후 기본 정보 패널 확인",
+              "status": "직접 확인"
+            },
+            {
+              "screen": "회차·커리큘럼",
+              "query": "p2pCurriculum",
+              "destination": "https://studio.taling.me/talent/{talentId}?tab=p2pCurriculum",
+              "verification": "탭 패널 및 반복 선택 후 query 값 일치 확인",
+              "status": "직접 확인"
+            },
+            {
+              "screen": "인원·수강료",
+              "query": "p2pPricing",
+              "destination": "https://studio.taling.me/talent/{talentId}?tab=p2pPricing",
+              "verification": "처음 열린 URL의 query와 수강료 패널 표시 일치; 다른 탭에서 재선택 후 확인",
+              "status": "직접 확인"
+            },
+            {
+              "screen": "기타 설정",
+              "query": "p2pEtc",
+              "destination": "https://studio.taling.me/talent/{talentId}?tab=p2pEtc",
+              "verification": "탭 패널 및 반복 선택 후 query 값 일치 확인",
+              "status": "직접 확인"
+            },
+            {
+              "screen": "공지사항",
+              "query": "notice",
+              "destination": "https://studio.taling.me/talent/{talentId}?tab=notice",
+              "verification": "탭 패널 및 반복 선택 후 query 값 일치 확인",
+              "status": "직접 확인"
+            },
+            {
+              "screen": "일정·장소",
+              "query": "p2pSchedule",
+              "destination": "https://studio.taling.me/talent/{talentId}?tab=p2pSchedule",
+              "verification": "탭 패널 확인 후 새로고침/재진입에도 일정 패널 표시",
+              "status": "직접 확인"
+            },
+            {
+              "screen": "리뷰",
+              "query": "review",
+              "destination": "https://studio.taling.me/talent/{talentId}?tab=review",
+              "verification": "리뷰 목록 패널 및 반복 선택 후 query 값 일치 확인; 개별 리뷰 데이터는 기록하지 않음",
+              "status": "직접 확인"
+            },
+            {
+              "screen": "클래스 소개",
+              "query": "detailInfo",
+              "destination": "https://studio.taling.me/talent/{talentId}?tab=detailInfo",
+              "verification": "운영 중지 클래스에서 탭 반복 선택 시 query 코드 확인; 같은 URL 새로고침 후 기본 정보 패널로 복귀",
+              "status": "SPA 탭 코드 직접 확인 · 안정적인 direct-entry 미확인"
+            }
+          ],
+          "navigation_rule": "SPA 탭은 첫 선택 시 화면 패널이 먼저 바뀌고 query가 직전 값으로 남을 수 있어 같은 탭을 다시 선택해야 주소가 따라오는 동작을 관측했다. UI 클릭으로 확인한 query 코드를 안정적인 직접 진입 URL로 간주하지 않는다. commonInfo/p2pSchedule은 재진입 화면 일치, detailInfo는 직접 재진입 시 기본 정보 화면으로 돌아오는 불일치가 관측됨. 브라우저 화면 관측이며 서버 저장/API 계약이 아니다.",
+          "direct_entry_results": [
+            {
+              "query": "commonInfo",
+              "screen_after_reentry": "기본 정보",
+              "result": "일치",
+              "target_state": "기존 운영 클래스"
+            },
+            {
+              "query": "p2pSchedule",
+              "screen_after_reentry": "일정·장소",
+              "result": "일치",
+              "target_state": "기존 운영 클래스"
+            },
+            {
+              "query": "detailInfo",
+              "screen_after_reentry": "기본 정보",
+              "result": "불일치 · SPA에서 선택한 클래스 소개 패널이 재현되지 않음",
+              "target_state": "기존 운영 중지 클래스"
+            },
+            {
+              "query": "p2pPricing",
+              "screen_after_reentry": "reload showed basic info; selecting 인원·수강료 tab then showed saved pricing values",
+              "result": "partial mismatch · query did not restore the pricing panel on reload",
+              "target_state": "new temporary verification draft"
+            }
+          ]
+        }
+      ],
+      "account_registration_observations": {
+        "checked_on": "2026-12-15",
+        "signup_url": "https://accounts.taling.me/auth/signup/email",
+        "login_return_url": "미확인",
+        "login_state": "이번 관측은 기존 사용자 세션이 계속 활성; 로그아웃/세션 만료/인증 분기 미시험",
+        "partner_application": "별도 업무. 튜터/클래스 심사 제출과 혼동하지 않음.",
+        "evidence": [
+          {
+            "source": "직접 관측 · Chrome UI",
+            "checked_on": "2026-12-15",
+            "revision": null,
+            "path": null,
+            "url": "https://accounts.taling.me/auth/signup/email",
+            "scope": "공식 이메일 가입 화면; 약관 체크박스와 비활성 다음 버튼 확인",
+            "limitations": "로그인 해제·기존 로그인 방식 선택·계정 생성·약관 동의·프로필 변경은 수행하지 않음. 캡처/HTML/네트워크는 보존하지 않음."
+          },
+          {
+            "source": "탈잉 공식 가이드/공지",
+            "checked_on": "2026-12-15",
+            "revision": null,
+            "path": null,
+            "url": "https://talingtutorguide.oopy.io/26341f37-bd7f-8049-b2dd-cdc835b14a19",
+            "label": "회원가입 가이드"
+          },
+          {
+            "source": "탈잉 공식 가이드/공지",
+            "checked_on": "2026-12-15",
+            "revision": null,
+            "path": null,
+            "url": "https://talingtutorguide.oopy.io/tutorprofile",
+            "label": "튜터 등록 가이드"
+          }
+        ]
+      },
+      "same_id_result_reconciliation": {
+        "checked_on": "2026-12-15",
+        "purpose": "R04/R05 기존 결과를 클래스 ID 연속성 및 저장 반영 관점에서 대조",
+        "conclusions": [
+          {
+            "id": "TL-SAME-ID-R04-TEMP-DRAFT",
+            "status": "부분 확인 · 공개 자료의 실제 talentId 미보존",
+            "claim": "R04 보고는 임시 저장 생성(POST 201) 이후 수정 저장(PATCH 200), 다시 열었을 때 분류·대상 값 일치, 삭제(DELETE 200), 클래스 목록 0건 및 다음 날 재조회 0건을 같은 시연 대상의 연속 흐름으로 기록한다.",
+            "result_check": "UI 목록에서 삭제 대상이 더 이상 조회되지 않는 것까지 확인. 서버 보관·완전 삭제 여부는 미확인.",
+            "boundary": "보고서와 영상 위치는 연결되지만 실제 talentId 값이나 요청/응답 본문은 공개 자료에 없어 시스템이 동일 ID를 직접 대조할 수는 없다.",
+            "evidence": [
+              {
+                "source": "R04 자체검증 보고서",
+                "revision": "260272278f1e3d5f4c328527b693bb3c35fc2166",
+                "url": "https://github.com/ik-e/chaja-you/blob/260272278f1e3d5f4c328527b693bb3c35fc2166/docs/members/R04/workspace/2026-12-11_R04_7개플랫폼_조사자료_자체검증_보고서.md#L196-L220",
+                "support": "OD-10a 08·09·10, OD-10b; 임시저장 범위·화면 목록 기준"
+              }
+            ]
+          },
+          {
+            "id": "TL-SAME-ID-R05-UNSAVED-PRICING",
+            "status": "직접 영상 관측 · 저장/재조회 미확인",
+            "claim": "R05 영상 3-2와 3-3-2는 같은 임시저장 편집 대상을 가리키며, 커리큘럼 4회차와 수강료 탭 총 1회 표시, 회당 시간 1→4 변경에 따른 계산 결과 50,000→200,000을 보인다. 다만 저장이나 재열기는 관찰되지 않았다.",
+            "result_check": "현재 증거는 화면 입력 중 계산만 입증한다. 총 회차(totalTimes)와 시간당 가격·회당 시간·총 수강료의 서버 저장 후 반영 관계는 확인되지 않는다.",
+            "boundary": "R05 자료의 실제 talentId, 저장 요청 본문, 변경 전후 GET 응답 본문이 없다. 따라서 영상 간 편집 대상 연속성은 R05 기록상 동일 대상으로 보고되나 R04 클래스나 직접 관측한 운영 클래스와 같은 ID로 묶지 않는다.",
+            "evidence": [
+              {
+                "source": "R03가 열람한 R05 영상 3-2·3-3-2 기록",
+                "revision": "1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b",
+                "url": "https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-PLATFORM-OBSERVATION-20261211.md#L240-L305",
+                "support": "동일 임시 편집 흐름의 4회차, 총 1회 화면, 시간 변경 시 계산 결과"
+              }
+            ]
+          },
+          {
+            "id": "TL-API-FIELDS-NOT-PERSISTENCE-PROOF",
+            "status": "관측 필드와 저장 계약 구분",
+            "claim": "R05 네트워크 기록은 GET 편집 응답에 time, totalTimes, talentCurriculum[], talentPrice 등이 있음을 보고한다. 입력 필드와의 매핑은 저장 요청을 보기 전까지 추정으로 명시되어 있다.",
+            "result_check": "저장 요청 본문을 관측하지 않았고, 목록 GET 응답 본문도 확보되지 않아 API 수준의 생성/수정 후 동일 talentId 재조회 검증은 미완료다.",
+            "boundary": "응답 필드 존재는 서버 저장 성공이나 개별 UI 입력과의 확정 매핑을 의미하지 않는다.",
+            "evidence": [
+              {
+                "source": "R05 네트워크/API 관측",
+                "revision": "1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b",
+                "url": "https://github.com/ik-e/chaja-you/blob/1340a8e21c29c00aff4cee1f7a80fd60c5a7c11b/docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.md#L69-L74",
+                "support": "GET 응답 필드 존재, 목록 본문 미확보, 저장 요청 미관측"
+              }
+            ]
+          },
+          {
+            "id": "TL-LIVE-OPERATING-CLASS-SEPARATE-TARGET",
+            "status": "직접 관측 · 다른 대상으로 분리",
+            "claim": "2026-12-15 기존 운영 클래스의 회차/가격 표시 및 일정 폼 관측은 읽기 전용이며 R04 임시저장 또는 R05 임시 클래스와 동일 talentId라는 연결 근거가 없다.",
+            "result_check": "운영 중 대상의 현재 UI 표시 근거로만 사용하며 기존 임시 클래스의 저장·수정·삭제 규칙으로 일반화하지 않는다.",
+            "boundary": "실제 ID와 클래스 데이터는 공개 기록에서 제외했고 클래스 저장·삭제·상태 변경은 하지 않았다."
+          },
+          {
+            "id": "TL-SAME-ID-LIVE-SAVE-REQUERY-20261215",
+            "status": "직접 확인 · 동일 브라우저 target의 UI 재조회",
+            "claim": "새로 만든 임시 검증 클래스에서 curriculum 4개 및 1:1·시간당 가격 5,000·회당 2시간을 설정했다. 저장 전 가격 탭은 총 1회·10,000원을 표시했으나 저장 직후에는 4회·40,000원으로 갱신됐다. 같은 편집 URL을 reload한 뒤 가격 탭을 다시 열자 커리큘럼 수·설명과 가격 입력값 및 40,000원 결과가 유지됐다.",
+            "result_check": "저장 직후 화면과 reload 후 재조회 화면을 구분해 같은 class route에서 확인. test alias TL-LIVE-SAME-ID-TEST-20261215로 연결.",
+            "boundary": "실제 numeric talentId, request/response body와 API name 매핑은 공개 자료에 없음. UI 재조회 검증이며 서버 field mapping·세금 계산 내부식에 대한 독립 API 증명은 아님. 사용자의 지시로 삭제 확인창을 닫았고 검증용 초안은 유지 중; 삭제 후 재조회는 미실행.",
+            "evidence": [
+              {
+                "source": "직접 관측 · 2026-12-15 로그인 Chrome UI",
+                "checked_on": "2026-12-15",
+                "revision": null,
+                "path": null,
+                "url": "https://studio.taling.me/talent/{talentId}?tab=p2pPricing",
+                "scope": "동일한 새 임시 검증 초안 경로에서 저장 후 재조회. 실제 numeric talentId, 제목 및 자유 입력 본문은 공개하지 않음.",
+                "limitations": "접근성 화면만 관찰. 저장 요청·응답 body, HTML/DOM 원본, network log는 보존하지 않음. 심사 제출·공개하지 않음. 삭제 확인창을 닫고 초안 유지. 삭제 후 재조회 미실행."
+              }
+            ]
+          }
+        ],
+        "unresolved_and_next_evidence": {
+          "exact_same_talent_id": "이 세션에서는 같은 numeric talentId 편집 URL을 저장 전·후·재조회에 사용해 동일 대상으로 화면 결과를 연결했다. 공개 artifact에는 계정 식별값을 남기지 않고 TL-LIVE-SAME-ID-TEST-20261215 상관키만 기록. API body/응답에서 ID 대조는 미확인.",
+          "pricing_persistence": "새 임시 클래스에서 curriculum 4개·1:1·시간당 5,000·회당 2시간은 저장 후 재조회에서 유지됐고 가격 화면은 총 4회·최종 40,000원이었다. 저장 전에는 1회·10,000원을 표시했다. 이 값은 이번 합성 테스트 입력에 대한 UI 결과이며, API payload 및 운영 중 클래스 적용 범위는 별도.",
+          "write_scope": "외부 공개를 수반하는 심사 제출·공개는 별도 실행 조건·영향 범위 협의 전까지 하지 않는다. 사용자가 검증용 임시 초안을 삭제하지 말라고 지시했으므로 초안 삭제 및 삭제 후 동일 ID 조회는 미실행으로 유지한다. R04 과거 임시저장 데모의 삭제 후 목록 부재 보고는 이 세션의 보존 중인 초안과 다른 관측 대상이다."
+        }
+      },
+      "reader_reference": "docs/artifacts/research/TALING-CLASS-REFERENCE.md",
+      "url_transition_map": {
+        "checked_on": "2026-12-15",
+        "default_origin": "https://studio.taling.me",
+        "nodes": [
+          {
+            "id": "H",
+            "screen": "대표 홈",
+            "url": "https://www.taling.me/",
+            "access": "공개 페이지"
+          },
+          {
+            "id": "L",
+            "screen": "로그인",
+            "url": "정확한 URL 미확인",
+            "access": "유효한 세션이 없는 경우"
+          },
+          {
+            "id": "S",
+            "screen": "튜터 스튜디오",
+            "url": "https://studio.taling.me/",
+            "access": "로그인된 튜터 세션에서 확인"
+          },
+          {
+            "id": "P",
+            "screen": "프로필·채널 관리",
+            "url": "https://studio.taling.me/profile",
+            "access": "튜터 프로필 준비"
+          },
+          {
+            "id": "M",
+            "screen": "클래스 관리",
+            "url": "https://studio.taling.me/talent",
+            "access": "로그인된 튜터의 클래스 목록"
+          },
+          {
+            "id": "C",
+            "screen": "오프라인 생성 모달",
+            "url": "/talent#create-talent-p2p",
+            "access": "목록 URL의 fragment"
+          },
+          {
+            "id": "E",
+            "screen": "임시 저장 편집기",
+            "url": "/talent/{talentId}",
+            "access": "튜터 편집 권한"
+          },
+          {
+            "id": "T",
+            "screen": "편집 탭",
+            "url": "/talent/{talentId}?tab={tab}",
+            "access": "같은 편집기 내부 SPA 탭"
+          },
+          {
+            "id": "U",
+            "screen": "저장 직후 화면",
+            "url": "같은 편집기 URL",
+            "access": "임시 초안에서 직접 확인"
+          },
+          {
+            "id": "R",
+            "screen": "후속 재조회",
+            "url": "/talent/{talentId}",
+            "access": "같은 ID로 다시 열고 탭 확인"
+          },
+          {
+            "id": "D",
+            "screen": "삭제 확인창",
+            "url": "같은 기본 정보 URL",
+            "access": "임시 저장 클래스의 모달"
+          },
+          {
+            "id": "X",
+            "screen": "삭제 결과 조회",
+            "url": "https://studio.taling.me/talent",
+            "access": "R04 별도 시연의 목록 재조회"
+          },
+          {
+            "id": "Q",
+            "screen": "심사 접수·심사 중",
+            "url": "정확한 URL 미확인",
+            "access": "공식 가이드 절차"
+          },
+          {
+            "id": "F",
+            "screen": "반려 사유 확인",
+            "url": "정확한 URL 미확인",
+            "access": "공식 가이드의 클래스 관리 경로"
+          },
+          {
+            "id": "A",
+            "screen": "승인",
+            "url": "승인 직후 URL 미확인",
+            "access": "공식 가이드의 결과 분기"
+          },
+          {
+            "id": "O",
+            "screen": "운영 중 편집기",
+            "url": "/talent/{talentId}",
+            "access": "운영 중 클래스의 편집 권한"
+          },
+          {
+            "id": "J",
+            "screen": "일정·장소",
+            "url": "/talent/{talentId}?tab=p2pSchedule",
+            "access": "클래스 오픈 조건"
+          },
+          {
+            "id": "K",
+            "screen": "일정 추가 모달",
+            "url": "같은 일정 탭 URL",
+            "access": "상시 일정 또는 날짜별 일정"
+          },
+          {
+            "id": "W",
+            "screen": "운영상태 변경 모달",
+            "url": "같은 편집기 URL",
+            "access": "운영 중 클래스"
+          },
+          {
+            "id": "B",
+            "screen": "솔드아웃",
+            "url": "전환 직후 URL 미확인",
+            "access": "공식 가이드의 결과 분기"
+          },
+          {
+            "id": "Z",
+            "screen": "운영 중지 편집기",
+            "url": "/talent/{talentId}?tab=commonInfo",
+            "access": "모든 클래스 목록에서 재조회 가능"
+          },
+          {
+            "id": "V",
+            "screen": "수강생 공개 조회",
+            "url": "정확한 공개 상세 URL 미확인",
+            "access": "공식 가이드상 승인 후 운영 중 클래스 검색"
+          }
+        ],
+        "edges": [
+          {
+            "from": "H",
+            "to": "S",
+            "action": "조회 · 로그인 세션 · 탈잉 스튜디오 클릭",
+            "transition_ref": "TL-HOME-TO-STUDIO-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "H",
+            "to": "L",
+            "action": "접근 · 비로그인 · 복귀 경로 미확인",
+            "transition_ref": null,
+            "basis": "미확인"
+          },
+          {
+            "from": "L",
+            "to": "S",
+            "action": "접근 · 로그인 성공 후 복귀 검증 필요",
+            "transition_ref": null,
+            "basis": "미확인"
+          },
+          {
+            "from": "S",
+            "to": "P",
+            "action": "조회 · 튜터 프로필 및 준비 조건 확인",
+            "transition_ref": "TL-STUDIO-TO-PROFILE-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "S",
+            "to": "M",
+            "action": "조회 · 튜터 세션 · 클래스 관리 클릭",
+            "transition_ref": "TL-STUDIO-TO-CLASS-LIST-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "M",
+            "to": "C",
+            "action": "생성 준비 · 클래스 만들기에서 오프라인 선택",
+            "transition_ref": "TL-R04-CREATE-MODAL-OPEN",
+            "basis": "팀 자료"
+          },
+          {
+            "from": "C",
+            "to": "E",
+            "action": "생성 · 제목 입력 후 클래스 만들기 · 임시 저장",
+            "transition_ref": "TL-R04-CREATE-TEMP-DRAFT-20261211",
+            "basis": "팀 자료"
+          },
+          {
+            "from": "M",
+            "to": "E",
+            "action": "조회 · 임시 저장 행에서 같은 ID 선택",
+            "transition_ref": "TL-CLASS-LIST-TO-EDITOR-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "E",
+            "to": "T",
+            "action": "조회 · 같은 ID의 탭 선택",
+            "transition_ref": "TL-EDITOR-TAB-NAV-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "T",
+            "to": "U",
+            "action": "수정 · 임시 초안에 변경사항 저장",
+            "transition_ref": "TL-LIVE-TEST-DRAFT-SAVE-REQUERY-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "U",
+            "to": "R",
+            "action": "조회 · 같은 ID 새로고침 및 탭 재선택",
+            "transition_ref": "TL-LIVE-TEST-DRAFT-SAVE-REQUERY-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "E",
+            "to": "D",
+            "action": "삭제 준비 · 기본 정보에서 클래스 삭제 클릭",
+            "transition_ref": "TL-LIVE-TEST-DRAFT-DELETE-RETAINED-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "action": "삭제 취소 · 확인창 닫기 · 초안 유지",
+            "transition_ref": "TL-LIVE-TEST-DRAFT-DELETE-RETAINED-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "D",
+            "to": "X",
+            "action": "삭제 · 확정 후 목록에서 대상 부재 확인 · R04 시연",
+            "transition_ref": "TL-R04-DELETE-TEMP-REQUERY-20261211",
+            "basis": "팀 자료"
+          },
+          {
+            "from": "E",
+            "to": "Q",
+            "action": "심사 제출 · 작성 완료 및 정산 계좌와 정책 동의",
+            "transition_ref": "TL-GUIDE-REVIEW-SUBMIT-AND-APPROVAL-20261215",
+            "basis": "공식 안내"
+          },
+          {
+            "from": "Q",
+            "to": "F",
+            "action": "결과 조회 · 반려 시 클래스 관리에서 사유 확인",
+            "transition_ref": "TL-GUIDE-REJECTED-RESUBMIT-20261215",
+            "basis": "공식 안내"
+          },
+          {
+            "from": "F",
+            "to": "Q",
+            "action": "재심사 제출 · 피드백 반영 후 재요청",
+            "transition_ref": "TL-GUIDE-REJECTED-RESUBMIT-20261215",
+            "basis": "공식 안내"
+          },
+          {
+            "from": "Q",
+            "to": "A",
+            "action": "결과 조회 · 승인 확인",
+            "transition_ref": "TL-GUIDE-REVIEW-SUBMIT-AND-APPROVAL-20261215",
+            "basis": "공식 안내"
+          },
+          {
+            "from": "A",
+            "to": "O",
+            "action": "자동 전환 · 운영 중",
+            "transition_ref": "TL-GUIDE-REVIEW-SUBMIT-AND-APPROVAL-20261215",
+            "basis": "공식 안내"
+          },
+          {
+            "from": "M",
+            "to": "O",
+            "action": "조회 · 운영 중인 같은 ID 행 선택",
+            "transition_ref": "TL-CLASS-LIST-TO-EDITOR-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "M",
+            "to": "Z",
+            "action": "조회 · 모든 클래스에서 운영 중지 행 선택",
+            "transition_ref": "TL-LIVE-STOPPED-CLASS-REQUERY-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "O",
+            "to": "V",
+            "action": "조회 · 수강생 검색 · 결제에는 일정 필요",
+            "transition_ref": "TL-GUIDE-REVIEW-SUBMIT-AND-APPROVAL-20261215",
+            "basis": "공식 안내"
+          },
+          {
+            "from": "O",
+            "to": "J",
+            "action": "조회 · 운영 중 · 일정·장소 탭 선택",
+            "transition_ref": "TL-LIVE-OPEN-CLASS-SCHEDULE-FORMS-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "J",
+            "to": "K",
+            "action": "일정 생성 준비 · 상시 일정 버튼 또는 달력 날짜 선택",
+            "transition_ref": "TL-LIVE-OPEN-CLASS-SCHEDULE-FORMS-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "O",
+            "to": "W",
+            "action": "상태 수정 준비 · 운영상태 변경 클릭",
+            "transition_ref": "TL-EDITOR-STATUS-MODAL-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "W",
+            "to": "B",
+            "action": "상태 수정 · 솔드아웃 스위치 · 신규 결제 중지",
+            "transition_ref": "TL-LIVE-OPERATING-STATUS-GUIDANCE-20261215",
+            "basis": "화면 안내"
+          },
+          {
+            "from": "W",
+            "to": "Z",
+            "action": "상태 수정 · 운영중지 입력 후 제출 · 공개 노출 중단",
+            "transition_ref": "TL-LIVE-OPERATING-STATUS-GUIDANCE-20261215",
+            "basis": "화면 안내"
+          },
+          {
+            "from": "Z",
+            "to": "Q",
+            "action": "재오픈 심사 · 내용 갱신 후 제출",
+            "transition_ref": "TL-GUIDE-STOPPED-REOPEN-REVIEW-20261215",
+            "basis": "공식 안내"
+          }
+        ]
+      }
     },
     {
       "name": "숨고",
