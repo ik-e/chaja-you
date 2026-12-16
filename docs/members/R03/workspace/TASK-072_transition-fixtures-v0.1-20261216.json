@@ -3,7 +3,7 @@
     "source_path": "docs/members/R03/workspace/TASK-072_reference-monitoring-integrated-design-v0.7-20261216.md",
     "source_blob_sha": "607f3a32219cf82882709073c64797112a0f8a56",
     "branch": "r03/task-072-reference-update-flow-20261216",
-    "test_scope": "85 transition positive and negative branch cases, source-node conflict cases, selected critical safety guards"
+    "test_scope": "85 transition routes; positive/negative/conflict plus wrong-source/wrong-condition cases; selected critical guards"
   },
   "summary": {
     "total": 85,
@@ -22,7 +22,11 @@
     "branch_passed": 197,
     "branch_failed": 0,
     "guard_passed": 16,
-    "guard_failed": 0
+    "guard_failed": 0,
+    "wrong_source_cases": 85,
+    "wrong_condition_cases": 85,
+    "wrong_source_passed": 85,
+    "wrong_condition_passed": 85
   },
   "transitions": [
     {
@@ -3964,6 +3968,2560 @@
       },
       "actual": {
         "status": "AMBIGUOUS"
+      },
+      "pass": true
+    }
+  ],
+  "wrong_source_cases": [
+    {
+      "id": "WRONG-SOURCE-MT-01",
+      "transition_id": "MT-01",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "BASE_READY"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-02",
+      "transition_id": "MT-02",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "BASE_MISSING_OR_INVALID"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-03",
+      "transition_id": "MT-03",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "READ_FAILED_OR_UNAUTHORIZED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-04",
+      "transition_id": "MT-04",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "OBSERVATION_WITH_USABLE_EVIDENCE"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-05",
+      "transition_id": "MT-05",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "TRANSIENT_READ_AND_RETRY_ALLOWED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-06",
+      "transition_id": "MT-06",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "NO_USABLE_EVIDENCE_OR_ACCESS_DENIED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-07",
+      "transition_id": "MT-07",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "RETRY_EXHAUSTED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-08",
+      "transition_id": "MT-08",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "PROJECTION_READY"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-09",
+      "transition_id": "MT-09",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "MEANING_UNCERTAIN_EVIDENCE_SUFFICIENT"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-10",
+      "transition_id": "MT-10",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "INSUFFICIENT_OR_UNMAPPABLE"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-11",
+      "transition_id": "MT-11",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "PROPOSAL_CODE_VERIFIED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-12",
+      "transition_id": "MT-12",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "FORMAT_ERROR_RETRY_ALLOWED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-13",
+      "transition_id": "MT-13",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "UNVERIFIED_OR_LIMIT"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-14",
+      "transition_id": "MT-14",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "NO_CHANGE"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-15",
+      "transition_id": "MT-15",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "CHANGED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-16",
+      "transition_id": "MT-16",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "UNKNOWN_OR_PARTIAL"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-17",
+      "transition_id": "MT-17",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "DRAFT_READY"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-18",
+      "transition_id": "MT-18",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "MERGE_FAILED_OR_UNSAFE"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-19",
+      "transition_id": "MT-19",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "VALID_AND_CONTRACT_READY"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-20",
+      "transition_id": "MT-20",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "INVALID_OR_NEEDS_REVIEW"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-21",
+      "transition_id": "MT-21",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "STALE_BASE_OR_CONTRACT_UNREADY"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-22",
+      "transition_id": "MT-22",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "FRESH_AND_POLICY_READY"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-23",
+      "transition_id": "MT-23",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "STALE_OR_DENIED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-24",
+      "transition_id": "MT-24",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "SAVED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-25",
+      "transition_id": "MT-25",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "SAVE_FAILED_CONFIRMED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-26",
+      "transition_id": "MT-26",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "SAVE_UNKNOWN"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-27",
+      "transition_id": "MT-27",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "COMMITTED_SNAPSHOT_CONFIRMED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-28",
+      "transition_id": "MT-28",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "NOT_COMMITTED_CONFIRMED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-29",
+      "transition_id": "MT-29",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "STILL_UNKNOWN_RECHECK_ALLOWED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-30",
+      "transition_id": "MT-30",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "UNKNOWN_LIMIT_OR_CONFLICT"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-31",
+      "transition_id": "MT-31",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "PREFLIGHT_PASS"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-32",
+      "transition_id": "MT-32",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "PREFLIGHT_FAIL"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-33",
+      "transition_id": "MT-33",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "PREFLIGHT_UNKNOWN_OR_STALE"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-34",
+      "transition_id": "MT-34",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "SWITCH_CONFIRMED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-35",
+      "transition_id": "MT-35",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "SWITCH_FAILED_CONFIRMED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-36",
+      "transition_id": "MT-36",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "SWITCH_UNKNOWN"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-37",
+      "transition_id": "MT-37",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "CAS_CONFLICT"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-38",
+      "transition_id": "MT-38",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "ACTIVE_HEALTH_AND_GATE_OPEN"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-39",
+      "transition_id": "MT-39",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "SWITCH_OR_USE_FAIL_CONFIRMED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-40",
+      "transition_id": "MT-40",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "UNKNOWN_RECHECK_ALLOWED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-41",
+      "transition_id": "MT-41",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "UNKNOWN_LIMIT_OR_CONFLICT"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-42",
+      "transition_id": "MT-42",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "PREVIOUS_POINTER_CONFIRMED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-43",
+      "transition_id": "MT-43",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "ROLLBACK_COMMITTED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-44",
+      "transition_id": "MT-44",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "ROLLBACK_UNKNOWN_RECHECK_ALLOWED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-45",
+      "transition_id": "MT-45",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "ROLLBACK_FAILED_CONFIRMED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-46",
+      "transition_id": "MT-46",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "UNKNOWN_LIMIT_OR_CONFLICT"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-47",
+      "transition_id": "MT-47",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "PREVIOUS_HEALTH_AND_GATE_OPEN"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-48",
+      "transition_id": "MT-48",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "PREVIOUS_HEALTH_FAIL"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-49",
+      "transition_id": "MT-49",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "HEALTH_OR_GATE_UNCONFIRMED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-50",
+      "transition_id": "MT-50",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "PREVIOUS_PASS_AUTH_ACTIVE_GATE_OPEN"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-51",
+      "transition_id": "MT-51",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "BOTH_FAIL_INDEPENDENT_SAME_SCOPE_CONFIRMED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-52",
+      "transition_id": "MT-52",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "ANY_UNKNOWN_OR_OTHER_CONFLICT"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-53",
+      "transition_id": "MT-53",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "INCIDENT_DURABLE_OR_EXISTING_HANDOFF_CONFIRMED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-54",
+      "transition_id": "MT-54",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "INCIDENT_DISPATCH_UNKNOWN_OR_FAILED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-55",
+      "transition_id": "MT-55",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "FINAL_REPORT_RECORDED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-56",
+      "transition_id": "MT-56",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "REPORT_OR_DELIVERY_UNCONFIRMED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-57",
+      "transition_id": "MT-57",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "HEALTH_CHECKED_OR_NOT_REQUIRED_WITH_RESULT"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-58",
+      "transition_id": "MT-58",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "EXISTING_PAIR_REASSESSMENT_REQUIRED_AND_ALLOWED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-59",
+      "transition_id": "MT-59",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "HEALTH_UNKNOWN_OR_DEGRADED_WITHOUT_PAIR"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-MT-60",
+      "transition_id": "MT-60",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "NEW_PASS_OR_THIRD_REVISION_RECONCILE_REQUIRED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-01",
+      "transition_id": "ST-01",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "TRIGGER_VALID_AND_DISTINCT_OR_RESUMABLE_WORK"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-02",
+      "transition_id": "ST-02",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "INVALID_STALE_OR_DUPLICATE_WORK"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-03",
+      "transition_id": "ST-03",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "DIAGNOSIS_ALLOWED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-04",
+      "transition_id": "ST-04",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "STOP_NO_POLICY_OR_BUDGET"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-05",
+      "transition_id": "ST-05",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "APPROVED_WORK_CONTEXT_READY_NOT_STARTED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-06",
+      "transition_id": "ST-06",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "DIAGNOSTIC_ONLY"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-07",
+      "transition_id": "ST-07",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "NO_APPROVAL_OR_INPUT_OR_UNSAFE_CONTEXT"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-08",
+      "transition_id": "ST-08",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "PLAN_PROPOSED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-09",
+      "transition_id": "ST-09",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "FORMAT_OR_READ_RETRY_ALLOWED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-10",
+      "transition_id": "ST-10",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "NO_SAFE_PLAN_OR_LIMIT"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-11",
+      "transition_id": "ST-11",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "APPROVED_MODE_PLAN_AND_EXECUTION_AUTHORIZED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-12",
+      "transition_id": "ST-12",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "PLAN_NEEDS_NEW_APPROVAL_OR_DENIED_OR_MODE_UNKNOWN"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-13",
+      "transition_id": "ST-13",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "DIAGNOSTIC_ONLY_COMPLETED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-14",
+      "transition_id": "ST-14",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "EXECUTION_CLAIMED_AND_RESULT_RECEIVED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-15",
+      "transition_id": "ST-15",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "SENT_OR_SEND_UNKNOWN_EFFECT_RECONCILE"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-16",
+      "transition_id": "ST-16",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "NOT_SENT_CONFIRMED_AND_BLOCKED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-17",
+      "transition_id": "ST-17",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "VERIFIED_SUCCESS"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-18",
+      "transition_id": "ST-18",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "CONFIRMED_NO_EFFECT"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-19",
+      "transition_id": "ST-19",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "UNKNOWN_EFFECT"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-20",
+      "transition_id": "ST-20",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "FINAL_OUTCOME_RECORDED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-21",
+      "transition_id": "ST-21",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "REPORT_OR_DELIVERY_UNCONFIRMED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-22",
+      "transition_id": "ST-22",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "PARTIAL_EFFECT_CONFIRMED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-23",
+      "transition_id": "ST-23",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "PRIOR_VERIFIED_RESULT_AVAILABLE"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-24",
+      "transition_id": "ST-24",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "PRIOR_STARTED_OR_UNKNOWN_AUTHORIZED_READ_ONLY"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-SOURCE-ST-25",
+      "transition_id": "ST-25",
+      "source_state": "INVALID_SOURCE",
+      "signals": [
+        "NOT_ATTEMPTED_CONFIRMED"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    }
+  ],
+  "wrong_condition_cases": [
+    {
+      "id": "WRONG-COND-MT-01",
+      "transition_id": "MT-01",
+      "source_state": "M01",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-02",
+      "transition_id": "MT-02",
+      "source_state": "M01",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-03",
+      "transition_id": "MT-03",
+      "source_state": "M01",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-04",
+      "transition_id": "MT-04",
+      "source_state": "M02",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-05",
+      "transition_id": "MT-05",
+      "source_state": "M02",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-06",
+      "transition_id": "MT-06",
+      "source_state": "M02",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-07",
+      "transition_id": "MT-07",
+      "source_state": "M02",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-08",
+      "transition_id": "MT-08",
+      "source_state": "M03",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-09",
+      "transition_id": "MT-09",
+      "source_state": "M03",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-10",
+      "transition_id": "MT-10",
+      "source_state": "M03",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-11",
+      "transition_id": "MT-11",
+      "source_state": "MA",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-12",
+      "transition_id": "MT-12",
+      "source_state": "MA",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-13",
+      "transition_id": "MT-13",
+      "source_state": "MA",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-14",
+      "transition_id": "MT-14",
+      "source_state": "M04",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-15",
+      "transition_id": "MT-15",
+      "source_state": "M04",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-16",
+      "transition_id": "MT-16",
+      "source_state": "M04",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-17",
+      "transition_id": "MT-17",
+      "source_state": "M05",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-18",
+      "transition_id": "MT-18",
+      "source_state": "M05",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-19",
+      "transition_id": "MT-19",
+      "source_state": "M06",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-20",
+      "transition_id": "MT-20",
+      "source_state": "M06",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-21",
+      "transition_id": "MT-21",
+      "source_state": "M06",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-22",
+      "transition_id": "MT-22",
+      "source_state": "M07A",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-23",
+      "transition_id": "MT-23",
+      "source_state": "M07A",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-24",
+      "transition_id": "MT-24",
+      "source_state": "M07B",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-25",
+      "transition_id": "MT-25",
+      "source_state": "M07B",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-26",
+      "transition_id": "MT-26",
+      "source_state": "M07B",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-27",
+      "transition_id": "MT-27",
+      "source_state": "M07C",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-28",
+      "transition_id": "MT-28",
+      "source_state": "M07C",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-29",
+      "transition_id": "MT-29",
+      "source_state": "M07C",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-30",
+      "transition_id": "MT-30",
+      "source_state": "M07C",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-31",
+      "transition_id": "MT-31",
+      "source_state": "M08A",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-32",
+      "transition_id": "MT-32",
+      "source_state": "M08A",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-33",
+      "transition_id": "MT-33",
+      "source_state": "M08A",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-34",
+      "transition_id": "MT-34",
+      "source_state": "M08B",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-35",
+      "transition_id": "MT-35",
+      "source_state": "M08B",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-36",
+      "transition_id": "MT-36",
+      "source_state": "M08B",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-37",
+      "transition_id": "MT-37",
+      "source_state": "M08B",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-38",
+      "transition_id": "MT-38",
+      "source_state": "M08C",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-39",
+      "transition_id": "MT-39",
+      "source_state": "M08C",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-40",
+      "transition_id": "MT-40",
+      "source_state": "M08C",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-41",
+      "transition_id": "MT-41",
+      "source_state": "M08C",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-42",
+      "transition_id": "MT-42",
+      "source_state": "M08D",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-43",
+      "transition_id": "MT-43",
+      "source_state": "M08D",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-44",
+      "transition_id": "MT-44",
+      "source_state": "M08D",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-45",
+      "transition_id": "MT-45",
+      "source_state": "M08D",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-46",
+      "transition_id": "MT-46",
+      "source_state": "M08D",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-47",
+      "transition_id": "MT-47",
+      "source_state": "M08E",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-48",
+      "transition_id": "MT-48",
+      "source_state": "M08E",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-49",
+      "transition_id": "MT-49",
+      "source_state": "M08E",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-50",
+      "transition_id": "MT-50",
+      "source_state": "M08F",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-51",
+      "transition_id": "MT-51",
+      "source_state": "M08F",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-52",
+      "transition_id": "MT-52",
+      "source_state": "M08F",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-53",
+      "transition_id": "MT-53",
+      "source_state": "MI",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-54",
+      "transition_id": "MT-54",
+      "source_state": "MI",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-55",
+      "transition_id": "MT-55",
+      "source_state": "MR",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-56",
+      "transition_id": "MT-56",
+      "source_state": "MR",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-57",
+      "transition_id": "MT-57",
+      "source_state": "M09",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-58",
+      "transition_id": "MT-58",
+      "source_state": "M09",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-59",
+      "transition_id": "MT-59",
+      "source_state": "M09",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-MT-60",
+      "transition_id": "MT-60",
+      "source_state": "M08F",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-01",
+      "transition_id": "ST-01",
+      "source_state": "S01",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-02",
+      "transition_id": "ST-02",
+      "source_state": "S01",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-03",
+      "transition_id": "ST-03",
+      "source_state": "S02",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-04",
+      "transition_id": "ST-04",
+      "source_state": "S02",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-05",
+      "transition_id": "ST-05",
+      "source_state": "S03",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-06",
+      "transition_id": "ST-06",
+      "source_state": "S03",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-07",
+      "transition_id": "ST-07",
+      "source_state": "S03",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-08",
+      "transition_id": "ST-08",
+      "source_state": "S04",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-09",
+      "transition_id": "ST-09",
+      "source_state": "S04",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-10",
+      "transition_id": "ST-10",
+      "source_state": "S04",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-11",
+      "transition_id": "ST-11",
+      "source_state": "S05",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-12",
+      "transition_id": "ST-12",
+      "source_state": "S05",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-13",
+      "transition_id": "ST-13",
+      "source_state": "S05",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-14",
+      "transition_id": "ST-14",
+      "source_state": "S06",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-15",
+      "transition_id": "ST-15",
+      "source_state": "S06",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-16",
+      "transition_id": "ST-16",
+      "source_state": "S06",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-17",
+      "transition_id": "ST-17",
+      "source_state": "S07",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-18",
+      "transition_id": "ST-18",
+      "source_state": "S07",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-19",
+      "transition_id": "ST-19",
+      "source_state": "S07",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-20",
+      "transition_id": "ST-20",
+      "source_state": "S08",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-21",
+      "transition_id": "ST-21",
+      "source_state": "S08",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-22",
+      "transition_id": "ST-22",
+      "source_state": "S07",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-23",
+      "transition_id": "ST-23",
+      "source_state": "S03",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-24",
+      "transition_id": "ST-24",
+      "source_state": "S03",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
+    },
+    {
+      "id": "WRONG-COND-ST-25",
+      "transition_id": "ST-25",
+      "source_state": "S07",
+      "signals": [
+        "UNRELATED_CONDITION"
+      ],
+      "expected": {
+        "status": "NO_MATCH"
+      },
+      "actual": {
+        "status": "NO_MATCH"
       },
       "pass": true
     }
