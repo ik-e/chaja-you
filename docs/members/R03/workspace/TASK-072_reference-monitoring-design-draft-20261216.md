@@ -527,7 +527,7 @@ V06.3 문서 요약 수치와 candidate JSON 현재본의 직접 집계 차이�
 
 - 7개 candidate JSON의 페이지/items/actions/INPUT 수치를 재집계했다.
 - 플랫폼별 후보 구조가 다르므로 공통 흐름 + 플랫폼별 어댑터가 필요함을 확인했다.
-- 크몽의 신규 카테고리 INPUT 3개는 기존 51개 변환 locator 연결 집합에 포함되지 않은 것으로 확인했다. R04와 매핑 계약을 대조해야 한다.
+- 현재 conversion-rules.json은 전체 199개 필드 중 51개 binding을 집계한다. 다만 크몽 카테고리 1·2·3차 필드(KMONG-P07-F02~F04)는 reference.status가 hold_locator이고 binding이 null이므로, 이 세 필드는 변환 매핑이 확정된 상태가 아니다. R04와 카테고리 선택/레슨 데이터 연결을 대조해야 한다.
 - 탈잉은 현재 후보가 제목 입력 1개뿐이므로 전체 등록 흐름을 완성된 것으로 간주할 수 없다.
 - 숨고·프람피 등에서 items가 비어 있는 페이지는 페이지/동작이 없다는 증거가 아니다.
 - DB V10은 accounts/lessons/platforms core freeze이며 Operations 상세는 API 설계 후라는 경계를 유지한다.
