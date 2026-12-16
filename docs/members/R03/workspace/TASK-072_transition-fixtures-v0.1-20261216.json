@@ -1,0 +1,775 @@
+{
+  "meta": {
+    "source_path": "docs/members/R03/workspace/TASK-072_reference-monitoring-integrated-design-v0.7-20261216.md",
+    "source_blob_sha": "607f3a32219cf82882709073c64797112a0f8a56",
+    "branch": "r03/task-072-reference-update-flow-20261216",
+    "extracted_at": "2026-12-16",
+    "test_scope": "transition routing table and selected critical guards; no external adapters"
+  },
+  "summary": {
+    "total": 85,
+    "mt": 60,
+    "st": 25,
+    "uniqueIds": 85,
+    "allSourceStatusesNotRun": true,
+    "allDestinations": true
+  },
+  "transitions": [
+    {
+      "id": "MT-01",
+      "source": "M01",
+      "condition": "BASE_READY",
+      "destination": "M02",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-02",
+      "source": "M01",
+      "condition": "BASE_MISSING_OR_INVALID",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-03",
+      "source": "M01",
+      "condition": "READ_FAILED_OR_UNAUTHORIZED",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-04",
+      "source": "M02",
+      "condition": "OBSERVATION_WITH_USABLE_EVIDENCE",
+      "destination": "M03",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-05",
+      "source": "M02",
+      "condition": "TRANSIENT_READ_AND_RETRY_ALLOWED",
+      "destination": "M02",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-06",
+      "source": "M02",
+      "condition": "NO_USABLE_EVIDENCE_OR_ACCESS_DENIED",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-07",
+      "source": "M02",
+      "condition": "RETRY_EXHAUSTED",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-08",
+      "source": "M03",
+      "condition": "PROJECTION_READY",
+      "destination": "M04",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-09",
+      "source": "M03",
+      "condition": "MEANING_UNCERTAIN_EVIDENCE_SUFFICIENT",
+      "destination": "MA",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-10",
+      "source": "M03",
+      "condition": "INSUFFICIENT_OR_UNMAPPABLE",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-11",
+      "source": "MA",
+      "condition": "PROPOSAL_CODE_VERIFIED",
+      "destination": "M04",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-12",
+      "source": "MA",
+      "condition": "FORMAT_ERROR_RETRY_ALLOWED",
+      "destination": "MA",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-13",
+      "source": "MA",
+      "condition": "UNVERIFIED_OR_LIMIT",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-14",
+      "source": "M04",
+      "condition": "NO_CHANGE",
+      "destination": "M09",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-15",
+      "source": "M04",
+      "condition": "CHANGED",
+      "destination": "M05",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-16",
+      "source": "M04",
+      "condition": "UNKNOWN_OR_PARTIAL",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-17",
+      "source": "M05",
+      "condition": "DRAFT_READY",
+      "destination": "M06",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-18",
+      "source": "M05",
+      "condition": "MERGE_FAILED_OR_UNSAFE",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-19",
+      "source": "M06",
+      "condition": "VALID_AND_CONTRACT_READY",
+      "destination": "M07A",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-20",
+      "source": "M06",
+      "condition": "INVALID_OR_NEEDS_REVIEW",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-21",
+      "source": "M06",
+      "condition": "STALE_BASE_OR_CONTRACT_UNREADY",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-22",
+      "source": "M07A",
+      "condition": "FRESH_AND_POLICY_READY",
+      "destination": "M07B",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-23",
+      "source": "M07A",
+      "condition": "STALE_OR_DENIED",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-24",
+      "source": "M07B",
+      "condition": "SAVED",
+      "destination": "M08A",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-25",
+      "source": "M07B",
+      "condition": "SAVE_FAILED_CONFIRMED",
+      "destination": "M08F",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-26",
+      "source": "M07B",
+      "condition": "SAVE_UNKNOWN",
+      "destination": "M07C",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-27",
+      "source": "M07C",
+      "condition": "COMMITTED_SNAPSHOT_CONFIRMED",
+      "destination": "M08A",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-28",
+      "source": "M07C",
+      "condition": "NOT_COMMITTED_CONFIRMED",
+      "destination": "M08F",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-29",
+      "source": "M07C",
+      "condition": "STILL_UNKNOWN_RECHECK_ALLOWED",
+      "destination": "M07C",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-30",
+      "source": "M07C",
+      "condition": "UNKNOWN_LIMIT_OR_CONFLICT",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-31",
+      "source": "M08A",
+      "condition": "PREFLIGHT_PASS",
+      "destination": "M08B",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-32",
+      "source": "M08A",
+      "condition": "PREFLIGHT_FAIL",
+      "destination": "M08F",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-33",
+      "source": "M08A",
+      "condition": "PREFLIGHT_UNKNOWN_OR_STALE",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-34",
+      "source": "M08B",
+      "condition": "SWITCH_CONFIRMED",
+      "destination": "M08C",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-35",
+      "source": "M08B",
+      "condition": "SWITCH_FAILED_CONFIRMED",
+      "destination": "M08D",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-36",
+      "source": "M08B",
+      "condition": "SWITCH_UNKNOWN",
+      "destination": "M08C",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-37",
+      "source": "M08B",
+      "condition": "CAS_CONFLICT",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-38",
+      "source": "M08C",
+      "condition": "ACTIVE_HEALTH_AND_GATE_OPEN",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-39",
+      "source": "M08C",
+      "condition": "SWITCH_OR_USE_FAIL_CONFIRMED",
+      "destination": "M08D",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-40",
+      "source": "M08C",
+      "condition": "UNKNOWN_RECHECK_ALLOWED",
+      "destination": "M08C",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-41",
+      "source": "M08C",
+      "condition": "UNKNOWN_LIMIT_OR_CONFLICT",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-42",
+      "source": "M08D",
+      "condition": "PREVIOUS_POINTER_CONFIRMED",
+      "destination": "M08E",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-43",
+      "source": "M08D",
+      "condition": "ROLLBACK_COMMITTED",
+      "destination": "M08E",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-44",
+      "source": "M08D",
+      "condition": "ROLLBACK_UNKNOWN_RECHECK_ALLOWED",
+      "destination": "M08D",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-45",
+      "source": "M08D",
+      "condition": "ROLLBACK_FAILED_CONFIRMED",
+      "destination": "M08F",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-46",
+      "source": "M08D",
+      "condition": "UNKNOWN_LIMIT_OR_CONFLICT",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-47",
+      "source": "M08E",
+      "condition": "PREVIOUS_HEALTH_AND_GATE_OPEN",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-48",
+      "source": "M08E",
+      "condition": "PREVIOUS_HEALTH_FAIL",
+      "destination": "M08F",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-49",
+      "source": "M08E",
+      "condition": "HEALTH_OR_GATE_UNCONFIRMED",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-50",
+      "source": "M08F",
+      "condition": "PREVIOUS_PASS_AUTH_ACTIVE_GATE_OPEN",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-51",
+      "source": "M08F",
+      "condition": "BOTH_FAIL_INDEPENDENT_SAME_SCOPE_CONFIRMED",
+      "destination": "MI",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-52",
+      "source": "M08F",
+      "condition": "ANY_UNKNOWN_OR_OTHER_CONFLICT",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-53",
+      "source": "MI",
+      "condition": "INCIDENT_DURABLE_OR_EXISTING_HANDOFF_CONFIRMED",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-54",
+      "source": "MI",
+      "condition": "INCIDENT_DISPATCH_UNKNOWN_OR_FAILED",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-55",
+      "source": "MR",
+      "condition": "FINAL_REPORT_RECORDED",
+      "destination": "M_END",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-56",
+      "source": "MR",
+      "condition": "REPORT_OR_DELIVERY_UNCONFIRMED",
+      "destination": "M_END",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-57",
+      "source": "M09",
+      "condition": "HEALTH_CHECKED_OR_NOT_REQUIRED_WITH_RESULT",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-58",
+      "source": "M09",
+      "condition": "EXISTING_PAIR_REASSESSMENT_REQUIRED_AND_ALLOWED",
+      "destination": "M08F",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-59",
+      "source": "M09",
+      "condition": "HEALTH_UNKNOWN_OR_DEGRADED_WITHOUT_PAIR",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "MT-60",
+      "source": "M08F",
+      "condition": "NEW_PASS_OR_THIRD_REVISION_RECONCILE_REQUIRED",
+      "destination": "MR",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-01",
+      "source": "S01",
+      "condition": "TRIGGER_VALID_AND_DISTINCT_OR_RESUMABLE_WORK",
+      "destination": "S02",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-02",
+      "source": "S01",
+      "condition": "INVALID_STALE_OR_DUPLICATE_WORK",
+      "destination": "S08",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-03",
+      "source": "S02",
+      "condition": "DIAGNOSIS_ALLOWED",
+      "destination": "S03",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-04",
+      "source": "S02",
+      "condition": "STOP_NO_POLICY_OR_BUDGET",
+      "destination": "S08",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-05",
+      "source": "S03",
+      "condition": "APPROVED_WORK_CONTEXT_READY_NOT_STARTED",
+      "destination": "S04",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-06",
+      "source": "S03",
+      "condition": "DIAGNOSTIC_ONLY",
+      "destination": "S04",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-07",
+      "source": "S03",
+      "condition": "NO_APPROVAL_OR_INPUT_OR_UNSAFE_CONTEXT",
+      "destination": "S08",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-08",
+      "source": "S04",
+      "condition": "PLAN_PROPOSED",
+      "destination": "S05",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-09",
+      "source": "S04",
+      "condition": "FORMAT_OR_READ_RETRY_ALLOWED",
+      "destination": "S04",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-10",
+      "source": "S04",
+      "condition": "NO_SAFE_PLAN_OR_LIMIT",
+      "destination": "S08",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-11",
+      "source": "S05",
+      "condition": "APPROVED_MODE_PLAN_AND_EXECUTION_AUTHORIZED",
+      "destination": "S06",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-12",
+      "source": "S05",
+      "condition": "PLAN_NEEDS_NEW_APPROVAL_OR_DENIED_OR_MODE_UNKNOWN",
+      "destination": "S08",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-13",
+      "source": "S05",
+      "condition": "DIAGNOSTIC_ONLY_COMPLETED",
+      "destination": "S08",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-14",
+      "source": "S06",
+      "condition": "EXECUTION_CLAIMED_AND_RESULT_RECEIVED",
+      "destination": "S07",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-15",
+      "source": "S06",
+      "condition": "SENT_OR_SEND_UNKNOWN_EFFECT_RECONCILE",
+      "destination": "S07",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-16",
+      "source": "S06",
+      "condition": "NOT_SENT_CONFIRMED_AND_BLOCKED",
+      "destination": "S08",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-17",
+      "source": "S07",
+      "condition": "VERIFIED_SUCCESS",
+      "destination": "S08",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-18",
+      "source": "S07",
+      "condition": "CONFIRMED_NO_EFFECT",
+      "destination": "S08",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-19",
+      "source": "S07",
+      "condition": "UNKNOWN_EFFECT",
+      "destination": "S08",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-20",
+      "source": "S08",
+      "condition": "FINAL_OUTCOME_RECORDED",
+      "destination": "S_END",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-21",
+      "source": "S08",
+      "condition": "REPORT_OR_DELIVERY_UNCONFIRMED",
+      "destination": "S_END",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-22",
+      "source": "S07",
+      "condition": "PARTIAL_EFFECT_CONFIRMED",
+      "destination": "S08",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-23",
+      "source": "S03",
+      "condition": "PRIOR_VERIFIED_RESULT_AVAILABLE",
+      "destination": "S08",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-24",
+      "source": "S03",
+      "condition": "PRIOR_STARTED_OR_UNKNOWN_AUTHORIZED_READ_ONLY",
+      "destination": "S07",
+      "source_test_status": "NOT_RUN"
+    },
+    {
+      "id": "ST-25",
+      "source": "S07",
+      "condition": "NOT_ATTEMPTED_CONFIRMED",
+      "destination": "S08",
+      "source_test_status": "NOT_RUN"
+    }
+  ],
+  "guard_cases": [
+    {
+      "id": "GUARD-01",
+      "transition_id": "MT-38",
+      "context": {},
+      "expected_allowed": false
+    },
+    {
+      "id": "GUARD-02",
+      "transition_id": "MT-38",
+      "context": {
+        "health": "PASS",
+        "activeMatches": true,
+        "consumerMatches": true,
+        "gate": "OPEN"
+      },
+      "expected_allowed": true
+    },
+    {
+      "id": "GUARD-03",
+      "transition_id": "MT-51",
+      "context": {
+        "oldHealth": "FAIL",
+        "newHealth": "FAIL",
+        "sameScope": true,
+        "oldEvidenceFresh": true,
+        "newEvidenceFresh": true,
+        "independentEvidence": true
+      },
+      "expected_allowed": true
+    },
+    {
+      "id": "GUARD-04",
+      "transition_id": "MT-51",
+      "context": {
+        "oldHealth": "FAIL",
+        "newHealth": "FAIL",
+        "sameScope": true,
+        "oldEvidenceFresh": true,
+        "newEvidenceFresh": false,
+        "independentEvidence": true
+      },
+      "expected_allowed": false
+    },
+    {
+      "id": "GUARD-05",
+      "transition_id": "ST-11",
+      "context": {
+        "executionMode": "APPROVED_WORK",
+        "approvalValid": true,
+        "planValid": true,
+        "pinsValid": true,
+        "claimValid": true,
+        "exceptionPolicyApproved": false
+      },
+      "expected_allowed": false
+    },
+    {
+      "id": "GUARD-06",
+      "transition_id": "ST-11",
+      "context": {
+        "executionMode": "APPROVED_WORK",
+        "approvalValid": true,
+        "planValid": true,
+        "pinsValid": true,
+        "claimValid": true,
+        "exceptionPolicyApproved": true
+      },
+      "expected_allowed": true
+    },
+    {
+      "id": "GUARD-07",
+      "transition_id": "ST-13",
+      "context": {
+        "executionMode": "DIAGNOSTIC_ONLY",
+        "externalWrite": false
+      },
+      "expected_allowed": true
+    },
+    {
+      "id": "GUARD-08",
+      "transition_id": "ST-13",
+      "context": {
+        "executionMode": "DIAGNOSTIC_ONLY",
+        "externalWrite": true
+      },
+      "expected_allowed": false
+    },
+    {
+      "id": "GUARD-09",
+      "transition_id": "ST-15",
+      "context": {
+        "sendStatus": "SEND_UNKNOWN",
+        "sameWriteRetry": false,
+        "readOnlyReconcile": true
+      },
+      "expected_allowed": true
+    },
+    {
+      "id": "GUARD-10",
+      "transition_id": "ST-15",
+      "context": {
+        "sendStatus": "SEND_UNKNOWN",
+        "sameWriteRetry": true,
+        "readOnlyReconcile": true
+      },
+      "expected_allowed": false
+    },
+    {
+      "id": "GUARD-11",
+      "transition_id": "ST-24",
+      "context": {
+        "priorStatus": "UNKNOWN",
+        "claimValid": true,
+        "readOnlyAuthorized": true
+      },
+      "expected_allowed": true
+    },
+    {
+      "id": "GUARD-12",
+      "transition_id": "ST-24",
+      "context": {
+        "priorStatus": "UNKNOWN",
+        "claimValid": true,
+        "readOnlyAuthorized": false
+      },
+      "expected_allowed": false
+    },
+    {
+      "id": "GUARD-13",
+      "transition_id": "MT-44",
+      "context": {
+        "sameAttemptLookup": true,
+        "rollbackReissue": false
+      },
+      "expected_allowed": true
+    },
+    {
+      "id": "GUARD-14",
+      "transition_id": "MT-44",
+      "context": {
+        "sameAttemptLookup": true,
+        "rollbackReissue": true
+      },
+      "expected_allowed": false
+    },
+    {
+      "id": "GUARD-15",
+      "transition_id": "MT-53",
+      "context": {
+        "incidentDurable": true
+      },
+      "expected_allowed": true
+    },
+    {
+      "id": "GUARD-16",
+      "transition_id": "MT-53",
+      "context": {},
+      "expected_allowed": false
+    }
+  ]
+}
