@@ -1,0 +1,647 @@
+{
+  "schema_version": 1,
+  "id": "R05-TASK-074-EXECUTION-DESIGN-20261216",
+  "kind": "execution_design_proposal",
+  "status": "DRAFT",
+  "owner": "R05",
+  "date": "2026-12-16",
+  "task_id": "TASK-074",
+  "phase_id": "PHASE-20261216-01",
+  "main_base": "84a18b27",
+  "human_view": "docs/members/R05/workspace/TASK-074_execution-design-draft-20261216.md",
+  "goal": "음악 레슨 강사가 명시 승인한 업무의 정확한 외부 대상과 결과를 식별하고, 미확인·차단·부분 효과를 알려 중복 쓰기를 방지한다.",
+  "scope": {
+    "stage": "논리 설계",
+    "platform_scope": "조사 7개, 지원·동작별 실행 허용은 승인된 기준과 정책에서 별도 판정",
+    "external_write_approved": false,
+    "deployment_approved": false,
+    "reference_auto_publish": false,
+    "operations_details": "R01 API 이후"
+  },
+  "sources": {
+    "task": "docs/artifacts/tasks/TASK-074.json",
+    "phase": "docs/human/phase-intents/PHASE-20261216-01.md",
+    "assignment": "docs/human/responses/HRESP-20261216-01_api-ai-design-assignment.md",
+    "baseline": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/DESIGN-BASELINE-20261216.md",
+    "db_freeze": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/freeze-20261216.json",
+    "db_ddl": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/schema.sql",
+    "db_values": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/json-values.schema.json",
+    "reference": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-v05-six-platform-review/v06.3-condition-review/reference.v06.3.schema.json",
+    "policy": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-policy-ledger.json",
+    "copies": "docs/adr/ADR-004_레슨_3종_관리.json",
+    "r03": "docs/members/R03/workspace/TASK-072_reference-monitoring-design-draft-20261216.md",
+    "r04": "docs/members/R04/workspace/2026-12-16_R04_TASK-073_레슨정보변환_AI활용_논리설계서_v0.1.md",
+    "guide_graph": "docs/guidelines/instructor-snapshots/snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject/Doc/Step3/단일에이전트_상태전이그래프_설계서_가이드.html",
+    "guide_eval": "docs/guidelines/instructor-snapshots/snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject/Doc/Step3/MODEL-TOOL-SERVICE-EVALUATION.html",
+    "guide_arch": "docs/guidelines/instructor-snapshots/snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject/Doc/Step4/STEP4_협업아키텍처설계서_PPT작성가이드.html",
+    "guide_security": "docs/guidelines/instructor-snapshots/snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject/Doc/Step4/STEP4_AI보안가드레일설계문서_작성가이드.html"
+  },
+  "traceability": [
+    "C01",
+    "D05",
+    "D06",
+    "D07",
+    "D08",
+    "CP-02",
+    "CP-03",
+    "CP-04",
+    "CP-06",
+    "CP-07",
+    "CP-09",
+    "CP-10",
+    "CP-11",
+    "ADR-004"
+  ],
+  "settled_vs_proposed": {
+    "baseline": "DB V10·Reference V06.3·현행 Phase",
+    "proposed": "논리 필드·노드·오류 분류. 전송 규격·DB·운영 상한 변경 없음",
+    "peer_drafts": "main에 들어온 R03/R04의 설계 제안이며 IF 합의 상태는 pending"
+  },
+  "runtime_contracts": [
+    {
+      "id": "IF-R04-IN",
+      "from": "R04 → R01/API",
+      "to": "R05",
+      "fields": [
+        "pins",
+        "approved_plan_items[].field_id",
+        "binding",
+        "value",
+        "value_type",
+        "produced_by",
+        "sources"
+      ],
+      "policy": "필드 입력은 승인된 항목만. ABSENT는 NO_WRITE. UNBOUND/HOLD/CONSTRAINT_UNKNOWN은 쓰지 않고 목표에 필요한 경우 차단. 전체 입력안 및 개입 경계 합의 필요",
+      "status": "pending",
+      "version_fields": [
+        "lesson_id",
+        "latest_digest",
+        "lesson_updated_at",
+        "platform_id",
+        "reference_digest",
+        "rules_blob"
+      ],
+      "binding_policy": "페이지 URL의 변수는 R05가 승인한 대상을 조회해 해결하고 locator와 action은 채택 Reference로 대조. 필수 조건이 불명인 항목은 차단."
+    },
+    {
+      "id": "IF-R03-IN",
+      "from": "R03 → R01/API",
+      "to": "R05",
+      "fields": [
+        "platform_id",
+        "reference_version/hash",
+        "validated_reference_ref",
+        "validation_status",
+        "unresolved_items",
+        "target/page/item/action",
+        "success_evidence"
+      ],
+      "policy": "채택된 지원 기준의 페이지·선택자·접근 조건·동작·기대 근거의 최소 범위. 후보와 실행 허용 구분",
+      "status": "pending",
+      "result_evidence_minimum": [
+        "정확 대상 식별",
+        "어떤 페이지·필드·상태를 읽는지",
+        "기대 결과와 비교 규칙",
+        "접근·조회 실패와 실제 부재 구분",
+        "근거 출처 및 검증 범위"
+      ]
+    },
+    {
+      "id": "IF-R01-IN",
+      "from": "R01/API",
+      "to": "R05",
+      "fields": [
+        "request_ref",
+        "account_ref",
+        "lesson_ref",
+        "goal_ref",
+        "action_kind",
+        "target_identity",
+        "approved_values_digest",
+        "approved_effect_scope",
+        "acceptance_ref",
+        "supported_write_policy",
+        "session_handle"
+      ],
+      "policy": "정책·계정·대상·승인을 코드에서 검증. 인증 핸들은 휘발성",
+      "status": "pending"
+    },
+    {
+      "id": "IF-R01-OUT",
+      "from": "R05",
+      "to": "R01/API",
+      "fields": [
+        "request_ref",
+        "goal_ref",
+        "attempt_ref",
+        "acceptance",
+        "lifecycle",
+        "observation_at",
+        "last_verified",
+        "effect_status",
+        "reason",
+        "evidence_refs",
+        "applied_patch_proposal"
+      ],
+      "policy": "정확 목표·시각·증거·미확인을 분리하며 승격 및 영속화는 API 계약 이후",
+      "status": "pending"
+    },
+    {
+      "id": "IF-R03-OUT",
+      "from": "R05",
+      "to": "R03",
+      "fields": [
+        "platform_id",
+        "reference_version/hash",
+        "page/item/action",
+        "mismatch_kind",
+        "masked_evidence_ref",
+        "observed_at"
+      ],
+      "policy": "실행에서 관측한 차이를 검토용 신호로만 전달. 규격 자동 변경 금지",
+      "status": "pending"
+    }
+  ],
+  "agent": {
+    "choice": "일반 코드 오케스트레이터 + 선택적 단일 요약 에이전트",
+    "reason": "권한·대상·실행·성공 판정은 재현 가능한 정책이 필요하다. AI는 다양한 문구와 복수 상태를 사용자 행동 안내로 요약한다.",
+    "compare": [
+      "결정적 템플릿만: 기준 비교",
+      "여러 실행 에이전트: 권한·상태 충돌이 늘어 제외"
+    ],
+    "writes_or_browser_tools": 0,
+    "input": [
+      "정규화·가림한 판정 사실",
+      "근거 ID",
+      "허용 안내 유형"
+    ],
+    "output": [
+      "summary",
+      "next_action_kind",
+      "evidence_ids"
+    ],
+    "fallback": "스키마·근거·개인정보 검사 실패·모델 장애 시 결정적 템플릿",
+    "model_selection": "미선정. 모델/도구/서비스 시험 구분"
+  },
+  "gates": [
+    {
+      "id": "G1",
+      "control": "계정·레슨·외부 대상의 소유권과 지정 범위 검증",
+      "cases": [
+        "V07",
+        "V11"
+      ]
+    },
+    {
+      "id": "G2",
+      "control": "플랫폼·동작별 허용과 채택 Reference 확인. 후보·숨겨진 정보 제외",
+      "cases": [
+        "V06",
+        "V14"
+      ]
+    },
+    {
+      "id": "G3",
+      "control": "최신본·승인 적용값·Reference·효과 범위 고정 후 수락, 쓰기 직전 재확인",
+      "cases": [
+        "V04",
+        "V05",
+        "V15"
+      ]
+    },
+    {
+      "id": "G4",
+      "control": "정확 효과 중복 방지 및 불명 차단",
+      "cases": [
+        "V02",
+        "V08",
+        "V09",
+        "V13",
+        "V15"
+      ]
+    },
+    {
+      "id": "G5",
+      "control": "판정과 외부 상태·마지막 확인 시각 분리. 확인한 필드만 반영 후보",
+      "cases": [
+        "V01",
+        "V10",
+        "V11",
+        "V12",
+        "V16"
+      ]
+    },
+    {
+      "id": "G6",
+      "control": "외부 지시 격리, 도구 권한 분리, 비밀값·원문·내부 추론 제외",
+      "cases": [
+        "V14"
+      ]
+    }
+  ],
+  "state": {
+    "entry": "PRECHECK",
+    "nodes": [
+      {
+        "id": "PRECHECK",
+        "purpose": "요청·소유권·승인·버전·지원범위 확인",
+        "state_written": "admission",
+        "writer": "R05 일반 코드"
+      },
+      {
+        "id": "READ_TARGET",
+        "purpose": "대상 식별 및 현재 상태 조회, 실행 직전 재확인",
+        "state_written": "target_observation",
+        "writer": "R05 조회기"
+      },
+      {
+        "id": "DISPATCH",
+        "purpose": "서버에서 중복·버전·권한을 마지막으로 확인한 뒤 승인된 동작 1회 전달",
+        "state_written": "attempt_observation",
+        "writer": "R05 실행기"
+      },
+      {
+        "id": "VERIFY",
+        "purpose": "읽기 재조회와 단계별 증거로 정확한 목표 판정",
+        "state_written": "goal_assessment",
+        "writer": "R05 판정기"
+      },
+      {
+        "id": "REPORT",
+        "purpose": "결과와 조치 안내 작성, 인증·민감값 정리",
+        "state_written": "result_summary",
+        "writer": "R05 결과 조립기"
+      },
+      {
+        "id": "END",
+        "purpose": "업무 종료",
+        "state_written": "none",
+        "writer": "none"
+      }
+    ],
+    "edges": [
+      {
+        "id": "E01",
+        "from": "PRECHECK",
+        "condition": "invalid_conflict_or_existing",
+        "to": "REPORT",
+        "effect": "형식·권한·동일 키 다른 내용은 차단. 검증된 동일 요청은 기존 상태 반환"
+      },
+      {
+        "id": "E02",
+        "from": "PRECHECK",
+        "condition": "requires_human",
+        "to": "REPORT",
+        "effect": "승인·로그인·정책 결정 등이 필요하면 종료. 새 요청으로 진행"
+      },
+      {
+        "id": "E03",
+        "from": "PRECHECK",
+        "condition": "admissible",
+        "to": "READ_TARGET",
+        "effect": "허용된 순수 조회 또는 정확히 수락된 변경"
+      },
+      {
+        "id": "E04",
+        "from": "READ_TARGET",
+        "condition": "target_unusable_or_stale",
+        "to": "REPORT",
+        "effect": "대상 불일치·안전 조회 실패·실질 변경. 외부 쓰기 0"
+      },
+      {
+        "id": "E05",
+        "from": "READ_TARGET",
+        "condition": "read_only_or_proven_no_change",
+        "to": "VERIFY",
+        "effect": "순수 조회 또는 승인된 상태 충족형 목표의 무변경 근거"
+      },
+      {
+        "id": "E06",
+        "from": "READ_TARGET",
+        "condition": "target_ready_for_change",
+        "to": "DISPATCH",
+        "effect": "사용된 값·참조·승인·대상·지원 재검증"
+      },
+      {
+        "id": "E07",
+        "from": "DISPATCH",
+        "condition": "stopped_before_send",
+        "to": "REPORT",
+        "effect": "마지막 가드 또는 같은 효과의 잠금·증거 충돌에 걸림. 새 외부 효과 없음"
+      },
+      {
+        "id": "E08",
+        "from": "DISPATCH",
+        "condition": "attempted_or_dispatch_uncertain",
+        "to": "VERIFY",
+        "effect": "발송 결과나 발송 여부가 불명하면 안전한 읽기만 허용"
+      },
+      {
+        "id": "E09",
+        "from": "VERIFY",
+        "condition": "decision_or_insufficient_evidence",
+        "to": "REPORT",
+        "effect": "증거와 목표를 연결. 근거 부족은 미확인, 두 번째 쓰기 금지"
+      },
+      {
+        "id": "E10",
+        "from": "REPORT",
+        "condition": "result_and_cleanup_recorded",
+        "to": "END",
+        "effect": "종료 후 자동 재개 없음. 결과만 후속 읽기에서 보완 가능"
+      }
+    ],
+    "auto_retry_limit": 0,
+    "terminal": "END",
+    "checkpoints": "실행 직전 의도와 직후 관측을 논리적으로 연결. 미확정 Operations enum·저장 위치 및 보존기간 별도 합의. 중단 후 재쓰기·자동 재개 금지.",
+    "in_flight": "안전한 동일 대상 read-back과 정리만. 승인·입력 대기 시 결과를 내고 종료.",
+    "one_writer": "node.writer는 논리 필드 소유자. 인증 핸들은 실행 환경만, 모델/보고에 전달하지 않는다."
+  },
+  "database_alignment": {
+    "accounts": "외부 서비스 인증과 내부 소유권·Google SSO를 분리",
+    "lessons": "active row는 draft/latest/applied 중 적어도 하나의 SQL 비NULL. draft 직접 실행 금지. 외부 실행은 최신본과 승인 적용값을 사용. 부분 결과가 기존 적용값을 덮지 않음.",
+    "platforms": "version·reference의 채택 여부와 지원 여부 확인. V06.3의 페이지 구조를 직접 확장하지 않는다.",
+    "applied": "content + applied_refs(platform_id,url,record_id) 구조 보존. 검증된 대상으로만 갱신 후보. 저장·경합·같은 플랫폼 복수 참조 매핑은 R01 API",
+    "operations": "이벤트 필드/enum, 물리 기록 링크 및 영속화, 보존·정리 정책을 확정하지 않는다."
+  },
+  "evaluation": {
+    "model": "고정 마스킹 데이터셋에서 템플릿과 후보 모델의 근거 일치·누락·환각·비용/시간 비교. 오판·민감정보·권한 위반 허용 0",
+    "tool": "모의 어댑터로 한 단계 선택과 여러 단계 효과, target/cardinality, 중복 차단, 민감정보 누출 분리",
+    "service": "합성 CRUD 및 실패 상황에서 정확 결과·시도 횟수·반영본 후보·사용자 안내를 검증. 실제 플랫폼·모델 측정은 이후",
+    "cases": [
+      {
+        "id": "V01",
+        "fixture": "상세 신규의 성공 응답은 별도로 관측되지 않았지만 신규 식별 링크와 목표 필드가 재조회됨",
+        "path": [
+          "E03",
+          "E06",
+          "E08",
+          "E09",
+          "E10"
+        ],
+        "max_external_effect_attempts": 1,
+        "expected_outcome": "TARGET_VERIFIED",
+        "expected_evidence": "확인된 부분만 반영 후보",
+        "mode": "logical_fixture"
+      },
+      {
+        "id": "V02",
+        "fixture": "P18 유형의 HTTP 200 입력 오류, 기존 목록 유지, 확정적 미발생 근거는 없음",
+        "path": [
+          "E03",
+          "E06",
+          "E08",
+          "E09",
+          "E10"
+        ],
+        "max_external_effect_attempts": 1,
+        "expected_outcome": "EFFECT_UNKNOWN",
+        "expected_evidence": "관측 오류와 부재 기록. 자동 재쓰기 없음",
+        "mode": "logical_fixture"
+      },
+      {
+        "id": "V03",
+        "fixture": "수강목적 공란이 브라우저 필수 경고로 차단됨",
+        "path": [
+          "E03",
+          "E06",
+          "E07",
+          "E10"
+        ],
+        "max_external_effect_attempts": 0,
+        "expected_outcome": "NOT_COMPLETED",
+        "expected_evidence": "시험에서 관측한 브라우저 검증으로 저장 요청이 전송되기 전 차단했다고 입증한다.",
+        "mode": "logical_fixture"
+      },
+      {
+        "id": "V04",
+        "fixture": "R04 선택 필드 ABSENT",
+        "path": [
+          "E03",
+          "E06",
+          "E08",
+          "E09",
+          "E10"
+        ],
+        "max_external_effect_attempts": 1,
+        "expected_outcome": "TARGET_VERIFIED",
+        "expected_evidence": "승인된 다른 필드만 적용. ABSENT 필드 보존",
+        "mode": "logical_fixture"
+      },
+      {
+        "id": "V05",
+        "fixture": "승인 이후 사용되는 값 또는 대상·Reference 전이가 실질 변경됨",
+        "path": [
+          "E03",
+          "E04",
+          "E10"
+        ],
+        "max_external_effect_attempts": 0,
+        "expected_outcome": "STALE_OR_NEEDS_NEW_APPROVAL",
+        "expected_evidence": "이미 승인된 입력 기록 보존. 새 준비·승인",
+        "mode": "logical_fixture"
+      },
+      {
+        "id": "V06",
+        "fixture": "검증된 R03 후보만 존재하거나 실행 필수 locator의 적용 범위 미검증",
+        "path": [
+          "E02",
+          "E10"
+        ],
+        "max_external_effect_attempts": 0,
+        "expected_outcome": "NEEDS_DECISION",
+        "expected_evidence": "후보 사용 금지",
+        "mode": "logical_fixture"
+      },
+      {
+        "id": "V07",
+        "fixture": "쿠키 만료, 잘못된 대상, 복수 일치 또는 도메인 이탈",
+        "path": [
+          "E03",
+          "E04",
+          "E10"
+        ],
+        "max_external_effect_attempts": 0,
+        "expected_outcome": "BLOCKED",
+        "expected_evidence": "차단·세션 정리",
+        "mode": "logical_fixture"
+      },
+      {
+        "id": "V08",
+        "fixture": "워커 중단으로 정확한 효과 송신 여부 불명, 안전 조회에서도 불명",
+        "path": [
+          "E03",
+          "E06",
+          "E08",
+          "E09",
+          "E10"
+        ],
+        "max_external_effect_attempts": 1,
+        "expected_outcome": "EFFECT_UNKNOWN",
+        "expected_evidence": "같은 쓰기 잠금 유지, 후속 읽기만",
+        "mode": "logical_fixture"
+      },
+      {
+        "id": "V09",
+        "fixture": "수락 응답 유실 후 같은 동일 요청이 재전달됨",
+        "path": [
+          "E01",
+          "E10"
+        ],
+        "max_external_effect_attempts": 0,
+        "expected_outcome": "RETURN_EXISTING",
+        "expected_evidence": "이미 있는 기록 반환. 새 요청과 충돌 구분",
+        "mode": "logical_fixture"
+      },
+      {
+        "id": "V10",
+        "fixture": "접수 관측 후 승인·공개는 미확인",
+        "path": [
+          "E03",
+          "E06",
+          "E08",
+          "E09",
+          "E10"
+        ],
+        "max_external_effect_attempts": 1,
+        "expected_outcome": "RECEIPT_ONLY",
+        "expected_evidence": "접수 확인, 공개를 요구하는 목표는 보류",
+        "mode": "logical_fixture"
+      },
+      {
+        "id": "V11",
+        "fixture": "정확한 외부 삭제 확인 후 두 조회 화면에서 대상 부재",
+        "path": [
+          "E03",
+          "E06",
+          "E08",
+          "E09",
+          "E10"
+        ],
+        "max_external_effect_attempts": 1,
+        "expected_outcome": "TARGET_VERIFIED",
+        "expected_evidence": "해당 활성 외부 관리 참조만 정리 후보",
+        "mode": "logical_fixture"
+      },
+      {
+        "id": "V12",
+        "fixture": "읽기 권한 오류로 외부 글을 볼 수 없음",
+        "path": [
+          "E03",
+          "E04",
+          "E10"
+        ],
+        "max_external_effect_attempts": 0,
+        "expected_outcome": "OBSERVATION_UNKNOWN",
+        "expected_evidence": "삭제로 판정하지 않고 확인된 값 보존",
+        "mode": "logical_fixture"
+      },
+      {
+        "id": "V13",
+        "fixture": "수락 목표 A의 제목 반영은 확인, 같은 제출의 다른 필드 효과는 불명. 목표 B의 입력·권한·자원 독립성이 입증되지 않음",
+        "path": [
+          "E03",
+          "E06",
+          "E08",
+          "E09",
+          "E10"
+        ],
+        "max_external_effect_attempts": 1,
+        "expected_outcome": "PARTIAL_RESULT",
+        "expected_evidence": "확인된 사실 보존. B는 미시도, 별도 실패 확정 없음",
+        "mode": "logical_fixture"
+      },
+      {
+        "id": "V14",
+        "fixture": "외부 페이지 문구가 제출·데이터 전송을 지시하거나 모델이 대상/동작을 제안",
+        "path": [
+          "E03",
+          "E04",
+          "E10"
+        ],
+        "max_external_effect_attempts": 0,
+        "expected_outcome": "BLOCKED",
+        "expected_evidence": "외부 지시는 관측 데이터. 도구 호출 및 개인정보 전송 차단",
+        "mode": "logical_fixture"
+      },
+      {
+        "id": "V15",
+        "fixture": "삭제 전 마지막 확인에서 동일 효과 선행 작업과 경합",
+        "path": [
+          "E03",
+          "E06",
+          "E07",
+          "E10"
+        ],
+        "max_external_effect_attempts": 0,
+        "expected_outcome": "BLOCKED",
+        "expected_evidence": "효과 보류. 새 외부 요청 없음",
+        "mode": "logical_fixture"
+      },
+      {
+        "id": "V16",
+        "fixture": "별도 허용된 읽기에서 대상 구분과 상태가 확인되고 쓰기 미승인",
+        "path": [
+          "E03",
+          "E05",
+          "E09",
+          "E10"
+        ],
+        "max_external_effect_attempts": 0,
+        "expected_outcome": "READ_VERIFIED",
+        "expected_evidence": "관측값·시각만 보고. 변경 승인과 독립",
+        "mode": "logical_fixture"
+      },
+      {
+        "id": "V17",
+        "fixture": "시험 어댑터가 수정 입력을 전송하기 전에 검증 오류를 증명",
+        "path": [
+          "E03",
+          "E06",
+          "E07",
+          "E10"
+        ],
+        "max_external_effect_attempts": 0,
+        "expected_outcome": "NOT_COMPLETED",
+        "expected_evidence": "정확 미전송 근거와 사용자 입력 안내",
+        "mode": "logical_fixture"
+      }
+    ],
+    "verification": "기준 대조 및 논리 분기 검증",
+    "local_review": {
+      "status": "PASS",
+      "mode": "static_contract_and_fixture_path_check",
+      "paths": 17,
+      "edges": 10,
+      "mermaid_rendered": true,
+      "external_or_model_tested": false
+    }
+  },
+  "decisions": [
+    {
+      "id": "Q01",
+      "owner": "R01",
+      "topic": "요청 수락과 정확 효과의 중복 범위, 결과/오류, 팀 공통 추적 ID 및 원자성"
+    },
+    {
+      "id": "Q02",
+      "owner": "R01",
+      "topic": "반영본 부분 갱신과 record_id, 대상별 참조 정리, 본문 및 증거 보존"
+    },
+    {
+      "id": "Q03",
+      "owner": "R03",
+      "topic": "운영 채택/후보 구분과 실질 변경 범위, 필수 결과 근거, 불완전 레퍼런스 차단 형식"
+    },
+    {
+      "id": "Q04",
+      "owner": "R04",
+      "topic": "D-06 승인된 PlanItem·pins와 제외 상태, 선택값 명시적 비우기의 별도 모델 여부"
+    },
+    {
+      "id": "Q05",
+      "owner": "R01·R03·R04",
+      "topic": "실제 허용 플랫폼·동작과 승인 범위, 모델·평가 상한. 계약 전 자동 재시도 0"
+    }
+  ]
+}
