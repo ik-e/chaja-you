@@ -1,0 +1,3507 @@
+{
+ "id": "R04-TASK073-RULE-EXECUTOR-20261216",
+ "version": "v0.2",
+ "status": "R04 제안·미합의 (REVIEW_ONLY, 실행 승인 아님). v0.1 파일은 보존",
+ "task_ref": "docs/artifacts/tasks/TASK-073.json",
+ "previous": "docs/members/R04/workspace/2026-12-16_R04_TASK-073_변환규칙별_실행주체_v0.1.json",
+ "source": {
+  "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/conversion-rules.json",
+  "git_blob": "6c640a7d04a40dff040697ef99868e952f2dd10f",
+  "main_commit": "7924c281"
+ },
+ "executors": {
+  "CODE": "결정적 코드가 변환·검증(AI 미사용). 고정 템플릿 문장 구성 포함",
+  "AI_ASSIST": "코드 우선 단계(code_first)로 먼저 처리하고, 남은 항목만 ai_condition을 만족할 때 AI 후보 → 코드 검증 → 사용자 항목 확인",
+  "USER": "업무 지정값(사용자 입력) 필요, AI 미사용",
+  "HOLD": "변환하지 않음",
+  "ACTION": "변환 대상 아님, 승인·실행 단계로 전달"
+ },
+ "policy": "기존 conversion-rules.json의 mode·guard·admission을 바꾸지 않는 실행 주체 제안. v0.2는 팀장 검증 기준(명시 규칙은 일반 코드 우선)으로 AI_ASSIST 50개를 재검증해 25개로 줄였다.",
+ "counts": {
+  "total": 199,
+  "by_executor": {
+   "USER": 54,
+   "AI_ASSIST": 25,
+   "CODE": 110,
+   "HOLD": 4,
+   "ACTION": 6
+  },
+  "bound_by_executor": {
+   "CODE": 27,
+   "AI_ASSIST": 5,
+   "HOLD": 1,
+   "USER": 17,
+   "ACTION": 1
+  },
+  "changed_from_v01": {
+   "AI_ASSIST→CODE": 14,
+   "AI_ASSIST→USER": 11,
+   "AI_ASSIST 유지": 25
+  },
+  "by_group": {
+   "COMPOSE_TEMPLATE": 8,
+   "PERIOD_TEMPLATE": 2,
+   "PLACE_TEMPLATE": 2,
+   "AUDIENCE_COPY": 2,
+   "KMONG_OPTION_USER": 11,
+   "CREDENTIAL_CLASSIFY": 6,
+   "CATEGORY_SELECT": 9,
+   "PURPOSE_LEVEL": 4,
+   "FAQ_PAIR": 3,
+   "NOTICE_SELECT": 2,
+   "SUMMARY": 1
+  },
+  "by_platform": {
+   "kmong": {
+    "USER": 17,
+    "AI_ASSIST": 8,
+    "CODE": 31,
+    "HOLD": 2,
+    "ACTION": 2
+   },
+   "soomgo": {
+    "CODE": 8,
+    "USER": 8,
+    "HOLD": 1,
+    "AI_ASSIST": 2,
+    "ACTION": 1
+   },
+   "prompie": {
+    "CODE": 35,
+    "USER": 6,
+    "AI_ASSIST": 11
+   },
+   "mule": {
+    "AI_ASSIST": 1,
+    "CODE": 7,
+    "USER": 2,
+    "HOLD": 1,
+    "ACTION": 2
+   },
+   "hiphopplaya": {
+    "USER": 12,
+    "CODE": 3
+   },
+   "hiphople": {
+    "CODE": 5,
+    "USER": 4
+   },
+   "taling": {
+    "CODE": 21,
+    "ACTION": 1,
+    "USER": 5,
+    "AI_ASSIST": 3
+   }
+  }
+ },
+ "rules": [
+  {
+   "field_id": "KMONG-P05-F01",
+   "platform": "kmong",
+   "field": "활동 지역",
+   "classification": "EXTERNAL_CONTEXT",
+   "mode": "EXTERNAL_CONTEXT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "강사·계정 단위 맥락으로 개별 레슨 값이 아님 → 업무 지정값",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P05-F02",
+   "platform": "kmong",
+   "field": "총 경력",
+   "classification": "EXTERNAL_CONTEXT",
+   "mode": "EXTERNAL_CONTEXT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "profile.credentials[]"
+   ],
+   "reason": "강사·계정 단위 맥락으로 개별 레슨 값이 아님 → 업무 지정값",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P05-F03",
+   "platform": "kmong",
+   "field": "학력",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "profile.credentials[]"
+   ],
+   "reason": "경력 type이 자유 문자열이라 학력·경력·교육 이수 의미 분류가 필요",
+   "v01_executor": "AI_ASSIST",
+   "group": "CREDENTIAL_CLASSIFY",
+   "code_first": "코드 사전(type 문자열의 학력·경력·교육 키워드) 우선",
+   "ai_condition": "사전 미일치 항목만 AI 분류 후보",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "KMONG-P05-F04",
+   "platform": "kmong",
+   "field": "소개",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "profile.description"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P05-F05",
+   "platform": "kmong",
+   "field": "상세 경력",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "profile.credentials[]"
+   ],
+   "reason": "경력 type이 자유 문자열이라 학력·경력·교육 이수 의미 분류가 필요",
+   "v01_executor": "AI_ASSIST",
+   "group": "CREDENTIAL_CLASSIFY",
+   "code_first": "코드 사전(type 문자열의 학력·경력·교육 키워드) 우선",
+   "ai_condition": "사전 미일치 항목만 AI 분류 후보",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "KMONG-P07-F01",
+   "platform": "kmong",
+   "field": "제목",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.title"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P07-F02",
+   "platform": "kmong",
+   "field": "카테고리 1차",
+   "classification": "TRANSFORM",
+   "mode": "SELECT_OR_BIND",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.keywords[]",
+    "lesson.title",
+    "lesson.description"
+   ],
+   "reason": "플랫폼 허용 카테고리 안에서 실제 레슨 분야에 대응하는 후보 제시; 확정은 사용자",
+   "v01_executor": "AI_ASSIST",
+   "group": "CATEGORY_SELECT",
+   "code_first": "keywords가 허용 목록 label과 정확히 같으면 코드 선택",
+   "ai_condition": "채택 Reference 바인딩에 value_choices가 있을 때만 AI 후보(목록 안). 없으면 USER 질문 + CONSTRAINT_UNKNOWN",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "KMONG-P07-F03",
+   "platform": "kmong",
+   "field": "카테고리 2차",
+   "classification": "TRANSFORM",
+   "mode": "SELECT_OR_BIND",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.keywords[]",
+    "lesson.title",
+    "lesson.description"
+   ],
+   "reason": "플랫폼 허용 카테고리 안에서 실제 레슨 분야에 대응하는 후보 제시; 확정은 사용자",
+   "v01_executor": "AI_ASSIST",
+   "group": "CATEGORY_SELECT",
+   "code_first": "keywords가 허용 목록 label과 정확히 같으면 코드 선택",
+   "ai_condition": "채택 Reference 바인딩에 value_choices가 있을 때만 AI 후보(목록 안). 없으면 USER 질문 + CONSTRAINT_UNKNOWN",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "KMONG-P07-F04",
+   "platform": "kmong",
+   "field": "카테고리 3차",
+   "classification": "TRANSFORM",
+   "mode": "SELECT_OR_BIND",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.keywords[]",
+    "lesson.title",
+    "lesson.description"
+   ],
+   "reason": "플랫폼 허용 카테고리 안에서 실제 레슨 분야에 대응하는 후보 제시; 확정은 사용자",
+   "v01_executor": "AI_ASSIST",
+   "group": "CATEGORY_SELECT",
+   "code_first": "keywords가 허용 목록 label과 정확히 같으면 코드 선택",
+   "ai_condition": "채택 Reference 바인딩에 value_choices가 있을 때만 AI 후보(목록 안). 없으면 USER 질문 + CONSTRAINT_UNKNOWN",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "KMONG-P08.1-F01",
+   "platform": "kmong",
+   "field": "제목",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.title"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.2-F01",
+   "platform": "kmong",
+   "field": "서비스 설명",
+   "classification": "TRANSFORM",
+   "mode": "COMPOSE",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.description",
+    "lesson.packages[].description",
+    "lesson.packages[].curriculum.items[]",
+    "lesson.packages[].curriculum.stages[]",
+    "lesson.packages[].curriculum.classes[]",
+    "lesson.packages[].curriculum",
+    "lesson.packages[].participants",
+    "lesson.packages[].schedule[]",
+    "lesson.packages[].pricing",
+    "lesson.packages[].preparations[]"
+   ],
+   "reason": "여러 원본 값을 의미 보존 서술·HTML로 구성해야 함(자연어 생성)",
+   "v01_executor": "AI_ASSIST",
+   "group": "COMPOSE_TEMPLATE",
+   "change": "AI_ASSIST → CODE",
+   "reason_v02": "원문 설명은 그대로 두고 같은 package의 가격·일정·장소·커리큘럼을 고정 템플릿 블록으로 붙인다. 바꿔 쓰지 않으므로 의미가 보존되고 근거 없는 문장이 생기지 않는다. 길이 초과는 CONFLICT → 사용자 선택"
+  },
+  {
+   "field_id": "KMONG-P08.2-F02",
+   "platform": "kmong",
+   "field": "모집 형태",
+   "classification": "TRANSFORM",
+   "mode": "SELECT_OR_BIND",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].participants",
+    "lesson.packages[].participants.description",
+    "lesson.packages[].description"
+   ],
+   "reason": "구조화 값(mode·venue_type·participants·location 등)을 허용값 대응표로 변환; 미대응은 선택지",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.2-F03",
+   "platform": "kmong",
+   "field": "메인 이미지",
+   "classification": "TRANSFORM",
+   "mode": "MATERIAL_ASSIGNMENT",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "materials 대상 포인터·소유 URL 확인; 역할·순서는 사용자 확인",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.2-F04",
+   "platform": "kmong",
+   "field": "상세 이미지",
+   "classification": "TRANSFORM",
+   "mode": "MATERIAL_ASSIGNMENT",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "materials 대상 포인터·소유 URL 확인; 역할·순서는 사용자 확인",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.2-F05",
+   "platform": "kmong",
+   "field": "동영상",
+   "classification": "TRANSFORM",
+   "mode": "MATERIAL_ASSIGNMENT",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "materials 대상 포인터·소유 URL 확인; 역할·순서는 사용자 확인",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.2-F06",
+   "platform": "kmong",
+   "field": "서비스 제공 절차",
+   "classification": "TRANSFORM",
+   "mode": "ORDERED_CURRICULUM",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.description",
+    "lesson.packages[].description"
+   ],
+   "reason": "같은 package 안의 인덱스·순서·개수 검증",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.2-F07",
+   "platform": "kmong",
+   "field": "의뢰인 준비사항",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].preparations[]"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.2.1-F01",
+   "platform": "kmong",
+   "field": "진행 방식",
+   "classification": "TRANSFORM",
+   "mode": "SELECT_OR_BIND",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].schedule[].location.mode",
+    "lesson.packages[].schedule[].location.venue_type"
+   ],
+   "reason": "구조화 값(mode·venue_type·participants·location 등)을 허용값 대응표로 변환; 미대응은 선택지",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.2.1-F02",
+   "platform": "kmong",
+   "field": "협의 가능",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].schedule[].location.negotiable"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.2.1-F03",
+   "platform": "kmong",
+   "field": "지역",
+   "classification": "TRANSFORM",
+   "mode": "SELECT_OR_BIND",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].schedule[].location"
+   ],
+   "reason": "구조화 값(mode·venue_type·participants·location 등)을 허용값 대응표로 변환; 미대응은 선택지",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.2.1-F04",
+   "platform": "kmong",
+   "field": "상세 지역",
+   "classification": "TRANSFORM",
+   "mode": "SELECT_OR_BIND",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].schedule[].location"
+   ],
+   "reason": "구조화 값(mode·venue_type·participants·location 등)을 허용값 대응표로 변환; 미대응은 선택지",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.2.1-F05",
+   "platform": "kmong",
+   "field": "상세 주소",
+   "classification": "TRANSFORM",
+   "mode": "SELECT_OR_BIND",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].schedule[].location"
+   ],
+   "reason": "구조화 값(mode·venue_type·participants·location 등)을 허용값 대응표로 변환; 미대응은 선택지",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.2.1-F06",
+   "platform": "kmong",
+   "field": "온라인 미팅 장소",
+   "classification": "TRANSFORM",
+   "mode": "SELECT_OR_BIND",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].schedule[].location.mode",
+    "lesson.packages[].schedule[].location.online_meeting_place"
+   ],
+   "reason": "구조화 값(mode·venue_type·participants·location 등)을 허용값 대응표로 변환; 미대응은 선택지",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.3-F01",
+   "platform": "kmong",
+   "field": "수정 및 재진행 안내",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].description"
+   ],
+   "reason": "V09에 공통 구조 필드가 없어 설명문에서 명시 조건만 추출; 없으면 사용자 입력",
+   "v01_executor": "AI_ASSIST",
+   "group": "KMONG_OPTION_USER",
+   "change": "AI_ASSIST → USER",
+   "reason_v02": "크몽 전용 판매 구성(추가 금액·횟수·기간)은 레슨 사실의 재표현이 아니라 강사가 플랫폼별로 정할 판매 조건. V09 구조 필드가 없고 금액 오류 비용이 커서 AI 추출 대신 업무 지정값으로 받음 (D-10 R04 결론)"
+  },
+  {
+   "field_id": "KMONG-P08.3.1-F01",
+   "platform": "kmong",
+   "field": "패키지 설정",
+   "classification": "TRANSFORM",
+   "mode": "SELECT_OR_BIND",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.packages[]"
+   ],
+   "reason": "구조화 값(mode·venue_type·participants·location 등)을 허용값 대응표로 변환; 미대응은 선택지",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.3.1-F02",
+   "platform": "kmong",
+   "field": "패키지 제목",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].title"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.3.1-F03",
+   "platform": "kmong",
+   "field": "패키지 설명",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].description"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.3.1-F04",
+   "platform": "kmong",
+   "field": "금액(VAT 포함)",
+   "classification": "TRANSFORM",
+   "mode": "EXACT_PRICE",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].pricing",
+    "lesson.packages[].pricing.amount",
+    "lesson.packages[].pricing.price_time_unit"
+   ],
+   "reason": "정확 유리수 계산 후 정수 KRW; 비정수·반올림 필요 시 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.3.1-F05",
+   "platform": "kmong",
+   "field": "작업 기간",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].description"
+   ],
+   "reason": "V09에 공통 구조 필드가 없어 설명문에서 명시 조건만 추출; 없으면 사용자 입력",
+   "v01_executor": "AI_ASSIST",
+   "group": "KMONG_OPTION_USER",
+   "change": "AI_ASSIST → USER",
+   "reason_v02": "크몽 전용 판매 구성(추가 금액·횟수·기간)은 레슨 사실의 재표현이 아니라 강사가 플랫폼별로 정할 판매 조건. V09 구조 필드가 없고 금액 오류 비용이 커서 AI 추출 대신 업무 지정값으로 받음 (D-10 R04 결론)"
+  },
+  {
+   "field_id": "KMONG-P08.3.1-F06",
+   "platform": "kmong",
+   "field": "수정 횟수",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].description"
+   ],
+   "reason": "V09에 공통 구조 필드가 없어 설명문에서 명시 조건만 추출; 없으면 사용자 입력",
+   "v01_executor": "AI_ASSIST",
+   "group": "KMONG_OPTION_USER",
+   "change": "AI_ASSIST → USER",
+   "reason_v02": "크몽 전용 판매 구성(추가 금액·횟수·기간)은 레슨 사실의 재표현이 아니라 강사가 플랫폼별로 정할 판매 조건. V09 구조 필드가 없고 금액 오류 비용이 커서 AI 추출 대신 업무 지정값으로 받음 (D-10 R04 결론)"
+  },
+  {
+   "field_id": "KMONG-P08.3.1-F07",
+   "platform": "kmong",
+   "field": "1회당 레슨시간",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].pricing.minutes_per_class"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.3.1-F08",
+   "platform": "kmong",
+   "field": "레슨 횟수",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].pricing.class_count"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.3.1-F09",
+   "platform": "kmong",
+   "field": "준비물 제공 포함",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].preparations[]",
+    "lesson.packages[].description"
+   ],
+   "reason": "V09에 공통 구조 필드가 없어 설명문에서 명시 조건만 추출; 없으면 사용자 입력",
+   "v01_executor": "AI_ASSIST",
+   "group": "KMONG_OPTION_USER",
+   "change": "AI_ASSIST → USER",
+   "reason_v02": "크몽 전용 판매 구성(추가 금액·횟수·기간)은 레슨 사실의 재표현이 아니라 강사가 플랫폼별로 정할 판매 조건. V09 구조 필드가 없고 금액 오류 비용이 커서 AI 추출 대신 업무 지정값으로 받음 (D-10 R04 결론)"
+  },
+  {
+   "field_id": "KMONG-P08.3.1-F10",
+   "platform": "kmong",
+   "field": "강의실 제공 포함",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].schedule[].location",
+    "lesson.packages[].description"
+   ],
+   "reason": "V09에 공통 구조 필드가 없어 설명문에서 명시 조건만 추출; 없으면 사용자 입력",
+   "v01_executor": "AI_ASSIST",
+   "group": "KMONG_OPTION_USER",
+   "change": "AI_ASSIST → USER",
+   "reason_v02": "크몽 전용 판매 구성(추가 금액·횟수·기간)은 레슨 사실의 재표현이 아니라 강사가 플랫폼별로 정할 판매 조건. V09 구조 필드가 없고 금액 오류 비용이 커서 AI 추출 대신 업무 지정값으로 받음 (D-10 R04 결론)"
+  },
+  {
+   "field_id": "KMONG-P08.3.1-F11",
+   "platform": "kmong",
+   "field": "빠른 작업",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].description"
+   ],
+   "reason": "V09에 공통 구조 필드가 없어 설명문에서 명시 조건만 추출; 없으면 사용자 입력",
+   "v01_executor": "AI_ASSIST",
+   "group": "KMONG_OPTION_USER",
+   "change": "AI_ASSIST → USER",
+   "reason_v02": "크몽 전용 판매 구성(추가 금액·횟수·기간)은 레슨 사실의 재표현이 아니라 강사가 플랫폼별로 정할 판매 조건. V09 구조 필드가 없고 금액 오류 비용이 커서 AI 추출 대신 업무 지정값으로 받음 (D-10 R04 결론)"
+  },
+  {
+   "field_id": "KMONG-P08.3.1-F12",
+   "platform": "kmong",
+   "field": "추가 수정",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].description"
+   ],
+   "reason": "V09에 공통 구조 필드가 없어 설명문에서 명시 조건만 추출; 없으면 사용자 입력",
+   "v01_executor": "AI_ASSIST",
+   "group": "KMONG_OPTION_USER",
+   "change": "AI_ASSIST → USER",
+   "reason_v02": "크몽 전용 판매 구성(추가 금액·횟수·기간)은 레슨 사실의 재표현이 아니라 강사가 플랫폼별로 정할 판매 조건. V09 구조 필드가 없고 금액 오류 비용이 커서 AI 추출 대신 업무 지정값으로 받음 (D-10 R04 결론)"
+  },
+  {
+   "field_id": "KMONG-P08.3.1-F13",
+   "platform": "kmong",
+   "field": "레슨 시간 추가",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].description"
+   ],
+   "reason": "V09에 공통 구조 필드가 없어 설명문에서 명시 조건만 추출; 없으면 사용자 입력",
+   "v01_executor": "AI_ASSIST",
+   "group": "KMONG_OPTION_USER",
+   "change": "AI_ASSIST → USER",
+   "reason_v02": "크몽 전용 판매 구성(추가 금액·횟수·기간)은 레슨 사실의 재표현이 아니라 강사가 플랫폼별로 정할 판매 조건. V09 구조 필드가 없고 금액 오류 비용이 커서 AI 추출 대신 업무 지정값으로 받음 (D-10 R04 결론)"
+  },
+  {
+   "field_id": "KMONG-P08.3.1-F14",
+   "platform": "kmong",
+   "field": "레슨 횟수 추가",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].description"
+   ],
+   "reason": "V09에 공통 구조 필드가 없어 설명문에서 명시 조건만 추출; 없으면 사용자 입력",
+   "v01_executor": "AI_ASSIST",
+   "group": "KMONG_OPTION_USER",
+   "change": "AI_ASSIST → USER",
+   "reason_v02": "크몽 전용 판매 구성(추가 금액·횟수·기간)은 레슨 사실의 재표현이 아니라 강사가 플랫폼별로 정할 판매 조건. V09 구조 필드가 없고 금액 오류 비용이 커서 AI 추출 대신 업무 지정값으로 받음 (D-10 R04 결론)"
+  },
+  {
+   "field_id": "KMONG-P08.3.1-F15",
+   "platform": "kmong",
+   "field": "준비물 제공 비용 추가",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].description"
+   ],
+   "reason": "V09에 공통 구조 필드가 없어 설명문에서 명시 조건만 추출; 없으면 사용자 입력",
+   "v01_executor": "AI_ASSIST",
+   "group": "KMONG_OPTION_USER",
+   "change": "AI_ASSIST → USER",
+   "reason_v02": "크몽 전용 판매 구성(추가 금액·횟수·기간)은 레슨 사실의 재표현이 아니라 강사가 플랫폼별로 정할 판매 조건. V09 구조 필드가 없고 금액 오류 비용이 커서 AI 추출 대신 업무 지정값으로 받음 (D-10 R04 결론)"
+  },
+  {
+   "field_id": "KMONG-P08.3.1-F16",
+   "platform": "kmong",
+   "field": "강의실 제공 추가",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].description"
+   ],
+   "reason": "V09에 공통 구조 필드가 없어 설명문에서 명시 조건만 추출; 없으면 사용자 입력",
+   "v01_executor": "AI_ASSIST",
+   "group": "KMONG_OPTION_USER",
+   "change": "AI_ASSIST → USER",
+   "reason_v02": "크몽 전용 판매 구성(추가 금액·횟수·기간)은 레슨 사실의 재표현이 아니라 강사가 플랫폼별로 정할 판매 조건. V09 구조 필드가 없고 금액 오류 비용이 커서 AI 추출 대신 업무 지정값으로 받음 (D-10 R04 결론)"
+  },
+  {
+   "field_id": "KMONG-P08.3.1-F17",
+   "platform": "kmong",
+   "field": "맞춤 옵션",
+   "classification": "HOLD",
+   "mode": "HOLD",
+   "executor": "HOLD",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].description"
+   ],
+   "reason": "미관측 분기·보류 규칙 → 변환하지 않음",
+   "v01_executor": "HOLD",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.4-F01",
+   "platform": "kmong",
+   "field": "검색 키워드",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.keywords[]"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.4-F02",
+   "platform": "kmong",
+   "field": "FAQ 질문",
+   "classification": "SOURCE",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.description",
+    "lesson.packages[].description"
+   ],
+   "reason": "FAQ 행 구조가 없어 설명문에서 질문·답변 쌍을 식별",
+   "v01_executor": "AI_ASSIST",
+   "group": "FAQ_PAIR",
+   "code_first": "전용 구조 필드 없음",
+   "ai_condition": "같은 package 설명문에 실제로 있는 질문·답변 쌍만 인용 후보",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "KMONG-P08.4-F03",
+   "platform": "kmong",
+   "field": "FAQ 답변",
+   "classification": "SOURCE",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.description",
+    "lesson.packages[].description"
+   ],
+   "reason": "FAQ 행 구조가 없어 설명문에서 질문·답변 쌍을 식별",
+   "v01_executor": "AI_ASSIST",
+   "group": "FAQ_PAIR",
+   "code_first": "전용 구조 필드 없음",
+   "ai_condition": "같은 package 설명문에 실제로 있는 질문·답변 쌍만 인용 후보",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "KMONG-P08.4-F04",
+   "platform": "kmong",
+   "field": "요청할 질문",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.4-F05",
+   "platform": "kmong",
+   "field": "요청사항 필수 설정",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.4-F06",
+   "platform": "kmong",
+   "field": "답변유형",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.4-F07",
+   "platform": "kmong",
+   "field": "요청사항 선택지",
+   "classification": "HOLD",
+   "mode": "HOLD",
+   "executor": "HOLD",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "미관측 분기·보류 규칙 → 변환하지 않음",
+   "v01_executor": "HOLD",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.5-F01",
+   "platform": "kmong",
+   "field": "대상자",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].participants.description"
+   ],
+   "reason": "설명문에서 대상자 서술을 추출하고 길이 조건에 맞춤",
+   "v01_executor": "AI_ASSIST",
+   "group": "AUDIENCE_COPY",
+   "change": "AI_ASSIST → CODE",
+   "reason_v02": "전용 필드 participants.description을 복사하고 길이·행수만 검사. 부족·초과는 사용자 보완(규칙 문구)"
+  },
+  {
+   "field_id": "KMONG-P08.5-F02",
+   "platform": "kmong",
+   "field": "서비스 내용",
+   "classification": "TRANSFORM",
+   "mode": "COMPOSE",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.summary",
+    "lesson.description",
+    "lesson.packages[].description",
+    "lesson.packages[].curriculum.items[]",
+    "lesson.packages[].curriculum.stages[]",
+    "lesson.packages[].curriculum.classes[]"
+   ],
+   "reason": "여러 원본 값을 의미 보존 서술·HTML로 구성해야 함(자연어 생성)",
+   "v01_executor": "AI_ASSIST",
+   "group": "SUMMARY",
+   "code_first": "lesson.summary가 있으면 코드 복사",
+   "ai_condition": "summary가 없을 때만 AI 요약 후보",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "KMONG-P08.5-F03",
+   "platform": "kmong",
+   "field": "준비물",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].preparations[]"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.5-F04",
+   "platform": "kmong",
+   "field": "커리큘럼 설명",
+   "classification": "TRANSFORM",
+   "mode": "ORDERED_CURRICULUM",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.packages[].curriculum.items[]",
+    "lesson.packages[].curriculum.stages[]",
+    "lesson.packages[].curriculum.classes[]"
+   ],
+   "reason": "같은 package 안의 인덱스·순서·개수 검증",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.5-F05",
+   "platform": "kmong",
+   "field": "커리큘럼 URL",
+   "classification": "TRANSFORM",
+   "mode": "MATERIAL_ASSIGNMENT",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "materials 대상 포인터·소유 URL 확인; 역할·순서는 사용자 확인",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.5-F06",
+   "platform": "kmong",
+   "field": "가능 요일",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].schedule[].available_times[].day"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.5-F07",
+   "platform": "kmong",
+   "field": "가능 시작 시간",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].schedule[].available_times[].start"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.5-F08",
+   "platform": "kmong",
+   "field": "가능 종료 시간",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].schedule[].available_times[].end"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08-F01",
+   "platform": "kmong",
+   "field": "카테고리 변경",
+   "classification": "ACTION_CONTROL",
+   "mode": "ACTION_OR_APPROVAL",
+   "executor": "ACTION",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "값이 아닌 대상 동작·승인 항목 → 승인 단계와 실행 모듈(TASK-074)로 전달",
+   "v01_executor": "ACTION",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.5-F09",
+   "platform": "kmong",
+   "field": "커리큘럼 이미지/URL 참조",
+   "classification": "TRANSFORM",
+   "mode": "MATERIAL_ASSIGNMENT",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].curriculum.stages[]",
+    "lesson.packages[].curriculum.classes[]",
+    "lesson.packages[].curriculum.items[]"
+   ],
+   "reason": "materials 대상 포인터·소유 URL 확인; 역할·순서는 사용자 확인",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P08.7-F01",
+   "platform": "kmong",
+   "field": "제출 확인란 2개",
+   "classification": "ACTION_CONTROL",
+   "mode": "ACTION_OR_APPROVAL",
+   "executor": "ACTION",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "값이 아닌 대상 동작·승인 항목 → 승인 단계와 실행 모듈(TASK-074)로 전달",
+   "v01_executor": "ACTION",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "KMONG-P05.3-F01",
+   "platform": "kmong",
+   "field": "닉네임",
+   "classification": "EXTERNAL_CONTEXT",
+   "mode": "EXTERNAL_CONTEXT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "profile.activity_name"
+   ],
+   "reason": "강사·계정 단위 맥락으로 개별 레슨 값이 아님 → 업무 지정값",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "SOOMGO-P06.1-F01",
+   "platform": "soomgo",
+   "field": "활동명",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "profile.activity_name"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "SOOMGO-P06.1-F02",
+   "platform": "soomgo",
+   "field": "한 줄 소개",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "profile.summary"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "SOOMGO-P06.1-F03",
+   "platform": "soomgo",
+   "field": "연락 시작 시간",
+   "classification": "EXTERNAL_CONTEXT",
+   "mode": "EXTERNAL_CONTEXT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "강사·계정 단위 맥락으로 개별 레슨 값이 아님 → 업무 지정값",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "SOOMGO-P06.1-F04",
+   "platform": "soomgo",
+   "field": "연락 종료 시간",
+   "classification": "EXTERNAL_CONTEXT",
+   "mode": "EXTERNAL_CONTEXT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "강사·계정 단위 맥락으로 개별 레슨 값이 아님 → 업무 지정값",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "SOOMGO-P06.1-F05",
+   "platform": "soomgo",
+   "field": "직원 수",
+   "classification": "EXTERNAL_CONTEXT",
+   "mode": "EXTERNAL_CONTEXT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "강사·계정 단위 맥락으로 개별 레슨 값이 아님 → 업무 지정값",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "SOOMGO-P06.1-F06",
+   "platform": "soomgo",
+   "field": "홈페이지 링크",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [
+    "profile.description",
+    "lesson.description",
+    "lesson.packages[].description"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "SOOMGO-P06.1-F07",
+   "platform": "soomgo",
+   "field": "Facebook 링크",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "profile.description",
+    "lesson.description",
+    "lesson.packages[].description"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "SOOMGO-P06.1-F08",
+   "platform": "soomgo",
+   "field": "X 링크",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "profile.description",
+    "lesson.description",
+    "lesson.packages[].description"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "SOOMGO-P06.1-F09",
+   "platform": "soomgo",
+   "field": "Instagram 링크",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "profile.description",
+    "lesson.description",
+    "lesson.packages[].description"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "SOOMGO-P06.1-F10",
+   "platform": "soomgo",
+   "field": "블로그 링크",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "profile.description",
+    "lesson.description",
+    "lesson.packages[].description"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "SOOMGO-P06.1-F11",
+   "platform": "soomgo",
+   "field": "카카오스토리 링크",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "profile.description",
+    "lesson.description",
+    "lesson.packages[].description"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "SOOMGO-P06.2-F01",
+   "platform": "soomgo",
+   "field": "서비스 상세 설명",
+   "classification": "HOLD",
+   "mode": "HOLD",
+   "executor": "HOLD",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "profile.description",
+    "lesson.description"
+   ],
+   "reason": "미관측 분기·보류 규칙 → 변환하지 않음",
+   "v01_executor": "HOLD",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "SOOMGO-P06.3-F01",
+   "platform": "soomgo",
+   "field": "총 경력 기간",
+   "classification": "EXTERNAL_CONTEXT",
+   "mode": "EXTERNAL_CONTEXT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "profile.credentials[]"
+   ],
+   "reason": "강사·계정 단위 맥락으로 개별 레슨 값이 아님 → 업무 지정값",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "SOOMGO-P06.3-F02",
+   "platform": "soomgo",
+   "field": "경력사항",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "profile.credentials[]"
+   ],
+   "reason": "경력 type이 자유 문자열이라 학력·경력·교육 이수 의미 분류가 필요",
+   "v01_executor": "AI_ASSIST",
+   "group": "CREDENTIAL_CLASSIFY",
+   "code_first": "코드 사전(type 문자열의 학력·경력·교육 키워드) 우선",
+   "ai_condition": "사전 미일치 항목만 AI 분류 후보",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "SOOMGO-P06.4-F01",
+   "platform": "soomgo",
+   "field": "활동 지역",
+   "classification": "EXTERNAL_CONTEXT",
+   "mode": "EXTERNAL_CONTEXT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "강사·계정 단위 맥락으로 개별 레슨 값이 아님 → 업무 지정값",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "SOOMGO-P06.4-F02",
+   "platform": "soomgo",
+   "field": "활동 가능 범위",
+   "classification": "EXTERNAL_CONTEXT",
+   "mode": "EXTERNAL_CONTEXT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "강사·계정 단위 맥락으로 개별 레슨 값이 아님 → 업무 지정값",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "SOOMGO-P07.1.1-F01",
+   "platform": "soomgo",
+   "field": "서비스 검색",
+   "classification": "ACTION_CONTROL",
+   "mode": "ACTION_OR_APPROVAL",
+   "executor": "ACTION",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.keywords[]",
+    "lesson.title",
+    "lesson.description"
+   ],
+   "reason": "값이 아닌 대상 동작·승인 항목 → 승인 단계와 실행 모듈(TASK-074)로 전달",
+   "v01_executor": "ACTION",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "SOOMGO-P07.1.1-F02",
+   "platform": "soomgo",
+   "field": "제공 서비스 선택",
+   "classification": "TRANSFORM",
+   "mode": "SELECT_OR_BIND",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.keywords[]",
+    "lesson.title",
+    "lesson.description"
+   ],
+   "reason": "플랫폼 허용 카테고리 안에서 실제 레슨 분야에 대응하는 후보 제시; 확정은 사용자",
+   "v01_executor": "AI_ASSIST",
+   "group": "CATEGORY_SELECT",
+   "code_first": "keywords가 허용 목록 label과 정확히 같으면 코드 선택",
+   "ai_condition": "채택 Reference 바인딩에 value_choices가 있을 때만 AI 후보(목록 안). 없으면 USER 질문 + CONSTRAINT_UNKNOWN",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "SOOMGO-P08-F01",
+   "platform": "soomgo",
+   "field": "사용 프로그램",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.description",
+    "lesson.packages[].description",
+    "lesson.packages[].curriculum.items[]"
+   ],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "SOOMGO-P08-F02",
+   "platform": "soomgo",
+   "field": "레슨 목적",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.description",
+    "lesson.packages[].description",
+    "lesson.packages[].participants.description"
+   ],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P06-F01",
+   "platform": "prompie",
+   "field": "제목",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "profile.headline"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P07-F01",
+   "platform": "prompie",
+   "field": "활동명",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "profile.activity_name"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P08-F01",
+   "platform": "prompie",
+   "field": "주소",
+   "classification": "EXTERNAL_CONTEXT",
+   "mode": "EXTERNAL_CONTEXT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "강사·계정 단위 맥락으로 개별 레슨 값이 아님 → 업무 지정값",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P09-F01",
+   "platform": "prompie",
+   "field": "제안 가격 공개",
+   "classification": "EXTERNAL_CONTEXT",
+   "mode": "EXTERNAL_CONTEXT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "강사·계정 단위 맥락으로 개별 레슨 값이 아님 → 업무 지정값",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P10-F01",
+   "platform": "prompie",
+   "field": "연령대 공개",
+   "classification": "EXTERNAL_CONTEXT",
+   "mode": "EXTERNAL_CONTEXT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "강사·계정 단위 맥락으로 개별 레슨 값이 아님 → 업무 지정값",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P11-F01",
+   "platform": "prompie",
+   "field": "프로필 사진",
+   "classification": "TRANSFORM",
+   "mode": "MATERIAL_ASSIGNMENT",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "materials 대상 포인터·소유 URL 확인; 역할·순서는 사용자 확인",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P12-F01",
+   "platform": "prompie",
+   "field": "진행 방식",
+   "classification": "EXTERNAL_CONTEXT",
+   "mode": "EXTERNAL_CONTEXT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].schedule[].location.mode",
+    "lesson.packages[].schedule[].location.venue_type"
+   ],
+   "reason": "강사·계정 단위 맥락으로 개별 레슨 값이 아님 → 업무 지정값",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P12-F02",
+   "platform": "prompie",
+   "field": "이동 거리",
+   "classification": "EXTERNAL_CONTEXT",
+   "mode": "EXTERNAL_CONTEXT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "강사·계정 단위 맥락으로 개별 레슨 값이 아님 → 업무 지정값",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P12-F03",
+   "platform": "prompie",
+   "field": "지역",
+   "classification": "EXTERNAL_CONTEXT",
+   "mode": "EXTERNAL_CONTEXT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "강사·계정 단위 맥락으로 개별 레슨 값이 아님 → 업무 지정값",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P13-F01",
+   "platform": "prompie",
+   "field": "소개",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "profile.description"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P14-F01",
+   "platform": "prompie",
+   "field": "학력",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "profile.credentials[]"
+   ],
+   "reason": "경력 type이 자유 문자열이라 학력·경력·교육 이수 의미 분류가 필요",
+   "v01_executor": "AI_ASSIST",
+   "group": "CREDENTIAL_CLASSIFY",
+   "code_first": "코드 사전(type 문자열의 학력·경력·교육 키워드) 우선",
+   "ai_condition": "사전 미일치 항목만 AI 분류 후보",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "PROMPIE-P14-F02",
+   "platform": "prompie",
+   "field": "교육 이수",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "profile.credentials[]"
+   ],
+   "reason": "경력 type이 자유 문자열이라 학력·경력·교육 이수 의미 분류가 필요",
+   "v01_executor": "AI_ASSIST",
+   "group": "CREDENTIAL_CLASSIFY",
+   "code_first": "코드 사전(type 문자열의 학력·경력·교육 키워드) 우선",
+   "ai_condition": "사전 미일치 항목만 AI 분류 후보",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "PROMPIE-P14.1-F01",
+   "platform": "prompie",
+   "field": "경력/레슨지도 내용",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "profile.credentials[]"
+   ],
+   "reason": "경력 type이 자유 문자열이라 학력·경력·교육 이수 의미 분류가 필요",
+   "v01_executor": "AI_ASSIST",
+   "group": "CREDENTIAL_CLASSIFY",
+   "code_first": "코드 사전(type 문자열의 학력·경력·교육 키워드) 우선",
+   "ai_condition": "사전 미일치 항목만 AI 분류 후보",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "PROMPIE-P14.1-F02",
+   "platform": "prompie",
+   "field": "시작 연월",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "profile.credentials[].start_month"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P14.1-F03",
+   "platform": "prompie",
+   "field": "종료 연월",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "profile.credentials[].end_month"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P14.1-F04",
+   "platform": "prompie",
+   "field": "종료일 없음",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "profile.credentials[].ongoing"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P14.1-F05",
+   "platform": "prompie",
+   "field": "상세설명",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "profile.credentials[].description"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P15-F01",
+   "platform": "prompie",
+   "field": "상위 카테고리",
+   "classification": "TRANSFORM",
+   "mode": "SELECT_OR_BIND",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.keywords[]",
+    "lesson.title",
+    "lesson.description"
+   ],
+   "reason": "플랫폼 허용 카테고리 안에서 실제 레슨 분야에 대응하는 후보 제시; 확정은 사용자",
+   "v01_executor": "AI_ASSIST",
+   "group": "CATEGORY_SELECT",
+   "code_first": "keywords가 허용 목록 label과 정확히 같으면 코드 선택",
+   "ai_condition": "채택 Reference 바인딩에 value_choices가 있을 때만 AI 후보(목록 안). 없으면 USER 질문 + CONSTRAINT_UNKNOWN",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "PROMPIE-P15.1-F01",
+   "platform": "prompie",
+   "field": "하위 레슨",
+   "classification": "TRANSFORM",
+   "mode": "SELECT_OR_BIND",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.keywords[]",
+    "lesson.title",
+    "lesson.description"
+   ],
+   "reason": "플랫폼 허용 카테고리 안에서 실제 레슨 분야에 대응하는 후보 제시; 확정은 사용자",
+   "v01_executor": "AI_ASSIST",
+   "group": "CATEGORY_SELECT",
+   "code_first": "keywords가 허용 목록 label과 정확히 같으면 코드 선택",
+   "ai_condition": "채택 Reference 바인딩에 value_choices가 있을 때만 AI 후보(목록 안). 없으면 USER 질문 + CONSTRAINT_UNKNOWN",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "PROMPIE-P16-F01",
+   "platform": "prompie",
+   "field": "레슨 소개",
+   "classification": "TRANSFORM",
+   "mode": "COMPOSE",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.description",
+    "lesson.packages[].description",
+    "lesson.packages[].curriculum.items[]",
+    "lesson.packages[].curriculum.stages[]",
+    "lesson.packages[].curriculum.classes[]",
+    "lesson.packages[].curriculum",
+    "lesson.packages[].participants",
+    "lesson.packages[].schedule[]",
+    "lesson.packages[].pricing",
+    "lesson.packages[].preparations[]"
+   ],
+   "reason": "여러 원본 값을 의미 보존 서술·HTML로 구성해야 함(자연어 생성)",
+   "v01_executor": "AI_ASSIST",
+   "group": "COMPOSE_TEMPLATE",
+   "change": "AI_ASSIST → CODE",
+   "reason_v02": "원문 설명은 그대로 두고 같은 package의 가격·일정·장소·커리큘럼을 고정 템플릿 블록으로 붙인다. 바꿔 쓰지 않으므로 의미가 보존되고 근거 없는 문장이 생기지 않는다. 길이 초과는 CONFLICT → 사용자 선택"
+  },
+  {
+   "field_id": "PROMPIE-P17-F01",
+   "platform": "prompie",
+   "field": "커리큘럼 제목",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].title",
+    "lesson.title"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P17-F02",
+   "platform": "prompie",
+   "field": "목적",
+   "classification": "SOURCE",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].description",
+    "lesson.packages[].curriculum.items[]",
+    "lesson.packages[].participants.description"
+   ],
+   "reason": "길이 한도 안에서 의미를 보존한 단문 표현",
+   "v01_executor": "AI_ASSIST",
+   "group": "PURPOSE_LEVEL",
+   "code_first": "전용 구조 필드 없음(코드 사전 단계 없음)",
+   "ai_condition": "설명문에서 명시된 목적·수준만 원문 인용과 함께 후보. 추정 금지",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "PROMPIE-P17-F03",
+   "platform": "prompie",
+   "field": "수준",
+   "classification": "SOURCE",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].description",
+    "lesson.packages[].curriculum.items[]",
+    "lesson.packages[].participants.description"
+   ],
+   "reason": "길이 한도 안에서 의미를 보존한 단문 표현",
+   "v01_executor": "AI_ASSIST",
+   "group": "PURPOSE_LEVEL",
+   "code_first": "전용 구조 필드 없음(코드 사전 단계 없음)",
+   "ai_condition": "설명문에서 명시된 목적·수준만 원문 인용과 함께 후보. 추정 금지",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "PROMPIE-P17-F04",
+   "platform": "prompie",
+   "field": "장소",
+   "classification": "TRANSFORM",
+   "mode": "SELECT_OR_BIND",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].schedule[].location.mode",
+    "lesson.packages[].schedule[].location.venue_type",
+    "lesson.packages[].schedule[].location"
+   ],
+   "reason": "수업 장소를 자유 문장으로 구성",
+   "v01_executor": "AI_ASSIST",
+   "group": "PLACE_TEMPLATE",
+   "change": "AI_ASSIST → CODE",
+   "reason_v02": "같은 schedule 행의 mode·venue_type·region으로 장소 문장 템플릿. HIDDEN 주소·접속 링크는 넣지 않음. 길이 초과는 CONFLICT"
+  },
+  {
+   "field_id": "PROMPIE-P17-F05",
+   "platform": "prompie",
+   "field": "기간/횟수",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].pricing.class_count",
+    "lesson.packages[].description"
+   ],
+   "reason": "길이 한도 안에서 의미를 보존한 단문 표현",
+   "v01_executor": "AI_ASSIST",
+   "group": "PERIOD_TEMPLATE",
+   "change": "AI_ASSIST → CODE",
+   "reason_v02": "확정 class_count(필요 시 minutes_per_class)로 '총 N회' 템플릿. 기간 계산·미정 횟수 확정 금지 규칙을 코드로 지킴. class_count 없으면 NEEDS_INPUT"
+  },
+  {
+   "field_id": "PROMPIE-P17-F06",
+   "platform": "prompie",
+   "field": "인원",
+   "classification": "TRANSFORM",
+   "mode": "SELECT_OR_BIND",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].participants",
+    "lesson.packages[].participants.description",
+    "lesson.packages[].description"
+   ],
+   "reason": "구조화 값(mode·venue_type·participants·location 등)을 허용값 대응표로 변환; 미대응은 선택지",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P17-F07",
+   "platform": "prompie",
+   "field": "1회 시간",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].pricing.minutes_per_class"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P17-F08",
+   "platform": "prompie",
+   "field": "1회 비용",
+   "classification": "TRANSFORM",
+   "mode": "EXACT_PRICE",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].pricing",
+    "lesson.packages[].pricing.amount",
+    "lesson.packages[].pricing.price_time_unit"
+   ],
+   "reason": "정확 유리수 계산 후 정수 KRW; 비정수·반올림 필요 시 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P17-F09",
+   "platform": "prompie",
+   "field": "레슨 설명",
+   "classification": "TRANSFORM",
+   "mode": "COMPOSE",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.description",
+    "lesson.packages[].description",
+    "lesson.packages[].curriculum.items[]",
+    "lesson.packages[].curriculum.stages[]",
+    "lesson.packages[].curriculum.classes[]",
+    "lesson.packages[].curriculum",
+    "lesson.packages[].participants",
+    "lesson.packages[].schedule[]",
+    "lesson.packages[].pricing",
+    "lesson.packages[].preparations[]"
+   ],
+   "reason": "여러 원본 값을 의미 보존 서술·HTML로 구성해야 함(자연어 생성)",
+   "v01_executor": "AI_ASSIST",
+   "group": "COMPOSE_TEMPLATE",
+   "change": "AI_ASSIST → CODE",
+   "reason_v02": "원문 설명은 그대로 두고 같은 package의 가격·일정·장소·커리큘럼을 고정 템플릿 블록으로 붙인다. 바꿔 쓰지 않으므로 의미가 보존되고 근거 없는 문장이 생기지 않는다. 길이 초과는 CONFLICT → 사용자 선택"
+  },
+  {
+   "field_id": "PROMPIE-P17-F10",
+   "platform": "prompie",
+   "field": "단계별 제목",
+   "classification": "SOURCE",
+   "mode": "ORDERED_CURRICULUM",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].curriculum.items[]",
+    "lesson.packages[].curriculum.stages[]"
+   ],
+   "reason": "같은 package 안의 인덱스·순서·개수 검증",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P17-F11",
+   "platform": "prompie",
+   "field": "단계별 설명",
+   "classification": "SOURCE",
+   "mode": "ORDERED_CURRICULUM",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].curriculum.items[]",
+    "lesson.packages[].curriculum.stages[]"
+   ],
+   "reason": "같은 package 안의 인덱스·순서·개수 검증",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P19-F01",
+   "platform": "prompie",
+   "field": "커리큘럼 타이틀",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].title",
+    "lesson.title"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P19-F02",
+   "platform": "prompie",
+   "field": "참고 사항",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].description"
+   ],
+   "reason": "해당 의미(가격 참고·공지)로 명시된 내용만 선별; 없으면 생성 금지",
+   "v01_executor": "AI_ASSIST",
+   "group": "NOTICE_SELECT",
+   "code_first": "전용 구조 필드 없음",
+   "ai_condition": "가격 참고·공지로 명시된 문장만 인용 선별. 없으면 ABSENT(생성 금지)",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "PROMPIE-P19.1-F01",
+   "platform": "prompie",
+   "field": "1회당 수업시간",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].pricing.minutes_per_class"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P19.1-F02",
+   "platform": "prompie",
+   "field": "1회당 레슨비용",
+   "classification": "TRANSFORM",
+   "mode": "EXACT_PRICE",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].pricing",
+    "lesson.packages[].pricing.amount",
+    "lesson.packages[].pricing.price_time_unit"
+   ],
+   "reason": "정확 유리수 계산 후 정수 KRW; 비정수·반올림 필요 시 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P20-F01",
+   "platform": "prompie",
+   "field": "문항별 답변",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.description",
+    "lesson.packages[].description",
+    "profile.description"
+   ],
+   "reason": "FAQ 행 구조가 없어 설명문에서 질문·답변 쌍을 식별",
+   "v01_executor": "AI_ASSIST",
+   "group": "FAQ_PAIR",
+   "code_first": "전용 구조 필드 없음",
+   "ai_condition": "같은 package 설명문에 실제로 있는 질문·답변 쌍만 인용 후보",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "PROMPIE-P21-F01",
+   "platform": "prompie",
+   "field": "영상 링크",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "profile.description",
+    "lesson.description",
+    "lesson.packages[].description"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P22-F01",
+   "platform": "prompie",
+   "field": "외부 링크",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "profile.description",
+    "lesson.description",
+    "lesson.packages[].description"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "MULE-P04-F01",
+   "platform": "mule",
+   "field": "구분",
+   "classification": "TRANSFORM",
+   "mode": "SELECT_OR_BIND",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.keywords[]",
+    "lesson.title",
+    "lesson.description"
+   ],
+   "reason": "플랫폼 허용 카테고리 안에서 실제 레슨 분야에 대응하는 후보 제시; 확정은 사용자",
+   "v01_executor": "AI_ASSIST",
+   "group": "CATEGORY_SELECT",
+   "code_first": "keywords가 허용 목록 label과 정확히 같으면 코드 선택",
+   "ai_condition": "채택 Reference 바인딩에 value_choices가 있을 때만 AI 후보(목록 안). 없으면 USER 질문 + CONSTRAINT_UNKNOWN",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "MULE-P04-F02",
+   "platform": "mule",
+   "field": "지역",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].schedule[].location"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "MULE-P04-F03",
+   "platform": "mule",
+   "field": "주소",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].schedule[].location"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "MULE-P04-F04",
+   "platform": "mule",
+   "field": "홈페이지",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "profile.description",
+    "lesson.description",
+    "lesson.packages[].description"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "MULE-P04-F05",
+   "platform": "mule",
+   "field": "전화번호",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [
+    "profile.contacts[]"
+   ],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "MULE-P04-F06",
+   "platform": "mule",
+   "field": "팩스",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "profile.contacts[]"
+   ],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "MULE-P04-F07",
+   "platform": "mule",
+   "field": "수강료",
+   "classification": "HOLD",
+   "mode": "HOLD",
+   "executor": "HOLD",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].pricing",
+    "lesson.packages[].pricing.amount",
+    "lesson.packages[].pricing.price_time_unit"
+   ],
+   "reason": "미관측 분기·보류 규칙 → 변환하지 않음",
+   "v01_executor": "HOLD",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "MULE-P04-F08",
+   "platform": "mule",
+   "field": "메인사진",
+   "classification": "TRANSFORM",
+   "mode": "MATERIAL_ASSIGNMENT",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [],
+   "reason": "materials 대상 포인터·소유 URL 확인; 역할·순서는 사용자 확인",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "MULE-P04-F09",
+   "platform": "mule",
+   "field": "사운드클라우드",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "profile.description",
+    "lesson.description",
+    "lesson.packages[].description"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "MULE-P04-F10",
+   "platform": "mule",
+   "field": "제목",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.title"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "MULE-P04-F11",
+   "platform": "mule",
+   "field": "본문",
+   "classification": "TRANSFORM",
+   "mode": "COMPOSE",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.description",
+    "lesson.packages[].description",
+    "lesson.packages[].curriculum.items[]",
+    "lesson.packages[].curriculum.stages[]",
+    "lesson.packages[].curriculum.classes[]",
+    "lesson.packages[].curriculum",
+    "lesson.packages[].participants",
+    "lesson.packages[].schedule[]",
+    "lesson.packages[].pricing",
+    "lesson.packages[].preparations[]"
+   ],
+   "reason": "여러 원본 값을 의미 보존 서술·HTML로 구성해야 함(자연어 생성)",
+   "v01_executor": "AI_ASSIST",
+   "group": "COMPOSE_TEMPLATE",
+   "change": "AI_ASSIST → CODE",
+   "reason_v02": "원문 설명은 그대로 두고 같은 package의 가격·일정·장소·커리큘럼을 고정 템플릿 블록으로 붙인다. 바꿔 쓰지 않으므로 의미가 보존되고 근거 없는 문장이 생기지 않는다. 길이 초과는 CONFLICT → 사용자 선택"
+  },
+  {
+   "field_id": "MULE-P04-F12",
+   "platform": "mule",
+   "field": "약관 동의",
+   "classification": "ACTION_CONTROL",
+   "mode": "ACTION_OR_APPROVAL",
+   "executor": "ACTION",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "값이 아닌 대상 동작·승인 항목 → 승인 단계와 실행 모듈(TASK-074)로 전달",
+   "v01_executor": "ACTION",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "MULE-P04.1-F01",
+   "platform": "mule",
+   "field": "도로명주소·건물명",
+   "classification": "ACTION_CONTROL",
+   "mode": "ACTION_OR_APPROVAL",
+   "executor": "ACTION",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.packages[].schedule[].location"
+   ],
+   "reason": "값이 아닌 대상 동작·승인 항목 → 승인 단계와 실행 모듈(TASK-074)로 전달",
+   "v01_executor": "ACTION",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPPLAYA-P05-F01",
+   "platform": "hiphopplaya",
+   "field": "카테고리",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPPLAYA-P05-F02",
+   "platform": "hiphopplaya",
+   "field": "제목",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.title"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPPLAYA-P05-F03",
+   "platform": "hiphopplaya",
+   "field": "본문",
+   "classification": "TRANSFORM",
+   "mode": "COMPOSE",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.description",
+    "lesson.packages[].pricing",
+    "lesson.packages[].pricing.minutes_per_class",
+    "lesson.packages[].pricing.class_count",
+    "lesson.packages[].schedule[].location",
+    "lesson.packages[].title",
+    "lesson.packages[].description",
+    "lesson.packages[].curriculum",
+    "lesson.packages[].participants",
+    "lesson.packages[].schedule[]",
+    "lesson.packages[].preparations[]"
+   ],
+   "reason": "여러 원본 값을 의미 보존 서술·HTML로 구성해야 함(자연어 생성)",
+   "v01_executor": "AI_ASSIST",
+   "group": "COMPOSE_TEMPLATE",
+   "change": "AI_ASSIST → CODE",
+   "reason_v02": "원문 설명은 그대로 두고 같은 package의 가격·일정·장소·커리큘럼을 고정 템플릿 블록으로 붙인다. 바꿔 쓰지 않으므로 의미가 보존되고 근거 없는 문장이 생기지 않는다. 길이 초과는 CONFLICT → 사용자 선택"
+  },
+  {
+   "field_id": "HIPHOPPLAYA-P05-F04",
+   "platform": "hiphopplaya",
+   "field": "첨부",
+   "classification": "TRANSFORM",
+   "mode": "MATERIAL_ASSIGNMENT",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "materials 대상 포인터·소유 URL 확인; 역할·순서는 사용자 확인",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPPLAYA-P05.1-F01",
+   "platform": "hiphopplaya",
+   "field": "설문조사",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPPLAYA-P05.1-F02",
+   "platform": "hiphopplaya",
+   "field": "경고문구",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPPLAYA-P05.1-F03",
+   "platform": "hiphopplaya",
+   "field": "시리즈",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPPLAYA-P05.1-F04",
+   "platform": "hiphopplaya",
+   "field": "구독자 알림방지",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPPLAYA-P05.1-F05",
+   "platform": "hiphopplaya",
+   "field": "검색엔진 노출방지",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPPLAYA-P05.1-F06",
+   "platform": "hiphopplaya",
+   "field": "경고문구 종류",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPPLAYA-P05.1-F07",
+   "platform": "hiphopplaya",
+   "field": "설문 질문",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPPLAYA-P05.1-F08",
+   "platform": "hiphopplaya",
+   "field": "설문 기간",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPPLAYA-P05.1-F09",
+   "platform": "hiphopplaya",
+   "field": "재투표 허용",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPPLAYA-P05.1-F10",
+   "platform": "hiphopplaya",
+   "field": "복수 투표",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPPLAYA-P05.1-F11",
+   "platform": "hiphopplaya",
+   "field": "시리즈 제목",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPLE-P05-F01",
+   "platform": "hiphople",
+   "field": "제목",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.title"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPLE-P05-F02",
+   "platform": "hiphople",
+   "field": "본문",
+   "classification": "TRANSFORM",
+   "mode": "COMPOSE",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.description",
+    "lesson.packages[].description",
+    "lesson.packages[].curriculum.items[]",
+    "lesson.packages[].curriculum.stages[]",
+    "lesson.packages[].curriculum.classes[]",
+    "lesson.packages[].curriculum",
+    "lesson.packages[].participants",
+    "lesson.packages[].schedule[]",
+    "lesson.packages[].pricing",
+    "lesson.packages[].preparations[]"
+   ],
+   "reason": "여러 원본 값을 의미 보존 서술·HTML로 구성해야 함(자연어 생성)",
+   "v01_executor": "AI_ASSIST",
+   "group": "COMPOSE_TEMPLATE",
+   "change": "AI_ASSIST → CODE",
+   "reason_v02": "원문 설명은 그대로 두고 같은 package의 가격·일정·장소·커리큘럼을 고정 템플릿 블록으로 붙인다. 바꿔 쓰지 않으므로 의미가 보존되고 근거 없는 문장이 생기지 않는다. 길이 초과는 CONFLICT → 사용자 선택"
+  },
+  {
+   "field_id": "HIPHOPLE-P05-F03",
+   "platform": "hiphople",
+   "field": "사진 및 파일 첨부",
+   "classification": "TRANSFORM",
+   "mode": "MATERIAL_ASSIGNMENT",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [],
+   "reason": "materials 대상 포인터·소유 URL 확인; 역할·순서는 사용자 확인",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPLE-P05-F04",
+   "platform": "hiphople",
+   "field": "태그",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.keywords[]"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPLE-P05-F05",
+   "platform": "hiphople",
+   "field": "엮인글 허용",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPLE-P05-F06",
+   "platform": "hiphople",
+   "field": "알림",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPLE-P05-F07",
+   "platform": "hiphople",
+   "field": "공개 범위",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPLE-P05.2-F01",
+   "platform": "hiphople",
+   "field": "분류",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "HIPHOPLE-P05.2-F02",
+   "platform": "hiphople",
+   "field": "가격",
+   "classification": "TRANSFORM",
+   "mode": "FORMAT_PRICE_TEXT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.packages[].pricing",
+    "lesson.packages[].pricing.minutes_per_class",
+    "lesson.packages[].pricing.class_count",
+    "lesson.packages[].title",
+    "lesson.packages[].description",
+    "lesson.packages[].pricing.amount",
+    "lesson.packages[].pricing.price_time_unit"
+   ],
+   "reason": "확정 가격 요소를 정해진 형식으로 문자열화; 불명 요소는 질문",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P04-F01",
+   "platform": "taling",
+   "field": "튜터 사진",
+   "classification": "TRANSFORM",
+   "mode": "MATERIAL_ASSIGNMENT",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "materials 대상 포인터·소유 URL 확인; 역할·순서는 사용자 확인",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P04-F02",
+   "platform": "taling",
+   "field": "전화 인증",
+   "classification": "ACTION_CONTROL",
+   "mode": "ACTION_OR_APPROVAL",
+   "executor": "ACTION",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "값이 아닌 대상 동작·승인 항목 → 승인 단계와 실행 모듈(TASK-074)로 전달",
+   "v01_executor": "ACTION",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P04-F03",
+   "platform": "taling",
+   "field": "튜터 소개",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "profile.description"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P04-F04",
+   "platform": "taling",
+   "field": "인스타그램 주소",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "profile.description",
+    "lesson.description",
+    "lesson.packages[].description"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P04-F05",
+   "platform": "taling",
+   "field": "유튜브 주소",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "profile.description",
+    "lesson.description",
+    "lesson.packages[].description"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P04-F06",
+   "platform": "taling",
+   "field": "블로그 주소",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "profile.description",
+    "lesson.description",
+    "lesson.packages[].description"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P04.1-F01",
+   "platform": "taling",
+   "field": "증빙 파일",
+   "classification": "TRANSFORM",
+   "mode": "MATERIAL_ASSIGNMENT",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "materials 대상 포인터·소유 URL 확인; 역할·순서는 사용자 확인",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P04.1-F02",
+   "platform": "taling",
+   "field": "이력 텍스트",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "profile.credentials[]"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P04.2-F01",
+   "platform": "taling",
+   "field": "우편번호",
+   "classification": "EXTERNAL_CONTEXT",
+   "mode": "EXTERNAL_CONTEXT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].schedule[].location"
+   ],
+   "reason": "강사·계정 단위 맥락으로 개별 레슨 값이 아님 → 업무 지정값",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P04.2-F02",
+   "platform": "taling",
+   "field": "주소",
+   "classification": "EXTERNAL_CONTEXT",
+   "mode": "EXTERNAL_CONTEXT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].schedule[].location.address"
+   ],
+   "reason": "강사·계정 단위 맥락으로 개별 레슨 값이 아님 → 업무 지정값",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P04.2-F03",
+   "platform": "taling",
+   "field": "건물명",
+   "classification": "EXTERNAL_CONTEXT",
+   "mode": "EXTERNAL_CONTEXT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].schedule[].location"
+   ],
+   "reason": "강사·계정 단위 맥락으로 개별 레슨 값이 아님 → 업무 지정값",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P04.2-F04",
+   "platform": "taling",
+   "field": "상세주소",
+   "classification": "EXTERNAL_CONTEXT",
+   "mode": "EXTERNAL_CONTEXT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].schedule[].location.address"
+   ],
+   "reason": "강사·계정 단위 맥락으로 개별 레슨 값이 아님 → 업무 지정값",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P05.1-F01",
+   "platform": "taling",
+   "field": "운영 방식",
+   "classification": "TRANSFORM",
+   "mode": "SELECT_OR_BIND",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].schedule[].location.mode",
+    "lesson.packages[].description"
+   ],
+   "reason": "구조화 값(mode·venue_type·participants·location 등)을 허용값 대응표로 변환; 미대응은 선택지",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P05.2-F01",
+   "platform": "taling",
+   "field": "클래스명",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.title"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P06.1-F01",
+   "platform": "taling",
+   "field": "상위 카테고리",
+   "classification": "TRANSFORM",
+   "mode": "SELECT_OR_BIND",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.keywords[]",
+    "lesson.title",
+    "lesson.description"
+   ],
+   "reason": "플랫폼 허용 카테고리 안에서 실제 레슨 분야에 대응하는 후보 제시; 확정은 사용자",
+   "v01_executor": "AI_ASSIST",
+   "group": "CATEGORY_SELECT",
+   "code_first": "keywords가 허용 목록 label과 정확히 같으면 코드 선택",
+   "ai_condition": "채택 Reference 바인딩에 value_choices가 있을 때만 AI 후보(목록 안). 없으면 USER 질문 + CONSTRAINT_UNKNOWN",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "TALING-P06.1-F02",
+   "platform": "taling",
+   "field": "하위 카테고리",
+   "classification": "TRANSFORM",
+   "mode": "SELECT_OR_BIND",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.keywords[]",
+    "lesson.title",
+    "lesson.description"
+   ],
+   "reason": "플랫폼 허용 카테고리 안에서 실제 레슨 분야에 대응하는 후보 제시; 확정은 사용자",
+   "v01_executor": "AI_ASSIST",
+   "group": "CATEGORY_SELECT",
+   "code_first": "keywords가 허용 목록 label과 정확히 같으면 코드 선택",
+   "ai_condition": "채택 Reference 바인딩에 value_choices가 있을 때만 AI 후보(목록 안). 없으면 USER 질문 + CONSTRAINT_UNKNOWN",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "TALING-P06.1-F03",
+   "platform": "taling",
+   "field": "클래스명",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.title"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P06.1-F04",
+   "platform": "taling",
+   "field": "클래스 썸네일",
+   "classification": "TRANSFORM",
+   "mode": "MATERIAL_ASSIGNMENT",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "materials 대상 포인터·소유 URL 확인; 역할·순서는 사용자 확인",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P06.1-F05",
+   "platform": "taling",
+   "field": "클래스 대상",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].participants.description"
+   ],
+   "reason": "설명문에서 대상자 서술을 추출하고 길이 조건에 맞춤",
+   "v01_executor": "AI_ASSIST",
+   "group": "AUDIENCE_COPY",
+   "change": "AI_ASSIST → CODE",
+   "reason_v02": "전용 필드 participants.description을 복사하고 길이·행수만 검사. 부족·초과는 사용자 보완(규칙 문구)"
+  },
+  {
+   "field_id": "TALING-P06.2-F01",
+   "platform": "taling",
+   "field": "클래스 요약",
+   "classification": "SOURCE",
+   "mode": "COPY_OR_ROW_EXTRACT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.summary"
+   ],
+   "reason": "경로 값 복사·같은 행 추출; 길이·형식 위반은 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P06.2-F02",
+   "platform": "taling",
+   "field": "상세 소개",
+   "classification": "TRANSFORM",
+   "mode": "COMPOSE",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.description",
+    "lesson.packages[].description",
+    "lesson.packages[].curriculum.items[]",
+    "lesson.packages[].curriculum.stages[]",
+    "lesson.packages[].curriculum.classes[]",
+    "lesson.packages[].curriculum",
+    "lesson.packages[].participants",
+    "lesson.packages[].schedule[]",
+    "lesson.packages[].pricing",
+    "lesson.packages[].preparations[]"
+   ],
+   "reason": "여러 원본 값을 의미 보존 서술·HTML로 구성해야 함(자연어 생성)",
+   "v01_executor": "AI_ASSIST",
+   "group": "COMPOSE_TEMPLATE",
+   "change": "AI_ASSIST → CODE",
+   "reason_v02": "원문 설명은 그대로 두고 같은 package의 가격·일정·장소·커리큘럼을 고정 템플릿 블록으로 붙인다. 바꿔 쓰지 않으므로 의미가 보존되고 근거 없는 문장이 생기지 않는다. 길이 초과는 CONFLICT → 사용자 선택"
+  },
+  {
+   "field_id": "TALING-P06.3-F01",
+   "platform": "taling",
+   "field": "회차",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].pricing.class_count"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P06.3-F02",
+   "platform": "taling",
+   "field": "회차별 설명",
+   "classification": "SOURCE",
+   "mode": "ORDERED_CURRICULUM",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].curriculum.items[]",
+    "lesson.packages[].curriculum.classes[]"
+   ],
+   "reason": "같은 package 안의 인덱스·순서·개수 검증",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P06.3-F03",
+   "platform": "taling",
+   "field": "회차별 파일/썸네일",
+   "classification": "TRANSFORM",
+   "mode": "MATERIAL_ASSIGNMENT",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "materials 대상 포인터·소유 URL 확인; 역할·순서는 사용자 확인",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P06.4-F01",
+   "platform": "taling",
+   "field": "참여인원",
+   "classification": "TRANSFORM",
+   "mode": "SELECT_OR_BIND",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].participants",
+    "lesson.packages[].participants.description",
+    "lesson.packages[].description"
+   ],
+   "reason": "구조화 값(mode·venue_type·participants·location 등)을 허용값 대응표로 변환; 미대응은 선택지",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P06.4-F02",
+   "platform": "taling",
+   "field": "1회당 클래스 시간",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].pricing.minutes_per_class"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P06.4-F03",
+   "platform": "taling",
+   "field": "시간당 가격",
+   "classification": "TRANSFORM",
+   "mode": "EXACT_PRICE",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].pricing",
+    "lesson.packages[].pricing.amount",
+    "lesson.packages[].pricing.price_time_unit"
+   ],
+   "reason": "정확 유리수 계산 후 정수 KRW; 비정수·반올림 필요 시 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P06.5-F01",
+   "platform": "taling",
+   "field": "승인 메시지",
+   "classification": "PLATFORM_INPUT",
+   "mode": "EXPLICIT_PLATFORM_INPUT",
+   "executor": "USER",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [],
+   "reason": "레슨 공통 사실이 아닌 플랫폼 전용 입력 → 업무 지정값(사용자 입력)",
+   "v01_executor": "USER",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P06.5-F02",
+   "platform": "taling",
+   "field": "태그",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.keywords[]"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "TALING-P06.6-F01",
+   "platform": "taling",
+   "field": "공지사항",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.description",
+    "lesson.packages[].description"
+   ],
+   "reason": "해당 의미(가격 참고·공지)로 명시된 내용만 선별; 없으면 생성 금지",
+   "v01_executor": "AI_ASSIST",
+   "group": "NOTICE_SELECT",
+   "code_first": "전용 구조 필드 없음",
+   "ai_condition": "가격 참고·공지로 명시된 문장만 인용 선별. 없으면 ABSENT(생성 금지)",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "PROMPIE-P18-F01",
+   "platform": "prompie",
+   "field": "제목",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.packages[].title",
+    "lesson.title"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P18-F02",
+   "platform": "prompie",
+   "field": "수강목적",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.packages[].description",
+    "lesson.packages[].curriculum.items[]",
+    "lesson.packages[].participants.description"
+   ],
+   "reason": "길이 한도 안에서 의미를 보존한 단문 표현",
+   "v01_executor": "AI_ASSIST",
+   "group": "PURPOSE_LEVEL",
+   "code_first": "전용 구조 필드 없음(코드 사전 단계 없음)",
+   "ai_condition": "설명문에서 명시된 목적·수준만 원문 인용과 함께 후보. 추정 금지",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "PROMPIE-P18-F03",
+   "platform": "prompie",
+   "field": "수강생 수준",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "AI_ASSIST",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.packages[].description",
+    "lesson.packages[].curriculum.items[]",
+    "lesson.packages[].participants.description"
+   ],
+   "reason": "길이 한도 안에서 의미를 보존한 단문 표현",
+   "v01_executor": "AI_ASSIST",
+   "group": "PURPOSE_LEVEL",
+   "code_first": "전용 구조 필드 없음(코드 사전 단계 없음)",
+   "ai_condition": "설명문에서 명시된 목적·수준만 원문 인용과 함께 후보. 추정 금지",
+   "change": "유지 (코드 우선 단계 추가)"
+  },
+  {
+   "field_id": "PROMPIE-P18-F04",
+   "platform": "prompie",
+   "field": "레슨 장소",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.packages[].schedule[].location.mode",
+    "lesson.packages[].schedule[].location.venue_type",
+    "lesson.packages[].schedule[].location"
+   ],
+   "reason": "길이 한도 안에서 의미를 보존한 단문 표현",
+   "v01_executor": "AI_ASSIST",
+   "group": "PLACE_TEMPLATE",
+   "change": "AI_ASSIST → CODE",
+   "reason_v02": "같은 schedule 행의 mode·venue_type·region으로 장소 문장 템플릿. HIDDEN 주소·접속 링크는 넣지 않음. 길이 초과는 CONFLICT"
+  },
+  {
+   "field_id": "PROMPIE-P18-F05",
+   "platform": "prompie",
+   "field": "기간/횟수",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.packages[].pricing.class_count",
+    "lesson.packages[].description"
+   ],
+   "reason": "길이 한도 안에서 의미를 보존한 단문 표현",
+   "v01_executor": "AI_ASSIST",
+   "group": "PERIOD_TEMPLATE",
+   "change": "AI_ASSIST → CODE",
+   "reason_v02": "확정 class_count(필요 시 minutes_per_class)로 '총 N회' 템플릿. 기간 계산·미정 횟수 확정 금지 규칙을 코드로 지킴. class_count 없으면 NEEDS_INPUT"
+  },
+  {
+   "field_id": "PROMPIE-P18-F06",
+   "platform": "prompie",
+   "field": "모집 형태",
+   "classification": "TRANSFORM",
+   "mode": "SELECT_OR_BIND",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.packages[].participants",
+    "lesson.packages[].participants.description",
+    "lesson.packages[].description"
+   ],
+   "reason": "구조화 값(mode·venue_type·participants·location 등)을 허용값 대응표로 변환; 미대응은 선택지",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P18-F07",
+   "platform": "prompie",
+   "field": "1회당 수업시간(가격 행)",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].pricing.minutes_per_class"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P18-F08",
+   "platform": "prompie",
+   "field": "비용(가격 행)",
+   "classification": "TRANSFORM",
+   "mode": "EXACT_PRICE",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].pricing",
+    "lesson.packages[].pricing.amount",
+    "lesson.packages[].pricing.price_time_unit"
+   ],
+   "reason": "정확 유리수 계산 후 정수 KRW; 비정수·반올림 필요 시 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P18-F10",
+   "platform": "prompie",
+   "field": "레슨 설명",
+   "classification": "TRANSFORM",
+   "mode": "COMPOSE",
+   "executor": "CODE",
+   "item_confirm": true,
+   "bound": true,
+   "lesson_paths": [
+    "lesson.description",
+    "lesson.packages[].description",
+    "lesson.packages[].curriculum.items[]",
+    "lesson.packages[].curriculum.stages[]",
+    "lesson.packages[].curriculum.classes[]",
+    "lesson.packages[].curriculum",
+    "lesson.packages[].participants",
+    "lesson.packages[].schedule[]",
+    "lesson.packages[].pricing",
+    "lesson.packages[].preparations[]"
+   ],
+   "reason": "여러 원본 값을 의미 보존 서술·HTML로 구성해야 함(자연어 생성)",
+   "v01_executor": "AI_ASSIST",
+   "group": "COMPOSE_TEMPLATE",
+   "change": "AI_ASSIST → CODE",
+   "reason_v02": "원문 설명은 그대로 두고 같은 package의 가격·일정·장소·커리큘럼을 고정 템플릿 블록으로 붙인다. 바꿔 쓰지 않으므로 의미가 보존되고 근거 없는 문장이 생기지 않는다. 길이 초과는 CONFLICT → 사용자 선택"
+  },
+  {
+   "field_id": "PROMPIE-P18-F11",
+   "platform": "prompie",
+   "field": "레슨 계획 단계 제목",
+   "classification": "TRANSFORM",
+   "mode": "ORDERED_CURRICULUM",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].curriculum.stages[].title"
+   ],
+   "reason": "같은 package 안의 인덱스·순서·개수 검증",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P18-F12",
+   "platform": "prompie",
+   "field": "레슨 계획 단계 설명",
+   "classification": "TRANSFORM",
+   "mode": "ORDERED_CURRICULUM",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].curriculum.stages[].item_indices[]",
+    "lesson.packages[].curriculum.items[].description"
+   ],
+   "reason": "같은 package 안의 인덱스·순서·개수 검증",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P19.4-F01",
+   "platform": "prompie",
+   "field": "커리큘럼 타이틀",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].title",
+    "lesson.title"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P19.4-F02",
+   "platform": "prompie",
+   "field": "1회당 수업시간",
+   "classification": "TRANSFORM",
+   "mode": "EXTRACT_OR_FORMAT",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].pricing.minutes_per_class"
+   ],
+   "reason": "구조화 값의 형식·개수·길이 검증; URL 역할은 도메인 규칙으로 판정",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  },
+  {
+   "field_id": "PROMPIE-P19.4-F03",
+   "platform": "prompie",
+   "field": "1회당 레슨비용",
+   "classification": "TRANSFORM",
+   "mode": "EXACT_PRICE",
+   "executor": "CODE",
+   "item_confirm": false,
+   "bound": false,
+   "lesson_paths": [
+    "lesson.packages[].pricing",
+    "lesson.packages[].pricing.amount",
+    "lesson.packages[].pricing.price_time_unit"
+   ],
+   "reason": "정확 유리수 계산 후 정수 KRW; 비정수·반올림 필요 시 CONFLICT",
+   "v01_executor": "CODE",
+   "change": "변경 없음"
+  }
+ ]
+}
