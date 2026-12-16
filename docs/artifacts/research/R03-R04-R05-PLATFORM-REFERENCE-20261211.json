@@ -731,7 +731,7 @@
           "screen": "회차·커리큘럼",
           "field": "회차, 회차별 소개 및 파일",
           "visible_input_type": "숫자·여러 줄·파일",
-          "rules_conditions_and_gaps": "R05 원본에서 4회차·최소 50자·500 카운터·파일 최대 10MB. 회차 수의 저장 반영 공백.",
+          "rules_conditions_and_gaps": "R05 원본에서 4회차·최소 50자·500 카운터·파일 최대 10MB. R05 단독 자료에는 저장 반영이 없음. 이후 직접 저장·재조회 확인은 TL-LIVE-TEST-DRAFT-SAVE-REQUERY-20261215 참조.",
           "evidence": [
             {
               "source": "R05",
@@ -745,7 +745,7 @@
           "screen": "인원·수강료",
           "field": "1:1/그룹, 시간당 가격, 회당 시간, 표시 회차",
           "visible_input_type": "라디오·숫자·표시값",
-          "rules_conditions_and_gaps": "최종 수강료는 단가×회당 시간×표시 회차. R05 원본에서 50,000×1×1에서 50,000×4×1로 변경. 저장된 회차와 API 매핑 미확인.",
+          "rules_conditions_and_gaps": "최종 수강료는 단가×회당 시간×표시 회차. R05 원본에서 50,000×1×1에서 50,000×4×1로 변경. 저장된 회차와 API 매핑 미확인. 12/15의 별도 초안에서 저장 전·직후·새로고침 후 동일 ID UI 결과는 TL-LIVE-TEST-DRAFT-SAVE-REQUERY-20261215 참조.",
           "evidence": [
             {
               "source": "R04",
@@ -1361,7 +1361,7 @@
           "action": "왼쪽 내비게이션의 ‘클래스 관리’ 클릭",
           "target_identification": "로그인 튜터 소유 클래스 목록",
           "destination": "https://studio.taling.me/talent",
-          "result": "클래스 관리 목록에서 이 계정의 표에 운영 중·운영 중지·임시 저장 상태가 표시됨. 이 계정의 목록 관측에서는 심사 중·반려 상태를 찾지 못했으며、승인 상태는 운영 중으로 표시됨. 심사 상태 경로가 서비스 전체에 없다는 결론은 아님.",
+          "result": "이 계정에서 운영 중·운영 중지·임시 저장 상태를 확인. 심사 중·반려·승인 결과는 직접 관측하지 않음.",
           "branches": [],
           "verification": "로그인 후 /talent 목록 화면을 직접 확인. 실제 행 이름·ID를 artifact에 기록하지 않음.",
           "evidence_ids": [
@@ -2417,7 +2417,7 @@
                 "path": null,
                 "url": "https://studio.taling.me/talent/{talentId}?tab=p2pPricing",
                 "scope": "동일한 새 임시 검증 초안 경로에서 저장 후 재조회. 실제 numeric talentId, 제목 및 자유 입력 본문은 공개하지 않음.",
-                "limitations": "접근성 화면만 관찰. 저장 요청·응답 body, HTML/DOM 원본, network log는 보존하지 않음. 심사 제출·공개하지 않음. 삭제는 복구 불가 확인창에서 대기 중이며 실행하지 않음."
+                "limitations": "접근성 화면만 관찰. 저장 요청·응답 body, HTML/DOM 원본, network log는 보존하지 않음. 심사 제출·공개하지 않음. 삭제 확인창을 닫고 초안 유지. 삭제 후 재조회 미실행."
               }
             ]
           }
@@ -2427,6 +2427,343 @@
           "pricing_persistence": "새 임시 클래스에서 curriculum 4개·1:1·시간당 5,000·회당 2시간은 저장 후 재조회에서 유지됐고 가격 화면은 총 4회·최종 40,000원이었다. 저장 전에는 1회·10,000원을 표시했다. 이 값은 이번 합성 테스트 입력에 대한 UI 결과이며, API payload 및 운영 중 클래스 적용 범위는 별도.",
           "write_scope": "외부 공개를 수반하는 심사 제출·공개는 별도 실행 조건·영향 범위 협의 전까지 하지 않는다. 사용자가 검증용 임시 초안을 삭제하지 말라고 지시했으므로 초안 삭제 및 삭제 후 동일 ID 조회는 미실행으로 유지한다. R04 과거 임시저장 데모의 삭제 후 목록 부재 보고는 이 세션의 보존 중인 초안과 다른 관측 대상이다."
         }
+      },
+      "reader_reference": "docs/artifacts/research/TALING-CLASS-REFERENCE.md",
+      "url_transition_map": {
+        "checked_on": "2026-12-15",
+        "default_origin": "https://studio.taling.me",
+        "nodes": [
+          {
+            "id": "H",
+            "screen": "대표 홈",
+            "url": "https://www.taling.me/",
+            "access": "공개 페이지"
+          },
+          {
+            "id": "L",
+            "screen": "로그인",
+            "url": "정확한 URL 미확인",
+            "access": "유효한 세션이 없는 경우"
+          },
+          {
+            "id": "S",
+            "screen": "튜터 스튜디오",
+            "url": "https://studio.taling.me/",
+            "access": "로그인된 튜터 세션에서 확인"
+          },
+          {
+            "id": "P",
+            "screen": "프로필·채널 관리",
+            "url": "https://studio.taling.me/profile",
+            "access": "튜터 프로필 준비"
+          },
+          {
+            "id": "M",
+            "screen": "클래스 관리",
+            "url": "https://studio.taling.me/talent",
+            "access": "로그인된 튜터의 클래스 목록"
+          },
+          {
+            "id": "C",
+            "screen": "오프라인 생성 모달",
+            "url": "/talent#create-talent-p2p",
+            "access": "목록 URL의 fragment"
+          },
+          {
+            "id": "E",
+            "screen": "임시 저장 편집기",
+            "url": "/talent/{talentId}",
+            "access": "튜터 편집 권한"
+          },
+          {
+            "id": "T",
+            "screen": "편집 탭",
+            "url": "/talent/{talentId}?tab={tab}",
+            "access": "같은 편집기 내부 SPA 탭"
+          },
+          {
+            "id": "U",
+            "screen": "저장 직후 화면",
+            "url": "같은 편집기 URL",
+            "access": "임시 초안에서 직접 확인"
+          },
+          {
+            "id": "R",
+            "screen": "후속 재조회",
+            "url": "/talent/{talentId}",
+            "access": "같은 ID로 다시 열고 탭 확인"
+          },
+          {
+            "id": "D",
+            "screen": "삭제 확인창",
+            "url": "같은 기본 정보 URL",
+            "access": "임시 저장 클래스의 모달"
+          },
+          {
+            "id": "X",
+            "screen": "삭제 결과 조회",
+            "url": "https://studio.taling.me/talent",
+            "access": "R04 별도 시연의 목록 재조회"
+          },
+          {
+            "id": "Q",
+            "screen": "심사 접수·심사 중",
+            "url": "정확한 URL 미확인",
+            "access": "공식 가이드 절차"
+          },
+          {
+            "id": "F",
+            "screen": "반려 사유 확인",
+            "url": "정확한 URL 미확인",
+            "access": "공식 가이드의 클래스 관리 경로"
+          },
+          {
+            "id": "A",
+            "screen": "승인",
+            "url": "승인 직후 URL 미확인",
+            "access": "공식 가이드의 결과 분기"
+          },
+          {
+            "id": "O",
+            "screen": "운영 중 편집기",
+            "url": "/talent/{talentId}",
+            "access": "운영 중 클래스의 편집 권한"
+          },
+          {
+            "id": "J",
+            "screen": "일정·장소",
+            "url": "/talent/{talentId}?tab=p2pSchedule",
+            "access": "클래스 오픈 조건"
+          },
+          {
+            "id": "K",
+            "screen": "일정 추가 모달",
+            "url": "같은 일정 탭 URL",
+            "access": "상시 일정 또는 날짜별 일정"
+          },
+          {
+            "id": "W",
+            "screen": "운영상태 변경 모달",
+            "url": "같은 편집기 URL",
+            "access": "운영 중 클래스"
+          },
+          {
+            "id": "B",
+            "screen": "솔드아웃",
+            "url": "전환 직후 URL 미확인",
+            "access": "공식 가이드의 결과 분기"
+          },
+          {
+            "id": "Z",
+            "screen": "운영 중지 편집기",
+            "url": "/talent/{talentId}?tab=commonInfo",
+            "access": "모든 클래스 목록에서 재조회 가능"
+          },
+          {
+            "id": "V",
+            "screen": "수강생 공개 조회",
+            "url": "정확한 공개 상세 URL 미확인",
+            "access": "공식 가이드상 승인 후 운영 중 클래스 검색"
+          }
+        ],
+        "edges": [
+          {
+            "from": "H",
+            "to": "S",
+            "action": "조회 · 로그인 세션 · 탈잉 스튜디오 클릭",
+            "transition_ref": "TL-HOME-TO-STUDIO-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "H",
+            "to": "L",
+            "action": "접근 · 비로그인 · 복귀 경로 미확인",
+            "transition_ref": null,
+            "basis": "미확인"
+          },
+          {
+            "from": "L",
+            "to": "S",
+            "action": "접근 · 로그인 성공 후 복귀 검증 필요",
+            "transition_ref": null,
+            "basis": "미확인"
+          },
+          {
+            "from": "S",
+            "to": "P",
+            "action": "조회 · 튜터 프로필 및 준비 조건 확인",
+            "transition_ref": "TL-STUDIO-TO-PROFILE-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "S",
+            "to": "M",
+            "action": "조회 · 튜터 세션 · 클래스 관리 클릭",
+            "transition_ref": "TL-STUDIO-TO-CLASS-LIST-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "M",
+            "to": "C",
+            "action": "생성 준비 · 클래스 만들기에서 오프라인 선택",
+            "transition_ref": "TL-R04-CREATE-MODAL-OPEN",
+            "basis": "팀 자료"
+          },
+          {
+            "from": "C",
+            "to": "E",
+            "action": "생성 · 제목 입력 후 클래스 만들기 · 임시 저장",
+            "transition_ref": "TL-R04-CREATE-TEMP-DRAFT-20261211",
+            "basis": "팀 자료"
+          },
+          {
+            "from": "M",
+            "to": "E",
+            "action": "조회 · 임시 저장 행에서 같은 ID 선택",
+            "transition_ref": "TL-CLASS-LIST-TO-EDITOR-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "E",
+            "to": "T",
+            "action": "조회 · 같은 ID의 탭 선택",
+            "transition_ref": "TL-EDITOR-TAB-NAV-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "T",
+            "to": "U",
+            "action": "수정 · 임시 초안에 변경사항 저장",
+            "transition_ref": "TL-LIVE-TEST-DRAFT-SAVE-REQUERY-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "U",
+            "to": "R",
+            "action": "조회 · 같은 ID 새로고침 및 탭 재선택",
+            "transition_ref": "TL-LIVE-TEST-DRAFT-SAVE-REQUERY-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "E",
+            "to": "D",
+            "action": "삭제 준비 · 기본 정보에서 클래스 삭제 클릭",
+            "transition_ref": "TL-LIVE-TEST-DRAFT-DELETE-RETAINED-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "action": "삭제 취소 · 확인창 닫기 · 초안 유지",
+            "transition_ref": "TL-LIVE-TEST-DRAFT-DELETE-RETAINED-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "D",
+            "to": "X",
+            "action": "삭제 · 확정 후 목록에서 대상 부재 확인 · R04 시연",
+            "transition_ref": "TL-R04-DELETE-TEMP-REQUERY-20261211",
+            "basis": "팀 자료"
+          },
+          {
+            "from": "E",
+            "to": "Q",
+            "action": "심사 제출 · 작성 완료 및 정산 계좌와 정책 동의",
+            "transition_ref": "TL-GUIDE-REVIEW-SUBMIT-AND-APPROVAL-20261215",
+            "basis": "공식 안내"
+          },
+          {
+            "from": "Q",
+            "to": "F",
+            "action": "결과 조회 · 반려 시 클래스 관리에서 사유 확인",
+            "transition_ref": "TL-GUIDE-REJECTED-RESUBMIT-20261215",
+            "basis": "공식 안내"
+          },
+          {
+            "from": "F",
+            "to": "Q",
+            "action": "재심사 제출 · 피드백 반영 후 재요청",
+            "transition_ref": "TL-GUIDE-REJECTED-RESUBMIT-20261215",
+            "basis": "공식 안내"
+          },
+          {
+            "from": "Q",
+            "to": "A",
+            "action": "결과 조회 · 승인 확인",
+            "transition_ref": "TL-GUIDE-REVIEW-SUBMIT-AND-APPROVAL-20261215",
+            "basis": "공식 안내"
+          },
+          {
+            "from": "A",
+            "to": "O",
+            "action": "자동 전환 · 운영 중",
+            "transition_ref": "TL-GUIDE-REVIEW-SUBMIT-AND-APPROVAL-20261215",
+            "basis": "공식 안내"
+          },
+          {
+            "from": "M",
+            "to": "O",
+            "action": "조회 · 운영 중인 같은 ID 행 선택",
+            "transition_ref": "TL-CLASS-LIST-TO-EDITOR-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "M",
+            "to": "Z",
+            "action": "조회 · 모든 클래스에서 운영 중지 행 선택",
+            "transition_ref": "TL-LIVE-STOPPED-CLASS-REQUERY-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "O",
+            "to": "V",
+            "action": "조회 · 수강생 검색 · 결제에는 일정 필요",
+            "transition_ref": "TL-GUIDE-REVIEW-SUBMIT-AND-APPROVAL-20261215",
+            "basis": "공식 안내"
+          },
+          {
+            "from": "O",
+            "to": "J",
+            "action": "조회 · 운영 중 · 일정·장소 탭 선택",
+            "transition_ref": "TL-LIVE-OPEN-CLASS-SCHEDULE-FORMS-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "J",
+            "to": "K",
+            "action": "일정 생성 준비 · 상시 일정 버튼 또는 달력 날짜 선택",
+            "transition_ref": "TL-LIVE-OPEN-CLASS-SCHEDULE-FORMS-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "O",
+            "to": "W",
+            "action": "상태 수정 준비 · 운영상태 변경 클릭",
+            "transition_ref": "TL-EDITOR-STATUS-MODAL-20261215",
+            "basis": "직접 관측"
+          },
+          {
+            "from": "W",
+            "to": "B",
+            "action": "상태 수정 · 솔드아웃 스위치 · 신규 결제 중지",
+            "transition_ref": "TL-LIVE-OPERATING-STATUS-GUIDANCE-20261215",
+            "basis": "화면 안내"
+          },
+          {
+            "from": "W",
+            "to": "Z",
+            "action": "상태 수정 · 운영중지 입력 후 제출 · 공개 노출 중단",
+            "transition_ref": "TL-LIVE-OPERATING-STATUS-GUIDANCE-20261215",
+            "basis": "화면 안내"
+          },
+          {
+            "from": "Z",
+            "to": "Q",
+            "action": "재오픈 심사 · 내용 갱신 후 제출",
+            "transition_ref": "TL-GUIDE-STOPPED-REOPEN-REVIEW-20261215",
+            "basis": "공식 안내"
+          }
+        ]
       }
     },
     {
