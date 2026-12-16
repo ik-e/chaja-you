@@ -3,7 +3,7 @@
     "source_path": "docs/members/R03/workspace/TASK-072_reference-monitoring-integrated-design-v0.7-20261216.md",
     "source_blob_sha": "607f3a32219cf82882709073c64797112a0f8a56",
     "branch": "r03/task-072-reference-update-flow-20261216",
-    "test_scope": "85 transition route map and 16 selected guard predicates; no external adapters"
+    "test_scope": "85 transition positive and negative branch cases, source-node conflict cases, selected critical safety guards"
   },
   "summary": {
     "total": 85,
@@ -14,7 +14,11 @@
     "routing_table_checks": 85,
     "routing_checks_passed": 85,
     "guard_checks": 16,
-    "guard_checks_passed": 16
+    "guard_checks_passed": 16,
+    "branch_cases": 197,
+    "positive_cases": 85,
+    "negative_cases": 85,
+    "conflict_cases": 27
   },
   "transitions": [
     {
@@ -772,6 +776,2202 @@
       "transition_id": "MT-53",
       "context": {},
       "expected_allowed": false
+    }
+  ],
+  "branch_cases": [
+    {
+      "id": "POS-MT-01",
+      "kind": "positive",
+      "source_state": "M01",
+      "signals": [
+        "BASE_READY"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-01",
+        "destination": "M02"
+      }
+    },
+    {
+      "id": "NEG-MT-01",
+      "kind": "negative",
+      "source_state": "M01",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-02",
+      "kind": "positive",
+      "source_state": "M01",
+      "signals": [
+        "BASE_MISSING_OR_INVALID"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-02",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-02",
+      "kind": "negative",
+      "source_state": "M01",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-03",
+      "kind": "positive",
+      "source_state": "M01",
+      "signals": [
+        "READ_FAILED_OR_UNAUTHORIZED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-03",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-03",
+      "kind": "negative",
+      "source_state": "M01",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-04",
+      "kind": "positive",
+      "source_state": "M02",
+      "signals": [
+        "OBSERVATION_WITH_USABLE_EVIDENCE"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-04",
+        "destination": "M03"
+      }
+    },
+    {
+      "id": "NEG-MT-04",
+      "kind": "negative",
+      "source_state": "M02",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-05",
+      "kind": "positive",
+      "source_state": "M02",
+      "signals": [
+        "TRANSIENT_READ_AND_RETRY_ALLOWED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-05",
+        "destination": "M02"
+      }
+    },
+    {
+      "id": "NEG-MT-05",
+      "kind": "negative",
+      "source_state": "M02",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-06",
+      "kind": "positive",
+      "source_state": "M02",
+      "signals": [
+        "NO_USABLE_EVIDENCE_OR_ACCESS_DENIED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-06",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-06",
+      "kind": "negative",
+      "source_state": "M02",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-07",
+      "kind": "positive",
+      "source_state": "M02",
+      "signals": [
+        "RETRY_EXHAUSTED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-07",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-07",
+      "kind": "negative",
+      "source_state": "M02",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-08",
+      "kind": "positive",
+      "source_state": "M03",
+      "signals": [
+        "PROJECTION_READY"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-08",
+        "destination": "M04"
+      }
+    },
+    {
+      "id": "NEG-MT-08",
+      "kind": "negative",
+      "source_state": "M03",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-09",
+      "kind": "positive",
+      "source_state": "M03",
+      "signals": [
+        "MEANING_UNCERTAIN_EVIDENCE_SUFFICIENT"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-09",
+        "destination": "MA"
+      }
+    },
+    {
+      "id": "NEG-MT-09",
+      "kind": "negative",
+      "source_state": "M03",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-10",
+      "kind": "positive",
+      "source_state": "M03",
+      "signals": [
+        "INSUFFICIENT_OR_UNMAPPABLE"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-10",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-10",
+      "kind": "negative",
+      "source_state": "M03",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-11",
+      "kind": "positive",
+      "source_state": "MA",
+      "signals": [
+        "PROPOSAL_CODE_VERIFIED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-11",
+        "destination": "M04"
+      }
+    },
+    {
+      "id": "NEG-MT-11",
+      "kind": "negative",
+      "source_state": "MA",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-12",
+      "kind": "positive",
+      "source_state": "MA",
+      "signals": [
+        "FORMAT_ERROR_RETRY_ALLOWED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-12",
+        "destination": "MA"
+      }
+    },
+    {
+      "id": "NEG-MT-12",
+      "kind": "negative",
+      "source_state": "MA",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-13",
+      "kind": "positive",
+      "source_state": "MA",
+      "signals": [
+        "UNVERIFIED_OR_LIMIT"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-13",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-13",
+      "kind": "negative",
+      "source_state": "MA",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-14",
+      "kind": "positive",
+      "source_state": "M04",
+      "signals": [
+        "NO_CHANGE"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-14",
+        "destination": "M09"
+      }
+    },
+    {
+      "id": "NEG-MT-14",
+      "kind": "negative",
+      "source_state": "M04",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-15",
+      "kind": "positive",
+      "source_state": "M04",
+      "signals": [
+        "CHANGED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-15",
+        "destination": "M05"
+      }
+    },
+    {
+      "id": "NEG-MT-15",
+      "kind": "negative",
+      "source_state": "M04",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-16",
+      "kind": "positive",
+      "source_state": "M04",
+      "signals": [
+        "UNKNOWN_OR_PARTIAL"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-16",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-16",
+      "kind": "negative",
+      "source_state": "M04",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-17",
+      "kind": "positive",
+      "source_state": "M05",
+      "signals": [
+        "DRAFT_READY"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-17",
+        "destination": "M06"
+      }
+    },
+    {
+      "id": "NEG-MT-17",
+      "kind": "negative",
+      "source_state": "M05",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-18",
+      "kind": "positive",
+      "source_state": "M05",
+      "signals": [
+        "MERGE_FAILED_OR_UNSAFE"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-18",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-18",
+      "kind": "negative",
+      "source_state": "M05",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-19",
+      "kind": "positive",
+      "source_state": "M06",
+      "signals": [
+        "VALID_AND_CONTRACT_READY"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-19",
+        "destination": "M07A"
+      }
+    },
+    {
+      "id": "NEG-MT-19",
+      "kind": "negative",
+      "source_state": "M06",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-20",
+      "kind": "positive",
+      "source_state": "M06",
+      "signals": [
+        "INVALID_OR_NEEDS_REVIEW"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-20",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-20",
+      "kind": "negative",
+      "source_state": "M06",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-21",
+      "kind": "positive",
+      "source_state": "M06",
+      "signals": [
+        "STALE_BASE_OR_CONTRACT_UNREADY"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-21",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-21",
+      "kind": "negative",
+      "source_state": "M06",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-22",
+      "kind": "positive",
+      "source_state": "M07A",
+      "signals": [
+        "FRESH_AND_POLICY_READY"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-22",
+        "destination": "M07B"
+      }
+    },
+    {
+      "id": "NEG-MT-22",
+      "kind": "negative",
+      "source_state": "M07A",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-23",
+      "kind": "positive",
+      "source_state": "M07A",
+      "signals": [
+        "STALE_OR_DENIED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-23",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-23",
+      "kind": "negative",
+      "source_state": "M07A",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-24",
+      "kind": "positive",
+      "source_state": "M07B",
+      "signals": [
+        "SAVED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-24",
+        "destination": "M08A"
+      }
+    },
+    {
+      "id": "NEG-MT-24",
+      "kind": "negative",
+      "source_state": "M07B",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-25",
+      "kind": "positive",
+      "source_state": "M07B",
+      "signals": [
+        "SAVE_FAILED_CONFIRMED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-25",
+        "destination": "M08F"
+      }
+    },
+    {
+      "id": "NEG-MT-25",
+      "kind": "negative",
+      "source_state": "M07B",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-26",
+      "kind": "positive",
+      "source_state": "M07B",
+      "signals": [
+        "SAVE_UNKNOWN"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-26",
+        "destination": "M07C"
+      }
+    },
+    {
+      "id": "NEG-MT-26",
+      "kind": "negative",
+      "source_state": "M07B",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-27",
+      "kind": "positive",
+      "source_state": "M07C",
+      "signals": [
+        "COMMITTED_SNAPSHOT_CONFIRMED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-27",
+        "destination": "M08A"
+      }
+    },
+    {
+      "id": "NEG-MT-27",
+      "kind": "negative",
+      "source_state": "M07C",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-28",
+      "kind": "positive",
+      "source_state": "M07C",
+      "signals": [
+        "NOT_COMMITTED_CONFIRMED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-28",
+        "destination": "M08F"
+      }
+    },
+    {
+      "id": "NEG-MT-28",
+      "kind": "negative",
+      "source_state": "M07C",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-29",
+      "kind": "positive",
+      "source_state": "M07C",
+      "signals": [
+        "STILL_UNKNOWN_RECHECK_ALLOWED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-29",
+        "destination": "M07C"
+      }
+    },
+    {
+      "id": "NEG-MT-29",
+      "kind": "negative",
+      "source_state": "M07C",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-30",
+      "kind": "positive",
+      "source_state": "M07C",
+      "signals": [
+        "UNKNOWN_LIMIT_OR_CONFLICT"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-30",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-30",
+      "kind": "negative",
+      "source_state": "M07C",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-31",
+      "kind": "positive",
+      "source_state": "M08A",
+      "signals": [
+        "PREFLIGHT_PASS"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-31",
+        "destination": "M08B"
+      }
+    },
+    {
+      "id": "NEG-MT-31",
+      "kind": "negative",
+      "source_state": "M08A",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-32",
+      "kind": "positive",
+      "source_state": "M08A",
+      "signals": [
+        "PREFLIGHT_FAIL"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-32",
+        "destination": "M08F"
+      }
+    },
+    {
+      "id": "NEG-MT-32",
+      "kind": "negative",
+      "source_state": "M08A",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-33",
+      "kind": "positive",
+      "source_state": "M08A",
+      "signals": [
+        "PREFLIGHT_UNKNOWN_OR_STALE"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-33",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-33",
+      "kind": "negative",
+      "source_state": "M08A",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-34",
+      "kind": "positive",
+      "source_state": "M08B",
+      "signals": [
+        "SWITCH_CONFIRMED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-34",
+        "destination": "M08C"
+      }
+    },
+    {
+      "id": "NEG-MT-34",
+      "kind": "negative",
+      "source_state": "M08B",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-35",
+      "kind": "positive",
+      "source_state": "M08B",
+      "signals": [
+        "SWITCH_FAILED_CONFIRMED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-35",
+        "destination": "M08D"
+      }
+    },
+    {
+      "id": "NEG-MT-35",
+      "kind": "negative",
+      "source_state": "M08B",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-36",
+      "kind": "positive",
+      "source_state": "M08B",
+      "signals": [
+        "SWITCH_UNKNOWN"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-36",
+        "destination": "M08C"
+      }
+    },
+    {
+      "id": "NEG-MT-36",
+      "kind": "negative",
+      "source_state": "M08B",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-37",
+      "kind": "positive",
+      "source_state": "M08B",
+      "signals": [
+        "CAS_CONFLICT"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-37",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-37",
+      "kind": "negative",
+      "source_state": "M08B",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-38",
+      "kind": "positive",
+      "source_state": "M08C",
+      "signals": [
+        "ACTIVE_HEALTH_AND_GATE_OPEN"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-38",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-38",
+      "kind": "negative",
+      "source_state": "M08C",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-39",
+      "kind": "positive",
+      "source_state": "M08C",
+      "signals": [
+        "SWITCH_OR_USE_FAIL_CONFIRMED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-39",
+        "destination": "M08D"
+      }
+    },
+    {
+      "id": "NEG-MT-39",
+      "kind": "negative",
+      "source_state": "M08C",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-40",
+      "kind": "positive",
+      "source_state": "M08C",
+      "signals": [
+        "UNKNOWN_RECHECK_ALLOWED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-40",
+        "destination": "M08C"
+      }
+    },
+    {
+      "id": "NEG-MT-40",
+      "kind": "negative",
+      "source_state": "M08C",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-41",
+      "kind": "positive",
+      "source_state": "M08C",
+      "signals": [
+        "UNKNOWN_LIMIT_OR_CONFLICT"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-41",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-41",
+      "kind": "negative",
+      "source_state": "M08C",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-42",
+      "kind": "positive",
+      "source_state": "M08D",
+      "signals": [
+        "PREVIOUS_POINTER_CONFIRMED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-42",
+        "destination": "M08E"
+      }
+    },
+    {
+      "id": "NEG-MT-42",
+      "kind": "negative",
+      "source_state": "M08D",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-43",
+      "kind": "positive",
+      "source_state": "M08D",
+      "signals": [
+        "ROLLBACK_COMMITTED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-43",
+        "destination": "M08E"
+      }
+    },
+    {
+      "id": "NEG-MT-43",
+      "kind": "negative",
+      "source_state": "M08D",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-44",
+      "kind": "positive",
+      "source_state": "M08D",
+      "signals": [
+        "ROLLBACK_UNKNOWN_RECHECK_ALLOWED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-44",
+        "destination": "M08D"
+      }
+    },
+    {
+      "id": "NEG-MT-44",
+      "kind": "negative",
+      "source_state": "M08D",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-45",
+      "kind": "positive",
+      "source_state": "M08D",
+      "signals": [
+        "ROLLBACK_FAILED_CONFIRMED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-45",
+        "destination": "M08F"
+      }
+    },
+    {
+      "id": "NEG-MT-45",
+      "kind": "negative",
+      "source_state": "M08D",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-46",
+      "kind": "positive",
+      "source_state": "M08D",
+      "signals": [
+        "UNKNOWN_LIMIT_OR_CONFLICT"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-46",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-46",
+      "kind": "negative",
+      "source_state": "M08D",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-47",
+      "kind": "positive",
+      "source_state": "M08E",
+      "signals": [
+        "PREVIOUS_HEALTH_AND_GATE_OPEN"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-47",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-47",
+      "kind": "negative",
+      "source_state": "M08E",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-48",
+      "kind": "positive",
+      "source_state": "M08E",
+      "signals": [
+        "PREVIOUS_HEALTH_FAIL"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-48",
+        "destination": "M08F"
+      }
+    },
+    {
+      "id": "NEG-MT-48",
+      "kind": "negative",
+      "source_state": "M08E",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-49",
+      "kind": "positive",
+      "source_state": "M08E",
+      "signals": [
+        "HEALTH_OR_GATE_UNCONFIRMED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-49",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-49",
+      "kind": "negative",
+      "source_state": "M08E",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-50",
+      "kind": "positive",
+      "source_state": "M08F",
+      "signals": [
+        "PREVIOUS_PASS_AUTH_ACTIVE_GATE_OPEN"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-50",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-50",
+      "kind": "negative",
+      "source_state": "M08F",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-51",
+      "kind": "positive",
+      "source_state": "M08F",
+      "signals": [
+        "BOTH_FAIL_INDEPENDENT_SAME_SCOPE_CONFIRMED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-51",
+        "destination": "MI"
+      }
+    },
+    {
+      "id": "NEG-MT-51",
+      "kind": "negative",
+      "source_state": "M08F",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-52",
+      "kind": "positive",
+      "source_state": "M08F",
+      "signals": [
+        "ANY_UNKNOWN_OR_OTHER_CONFLICT"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-52",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-52",
+      "kind": "negative",
+      "source_state": "M08F",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-53",
+      "kind": "positive",
+      "source_state": "MI",
+      "signals": [
+        "INCIDENT_DURABLE_OR_EXISTING_HANDOFF_CONFIRMED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-53",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-53",
+      "kind": "negative",
+      "source_state": "MI",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-54",
+      "kind": "positive",
+      "source_state": "MI",
+      "signals": [
+        "INCIDENT_DISPATCH_UNKNOWN_OR_FAILED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-54",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-54",
+      "kind": "negative",
+      "source_state": "MI",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-55",
+      "kind": "positive",
+      "source_state": "MR",
+      "signals": [
+        "FINAL_REPORT_RECORDED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-55",
+        "destination": "M_END"
+      }
+    },
+    {
+      "id": "NEG-MT-55",
+      "kind": "negative",
+      "source_state": "MR",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-56",
+      "kind": "positive",
+      "source_state": "MR",
+      "signals": [
+        "REPORT_OR_DELIVERY_UNCONFIRMED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-56",
+        "destination": "M_END"
+      }
+    },
+    {
+      "id": "NEG-MT-56",
+      "kind": "negative",
+      "source_state": "MR",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-57",
+      "kind": "positive",
+      "source_state": "M09",
+      "signals": [
+        "HEALTH_CHECKED_OR_NOT_REQUIRED_WITH_RESULT"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-57",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-57",
+      "kind": "negative",
+      "source_state": "M09",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-58",
+      "kind": "positive",
+      "source_state": "M09",
+      "signals": [
+        "EXISTING_PAIR_REASSESSMENT_REQUIRED_AND_ALLOWED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-58",
+        "destination": "M08F"
+      }
+    },
+    {
+      "id": "NEG-MT-58",
+      "kind": "negative",
+      "source_state": "M09",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-59",
+      "kind": "positive",
+      "source_state": "M09",
+      "signals": [
+        "HEALTH_UNKNOWN_OR_DEGRADED_WITHOUT_PAIR"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-59",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-59",
+      "kind": "negative",
+      "source_state": "M09",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-MT-60",
+      "kind": "positive",
+      "source_state": "M08F",
+      "signals": [
+        "NEW_PASS_OR_THIRD_REVISION_RECONCILE_REQUIRED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "MT-60",
+        "destination": "MR"
+      }
+    },
+    {
+      "id": "NEG-MT-60",
+      "kind": "negative",
+      "source_state": "M08F",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-01",
+      "kind": "positive",
+      "source_state": "S01",
+      "signals": [
+        "TRIGGER_VALID_AND_DISTINCT_OR_RESUMABLE_WORK"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-01",
+        "destination": "S02"
+      }
+    },
+    {
+      "id": "NEG-ST-01",
+      "kind": "negative",
+      "source_state": "S01",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-02",
+      "kind": "positive",
+      "source_state": "S01",
+      "signals": [
+        "INVALID_STALE_OR_DUPLICATE_WORK"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-02",
+        "destination": "S08"
+      }
+    },
+    {
+      "id": "NEG-ST-02",
+      "kind": "negative",
+      "source_state": "S01",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-03",
+      "kind": "positive",
+      "source_state": "S02",
+      "signals": [
+        "DIAGNOSIS_ALLOWED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-03",
+        "destination": "S03"
+      }
+    },
+    {
+      "id": "NEG-ST-03",
+      "kind": "negative",
+      "source_state": "S02",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-04",
+      "kind": "positive",
+      "source_state": "S02",
+      "signals": [
+        "STOP_NO_POLICY_OR_BUDGET"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-04",
+        "destination": "S08"
+      }
+    },
+    {
+      "id": "NEG-ST-04",
+      "kind": "negative",
+      "source_state": "S02",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-05",
+      "kind": "positive",
+      "source_state": "S03",
+      "signals": [
+        "APPROVED_WORK_CONTEXT_READY_NOT_STARTED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-05",
+        "destination": "S04"
+      }
+    },
+    {
+      "id": "NEG-ST-05",
+      "kind": "negative",
+      "source_state": "S03",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-06",
+      "kind": "positive",
+      "source_state": "S03",
+      "signals": [
+        "DIAGNOSTIC_ONLY"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-06",
+        "destination": "S04"
+      }
+    },
+    {
+      "id": "NEG-ST-06",
+      "kind": "negative",
+      "source_state": "S03",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-07",
+      "kind": "positive",
+      "source_state": "S03",
+      "signals": [
+        "NO_APPROVAL_OR_INPUT_OR_UNSAFE_CONTEXT"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-07",
+        "destination": "S08"
+      }
+    },
+    {
+      "id": "NEG-ST-07",
+      "kind": "negative",
+      "source_state": "S03",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-08",
+      "kind": "positive",
+      "source_state": "S04",
+      "signals": [
+        "PLAN_PROPOSED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-08",
+        "destination": "S05"
+      }
+    },
+    {
+      "id": "NEG-ST-08",
+      "kind": "negative",
+      "source_state": "S04",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-09",
+      "kind": "positive",
+      "source_state": "S04",
+      "signals": [
+        "FORMAT_OR_READ_RETRY_ALLOWED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-09",
+        "destination": "S04"
+      }
+    },
+    {
+      "id": "NEG-ST-09",
+      "kind": "negative",
+      "source_state": "S04",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-10",
+      "kind": "positive",
+      "source_state": "S04",
+      "signals": [
+        "NO_SAFE_PLAN_OR_LIMIT"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-10",
+        "destination": "S08"
+      }
+    },
+    {
+      "id": "NEG-ST-10",
+      "kind": "negative",
+      "source_state": "S04",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-11",
+      "kind": "positive",
+      "source_state": "S05",
+      "signals": [
+        "APPROVED_MODE_PLAN_AND_EXECUTION_AUTHORIZED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-11",
+        "destination": "S06"
+      }
+    },
+    {
+      "id": "NEG-ST-11",
+      "kind": "negative",
+      "source_state": "S05",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-12",
+      "kind": "positive",
+      "source_state": "S05",
+      "signals": [
+        "PLAN_NEEDS_NEW_APPROVAL_OR_DENIED_OR_MODE_UNKNOWN"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-12",
+        "destination": "S08"
+      }
+    },
+    {
+      "id": "NEG-ST-12",
+      "kind": "negative",
+      "source_state": "S05",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-13",
+      "kind": "positive",
+      "source_state": "S05",
+      "signals": [
+        "DIAGNOSTIC_ONLY_COMPLETED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-13",
+        "destination": "S08"
+      }
+    },
+    {
+      "id": "NEG-ST-13",
+      "kind": "negative",
+      "source_state": "S05",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-14",
+      "kind": "positive",
+      "source_state": "S06",
+      "signals": [
+        "EXECUTION_CLAIMED_AND_RESULT_RECEIVED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-14",
+        "destination": "S07"
+      }
+    },
+    {
+      "id": "NEG-ST-14",
+      "kind": "negative",
+      "source_state": "S06",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-15",
+      "kind": "positive",
+      "source_state": "S06",
+      "signals": [
+        "SENT_OR_SEND_UNKNOWN_EFFECT_RECONCILE"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-15",
+        "destination": "S07"
+      }
+    },
+    {
+      "id": "NEG-ST-15",
+      "kind": "negative",
+      "source_state": "S06",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-16",
+      "kind": "positive",
+      "source_state": "S06",
+      "signals": [
+        "NOT_SENT_CONFIRMED_AND_BLOCKED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-16",
+        "destination": "S08"
+      }
+    },
+    {
+      "id": "NEG-ST-16",
+      "kind": "negative",
+      "source_state": "S06",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-17",
+      "kind": "positive",
+      "source_state": "S07",
+      "signals": [
+        "VERIFIED_SUCCESS"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-17",
+        "destination": "S08"
+      }
+    },
+    {
+      "id": "NEG-ST-17",
+      "kind": "negative",
+      "source_state": "S07",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-18",
+      "kind": "positive",
+      "source_state": "S07",
+      "signals": [
+        "CONFIRMED_NO_EFFECT"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-18",
+        "destination": "S08"
+      }
+    },
+    {
+      "id": "NEG-ST-18",
+      "kind": "negative",
+      "source_state": "S07",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-19",
+      "kind": "positive",
+      "source_state": "S07",
+      "signals": [
+        "UNKNOWN_EFFECT"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-19",
+        "destination": "S08"
+      }
+    },
+    {
+      "id": "NEG-ST-19",
+      "kind": "negative",
+      "source_state": "S07",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-20",
+      "kind": "positive",
+      "source_state": "S08",
+      "signals": [
+        "FINAL_OUTCOME_RECORDED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-20",
+        "destination": "S_END"
+      }
+    },
+    {
+      "id": "NEG-ST-20",
+      "kind": "negative",
+      "source_state": "S08",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-21",
+      "kind": "positive",
+      "source_state": "S08",
+      "signals": [
+        "REPORT_OR_DELIVERY_UNCONFIRMED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-21",
+        "destination": "S_END"
+      }
+    },
+    {
+      "id": "NEG-ST-21",
+      "kind": "negative",
+      "source_state": "S08",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-22",
+      "kind": "positive",
+      "source_state": "S07",
+      "signals": [
+        "PARTIAL_EFFECT_CONFIRMED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-22",
+        "destination": "S08"
+      }
+    },
+    {
+      "id": "NEG-ST-22",
+      "kind": "negative",
+      "source_state": "S07",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-23",
+      "kind": "positive",
+      "source_state": "S03",
+      "signals": [
+        "PRIOR_VERIFIED_RESULT_AVAILABLE"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-23",
+        "destination": "S08"
+      }
+    },
+    {
+      "id": "NEG-ST-23",
+      "kind": "negative",
+      "source_state": "S03",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-24",
+      "kind": "positive",
+      "source_state": "S03",
+      "signals": [
+        "PRIOR_STARTED_OR_UNKNOWN_AUTHORIZED_READ_ONLY"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-24",
+        "destination": "S07"
+      }
+    },
+    {
+      "id": "NEG-ST-24",
+      "kind": "negative",
+      "source_state": "S03",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "POS-ST-25",
+      "kind": "positive",
+      "source_state": "S07",
+      "signals": [
+        "NOT_ATTEMPTED_CONFIRMED"
+      ],
+      "expected": {
+        "status": "ROUTED",
+        "transition_id": "ST-25",
+        "destination": "S08"
+      }
+    },
+    {
+      "id": "NEG-ST-25",
+      "kind": "negative",
+      "source_state": "S07",
+      "signals": [],
+      "expected": {
+        "status": "NO_MATCH"
+      }
+    },
+    {
+      "id": "CONFLICT-M01",
+      "kind": "conflict",
+      "source_state": "M01",
+      "signals": [
+        "BASE_READY",
+        "BASE_MISSING_OR_INVALID"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-M02",
+      "kind": "conflict",
+      "source_state": "M02",
+      "signals": [
+        "OBSERVATION_WITH_USABLE_EVIDENCE",
+        "TRANSIENT_READ_AND_RETRY_ALLOWED"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-M03",
+      "kind": "conflict",
+      "source_state": "M03",
+      "signals": [
+        "PROJECTION_READY",
+        "MEANING_UNCERTAIN_EVIDENCE_SUFFICIENT"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-MA",
+      "kind": "conflict",
+      "source_state": "MA",
+      "signals": [
+        "PROPOSAL_CODE_VERIFIED",
+        "FORMAT_ERROR_RETRY_ALLOWED"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-M04",
+      "kind": "conflict",
+      "source_state": "M04",
+      "signals": [
+        "NO_CHANGE",
+        "CHANGED"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-M05",
+      "kind": "conflict",
+      "source_state": "M05",
+      "signals": [
+        "DRAFT_READY",
+        "MERGE_FAILED_OR_UNSAFE"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-M06",
+      "kind": "conflict",
+      "source_state": "M06",
+      "signals": [
+        "VALID_AND_CONTRACT_READY",
+        "INVALID_OR_NEEDS_REVIEW"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-M07A",
+      "kind": "conflict",
+      "source_state": "M07A",
+      "signals": [
+        "FRESH_AND_POLICY_READY",
+        "STALE_OR_DENIED"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-M07B",
+      "kind": "conflict",
+      "source_state": "M07B",
+      "signals": [
+        "SAVED",
+        "SAVE_FAILED_CONFIRMED"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-M07C",
+      "kind": "conflict",
+      "source_state": "M07C",
+      "signals": [
+        "COMMITTED_SNAPSHOT_CONFIRMED",
+        "NOT_COMMITTED_CONFIRMED"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-M08A",
+      "kind": "conflict",
+      "source_state": "M08A",
+      "signals": [
+        "PREFLIGHT_PASS",
+        "PREFLIGHT_FAIL"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-M08B",
+      "kind": "conflict",
+      "source_state": "M08B",
+      "signals": [
+        "SWITCH_CONFIRMED",
+        "SWITCH_FAILED_CONFIRMED"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-M08C",
+      "kind": "conflict",
+      "source_state": "M08C",
+      "signals": [
+        "ACTIVE_HEALTH_AND_GATE_OPEN",
+        "SWITCH_OR_USE_FAIL_CONFIRMED"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-M08D",
+      "kind": "conflict",
+      "source_state": "M08D",
+      "signals": [
+        "PREVIOUS_POINTER_CONFIRMED",
+        "ROLLBACK_COMMITTED"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-M08E",
+      "kind": "conflict",
+      "source_state": "M08E",
+      "signals": [
+        "PREVIOUS_HEALTH_AND_GATE_OPEN",
+        "PREVIOUS_HEALTH_FAIL"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-M08F",
+      "kind": "conflict",
+      "source_state": "M08F",
+      "signals": [
+        "PREVIOUS_PASS_AUTH_ACTIVE_GATE_OPEN",
+        "BOTH_FAIL_INDEPENDENT_SAME_SCOPE_CONFIRMED"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-MI",
+      "kind": "conflict",
+      "source_state": "MI",
+      "signals": [
+        "INCIDENT_DURABLE_OR_EXISTING_HANDOFF_CONFIRMED",
+        "INCIDENT_DISPATCH_UNKNOWN_OR_FAILED"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-MR",
+      "kind": "conflict",
+      "source_state": "MR",
+      "signals": [
+        "FINAL_REPORT_RECORDED",
+        "REPORT_OR_DELIVERY_UNCONFIRMED"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-M09",
+      "kind": "conflict",
+      "source_state": "M09",
+      "signals": [
+        "HEALTH_CHECKED_OR_NOT_REQUIRED_WITH_RESULT",
+        "EXISTING_PAIR_REASSESSMENT_REQUIRED_AND_ALLOWED"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-S01",
+      "kind": "conflict",
+      "source_state": "S01",
+      "signals": [
+        "TRIGGER_VALID_AND_DISTINCT_OR_RESUMABLE_WORK",
+        "INVALID_STALE_OR_DUPLICATE_WORK"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-S02",
+      "kind": "conflict",
+      "source_state": "S02",
+      "signals": [
+        "DIAGNOSIS_ALLOWED",
+        "STOP_NO_POLICY_OR_BUDGET"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-S03",
+      "kind": "conflict",
+      "source_state": "S03",
+      "signals": [
+        "APPROVED_WORK_CONTEXT_READY_NOT_STARTED",
+        "DIAGNOSTIC_ONLY"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-S04",
+      "kind": "conflict",
+      "source_state": "S04",
+      "signals": [
+        "PLAN_PROPOSED",
+        "FORMAT_OR_READ_RETRY_ALLOWED"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-S05",
+      "kind": "conflict",
+      "source_state": "S05",
+      "signals": [
+        "APPROVED_MODE_PLAN_AND_EXECUTION_AUTHORIZED",
+        "PLAN_NEEDS_NEW_APPROVAL_OR_DENIED_OR_MODE_UNKNOWN"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-S06",
+      "kind": "conflict",
+      "source_state": "S06",
+      "signals": [
+        "EXECUTION_CLAIMED_AND_RESULT_RECEIVED",
+        "SENT_OR_SEND_UNKNOWN_EFFECT_RECONCILE"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-S07",
+      "kind": "conflict",
+      "source_state": "S07",
+      "signals": [
+        "VERIFIED_SUCCESS",
+        "CONFIRMED_NO_EFFECT"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
+    },
+    {
+      "id": "CONFLICT-S08",
+      "kind": "conflict",
+      "source_state": "S08",
+      "signals": [
+        "FINAL_OUTCOME_RECORDED",
+        "REPORT_OR_DELIVERY_UNCONFIRMED"
+      ],
+      "expected": {
+        "status": "AMBIGUOUS"
+      }
     }
   ]
 }
