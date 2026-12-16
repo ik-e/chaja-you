@@ -63,3 +63,11 @@ API 목록·상세 명세·공통 인증/오류·검증/권한·Tool 정의/호�
 ## 6. 확인 범위
 
 TASK 지정 입력 11개 조회 확인, 공통 기준 catalog 확인. 조건부 원본 및 모듈별 세부 내용 전수 대조는 아직 수행하지 않음. 실제 외부 쓰기·배포 없음.
+
+
+## 7. 논리 구조 기반 설계 입력 확정 방향
+
+- [기존 논리 컴포넌트 원본](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/contract-v03.json)의 components 및 component_integration만 상위 구조 참고로 사용. 이전 routes/transactions/wire 및 9개 관계는 채택하지 않는다.
+- 현행 기획·공통 정책·12/16 연결 기준·DB V10·강사 원본을 우선 적용한다. 업무 흐름 원본은 누락 대조용이며 이전 동작 후보를 그대로 API로 전환하지 않는다.
+- H6/H8 등 명시 유지된 보안 불변조건, CP-02/03/04/06/07 및 J11 오류 정책을 적용한다. 기존 상세 계약은 선택 근거만 사용한다.
+- 다음 작업: [논리 모듈 및 연결 검토](LOGICAL-MODULES.md). 모듈 책임 및 정상/예외 분기를 도출하고 API/프로토콜/오류 계약으로 연결한다. R03~05 상세는 병행 합의. Operations 상세는 이후 확정.
