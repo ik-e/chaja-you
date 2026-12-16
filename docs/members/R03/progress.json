@@ -33,14 +33,15 @@
     {
       "task_id": "TASK-072",
       "status": "working",
-      "summary": "TASK-072 독립 설계 보완: 7개 플랫폼 어댑터, 공통 Observation/evidence, 상태·전이·예외, LLM/Tool/State/Checkpoint, 보안 및 테스트 계획을 설계서에 반영. 후보 JSON 55/76/74/54 집계와 크몽 revision 차이, 카테고리 3개 hold_locator 미연결을 확인. Draft PR #117에 반영했으며 팀 승인·구현 완료는 아님.",
-      "next": "PR #117의 팀 검토와 R01/R04/R05 산출물 확인 후 계약 대조 및 필요한 수정 진행. TASK-072는 팀 계약 연결과 최종 검토 전까지 working 상태 유지.",
+      "summary": "회의 결과를 반영해 R03 내부 설계 흐름을 변경했다. 기존 Reference 조회→7개 플랫폼 관측→V06.3 형태 추출·변환→키/값 비교→변경 없으면 종료→변경 있으면 업데이트본 검증·DB 저장·버전 전환으로 정의했다. 저장 실패 시 이전 Reference 유지 및 관리자 알림, 전환 실패 시 이전 버전 복구, 이전/신규 버전 모두 사용 불가 시 전문 AI의 제한된 Computer Use 예외 대응과 긴급 알림을 설계서 22절에 반영했다. TASK-072 공식 정의는 수정하지 않았다.",
+      "next": "R01과 V10 frozen core에서 이전/신규 Reference revision 공존 및 active revision 전환을 저장할 물리 구조/API 계약을 협의한다. R04/R05 산출물과 Reference 변환·소비 계약을 대조하고, 전문 AI 허용 Tool/운영자 알림 범위를 구체화한다.",
       "blockers": [
-        "R01 TASK-071 API 요청/응답·오류·Reference 버전·저장 계약 미확인",
-        "R04 TASK-073 레슨 공통 데이터 및 플랫폼 변환 계약 미확인; 크몽 KMONG-P07-F02~F04의 hold_locator/null binding 매핑 협의 필요",
-        "R05 TASK-074 실행 모듈이 요구하는 Reference 최소 출력 및 검증 상태 계약 미확인",
-        "후보/evidence 저장 위치·보존 기간·실행 주기/배치 활성화·AI 모델·비용·timeout/동시성 운영값 미확정",
-        "실제 플랫폼 관측·모델/서비스 시험은 미실행; 실제 쓰기·Reference 자동 반영·배포 승인 없음"
+        "DB V10 platforms.reference는 단일 JSONB이며 platforms.version은 테이블 정의 버전이다. 이전/신규 Reference snapshot과 active revision 이력 구조가 V10 DDL에 정의되지 않아 R01 승인/계약 필요",
+        "R01 TASK-071 API 요청/응답·저장·버전 전환·오류 계약 미확인",
+        "R04 TASK-073 레슨 공통 데이터 및 플랫폼 변환 계약 미확인; 크몽 KMONG-P07-F02~F04 hold_locator/null binding 매핑 협의 필요",
+        "R05 TASK-074 실행 모듈이 요구하는 Reference 최소 출력 및 버전/검증 상태 계약 미확인",
+        "전문 AI Computer Use 허용 Tool·임시 조치 범위·비용 한도·관리자 중단 조건 및 알림 수신 정책 상세화 필요",
+        "실제 플랫폼 관측·모델/서비스 시험·DB 저장/rollback 통합 시험은 미실행; 운영 배치 활성화·외부 쓰기·배포 승인 없음"
       ],
       "evidence_refs": [
         "docs/members/R03/workspace/TASK-072_reference-monitoring-design-draft-20261216.md",
