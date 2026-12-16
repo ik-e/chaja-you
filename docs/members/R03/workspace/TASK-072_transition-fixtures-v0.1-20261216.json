@@ -18,7 +18,11 @@
     "branch_cases": 197,
     "positive_cases": 85,
     "negative_cases": 85,
-    "conflict_cases": 27
+    "conflict_cases": 27,
+    "branch_passed": 197,
+    "branch_failed": 0,
+    "guard_passed": 16,
+    "guard_failed": 0
   },
   "transitions": [
     {
@@ -622,7 +626,9 @@
       "id": "GUARD-01",
       "transition_id": "MT-38",
       "context": {},
-      "expected_allowed": false
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "pass": true
     },
     {
       "id": "GUARD-02",
@@ -633,7 +639,9 @@
         "consumerMatches": true,
         "gate": "OPEN"
       },
-      "expected_allowed": true
+      "expected_allowed": true,
+      "actual_allowed": true,
+      "pass": true
     },
     {
       "id": "GUARD-03",
@@ -646,7 +654,9 @@
         "newEvidenceFresh": true,
         "independentEvidence": true
       },
-      "expected_allowed": true
+      "expected_allowed": true,
+      "actual_allowed": true,
+      "pass": true
     },
     {
       "id": "GUARD-04",
@@ -659,7 +669,9 @@
         "newEvidenceFresh": false,
         "independentEvidence": true
       },
-      "expected_allowed": false
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "pass": true
     },
     {
       "id": "GUARD-05",
@@ -672,7 +684,9 @@
         "claimValid": true,
         "exceptionPolicyApproved": false
       },
-      "expected_allowed": false
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "pass": true
     },
     {
       "id": "GUARD-06",
@@ -685,7 +699,9 @@
         "claimValid": true,
         "exceptionPolicyApproved": true
       },
-      "expected_allowed": true
+      "expected_allowed": true,
+      "actual_allowed": true,
+      "pass": true
     },
     {
       "id": "GUARD-07",
@@ -694,7 +710,9 @@
         "executionMode": "DIAGNOSTIC_ONLY",
         "externalWrite": false
       },
-      "expected_allowed": true
+      "expected_allowed": true,
+      "actual_allowed": true,
+      "pass": true
     },
     {
       "id": "GUARD-08",
@@ -703,7 +721,9 @@
         "executionMode": "DIAGNOSTIC_ONLY",
         "externalWrite": true
       },
-      "expected_allowed": false
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "pass": true
     },
     {
       "id": "GUARD-09",
@@ -713,7 +733,9 @@
         "sameWriteRetry": false,
         "readOnlyReconcile": true
       },
-      "expected_allowed": true
+      "expected_allowed": true,
+      "actual_allowed": true,
+      "pass": true
     },
     {
       "id": "GUARD-10",
@@ -723,7 +745,9 @@
         "sameWriteRetry": true,
         "readOnlyReconcile": true
       },
-      "expected_allowed": false
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "pass": true
     },
     {
       "id": "GUARD-11",
@@ -733,7 +757,9 @@
         "claimValid": true,
         "readOnlyAuthorized": true
       },
-      "expected_allowed": true
+      "expected_allowed": true,
+      "actual_allowed": true,
+      "pass": true
     },
     {
       "id": "GUARD-12",
@@ -743,7 +769,9 @@
         "claimValid": true,
         "readOnlyAuthorized": false
       },
-      "expected_allowed": false
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "pass": true
     },
     {
       "id": "GUARD-13",
@@ -752,7 +780,9 @@
         "sameAttemptLookup": true,
         "rollbackReissue": false
       },
-      "expected_allowed": true
+      "expected_allowed": true,
+      "actual_allowed": true,
+      "pass": true
     },
     {
       "id": "GUARD-14",
@@ -761,7 +791,9 @@
         "sameAttemptLookup": true,
         "rollbackReissue": true
       },
-      "expected_allowed": false
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "pass": true
     },
     {
       "id": "GUARD-15",
@@ -769,13 +801,17 @@
       "context": {
         "incidentDurable": true
       },
-      "expected_allowed": true
+      "expected_allowed": true,
+      "actual_allowed": true,
+      "pass": true
     },
     {
       "id": "GUARD-16",
       "transition_id": "MT-53",
       "context": {},
-      "expected_allowed": false
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "pass": true
     }
   ],
   "branch_cases": [
@@ -790,7 +826,13 @@
         "status": "ROUTED",
         "transition_id": "MT-01",
         "destination": "M02"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-01",
+        "destination": "M02"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-01",
@@ -799,7 +841,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-02",
@@ -812,7 +858,13 @@
         "status": "ROUTED",
         "transition_id": "MT-02",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-02",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-02",
@@ -821,7 +873,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-03",
@@ -834,7 +890,13 @@
         "status": "ROUTED",
         "transition_id": "MT-03",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-03",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-03",
@@ -843,7 +905,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-04",
@@ -856,7 +922,13 @@
         "status": "ROUTED",
         "transition_id": "MT-04",
         "destination": "M03"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-04",
+        "destination": "M03"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-04",
@@ -865,7 +937,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-05",
@@ -878,7 +954,13 @@
         "status": "ROUTED",
         "transition_id": "MT-05",
         "destination": "M02"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-05",
+        "destination": "M02"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-05",
@@ -887,7 +969,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-06",
@@ -900,7 +986,13 @@
         "status": "ROUTED",
         "transition_id": "MT-06",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-06",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-06",
@@ -909,7 +1001,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-07",
@@ -922,7 +1018,13 @@
         "status": "ROUTED",
         "transition_id": "MT-07",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-07",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-07",
@@ -931,7 +1033,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-08",
@@ -944,7 +1050,13 @@
         "status": "ROUTED",
         "transition_id": "MT-08",
         "destination": "M04"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-08",
+        "destination": "M04"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-08",
@@ -953,7 +1065,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-09",
@@ -966,7 +1082,13 @@
         "status": "ROUTED",
         "transition_id": "MT-09",
         "destination": "MA"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-09",
+        "destination": "MA"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-09",
@@ -975,7 +1097,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-10",
@@ -988,7 +1114,13 @@
         "status": "ROUTED",
         "transition_id": "MT-10",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-10",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-10",
@@ -997,7 +1129,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-11",
@@ -1010,7 +1146,13 @@
         "status": "ROUTED",
         "transition_id": "MT-11",
         "destination": "M04"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-11",
+        "destination": "M04"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-11",
@@ -1019,7 +1161,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-12",
@@ -1032,7 +1178,13 @@
         "status": "ROUTED",
         "transition_id": "MT-12",
         "destination": "MA"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-12",
+        "destination": "MA"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-12",
@@ -1041,7 +1193,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-13",
@@ -1054,7 +1210,13 @@
         "status": "ROUTED",
         "transition_id": "MT-13",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-13",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-13",
@@ -1063,7 +1225,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-14",
@@ -1076,7 +1242,13 @@
         "status": "ROUTED",
         "transition_id": "MT-14",
         "destination": "M09"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-14",
+        "destination": "M09"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-14",
@@ -1085,7 +1257,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-15",
@@ -1098,7 +1274,13 @@
         "status": "ROUTED",
         "transition_id": "MT-15",
         "destination": "M05"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-15",
+        "destination": "M05"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-15",
@@ -1107,7 +1289,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-16",
@@ -1120,7 +1306,13 @@
         "status": "ROUTED",
         "transition_id": "MT-16",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-16",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-16",
@@ -1129,7 +1321,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-17",
@@ -1142,7 +1338,13 @@
         "status": "ROUTED",
         "transition_id": "MT-17",
         "destination": "M06"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-17",
+        "destination": "M06"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-17",
@@ -1151,7 +1353,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-18",
@@ -1164,7 +1370,13 @@
         "status": "ROUTED",
         "transition_id": "MT-18",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-18",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-18",
@@ -1173,7 +1385,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-19",
@@ -1186,7 +1402,13 @@
         "status": "ROUTED",
         "transition_id": "MT-19",
         "destination": "M07A"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-19",
+        "destination": "M07A"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-19",
@@ -1195,7 +1417,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-20",
@@ -1208,7 +1434,13 @@
         "status": "ROUTED",
         "transition_id": "MT-20",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-20",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-20",
@@ -1217,7 +1449,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-21",
@@ -1230,7 +1466,13 @@
         "status": "ROUTED",
         "transition_id": "MT-21",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-21",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-21",
@@ -1239,7 +1481,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-22",
@@ -1252,7 +1498,13 @@
         "status": "ROUTED",
         "transition_id": "MT-22",
         "destination": "M07B"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-22",
+        "destination": "M07B"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-22",
@@ -1261,7 +1513,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-23",
@@ -1274,7 +1530,13 @@
         "status": "ROUTED",
         "transition_id": "MT-23",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-23",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-23",
@@ -1283,7 +1545,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-24",
@@ -1296,7 +1562,13 @@
         "status": "ROUTED",
         "transition_id": "MT-24",
         "destination": "M08A"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-24",
+        "destination": "M08A"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-24",
@@ -1305,7 +1577,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-25",
@@ -1318,7 +1594,13 @@
         "status": "ROUTED",
         "transition_id": "MT-25",
         "destination": "M08F"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-25",
+        "destination": "M08F"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-25",
@@ -1327,7 +1609,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-26",
@@ -1340,7 +1626,13 @@
         "status": "ROUTED",
         "transition_id": "MT-26",
         "destination": "M07C"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-26",
+        "destination": "M07C"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-26",
@@ -1349,7 +1641,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-27",
@@ -1362,7 +1658,13 @@
         "status": "ROUTED",
         "transition_id": "MT-27",
         "destination": "M08A"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-27",
+        "destination": "M08A"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-27",
@@ -1371,7 +1673,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-28",
@@ -1384,7 +1690,13 @@
         "status": "ROUTED",
         "transition_id": "MT-28",
         "destination": "M08F"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-28",
+        "destination": "M08F"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-28",
@@ -1393,7 +1705,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-29",
@@ -1406,7 +1722,13 @@
         "status": "ROUTED",
         "transition_id": "MT-29",
         "destination": "M07C"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-29",
+        "destination": "M07C"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-29",
@@ -1415,7 +1737,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-30",
@@ -1428,7 +1754,13 @@
         "status": "ROUTED",
         "transition_id": "MT-30",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-30",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-30",
@@ -1437,7 +1769,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-31",
@@ -1450,7 +1786,13 @@
         "status": "ROUTED",
         "transition_id": "MT-31",
         "destination": "M08B"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-31",
+        "destination": "M08B"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-31",
@@ -1459,7 +1801,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-32",
@@ -1472,7 +1818,13 @@
         "status": "ROUTED",
         "transition_id": "MT-32",
         "destination": "M08F"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-32",
+        "destination": "M08F"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-32",
@@ -1481,7 +1833,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-33",
@@ -1494,7 +1850,13 @@
         "status": "ROUTED",
         "transition_id": "MT-33",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-33",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-33",
@@ -1503,7 +1865,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-34",
@@ -1516,7 +1882,13 @@
         "status": "ROUTED",
         "transition_id": "MT-34",
         "destination": "M08C"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-34",
+        "destination": "M08C"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-34",
@@ -1525,7 +1897,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-35",
@@ -1538,7 +1914,13 @@
         "status": "ROUTED",
         "transition_id": "MT-35",
         "destination": "M08D"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-35",
+        "destination": "M08D"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-35",
@@ -1547,7 +1929,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-36",
@@ -1560,7 +1946,13 @@
         "status": "ROUTED",
         "transition_id": "MT-36",
         "destination": "M08C"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-36",
+        "destination": "M08C"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-36",
@@ -1569,7 +1961,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-37",
@@ -1582,7 +1978,13 @@
         "status": "ROUTED",
         "transition_id": "MT-37",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-37",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-37",
@@ -1591,7 +1993,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-38",
@@ -1604,7 +2010,13 @@
         "status": "ROUTED",
         "transition_id": "MT-38",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-38",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-38",
@@ -1613,7 +2025,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-39",
@@ -1626,7 +2042,13 @@
         "status": "ROUTED",
         "transition_id": "MT-39",
         "destination": "M08D"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-39",
+        "destination": "M08D"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-39",
@@ -1635,7 +2057,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-40",
@@ -1648,7 +2074,13 @@
         "status": "ROUTED",
         "transition_id": "MT-40",
         "destination": "M08C"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-40",
+        "destination": "M08C"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-40",
@@ -1657,7 +2089,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-41",
@@ -1670,7 +2106,13 @@
         "status": "ROUTED",
         "transition_id": "MT-41",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-41",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-41",
@@ -1679,7 +2121,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-42",
@@ -1692,7 +2138,13 @@
         "status": "ROUTED",
         "transition_id": "MT-42",
         "destination": "M08E"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-42",
+        "destination": "M08E"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-42",
@@ -1701,7 +2153,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-43",
@@ -1714,7 +2170,13 @@
         "status": "ROUTED",
         "transition_id": "MT-43",
         "destination": "M08E"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-43",
+        "destination": "M08E"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-43",
@@ -1723,7 +2185,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-44",
@@ -1736,7 +2202,13 @@
         "status": "ROUTED",
         "transition_id": "MT-44",
         "destination": "M08D"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-44",
+        "destination": "M08D"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-44",
@@ -1745,7 +2217,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-45",
@@ -1758,7 +2234,13 @@
         "status": "ROUTED",
         "transition_id": "MT-45",
         "destination": "M08F"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-45",
+        "destination": "M08F"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-45",
@@ -1767,7 +2249,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-46",
@@ -1780,7 +2266,13 @@
         "status": "ROUTED",
         "transition_id": "MT-46",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-46",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-46",
@@ -1789,7 +2281,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-47",
@@ -1802,7 +2298,13 @@
         "status": "ROUTED",
         "transition_id": "MT-47",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-47",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-47",
@@ -1811,7 +2313,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-48",
@@ -1824,7 +2330,13 @@
         "status": "ROUTED",
         "transition_id": "MT-48",
         "destination": "M08F"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-48",
+        "destination": "M08F"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-48",
@@ -1833,7 +2345,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-49",
@@ -1846,7 +2362,13 @@
         "status": "ROUTED",
         "transition_id": "MT-49",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-49",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-49",
@@ -1855,7 +2377,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-50",
@@ -1868,7 +2394,13 @@
         "status": "ROUTED",
         "transition_id": "MT-50",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-50",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-50",
@@ -1877,7 +2409,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-51",
@@ -1890,7 +2426,13 @@
         "status": "ROUTED",
         "transition_id": "MT-51",
         "destination": "MI"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-51",
+        "destination": "MI"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-51",
@@ -1899,7 +2441,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-52",
@@ -1912,7 +2458,13 @@
         "status": "ROUTED",
         "transition_id": "MT-52",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-52",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-52",
@@ -1921,7 +2473,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-53",
@@ -1934,7 +2490,13 @@
         "status": "ROUTED",
         "transition_id": "MT-53",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-53",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-53",
@@ -1943,7 +2505,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-54",
@@ -1956,7 +2522,13 @@
         "status": "ROUTED",
         "transition_id": "MT-54",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-54",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-54",
@@ -1965,7 +2537,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-55",
@@ -1978,7 +2554,13 @@
         "status": "ROUTED",
         "transition_id": "MT-55",
         "destination": "M_END"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-55",
+        "destination": "M_END"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-55",
@@ -1987,7 +2569,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-56",
@@ -2000,7 +2586,13 @@
         "status": "ROUTED",
         "transition_id": "MT-56",
         "destination": "M_END"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-56",
+        "destination": "M_END"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-56",
@@ -2009,7 +2601,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-57",
@@ -2022,7 +2618,13 @@
         "status": "ROUTED",
         "transition_id": "MT-57",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-57",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-57",
@@ -2031,7 +2633,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-58",
@@ -2044,7 +2650,13 @@
         "status": "ROUTED",
         "transition_id": "MT-58",
         "destination": "M08F"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-58",
+        "destination": "M08F"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-58",
@@ -2053,7 +2665,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-59",
@@ -2066,7 +2682,13 @@
         "status": "ROUTED",
         "transition_id": "MT-59",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-59",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-59",
@@ -2075,7 +2697,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-MT-60",
@@ -2088,7 +2714,13 @@
         "status": "ROUTED",
         "transition_id": "MT-60",
         "destination": "MR"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "MT-60",
+        "destination": "MR"
+      },
+      "pass": true
     },
     {
       "id": "NEG-MT-60",
@@ -2097,7 +2729,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-01",
@@ -2110,7 +2746,13 @@
         "status": "ROUTED",
         "transition_id": "ST-01",
         "destination": "S02"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-01",
+        "destination": "S02"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-01",
@@ -2119,7 +2761,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-02",
@@ -2132,7 +2778,13 @@
         "status": "ROUTED",
         "transition_id": "ST-02",
         "destination": "S08"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-02",
+        "destination": "S08"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-02",
@@ -2141,7 +2793,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-03",
@@ -2154,7 +2810,13 @@
         "status": "ROUTED",
         "transition_id": "ST-03",
         "destination": "S03"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-03",
+        "destination": "S03"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-03",
@@ -2163,7 +2825,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-04",
@@ -2176,7 +2842,13 @@
         "status": "ROUTED",
         "transition_id": "ST-04",
         "destination": "S08"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-04",
+        "destination": "S08"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-04",
@@ -2185,7 +2857,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-05",
@@ -2198,7 +2874,13 @@
         "status": "ROUTED",
         "transition_id": "ST-05",
         "destination": "S04"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-05",
+        "destination": "S04"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-05",
@@ -2207,7 +2889,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-06",
@@ -2220,7 +2906,13 @@
         "status": "ROUTED",
         "transition_id": "ST-06",
         "destination": "S04"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-06",
+        "destination": "S04"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-06",
@@ -2229,7 +2921,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-07",
@@ -2242,7 +2938,13 @@
         "status": "ROUTED",
         "transition_id": "ST-07",
         "destination": "S08"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-07",
+        "destination": "S08"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-07",
@@ -2251,7 +2953,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-08",
@@ -2264,7 +2970,13 @@
         "status": "ROUTED",
         "transition_id": "ST-08",
         "destination": "S05"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-08",
+        "destination": "S05"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-08",
@@ -2273,7 +2985,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-09",
@@ -2286,7 +3002,13 @@
         "status": "ROUTED",
         "transition_id": "ST-09",
         "destination": "S04"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-09",
+        "destination": "S04"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-09",
@@ -2295,7 +3017,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-10",
@@ -2308,7 +3034,13 @@
         "status": "ROUTED",
         "transition_id": "ST-10",
         "destination": "S08"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-10",
+        "destination": "S08"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-10",
@@ -2317,7 +3049,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-11",
@@ -2330,7 +3066,13 @@
         "status": "ROUTED",
         "transition_id": "ST-11",
         "destination": "S06"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-11",
+        "destination": "S06"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-11",
@@ -2339,7 +3081,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-12",
@@ -2352,7 +3098,13 @@
         "status": "ROUTED",
         "transition_id": "ST-12",
         "destination": "S08"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-12",
+        "destination": "S08"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-12",
@@ -2361,7 +3113,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-13",
@@ -2374,7 +3130,13 @@
         "status": "ROUTED",
         "transition_id": "ST-13",
         "destination": "S08"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-13",
+        "destination": "S08"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-13",
@@ -2383,7 +3145,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-14",
@@ -2396,7 +3162,13 @@
         "status": "ROUTED",
         "transition_id": "ST-14",
         "destination": "S07"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-14",
+        "destination": "S07"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-14",
@@ -2405,7 +3177,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-15",
@@ -2418,7 +3194,13 @@
         "status": "ROUTED",
         "transition_id": "ST-15",
         "destination": "S07"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-15",
+        "destination": "S07"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-15",
@@ -2427,7 +3209,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-16",
@@ -2440,7 +3226,13 @@
         "status": "ROUTED",
         "transition_id": "ST-16",
         "destination": "S08"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-16",
+        "destination": "S08"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-16",
@@ -2449,7 +3241,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-17",
@@ -2462,7 +3258,13 @@
         "status": "ROUTED",
         "transition_id": "ST-17",
         "destination": "S08"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-17",
+        "destination": "S08"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-17",
@@ -2471,7 +3273,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-18",
@@ -2484,7 +3290,13 @@
         "status": "ROUTED",
         "transition_id": "ST-18",
         "destination": "S08"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-18",
+        "destination": "S08"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-18",
@@ -2493,7 +3305,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-19",
@@ -2506,7 +3322,13 @@
         "status": "ROUTED",
         "transition_id": "ST-19",
         "destination": "S08"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-19",
+        "destination": "S08"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-19",
@@ -2515,7 +3337,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-20",
@@ -2528,7 +3354,13 @@
         "status": "ROUTED",
         "transition_id": "ST-20",
         "destination": "S_END"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-20",
+        "destination": "S_END"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-20",
@@ -2537,7 +3369,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-21",
@@ -2550,7 +3386,13 @@
         "status": "ROUTED",
         "transition_id": "ST-21",
         "destination": "S_END"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-21",
+        "destination": "S_END"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-21",
@@ -2559,7 +3401,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-22",
@@ -2572,7 +3418,13 @@
         "status": "ROUTED",
         "transition_id": "ST-22",
         "destination": "S08"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-22",
+        "destination": "S08"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-22",
@@ -2581,7 +3433,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-23",
@@ -2594,7 +3450,13 @@
         "status": "ROUTED",
         "transition_id": "ST-23",
         "destination": "S08"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-23",
+        "destination": "S08"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-23",
@@ -2603,7 +3465,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-24",
@@ -2616,7 +3482,13 @@
         "status": "ROUTED",
         "transition_id": "ST-24",
         "destination": "S07"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-24",
+        "destination": "S07"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-24",
@@ -2625,7 +3497,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "POS-ST-25",
@@ -2638,7 +3514,13 @@
         "status": "ROUTED",
         "transition_id": "ST-25",
         "destination": "S08"
-      }
+      },
+      "actual": {
+        "status": "ROUTED",
+        "transition_id": "ST-25",
+        "destination": "S08"
+      },
+      "pass": true
     },
     {
       "id": "NEG-ST-25",
@@ -2647,7 +3529,11 @@
       "signals": [],
       "expected": {
         "status": "NO_MATCH"
-      }
+      },
+      "actual": {
+        "status": "NO_MATCH"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-M01",
@@ -2659,7 +3545,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-M02",
@@ -2671,7 +3561,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-M03",
@@ -2683,7 +3577,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-MA",
@@ -2695,7 +3593,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-M04",
@@ -2707,7 +3609,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-M05",
@@ -2719,7 +3625,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-M06",
@@ -2731,7 +3641,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-M07A",
@@ -2743,7 +3657,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-M07B",
@@ -2755,7 +3673,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-M07C",
@@ -2767,7 +3689,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-M08A",
@@ -2779,7 +3705,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-M08B",
@@ -2791,7 +3721,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-M08C",
@@ -2803,7 +3737,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-M08D",
@@ -2815,7 +3753,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-M08E",
@@ -2827,7 +3769,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-M08F",
@@ -2839,7 +3785,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-MI",
@@ -2851,7 +3801,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-MR",
@@ -2863,7 +3817,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-M09",
@@ -2875,7 +3833,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-S01",
@@ -2887,7 +3849,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-S02",
@@ -2899,7 +3865,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-S03",
@@ -2911,7 +3881,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-S04",
@@ -2923,7 +3897,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-S05",
@@ -2935,7 +3913,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-S06",
@@ -2947,7 +3929,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-S07",
@@ -2959,7 +3945,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     },
     {
       "id": "CONFLICT-S08",
@@ -2971,7 +3961,11 @@
       ],
       "expected": {
         "status": "AMBIGUOUS"
-      }
+      },
+      "actual": {
+        "status": "AMBIGUOUS"
+      },
+      "pass": true
     }
   ]
 }
