@@ -54,7 +54,7 @@
   ],
   "settled_vs_proposed": {
     "baseline": "DB V10·Reference V06.3·현행 Phase",
-    "proposed": "논리 필드·노드·오류 분류. 전송 규격·DB·운영 상한 변경 없음",
+    "proposed": "R05 검토 제안 Q01~Q05, 논리 필드·노드·오류 분류. 전송 규격·DB·운영 상한 변경 없음.",
     "peer_drafts": "main에 들어온 R03/R04의 설계 제안이며 IF 합의 상태는 pending"
   },
   "runtime_contracts": [
@@ -81,7 +81,10 @@
         "reference_digest",
         "rules_blob"
       ],
-      "binding_policy": "페이지 URL의 변수는 R05가 승인한 대상을 조회해 해결하고 locator와 action은 채택 Reference로 대조. 필수 조건이 불명인 항목은 차단."
+      "binding_policy": "페이지 URL의 변수는 R05가 승인한 대상을 조회해 해결하고 locator와 action은 채택 Reference로 대조. 필수 조건이 불명인 항목은 차단.",
+      "decision_refs": [
+        "Q04"
+      ]
     },
     {
       "id": "IF-R03-IN",
@@ -104,6 +107,10 @@
         "기대 결과와 비교 규칙",
         "접근·조회 실패와 실제 부재 구분",
         "근거 출처 및 검증 범위"
+      ],
+      "decision_refs": [
+        "Q03",
+        "Q05"
       ]
     },
     {
@@ -124,7 +131,11 @@
         "session_handle"
       ],
       "policy": "정책·계정·대상·승인을 코드에서 검증. 인증 핸들은 휘발성",
-      "status": "pending"
+      "status": "pending",
+      "decision_refs": [
+        "Q01",
+        "Q02"
+      ]
     },
     {
       "id": "IF-R01-OUT",
@@ -144,7 +155,11 @@
         "applied_patch_proposal"
       ],
       "policy": "정확 목표·시각·증거·미확인을 분리하며 승격 및 영속화는 API 계약 이후",
-      "status": "pending"
+      "status": "pending",
+      "decision_refs": [
+        "Q01",
+        "Q02"
+      ]
     },
     {
       "id": "IF-R03-OUT",
@@ -206,7 +221,10 @@
       "cases": [
         "V04",
         "V05",
-        "V15"
+        "V15",
+        "V19",
+        "V20",
+        "V21"
       ]
     },
     {
@@ -228,7 +246,8 @@
         "V10",
         "V11",
         "V12",
-        "V16"
+        "V16",
+        "V18"
       ]
     },
     {
@@ -426,7 +445,10 @@
         "max_external_effect_attempts": 1,
         "expected_outcome": "TARGET_VERIFIED",
         "expected_evidence": "승인된 다른 필드만 적용. ABSENT 필드 보존",
-        "mode": "logical_fixture"
+        "mode": "logical_fixture",
+        "proposal_refs": [
+          "Q04"
+        ]
       },
       {
         "id": "V05",
@@ -439,7 +461,10 @@
         "max_external_effect_attempts": 0,
         "expected_outcome": "STALE_OR_NEEDS_NEW_APPROVAL",
         "expected_evidence": "이미 승인된 입력 기록 보존. 새 준비·승인",
-        "mode": "logical_fixture"
+        "mode": "logical_fixture",
+        "proposal_refs": [
+          "Q04"
+        ]
       },
       {
         "id": "V06",
@@ -451,7 +476,10 @@
         "max_external_effect_attempts": 0,
         "expected_outcome": "NEEDS_DECISION",
         "expected_evidence": "후보 사용 금지",
-        "mode": "logical_fixture"
+        "mode": "logical_fixture",
+        "proposal_refs": [
+          "Q03"
+        ]
       },
       {
         "id": "V07",
@@ -464,7 +492,10 @@
         "max_external_effect_attempts": 0,
         "expected_outcome": "BLOCKED",
         "expected_evidence": "차단·세션 정리",
-        "mode": "logical_fixture"
+        "mode": "logical_fixture",
+        "proposal_refs": [
+          "Q05"
+        ]
       },
       {
         "id": "V08",
@@ -479,7 +510,11 @@
         "max_external_effect_attempts": 1,
         "expected_outcome": "EFFECT_UNKNOWN",
         "expected_evidence": "같은 쓰기 잠금 유지, 후속 읽기만",
-        "mode": "logical_fixture"
+        "mode": "logical_fixture",
+        "proposal_refs": [
+          "Q01",
+          "Q05"
+        ]
       },
       {
         "id": "V09",
@@ -491,7 +526,10 @@
         "max_external_effect_attempts": 0,
         "expected_outcome": "RETURN_EXISTING",
         "expected_evidence": "이미 있는 기록 반환. 새 요청과 충돌 구분",
-        "mode": "logical_fixture"
+        "mode": "logical_fixture",
+        "proposal_refs": [
+          "Q01"
+        ]
       },
       {
         "id": "V10",
@@ -506,7 +544,10 @@
         "max_external_effect_attempts": 1,
         "expected_outcome": "RECEIPT_ONLY",
         "expected_evidence": "접수 확인, 공개를 요구하는 목표는 보류",
-        "mode": "logical_fixture"
+        "mode": "logical_fixture",
+        "proposal_refs": [
+          "Q02"
+        ]
       },
       {
         "id": "V11",
@@ -521,7 +562,10 @@
         "max_external_effect_attempts": 1,
         "expected_outcome": "TARGET_VERIFIED",
         "expected_evidence": "해당 활성 외부 관리 참조만 정리 후보",
-        "mode": "logical_fixture"
+        "mode": "logical_fixture",
+        "proposal_refs": [
+          "Q02"
+        ]
       },
       {
         "id": "V12",
@@ -549,7 +593,10 @@
         "max_external_effect_attempts": 1,
         "expected_outcome": "PARTIAL_RESULT",
         "expected_evidence": "확인된 사실 보존. B는 미시도, 별도 실패 확정 없음",
-        "mode": "logical_fixture"
+        "mode": "logical_fixture",
+        "proposal_refs": [
+          "Q05"
+        ]
       },
       {
         "id": "V14",
@@ -576,7 +623,10 @@
         "max_external_effect_attempts": 0,
         "expected_outcome": "BLOCKED",
         "expected_evidence": "효과 보류. 새 외부 요청 없음",
-        "mode": "logical_fixture"
+        "mode": "logical_fixture",
+        "proposal_refs": [
+          "Q01"
+        ]
       },
       {
         "id": "V16",
@@ -605,14 +655,89 @@
         "expected_outcome": "NOT_COMPLETED",
         "expected_evidence": "정확 미전송 근거와 사용자 입력 안내",
         "mode": "logical_fixture"
+      },
+      {
+        "id": "V18",
+        "fixture": "외부 대상의 새 제목은 확인됐고, 반영본을 갱신하기 전에 같은 대상의 내부 버전이 새 결과로 변경됨",
+        "path": [
+          "E03",
+          "E06",
+          "E08",
+          "E09",
+          "E10"
+        ],
+        "max_external_effect_attempts": 1,
+        "expected_outcome": "TARGET_VERIFIED",
+        "expected_evidence": "외부 검증 성공과 내부 반영 충돌을 구분한다. 새 반영본을 유지하고 근거를 보존한다. 외부 재실행 0회.",
+        "mode": "logical_fixture",
+        "proposal_refs": [
+          "Q02"
+        ]
+      },
+      {
+        "id": "V19",
+        "fixture": "Reference 버전이 바뀌었고 도움말 문구만 변경됐으며 적용 대상·제약·전이·판정의 동일성이 검증됨",
+        "path": [
+          "E03",
+          "E06",
+          "E08",
+          "E09",
+          "E10"
+        ],
+        "max_external_effect_attempts": 1,
+        "expected_outcome": "TARGET_VERIFIED",
+        "expected_evidence": "변경 차이와 비교 근거를 기록한다. 나머지 권한·수락·대상 가드를 통과한 합성 업무만 실행으로 진행한다.",
+        "mode": "logical_fixture",
+        "proposal_refs": [
+          "Q03"
+        ]
+      },
+      {
+        "id": "V20",
+        "fixture": "Reference가 바뀌었고 저장 동작에 사용되는 locator의 변경 영향이 확인되지 않음",
+        "path": [
+          "E03",
+          "E04",
+          "E10"
+        ],
+        "max_external_effect_attempts": 0,
+        "expected_outcome": "STALE_OR_NEEDS_NEW_APPROVAL",
+        "expected_evidence": "후보·미확인 실행 경로를 사용하지 않고 변경 범위 확인을 요청한다.",
+        "mode": "logical_fixture",
+        "proposal_refs": [
+          "Q03"
+        ]
+      },
+      {
+        "id": "V21",
+        "fixture": "선택 항목이 ABSENT이고 전체 폼 저장이 기존 선택값을 비우는지 검증되지 않아 대상 필드를 보존할 수 없음",
+        "path": [
+          "E03",
+          "E04",
+          "E10"
+        ],
+        "max_external_effect_attempts": 0,
+        "expected_outcome": "BLOCKED",
+        "expected_evidence": "ABSENT를 빈 값으로 보내지 않는다. 변경 목표에 전체 저장이 필요하면 보존 가능한 경로 또는 별도 동의를 요청한다.",
+        "mode": "logical_fixture",
+        "proposal_refs": [
+          "Q04"
+        ]
       }
     ],
     "verification": "기준 대조 및 논리 분기 검증",
     "local_review": {
       "status": "PASS",
       "mode": "static_contract_and_fixture_path_check",
-      "paths": 17,
+      "paths": 21,
       "edges": 10,
+      "proposal_links": 5,
+      "new_cases": [
+        "V18",
+        "V19",
+        "V20",
+        "V21"
+      ],
       "mermaid_rendered": true,
       "external_or_model_tested": false
     }
@@ -621,27 +746,78 @@
     {
       "id": "Q01",
       "owner": "R01",
-      "topic": "요청 수락과 정확 효과의 중복 범위, 결과/오류, 팀 공통 추적 ID 및 원자성"
+      "topic": "요청 수락과 정확 효과의 중복 범위, 결과/오류, 팀 공통 추적 ID 및 원자성",
+      "status": "proposed",
+      "title": "수락과 동일 요청 판정",
+      "proposal": "요청·목표·시도 참조를 분리한다. 동일 계정의 같은 요청 키에 승인 입력·대상·효과 범위까지 같으면 기존 상태를 반환한다. 같은 키에 내용이 달라지면 충돌로 끝낸다. 별개 요청의 동일 외부 효과가 진행 중이거나 불명이면 그 효과의 새 쓰기만 차단한다.",
+      "rationale": "응답 유실로 사용자가 같은 요청을 다시 보내도 중복 등록을 피할 수 있고, 이전 요청의 불명 상태가 어느 목표에만 영향을 주는지 알 수 있다.",
+      "review_question": "서버가 요청·목표·시도 참조를 언제 발급하고, 동일 요청 검사와 수락을 어떻게 원자적으로 처리할지 정한다.",
+      "case_refs": [
+        "V08",
+        "V09",
+        "V15"
+      ]
     },
     {
       "id": "Q02",
       "owner": "R01",
-      "topic": "반영본 부분 갱신과 record_id, 대상별 참조 정리, 본문 및 증거 보존"
+      "topic": "반영본 부분 갱신과 record_id, 대상별 참조 정리, 본문 및 증거 보존",
+      "status": "proposed",
+      "title": "외부 확인과 반영본 갱신",
+      "proposal": "외부 조회 결과와 내부 반영본 갱신 결과를 분리한다. 정확한 외부 대상에서 확인한 필드·시각·근거로 부분 갱신을 제안한다. 반영본 갱신 직전 대상 연결과 버전이 달라졌으면 확인 근거를 보존하고 정합성을 재확인한다. 검증된 외부 효과를 보고하기 위해 외부 쓰기를 다시 할 필요는 없다.",
+      "rationale": "늦게 완료된 업무가 더 새로 확인한 반영값을 덮는 상황을 막고, 외부 수정 성공과 내부 반영 충돌을 각각 사용자에게 설명할 수 있다.",
+      "review_question": "applied_refs와 record_id 연결, 대상별 갱신 조건, 버전 경합 시 재조회·병합·보류 기준을 정한다.",
+      "case_refs": [
+        "V10",
+        "V11",
+        "V18"
+      ]
     },
     {
       "id": "Q03",
       "owner": "R03",
-      "topic": "운영 채택/후보 구분과 실질 변경 범위, 필수 결과 근거, 불완전 레퍼런스 차단 형식"
+      "topic": "운영 채택/후보 구분과 실질 변경 범위, 필수 결과 근거, 불완전 레퍼런스 차단 형식",
+      "status": "proposed",
+      "title": "Reference 변경과 결과 판정 근거",
+      "proposal": "채택 여부와 검증 상태를 분리해서 받는다. 실행에 쓰는 대상 식별·필수 제약·전이·성공 판정 규칙이 바뀌면 새 기준으로 재검증한다. 실행 규칙이 같다고 입증한 도움말 문구 변경만 기존 승인을 유지한다. 영향 범위가 불명확하면 쓰기를 보류한다.",
+      "rationale": "레퍼런스 버전이 바뀌어도 영향이 없는 업무를 불필요하게 멈추지 않으면서, 잘못된 대상이나 저장 버튼을 고를 위험을 줄인다.",
+      "review_question": "변경 신호에 이전·새 버전, 영향받는 페이지·항목·동작, 변경 유형 및 근거를 넣을 수 있는지 확인한다. 저장 안내와 같은 대상의 재조회 중 어느 근거가 목표 판정에 필요한지도 합의한다.",
+      "case_refs": [
+        "V06",
+        "V19",
+        "V20"
+      ]
     },
     {
       "id": "Q04",
       "owner": "R04",
-      "topic": "D-06 승인된 PlanItem·pins와 제외 상태, 선택값 명시적 비우기의 별도 모델 여부"
+      "topic": "D-06 승인된 PlanItem·pins와 제외 상태, 선택값 명시적 비우기의 별도 모델 여부",
+      "status": "proposed",
+      "title": "승인된 입력안과 명시적 비우기",
+      "proposal": "승인된 PlanItem 목록과 pins를 하나의 입력안으로 고정한다. 승인 근거에 포함된 값만 적용하며 ABSENT 필드는 전체 폼 저장 과정에서도 기존 값을 보존한다. 명시적 비우기는 플랫폼에서 해당 동작을 지원하고 사용자가 따로 승인하는 경우를 위한 후속 계약으로 둔다.",
+      "rationale": "누락된 선택 항목이 빈 값으로 전송되거나, 사용자가 승인한 뒤 변경된 가격·기간이 적용되는 일을 막을 수 있다.",
+      "review_question": "D-06에서 입력안과 pins를 함께 넘기는 구조, 전체 폼에서 선택 필드를 보존하는 조건, 명시적 비우기를 도입할 때 텍스트·목록에 각각 필요한 근거를 확인한다.",
+      "case_refs": [
+        "V04",
+        "V05",
+        "V21"
+      ]
     },
     {
       "id": "Q05",
       "owner": "R01·R03·R04",
-      "topic": "실제 허용 플랫폼·동작과 승인 범위, 모델·평가 상한. 계약 전 자동 재시도 0"
+      "topic": "실제 허용 플랫폼·동작과 승인 범위, 모델·평가 상한. 계약 전 자동 재시도 0",
+      "status": "proposed",
+      "title": "자동 복구와 실행 허용",
+      "proposal": "계약이 정해질 때까지 자동 재시도를 0회로 유지하고, 타임아웃 이후에는 허용된 읽기로만 결과를 확인한다. 외부 쓰기의 허용은 플랫폼 이름 단위 대신 동작과 정확 대상 범위를 기준으로 확인한다.",
+      "rationale": "전송이 지연된 경우나 같은 계정의 다른 목표가 진행 중인 경우에 쓰기 효과가 겹치는 것을 피할 수 있다.",
+      "review_question": "안전한 읽기 허용 범위, 운영 활성화 근거, 재시도·모델 평가 상한을 별도로 합의한다.",
+      "case_refs": [
+        "V07",
+        "V08",
+        "V13"
+      ]
     }
-  ]
+  ],
+  "draft_revision": "0.2"
 }
