@@ -555,6 +555,8 @@ V06.3 문서 요약 수치와 candidate JSON 현재본의 직접 집계 차이�
 
 위 테스트는 설계 시나리오다. 실행 결과가 확보되지 않은 케이스는 PASS로 표시하지 않는다.
 
+전이표 보완 테스트: ST-23은 요청 페이지가 모두 AUTH_REQUIRED/CAPTCHA/FORBIDDEN/TIMEOUT인 경우 N02에서 관측 가능한 실패 메타데이터를 N07로 전달하고 Run PARTIAL 또는 NEEDS_REVIEW로 종료하는지 확인한다.
+
 ## 16. 미확정 사항 및 담당자 협의
 
 | 항목 | 현재 상태 | 결정/연결 대상 |
@@ -575,10 +577,11 @@ V06.3 문서 요약 수치와 candidate JSON 현재본의 직접 집계 차이�
 ## 17. 현재 단계 판정
 
 - 기존 자료 분석 및 7개 플랫폼 후보 정적 재집계: 완료
-- 플랫폼별 어댑터 프로파일: 논리 설계 완료
-- 공통 Observation 및 evidence 구조: 논리 설계 완료
-- 변경 감지·후보 생성·검증·사람 검토: 논리 설계 완료
-- 상태 전이·예외·보안 가드레일: 논리 설계 완료
+- 플랫폼별 어댑터 프로파일 및 공통 Observation/evidence: 논리 설계 보완 완료
+- 변경 감지·후보 생성·검증·사람 검토: 논리 설계 보완 완료
+- 상태 전이·예외·보안 가드레일: 상세 설계 보완 완료
+- Step 3 9개 설계 항목: 논리 수준으로 작성 완료
+- Step 4 보안 위협·통제·시험 대응: 설계 초안 작성 완료
 - AI/도구/서비스 평가: 시험 계획 완료, 실제 평가 미실행
 - R01/R04/R05 입출력 계약 대조: 산출물 확인 후 진행
 - 실제 브라우저 관측·모델 평가·서비스 통합 시험: 미실행
@@ -726,6 +729,24 @@ LLM 제약:
 - 원문 내부 추론(CoT)을 저장/노출하지 않고 짧은 판단 근거와 evidence ID만 반환한다.
 - 출력은 strict JSON Schema로 검증하고 추가 속성을 허용하지 않는다.
 
+출력 예시(형태 예시이며 실제 관측값이 아님):
+
+```json
+{
+  "mapping_status": "AMBIGUOUS",
+  "matched_reference_target": null,
+  "proposed_change_type": null,
+  "before": null,
+  "observed": null,
+  "proposed": null,
+  "evidence_ids": ["ev-page-001", "ev-element-004"],
+  "uncertainty_reason": "동일 의미의 기존 요소를 하나로 특정할 수 없음",
+  "concise_rationale": "상위 영역과 입력 label이 일부 일치하지만 두 개의 후보 요소가 남음"
+}
+```
+
+위 출력은 JSON Schema로 검증하고 mapping_status가 AMBIGUOUS/INSUFFICIENT_EVIDENCE이면 candidate를 READY_FOR_REVIEW로 승격하지 않는다.
+
 ### 19.4 4칸: ReAct 기록 매핑
 
 | ReAct 개념 | 실제 노드 | 기록 |
@@ -808,6 +829,7 @@ retry_count와 reasoning_attempt_count는 분리한다. 재시도 수치는 R01 
 | TR-13 | N07 → END | 보고 결과 생성 및 종료 | ST-13 |
 | TR-14 | N02 → N02 | 일시적 timeout, retry_count < 1 | ST-14 |
 | TR-15 | N05 → N05 | LLM 출력 형식 오류, reasoning_attempt_count < 1 | ST-15 |
+| TR-16 | N02 → N07 | 요청 페이지 전부 관측 불가, 보고할 수 있는 실패 메타데이터 존재 | ST-23 |
 
 각 전이는 조건과 시험 케이스가 1:1로 연결되어야 한다. TR-14는 읽기 전용 관측 호출에 한정되며, TR-15는 근거가 없는 의미 재추론이 아니라 형식 오류 재생성만 허용한다.
 
