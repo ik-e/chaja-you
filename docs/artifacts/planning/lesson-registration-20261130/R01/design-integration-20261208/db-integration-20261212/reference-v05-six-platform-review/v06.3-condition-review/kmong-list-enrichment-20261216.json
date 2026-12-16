@@ -1,0 +1,110 @@
+{
+  "base": "3966afe4c7d2b0067f5822b15ee25a92c9afebda",
+  "source_commit": "9f894967ebe24941232881f50dce1f041c173070",
+  "status": "REVIEW_ONLY",
+  "added": [
+    {
+      "page_url": "https://kmong.com/my-gigs",
+      "locator": "text=승인 전",
+      "action": {
+        "type": "CLICK",
+        "to": "https://kmong.com/my-gigs?statusType=WAITING"
+      },
+      "source": "S04",
+      "limit": "Observed label prefix with dynamic count; exact unique resolution in status tab required."
+    },
+    {
+      "page_url": "https://kmong.com/my-gigs?statusType=WAITING",
+      "locator": "text=판매중",
+      "action": {
+        "type": "CLICK",
+        "to": "https://kmong.com/my-gigs?statusType=SELLING"
+      },
+      "source": "S05",
+      "limit": "Observed label prefix with dynamic count; exact unique resolution in status tab required."
+    },
+    {
+      "page_url": "https://kmong.com/my-gigs?statusType=SELLING",
+      "locator": "text=비승인",
+      "action": {
+        "type": "CLICK",
+        "to": "https://kmong.com/my-gigs?statusType=REJECTED"
+      },
+      "source": "S06",
+      "limit": "Observed label prefix with dynamic count; exact unique resolution in status tab required."
+    },
+    {
+      "page_url": "https://kmong.com/my-gigs?statusType=REJECTED",
+      "locator": "text=판매 중지",
+      "action": {
+        "type": "CLICK",
+        "to": "https://kmong.com/my-gigs?statusType=SUSPEND"
+      },
+      "source": "S07",
+      "limit": "Observed label prefix with dynamic count; exact unique resolution in status tab required."
+    },
+    {
+      "page_url": "https://kmong.com/my-gigs?statusType=SUSPEND",
+      "locator": "text=전체",
+      "action": {
+        "type": "CLICK",
+        "to": "https://kmong.com/my-gigs?statusType=ALL"
+      },
+      "source": "S08",
+      "limit": "Observed label prefix with dynamic count; exact unique resolution in status tab required."
+    },
+    {
+      "page_url": "https://kmong.com/my-gigs?statusType=SELLING",
+      "locator": "text=판매 중인 서비스가 없습니다",
+      "action": {
+        "type": "READ",
+        "property": "visible"
+      },
+      "source": "S05",
+      "limit": "Empty filtered list only, not proof of absence of a specific listing."
+    },
+    {
+      "page_url": "https://kmong.com/my-gigs?statusType=REJECTED",
+      "locator": "text=비승인 서비스가 없습니다",
+      "action": {
+        "type": "READ",
+        "property": "visible"
+      },
+      "source": "S06",
+      "limit": "Empty filtered list only, not proof of absence of a specific listing."
+    },
+    {
+      "page_url": "https://kmong.com/my-gigs?statusType=SUSPEND",
+      "locator": "text=판매 중지된 서비스가 없습니다",
+      "action": {
+        "type": "READ",
+        "property": "visible"
+      },
+      "source": "S07",
+      "limit": "Empty filtered list only, not proof of absence of a specific listing."
+    }
+  ],
+  "held": [
+    {
+      "source": "KM-T019/020",
+      "reason": "No row-scoped edit locator or ID binding."
+    },
+    {
+      "source": "KM-T048–051",
+      "reason": "No target row/menu/dialog scope or approved target ID binding; deletion not admitted."
+    },
+    {
+      "source": "KM-T087",
+      "reason": "No complete list/pagination and ID absence read locator; no deletion outcome admitted."
+    }
+  ],
+  "checks": {
+    "uniquePages": true,
+    "uniqueLocators": true,
+    "destinations": true,
+    "pages": 16,
+    "items": 30,
+    "actions": 28
+  },
+  "limits": "No live browser, full schema engine, PostgreSQL or CI. Exact URL vs pattern precedence unresolved. No external write added."
+}

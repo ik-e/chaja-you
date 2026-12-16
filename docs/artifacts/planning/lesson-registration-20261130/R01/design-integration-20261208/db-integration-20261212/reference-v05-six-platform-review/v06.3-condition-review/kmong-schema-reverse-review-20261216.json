@@ -1,0 +1,70 @@
+{
+  "base": "0de493b96d1a00a98d140c29a080ce5012fce823",
+  "stats": {
+    "pages": 56,
+    "items": 77,
+    "actions": 75,
+    "inputs": 54,
+    "bindings": 51,
+    "unboundInputs": [
+      "[\"kmong\",\"https://kmong.com/my-gigs/new\",\"fixed\",\"text=1차 카테고리\"]",
+      "[\"kmong\",\"https://kmong.com/my-gigs/new\",\"fixed\",\"text=2차 카테고리\"]",
+      "[\"kmong\",\"https://kmong.com/my-gigs/new\",\"fixed\",\"text=3차 카테고리\"]"
+    ],
+    "danglingBindings": [],
+    "overlap": [
+      {
+        "platform": "kmong",
+        "pattern": "https://kmong.com/my-gigs?statusType={filter}",
+        "exact": "https://kmong.com/my-gigs?statusType=ALL"
+      },
+      {
+        "platform": "kmong",
+        "pattern": "https://kmong.com/my-gigs?statusType={filter}",
+        "exact": "https://kmong.com/my-gigs?statusType=WAITING"
+      },
+      {
+        "platform": "kmong",
+        "pattern": "https://kmong.com/my-gigs?statusType={filter}",
+        "exact": "https://kmong.com/my-gigs?statusType=SELLING"
+      },
+      {
+        "platform": "kmong",
+        "pattern": "https://kmong.com/my-gigs?statusType={filter}",
+        "exact": "https://kmong.com/my-gigs?statusType=REJECTED"
+      },
+      {
+        "platform": "kmong",
+        "pattern": "https://kmong.com/my-gigs?statusType={filter}",
+        "exact": "https://kmong.com/my-gigs?statusType=SUSPEND"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "R1",
+      "decision": "Remove empty overlapping filter pattern from KMONG candidate or define exact-first matching globally; recommend remove empty pattern, no schema change."
+    },
+    {
+      "id": "R2",
+      "decision": "Runtime must resolve URL/locator variables from same approved target and reject unresolved/ambiguous values. Current schema only stores patterns; runtime contract needed."
+    },
+    {
+      "id": "R3",
+      "decision": "Generic visible/enabled checks belong to runtime; category branch conditions not proven. Do not equate text label with input control."
+    },
+    {
+      "id": "R4",
+      "decision": "Toast READ duplicates changes; recommend remove standalone READ unless independent query needed."
+    },
+    {
+      "id": "R5",
+      "decision": "TEMP save effect is free text and no state predicate; cannot authorize execution. Keep review only, require target identity/state binding."
+    },
+    {
+      "id": "R6",
+      "decision": "Existing verifier fixed historical counts and equality with V06.2; update to invariant checks, allow unbound candidate INPUT but reject dangling bindings."
+    }
+  ],
+  "limits": "Static cross-platform inventory only; no standard schema engine, browser, PG or CI. No candidate or schema changes."
+}
