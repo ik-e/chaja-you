@@ -1,31 +1,34 @@
 {
   "schema_version": 1,
   "owner": "R04",
-  "reported_on": "2026-12-16",
+  "reported_on": "2026-12-17",
   "origin": "R04 직접 보고",
   "work": [
     {
       "task_id": "TASK-073",
       "status": "working",
-      "summary": "AI 활용 논리 설계서 v0.3 작성(팀장 의견·HRESP-20261216-02 반영, 팀 검토용): A2(확정 최신본→플랫폼 입력안 변환·검증)에 집중하고 A1 추출·구조화는 분리·보존(v0.1·v0.2 그대로). build_requests는 독립 단계에서 빼고 검증·판정 단계의 미확정 정보(사유·충족 조건·충족 주체·업무 영향)로 대체, 질문 표현은 UI·API 몫. 단계 8·전이 19·예외 30(6분류)·루프 5·항목 상태 7·준비 상태 3·검증 기준 12·제약 11종 판정·시험 48(스키마 기반 합성 7 포함). Reference 미완성 명시. 자체 검증 177/177, 변이 11/11. 구현·LLM 호출·외부 쓰기 없음.",
-      "next": "팀 검토 의견 반영. R03 회신(연결 확인·추가 필요 정보 5건, v0.3 링크) 스레드 게시. 결정 요청 중 D-02(재시도 상한, CP-03 담당과)·D-14(미확정 정보의 질문 표현·플랫폼 간 묶기 책임, R01)·D-12(보완 신호 집계 경로) 우선 확인. A1 범위는 사용자 흐름·UI/API 설계 이후 결정(D-15).",
+      "summary": "AI 활용 논리 설계서 v0.4 및 실행 주체 v0.3 JSON 작성(2026-12-17 회의 결정·다각도 재검토 반영, 합의·검증용): A2(플랫폼별 정보 변환)에만 집중하고 A1은 UI 설계 이후 재검토(v0.1·v0.2 보존). DB V10 스키마↔7개 플랫폼 199개 필드 매핑(D1~D8·12종 mode) 정리, KMONG-P08.5-F02(서비스 내용) 코드 전환(CODE 111·AI 24·USER 54·HOLD 4·ACTION 6, 자유 요약 0건), PROMPIE-P20-F01 고정 질문 게이트 및 3단계 코드 선처리(실제 AI 도달 최대 16개), AI 4유형 단일 배치 입출력·4중 코드 역검증 구체화, 비용·처리 시간·안전성·보안·법률(개인정보·표시광고·정보통신망/위임·저작권) 재검토 보강. 시험 50건(실제 43+합성 7), 자체 검증 211/211 PASS, 변이 13/13 검출.",
+      "next": "팀장과 v0.4 기준 검증·합의 후 통합 설계 진행. 결정 요청 중 D-08(경량 모델 평가 및 외부 AI 전송 고지·미동의 코드 전용 옵션)·D-02(재시도 상한)·D-03(동일 pins 캐시 재사용)·D-14(질문 표현·묶기 책임) 확인. R03 Q-R03-1~5 반영(a6086f60) 정합 확인 완료, 프람피 고정 질문 문면(Q-R03-6) 추가 확인. A1은 UI 설계 이후 재검토(D-15).",
       "blockers": [
-        "R01 TASK-071 API 계약 전: 플랫폼별 적용값·결과 보관 위치·pin 기준·호출 상한 미정(D-01·D-03·D-04·D-09), 미확정 정보의 질문 표현·플랫폼 간 묶기 책임 미정(D-14)",
-        "LLM 재시도·재생성·재추론은 CP-03 합의 전 0회(D-02, CP-03 담당 R03·R02·R05). R03 v0.7도 합의 전 0회로 맞춤, 재추론 조건만 남음",
+        "R01 TASK-071 API 계약 전: 플랫폼별 적용값·동일 pins 캐시 보관·호출 상한/쿼터 미정(D-01·D-03·D-04·D-09), 미확정 정보의 질문 표현·플랫폼 간 묶기 책임 미정(D-14)",
+        "LLM 재시도·재생성·재추론은 CP-03 합의 전 0회(D-02, CP-03 담당 R03·R02·R05) 및 외부 AI 전송 고지·미동의 코드 전용 폴백 정책 합의 대기(D-08)",
         "Reference 후보 7개 미채택·실행 가능 바인딩 0, 규칙 148/199 입력 위치 없음: 실제 데이터로는 모든 플랫폼이 PREVIEW_ONLY, 승인 가능 경로는 스키마 기반 합성 사례로만 확인",
-        "R03 추가 정보 필요: operation_scope 단위, digest 규칙, admission 차단 시 미리보기 허용, impact field_id 체계, 크몽 카테고리 허용 목록·ID(Q-R03-1~5)"
+        "R03 추가 정보 필요: Q-R03-1~5 계약 기준은 R03 v0.7(a6086f60)과 정합 확인 완료; 실제 크몽 카테고리 허용 목록·ID 및 프람피 고정 질문 문면 실측 반영 대기(Q-R03-5·Q-R03-6)"
       ],
       "evidence_refs": [
         "docs/artifacts/tasks/TASK-073.json",
         "docs/human/responses/HRESP-20261216-02_r04-scope-clarification.md",
         "docs/human/responses/HRESP-20261216-01_api-ai-design-assignment.md",
+        "docs/members/R04/workspace/2026-12-17_R04_TASK-073_레슨정보변환_AI활용_논리설계서_v0.4.md",
+        "docs/members/R04/workspace/2026-12-17_R04_TASK-073_변환규칙별_실행주체_v0.3.json",
+        "docs/members/R04/workspace/2026-12-17_R04_TASK-073_자체검증_v0.4.py",
         "docs/members/R04/workspace/2026-12-16_R04_TASK-073_레슨정보변환_AI활용_논리설계서_v0.3.md",
         "docs/members/R04/workspace/2026-12-16_R04_TASK-073_자체검증_v0.3.py",
         "docs/members/R04/workspace/2026-12-16_R04_TASK-073_변환규칙별_실행주체_v0.2.json",
         "docs/members/R04/workspace/2026-12-16_R04_TASK-073_레슨정보변환_AI활용_논리설계서_v0.2.md",
         "docs/members/R04/workspace/2026-12-16_R04_TASK-073_레슨정보변환_AI활용_논리설계서_v0.1.md",
         "docs/members/R04/workspace/2026-12-16_R04_TASK-073_R03-TASK-072_접점대조_v0.1.md",
-        "https://github.com/ik-e/chaja-you/blob/7924c281c747da1fb1c8f821d3141cad8ee75298/docs/members/R03/workspace/TASK-072_reference-monitoring-integrated-design-v0.7-20261216.md"
+        "https://github.com/ik-e/chaja-you/blob/a6086f6084b3fb2ac11fb7feb574d0f7598a4b49/docs/members/R03/workspace/TASK-072_reference-monitoring-integrated-design-v0.7-20261216.md"
       ]
     },
     {
