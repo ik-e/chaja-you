@@ -1,0 +1,274 @@
+{
+  "status": "SUBSET_SCHEMA_AND_MIGRATION_MODEL_PASS",
+  "sourceBlob": "81ea3ce84c17716aa073da624bf9a4eeec804ffc",
+  "results": [
+    {
+      "def": "Lesson_Content",
+      "value": {
+        "lesson": {
+          "faq": [
+            {
+              "question": "질문",
+              "answer": "답변"
+            }
+          ],
+          "notice": "안내",
+          "packages": [
+            {
+              "pricing": {
+                "amount": 100,
+                "price_time_unit": "TOTAL",
+                "note": "별도"
+              }
+            }
+          ]
+        }
+      },
+      "expected": true,
+      "actual": true
+    },
+    {
+      "def": "Lesson_Content",
+      "value": {
+        "lesson": {
+          "faq": [
+            {
+              "question": "질문"
+            }
+          ]
+        }
+      },
+      "expected": false,
+      "actual": false
+    },
+    {
+      "def": "Lesson_Content",
+      "value": {
+        "lesson": {
+          "notice": " "
+        }
+      },
+      "expected": false,
+      "actual": false
+    },
+    {
+      "def": "Lesson_Pricing",
+      "value": {
+        "amount": 100
+      },
+      "expected": false,
+      "actual": false
+    },
+    {
+      "def": "Lesson_Pricing",
+      "value": {
+        "note": "별도"
+      },
+      "expected": true,
+      "actual": true
+    },
+    {
+      "def": "Lesson_Pricing",
+      "value": {
+        "class_count": null
+      },
+      "expected": true,
+      "actual": true
+    },
+    {
+      "def": "Lesson_Applied",
+      "value": [
+        {
+          "platform_id": 1,
+          "url": "https://example.com/1",
+          "record_id": 2,
+          "content": {
+            "lesson": {
+              "title": "기타"
+            }
+          }
+        }
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "def": "Lesson_Applied",
+      "value": [],
+      "expected": false,
+      "actual": false
+    },
+    {
+      "def": "Lesson_Applied",
+      "value": [
+        {
+          "platform_id": 0,
+          "url": "https://example.com/1",
+          "record_id": 2,
+          "content": {
+            "lesson": {
+              "title": "기타"
+            }
+          }
+        }
+      ],
+      "expected": false,
+      "actual": false
+    },
+    {
+      "def": "Lesson_Applied",
+      "value": [
+        {
+          "platform_id": 1,
+          "url": "https://example.com/1",
+          "record_id": 2,
+          "content": {
+            "lesson": {
+              "title": "기타"
+            }
+          }
+        },
+        {
+          "platform_id": 1,
+          "url": "https://example.com/1",
+          "record_id": 3,
+          "content": {
+            "lesson": {
+              "title": "기타"
+            }
+          }
+        }
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "def": "Lesson_Materials",
+      "value": [
+        {
+          "url": "https://example.com/a",
+          "targets": [
+            "/applied/0/content/lesson"
+          ]
+        }
+      ],
+      "expected": true,
+      "actual": true
+    },
+    {
+      "def": "Lesson_Materials",
+      "value": [
+        {
+          "url": "https://example.com/a",
+          "targets": [
+            "/applied/content/lesson"
+          ]
+        }
+      ],
+      "expected": false,
+      "actual": false
+    },
+    {
+      "def": "PlatformReference",
+      "value": {
+        "version": 1,
+        "pages": [
+          {
+            "page_url": "https://example.com",
+            "items": []
+          }
+        ]
+      },
+      "expected": true,
+      "actual": true
+    },
+    {
+      "def": "PlatformReference",
+      "value": {
+        "version": 0,
+        "pages": [
+          {
+            "page_url": "https://example.com",
+            "items": []
+          }
+        ]
+      },
+      "expected": false,
+      "actual": false
+    },
+    {
+      "def": "PlatformReference",
+      "value": {
+        "version": 1,
+        "pages": []
+      },
+      "expected": false,
+      "actual": false
+    },
+    {
+      "def": "PlatformReference",
+      "value": [
+        {
+          "page_url": "https://example.com",
+          "items": []
+        }
+      ],
+      "expected": false,
+      "actual": false
+    },
+    {
+      "def": "PlatformReference",
+      "value": {
+        "version": 1,
+        "pages": [
+          {
+            "page_url": "https://example.com",
+            "items": [],
+            "access": []
+          }
+        ]
+      },
+      "expected": false,
+      "actual": false
+    }
+  ],
+  "migration": {
+    "applied": [
+      {
+        "platform_id": 1,
+        "url": "https://example.com/1",
+        "record_id": 2,
+        "content": {
+          "lesson": {
+            "title": "기타"
+          }
+        }
+      },
+      {
+        "platform_id": 2,
+        "url": "https://example.com/2",
+        "record_id": 3,
+        "content": {
+          "lesson": {
+            "title": "기타"
+          }
+        }
+      }
+    ],
+    "materials": [
+      {
+        "url": "https://example.com/a",
+        "targets": [
+          "/applied/0/content/lesson",
+          "/applied/1/content/lesson"
+        ]
+      }
+    ],
+    "valid": true
+  },
+  "limits": [
+    "Custom validator covers keywords used by fixtures, not full JSON Schema conformance",
+    "Duplicate platform+URL with different record_id accepted by JSON Schema; SQL semantic constraint required",
+    "No PostgreSQL execution or real migration"
+  ]
+}
