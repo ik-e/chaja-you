@@ -1,0 +1,5477 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Chaja-you API candidate",
+    "version": "0.2.0",
+    "description": "검토 후보. 강사 가이드 13~29쪽 반영. DB 및 팀 계약 미확정 항목은 x-unresolved로 표시.",
+    "x-change-history": [
+      {
+        "version": "0.1.0",
+        "change": "초안"
+      },
+      {
+        "version": "0.2.0",
+        "change": "호출 목적, 오류 조건, 추적, 승인 조건 및 예시 보완"
+      }
+    ]
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "paths": {
+    "/auth/google": {
+      "post": {
+        "operationId": "Q01_post__auth_google",
+        "x-request": "Q01",
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "요청 결과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSession"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 구문 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_REQUEST",
+                  "message": "요청 구문 오류",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "자체 인증 누락 또는 무효",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "자체 인증 누락 또는 무효",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "입력 형식 또는 제약 위반",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "입력 형식 또는 제약 위반",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류; 상세 비노출",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "서버 내부 오류; 상세 비노출",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "필수 의존성 이용 불가",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "필수 의존성 이용 불가",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleProof"
+              }
+            }
+          }
+        },
+        "summary": "Google 증거로 자체 로그인",
+        "x-request-flow": "Q01",
+        "description": "Google 증거로 자체 로그인; 세부 호출 조건은 내부 인터페이스 정본 참조.",
+        "x-execution-policy": {
+          "timeout": "미확정",
+          "retry": "자동 변경 재실행 금지",
+          "duplicate": "업무별 변경 기준 적용"
+        }
+      }
+    },
+    "/account": {
+      "get": {
+        "operationId": "Q02_get__account",
+        "x-request": "Q02",
+        "security": [
+          {
+            "ownSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "요청 결과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 구문 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_REQUEST",
+                  "message": "요청 구문 오류",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "자체 인증 누락 또는 무효",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "자체 인증 누락 또는 무효",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한 또는 승인 범위 불충족",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "권한 또는 승인 범위 불충족",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "인가된 대상 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "인가된 대상 없음",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "입력 형식 또는 제약 위반",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "입력 형식 또는 제약 위반",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류; 상세 비노출",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "서버 내부 오류; 상세 비노출",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "필수 의존성 이용 불가",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "필수 의존성 이용 불가",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "본인 계정 조회",
+        "x-request-flow": "Q02",
+        "description": "본인 계정 조회; 세부 호출 조건은 내부 인터페이스 정본 참조.",
+        "x-execution-policy": {
+          "timeout": "미확정",
+          "retry": "읽기 재시도 상한 미확정",
+          "duplicate": "업무별 변경 기준 적용"
+        }
+      },
+      "delete": {
+        "operationId": "Q16_delete__account",
+        "x-request": "Q16",
+        "security": [
+          {
+            "ownSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "요청 결과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cleanup"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 구문 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_REQUEST",
+                  "message": "요청 구문 오류",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "자체 인증 누락 또는 무효",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "자체 인증 누락 또는 무효",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한 또는 승인 범위 불충족",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "권한 또는 승인 범위 불충족",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "인가된 대상 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "인가된 대상 없음",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "변경 기준 또는 실행 범위 충돌",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "변경 기준 또는 실행 범위 충돌",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "입력 형식 또는 제약 위반",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "입력 형식 또는 제약 위반",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류; 상세 비노출",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "서버 내부 오류; 상세 비노출",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "필수 의존성 이용 불가",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "필수 의존성 이용 불가",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "본인 계정 폐기",
+        "x-request-flow": "Q16",
+        "description": "본인 계정 폐기; 세부 호출 조건은 내부 인터페이스 정본 참조.",
+        "x-execution-policy": {
+          "timeout": "미확정",
+          "retry": "자동 변경 재실행 금지",
+          "duplicate": "업무별 변경 기준 적용"
+        }
+      }
+    },
+    "/auth/session": {
+      "delete": {
+        "operationId": "Q03_delete__auth_session",
+        "x-request": "Q03",
+        "security": [
+          {
+            "ownSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "요청 결과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cleanup"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 구문 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_REQUEST",
+                  "message": "요청 구문 오류",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "자체 인증 누락 또는 무효",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "자체 인증 누락 또는 무효",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한 또는 승인 범위 불충족",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "권한 또는 승인 범위 불충족",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "입력 형식 또는 제약 위반",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "입력 형식 또는 제약 위반",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류; 상세 비노출",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "서버 내부 오류; 상세 비노출",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "필수 의존성 이용 불가",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "필수 의존성 이용 불가",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "자체 세션 종료",
+        "x-request-flow": "Q03",
+        "description": "자체 세션 종료; 세부 호출 조건은 내부 인터페이스 정본 참조.",
+        "x-execution-policy": {
+          "timeout": "미확정",
+          "retry": "자동 변경 재실행 금지",
+          "duplicate": "업무별 변경 기준 적용"
+        }
+      }
+    },
+    "/lessons": {
+      "post": {
+        "operationId": "Q04_post__lessons",
+        "x-request": "Q04",
+        "security": [
+          {
+            "ownSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "레슨 최초 생성 확인",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lesson"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 구문 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_REQUEST",
+                  "message": "요청 구문 오류",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "자체 인증 누락 또는 무효",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "자체 인증 누락 또는 무효",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한 또는 승인 범위 불충족",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "권한 또는 승인 범위 불충족",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "인가된 대상 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "인가된 대상 없음",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "변경 기준 또는 실행 범위 충돌",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "변경 기준 또는 실행 범위 충돌",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "입력 형식 또는 제약 위반",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "입력 형식 또는 제약 위반",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류; 상세 비노출",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "서버 내부 오류; 상세 비노출",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "필수 의존성 이용 불가",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "필수 의존성 이용 불가",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LessonCreate"
+              }
+            }
+          }
+        },
+        "summary": "레슨 생성 또는 명시적 저장",
+        "x-request-flow": "Q04",
+        "description": "레슨 생성 또는 명시적 저장; 세부 호출 조건은 내부 인터페이스 정본 참조.",
+        "x-execution-policy": {
+          "timeout": "미확정",
+          "retry": "자동 변경 재실행 금지",
+          "duplicate": "업무별 변경 기준 적용"
+        }
+      },
+      "get": {
+        "operationId": "Q05_get__lessons",
+        "x-request": "Q05",
+        "security": [
+          {
+            "ownSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "요청 결과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonList"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 구문 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_REQUEST",
+                  "message": "요청 구문 오류",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "자체 인증 누락 또는 무효",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "자체 인증 누락 또는 무효",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한 또는 승인 범위 불충족",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "권한 또는 승인 범위 불충족",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "인가된 대상 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "인가된 대상 없음",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "입력 형식 또는 제약 위반",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "입력 형식 또는 제약 위반",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류; 상세 비노출",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "서버 내부 오류; 상세 비노출",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "필수 의존성 이용 불가",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "필수 의존성 이용 불가",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "소유 레슨 조회",
+        "x-request-flow": "Q05",
+        "description": "소유 레슨 조회; 세부 호출 조건은 내부 인터페이스 정본 참조.",
+        "x-execution-policy": {
+          "timeout": "미확정",
+          "retry": "읽기 재시도 상한 미확정",
+          "duplicate": "업무별 변경 기준 적용"
+        }
+      }
+    },
+    "/lessons/{lesson_id}/draft": {
+      "put": {
+        "operationId": "Q04_put__lessons__lesson_id__draft",
+        "x-request": "Q04",
+        "security": [
+          {
+            "ownSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "요청 결과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lesson"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 구문 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_REQUEST",
+                  "message": "요청 구문 오류",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "자체 인증 누락 또는 무효",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "자체 인증 누락 또는 무효",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한 또는 승인 범위 불충족",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "권한 또는 승인 범위 불충족",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "인가된 대상 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "인가된 대상 없음",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "변경 기준 또는 실행 범위 충돌",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "변경 기준 또는 실행 범위 충돌",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "입력 형식 또는 제약 위반",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "입력 형식 또는 제약 위반",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류; 상세 비노출",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "서버 내부 오류; 상세 비노출",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "필수 의존성 이용 불가",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "필수 의존성 이용 불가",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftSave"
+              }
+            }
+          }
+        },
+        "summary": "레슨 생성 또는 명시적 저장",
+        "x-request-flow": "Q04",
+        "description": "레슨 생성 또는 명시적 저장; 세부 호출 조건은 내부 인터페이스 정본 참조.",
+        "x-execution-policy": {
+          "timeout": "미확정",
+          "retry": "자동 변경 재실행 금지",
+          "duplicate": "업무별 변경 기준 적용"
+        }
+      }
+    },
+    "/lessons/{lesson_id}/latest": {
+      "put": {
+        "operationId": "Q04_put__lessons__lesson_id__latest",
+        "x-request": "Q04",
+        "security": [
+          {
+            "ownSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "요청 결과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lesson"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 구문 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_REQUEST",
+                  "message": "요청 구문 오류",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "자체 인증 누락 또는 무효",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "자체 인증 누락 또는 무효",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한 또는 승인 범위 불충족",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "권한 또는 승인 범위 불충족",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "인가된 대상 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "인가된 대상 없음",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "변경 기준 또는 실행 범위 충돌",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "변경 기준 또는 실행 범위 충돌",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "입력 형식 또는 제약 위반",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "입력 형식 또는 제약 위반",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류; 상세 비노출",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "서버 내부 오류; 상세 비노출",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "필수 의존성 이용 불가",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "필수 의존성 이용 불가",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LatestSave"
+              }
+            }
+          }
+        },
+        "summary": "레슨 생성 또는 명시적 저장",
+        "x-request-flow": "Q04",
+        "description": "레슨 생성 또는 명시적 저장; 세부 호출 조건은 내부 인터페이스 정본 참조.",
+        "x-execution-policy": {
+          "timeout": "미확정",
+          "retry": "자동 변경 재실행 금지",
+          "duplicate": "업무별 변경 기준 적용"
+        }
+      }
+    },
+    "/lessons/{lesson_id}": {
+      "get": {
+        "operationId": "Q05_get__lessons__lesson_id_",
+        "x-request": "Q05",
+        "security": [
+          {
+            "ownSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "요청 결과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lesson"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 구문 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_REQUEST",
+                  "message": "요청 구문 오류",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "자체 인증 누락 또는 무효",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "자체 인증 누락 또는 무효",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한 또는 승인 범위 불충족",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "권한 또는 승인 범위 불충족",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "인가된 대상 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "인가된 대상 없음",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "입력 형식 또는 제약 위반",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "입력 형식 또는 제약 위반",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류; 상세 비노출",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "서버 내부 오류; 상세 비노출",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "필수 의존성 이용 불가",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "필수 의존성 이용 불가",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "소유 레슨 조회",
+        "x-request-flow": "Q05",
+        "description": "소유 레슨 조회; 세부 호출 조건은 내부 인터페이스 정본 참조.",
+        "x-execution-policy": {
+          "timeout": "미확정",
+          "retry": "읽기 재시도 상한 미확정",
+          "duplicate": "업무별 변경 기준 적용"
+        }
+      },
+      "delete": {
+        "operationId": "Q07_delete__lessons__lesson_id_",
+        "x-request": "Q07",
+        "security": [
+          {
+            "ownSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "요청 결과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mutation"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 구문 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_REQUEST",
+                  "message": "요청 구문 오류",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "자체 인증 누락 또는 무효",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "자체 인증 누락 또는 무효",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한 또는 승인 범위 불충족",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "권한 또는 승인 범위 불충족",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "인가된 대상 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "인가된 대상 없음",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "변경 기준 또는 실행 범위 충돌",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "변경 기준 또는 실행 범위 충돌",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "입력 형식 또는 제약 위반",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "입력 형식 또는 제약 위반",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류; 상세 비노출",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "서버 내부 오류; 상세 비노출",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "필수 의존성 이용 불가",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "필수 의존성 이용 불가",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "저장본 또는 레슨 폐기",
+        "x-request-flow": "Q07",
+        "description": "저장본 또는 레슨 폐기; 세부 호출 조건은 내부 인터페이스 정본 참조.",
+        "x-execution-policy": {
+          "timeout": "미확정",
+          "retry": "자동 변경 재실행 금지",
+          "duplicate": "업무별 변경 기준 적용"
+        }
+      }
+    },
+    "/lessons/{lesson_id}/materials/changes": {
+      "post": {
+        "operationId": "Q06_post__lessons__lesson_id__materials_changes",
+        "x-request": "Q06",
+        "security": [
+          {
+            "ownSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "요청 결과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lesson"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 구문 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_REQUEST",
+                  "message": "요청 구문 오류",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "자체 인증 누락 또는 무효",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "자체 인증 누락 또는 무효",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한 또는 승인 범위 불충족",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "권한 또는 승인 범위 불충족",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "인가된 대상 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "인가된 대상 없음",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "변경 기준 또는 실행 범위 충돌",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "변경 기준 또는 실행 범위 충돌",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "입력 형식 또는 제약 위반",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "입력 형식 또는 제약 위반",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류; 상세 비노출",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "서버 내부 오류; 상세 비노출",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "필수 의존성 이용 불가",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "필수 의존성 이용 불가",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaterialChange"
+              }
+            }
+          }
+        },
+        "summary": "자료 참조 변경",
+        "x-request-flow": "Q06",
+        "description": "자료 참조 변경; 세부 호출 조건은 내부 인터페이스 정본 참조.",
+        "x-execution-policy": {
+          "timeout": "미확정",
+          "retry": "자동 변경 재실행 금지",
+          "duplicate": "업무별 변경 기준 적용"
+        }
+      }
+    },
+    "/lessons/{lesson_id}/snapshots/{kind}": {
+      "delete": {
+        "operationId": "Q07_delete__lessons__lesson_id__snapshots__kind_",
+        "x-request": "Q07",
+        "security": [
+          {
+            "ownSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "latest",
+                "applied"
+              ]
+            }
+          },
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "요청 결과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mutation"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 구문 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_REQUEST",
+                  "message": "요청 구문 오류",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "자체 인증 누락 또는 무효",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "자체 인증 누락 또는 무효",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한 또는 승인 범위 불충족",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "권한 또는 승인 범위 불충족",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "인가된 대상 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "인가된 대상 없음",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "변경 기준 또는 실행 범위 충돌",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "변경 기준 또는 실행 범위 충돌",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "입력 형식 또는 제약 위반",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "입력 형식 또는 제약 위반",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류; 상세 비노출",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "서버 내부 오류; 상세 비노출",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "필수 의존성 이용 불가",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "필수 의존성 이용 불가",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "저장본 또는 레슨 폐기",
+        "x-request-flow": "Q07",
+        "description": "저장본 또는 레슨 폐기; 세부 호출 조건은 내부 인터페이스 정본 참조.",
+        "x-execution-policy": {
+          "timeout": "미확정",
+          "retry": "자동 변경 재실행 금지",
+          "duplicate": "업무별 변경 기준 적용"
+        }
+      }
+    },
+    "/save-check": {
+      "get": {
+        "operationId": "Q08_get__save_check",
+        "x-request": "Q08",
+        "security": [
+          {
+            "ownSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "work_ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "lesson_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "요청 결과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveCheck"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 구문 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_REQUEST",
+                  "message": "요청 구문 오류",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "자체 인증 누락 또는 무효",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "자체 인증 누락 또는 무효",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한 또는 승인 범위 불충족",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "권한 또는 승인 범위 불충족",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "인가된 대상 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "인가된 대상 없음",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "입력 형식 또는 제약 위반",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "입력 형식 또는 제약 위반",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류; 상세 비노출",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "서버 내부 오류; 상세 비노출",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "필수 의존성 이용 불가",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "필수 의존성 이용 불가",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "기존 저장 시도 확인",
+        "x-request-flow": "Q08",
+        "description": "기존 저장 시도 확인; 세부 호출 조건은 내부 인터페이스 정본 참조.",
+        "x-execution-policy": {
+          "timeout": "미확정",
+          "retry": "읽기 재시도 상한 미확정",
+          "duplicate": "업무별 변경 기준 적용"
+        }
+      }
+    },
+    "/platforms": {
+      "get": {
+        "operationId": "Q09_get__platforms",
+        "x-request": "Q09",
+        "security": [
+          {
+            "ownSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "요청 결과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformList"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 구문 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_REQUEST",
+                  "message": "요청 구문 오류",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "자체 인증 누락 또는 무효",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "자체 인증 누락 또는 무효",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한 또는 승인 범위 불충족",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "권한 또는 승인 범위 불충족",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "인가된 대상 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "인가된 대상 없음",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "입력 형식 또는 제약 위반",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "입력 형식 또는 제약 위반",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류; 상세 비노출",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "서버 내부 오류; 상세 비노출",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "필수 의존성 이용 불가",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "필수 의존성 이용 불가",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "지원 플랫폼 및 규격 조회",
+        "x-request-flow": "Q09",
+        "description": "지원 플랫폼 및 규격 조회; 세부 호출 조건은 내부 인터페이스 정본 참조.",
+        "x-execution-policy": {
+          "timeout": "미확정",
+          "retry": "읽기 재시도 상한 미확정",
+          "duplicate": "업무별 변경 기준 적용"
+        }
+      }
+    },
+    "/platforms/{platform_id}/reference": {
+      "get": {
+        "operationId": "Q09_get__platforms__platform_id__reference",
+        "x-request": "Q09",
+        "security": [
+          {
+            "ownSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "platform_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "요청 결과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenceView"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 구문 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_REQUEST",
+                  "message": "요청 구문 오류",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "자체 인증 누락 또는 무효",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "자체 인증 누락 또는 무효",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한 또는 승인 범위 불충족",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "권한 또는 승인 범위 불충족",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "인가된 대상 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "인가된 대상 없음",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "입력 형식 또는 제약 위반",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "입력 형식 또는 제약 위반",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류; 상세 비노출",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "서버 내부 오류; 상세 비노출",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "필수 의존성 이용 불가",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "필수 의존성 이용 불가",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "지원 플랫폼 및 규격 조회",
+        "x-request-flow": "Q09",
+        "description": "지원 플랫폼 및 규격 조회; 세부 호출 조건은 내부 인터페이스 정본 참조.",
+        "x-execution-policy": {
+          "timeout": "미확정",
+          "retry": "읽기 재시도 상한 미확정",
+          "duplicate": "업무별 변경 기준 적용"
+        }
+      }
+    },
+    "/preparations": {
+      "post": {
+        "operationId": "Q10_post__preparations",
+        "x-request": "Q10",
+        "security": [
+          {
+            "ownSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "요청 결과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preparation"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 구문 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_REQUEST",
+                  "message": "요청 구문 오류",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "자체 인증 누락 또는 무효",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "자체 인증 누락 또는 무효",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한 또는 승인 범위 불충족",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "권한 또는 승인 범위 불충족",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "인가된 대상 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "인가된 대상 없음",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "변경 기준 또는 실행 범위 충돌",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "변경 기준 또는 실행 범위 충돌",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "입력 형식 또는 제약 위반",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "입력 형식 또는 제약 위반",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류; 상세 비노출",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "서버 내부 오류; 상세 비노출",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "필수 의존성 이용 불가",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "필수 의존성 이용 불가",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Goal"
+              }
+            }
+          }
+        },
+        "summary": "확정 최신본 기반 작업 준비",
+        "x-request-flow": "Q10",
+        "description": "확정 최신본 기반 작업 준비; 세부 호출 조건은 내부 인터페이스 정본 참조.",
+        "x-execution-policy": {
+          "timeout": "미확정",
+          "retry": "자동 변경 재실행 금지",
+          "duplicate": "업무별 변경 기준 적용"
+        }
+      }
+    },
+    "/external-auth/check": {
+      "post": {
+        "operationId": "Q11_post__external_auth_check",
+        "x-request": "Q11",
+        "security": [
+          {
+            "ownSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "요청 결과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessResult"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 구문 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_REQUEST",
+                  "message": "요청 구문 오류",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "자체 인증 누락 또는 무효",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "자체 인증 누락 또는 무효",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한 또는 승인 범위 불충족",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "권한 또는 승인 범위 불충족",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "입력 형식 또는 제약 위반",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "입력 형식 또는 제약 위반",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류; 상세 비노출",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "서버 내부 오류; 상세 비노출",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "필수 의존성 이용 불가",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "필수 의존성 이용 불가",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Goal"
+              }
+            }
+          }
+        },
+        "summary": "외부 인증 필요 및 이용 가능 판정",
+        "x-request-flow": "Q11",
+        "description": "외부 인증 필요 및 이용 가능 판정; 세부 호출 조건은 내부 인터페이스 정본 참조.",
+        "x-execution-policy": {
+          "timeout": "미확정",
+          "retry": "자동 변경 재실행 금지",
+          "duplicate": "업무별 변경 기준 적용"
+        }
+      }
+    },
+    "/external-targets/observe": {
+      "post": {
+        "operationId": "Q12_post__external_targets_observe",
+        "x-request": "Q12",
+        "security": [
+          {
+            "ownSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "요청 결과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Observation"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 구문 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_REQUEST",
+                  "message": "요청 구문 오류",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "자체 인증 누락 또는 무효",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "자체 인증 누락 또는 무효",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한 또는 승인 범위 불충족",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "권한 또는 승인 범위 불충족",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "인가된 대상 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "인가된 대상 없음",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "입력 형식 또는 제약 위반",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "입력 형식 또는 제약 위반",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류; 상세 비노출",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "서버 내부 오류; 상세 비노출",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "필수 의존성 이용 불가",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "필수 의존성 이용 불가",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Goal"
+              }
+            }
+          }
+        },
+        "summary": "허용 외부 대상 관측",
+        "x-request-flow": "Q12",
+        "description": "허용 외부 대상 관측; 세부 호출 조건은 내부 인터페이스 정본 참조.",
+        "x-execution-policy": {
+          "timeout": "미확정",
+          "retry": "자동 변경 재실행 금지",
+          "duplicate": "업무별 변경 기준 적용"
+        }
+      }
+    },
+    "/executions": {
+      "post": {
+        "operationId": "Q13_post__executions",
+        "x-request": "Q13",
+        "security": [
+          {
+            "ownSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "내구성 수락만; 실행 성공 아님",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Acceptance"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 구문 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_REQUEST",
+                  "message": "요청 구문 오류",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "자체 인증 누락 또는 무효",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "자체 인증 누락 또는 무효",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한 또는 승인 범위 불충족",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "권한 또는 승인 범위 불충족",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "인가된 대상 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "인가된 대상 없음",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "변경 기준 또는 실행 범위 충돌",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "변경 기준 또는 실행 범위 충돌",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "입력 형식 또는 제약 위반",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "입력 형식 또는 제약 위반",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류; 상세 비노출",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "서버 내부 오류; 상세 비노출",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "필수 의존성 이용 불가",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "필수 의존성 이용 불가",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExecutionRequest"
+              }
+            }
+          }
+        },
+        "summary": "검증된 작업 수락",
+        "x-request-flow": "Q13",
+        "description": "검증된 작업 수락; 세부 호출 조건은 내부 인터페이스 정본 참조.",
+        "x-execution-policy": {
+          "timeout": "미확정",
+          "retry": "자동 변경 재실행 금지",
+          "duplicate": "동일 명령 식별 및 충돌 범위 원자 검증; 식별 계약 미확정"
+        }
+      }
+    },
+    "/works/{work_ref}": {
+      "get": {
+        "operationId": "Q14_get__works__work_ref_",
+        "x-request": "Q14",
+        "security": [
+          {
+            "ownSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "work_ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "요청 결과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkResult"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 구문 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_REQUEST",
+                  "message": "요청 구문 오류",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "자체 인증 누락 또는 무효",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "자체 인증 누락 또는 무효",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한 또는 승인 범위 불충족",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "권한 또는 승인 범위 불충족",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "인가된 대상 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "인가된 대상 없음",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "입력 형식 또는 제약 위반",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "입력 형식 또는 제약 위반",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류; 상세 비노출",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "서버 내부 오류; 상세 비노출",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "필수 의존성 이용 불가",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "필수 의존성 이용 불가",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "소유 작업 상태 조회",
+        "x-request-flow": "Q14",
+        "description": "소유 작업 상태 조회; 세부 호출 조건은 내부 인터페이스 정본 참조.",
+        "x-execution-policy": {
+          "timeout": "미확정",
+          "retry": "읽기 재시도 상한 미확정",
+          "duplicate": "업무별 변경 기준 적용"
+        }
+      }
+    },
+    "/works/{work_ref}/verify": {
+      "post": {
+        "operationId": "Q15_post__works__work_ref__verify",
+        "x-request": "Q15",
+        "security": [
+          {
+            "ownSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "work_ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "요청 결과",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkResult"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 구문 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_REQUEST",
+                  "message": "요청 구문 오류",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "자체 인증 누락 또는 무효",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "자체 인증 누락 또는 무효",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한 또는 승인 범위 불충족",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "권한 또는 승인 범위 불충족",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "인가된 대상 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "인가된 대상 없음",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "변경 기준 또는 실행 범위 충돌",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "변경 기준 또는 실행 범위 충돌",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "입력 형식 또는 제약 위반",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "입력 형식 또는 제약 위반",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류; 상세 비노출",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "서버 내부 오류; 상세 비노출",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "필수 의존성 이용 불가",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "필수 의존성 이용 불가",
+                  "request_id": "req-example"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "서버가 확정한 요청 추적 ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyRequest"
+              }
+            }
+          }
+        },
+        "summary": "종료 작업 대상 신규 관측",
+        "x-request-flow": "Q15",
+        "description": "종료 작업 대상 신규 관측; 세부 호출 조건은 내부 인터페이스 정본 참조.",
+        "x-execution-policy": {
+          "timeout": "미확정",
+          "retry": "자동 변경 재실행 금지",
+          "duplicate": "업무별 변경 기준 적용"
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ownSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "session",
+        "description": "자체 세션 쿠키 후보; 미확정"
+      }
+    },
+    "schemas": {
+      "GoogleProof": {
+        "type": "object",
+        "properties": {
+          "proof": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "proof"
+        ],
+        "additionalProperties": false
+      },
+      "Account": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "account_id"
+        ],
+        "additionalProperties": false
+      },
+      "AccountSession": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/Account"
+          }
+        },
+        "required": [
+          "account"
+        ],
+        "additionalProperties": false
+      },
+      "Cleanup": {
+        "type": "object",
+        "properties": {
+          "revocation": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "failed",
+              "unknown",
+              "not_applicable"
+            ]
+          },
+          "cleanup": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "failed",
+              "unknown",
+              "not_applicable"
+            ]
+          }
+        },
+        "required": [
+          "revocation",
+          "cleanup"
+        ],
+        "additionalProperties": false
+      },
+      "Content": {
+        "type": "object",
+        "description": "기존 DB/팀 계약 연결 필요; 임시 구조, 최종 wire 미확정"
+      },
+      "Materials": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "description": "기존 DB/팀 계약 연결 필요; 임시 구조, 최종 wire 미확정"
+        },
+        "description": "V09 자료 규격 연결 필요"
+      },
+      "LessonCreate": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "latest"
+            ]
+          },
+          "content": {
+            "$ref": "#/components/schemas/Content"
+          },
+          "materials": {
+            "$ref": "#/components/schemas/Materials"
+          }
+        },
+        "required": [
+          "kind",
+          "content",
+          "materials"
+        ],
+        "additionalProperties": false
+      },
+      "DraftSave": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "$ref": "#/components/schemas/Content"
+          },
+          "materials": {
+            "$ref": "#/components/schemas/Materials"
+          },
+          "basis": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "content",
+          "materials",
+          "basis"
+        ],
+        "additionalProperties": false
+      },
+      "LatestSave": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "$ref": "#/components/schemas/Content"
+          },
+          "basis": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "content",
+          "basis"
+        ],
+        "additionalProperties": false
+      },
+      "Lesson": {
+        "type": "object",
+        "properties": {
+          "lesson_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "snapshots": {
+            "type": "object",
+            "description": "기존 DB/팀 계약 연결 필요; 임시 구조, 최종 wire 미확정"
+          },
+          "materials": {
+            "$ref": "#/components/schemas/Materials"
+          },
+          "basis": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "lesson_id",
+          "snapshots",
+          "materials",
+          "basis"
+        ],
+        "additionalProperties": false,
+        "x-unresolved": "플랫폼별 applied 및 최신 Lesson_Content 반영 대기"
+      },
+      "LessonList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Lesson"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "MaterialChange": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "ADD",
+              "UPDATE",
+              "REMOVE"
+            ]
+          },
+          "material": {
+            "type": "object",
+            "description": "기존 DB/팀 계약 연결 필요; 임시 구조, 최종 wire 미확정"
+          },
+          "basis": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "action",
+          "material",
+          "basis"
+        ],
+        "additionalProperties": false
+      },
+      "Mutation": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "failed",
+              "unknown"
+            ]
+          },
+          "retired": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "outcome",
+          "retired"
+        ],
+        "additionalProperties": false
+      },
+      "SaveCheck": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "additionalProperties": false
+      },
+      "PlatformList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "platform_id": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "is_supported": {
+                  "type": "boolean"
+                },
+                "homepage_url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "platform_id",
+                "name",
+                "is_supported",
+                "homepage_url"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "ReferenceView": {
+        "type": "object",
+        "properties": {
+          "platform_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "support": {
+            "type": "object",
+            "description": "기존 DB/팀 계약 연결 필요; 임시 구조, 최종 wire 미확정"
+          }
+        },
+        "required": [
+          "platform_id",
+          "support"
+        ],
+        "additionalProperties": false,
+        "x-unresolved": "reference_version 및 공개 투영 범위 DB/R03 합의 후 확정"
+      },
+      "Target": {
+        "type": "object",
+        "properties": {
+          "platform_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "external_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "platform_id"
+        ],
+        "additionalProperties": false
+      },
+      "Goal": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "CREATE",
+              "UPDATE",
+              "DELETE",
+              "READ",
+              "REFRESH"
+            ]
+          },
+          "target": {
+            "$ref": "#/components/schemas/Target"
+          },
+          "lesson_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "supplement": {
+            "type": "object",
+            "description": "기존 DB/팀 계약 연결 필요; 임시 구조, 최종 wire 미확정"
+          }
+        },
+        "required": [
+          "purpose",
+          "target"
+        ],
+        "additionalProperties": false
+      },
+      "Preparation": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "prepared",
+              "input_required",
+              "target_required",
+              "permission_required",
+              "blocked",
+              "unknown"
+            ]
+          },
+          "candidate": {
+            "type": "object",
+            "description": "기존 DB/팀 계약 연결 필요; 임시 구조, 최종 wire 미확정"
+          },
+          "provenance": {
+            "type": "object",
+            "description": "기존 DB/팀 계약 연결 필요; 임시 구조, 최종 wire 미확정"
+          },
+          "impact": {
+            "type": "object",
+            "description": "기존 DB/팀 계약 연결 필요; 임시 구조, 최종 wire 미확정"
+          },
+          "required_action": {
+            "type": "object",
+            "description": "기존 DB/팀 계약 연결 필요; 임시 구조, 최종 wire 미확정"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "AccessResult": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "auth_required",
+              "denied",
+              "unknown",
+              "public"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "Observation": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "partial",
+              "failed",
+              "unknown"
+            ]
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "기존 DB/팀 계약 연결 필요; 임시 구조, 최종 wire 미확정"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "facts"
+        ],
+        "additionalProperties": false
+      },
+      "ExecutionRequest": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "$ref": "#/components/schemas/Goal"
+          },
+          "candidate": {
+            "type": "object",
+            "description": "기존 DB/팀 계약 연결 필요; 임시 구조, 최종 wire 미확정"
+          },
+          "approval": {
+            "type": "object",
+            "description": "기존 DB/팀 계약 연결 필요; 임시 구조, 최종 wire 미확정"
+          },
+          "read_scope": {
+            "type": "object",
+            "description": "기존 DB/팀 계약 연결 필요; 임시 구조, 최종 wire 미확정"
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "additionalProperties": false,
+        "x-unresolved": "승인 증거 보존/참조 및 후보 식별 방식 미확정",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "goal": {
+                  "properties": {
+                    "purpose": {
+                      "enum": [
+                        "CREATE",
+                        "UPDATE",
+                        "DELETE",
+                        "REFRESH"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "approval"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "goal": {
+                  "properties": {
+                    "purpose": {
+                      "enum": [
+                        "CREATE",
+                        "UPDATE"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "candidate"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "goal": {
+                  "properties": {
+                    "purpose": {
+                      "const": "READ"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "read_scope"
+              ]
+            }
+          }
+        ]
+      },
+      "Acceptance": {
+        "type": "object",
+        "properties": {
+          "work_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "accepted_scope": {
+            "type": "object",
+            "description": "기존 DB/팀 계약 연결 필요; 임시 구조, 최종 wire 미확정"
+          }
+        },
+        "required": [
+          "work_ref",
+          "accepted_scope"
+        ],
+        "additionalProperties": false,
+        "examples": [
+          {
+            "work_ref": "work-example",
+            "accepted_scope": {}
+          }
+        ]
+      },
+      "WorkResult": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "running",
+              "ended",
+              "unknown"
+            ]
+          },
+          "result": {
+            "type": "object",
+            "description": "기존 DB/팀 계약 연결 필요; 임시 구조, 최종 wire 미확정"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "additionalProperties": false,
+        "examples": [
+          {
+            "state": "running"
+          },
+          {
+            "state": "ended",
+            "result": {}
+          }
+        ]
+      },
+      "VerifyRequest": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "$ref": "#/components/schemas/Target"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "request_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "x-documentation": {
+    "development": "미확정",
+    "deployment": "미확정",
+    "docs": "/docs 후보",
+    "schema": "/openapi.json 후보"
+  }
+}
