@@ -69,9 +69,10 @@ BEGIN
 CREATE FUNCTION valid_platform_reference(v jsonb) RETURNS boolean LANGUAGE plpgsql IMMUTABLE STRICT AS $$
 DECLARE p jsonb; u text; seen_urls text[] := ARRAY[]::text[];
 BEGIN
- IF jsonb_typeof(v) IS DISTINCT FROM 'array' THEN RETURN false; END IF;
- IF jsonb_array_length(v)=0 THEN RETURN false; END IF;
- FOR p IN SELECT x FROM jsonb_array_elements(v) AS q(x) LOOP
+ IF jsonb_typeof(v) IS DISTINCT FROM 'object' OR NOT (v ?& ARRAY['version','pages']) OR v - 'version' - 'pages' <> '{}'::jsonb THEN RETURN false; END IF;
+ IF jsonb_typeof(v->'version') IS DISTINCT FROM 'number' OR jsonb_typeof(v->'pages') IS DISTINCT FROM 'array' THEN RETURN false; END IF;
+ IF (v->>'version')::numeric < 1 OR trunc((v->>'version')::numeric) <> (v->>'version')::numeric OR (v->>'version')::numeric > 9007199254740991 OR jsonb_array_length(v->'pages')=0 THEN RETURN false; END IF;
+ FOR p IN SELECT x FROM jsonb_array_elements(v->'pages') AS q(x) LOOP
   IF jsonb_typeof(p) IS DISTINCT FROM 'object' OR NOT (p ?& ARRAY['page_url','items']) OR p - 'page_url' - 'items' - 'access'<>'{}'::jsonb OR jsonb_typeof(p->'page_url') IS DISTINCT FROM 'string' OR (p->>'page_url') !~ '^https?://[^[:space:]]+$' OR jsonb_typeof(p->'items') IS DISTINCT FROM 'array' OR (p ? 'access' AND jsonb_typeof(p->'access') IS DISTINCT FROM 'array') THEN RETURN false; END IF;
   u := p->>'page_url';
   IF u=ANY(seen_urls) THEN RETURN false; END IF;
@@ -86,9 +87,6 @@ CREATE TABLE platforms (
  is_supported boolean NOT NULL DEFAULT false,
  homepage_url text NOT NULL CHECK(homepage_url ~ '^https?://[^[:space:]/?#@%{}]+([/?#][^[:space:]{}]*)?$' AND position(chr(92) in homepage_url)=0),
  reference jsonb CHECK(reference IS NULL OR valid_platform_reference(reference)),
- reference_version bigint CHECK(reference_version>0),
- reference_history jsonb NOT NULL DEFAULT '[]'::jsonb CHECK(jsonb_typeof(reference_history)='array'),
- CHECK((reference IS NULL) = (reference_version IS NULL)),
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  updated_at timestamptz NOT NULL DEFAULT clock_timestamp(), CHECK(updated_at>=created_at)
 );
@@ -170,7 +168,7 @@ CREATE TRIGGER lessons_identity_guard BEFORE UPDATE ON lessons FOR EACH ROW EXEC
 CREATE FUNCTION guard_platform_update() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
  IF NEW.id IS DISTINCT FROM OLD.id OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN RAISE EXCEPTION 'immutable platform identity'; END IF;
- -- History activation invariants require trusted writer; not yet executable.
+ -- Reference generations are separate rows; activation and stable platform identity require confirmed contract.
  RETURN NEW;
 END $$;
 CREATE TRIGGER platforms_identity_guard BEFORE UPDATE ON platforms FOR EACH ROW EXECUTE FUNCTION guard_platform_update();
