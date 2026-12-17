@@ -1,0 +1,806 @@
+{
+  "status": "REVISED_CANDIDATE",
+  "source": "df5c3a069134ccd2e2294dc030329cc948667001",
+  "modules": [
+    {
+      "id": "identity",
+      "authority": "accounts; own session only",
+      "contracts": [
+        {
+          "id": "A1",
+          "input": "proof:GoogleProof",
+          "output": "account:AccountView, session:OwnSession",
+          "conditions": "증명 검증 및 계정 확인 후만 발급; UI/요청 제어",
+          "status": "existing_logical_contract"
+        },
+        {
+          "id": "A2",
+          "input": "principal:Principal, resource:Resource, action:허용 행위",
+          "output": "grant:Grant",
+          "conditions": "verified Principal; internally consume minimal OwnershipFacts from NF007/NF012/NF072 as applicable; deny absent, retired, unknown or owner mismatch; issue Grant bound to resource/action only",
+          "status": "existing_logical_contract"
+        },
+        {
+          "id": "A3",
+          "input": "grant:Grant",
+          "output": "account:AccountView",
+          "conditions": "본인 범위; UI",
+          "status": "existing_logical_contract"
+        },
+        {
+          "id": "A4",
+          "input": "session:OwnSession",
+          "output": "revoked:차단 확인 결과, cleanup:CleanupResult",
+          "conditions": "이미 종료 구별; 요청 제어/UI",
+          "status": "existing_logical_contract"
+        },
+        {
+          "id": "A5",
+          "input": "grant:Grant, confirm:boolean",
+          "output": "account:AccountView, cleanup:CleanupResult",
+          "conditions": "confirm=true 및 영향 확인; 요청 제어/UI",
+          "status": "existing_logical_contract"
+        }
+      ],
+      "additional": [
+        {
+          "nf": "NF007",
+          "name": "lookupAccountFacts",
+          "input": "verified principal, account identity",
+          "output": "OwnershipFacts",
+          "rule": "trusted internal only",
+          "module": "identity"
+        }
+      ]
+    },
+    {
+      "id": "lesson",
+      "authority": "lessons",
+      "contracts": [
+        {
+          "id": "L1",
+          "input": "grant:Grant, content:Content, materials:Materials, kind:SnapshotKind",
+          "output": "lesson:LessonView",
+          "conditions": "draft/latest만, 최초 본 원자 생성; UI",
+          "status": "existing_logical_contract"
+        },
+        {
+          "id": "L2",
+          "input": "grant:Grant, lesson_id?:LessonId, query?:ListQuery, kinds?:SnapshotKind[]",
+          "output": "lesson:LessonView 또는 lessons:LessonView[]",
+          "conditions": "ID/목록 조건 중 하나; UI/D2/Q08",
+          "status": "existing_logical_contract"
+        },
+        {
+          "id": "L3",
+          "input": "grant:Grant, lesson_id:LessonId, content:Content, materials:Materials, basis:ChangeBasis",
+          "output": "lesson:LessonView",
+          "conditions": "draft 및 자료 참조 원자 정합; UI",
+          "status": "existing_logical_contract"
+        },
+        {
+          "id": "L4",
+          "input": "grant:Grant, lesson_id:LessonId, content:Content, basis:ChangeBasis",
+          "output": "lesson:LessonView",
+          "conditions": "명시 latest 저장, 기존 자료와 정합; UI",
+          "status": "existing_logical_contract"
+        },
+        {
+          "id": "L5",
+          "input": "grant:Grant, lesson_id:LessonId, scope:SnapshotKind 또는 ALL, basis:ChangeBasis, confirm:boolean",
+          "output": "deleted_scope:삭제 범위, retired:boolean",
+          "conditions": "명시 삭제, 마지막 본 논리폐기; UI",
+          "status": "existing_logical_contract"
+        },
+        {
+          "id": "L6",
+          "input": "grant:Grant, lesson_id:LessonId, basis:ChangeBasis, record_id:RecordId, target:Target, confirmed:VerifiedEffect|CurrentObservation",
+          "output": "lesson:LessonView",
+          "conditions": "confirmed scope only; current observation sync independent of historical causality; exact target and record linkage; prior END immutable; DB V11 applied semantics; atomic storage",
+          "status": "existing_logical_contract"
+        },
+        {
+          "id": "L7",
+          "input": "grant:Grant, lesson_id:LessonId, action:ADD/UPDATE/REMOVE, material:V09 자료 참조, basis:ChangeBasis",
+          "output": "materials:Materials, basis:ChangeBasis",
+          "conditions": "변경/삭제 기존 참조 식별 필수; 물리 파일 계약 후속; UI",
+          "status": "existing_logical_contract"
+        }
+      ],
+      "additional": [
+        {
+          "nf": "NF012",
+          "name": "lookupLessonOwnership",
+          "input": "trusted identity caller, principal, lesson_id",
+          "output": "OwnershipFacts",
+          "rule": "minimal facts only; no Grant recursion",
+          "module": "lesson"
+        },
+        {
+          "nf": "NF022",
+          "name": "checkSave",
+          "input": "grant, attempt reference, LessonView?, RecordFacts[]",
+          "output": "confirmed|unknown|failed",
+          "rule": "value equality alone insufficient",
+          "module": "lesson"
+        },
+        {
+          "nf": "NF073",
+          "name": "lastObservation",
+          "input": "grant, lesson_id, RecordFacts[]",
+          "output": "CurrentObservation?",
+          "rule": "no new external read",
+          "module": "lesson"
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "authority": "platforms; P4 held",
+      "contracts": [
+        {
+          "id": "P1",
+          "input": "query:ListQuery, grant?:Grant",
+          "output": "platforms:PlatformView[]",
+          "conditions": "공개 범위만 무인가; UI",
+          "status": "existing_logical_contract"
+        },
+        {
+          "id": "P2",
+          "input": "platform_id:PlatformId, purpose:Purpose, target?:Target",
+          "output": "snapshot:ReferenceSnapshot",
+          "conditions": "목적별 대상 필요 시 필수; D2/D3/D1/P3",
+          "status": "existing_logical_contract"
+        },
+        {
+          "id": "P3",
+          "input": "grant:Grant, snapshot:ReferenceSnapshot, observation_scope:허용 관측 범위",
+          "output": "changed:boolean, candidate?:Reference, evidence:Evidence[]",
+          "conditions": "변경 시 후보/근거 필수; R03 연계; 자동 적용 금지",
+          "status": "existing_logical_contract"
+        },
+        {
+          "id": "P4",
+          "input": "grant:Grant, platform_id:PlatformId, candidate:Reference, evidence:Evidence[], basis:ChangeBasis",
+          "output": "snapshot:ReferenceSnapshot",
+          "conditions": "검증/승인된 후보, 권한 미확정; P2",
+          "status": "hold"
+        }
+      ],
+      "additional": [
+        {
+          "nf": "NF025",
+          "name": "getSupport",
+          "input": "platform_id, purpose, target?",
+          "output": "SupportFacts",
+          "rule": "exact generation; support not permission",
+          "module": "reference"
+        }
+      ]
+    },
+    {
+      "id": "preparation",
+      "authority": "no external writes; immutable approved scope",
+      "contracts": [
+        {
+          "id": "D2",
+          "input": "grant:Grant, content:Content, materials:Materials, snapshot:ReferenceSnapshot, support:SupportFacts, purpose:Purpose, target:Target, observations?:Evidence[]",
+          "output": "prepared:PreparedInput",
+          "conditions": "CREATE/UPDATE conversion only; support and snapshot same generation; observations only when required for comparison; missing information or system gap distinct",
+          "status": "existing_logical_contract"
+        },
+        {
+          "id": "D3",
+          "input": "grant:Grant, prepared?:PreparedInput, target:Target, purpose:Purpose, confirm:boolean, reference_basis:ChangeBasis, impact:승인 영향",
+          "output": "approval:ApprovalScope",
+          "conditions": "CREATE/UPDATE prepared 필수, DELETE 영향 필수; confirm=true; D4~6",
+          "status": "existing_logical_contract"
+        }
+      ],
+      "additional": []
+    },
+    {
+      "id": "external_access",
+      "authority": "availability only; no external secrets",
+      "contracts": [
+        {
+          "id": "D8",
+          "input": "grant:Grant, target:Target, purpose:Purpose, work?:WorkRef, execution?:ExecutionRef",
+          "output": "AccessDecision",
+          "conditions": "standalone/preparation checks need no accepted work; execution gate requires accepted context; no external secrets; exact target or platform scope for list/create",
+          "status": "existing_logical_contract"
+        }
+      ],
+      "additional": []
+    },
+    {
+      "id": "external_execution",
+      "authority": "restricted browser access; no direct DB writes",
+      "contracts": [
+        {
+          "id": "D1",
+          "input": "grant:Grant, target:Target, execution:ExecutionRef, snapshot:ReferenceSnapshot, access:AccessDecision, observation_scope:list|detail|preview|result",
+          "output": "target:Target, observations:Evidence[]",
+          "conditions": "allowed scope only; detail/result exact target; preview only documented read path; access and snapshot match target",
+          "status": "existing_logical_contract"
+        },
+        {
+          "id": "D4",
+          "input": "grant:Grant, work:WorkRef, approval:ApprovalScope, prepared:PreparedInput, execution:ExecutionRef, reference:ReferenceSnapshot, access:AccessDecision",
+          "output": "attempt:AttemptEvidence",
+          "conditions": "CREATE 및 수락 범위 일치; D7; match approved reference basis and current permitted target; revalidate before action",
+          "status": "existing_logical_contract"
+        },
+        {
+          "id": "D5",
+          "input": "grant:Grant, work:WorkRef, approval:ApprovalScope, prepared:PreparedInput, target:Target, execution:ExecutionRef, reference:ReferenceSnapshot, access:AccessDecision",
+          "output": "attempt:AttemptEvidence",
+          "conditions": "UPDATE 및 정확 기존 대상; D7; match approved reference basis and current permitted target; revalidate before action",
+          "status": "existing_logical_contract"
+        },
+        {
+          "id": "D6",
+          "input": "grant:Grant, work:WorkRef, approval:ApprovalScope, target:Target, execution:ExecutionRef, reference:ReferenceSnapshot, access:AccessDecision",
+          "output": "attempt:AttemptEvidence",
+          "conditions": "DELETE 및 정확 영향; D7; match approved reference basis and current permitted target; revalidate before action",
+          "status": "existing_logical_contract"
+        }
+      ],
+      "additional": [
+        {
+          "nf": "NF053",
+          "name": "refresh",
+          "input": "grant, work:WorkRef, approval:ApprovalScope, target:Target, execution:ExecutionRef, reference:ReferenceSnapshot, access:AccessDecision",
+          "output": "AttemptEvidence",
+          "rule": "정확 기존 대상, 승인된 노출 갱신만; 신규 등록 금지; match approved reference basis and current permitted target; revalidate before action",
+          "module": "external_execution"
+        },
+        {
+          "nf": "NF047",
+          "name": "identifyTarget",
+          "input": "grant, target candidate, Evidence[]",
+          "output": "match:matched|mismatch|unknown, target?:Target, evidence:Evidence[]",
+          "rule": "exact identity required",
+          "module": "external_execution"
+        }
+      ]
+    },
+    {
+      "id": "verification",
+      "authority": "facts and causal judgment; no external writes",
+      "contracts": [
+        {
+          "id": "D7",
+          "input": "grant:Grant, goal:Goal, target?:Target, approval?:ApprovalScope, attempt?:AttemptEvidence, attempt_state:AttemptState, observations:Evidence[], observation_scope, execution:ExecutionRef",
+          "output": "current:CurrentObservation; effect?:VerifiedEffect; goal_outcome:confirmed|failed|not_reached|unknown",
+          "conditions": "READ uses current observation only; write causal judgment requires attempt and matching evidence; Q15 historical effect separate from current observation; no reentry into execution",
+          "status": "existing_logical_contract"
+        }
+      ],
+      "additional": []
+    },
+    {
+      "id": "work_control",
+      "authority": "acceptance, lifecycle, error guidance; no direct domain DB writes",
+      "contracts": [],
+      "additional": [
+        {
+          "nf": "NF049",
+          "name": "checkConditions",
+          "input": "grant, goal, prepared?:PreparedInput, approval?:ApprovalScope, reference:ReferenceSnapshot, phase:accept|start, support:SupportFacts, access?:AccessDecision",
+          "output": "eligible|blocked|unknown, reasons",
+          "rule": "READ 승인 불필요; 변경 목적 승인 일치; 실행 직전 재검증; access required at execution gate when applicable",
+          "module": "work_control"
+        },
+        {
+          "nf": "NF054",
+          "name": "cleanup",
+          "input": "grant, owned_resources:Resource[]",
+          "output": "CleanupResult",
+          "rule": "자체 자원만; 외부 인증 변경 금지",
+          "module": "work_control"
+        },
+        {
+          "nf": "NF062",
+          "name": "accept",
+          "input": "grant, command_ref, goals:validated goals[], conditions, existing:RecordFacts[], conflicts:ConflictFacts",
+          "output": "accepted_scope, work:WorkRef | rejected | unknown",
+          "rule": "atomic recheck of command and conflicts at acceptance; prior query not lock; durable acceptance before response; independent identical content allowed",
+          "module": "work_control"
+        },
+        {
+          "nf": "NF063",
+          "name": "start",
+          "input": "grant, work:WorkRef, goal_ref, accepted_goal, conditions, approval?:ApprovalScope, prepared?:PreparedInput, reference:ReferenceSnapshot, access:AccessDecision",
+          "output": "execution:ExecutionRef | blocked | unknown",
+          "rule": "dispatch only matching accepted goal and purpose; execution gate revalidation; no duplicate execution",
+          "module": "work_control"
+        },
+        {
+          "nf": "NF064",
+          "name": "classifyAttempt",
+          "input": "goal_ref, attempt?:AttemptEvidence, pre_attempt_facts:Evidence[]",
+          "output": "AttemptState",
+          "rule": "근거 부재로 미시도 단정 금지",
+          "module": "work_control"
+        },
+        {
+          "nf": "NF065",
+          "name": "finishGoal",
+          "input": "work:WorkRef, goal_ref, attempt_state:AttemptState, effect?:VerifiedEffect, observation?:CurrentObservation, goal_outcome, applied_update, cleanup:CleanupResult, issue?:Issue",
+          "output": "ended goal result, record status",
+          "rule": "종료 불변; READ 효과/반영 해당 없음; 확인된 사실만; 기록 실패와 실제 효과 독립; single canonical VerifiedEffect",
+          "module": "work_control"
+        },
+        {
+          "nf": "NF066",
+          "name": "getState",
+          "input": "grant, scope:Resource, work?:WorkRef",
+          "output": "active state or ConflictFacts or unknown; known RecordFacts[]",
+          "rule": "삭제 충돌 조회와 작업 조회 구별; 조회만으로 원자 배제 보장 금지",
+          "module": "work_control"
+        },
+        {
+          "nf": "NF067",
+          "name": "projectGoal",
+          "input": "grant, accepted goal, actual state, ended result?",
+          "output": "goal view",
+          "rule": "진행 중 최종 결과 합성 금지",
+          "module": "work_control"
+        },
+        {
+          "nf": "NF068",
+          "name": "aggregate",
+          "input": "accepted_scope, goal views",
+          "output": "work view",
+          "rule": "goal_ref 유일 및 수락 집합 일치; 부분 성공 보존",
+          "module": "work_control"
+        },
+        {
+          "nf": "NF069",
+          "name": "classifyIssue",
+          "input": "goal, phase, actual facts, attempt_state?, effect?:VerifiedEffect",
+          "output": "Issue",
+          "rule": "사용자 부족과 시스템 결함 분리; 읽기 실패와 쓰기 불명 분리",
+          "module": "work_control"
+        },
+        {
+          "nf": "NF070",
+          "name": "guideFollowup",
+          "input": "issue, goal view",
+          "output": "allowed next action | none",
+          "rule": "자동 재시도·종료 재개 금지; 불명 효과 재쓰기 금지",
+          "module": "work_control"
+        },
+        {
+          "nf": "NF055",
+          "name": "guideProcedure",
+          "input": "grant, target:Target, permitted procedure, issue, support:SupportFacts",
+          "output": "user guidance",
+          "rule": "안내만; NF056 보류 유지",
+          "module": "work_control"
+        }
+      ]
+    },
+    {
+      "id": "operations",
+      "authority": "operations append only",
+      "contracts": [
+        {
+          "id": "O1",
+          "input": "grant:Grant, event_type:REQUEST/RESPONSE/TASK/END, facts:안전한 사건 데이터, record_refs:RecordId[]",
+          "output": "record_id:RecordId",
+          "conditions": "DB V10 참조 제약; 세부 data/action은 operations 후속; 요청 제어",
+          "status": "existing_logical_contract"
+        },
+        {
+          "id": "O2",
+          "input": "grant:Grant, query:ListQuery, record_id?:RecordId",
+          "output": "RecordFacts[]",
+          "conditions": "민감정보 제거; Q08/Q14/Q15",
+          "status": "existing_logical_contract"
+        }
+      ],
+      "additional": [
+        {
+          "nf": "NF072",
+          "name": "lookupRecordOwnership",
+          "input": "trusted identity caller, principal, record_id",
+          "output": "OwnershipFacts",
+          "rule": "no record content",
+          "module": "operations"
+        },
+        {
+          "nf": "NF072",
+          "name": "findExistingCommand",
+          "input": "grant, command_ref, exact goal scope",
+          "output": "RecordFacts[], ConflictFacts",
+          "rule": "same account; atomic check at acceptance",
+          "module": "operations"
+        }
+      ]
+    },
+    {
+      "id": "incident",
+      "authority": "safe notification",
+      "contracts": [
+        {
+          "id": "N1",
+          "input": "grant:Grant, event_class:운영 사건 분류, occurred_at:Instant, impact:영향 범위, evidence:Evidence[], work?:WorkRef, record_id?:RecordId",
+          "output": "delivery:CONFIRMED/FAILED/UNKNOWN",
+          "conditions": "시스템 권한, 기록 실패 시 ID 불필요; 재귀 금지; 운영 대응",
+          "status": "existing_logical_contract"
+        }
+      ],
+      "additional": []
+    }
+  ],
+  "common": {
+    "db": "DB V11 types supersede V09/V10 labels; no physical change",
+    "trust": "Grant/Principal server only",
+    "read": "READ uses observation, not write effect",
+    "refresh": "NF053 uses existing target and approval; Purpose extension REFRESH candidate",
+    "verification": "Q15 current observation and historical causality independent; L6 receives confirmed scope only",
+    "recording": "O1 owns record write; acceptance/finish coordination invokes O1, no direct work_control DB write",
+    "typesPending": [
+      "accepted goal and scope concrete types",
+      "goal result single effect representation",
+      "issue and observation team types",
+      "record references and transaction contract"
+    ]
+  },
+  "checks": {
+    "contracts": 48,
+    "modules": 10,
+    "changed": [
+      "A2",
+      "D7",
+      "D8",
+      "D2",
+      "D1",
+      "L6",
+      "NF065",
+      "NF063",
+      "NF062",
+      "NF047",
+      "D4",
+      "D5",
+      "D6",
+      "NF053"
+    ]
+  },
+  "limits": [
+    "semantic signatures; concrete schema and full recheck pending",
+    "operations data/action, record lifetime, atomic acceptance pending",
+    "account-wide retirement/session cleanup scope pending",
+    "team AI contract integration pending"
+  ],
+  "sources": {
+    "previous": "e2999e7301b61a67bf726b584a263724e0cbd0ac",
+    "verification": "99a10c191f4be742a321c5d576b0b8e54a1fddf7"
+  },
+  "commonTypes": {
+    "OwnershipFacts": {
+      "resource": "Resource",
+      "owner_account_id": "AccountId?",
+      "state": "active|retired|absent|unknown"
+    },
+    "SupportFacts": {
+      "platform_id": "PlatformId",
+      "purpose": "Purpose",
+      "reference_basis": "ChangeBasis required when supported; otherwise optional",
+      "availability": "supported|unsupported|unverified",
+      "prerequisites": "existing Reference access/requires conditions, with page/item locator provenance",
+      "allowed_scope": "existing Reference actions/outcomes restricted to purpose and target; required when supported"
+    },
+    "AccessDecision": {
+      "target": "Target",
+      "status": "available|public|auth_required|denied|unknown|unsupported|failed",
+      "evidence": "Evidence[]",
+      "required_action": "authenticate_in_user_environment? only auth_required"
+    },
+    "AttemptState": {
+      "status": "attempted|not_attempted|unknown",
+      "evidence": "Evidence[]"
+    },
+    "ConflictFacts": {
+      "scope": "Resource",
+      "status": "clear|conflict|unknown",
+      "conflicts": "WorkRef[]"
+    },
+    "RecordFacts": {
+      "record_id": "RecordId",
+      "event_type": "REQUEST|RESPONSE|TASK|END",
+      "record_refs": "RecordId[]",
+      "facts": "event-specific data pending"
+    },
+    "Issue": {
+      "phase": "control-flow node",
+      "cause": "safe reason",
+      "impact": "scope",
+      "resolution_owner": "user|system|operator|none|unknown",
+      "evidence": "Evidence[]"
+    },
+    "CurrentObservation": {
+      "target": "Target",
+      "evidence": "Evidence[]",
+      "confirmed_scope": "scope?",
+      "confirmed_content": "Content?",
+      "status": "confirmed|partial|unknown|failed"
+    }
+  },
+  "edgeDisposition": [
+    {
+      "edge": "LD02",
+      "contracts": "A2/A3",
+      "type": "OwnershipFacts",
+      "status": "gap",
+      "detail": "인가 전 제한된 신원/소유 사실 조회; 일반 Grant 조회와 분리",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD03",
+      "contracts": "A2/L2",
+      "type": "OwnershipFacts",
+      "status": "gap",
+      "detail": "인가 전 레슨 소유 사실만 내부 조회",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD04",
+      "contracts": "A2/O2",
+      "type": "OwnershipFacts",
+      "status": "gap",
+      "detail": "인가 전 기록 소유 사실만 내부 조회",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD05",
+      "contracts": "A5/L5",
+      "type": "CleanupResult",
+      "status": "partial",
+      "detail": "시스템 제한 Grant 및 계정 폐기 범위",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD06",
+      "contracts": "A5/A4",
+      "type": "CleanupResult",
+      "status": "partial",
+      "detail": "계정 범위 자체 세션 무효화와 단일 세션 구별",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD07",
+      "contracts": "A5/NF066",
+      "type": "ConflictFacts",
+      "status": "partial",
+      "detail": "계정 범위 및 원자 보호",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD08",
+      "contracts": "L5/NF066",
+      "type": "ConflictFacts",
+      "status": "partial",
+      "detail": "레슨/저장본 범위 및 원자 보호",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD09",
+      "contracts": "L2/O2",
+      "type": "RecordFacts",
+      "status": "gap",
+      "detail": "NF022/NF073 결과 투영 별도",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD10",
+      "contracts": "P3/P2",
+      "type": "ReferenceSnapshot",
+      "status": "aligned",
+      "detail": "기준 규격 전달",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD11",
+      "contracts": "D2/L2",
+      "type": "LessonView",
+      "status": "aligned",
+      "detail": "latest 및 자료 선택",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD12",
+      "contracts": "D2/P2",
+      "type": "ReferenceSnapshot",
+      "status": "aligned",
+      "detail": "정확 세대 전달",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD13",
+      "contracts": "D2/D1",
+      "type": "Evidence",
+      "status": "partial",
+      "detail": "준비 단계 읽기 범위 및 실행 참조",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD14",
+      "contracts": "D1/D8",
+      "type": "AccessDecision",
+      "status": "gap",
+      "detail": "인증 필요/권한/불명 분리",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD15",
+      "contracts": "D1/P2",
+      "type": "ReferenceSnapshot",
+      "status": "aligned",
+      "detail": "조회 허용 규격",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD16",
+      "contracts": "D4-D6,NF053/P2",
+      "type": "ReferenceSnapshot",
+      "status": "partial",
+      "detail": "승인 기준과 현재 기준 비교",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD17",
+      "contracts": "NF049/D3",
+      "type": "ApprovalScope",
+      "status": "aligned",
+      "detail": "서버 생성 승인 소비",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD18",
+      "contracts": "NF049/D2",
+      "type": "PreparedInput",
+      "status": "partial",
+      "detail": "고정 후보 및 검증 결과 비교",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD19",
+      "contracts": "NF049/D8",
+      "type": "AccessDecision",
+      "status": "gap",
+      "detail": "조건 입력에 접근 판정 추가; 수락/시작 단계 구분",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD20",
+      "contracts": "NF049/P2",
+      "type": "SupportFacts",
+      "status": "gap",
+      "detail": "NF025 지원/선행 조건 계약 필요",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD21",
+      "contracts": "NF063/D4-D6,NF053",
+      "type": "AttemptEvidence",
+      "status": "partial",
+      "detail": "수락 목표·실행 참조·조건 전달",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD22",
+      "contracts": "NF065/D1",
+      "type": "Evidence",
+      "status": "aligned",
+      "detail": "허용 관측 사실 전달",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD23",
+      "contracts": "NF065/D7",
+      "type": "VerifiedEffect",
+      "status": "partial",
+      "detail": "목표 판정과 READ 관측 분리",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD24",
+      "contracts": "NF065/L6",
+      "type": "VerifiedEffect",
+      "status": "partial",
+      "detail": "lesson_id,basis,정확 외부 대상 및 기록 참조",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD25",
+      "contracts": "NF065/NF069",
+      "type": "Issue",
+      "status": "aligned",
+      "detail": "오류 영향 전달",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD26",
+      "contracts": "NF062,NF065/O1",
+      "type": "RecordFacts",
+      "status": "partial",
+      "detail": "원자 수락/종료 기록 상세",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD27",
+      "contracts": "NF055/P2",
+      "type": "SupportFacts",
+      "status": "gap",
+      "detail": "허용 직접 절차 근거",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD28",
+      "contracts": "N1/O2",
+      "type": "RecordFacts",
+      "status": "partial",
+      "detail": "운영자 제한 조회",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD29",
+      "contracts": "NF062/O2",
+      "type": "RecordFacts",
+      "status": "gap",
+      "detail": "명령/대상/미해결 효과 조회 조건",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD30",
+      "contracts": "D2/P2",
+      "type": "SupportFacts",
+      "status": "gap",
+      "detail": "지원 업무 및 선행 조건",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD31",
+      "contracts": "D2/D1",
+      "type": "Evidence",
+      "status": "partial",
+      "detail": "공식 미리보기 허용 관측",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD32",
+      "contracts": "N1/P3",
+      "type": "Evidence",
+      "status": "aligned",
+      "detail": "변경 후보 근거만 전달",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD33",
+      "contracts": "D7/D1",
+      "type": "Target",
+      "status": "partial",
+      "detail": "식별 일치/불명 및 근거",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD34",
+      "contracts": "D7/NF064",
+      "type": "AttemptState",
+      "status": "aligned",
+      "detail": "이미 생산한 시도 판정 소비; 재진입 금지",
+      "revision": "V03 recheck pending"
+    },
+    {
+      "edge": "LD35",
+      "contracts": "NF067,NF068/NF070",
+      "type": "Issue",
+      "status": "aligned",
+      "detail": "확정 오류 기반 안내",
+      "revision": "V03 recheck pending"
+    }
+  ]
+}
