@@ -1,0 +1,147 @@
+{
+  "status": "CANDIDATE",
+  "sources": {
+    "bindings": "d3f4bbaced5f67d62b376e085333146dd632bc42",
+    "R03": "5287ba591611cad05eff225502c90afa06d58089",
+    "R04": "55ca8814520ed7630bb3648aa43386a183ad9652",
+    "R05": "9b83fbb5a3301afff68062c1e782abae72155130"
+  },
+  "agents": [
+    {
+      "id": "MA",
+      "owner": "R03",
+      "caller": "P3",
+      "input": [
+        "scoped base",
+        "observed projection",
+        "target candidates",
+        "scope",
+        "evidence IDs",
+        "change type allowlist"
+      ],
+      "output": [
+        "mapping_status",
+        "target_ref?",
+        "before/observed/proposed",
+        "evidence_ids",
+        "uncertainty_reason",
+        "concise_rationale"
+      ],
+      "gate": "code cannot resolve semantic mapping; no tools; code diff/merge/validate"
+    },
+    {
+      "id": "A2",
+      "owner": "R04",
+      "caller": "D2",
+      "input": [
+        "meta",
+        "untrusted_sources",
+        "tasks[]"
+      ],
+      "taskTypes": [
+        "INDEX_CLASSIFY",
+        "CHOICE_SELECT",
+        "SPAN_QUOTE"
+      ],
+      "output": [
+        "results[] keyed by task_id; index/bucket or selected_label/evidence_quote or source_pointer/quote_span"
+      ],
+      "gate": "CREATE/UPDATE only; unresolved code-first tasks; platform batch 0..1 model calls; no tools; four-stage code validation; 199 rules, 20 AI assist, 12 reachable"
+    },
+    {
+      "id": "S04",
+      "owner": "R03 specialist; R05 code gate",
+      "caller": "D4/D5/D6/NF053 via R05 pre-effect gate; D1 read candidate only where allowed",
+      "input": [
+        "incident/work/goal refs",
+        "approved target/value refs",
+        "current and previous reference failure evidence",
+        "masked observations",
+        "scope and budget"
+      ],
+      "output": [
+        "PlanProposal or HOLD",
+        "ordered proposed actions with evidence and expected observation",
+        "unknown items",
+        "validity and budget bounds"
+      ],
+      "gate": "both usable references fail same scope; proven no transmission for write recovery; no direct model tools per R05; extra read observations via authorized code; R05 independent validation and operator permission; no new write after uncertain effect"
+    }
+  ],
+  "handoffs": [
+    {
+      "from": "D2",
+      "to": "D3/D4/D5",
+      "data": [
+        "PlanItem field_id,binding,value,value_type,produced_by,sources,status",
+        "pins lesson_id,latest_digest,lesson_updated_at,platform_id,reference_version,reference_digest,rules_blob; UPDATE target_url,applied_digest"
+      ],
+      "rule": "ABSENT preserve; UNBOUND/HOLD/CONSTRAINT_UNKNOWN block affected required goals; no silent latest substitution"
+    },
+    {
+      "from": "R05",
+      "to": "P3/S04",
+      "data": [
+        "masked failure evidence",
+        "goal/scope",
+        "reference row/version/digest",
+        "attempt state"
+      ],
+      "rule": "no credentials; no automatic scheduled monitoring"
+    },
+    {
+      "from": "S04",
+      "to": "R05",
+      "data": [
+        "candidate and evidence refs",
+        "same-target verification criteria",
+        "expiry/budget"
+      ],
+      "rule": "candidate is not permission; revalidate target, approved values, effect, scope and success criteria"
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "C1",
+      "issue": "R03 and R05 source still DB V10; R04 V11",
+      "proposal": "use platform_id generation row + reference.version + pages digest; no new persisted generation; restore as new row; confirm with R03/R05"
+    },
+    {
+      "id": "C2",
+      "issue": "R03 S04 tool broker vs R05 direct model tools zero",
+      "proposal": "model tools zero; authorized code collects additional read observations; no direct writes"
+    },
+    {
+      "id": "C3",
+      "issue": "R03 active save/rollback vs P4 hold",
+      "proposal": "keep P4 held until explicit authority decision; candidate only"
+    },
+    {
+      "id": "C4",
+      "issue": "R03/R05 proposal field naming differs",
+      "proposal": "reuse R05 PlanProposal with R03 evidence and budget metadata; exact schema pending"
+    },
+    {
+      "id": "C5",
+      "issue": "D2 PreparedInput opaque values/validation/impact",
+      "proposal": "embed existing PlanItem/pins in typed contract; no new independent facts; wire schema pending"
+    },
+    {
+      "id": "C6",
+      "issue": "R05 V11 local changes not in fetched branch",
+      "proposal": "do not claim latest local version verified; obtain committed update"
+    }
+  ],
+  "runtime": {
+    "shared": "quota, timeout, token/cost reservation, redaction, schema validation; no automatic model retry before agreement",
+    "limits": "R05 1 call/goal, 3000 input/600 output, 30s are synthetic proposals not operating defaults",
+    "ownership": "R05 is execution/verification code, not a second independent recovery model"
+  },
+  "pending": [
+    "exact JSON schema and examples",
+    "R05 committed V11 update",
+    "reference activation authority",
+    "operations record linkage",
+    "semantic and runtime tests"
+  ]
+}
