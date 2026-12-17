@@ -1,0 +1,54 @@
+{
+  "stage": "4.6",
+  "status": "not_passed",
+  "sources": [
+    "REQUEST-DATA-FLOWS-V02.json",
+    "REQUEST-CONTROL-GRAPH-V05.json",
+    "DATA-FLOW-VERIFICATION-V01.json"
+  ],
+  "checks": {
+    "requests": 18,
+    "nodes": 93,
+    "subflows": 8,
+    "unfilteredTerminalPaths": 12688,
+    "nodeFunctionBranchMismatch": 0,
+    "conditionalContracts": 16,
+    "remainingReviewLinks": 176
+  },
+  "findings": [
+    {
+      "ids": [
+        "D01",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D15",
+        "D16"
+      ],
+      "status": "rule_present_not_integrated",
+      "reason": "conditional contracts exist but generic node inputs and outputs unchanged; no path-specific sufficiency proof"
+    },
+    {
+      "ids": [
+        "D02",
+        "D03",
+        "D09",
+        "D14"
+      ],
+      "status": "unresolved_semantic_or_boundary",
+      "reason": "conflict scope and atomicity, candidate identity continuity, first-save identity linkage, external authentication evidence path require further definition"
+    }
+  ],
+  "additional": [
+    "Q13 handoff serial graph vs independent delivery/execution policy; protocol sequencing not finalized",
+    "Q14 active state source unresolved"
+  ],
+  "gate": "Integrate conditional contracts into per-call input/output alternatives, classify 176 review links and validate feasible paths before data design",
+  "limits": "Structural enumeration and contract inspection only; no full semantic path proof or runtime test."
+}
