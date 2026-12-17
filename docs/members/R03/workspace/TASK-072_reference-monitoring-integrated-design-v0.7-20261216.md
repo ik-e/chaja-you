@@ -12,7 +12,7 @@
 |---|---|---|
 | A01 | R04 §9.3·§12 D-07 | 채택된 Reference만 P2로 조회, 기존 pins 그대로 유지, digest 변경 시 STALE·재검증; 후보 미소비 |
 | A02 | R04 PlanItem 및 R05 Q04 | ABSENT는 공란/삭제가 아님; UNBOUND/HOLD/CONSTRAINT_UNKNOWN 차단, 전체 폼 저장에 기존 값 보존 근거 필요 |
-| A03 | R05 Q03, V19/20 | 변경 유형·영향 페이지/항목/동작·근거 및 미확인 전달; 기본 STALE, 표시만 바뀐 동일성 예외는 팀 합의 전 비활성 |
+| A03 | R05 Q03, V19/20, TASK-074 v1.0 §7.4 | 변경 유형·영향 페이지/항목/동작·근거 및 미확인 전달. 기본 STALE로 두고, R05가 새 경로의 동일성과 기존 승인·권한의 유효성을 확인한 경우에만 기존 승인 유지 |
 | A04 | R05 E07/E08, STEP6 G01/G06 | 전송 전 차단과 전송 여부/효과 불명 분리; 기존 실행 상태 확인 및 기존 결과 반환; 새 write 금지 |
 | A05 | R05 E09/E10 | 부분 효과·미시도·접수/승인/공개 구별; 외부 효과와 내부 applied/기록 업데이트 분리 |
 | A06 | R05 §3/6.2, STEP6 G02/G04/G05 | 업무별 규격/효과 근거, authoritative revision/hash/generation 및 OPEN gate 확인, 공통 장애와 양 버전 FAIL 구분 |
@@ -909,13 +909,17 @@ R04 A1의 구조화 결과나 lesson 값을 R03이 소유하지 않는다. R04 A
 | 피드백 | R04가 UNBOUND/CONSTRAINT_UNKNOWN 발생 빈도를 제공할 수 있다는 §12 선택 제안에 응답: field_id, platform_id, operation, ref revision/digest, rules_blob, issue_code, evidence/ref, frequency (개인정보/사용자 레슨 원문 제외) 제안. R03은 보완 우선순위만 조정, 관측 없이 규격 변경 확정 금지. |
 | 크몽 보류 | KMONG-P07-F02~F04 hold_locator/binding=null 유지. 관측 근거 확보 후에만 정확 locator 후보 제공, R04 의미·규칙 매핑 검증, R01 승인 후 채택. |
 
-R04는 digest 변경 시 진행 중 입력안을 STALE 처리하는 기본안이다. R05는 도움말 문구만 변경된 경우 의미 동일성 입증을 통한 기존 승인 유지 예외를 제안했다. 공통 정책은 **기본 STALE + 새 기준 재검증**으로 적용한다. DISPLAY_ONLY_VERIFIED는 영향 없음 입증에 필요한 증거를 표시할 뿐 승인 자동 유지 권한이 아니다. 별도 합의와 R01/R05 승인의 재검증을 통과한 경우에만 예외 허용을 논의한다. R04는 기존 rules_blob과 최신본 pin을 소유하며 R03이 대체하지 않는다.
+R04는 Reference digest가 바뀌면 진행 중 입력안을 STALE로 처리한다. 실행 경로가 바뀐 업무도 **기본 STALE + 새 기준 재검증**을 적용하며, 새 경로 검증이 끝날 때까지 실행을 차단한다. R04는 기존 rules_blob과 최신본 pin을 관리한다.
+
+R05 실행 코드는 새 경로의 **대상·적용값·실행 효과·영향 범위·결과 확인 기준**이 기존 승인 기준과 모두 같고, 기존 사용자 승인과 권한이 유효함을 확인한 경우에만 기존 승인을 유지한다. 원래 승인·pins와 새 경로의 비교 근거를 각각 기록한다. 비교 항목이 달라졌거나 하나라도 동일성을 입증할 수 없거나 기존 승인·권한의 유효성이 확인되지 않으면 STALE을 유지하고, 새 기준을 검증한 뒤 재승인을 요청한다.
+
+R03은 변경 범위·근거·미확인 항목을 R05에 전달한다. DISPLAY_ONLY_VERIFIED는 R05가 동일성을 검증할 때 사용할 수 있는 근거다. R05는 기존 승인 유지 판정과 운영자의 예외 실행 허용 여부를 각각 확인한다. [TASK-074 v1.0 §7.4 승인 유지 기준](https://github.com/ik-e/chaja-you/blob/d7d93cea6831482f6958f096b721dea0a9f171cd/docs/members/R05/workspace/TASK-074_execution-design-draft-20261216.md#L248)
 
 ## G2. R05 TASK-074 Q03/Q05와 전문 AI 연계
 
 | R05 단계 | R03 제공 또는 수신 | 적용 |
 |---|---|---|
-| PRECHECK | 채택 규격, page.access, operation별 제약, policy/gate, 변경/미확인 신호 | R05가 사용자 승인/소유/수락 결정. R03 candidate는 실행 근거 아님 |
+| PRECHECK | 채택 규격, page.access, operation별 제약, policy/gate, 변경/미확인 신호 | R05가 사용자 승인·소유권·수락 여부를 판단하고, 경로 변경 시 G1의 기존 승인 유지 조건을 적용한다. R03 candidate는 실행 근거 아님 |
 | READ_TARGET | page_url, binding/locator, requires, INPUT constraints, target scope/evidence | URL 변수는 R05가 확인된 실제 ID로 해석. 추측 금지 |
 | DISPATCH | 기존 approved_goal/PlanItem/pins 및 S05 승인된 제안만 인계 | 정확 목표, scope, claim, durable send_phase는 R05 정본. NOT_SENT/ACK/SEND_UNKNOWN와 effect 구분 |
 | VERIFY | effect 계약·changes.target/expected/op, READ.property, 동일 대상 증거 요구 | 신규 ID·같은 ID 재조회·삭제 범위·현재값 확인. HTTP 200, 일반 toast, 목록 빈 화면만으로 성공 판정 금지 |
