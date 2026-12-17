@@ -45,13 +45,22 @@ CREATE TABLE accounts (
  retired_at timestamptz,
  CHECK(updated_at>=created_at AND (retired_at IS NULL OR retired_at>=created_at))
 );
-CREATE FUNCTION valid_applied(v jsonb) RETURNS boolean LANGUAGE plpgsql IMMUTABLE STRICT AS $
+CREATE FUNCTION valid_applied(v jsonb) RETURNS boolean LANGUAGE plpgsql IMMUTABLE STRICT AS $$
 DECLARE item jsonb; pid numeric; rid numeric; seen jsonb := '[]'::jsonb; k jsonb;
 BEGIN
  IF jsonb_typeof(v) IS DISTINCT FROM 'array' THEN RETURN false; END IF;
  IF jsonb_array_length(v)=0 THEN RETURN false; END IF;
  FOR item IN SELECT x FROM jsonb_array_elements(v) AS q(x) LOOP
-  IF jsonb_typeof(item) IS DISTINCT FROM 'object' OR NOT (item ?& ARRAY['platform_id','url','record_id','content']) OR item - 'platform_id' - 'url' - 'record_id' - 'content' <> '{}'::jsonb OR jsonb_typeof(item->'content') IS DISTINCT FROM 'object' OR jsonb_typeof(item->'platform_id') IS DISTINCT FROM 'number' OR jsonb_typeof(item->'record_id') IS DISTINCT FROM 'number' OR jsonb_typeof(item->'url') IS DISTINCT FROM 'string' OR (item->>'url') !~ '^https?://[^[:space:]/?#@%{}]+([/?][^[:space:]#{}]*)?CREATE TABLE lessons (
+  IF jsonb_typeof(item) IS DISTINCT FROM 'object' OR NOT (item ?& ARRAY['platform_id','url','record_id','content']) OR item - 'platform_id' - 'url' - 'record_id' - 'content' <> '{}'::jsonb OR jsonb_typeof(item->'content') IS DISTINCT FROM 'object' OR jsonb_typeof(item->'platform_id') IS DISTINCT FROM 'number' OR jsonb_typeof(item->'record_id') IS DISTINCT FROM 'number' OR jsonb_typeof(item->'url') IS DISTINCT FROM 'string' OR (item->>'url') !~ '^https?://[^[:space:]/?#@%{}]+([/?][^[:space:]#{}]*)?$' OR position(chr(92) in item->>'url')>0 THEN RETURN false; END IF;
+  pid := (item->>'platform_id')::numeric; rid := (item->>'record_id')::numeric;
+  IF pid<1 OR pid>9007199254740991 OR trunc(pid)<>pid OR rid<1 OR rid>9007199254740991 OR trunc(rid)<>rid THEN RETURN false; END IF;
+  k := jsonb_build_object('platform_id',pid,'url',item->>'url');
+  IF seen @> jsonb_build_array(k) THEN RETURN false; END IF;
+  seen := seen || jsonb_build_array(k);
+ END LOOP;
+ RETURN true;
+END $$;
+CREATE TABLE lessons (
  id uuid PRIMARY KEY,
  version integer NOT NULL CHECK(version>0),
  account_id bigint NOT NULL REFERENCES accounts(id) ON DELETE RESTRICT,
@@ -168,10 +177,17 @@ CREATE TRIGGER lessons_identity_guard BEFORE UPDATE ON lessons FOR EACH ROW EXEC
 CREATE FUNCTION guard_platform_update() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
  IF NEW.id IS DISTINCT FROM OLD.id OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN RAISE EXCEPTION 'immutable platform identity'; END IF;
- -- Reference generations are separate rows; activation and stable platform identity require confirmed contract.
+ IF NEW.reference IS DISTINCT FROM OLD.reference AND OLD.reference IS NOT NULL THEN RAISE EXCEPTION 'immutable reference generation'; END IF;
+ -- Activation and stable platform identity require confirmed contract.
  RETURN NEW;
 END $$;
 CREATE TRIGGER platforms_identity_guard BEFORE UPDATE ON platforms FOR EACH ROW EXECUTE FUNCTION guard_platform_update();
+CREATE FUNCTION guard_platform_delete() RETURNS trigger LANGUAGE plpgsql AS $
+BEGIN
+ IF OLD.reference IS NOT NULL THEN RAISE EXCEPTION 'preserve reference generation'; END IF;
+ RETURN OLD;
+END $;
+CREATE TRIGGER platforms_generation_delete_guard BEFORE DELETE ON platforms FOR EACH ROW EXECUTE FUNCTION guard_platform_delete();
 -- No grants or activation: trusted non-owner writer registry, semantic guards, version publication, nested FK, actual durability and executor fencing remain required.
 COMMIT;
  OR position(chr(92) in u)>0 OR u=ANY(seen_urls) THEN RETURN false; END IF;
