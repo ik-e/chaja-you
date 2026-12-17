@@ -1,0 +1,71 @@
+{
+  "status": "REWORK_REQUIRED",
+  "sourceBlob": "93afcbb107b05966911d9cac578904331e661d45",
+  "dbBlob": "81ea3ce84c17716aa073da624bf9a4eeec804ffc",
+  "checks": {
+    "operations": 21,
+    "examples": 167,
+    "exampleSubsetFailures": 0,
+    "dbDefinitions": 31,
+    "dbMismatch": 0,
+    "functionMapping": 18,
+    "validationMetadata": 20
+  },
+  "findings": [
+    {
+      "id": "B01",
+      "scope": "Q13",
+      "detail": "CREATE/UPDATE lesson_id 누락 허용, 빈 approval/candidate 허용; 서버 검증 문구만 존재"
+    },
+    {
+      "id": "B02",
+      "scope": "Q10→Q13",
+      "detail": "prepared 후보 및 latest_basis 필수 조건과 후보/승인 연결 식별 미정"
+    },
+    {
+      "id": "B03",
+      "scope": "Q04→Q08",
+      "detail": "최초 생성 응답 유실 시 조회 식별자 없음; 빈 조회 조건 허용"
+    },
+    {
+      "id": "B04",
+      "scope": "Q04/Q06",
+      "detail": "전체 materials 교체가 applied 연결 제거 가능; 원자 보존 규칙 필요"
+    },
+    {
+      "id": "B05",
+      "scope": "Q07",
+      "detail": "applied 삭제 허용 enum과 실행 금지 정책 충돌"
+    },
+    {
+      "id": "B06",
+      "scope": "Q13/Q14",
+      "detail": "단일 goal/result만 표현; 다중 목표 및 부분 결과 계약 누락"
+    },
+    {
+      "id": "B07",
+      "scope": "Q14/Q15",
+      "detail": "기존 결과에 대상/확인 범위/근거 연결 부족; 재검증 결과 조회 연결 미정"
+    },
+    {
+      "id": "B08",
+      "scope": "Q13–15",
+      "detail": "내부 기능 매핑 3개 누락, Q14 검증 규칙 누락"
+    },
+    {
+      "id": "B09",
+      "scope": "Q09",
+      "detail": "활성 세대 선택 및 공개 입력 제약 미확정"
+    },
+    {
+      "id": "B10",
+      "scope": "공통",
+      "detail": "타임아웃, 세션, 오류별 코드/조건 및 실제 OpenAPI 검증 미완료"
+    }
+  ],
+  "limits": [
+    "Subset example validator only",
+    "Compared REQUEST-BRANCHES-V01 and DB schema; full instructor guide and requirements trace not rerun",
+    "AI final contracts and runtime excluded"
+  ]
+}
