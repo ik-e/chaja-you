@@ -7919,6 +7919,293 @@
         "actual_browser_actions": 0,
         "actual_external_writes": 0
       }
+    },
+    "kmong_save_handoff_examples": {
+      "status": "기존 합성 사례 8.11을 8.10의 인계 형식으로 전개. 실제 API/AI/크몽 호출 없음.",
+      "approval": {
+        "target_ref": "KMONG-SYN-04",
+        "operation": "UPDATE",
+        "approved_changes": {
+          "title": "보컬 기초 1:1 레슨"
+        },
+        "preserve": [
+          "price",
+          "description",
+          "visibility"
+        ],
+        "readback_ref": "OBS-SAME-LISTING"
+      },
+      "cases": [
+        {
+          "case": "KM-SAVE-A",
+          "observation_request_r03_to_r05": {
+            "goal_target_ref": "SCOPE-KM-SYN-04",
+            "screen_region_ref": "REGION-TITLE-EDIT",
+            "request": {
+              "incident_ref": "INC-KM-A",
+              "goal_ref": "GOAL-KM-A",
+              "view_ref": "VIEW-KM-A",
+              "basis_refs": [
+                "EVD-SCREEN-A"
+              ],
+              "deadline_ms": 4000,
+              "checks": [
+                {
+                  "kind": "FORM_ASSOCIATION",
+                  "target_ref": "TGT-NEW-SAVE",
+                  "expected_condition": "SAME_FORM"
+                },
+                {
+                  "kind": "TRUSTED_RULE_AVAILABLE",
+                  "target_ref": "TGT-NEW-SAVE",
+                  "expected_condition": "RULE_PRESENT"
+                }
+              ]
+            }
+          },
+          "observation_result_r05_to_r03": {
+            "incident_ref": "INC-KM-A",
+            "goal_ref": "GOAL-KM-A",
+            "goal_target_ref": "SCOPE-KM-SYN-04",
+            "screen_region_ref": "REGION-TITLE-EDIT",
+            "reference_basis": {
+              "revision_ref": "REF-KM-A",
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "generation": 11
+            },
+            "observed_at": "2026-12-17T03:00:00Z",
+            "masked_observations": [
+              {
+                "evidence_ref": "EVD-FORM-A",
+                "kind": "FORM_ASSOCIATION",
+                "target_match": true,
+                "same_form": true,
+                "proof_limit": "같은 공고의 제목 폼과 후보 버튼의 연결만 확인."
+              },
+              {
+                "evidence_ref": "EVD-EFFECT-A",
+                "kind": "TRUSTED_RULE_AVAILABLE",
+                "verified_synthetic_effect_changes": [
+                  "title"
+                ]
+              }
+            ],
+            "evidence_refs": [
+              "EVD-SCREEN-A",
+              "EVD-FORM-A",
+              "EVD-EFFECT-A"
+            ],
+            "unknown_reason": null
+          },
+          "handoff_r03_to_r05": {
+            "status": "CANDIDATE",
+            "incident_ref": "INC-KM-A",
+            "goal_ref": "GOAL-KM-A",
+            "reference_basis": {
+              "revision_ref": "REF-KM-A",
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "generation": 11
+            },
+            "evidence_refs": [
+              "EVD-SCREEN-A",
+              "EVD-FORM-A",
+              "EVD-EFFECT-A"
+            ],
+            "unconfirmed_items": [],
+            "candidate": {
+              "goal_target_ref": "SCOPE-KM-SYN-04",
+              "approval_ref": "APR-KM-TITLE",
+              "approved_value_refs": [
+                "VAL-1"
+              ],
+              "plan_proposal": {
+                "status": "PROPOSED",
+                "incident_ref": "INC-KM-A",
+                "goal_ref": "GOAL-KM-A",
+                "evidence_refs": [
+                  "EVD-FORM-A",
+                  "EVD-EFFECT-A"
+                ],
+                "steps": [
+                  {
+                    "kind": "READ_TARGET",
+                    "evidence_ref": "EVD-FORM-A",
+                    "target_handle": "TGT-NEW-SAVE",
+                    "effect": "NO_EXTERNAL_WRITE",
+                    "expected_observation": "OBS-SAME-LISTING"
+                  },
+                  {
+                    "kind": "INPUT_APPROVED_VALUE",
+                    "evidence_ref": "EVD-EFFECT-A",
+                    "target_handle": "TGT-NEW-SAVE",
+                    "effect": "NO_EXTERNAL_WRITE",
+                    "expected_observation": "OBS-SAME-LISTING",
+                    "value_ref": "VAL-1"
+                  },
+                  {
+                    "kind": "SUBMIT_APPROVED_GOAL",
+                    "evidence_ref": "EVD-EFFECT-A",
+                    "target_handle": "TGT-NEW-SAVE",
+                    "effect": "APPROVED_WRITE",
+                    "expected_observation": "OBS-SAME-LISTING"
+                  },
+                  {
+                    "kind": "VERIFY_RESULT",
+                    "evidence_ref": "EVD-EFFECT-A",
+                    "target_handle": "TGT-NEW-SAVE",
+                    "effect": "NO_EXTERNAL_WRITE",
+                    "expected_observation": "OBS-SAME-LISTING"
+                  }
+                ],
+                "reason": "Synthetic change evidence",
+                "unknown_items": []
+              },
+              "expected_effect_ref": "EFF-TITLE",
+              "readback_check_refs": [
+                "OBS-SAME-LISTING"
+              ],
+              "expires_at": "2026-12-17T03:00:20Z",
+              "limit": {
+                "budget_ref": "BUD-1",
+                "unit": "SYN",
+                "cost_cap": 4,
+                "time_cap_ms": 12000
+              }
+            }
+          },
+          "r05_final_simulated_result": {
+            "outcome": "VERIFIED",
+            "path": [
+              "E03",
+              "E11",
+              "E12",
+              "E14",
+              "E08",
+              "E09",
+              "E10"
+            ],
+            "simulated_write_attempts": 1,
+            "simulated_result_reads": 1,
+            "target_snapshot_after": {
+              "title": "보컬 기초 1:1 레슨",
+              "price": 50000,
+              "description": "기존 레슨 소개",
+              "visibility": "공개"
+            }
+          }
+        },
+        {
+          "case": "KM-SAVE-B",
+          "observation_request_r03_to_r05": {
+            "goal_target_ref": "SCOPE-KM-SYN-04",
+            "screen_region_ref": "REGION-TITLE-EDIT",
+            "request": {
+              "incident_ref": "INC-KM-B",
+              "goal_ref": "GOAL-KM-B",
+              "view_ref": "VIEW-KM-B",
+              "basis_refs": [
+                "EVD-SCREEN-B"
+              ],
+              "deadline_ms": 4000,
+              "checks": [
+                {
+                  "kind": "FORM_ASSOCIATION",
+                  "target_ref": "TGT-NEW-SAVE",
+                  "expected_condition": "SAME_FORM"
+                },
+                {
+                  "kind": "TRUSTED_RULE_AVAILABLE",
+                  "target_ref": "TGT-NEW-SAVE",
+                  "expected_condition": "RULE_PRESENT"
+                }
+              ]
+            }
+          },
+          "observation_result_r05_to_r03": {
+            "incident_ref": "INC-KM-B",
+            "goal_ref": "GOAL-KM-B",
+            "goal_target_ref": "SCOPE-KM-SYN-04",
+            "screen_region_ref": "REGION-TITLE-EDIT",
+            "reference_basis": {
+              "revision_ref": "REF-KM-B",
+              "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "generation": 12
+            },
+            "observed_at": "2026-12-17T03:00:00Z",
+            "masked_observations": [
+              {
+                "evidence_ref": "EVD-FORM-B",
+                "kind": "FORM_ASSOCIATION",
+                "target_match": true,
+                "same_form": true,
+                "proof_limit": "같은 공고의 제목 폼과 후보 버튼의 연결만 확인."
+              },
+              {
+                "evidence_ref": "EVD-EFFECT-B",
+                "kind": "TRUSTED_RULE_AVAILABLE",
+                "verified_synthetic_effect_changes": [
+                  "title",
+                  "visibility"
+                ]
+              }
+            ],
+            "evidence_refs": [
+              "EVD-SCREEN-B",
+              "EVD-FORM-B",
+              "EVD-EFFECT-B"
+            ],
+            "unknown_reason": null
+          },
+          "handoff_r03_to_r05": {
+            "status": "HOLD",
+            "incident_ref": "INC-KM-B",
+            "goal_ref": "GOAL-KM-B",
+            "reference_basis": {
+              "revision_ref": "REF-KM-B",
+              "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "generation": 12
+            },
+            "evidence_refs": [
+              "EVD-SCREEN-B",
+              "EVD-FORM-B",
+              "EVD-EFFECT-B"
+            ],
+            "unconfirmed_items": [
+              "제목만 적용할 별도 검증 경로 미확보. 공개 상태 변경은 동작 규칙에서 확인됨."
+            ],
+            "hold_reason": "APPROVAL_CHANGE"
+          },
+          "r05_final_simulated_result": {
+            "outcome": "HOLD_EFFECT_SCOPE_CHANGED",
+            "path": [
+              "E03",
+              "E11",
+              "E12",
+              "E15",
+              "E10"
+            ],
+            "simulated_write_attempts": 0,
+            "simulated_result_reads": 0,
+            "extra_fields": [
+              "visibility"
+            ],
+            "target_snapshot_after": {
+              "title": "입문 보컬 레슨",
+              "price": 50000,
+              "description": "기존 레슨 소개",
+              "visibility": "공개"
+            }
+          }
+        }
+      ],
+      "classification_rule": "화면 관측은 대상과 폼을 연결한다. 저장 효과는 별도의 검증된 합성 동작 규칙으로 판단한다.",
+      "hold_reason_when_unknown": "INSUFFICIENT_EVIDENCE",
+      "validation": {
+        "matched_requests_and_responses": 2,
+        "candidate_and_hold_schema_pass": 2,
+        "actual_ai_calls": 0,
+        "actual_external_writes": 0
+      }
     }
   }
 }
