@@ -1,0 +1,126 @@
+{
+  "status": "review_requires_amendment",
+  "source": "LOGICAL-DEPENDENCIES-V01.json",
+  "structural": {
+    "responsibilities": 17,
+    "functions": 75,
+    "edges": 28,
+    "actions": 349,
+    "policies": 17,
+    "missing_functions": 0,
+    "duplicate_functions": 0,
+    "invalid_edges": 0
+  },
+  "cases": [
+    {
+      "id": "S01",
+      "scenario": "자체 로그인",
+      "expected": "LR01 검증→LR03 계정 성립→LR01 세션 발급",
+      "finding": "LD01/06의 상호 의존은 다른 기능이나 로그인 조합 주체 명시 부족",
+      "status": "amend"
+    },
+    {
+      "id": "S02",
+      "scenario": "계정 폐기",
+      "expected": "LR03 충돌 확인 및 접근 무효화, LR04 소유 레슨 정리",
+      "finding": "LD05/06/07; 삭제 경합과 실제 권한 상실 구별 필요",
+      "status": "conditional"
+    },
+    {
+      "id": "S03",
+      "scenario": "레슨 삭제 중 실행",
+      "expected": "LR04 삭제 조건 판정, LR14 충돌 사실 반환",
+      "finding": "LD08/24 상호 의존; 충돌 조회는 반영 저장을 호출하지 않아야 함",
+      "status": "amend"
+    },
+    {
+      "id": "S04",
+      "scenario": "외부 정보 가져오기",
+      "expected": "LR11 관측→사용자 선택→LR04 draft 저장",
+      "finding": "요청 흐름의 명시적 조합 누락; latest·외부 대상 불변",
+      "status": "amend"
+    },
+    {
+      "id": "S05",
+      "scenario": "등록 준비",
+      "expected": "LR08 latest·규격·대상 조회, 보완 후보 반환",
+      "finding": "LD11~13; 사용자 확인 없는 사실 생성 금지",
+      "status": "conditional"
+    },
+    {
+      "id": "S06",
+      "scenario": "로컬 인증 없음",
+      "expected": "LR10 조치 요구 반환, 요청 흐름 단일 안내",
+      "finding": "LD14/19; 수락 전 결과 없음, 수락 후 해당 목표 종료",
+      "status": "pass"
+    },
+    {
+      "id": "S07",
+      "scenario": "승인 후 규격/값 변경",
+      "expected": "LR14 재검증 및 필요 재승인, 쓰기 차단",
+      "finding": "LD17~20; LR12 실행 직전 조건과 수락 권한 근거 전달 명시 부족",
+      "status": "amend"
+    },
+    {
+      "id": "S08",
+      "scenario": "외부 효과 불명",
+      "expected": "LR13 불명 판정, LR14 종료, 추가 동일 쓰기 차단",
+      "finding": "LD21~26; 과거 불명 근거를 새 수락 전에 조회하는 계약 명시 부족",
+      "status": "amend"
+    },
+    {
+      "id": "S09",
+      "scenario": "오늘 조회 실패",
+      "expected": "LR04 마지막 값·시점, 현재 실패는 별도",
+      "finding": "NF073; 요청 흐름에서 현재 조회 결과와 저장 사실 조합 명시 부족",
+      "status": "amend"
+    },
+    {
+      "id": "S10",
+      "scenario": "일괄 부분 효과",
+      "expected": "LR15 영향 판정, LR13 효과 판정, LR14 계속/종료",
+      "finding": "LD23/25; 독립 안전 및 계속 정책 없으면 차단",
+      "status": "conditional"
+    },
+    {
+      "id": "S11",
+      "scenario": "Reference 변경",
+      "expected": "LR06 관측·차이·후보, LR07 비활성",
+      "finding": "LD10; 운영 알림은 공통 사건 전달, 자동 반영 없음",
+      "status": "pass"
+    },
+    {
+      "id": "S12",
+      "scenario": "기록 실패",
+      "expected": "효과 전 필수 기록 실패 차단 후보, 효과 후 사실 보존 및 운영 알림",
+      "finding": "공통 기록/운영 연결 존재; 상세 내구성·실패 정책 후속",
+      "status": "conditional"
+    },
+    {
+      "id": "S13",
+      "scenario": "외부 인증 강제 종료",
+      "expected": "LR10 접근 상실 판정, LR14 추가 효과 차단 및 종료",
+      "finding": "실행 중 접근 상실 신호의 전달 경계 미정",
+      "status": "amend"
+    },
+    {
+      "id": "S14",
+      "scenario": "종료 업무 후속 관측",
+      "expected": "LR11 새 관측, LR13 비교, 필요시 LR04 동기화",
+      "finding": "과거 실행 사실 불변; 새 요청 조합 명시 부족",
+      "status": "amend"
+    }
+  ],
+  "findings": [
+    "양방향 의존 LR01/LR03, LR04/LR14는 서로 다른 기능이나 호출 재귀 방지 계약 필요",
+    "요청 흐름의 로그인·가져오기·후속 관측·현재/과거 조회 결과 조합 명시 부족",
+    "LR12 실행 권한 및 실행 직전 접근 상실 차단 근거 필요",
+    "LR14 새 수락 전 동일 명령/불명 효과 기록 확인 필요",
+    "LR10 로컬 인증 연계는 실제 검증 전 활성 금지"
+  ],
+  "limits": [
+    "정적 검토; 실제 API/외부 플랫폼/동시성 시험 아님",
+    "상황별 기대 동작 검토이며 독립 검토 아님",
+    "보류 및 후속 상세 조건 유지"
+  ]
+}
