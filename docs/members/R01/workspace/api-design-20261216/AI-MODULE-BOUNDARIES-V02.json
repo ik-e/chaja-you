@@ -1,0 +1,391 @@
+{
+  "status": "BOUNDARY_CANDIDATE",
+  "supersedes": "AI-RUNTIME-CONTRACTS-V01.json for integration scope only",
+  "source": "d3f4bbaced5f67d62b376e085333146dd632bc42",
+  "scope": "black-box public module boundaries; existing 48 interfaces retained; no internal agent design",
+  "boundaries": [
+    {
+      "module": "lesson_conversion",
+      "owner": "R04",
+      "entry": "D2",
+      "input": {
+        "grant": "Grant required",
+        "content": "Content required; confirmed latest",
+        "materials": "Materials required",
+        "snapshot": "ReferenceSnapshot required",
+        "support": "SupportFacts required",
+        "purpose": "CREATE|UPDATE",
+        "target": "Target required",
+        "observations": "Evidence[] optional"
+      },
+      "output": {
+        "status": "prepared|input_required|target_required|blocked|system_gap|processing_failure|unknown",
+        "prepared": "PreparedInput when prepared; existing R04 PlanItem/pins contract by reference",
+        "issues": "Issue[] when not prepared"
+      },
+      "callerBranches": {
+        "prepared": "D3 approval",
+        "input_required": "request user input",
+        "target_required": "identify target",
+        "blocked": "stop affected goal",
+        "system_gap": "operator/reference review",
+        "processing_failure": "stop and report",
+        "unknown": "stop; no execution"
+      }
+    },
+    {
+      "module": "reference_monitoring",
+      "owner": "R03",
+      "entry": "P3",
+      "input": {
+        "grant": "Grant required",
+        "snapshot": "ReferenceSnapshot required",
+        "observation_scope": "authorized scope required",
+        "failure_evidence": "Evidence[] optional"
+      },
+      "output": {
+        "status": "unchanged|candidate|partial|failed|unknown",
+        "candidate": "Reference optional; required for candidate",
+        "evidence": "Evidence[]",
+        "issues": "Issue[] when incomplete"
+      },
+      "callerBranches": {
+        "unchanged": "retain existing reference",
+        "candidate": "review; P4 held",
+        "partial": "retain existing; report gaps",
+        "failed": "retain existing; incident if needed",
+        "unknown": "retain existing; no activation"
+      }
+    },
+    {
+      "module": "external_execution",
+      "owner": "R05",
+      "entry": [
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "refresh"
+      ],
+      "input": "existing V04 contracts by reference; approved PreparedInput/ApprovalScope for writes, exact target where required, reference, access, execution/work refs as applicable",
+      "output": "D1 observations or explicit failure; writes AttemptEvidence with attempt state and evidence; no inferred effect",
+      "callerBranches": {
+        "not_attempted": "end or request prerequisite; no effect claim",
+        "attempted": "D7 verification",
+        "unknown": "read-only result verification where authorized; no resend",
+        "partial_observation": "D7 with observed scope only",
+        "access_failure": "stop or request authentication; no auto resume"
+      }
+    },
+    {
+      "module": "ai_runtime",
+      "owner": "shared infrastructure",
+      "entry": "invoke",
+      "input": {
+        "caller": "authenticated module identity",
+        "model_profile": "configured profile reference",
+        "payload": "module-owned validated request",
+        "output_contract": "module-owned schema reference",
+        "budget": "deadline, token and cost limits",
+        "correlation": "request/work reference as applicable"
+      },
+      "output": {
+        "status": "ok|capacity_exceeded|timeout|provider_failure|invalid_output|policy_denied|unknown",
+        "result": "validated module-owned output only when ok",
+        "usage": "known token/cost facts optional",
+        "correlation": "same reference"
+      },
+      "callerBranches": {
+        "ok": "caller validates domain meaning",
+        "capacity_exceeded": "caller stops or returns capacity issue",
+        "timeout": "discard late result",
+        "provider_failure": "caller failure policy",
+        "invalid_output": "reject candidate",
+        "policy_denied": "stop",
+        "unknown": "no candidate accepted"
+      }
+    }
+  ],
+  "protocols": [
+    {
+      "edge": "core ↔ three domain modules",
+      "transport": "typed in-process call initially",
+      "mode": "awaitable; caller owns deadline and branching"
+    },
+    {
+      "edge": "domain modules ↔ AI runtime",
+      "transport": "typed async in-process adapter initially",
+      "mode": "bounded concurrency; no unbounded queue; no automatic retry by runtime"
+    },
+    {
+      "edge": "AI runtime ↔ provider",
+      "transport": "HTTPS JSON via provider SDK",
+      "mode": "bounded request/response; provider-specific schema inside adapter"
+    },
+    {
+      "edge": "execution/monitoring ↔ browser worker",
+      "transport": "private authenticated RPC candidate; wire selection pending",
+      "mode": "bounded request/response or durable dispatch for Q13; transport failure distinct from external effect"
+    }
+  ],
+  "crossCutting": [
+    "No credentials in AI payload or logs; caller owns redaction and authority",
+    "shared global/per-account admission limits; reserve ordinary API capacity; numeric limits pending measurement",
+    "Q13 durable acceptance before 202; no blind resend",
+    "no scheduled monitoring; P4 held",
+    "R03/R05 inter-module candidate exchange uses existing team contract by reference; exact V11 alignment pending"
+  ],
+  "existingInterfaces": [
+    {
+      "id": "A1",
+      "owner": "identity",
+      "enabled": true
+    },
+    {
+      "id": "A2",
+      "owner": "identity",
+      "enabled": true
+    },
+    {
+      "id": "A3",
+      "owner": "identity",
+      "enabled": true
+    },
+    {
+      "id": "A4",
+      "owner": "identity",
+      "enabled": true
+    },
+    {
+      "id": "A5",
+      "owner": "identity",
+      "enabled": true
+    },
+    {
+      "id": "lookupAccountFacts",
+      "owner": "identity",
+      "enabled": true
+    },
+    {
+      "id": "L1",
+      "owner": "lesson",
+      "enabled": true
+    },
+    {
+      "id": "L2",
+      "owner": "lesson",
+      "enabled": true
+    },
+    {
+      "id": "L3",
+      "owner": "lesson",
+      "enabled": true
+    },
+    {
+      "id": "L4",
+      "owner": "lesson",
+      "enabled": true
+    },
+    {
+      "id": "L5",
+      "owner": "lesson",
+      "enabled": true
+    },
+    {
+      "id": "L6",
+      "owner": "lesson",
+      "enabled": true
+    },
+    {
+      "id": "L7",
+      "owner": "lesson",
+      "enabled": true
+    },
+    {
+      "id": "lookupLessonOwnership",
+      "owner": "lesson",
+      "enabled": true
+    },
+    {
+      "id": "checkSave",
+      "owner": "lesson",
+      "enabled": true
+    },
+    {
+      "id": "lastObservation",
+      "owner": "lesson",
+      "enabled": true
+    },
+    {
+      "id": "P1",
+      "owner": "reference",
+      "enabled": true
+    },
+    {
+      "id": "P2",
+      "owner": "reference",
+      "enabled": true
+    },
+    {
+      "id": "P3",
+      "owner": "reference",
+      "enabled": true
+    },
+    {
+      "id": "P4",
+      "owner": "reference",
+      "enabled": false
+    },
+    {
+      "id": "getSupport",
+      "owner": "reference",
+      "enabled": true
+    },
+    {
+      "id": "D2",
+      "owner": "preparation",
+      "enabled": true
+    },
+    {
+      "id": "D3",
+      "owner": "preparation",
+      "enabled": true
+    },
+    {
+      "id": "D8",
+      "owner": "external_access",
+      "enabled": true
+    },
+    {
+      "id": "D1",
+      "owner": "external_execution",
+      "enabled": true
+    },
+    {
+      "id": "D4",
+      "owner": "external_execution",
+      "enabled": true
+    },
+    {
+      "id": "D5",
+      "owner": "external_execution",
+      "enabled": true
+    },
+    {
+      "id": "D6",
+      "owner": "external_execution",
+      "enabled": true
+    },
+    {
+      "id": "refresh",
+      "owner": "external_execution",
+      "enabled": true
+    },
+    {
+      "id": "identifyTarget",
+      "owner": "external_execution",
+      "enabled": true
+    },
+    {
+      "id": "D7",
+      "owner": "verification",
+      "enabled": true
+    },
+    {
+      "id": "checkConditions",
+      "owner": "work_control",
+      "enabled": true
+    },
+    {
+      "id": "cleanup",
+      "owner": "work_control",
+      "enabled": true
+    },
+    {
+      "id": "accept",
+      "owner": "work_control",
+      "enabled": true
+    },
+    {
+      "id": "start",
+      "owner": "work_control",
+      "enabled": true
+    },
+    {
+      "id": "classifyAttempt",
+      "owner": "work_control",
+      "enabled": true
+    },
+    {
+      "id": "finishGoal",
+      "owner": "work_control",
+      "enabled": true
+    },
+    {
+      "id": "getState",
+      "owner": "work_control",
+      "enabled": true
+    },
+    {
+      "id": "projectGoal",
+      "owner": "work_control",
+      "enabled": true
+    },
+    {
+      "id": "aggregate",
+      "owner": "work_control",
+      "enabled": true
+    },
+    {
+      "id": "classifyIssue",
+      "owner": "work_control",
+      "enabled": true
+    },
+    {
+      "id": "guideFollowup",
+      "owner": "work_control",
+      "enabled": true
+    },
+    {
+      "id": "guideProcedure",
+      "owner": "work_control",
+      "enabled": true
+    },
+    {
+      "id": "O1",
+      "owner": "operations",
+      "enabled": true
+    },
+    {
+      "id": "O2",
+      "owner": "operations",
+      "enabled": true
+    },
+    {
+      "id": "lookupRecordOwnership",
+      "owner": "operations",
+      "enabled": true
+    },
+    {
+      "id": "findExistingCommand",
+      "owner": "operations",
+      "enabled": true
+    },
+    {
+      "id": "N1",
+      "owner": "incident",
+      "enabled": true
+    }
+  ],
+  "checks": {
+    "existing": 48,
+    "unique": 48,
+    "boundaries": 4
+  },
+  "pending": [
+    "owner agreement on proposed boundary status names and types",
+    "R05 committed V11 update",
+    "wire protocol for browser and durable dispatch",
+    "Operations facts and integrated semantic tests"
+  ]
+}
