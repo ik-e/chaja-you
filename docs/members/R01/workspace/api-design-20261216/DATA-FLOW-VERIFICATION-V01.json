@@ -1,0 +1,148 @@
+{
+  "stage": "4.6",
+  "status": "fail_semantic_candidate",
+  "sources": [
+    "REQUEST-DATA-FLOWS-V01.json",
+    "REQUEST-CONTROL-GRAPH-V05.json",
+    "DATA-PRODUCER-CONSUMER-V01.json"
+  ],
+  "structural": {
+    "requests": 18,
+    "nodes": 93,
+    "subflows": 8,
+    "missingFunctions": 0,
+    "reviewQueue": 176
+  },
+  "findings": [
+    {
+      "id": "D01",
+      "scope": "Q13.accept/handoff/attempt/end",
+      "nf": "NF071",
+      "problem": "기록 유형별 실제 사실 투영 미정; 수락 시 미래 시도/종료 정보 불가",
+      "fix": "기록 종류별 입력과 결과 분리",
+      "status": "open"
+    },
+    {
+      "id": "D02",
+      "scope": "Q07/Q16.conflict",
+      "nf": "NF066",
+      "problem": "일반 work_lookup과 삭제 대상 범위 충돌 조회 혼용",
+      "fix": "대상 범위 조회와 개별 업무 조회 구별; 원자 배제 별도",
+      "status": "open"
+    },
+    {
+      "id": "D03",
+      "scope": "Q10→Q13.scope/conditions",
+      "nf": "NF039/NF040/NF049",
+      "problem": "후보·출처·규격·승인 연결 근거 미정",
+      "fix": "고정 후보와 승인 범위 연결 및 재조회 조건",
+      "status": "open"
+    },
+    {
+      "id": "D04",
+      "scope": "Q13.start(read)→observe→judge",
+      "nf": "NF058/NF059/NF060/NF061",
+      "problem": "조회 경로에 승인·시도·applied 비교 입력 후보 혼입",
+      "fix": "목적별 not_applicable 및 출력 분리",
+      "status": "open"
+    },
+    {
+      "id": "D05",
+      "scope": "Q13.recheck→no_attempt→end",
+      "nf": "NF064/NF065/NF067",
+      "problem": "미시도 경로에 실행 반환·관측·효과·저장 결과 없음",
+      "fix": "미시도 근거 및 해당 없음과 불명 구별",
+      "status": "open"
+    },
+    {
+      "id": "D06",
+      "scope": "Q13.unknown_effect→cleanup→end",
+      "nf": "NF069/NF065",
+      "problem": "목표 결과 생성 NF060 우회",
+      "fix": "불명 결과의 생성/전달 책임 명시",
+      "status": "open"
+    },
+    {
+      "id": "D07",
+      "scope": "Q15.past→judge→apply",
+      "nf": "NF059/NF061/NF016",
+      "problem": "과거 인과와 현재 확인 범위가 confirmed_effect 공통 개념으로 혼용",
+      "fix": "현재 동기화 근거와 인과 효과 구별",
+      "status": "open"
+    },
+    {
+      "id": "D08",
+      "scope": "Q14.records→result",
+      "nf": "NF066/NF067/NF068",
+      "problem": "활성 업무에 종료·효과·저장 결과 요구 후보",
+      "fix": "진행/종료별 응답 투영",
+      "status": "open"
+    },
+    {
+      "id": "D09",
+      "scope": "Q04.create→Q08.evidence",
+      "nf": "NF010/NF022",
+      "problem": "최초 저장 연결 근거 및 ID 생성 시점 미결",
+      "fix": "연결 가능/불가 분기와 의미 계약",
+      "status": "open"
+    },
+    {
+      "id": "D10",
+      "scope": "Q10.latest/validate/deficiency",
+      "nf": "NF033/NF035/NF036",
+      "problem": "부족 항목 생성 주체 및 시스템 결함과 사용자 조치 구별 부족",
+      "fix": "부족 종류별 생성 및 응답",
+      "status": "open"
+    },
+    {
+      "id": "D11",
+      "scope": "Q01.account",
+      "nf": "NF007/NF006",
+      "problem": "로그인 전 계정 조회에 일반 인가 입력 후보; 소유 확인 순환 가능",
+      "fix": "검증 신원 기반 제한 조회와 보호 조회 구별",
+      "status": "open"
+    },
+    {
+      "id": "D12",
+      "scope": "Q12.list/detail/identify",
+      "nf": "NF045/NF046/NF047",
+      "problem": "목록/상세/대상 식별 순서와 허용 경로별 정보 확보 미검증",
+      "fix": "접근 하위 흐름 결과 및 대상 후보/정확 대상 구별",
+      "status": "open"
+    },
+    {
+      "id": "D13",
+      "scope": "Q13.apply/Q15.apply",
+      "nf": "NF016",
+      "problem": "레슨 식별·변경 기준·확인 범위의 동일 대상 연결 미정",
+      "fix": "저장 전 현재 기준 및 표현 가능 범위 확인",
+      "status": "open"
+    },
+    {
+      "id": "D14",
+      "scope": "Q11/access",
+      "nf": "NF042/NF044/NF048",
+      "problem": "로컬 접근 증거의 실제 전달 경로 미검증",
+      "fix": "비밀 제외 의미 계약만 유지; 실행 비활성",
+      "status": "open"
+    },
+    {
+      "id": "D15",
+      "scope": "Q13.handoff",
+      "nf": "NF071",
+      "problem": "수락 전달 자체의 출력/실패 근거가 기록 기능으로만 표현",
+      "fix": "응답 전달 사실과 수락 사실 분리",
+      "status": "open"
+    },
+    {
+      "id": "D16",
+      "scope": "전체",
+      "nf": "NF067/NF068/NF070",
+      "problem": "21개 최종 소비처 후보 및 오류 응답 투영 미정",
+      "fix": "요청별 결과 소비처 정의",
+      "status": "open"
+    }
+  ],
+  "limits": "대표 경로 및 구조 대조; 176개 연결 전수 분기 판정 미완료; 독립 실행 검증 아님",
+  "gate": "분기별 필수 입력, 실제 생성 및 응답 투영 검증 후 데이터 설계 진입"
+}
