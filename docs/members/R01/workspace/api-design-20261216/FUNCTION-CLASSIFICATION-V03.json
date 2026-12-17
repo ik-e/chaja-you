@@ -1,0 +1,317 @@
+{
+  "status": "reviewed_candidate",
+  "source": "FUNCTION-NORMALIZATION-V01.json",
+  "classes": [
+    {
+      "id": "FC01",
+      "name": "자체 이용 인증",
+      "purpose": "서비스 이용 주체의 신원과 자체 세션 유효성 확립",
+      "target": "Google 증거·자체 세션",
+      "authority": "인증 증거 판정 및 자체 세션 발급·무효화",
+      "boundary": "계정 생명주기 및 객체 권한 결정 제외",
+      "functions": [
+        "NF001",
+        "NF004",
+        "NF005",
+        "NF008"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "FC02",
+      "name": "자체 객체 접근 허용",
+      "purpose": "요청 주체가 지정 객체에 지정 행위를 할 수 있는지 판정",
+      "target": "주체·객체·행위",
+      "authority": "자체 객체 접근 허용 여부",
+      "boundary": "외부 플랫폼 권한 제외",
+      "functions": [
+        "NF006"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "FC03",
+      "name": "자체 계정 성립 및 폐기",
+      "purpose": "본인 계정의 성립·조회·복원·폐기",
+      "target": "자체 계정 및 소유 관계",
+      "authority": "계정 생명주기 변경",
+      "boundary": "인증 증거 판정 및 레슨 직접 변경은 별도 기능 활용",
+      "functions": [
+        "NF002",
+        "NF003",
+        "NF007",
+        "NF009"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "FC04",
+      "name": "레슨 정보 작성 및 보존",
+      "purpose": "사용자가 작성한 레슨과 확인된 반영 정보를 정확히 보존·조회",
+      "target": "레슨·저장본·자료 참조",
+      "authority": "저장본 및 참조 변경과 조회",
+      "boundary": "외부 효과 판정·실행 제외; applied는 확인 근거만; 저장 결과 확인은 기록 조회를 활용",
+      "functions": [
+        "NF010",
+        "NF011",
+        "NF012",
+        "NF013",
+        "NF014",
+        "NF015",
+        "NF016",
+        "NF017",
+        "NF018",
+        "NF019",
+        "NF020",
+        "NF021",
+        "NF023",
+        "NF073",
+        "NF022"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "FC05",
+      "name": "플랫폼 지원 규격 제공",
+      "purpose": "현재 적용 가능한 지원 범위와 규격 제공",
+      "target": "플랫폼·Reference",
+      "authority": "지원 정보 및 적용 규격 조회",
+      "boundary": "변경 후보 생성 및 외부 권한 판정 제외",
+      "functions": [
+        "NF024",
+        "NF025",
+        "NF026"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "FC06",
+      "name": "플랫폼 규격 변경 식별",
+      "purpose": "허용 관측을 통해 규격 차이와 수정 후보 확보",
+      "target": "외부 규격·Reference 후보",
+      "authority": "차이 판정 및 후보 생성",
+      "boundary": "실제 Reference 변경 권한 없음",
+      "functions": [
+        "NF027",
+        "NF028",
+        "NF029"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "FC07",
+      "name": "플랫폼 규격 변경 확정",
+      "purpose": "승인된 규격 변경의 반영",
+      "target": "Reference",
+      "authority": "변경 권한 미확정",
+      "boundary": "보류; 자동 반영 금지",
+      "functions": [
+        "NF030"
+      ],
+      "status": "hold"
+    },
+    {
+      "id": "FC08",
+      "name": "업무 적용 정보 준비",
+      "purpose": "확정 목표에 필요한 유효 입력 정보와 보완안 구성",
+      "target": "미수락 목표·latest·Reference·업무용 값",
+      "authority": "준비 후보 구성·변환·검증",
+      "boundary": "저장본 임의 변경 및 승인·외부 효과 제외",
+      "functions": [
+        "NF033",
+        "NF034",
+        "NF035",
+        "NF036",
+        "NF037",
+        "NF038",
+        "NF039"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "FC09",
+      "name": "외부 변경 승인 확정",
+      "purpose": "사용자가 허용한 정확한 변경 범위 확립",
+      "target": "변경 목표·값·승인 근거",
+      "authority": "명시 승인 확인 및 범위 고정",
+      "boundary": "실행 수락 및 외부 효과 제외",
+      "functions": [
+        "NF040"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "FC10",
+      "name": "외부 접근 조건 확인",
+      "purpose": "필요한 외부 접근 가능 여부와 계정·권한 확인",
+      "target": "외부 접근 경로·현재 로컬 인증 문맥·권한",
+      "authority": "접근 조건 판정 및 사용자 인증 요청",
+      "boundary": "인증 비밀 전송·저장·외부 세션 관리 금지; 인증 필요 판정과 조치 요구 반환, 요청 흐름에서 한 번 안내",
+      "functions": [
+        "NF041",
+        "NF042",
+        "NF043",
+        "NF044",
+        "NF048"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "FC11",
+      "name": "외부 대상 관측 및 식별",
+      "purpose": "허용된 외부 대상의 정확한 정보 확보",
+      "target": "외부 목록·대상·관측값",
+      "authority": "조회 및 대상 식별",
+      "boundary": "외부 변경 및 목표 완료 판정 제외",
+      "functions": [
+        "NF045",
+        "NF046",
+        "NF047"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "FC12",
+      "name": "외부 변경 요청 수행",
+      "purpose": "승인된 정확한 외부 효과 요청",
+      "target": "외부 대상·승인된 효과",
+      "authority": "등록·수정·삭제·노출 갱신 요청",
+      "boundary": "실제 효과 확정 및 승인 권한 제외",
+      "functions": [
+        "NF050",
+        "NF051",
+        "NF052",
+        "NF053"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "FC13",
+      "name": "업무 결과 근거 판정",
+      "purpose": "관측 근거와 실행 사실을 통해 목표 충족 여부 판정",
+      "target": "관측 사실·승인값·시도 근거·목표",
+      "authority": "존재·상태·인과·일치·충족 판정",
+      "boundary": "외부 쓰기 및 applied 직접 변경 제외",
+      "functions": [
+        "NF057",
+        "NF058",
+        "NF059",
+        "NF060",
+        "NF061"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "FC14",
+      "name": "업무 수락 및 생명주기 확정",
+      "purpose": "허용된 요청의 수락·시작·종료와 자체 자원 정리",
+      "target": "업무 요청·목표·실행 자원",
+      "authority": "실행 조건 검증 및 수락·시작·종료",
+      "boundary": "외부 효과 판정 별도; 자체 자원만 정리; NF056 인증 외 직접 수행 지원 보류; 인증 필요 시 FC10 판정을 받아 해당 목표 종료 및 안내 1회, 중복 안내 생성 금지",
+      "functions": [
+        "NF049",
+        "NF054",
+        "NF062",
+        "NF063",
+        "NF065",
+        "NF056",
+        "NF064"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "FC15",
+      "name": "수락 업무 진행 및 결과 제공",
+      "purpose": "수락 업무의 진행과 개별·일괄 결과를 정확히 제공",
+      "target": "수락 목표·진행·결과",
+      "authority": "진행 조회 및 결과 집계·제공",
+      "boundary": "실행·종료 판정·외부 조회 유발 금지",
+      "functions": [
+        "NF066",
+        "NF067",
+        "NF068"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "FC16",
+      "name": "업무 문제 및 대응 안내",
+      "purpose": "문제와 영향 범위를 식별하고 확인된 대응 방법 제공",
+      "target": "오류·미충족 조건·영향 목표",
+      "authority": "문제 분류 및 직접 절차·후속 조치 안내",
+      "boundary": "실행 차단은 실행 조건; 자동 재시도 금지",
+      "functions": [
+        "NF069",
+        "NF070",
+        "NF055"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "FC17",
+      "name": "작업 사실 기록 및 조회",
+      "purpose": "요청·응답·작업·종료 사실의 추적 가능성 확보",
+      "target": "작업기록",
+      "authority": "비민감 사실 기록 및 권한 범위 조회",
+      "boundary": "업무 효과 판단·현재 상태 보장 제외",
+      "functions": [
+        "NF071",
+        "NF072"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "FC18",
+      "name": "운영 대응 사건 전달",
+      "purpose": "운영 대응이 필요한 사건을 식별하여 전달",
+      "target": "운영 사건·비민감 근거",
+      "authority": "운영 필요성 판정 및 알림 전달",
+      "boundary": "원 업무 재실행·결과 변경 금지",
+      "functions": [
+        "NF074",
+        "NF075"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "FC19",
+      "name": "미수락 업무 목표 구성",
+      "purpose": "사용자가 선택한 목표의 대상·범위와 준비 가능성을 확립",
+      "target": "미수락 목표",
+      "authority": "목표 구성·변경·제외·준비 종료 및 지원 조건 판정",
+      "boundary": "입력값 변환·승인·수락 제외",
+      "functions": [
+        "NF031",
+        "NF032"
+      ],
+      "status": "candidate"
+    }
+  ],
+  "cross_cutting": [
+    "NF036 also used for external target clarification; no exclusive ownership implied",
+    "NF016 consumes confirmed evidence; NF061 comparison does not write applied",
+    "NF049 consumes approval/access/support judgments",
+    "NF054 service resources only",
+    "NF073 last stored observation, not current external state",
+    "All normalization constraints/reuse remain applicable",
+    "NF056 held; NF043 single authentication requirement source; request flow delivers once",
+    "NF073 last observation and current query outcome independent"
+  ],
+  "limits": [
+    "Classes are not modules or final responsibilities",
+    "FC07 held",
+    "NF056 conditional direct effect support",
+    "Semantic independence and source actor boundaries require further review"
+  ],
+  "review_notes": [
+    "FC02 independent decision from identity; does not require separate deployment",
+    "FC08 split goal selection from input preparation",
+    "FC14 cleanup remains lifecycle completion obligation; attempt fact distinct from effect judgment",
+    "FC15 narrowed to accepted work status/results",
+    "FC16 problem classification and response guidance share purpose; safety gates stay with acting functions",
+    "FC18 event identification and delivery retain separate functions within one purpose",
+    "FC07 hold",
+    "NF036 target clarification reused across classes; no exclusive call ownership",
+    "NF056 partial support, no external authentication handling"
+  ]
+}
