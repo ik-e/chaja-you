@@ -7051,6 +7051,486 @@
             }
           }
         ]
+      },
+      "handoff_detail_ref": "#/error_response_supplement_20261217/r03_r05_handoff"
+    },
+    "r03_r05_handoff": {
+      "status": "R03 협의 제안 반영 · 논리 검증 완료 · 실제 API 및 운영값 미확정",
+      "observation_request": {
+        "envelope_schema_synthetic": {
+          "type": "object",
+          "properties": {
+            "goal_target_ref": {
+              "type": "string",
+              "pattern": "^SCOPE-[A-Z0-9-]{1,48}$"
+            },
+            "screen_region_ref": {
+              "type": "string",
+              "pattern": "^REGION-[A-Z0-9-]{1,48}$"
+            },
+            "request": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "goal_target_ref",
+            "screen_region_ref",
+            "request"
+          ],
+          "additionalProperties": false
+        },
+        "nested_read_schema_ref": "#/error_response_supplement_20261217/additional_observation/request_schema_synthetic",
+        "sample": {
+          "goal_target_ref": "SCOPE-1",
+          "screen_region_ref": "REGION-EDIT",
+          "request": {
+            "incident_ref": "INC-1",
+            "goal_ref": "GOAL-1",
+            "view_ref": "VIEW-1",
+            "basis_refs": [
+              "EVD-1"
+            ],
+            "deadline_ms": 4000,
+            "checks": [
+              {
+                "kind": "FORM_ASSOCIATION",
+                "target_ref": "TGT-SAVE",
+                "expected_condition": "SAME_FORM"
+              },
+              {
+                "kind": "PROTECTED_FIELD_OBSERVED",
+                "target_ref": "TGT-PRICE",
+                "expected_condition": "UNCHANGED"
+              }
+            ]
+          }
+        },
+        "scope": "장애·목표/대상·등록된 화면 영역/관측 항목 및 기대 조건/필요한 근거로 한정. 읽기 마감은 R05가 배정한 한도를 넘지 않는다."
+      },
+      "observation_result": {
+        "fields": [
+          "incident_ref",
+          "goal_ref",
+          "goal_target_ref",
+          "screen_region_ref",
+          "masked_observations",
+          "evidence_refs",
+          "unknown_reason",
+          "observed_at",
+          "reference_basis"
+        ],
+        "reading_owner": "R05 로컬 코드. 기존 추가 관측 가드·마스킹·횟수 제한 적용."
+      },
+      "candidate_handoff": {
+        "schema_synthetic": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "CANDIDATE",
+                "HOLD"
+              ]
+            },
+            "incident_ref": {
+              "type": "string",
+              "pattern": "^INC-[A-Z0-9-]{1,48}$"
+            },
+            "goal_ref": {
+              "type": "string",
+              "pattern": "^GOAL-[A-Z0-9-]{1,48}$"
+            },
+            "reference_basis": {
+              "type": "object",
+              "properties": {
+                "revision_ref": {
+                  "type": "string",
+                  "pattern": "^REF-[A-Z0-9-]{1,48}$"
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "generation": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "revision_ref",
+                "digest",
+                "generation"
+              ],
+              "additionalProperties": false
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^EVD-[A-Z0-9-]{1,48}$"
+              },
+              "uniqueItems": true,
+              "minItems": 0,
+              "maxItems": 12
+            },
+            "unconfirmed_items": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 150
+              },
+              "maxItems": 8
+            },
+            "candidate": {
+              "type": "object",
+              "properties": {
+                "goal_target_ref": {
+                  "type": "string",
+                  "pattern": "^SCOPE-[A-Z0-9-]{1,48}$"
+                },
+                "approval_ref": {
+                  "type": "string",
+                  "pattern": "^APR-[A-Z0-9-]{1,48}$"
+                },
+                "approved_value_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^VAL-[A-Z0-9-]{1,48}$"
+                  },
+                  "uniqueItems": true,
+                  "minItems": 0,
+                  "maxItems": 8
+                },
+                "plan_proposal": {
+                  "type": "object"
+                },
+                "expected_effect_ref": {
+                  "type": "string",
+                  "pattern": "^EFF-[A-Z0-9-]{1,48}$"
+                },
+                "readback_check_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^OBS-[A-Z0-9-]{1,48}$"
+                  },
+                  "uniqueItems": true,
+                  "minItems": 1,
+                  "maxItems": 8
+                },
+                "expires_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "limit": {
+                  "type": "object",
+                  "properties": {
+                    "budget_ref": {
+                      "type": "string",
+                      "pattern": "^BUD-[A-Z0-9-]{1,48}$"
+                    },
+                    "unit": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2,8}$"
+                    },
+                    "cost_cap": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "time_cap_ms": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 30000
+                    }
+                  },
+                  "required": [
+                    "budget_ref",
+                    "unit",
+                    "cost_cap",
+                    "time_cap_ms"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "goal_target_ref",
+                "approval_ref",
+                "approved_value_refs",
+                "plan_proposal",
+                "expected_effect_ref",
+                "readback_check_refs",
+                "expires_at",
+                "limit"
+              ],
+              "additionalProperties": false
+            },
+            "hold_reason": {
+              "enum": [
+                "INSUFFICIENT_EVIDENCE",
+                "AMBIGUOUS_TARGET",
+                "APPROVAL_CHANGE",
+                "BUDGET_LIMIT",
+                "POLICY_STOP"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "incident_ref",
+            "goal_ref",
+            "reference_basis",
+            "evidence_refs",
+            "unconfirmed_items"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "CANDIDATE"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "candidate"
+                ],
+                "not": {
+                  "required": [
+                    "hold_reason"
+                  ]
+                },
+                "properties": {
+                  "evidence_refs": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "required": [
+                  "hold_reason"
+                ],
+                "not": {
+                  "required": [
+                    "candidate"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "nested_plan_schema_ref": "#/exception_design/ai/synthetic_output_schema",
+        "candidate_sample": {
+          "status": "CANDIDATE",
+          "incident_ref": "INC-1",
+          "goal_ref": "GOAL-1",
+          "reference_basis": {
+            "revision_ref": "REF-1",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "generation": 11
+          },
+          "evidence_refs": [
+            "EVD-1",
+            "EVD-EFFECT"
+          ],
+          "unconfirmed_items": [],
+          "candidate": {
+            "goal_target_ref": "SCOPE-1",
+            "approval_ref": "APR-1",
+            "approved_value_refs": [
+              "VAL-1"
+            ],
+            "plan_proposal": {
+              "status": "PROPOSED",
+              "incident_ref": "INC-1",
+              "goal_ref": "GOAL-1",
+              "evidence_refs": [
+                "EVD-1"
+              ],
+              "steps": [
+                {
+                  "kind": "READ_TARGET",
+                  "effect": "NO_EXTERNAL_WRITE",
+                  "evidence_ref": "EVD-1",
+                  "target_handle": "TGT-1",
+                  "expected_observation": "OBS-1"
+                },
+                {
+                  "kind": "INPUT_APPROVED_VALUE",
+                  "effect": "NO_EXTERNAL_WRITE",
+                  "value_ref": "VAL-1",
+                  "evidence_ref": "EVD-1",
+                  "target_handle": "TGT-1",
+                  "expected_observation": "OBS-1"
+                },
+                {
+                  "kind": "SUBMIT_APPROVED_GOAL",
+                  "effect": "APPROVED_WRITE",
+                  "evidence_ref": "EVD-1",
+                  "target_handle": "TGT-1",
+                  "expected_observation": "OBS-1"
+                },
+                {
+                  "kind": "VERIFY_RESULT",
+                  "effect": "NO_EXTERNAL_WRITE",
+                  "evidence_ref": "EVD-1",
+                  "target_handle": "TGT-1",
+                  "expected_observation": "OBS-1"
+                }
+              ],
+              "reason": "Synthetic change evidence",
+              "unknown_items": []
+            },
+            "expected_effect_ref": "EFF-TITLE",
+            "readback_check_refs": [
+              "OBS-1"
+            ],
+            "expires_at": "2026-12-17T03:00:20Z",
+            "limit": {
+              "budget_ref": "BUD-1",
+              "unit": "SYN",
+              "cost_cap": 4,
+              "time_cap_ms": 12000
+            }
+          }
+        },
+        "hold_sample": {
+          "status": "HOLD",
+          "incident_ref": "INC-1",
+          "goal_ref": "GOAL-1",
+          "reference_basis": {
+            "revision_ref": "REF-1",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "generation": 11
+          },
+          "evidence_refs": [
+            "EVD-1"
+          ],
+          "unconfirmed_items": [
+            "가격 보존 효과를 입증하지 못함"
+          ],
+          "hold_reason": "INSUFFICIENT_EVIDENCE"
+        },
+        "authority": "R03는 후보와 근거 또는 보류 사유를 전달한다. R05는 같고 유효한 목표·승인·기준인지 독립 검증하고 실제 실행과 최종 효과를 판정한다.",
+        "budget": "R03의 비용·시간 상한은 제안/추정. R05는 신뢰된 예산 참조·단위·잔액·현재 시각과 대조하고 더 엄격한 한도를 강제한다.",
+        "guard": "통과 결과는 후보 수신과 다음 R05 검증 단계 진입이다. 기존 운영 허용·대상·미전송·승인·중복·효과 관문을 계속 적용한다."
+      },
+      "validation": {
+        "cases": [
+          {
+            "id": "H01",
+            "scenario": "관측 요청에 대상·화면 영역 참조 포함",
+            "expected": "PASS_TO_LOCAL_READ_GUARD",
+            "observed": "PASS_TO_LOCAL_READ_GUARD"
+          },
+          {
+            "id": "H02",
+            "scenario": "다른 영역 참조",
+            "expected": "DENY_SCOPE",
+            "observed": "DENY_SCOPE"
+          },
+          {
+            "id": "H03",
+            "scenario": "관측 요청에 자유 URL 추가",
+            "expected": "INVALID",
+            "observed": "INVALID"
+          },
+          {
+            "id": "H04",
+            "scenario": "완전한 후보 인계",
+            "expected": "PASS_TO_R05_INDEPENDENT_GATES",
+            "observed": "PASS_TO_R05_INDEPENDENT_GATES"
+          },
+          {
+            "id": "H05",
+            "scenario": "실행 근거가 부족해 보류만 전달",
+            "expected": "HOLD_NO_PLAN",
+            "observed": "HOLD_NO_PLAN"
+          },
+          {
+            "id": "H06",
+            "scenario": "보류인데 실행 후보를 함께 포함",
+            "expected": "INVALID",
+            "observed": "INVALID"
+          },
+          {
+            "id": "H07",
+            "scenario": "후보에 재조회 기준 누락",
+            "expected": "INVALID",
+            "observed": "INVALID"
+          },
+          {
+            "id": "H08",
+            "scenario": "후보의 유효기간 경과",
+            "expected": "HOLD_EXPIRED",
+            "observed": "HOLD_EXPIRED"
+          },
+          {
+            "id": "H09",
+            "scenario": "같은 digest라도 generation 다름",
+            "expected": "HOLD_STALE_CONTEXT",
+            "observed": "HOLD_STALE_CONTEXT"
+          },
+          {
+            "id": "H10",
+            "scenario": "승인값 참조 확대",
+            "expected": "DENY_SCOPE",
+            "observed": "DENY_SCOPE"
+          },
+          {
+            "id": "H11",
+            "scenario": "후보 내부의 목표가 다름",
+            "expected": "HOLD_STALE_CONTEXT",
+            "observed": "HOLD_STALE_CONTEXT"
+          },
+          {
+            "id": "H12",
+            "scenario": "신뢰한 잔여 비용 상한 초과",
+            "expected": "HOLD_BUDGET",
+            "observed": "HOLD_BUDGET"
+          },
+          {
+            "id": "H13",
+            "scenario": "신뢰한 잔여 시간 상한 초과",
+            "expected": "HOLD_BUDGET",
+            "observed": "HOLD_BUDGET"
+          },
+          {
+            "id": "H14",
+            "scenario": "외부 효과를 뒷받침할 독립 근거 부족",
+            "expected": "HOLD_INSUFFICIENT_EVIDENCE",
+            "observed": "HOLD_INSUFFICIENT_EVIDENCE"
+          },
+          {
+            "id": "H15",
+            "scenario": "전송 여부 불명",
+            "expected": "RESULT_RECONCILIATION_ONLY",
+            "observed": "RESULT_RECONCILIATION_ONLY"
+          },
+          {
+            "id": "H16",
+            "scenario": "운영자 허용 정책 미활성",
+            "expected": "DIAGNOSIS_ONLY",
+            "observed": "DIAGNOSIS_ONLY"
+          },
+          {
+            "id": "H17",
+            "scenario": "근거 ID를 주었으나 실행 관련 미확인 항목 남음",
+            "expected": "HOLD_INSUFFICIENT_EVIDENCE",
+            "observed": "HOLD_INSUFFICIENT_EVIDENCE"
+          },
+          {
+            "id": "H18",
+            "scenario": "서버 접근 가능 인증 핸들을 후보에 포함",
+            "expected": "INVALID",
+            "observed": "INVALID"
+          }
+        ],
+        "count": 18,
+        "live_platform_calls": 0,
+        "model_calls": 0
       }
     }
   }
