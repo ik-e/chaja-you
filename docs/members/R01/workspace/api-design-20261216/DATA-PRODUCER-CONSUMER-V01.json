@@ -1,0 +1,3619 @@
+{
+  "stage": "4.3",
+  "status": "candidate",
+  "sources": [
+    "DATA-SEMANTIC-CATALOG-V02.json",
+    "LOGICAL-DEPENDENCIES-V04.json",
+    "REQUEST-CONTROL-GRAPH-V05.json"
+  ],
+  "functions": [
+    {
+      "id": "NF001",
+      "name": "Google 인증 증거 검증",
+      "owner": "LR01",
+      "input": [
+        {
+          "concept": "google_proof",
+          "source": "Google 인증 증거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "identity",
+          "source": "검증된 자체 신원 또는 실패"
+        }
+      ]
+    },
+    {
+      "id": "NF004",
+      "name": "자체 세션 발급",
+      "owner": "LR01",
+      "input": [
+        {
+          "concept": "account",
+          "source": "활성 계정"
+        },
+        {
+          "concept": "identity",
+          "source": "검증 신원"
+        }
+      ],
+      "output": [
+        {
+          "concept": "session",
+          "source": "자체 세션"
+        }
+      ]
+    },
+    {
+      "id": "NF005",
+      "name": "자체 세션 검증",
+      "owner": "LR01",
+      "input": [
+        {
+          "concept": "session",
+          "source": "자체 세션 증거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "identity",
+          "source": "유효 신원 또는 거절"
+        },
+        {
+          "concept": "owner",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ]
+    },
+    {
+      "id": "NF008",
+      "name": "자체 세션 무효화",
+      "owner": "LR01",
+      "input": [
+        {
+          "concept": "session",
+          "source": "인가된 자체 세션"
+        },
+        {
+          "concept": "authorization",
+          "source": "인가된 자체 세션"
+        }
+      ],
+      "output": [
+        {
+          "concept": "session_revocation",
+          "source": "무효화 결과"
+        }
+      ]
+    },
+    {
+      "id": "NF006",
+      "name": "대상별 접근 권한 검증",
+      "owner": "LR02",
+      "input": [
+        {
+          "concept": "identity",
+          "source": "신원"
+        },
+        {
+          "concept": "internal_target",
+          "source": "대상"
+        },
+        {
+          "concept": "action",
+          "source": "행위"
+        },
+        {
+          "concept": "ownership",
+          "source": "소유 근거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "authorization",
+          "source": "인가 결과"
+        }
+      ]
+    },
+    {
+      "id": "NF002",
+      "name": "자체 계정 생성",
+      "owner": "LR03",
+      "input": [
+        {
+          "concept": "identity",
+          "source": "검증 신원"
+        },
+        {
+          "concept": "account_lookup",
+          "source": "계정 부재 근거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "account",
+          "source": "생성 계정"
+        },
+        {
+          "concept": "account_mutation_result",
+          "source": "결과"
+        }
+      ]
+    },
+    {
+      "id": "NF003",
+      "name": "폐기 계정 복원",
+      "owner": "LR03",
+      "input": [
+        {
+          "concept": "identity",
+          "source": "검증 신원"
+        },
+        {
+          "concept": "account_lookup",
+          "source": "폐기 계정 근거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "account",
+          "source": "복원 계정"
+        },
+        {
+          "concept": "account_mutation_result",
+          "source": "결과"
+        }
+      ]
+    },
+    {
+      "id": "NF007",
+      "name": "계정 정보 조회",
+      "owner": "LR03",
+      "input": [
+        {
+          "concept": "authorization",
+          "source": "인가 범위"
+        },
+        {
+          "concept": "account_lookup",
+          "source": "계정 식별 근거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "account",
+          "source": "계정 상태"
+        },
+        {
+          "concept": "account",
+          "source": "정보"
+        },
+        {
+          "concept": "account_lookup",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "ownership",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ]
+    },
+    {
+      "id": "NF009",
+      "name": "계정 논리 삭제 및 소유 객체 정리",
+      "owner": "LR03",
+      "input": [
+        {
+          "concept": "account",
+          "source": "계정"
+        },
+        {
+          "concept": "user_intent",
+          "source": "폐기 의사"
+        },
+        {
+          "concept": "conflict",
+          "source": "충돌 근거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "account_mutation_result",
+          "source": "폐기"
+        },
+        {
+          "concept": "cleanup_result",
+          "source": "소유 객체 정리 결과"
+        }
+      ]
+    },
+    {
+      "id": "NF010",
+      "name": "레슨 최초 생성",
+      "owner": "LR04",
+      "input": [
+        {
+          "concept": "owner",
+          "source": "소유자"
+        },
+        {
+          "concept": "lesson_content",
+          "source": "최초 본"
+        },
+        {
+          "concept": "materials",
+          "source": "자료"
+        },
+        {
+          "concept": "user_intent",
+          "source": "생성 의사"
+        }
+      ],
+      "output": [
+        {
+          "concept": "lesson_id",
+          "source": "레슨 식별"
+        },
+        {
+          "concept": "save_result",
+          "source": "저장 결과"
+        }
+      ]
+    },
+    {
+      "id": "NF011",
+      "name": "레슨 목록 조회",
+      "owner": "LR04",
+      "input": [
+        {
+          "concept": "owner",
+          "source": "소유자"
+        },
+        {
+          "concept": "query",
+          "source": "조회 조건"
+        }
+      ],
+      "output": [
+        {
+          "concept": "lesson_list",
+          "source": "레슨 목록"
+        }
+      ]
+    },
+    {
+      "id": "NF012",
+      "name": "레슨 저장본 조회",
+      "owner": "LR04",
+      "input": [
+        {
+          "concept": "owner",
+          "source": "소유자"
+        },
+        {
+          "concept": "lesson_id",
+          "source": "레슨 식별"
+        },
+        {
+          "concept": "snapshot_kind",
+          "source": "본 선택"
+        }
+      ],
+      "output": [
+        {
+          "concept": "lesson_snapshot",
+          "source": "저장본, 자료, 변경 기준 또는 부재"
+        },
+        {
+          "concept": "materials",
+          "source": "저장본, 자료, 변경 기준 또는 부재"
+        },
+        {
+          "concept": "basis",
+          "source": "저장본, 자료, 변경 기준 또는 부재"
+        },
+        {
+          "concept": "lookup_result",
+          "source": "저장본, 자료, 변경 기준 또는 부재"
+        },
+        {
+          "concept": "latest_snapshot",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "applied_snapshot",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "ownership",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ]
+    },
+    {
+      "id": "NF013",
+      "name": "레슨 작성·편집",
+      "owner": "LR04",
+      "input": [
+        {
+          "concept": "lesson_content",
+          "source": "기존 또는 신규 내용"
+        },
+        {
+          "concept": "user_intent",
+          "source": "편집 의사"
+        }
+      ],
+      "output": [
+        {
+          "concept": "lesson_content",
+          "source": "편집 내용"
+        }
+      ]
+    },
+    {
+      "id": "NF014",
+      "name": "편집본 저장",
+      "owner": "LR04",
+      "input": [
+        {
+          "concept": "lesson_id",
+          "source": "레슨 식별"
+        },
+        {
+          "concept": "lesson_content",
+          "source": "편집 내용"
+        },
+        {
+          "concept": "materials",
+          "source": "자료"
+        },
+        {
+          "concept": "basis",
+          "source": "변경 기준"
+        }
+      ],
+      "output": [
+        {
+          "concept": "save_result",
+          "source": "편집본 저장 결과"
+        }
+      ]
+    },
+    {
+      "id": "NF015",
+      "name": "최신본 확정 저장",
+      "owner": "LR04",
+      "input": [
+        {
+          "concept": "lesson_id",
+          "source": "레슨 식별"
+        },
+        {
+          "concept": "lesson_content",
+          "source": "확정 내용"
+        },
+        {
+          "concept": "basis",
+          "source": "변경 기준"
+        },
+        {
+          "concept": "material_validation",
+          "source": "자료 정합 근거"
+        },
+        {
+          "concept": "materials",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ],
+      "output": [
+        {
+          "concept": "save_result",
+          "source": "최신본 저장 결과"
+        }
+      ]
+    },
+    {
+      "id": "NF016",
+      "name": "확인된 반영본 저장·동기화",
+      "owner": "LR04",
+      "input": [
+        {
+          "concept": "lesson_id",
+          "source": "레슨 식별"
+        },
+        {
+          "concept": "confirmed_effect",
+          "source": "확인된 외부 범위"
+        },
+        {
+          "concept": "target",
+          "source": "대상"
+        },
+        {
+          "concept": "basis",
+          "source": "변경 기준"
+        }
+      ],
+      "output": [
+        {
+          "concept": "save_result",
+          "source": "반영본 저장 결과"
+        }
+      ]
+    },
+    {
+      "id": "NF017",
+      "name": "개별 저장본 삭제",
+      "owner": "LR04",
+      "input": [
+        {
+          "concept": "lesson_id",
+          "source": "레슨 식별"
+        },
+        {
+          "concept": "snapshot_kind",
+          "source": "본 선택"
+        },
+        {
+          "concept": "user_intent",
+          "source": "삭제 의사"
+        },
+        {
+          "concept": "conflict",
+          "source": "충돌 근거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "lesson_delete_result",
+          "source": "본 삭제 또는 폐기 결과"
+        }
+      ]
+    },
+    {
+      "id": "NF018",
+      "name": "레슨 논리 삭제",
+      "owner": "LR04",
+      "input": [
+        {
+          "concept": "lesson_id",
+          "source": "레슨 식별"
+        },
+        {
+          "concept": "user_intent",
+          "source": "폐기 의사"
+        },
+        {
+          "concept": "conflict",
+          "source": "충돌 근거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "lesson_delete_result",
+          "source": "논리 폐기 결과"
+        }
+      ]
+    },
+    {
+      "id": "NF019",
+      "name": "자료 추가",
+      "owner": "LR04",
+      "input": [
+        {
+          "concept": "lesson_id",
+          "source": "레슨 식별"
+        },
+        {
+          "concept": "materials",
+          "source": "자료"
+        },
+        {
+          "concept": "material_rights",
+          "source": "권리 및 변경 근거"
+        },
+        {
+          "concept": "basis",
+          "source": "권리 및 변경 근거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "materials",
+          "source": "추가된 참조"
+        },
+        {
+          "concept": "material_mutation_result",
+          "source": "결과"
+        }
+      ]
+    },
+    {
+      "id": "NF020",
+      "name": "자료 참조 변경",
+      "owner": "LR04",
+      "input": [
+        {
+          "concept": "lesson_id",
+          "source": "레슨 및 자료 참조"
+        },
+        {
+          "concept": "materials",
+          "source": "레슨 및 자료 참조"
+        },
+        {
+          "concept": "materials",
+          "source": "변경값"
+        },
+        {
+          "concept": "material_rights",
+          "source": "권리 및 변경 근거"
+        },
+        {
+          "concept": "basis",
+          "source": "권리 및 변경 근거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "materials",
+          "source": "변경 참조"
+        },
+        {
+          "concept": "material_mutation_result",
+          "source": "결과"
+        }
+      ]
+    },
+    {
+      "id": "NF021",
+      "name": "자료 참조 제거",
+      "owner": "LR04",
+      "input": [
+        {
+          "concept": "lesson_id",
+          "source": "레슨 및 자료 참조"
+        },
+        {
+          "concept": "materials",
+          "source": "레슨 및 자료 참조"
+        },
+        {
+          "concept": "user_intent",
+          "source": "제거 의사"
+        },
+        {
+          "concept": "basis",
+          "source": "변경 근거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "material_mutation_result",
+          "source": "제거 결과"
+        }
+      ]
+    },
+    {
+      "id": "NF023",
+      "name": "외부 선택 정보 편집본 저장",
+      "owner": "LR04",
+      "input": [
+        {
+          "concept": "observation",
+          "source": "외부 관측값"
+        },
+        {
+          "concept": "user_selection",
+          "source": "사용자 선택"
+        },
+        {
+          "concept": "lesson_id",
+          "source": "저장 대상 및 변경 근거"
+        },
+        {
+          "concept": "basis",
+          "source": "저장 대상 및 변경 근거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "save_result",
+          "source": "편집본 저장 결과"
+        }
+      ]
+    },
+    {
+      "id": "NF073",
+      "name": "레슨별 마지막 외부 관측 정보 제공",
+      "owner": "LR04",
+      "input": [
+        {
+          "concept": "lesson_id",
+          "source": "레슨 식별"
+        },
+        {
+          "concept": "observation_history",
+          "source": "기존 관측 기록"
+        },
+        {
+          "concept": "observation_result",
+          "source": "이번 관측 결과"
+        }
+      ],
+      "output": [
+        {
+          "concept": "last_confirmed_observation",
+          "source": "마지막 확인값"
+        },
+        {
+          "concept": "observation_result",
+          "source": "이번 결과"
+        }
+      ]
+    },
+    {
+      "id": "NF022",
+      "name": "내부 저장 결과 확인",
+      "owner": "LR04",
+      "input": [
+        {
+          "concept": "save_attempt_link",
+          "source": "기존 저장 시도 연결 근거"
+        },
+        {
+          "concept": "lesson_snapshot",
+          "source": "현재 저장본"
+        }
+      ],
+      "output": [
+        {
+          "concept": "save_verification",
+          "source": "저장 확인 또는 미확인"
+        }
+      ]
+    },
+    {
+      "id": "NF024",
+      "name": "지원 플랫폼 목록 조회",
+      "owner": "LR05",
+      "input": [
+        {
+          "concept": "access_scope",
+          "source": "공개 또는 인가 범위"
+        }
+      ],
+      "output": [
+        {
+          "concept": "platform_list",
+          "source": "지원 플랫폼 목록"
+        }
+      ]
+    },
+    {
+      "id": "NF025",
+      "name": "지원 업무·선행 조건 제공",
+      "owner": "LR05",
+      "input": [
+        {
+          "concept": "platform",
+          "source": "플랫폼"
+        },
+        {
+          "concept": "goal",
+          "source": "업무 목적"
+        }
+      ],
+      "output": [
+        {
+          "concept": "support_result",
+          "source": "지원 여부"
+        },
+        {
+          "concept": "support",
+          "source": "선행조건"
+        }
+      ]
+    },
+    {
+      "id": "NF026",
+      "name": "Reference 조회",
+      "owner": "LR05",
+      "input": [
+        {
+          "concept": "platform",
+          "source": "플랫폼 식별"
+        }
+      ],
+      "output": [
+        {
+          "concept": "reference",
+          "source": "Reference"
+        },
+        {
+          "concept": "reference_basis",
+          "source": "비교 기준"
+        }
+      ]
+    },
+    {
+      "id": "NF027",
+      "name": "외부 규격 관측",
+      "owner": "LR06",
+      "input": [
+        {
+          "concept": "platform",
+          "source": "플랫폼"
+        },
+        {
+          "concept": "observation_scope",
+          "source": "허용 관측 범위"
+        }
+      ],
+      "output": [
+        {
+          "concept": "specification_observation",
+          "source": "규격 관측"
+        },
+        {
+          "concept": "observation_evidence",
+          "source": "근거"
+        }
+      ]
+    },
+    {
+      "id": "NF028",
+      "name": "규격 차이 비교",
+      "owner": "LR06",
+      "input": [
+        {
+          "concept": "reference",
+          "source": "기존 Reference"
+        },
+        {
+          "concept": "observation",
+          "source": "신규 관측"
+        },
+        {
+          "concept": "specification_observation",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ],
+      "output": [
+        {
+          "concept": "specification_diff",
+          "source": "규격 차이"
+        }
+      ]
+    },
+    {
+      "id": "NF029",
+      "name": "Reference 변경 후보 생성",
+      "owner": "LR06",
+      "input": [
+        {
+          "concept": "specification_diff",
+          "source": "규격 차이"
+        },
+        {
+          "concept": "observation_evidence",
+          "source": "관측 근거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "reference_candidate",
+          "source": "변경 후보"
+        },
+        {
+          "concept": "observation_evidence",
+          "source": "근거"
+        }
+      ]
+    },
+    {
+      "id": "NF030",
+      "name": "승인된 Reference 변경 반영",
+      "owner": "LR07",
+      "status": "hold"
+    },
+    {
+      "id": "NF031",
+      "name": "미수락 업무 목표 구성·변경·종료",
+      "owner": "LR08",
+      "input": [
+        {
+          "concept": "goal",
+          "source": "사용자 목표"
+        },
+        {
+          "concept": "goal_target",
+          "source": "대상"
+        },
+        {
+          "concept": "user_intent",
+          "source": "변경 또는 종료 의사"
+        }
+      ],
+      "output": [
+        {
+          "concept": "unaccepted_goal",
+          "source": "미수락 목표 범위"
+        },
+        {
+          "concept": "goal",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ]
+    },
+    {
+      "id": "NF032",
+      "name": "업무 지원 조건 검증",
+      "owner": "LR08",
+      "input": [
+        {
+          "concept": "goal",
+          "source": "목표"
+        },
+        {
+          "concept": "support",
+          "source": "지원 및 허용 근거"
+        },
+        {
+          "concept": "permission_result",
+          "source": "지원 및 허용 근거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "support_result",
+          "source": "지원 판정"
+        }
+      ]
+    },
+    {
+      "id": "NF033",
+      "name": "필요 정보 식별",
+      "owner": "LR08",
+      "input": [
+        {
+          "concept": "goal",
+          "source": "목표"
+        },
+        {
+          "concept": "reference",
+          "source": "Reference"
+        },
+        {
+          "concept": "latest_snapshot",
+          "source": "최신본 및 자료"
+        },
+        {
+          "concept": "materials",
+          "source": "최신본 및 자료"
+        }
+      ],
+      "output": [
+        {
+          "concept": "required_fields",
+          "source": "필요 항목"
+        },
+        {
+          "concept": "deficiency",
+          "source": "부족 항목"
+        },
+        {
+          "concept": "resolution_owner",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ]
+    },
+    {
+      "id": "NF034",
+      "name": "플랫폼 입력 정보 변환",
+      "owner": "LR08",
+      "input": [
+        {
+          "concept": "latest_snapshot",
+          "source": "최신본"
+        },
+        {
+          "concept": "materials",
+          "source": "자료"
+        },
+        {
+          "concept": "reference",
+          "source": "Reference"
+        },
+        {
+          "concept": "supplement",
+          "source": "업무 보완값"
+        },
+        {
+          "concept": "required_fields",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "reference_basis",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ],
+      "output": [
+        {
+          "concept": "candidate",
+          "source": "변환 후보"
+        },
+        {
+          "concept": "provenance",
+          "source": "출처"
+        }
+      ]
+    },
+    {
+      "id": "NF035",
+      "name": "플랫폼 입력값 검증 및 부족 정보 식별",
+      "owner": "LR08",
+      "input": [
+        {
+          "concept": "candidate",
+          "source": "후보"
+        },
+        {
+          "concept": "reference",
+          "source": "제약"
+        },
+        {
+          "concept": "provenance",
+          "source": "출처 및 권리 근거"
+        },
+        {
+          "concept": "material_rights",
+          "source": "출처 및 권리 근거"
+        },
+        {
+          "concept": "required_fields",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ],
+      "output": [
+        {
+          "concept": "input_validation",
+          "source": "검증 결과, 부족 대상"
+        },
+        {
+          "concept": "deficiency",
+          "source": "검증 결과, 부족 대상"
+        },
+        {
+          "concept": "resolution_owner",
+          "source": "해결 주체"
+        },
+        {
+          "concept": "alternatives",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ]
+    },
+    {
+      "id": "NF036",
+      "name": "정보 보완·대상 확인 요청 및 대안 제공",
+      "owner": "LR08",
+      "input": [
+        {
+          "concept": "deficiency",
+          "source": "부족 대상"
+        },
+        {
+          "concept": "resolution_owner",
+          "source": "해결 주체"
+        },
+        {
+          "concept": "alternatives",
+          "source": "가능한 대안"
+        }
+      ],
+      "output": [
+        {
+          "concept": "required_action",
+          "source": "필요 조치"
+        },
+        {
+          "concept": "guidance",
+          "source": "안내"
+        }
+      ]
+    },
+    {
+      "id": "NF037",
+      "name": "업무 전용 보완값 적용",
+      "owner": "LR08",
+      "input": [
+        {
+          "concept": "goal",
+          "source": "업무 범위"
+        },
+        {
+          "concept": "supplement",
+          "source": "사용자 보완값"
+        }
+      ],
+      "output": [
+        {
+          "concept": "supplement",
+          "source": "업무 전용 보완 정보"
+        }
+      ]
+    },
+    {
+      "id": "NF038",
+      "name": "외부 정보와 적용안 비교",
+      "owner": "LR08",
+      "input": [
+        {
+          "concept": "candidate",
+          "source": "후보"
+        },
+        {
+          "concept": "observation",
+          "source": "외부 관측"
+        }
+      ],
+      "output": [
+        {
+          "concept": "proposal_diff",
+          "source": "차이"
+        },
+        {
+          "concept": "impact",
+          "source": "영향"
+        }
+      ]
+    },
+    {
+      "id": "NF039",
+      "name": "적용안·영향 범위 제공",
+      "owner": "LR08",
+      "input": [
+        {
+          "concept": "candidate",
+          "source": "후보"
+        },
+        {
+          "concept": "input_validation",
+          "source": "검증 결과"
+        },
+        {
+          "concept": "provenance",
+          "source": "원천 기준"
+        },
+        {
+          "concept": "impact",
+          "source": "영향"
+        },
+        {
+          "concept": "proposal_diff",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "reference_basis",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ],
+      "output": [
+        {
+          "concept": "preview",
+          "source": "미리보기"
+        },
+        {
+          "concept": "readiness",
+          "source": "실행 준비 상태"
+        }
+      ]
+    },
+    {
+      "id": "NF040",
+      "name": "변경 승인 확보 및 범위 고정",
+      "owner": "LR09",
+      "input": [
+        {
+          "concept": "user_intent",
+          "source": "사용자 의사"
+        },
+        {
+          "concept": "goal",
+          "source": "목표"
+        },
+        {
+          "concept": "goal_target",
+          "source": "대상"
+        },
+        {
+          "concept": "candidate",
+          "source": "후보 및 영향"
+        },
+        {
+          "concept": "impact",
+          "source": "후보 및 영향"
+        },
+        {
+          "concept": "readiness",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "provenance",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "reference_basis",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ],
+      "output": [
+        {
+          "concept": "approval",
+          "source": "고정 승인 범위 또는 조회 범위"
+        },
+        {
+          "concept": "read_scope",
+          "source": "고정 승인 범위 또는 조회 범위"
+        }
+      ]
+    },
+    {
+      "id": "NF041",
+      "name": "외부 인증 필요 조건 판정",
+      "owner": "LR10",
+      "input": [
+        {
+          "concept": "goal",
+          "source": "목표"
+        },
+        {
+          "concept": "access_path",
+          "source": "접근 경로"
+        },
+        {
+          "concept": "reference",
+          "source": "Reference"
+        }
+      ],
+      "output": [
+        {
+          "concept": "auth_condition",
+          "source": "인증 필요 조건"
+        }
+      ]
+    },
+    {
+      "id": "NF042",
+      "name": "로컬 인증 이용 가능 확인",
+      "owner": "LR10",
+      "input": [
+        {
+          "concept": "auth_condition",
+          "source": "필요 인증 조건"
+        },
+        {
+          "concept": "local_access_evidence",
+          "source": "로컬 이용 가능 증거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "local_access_result",
+          "source": "이용 가능 판정"
+        }
+      ]
+    },
+    {
+      "id": "NF043",
+      "name": "로컬 인증 요청",
+      "owner": "LR10",
+      "input": [
+        {
+          "concept": "auth_condition",
+          "source": "부족 인증 조건"
+        }
+      ],
+      "output": [
+        {
+          "concept": "required_action",
+          "source": "로컬 인증 조치 안내"
+        }
+      ]
+    },
+    {
+      "id": "NF044",
+      "name": "현재 외부 계정 식별",
+      "owner": "LR10",
+      "input": [
+        {
+          "concept": "local_access_evidence",
+          "source": "허용된 로컬 접근 증거"
+        },
+        {
+          "concept": "local_access_result",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ],
+      "output": [
+        {
+          "concept": "external_account",
+          "source": "현재 외부 계정 식별 근거"
+        }
+      ]
+    },
+    {
+      "id": "NF048",
+      "name": "외부 권한 검증",
+      "owner": "LR10",
+      "input": [
+        {
+          "concept": "goal",
+          "source": "목표"
+        },
+        {
+          "concept": "access_path",
+          "source": "경로 또는 대상"
+        },
+        {
+          "concept": "target",
+          "source": "경로 또는 대상"
+        },
+        {
+          "concept": "external_account",
+          "source": "계정 및 권한 근거"
+        },
+        {
+          "concept": "permission_evidence",
+          "source": "계정 및 권한 근거"
+        },
+        {
+          "concept": "local_access_result",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ],
+      "output": [
+        {
+          "concept": "permission_result",
+          "source": "허용 여부"
+        }
+      ]
+    },
+    {
+      "id": "NF045",
+      "name": "외부 등록물 목록 조회",
+      "owner": "LR11",
+      "input": [
+        {
+          "concept": "platform",
+          "source": "플랫폼"
+        },
+        {
+          "concept": "read_scope",
+          "source": "허용 조회 범위"
+        }
+      ],
+      "output": [
+        {
+          "concept": "external_list",
+          "source": "외부 목록"
+        },
+        {
+          "concept": "observation_evidence",
+          "source": "관측 근거"
+        },
+        {
+          "concept": "observation",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "target_candidates",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "target_evidence",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "observation_result",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ]
+    },
+    {
+      "id": "NF046",
+      "name": "외부 대상 정보 조회",
+      "owner": "LR11",
+      "input": [
+        {
+          "concept": "target",
+          "source": "대상"
+        },
+        {
+          "concept": "observation_scope",
+          "source": "허용 관측 범위"
+        }
+      ],
+      "output": [
+        {
+          "concept": "external_detail",
+          "source": "외부 상세"
+        },
+        {
+          "concept": "observation_evidence",
+          "source": "관측 근거"
+        },
+        {
+          "concept": "observation",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "target_candidates",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "target_evidence",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "observation_result",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ]
+    },
+    {
+      "id": "NF047",
+      "name": "외부 대상 식별",
+      "owner": "LR11",
+      "input": [
+        {
+          "concept": "target_candidates",
+          "source": "대상 후보"
+        },
+        {
+          "concept": "target_evidence",
+          "source": "식별 근거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "target",
+          "source": "정확 대상 또는 불명"
+        }
+      ]
+    },
+    {
+      "id": "NF050",
+      "name": "외부 등록 수행",
+      "owner": "LR12",
+      "input": [
+        {
+          "concept": "accepted",
+          "source": "수락 목표"
+        },
+        {
+          "concept": "approval",
+          "source": "승인"
+        },
+        {
+          "concept": "candidate",
+          "source": "후보"
+        },
+        {
+          "concept": "permission_result",
+          "source": "접근 및 실행 조건"
+        },
+        {
+          "concept": "execution_validation",
+          "source": "접근 및 실행 조건"
+        }
+      ],
+      "output": [
+        {
+          "concept": "attempt",
+          "source": "등록 시도 근거"
+        }
+      ]
+    },
+    {
+      "id": "NF051",
+      "name": "외부 수정 수행",
+      "owner": "LR12",
+      "input": [
+        {
+          "concept": "accepted",
+          "source": "수락 목표"
+        },
+        {
+          "concept": "approval",
+          "source": "승인"
+        },
+        {
+          "concept": "target",
+          "source": "대상"
+        },
+        {
+          "concept": "candidate",
+          "source": "후보"
+        },
+        {
+          "concept": "permission_result",
+          "source": "접근 및 실행 조건"
+        },
+        {
+          "concept": "execution_validation",
+          "source": "접근 및 실행 조건"
+        }
+      ],
+      "output": [
+        {
+          "concept": "attempt",
+          "source": "수정 시도 근거"
+        }
+      ]
+    },
+    {
+      "id": "NF052",
+      "name": "외부 삭제 수행",
+      "owner": "LR12",
+      "input": [
+        {
+          "concept": "accepted",
+          "source": "수락 목표"
+        },
+        {
+          "concept": "approval",
+          "source": "승인"
+        },
+        {
+          "concept": "target",
+          "source": "대상"
+        },
+        {
+          "concept": "permission_result",
+          "source": "접근 및 실행 조건"
+        },
+        {
+          "concept": "execution_validation",
+          "source": "접근 및 실행 조건"
+        }
+      ],
+      "output": [
+        {
+          "concept": "attempt",
+          "source": "삭제 시도 근거"
+        }
+      ]
+    },
+    {
+      "id": "NF053",
+      "name": "동일 공고 노출 갱신",
+      "owner": "LR12",
+      "input": [
+        {
+          "concept": "accepted",
+          "source": "수락 목표"
+        },
+        {
+          "concept": "approval",
+          "source": "승인"
+        },
+        {
+          "concept": "target",
+          "source": "동일 공고 대상"
+        },
+        {
+          "concept": "permission_result",
+          "source": "접근 및 실행 조건"
+        },
+        {
+          "concept": "execution_validation",
+          "source": "접근 및 실행 조건"
+        }
+      ],
+      "output": [
+        {
+          "concept": "attempt",
+          "source": "갱신 시도 근거"
+        }
+      ]
+    },
+    {
+      "id": "NF057",
+      "name": "외부 관측 사실 판정",
+      "owner": "LR13",
+      "input": [
+        {
+          "concept": "observation",
+          "source": "외부 관측"
+        },
+        {
+          "concept": "target",
+          "source": "대상"
+        }
+      ],
+      "output": [
+        {
+          "concept": "observed_fact",
+          "source": "관측 사실"
+        },
+        {
+          "concept": "observation_uncertainty",
+          "source": "불확실 범위"
+        }
+      ]
+    },
+    {
+      "id": "NF058",
+      "name": "승인값과 관측값 비교",
+      "owner": "LR13",
+      "input": [
+        {
+          "concept": "approval",
+          "source": "승인 범위"
+        },
+        {
+          "concept": "observed_fact",
+          "source": "관측 사실"
+        }
+      ],
+      "output": [
+        {
+          "concept": "approval_comparison",
+          "source": "일치"
+        },
+        {
+          "concept": "approval_comparison",
+          "source": "불일치 범위"
+        }
+      ]
+    },
+    {
+      "id": "NF059",
+      "name": "실행과 외부 효과 대응 검증",
+      "owner": "LR13",
+      "input": [
+        {
+          "concept": "attempt",
+          "source": "시도 근거"
+        },
+        {
+          "concept": "observed_fact",
+          "source": "관측 사실"
+        }
+      ],
+      "output": [
+        {
+          "concept": "causal_result",
+          "source": "인과 확인"
+        },
+        {
+          "concept": "causal_result",
+          "source": "불명 범위"
+        }
+      ]
+    },
+    {
+      "id": "NF060",
+      "name": "목표 충족 판정",
+      "owner": "LR13",
+      "input": [
+        {
+          "concept": "goal",
+          "source": "목표"
+        },
+        {
+          "concept": "observed_fact",
+          "source": "관측 및 적용 가능한 검증 결과"
+        },
+        {
+          "concept": "approval_comparison",
+          "source": "관측 및 적용 가능한 검증 결과"
+        },
+        {
+          "concept": "causal_result",
+          "source": "관측 및 적용 가능한 검증 결과"
+        },
+        {
+          "concept": "observation_uncertainty",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "attempt_status",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ],
+      "output": [
+        {
+          "concept": "goal_result",
+          "source": "목표 충족 결과"
+        },
+        {
+          "concept": "confirmed_effect",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ]
+    },
+    {
+      "id": "NF061",
+      "name": "기존 반영값과 신규 관측 비교",
+      "owner": "LR13",
+      "input": [
+        {
+          "concept": "applied_snapshot",
+          "source": "기존 반영본"
+        },
+        {
+          "concept": "observation",
+          "source": "신규 관측"
+        },
+        {
+          "concept": "basis",
+          "source": "변경 기준"
+        }
+      ],
+      "output": [
+        {
+          "concept": "applied_diff",
+          "source": "차이"
+        },
+        {
+          "concept": "conflict",
+          "source": "상충 범위"
+        },
+        {
+          "concept": "confirmed_effect",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ]
+    },
+    {
+      "id": "NF049",
+      "name": "실행 조건 검증",
+      "owner": "LR14",
+      "input": [
+        {
+          "concept": "goal",
+          "source": "목표"
+        },
+        {
+          "concept": "approval",
+          "source": "승인"
+        },
+        {
+          "concept": "candidate",
+          "source": "후보"
+        },
+        {
+          "concept": "reference",
+          "source": "규격"
+        },
+        {
+          "concept": "permission_result",
+          "source": "접근"
+        },
+        {
+          "concept": "conflict",
+          "source": "충돌 및 자원 근거"
+        },
+        {
+          "concept": "capacity",
+          "source": "충돌 및 자원 근거"
+        },
+        {
+          "concept": "support_result",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "input_validation",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "reference_basis",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "readiness",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "read_scope",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ],
+      "output": [
+        {
+          "concept": "execution_validation",
+          "source": "실행 조건 판정"
+        }
+      ]
+    },
+    {
+      "id": "NF054",
+      "name": "자체 실행 자원 정리",
+      "owner": "LR14",
+      "input": [
+        {
+          "concept": "own_resource",
+          "source": "자체 자원 및 정리 권한"
+        },
+        {
+          "concept": "cleanup_authority",
+          "source": "자체 자원 및 정리 권한"
+        }
+      ],
+      "output": [
+        {
+          "concept": "cleanup_result",
+          "source": "정리 결과"
+        }
+      ]
+    },
+    {
+      "id": "NF062",
+      "name": "업무 수락",
+      "owner": "LR14",
+      "input": [
+        {
+          "concept": "goal",
+          "source": "검증된 목표"
+        },
+        {
+          "concept": "execution_validation",
+          "source": "검증된 목표"
+        },
+        {
+          "concept": "conflict",
+          "source": "충돌 배제 및 용량 근거"
+        },
+        {
+          "concept": "capacity",
+          "source": "충돌 배제 및 용량 근거"
+        },
+        {
+          "concept": "record",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ],
+      "output": [
+        {
+          "concept": "acceptance_fact",
+          "source": "수락 사실, 범위"
+        },
+        {
+          "concept": "accepted",
+          "source": "수락 사실, 범위"
+        },
+        {
+          "concept": "work_lookup",
+          "source": "조회 근거"
+        },
+        {
+          "concept": "active_state",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ]
+    },
+    {
+      "id": "NF063",
+      "name": "수락 업무 실행 시작",
+      "owner": "LR14",
+      "input": [
+        {
+          "concept": "acceptance_fact",
+          "source": "수락 사실"
+        },
+        {
+          "concept": "execution_validation",
+          "source": "재검증 결과"
+        }
+      ],
+      "output": [
+        {
+          "concept": "start_fact",
+          "source": "실행 시작 사실"
+        },
+        {
+          "concept": "active_state",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ]
+    },
+    {
+      "id": "NF065",
+      "name": "개별 목표 종료 확정",
+      "owner": "LR14",
+      "input": [
+        {
+          "concept": "goal",
+          "source": "개별 목표"
+        },
+        {
+          "concept": "goal_result",
+          "source": "효과 및 정리 근거"
+        },
+        {
+          "concept": "cleanup_result",
+          "source": "효과 및 정리 근거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "end_fact",
+          "source": "종료 판정"
+        },
+        {
+          "concept": "active_state",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ]
+    },
+    {
+      "id": "NF056",
+      "name": "사용자 직접 선행 절차 요청",
+      "owner": "LR14",
+      "status": "hold"
+    },
+    {
+      "id": "NF064",
+      "name": "실행 시도 여부 판정",
+      "owner": "LR14",
+      "input": [
+        {
+          "concept": "attempt",
+          "source": "실행 반환 및 시도 근거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "attempt_status",
+          "source": "시도 여부"
+        }
+      ]
+    },
+    {
+      "id": "NF066",
+      "name": "진행 상태 조회",
+      "owner": "LR14",
+      "input": [
+        {
+          "concept": "authorization",
+          "source": "인가된 조회 근거"
+        },
+        {
+          "concept": "work_lookup",
+          "source": "인가된 조회 근거"
+        },
+        {
+          "concept": "active_state",
+          "source": "실제 활성 상태 및 기록"
+        },
+        {
+          "concept": "record",
+          "source": "실제 활성 상태 및 기록"
+        }
+      ],
+      "output": [
+        {
+          "concept": "progress_result",
+          "source": "진행 상태 또는 불명"
+        },
+        {
+          "concept": "conflict",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ]
+    },
+    {
+      "id": "NF067",
+      "name": "개별 결과 제공",
+      "owner": "LR14",
+      "input": [
+        {
+          "concept": "goal",
+          "source": "개별 목표"
+        },
+        {
+          "concept": "goal_result",
+          "source": "독립 결과 및 근거"
+        },
+        {
+          "concept": "end_fact",
+          "source": "독립 결과 및 근거"
+        },
+        {
+          "concept": "attempt_status",
+          "source": "독립 결과 및 근거"
+        },
+        {
+          "concept": "cleanup_result",
+          "source": "독립 결과 및 근거"
+        },
+        {
+          "concept": "save_result",
+          "source": "독립 결과 및 근거"
+        },
+        {
+          "concept": "observation_evidence",
+          "source": "독립 결과 및 근거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "individual_result",
+          "source": "개별 결과"
+        }
+      ]
+    },
+    {
+      "id": "NF068",
+      "name": "일괄 결과 집계",
+      "owner": "LR14",
+      "input": [
+        {
+          "concept": "accepted",
+          "source": "수락 목표 집합"
+        },
+        {
+          "concept": "individual_result",
+          "source": "개별 결과"
+        }
+      ],
+      "output": [
+        {
+          "concept": "aggregate_result",
+          "source": "전체 집계"
+        }
+      ]
+    },
+    {
+      "id": "NF069",
+      "name": "오류·영향 식별",
+      "owner": "LR15",
+      "input": [
+        {
+          "concept": "raw_error",
+          "source": "오류"
+        },
+        {
+          "concept": "attempt",
+          "source": "시도 및 효과 근거"
+        },
+        {
+          "concept": "causal_result",
+          "source": "시도 및 효과 근거"
+        },
+        {
+          "concept": "goal",
+          "source": "관련 목표"
+        },
+        {
+          "concept": "observation_uncertainty",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ],
+      "output": [
+        {
+          "concept": "classified_error",
+          "source": "오류"
+        },
+        {
+          "concept": "impact",
+          "source": "영향 범위"
+        }
+      ]
+    },
+    {
+      "id": "NF070",
+      "name": "후속 조치 안내",
+      "owner": "LR15",
+      "input": [
+        {
+          "concept": "individual_result",
+          "source": "결과"
+        },
+        {
+          "concept": "deficiency",
+          "source": "부족 대상"
+        },
+        {
+          "concept": "impact",
+          "source": "영향"
+        }
+      ],
+      "output": [
+        {
+          "concept": "guidance",
+          "source": "후속 조치 안내"
+        }
+      ]
+    },
+    {
+      "id": "NF055",
+      "name": "직접 절차 안내",
+      "owner": "LR15",
+      "input": [
+        {
+          "concept": "goal",
+          "source": "업무 목적"
+        },
+        {
+          "concept": "support",
+          "source": "지원 조건"
+        }
+      ],
+      "output": [
+        {
+          "concept": "guidance",
+          "source": "직접 절차 안내"
+        }
+      ]
+    },
+    {
+      "id": "NF071",
+      "name": "유형별 작업기록 생성",
+      "owner": "LR16",
+      "input": [
+        {
+          "concept": "record_kind",
+          "source": "기록 유형"
+        },
+        {
+          "concept": "recordable_fact",
+          "source": "실제 요청·응답·업무·종료 사실"
+        },
+        {
+          "concept": "acceptance_fact",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "start_fact",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "end_fact",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "attempt",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "attempt_status",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "goal_result",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "save_result",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "observation_result",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "cleanup_result",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ],
+      "output": [
+        {
+          "concept": "record_write_result",
+          "source": "기록 결과"
+        },
+        {
+          "concept": "record_link",
+          "source": "참조"
+        }
+      ]
+    },
+    {
+      "id": "NF072",
+      "name": "작업기록 조회",
+      "owner": "LR16",
+      "input": [
+        {
+          "concept": "authorization",
+          "source": "인가 범위"
+        },
+        {
+          "concept": "record_link",
+          "source": "기존 기록 연결 근거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "record",
+          "source": "허용 기록 또는 부재"
+        },
+        {
+          "concept": "lookup_result",
+          "source": "허용 기록 또는 부재"
+        },
+        {
+          "concept": "ownership",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "save_attempt_link",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        },
+        {
+          "concept": "observation_history",
+          "source": "4.3 linkage candidate",
+          "conditional": true
+        }
+      ]
+    },
+    {
+      "id": "NF074",
+      "name": "운영 사건 식별",
+      "owner": "LR17",
+      "input": [
+        {
+          "concept": "classified_error",
+          "source": "운영 오류 및 비민감 근거"
+        },
+        {
+          "concept": "nonsecret_evidence",
+          "source": "운영 오류 및 비민감 근거"
+        }
+      ],
+      "output": [
+        {
+          "concept": "incident",
+          "source": "운영 사건"
+        }
+      ]
+    },
+    {
+      "id": "NF075",
+      "name": "운영 알림 전달",
+      "owner": "LR17",
+      "input": [
+        {
+          "concept": "incident",
+          "source": "운영 사건"
+        },
+        {
+          "concept": "notification_scope",
+          "source": "허용 전달 범위"
+        }
+      ],
+      "output": [
+        {
+          "concept": "notification_result",
+          "source": "알림 전달 결과"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "google_proof",
+      "producers": [],
+      "consumers": [
+        "NF001"
+      ],
+      "origin": "Google/사용자 인증 응답",
+      "destination": null
+    },
+    {
+      "id": "identity",
+      "producers": [
+        "NF001",
+        "NF005"
+      ],
+      "consumers": [
+        "NF004",
+        "NF006",
+        "NF002",
+        "NF003"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "account",
+      "producers": [
+        "NF002",
+        "NF003",
+        "NF007"
+      ],
+      "consumers": [
+        "NF004",
+        "NF009"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "session",
+      "producers": [
+        "NF004"
+      ],
+      "consumers": [
+        "NF005",
+        "NF008"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "authorization",
+      "producers": [
+        "NF006"
+      ],
+      "consumers": [
+        "NF008",
+        "NF007",
+        "NF066",
+        "NF072"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "session_revocation",
+      "producers": [
+        "NF008"
+      ],
+      "consumers": [],
+      "origin": null,
+      "destination": "호출자 응답 또는 상위 제어 분기 후보; 개별 확인 필요"
+    },
+    {
+      "id": "internal_target",
+      "producers": [],
+      "consumers": [
+        "NF006"
+      ],
+      "origin": "요청 대상",
+      "destination": null
+    },
+    {
+      "id": "action",
+      "producers": [],
+      "consumers": [
+        "NF006"
+      ],
+      "origin": "요청 행위",
+      "destination": null
+    },
+    {
+      "id": "ownership",
+      "producers": [
+        "NF007",
+        "NF012",
+        "NF072"
+      ],
+      "consumers": [
+        "NF006"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "account_lookup",
+      "producers": [
+        "NF007"
+      ],
+      "consumers": [
+        "NF002",
+        "NF003",
+        "NF007"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "account_mutation_result",
+      "producers": [
+        "NF002",
+        "NF003",
+        "NF009"
+      ],
+      "consumers": [],
+      "origin": null,
+      "destination": "호출자 응답 또는 상위 제어 분기 후보; 개별 확인 필요"
+    },
+    {
+      "id": "user_intent",
+      "producers": [],
+      "consumers": [
+        "NF009",
+        "NF010",
+        "NF013",
+        "NF017",
+        "NF018",
+        "NF021",
+        "NF031",
+        "NF040"
+      ],
+      "origin": "사용자 명시 의사",
+      "destination": null
+    },
+    {
+      "id": "conflict",
+      "producers": [
+        "NF061",
+        "NF066"
+      ],
+      "consumers": [
+        "NF009",
+        "NF017",
+        "NF018",
+        "NF049",
+        "NF062"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "cleanup_result",
+      "producers": [
+        "NF009",
+        "NF054"
+      ],
+      "consumers": [
+        "NF065",
+        "NF067",
+        "NF071"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "owner",
+      "producers": [
+        "NF005"
+      ],
+      "consumers": [
+        "NF010",
+        "NF011",
+        "NF012"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "lesson_content",
+      "producers": [
+        "NF013"
+      ],
+      "consumers": [
+        "NF010",
+        "NF013",
+        "NF014",
+        "NF015"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "materials",
+      "producers": [
+        "NF012",
+        "NF019",
+        "NF020"
+      ],
+      "consumers": [
+        "NF010",
+        "NF014",
+        "NF015",
+        "NF019",
+        "NF020",
+        "NF021",
+        "NF033",
+        "NF034"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "lesson_id",
+      "producers": [
+        "NF010"
+      ],
+      "consumers": [
+        "NF012",
+        "NF014",
+        "NF015",
+        "NF016",
+        "NF017",
+        "NF018",
+        "NF019",
+        "NF020",
+        "NF021",
+        "NF023",
+        "NF073"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "save_result",
+      "producers": [
+        "NF010",
+        "NF014",
+        "NF015",
+        "NF016",
+        "NF023"
+      ],
+      "consumers": [
+        "NF067",
+        "NF071"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "query",
+      "producers": [],
+      "consumers": [
+        "NF011"
+      ],
+      "origin": "조회 요청",
+      "destination": null
+    },
+    {
+      "id": "lesson_list",
+      "producers": [
+        "NF011"
+      ],
+      "consumers": [],
+      "origin": null,
+      "destination": "호출자 응답 또는 상위 제어 분기 후보; 개별 확인 필요"
+    },
+    {
+      "id": "snapshot_kind",
+      "producers": [],
+      "consumers": [
+        "NF012",
+        "NF017"
+      ],
+      "origin": "요청 본 선택",
+      "destination": null
+    },
+    {
+      "id": "lesson_snapshot",
+      "producers": [
+        "NF012"
+      ],
+      "consumers": [
+        "NF022"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "basis",
+      "producers": [
+        "NF012"
+      ],
+      "consumers": [
+        "NF014",
+        "NF015",
+        "NF016",
+        "NF019",
+        "NF020",
+        "NF021",
+        "NF023",
+        "NF061"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "lookup_result",
+      "producers": [
+        "NF012",
+        "NF072"
+      ],
+      "consumers": [],
+      "origin": null,
+      "destination": "호출자 응답 또는 상위 제어 분기 후보; 개별 확인 필요"
+    },
+    {
+      "id": "material_validation",
+      "producers": [],
+      "consumers": [
+        "NF015"
+      ],
+      "origin": "저장 모듈 내부 자료 정합 검사",
+      "destination": null
+    },
+    {
+      "id": "confirmed_effect",
+      "producers": [
+        "NF060",
+        "NF061"
+      ],
+      "consumers": [
+        "NF016"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "target",
+      "producers": [
+        "NF047"
+      ],
+      "consumers": [
+        "NF016",
+        "NF048",
+        "NF046",
+        "NF051",
+        "NF052",
+        "NF053",
+        "NF057"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "lesson_delete_result",
+      "producers": [
+        "NF017",
+        "NF018"
+      ],
+      "consumers": [],
+      "origin": null,
+      "destination": "호출자 응답 또는 상위 제어 분기 후보; 개별 확인 필요"
+    },
+    {
+      "id": "material_rights",
+      "producers": [],
+      "consumers": [
+        "NF019",
+        "NF020",
+        "NF035"
+      ],
+      "origin": "사용자 제공 권리 근거 및 검증",
+      "destination": null
+    },
+    {
+      "id": "material_mutation_result",
+      "producers": [
+        "NF019",
+        "NF020",
+        "NF021"
+      ],
+      "consumers": [],
+      "origin": null,
+      "destination": "호출자 응답 또는 상위 제어 분기 후보; 개별 확인 필요"
+    },
+    {
+      "id": "observation",
+      "producers": [
+        "NF045",
+        "NF046"
+      ],
+      "consumers": [
+        "NF023",
+        "NF028",
+        "NF038",
+        "NF057",
+        "NF061"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "user_selection",
+      "producers": [],
+      "consumers": [
+        "NF023"
+      ],
+      "origin": "사용자 선택",
+      "destination": null
+    },
+    {
+      "id": "observation_history",
+      "producers": [
+        "NF072"
+      ],
+      "consumers": [
+        "NF073"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "observation_result",
+      "producers": [
+        "NF073",
+        "NF045",
+        "NF046"
+      ],
+      "consumers": [
+        "NF073",
+        "NF071"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "last_confirmed_observation",
+      "producers": [
+        "NF073"
+      ],
+      "consumers": [],
+      "origin": null,
+      "destination": "호출자 응답 또는 상위 제어 분기 후보; 개별 확인 필요"
+    },
+    {
+      "id": "save_attempt_link",
+      "producers": [
+        "NF072"
+      ],
+      "consumers": [
+        "NF022"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "save_verification",
+      "producers": [
+        "NF022"
+      ],
+      "consumers": [],
+      "origin": null,
+      "destination": "호출자 응답 또는 상위 제어 분기 후보; 개별 확인 필요"
+    },
+    {
+      "id": "access_scope",
+      "producers": [],
+      "consumers": [
+        "NF024"
+      ],
+      "origin": "공개 정책 또는 자체 인가",
+      "destination": null
+    },
+    {
+      "id": "platform_list",
+      "producers": [
+        "NF024"
+      ],
+      "consumers": [],
+      "origin": null,
+      "destination": "호출자 응답 또는 상위 제어 분기 후보; 개별 확인 필요"
+    },
+    {
+      "id": "platform",
+      "producers": [],
+      "consumers": [
+        "NF025",
+        "NF026",
+        "NF027",
+        "NF045"
+      ],
+      "origin": "요청 또는 기존 플랫폼 식별",
+      "destination": null
+    },
+    {
+      "id": "goal",
+      "producers": [
+        "NF031"
+      ],
+      "consumers": [
+        "NF025",
+        "NF031",
+        "NF032",
+        "NF033",
+        "NF037",
+        "NF040",
+        "NF041",
+        "NF048",
+        "NF060",
+        "NF049",
+        "NF062",
+        "NF065",
+        "NF067",
+        "NF069",
+        "NF055"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "support_result",
+      "producers": [
+        "NF025",
+        "NF032"
+      ],
+      "consumers": [
+        "NF049"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "support",
+      "producers": [
+        "NF025"
+      ],
+      "consumers": [
+        "NF032",
+        "NF055"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "reference",
+      "producers": [
+        "NF026"
+      ],
+      "consumers": [
+        "NF028",
+        "NF033",
+        "NF034",
+        "NF035",
+        "NF041",
+        "NF049"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "reference_basis",
+      "producers": [
+        "NF026"
+      ],
+      "consumers": [
+        "NF034",
+        "NF039",
+        "NF040",
+        "NF049"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "observation_scope",
+      "producers": [],
+      "consumers": [
+        "NF027",
+        "NF046"
+      ],
+      "origin": "목표 및 허용 경로",
+      "destination": null
+    },
+    {
+      "id": "specification_observation",
+      "producers": [
+        "NF027"
+      ],
+      "consumers": [
+        "NF028"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "observation_evidence",
+      "producers": [
+        "NF027",
+        "NF029",
+        "NF045",
+        "NF046"
+      ],
+      "consumers": [
+        "NF029",
+        "NF067"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "specification_diff",
+      "producers": [
+        "NF028"
+      ],
+      "consumers": [
+        "NF029"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "reference_candidate",
+      "producers": [
+        "NF029"
+      ],
+      "consumers": [],
+      "origin": null,
+      "destination": "호출자 응답 또는 상위 제어 분기 후보; 개별 확인 필요"
+    },
+    {
+      "id": "goal_target",
+      "producers": [],
+      "consumers": [
+        "NF031",
+        "NF040"
+      ],
+      "origin": "사용자 요청 대상",
+      "destination": null
+    },
+    {
+      "id": "unaccepted_goal",
+      "producers": [
+        "NF031"
+      ],
+      "consumers": [],
+      "origin": null,
+      "destination": "호출자 응답 또는 상위 제어 분기 후보; 개별 확인 필요"
+    },
+    {
+      "id": "permission_result",
+      "producers": [
+        "NF048"
+      ],
+      "consumers": [
+        "NF032",
+        "NF050",
+        "NF051",
+        "NF052",
+        "NF053",
+        "NF049"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "latest_snapshot",
+      "producers": [
+        "NF012"
+      ],
+      "consumers": [
+        "NF033",
+        "NF034"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "required_fields",
+      "producers": [
+        "NF033"
+      ],
+      "consumers": [
+        "NF034",
+        "NF035"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "deficiency",
+      "producers": [
+        "NF033",
+        "NF035"
+      ],
+      "consumers": [
+        "NF036",
+        "NF070"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "supplement",
+      "producers": [
+        "NF037"
+      ],
+      "consumers": [
+        "NF034",
+        "NF037"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "candidate",
+      "producers": [
+        "NF034"
+      ],
+      "consumers": [
+        "NF035",
+        "NF038",
+        "NF039",
+        "NF040",
+        "NF050",
+        "NF051",
+        "NF049"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "provenance",
+      "producers": [
+        "NF034"
+      ],
+      "consumers": [
+        "NF035",
+        "NF039",
+        "NF040"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "input_validation",
+      "producers": [
+        "NF035"
+      ],
+      "consumers": [
+        "NF039",
+        "NF049"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "resolution_owner",
+      "producers": [
+        "NF033",
+        "NF035"
+      ],
+      "consumers": [
+        "NF036"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "alternatives",
+      "producers": [
+        "NF035"
+      ],
+      "consumers": [
+        "NF036"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "required_action",
+      "producers": [
+        "NF036",
+        "NF043"
+      ],
+      "consumers": [],
+      "origin": null,
+      "destination": "호출자 응답 또는 상위 제어 분기 후보; 개별 확인 필요"
+    },
+    {
+      "id": "guidance",
+      "producers": [
+        "NF036",
+        "NF070",
+        "NF055"
+      ],
+      "consumers": [],
+      "origin": null,
+      "destination": "호출자 응답 또는 상위 제어 분기 후보; 개별 확인 필요"
+    },
+    {
+      "id": "proposal_diff",
+      "producers": [
+        "NF038"
+      ],
+      "consumers": [
+        "NF039"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "impact",
+      "producers": [
+        "NF038",
+        "NF069"
+      ],
+      "consumers": [
+        "NF039",
+        "NF040",
+        "NF070"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "preview",
+      "producers": [
+        "NF039"
+      ],
+      "consumers": [],
+      "origin": null,
+      "destination": "호출자 응답 또는 상위 제어 분기 후보; 개별 확인 필요"
+    },
+    {
+      "id": "readiness",
+      "producers": [
+        "NF039"
+      ],
+      "consumers": [
+        "NF040",
+        "NF049"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "approval",
+      "producers": [
+        "NF040"
+      ],
+      "consumers": [
+        "NF050",
+        "NF051",
+        "NF052",
+        "NF053",
+        "NF058",
+        "NF049"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "read_scope",
+      "producers": [
+        "NF040"
+      ],
+      "consumers": [
+        "NF045",
+        "NF049"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "access_path",
+      "producers": [],
+      "consumers": [
+        "NF041",
+        "NF048"
+      ],
+      "origin": "Reference 및 허용 경로",
+      "destination": null
+    },
+    {
+      "id": "auth_condition",
+      "producers": [
+        "NF041"
+      ],
+      "consumers": [
+        "NF042",
+        "NF043"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "local_access_evidence",
+      "producers": [],
+      "consumers": [
+        "NF042",
+        "NF044"
+      ],
+      "origin": "로컬 인증 환경의 비밀 제외 증거; 연결 미검증",
+      "destination": null
+    },
+    {
+      "id": "local_access_result",
+      "producers": [
+        "NF042"
+      ],
+      "consumers": [
+        "NF044",
+        "NF048"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "external_account",
+      "producers": [
+        "NF044"
+      ],
+      "consumers": [
+        "NF048"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "permission_evidence",
+      "producers": [],
+      "consumers": [
+        "NF048"
+      ],
+      "origin": "허용된 외부 환경 관측",
+      "destination": null
+    },
+    {
+      "id": "external_list",
+      "producers": [
+        "NF045"
+      ],
+      "consumers": [],
+      "origin": null,
+      "destination": "호출자 응답 또는 상위 제어 분기 후보; 개별 확인 필요"
+    },
+    {
+      "id": "external_detail",
+      "producers": [
+        "NF046"
+      ],
+      "consumers": [],
+      "origin": null,
+      "destination": "호출자 응답 또는 상위 제어 분기 후보; 개별 확인 필요"
+    },
+    {
+      "id": "target_candidates",
+      "producers": [
+        "NF045",
+        "NF046"
+      ],
+      "consumers": [
+        "NF047"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "target_evidence",
+      "producers": [
+        "NF045",
+        "NF046"
+      ],
+      "consumers": [
+        "NF047"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "accepted",
+      "producers": [
+        "NF062"
+      ],
+      "consumers": [
+        "NF050",
+        "NF051",
+        "NF052",
+        "NF053",
+        "NF068"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "execution_validation",
+      "producers": [
+        "NF049"
+      ],
+      "consumers": [
+        "NF050",
+        "NF051",
+        "NF052",
+        "NF053",
+        "NF062",
+        "NF063"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "attempt",
+      "producers": [
+        "NF050",
+        "NF051",
+        "NF052",
+        "NF053"
+      ],
+      "consumers": [
+        "NF059",
+        "NF064",
+        "NF069",
+        "NF071"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "observed_fact",
+      "producers": [
+        "NF057"
+      ],
+      "consumers": [
+        "NF058",
+        "NF059",
+        "NF060"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "observation_uncertainty",
+      "producers": [
+        "NF057"
+      ],
+      "consumers": [
+        "NF060",
+        "NF069"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "approval_comparison",
+      "producers": [
+        "NF058"
+      ],
+      "consumers": [
+        "NF060"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "causal_result",
+      "producers": [
+        "NF059"
+      ],
+      "consumers": [
+        "NF060",
+        "NF069"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "goal_result",
+      "producers": [
+        "NF060"
+      ],
+      "consumers": [
+        "NF065",
+        "NF067",
+        "NF071"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "applied_snapshot",
+      "producers": [
+        "NF012"
+      ],
+      "consumers": [
+        "NF061"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "applied_diff",
+      "producers": [
+        "NF061"
+      ],
+      "consumers": [],
+      "origin": null,
+      "destination": "호출자 응답 또는 상위 제어 분기 후보; 개별 확인 필요"
+    },
+    {
+      "id": "capacity",
+      "producers": [],
+      "consumers": [
+        "NF049",
+        "NF062"
+      ],
+      "origin": "실행 환경 자원 상태",
+      "destination": null
+    },
+    {
+      "id": "own_resource",
+      "producers": [],
+      "consumers": [
+        "NF054"
+      ],
+      "origin": "실행 환경 자체 자원",
+      "destination": null
+    },
+    {
+      "id": "cleanup_authority",
+      "producers": [],
+      "consumers": [
+        "NF054"
+      ],
+      "origin": "자체 자원 소유 및 정책",
+      "destination": null
+    },
+    {
+      "id": "acceptance_fact",
+      "producers": [
+        "NF062"
+      ],
+      "consumers": [
+        "NF063",
+        "NF071"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "work_lookup",
+      "producers": [
+        "NF062"
+      ],
+      "consumers": [
+        "NF066"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "start_fact",
+      "producers": [
+        "NF063"
+      ],
+      "consumers": [
+        "NF071"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "end_fact",
+      "producers": [
+        "NF065"
+      ],
+      "consumers": [
+        "NF067",
+        "NF071"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "attempt_status",
+      "producers": [
+        "NF064"
+      ],
+      "consumers": [
+        "NF060",
+        "NF067",
+        "NF071"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "active_state",
+      "producers": [
+        "NF062",
+        "NF063",
+        "NF065"
+      ],
+      "consumers": [
+        "NF066"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "record",
+      "producers": [
+        "NF072"
+      ],
+      "consumers": [
+        "NF062",
+        "NF066"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "progress_result",
+      "producers": [
+        "NF066"
+      ],
+      "consumers": [],
+      "origin": null,
+      "destination": "호출자 응답 또는 상위 제어 분기 후보; 개별 확인 필요"
+    },
+    {
+      "id": "individual_result",
+      "producers": [
+        "NF067"
+      ],
+      "consumers": [
+        "NF068",
+        "NF070"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "aggregate_result",
+      "producers": [
+        "NF068"
+      ],
+      "consumers": [],
+      "origin": null,
+      "destination": "호출자 응답 또는 상위 제어 분기 후보; 개별 확인 필요"
+    },
+    {
+      "id": "raw_error",
+      "producers": [],
+      "consumers": [
+        "NF069"
+      ],
+      "origin": "실제 실패한 호출",
+      "destination": null
+    },
+    {
+      "id": "classified_error",
+      "producers": [
+        "NF069"
+      ],
+      "consumers": [
+        "NF074"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "record_kind",
+      "producers": [],
+      "consumers": [
+        "NF071"
+      ],
+      "origin": "기록 생성 호출 문맥",
+      "destination": null
+    },
+    {
+      "id": "recordable_fact",
+      "producers": [],
+      "consumers": [
+        "NF071"
+      ],
+      "origin": "요청·응답·업무·종료 실제 사실",
+      "destination": null
+    },
+    {
+      "id": "record_write_result",
+      "producers": [
+        "NF071"
+      ],
+      "consumers": [],
+      "origin": null,
+      "destination": "호출자 응답 또는 상위 제어 분기 후보; 개별 확인 필요"
+    },
+    {
+      "id": "record_link",
+      "producers": [
+        "NF071"
+      ],
+      "consumers": [
+        "NF072"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "nonsecret_evidence",
+      "producers": [],
+      "consumers": [
+        "NF074"
+      ],
+      "origin": "운영 사건 관련 비민감 근거",
+      "destination": null
+    },
+    {
+      "id": "incident",
+      "producers": [
+        "NF074"
+      ],
+      "consumers": [
+        "NF075"
+      ],
+      "origin": null,
+      "destination": null
+    },
+    {
+      "id": "notification_scope",
+      "producers": [],
+      "consumers": [
+        "NF075"
+      ],
+      "origin": "운영 알림 정책",
+      "destination": null
+    },
+    {
+      "id": "notification_result",
+      "producers": [
+        "NF075"
+      ],
+      "consumers": [],
+      "origin": null,
+      "destination": "호출자 응답 또는 상위 제어 분기 후보; 개별 확인 필요"
+    }
+  ],
+  "unresolved": [],
+  "limits": [
+    "생성·소비 후보는 동일 요청 내 직접 호출을 의미하지 않음",
+    "조건부 출력과 이전 기록 재조회 구별 필요",
+    "NF060/NF061 확인 효과는 인과 또는 독립 관측 조건에 따라 별도 검증",
+    "충돌 관측은 원자적 배제 보장 아님",
+    "기록 입력은 유형별 조건부이며 모두 필수 아님",
+    "외부 인증 연결 및 활성 상태 구현 미확정"
+  ]
+}
