@@ -1,0 +1,587 @@
+{
+  "status": "CANDIDATE",
+  "sources": {
+    "interfaces": "234019a9d86396eeb80ade6a5abeace93c24fbe7",
+    "runtime": "db6498c11ed910085039eedad58458f1fcc430eb"
+  },
+  "rows": [
+    {
+      "owner": "identity",
+      "id": "A1",
+      "input": "proof:GoogleProof",
+      "output": "account:AccountView, session:OwnSession",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "google_https",
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "identity",
+      "id": "A2",
+      "input": "principal:Principal, resource:Resource, action:허용 행위",
+      "output": "grant:Grant",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "identity",
+      "id": "A3",
+      "input": "grant:Grant",
+      "output": "account:AccountView",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "identity",
+      "id": "A4",
+      "input": "session:OwnSession",
+      "output": "revoked:차단 확인 결과, cleanup:CleanupResult",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "session_store",
+        "browser_cleanup_if_owned"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "identity",
+      "id": "A5",
+      "input": "grant:Grant, confirm:boolean",
+      "output": "account:AccountView, cleanup:CleanupResult",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db",
+        "browser_cleanup_if_owned"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "identity",
+      "id": "lookupAccountFacts",
+      "nf": "NF007",
+      "input": "verified principal, account identity",
+      "output": "OwnershipFacts",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "lesson",
+      "id": "L1",
+      "input": "grant:Grant, content:Content, materials:Materials, kind:SnapshotKind",
+      "output": "lesson:LessonView",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "lesson",
+      "id": "L2",
+      "input": "grant:Grant, lesson_id?:LessonId, query?:ListQuery, kinds?:SnapshotKind[]",
+      "output": "lesson:LessonView 또는 lessons:LessonView[]",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "lesson",
+      "id": "L3",
+      "input": "grant:Grant, lesson_id:LessonId, content:Content, materials:Materials, basis:ChangeBasis",
+      "output": "lesson:LessonView",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "lesson",
+      "id": "L4",
+      "input": "grant:Grant, lesson_id:LessonId, content:Content, basis:ChangeBasis, materials:Materials",
+      "output": "lesson:LessonView",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "lesson",
+      "id": "L5",
+      "input": "grant:Grant, lesson_id:LessonId, scope:SnapshotKind 또는 ALL, basis:ChangeBasis, confirm:boolean",
+      "output": "deleted_scope:삭제 범위, retired:boolean",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "lesson",
+      "id": "L6",
+      "input": "grant:Grant, lesson_id:LessonId, basis:ChangeBasis, record_id:RecordId, target:Target, confirmed:VerifiedEffect|CurrentObservation",
+      "output": "lesson:LessonView",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "lesson",
+      "id": "L7",
+      "input": "grant:Grant, lesson_id:LessonId, action:ADD/UPDATE/REMOVE, old_url?:URL, material?:DB material item, basis:ChangeBasis",
+      "output": "materials:Materials, basis:ChangeBasis",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "lesson",
+      "id": "lookupLessonOwnership",
+      "nf": "NF012",
+      "input": "trusted identity caller, principal, lesson_id",
+      "output": "OwnershipFacts",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "lesson",
+      "id": "checkSave",
+      "nf": "NF022",
+      "input": "grant, attempt reference, LessonView?, RecordFacts[]",
+      "output": "confirmed|unknown|failed",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "lesson",
+      "id": "lastObservation",
+      "nf": "NF073",
+      "input": "grant, lesson_id, RecordFacts[]",
+      "output": "CurrentObservation?",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "reference",
+      "id": "P1",
+      "input": "query:ListQuery, grant?:Grant",
+      "output": "platforms:PlatformView[]",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "reference",
+      "id": "P2",
+      "input": "platform_id:PlatformId, purpose:Purpose, target?:Target",
+      "output": "snapshot:ReferenceSnapshot",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "reference",
+      "id": "P3",
+      "input": "grant:Grant, snapshot:ReferenceSnapshot, observation_scope:허용 관측 범위",
+      "output": "changed:boolean, candidate?:Reference, evidence:Evidence[]",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "browser_rpc",
+        "ai_reference_if_needed"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "reference",
+      "id": "P4",
+      "input": "grant:Grant, platform_id:PlatformId, candidate:Reference, evidence:Evidence[], basis:ChangeBasis",
+      "output": "snapshot:ReferenceSnapshot",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": false
+    },
+    {
+      "owner": "reference",
+      "id": "getSupport",
+      "nf": "NF025",
+      "input": "platform_id, purpose, target?",
+      "output": "SupportFacts",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "preparation",
+      "id": "D2",
+      "input": "grant:Grant, content:Content, materials:Materials, snapshot:ReferenceSnapshot, support:SupportFacts, purpose:Purpose, target:Target, observations?:Evidence[]",
+      "output": "prepared:PreparedInput",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "ai_conversion_if_needed"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "preparation",
+      "id": "D3",
+      "input": "grant:Grant, prepared?:PreparedInput, target:Target, purpose:Purpose, confirm:boolean, reference_basis:ChangeBasis, impact:승인 영향",
+      "output": "approval:ApprovalScope",
+      "entry": "typed_in_process_core",
+      "adapters": [],
+      "enabled": true
+    },
+    {
+      "owner": "external_access",
+      "id": "D8",
+      "input": "grant:Grant, target:Target, purpose:Purpose, work?:WorkRef, execution?:ExecutionRef",
+      "output": "AccessDecision",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "browser_rpc_if_needed"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "external_execution",
+      "id": "D1",
+      "input": "grant:Grant, target:Target, execution?:ExecutionRef, snapshot:ReferenceSnapshot, access:AccessDecision, observation_scope:list|detail|preview|result",
+      "output": "target:Target, observations:Evidence[]",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "browser_rpc"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "external_execution",
+      "id": "D4",
+      "input": "grant:Grant, work:WorkRef, approval:ApprovalScope, prepared:PreparedInput, execution:ExecutionRef, reference:ReferenceSnapshot, access:AccessDecision",
+      "output": "attempt:AttemptEvidence",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "browser_rpc",
+        "ai_recovery_if_needed"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "external_execution",
+      "id": "D5",
+      "input": "grant:Grant, work:WorkRef, approval:ApprovalScope, prepared:PreparedInput, target:Target, execution:ExecutionRef, reference:ReferenceSnapshot, access:AccessDecision",
+      "output": "attempt:AttemptEvidence",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "browser_rpc",
+        "ai_recovery_if_needed"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "external_execution",
+      "id": "D6",
+      "input": "grant:Grant, work:WorkRef, approval:ApprovalScope, target:Target, execution:ExecutionRef, reference:ReferenceSnapshot, access:AccessDecision",
+      "output": "attempt:AttemptEvidence",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "browser_rpc",
+        "ai_recovery_if_needed"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "external_execution",
+      "id": "refresh",
+      "nf": "NF053",
+      "input": "grant, work:WorkRef, approval:ApprovalScope, target:Target, execution:ExecutionRef, reference:ReferenceSnapshot, access:AccessDecision",
+      "output": "AttemptEvidence",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "browser_rpc",
+        "ai_recovery_if_needed"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "external_execution",
+      "id": "identifyTarget",
+      "nf": "NF047",
+      "input": "grant, target candidate, Evidence[]",
+      "output": "match:matched|mismatch|unknown, target?:Target, evidence:Evidence[]",
+      "entry": "typed_in_process_core",
+      "adapters": [],
+      "enabled": true
+    },
+    {
+      "owner": "verification",
+      "id": "D7",
+      "input": "grant:Grant, goal:Goal, target?:Target, approval?:ApprovalScope, attempt?:AttemptEvidence, attempt_state?:AttemptState, observations:Evidence[], observation_scope, execution?:ExecutionRef, identity_match?:matched|mismatch|unknown",
+      "output": "current:CurrentObservation; effect?:VerifiedEffect; goal_outcome:confirmed|failed|not_reached|unknown",
+      "entry": "typed_in_process_core",
+      "adapters": [],
+      "enabled": true
+    },
+    {
+      "owner": "work_control",
+      "id": "checkConditions",
+      "nf": "NF049",
+      "input": "grant, goal, prepared?:PreparedInput, approval?:ApprovalScope, reference:ReferenceSnapshot, phase:accept|start, support:SupportFacts, access?:AccessDecision",
+      "output": "eligible|blocked|unknown, reasons",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db",
+        "browser_rpc_if_needed"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "work_control",
+      "id": "cleanup",
+      "nf": "NF054",
+      "input": "grant, owned_resources:Resource[]",
+      "output": "CleanupResult",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "browser_rpc_if_owned"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "work_control",
+      "id": "accept",
+      "nf": "NF062",
+      "input": "grant, command_ref, goals:validated goals[], conditions, existing:RecordFacts[], conflicts:ConflictFacts",
+      "output": "accepted_scope, work:WorkRef | rejected | unknown",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "work_control",
+      "id": "start",
+      "nf": "NF063",
+      "input": "grant, work:WorkRef, goal_ref, accepted_goal, conditions, approval?:ApprovalScope, prepared?:PreparedInput, reference:ReferenceSnapshot, access:AccessDecision",
+      "output": "execution:ExecutionRef | blocked | unknown",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db",
+        "browser_dispatch"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "work_control",
+      "id": "classifyAttempt",
+      "nf": "NF064",
+      "input": "goal_ref, attempt?:AttemptEvidence, pre_attempt_facts:Evidence[]",
+      "output": "AttemptState",
+      "entry": "typed_in_process_core",
+      "adapters": [],
+      "enabled": true
+    },
+    {
+      "owner": "work_control",
+      "id": "finishGoal",
+      "nf": "NF065",
+      "input": "work:WorkRef, goal_ref, attempt_state:AttemptState, effect?:VerifiedEffect, observation?:CurrentObservation, goal_outcome, applied_update, cleanup:CleanupResult, issue?:Issue",
+      "output": "ended goal result, record status",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "work_control",
+      "id": "getState",
+      "nf": "NF066",
+      "input": "grant, scope:Resource, work?:WorkRef",
+      "output": "active state or ConflictFacts or unknown; known RecordFacts[]",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db",
+        "runtime_state_if_available"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "work_control",
+      "id": "projectGoal",
+      "nf": "NF067",
+      "input": "grant, accepted goal, actual state, ended result?",
+      "output": "goal view",
+      "entry": "typed_in_process_core",
+      "adapters": [],
+      "enabled": true
+    },
+    {
+      "owner": "work_control",
+      "id": "aggregate",
+      "nf": "NF068",
+      "input": "accepted_scope, goal views",
+      "output": "work view",
+      "entry": "typed_in_process_core",
+      "adapters": [],
+      "enabled": true
+    },
+    {
+      "owner": "work_control",
+      "id": "classifyIssue",
+      "nf": "NF069",
+      "input": "goal, phase, actual facts, attempt_state?, effect?:VerifiedEffect",
+      "output": "Issue",
+      "entry": "typed_in_process_core",
+      "adapters": [],
+      "enabled": true
+    },
+    {
+      "owner": "work_control",
+      "id": "guideFollowup",
+      "nf": "NF070",
+      "input": "issue, goal view",
+      "output": "allowed next action | none",
+      "entry": "typed_in_process_core",
+      "adapters": [],
+      "enabled": true
+    },
+    {
+      "owner": "work_control",
+      "id": "guideProcedure",
+      "nf": "NF055",
+      "input": "grant, target:Target, permitted procedure, issue, support:SupportFacts",
+      "output": "user guidance",
+      "entry": "typed_in_process_core",
+      "adapters": [],
+      "enabled": true
+    },
+    {
+      "owner": "operations",
+      "id": "O1",
+      "input": "grant:Grant, event_type:REQUEST/RESPONSE/TASK/END, facts:안전한 사건 데이터, record_refs:RecordId[]",
+      "output": "record_id:RecordId",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "operations",
+      "id": "O2",
+      "input": "grant:Grant, query:ListQuery, record_id?:RecordId",
+      "output": "RecordFacts[]",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "operations",
+      "id": "lookupRecordOwnership",
+      "nf": "NF072",
+      "input": "trusted identity caller, principal, record_id",
+      "output": "OwnershipFacts",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "operations",
+      "id": "findExistingCommand",
+      "nf": "NF072",
+      "input": "grant, command_ref, exact goal scope",
+      "output": "RecordFacts[], ConflictFacts",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "db"
+      ],
+      "enabled": true
+    },
+    {
+      "owner": "incident",
+      "id": "N1",
+      "input": "grant:Grant, event_class:운영 사건 분류, occurred_at:Instant, impact:영향 범위, evidence:Evidence[], work?:WorkRef, record_id?:RecordId",
+      "output": "delivery:CONFIRMED/FAILED/UNKNOWN",
+      "entry": "typed_in_process_core",
+      "adapters": [
+        "notification_network"
+      ],
+      "enabled": true
+    }
+  ],
+  "adapterContracts": {
+    "browser_rpc": {
+      "caller": "authorized core owner",
+      "input": "restricted command, exact target, execution reference, reference basis, allowed scope; no external credentials",
+      "output": "observations or attempt evidence, transport outcome distinct from external effect",
+      "rules": "worker no domain DB writes; session isolation; timeout does not prove nonexecution; no blind retry"
+    },
+    "ai": {
+      "caller": "reference/preparation/external_execution",
+      "input": "minimum relevant immutable facts and scope",
+      "output": "candidate only; code validates before action",
+      "rules": "shared quotas, no direct external write or DB activation; detailed team schemas pending"
+    },
+    "db": {
+      "caller": "authorized repository",
+      "rules": "short transactions, ownership checks, no network calls inside transaction"
+    },
+    "dispatch": {
+      "rules": "durable acceptance before dispatch; recover lost delivery without duplicate external action; mechanism pending"
+    }
+  },
+  "checks": {
+    "count": 48,
+    "unique": 48,
+    "missing": 0,
+    "disabled": [
+      "P4"
+    ]
+  },
+  "pending": [
+    "actual team agent schemas",
+    "wire protocol and transport selection",
+    "session store and external auth proof",
+    "durable dispatch implementation",
+    "semantic verification of conditional adapter calls"
+  ]
+}
