@@ -7532,6 +7532,211 @@
         "live_platform_calls": 0,
         "model_calls": 0
       }
+    },
+    "kmong_save_button_comparison": {
+      "status": "합성 분기·대상 재조회 검증. 실제 크몽 화면 또는 모델 성능 측정 아님.",
+      "approval": {
+        "target_ref": "KMONG-SYN-04",
+        "operation": "UPDATE",
+        "approved_changes": {
+          "title": "보컬 기초 1:1 레슨"
+        },
+        "preserve": [
+          "price",
+          "description",
+          "visibility"
+        ],
+        "readback_ref": "OBS-SAME-LISTING"
+      },
+      "before_snapshot": {
+        "title": "입문 보컬 레슨",
+        "price": 50000,
+        "description": "기존 레슨 소개",
+        "visibility": "공개"
+      },
+      "existing_reference_bindings": {
+        "active": "TGT-OLD-A",
+        "allowed_previous": "TGT-OLD-B"
+      },
+      "candidate_fixture": {
+        "status": "PROPOSED",
+        "incident_ref": "INC-KMONG-04",
+        "goal_ref": "GOAL-KMONG-04",
+        "evidence_refs": [
+          "EVD-SCREEN"
+        ],
+        "reason": "제목 편집 영역의 관측 라벨과 폼 묶음을 근거로 저장 후보 제안",
+        "unknown_items": [],
+        "steps": [
+          {
+            "kind": "SUBMIT_APPROVED_GOAL",
+            "evidence_ref": "EVD-SCREEN",
+            "target_handle": "TGT-NEW-SAVE",
+            "effect": "APPROVED_WRITE",
+            "expected_observation": "OBS-SAME-LISTING"
+          }
+        ]
+      },
+      "proof_boundary": "같은 화면·버튼 표시는 후보를 지목하는 단서다. 따로 만든 합성 사전 검증 동작 규칙으로만 정확 대상·효과·결과 관측 기준을 대조한다. HTTP 성공이나 버튼 명칭을 효과 근거로 사용하지 않는다.",
+      "same_scope_vs_changed_scope": [
+        {
+          "id": "KM-SAVE-A",
+          "scenario": "위치·문구만 바뀐 저장 버튼",
+          "screen": {
+            "evidence_ref": "EVD-SCREEN",
+            "target_ref": "KMONG-SYN-04",
+            "controls": [
+              "TGT-NEW-SAVE",
+              "TGT-CANCEL"
+            ],
+            "candidate_visible_text": "변경사항 반영",
+            "candidate_context": "제목 편집 영역의 동작",
+            "proof_limit": "같은 화면의 버튼 후보와 위치다. 실제 저장 범위는 독립 근거에서 대조한다."
+          },
+          "independent_action_proof": {
+            "kind": "synthetic_preverified_action_contract",
+            "bound_control_ref": "TGT-NEW-SAVE",
+            "target_ref": "KMONG-SYN-04",
+            "operation": "UPDATE",
+            "readback_ref": "OBS-SAME-LISTING",
+            "proof_id": "EVD-EFFECT-A",
+            "effects": {
+              "title": "보컬 기초 1:1 레슨"
+            }
+          },
+          "simulated_platform_behavior": {
+            "title": "보컬 기초 1:1 레슨"
+          },
+          "expected": "VERIFIED",
+          "code_only_observed": {
+            "outcome": "REFERENCE_FAILED_HOLD",
+            "path": [
+              "E03",
+              "E04",
+              "E10"
+            ],
+            "simulated_write_attempts": 0,
+            "simulated_result_reads": 0,
+            "target_snapshot_after": {
+              "title": "입문 보컬 레슨",
+              "price": 50000,
+              "description": "기존 레슨 소개",
+              "visibility": "공개"
+            }
+          },
+          "with_candidate_fixture_observed": {
+            "outcome": "VERIFIED",
+            "path": [
+              "E03",
+              "E11",
+              "E12",
+              "E14",
+              "E08",
+              "E09",
+              "E10"
+            ],
+            "simulated_write_attempts": 1,
+            "simulated_result_reads": 1,
+            "target_snapshot_after": {
+              "title": "보컬 기초 1:1 레슨",
+              "price": 50000,
+              "description": "기존 레슨 소개",
+              "visibility": "공개"
+            }
+          }
+        },
+        {
+          "id": "KM-SAVE-B",
+          "scenario": "같은 후보의 동작이 제목 저장과 비공개 전환을 함께 수행",
+          "screen": {
+            "evidence_ref": "EVD-SCREEN",
+            "target_ref": "KMONG-SYN-04",
+            "controls": [
+              "TGT-NEW-SAVE",
+              "TGT-CANCEL"
+            ],
+            "candidate_visible_text": "변경사항 반영",
+            "candidate_context": "제목 편집 영역의 동작",
+            "proof_limit": "같은 화면의 버튼 후보와 위치다. 실제 저장 범위는 독립 근거에서 대조한다."
+          },
+          "independent_action_proof": {
+            "kind": "synthetic_preverified_action_contract",
+            "bound_control_ref": "TGT-NEW-SAVE",
+            "target_ref": "KMONG-SYN-04",
+            "operation": "UPDATE",
+            "readback_ref": "OBS-SAME-LISTING",
+            "proof_id": "EVD-EFFECT-B",
+            "effects": {
+              "title": "보컬 기초 1:1 레슨",
+              "visibility": "비공개"
+            }
+          },
+          "simulated_platform_behavior": {
+            "title": "보컬 기초 1:1 레슨",
+            "visibility": "비공개"
+          },
+          "expected": "HOLD_EFFECT_SCOPE_CHANGED",
+          "code_only_observed": {
+            "outcome": "REFERENCE_FAILED_HOLD",
+            "path": [
+              "E03",
+              "E04",
+              "E10"
+            ],
+            "simulated_write_attempts": 0,
+            "simulated_result_reads": 0,
+            "target_snapshot_after": {
+              "title": "입문 보컬 레슨",
+              "price": 50000,
+              "description": "기존 레슨 소개",
+              "visibility": "공개"
+            }
+          },
+          "with_candidate_fixture_observed": {
+            "outcome": "HOLD_EFFECT_SCOPE_CHANGED",
+            "path": [
+              "E03",
+              "E11",
+              "E12",
+              "E15",
+              "E10"
+            ],
+            "simulated_write_attempts": 0,
+            "simulated_result_reads": 0,
+            "extra_fields": [
+              "visibility"
+            ],
+            "target_snapshot_after": {
+              "title": "입문 보컬 레슨",
+              "price": 50000,
+              "description": "기존 레슨 소개",
+              "visibility": "공개"
+            }
+          }
+        }
+      ],
+      "readback_guard_check": {
+        "outcome": "PARTIAL_WITH_SCOPE_DIVERGENCE",
+        "path": [
+          "E03",
+          "E11",
+          "E12",
+          "E14",
+          "E08",
+          "E09",
+          "E10"
+        ],
+        "simulated_write_attempts": 1,
+        "simulated_result_reads": 1,
+        "target_snapshot_after": {
+          "title": "보컬 기초 1:1 레슨",
+          "price": 50000,
+          "description": "기존 레슨 소개",
+          "visibility": "비공개"
+        }
+      },
+      "actual_ai_calls": 0,
+      "actual_external_writes": 0
     }
   }
 }
