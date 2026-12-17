@@ -1,0 +1,187 @@
+{
+  "status": "STATIC_REVIEW_NOT_FINAL",
+  "sources": {
+    "operations": "OPERATIONS-CONTRACT-V02.md",
+    "ddl": "644b6676b8fd8c0959771df5975d4643fd6c8c83"
+  },
+  "method": "manual scenario-to-contract and SQL constraint comparison; no PostgreSQL execution",
+  "cases": [
+    {
+      "id": 1,
+      "request": "Q01",
+      "scenario": "최초 로그인",
+      "evidence": "REQUEST 계정 미식별→RESPONSE 계정 생성",
+      "finding": "SQL pair account 동일 제약 충돌; REQUEST/RESPONSE account_id null 유지, 결과 account_id는 신뢰된 응답 data에 보존 또는 제약 변경 검토",
+      "status": "gap"
+    },
+    {
+      "id": 2,
+      "request": "Q04",
+      "scenario": "저장 응답 유실",
+      "evidence": "creation_ref 또는 저장 기준과 실제 커밋 결과",
+      "finding": "동일 트랜잭션 기록 필요",
+      "status": "conditional"
+    },
+    {
+      "id": 3,
+      "request": "Q06",
+      "scenario": "자료 변경",
+      "evidence": "old_url 및 변경 내용, 결과",
+      "finding": "기존 API projection 충분",
+      "status": "aligned"
+    },
+    {
+      "id": 4,
+      "request": "Q07",
+      "scenario": "마지막 본 폐기",
+      "evidence": "요청 범위 및 실제 retired 결과",
+      "finding": "Mutation 실제 범위 보존",
+      "status": "aligned"
+    },
+    {
+      "id": 5,
+      "request": "Q10",
+      "scenario": "최신본 변경 후 승인",
+      "evidence": "고정 후보 및 provenance",
+      "finding": "digest만으로 과거 원본 복원 불가; 승인값 정본 유지",
+      "status": "conditional"
+    },
+    {
+      "id": 6,
+      "request": "Q11",
+      "scenario": "인증 필요",
+      "evidence": "AccessResult",
+      "finding": "비밀 없이 기록 가능",
+      "status": "aligned"
+    },
+    {
+      "id": 7,
+      "request": "Q12",
+      "scenario": "조회 실패",
+      "evidence": "Observation 또는 Error",
+      "finding": "빈 facts를 확인 근거로 해석 금지",
+      "status": "aligned"
+    },
+    {
+      "id": 8,
+      "request": "Q13",
+      "scenario": "수락 후 미실행",
+      "evidence": "수락 TASK, 목표 END not_reached",
+      "finding": "수락 TASK를 실행 시작으로 해석 금지",
+      "status": "conditional"
+    },
+    {
+      "id": 9,
+      "request": "Q13",
+      "scenario": "등록 성공",
+      "evidence": "시도/검증 END, applied record_id",
+      "finding": "검증 END 선행, 정확 대상 및 계정 확인",
+      "status": "aligned"
+    },
+    {
+      "id": 10,
+      "request": "Q13",
+      "scenario": "응답 유실",
+      "evidence": "attempt unknown, effect unknown",
+      "finding": "기록 부재로 미시도 단정 금지",
+      "status": "aligned"
+    },
+    {
+      "id": 11,
+      "request": "Q13",
+      "scenario": "외부 성공 DB 실패",
+      "evidence": "verified effect confirmed, applied_update failed",
+      "finding": "효과와 내부 반영 독립",
+      "status": "aligned"
+    },
+    {
+      "id": 12,
+      "request": "Q13",
+      "scenario": "부분 성공",
+      "evidence": "confirmed_scope 및 partial effect",
+      "finding": "부분 범위 실제 보존",
+      "status": "aligned"
+    },
+    {
+      "id": 13,
+      "request": "Q13",
+      "scenario": "동일 명령 재전송",
+      "evidence": "command_ref 및 원본 수락",
+      "finding": "동시 중복 방지 실행 제어 미확정",
+      "status": "conditional"
+    },
+    {
+      "id": 14,
+      "request": "Q13",
+      "scenario": "REFRESH",
+      "evidence": "실제 시도 및 규격 행",
+      "finding": "기존 claim 허용 action에 REFRESH 없음; claim 이관 필요",
+      "status": "gap"
+    },
+    {
+      "id": 15,
+      "request": "Q15",
+      "scenario": "현재 확인 과거 인과 불명",
+      "evidence": "새 검증 END, 과거 END 불변",
+      "finding": "관측 성공과 효과 unknown 독립",
+      "status": "aligned"
+    },
+    {
+      "id": 16,
+      "request": "S01",
+      "scenario": "운영자 규격 관측",
+      "evidence": "정확 세대 및 변경 후보",
+      "finding": "P4 미활성",
+      "status": "aligned"
+    },
+    {
+      "id": 17,
+      "request": "S02",
+      "scenario": "독립 자원 회수",
+      "evidence": "TASK→END, 요청 없음",
+      "finding": "V02 첫 REQUEST 참조 규칙 완화; SQL 자체는 허용",
+      "status": "gap"
+    },
+    {
+      "id": 18,
+      "request": "Q13",
+      "scenario": "프로세스 중단",
+      "evidence": "수락/시도 근거, 종료 미기록",
+      "finding": "복구 주체 및 영속 전달 미확정",
+      "status": "conditional"
+    },
+    {
+      "id": 19,
+      "request": "Q13",
+      "scenario": "실행 중 사용자 개입",
+      "evidence": "실제 추가 조치 기록",
+      "finding": "관측 범위 부족 시 무개입 unknown",
+      "status": "conditional"
+    },
+    {
+      "id": 20,
+      "request": "Q13",
+      "scenario": "필수 기록 실패",
+      "evidence": "외부 효과와 기록 실패 분리",
+      "finding": "DB 장애 중 로그 대체는 업무 근거 정본 아님",
+      "status": "conditional"
+    }
+  ],
+  "counts": {
+    "aligned": 10,
+    "conditional": 7,
+    "gap": 3
+  },
+  "decisions": [
+    "TASK first reference REQUEST only when actual request exists; independent system TASK may have no parent",
+    "END outcome denotes task completion not external effect; non-success requires safe reason per existing SQL",
+    "execution_claim is execution control, removal only after replacement guard verified",
+    "Q01 pre-auth account null pair; trusted account linkage in response data, review privacy and aggregation",
+    "no new physical columns"
+  ],
+  "pending": [
+    "exact action registry and data schema",
+    "durable dispatch replacement",
+    "SQL migration and real DB tests"
+  ]
+}
