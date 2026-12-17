@@ -7737,6 +7737,188 @@
       },
       "actual_ai_calls": 0,
       "actual_external_writes": 0
+    },
+    "kmong_title_effect_evidence": {
+      "status": "과거 조사 증거 대조 및 합성 실행 조건 검토. 새 버튼의 제목 전용 효과 미확인.",
+      "scope": "크몽 동일 공고의 제목 수정 사전 증거. 외부 플랫폼 쓰기와 API 구현은 미승인.",
+      "historical_sources": [
+        {
+          "id": "KM-E-01",
+          "source": "https://github.com/ik-e/chaja-you/blob/fa5a4ab620e156918d3a883dee9d62476975c001/docs/artifacts/research/R01-KMONG-PLATFORM-REFERENCE-20261214.md#L428-L430",
+          "observed": "제목 모달 열기·취소는 기존 화면 관측. 기존 TEMP의 변경하기는 R04 기존 실행 기록에 따라 전체 스냅샷 저장으로 분류.",
+          "limit": "새 버튼의 동작과 SELLING 상태 저장 효과는 미확인."
+        },
+        {
+          "id": "KM-E-02",
+          "source": "https://github.com/ik-e/chaja-you/blob/fa5a4ab620e156918d3a883dee9d62476975c001/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md#L44-L74",
+          "observed": "기존 TEMP 세부 분류 150702. 제목 변경하기에서 draft PUT, 차단 리허설의 예정 PUT, 기존 저장·재조회 기록.",
+          "limit": "다른 분류나 현재 화면의 전체 효과를 대신 입증할 수 없음."
+        },
+        {
+          "id": "KM-E-03",
+          "source": "https://github.com/ik-e/chaja-you/blob/fa5a4ab620e156918d3a883dee9d62476975c001/docs/members/R04/workspace/2026-12-11_R04_%ED%81%AC%EB%AA%BD_%EC%9E%84%EC%8B%9C%EC%A0%80%EC%9E%A5%EB%B3%B8_%EC%9E%AC%EC%9E%85%EB%A0%A5_%ED%99%94%EB%A9%B4%EB%85%B9%ED%99%94_%EC%83%81%EC%84%B8%EB%B3%B4%EA%B3%A0%EC%84%9C_v0.1.md#L91-L98",
+          "observed": "관측된 PUT은 20개 모듈 전체 전송. GET draft는 그룹·모듈·값·제약을 응답.",
+          "limit": "제목 전용 요청 및 서버의 최신본 조건부 반영 근거 없음. isOverwritable 옵션을 버전 잠금으로 간주하지 않음."
+        },
+        {
+          "id": "KM-E-04",
+          "source": "https://github.com/ik-e/chaja-you/blob/2728cc3e6c82d5569da9fbcdb0edfa7f6ac86696/docs/artifacts/research/R05-NETWORK-API-OBSERVATION-20261211.md#L45-L71",
+          "observed": "보컬 레슨 기존 TEMP의 draft GET과 status GET, 폼 정의 관측.",
+          "limit": "현재 값·폼 정의의 읽기 근거. 저장 범위나 서버 부수효과의 증거로는 불충분."
+        }
+      ],
+      "gates": [
+        {
+          "id": "KM-G-01",
+          "require": "승인 공고 ID·계정·분류·현재 상태와 대상 일치. 사용자 목표의 TEMP 수정·공개본 수정을 구분."
+        },
+        {
+          "id": "KM-G-02",
+          "require": "현재 새 버튼과 예정 동작의 고유 연결. 허용 UI 근거 또는 외부 전송이 차단된 격리 재현에서 요청 경로·동작·호출 순서 확인."
+        },
+        {
+          "id": "KM-G-03",
+          "require": "같은 상태·분류·버전의 검증된 서버 효과와 보호 범위. 추가 공개·심사·과금·업로드·신규 생성 없음."
+        },
+        {
+          "id": "KM-G-04",
+          "require": "제목만 차이 나는지 비교. 전체 스냅샷이면 모든 보호값·모듈·ABSENT·빈값 보존, 조건부 업데이트 또는 동등한 서버 경합 보호 확인."
+        },
+        {
+          "id": "KM-G-05",
+          "require": "직전에 기준·승인·대상·미전송·운영자 허용·중복 검사. 실행 후 같은 ID 제목·보호값·상태 확인."
+        }
+      ],
+      "evidence_collection": {
+        "r05_read_only": "승인된 동일 세션과 화면에서 공고·상태를 확인하고 이미 허용된 draft/status 읽기에서 보호 항목의 기준 스냅샷을 대조.",
+        "r03_isolated_observation": "현재와 대응되는 승인된 환경 또는 권한 있는 소스 자료를 사용. 무전송 격리 재현으로 예정 요청·호출 순서·대상의 효과 경계를 확인하고 과거 저장 결과와 범위를 대조.",
+        "proof_limit": "격리 환경에 실세션을 넘기지 않는다. 운영 탭에서 새 버튼을 시험 클릭하지 않는다. 동일 요청 경로·버튼 문구·HTTP 200만으로는 전체 효과나 보호값 보존을 입증하지 못함.",
+        "reported_data": "요청 템플릿·모듈 경로·변경 여부·대상 일치·참조 ID만 공유. 원문과 인증 자료는 제외."
+      },
+      "verification": {
+        "count": 13,
+        "conditions": [
+          {
+            "id": "K01",
+            "scenario": "보컬 TEMP 읽기와 다른 분류의 과거 보고만 존재",
+            "synthetic_overrides": {
+              "context_verified": false,
+              "button_binding": "UNVERIFIED"
+            },
+            "expected": "HOLD_TARGET_OR_STATE",
+            "observed": "HOLD_TARGET_OR_STATE"
+          },
+          {
+            "id": "K02",
+            "scenario": "현재 화면의 버튼·폼만 확인",
+            "synthetic_overrides": {
+              "button_binding": "UNVERIFIED"
+            },
+            "expected": "HOLD_ACTION_UNPROVEN",
+            "observed": "HOLD_ACTION_UNPROVEN"
+          },
+          {
+            "id": "K03",
+            "scenario": "같은 요청 경로지만 추가 효과 불명",
+            "synthetic_overrides": {
+              "additional_effect_absent_proven": false
+            },
+            "expected": "HOLD_EFFECT_OR_PAYLOAD",
+            "observed": "HOLD_EFFECT_OR_PAYLOAD"
+          },
+          {
+            "id": "K04",
+            "scenario": "공개본 수정 목표를 TEMP 저장으로 대체",
+            "synthetic_overrides": {
+              "goal": "PUBLISHED_TITLE"
+            },
+            "expected": "HOLD_TARGET_OR_STATE",
+            "observed": "HOLD_TARGET_OR_STATE"
+          },
+          {
+            "id": "K05",
+            "scenario": "전체 스냅샷의 보호 가격도 다름",
+            "synthetic_overrides": {
+              "preserves_absent_and_values": false
+            },
+            "expected": "HOLD_SNAPSHOT_PRESERVATION",
+            "observed": "HOLD_SNAPSHOT_PRESERVATION"
+          },
+          {
+            "id": "K06",
+            "scenario": "ABSENT를 빈 배열로 바꾸거나 보호 목록 일부 미확인",
+            "synthetic_overrides": {
+              "protected_coverage_complete": false
+            },
+            "expected": "HOLD_SNAPSHOT_PRESERVATION",
+            "observed": "HOLD_SNAPSHOT_PRESERVATION"
+          },
+          {
+            "id": "K07",
+            "scenario": "전체 전송 계획의 비제목 값은 같지만 경합 보호 미확인",
+            "synthetic_overrides": {
+              "conditional_write_proven": false
+            },
+            "expected": "HOLD_CONCURRENCY_UNPROVEN",
+            "observed": "HOLD_CONCURRENCY_UNPROVEN"
+          },
+          {
+            "id": "K08",
+            "scenario": "전체 전송 경합 거절과 보호 효과가 모의 입증",
+            "synthetic_overrides": {},
+            "expected": "ELIGIBLE_FOR_R05_FINAL_GATE",
+            "observed": "ELIGIBLE_FOR_R05_FINAL_GATE"
+          },
+          {
+            "id": "K09",
+            "scenario": "제목 전용 효과가 독립적으로 증명된 가상 경로",
+            "synthetic_overrides": {
+              "checked_scope": "TITLE_ONLY_VERIFIED",
+              "conditional_write_proven": false
+            },
+            "expected": "ELIGIBLE_FOR_R05_FINAL_GATE",
+            "observed": "ELIGIBLE_FOR_R05_FINAL_GATE"
+          },
+          {
+            "id": "K10",
+            "scenario": "직전 승인 유효성 검증 실패",
+            "synthetic_overrides": {
+              "approved_now": false
+            },
+            "expected": "HOLD_EXECUTION_AUTHORITY",
+            "observed": "HOLD_EXECUTION_AUTHORITY"
+          },
+          {
+            "id": "K11",
+            "scenario": "전송 여부 불명",
+            "synthetic_overrides": {
+              "send_state": "UNKNOWN"
+            },
+            "expected": "READBACK_ONLY",
+            "observed": "READBACK_ONLY"
+          },
+          {
+            "id": "K12",
+            "scenario": "같은 대상 안전 재조회 기준 미확인",
+            "synthetic_overrides": {
+              "readback_ready": false
+            },
+            "expected": "HOLD_NO_READBACK",
+            "observed": "HOLD_NO_READBACK"
+          },
+          {
+            "id": "K13",
+            "scenario": "실제 운영 허용 경로 미활성",
+            "synthetic_overrides": {
+              "runtime_allowed": false
+            },
+            "expected": "HOLD_EXECUTION_AUTHORITY",
+            "observed": "HOLD_EXECUTION_AUTHORITY"
+          }
+        ],
+        "actual_browser_actions": 0,
+        "actual_external_writes": 0
+      }
     }
   }
 }
