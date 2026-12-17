@@ -1,0 +1,1041 @@
+{
+  "stage": "4.4",
+  "status": "condition_candidate",
+  "sources": [
+    "DATA-PRODUCER-CONSUMER-V01.json",
+    "REQUEST-CONTROL-GRAPH-V05.json"
+  ],
+  "rules": [
+    {
+      "id": "google_proof",
+      "group": "identity",
+      "condition": "Q01 인증 증거 검증에만",
+      "scope": "검증된 자체 신원 및 세션",
+      "freshness": "요청 시 유효성 확인; 폐기 후 재사용 금지",
+      "lifetime": "인증 증거는 검증 동안만; 자체 세션 정책 별도",
+      "restriction": "원본 인증 증거 기록 금지"
+    },
+    {
+      "id": "identity",
+      "group": "identity",
+      "condition": "자체 인증·세션 관련 호출에서만",
+      "scope": "검증된 자체 신원 및 세션",
+      "freshness": "요청 시 유효성 확인; 폐기 후 재사용 금지",
+      "lifetime": "인증 증거는 검증 동안만; 자체 세션 정책 별도",
+      "restriction": "원본 인증 증거 기록 금지"
+    },
+    {
+      "id": "session",
+      "group": "identity",
+      "condition": "자체 인증·세션 관련 호출에서만",
+      "scope": "검증된 자체 신원 및 세션",
+      "freshness": "요청 시 유효성 확인; 폐기 후 재사용 금지",
+      "lifetime": "인증 증거는 검증 동안만; 자체 세션 정책 별도",
+      "restriction": "원본 인증 증거 기록 금지"
+    },
+    {
+      "id": "session_revocation",
+      "group": "identity",
+      "condition": "자체 인증·세션 관련 호출에서만",
+      "scope": "검증된 자체 신원 및 세션",
+      "freshness": "요청 시 유효성 확인; 폐기 후 재사용 금지",
+      "lifetime": "인증 증거는 검증 동안만; 자체 세션 정책 별도",
+      "restriction": "원본 인증 증거 기록 금지"
+    },
+    {
+      "id": "account",
+      "group": "account",
+      "condition": "자체 계정 또는 보호 대상 접근 시; 공개 요청 예외",
+      "scope": "자체 계정·대상·행위",
+      "freshness": "현재 소유 및 활성 상태 확인; 인가 결과 타 대상 재사용 금지",
+      "lifetime": "요청 범위; 계정 정본은 DB",
+      "restriction": "최소 소유 근거만 전달"
+    },
+    {
+      "id": "account_lookup",
+      "group": "account",
+      "condition": "자체 계정 또는 보호 대상 접근 시; 공개 요청 예외",
+      "scope": "자체 계정·대상·행위",
+      "freshness": "현재 소유 및 활성 상태 확인; 인가 결과 타 대상 재사용 금지",
+      "lifetime": "요청 범위; 계정 정본은 DB",
+      "restriction": "최소 소유 근거만 전달"
+    },
+    {
+      "id": "account_mutation_result",
+      "group": "account",
+      "condition": "자체 계정 또는 보호 대상 접근 시; 공개 요청 예외",
+      "scope": "자체 계정·대상·행위",
+      "freshness": "현재 소유 및 활성 상태 확인; 인가 결과 타 대상 재사용 금지",
+      "lifetime": "요청 범위; 계정 정본은 DB",
+      "restriction": "최소 소유 근거만 전달"
+    },
+    {
+      "id": "ownership",
+      "group": "account",
+      "condition": "자체 계정 또는 보호 대상 접근 시; 공개 요청 예외",
+      "scope": "자체 계정·대상·행위",
+      "freshness": "현재 소유 및 활성 상태 확인; 인가 결과 타 대상 재사용 금지",
+      "lifetime": "요청 범위; 계정 정본은 DB",
+      "restriction": "최소 소유 근거만 전달"
+    },
+    {
+      "id": "owner",
+      "group": "account",
+      "condition": "자체 계정 또는 보호 대상 접근 시; 공개 요청 예외",
+      "scope": "자체 계정·대상·행위",
+      "freshness": "현재 소유 및 활성 상태 확인; 인가 결과 타 대상 재사용 금지",
+      "lifetime": "요청 범위; 계정 정본은 DB",
+      "restriction": "최소 소유 근거만 전달"
+    },
+    {
+      "id": "authorization",
+      "group": "account",
+      "condition": "자체 계정 또는 보호 대상 접근 시; 공개 요청 예외",
+      "scope": "자체 계정·대상·행위",
+      "freshness": "현재 소유 및 활성 상태 확인; 인가 결과 타 대상 재사용 금지",
+      "lifetime": "요청 범위; 계정 정본은 DB",
+      "restriction": "최소 소유 근거만 전달"
+    },
+    {
+      "id": "internal_target",
+      "group": "account",
+      "condition": "자체 계정 또는 보호 대상 접근 시; 공개 요청 예외",
+      "scope": "자체 계정·대상·행위",
+      "freshness": "현재 소유 및 활성 상태 확인; 인가 결과 타 대상 재사용 금지",
+      "lifetime": "요청 범위; 계정 정본은 DB",
+      "restriction": "최소 소유 근거만 전달"
+    },
+    {
+      "id": "action",
+      "group": "account",
+      "condition": "자체 계정 또는 보호 대상 접근 시; 공개 요청 예외",
+      "scope": "자체 계정·대상·행위",
+      "freshness": "현재 소유 및 활성 상태 확인; 인가 결과 타 대상 재사용 금지",
+      "lifetime": "요청 범위; 계정 정본은 DB",
+      "restriction": "최소 소유 근거만 전달"
+    },
+    {
+      "id": "access_scope",
+      "group": "account",
+      "condition": "자체 계정 또는 보호 대상 접근 시; 공개 요청 예외",
+      "scope": "자체 계정·대상·행위",
+      "freshness": "현재 소유 및 활성 상태 확인; 인가 결과 타 대상 재사용 금지",
+      "lifetime": "요청 범위; 계정 정본은 DB",
+      "restriction": "최소 소유 근거만 전달"
+    },
+    {
+      "id": "user_intent",
+      "group": "intent",
+      "condition": "해당 요청의 목적·선택·명시 의사가 필요한 경우",
+      "scope": "요청자·목표·대상",
+      "freshness": "변경 시 새 범위 검증; 수락 범위 임의 변경 금지",
+      "lifetime": "요청 또는 준비 범위",
+      "restriction": "다른 업무에 암묵 재사용 금지"
+    },
+    {
+      "id": "user_selection",
+      "group": "intent",
+      "condition": "해당 요청의 목적·선택·명시 의사가 필요한 경우",
+      "scope": "요청자·목표·대상",
+      "freshness": "변경 시 새 범위 검증; 수락 범위 임의 변경 금지",
+      "lifetime": "요청 또는 준비 범위",
+      "restriction": "다른 업무에 암묵 재사용 금지"
+    },
+    {
+      "id": "query",
+      "group": "intent",
+      "condition": "해당 요청의 목적·선택·명시 의사가 필요한 경우",
+      "scope": "요청자·목표·대상",
+      "freshness": "변경 시 새 범위 검증; 수락 범위 임의 변경 금지",
+      "lifetime": "요청 또는 준비 범위",
+      "restriction": "다른 업무에 암묵 재사용 금지"
+    },
+    {
+      "id": "snapshot_kind",
+      "group": "intent",
+      "condition": "해당 요청의 목적·선택·명시 의사가 필요한 경우",
+      "scope": "요청자·목표·대상",
+      "freshness": "변경 시 새 범위 검증; 수락 범위 임의 변경 금지",
+      "lifetime": "요청 또는 준비 범위",
+      "restriction": "다른 업무에 암묵 재사용 금지"
+    },
+    {
+      "id": "goal_target",
+      "group": "intent",
+      "condition": "해당 요청의 목적·선택·명시 의사가 필요한 경우",
+      "scope": "요청자·목표·대상",
+      "freshness": "변경 시 새 범위 검증; 수락 범위 임의 변경 금지",
+      "lifetime": "요청 또는 준비 범위",
+      "restriction": "다른 업무에 암묵 재사용 금지"
+    },
+    {
+      "id": "goal",
+      "group": "intent",
+      "condition": "해당 요청의 목적·선택·명시 의사가 필요한 경우",
+      "scope": "요청자·목표·대상",
+      "freshness": "변경 시 새 범위 검증; 수락 범위 임의 변경 금지",
+      "lifetime": "요청 또는 준비 범위",
+      "restriction": "다른 업무에 암묵 재사용 금지"
+    },
+    {
+      "id": "unaccepted_goal",
+      "group": "intent",
+      "condition": "해당 요청의 목적·선택·명시 의사가 필요한 경우",
+      "scope": "요청자·목표·대상",
+      "freshness": "변경 시 새 범위 검증; 수락 범위 임의 변경 금지",
+      "lifetime": "요청 또는 준비 범위",
+      "restriction": "다른 업무에 암묵 재사용 금지"
+    },
+    {
+      "id": "lesson_id",
+      "group": "lesson",
+      "condition": "해당 레슨 조회·저장·변환 시; 본 부재 허용; 자료 관련 조건부",
+      "scope": "소유 레슨·본·자료 참조",
+      "freshness": "변경 기준 및 현재 정합성 검증; 변환은 확정 최신본",
+      "lifetime": "정본 DB; 조회·편집 값은 요청 범위",
+      "restriction": "타인 레슨 및 자료 접근 금지"
+    },
+    {
+      "id": "lesson_content",
+      "group": "lesson",
+      "condition": "해당 레슨 조회·저장·변환 시; 본 부재 허용; 자료 관련 조건부",
+      "scope": "소유 레슨·본·자료 참조",
+      "freshness": "변경 기준 및 현재 정합성 검증; 변환은 확정 최신본",
+      "lifetime": "정본 DB; 조회·편집 값은 요청 범위",
+      "restriction": "타인 레슨 및 자료 접근 금지"
+    },
+    {
+      "id": "materials",
+      "group": "lesson",
+      "condition": "해당 레슨 조회·저장·변환 시; 본 부재 허용; 자료 관련 조건부",
+      "scope": "소유 레슨·본·자료 참조",
+      "freshness": "변경 기준 및 현재 정합성 검증; 변환은 확정 최신본",
+      "lifetime": "정본 DB; 조회·편집 값은 요청 범위",
+      "restriction": "타인 레슨 및 자료 접근 금지"
+    },
+    {
+      "id": "lesson_list",
+      "group": "lesson",
+      "condition": "해당 레슨 조회·저장·변환 시; 본 부재 허용; 자료 관련 조건부",
+      "scope": "소유 레슨·본·자료 참조",
+      "freshness": "변경 기준 및 현재 정합성 검증; 변환은 확정 최신본",
+      "lifetime": "정본 DB; 조회·편집 값은 요청 범위",
+      "restriction": "타인 레슨 및 자료 접근 금지"
+    },
+    {
+      "id": "lesson_snapshot",
+      "group": "lesson",
+      "condition": "해당 레슨 조회·저장·변환 시; 본 부재 허용; 자료 관련 조건부",
+      "scope": "소유 레슨·본·자료 참조",
+      "freshness": "변경 기준 및 현재 정합성 검증; 변환은 확정 최신본",
+      "lifetime": "정본 DB; 조회·편집 값은 요청 범위",
+      "restriction": "타인 레슨 및 자료 접근 금지"
+    },
+    {
+      "id": "latest_snapshot",
+      "group": "lesson",
+      "condition": "등록·수정 변환 시 서버 조회 확정 최신본; 부재 시 준비 차단",
+      "scope": "소유 레슨·본·자료 참조",
+      "freshness": "변경 기준 및 현재 정합성 검증; 변환은 확정 최신본",
+      "lifetime": "정본 DB; 조회·편집 값은 요청 범위",
+      "restriction": "타인 레슨 및 자료 접근 금지"
+    },
+    {
+      "id": "applied_snapshot",
+      "group": "lesson",
+      "condition": "해당 레슨 조회·저장·변환 시; 본 부재 허용; 자료 관련 조건부",
+      "scope": "소유 레슨·본·자료 참조",
+      "freshness": "변경 기준 및 현재 정합성 검증; 변환은 확정 최신본",
+      "lifetime": "정본 DB; 조회·편집 값은 요청 범위",
+      "restriction": "타인 레슨 및 자료 접근 금지"
+    },
+    {
+      "id": "basis",
+      "group": "lesson",
+      "condition": "해당 레슨 조회·저장·변환 시; 본 부재 허용; 자료 관련 조건부",
+      "scope": "소유 레슨·본·자료 참조",
+      "freshness": "변경 기준 및 현재 정합성 검증; 변환은 확정 최신본",
+      "lifetime": "정본 DB; 조회·편집 값은 요청 범위",
+      "restriction": "타인 레슨 및 자료 접근 금지"
+    },
+    {
+      "id": "lookup_result",
+      "group": "lesson",
+      "condition": "해당 레슨 조회·저장·변환 시; 본 부재 허용; 자료 관련 조건부",
+      "scope": "소유 레슨·본·자료 참조",
+      "freshness": "변경 기준 및 현재 정합성 검증; 변환은 확정 최신본",
+      "lifetime": "정본 DB; 조회·편집 값은 요청 범위",
+      "restriction": "타인 레슨 및 자료 접근 금지"
+    },
+    {
+      "id": "material_validation",
+      "group": "lesson",
+      "condition": "해당 레슨 조회·저장·변환 시; 본 부재 허용; 자료 관련 조건부",
+      "scope": "소유 레슨·본·자료 참조",
+      "freshness": "변경 기준 및 현재 정합성 검증; 변환은 확정 최신본",
+      "lifetime": "정본 DB; 조회·편집 값은 요청 범위",
+      "restriction": "타인 레슨 및 자료 접근 금지"
+    },
+    {
+      "id": "material_rights",
+      "group": "lesson",
+      "condition": "해당 레슨 조회·저장·변환 시; 본 부재 허용; 자료 관련 조건부",
+      "scope": "소유 레슨·본·자료 참조",
+      "freshness": "변경 기준 및 현재 정합성 검증; 변환은 확정 최신본",
+      "lifetime": "정본 DB; 조회·편집 값은 요청 범위",
+      "restriction": "타인 레슨 및 자료 접근 금지"
+    },
+    {
+      "id": "save_result",
+      "group": "lesson",
+      "condition": "해당 레슨 조회·저장·변환 시; 본 부재 허용; 자료 관련 조건부",
+      "scope": "소유 레슨·본·자료 참조",
+      "freshness": "변경 기준 및 현재 정합성 검증; 변환은 확정 최신본",
+      "lifetime": "정본 DB; 조회·편집 값은 요청 범위",
+      "restriction": "타인 레슨 및 자료 접근 금지"
+    },
+    {
+      "id": "lesson_delete_result",
+      "group": "lesson",
+      "condition": "해당 레슨 조회·저장·변환 시; 본 부재 허용; 자료 관련 조건부",
+      "scope": "소유 레슨·본·자료 참조",
+      "freshness": "변경 기준 및 현재 정합성 검증; 변환은 확정 최신본",
+      "lifetime": "정본 DB; 조회·편집 값은 요청 범위",
+      "restriction": "타인 레슨 및 자료 접근 금지"
+    },
+    {
+      "id": "material_mutation_result",
+      "group": "lesson",
+      "condition": "해당 레슨 조회·저장·변환 시; 본 부재 허용; 자료 관련 조건부",
+      "scope": "소유 레슨·본·자료 참조",
+      "freshness": "변경 기준 및 현재 정합성 검증; 변환은 확정 최신본",
+      "lifetime": "정본 DB; 조회·편집 값은 요청 범위",
+      "restriction": "타인 레슨 및 자료 접근 금지"
+    },
+    {
+      "id": "platform",
+      "group": "platform",
+      "condition": "플랫폼 업무 또는 지원 조회 시",
+      "scope": "플랫폼·목적·규격 기준",
+      "freshness": "지원과 실제 권한 구별; 실행 직전 규격 재확인",
+      "lifetime": "정본 Reference; 후보는 업무 범위",
+      "restriction": "규격 존재만으로 실행 허용하지 않음"
+    },
+    {
+      "id": "platform_list",
+      "group": "platform",
+      "condition": "플랫폼 업무 또는 지원 조회 시",
+      "scope": "플랫폼·목적·규격 기준",
+      "freshness": "지원과 실제 권한 구별; 실행 직전 규격 재확인",
+      "lifetime": "정본 Reference; 후보는 업무 범위",
+      "restriction": "규격 존재만으로 실행 허용하지 않음"
+    },
+    {
+      "id": "support",
+      "group": "platform",
+      "condition": "플랫폼 업무 또는 지원 조회 시",
+      "scope": "플랫폼·목적·규격 기준",
+      "freshness": "지원과 실제 권한 구별; 실행 직전 규격 재확인",
+      "lifetime": "정본 Reference; 후보는 업무 범위",
+      "restriction": "규격 존재만으로 실행 허용하지 않음"
+    },
+    {
+      "id": "support_result",
+      "group": "platform",
+      "condition": "플랫폼 업무 또는 지원 조회 시",
+      "scope": "플랫폼·목적·규격 기준",
+      "freshness": "지원과 실제 권한 구별; 실행 직전 규격 재확인",
+      "lifetime": "정본 Reference; 후보는 업무 범위",
+      "restriction": "규격 존재만으로 실행 허용하지 않음"
+    },
+    {
+      "id": "reference",
+      "group": "platform",
+      "condition": "플랫폼 업무 또는 지원 조회 시",
+      "scope": "플랫폼·목적·규격 기준",
+      "freshness": "지원과 실제 권한 구별; 실행 직전 규격 재확인",
+      "lifetime": "정본 Reference; 후보는 업무 범위",
+      "restriction": "규격 존재만으로 실행 허용하지 않음"
+    },
+    {
+      "id": "reference_basis",
+      "group": "platform",
+      "condition": "플랫폼 업무 또는 지원 조회 시",
+      "scope": "플랫폼·목적·규격 기준",
+      "freshness": "지원과 실제 권한 구별; 실행 직전 규격 재확인",
+      "lifetime": "정본 Reference; 후보는 업무 범위",
+      "restriction": "규격 존재만으로 실행 허용하지 않음"
+    },
+    {
+      "id": "specification_observation",
+      "group": "spec",
+      "condition": "허용된 규격 관측 및 후보 생성 시",
+      "scope": "플랫폼·기준 규격·관측 시점",
+      "freshness": "관측 근거와 비교 기준 유지",
+      "lifetime": "관측 및 후보 생애는 후속 데이터 설계",
+      "restriction": "자동 활성화 금지"
+    },
+    {
+      "id": "specification_diff",
+      "group": "spec",
+      "condition": "허용된 규격 관측 및 후보 생성 시",
+      "scope": "플랫폼·기준 규격·관측 시점",
+      "freshness": "관측 근거와 비교 기준 유지",
+      "lifetime": "관측 및 후보 생애는 후속 데이터 설계",
+      "restriction": "자동 활성화 금지"
+    },
+    {
+      "id": "reference_candidate",
+      "group": "spec",
+      "condition": "허용된 규격 관측 및 후보 생성 시",
+      "scope": "플랫폼·기준 규격·관측 시점",
+      "freshness": "관측 근거와 비교 기준 유지",
+      "lifetime": "관측 및 후보 생애는 후속 데이터 설계",
+      "restriction": "자동 활성화 금지"
+    },
+    {
+      "id": "required_fields",
+      "group": "prepare",
+      "condition": "준비·보완·안내에 필요한 해당 분기에서만",
+      "scope": "목표·최신본·자료·규격·후보",
+      "freshness": "원천 변경 시 재검증; 부족 대상별 조치; 시스템 결함은 실행 차단",
+      "lifetime": "업무 준비 범위; 명시 저장만 정본 변경",
+      "restriction": "추측·미확인 값 승인 후보로 확정 금지"
+    },
+    {
+      "id": "deficiency",
+      "group": "prepare",
+      "condition": "준비·보완·안내에 필요한 해당 분기에서만",
+      "scope": "목표·최신본·자료·규격·후보",
+      "freshness": "원천 변경 시 재검증; 부족 대상별 조치; 시스템 결함은 실행 차단",
+      "lifetime": "업무 준비 범위; 명시 저장만 정본 변경",
+      "restriction": "추측·미확인 값 승인 후보로 확정 금지"
+    },
+    {
+      "id": "supplement",
+      "group": "prepare",
+      "condition": "준비·보완·안내에 필요한 해당 분기에서만",
+      "scope": "목표·최신본·자료·규격·후보",
+      "freshness": "원천 변경 시 재검증; 부족 대상별 조치; 시스템 결함은 실행 차단",
+      "lifetime": "업무 준비 범위; 명시 저장만 정본 변경",
+      "restriction": "추측·미확인 값 승인 후보로 확정 금지"
+    },
+    {
+      "id": "candidate",
+      "group": "prepare",
+      "condition": "준비·보완·안내에 필요한 해당 분기에서만",
+      "scope": "목표·최신본·자료·규격·후보",
+      "freshness": "원천 변경 시 재검증; 부족 대상별 조치; 시스템 결함은 실행 차단",
+      "lifetime": "업무 준비 범위; 명시 저장만 정본 변경",
+      "restriction": "추측·미확인 값 승인 후보로 확정 금지"
+    },
+    {
+      "id": "provenance",
+      "group": "prepare",
+      "condition": "준비·보완·안내에 필요한 해당 분기에서만",
+      "scope": "목표·최신본·자료·규격·후보",
+      "freshness": "원천 변경 시 재검증; 부족 대상별 조치; 시스템 결함은 실행 차단",
+      "lifetime": "업무 준비 범위; 명시 저장만 정본 변경",
+      "restriction": "추측·미확인 값 승인 후보로 확정 금지"
+    },
+    {
+      "id": "input_validation",
+      "group": "prepare",
+      "condition": "준비·보완·안내에 필요한 해당 분기에서만",
+      "scope": "목표·최신본·자료·규격·후보",
+      "freshness": "원천 변경 시 재검증; 부족 대상별 조치; 시스템 결함은 실행 차단",
+      "lifetime": "업무 준비 범위; 명시 저장만 정본 변경",
+      "restriction": "추측·미확인 값 승인 후보로 확정 금지"
+    },
+    {
+      "id": "resolution_owner",
+      "group": "prepare",
+      "condition": "준비·보완·안내에 필요한 해당 분기에서만",
+      "scope": "목표·최신본·자료·규격·후보",
+      "freshness": "원천 변경 시 재검증; 부족 대상별 조치; 시스템 결함은 실행 차단",
+      "lifetime": "업무 준비 범위; 명시 저장만 정본 변경",
+      "restriction": "추측·미확인 값 승인 후보로 확정 금지"
+    },
+    {
+      "id": "alternatives",
+      "group": "prepare",
+      "condition": "준비·보완·안내에 필요한 해당 분기에서만",
+      "scope": "목표·최신본·자료·규격·후보",
+      "freshness": "원천 변경 시 재검증; 부족 대상별 조치; 시스템 결함은 실행 차단",
+      "lifetime": "업무 준비 범위; 명시 저장만 정본 변경",
+      "restriction": "추측·미확인 값 승인 후보로 확정 금지"
+    },
+    {
+      "id": "required_action",
+      "group": "prepare",
+      "condition": "준비·보완·안내에 필요한 해당 분기에서만",
+      "scope": "목표·최신본·자료·규격·후보",
+      "freshness": "원천 변경 시 재검증; 부족 대상별 조치; 시스템 결함은 실행 차단",
+      "lifetime": "업무 준비 범위; 명시 저장만 정본 변경",
+      "restriction": "추측·미확인 값 승인 후보로 확정 금지"
+    },
+    {
+      "id": "guidance",
+      "group": "prepare",
+      "condition": "준비·보완·안내에 필요한 해당 분기에서만",
+      "scope": "목표·최신본·자료·규격·후보",
+      "freshness": "원천 변경 시 재검증; 부족 대상별 조치; 시스템 결함은 실행 차단",
+      "lifetime": "업무 준비 범위; 명시 저장만 정본 변경",
+      "restriction": "추측·미확인 값 승인 후보로 확정 금지"
+    },
+    {
+      "id": "proposal_diff",
+      "group": "prepare",
+      "condition": "준비·보완·안내에 필요한 해당 분기에서만",
+      "scope": "목표·최신본·자료·규격·후보",
+      "freshness": "원천 변경 시 재검증; 부족 대상별 조치; 시스템 결함은 실행 차단",
+      "lifetime": "업무 준비 범위; 명시 저장만 정본 변경",
+      "restriction": "추측·미확인 값 승인 후보로 확정 금지"
+    },
+    {
+      "id": "impact",
+      "group": "prepare",
+      "condition": "준비·보완·안내에 필요한 해당 분기에서만",
+      "scope": "목표·최신본·자료·규격·후보",
+      "freshness": "원천 변경 시 재검증; 부족 대상별 조치; 시스템 결함은 실행 차단",
+      "lifetime": "업무 준비 범위; 명시 저장만 정본 변경",
+      "restriction": "추측·미확인 값 승인 후보로 확정 금지"
+    },
+    {
+      "id": "preview",
+      "group": "prepare",
+      "condition": "준비·보완·안내에 필요한 해당 분기에서만",
+      "scope": "목표·최신본·자료·규격·후보",
+      "freshness": "원천 변경 시 재검증; 부족 대상별 조치; 시스템 결함은 실행 차단",
+      "lifetime": "업무 준비 범위; 명시 저장만 정본 변경",
+      "restriction": "추측·미확인 값 승인 후보로 확정 금지"
+    },
+    {
+      "id": "readiness",
+      "group": "prepare",
+      "condition": "준비·보완·안내에 필요한 해당 분기에서만",
+      "scope": "목표·최신본·자료·규격·후보",
+      "freshness": "원천 변경 시 재검증; 부족 대상별 조치; 시스템 결함은 실행 차단",
+      "lifetime": "업무 준비 범위; 명시 저장만 정본 변경",
+      "restriction": "추측·미확인 값 승인 후보로 확정 금지"
+    },
+    {
+      "id": "approval",
+      "group": "approval",
+      "condition": "외부 변경 목적에만; 조회에는 불필요",
+      "scope": "사용자·목표·대상·값·영향",
+      "freshness": "실질 변경 시 재승인; 조회 범위는 변경 승인 아님",
+      "lifetime": "승인된 업무 범위",
+      "restriction": "다른 대상·효과에 확대 금지"
+    },
+    {
+      "id": "read_scope",
+      "group": "approval",
+      "condition": "허용 조회 목적에만; 변경 승인 대체 불가",
+      "scope": "사용자·목표·대상·값·영향",
+      "freshness": "실질 변경 시 재승인; 조회 범위는 변경 승인 아님",
+      "lifetime": "승인된 업무 범위",
+      "restriction": "다른 대상·효과에 확대 금지"
+    },
+    {
+      "id": "access_path",
+      "group": "external_access",
+      "condition": "외부 접근 필요 시; 인증 불필요 경로는 관련 증거 생략",
+      "scope": "현재 외부 계정·경로·대상·행위",
+      "freshness": "실행 직전 유효성 확인; 부족 시 조치 요청 및 종료",
+      "lifetime": "현재 작업에 한정; 인증정보 장기 보관 없음",
+      "restriction": "서버에 외부 인증 비밀 수신·저장 금지; 연계 방식 미검증"
+    },
+    {
+      "id": "auth_condition",
+      "group": "external_access",
+      "condition": "외부 접근 필요 시; 인증 불필요 경로는 관련 증거 생략",
+      "scope": "현재 외부 계정·경로·대상·행위",
+      "freshness": "실행 직전 유효성 확인; 부족 시 조치 요청 및 종료",
+      "lifetime": "현재 작업에 한정; 인증정보 장기 보관 없음",
+      "restriction": "서버에 외부 인증 비밀 수신·저장 금지; 연계 방식 미검증"
+    },
+    {
+      "id": "local_access_evidence",
+      "group": "external_access",
+      "condition": "인증 필요 경로에서 비밀 제외 이용 가능 근거만; 실제 연결 미검증",
+      "scope": "현재 외부 계정·경로·대상·행위",
+      "freshness": "실행 직전 유효성 확인; 부족 시 조치 요청 및 종료",
+      "lifetime": "현재 작업에 한정; 인증정보 장기 보관 없음",
+      "restriction": "서버에 외부 인증 비밀 수신·저장 금지; 연계 방식 미검증"
+    },
+    {
+      "id": "local_access_result",
+      "group": "external_access",
+      "condition": "외부 접근 필요 시; 인증 불필요 경로는 관련 증거 생략",
+      "scope": "현재 외부 계정·경로·대상·행위",
+      "freshness": "실행 직전 유효성 확인; 부족 시 조치 요청 및 종료",
+      "lifetime": "현재 작업에 한정; 인증정보 장기 보관 없음",
+      "restriction": "서버에 외부 인증 비밀 수신·저장 금지; 연계 방식 미검증"
+    },
+    {
+      "id": "external_account",
+      "group": "external_access",
+      "condition": "외부 접근 필요 시; 인증 불필요 경로는 관련 증거 생략",
+      "scope": "현재 외부 계정·경로·대상·행위",
+      "freshness": "실행 직전 유효성 확인; 부족 시 조치 요청 및 종료",
+      "lifetime": "현재 작업에 한정; 인증정보 장기 보관 없음",
+      "restriction": "서버에 외부 인증 비밀 수신·저장 금지; 연계 방식 미검증"
+    },
+    {
+      "id": "permission_evidence",
+      "group": "external_access",
+      "condition": "외부 접근 필요 시; 인증 불필요 경로는 관련 증거 생략",
+      "scope": "현재 외부 계정·경로·대상·행위",
+      "freshness": "실행 직전 유효성 확인; 부족 시 조치 요청 및 종료",
+      "lifetime": "현재 작업에 한정; 인증정보 장기 보관 없음",
+      "restriction": "서버에 외부 인증 비밀 수신·저장 금지; 연계 방식 미검증"
+    },
+    {
+      "id": "permission_result",
+      "group": "external_access",
+      "condition": "외부 접근 필요 시; 인증 불필요 경로는 관련 증거 생략",
+      "scope": "현재 외부 계정·경로·대상·행위",
+      "freshness": "실행 직전 유효성 확인; 부족 시 조치 요청 및 종료",
+      "lifetime": "현재 작업에 한정; 인증정보 장기 보관 없음",
+      "restriction": "서버에 외부 인증 비밀 수신·저장 금지; 연계 방식 미검증"
+    },
+    {
+      "id": "observation_scope",
+      "group": "observation",
+      "condition": "허용 조회·관측 또는 대상 식별 시; 이전 관측은 존재할 때만",
+      "scope": "플랫폼·외부 계정·대상·관측 시점",
+      "freshness": "현재 관측과 과거 확인값 구별; 불명은 확인으로 승격 금지",
+      "lifetime": "현재 관측은 작업 범위; 필요한 근거 기록 후보",
+      "restriction": "허용 범위 및 비민감 근거만"
+    },
+    {
+      "id": "observation",
+      "group": "observation",
+      "condition": "허용 조회·관측 또는 대상 식별 시; 이전 관측은 존재할 때만",
+      "scope": "플랫폼·외부 계정·대상·관측 시점",
+      "freshness": "현재 관측과 과거 확인값 구별; 불명은 확인으로 승격 금지",
+      "lifetime": "현재 관측은 작업 범위; 필요한 근거 기록 후보",
+      "restriction": "허용 범위 및 비민감 근거만"
+    },
+    {
+      "id": "observation_evidence",
+      "group": "observation",
+      "condition": "허용 조회·관측 또는 대상 식별 시; 이전 관측은 존재할 때만",
+      "scope": "플랫폼·외부 계정·대상·관측 시점",
+      "freshness": "현재 관측과 과거 확인값 구별; 불명은 확인으로 승격 금지",
+      "lifetime": "현재 관측은 작업 범위; 필요한 근거 기록 후보",
+      "restriction": "허용 범위 및 비민감 근거만"
+    },
+    {
+      "id": "observation_history",
+      "group": "observation",
+      "condition": "허용 조회·관측 또는 대상 식별 시; 이전 관측은 존재할 때만",
+      "scope": "플랫폼·외부 계정·대상·관측 시점",
+      "freshness": "현재 관측과 과거 확인값 구별; 불명은 확인으로 승격 금지",
+      "lifetime": "현재 관측은 작업 범위; 필요한 근거 기록 후보",
+      "restriction": "허용 범위 및 비민감 근거만"
+    },
+    {
+      "id": "observation_result",
+      "group": "observation",
+      "condition": "허용 조회·관측 또는 대상 식별 시; 이전 관측은 존재할 때만",
+      "scope": "플랫폼·외부 계정·대상·관측 시점",
+      "freshness": "현재 관측과 과거 확인값 구별; 불명은 확인으로 승격 금지",
+      "lifetime": "현재 관측은 작업 범위; 필요한 근거 기록 후보",
+      "restriction": "허용 범위 및 비민감 근거만"
+    },
+    {
+      "id": "last_confirmed_observation",
+      "group": "observation",
+      "condition": "허용 조회·관측 또는 대상 식별 시; 이전 관측은 존재할 때만",
+      "scope": "플랫폼·외부 계정·대상·관측 시점",
+      "freshness": "현재 관측과 과거 확인값 구별; 불명은 확인으로 승격 금지",
+      "lifetime": "현재 관측은 작업 범위; 필요한 근거 기록 후보",
+      "restriction": "허용 범위 및 비민감 근거만"
+    },
+    {
+      "id": "external_list",
+      "group": "observation",
+      "condition": "허용 조회·관측 또는 대상 식별 시; 이전 관측은 존재할 때만",
+      "scope": "플랫폼·외부 계정·대상·관측 시점",
+      "freshness": "현재 관측과 과거 확인값 구별; 불명은 확인으로 승격 금지",
+      "lifetime": "현재 관측은 작업 범위; 필요한 근거 기록 후보",
+      "restriction": "허용 범위 및 비민감 근거만"
+    },
+    {
+      "id": "external_detail",
+      "group": "observation",
+      "condition": "허용 조회·관측 또는 대상 식별 시; 이전 관측은 존재할 때만",
+      "scope": "플랫폼·외부 계정·대상·관측 시점",
+      "freshness": "현재 관측과 과거 확인값 구별; 불명은 확인으로 승격 금지",
+      "lifetime": "현재 관측은 작업 범위; 필요한 근거 기록 후보",
+      "restriction": "허용 범위 및 비민감 근거만"
+    },
+    {
+      "id": "target_candidates",
+      "group": "observation",
+      "condition": "허용 조회·관측 또는 대상 식별 시; 이전 관측은 존재할 때만",
+      "scope": "플랫폼·외부 계정·대상·관측 시점",
+      "freshness": "현재 관측과 과거 확인값 구별; 불명은 확인으로 승격 금지",
+      "lifetime": "현재 관측은 작업 범위; 필요한 근거 기록 후보",
+      "restriction": "허용 범위 및 비민감 근거만"
+    },
+    {
+      "id": "target_evidence",
+      "group": "observation",
+      "condition": "허용 조회·관측 또는 대상 식별 시; 이전 관측은 존재할 때만",
+      "scope": "플랫폼·외부 계정·대상·관측 시점",
+      "freshness": "현재 관측과 과거 확인값 구별; 불명은 확인으로 승격 금지",
+      "lifetime": "현재 관측은 작업 범위; 필요한 근거 기록 후보",
+      "restriction": "허용 범위 및 비민감 근거만"
+    },
+    {
+      "id": "target",
+      "group": "observation",
+      "condition": "허용 조회·관측 또는 대상 식별 시; 이전 관측은 존재할 때만",
+      "scope": "플랫폼·외부 계정·대상·관측 시점",
+      "freshness": "현재 관측과 과거 확인값 구별; 불명은 확인으로 승격 금지",
+      "lifetime": "현재 관측은 작업 범위; 필요한 근거 기록 후보",
+      "restriction": "허용 범위 및 비민감 근거만"
+    },
+    {
+      "id": "observed_fact",
+      "group": "observation",
+      "condition": "허용 조회·관측 또는 대상 식별 시; 이전 관측은 존재할 때만",
+      "scope": "플랫폼·외부 계정·대상·관측 시점",
+      "freshness": "현재 관측과 과거 확인값 구별; 불명은 확인으로 승격 금지",
+      "lifetime": "현재 관측은 작업 범위; 필요한 근거 기록 후보",
+      "restriction": "허용 범위 및 비민감 근거만"
+    },
+    {
+      "id": "observation_uncertainty",
+      "group": "observation",
+      "condition": "허용 조회·관측 또는 대상 식별 시; 이전 관측은 존재할 때만",
+      "scope": "플랫폼·외부 계정·대상·관측 시점",
+      "freshness": "현재 관측과 과거 확인값 구별; 불명은 확인으로 승격 금지",
+      "lifetime": "현재 관측은 작업 범위; 필요한 근거 기록 후보",
+      "restriction": "허용 범위 및 비민감 근거만"
+    },
+    {
+      "id": "conflict",
+      "group": "execution",
+      "condition": "수락·실행·정리·상태 확인 해당 단계에서만",
+      "scope": "개별 목표·정확 명령·대상·효과·자원",
+      "freshness": "수락 전 검증 및 원자적 충돌 배제; 실행 직전 재검증",
+      "lifetime": "수락 및 실제 사실은 추적 가능; 자원은 작업 동안",
+      "restriction": "수락과 응답 전달 독립; 자동 재실행 금지"
+    },
+    {
+      "id": "capacity",
+      "group": "execution",
+      "condition": "수락·실행·정리·상태 확인 해당 단계에서만",
+      "scope": "개별 목표·정확 명령·대상·효과·자원",
+      "freshness": "수락 전 검증 및 원자적 충돌 배제; 실행 직전 재검증",
+      "lifetime": "수락 및 실제 사실은 추적 가능; 자원은 작업 동안",
+      "restriction": "수락과 응답 전달 독립; 자동 재실행 금지"
+    },
+    {
+      "id": "execution_validation",
+      "group": "execution",
+      "condition": "수락·실행·정리·상태 확인 해당 단계에서만",
+      "scope": "개별 목표·정확 명령·대상·효과·자원",
+      "freshness": "수락 전 검증 및 원자적 충돌 배제; 실행 직전 재검증",
+      "lifetime": "수락 및 실제 사실은 추적 가능; 자원은 작업 동안",
+      "restriction": "수락과 응답 전달 독립; 자동 재실행 금지"
+    },
+    {
+      "id": "accepted",
+      "group": "execution",
+      "condition": "수락·실행·정리·상태 확인 해당 단계에서만",
+      "scope": "개별 목표·정확 명령·대상·효과·자원",
+      "freshness": "수락 전 검증 및 원자적 충돌 배제; 실행 직전 재검증",
+      "lifetime": "수락 및 실제 사실은 추적 가능; 자원은 작업 동안",
+      "restriction": "수락과 응답 전달 독립; 자동 재실행 금지"
+    },
+    {
+      "id": "acceptance_fact",
+      "group": "execution",
+      "condition": "수락·실행·정리·상태 확인 해당 단계에서만",
+      "scope": "개별 목표·정확 명령·대상·효과·자원",
+      "freshness": "수락 전 검증 및 원자적 충돌 배제; 실행 직전 재검증",
+      "lifetime": "수락 및 실제 사실은 추적 가능; 자원은 작업 동안",
+      "restriction": "수락과 응답 전달 독립; 자동 재실행 금지"
+    },
+    {
+      "id": "work_lookup",
+      "group": "execution",
+      "condition": "내구성 있는 수락 이후 조회 근거; 구체 식별자 미결",
+      "scope": "개별 목표·정확 명령·대상·효과·자원",
+      "freshness": "수락 전 검증 및 원자적 충돌 배제; 실행 직전 재검증",
+      "lifetime": "수락 및 실제 사실은 추적 가능; 자원은 작업 동안",
+      "restriction": "수락과 응답 전달 독립; 자동 재실행 금지"
+    },
+    {
+      "id": "start_fact",
+      "group": "execution",
+      "condition": "수락·실행·정리·상태 확인 해당 단계에서만",
+      "scope": "개별 목표·정확 명령·대상·효과·자원",
+      "freshness": "수락 전 검증 및 원자적 충돌 배제; 실행 직전 재검증",
+      "lifetime": "수락 및 실제 사실은 추적 가능; 자원은 작업 동안",
+      "restriction": "수락과 응답 전달 독립; 자동 재실행 금지"
+    },
+    {
+      "id": "attempt",
+      "group": "execution",
+      "condition": "실제 시도 또는 시도 여부 불명 근거가 있을 때; 미시도와 구별",
+      "scope": "개별 목표·정확 명령·대상·효과·자원",
+      "freshness": "수락 전 검증 및 원자적 충돌 배제; 실행 직전 재검증",
+      "lifetime": "수락 및 실제 사실은 추적 가능; 자원은 작업 동안",
+      "restriction": "수락과 응답 전달 독립; 자동 재실행 금지"
+    },
+    {
+      "id": "attempt_status",
+      "group": "execution",
+      "condition": "수락·실행·정리·상태 확인 해당 단계에서만",
+      "scope": "개별 목표·정확 명령·대상·효과·자원",
+      "freshness": "수락 전 검증 및 원자적 충돌 배제; 실행 직전 재검증",
+      "lifetime": "수락 및 실제 사실은 추적 가능; 자원은 작업 동안",
+      "restriction": "수락과 응답 전달 독립; 자동 재실행 금지"
+    },
+    {
+      "id": "active_state",
+      "group": "execution",
+      "condition": "수락 이후 현재 상태 조회 시; 출처 구현 미결",
+      "scope": "개별 목표·정확 명령·대상·효과·자원",
+      "freshness": "수락 전 검증 및 원자적 충돌 배제; 실행 직전 재검증",
+      "lifetime": "수락 및 실제 사실은 추적 가능; 자원은 작업 동안",
+      "restriction": "수락과 응답 전달 독립; 자동 재실행 금지"
+    },
+    {
+      "id": "own_resource",
+      "group": "execution",
+      "condition": "수락·실행·정리·상태 확인 해당 단계에서만",
+      "scope": "개별 목표·정확 명령·대상·효과·자원",
+      "freshness": "수락 전 검증 및 원자적 충돌 배제; 실행 직전 재검증",
+      "lifetime": "수락 및 실제 사실은 추적 가능; 자원은 작업 동안",
+      "restriction": "수락과 응답 전달 독립; 자동 재실행 금지"
+    },
+    {
+      "id": "cleanup_authority",
+      "group": "execution",
+      "condition": "수락·실행·정리·상태 확인 해당 단계에서만",
+      "scope": "개별 목표·정확 명령·대상·효과·자원",
+      "freshness": "수락 전 검증 및 원자적 충돌 배제; 실행 직전 재검증",
+      "lifetime": "수락 및 실제 사실은 추적 가능; 자원은 작업 동안",
+      "restriction": "수락과 응답 전달 독립; 자동 재실행 금지"
+    },
+    {
+      "id": "cleanup_result",
+      "group": "execution",
+      "condition": "수락·실행·정리·상태 확인 해당 단계에서만",
+      "scope": "개별 목표·정확 명령·대상·효과·자원",
+      "freshness": "수락 전 검증 및 원자적 충돌 배제; 실행 직전 재검증",
+      "lifetime": "수락 및 실제 사실은 추적 가능; 자원은 작업 동안",
+      "restriction": "수락과 응답 전달 독립; 자동 재실행 금지"
+    },
+    {
+      "id": "confirmed_effect",
+      "group": "effect",
+      "condition": "Q13 인과·승인·목표 검증 또는 Q15 독립 관측에서 확인된 범위만",
+      "scope": "목표·대상·관측·시도·승인 범위",
+      "freshness": "확인 범위만 반영; 이전 종료 불변; 조회 실패와 쓰기 효과 불명 구별",
+      "lifetime": "실제 결과 근거 및 종료 사실 유지 후보",
+      "restriction": "불명 또는 미시도 값을 확인 효과로 저장 금지"
+    },
+    {
+      "id": "approval_comparison",
+      "group": "effect",
+      "condition": "결과 검증·반영·종료·조회 시; 인과는 해당 시도 근거 있을 때",
+      "scope": "목표·대상·관측·시도·승인 범위",
+      "freshness": "확인 범위만 반영; 이전 종료 불변; 조회 실패와 쓰기 효과 불명 구별",
+      "lifetime": "실제 결과 근거 및 종료 사실 유지 후보",
+      "restriction": "불명 또는 미시도 값을 확인 효과로 저장 금지"
+    },
+    {
+      "id": "causal_result",
+      "group": "effect",
+      "condition": "특정 과거 시도와 현재 관측의 대응 검증 시; 단순 조회에는 불필요",
+      "scope": "목표·대상·관측·시도·승인 범위",
+      "freshness": "확인 범위만 반영; 이전 종료 불변; 조회 실패와 쓰기 효과 불명 구별",
+      "lifetime": "실제 결과 근거 및 종료 사실 유지 후보",
+      "restriction": "불명 또는 미시도 값을 확인 효과로 저장 금지"
+    },
+    {
+      "id": "goal_result",
+      "group": "effect",
+      "condition": "결과 검증·반영·종료·조회 시; 인과는 해당 시도 근거 있을 때",
+      "scope": "목표·대상·관측·시도·승인 범위",
+      "freshness": "확인 범위만 반영; 이전 종료 불변; 조회 실패와 쓰기 효과 불명 구별",
+      "lifetime": "실제 결과 근거 및 종료 사실 유지 후보",
+      "restriction": "불명 또는 미시도 값을 확인 효과로 저장 금지"
+    },
+    {
+      "id": "applied_diff",
+      "group": "effect",
+      "condition": "결과 검증·반영·종료·조회 시; 인과는 해당 시도 근거 있을 때",
+      "scope": "목표·대상·관측·시도·승인 범위",
+      "freshness": "확인 범위만 반영; 이전 종료 불변; 조회 실패와 쓰기 효과 불명 구별",
+      "lifetime": "실제 결과 근거 및 종료 사실 유지 후보",
+      "restriction": "불명 또는 미시도 값을 확인 효과로 저장 금지"
+    },
+    {
+      "id": "end_fact",
+      "group": "effect",
+      "condition": "결과 검증·반영·종료·조회 시; 인과는 해당 시도 근거 있을 때",
+      "scope": "목표·대상·관측·시도·승인 범위",
+      "freshness": "확인 범위만 반영; 이전 종료 불변; 조회 실패와 쓰기 효과 불명 구별",
+      "lifetime": "실제 결과 근거 및 종료 사실 유지 후보",
+      "restriction": "불명 또는 미시도 값을 확인 효과로 저장 금지"
+    },
+    {
+      "id": "individual_result",
+      "group": "effect",
+      "condition": "결과 검증·반영·종료·조회 시; 인과는 해당 시도 근거 있을 때",
+      "scope": "목표·대상·관측·시도·승인 범위",
+      "freshness": "확인 범위만 반영; 이전 종료 불변; 조회 실패와 쓰기 효과 불명 구별",
+      "lifetime": "실제 결과 근거 및 종료 사실 유지 후보",
+      "restriction": "불명 또는 미시도 값을 확인 효과로 저장 금지"
+    },
+    {
+      "id": "aggregate_result",
+      "group": "effect",
+      "condition": "결과 검증·반영·종료·조회 시; 인과는 해당 시도 근거 있을 때",
+      "scope": "목표·대상·관측·시도·승인 범위",
+      "freshness": "확인 범위만 반영; 이전 종료 불변; 조회 실패와 쓰기 효과 불명 구별",
+      "lifetime": "실제 결과 근거 및 종료 사실 유지 후보",
+      "restriction": "불명 또는 미시도 값을 확인 효과로 저장 금지"
+    },
+    {
+      "id": "progress_result",
+      "group": "effect",
+      "condition": "결과 검증·반영·종료·조회 시; 인과는 해당 시도 근거 있을 때",
+      "scope": "목표·대상·관측·시도·승인 범위",
+      "freshness": "확인 범위만 반영; 이전 종료 불변; 조회 실패와 쓰기 효과 불명 구별",
+      "lifetime": "실제 결과 근거 및 종료 사실 유지 후보",
+      "restriction": "불명 또는 미시도 값을 확인 효과로 저장 금지"
+    },
+    {
+      "id": "save_attempt_link",
+      "group": "records",
+      "condition": "기존 저장 시도와 연결 가능한 근거 존재 시; 최초 ID 생성 주체 미결",
+      "scope": "소유자·기록 유형·실제 사실·관련 대상",
+      "freshness": "기록 부재는 미실행 증거 아님; 연결 불가 시 불명",
+      "lifetime": "작업기록 정본; 구체 보존 범위 후속",
+      "restriction": "비밀 제외; 과거 사실 덮어쓰기 금지"
+    },
+    {
+      "id": "save_verification",
+      "group": "records",
+      "condition": "기록 생성·인가 조회·저장 확인 시",
+      "scope": "소유자·기록 유형·실제 사실·관련 대상",
+      "freshness": "기록 부재는 미실행 증거 아님; 연결 불가 시 불명",
+      "lifetime": "작업기록 정본; 구체 보존 범위 후속",
+      "restriction": "비밀 제외; 과거 사실 덮어쓰기 금지"
+    },
+    {
+      "id": "record",
+      "group": "records",
+      "condition": "기록 생성·인가 조회·저장 확인 시",
+      "scope": "소유자·기록 유형·실제 사실·관련 대상",
+      "freshness": "기록 부재는 미실행 증거 아님; 연결 불가 시 불명",
+      "lifetime": "작업기록 정본; 구체 보존 범위 후속",
+      "restriction": "비밀 제외; 과거 사실 덮어쓰기 금지"
+    },
+    {
+      "id": "record_kind",
+      "group": "records",
+      "condition": "기록 생성·인가 조회·저장 확인 시",
+      "scope": "소유자·기록 유형·실제 사실·관련 대상",
+      "freshness": "기록 부재는 미실행 증거 아님; 연결 불가 시 불명",
+      "lifetime": "작업기록 정본; 구체 보존 범위 후속",
+      "restriction": "비밀 제외; 과거 사실 덮어쓰기 금지"
+    },
+    {
+      "id": "recordable_fact",
+      "group": "records",
+      "condition": "실제 발생한 유형별 사실만; 모든 종류 동시 필수 아님",
+      "scope": "소유자·기록 유형·실제 사실·관련 대상",
+      "freshness": "기록 부재는 미실행 증거 아님; 연결 불가 시 불명",
+      "lifetime": "작업기록 정본; 구체 보존 범위 후속",
+      "restriction": "비밀 제외; 과거 사실 덮어쓰기 금지"
+    },
+    {
+      "id": "record_write_result",
+      "group": "records",
+      "condition": "기록 생성·인가 조회·저장 확인 시",
+      "scope": "소유자·기록 유형·실제 사실·관련 대상",
+      "freshness": "기록 부재는 미실행 증거 아님; 연결 불가 시 불명",
+      "lifetime": "작업기록 정본; 구체 보존 범위 후속",
+      "restriction": "비밀 제외; 과거 사실 덮어쓰기 금지"
+    },
+    {
+      "id": "record_link",
+      "group": "records",
+      "condition": "기록 생성·인가 조회·저장 확인 시",
+      "scope": "소유자·기록 유형·실제 사실·관련 대상",
+      "freshness": "기록 부재는 미실행 증거 아님; 연결 불가 시 불명",
+      "lifetime": "작업기록 정본; 구체 보존 범위 후속",
+      "restriction": "비밀 제외; 과거 사실 덮어쓰기 금지"
+    },
+    {
+      "id": "raw_error",
+      "group": "ops",
+      "condition": "실제 오류 또는 운영 사건 발생 시",
+      "scope": "관련 업무·오류·영향·알림 대상",
+      "freshness": "사용자 보완과 운영 사건 구별; 알림 실패는 원래 효과 변경 안 함",
+      "lifetime": "필요 비민감 근거 및 운영 정책",
+      "restriction": "비밀 및 불필요 개인정보 제외"
+    },
+    {
+      "id": "classified_error",
+      "group": "ops",
+      "condition": "실제 오류 또는 운영 사건 발생 시",
+      "scope": "관련 업무·오류·영향·알림 대상",
+      "freshness": "사용자 보완과 운영 사건 구별; 알림 실패는 원래 효과 변경 안 함",
+      "lifetime": "필요 비민감 근거 및 운영 정책",
+      "restriction": "비밀 및 불필요 개인정보 제외"
+    },
+    {
+      "id": "nonsecret_evidence",
+      "group": "ops",
+      "condition": "실제 오류 또는 운영 사건 발생 시",
+      "scope": "관련 업무·오류·영향·알림 대상",
+      "freshness": "사용자 보완과 운영 사건 구별; 알림 실패는 원래 효과 변경 안 함",
+      "lifetime": "필요 비민감 근거 및 운영 정책",
+      "restriction": "비밀 및 불필요 개인정보 제외"
+    },
+    {
+      "id": "incident",
+      "group": "ops",
+      "condition": "실제 오류 또는 운영 사건 발생 시",
+      "scope": "관련 업무·오류·영향·알림 대상",
+      "freshness": "사용자 보완과 운영 사건 구별; 알림 실패는 원래 효과 변경 안 함",
+      "lifetime": "필요 비민감 근거 및 운영 정책",
+      "restriction": "비밀 및 불필요 개인정보 제외"
+    },
+    {
+      "id": "notification_scope",
+      "group": "ops",
+      "condition": "실제 오류 또는 운영 사건 발생 시",
+      "scope": "관련 업무·오류·영향·알림 대상",
+      "freshness": "사용자 보완과 운영 사건 구별; 알림 실패는 원래 효과 변경 안 함",
+      "lifetime": "필요 비민감 근거 및 운영 정책",
+      "restriction": "비밀 및 불필요 개인정보 제외"
+    },
+    {
+      "id": "notification_result",
+      "group": "ops",
+      "condition": "실제 오류 또는 운영 사건 발생 시",
+      "scope": "관련 업무·오류·영향·알림 대상",
+      "freshness": "사용자 보완과 운영 사건 구별; 알림 실패는 원래 효과 변경 안 함",
+      "lifetime": "필요 비민감 근거 및 운영 정책",
+      "restriction": "비밀 및 불필요 개인정보 제외"
+    }
+  ],
+  "limits": [
+    "그룹 기본 조건 및 개별 예외 초안; 기능별 필수/선택과 분기별 실제 전달은 4.5에서 검증",
+    "생애 범위는 논리 정책이며 DB 저장 항목 확정 아님",
+    "인증 연결, 최초 ID, 활성 상태 출처 미결"
+  ]
+}
