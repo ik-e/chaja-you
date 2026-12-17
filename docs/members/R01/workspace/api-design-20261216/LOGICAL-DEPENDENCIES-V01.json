@@ -1,0 +1,340 @@
+{
+  "status": "candidate_review",
+  "source": "LOGICAL-RESPONSIBILITY-CANDIDATES-V01.json",
+  "decisions": [
+    {
+      "ids": [
+        "LR01",
+        "LR02",
+        "LR03"
+      ],
+      "reason": "신원·권한·계정 변경은 독립 판단; 배포 분리 불필요"
+    },
+    {
+      "ids": [
+        "LR04",
+        "LR16"
+      ],
+      "reason": "레슨 보존과 기록 사실 보존 분리; NF073 과거 관측과 현재 조회 결과 독립"
+    },
+    {
+      "ids": [
+        "LR08",
+        "LR09",
+        "LR14"
+      ],
+      "reason": "준비·승인·수락은 서로 다른 권한; LR08 내부 목표와 변환 구분 유지"
+    },
+    {
+      "ids": [
+        "LR10",
+        "LR15",
+        "LR14"
+      ],
+      "reason": "인증 필요 판정 LR10 단일 원천, 요청 흐름 단일 전달, LR15 중복 안내 금지"
+    },
+    {
+      "ids": [
+        "LR11",
+        "LR12",
+        "LR13"
+      ],
+      "reason": "조회·효과 요청·효과 판정 분리; 실행 사실과 효과 근거 구별"
+    },
+    {
+      "ids": [
+        "LR06",
+        "LR07"
+      ],
+      "reason": "후보 생성과 반영 권한 분리; LR07 보류로 활성 연결 없음"
+    },
+    {
+      "ids": [
+        "LR14",
+        "LR16",
+        "LR17"
+      ],
+      "reason": "업무 상태 확정·사실 기록·운영 사건 전달 분리; 기록 실패가 외부 효과를 바꾸지 않음"
+    }
+  ],
+  "edges": [
+    {
+      "id": "LD01",
+      "from": "LR01",
+      "to": "LR03",
+      "input": "검증된 자체 신원으로 계정 확인·성립 요청",
+      "output": "계정 상태",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD02",
+      "from": "LR02",
+      "to": "LR03",
+      "input": "계정 소유·활성 상태 근거",
+      "output": "접근 판정 근거",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD03",
+      "from": "LR02",
+      "to": "LR04",
+      "input": "레슨 소유 관계 근거",
+      "output": "접근 판정 근거",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD04",
+      "from": "LR02",
+      "to": "LR16",
+      "input": "기록 소유 범위 근거",
+      "output": "접근 판정 근거",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD05",
+      "from": "LR03",
+      "to": "LR04",
+      "input": "계정 폐기 대상 레슨 논리 정리 요청",
+      "output": "정리 결과",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD06",
+      "from": "LR03",
+      "to": "LR01",
+      "input": "자체 접근 무효화 요청",
+      "output": "무효화 결과",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD07",
+      "from": "LR03",
+      "to": "LR14",
+      "input": "폐기와 수락 업무 충돌 확인",
+      "output": "충돌 범위",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD08",
+      "from": "LR04",
+      "to": "LR14",
+      "input": "삭제와 수락 업무 충돌 확인",
+      "output": "충돌 범위",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD09",
+      "from": "LR04",
+      "to": "LR16",
+      "input": "내부 저장 결과 및 마지막 관측 근거 조회",
+      "output": "기록 사실",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD10",
+      "from": "LR06",
+      "to": "LR05",
+      "input": "기준 Reference 조회",
+      "output": "규격 스냅샷",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD11",
+      "from": "LR08",
+      "to": "LR04",
+      "input": "확정 최신본 및 자료 조회",
+      "output": "레슨 정보",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD12",
+      "from": "LR08",
+      "to": "LR05",
+      "input": "지원 조건 및 적용 규격 조회",
+      "output": "규격",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD13",
+      "from": "LR08",
+      "to": "LR11",
+      "input": "대상 정보 확보 요청",
+      "output": "관측 사실",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD14",
+      "from": "LR11",
+      "to": "LR10",
+      "input": "필요 접근 조건 확인",
+      "output": "허용 여부·필요 조치",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD15",
+      "from": "LR11",
+      "to": "LR05",
+      "input": "허용 조회 규격 확인",
+      "output": "규격",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD16",
+      "from": "LR12",
+      "to": "LR05",
+      "input": "승인 범위에 적용되는 규격 확인",
+      "output": "규격",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD17",
+      "from": "LR14",
+      "to": "LR09",
+      "input": "정확 승인 범위 확인",
+      "output": "승인 근거",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD18",
+      "from": "LR14",
+      "to": "LR08",
+      "input": "준비된 목표·적용 정보 확인",
+      "output": "고정 후보",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD19",
+      "from": "LR14",
+      "to": "LR10",
+      "input": "실행 전 접근 조건 판정",
+      "output": "접근 판정",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD20",
+      "from": "LR14",
+      "to": "LR05",
+      "input": "지원·규격 조건 재확인",
+      "output": "규격",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD21",
+      "from": "LR14",
+      "to": "LR12",
+      "input": "검증된 변경 요청 전달",
+      "output": "시도 사실",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD22",
+      "from": "LR14",
+      "to": "LR11",
+      "input": "허용 결과 관측 요청",
+      "output": "관측 사실",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD23",
+      "from": "LR14",
+      "to": "LR13",
+      "input": "시도·관측·목표 근거 전달",
+      "output": "효과 및 목표 판정",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD24",
+      "from": "LR14",
+      "to": "LR04",
+      "input": "확인된 반영 범위 저장 요청",
+      "output": "저장 결과",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD25",
+      "from": "LR14",
+      "to": "LR15",
+      "input": "오류와 영향 범위 판정 요청",
+      "output": "영향 및 대응 정보",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD26",
+      "from": "LR14",
+      "to": "LR16",
+      "input": "수락·시도·종료 사실 기록 및 조회",
+      "output": "기록 결과",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD27",
+      "from": "LR15",
+      "to": "LR05",
+      "input": "확인된 직접 절차 근거 조회",
+      "output": "지원 정보",
+      "kind": "logical_dependency"
+    },
+    {
+      "id": "LD28",
+      "from": "LR17",
+      "to": "LR16",
+      "input": "허용된 운영 근거 조회",
+      "output": "비민감 기록",
+      "kind": "logical_dependency"
+    }
+  ],
+  "composition": {
+    "actor": "요청 흐름(별도 서비스 책임 아님)",
+    "rules": [
+      "자체 보호 요청은 LR01/LR02 판정 후 해당 책임 호출; 공개·로그인 예외는 제어 흐름에서 정의",
+      "외부 인증 필요 시 LR10 반환값으로 사용자에게 한 번 안내하고 해당 목표 종료; 수락 전이면 목표 결과를 만들지 않음",
+      "각 사실 발생 책임은 LR16에 기록 요청; 운영 사건은 신뢰된 생산자가 LR17에 전달, 기록 실패 시 기록 ID 없이도 가능",
+      "LR02의 소유 근거 조회는 내부 제한된 판정용 조회이며 사용자 보호 조회를 재호출하지 않음",
+      "LR03/LR04와 LR14의 상호 의존은 삭제 충돌 판정과 반영 저장이라는 별개 계약; 순환 실행 금지"
+    ]
+  },
+  "external_boundaries": [
+    [
+      "사용자",
+      "요청 흐름",
+      "요청·승인·안내"
+    ],
+    [
+      "LR01",
+      "Google",
+      "자체 신원 증거 검증"
+    ],
+    [
+      "사용자 로컬",
+      "외부 플랫폼",
+      "외부 인증 및 세션 관리"
+    ],
+    [
+      "LR10",
+      "사용자 로컬",
+      "인증 이용 가능 여부만; 실제 연결 방식 미검증"
+    ],
+    [
+      "LR06/LR11/LR12",
+      "외부 플랫폼",
+      "허용 관측·변경 요청; 실제 쓰기 비활성"
+    ],
+    [
+      "LR17",
+      "운영자",
+      "비민감 운영 사건"
+    ],
+    [
+      "LR03/LR04/LR05/LR16",
+      "자체 데이터 저장 경계",
+      "계정·레슨·플랫폼·작업기록; 물리 접근 계약 후속"
+    ]
+  ],
+  "limits": [
+    "논리 의존은 실행 순서나 네트워크 호출 아님",
+    "LR07/NF056 보류",
+    "AI 역할 및 물리 배치 별도",
+    "순환 실행·권한 검증 재귀는 제어 흐름에서 검증",
+    "독립 검토 및 2.8 상황별 종합 검증 미완료"
+  ]
+}
