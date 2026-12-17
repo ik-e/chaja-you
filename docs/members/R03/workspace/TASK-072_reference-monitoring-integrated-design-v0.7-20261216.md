@@ -18,6 +18,7 @@
 | A06 | R05 §3/6.2, STEP6 G02/G04/G05 | 업무별 규격/효과 근거, authoritative revision/hash/generation 및 OPEN gate 확인, 공통 장애와 양 버전 FAIL 구분 |
 | A07 | R04 §12 피드백 및 R05 실패 정보 | 미확인 binding·서비스 실패를 증거 기반의 R03 재관측 요청으로 접수. NO_CHANGE라도 health/incident 상태 별도 판정 |
 | A08 | STEP6 G03/G07/G08, R04 D-02·R05 Q05 | 진단 전용 재개 보호, durable 상태 확인, 일부 관측 보존, 합의 전 자동 재시도 0 |
+| A09 | R04 TASK-073 v0.3 §12 Q-R03-1~5 | 업무 범위 구분, Reference digest 계산, 미리보기 조회, 변경 항목 매핑, 크몽 카테고리 관측 기준을 G1에 반영 |
  
 공유 계약 명칭, 운영 승인, 실제 DB 구조 및 R04·R05의 의사결정 권한은 기존대로 미확정이다. 아래 개정된 전이 및 가드는 과거 STEP5 v0.5와 충돌하면 본 문서에서 우선 적용한다. 이전 원본·STEP6 시험 보고서·STEP7 협의 초안은 보존한다.
 
@@ -900,14 +901,25 @@ R04 A1의 구조화 결과나 lesson 값을 R03이 소유하지 않는다. R04 A
 
 | 정보 | 제공 및 소비 규칙 |
 |---|---|
-| R04 pins | 기존 `{lesson_id, latest_digest, lesson_updated_at, platform_id, reference_digest, rules_blob}` 유지. revision_id/generation/admission은 서버 metadata 또는 합의된 확장으로 연결. 기존 필드명·digest 방식은 임의 변경 금지. |
-| ReferenceRead | platform_id, operation_scope, reference_ref/payload, revision_id, reference_digest, generation, validation_status, adoption_status, admission_status, coverage, unknown_items, evidence_refs, observed_at. V06.3 페이지 배열 안에 메타데이터 필드를 추가하지 않음. 채택된 본만 전달. |
-| ReferenceChangeNotice | change_id, platform_id, correlation_id, attempt_id, phase, old/new revision/digest/generation, impact[], semantic_impact, applicable_scope, validation/adoption/admission, unknown_items, evidence_refs, observed_at. impact는 operation, page_ref, field_id/locator/action_ref, change_type, old/new value refs, evidence_refs. |
+| R04 pins | 기존 `{lesson_id, latest_digest, lesson_updated_at, platform_id, reference_digest, rules_blob}` 유지. revision_id/generation/admission은 서버 metadata 또는 합의된 확장으로 연결. 기존 필드명과 pins의 의미를 유지한다. Reference digest 계산은 아래 Q-R03-2 기준을 따른다. |
+| ReferenceRead | platform_id, operation_scope, reference_ref/payload, revision_id, reference_digest, generation, validation_status, adoption_status, admission_status, coverage, unknown_items, evidence_refs, observed_at. V06.3 페이지 배열 안에 메타데이터를 추가하지 않는다. 조회 권한이 있는 채택본만 전달하고, 실행 게이트가 OPEN이 아니면 미리보기로 제한한다(Q-R03-3). |
+| ReferenceChangeNotice | change_id, platform_id, correlation_id, attempt_id, phase, old/new revision/digest/generation, impact[], semantic_impact, applicable_scope, validation/adoption/admission, unknown_items, evidence_refs, observed_at. impact는 operation, page_ref, change_type, old/new value refs, evidence_refs 및 항목·동작 식별자를 포함한다. R04 규칙과 매핑이 확인된 field_id를 쓰고, 매핑 미확인 시 page_url과 locator로 관측 위치를 전달한다(Q-R03-4). |
 | phase | CANDIDATE_VALIDATED, SAVED_INACTIVE, ACTIVATION_CHECKING, ACTIVE_CONFIRMED, ROLLBACK_CONFIRMED, ADMISSION_BLOCKED, UNKNOWN. 후보/저장/확인 중 상태는 소비 기준이 아님. ACTIVE/ROLLBACK_CONFIRMED는 authoritative gate OPEN 확인 뒤 발행. |
 | PlanItem | R04 원래 필드 `field_id,binding,value,value_type,produced_by,sources` 및 pins를 존중. readiness PREVIEW_ONLY/NOT_READY는 쓰기 불가; READY_FOR_APPROVAL도 승인이 아님. |
 | 허용 필드 | 필수 목표에 UNBOUND(binding=null 등), HOLD, CONSTRAINT_UNKNOWN, NEEDS_INPUT, NEEDS_CONFIRM, CONFLICT, NOT_CONVERTED 존재 시 목표 실행 보류. ABSENT는 빈 값/삭제 아님; 전체 폼 저장 시 기존 선택값 보존 근거가 없으면 해당 goal 차단. 명시 비우기는 별도 승인/지원 계약 전 금지. |
 | 피드백 | R04가 UNBOUND/CONSTRAINT_UNKNOWN 발생 빈도를 제공할 수 있다는 §12 선택 제안에 응답: field_id, platform_id, operation, ref revision/digest, rules_blob, issue_code, evidence/ref, frequency (개인정보/사용자 레슨 원문 제외) 제안. R03은 보완 우선순위만 조정, 관측 없이 규격 변경 확정 금지. |
-| 크몽 보류 | KMONG-P07-F02~F04 hold_locator/binding=null 유지. 관측 근거 확보 후에만 정확 locator 후보 제공, R04 의미·규칙 매핑 검증, R01 승인 후 채택. |
+
+### R04 확인 요청(Q-R03-1~5) 반영
+
+| 항목 | R03 적용 기준 |
+|---|---|
+| Q-R03-1 · 업무 범위 | `operation_scope`는 페이지·동작 단위로 등록(`CREATE`)과 수정(`UPDATE`)을 구분한다. 근거가 부족하면 `UNKNOWN`으로 기록하고 해당 범위의 실행을 보류한다. |
+| Q-R03-2 · Reference digest | V06.3 페이지 배열만 대상으로 계산한다. 모든 JSON 객체의 키를 정렬하고 배열 순서를 유지한 뒤, 구분자에 불필요한 공백이 없는 UTF-8 JSON을 SHA-256으로 해시한다. 문자열 값의 공백은 유지한다. 메타데이터와 부록 A의 의미 비교용 정규화 결과는 해시 입력에서 제외한다. |
+| Q-R03-3 · 미리보기 조회 | 실행 게이트가 `OPEN`이 아니어도 조회 권한이 있는 채택본은 R01 P2를 통해 읽을 수 있다. R04는 결과를 `PREVIEW_ONLY`로 고정한다. 미채택 후보나 조회 권한이 없는 본은 이 경로로 제공할 수 없다. |
+| Q-R03-4 · 변경 항목 식별 | `impact[].field_id`는 R04 변환 규칙의 `field_id`와 매핑이 검증된 경우에만 전달한다. 매핑을 확인하지 못했으면 `page_url`과 `locator`로 위치를 전달하고, 위치 자체도 미관측이면 미확인으로 기록한다. |
+| Q-R03-5 · 크몽 카테고리 | 크몽 1~3차 카테고리(`KMONG-P07-F02~F04`)는 `hold_locator`와 `binding=null`을 유지한다. 허용 목록과 이름↔ID 대응, 정확한 locator를 실측해 근거를 공유한다. R04의 의미·규칙 매핑 검증과 R01 승인 후 채택한다. |
+
+[R04 TASK-073 v0.3 §12 확인 요청](https://github.com/ik-e/chaja-you/blob/main/docs/members/R04/workspace/2026-12-16_R04_TASK-073_%EB%A0%88%EC%8A%A8%EC%A0%95%EB%B3%B4%EB%B3%80%ED%99%98_AI%ED%99%9C%EC%9A%A9_%EB%85%BC%EB%A6%AC%EC%84%A4%EA%B3%84%EC%84%9C_v0.3.md#L838)
 
 R04는 Reference digest가 바뀌면 진행 중 입력안을 STALE로 처리한다. 실행 경로가 바뀐 업무도 **기본 STALE + 새 기준 재검증**을 적용하며, 새 경로 검증이 끝날 때까지 실행을 차단한다. R04는 기존 rules_blob과 최신본 pin을 관리한다.
 
