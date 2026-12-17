@@ -1,0 +1,1864 @@
+{
+  "status": "hierarchical_control_flow_candidate",
+  "sources": [
+    "REQUEST-CONTROL-FLOWS-V02.md",
+    "FUNCTION-DEFINITIONS-V01.json",
+    "FUNCTION-SEMANTIC-REVIEW-V01.md",
+    "LOGICAL-DEPENDENCIES-V04.json",
+    "REQUEST-CONTROL-GRAPH-V01.json",
+    "REQUEST-CONTROL-GRAPH-V02.json",
+    "REQUEST-CONTROL-GRAPH-V03.json",
+    "REQUEST-CONTROL-GRAPH-V04.json"
+  ],
+  "common": {
+    "protected": [
+      "NF005",
+      "NF006"
+    ],
+    "externalAccess": {
+      "subflow": "access",
+      "before": [
+        "Q10.compare",
+        "Q12.list",
+        "Q12.detail",
+        "Q13.conditions",
+        "Q13.recheck",
+        "Q13.observe",
+        "Q15.observe",
+        "Q10.target"
+      ],
+      "onFailure": "no external action; preserve prior facts; auth notice once",
+      "failureRoutes": {
+        "Q10.compare": "!auth_required or !unknown according to cause",
+        "Q12.list": "!auth_required or !unknown according to cause",
+        "Q12.detail": "!auth_required or !unknown according to cause",
+        "Q13.conditions": "!auth_required or !not_accepted",
+        "Q13.recheck": "no_attempt; preserve reason",
+        "Q13.observe": "read goal → read_failed; write goal → unknown_effect; preserve attempt and access reason",
+        "Q15.observe": "last; preserve current failure and old facts",
+        "Q10.target": "!auth_required or !unknown; only if target identification needs external access"
+      },
+      "rule": "guard before external action, not before purely internal support checks; reuse identified target evidence when sufficient; revalidate at execution boundary"
+    },
+    "record": [
+      "NF071",
+      "NF072"
+    ],
+    "error": [
+      "NF055",
+      "NF069",
+      "NF070"
+    ],
+    "incident": [
+      "NF074",
+      "NF075"
+    ],
+    "rules": [
+      "All protected requests deny on invalid/unknown own session or object authority.",
+      "Every terminal preserves prior facts; necessary own cleanup and recording may fail independently; no automatic retry.",
+      "Q13 batch is finite accepted goal set; continue only independent safe goals under CP04; no reentry into ended goal.",
+      "Node with multiple NF is an ordered semantic group, not exhaustive subgraph; outcomes carry prior facts, not overwrite them."
+    ],
+    "entry": {
+      "protected": "authority",
+      "exceptions": [
+        "Q01",
+        "S01",
+        "S02",
+        "Q09 public projection only"
+      ],
+      "system": "trusted system authority"
+    },
+    "exit": {
+      "subflow": "finish",
+      "when": "own resources or required records; accepted goal termination only",
+      "preserve": "original effect and independent cleanup/record status",
+      "rule": "execute only missing applicable steps; no repeat after failure; preserve independent results"
+    }
+  },
+  "graphs": {
+    "Q01": {
+      "start": "proof",
+      "nodes": [
+        {
+          "key": "proof",
+          "nf": [
+            "NF001"
+          ],
+          "meaning": "Google 증거",
+          "branches": {
+            "valid": "account",
+            "invalid": "!denied",
+            "unknown": "!unknown"
+          }
+        },
+        {
+          "key": "account",
+          "nf": [
+            "NF007"
+          ],
+          "meaning": "계정 조회",
+          "branches": {
+            "active": "session",
+            "retired": "restore",
+            "absent": "create",
+            "error": "!unknown"
+          }
+        },
+        {
+          "key": "create",
+          "nf": [
+            "NF002"
+          ],
+          "meaning": "중복 배제 계정 성립",
+          "branches": {
+            "confirmed": "session",
+            "conflict": "!conflict",
+            "unknown": "!unknown"
+          }
+        },
+        {
+          "key": "restore",
+          "nf": [
+            "NF003"
+          ],
+          "meaning": "본인 폐기 계정 복원",
+          "branches": {
+            "confirmed": "session",
+            "conflict": "!conflict",
+            "unknown": "!unknown"
+          }
+        },
+        {
+          "key": "session",
+          "nf": [
+            "NF004"
+          ],
+          "meaning": "자체 세션 발급",
+          "branches": {
+            "issued": "!ok",
+            "failed": "!failed",
+            "unknown": "!unknown"
+          }
+        }
+      ]
+    },
+    "Q02": {
+      "start": "read",
+      "nodes": [
+        {
+          "key": "read",
+          "nf": [
+            "NF007"
+          ],
+          "meaning": "본인 계정",
+          "branches": {
+            "found": "!ok",
+            "absent": "!absent",
+            "error": "!unknown"
+          }
+        }
+      ]
+    },
+    "Q03": {
+      "start": "revoke",
+      "nodes": [
+        {
+          "key": "revoke",
+          "nf": [
+            "NF008"
+          ],
+          "meaning": "자체 세션 무효화",
+          "branches": {
+            "confirmed": "cleanup",
+            "already": "cleanup",
+            "unknown": "!unknown"
+          }
+        },
+        {
+          "key": "cleanup",
+          "nf": [
+            "NF054"
+          ],
+          "meaning": "자체 자원",
+          "branches": {
+            "done": "!ok",
+            "failed": "!cleanup_failed",
+            "unknown": "!cleanup_unknown"
+          }
+        }
+      ]
+    },
+    "Q04": {
+      "start": "edit",
+      "nodes": [
+        {
+          "key": "edit",
+          "nf": [
+            "NF013"
+          ],
+          "meaning": "작성 및 명시 저장 선택",
+          "branches": {
+            "create": "create",
+            "draft": "draft",
+            "latest": "latest",
+            "no_save": "!ok",
+            "invalid": "!invalid",
+            "import": "import"
+          }
+        },
+        {
+          "key": "create",
+          "nf": [
+            "NF010"
+          ],
+          "meaning": "최초 저장 및 식별 성립; ID 생성 주체와 전달 시점은 데이터 흐름에서 결정",
+          "branches": {
+            "confirmed": "!ok",
+            "conflict": "!conflict",
+            "unknown": "!check_Q08",
+            "failed": "!failed"
+          }
+        },
+        {
+          "key": "draft",
+          "nf": [
+            "NF014"
+          ],
+          "meaning": "편집본 저장",
+          "branches": {
+            "confirmed": "!ok",
+            "conflict": "!conflict",
+            "unknown": "!check_Q08",
+            "failed": "!failed"
+          }
+        },
+        {
+          "key": "latest",
+          "nf": [
+            "NF015"
+          ],
+          "meaning": "최신본 확정",
+          "branches": {
+            "confirmed": "!ok",
+            "conflict": "!conflict",
+            "unknown": "!check_Q08",
+            "failed": "!failed"
+          }
+        },
+        {
+          "key": "import",
+          "nf": [
+            "NF023"
+          ],
+          "meaning": "명시 선택 외부 정보 draft 저장",
+          "branches": {
+            "confirmed": "!ok",
+            "conflict": "!conflict",
+            "unknown": "!check_Q08",
+            "failed": "!failed"
+          }
+        }
+      ]
+    },
+    "Q05": {
+      "start": "choose",
+      "nodes": [
+        {
+          "key": "choose",
+          "nf": [],
+          "meaning": "조회 범위",
+          "branches": {
+            "list": "list",
+            "snapshot": "snapshot",
+            "last": "last"
+          }
+        },
+        {
+          "key": "list",
+          "nf": [
+            "NF011"
+          ],
+          "meaning": "소유 레슨 목록",
+          "branches": {
+            "ok": "!ok",
+            "error": "!unknown"
+          }
+        },
+        {
+          "key": "snapshot",
+          "nf": [
+            "NF012"
+          ],
+          "meaning": "지정 저장본",
+          "branches": {
+            "found": "!ok",
+            "absent": "!absent",
+            "error": "!unknown"
+          }
+        },
+        {
+          "key": "last",
+          "nf": [
+            "NF072",
+            "NF073"
+          ],
+          "meaning": "마지막 관측 및 시점",
+          "branches": {
+            "found": "!ok",
+            "absent": "!absent",
+            "error": "!unknown"
+          }
+        }
+      ]
+    },
+    "Q06": {
+      "start": "choose",
+      "nodes": [
+        {
+          "key": "choose",
+          "nf": [],
+          "meaning": "자료 행위 및 권리/참조 조건",
+          "branches": {
+            "add": "add",
+            "change": "change",
+            "remove": "remove",
+            "invalid": "!invalid",
+            "unknown": "!unknown"
+          }
+        },
+        {
+          "key": "add",
+          "nf": [
+            "NF019"
+          ],
+          "meaning": "참조 정합성 및 경쟁 변경 보호",
+          "branches": {
+            "confirmed": "!ok",
+            "conflict": "!conflict",
+            "failed": "!failed",
+            "unknown": "!check_Q08"
+          }
+        },
+        {
+          "key": "change",
+          "nf": [
+            "NF020"
+          ],
+          "meaning": "참조 정합성 및 경쟁 변경 보호",
+          "branches": {
+            "confirmed": "!ok",
+            "conflict": "!conflict",
+            "failed": "!failed",
+            "unknown": "!check_Q08"
+          }
+        },
+        {
+          "key": "remove",
+          "nf": [
+            "NF021"
+          ],
+          "meaning": "참조 정합성 및 경쟁 변경 보호",
+          "branches": {
+            "confirmed": "!ok",
+            "conflict": "!conflict",
+            "failed": "!failed",
+            "unknown": "!check_Q08"
+          }
+        }
+      ]
+    },
+    "Q07": {
+      "start": "conflict",
+      "nodes": [
+        {
+          "key": "conflict",
+          "nf": [
+            "NF066"
+          ],
+          "meaning": "삭제 영향 및 진행 업무",
+          "branches": {
+            "safe_snapshot": "snapshot",
+            "safe_last_or_lesson": "lesson",
+            "conflict": "!conflict",
+            "unknown": "!unknown"
+          }
+        },
+        {
+          "key": "snapshot",
+          "nf": [
+            "NF017"
+          ],
+          "meaning": "경쟁 배제 조건 하 저장본 제거",
+          "branches": {
+            "confirmed": "!ok",
+            "conflict": "!conflict",
+            "unknown": "!check_Q08",
+            "failed": "!failed"
+          }
+        },
+        {
+          "key": "lesson",
+          "nf": [
+            "NF018"
+          ],
+          "meaning": "경쟁 배제 조건 하 논리 삭제",
+          "branches": {
+            "confirmed": "!ok",
+            "conflict": "!conflict",
+            "unknown": "!check_Q08",
+            "failed": "!failed"
+          }
+        }
+      ]
+    },
+    "Q08": {
+      "start": "evidence",
+      "nodes": [
+        {
+          "key": "evidence",
+          "nf": [
+            "NF072",
+            "NF012"
+          ],
+          "meaning": "소유 권한 및 기존 저장 시도 연결 근거 확인; 레슨 ID 생성 주체 미확정, 최초 저장 ID 미보유 가능; 연결 불가 시 미확인",
+          "branches": {
+            "available": "compare",
+            "insufficient": "!unknown",
+            "error": "!unknown"
+          }
+        },
+        {
+          "key": "compare",
+          "nf": [
+            "NF022"
+          ],
+          "meaning": "기존 명령과 현재 값 대조",
+          "branches": {
+            "confirmed": "!ok",
+            "not_confirmed": "!unknown",
+            "contradiction": "!unknown"
+          }
+        }
+      ]
+    },
+    "Q09": {
+      "start": "choose",
+      "nodes": [
+        {
+          "key": "choose",
+          "nf": [],
+          "meaning": "조회 범위",
+          "branches": {
+            "platforms": "list",
+            "support": "support",
+            "reference": "reference"
+          }
+        },
+        {
+          "key": "list",
+          "nf": [
+            "NF024"
+          ],
+          "meaning": "지원 목록",
+          "branches": {
+            "ok": "!ok",
+            "error": "!unknown"
+          }
+        },
+        {
+          "key": "support",
+          "nf": [
+            "NF025"
+          ],
+          "meaning": "지원/허용/선행 조건",
+          "branches": {
+            "supported": "!ok",
+            "unsupported": "!unsupported",
+            "unverified": "!unknown"
+          }
+        },
+        {
+          "key": "reference",
+          "nf": [
+            "NF026"
+          ],
+          "meaning": "적용 규격",
+          "branches": {
+            "found": "!ok",
+            "absent": "!absent",
+            "error": "!unknown"
+          }
+        }
+      ]
+    },
+    "Q10": {
+      "start": "goal",
+      "nodes": [
+        {
+          "key": "goal",
+          "nf": [
+            "NF031"
+          ],
+          "meaning": "미수락 목표 구성 또는 새 보완 요청",
+          "branches": {
+            "active": "support",
+            "removed": "!ended",
+            "invalid": "!invalid"
+          }
+        },
+        {
+          "key": "support",
+          "nf": [
+            "NF025",
+            "NF032"
+          ],
+          "meaning": "지원 및 허용",
+          "branches": {
+            "supported": "reference",
+            "unsupported": "!unsupported",
+            "unknown": "!unknown"
+          }
+        },
+        {
+          "key": "reference",
+          "nf": [
+            "NF026"
+          ],
+          "meaning": "현재 규격",
+          "branches": {
+            "found": "kind",
+            "absent": "!unsupported",
+            "error": "!unknown"
+          }
+        },
+        {
+          "key": "kind",
+          "nf": [],
+          "meaning": "목표 유형",
+          "branches": {
+            "conversion": "latest",
+            "no_conversion": "target"
+          }
+        },
+        {
+          "key": "latest",
+          "nf": [
+            "NF012",
+            "NF033"
+          ],
+          "meaning": "서버 latest/자료 및 필요 항목",
+          "branches": {
+            "available": "supplement",
+            "missing": "deficiency",
+            "error": "!unknown"
+          },
+          "subflow": "prepare"
+        },
+        {
+          "key": "supplement",
+          "nf": [
+            "NF037"
+          ],
+          "meaning": "업무 전용 보완값 적용(있을 때)",
+          "branches": {
+            "ready": "convert",
+            "invalid": "deficiency"
+          }
+        },
+        {
+          "key": "convert",
+          "nf": [
+            "NF034"
+          ],
+          "meaning": "의미 보존 변환",
+          "branches": {
+            "ok": "validate",
+            "failed": "!failed",
+            "uncertain": "deficiency"
+          }
+        },
+        {
+          "key": "validate",
+          "nf": [
+            "NF035"
+          ],
+          "meaning": "입력값 및 제약",
+          "branches": {
+            "valid": "target",
+            "missing": "deficiency",
+            "uncertain": "deficiency",
+            "invalid": "deficiency"
+          }
+        },
+        {
+          "key": "target",
+          "nf": [
+            "NF047"
+          ],
+          "meaning": "대상 필요 여부 및 정확성",
+          "branches": {
+            "identified": "compare",
+            "not_needed": "proposal",
+            "uncertain": "deficiency"
+          }
+        },
+        {
+          "key": "compare",
+          "nf": [
+            "NF046",
+            "NF038"
+          ],
+          "meaning": "허용 외부 비교(필요 시)",
+          "branches": {
+            "ok": "proposal",
+            "not_needed": "proposal",
+            "auth_needed": "!auth_required",
+            "unknown": "!unknown"
+          }
+        },
+        {
+          "key": "proposal",
+          "nf": [
+            "NF039"
+          ],
+          "meaning": "후보/원본/규격 연결 및 영향",
+          "branches": {
+            "ready": "!prepared",
+            "official_preview_unavailable": "!preview_unavailable",
+            "unknown": "!unknown"
+          }
+        },
+        {
+          "key": "deficiency",
+          "nf": [
+            "NF035",
+            "NF036",
+            "NF039",
+            "NF069",
+            "NF074"
+          ],
+          "meaning": "부족 대상과 해결 주체 식별; 일반 질문 없음; 가능한 미리보기 유지하되 실행 준비 불가",
+          "branches": {
+            "input_required": "!input_required",
+            "target_required": "!target_required",
+            "approval_required": "!approval_required",
+            "permission_required": "!permission_required",
+            "system_gap": "!preparation_blocked",
+            "unsupported": "!unsupported",
+            "processing_failure": "!failed",
+            "unknown": "!unknown"
+          }
+        }
+      ]
+    },
+    "Q11": {
+      "start": "need",
+      "nodes": [
+        {
+          "key": "need",
+          "nf": [
+            "NF041"
+          ],
+          "meaning": "인증 필요 여부",
+          "branches": {
+            "public": "!ok",
+            "required": "local",
+            "unknown": "!unknown"
+          }
+        },
+        {
+          "key": "local",
+          "nf": [
+            "NF042"
+          ],
+          "meaning": "로컬 이용 가능",
+          "branches": {
+            "available": "account",
+            "unavailable": "ask",
+            "unknown": "!unknown"
+          }
+        },
+        {
+          "key": "account",
+          "nf": [
+            "NF044"
+          ],
+          "meaning": "외부 계정",
+          "branches": {
+            "identified": "permission",
+            "unknown": "!unknown"
+          }
+        },
+        {
+          "key": "permission",
+          "nf": [
+            "NF048"
+          ],
+          "meaning": "외부 권한",
+          "branches": {
+            "allowed": "!ok",
+            "denied": "!denied",
+            "unknown": "!unknown"
+          }
+        },
+        {
+          "key": "ask",
+          "nf": [
+            "NF043"
+          ],
+          "meaning": "사용자 조치 안내",
+          "branches": {
+            "returned": "!auth_required"
+          }
+        }
+      ]
+    },
+    "Q12": {
+      "start": "support",
+      "nodes": [
+        {
+          "key": "support",
+          "nf": [
+            "NF025",
+            "NF026"
+          ],
+          "meaning": "조회 허용 범위",
+          "branches": {
+            "allowed": "choose",
+            "denied": "!denied",
+            "unknown": "!unknown"
+          }
+        },
+        {
+          "key": "choose",
+          "nf": [],
+          "meaning": "목록 또는 상세",
+          "branches": {
+            "list": "list",
+            "detail": "detail"
+          }
+        },
+        {
+          "key": "list",
+          "nf": [
+            "NF045"
+          ],
+          "meaning": "외부 목록",
+          "branches": {
+            "observed": "identify",
+            "auth_needed": "!auth_required",
+            "error": "!unknown"
+          }
+        },
+        {
+          "key": "detail",
+          "nf": [
+            "NF046"
+          ],
+          "meaning": "외부 상세",
+          "branches": {
+            "observed": "identify",
+            "auth_needed": "!auth_required",
+            "error": "!unknown"
+          }
+        },
+        {
+          "key": "identify",
+          "nf": [
+            "NF047"
+          ],
+          "meaning": "대상 식별",
+          "branches": {
+            "identified": "last",
+            "uncertain": "!unknown"
+          }
+        },
+        {
+          "key": "last",
+          "nf": [
+            "NF073"
+          ],
+          "meaning": "현재와 마지막 관측 구별",
+          "branches": {
+            "provided": "!ok",
+            "unavailable": "!observation_only"
+          }
+        }
+      ]
+    },
+    "Q13": {
+      "start": "scope",
+      "nodes": [
+        {
+          "key": "scope",
+          "nf": [
+            "NF040"
+          ],
+          "meaning": "변경 승인 고정 또는 명시 조회 범위(F087)",
+          "branches": {
+            "valid": "conditions",
+            "absent": "!not_accepted",
+            "changed": "!reapproval",
+            "unknown": "!not_accepted"
+          }
+        },
+        {
+          "key": "conditions",
+          "nf": [
+            "NF049",
+            "NF035",
+            "NF025",
+            "NF026"
+          ],
+          "meaning": "지원/규격/후보/대상/접근 선행 조건",
+          "branches": {
+            "valid": "existing",
+            "invalid": "!not_accepted",
+            "auth_needed": "!auth_required",
+            "unknown": "!not_accepted",
+            "reapproval": "!reapproval"
+          },
+          "subflow": "conditions"
+        },
+        {
+          "key": "existing",
+          "nf": [
+            "NF072"
+          ],
+          "meaning": "동일 명령/미해결 효과",
+          "branches": {
+            "same": "!existing_result",
+            "new": "accept",
+            "conflict": "!not_accepted",
+            "unknown": "!not_accepted"
+          }
+        },
+        {
+          "key": "accept",
+          "nf": [
+            "NF062",
+            "NF071"
+          ],
+          "meaning": "필수 검증 완료 후 충돌 배제·용량 확인과 내구성 있는 수락 확정",
+          "branches": {
+            "durable": "handoff",
+            "unavailable": "!not_accepted",
+            "conflict": "!not_accepted",
+            "unknown": "!acceptance_unknown"
+          }
+        },
+        {
+          "key": "recheck",
+          "nf": [
+            "NF049"
+          ],
+          "meaning": "실행 직전 재검증 및 필수 기록 확보",
+          "branches": {
+            "valid": "start",
+            "invalid": "no_attempt",
+            "unknown": "no_attempt",
+            "auth_lost": "no_attempt",
+            "reapproval": "no_attempt",
+            "auth_needed": "no_attempt"
+          },
+          "subflow": "conditions"
+        },
+        {
+          "key": "start",
+          "nf": [
+            "NF063"
+          ],
+          "meaning": "수락 목표 시작",
+          "branches": {
+            "create": "create",
+            "update": "update",
+            "delete": "delete",
+            "refresh": "refresh",
+            "read": "observe",
+            "failed": "no_attempt"
+          }
+        },
+        {
+          "key": "create",
+          "nf": [
+            "NF050"
+          ],
+          "meaning": "조건부 외부 효과 요청; 안전 상실 추가 효과 차단",
+          "branches": {
+            "returned": "attempt",
+            "error": "attempt",
+            "access_lost": "attempt"
+          }
+        },
+        {
+          "key": "update",
+          "nf": [
+            "NF051"
+          ],
+          "meaning": "조건부 외부 효과 요청; 안전 상실 추가 효과 차단",
+          "branches": {
+            "returned": "attempt",
+            "error": "attempt",
+            "access_lost": "attempt"
+          }
+        },
+        {
+          "key": "delete",
+          "nf": [
+            "NF052"
+          ],
+          "meaning": "조건부 외부 효과 요청; 안전 상실 추가 효과 차단",
+          "branches": {
+            "returned": "attempt",
+            "error": "attempt",
+            "access_lost": "attempt"
+          }
+        },
+        {
+          "key": "refresh",
+          "nf": [
+            "NF053"
+          ],
+          "meaning": "조건부 외부 효과 요청; 안전 상실 추가 효과 차단",
+          "branches": {
+            "returned": "attempt",
+            "error": "attempt",
+            "access_lost": "attempt"
+          }
+        },
+        {
+          "key": "attempt",
+          "nf": [
+            "NF064",
+            "NF071"
+          ],
+          "meaning": "시도 사실 및 기록 상태 독立",
+          "branches": {
+            "attempted": "observe",
+            "not_attempted": "no_attempt",
+            "unknown": "observe"
+          },
+          "subflow": "attempt"
+        },
+        {
+          "key": "observe",
+          "nf": [
+            "NF046",
+            "NF047"
+          ],
+          "meaning": "허용 외부 관측",
+          "branches": {
+            "observed": "judge",
+            "write_observation_unavailable": "unknown_effect",
+            "write_access_lost": "unknown_effect",
+            "read_observation_unavailable": "read_failed",
+            "read_access_lost": "read_failed"
+          },
+          "routing": {
+            "read": "read_* on observation failure; no write effect classification",
+            "write": "write_* on observation failure; retain attempt facts"
+          }
+        },
+        {
+          "key": "judge",
+          "nf": [
+            "NF057",
+            "NF058",
+            "NF059",
+            "NF060",
+            "NF061"
+          ],
+          "meaning": "관측/승인 비교/인과/목표/기존값 독립 판단",
+          "branches": {
+            "confirmed_scope": "apply",
+            "no_confirmed_scope": "cleanup",
+            "unknown": "unknown_effect",
+            "read_complete": "cleanup",
+            "read_incomplete": "read_failed",
+            "read_unknown": "read_failed"
+          },
+          "subflow": "judge",
+          "routing": {
+            "read": "only read_complete/read_incomplete/read_unknown",
+            "write": "existing branches"
+          }
+        },
+        {
+          "key": "apply",
+          "nf": [
+            "NF016"
+          ],
+          "meaning": "확인 범위만 내부 반영 및 경쟁 보호",
+          "branches": {
+            "saved": "cleanup",
+            "conflict": "cleanup",
+            "failed": "cleanup",
+            "unknown": "cleanup"
+          }
+        },
+        {
+          "key": "unknown_effect",
+          "nf": [
+            "NF069"
+          ],
+          "meaning": "효과 불명 보존, 재쓰기 금지",
+          "branches": {
+            "classified": "cleanup"
+          }
+        },
+        {
+          "key": "no_attempt",
+          "nf": [
+            "NF064",
+            "NF069"
+          ],
+          "meaning": "미시도 근거 및 영향",
+          "branches": {
+            "classified": "cleanup"
+          }
+        },
+        {
+          "key": "cleanup",
+          "nf": [
+            "NF054"
+          ],
+          "meaning": "자체 자원 정리 결과 독립",
+          "branches": {
+            "done": "end",
+            "failed": "end",
+            "unknown": "end"
+          }
+        },
+        {
+          "key": "end",
+          "nf": [
+            "NF065",
+            "NF071"
+          ],
+          "meaning": "개별 목표 종료 및 기록",
+          "branches": {
+            "confirmed": "result",
+            "failed": "result_uncertain",
+            "unknown": "result_uncertain"
+          },
+          "subflow": "finish"
+        },
+        {
+          "key": "result",
+          "nf": [
+            "NF067",
+            "NF068",
+            "NF070"
+          ],
+          "meaning": "개별 결과 제공 및 일괄 집계; 수락 응답 유실 여부 독립 보존",
+          "branches": {
+            "provided": "!ended",
+            "delivery_failed": "!response_unknown"
+          },
+          "subflow": "batch"
+        },
+        {
+          "key": "result_uncertain",
+          "nf": [
+            "NF067",
+            "NF068",
+            "NF070"
+          ],
+          "meaning": "종료 확정 실패 또는 불명, 원 효과 보존",
+          "branches": {
+            "provided": "!termination_unknown",
+            "delivery_failed": "!response_unknown"
+          },
+          "subflow": "batch"
+        },
+        {
+          "key": "read_failed",
+          "nf": [
+            "NF069",
+            "NF060"
+          ],
+          "meaning": "조회 목표 실패 또는 불명; 쓰기 효과 비적용, 기존 관측값 보호",
+          "branches": {
+            "classified": "cleanup"
+          }
+        },
+        {
+          "key": "handoff",
+          "nf": [
+            "NF071"
+          ],
+          "meaning": "수락 사실 및 조회 근거 인계; 응답 전달 결과와 수락 사실 독립; 업무 실행은 응답 수신에 종속되지 않음",
+          "branches": {
+            "delivered": "recheck",
+            "delivery_lost": "recheck"
+          }
+        }
+      ]
+    },
+    "Q14": {
+      "start": "records",
+      "nodes": [
+        {
+          "key": "records",
+          "nf": [
+            "NF072",
+            "NF066"
+          ],
+          "meaning": "수락 직후부터 권한 있는 조회 근거로 기록 및 실제 활성 상태 조회; 종료 불필요",
+          "branches": {
+            "available": "result",
+            "absent": "!unknown",
+            "error": "!unknown"
+          }
+        },
+        {
+          "key": "result",
+          "nf": [
+            "NF067",
+            "NF068"
+          ],
+          "meaning": "개별/일괄 결과",
+          "branches": {
+            "provided": "!ok",
+            "partial": "!partial",
+            "unknown": "!unknown"
+          }
+        }
+      ]
+    },
+    "Q15": {
+      "start": "past",
+      "nodes": [
+        {
+          "key": "past",
+          "nf": [
+            "NF072"
+          ],
+          "meaning": "기존 종료 및 시도 근거",
+          "branches": {
+            "found": "support",
+            "insufficient": "support",
+            "error": "!unknown"
+          }
+        },
+        {
+          "key": "support",
+          "nf": [
+            "NF025",
+            "NF026"
+          ],
+          "meaning": "신규 관측 허용",
+          "branches": {
+            "allowed": "observe",
+            "denied": "!denied",
+            "unknown": "!unknown"
+          }
+        },
+        {
+          "key": "observe",
+          "nf": [
+            "NF046",
+            "NF047"
+          ],
+          "meaning": "새 외부 관측",
+          "branches": {
+            "observed": "judge",
+            "failed": "last",
+            "auth_needed": "last"
+          }
+        },
+        {
+          "key": "judge",
+          "nf": [
+            "NF057",
+            "NF058",
+            "NF059",
+            "NF060",
+            "NF061"
+          ],
+          "meaning": "현재 사실/승인/인과/목표/기존값 독립",
+          "branches": {
+            "confirmed_scope": "apply",
+            "no_scope": "last",
+            "unknown": "last"
+          },
+          "subflow": "judge"
+        },
+        {
+          "key": "apply",
+          "nf": [
+            "NF016"
+          ],
+          "meaning": "확인 범위만 경쟁 보호 하 반영",
+          "branches": {
+            "saved": "last",
+            "conflict": "last",
+            "failed": "last",
+            "unknown": "last"
+          }
+        },
+        {
+          "key": "last",
+          "nf": [
+            "NF073"
+          ],
+          "meaning": "마지막 확인값 및 이번 결과 분리",
+          "branches": {
+            "provided": "cleanup",
+            "unavailable": "cleanup"
+          }
+        },
+        {
+          "key": "cleanup",
+          "nf": [
+            "NF054"
+          ],
+          "meaning": "자체 자원 정리",
+          "branches": {
+            "done": "!new_result",
+            "failed": "!new_result_cleanup_failed",
+            "unknown": "!new_result_cleanup_unknown"
+          }
+        }
+      ]
+    },
+    "Q16": {
+      "start": "conflict",
+      "nodes": [
+        {
+          "key": "conflict",
+          "nf": [
+            "NF066"
+          ],
+          "meaning": "폐기 영향 및 진행 업무",
+          "branches": {
+            "safe": "retire",
+            "conflict": "!conflict",
+            "unknown": "!unknown"
+          }
+        },
+        {
+          "key": "retire",
+          "nf": [
+            "NF009",
+            "NF018",
+            "NF008"
+          ],
+          "meaning": "경쟁 배제 조건 하 접근 제한 및 논리 정리",
+          "branches": {
+            "confirmed": "cleanup",
+            "conflict": "!conflict",
+            "failed": "!failed",
+            "unknown": "!unknown"
+          }
+        },
+        {
+          "key": "cleanup",
+          "nf": [
+            "NF054"
+          ],
+          "meaning": "자체 자원 정리",
+          "branches": {
+            "done": "!ok",
+            "failed": "!cleanup_failed",
+            "unknown": "!cleanup_unknown"
+          }
+        }
+      ]
+    },
+    "S01": {
+      "start": "reference",
+      "nodes": [
+        {
+          "key": "reference",
+          "nf": [
+            "NF026"
+          ],
+          "meaning": "기준 규격",
+          "branches": {
+            "found": "observe",
+            "unknown": "!unknown"
+          }
+        },
+        {
+          "key": "observe",
+          "nf": [
+            "NF027"
+          ],
+          "meaning": "허용 규격 관측",
+          "branches": {
+            "observed": "compare",
+            "failed": "!unknown"
+          }
+        },
+        {
+          "key": "compare",
+          "nf": [
+            "NF028"
+          ],
+          "meaning": "규격 차이",
+          "branches": {
+            "same": "!ok",
+            "changed": "candidate",
+            "unknown": "!unknown"
+          }
+        },
+        {
+          "key": "candidate",
+          "nf": [
+            "NF029"
+          ],
+          "meaning": "변경 후보만 구성",
+          "branches": {
+            "ready": "incident",
+            "failed": "!failed"
+          }
+        },
+        {
+          "key": "incident",
+          "nf": [
+            "NF074",
+            "NF075"
+          ],
+          "meaning": "필요시 운영 전달",
+          "branches": {
+            "done": "!ok",
+            "failed": "!notification_failed"
+          }
+        }
+      ]
+    },
+    "S02": {
+      "start": "cleanup",
+      "nodes": [
+        {
+          "key": "cleanup",
+          "nf": [
+            "NF054"
+          ],
+          "meaning": "신뢰된 자체 자원 종료",
+          "branches": {
+            "done": "!ok",
+            "failed": "!cleanup_failed",
+            "unknown": "!cleanup_unknown"
+          }
+        }
+      ]
+    }
+  },
+  "checks": {
+    "paths": 12688,
+    "errors": []
+  },
+  "limits": [
+    "Logical rules and scenario validation only; no runtime or physical concurrency proof.",
+    "Grouped subflows retain independent results; data contracts, exact required record durability and external permission proof remain deferred."
+  ],
+  "subflows": {
+    "authority": {
+      "steps": [
+        {
+          "nf": [
+            "NF005"
+          ],
+          "target": "자체 세션",
+          "outcomes": [
+            "valid",
+            "invalid",
+            "unknown"
+          ],
+          "when": "always"
+        },
+        {
+          "nf": [
+            "NF006"
+          ],
+          "target": "객체 및 행위 권한",
+          "outcomes": [
+            "allowed",
+            "denied",
+            "unknown"
+          ],
+          "when": "session valid"
+        }
+      ],
+      "rule": "보호 요청 진입 전; 실패/불명 종료. 공개 및 로그인 예외, 시스템 요청은 신뢰된 시스템 권한 확인."
+    },
+    "access": {
+      "steps": [
+        {
+          "nf": [
+            "NF041"
+          ],
+          "target": "접근 경로 인증 필요",
+          "outcomes": [
+            "public",
+            "required",
+            "unknown"
+          ],
+          "when": "always"
+        },
+        {
+          "nf": [
+            "NF042"
+          ],
+          "target": "로컬 이용 가능",
+          "outcomes": [
+            "available",
+            "unavailable",
+            "unknown"
+          ],
+          "when": "required"
+        },
+        {
+          "nf": [
+            "NF044"
+          ],
+          "target": "외부 계정",
+          "outcomes": [
+            "identified",
+            "unknown"
+          ],
+          "when": "required and available"
+        },
+        {
+          "nf": [
+            "NF048"
+          ],
+          "target": "대상 식별에 필요한 경로 수준 접근 허용",
+          "outcomes": [
+            "allowed",
+            "denied",
+            "unknown"
+          ],
+          "when": "external discovery required; evaluate without assuming target identity"
+        },
+        {
+          "nf": [
+            "NF047"
+          ],
+          "target": "정확 대상 식별",
+          "outcomes": [
+            "identified",
+            "not_required",
+            "unknown"
+          ],
+          "when": "target needed; use existing sufficient evidence or permitted discovery only"
+        },
+        {
+          "nf": [
+            "NF048"
+          ],
+          "target": "확정 대상 및 목적별 권한",
+          "outcomes": [
+            "allowed",
+            "denied",
+            "unknown"
+          ],
+          "when": "target identified or target-free purpose; only applicable permissions"
+        },
+        {
+          "nf": [
+            "NF043"
+          ],
+          "target": "사용자 인증 조치",
+          "outcomes": [
+            "returned",
+            "failed"
+          ],
+          "when": "required and unavailable"
+        }
+      ],
+      "rule": "경로 인증과 허용을 먼저 판정. 대상 정보가 이미 충분하면 외부 식별 생략. 외부 식별 필요 시 경로 수준 허용 확인 후 읽기 전용 식별, 이후 대상별 권한 확인. 경로 허용을 대상 권한으로 간주 금지. 어느 필수 조건이든 불명/거절 시 차단. 공개 경로도 목적별 허용 확인. 인증 조치 안내 한번 후 현재 요청 종료. 실제 인증 필요 실행 및 외부 쓰기 비활성 유지."
+    },
+    "prepare": {
+      "steps": [
+        {
+          "nf": [
+            "NF012"
+          ],
+          "target": "서버 latest",
+          "outcomes": [
+            "found",
+            "absent",
+            "error"
+          ],
+          "when": "always"
+        },
+        {
+          "nf": [
+            "NF012"
+          ],
+          "target": "자료 참조",
+          "outcomes": [
+            "available",
+            "missing",
+            "unknown"
+          ],
+          "when": "latest found"
+        },
+        {
+          "nf": [
+            "NF033"
+          ],
+          "target": "목표별 필요 항목",
+          "outcomes": [
+            "identified",
+            "missing",
+            "unknown"
+          ],
+          "when": "source available"
+        }
+      ],
+      "rule": "필요 원천 확인 시 변환; 부족 대상별 입력·선택·승인·권한 조치 요청 또는 시스템 결함 안내; 새 요청에서 재검증."
+    },
+    "conditions": {
+      "steps": [
+        {
+          "nf": [
+            "NF040"
+          ],
+          "target": "승인 범위",
+          "outcomes": [
+            "valid",
+            "absent",
+            "changed",
+            "unknown"
+          ],
+          "when": "always"
+        },
+        {
+          "nf": [
+            "NF025"
+          ],
+          "target": "업무 지원",
+          "outcomes": [
+            "supported",
+            "unsupported",
+            "unknown"
+          ],
+          "when": "always"
+        },
+        {
+          "nf": [
+            "NF026"
+          ],
+          "target": "규격 기준",
+          "outcomes": [
+            "same",
+            "changed",
+            "unknown"
+          ],
+          "when": "always"
+        },
+        {
+          "nf": [
+            "NF035"
+          ],
+          "target": "고정 후보 및 원천",
+          "outcomes": [
+            "valid",
+            "invalid",
+            "unknown"
+          ],
+          "when": "conversion required"
+        },
+        {
+          "nf": [
+            "NF047"
+          ],
+          "target": "외부 대상",
+          "outcomes": [
+            "identified",
+            "not_required",
+            "unknown"
+          ],
+          "when": "consume access subflow target result; no repeated external discovery"
+        },
+        {
+          "nf": [
+            "NF049"
+          ],
+          "target": "종합 안전 조건",
+          "outcomes": [
+            "valid",
+            "invalid",
+            "unknown"
+          ],
+          "when": "required checks complete"
+        }
+      ],
+      "rule": "access 하위 흐름도 통과해야 valid. 변경은 재승인, 불명 차단. 재검증에서도 동일 조건 적용; 대상 식별 관측은 접근 허용 후. 재승인 및 인증 조치 필요 사실은 수락 후 미시도 종료에도 보존. 조회 범위에는 변경 승인 불필요. 필수 실행 전 기록 확보 실패도 invalid. 접근 하위 흐름의 대상 식별 결과를 소비하며 별도 순환 호출하지 않는다.",
+      "returns": {
+        "valid": "all applicable checks satisfied",
+        "reapproval": "approval or material candidate/reference change",
+        "invalid": "known unmet condition",
+        "auth_needed": "required access unavailable",
+        "unknown": "insufficient evidence"
+      }
+    },
+    "attempt": {
+      "steps": [
+        {
+          "nf": [
+            "NF064"
+          ],
+          "target": "시도 사실",
+          "outcomes": [
+            "attempted",
+            "not_attempted",
+            "unknown"
+          ],
+          "when": "always"
+        },
+        {
+          "nf": [
+            "NF071"
+          ],
+          "target": "시도 근거 기록",
+          "outcomes": [
+            "saved",
+            "failed",
+            "unknown"
+          ],
+          "when": "always"
+        }
+      ],
+      "rule": "두 결과 독립 보존. 미시도 확인만 no_attempt; 그 외 허용 관측. 기록 실패는 추가 쓰기 금지."
+    },
+    "judge": {
+      "steps": [
+        {
+          "nf": [
+            "NF057"
+          ],
+          "target": "외부 관측 사실",
+          "outcomes": [
+            "present",
+            "absent",
+            "unknown"
+          ],
+          "when": "always"
+        },
+        {
+          "nf": [
+            "NF058"
+          ],
+          "target": "승인값 범위별 비교",
+          "outcomes": [
+            "match",
+            "partial",
+            "mismatch",
+            "unknown",
+            "not_applicable"
+          ],
+          "when": "always"
+        },
+        {
+          "nf": [
+            "NF059"
+          ],
+          "target": "시도와 효과 인과",
+          "outcomes": [
+            "confirmed",
+            "refuted",
+            "unknown",
+            "not_applicable"
+          ],
+          "when": "always"
+        },
+        {
+          "nf": [
+            "NF060"
+          ],
+          "target": "목표 충족",
+          "outcomes": [
+            "complete",
+            "partial",
+            "failed",
+            "unknown"
+          ],
+          "when": "always"
+        },
+        {
+          "nf": [
+            "NF061"
+          ],
+          "target": "기존 applied와 관측",
+          "outcomes": [
+            "same",
+            "changed",
+            "conflict",
+            "unknown"
+          ],
+          "when": "always"
+        }
+      ],
+      "rule": "각 결과 및 근거 독립 보존. Q13은 확인된 효과 범위만, Q15는 현재 확인 범위와 과거 인과를 분리하여 내부 동기화 판단. 불충분/상충 범위 제외; V10 표현 가능 및 경쟁 보호 필요. 부재만으로 인과 확정 금지.",
+      "aggregation": {
+        "Q13": {
+          "confirmed_scope": "target identified AND allowed observation AND causal effect confirmed for scope AND goal evidence supports scope AND no conflict AND representable; approval comparison required for value-changing goals",
+          "unknown": "effect evidence insufficient; preserve observed facts independently",
+          "no_confirmed_scope": "no eligible scope; preserve prior applied",
+          "read": "read goal: classify observation and goal independently; write effect not applicable; no NF016 on this route"
+        },
+        "Q15": {
+          "confirmed_scope": "current observation confirms exact target and scope AND no conflict AND representable; prior causality not required for current-state synchronization",
+          "no_scope": "no eligible current scope",
+          "unknown": "current observation insufficient; prior causal result independent"
+        },
+        "invariants": [
+          "absence alone never proves deletion causality",
+          "partial scope only",
+          "read goal does not establish write effect",
+          "revalidate internal change basis at apply"
+        ]
+      }
+    },
+    "finish": {
+      "steps": [
+        {
+          "nf": [
+            "NF054"
+          ],
+          "target": "자체 자원 정리",
+          "outcomes": [
+            "done",
+            "failed",
+            "unknown"
+          ],
+          "when": "own resources exist and cleanup not already attempted"
+        },
+        {
+          "nf": [
+            "NF065"
+          ],
+          "target": "수락 목표 종료",
+          "outcomes": [
+            "confirmed",
+            "failed",
+            "unknown"
+          ],
+          "when": "accepted goal"
+        },
+        {
+          "nf": [
+            "NF071"
+          ],
+          "target": "종료 근거 기록",
+          "outcomes": [
+            "saved",
+            "failed",
+            "unknown"
+          ],
+          "when": "always"
+        }
+      ],
+      "rule": "원 효과 불변. 종료 확정과 기록 상태 독립; 종료 불명은 ended 단정 금지. 미수락 요청에는 목표 종료 없음. Q13.cleanup 결과를 소비하며 재호출하지 않는다. 공통 exit도 이미 수행된 단계 재호출 금지.",
+      "returns": {
+        "confirmed": "logical termination confirmed and mandatory termination evidence secured",
+        "failed": "termination explicitly failed",
+        "unknown": "termination or mandatory evidence uncertain"
+      },
+      "independentResults": [
+        "effect",
+        "logical_termination",
+        "record_status",
+        "cleanup_status",
+        "delivery_status"
+      ]
+    },
+    "batch": {
+      "steps": [
+        {
+          "nf": [
+            "NF069"
+          ],
+          "target": "영향 범위",
+          "outcomes": [
+            "independent",
+            "affected",
+            "unknown"
+          ],
+          "when": "always"
+        },
+        {
+          "nf": [
+            "NF049"
+          ],
+          "target": "다음 목표 안전",
+          "outcomes": [
+            "valid",
+            "invalid",
+            "unknown"
+          ],
+          "when": "independent"
+        },
+        {
+          "nf": [
+            "NF068"
+          ],
+          "target": "목표별 결과 집계",
+          "outcomes": [
+            "complete",
+            "partial",
+            "unknown"
+          ],
+          "when": "finite set exhausted"
+        }
+      ],
+      "rule": "유한 수락 목표 집합에서 하나씩 처리; 독립 및 안전 확인된 목표만 실행, 나머지는 미시도 종료. 남은 목표 수 감소, 종료 목표 재진입 금지. 종료 불명 목표도 결과 보존 후 독립 안전 확인된 목표만 계속; 동일 목표 재실행 금지.",
+      "composition": {
+        "initial": "finite set of accepted goals; each goal selected once",
+        "steps": [
+          {
+            "id": "select",
+            "next": {
+              "remaining": "check",
+              "empty": "aggregate"
+            }
+          },
+          {
+            "id": "check",
+            "next": {
+              "independent_safe": "execute",
+              "affected": "skip",
+              "unknown": "skip"
+            }
+          },
+          {
+            "id": "execute",
+            "call": "Q13 accepted-goal segment recheck through end; no new acceptance",
+            "next": {
+              "any": "consume"
+            }
+          },
+          {
+            "id": "skip",
+            "call": "Q13 no_attempt through end",
+            "next": {
+              "any": "consume"
+            }
+          },
+          {
+            "id": "consume",
+            "rule": "retain result even if termination uncertain; remove selected goal from pending set; no reentry",
+            "next": {
+              "done": "select"
+            }
+          },
+          {
+            "id": "aggregate",
+            "call": "NF068",
+            "next": {
+              "any": "!batch_result"
+            }
+          }
+        ],
+        "variant": "pending goal count decreases on every cycle",
+        "boundary": "first goal uses accepted-goal segment; check uses prior effects if any; uncertain termination blocks conflicting continuation; response delivery after aggregation, not per-goal prerequisite Segment returns immediately after end node, before result/result_uncertain; batch caller alone aggregates and delivers."
+      }
+    }
+  }
+}
