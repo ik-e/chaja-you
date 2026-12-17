@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM 앞에 빠른 판단층 두기 — System One·Decision 모델</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+<style>section {
+  padding: 128px;
+  font-family: 'Noto Sans KR', 'Noto Sans CJK KR', Arial, sans-serif;
+  background: #F7F6F1;
+  color: #14213D;
+  display: flex;
+  flex-direction: column;
+}
+section.foot { padding: 128px 128px 160px; }
+section.dark { background: #14213D; color: #F7F6F1; }
+section.orange { background: #E07A1F; color: #14213D; }
+
+.eyebrow { font-size: 24px; font-weight: 700; letter-spacing: 0.08em; color: #C4620F; margin: 0 0 20px; }
+.dark .eyebrow { color: #F2A65A; }
+h1 { font-size: 96px; font-weight: 900; line-height: 1.12; margin: 0; }
+h2 { font-size: 60px; font-weight: 900; line-height: 1.18; margin: 0 0 56px; }
+h3 { font-size: 30px; font-weight: 700; line-height: 1.3; margin: 0 0 14px; color: #14213D; }
+p { font-size: 30px; line-height: 1.5; color: #4A5568; margin: 0; }
+li { font-size: 28px; line-height: 1.5; color: #4A5568; margin-bottom: 10px; }
+ul { margin: 0; padding-left: 36px; }
+.dark p, .dark li { color: #C9D3E3; }
+.dark h3 { color: #F7F6F1; }
+.lead { font-size: 40px; line-height: 1.4; color: #14213D; font-weight: 700; }
+.dark .lead { color: #F7F6F1; }
+.sub { font-size: 30px; color: #C9D3E3; margin-top: 40px; }
+.small { font-size: 24px; }
+.hl { color: #C4620F; font-weight: 700; }
+.dark .hl { color: #F2A65A; }
+.blue { color: #2F6FD0; font-weight: 700; }
+
+.cards { display: flex; gap: 32px; }
+.card { flex: 1; background: #FFFFFF; border: 2px solid #E3E0D6; border-radius: 16px; padding: 40px; }
+.card.s1 { border-top: 10px solid #E07A1F; }
+.card.s2 { border-top: 10px solid #2F6FD0; }
+.card .tag { font-size: 24px; font-weight: 700; color: #C4620F; margin-bottom: 8px; }
+.card.s2 .tag { color: #2F6FD0; }
+.dark .card { background: #1E2D4F; border-color: #2E4170; }
+.dark .card h3 { color: #F7F6F1; }
+.dark .card p, .dark .card li { color: #C9D3E3; }
+
+.big { font-size: 96px; font-weight: 900; line-height: 1; color: #C4620F; margin-bottom: 16px; }
+.big.blue { color: #2F6FD0; }
+
+table { border-collapse: collapse; width: 100%; }
+th { font-size: 24px; text-align: left; padding: 16px 20px; background: #14213D; color: #F7F6F1; font-weight: 700; }
+td { font-size: 24px; padding: 14px 20px; border-bottom: 2px solid #E3E0D6; color: #14213D; vertical-align: top; }
+td.k { font-weight: 700; color: #4A5568; width: 260px; }
+
+.code { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', 'Courier New', monospace; font-size: 24px; line-height: 1.5; background: #0F1A30; color: #E6EDF7; padding: 36px 40px; border-radius: 14px; }
+.code .c { color: #8FA3BF; }
+.code .s { color: #F2A65A; }
+
+.source { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 24px; color: #8A93A3; }
+.dark .source { color: #7D8BA6; }
+
+.flow { display: flex; align-items: center; gap: 24px; }
+.node { border-radius: 16px; padding: 28px 32px; font-size: 28px; font-weight: 700; text-align: center; }
+.node.in { background: #FFFFFF; border: 2px solid #C9CED8; color: #14213D; }
+.node.fast { background: #E07A1F; color: #14213D; }
+.node.slow { background: #2F6FD0; color: #F7F6F1; }
+.node.human { background: #FFFFFF; border: 2px dashed #8A93A3; color: #4A5568; }
+.node.ok { background: #E8F0E3; border: 2px solid #6E9B5A; color: #14213D; }
+
+.step { display: flex; gap: 28px; align-items: flex-start; margin-bottom: 30px; }
+.num { font-size: 40px; font-weight: 900; color: #C4620F; width: 64px; flex: none; line-height: 1.1; }
+.dark .num { color: #F2A65A; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+.rise { animation: rise 0.5s ease-out both; }
+.d1 { animation-delay: 0.15s; }
+.d2 { animation-delay: 0.3s; }
+.d3 { animation-delay: 0.45s; }
+.d4 { animation-delay: 0.6s; }
+
+html,body{margin:0;background:#2A3346}
+.frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;margin:0 auto 24px;max-width:1600px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.stage{position:absolute;top:0;left:0;width:1920px;height:1080px;transform-origin:0 0}
+.stage>section{position:relative;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden}
+.notes{max-width:1600px;margin:-12px auto 40px;color:#DDE3EE;font:18px/1.6 'Noto Sans KR','Noto Sans CJK KR',sans-serif}
+.notes summary{cursor:pointer;color:#F2A65A}
+.notes p{font-size:18px;color:#DDE3EE;margin:8px 0 0}
+body{padding:24px}
+</style></head>
+<body><div class="frame"><div class="stage"><section id="cover" class="dark" style="justify-content:center">
+<p class="eyebrow">최종 프로젝트 특강 · 운영 최적화</p>
+<h1>LLM을 부르기 전에,<br>‘빠른 판단’부터</h1>
+<p class="sub">System One 모델(Jev)·Decision 모델(Gemini Decision 1)로<br>분류·참/거짓 판단의 비용과 지연을 줄이는 법</p>
+<p class="source">2026년 12월 기준 공개 자료 · 수치는 대부분 제조사 발표치</p>
+
+</section></div></div><details class="notes"><summary>발표자 노트 · 1</summary><p>오늘 주제는 새 모델 하나를 소개하는 게 아니라 설계 습관 하나를 바꾸는 겁니다. 지금 여러분 에이전트가 LLM을 부르는 지점 중 상당수는 사실 '고르기'나 '예/아니오'입니다. 이런 판단을 전용 모델로 먼저 처리하고, 어려운 것만 LLM으로 보내는 구조를 봅니다.</p></details><div class="frame"><div class="stage"><section id="problem">
+<p class="eyebrow">문제 제기</p>
+<h2>우리 에이전트의 LLM 호출, 상당수는 ‘고르기’다</h2>
+<div class="cards">
+<div class="card rise"><h3>의도 분류·라우팅</h3><p>“이 요청은 어느 에이전트로?”<br>→ 정해진 선택지 중 하나</p></div>
+<div class="card rise d1"><h3>참/거짓 판단</h3><p>“복구가 필요한가?” “입력에 인젝션 의심?”<br>→ 예/아니오</p></div>
+<div class="card rise d2"><h3>등급·점수</h3><p>“긴급도는 몇 단계?” “답변이 질문에 맞나?”<br>→ 정해진 척도</p></div>
+</div>
+<p style="margin-top:56px">이런 질문에 생성형 LLM을 쓰면 <span class="hl">출력 토큰 생성 → 텍스트 파싱 → 형식 오류 재시도</span>가 매번 붙습니다.<br>답이 이미 정해진 질문에 ‘글을 쓰는’ 모델을 쓰고 있는 셈입니다.</p>
+
+</section></div></div><details class="notes"><summary>발표자 노트 · 2</summary><p>각 팀의 LangGraph 그래프에서 conditional edge 앞에 있는 LLM 노드를 떠올려 보세요. 라벨 하나 받으려고 수 초를 기다리고, 가끔 JSON이 깨져서 재시도합니다.</p></details><div class="frame"><div class="stage"><section id="s1s2">
+<p class="eyebrow">개념</p>
+<h2>System 1과 System 2 — 빠른 직관과 느린 추론</h2>
+<div class="cards">
+<div class="card s1 rise"><p class="tag">System 1 · 빠른 판단</p><h3>직관적으로 즉시 고른다</h3><ul><li>정해진 답 공간 안에서 선택</li><li>확률·신뢰도를 숫자로 반환</li><li>텍스트를 생성하지 않음</li><li>예: Jev, Gemini Decision 1</li></ul></div>
+<div class="card s2 rise d1"><p class="tag">System 2 · 느린 추론</p><h3>단계적으로 생각하고 쓴다</h3><ul><li>열린 질문, 요약, 계획, 코드</li><li>근거를 글로 설명 가능</li><li>토큰을 하나씩 생성 → 느리고 비쌈</li><li>예: GPT·Claude·Gemini 등 LLM</li></ul></div>
+</div>
+<p style="margin-top:48px" class="small">이름은 대니얼 카너먼의 『생각에 관한 생각(Thinking, Fast and Slow)』에서 빌려 왔습니다.</p>
+
+</section></div></div><details class="notes"><summary>발표자 노트 · 3</summary><p>핵심 메시지: System One 모델은 LLM을 대체하지 않습니다. 역할을 나눕니다. 빠르게 고를 수 있는 건 System 1에, 생각해야 하는 건 System 2에.</p></details><div class="frame"><div class="stage"><section id="what" class="dark">
+<p class="eyebrow">System One · Decision 모델이란</p>
+<h2>글을 쓰지 않고, 답을 ‘고르는’ 모델</h2>
+<div class="flow" style="margin-bottom:56px">
+<div class="node in" style="flex:1.2">상태(state)<br><span style="font-weight:400;font-size:24px">텍스트·JSON·이미지 등</span></div>
+<div class="node in" style="flex:1">+ 질문 여러 개<br><span style="font-weight:400;font-size:24px">유형·선택지 미리 정의</span></div>
+<svg viewBox="0 0 56 32" width="72" height="40" style="flex:none"><polygon points="0,10 36,10 36,0 56,16 36,32 36,22 0,22" fill="#F2A65A"/></svg>
+<div class="node fast" style="flex:1.3">타입이 정해진 답<br><span style="font-weight:400;font-size:24px">+ 확률 · 신뢰도(confidence)</span></div>
+</div>
+<div class="cards">
+<div class="card"><h3>스키마 밖의 답이 없다</h3><p>선택지를 미리 정의하므로 형식 오류·파싱 실패가 구조적으로 생기지 않음</p></div>
+<div class="card"><h3>질문을 한 번에 여러 개</h3><p>같은 입력에 대해 질문들을 병렬·독립으로 평가, 질문 수가 늘어도 지연이 거의 그대로</p></div>
+<div class="card"><h3>코드가 바로 쓴다</h3><p>확률·신뢰도가 숫자로 오므로 if 문, LangGraph 조건 분기에 그대로 연결</p></div>
+</div>
+
+</section></div></div><details class="notes"><summary>발표자 노트 · 4</summary><p>TypeSafe AI가 2026년 9월 15일 Jev를 발표하며 'System One 모델'이라는 범주를 내세웠고, Google은 11월 11일 Gemini Decisions API와 Gemini Decision 1을 내놓았습니다. OpenAI도 Decisions API를 갖고 있다고 보도됩니다. 하나의 범주로 자리 잡는 중입니다.</p></details><div class="frame"><div class="stage"><section id="compare" class="foot">
+<p class="eyebrow">대표 모델 두 가지</p>
+<h2 style="margin-bottom:40px">Jev vs Gemini Decision 1</h2>
+<table>
+<tr><th></th><th>Jev (TypeSafe AI)</th><th>Gemini Decision 1 (Google)</th></tr>
+<tr><td class="k">발표</td><td>2026-09-15 · 첫 System One 모델</td><td>2026-11-11 · Gemini Decisions API</td></tr>
+<tr><td class="k">질문 유형</td><td>choice · score · noul(참/거짓) · box(이미지 위치)</td><td>choice · score · noul</td></tr>
+<tr><td class="k">입력</td><td>텍스트 · JSON · 이미지</td><td>텍스트 · 이미지 · 오디오 · 영상 · PDF</td></tr>
+<tr><td class="k">규모</td><td>질문을 병렬·독립 평가</td><td>컨텍스트 262K 토큰, 요청당 질문 최대 1,000개</td></tr>
+<tr><td class="k">가격(입력 100만 토큰)</td><td>$0.042 · 출력 무료</td><td>$0.10 · 출력 토큰 0</td></tr>
+<tr><td class="k">지연(엔드투엔드)</td><td>약 70~500ms</td><td>약 150~250ms</td></tr>
+<tr><td class="k">접근</td><td>얼리 액세스(대기 명단), REST + Python/JS SDK</td><td>AI Studio v1beta 프리뷰, OpenRouter, 무료 등급 있음</td></tr>
+</table>
+<p class="source">출처: DataCamp(Jev, Gemini Decision 1 소개 글), TypeSafe 문서 · 가격·지연은 제조사 발표치, 2026-12 기준</p>
+
+</section></div></div><details class="notes"><summary>발표자 노트 · 5</summary><p>텍스트만 다루는 라우팅이라면 Jev가 더 싸고 도구 호출 판단(When2Call)에서도 앞선다는 평가가 있고, 이미지·음성·영상·PDF를 별도 OCR이나 전사 없이 바로 분류하려면 Gemini Decision 1이 유리합니다. Gemini 무료 등급의 데이터는 Google 제품 개선에 쓰이므로 개인정보가 들어가는 팀은 주의.</p></details><div class="frame"><div class="stage"><section id="qtypes">
+<p class="eyebrow">질문 유형</p>
+<h2>모든 판단을 세 가지 ‘닫힌 질문’으로 바꾼다</h2>
+<div class="cards">
+<div class="card s1 rise"><p class="tag">choice</p><h3>여러 개 중 하나</h3><p>선택지별 확률 + 신뢰도</p><p class="small" style="margin-top:20px;color:#14213D">“이 문의는 billing / technical / sales 중?”<br>“어느 에이전트·도구로 보낼까?”</p></div>
+<div class="card s1 rise d1"><p class="tag">noul</p><h3>참일 확률(예/아니오)</h3><p>0~1 사이 확률값</p><p class="small" style="margin-top:20px;color:#14213D">“고객이 환불을 요청하는가?”<br>“복구 후 서비스가 정상인가?”</p></div>
+<div class="card s1 rise d2"><p class="tag">score</p><h3>순서 있는 척도</h3><p>등급별 확률 + 기대 등급</p><p class="small" style="margin-top:20px;color:#14213D">“긴급도 0~3 중 몇?”<br>“답변이 질문에 얼마나 맞나?”</p></div>
+</div>
+<p style="margin-top:48px">설계 원칙: 한 질문에는 <span class="hl">하나의 판단만</span>. 여러 요인을 따져야 하면 질문을 쪼개고, 결과 조합은 우리 코드가 합니다.</p>
+
+</section></div></div><details class="notes"><summary>발표자 노트 · 6</summary><p>Jev에는 이미지 속 위치를 찾는 box 유형이 하나 더 있습니다. TypeSafe 문서는 여러 독립 요인을 한 질문에 몰아넣지 말고 나눠서 묻고 코드에서 결합하라고 권합니다. 여러분이 상태 그래프를 설계할 때 노드를 쪼개는 것과 같은 감각입니다.</p></details><div class="frame"><div class="stage"><section id="cost" class="foot">
+<p class="eyebrow">비용 · 속도 감각</p>
+<h2>같은 판단, 다른 자릿수</h2>
+<div class="cards">
+<div class="card s1 rise"><p class="big">0.4초</p><h3>Jev 건당 평균 처리 시간</h3><p>같은 평가에서 프런티어 LLM은 건당 약 10~38초</p></div>
+<div class="card s1 rise d1"><p class="big">$0.0004</p><h3>Jev 건당 비용</h3><p>같은 평가에서 LLM은 건당 약 $0.03~$0.18</p></div>
+<div class="card s1 rise d2"><p class="big">0개</p><h3>출력 토큰</h3><p>Gemini Decision 1은 출력 과금이 없고 질문 1→100개로 늘려도 지연이 거의 같음</p></div>
+</div>
+<p style="margin-top:48px">단, 정확도는 공짜가 아닙니다. 같은 평가에서 Jev의 일치율은 <span class="hl">67.8%</span>로 중급 LLM과 비슷했고, 상위 LLM(약 73~74%)보다는 낮았습니다.</p>
+<p class="source">출처: DataCamp가 정리한 TypeSafe 내부 평가 · 모두 제조사 발표치이며 독립 재현은 아직 없음</p>
+
+</section></div></div><details class="notes"><summary>발표자 노트 · 7</summary><p>숫자를 그대로 믿기보다 '자릿수 감각'으로 받아들이세요. 그리고 정확도가 조금 낮다는 점이 바로 다음 슬라이드의 2단 구조가 필요한 이유입니다. 확실한 건 빠른 층에서 끝내고, 애매한 것만 LLM으로 넘깁니다.</p></details><div class="frame"><div class="stage"><section id="pattern">
+<p class="eyebrow">핵심 패턴</p>
+<h2 style="margin-bottom:48px">2단 구조: 빠른 층이 먼저, 애매하면 LLM으로</h2>
+<div class="flow rise">
+<div class="node in" style="width:260px">요청 · 이벤트</div>
+<svg viewBox="0 0 56 32" width="56" height="32" style="flex:none"><polygon points="0,10 36,10 36,0 56,16 36,32 36,22 0,22" fill="#8A93A3"/></svg>
+<div class="node fast" style="width:360px">Decision 모델<br><span style="font-weight:400;font-size:24px">분류 · 참/거짓 · 점수</span></div>
+<svg viewBox="0 0 56 32" width="56" height="32" style="flex:none"><polygon points="0,10 36,10 36,0 56,16 36,32 36,22 0,22" fill="#8A93A3"/></svg>
+<div class="node ok" style="flex:1">신뢰도 ≥ τ → 바로 라우팅·실행<br><span style="font-weight:400;font-size:24px">대부분의 요청이 여기서 끝남</span></div>
+</div>
+<div class="flow rise d2" style="margin-top:36px;padding-left:340px">
+<svg viewBox="0 0 32 56" width="32" height="56" style="flex:none;margin-left:150px"><polygon points="10,0 22,0 22,36 32,36 16,56 0,36 10,36" fill="#8A93A3"/></svg>
+</div>
+<div class="flow rise d2" style="margin-top:24px;padding-left:340px">
+<div class="node slow" style="width:360px">신뢰도 &lt; τ<br><span style="font-weight:400;font-size:24px">LLM(System 2)이 추론</span></div>
+<svg viewBox="0 0 56 32" width="56" height="32" style="flex:none"><polygon points="0,10 36,10 36,0 56,16 36,32 36,22 0,22" fill="#8A93A3"/></svg>
+<div class="node human" style="flex:1">그래도 불확실·고위험 → 사람 승인<br><span style="font-weight:400;font-size:24px">오토힐링의 승인 게이트와 같은 자리</span></div>
+</div>
+<p style="margin-top:56px">τ(임계값)는 감으로 정하지 않습니다. <span class="hl">라벨 붙인 우리 데이터</span>로 정합니다(뒤에서 다룸).</p>
+
+</section></div></div><details class="notes"><summary>발표자 노트 · 8</summary><p>LLM을 없애는 게 아니라 LLM이 꼭 필요한 요청에만 쓰게 만드는 구조입니다. 전체 호출 중 몇 %가 빠른 층에서 끝나는지, 이 '폴백 비율'이 운영 지표가 됩니다. 4팀 모두 이미 Supervisor와 승인 게이트를 설계했으니, 그 앞에 한 칸을 더 둔다고 생각하면 됩니다.</p></details><div class="frame"><div class="stage"><section id="where">
+<p class="eyebrow">우리 프로젝트에 적용하기</p>
+<h2 style="margin-bottom:40px">팀별로 바로 바꿔 볼 수 있는 지점</h2>
+<table>
+<tr><th style="width:360px">프로젝트</th><th>지금 LLM이 하는 판단</th><th style="width:560px">닫힌 질문으로 바꾸면</th></tr>
+<tr><td class="k">묶음배달 오토힐링</td><td>장애 로그를 읽고 유형 판단, 복구 후 정상 여부 확인</td><td>choice 장애 유형 · noul 복구 필요? · noul 정상화됨?</td></tr>
+<tr><td class="k">축제 안심 관광 비서</td><td>다국어 질문의 의도 파악, 혼잡·위험 안내 여부 판단</td><td>choice 의도(길찾기/혼잡/분실/긴급) · score 위험도</td></tr>
+<tr><td class="k">자전거 상담 플랫폼</td><td>상담 질문 분류, 코스 추천 요청인지 판단</td><td>choice 질문 유형 · noul 안전 관련 질문인가?</td></tr>
+<tr><td class="k">공통(4개 팀 모두)</td><td>Supervisor 라우팅, 입력 검증, 답변 품질 검사</td><td>choice 담당 에이전트 · noul 인젝션 의심? · score 답변 적합도</td></tr>
+</table>
+<p style="margin-top:40px">요약·설명·보고서 생성처럼 <span class="blue">글을 써야 하는 노드는 그대로 LLM</span>에 둡니다.</p>
+
+</section></div></div><details class="notes"><summary>발표자 노트 · 9</summary><p>예시는 각 팀 주제에서 나올 법한 판단을 고른 것입니다. 팀마다 실제 그래프의 노드 목록을 펼쳐 놓고 '이 노드의 출력이 정해진 값 중 하나인가?'만 물어보면 후보가 나옵니다. 4팀 주제에 맞는 행은 해당 팀이 직접 채워 보게 하세요.</p></details><div class="frame"><div class="stage"><section id="code-jev" class="foot">
+<p class="eyebrow">코드 ① Jev — 표준 라이브러리만으로 호출</p>
+<h2 style="margin-bottom:32px">한 번의 요청으로 라우팅과 긴급도를 동시에</h2>
+<p class="code">import json, os, urllib.request<br><br>def decide(state_text: str) -&gt; dict:<br>&nbsp;&nbsp;&nbsp;&nbsp;body = {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="s">"model"</span>: <span class="s">"jev-latest"</span>,<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="s">"state"</span>: state_text,&nbsp;&nbsp;<span class="c"># 장애 이벤트·사용자 메시지 등</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="s">"questions"</span>: {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="s">"route"</span>: {<span class="s">"type"</span>: <span class="s">"choice"</span>, <span class="s">"options"</span>: [<span class="s">"diagnosis"</span>, <span class="s">"recovery"</span>, <span class="s">"faq"</span>, <span class="s">"human"</span>]},<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="s">"urgency"</span>: {<span class="s">"type"</span>: <span class="s">"score"</span>, <span class="s">"min"</span>: 0, <span class="s">"max"</span>: 3},<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;},<br>&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;req = urllib.request.Request(<span class="s">"https://api.typesafe.ai/v1/systemone"</span>,<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;data=json.dumps(body).encode(), headers={<span class="s">"Content-Type"</span>: <span class="s">"application/json"</span>,<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="s">"Authorization"</span>: f<span class="s">"Bearer {os.environ['TYPESAFE_API_KEY']}"</span>})<br>&nbsp;&nbsp;&nbsp;&nbsp;with urllib.request.urlopen(req, timeout=5) as r:&nbsp;&nbsp;<span class="c"># 응답: 질문별 답 + probabilities + confidence</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return json.load(r)[<span class="s">"answers"</span>]</p>
+<p class="source">요청 형태: DataCamp·TypeSafe 공개 예시 기준 · 응답 필드명은 사용 전 공식 문서로 확인 · Python/JS SDK도 제공</p>
+
+</section></div></div><details class="notes"><summary>발표자 노트 · 10</summary><p>표준 라이브러리만 써서 API 키 외에는 설치할 게 없습니다. 이 함수는 FastAPI 엔드포인트 안에서도, Celery 워커 안에서도 똑같이 쓸 수 있습니다. timeout을 짧게 두고, 실패하면 그냥 기존 LLM 경로로 넘기는 것이 오토힐링 관점의 폴백입니다.</p></details><div class="frame"><div class="stage"><section id="code-gemini" class="foot">
+<p class="eyebrow">코드 ② Gemini Decision 1 — LangGraph 조건 분기에 끼우기</p>
+<h2 style="margin-bottom:32px">확률을 그대로 분기 조건으로 쓴다</h2>
+<p class="code">from google import genai<br>client = genai.Client(http_options={<span class="s">"api_version"</span>: <span class="s">"v1beta"</span>})<br>TAU = 0.85&nbsp;&nbsp;<span class="c"># 우리 데이터로 정한 임계값</span><br><br>def triage_router(state: dict) -&gt; str:&nbsp;&nbsp;<span class="c"># add_conditional_edges에 넘기는 함수</span><br>&nbsp;&nbsp;&nbsp;&nbsp;try:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;res = client.decisions.create(model=<span class="s">"gemini-decision-1"</span>, input=state[<span class="s">"event_log"</span>],<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;questions={<span class="s">"needs_recovery"</span>: {<span class="s">"type"</span>: <span class="s">"noul"</span>,<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="s">"instructions"</span>: <span class="s">"서비스 복구 조치가 필요한 장애 상황인가?"</span>}})<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;p = res.answers[<span class="s">"needs_recovery"</span>].noul<br>&nbsp;&nbsp;&nbsp;&nbsp;except Exception:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return <span class="s">"llm_diagnose"</span>&nbsp;&nbsp;<span class="c"># 빠른 층 장애 → 기존 LLM 경로로 폴백</span><br>&nbsp;&nbsp;&nbsp;&nbsp;if p &gt;= TAU:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return <span class="s">"recovery_gate"</span>&nbsp;&nbsp;<span class="c"># 확실히 장애 → 승인 게이트로</span><br>&nbsp;&nbsp;&nbsp;&nbsp;if p &lt;= 1 - TAU: return <span class="s">"monitor"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># 확실히 정상 → 관찰 유지</span><br>&nbsp;&nbsp;&nbsp;&nbsp;return <span class="s">"llm_diagnose"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># 애매함 → LLM 진단 에이전트</span></p>
+<p class="source">API 형태: Google 발표 문서를 정리한 공개 예시 기준(v1beta 프리뷰) · SDK 메서드·필드명은 사용 전 공식 문서로 확인</p>
+
+</section></div></div><details class="notes"><summary>발표자 노트 · 11</summary><p>noul은 '참일 확률'이라 양쪽 끝이 모두 확실한 판단입니다. 가운데 회색 지대만 LLM으로 보냅니다. 예외 처리에서 LLM 경로로 돌아가는 부분이 오토힐링의 '대체 경로 전환'과 같은 아이디어입니다.</p></details><div class="frame"><div class="stage"><section id="threshold">
+<p class="eyebrow">임계값 τ 정하기</p>
+<h2>제조사 수치가 아니라 우리 데이터로 정한다</h2>
+<div class="step rise"><p class="num">1</p><div><h3>라벨 데이터 50~200건 모으기</h3><p>지금까지 쌓인 실제 요청·로그에 정답 라벨을 붙인다(팀원 2명이 교차 확인)</p></div></div>
+<div class="step rise d1"><p class="num">2</p><div><h3>신뢰도 구간별 정확도 측정</h3><p>0.9 이상, 0.8~0.9, 0.7~0.8 … 구간마다 맞힌 비율을 표로 기록</p></div></div>
+<div class="step rise d2"><p class="num">3</p><div><h3>허용 오류율에서 τ 선택</h3><p>오판 비용이 큰 판단(복구 실행, 안전 안내)은 τ를 높게, 가벼운 라우팅은 낮게</p></div></div>
+<div class="step rise d3"><p class="num">4</p><div><h3>운영 중에도 계속 기록</h3><p>폴백 비율, 빠른 층 정확도, 평균 지연, 호출 비용을 로그·대시보드로 추적</p></div></div>
+
+</section></div></div><details class="notes"><summary>발표자 노트 · 12</summary><p>Google도 자사 보정(calibration) 결과가 여러분 데이터에서의 보정을 보장하지 않는다고 밝힙니다. 그래서 임계값은 반드시 직접 정해야 합니다. 이 표가 그대로 통합 테스트 결과서와 최종 발표의 근거 자료가 됩니다.</p></details><div class="frame"><div class="stage"><section id="limits" class="dark">
+<p class="eyebrow">주의할 점</p>
+<h2>만능이 아니다 — 쓰지 말아야 할 곳</h2>
+<div class="cards">
+<div class="card"><h3>글을 못 쓴다</h3><p>요약, 자유 추출, 다단계 추론, 답변 생성은 여전히 LLM의 몫</p></div>
+<div class="card"><h3>근거를 안 준다</h3><p>확률만 반환. 감사 로그에 판단 이유가 필요하면 LLM 설명이나 규칙을 함께 남겨야 함</p></div>
+<div class="card"><h3>답 공간을 미리 알아야 한다</h3><p>선택지가 계속 바뀌거나 열려 있는 질문에는 부적합</p></div>
+</div>
+<div class="cards" style="margin-top:32px">
+<div class="card"><h3>수치는 제조사 발표치</h3><p>벤치마크·가격 모두 독립 재현 전. 저가 정책이 유지될지도 미지수</p></div>
+<div class="card"><h3>접근·데이터 정책</h3><p>Jev는 대기 명단, Gemini는 v1beta 프리뷰. 무료 등급 데이터는 제품 개선에 사용됨 → 개인정보 주의</p></div>
+<div class="card"><h3>반복 입력도 매번 과금</h3><p>Gemini는 컨텍스트 캐싱·배치 미지원. 긴 공통 입력은 줄여서 보낼 것</p></div>
+</div>
+
+</section></div></div><details class="notes"><summary>발표자 노트 · 13</summary><p>8주 프로젝트 일정 안에서 API 접근이 막히면 일정 리스크가 됩니다. 그래서 빠른 층은 반드시 '없어도 동작하는' 선택 계층으로 설계하라고 강조하세요. 키가 없거나 장애가 나면 기존 LLM 경로로 돌아가면 됩니다.</p></details><div class="frame"><div class="stage"><section id="mission" class="orange">
+<p class="eyebrow" style="color:#14213D">팀 실습 과제</p>
+<h2>LLM 호출 지점 하나를 ‘빠른 층’으로 바꿔 보기</h2>
+<div class="step"><p class="num" style="color:#14213D">1</p><div><h3>호출 지도 그리기</h3><p style="color:#14213D">그래프의 모든 LLM 노드를 표로 정리: 입력, 출력, 호출 빈도, 평균 지연</p></div></div>
+<div class="step"><p class="num" style="color:#14213D">2</p><div><h3>닫힌 질문 후보 표시</h3><p style="color:#14213D">출력이 정해진 값 중 하나인 노드에 choice / noul / score 표시</p></div></div>
+<div class="step"><p class="num" style="color:#14213D">3</p><div><h3>하나만 바꾸고 폴백 붙이기</h3><p style="color:#14213D">빠른 층 + 임계값 + 실패 시 기존 LLM 경로. 없어도 서비스가 돌아가야 함</p></div></div>
+<div class="step"><p class="num" style="color:#14213D">4</p><div><h3>전후 비교 기록</h3><p style="color:#14213D">호출 수 · 지연 · 비용 · 정확도 · 폴백 비율 → 최종 발표 ‘운영 최적화’ 근거로</p></div></div>
+
+</section></div></div><details class="notes"><summary>발표자 노트 · 14</summary><p>API 접근이 어려운 팀은 같은 구조를 '소형 분류기 또는 규칙 + LLM 폴백'으로 구현해도 됩니다. 평가 포인트는 특정 모델이 아니라, 판단을 닫힌 질문으로 쪼개고 임계값과 폴백을 수치로 설계했는지입니다.</p></details><div class="frame"><div class="stage"><section id="sources">
+<p class="eyebrow">참고 자료</p>
+<h2>더 읽어 볼 곳</h2>
+<ul>
+<li><a href="https://docs.typesafe.ai/introduction">TypeSafe AI 문서 — Jev 소개, 질문 유형</a></li>
+<li><a href="https://www.datacamp.com/blog/system-one-models-jev">DataCamp — Jev: TypeSafe’s System One Model</a></li>
+<li><a href="https://www.datacamp.com/blog/gemini-decision-1">DataCamp — Gemini Decision 1: Features, Benchmarks, Pricing, and Access</a></li>
+<li><a href="https://towardsdatascience.com/a-new-kind-of-model-for-ai-decision-making/">Towards Data Science — Jev와 OpenAI 의도 분류 비교</a></li>
+<li><a href="https://openrouter.ai/google/gemini-decision-1-20261111">OpenRouter — Gemini Decision 1 모델 페이지</a></li>
+<li><a href="https://parallel.ai/blog/testing-jev">Parallel — Jev 실사용 테스트(리랭킹·토픽 분류)</a></li>
+</ul>
+<p style="margin-top:48px" class="small">모든 가격·지연·벤치마크는 2026년 12월 기준 공개 자료이며 대부분 제조사 발표치입니다. 수업 전 최신 가격과 접근 조건을 다시 확인하세요.</p>
+</section></div></div><script>
+function fit(){document.querySelectorAll('.frame').forEach(f=>{f.firstElementChild.style.transform='scale('+(f.clientWidth/1920)+')'})}
+addEventListener('resize',fit);addEventListener('load',fit);fit();
+</script></body></html>
