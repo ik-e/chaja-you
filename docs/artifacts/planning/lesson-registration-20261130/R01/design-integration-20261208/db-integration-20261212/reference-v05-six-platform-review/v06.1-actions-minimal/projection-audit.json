@@ -1,0 +1,535 @@
+{
+  "source_commit": "f96e7946c6900d6337f4d6d74b422c76a22bd675",
+  "source_schema": "reference-v05-six-platform-review/v05.11-target-observe/reference.v05.11.schema.json",
+  "scope": "Every removed or relocated item fact and unknown outcome; keep pinned source and earlier audits immutable.",
+  "entries": [
+    {
+      "platform": "kmong",
+      "page_url": "https://kmong.com/",
+      "locator": {
+        "fixed": "css=header a > img[alt=avatar]"
+      },
+      "removed_or_relocated": [
+        {
+          "same_page_url": "https://kmong.com/",
+          "destination": "implicit current page"
+        },
+        {
+          "tab": "same",
+          "destination": "default same tab"
+        }
+      ],
+      "unresolved": [
+        "external write effect unknown; omission is not no-write"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "page_url": "https://kmong.com/",
+      "locator": {
+        "fixed": "css=a[href='/seller/dashboard']"
+      },
+      "removed_or_relocated": [
+        {
+          "targets": [
+            {
+              "locator": "css=a[href='/seller/dashboard']",
+              "property": "visible"
+            }
+          ],
+          "destination": "inline condition/change references or source-only observations; not a standalone READ contract"
+        },
+        {
+          "tab": "same",
+          "destination": "default same tab"
+        }
+      ],
+      "unresolved": [
+        "external write effect unknown; omission is not no-write"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "page_url": "https://kmong.com/seller/dashboard",
+      "locator": {
+        "fixed": "css=a[href='/my_profile']"
+      },
+      "removed_or_relocated": [],
+      "unresolved": [
+        "locator only; no permitted action"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "page_url": "https://kmong.com/my_profile",
+      "locator": {
+        "fixed": "css=a[href='/my_profile/seller']"
+      },
+      "removed_or_relocated": [],
+      "unresolved": [
+        "locator only; no permitted action"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "page_url": "https://kmong.com/my-gigs/new",
+      "locator": {
+        "fixed": "placeholder=제목을 입력해 주세요"
+      },
+      "removed_or_relocated": [
+        {
+          "lesson_field_mapping": [
+            "lesson.title"
+          ],
+          "destination": "conversion-rules.json"
+        },
+        {
+          "targets": [
+            {
+              "locator": "placeholder=제목을 입력해 주세요",
+              "property": "value"
+            }
+          ],
+          "destination": "inline condition/change references or source-only observations; not a standalone READ contract"
+        },
+        {
+          "same_page_url": "https://kmong.com/my-gigs/new",
+          "destination": "implicit current page"
+        },
+        {
+          "tab": "same",
+          "destination": "default same tab"
+        },
+        {
+          "observation": {
+            "target": {
+              "locator": "placeholder=제목을 입력해 주세요",
+              "property": "value"
+            },
+            "phase": "after",
+            "expected_from": "input"
+          },
+          "destination": "common executor readback"
+        }
+      ],
+      "unresolved": [
+        "external write effect unknown; omission is not no-write"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+      "locator": {
+        "fixed": "css=#package-type-switch"
+      },
+      "removed_or_relocated": [
+        {
+          "lesson_field_mapping": [
+            "lesson.packages[]"
+          ],
+          "destination": "conversion-rules.json"
+        },
+        {
+          "targets": [
+            {
+              "locator": "css=#package-type-switch",
+              "property": "checked"
+            }
+          ],
+          "destination": "inline condition/change references or source-only observations; not a standalone READ contract"
+        },
+        {
+          "same_page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+          "destination": "implicit current page"
+        },
+        {
+          "tab": "same",
+          "destination": "default same tab"
+        },
+        {
+          "observation": {
+            "target": {
+              "locator": "css=#package-type-switch",
+              "property": "checked"
+            },
+            "phase": "after",
+            "expected": false
+          },
+          "destination": "common executor readback"
+        }
+      ],
+      "unresolved": [
+        "input constraints unknown; not unrestricted",
+        "external write effect unknown; omission is not no-write"
+      ]
+    },
+    {
+      "platform": "kmong",
+      "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+      "locator": {
+        "fixed": "placeholder=키워드를 입력해 주세요"
+      },
+      "removed_or_relocated": [
+        {
+          "lesson_field_mapping": [
+            "lesson.keywords[]"
+          ],
+          "destination": "conversion-rules.json"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "platform": "kmong",
+      "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+      "locator": {
+        "pattern": "css=[name=\"CURRICULUM.valueData.curriculums.{index}.description\"]"
+      },
+      "removed_or_relocated": [
+        {
+          "lesson_field_mapping": [
+            "lesson.packages[].curriculum.items[]",
+            "lesson.packages[].curriculum.stages[]",
+            "lesson.packages[].curriculum.classes[]"
+          ],
+          "destination": "conversion-rules.json"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "platform": "kmong",
+      "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+      "locator": {
+        "fixed": "css=a[href='/']"
+      },
+      "removed_or_relocated": [],
+      "unresolved": [
+        "locator only; no permitted action"
+      ]
+    },
+    {
+      "platform": "soomgo",
+      "page_url": "https://soomgo.com/profile",
+      "locator": {
+        "fixed": "css=input[name=\"nickName\"]"
+      },
+      "removed_or_relocated": [
+        {
+          "lesson_field_mapping": [
+            "profile.activity_name"
+          ],
+          "destination": "conversion-rules.json"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "platform": "soomgo",
+      "page_url": "https://soomgo.com/profile",
+      "locator": {
+        "fixed": "css=textarea[name=\"introduce\"]"
+      },
+      "removed_or_relocated": [
+        {
+          "lesson_field_mapping": [
+            "profile.summary"
+          ],
+          "destination": "conversion-rules.json"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "platform": "prompie",
+      "page_url": "https://prompie.com/partners/profile/me/description/",
+      "locator": {
+        "fixed": "css=#id_text"
+      },
+      "removed_or_relocated": [
+        {
+          "lesson_field_mapping": [
+            "profile.description"
+          ],
+          "destination": "conversion-rules.json"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "platform": "prompie",
+      "page_url": "https://prompie.com/partners/profile/me/services/",
+      "locator": {
+        "fixed": "css=#category_2"
+      },
+      "removed_or_relocated": [
+        {
+          "lesson_field_mapping": [
+            "lesson.keywords[]",
+            "lesson.title",
+            "lesson.description"
+          ],
+          "destination": "conversion-rules.json"
+        }
+      ],
+      "unresolved": [
+        "input type unknown",
+        "input constraints unknown; not unrestricted",
+        "external write effect unknown; omission is not no-write",
+        "observation unknown"
+      ]
+    },
+    {
+      "platform": "prompie",
+      "page_url": "https://prompie.com/partners/profile/me/service-intro/?service_code={service_code}",
+      "locator": {
+        "fixed": "css=textarea[name=\"text\"]"
+      },
+      "removed_or_relocated": [
+        {
+          "lesson_field_mapping": [
+            "lesson.description",
+            "lesson.packages[].description",
+            "lesson.packages[].curriculum.items[]",
+            "lesson.packages[].curriculum.stages[]",
+            "lesson.packages[].curriculum.classes[]",
+            "lesson.packages[].curriculum",
+            "lesson.packages[].participants",
+            "lesson.packages[].schedule[]",
+            "lesson.packages[].pricing",
+            "lesson.packages[].preparations[]"
+          ],
+          "destination": "conversion-rules.json"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "platform": "mule",
+      "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+      "locator": {
+        "fixed": "css=#input-category"
+      },
+      "removed_or_relocated": [
+        {
+          "lesson_field_mapping": [
+            "lesson.keywords[]",
+            "lesson.title",
+            "lesson.description"
+          ],
+          "destination": "conversion-rules.json"
+        }
+      ],
+      "unresolved": [
+        "input type unknown"
+      ]
+    },
+    {
+      "platform": "mule",
+      "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+      "locator": {
+        "fixed": "css=#input-main-img"
+      },
+      "removed_or_relocated": [],
+      "unresolved": [
+        "input constraints unknown; not unrestricted"
+      ]
+    },
+    {
+      "platform": "mule",
+      "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+      "locator": {
+        "fixed": "css=#input-title"
+      },
+      "removed_or_relocated": [
+        {
+          "lesson_field_mapping": [
+            "lesson.title"
+          ],
+          "destination": "conversion-rules.json"
+        }
+      ],
+      "unresolved": [
+        "input constraints unknown; not unrestricted"
+      ]
+    },
+    {
+      "platform": "mule",
+      "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+      "locator": {
+        "fixed": "css=#search-map-text"
+      },
+      "removed_or_relocated": [],
+      "unresolved": [
+        "input constraints unknown; not unrestricted"
+      ]
+    },
+    {
+      "platform": "hiphopplaya",
+      "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+      "locator": {
+        "fixed": "css=[name=\"ca_name\"]"
+      },
+      "removed_or_relocated": [],
+      "unresolved": [
+        "input type unknown"
+      ]
+    },
+    {
+      "platform": "hiphopplaya",
+      "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+      "locator": {
+        "fixed": "css=[name=\"wr_subject\"]"
+      },
+      "removed_or_relocated": [
+        {
+          "lesson_field_mapping": [
+            "lesson.title"
+          ],
+          "destination": "conversion-rules.json"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "platform": "hiphopplaya",
+      "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+      "locator": {
+        "fixed": "css=[name=\"do_poll\"]"
+      },
+      "removed_or_relocated": [
+        {
+          "targets": [
+            {
+              "locator": "css=[name=\"do_poll\"]",
+              "property": "checked"
+            }
+          ],
+          "destination": "inline condition/change references or source-only observations; not a standalone READ contract"
+        }
+      ],
+      "unresolved": [
+        "input constraints unknown; not unrestricted"
+      ]
+    },
+    {
+      "platform": "hiphopplaya",
+      "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+      "locator": {
+        "fixed": "css=[name=\"warning_checkbox\"]"
+      },
+      "removed_or_relocated": [
+        {
+          "targets": [
+            {
+              "locator": "css=[name=\"warning_checkbox\"]",
+              "property": "checked"
+            }
+          ],
+          "destination": "inline condition/change references or source-only observations; not a standalone READ contract"
+        }
+      ],
+      "unresolved": [
+        "input constraints unknown; not unrestricted"
+      ]
+    },
+    {
+      "platform": "hiphopplaya",
+      "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+      "locator": {
+        "fixed": "css=[name=\"series_open\"]"
+      },
+      "removed_or_relocated": [
+        {
+          "targets": [
+            {
+              "locator": "css=[name=\"series_open\"]",
+              "property": "checked"
+            }
+          ],
+          "destination": "inline condition/change references or source-only observations; not a standalone READ contract"
+        }
+      ],
+      "unresolved": [
+        "input constraints unknown; not unrestricted"
+      ]
+    },
+    {
+      "platform": "hiphopplaya",
+      "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+      "locator": {
+        "fixed": "css=[name=\"no_push\"]"
+      },
+      "removed_or_relocated": [],
+      "unresolved": [
+        "input constraints unknown; not unrestricted"
+      ]
+    },
+    {
+      "platform": "hiphopplaya",
+      "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+      "locator": {
+        "fixed": "css=[name=\"member_only\"]"
+      },
+      "removed_or_relocated": [],
+      "unresolved": [
+        "input constraints unknown; not unrestricted"
+      ]
+    },
+    {
+      "platform": "hiphopplaya",
+      "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+      "locator": {
+        "fixed": "css=[name=\"wr_8\"]"
+      },
+      "removed_or_relocated": [],
+      "unresolved": [
+        "input type unknown"
+      ]
+    },
+    {
+      "platform": "hiphopplaya",
+      "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+      "locator": {
+        "fixed": "css=[name=\"wr_9\"]"
+      },
+      "removed_or_relocated": [],
+      "unresolved": [
+        "input constraints unknown; not unrestricted"
+      ]
+    },
+    {
+      "platform": "hiphopplaya",
+      "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+      "locator": {
+        "fixed": "css=[name=\"allowRePoll\"]"
+      },
+      "removed_or_relocated": [],
+      "unresolved": [
+        "input constraints unknown; not unrestricted"
+      ]
+    },
+    {
+      "platform": "hiphopplaya",
+      "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+      "locator": {
+        "fixed": "css=[name=\"multiPoll\"]"
+      },
+      "removed_or_relocated": [],
+      "unresolved": [
+        "input constraints unknown; not unrestricted"
+      ]
+    },
+    {
+      "platform": "hiphopplaya",
+      "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+      "locator": {
+        "fixed": "css=[name=\"wr_trackback\"]"
+      },
+      "removed_or_relocated": [],
+      "unresolved": [
+        "input constraints unknown; not unrestricted"
+      ]
+    }
+  ]
+}

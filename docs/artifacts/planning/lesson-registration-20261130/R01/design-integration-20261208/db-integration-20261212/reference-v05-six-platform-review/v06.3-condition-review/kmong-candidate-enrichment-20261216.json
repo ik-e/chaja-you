@@ -1,0 +1,84 @@
+{
+  "base": "68edddc2f67c183495c556cacfbd87a9f4e0f90a",
+  "source_commit": "9f894967ebe24941232881f50dce1f041c173070",
+  "added": [
+    {
+      "url": "https://kmong.com/seller/dashboard",
+      "locator": "text=서비스 등록 · 편집",
+      "action": {
+        "type": "CLICK",
+        "to": "https://kmong.com/my-gigs"
+      },
+      "source": "R05 S03 exact visible text, distinct from S70"
+    },
+    {
+      "url": "https://kmong.com/seller/dashboard",
+      "locator": "text=서비스 등록하기",
+      "action": {
+        "type": "CLICK",
+        "to": "https://kmong.com/my-gigs",
+        "tab": "new"
+      },
+      "source": "R05 S70 exact visible text; candidate requires unique resolution"
+    },
+    {
+      "url": "https://kmong.com/my-gigs",
+      "locator": "text=서비스 등록하기",
+      "action": {
+        "type": "CLICK",
+        "to": "https://kmong.com/my-gigs/new"
+      },
+      "source": "R01 KM-LIVE-01; R05 S09 ALL filter"
+    },
+    {
+      "url": "https://kmong.com/my-gigs?statusType=ALL",
+      "locator": "text=서비스 등록하기",
+      "action": {
+        "type": "CLICK",
+        "to": "https://kmong.com/my-gigs/new"
+      },
+      "source": "R05 S09 exact observed URL"
+    },
+    {
+      "url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+      "locator": "text=취소 및 환불 규정",
+      "action": {
+        "type": "CLICK",
+        "changes": [
+          {
+            "target": {
+              "locator": "text=서비스 등록 시 취소 및 환불 규정이 자동으로 적용돼요",
+              "property": "visible"
+            },
+            "expected": true
+          }
+        ]
+      },
+      "source": "R05 S23"
+    },
+    {
+      "url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+      "locator": "text=가격 정보",
+      "action": {
+        "type": "CLICK"
+      },
+      "source": "R05 S19 scroll only; no persisted effect observed"
+    },
+    {
+      "url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+      "locator": "text=판매 핵심 정보",
+      "action": {
+        "type": "CLICK"
+      },
+      "source": "R05 S20 scroll only"
+    }
+  ],
+  "status": "REVIEW_ONLY",
+  "limits": "Text locators are observed labels, not proven unique. Exact text matching and uniqueness, context and authorization must be checked before use. No new write or READ outcome admitted. Existing input bindings unchanged. No full schema engine run.",
+  "checks": {
+    "unique_page_urls": true,
+    "unique_locators": true,
+    "destinations": true,
+    "input_count": 5
+  }
+}

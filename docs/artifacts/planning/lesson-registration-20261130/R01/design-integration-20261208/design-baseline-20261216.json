@@ -1,0 +1,91 @@
+{
+  "id": "R01-DESIGN-INTEGRATION-20261216",
+  "status": "R01_WORKING_BASELINE",
+  "source_commit": "0608f2b7dfd658769cdb1165123b8a07a391e4fb",
+  "authority": "DB freeze approved; integration navigation and conflict disposition only, no new execution authority",
+  "sources": {
+    "planning": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/COMMON-DESIGN-BASELINE.md",
+    "policy": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/effective-policy-v04.json",
+    "db": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/freeze-20261216.json",
+    "api_prior": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/api-transition-v02.json"
+  },
+  "rows": [
+    {
+      "area": "목적·범위",
+      "prior": "C01/D01",
+      "rule": "개별 음악 레슨 강사의 반복 등록·수정·삭제·조회 부담 감소; 7개 조사와 실제 지원 구분",
+      "status": "KEEP",
+      "next": "API 기능 범위"
+    },
+    {
+      "area": "계정·인증",
+      "prior": "C02/D02, CP-06",
+      "rule": "Google 단일 SSO; 외부 인증 작업 중 유지·종료 폐기; settings 없음; 승인·권한 분리",
+      "status": "REPLACE_RETAINED_AUTH",
+      "next": "인증 수명·세션·폐기 계약"
+    },
+    {
+      "area": "레슨",
+      "prior": "C03/D03, CP-09, LR01/02",
+      "rule": "UUID, draft/latest/applied 독립; 마지막 본 논리삭제; V09 규격; 활성 행 최소 한 본, 각 SQL NULL 허용",
+      "status": "FROZEN_DB",
+      "next": "저장/조회/삭제 계약"
+    },
+    {
+      "area": "변환",
+      "prior": "D05, CP-10",
+      "rule": "공통 레슨 정보와 Reference 입력 규격 연결; 불명 값 생성 금지; 승인 전 확인",
+      "status": "KEEP",
+      "next": "AI 변환 및 검증"
+    },
+    {
+      "area": "실행",
+      "prior": "D06, CP-02/03/04/06",
+      "rule": "명시 승인, 정확 대상 확인, 불명 효과 재쓰기 차단, 자동 재시도 없음; 범용 멱등키 의무 없음",
+      "status": "KEEP",
+      "next": "API/실행 계약"
+    },
+    {
+      "area": "결과",
+      "prior": "D07, CP-07",
+      "rule": "접수/승인/공개 구별; 확인된 결과만 반영; 기록과 실제 상태 분리",
+      "status": "KEEP",
+      "next": "API 결과 및 operations"
+    },
+    {
+      "area": "삭제",
+      "prior": "D08, CP-11",
+      "rule": "내부 삭제와 외부 삭제 독립; 소유권·참조 보호",
+      "status": "KEEP",
+      "next": "API 삭제 계약"
+    },
+    {
+      "area": "플랫폼",
+      "prior": "C01/C04",
+      "rule": "V06.3 URL/locator/actions; 공통 실행 조건은 실행 모듈; 후보 데이터 완성과 실제 지원 별도",
+      "status": "FROZEN_DB",
+      "next": "AI 실행·Reference 보완"
+    },
+    {
+      "area": "작업기록",
+      "prior": "OR01~08, SS01~11",
+      "rule": "사용자 입력/승인 대기 시 작업 종료; API 계약 확정 후 operations 상세; 이전 기록 enum 및 wire 미확정",
+      "status": "DEFER",
+      "next": "API 후 로그"
+    },
+    {
+      "area": "모니터링",
+      "prior": "C01, CP-03",
+      "rule": "장기 자동 모니터링 제외; 플랫폼 규격 변경 감지 배치의 범위·활성 별도 확인",
+      "status": "HOLD",
+      "next": "AI 설계 범위 확인"
+    }
+  ],
+  "open": [
+    "Confirm latest meeting/main state before project-wide state or phase synchronization",
+    "Resolve snapshot nullability against any contrary earlier instruction before API contract if needed; frozen DDL currently permits SQL NULL individually",
+    "Operations detailed outcome and record contract after API",
+    "Reference candidates incomplete, no execution admission"
+  ],
+  "precedence": "Frozen DB core for storage; explicit newer decisions supersede only conflicting old text; previous planning and safety rules remain unless expressly superseded; API candidates not adopted."
+}
