@@ -231,6 +231,73 @@ class HandoffIntegrationTests(unittest.TestCase):
         self.assertEqual(self.dispatch(), "HOLD")
         self.assertEqual(self.r05.dispatches, 0)
 
+    def test_lost_activation_notice_blocks_previously_validated_plan(self):
+        self.prepare_exception()
+        old_pin = self.plan.pin
+        self.r03.publish("ACTIVE_CONFIRMED", Reference("v3", "digest-c", 3))
+
+        # R04 never receives the notice and still considers the plan current.
+        self.assertEqual((self.plan.state, self.plan.pin), ("CURRENT", old_pin))
+        self.assertEqual(self.dispatch(), "HOLD")
+        self.assertEqual((self.controls.send_phase, self.r05.dispatches), ("NOT_SENT", 0))
+
+    def test_lost_rollback_notices_block_same_digest_at_new_generation(self):
+        self.prepare_exception()
+        old_pin = self.plan.pin
+        self.r03.publish("ROLLBACK_CONFIRMED", self.rolled_back)
+        self.r03.publish("ACTIVE_CONFIRMED", replace(self.v2, generation=4))
+
+        self.assertEqual((self.plan.state, self.plan.pin), ("CURRENT", old_pin))
+        self.assertEqual(self.plan.pin.digest, self.r03.current.digest)
+        self.assertNotEqual(self.plan.pin.generation, self.r03.current.generation)
+        self.assertEqual(self.dispatch(), "HOLD")
+        self.assertEqual((self.controls.send_phase, self.r05.dispatches), ("NOT_SENT", 0))
+
+    def test_duplicate_notice_does_not_unblock_stale_or_invalidate_fresh_plan(self):
+        self.prepare_exception()
+        new = Reference("v3", "digest-c", 3)
+        notice = self.r03.publish("ACTIVE_CONFIRMED", new)
+        for _ in range(2):
+            self.plan.accept(notice)
+            self.assertEqual((self.plan.state, self.plan.pin), ("STALE", self.v2))
+            self.assertEqual(self.dispatch(), "HOLD")
+        self.assertEqual((self.controls.send_phase, self.r05.dispatches), ("NOT_SENT", 0))
+
+        outcome = self.r05.keep_approval(self.plan, self.r03.current, self.proof(), self.controls)
+        self.assertEqual(outcome, "APPROVAL_RETAINED")
+        self.plan.accept(notice)
+        self.assertEqual((self.plan.state, self.plan.pin), ("CURRENT", new))
+        self.assertEqual(self.r05.dispatches, 0)
+        self.assertEqual(self.dispatch(), "SENT")
+        self.plan.accept(notice)
+        self.assertEqual(self.dispatch(), "READ_ONLY_RECONCILE")
+        self.assertEqual(self.r05.dispatches, 1)
+
+    def test_out_of_order_notices_do_not_restore_old_plan_or_pin(self):
+        self.prepare_exception()
+        older = self.r03.publish("ACTIVE_CONFIRMED", Reference("v3", "digest-c", 3))
+        newest = self.r03.publish("ROLLBACK_CONFIRMED", replace(self.v2, generation=4))
+
+        for notice in (newest, older):
+            self.plan.accept(notice)
+            self.assertEqual((self.plan.state, self.plan.pin), ("STALE", self.v2))
+            self.assertEqual(self.dispatch(), "HOLD")
+        self.assertEqual((self.controls.send_phase, self.r05.dispatches), ("NOT_SENT", 0))
+
+        outcome = self.r05.keep_approval(self.plan, self.r03.current, self.proof(), self.controls)
+        self.assertEqual(outcome, "APPROVAL_RETAINED")
+        self.plan.accept(older)
+        self.assertEqual((self.plan.state, self.plan.pin), ("CURRENT", newest.new))
+        self.assertEqual(self.r05.dispatches, 0)
+        self.assertEqual(self.dispatch(), "SENT")
+        self.assertEqual(self.r05.dispatches, 1)
+
+    def test_dispatch_holds_when_authoritative_generation_is_unavailable(self):
+        self.prepare_exception()
+        outcome = self.r05.dispatch_exception(self.plan, None, self.controls)
+        self.assertEqual(outcome, "HOLD")
+        self.assertEqual((self.controls.send_phase, self.r05.dispatches), ("NOT_SENT", 0))
+
     def test_operator_stop_after_approval_recheck_blocks_dispatch(self):
         self.prepare_exception()
         self.controls.operator_enabled = False
