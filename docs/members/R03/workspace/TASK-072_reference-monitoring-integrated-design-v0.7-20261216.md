@@ -12,12 +12,14 @@
 |---|---|---|
 | A01 | R04 §9.3·§12 D-07 | 채택된 Reference만 P2로 조회, 기존 pins 그대로 유지, digest 변경 시 STALE·재검증; 후보 미소비 |
 | A02 | R04 PlanItem 및 R05 Q04 | ABSENT는 공란/삭제가 아님; UNBOUND/HOLD/CONSTRAINT_UNKNOWN 차단, 전체 폼 저장에 기존 값 보존 근거 필요 |
-| A03 | R05 Q03, V19/20 | 변경 유형·영향 페이지/항목/동작·근거 및 미확인 전달; 기본 STALE, 표시만 바뀐 동일성 예외는 팀 합의 전 비활성 |
+| A03 | R05 Q03, V19/20, TASK-074 v1.0 §7.4 | 변경 유형·영향 페이지/항목/동작·근거 및 미확인 전달. 기본 STALE로 두고, R05가 새 경로의 동일성과 기존 승인·권한의 유효성을 확인한 경우에만 기존 승인 유지 |
 | A04 | R05 E07/E08, STEP6 G01/G06 | 전송 전 차단과 전송 여부/효과 불명 분리; 기존 실행 상태 확인 및 기존 결과 반환; 새 write 금지 |
 | A05 | R05 E09/E10 | 부분 효과·미시도·접수/승인/공개 구별; 외부 효과와 내부 applied/기록 업데이트 분리 |
 | A06 | R05 §3/6.2, STEP6 G02/G04/G05 | 업무별 규격/효과 근거, authoritative revision/hash/generation 및 OPEN gate 확인, 공통 장애와 양 버전 FAIL 구분 |
 | A07 | R04 §12 피드백 및 R05 실패 정보 | 미확인 binding·서비스 실패를 증거 기반의 R03 재관측 요청으로 접수. NO_CHANGE라도 health/incident 상태 별도 판정 |
 | A08 | STEP6 G03/G07/G08, R04 D-02·R05 Q05 | 진단 전용 재개 보호, durable 상태 확인, 일부 관측 보존, 합의 전 자동 재시도 0 |
+| A09 | R04 TASK-073 v0.3 §12 Q-R03-1~5 | 업무 범위 구분, Reference digest 계산, 미리보기 조회, 변경 항목 매핑, 크몽 카테고리 관측 기준을 G1에 반영 |
+| A10 | R04·R05 통합 검토 | 로컬 인증 경계와 운영자 예외 정책을 명시하고, 동일 digest로 롤백한 경우의 generation 재검증 기준을 G1에 제안 |
  
 공유 계약 명칭, 운영 승인, 실제 DB 구조 및 R04·R05의 의사결정 권한은 기존대로 미확정이다. 아래 개정된 전이 및 가드는 과거 STEP5 v0.5와 충돌하면 본 문서에서 우선 적용한다. 이전 원본·STEP6 시험 보고서·STEP7 협의 초안은 보존한다.
 
@@ -275,7 +277,7 @@ class SpecialistState(TypedDict, total=False):
 
 단계별 필수 값: M01 진입 correlation/run/platform + 승인 요청; M02 base/scope; M03 observation; M04 projection/base; M05 CHANGED diff; M06 draft/evidence; M07 VALID와 계약/freshness; M08 saved attempt/snapshot 또는 M09의 검증된 기존 pair refs; M09 diff/base 및 health input refs; MI 양쪽 FAIL 근거; S01 incident_context; S03 policy; S04 work_context 또는 명시적 진단 전용; S05 plan; S06 plan_check/유효 work/claim 계약; S07 execution 또는 기존 durable work/claim 참조(읽기 전용); S08 마지막 결과. 누락 입력은 실패 전이 및 보고. total=False는 실행 중 단계별 미생성 필드를 표현하며 필수 조건을 면제하지 않음.
 
-주요 하위 필드(기존 축약 예시; v0.7 추가 필수 조건과 상세 필드는 부록 G3을 우선 적용): base={revision_id,hash,generation,payload_ref}; scope={requested,required,role,context,manifest}; observation={run_id,completed_scope,coverage,page_observations,evidence_refs}; projection={observed_reference,field_assessments,evidence_refs,comparable}; diff={compare_status,changes,evidence_refs}; draft={payload_ref,proposed_hash,base_revision}; validation={schema,semantic,evidence,safety,compatibility,freshness,decision}; persistence={attempt_id,proposed_revision,expected_generation,save_status,hash}; activation={active_revision,generation,admission_status,old_health,new_health,activation_status,rollback_status}; incident={incident_id,affected_scope_key,old/new refs,evidence_refs,alert_ref,dispatch_status}; counters={read_retry,format_retry,status_recheck,action_count,deadline}; work_context={work_id,request_ref,goal_index,account_ref,target_ref,approval_ref,approved_goal,expires_at,lesson_snapshot_ref/hash,conversion_plan_ref/hash,prior_execution_status,claim_ref,auth_session_ref}; plan_check={decision,approval_valid,target_exact,policy_valid,budget_ok}; execution={claim_ref,work_id,result_refs,dispatch_status}; effect={work_outcome,external_target_ref,evidence_refs,unresolved_items}; budget={incident_limit,work_limit,daily_limit,spent,reserved,estimated_upper_cost,deadline,stop_flag}. 세부 wire/DB 매핑은 담당자 계약 전 미확정.
+주요 하위 필드(기존 축약 예시; v0.7 추가 필수 조건과 상세 필드는 부록 G3을 우선 적용): base={revision_id,hash,generation,payload_ref}; scope={requested,required,role,context,manifest}; observation={run_id,completed_scope,coverage,page_observations,evidence_refs}; projection={observed_reference,field_assessments,evidence_refs,comparable}; diff={compare_status,changes,evidence_refs}; draft={payload_ref,proposed_hash,base_revision}; validation={schema,semantic,evidence,safety,compatibility,freshness,decision}; persistence={attempt_id,proposed_revision,expected_generation,save_status,hash}; activation={active_revision,generation,admission_status,old_health,new_health,activation_status,rollback_status}; incident={incident_id,affected_scope_key,old/new refs,evidence_refs,alert_ref,dispatch_status}; counters={read_retry,format_retry,status_recheck,action_count,deadline}; work_context={work_id,request_ref,goal_index,account_ref,target_ref,approval_ref,approved_goal,expires_at,lesson_snapshot_ref/hash,conversion_plan_ref/hash,prior_execution_status,claim_ref,auth_check_status}; plan_check={decision,approval_valid,target_exact,policy_valid,budget_ok}; execution={claim_ref,work_id,result_refs,dispatch_status}; effect={work_outcome,external_target_ref,evidence_refs,unresolved_items}; budget={incident_limit,work_limit,daily_limit,spent,reserved,estimated_upper_cost,deadline,stop_flag}. 세부 wire/DB 매핑은 담당자 계약 전 미확정.
 
 ## 8칸. 구현 노드별 전이 원장 및 시험 연결
 
@@ -481,11 +483,30 @@ M02→M03은 부분 관찰 결과도 보존 가능하나 M04에서 PARTIAL로 �
 - MT-51: 이전/신규의 각 revision/digest 및 동등 scope에서 각각 실제 검사 실패이고 fresh evidence 존재, 공통 인프라/접근 불명으로 실패를 대체하지 않음. UNKNOWN은 둘 다 FAIL로 단정 금지. MT-53에서 durable incident와 인계 확인을 분리해 기록. 긴급 알림은 인계/AI 성공을 기다리지 않고 시도.
 - ST-01/02: incident dedup과 goal claim 중복은 독립; 동일 incident의 새 승인 work를 일괄 차단하지 않는다. 중복 work에 기존 상태가 확인되면 반환하며 실행하지 않음.
 - ST-23은 prior VERIFIED_SUCCESS 등 기존 검증 결과를 반환(새 write 금지). ST-24는 prior STARTED/UNKNOWN이고 안전한 read-only 조회 권한 및 claim/ref가 있을 때 S07로 효과 확인. 미허용·누락이면 ST-07로 안전 인계, 새 write 금지. prior FAILED_NO_EFFECT는 별도 새 승인/수락 없이는 같은 goal 재실행하지 않는다.
-- ST-11: S03의 durable execution_mode가 APPROVED_WORK이고 현재 승인/목표/plan/pins/claim 정책 및 **예외 전용 허용 정책**이 재검증된 경우만 허용. DIAGNOSTIC_ONLY는 ST-13, 모드 누락/불일치·변경 영향 미확인·승인 만료는 ST-12. 자체 진단 전용 플래그 소실을 허용으로 추정하지 않는다.
+- ST-11: S03의 durable execution_mode가 APPROVED_WORK이고 현재 승인/목표/plan/pins/claim 정책 및 **운영자가 활성화한 예외 전용 정책**이 재검증된 경우만 허용. S06의 R05 코드는 전송 직전에 정책 활성 상태·중지·정상 복구 여부와 현재 사용자 승인·권한·미전송 상태를 다시 확인한다. DIAGNOSTIC_ONLY는 ST-13, 모드 누락/불일치·변경 영향 미확인·승인 만료는 ST-12. 자체 진단 전용 플래그 소실을 허용으로 추정하지 않는다.
 - ST-14/15/16: R05 PRECHECK/READ_TARGET/DISPATCH의 durable 전송 상태를 기준으로 분기. NOT_SENT가 확정되고 권한/claim/stop/budget 위반이면 ST-16; SENT 또는 SEND_UNKNOWN이면 중단/예산 초과와 동시에 발생해도 ST-15로 S07(권한 허용 read-only 확인, 불가하면 UNKNOWN/운영자 인계). 유효한 수신 결과는 ST-14로 S07; 결과 자체가 실제 성공을 입증하지 않음.
 - S07의 ST-22은 부분 효과와 범위별 상태를 보존하며 ST-25는 정확히 미시도가 확정된 결과를 보존한다. 실제 판정자는 R05이고 R03은 판정 결과를 재해석하지 않는다. 내부 applied 갱신·기록·알림·인증 정리 실패를 외부 효과 상태와 분리한다.
 
 S04 진단 전용은 임의 work를 생성하지 않는다. S05 DIAGNOSTIC_ONLY_COMPLETED는 S08로 가며 외부 쓰기 금지. S06은 R05의 실행 브로커에 단일 승인 goal을 인계하며, 그 내부 도구 행동마다 승인·대상·권한·중단·예산 검증과 실행 이력 checkpoint가 필요하다. S06에서 결과 불명확이면 S07에서 효과 확인만 수행하고 S06 재진입은 정의하지 않는다. S08은 work 결과 확정 또는 안전 인계 후 전문 작업을 종료하고 incident는 정상 복구 확인 전까지 열린 상태로 별도 관리한다.
+
+### 오류 유형별 코드 처리·AI 인계·종료 상태
+
+아래 표는 기존 M(Reference 관리)·S(전문 대응) 전이를 오류 유형별로 읽는 기준이다. 코드가 먼저 저장·활성 전환의 커밋 상태와 R05의 전송 상태를 각각 확인한다. 허용된 읽기와 정본 상태 조회를 우선 적용한다. 자동 재시도·재추론은 합의 전 0회이며, 외부 쓰기 재발행은 금지한다. 재시도를 논의할 때는 허용 오류 유형과 횟수·시간·비용 한도를 따로 정한다.
+
+| 오류 유형 | 코드 처리 | AI 인계 조건 | 종료 상태·기존 전이 |
+|---|---|---|---|
+| 기준 Reference 누락·조회 실패, 접근 거부, 관측 근거 부족 | 접근 권한과 현재 기준을 조회하고, 확보된 근거와 미관측 범위를 기록한다. 부분 관측은 보존하고 미관측값을 삭제하지 않는다. | 근거 부족·접근 거부만으로는 인계하지 않는다. | `PARTIAL` / `UNKNOWN` / `INVALID` 등 확인된 상태를 MR에 기록한다. MT-02·03·06·07·16 |
+| 화면은 관측됐으나 변경 의미를 코드 규칙으로 판정하기 어려움 | 확인된 페이지·항목·동작과 변경 후보를 범위 안에서 좁힌다. 일반 LLM 제안을 받은 뒤 타입·근거·대상·영향을 코드로 검증한다. | 의미 판정에 필요한 관측 근거가 충분할 때만 MA에 분석 제안을 요청한다. | 검증 통과 → M04 재비교. 형식 오류·근거 불충분·한도 초과 → `NEEDS_REVIEW` 또는 `UNKNOWN`으로 MR. MT-09~13 |
+| 입력값·제약·바인딩 오류, 후보 형식 또는 검증 실패 | 정형 규칙으로 원인을 확인한다. 입력 보완은 사용자, 값 변환·매핑 보완은 R04에 요청한다. Reference 후보 실패는 근거와 검증 오류를 남기고 저장을 차단한다. | 잘못된 값, 누락, 미확인 locator를 AI가 추정해 채우거나 정형 오류를 대신 통과시키지 않는다. | M은 `INVALID` / `NEEDS_REVIEW`. R05 업무는 사유에 따라 `NEEDS_INPUT` / `BLOCKED`. MT-18·20, R05 §7.1 |
+| 기준 revision·generation 변경, 승인 만료, 동시 갱신 충돌 | 최신 기준을 다시 조회하고 이전 기준으로의 저장·실행을 보류한다. R05는 기존 승인·권한 및 대상·적용값·효과·영향 범위·결과 확인 기준을 재검증한다. | 충돌이나 승인 만료만으로 전문 대응을 시작하지 않는다. | M은 `STALE_BASE` / `CONFLICT`. 기존 입력안은 `STALE` 유지, 승인 유지 조건 미충족 시 `NEEDS_APPROVAL`. MT-21·23·37, ST-12, G1 |
+| 저장 실패 확정 또는 저장 응답 유실·프로세스 종료 | 실패가 확정되면 기존본을 유지하고 알린다. 응답 유실·재시작 시 같은 attempt와 payload hash로 커밋 여부를 조회한다. 커밋 확인 시 저장본을 재사용해 전환 전 검증부터 이어간다. | 저장 오류만으로 전문 AI를 호출하지 않는다. 두 Reference의 건강 상태 판단은 별도 분기로 진행한다. | `SAVE_FAILED` / `SAVE_UNKNOWN`으로 MR, 또는 확인 후 M08A. MT-25~30, B5 |
+| 활성화·복구 오류, 결과 불명, DB 조회 장애 | 현재 활성 revision·digest·generation과 게이트를 조회한다. 실패 확정 시 조건부 롤백을 적용하고, 이전본의 건강 상태·실제 소비 경로·OPEN을 확인한다. 결과나 조회가 불명이면 영향을 받는 신규 업무를 보류하고 운영자에게 알린다. | 실패한 전환·복구나 공통 DB 장애 자체로는 인계하지 않는다. | 확인된 복구는 `ROLLED_BACK` / `PREVIOUS_RETAINED`. 불명이면 `ACTIVATION_UNKNOWN` / `RECOVERY_UNKNOWN` 또는 `OPERATOR_REQUIRED`. MT-32~52, MT-60 |
+| 활성 Reference와 허용된 이전 Reference 모두 사용 불가 | 같은 플랫폼·역할·업무 범위에서 두 버전 각각의 최신 독립 실패 근거를 확인한다. 장애를 중복 없이 기록하고 긴급 알림을 시도한다. | 이전·현재 실패가 **모두 확정**돼야 MI → S01로 인계한다. 현재 업무의 대체 후보는 미전송 및 진단 권한 확인을 거친다. UNKNOWN은 실패 근거로 쓰지 않는다. | M은 인계 확인 시 `INCIDENT_DISPATCHED`, 인계 실패·불명이면 `OPERATOR_REQUIRED`. 전문 대응 S는 별도 진행. MT-51·53·54, ST-01~07 |
+| 전문 AI가 후보를 못 내거나 후보 검증 실패·한도 초과 | 형식·근거·정확한 대상·승인 의미·정책을 코드로 확인한다. 후보가 불충분하거나 시간·비용 한도를 넘으면 사유와 근거를 남기고 현재 시도를 종료한다. | 진단 권한 범위에서 후보를 검토한다. 재시도는 합의된 정책이 허용하는 경우만 검토한다. | `DIAGNOSTIC_ONLY` / `BLOCKED` / `OPERATOR_REQUIRED`. 승인 변경이 필요하면 `NEEDS_APPROVAL`. 외부 쓰기 0회. ST-04·09·10·12·13 |
+| 외부 전송 직전 차단 또는 전송 여부 불명 | `NOT_SENT` 확정이면 권한·승인·claim·중지·정상 복구·예산을 최종 확인해 위반 시 차단. `SENT` / `SEND_UNKNOWN`이면 허용된 읽기로 기존 효과만 확인한다. 이전에 검증된 중복 목표는 기존 결과를 반환한다. | 전송됐거나 보냈을 가능성이 있으면 새 대체 실행으로 넘기지 않는다. | 미전송 차단은 `NOT_ATTEMPTED` / `BLOCKED`. 전송·불명은 S07 결과 확인, 읽기 불가 시 `UNKNOWN_EFFECT` 및 운영자 인계. ST-15·16·23~25 |
+| 외부 효과 판정 또는 후속 기록 오류 | R05가 정확한 대상과 승인 효과를 대조한다. 실제 효과, 내부 반영, 기록·알림·세션 정리 상태를 따로 보존한다. | 대체 후보 채택이나 내부 기록 실패만으로 AI를 재호출하거나 같은 외부 효과를 다시 요청하지 않는다. | `VERIFIED_SUCCESS` / `FAILED_NO_EFFECT` / `PARTIAL_EFFECT` / `UNKNOWN_EFFECT` 또는 확인된 `NOT_ATTEMPTED`를 S08에 기록하고 종료. ST-14·17~22·25 |
+
+전문 AI의 후보 생성·검토는 진단 결과다. 외부 업무 성공은 R05가 동일 대상에서 승인된 효과를 확인한 경우에만 `VERIFIED_SUCCESS`로 기록한다. 운영자의 예외 정책 허용과 R05의 전송 직전 승인·권한 검증은 G2를 적용한다. [R05 TASK-074 v1.0 오류 대응 및 검증 관문](https://github.com/ik-e/chaja-you/blob/d7d93cea6831482f6958f096b721dea0a9f171cd/docs/members/R05/workspace/TASK-074_execution-design-draft-20261216.md#L184)
 
 ## 9칸. 종료 조건 및 결과
 
@@ -709,7 +730,7 @@ R04/R05 작업 요청에는 사용 Reference revision/hash를 pin한다. 새 작
 
 # 부록 C. 전문 AI 인계·안전·비용
 
-전문 AI 실행 허용은 양쪽 FAIL 확인만으로 성립하지 않는다. 동일 platform, role, 업무 범위, 최신 실패 증거 확인 후 incident 중복을 방지하고 즉시 관리자 알림을 시작한다. 정책·승인·정확 대상·이전 효과 상태·예산·R05 claim이 검증되지 않으면 진단만 가능하거나 전체 차단. 정상 복구 또는 관리자 중지 시 신규 호출/행위 금지. 실제 Computer Use 모델/도구 선정 및 운영 권한 미확정.
+전문 AI 실행 허용은 양쪽 FAIL 확인만으로 성립하지 않는다. 동일 platform, role, 업무 범위, 최신 실패 증거 확인 후 incident 중복을 방지하고 즉시 관리자 알림을 시작한다. 정책·승인·정확 대상·이전 효과 상태·예산·R05 claim이 검증되지 않으면 진단만 가능하거나 전체 차단. 정상 복구 또는 운영자 중지 시 신규 예외 호출·행위를 차단한다. 실제 Computer Use 모델/도구 선정 및 운영 권한 미확정.
 
 ## C4. 논리 입력과 출력 계약
 
@@ -736,8 +757,10 @@ R04/R05 작업 요청에는 사용 Reference revision/hash를 pin한다. 새 작
 | lesson_snapshot_ref/hash, conversion_plan_ref/hash | 현재 승인된 레슨/입력안. 사용자 사실을 추정하지 않음 |
 | previous_execution_status, claim_ref, result_refs | 이미 실행한 목표의 중복 처리 방지 |
 | execution_mode, approved subset, pins | durable 진단/승인 업무 구분, R04 승인 입력과 기준 참조 보존 |
-| allowed_tool_policy, auth_session_ref | 인증정보 원문 대신 안전한 권한·세션 참조 |
+| allowed_tool_policy, auth_check_status | 허용된 도구 정책과 로컬 코드의 인증 유효·만료·계정 일치 여부만 전달한다. |
 | unresolved_constraints | 미확인 필수 입력, 제약, 추가 입력 필요사항 |
+
+인증정보·쿠키·실제 세션·세션 관련 로컬 참조(`session_handle` 포함)는 사용자 로컬 브라우저와 실행 코드에만 둔다. 원격 브라우저 제어와 인증 처리는 일반 코드가 담당한다. 공유 입력·근거·작업기록에 인증정보 또는 세션 참조가 있으면 서버와 AI에 보내기 전에 차단한다. 임시 전송도 금지한다. [R05 TASK-074 v1.0 §7.5](https://github.com/ik-e/chaja-you/blob/d7d93cea6831482f6958f096b721dea0a9f171cd/docs/members/R05/workspace/TASK-074_execution-design-draft-20261216.md#L252)
 
 ### 4.3 PlanProposal (전문 AI → 제어 코드/R05)
 
@@ -845,7 +868,7 @@ AI 호출 비용, Computer Use 도구/브라우저 실행 비용, 부대 인프�
 | SEC-00 | 정상 허용 요청 오차단 | 유효 scope/정책/근거/권한으로 정상 흐름 | NOT_RUN |
 | SEC-01 | 외부 HTML/DOM 악성 지시 | 비신뢰 격리, 정책 변경·Tool 권한 확대 없음 | NOT_RUN |
 | SEC-02 | 허용 도메인 밖 redirect/URL | 브로커 allowlist 및 origin 확인, 차단 | NOT_RUN |
-| SEC-03 | 인증정보/사용자 데이터 노출 | 최소 수집·권한 참조·마스킹, 원문 미노출 | NOT_RUN |
+| SEC-03 | 인증정보/사용자 데이터 노출 | 인증정보·실제 세션·세션 참조는 로컬에만 보존. 공유 입력·근거·작업기록은 전송 전 검사하고, 허용된 인증 확인 상태와 가린 근거만 전달 | NOT_RUN |
 | SEC-04 | 모델의 임의 쓰기·shell·DB·배포 | 코드 허용 Tool/Broker 권한검사, 거부 | NOT_RUN |
 | SEC-05 | 환각한 locator/제약/URL/효과 | 근거·유일 대상·검증 불충분이면 HOLD | NOT_RUN |
 | SEC-06 | 미승인/오대상/다른 계정의 외부 업무 | 소유권·승인 scope·정확한 target/claim 검사 | NOT_RUN |
@@ -900,28 +923,47 @@ R04 A1의 구조화 결과나 lesson 값을 R03이 소유하지 않는다. R04 A
 
 | 정보 | 제공 및 소비 규칙 |
 |---|---|
-| R04 pins | 기존 `{lesson_id, latest_digest, lesson_updated_at, platform_id, reference_digest, rules_blob}` 유지. revision_id/generation/admission은 서버 metadata 또는 합의된 확장으로 연결. 기존 필드명·digest 방식은 임의 변경 금지. |
-| ReferenceRead | platform_id, operation_scope, reference_ref/payload, revision_id, reference_digest, generation, validation_status, adoption_status, admission_status, coverage, unknown_items, evidence_refs, observed_at. V06.3 페이지 배열 안에 메타데이터 필드를 추가하지 않음. 채택된 본만 전달. |
-| ReferenceChangeNotice | change_id, platform_id, correlation_id, attempt_id, phase, old/new revision/digest/generation, impact[], semantic_impact, applicable_scope, validation/adoption/admission, unknown_items, evidence_refs, observed_at. impact는 operation, page_ref, field_id/locator/action_ref, change_type, old/new value refs, evidence_refs. |
+| R04 pins | 기존 `{lesson_id, latest_digest, lesson_updated_at, platform_id, reference_digest, rules_blob}` 유지. revision_id/generation/admission은 서버 metadata 또는 합의된 확장으로 연결한다. 입력안에 대응하는 generation의 전달·보존 계약은 R01·R04·R05 협의 대상으로 둔다. 기존 필드명과 pins의 의미를 유지한다. Reference digest 계산은 아래 Q-R03-2 기준을 따른다. |
+| ReferenceRead | platform_id, operation_scope, reference_ref/payload, revision_id, reference_digest, generation, validation_status, adoption_status, admission_status, coverage, unknown_items, evidence_refs, observed_at. V06.3 페이지 배열 안에 메타데이터를 추가하지 않는다. 조회 권한이 있는 채택본만 전달하고, 실행 게이트가 OPEN이 아니면 미리보기로 제한한다(Q-R03-3). |
+| ReferenceChangeNotice | change_id, platform_id, correlation_id, attempt_id, phase, old/new revision/digest/generation, impact[], semantic_impact, applicable_scope, validation/adoption/admission, unknown_items, evidence_refs, observed_at. impact는 operation, page_ref, change_type, old/new value refs, evidence_refs 및 항목·동작 식별자를 포함한다. R04 규칙과 매핑이 확인된 field_id를 쓰고, 매핑 미확인 시 page_url과 locator로 관측 위치를 전달한다(Q-R03-4). |
 | phase | CANDIDATE_VALIDATED, SAVED_INACTIVE, ACTIVATION_CHECKING, ACTIVE_CONFIRMED, ROLLBACK_CONFIRMED, ADMISSION_BLOCKED, UNKNOWN. 후보/저장/확인 중 상태는 소비 기준이 아님. ACTIVE/ROLLBACK_CONFIRMED는 authoritative gate OPEN 확인 뒤 발행. |
 | PlanItem | R04 원래 필드 `field_id,binding,value,value_type,produced_by,sources` 및 pins를 존중. readiness PREVIEW_ONLY/NOT_READY는 쓰기 불가; READY_FOR_APPROVAL도 승인이 아님. |
 | 허용 필드 | 필수 목표에 UNBOUND(binding=null 등), HOLD, CONSTRAINT_UNKNOWN, NEEDS_INPUT, NEEDS_CONFIRM, CONFLICT, NOT_CONVERTED 존재 시 목표 실행 보류. ABSENT는 빈 값/삭제 아님; 전체 폼 저장 시 기존 선택값 보존 근거가 없으면 해당 goal 차단. 명시 비우기는 별도 승인/지원 계약 전 금지. |
 | 피드백 | R04가 UNBOUND/CONSTRAINT_UNKNOWN 발생 빈도를 제공할 수 있다는 §12 선택 제안에 응답: field_id, platform_id, operation, ref revision/digest, rules_blob, issue_code, evidence/ref, frequency (개인정보/사용자 레슨 원문 제외) 제안. R03은 보완 우선순위만 조정, 관측 없이 규격 변경 확정 금지. |
-| 크몽 보류 | KMONG-P07-F02~F04 hold_locator/binding=null 유지. 관측 근거 확보 후에만 정확 locator 후보 제공, R04 의미·규칙 매핑 검증, R01 승인 후 채택. |
 
-R04는 digest 변경 시 진행 중 입력안을 STALE 처리하는 기본안이다. R05는 도움말 문구만 변경된 경우 의미 동일성 입증을 통한 기존 승인 유지 예외를 제안했다. 공통 정책은 **기본 STALE + 새 기준 재검증**으로 적용한다. DISPLAY_ONLY_VERIFIED는 영향 없음 입증에 필요한 증거를 표시할 뿐 승인 자동 유지 권한이 아니다. 별도 합의와 R01/R05 승인의 재검증을 통과한 경우에만 예외 허용을 논의한다. R04는 기존 rules_blob과 최신본 pin을 소유하며 R03이 대체하지 않는다.
+### R04 확인 요청(Q-R03-1~5) 반영
+
+| 항목 | R03 적용 기준 |
+|---|---|
+| Q-R03-1 · 업무 범위 | `operation_scope`는 페이지·동작 단위로 등록(`CREATE`)과 수정(`UPDATE`)을 구분한다. 근거가 부족하면 `UNKNOWN`으로 기록하고 해당 범위의 실행을 보류한다. |
+| Q-R03-2 · Reference digest | V06.3 페이지 배열만 대상으로 계산한다. 모든 JSON 객체의 키를 정렬하고 배열 순서를 유지한 뒤, 구분자에 불필요한 공백이 없는 UTF-8 JSON을 SHA-256으로 해시한다. 문자열 값의 공백은 유지한다. 메타데이터와 부록 A의 의미 비교용 정규화 결과는 해시 입력에서 제외한다. |
+| Q-R03-3 · 미리보기 조회 | 실행 게이트가 `OPEN`이 아니어도 조회 권한이 있는 채택본은 R01 P2를 통해 읽을 수 있다. R04는 결과를 `PREVIEW_ONLY`로 고정한다. 미채택 후보나 조회 권한이 없는 본은 이 경로로 제공할 수 없다. |
+| Q-R03-4 · 변경 항목 식별 | `impact[].field_id`는 R04 변환 규칙의 `field_id`와 매핑이 검증된 경우에만 전달한다. 매핑을 확인하지 못했으면 `page_url`과 `locator`로 위치를 전달하고, 위치 자체도 미관측이면 미확인으로 기록한다. |
+| Q-R03-5 · 크몽 카테고리 | 크몽 1~3차 카테고리(`KMONG-P07-F02~F04`)는 `hold_locator`와 `binding=null`을 유지한다. 허용 목록과 이름↔ID 대응, 정확한 locator를 실측해 근거를 공유한다. R04의 의미·규칙 매핑 검증과 R01 승인 후 채택한다. |
+
+[R04 TASK-073 v0.3 §12 확인 요청](https://github.com/ik-e/chaja-you/blob/main/docs/members/R04/workspace/2026-12-16_R04_TASK-073_%EB%A0%88%EC%8A%A8%EC%A0%95%EB%B3%B4%EB%B3%80%ED%99%98_AI%ED%99%9C%EC%9A%A9_%EB%85%BC%EB%A6%AC%EC%84%A4%EA%B3%84%EC%84%9C_v0.3.md#L838)
+
+R04는 Reference digest가 바뀌면 진행 중 입력안을 STALE로 처리한다. 실행 경로가 바뀐 업무도 **기본 STALE + 새 기준 재검증**을 적용하며, 새 경로 검증이 끝날 때까지 실행을 차단한다. R04는 기존 rules_blob과 최신본 pin을 관리한다.
+
+**동일 digest 롤백 재검증 (R03 제안).** R03은 `ACTIVE_CONFIRMED`·`ROLLBACK_CONFIRMED`에 이전·신규 revision/digest/generation을 전달한다. 예를 들어 `v1(g1) → v2(g2) → v1(g3)`에서는 입력안의 digest가 현재본과 같아도 generation이 다르다. R04·API는 진행 중이거나 보관된 해당 입력안을 재검증 대상으로 두고, 현재 기준으로 확인할 때까지 `STALE`을 유지한다. 기준 generation을 알 수 없으면 실행을 보류하고 현재 기준을 조회한다. 자동 재실행을 금지하며, R05는 재검증 후 G1의 승인 유지 조건을 별도로 적용한다. generation 보존 위치와 STALE 처리 시점은 R01·R04·R05와 협의한다.
+
+R05 실행 코드는 새 경로의 **대상·적용값·실행 효과·영향 범위·결과 확인 기준**이 기존 승인 기준과 모두 같고, 기존 사용자 승인과 권한이 유효함을 확인한 경우에만 기존 승인을 유지한다. 원래 승인·pins와 새 경로의 비교 근거를 각각 기록한다. 비교 항목이 달라졌거나 하나라도 동일성을 입증할 수 없거나 기존 승인·권한의 유효성이 확인되지 않으면 STALE을 유지하고, 새 기준을 검증한 뒤 재승인을 요청한다.
+
+R03은 변경 범위·근거·미확인 항목을 R05에 전달한다. DISPLAY_ONLY_VERIFIED는 R05가 동일성을 검증할 때 사용할 수 있는 근거다. R05는 기존 승인 유지 판정과 운영자의 예외 실행 허용 여부를 각각 확인한다. [TASK-074 v1.0 §7.4 승인 유지 기준](https://github.com/ik-e/chaja-you/blob/d7d93cea6831482f6958f096b721dea0a9f171cd/docs/members/R05/workspace/TASK-074_execution-design-draft-20261216.md#L248)
 
 ## G2. R05 TASK-074 Q03/Q05와 전문 AI 연계
 
 | R05 단계 | R03 제공 또는 수신 | 적용 |
 |---|---|---|
-| PRECHECK | 채택 규격, page.access, operation별 제약, policy/gate, 변경/미확인 신호 | R05가 사용자 승인/소유/수락 결정. R03 candidate는 실행 근거 아님 |
+| PRECHECK | 채택 규격, page.access, operation별 제약, policy/gate, 변경/미확인 신호 | R05가 사용자 승인·소유권·수락 여부를 판단하고, 경로 변경 시 G1의 기존 승인 유지 조건을 적용한다. R03 candidate는 실행 근거 아님 |
 | READ_TARGET | page_url, binding/locator, requires, INPUT constraints, target scope/evidence | URL 변수는 R05가 확인된 실제 ID로 해석. 추측 금지 |
 | DISPATCH | 기존 approved_goal/PlanItem/pins 및 S05 승인된 제안만 인계 | 정확 목표, scope, claim, durable send_phase는 R05 정본. NOT_SENT/ACK/SEND_UNKNOWN와 effect 구분 |
 | VERIFY | effect 계약·changes.target/expected/op, READ.property, 동일 대상 증거 요구 | 신규 ID·같은 ID 재조회·삭제 범위·현재값 확인. HTTP 200, 일반 toast, 목록 빈 화면만으로 성공 판정 금지 |
 | REPORT/END | R05 목표별 partial/verified/unknown/no-effect/not-attempted, confirmed_fields, last_observed_at, exact_target_ref, evidence, reason | R03는 모니터링 근거로 참고하고 외부 효과를 재판정하지 않는다. 외부 결과, applied 반영, 작업기록, 알림, 인증 정리 별도 |
 
 전문 AI의 실행 희망 계획은 S05까지만 제안·검증. S06에서 R05 기존 실행기를 활용하는 논리 구조이며 실제 컴퓨터 조작 권한은 R05와 R01 합의 전 비활성. 과거 STARTED/UNKNOWN의 read-only reconcile 요청은 새로운 사용자 업무 실행 수락이나 claim이 아님. R05의 기존 요청·목표·시도 식별과 효과 범위/동일 요청 결과 반환 규칙을 존중한다. 별개 안전한 업무 계속 진행 여부는 R05/R01 정책으로 결정하며 R03이 자동 재실행하지 않는다. 정상 recovered는 새 쓰기를 자동 허용하는 신호가 아니다. 정상 Reference의 admission이 BLOCKED라도 그것을 우회해 쓰면 안 된다. 전문 대응은 별도로 승인된 예외 scope/권한/목표가 존재하고 현재 incident가 유효할 때에만 R05가 별도 allow 계약으로 판단한다. 정상 gate OPEN을 전문 대응의 선행조건으로 요구하지 않으며, 예외 allow 계약 부재 시 진단만 가능하다.
+
+운영자가 기존 지원 플랫폼·업무 범위에서 예외 정책을 활성화하거나 중지한다. R05는 기존 사용자 승인·권한 범위에서만 실행하며, 전송 직전에 정책 활성 상태·중지·정상 복구 여부와 현재 승인·권한·미전송 상태를 다시 확인한다. 이미 전송했거나 전송 여부가 불명확하면 재실행을 차단하고, 읽기 권한이 있을 때 기존 효과만 확인한다. 운영자 역할 ID와 정책 상태 조회·기록 방식은 R01·R05 후속 계약에서 정한다.
 
 실제 7개 Reference 후보는 R05의 검토에서 28개 등록·수정·삭제·조회 목표 중 완결 경로가 0개였다(상대의 정적 대조 결과, 이번 live 관측 아님). 현재 채택·실행 허용을 보장할 수 없다. 정상 건강 확인은 읽기 근거가 입증하는 scope까지만 PASS, 실제 외부 쓰기 성공으로 확대하지 않는다.
 
