@@ -99,6 +99,8 @@ CREATE TABLE platforms (
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  updated_at timestamptz NOT NULL DEFAULT clock_timestamp(), CHECK(updated_at>=created_at)
 );
+-- Candidate grouping by exact homepage_url; publication policy is external to this constraint.
+CREATE UNIQUE INDEX platforms_reference_generation_unique ON platforms (homepage_url, ((reference->>'version')::numeric)) WHERE reference IS NOT NULL;
 -- V09/V11/V12/V16: immutable event rows; exact registry/action contracts enforced by trusted writer.
 CREATE TABLE operations (
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY CHECK(id BETWEEN 1 AND 9007199254740991),
@@ -177,6 +179,7 @@ CREATE TRIGGER lessons_identity_guard BEFORE UPDATE ON lessons FOR EACH ROW EXEC
 CREATE FUNCTION guard_platform_update() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
  IF NEW.id IS DISTINCT FROM OLD.id OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN RAISE EXCEPTION 'immutable platform identity'; END IF;
+ IF OLD.reference IS NOT NULL AND NEW.homepage_url IS DISTINCT FROM OLD.homepage_url THEN RAISE EXCEPTION 'immutable reference grouping'; END IF;
  IF OLD.reference IS NOT NULL AND NEW.reference IS DISTINCT FROM OLD.reference THEN RAISE EXCEPTION 'immutable reference generation'; END IF;
  RETURN NEW;
 END $$;
