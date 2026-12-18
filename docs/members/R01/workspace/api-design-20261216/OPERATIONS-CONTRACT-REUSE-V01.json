@@ -1,0 +1,555 @@
+{
+  "status": "R01_DIRECTION_APPROVED_DETAIL_PENDING",
+  "supersedes": [
+    "OPERATIONS-PAYLOAD-PROJECTIONS-V01.json",
+    "OPERATIONS-PAYLOAD-PROJECTIONS-V02.json (if present)"
+  ],
+  "sources": [
+    "openapi-v16.json",
+    "MODULE-INTERFACES-V04.json",
+    "OPERATIONS-CONTRACT-V03.md",
+    "OPERATIONS-ACTION-REGISTRY-V01.json"
+  ],
+  "principle": "Reuse versioned API and internal module contracts; no independent duplicate business field schemas.",
+  "recordTypes": {
+    "REQUEST": {
+      "source": "API request contract or actual internal request contract",
+      "rule": "record only required evidence; omit credentials and invalid raw input"
+    },
+    "RESPONSE": {
+      "source": "API response contract resolved via REQUEST",
+      "rule": "store necessary facts or prior equivalent result reference"
+    },
+    "TASK": {
+      "source": "internal module input contract",
+      "rule": "record independent business facts only; reuse prior input via explicit reference"
+    },
+    "END": {
+      "source": "internal module output contract resolved via TASK",
+      "rule": "record actual outcome and necessary evidence or equivalent prior result reference"
+    }
+  },
+  "routing": {
+    "requests": [
+      {
+        "action": "Q01",
+        "policy": "record",
+        "variants": [
+          {
+            "operationId": "Q01_post__auth_google",
+            "requestSchema": "#/components/schemas/GoogleProof",
+            "responseSchemas": {
+              "200": "#/components/schemas/AccountSession",
+              "400": "#/components/schemas/Error",
+              "401": "#/components/schemas/Error",
+              "403": "#/components/schemas/Error",
+              "422": "#/components/schemas/Error",
+              "500": "#/components/schemas/Error",
+              "503": "#/components/schemas/Error"
+            }
+          }
+        ]
+      },
+      {
+        "action": "Q02",
+        "policy": "exception_only",
+        "variants": [
+          {
+            "operationId": "Q02_get__account",
+            "requestSchema": null,
+            "responseSchemas": {
+              "200": "#/components/schemas/Account",
+              "401": "#/components/schemas/Error",
+              "500": "#/components/schemas/Error",
+              "503": "#/components/schemas/Error"
+            }
+          }
+        ]
+      },
+      {
+        "action": "Q16",
+        "policy": "record",
+        "variants": [
+          {
+            "operationId": "Q16_delete__account",
+            "requestSchema": null,
+            "responseSchemas": {
+              "200": "#/components/schemas/AccountRetirement",
+              "401": "#/components/schemas/Error",
+              "409": "#/components/schemas/Error",
+              "500": "#/components/schemas/Error",
+              "503": "#/components/schemas/Error"
+            }
+          }
+        ]
+      },
+      {
+        "action": "Q03",
+        "policy": "record",
+        "variants": [
+          {
+            "operationId": "Q03_delete__auth_session",
+            "requestSchema": null,
+            "responseSchemas": {
+              "200": "#/components/schemas/Cleanup",
+              "401": "#/components/schemas/Error",
+              "500": "#/components/schemas/Error",
+              "503": "#/components/schemas/Error"
+            }
+          }
+        ]
+      },
+      {
+        "action": "Q04",
+        "policy": "record",
+        "variants": [
+          {
+            "operationId": "Q04_post__lessons",
+            "requestSchema": "#/components/schemas/LessonCreate",
+            "responseSchemas": {
+              "201": "#/components/schemas/Lesson",
+              "400": "#/components/schemas/Error",
+              "401": "#/components/schemas/Error",
+              "403": "#/components/schemas/Error",
+              "404": "#/components/schemas/Error",
+              "409": "#/components/schemas/Error",
+              "422": "#/components/schemas/Error",
+              "500": "#/components/schemas/Error",
+              "503": "#/components/schemas/Error"
+            }
+          },
+          {
+            "operationId": "Q04_put__lessons__lesson_id__draft",
+            "requestSchema": "#/components/schemas/DraftSave",
+            "responseSchemas": {
+              "200": "#/components/schemas/Lesson",
+              "400": "#/components/schemas/Error",
+              "401": "#/components/schemas/Error",
+              "403": "#/components/schemas/Error",
+              "404": "#/components/schemas/Error",
+              "409": "#/components/schemas/Error",
+              "422": "#/components/schemas/Error",
+              "500": "#/components/schemas/Error",
+              "503": "#/components/schemas/Error"
+            }
+          },
+          {
+            "operationId": "Q04_put__lessons__lesson_id__latest",
+            "requestSchema": "#/components/schemas/LatestSave",
+            "responseSchemas": {
+              "200": "#/components/schemas/Lesson",
+              "400": "#/components/schemas/Error",
+              "401": "#/components/schemas/Error",
+              "403": "#/components/schemas/Error",
+              "404": "#/components/schemas/Error",
+              "409": "#/components/schemas/Error",
+              "422": "#/components/schemas/Error",
+              "500": "#/components/schemas/Error",
+              "503": "#/components/schemas/Error"
+            }
+          }
+        ]
+      },
+      {
+        "action": "Q05",
+        "policy": "exception_only",
+        "variants": [
+          {
+            "operationId": "Q05_get__lessons",
+            "requestSchema": null,
+            "responseSchemas": {
+              "200": "#/components/schemas/LessonList",
+              "400": "#/components/schemas/Error",
+              "401": "#/components/schemas/Error",
+              "403": "#/components/schemas/Error",
+              "404": "#/components/schemas/Error",
+              "422": "#/components/schemas/Error",
+              "500": "#/components/schemas/Error",
+              "503": "#/components/schemas/Error"
+            }
+          },
+          {
+            "operationId": "Q05_get__lessons__lesson_id_",
+            "requestSchema": null,
+            "responseSchemas": {
+              "200": "#/components/schemas/Lesson",
+              "400": "#/components/schemas/Error",
+              "401": "#/components/schemas/Error",
+              "403": "#/components/schemas/Error",
+              "404": "#/components/schemas/Error",
+              "422": "#/components/schemas/Error",
+              "500": "#/components/schemas/Error",
+              "503": "#/components/schemas/Error"
+            }
+          }
+        ]
+      },
+      {
+        "action": "Q07",
+        "policy": "record",
+        "variants": [
+          {
+            "operationId": "Q07_delete__lessons__lesson_id_",
+            "requestSchema": null,
+            "responseSchemas": {
+              "200": "#/components/schemas/Mutation",
+              "400": "#/components/schemas/Error",
+              "401": "#/components/schemas/Error",
+              "403": "#/components/schemas/Error",
+              "404": "#/components/schemas/Error",
+              "409": "#/components/schemas/Error",
+              "412": "#/components/schemas/Error",
+              "422": "#/components/schemas/Error",
+              "500": "#/components/schemas/Error",
+              "503": "#/components/schemas/Error"
+            }
+          },
+          {
+            "operationId": "Q07_delete__lessons__lesson_id__snapshots__kind_",
+            "requestSchema": null,
+            "responseSchemas": {
+              "200": "#/components/schemas/Mutation",
+              "400": "#/components/schemas/Error",
+              "401": "#/components/schemas/Error",
+              "403": "#/components/schemas/Error",
+              "404": "#/components/schemas/Error",
+              "409": "#/components/schemas/Error",
+              "412": "#/components/schemas/Error",
+              "422": "#/components/schemas/Error",
+              "500": "#/components/schemas/Error",
+              "503": "#/components/schemas/Error"
+            }
+          }
+        ]
+      },
+      {
+        "action": "Q06",
+        "policy": "record",
+        "variants": [
+          {
+            "operationId": "Q06_post__lessons__lesson_id__materials_changes",
+            "requestSchema": "#/components/schemas/MaterialChange",
+            "responseSchemas": {
+              "200": "#/components/schemas/Lesson",
+              "400": "#/components/schemas/Error",
+              "401": "#/components/schemas/Error",
+              "403": "#/components/schemas/Error",
+              "404": "#/components/schemas/Error",
+              "409": "#/components/schemas/Error",
+              "422": "#/components/schemas/Error",
+              "500": "#/components/schemas/Error",
+              "503": "#/components/schemas/Error"
+            }
+          }
+        ]
+      },
+      {
+        "action": "Q08",
+        "policy": "exception_only",
+        "variants": [
+          {
+            "operationId": "Q08_get__save_check",
+            "requestSchema": null,
+            "responseSchemas": {
+              "200": "#/components/schemas/SaveCheck",
+              "400": "#/components/schemas/Error",
+              "401": "#/components/schemas/Error",
+              "403": "#/components/schemas/Error",
+              "404": "#/components/schemas/Error",
+              "422": "#/components/schemas/Error",
+              "500": "#/components/schemas/Error",
+              "503": "#/components/schemas/Error"
+            }
+          }
+        ]
+      },
+      {
+        "action": "Q09",
+        "policy": "exception_only",
+        "variants": [
+          {
+            "operationId": "Q09_get__platforms",
+            "requestSchema": null,
+            "responseSchemas": {
+              "200": "#/components/schemas/PlatformList",
+              "401": "#/components/schemas/Error",
+              "500": "#/components/schemas/Error",
+              "503": "#/components/schemas/Error"
+            }
+          },
+          {
+            "operationId": "Q09_get__platforms__platform_id__reference",
+            "requestSchema": null,
+            "responseSchemas": {
+              "200": "#/components/schemas/ReferenceView",
+              "400": "#/components/schemas/Error",
+              "401": "#/components/schemas/Error",
+              "404": "#/components/schemas/Error",
+              "422": "#/components/schemas/Error",
+              "500": "#/components/schemas/Error",
+              "503": "#/components/schemas/Error"
+            }
+          }
+        ]
+      },
+      {
+        "action": "Q10",
+        "policy": "record",
+        "variants": [
+          {
+            "operationId": "Q10_post__preparations",
+            "requestSchema": "#/components/schemas/PreparationGoal",
+            "responseSchemas": {
+              "200": "#/components/schemas/Preparation",
+              "400": "#/components/schemas/Error",
+              "401": "#/components/schemas/Error",
+              "403": "#/components/schemas/Error",
+              "404": "#/components/schemas/Error",
+              "409": "#/components/schemas/Error",
+              "422": "#/components/schemas/Error",
+              "500": "#/components/schemas/Error",
+              "503": "#/components/schemas/Error"
+            }
+          }
+        ]
+      },
+      {
+        "action": "Q11",
+        "policy": "record",
+        "variants": [
+          {
+            "operationId": "Q11_post__external_auth_check",
+            "requestSchema": "#/components/schemas/ExternalAccessCheck",
+            "responseSchemas": {
+              "200": "#/components/schemas/AccessResult",
+              "400": "#/components/schemas/Error",
+              "401": "#/components/schemas/Error",
+              "403": "#/components/schemas/Error",
+              "422": "#/components/schemas/Error",
+              "500": "#/components/schemas/Error",
+              "503": "#/components/schemas/Error"
+            }
+          }
+        ]
+      },
+      {
+        "action": "Q12",
+        "policy": "record",
+        "variants": [
+          {
+            "operationId": "Q12_post__external_targets_observe",
+            "requestSchema": "#/components/schemas/ExternalObserveRequest",
+            "responseSchemas": {
+              "200": "#/components/schemas/Observation",
+              "400": "#/components/schemas/Error",
+              "401": "#/components/schemas/Error",
+              "403": "#/components/schemas/Error",
+              "404": "#/components/schemas/Error",
+              "422": "#/components/schemas/Error",
+              "500": "#/components/schemas/Error",
+              "503": "#/components/schemas/Error"
+            }
+          }
+        ]
+      },
+      {
+        "action": "Q13",
+        "policy": "record",
+        "variants": [
+          {
+            "operationId": "Q13_post__executions",
+            "requestSchema": "#/components/schemas/ExecutionRequest",
+            "responseSchemas": {
+              "200": "#/components/schemas/AcceptanceDecision",
+              "202": "#/components/schemas/Acceptance",
+              "400": "#/components/schemas/Error",
+              "401": "#/components/schemas/Error",
+              "403": "#/components/schemas/Error",
+              "404": "#/components/schemas/Error",
+              "409": "#/components/schemas/Error",
+              "422": "#/components/schemas/Error",
+              "500": "#/components/schemas/Error",
+              "503": "#/components/schemas/Error"
+            }
+          }
+        ]
+      },
+      {
+        "action": "Q14",
+        "policy": "exception_only",
+        "variants": [
+          {
+            "operationId": "Q14_get__works__work_ref_",
+            "requestSchema": null,
+            "responseSchemas": {
+              "200": "#/components/schemas/WorkResult",
+              "400": "#/components/schemas/Error",
+              "401": "#/components/schemas/Error",
+              "403": "#/components/schemas/Error",
+              "404": "#/components/schemas/Error",
+              "422": "#/components/schemas/Error",
+              "500": "#/components/schemas/Error",
+              "503": "#/components/schemas/Error"
+            }
+          }
+        ]
+      },
+      {
+        "action": "Q15",
+        "policy": "record",
+        "variants": [
+          {
+            "operationId": "Q15_post__works__work_ref__verify",
+            "requestSchema": "#/components/schemas/VerifyRequest",
+            "responseSchemas": {
+              "200": "#/components/schemas/VerificationResult",
+              "400": "#/components/schemas/Error",
+              "401": "#/components/schemas/Error",
+              "403": "#/components/schemas/Error",
+              "404": "#/components/schemas/Error",
+              "409": "#/components/schemas/Error",
+              "422": "#/components/schemas/Error",
+              "500": "#/components/schemas/Error",
+              "503": "#/components/schemas/Error"
+            }
+          }
+        ]
+      },
+      {
+        "action": "S01",
+        "policy": "actual internal request only",
+        "variants": [
+          {
+            "operationId": "S01_OBSERVE_REFERENCE",
+            "requestSchema": null,
+            "responseSchemas": null
+          }
+        ]
+      },
+      {
+        "action": "S02",
+        "policy": "actual internal request only",
+        "variants": [
+          {
+            "operationId": "S02_CLEANUP_RESOURCES",
+            "requestSchema": null,
+            "responseSchemas": null
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "action": "ACCOUNT_CREATE_RESTORE",
+        "source": "A1",
+        "policy": "conditional_only"
+      },
+      {
+        "action": "LESSON_SAVE",
+        "source": "L1/L3/L4",
+        "policy": "conditional_only"
+      },
+      {
+        "action": "LESSON_RETIRE",
+        "source": "L5",
+        "policy": "conditional_only"
+      },
+      {
+        "action": "MATERIAL_CHANGE",
+        "source": "L7",
+        "policy": "conditional_only"
+      },
+      {
+        "action": "PREPARE_EXTERNAL",
+        "source": "D2/D3",
+        "policy": "conditional_only"
+      },
+      {
+        "action": "CHECK_EXTERNAL_ACCESS",
+        "source": "D8",
+        "policy": "conditional_only"
+      },
+      {
+        "action": "OBSERVE_EXTERNAL",
+        "source": "D1",
+        "policy": "conditional_only"
+      },
+      {
+        "action": "EXTERNAL_GOAL",
+        "source": "NF062/NF065",
+        "policy": "retain"
+      },
+      {
+        "action": "CREATE_EXTERNAL",
+        "source": "D4",
+        "policy": "retain"
+      },
+      {
+        "action": "UPDATE_EXTERNAL",
+        "source": "D5",
+        "policy": "retain"
+      },
+      {
+        "action": "DELETE_EXTERNAL",
+        "source": "D6",
+        "policy": "retain"
+      },
+      {
+        "action": "REFRESH_EXTERNAL",
+        "source": "NF053",
+        "policy": "retain"
+      },
+      {
+        "action": "VERIFY_EXTERNAL",
+        "source": "D7",
+        "policy": "retain"
+      },
+      {
+        "action": "APPLY_EXTERNAL_RESULT",
+        "source": "L6",
+        "policy": "retain"
+      },
+      {
+        "action": "OBSERVE_REFERENCE",
+        "source": "P3",
+        "policy": "retain"
+      },
+      {
+        "action": "CLEANUP_RESOURCES",
+        "source": "A4/A5/NF054",
+        "policy": "retain"
+      },
+      {
+        "action": "RETIRE_ACCOUNT",
+        "source": "A5",
+        "policy": "conditional_only"
+      }
+    ]
+  },
+  "storageOnlyRules": [
+    "Keep existing physical envelope and record types.",
+    "Resolve immutable source contract version from operations.version via version registry; mapping implementation pending.",
+    "Use source schema for retained fields; define only selection/exclusion and reference rules, not duplicate field types.",
+    "Validate source contract before projection; validate retained evidence and references separately; missing required evidence cannot imply success.",
+    "Never store credentials, session material, raw prompts or unauthorized sensitive data; URL safety requires explicit rule.",
+    "RESPONSE first reference REQUEST; END first reference TASK; same owner except verified Q01 transition; prior references only.",
+    "No duplicate business facts where prior equivalent evidence exists; current mutable state cannot replace historical evidence.",
+    "Record failure and unknown effect separately; no blind external retry."
+  ],
+  "next": [
+    "Complete API and internal module contracts first.",
+    "Design durable acceptance/delivery/claim/recovery and authentication/worker RPC independently.",
+    "After source contracts stabilize, finalize per-action selection/exclusion, version registry, SQL reference and atomicity tests."
+  ],
+  "pending": [
+    "source contract version registry",
+    "safe projection and URL rules",
+    "record failure and atomicity",
+    "team detailed module contracts"
+  ],
+  "nonGoals": [
+    "duplicate business schemas",
+    "new physical tables",
+    "dashboard sync"
+  ]
+}
