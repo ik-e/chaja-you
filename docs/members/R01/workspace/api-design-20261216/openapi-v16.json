@@ -3197,7 +3197,7 @@
           "NF039"
         ],
         "x-db": "lessons.latest, materials; platforms.reference; operations 기록 계약 미확정",
-        "x-validation": "소유권, latest 존재 및 명시 확정, 지정 세대와 지원 범위 검증. 보완은 작업 한정; latest 자동 수정 금지. 사용자 정보 부족과 시스템 매핑 결함 구분. 실행 전 재검증.",
+        "x-validation": "소유권, latest 존재 및 명시 확정, 지정 세대와 지원 범위 검증. 보완은 작업 한정; latest 자동 수정 금지. 사용자 정보 부족과 시스템 매핑 결함 구분. 실행 전 재검증.; overlapping open incident or unknown lookup/scope => PREVIEW_ONLY; no approval; preserve all user and system gaps by responsible party and impact.",
         "x-approved-policy": "Show omitted/transformed information before approval; block mandatory missing inputs or semantic distortion; notice/FAQ original placement subject to observed constraints."
       }
     },
@@ -5164,14 +5164,21 @@
                 "responsible": {
                   "enum": [
                     "user",
-                    "system"
+                    "R01",
+                    "R03",
+                    "R05"
                   ]
+                },
+                "work_impact": {
+                  "type": "string",
+                  "minLength": 1
                 }
               },
               "required": [
                 "field_id",
                 "reason_code",
-                "responsible"
+                "responsible",
+                "work_impact"
               ],
               "additionalProperties": false
             }
@@ -5179,6 +5186,21 @@
           "current_reference_version": {
             "type": "integer",
             "minimum": 1
+          },
+          "run_status": {
+            "enum": [
+              "COMPLETED",
+              "NEEDS_USER",
+              "STALE",
+              "FAILED"
+            ]
+          },
+          "readiness": {
+            "enum": [
+              "PREVIEW_ONLY",
+              "NOT_READY",
+              "READY_FOR_APPROVAL"
+            ]
           }
         },
         "required": [
@@ -5420,10 +5442,111 @@
                 ]
               }
             }
+          },
+          {
+            "if": {
+              "properties": {
+                "run_status": {
+                  "enum": [
+                    "FAILED",
+                    "STALE"
+                  ]
+                }
+              },
+              "required": [
+                "run_status"
+              ]
+            },
+            "then": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "readiness"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "preparation_ref"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "prepared"
+                },
+                "purpose": {
+                  "enum": [
+                    "CREATE",
+                    "UPDATE"
+                  ]
+                }
+              },
+              "required": [
+                "status",
+                "purpose"
+              ]
+            },
+            "then": {
+              "required": [
+                "run_status",
+                "readiness"
+              ],
+              "properties": {
+                "run_status": {
+                  "const": "COMPLETED"
+                },
+                "readiness": {
+                  "const": "READY_FOR_APPROVAL"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "readiness": {
+                  "enum": [
+                    "PREVIEW_ONLY",
+                    "NOT_READY"
+                  ]
+                }
+              },
+              "required": [
+                "readiness"
+              ]
+            },
+            "then": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "preparation_ref"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "status": {
+                        "const": "prepared"
+                      }
+                    },
+                    "required": [
+                      "status"
+                    ]
+                  }
+                ]
+              }
+            }
           }
         ],
         "x-validation": "prepared 후보와 승인 범위는 서버 근거에 결합; 후보 식별/보존 계약은 R04 및 operations와 확정 전 실행 금지; system_gap takes precedence when system and user gaps coexist; unresolved_items retains both; target_candidates only owned applied URLs; stale never authorizes execution.",
-        "x-target-resolution": "UPDATE: DB V11 permits at most one applied target per homepage_url group. Explicit URL must match owned applied target; absent URL resolves single target; zero requires target_required; multiple is integrity violation, blocks execution and alerts operator, never offers selection. Resolved URL shown before approval."
+        "x-target-resolution": "UPDATE: DB V11 permits at most one applied target per homepage_url group. Explicit URL must match owned applied target; absent URL resolves single target; zero requires target_required; multiple is integrity violation, blocks execution and alerts operator, never offers selection. Resolved URL shown before approval.",
+        "x-conversion-projection": "R04 v0.7 §12.3: preserve independent run_status/readiness and all unresolved parties and work impacts; status remains workflow projection, not conversion truth. Non-conversion purposes omit conversion fields. Internal pins and full conversion result retained for approval validation; no public secret or raw evidence."
       },
       "AccessResult": {
         "type": "object",
@@ -9179,10 +9302,14 @@
   "x-preparation-design-status": {
     "status": "candidate",
     "unresolved": [
-      "R04 candidate/impact/supplement 실제 구조",
-      "목적별 대상 식별 조건 및 prepared 조건",
-      "후보 보존/조회 및 승인 결합 방식",
-      "동기/비동기 응답 및 AI 호출 상한"
+      "Full R04 preview/items and error projection, exact impact and supplement schema",
+      "purpose-specific target and prepared conditions",
+      "candidate storage and approval binding",
+      "sync/async and AI limits"
+    ],
+    "resolved": [
+      "R04 independent run_status/readiness projection and approval gating",
+      "unresolved responsible parties and work impact"
     ]
   },
   "x-external-access-design-status": {
