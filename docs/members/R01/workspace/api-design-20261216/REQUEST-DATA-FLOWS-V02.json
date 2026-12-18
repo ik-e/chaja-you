@@ -986,17 +986,6 @@
                   ],
                   "conditionRef": "owner",
                   "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "query",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "조회 요청"
-                    }
-                  ],
-                  "conditionRef": "query",
-                  "required": "branch_specific_unverified"
                 }
               ],
               "outputs": [
@@ -1053,7 +1042,6 @@
               "outputs": [
                 "lesson_snapshot",
                 "materials",
-                "basis",
                 "lookup_result",
                 "latest_snapshot",
                 "applied_snapshot",
@@ -1101,7 +1089,6 @@
                 "record",
                 "lookup_result",
                 "ownership",
-                "save_attempt_link",
                 "observation_history"
               ]
             },
@@ -6939,7 +6926,6 @@
                 "record",
                 "lookup_result",
                 "ownership",
-                "save_attempt_link",
                 "observation_history"
               ]
             }
@@ -11012,5 +10998,11 @@
   ],
   "x-L05-decision": {
     "policy": "Unknown local save/delete: report unknown; user may query Q05 list/detail; no automatic mutation replay or historical success proof. External effect verification unchanged."
+  },
+  "x-L06-decision": {
+    "source": "OpenAPI V16 Q05; R01 L05/L06; US07/B-007–011",
+    "list": "NF011: verified owner only; no query or pagination",
+    "snapshot": "Q05 returns current saved state, not causality of a prior save; no automatic write or new external observation",
+    "preserved": "NF012 basis outside Q05 retained; NF072 record ownership and external observation history retained"
   }
 }
