@@ -705,7 +705,7 @@
     {
       "id": "browser_worker",
       "owns": "restricted browser commands and observation; isolated per user/work session",
-      "deployment": "separate process/container; no direct domain DB write"
+      "deployment": "User PC local Playwright worker preferred; feasibility pending; remote fallback only if local infeasible and no external credentials reach server including memory"
     },
     {
       "id": "ai_runtime",
@@ -750,5 +750,15 @@
     "source": "OBSERVABILITY-V01.md",
     "businessEvidence": "Operations only",
     "telemetry": "separate storage; no new business DB tables or public API"
+  },
+  "physicalBaseline": {
+    "status": "R01 approved baseline; implementation validation pending",
+    "frontend": "SPA/static hosting/CDN",
+    "core": "FastAPI/Uvicorn modular monolith",
+    "database": "PostgreSQL",
+    "ai": "in-process SDK initially",
+    "browser": "local Playwright/Chromium",
+    "observability": "Prometheus/Grafana",
+    "dispatch": "PostgreSQL candidate, not finalized"
   }
 }
