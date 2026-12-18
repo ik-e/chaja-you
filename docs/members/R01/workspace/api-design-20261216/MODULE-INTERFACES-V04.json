@@ -65,7 +65,7 @@
           "id": "A4",
           "input": "session:OwnSession",
           "output": "OpenAPI Cleanup (revocation, cleanup); no duplicate revoked field",
-          "conditions": "이미 종료 구별; 요청 제어/UI",
+          "conditions": "이미 종료 구별; 요청 제어/UI; invalidate own request authentication only; browser resource return separate; no external logout",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -80,18 +80,14 @@
         },
         {
           "id": "A5",
-          "input": "context:AuthorizedContext, confirm:boolean",
+          "input": "context:AuthorizedContext (explicit authenticated DELETE /account request)",
           "output": "OpenAPI AccountRetirement (retirement, revocation, cleanup)",
-          "conditions": "confirm=true 및 영향 확인; 요청 제어/UI; restricted system authorization context for owned lesson retirement; revoke all own account sessions, not external sessions; atomic conflict guard pending; enumerate owned active lessons under account scope; restricted context per lesson permits L5 ALL only, no external delete; retirement blocked on conflict/unknown; atomic persistence remains pending; confirmed retirement requires actual committed internal retirement, not merely session revocation; cleanup and revocation outcomes remain independent; no external platform deletion",
+          "conditions": "Explicit DELETE request after UI impact confirmation; no separate confirm wire field; 요청 제어/UI; restricted system authorization context for owned lesson retirement; revoke all own account sessions, not external sessions; atomic conflict guard pending; enumerate owned active lessons under account scope; restricted context per lesson permits L5 ALL only, no external delete; retirement blocked on conflict/unknown; atomic persistence remains pending; confirmed retirement requires actual committed internal retirement, not merely session revocation; cleanup and revocation outcomes remain independent; no external platform deletion",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
               "code": "conflict",
               "callerAction": "stop_retirement"
-            },
-            {
-              "code": "confirmation_required",
-              "callerAction": "request_confirmation"
             },
             {
               "code": "persistence_unknown",
@@ -104,9 +100,9 @@
         {
           "nf": "NF007",
           "name": "lookupAccountFacts",
-          "input": "account_id from verified own session or verified login identity as applicable; target account identity",
+          "input": "verified Google subject for pre-auth account lookup OR verified internal account_id for authenticated lookup; mutually exclusive trusted identity sources",
           "output": "OwnershipFacts",
-          "rule": "trusted internal only",
+          "rule": "trusted internal only; never accept caller-supplied identity as authority; absent and storage unknown distinct",
           "module": "identity",
           "errorHandling": [
             {
@@ -1114,6 +1110,20 @@
         "exact R05 additional observation and evidence shape",
         "R04 request correlation naming and overrides validation",
         "graph/data edges and actual DB tests"
+      ]
+    },
+    "identityReview": {
+      "status": "PARTIAL",
+      "aligned": [
+        "A5 explicit DELETE matches API without invented confirm input",
+        "NF007 pre-auth subject vs authenticated account_id",
+        "A4 own authentication vs external browser resources"
+      ],
+      "pending": [
+        "DB subject uniqueness and actual account schema",
+        "session implementation/revocation",
+        "account retirement retention and atomic conflict",
+        "field consumers and standard schema validation"
       ]
     }
   },
