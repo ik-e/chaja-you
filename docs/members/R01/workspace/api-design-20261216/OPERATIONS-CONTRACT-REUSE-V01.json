@@ -10,23 +10,23 @@
     "OPERATIONS-CONTRACT-V03.md",
     "OPERATIONS-ACTION-REGISTRY-V01.json"
   ],
-  "principle": "Reuse versioned API and internal module contracts; no independent duplicate business field schemas.",
+  "principle": "Store actual API request/response and internal module input/output JSON directly in operations.data; no separate business payload schema or projection layer. Exclude prohibited sensitive fields only.",
   "recordTypes": {
     "REQUEST": {
-      "source": "API request contract or actual internal request contract",
-      "rule": "record only required evidence; omit credentials and invalid raw input"
+      "source": "actual API request or internal request data",
+      "rule": "store original JSON directly, including contract-defined path/query values when applicable; exclude prohibited fields; never store invalid raw input"
     },
     "RESPONSE": {
-      "source": "API response contract resolved via REQUEST",
-      "rule": "store necessary facts or prior equivalent result reference"
+      "source": "actual API response data",
+      "rule": "store original JSON directly, except prohibited fields"
     },
     "TASK": {
-      "source": "internal module input contract",
-      "rule": "record independent business facts only; reuse prior input via explicit reference"
+      "source": "actual internal module input",
+      "rule": "store original JSON directly for independently recorded work"
     },
     "END": {
-      "source": "internal module output contract resolved via TASK",
-      "rule": "record actual outcome and necessary evidence or equivalent prior result reference"
+      "source": "actual internal module output",
+      "rule": "store original JSON directly with record-specific termination facts only where not already represented"
     }
   },
   "routing": {
@@ -528,27 +528,28 @@
   },
   "storageOnlyRules": [
     "Keep existing physical envelope and record types.",
-    "Resolve immutable source contract version from operations.version via version registry; mapping implementation pending.",
-    "Use source schema for retained fields; define only selection/exclusion and reference rules, not duplicate field types.",
-    "Validate source contract before projection; validate retained evidence and references separately; missing required evidence cannot imply success.",
-    "Never store credentials, session material, raw prompts or unauthorized sensitive data; URL safety requires explicit rule.",
+    "Use source contract directly; no duplicate schema, field selection layer, or general-purpose projection.",
+    "Exclude credentials, session material, raw prompts and other prohibited sensitive information; exclusion must not fabricate a valid original payload.",
+    "Use existing record references to connect related records; do not introduce mandatory payload transformation for deduplication.",
+    "Resolve source contract version via existing operations.version; mapping implementation pending.",
     "RESPONSE first reference REQUEST; END first reference TASK; same owner except verified Q01 transition; prior references only.",
-    "No duplicate business facts where prior equivalent evidence exists; current mutable state cannot replace historical evidence.",
     "Record failure and unknown effect separately; no blind external retry."
   ],
   "next": [
-    "Complete API and internal module contracts first.",
+    "Complete API and internal module contracts first; use actual data directly.",
     "Design durable acceptance/delivery/claim/recovery and authentication/worker RPC independently.",
-    "After source contracts stabilize, finalize per-action selection/exclusion, version registry, SQL reference and atomicity tests."
+    "Finalize only recording conditions, prohibited data, reference integrity, version mapping and failure handling."
   ],
   "pending": [
     "source contract version registry",
-    "safe projection and URL rules",
+    "prohibited data and safe URL rules",
     "record failure and atomicity",
-    "team detailed module contracts"
+    "team detailed module contracts",
+    "record-only END metadata and direct payload compatibility with earlier envelope"
   ],
   "nonGoals": [
     "duplicate business schemas",
+    "payload projection layer",
     "new physical tables",
     "dashboard sync"
   ]
