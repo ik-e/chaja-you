@@ -394,12 +394,12 @@
                   "concept": "lesson_content",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF013"
+                      "kind": "boundary",
+                      "detail": "현재 명시 저장 요청 body.content; 이전 편집 호출 출력에 의존하지 않음"
                     }
                   ],
                   "conditionRef": "lesson_content",
-                  "required": "branch_specific_unverified"
+                  "required": "required"
                 },
                 {
                   "concept": "user_intent",
@@ -542,16 +542,12 @@
                   "concept": "lesson_content",
                   "sources": [
                     {
-                      "kind": "prior_branch_candidate",
-                      "key": "edit"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF013"
+                      "kind": "boundary",
+                      "detail": "현재 명시 저장 요청 body.content; 이전 편집 호출 출력에 의존하지 않음"
                     }
                   ],
                   "conditionRef": "lesson_content",
-                  "required": "branch_specific_unverified"
+                  "required": "required"
                 },
                 {
                   "concept": "materials",
@@ -707,16 +703,12 @@
                   "concept": "lesson_content",
                   "sources": [
                     {
-                      "kind": "prior_branch_candidate",
-                      "key": "edit"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF013"
+                      "kind": "boundary",
+                      "detail": "현재 명시 저장 요청 body.content; 이전 편집 호출 출력에 의존하지 않음"
                     }
                   ],
                   "conditionRef": "lesson_content",
-                  "required": "branch_specific_unverified"
+                  "required": "required"
                 },
                 {
                   "concept": "materials",
@@ -860,16 +852,12 @@
                   "concept": "lesson_content",
                   "sources": [
                     {
-                      "kind": "prior_branch_candidate",
-                      "key": "edit"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF013"
+                      "kind": "boundary",
+                      "detail": "현재 명시 저장 요청 body.content; 이전 편집 호출 출력에 의존하지 않음"
                     }
                   ],
                   "conditionRef": "lesson_content",
-                  "required": "branch_specific_unverified"
+                  "required": "required"
                 },
                 {
                   "concept": "materials",
@@ -10807,5 +10795,10 @@
   },
   "x-Q05-alignment": {
     "policy": "목록/상세 두 요청만; 전체 저장본 반환; 선택 관측은 인가된 레슨의 기존 기록에서만 조립; 과거 호출 출력 및 신규 관측 불필요"
+  },
+  "x-Q04-input-alignment": {
+    "scope": "edit/create/draft/latest content only",
+    "basis": "OpenAPI V16 LessonCreate/DraftSave/LatestSave",
+    "limits": "import and material validation result linkage remain separate checks"
   }
 }
