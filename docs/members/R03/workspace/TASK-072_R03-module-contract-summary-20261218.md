@@ -20,7 +20,7 @@ R03 내부 설계는 R03이 확정한다. 아래 4건은 다른 모듈에 영향
 | A8 | 사용 불가 Reference의 반복 사용 방지·재개 | 양쪽 불가 시 R03이 incident를 기록한다. R04·R05는 사용 직전 해당 범위의 열린 incident를 조회한다. 새 버전 저장 후에도 중단 상태를 유지하고, 현재 최대 버전의 일반 경로에서 원래 실패 범위의 해소 근거가 확인되면 닫는다. 종료 근거와 버전을 기록한다(0.1절·상세안 0.3절). | R01(API·operations), R04, R05 |
 | A3 | Reference 변경 통지 전달 수단 | DB 이벤트를 쓰지 않으므로 API 계약에 "최대 버전 변경 통지"를 포함. 통지는 참고 신호이고 소비자는 사용 직전에 최대 버전을 직접 조회 | R01(API) |
 | A6 | ~~pins의 `platform_id` 의미~~ | **해소**: R04 v0.6이 `platform_id` = 버전 행, pins에 `reference_version` 추가로 반영 | — |
-| A7 | admission(외부 실행 허용)·채택 상태·업무 범위 대체 | 저장 = 채택·검증 완료. 외부 실행 허용은 **최대 버전 행 `is_supported`**(false면 R04 `PREVIEW_ONLY`, R05 쓰기 차단). 업무 범위(`operation_scope`)는 page의 `actions[].effect.operation`에서 도출, 없으면 `UNKNOWN`. R04 v0.6 R-05·R-06이 R03 담당으로 둔 항목 | R04, R05 |
+| A7 | admission(외부 실행 허용)·채택 상태·업무 범위 대체 | 저장 = 채택·검증 완료. 외부 실행 허용은 **최대 버전 행 `is_supported`**(false면 R04 `PREVIEW_ONLY`, R05 쓰기 차단). 업무 범위(`operation_scope`)는 page의 `actions[].effect.operation`에서 도출, 없으면 `UNKNOWN`. R04 v0.7 §5.8 및 §12.3 반영 확인. R05 전송 직전 관문 적용은 통합 확인 | R01, R05 |
 | A5 | 양쪽 Reference 사용 불가 시 대응 범위 | V11 규칙(해당 범위 실행 중단 + 운영자 알림)에 더해, R01 12/17 회신대로 **전문 AI 진단·대체 경로 제안을 시작**한다. 대체 경로의 실제 실행은 R05 승인·검증 경로로만 하며, 정책 미활성 시 진단 결과로 종료 | R01, R05 |
 
 ### 0.1 R01 후속 회신 대조 및 통합 설계 입력
@@ -105,7 +105,7 @@ R03 내부 설계는 R03이 확정한다. 아래 4건은 다른 모듈에 영향
 | O6 | run 결과 기록 | R01(operations 기록) | `run_id`, `platform_key`, `outcome`(SUCCESS/FAILED/UNKNOWN), `result_code`(NEW_ACTIVE, NO_CHANGE, RESTORED, NOT_USABLE, STALE_BASE, SAVE_UNKNOWN 등), `reference_version`, `errors[]` | 매 run 종료 |
 | O7 | digest 계산 규칙 | R04·R05 | `reference.pages`만(version 제외) RFC 8785 정규화 → SHA-256 → `sha256:<hex>`. 현재 데이터에서는 `json.dumps(pages, sort_keys=True, separators=(",", ":"), ensure_ascii=False)`와 결과 동일(R04 v0.6 확인) | 계약 공유 시 1회 |
 
-O6의 논리 입력은 0.1절을 따른다. `TASK / MONITOR_REFERENCE`와 `END`는 이전 operations 매핑 후보이며, 기록 형식과 전달 방식은 R01 통합 설계에서 정한다.
+O6의 논리 입력은 0.1절을 따른다. 관측 일부가 실패하면 `PARTIAL`과 미관측 범위·원인·근거를 보존한다(예: 편집 폼 일부 접근 거부). 조회 결과 자체가 불명확하면 `UNKNOWN`과 조회 대상·원인·근거를 보존한다(예: 현재 버전 조회 시간 초과). 두 사례는 쓰기·변경 통지 0회이며 `NO_CHANGE`로 집계하지 않는다. R01 통합에서 outcome/result_code 대응과 기록 구조를 확정한다. MV-17은 저장 결과, MV-34는 `INCIDENT_REMAINS_OPEN`, MV-35는 `INCIDENT_CLOSED_NO_SAVE`를 각각 기록한다. 재개 가능 여부는 열린 incident 조회와 기준 최신성으로 판단한다. `TASK / MONITOR_REFERENCE`와 `END`는 이전 operations 매핑 후보이며, 기록 형식과 전달 방식은 R01 통합 설계에서 정한다.
 
 ### 2.3 R03이 받는 입력
 
@@ -169,6 +169,8 @@ R05가 정상 경로 실행 중 Reference 실패를 관측하면 아래 정보�
 화면 정보의 경계는 실패한 페이지·단계·폼과 이를 식별하는 최소한의 탭·모달·부모 조건이다. 전체 DOM·화면, 다른 탭의 데이터, 승인 입력값 원문, 계정 정보·인증정보·세션은 인계 대상에서 제외한다. 근거 참조는 받은 쪽이 권한 범위에서만 볼 수 있게 연결한다.
 
 R03은 같은 대상·역할·범위를 허용된 읽기 경로로 재현해 직전 버전 사용 가능 여부와 내부 `screen_snapshot`을 만든다. 스냅샷에서도 실패 폼의 태그·역할·라벨·안정 속성·표시 및 활성 상태 등 판정에 필요한 값만 마스킹해 사용한다. 같은 화면이나 조건을 재현할 수 없거나 관측 근거가 부족하면 `UNKNOWN`으로 기록하고 복구 판단을 보류한다. 과거 버전 피드백은 해당 버전의 이력으로만 남긴다.
+
+I2의 예시를 사용한 [합성 인계 시험](./TASK-072_v0.8-r05-feedback-handoff-tests-20261218.py) 10/10 통과. 같은 범위·직전 버전 근거에서 복구, 재현 불가·범위 불일치·근거 부족에서 보류, 미해소 재검증에서 `INCIDENT_REMAINS_OPEN`, 전송 불명에서 결과 조회만 수행하는 분기를 확인했다. [검증 근거](../../../artifacts/planning/lesson-registration-20261130/R03/TASK-072-r05-feedback-handoff-validation-20261218.json)
 
 ## 3. 다른 모듈에 요청하거나 제공할 것
 

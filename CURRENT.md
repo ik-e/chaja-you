@@ -95,7 +95,7 @@
 | 작업 | 할 일 | 담당 | 내부 목표일 | 선행 작업 | 구분 | 상태 |
 | --- | --- | --- | --- | --- | --- | --- |
 | [TASK-071](docs/artifacts/tasks/TASK-071.json) | API 설계 및 DB 멘토 검토 | R01 | 미정 | 없음 | 보완 | 진행 중 |
-| [TASK-072](docs/artifacts/tasks/TASK-072.json) | Reference 모니터링 및 수정 가능성 설계 | R03 | 미정 | 없음 | 보완 | 할 일 |
+| [TASK-072](docs/artifacts/tasks/TASK-072.json) | Reference 모니터링 및 수정 가능성 설계 | R03 | 미정 | 없음 | 보완 | 검토 중 |
 | [TASK-073](docs/artifacts/tasks/TASK-073.json) | 레슨 정보 변환 설계 | R04 | 미정 | 없음 | 보완 | 할 일 |
 | [TASK-074](docs/artifacts/tasks/TASK-074.json) | 대행 업무 설계 | R05 | 미정 | 없음 | 보완 | 할 일 |
 

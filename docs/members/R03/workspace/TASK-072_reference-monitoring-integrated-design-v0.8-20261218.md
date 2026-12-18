@@ -1,7 +1,7 @@
 # R03 TASK-072 — Reference 모니터링·갱신·복구 및 전문 AI 예외 대응 통합 설계서 v0.8
 
 - 작성일: 2026-12-18 / 작성: R03
-- 기준: DB V11(`origin/r01/db-reference-minimal-20261216` @ `6837c4ed`, 2026-12-18 확정 무결성 규칙), R01 12/17 회신(게시 상태 미저장·최대 버전 = 활성본·복구 = 신규 버전), R01 12/18 "Reference 저장 및 사용 정책 변경", R04 TASK-073 v0.6, R05 TASK-074 v1.0·AI 예외 대응 설계
+- 기준: DB V11(`origin/r01/db-reference-minimal-20261216` @ `6837c4ed`, 2026-12-18 확정 무결성 규칙), R01 12/17 회신(게시 상태 미저장·최대 버전 = 활성본·복구 = 신규 버전), R01 12/18 "Reference 저장 및 사용 정책 변경", R04 TASK-073 v0.7, R05 TASK-074 v1.0·AI 예외 대응 설계. 적용 근거와 공통 기준 포인터 차이는 [최종 검증 보고서 §1](./TASK-072_final-closeout-20261218.md#1-검증-기준)을 참조한다.
 - 대체 관계: **v0.7 통합 설계서를 대체한다.** v0.7에서 바뀌지 않은 상세 기준(7개 플랫폼 관측 프로파일, 크몽 사례, 보안 가드레일 등)은 v0.7 해당 절을 그대로 참조한다(10절 표). v0.7의 generation·활성 포인터·admission 게이트·롤백 포인터 개념은 **폐기**한다(11절).
 - 상태: 논리 설계. 플랫폼·모델 호출 NOT_RUN. 검증: 라우팅 합성 시험 31/31, V11 표현 검사 10/10, **실제 PostgreSQL 14 + V11 schema.sql 저장 절차 시험 8/8**(8칸).
 
@@ -18,6 +18,7 @@
 | R04·R05 계약 대조 | `TASK-072_R04-R05-contract-crosscheck-20261218.md` |
 | V11 규칙 검토·R01 회신 | `TASK-072_DB-V11-reference-version-rules-review-20261217.md` |
 | 프람피 FAQ 고정 문항 관측 | `TASK-072_prompie-faq-fixed-questions-observation-20261218.md` |
+| 최종 검증·완료 기준·후속 검증 | [최종 검증 보고서](./TASK-072_final-closeout-20261218.md) |
 | 전체 검토(개정 근거) | `TASK-072_design-set-review-20261218.md` |
 
 ## 1칸. 목적과 범위
@@ -41,7 +42,7 @@
 
 | 트리거 | 범위 |
 |---|---|
-| 정기 run | **매일 00:00 1회**, 7개 플랫폼. 이전 run이 끝나지 않았으면 새 run을 시작하지 않고 보고 |
+| 정기 run(활성화 보류) | 설계 후보는 **매일 00:00 1회**, 7개 플랫폼 Reference read-only 관측. 이전 run이 끝나지 않았으면 새 run 없이 보고. 스케줄러 활성화와 시간대는 R01 통합 범위 |
 | 대상 범위 즉시 관측 run | R04·R05 사용 시점 실패 피드백 또는 전문 AI 성공 후보가 생기면 해당 page 범위만 즉시 관측(R01 12/18 "업무 실행 중 변경 감지 시 신규 Reference 생성") |
 | incident 재검증 run | 갱신·복구 저장 또는 운영자 재개 요청 뒤 원래 실패 범위를 현재 최대 버전의 일반 경로로 확인 |
 
@@ -109,6 +110,8 @@ flowchart TD
 | MA-REQ 필수/선택 | 신규·변경 INPUT 항목의 필수 여부를 플랫폼 신호 규칙으로 정할 수 없음 | `requiredness`(REQUIRED/OPTIONAL/CONDITIONAL/UNKNOWN), `signal_type`, `signal_layer`, `condition_ref` | OPTIONAL은 명시 신호 또는 표시 체계 대비 부재만, UNKNOWN은 HOLD. 반영 위치는 INPUT action `value_required`(조건부는 `when`) |
 | MA-CLS 신규 항목 분류 | FIELD_ADDED 후보의 동작 유형·중복 여부를 코드로 정할 수 없음 | `action_types[]`, `value_type`, `duplicate_of`, `is_new_item` | V11 허용값·관측 속성과 모순 금지, locator는 코드가 생성 |
 | 전문 AI | 실행 중 진입(목표 단위) | 후보 1개 선택 / 추가 관측 요청 / 없음 | 후보는 코드가 좁힌 최대 5개 중에서만 |
+
+R03은 **코드가 제어하는 워크플로 하나에 조건부 AI 판단을 붙이는 구조**를 선택한다. MA-MAP·REQ·CLS는 같은 모듈 안에서 서로 다른 출력 검증 규칙을 적용하는 프롬프트 경로다. 관측·비교·저장·incident 상태는 코드의 단일 writer가 관리해 재시도와 버전 대조를 일관되게 처리한다. 전문 AI는 동일 범위에서 두 기준의 실패가 확인된 경우에만 제한된 진단 또는 후보 제안을 맡는다. 일반 MA와 전문 AI는 각자 독립적으로 목표를 정하거나 결과를 실행하는 에이전트로 구성하지 않는다. R05 코드는 별도 승인·효과·권한 검증과 실행·결과 판정을 맡는다.
 
 공통 규칙(프롬프트 v0.2): 관측 데이터는 비신뢰 블록으로 격리, 입력에 없는 값·ID·locator·URL 생성 금지, 근거 ID 필수, 복수 후보면 선택 금지, 추론 과정 미출력, strict JSON. 한도: 플랫폼당 run별 MA 호출 20회, FIELD_ADDED 10개 초과 시 호출 전 HOLD + `LARGE_CHANGE_DETECTED`. 모니터링 MA 형식 오류 재생성 1회, 전문 AI 실행 중 진입은 재호출 0회(R05 정책). 정형 경로 LLM 호출 0회 목표는 유지. 모델·비용은 B0(코드)/B1(제한 AI)/B1-A(A안) 평가 후 선정.
 
@@ -191,7 +194,9 @@ flowchart TD
 | M | SAVE_FAILED / SAVE_UNKNOWN / READBACK_MISMATCH | 활성본 유지 또는 운영자 확인, 재저장 금지 |
 | M | NEW_ACTIVE / SUPERSEDED | 신규 버전 저장(최대 버전) / 더 큰 버전이 이미 있음 |
 | M | RESTORED / ALREADY_RESTORED | 복구 버전 저장 / 다른 작업이 이미 복구 |
-| M | SCOPE_STOPPED | 양쪽 불가, 범위 정상 실행 중단, incident 열림 |
+| M | SCOPE_STOPPED | 양쪽 불가로 MI에서 범위 중단 및 incident 개방을 기록하는 시점의 상태 |
+| M | INCIDENT_REMAINS_OPEN | 열린 incident의 재검증(MV-34)이 실패·불명확하거나 해소 근거가 맞지 않음. 진입 경로에 관계없이 MR에서 같은 결과 반환 |
+| M | INCIDENT_CLOSED_NO_SAVE | 같은 범위의 현재 최대 버전 정상 경로에서 해소를 입증해 종료(MV-35). 이 검증 run의 Reference 쓰기·변경 통지 0회 |
 | M | INCIDENT_SAVE_LIMIT / PREVIOUS_UNKNOWN / RECOVERY_* | 운영자 확인 필요 |
 | S | v0.7 9칸 S 계열 유지 | R05 결과 판정 기준 |
 | incident | CLOSED | 현재 최대 버전의 일반 경로에서 원래 실패 범위의 해소 근거 확인. 저장 성공·운영자 재개 요청 후에는 재검증 |
@@ -232,7 +237,7 @@ flowchart TD
 | A3 | 최대 버전 변경 통지. 수신 여부와 별도로 사용 직전 최대 버전 확인 | R01 통합 범위 확인. 물리 전달 방식은 통합 설계에서 결정 |
 | A5 | 양쪽 불가 시 중단 + 운영자 + 전문 AI | R01 12/18 정책과 일치 |
 | A6 | pins `platform_id` = 버전 행 | R04 v0.6 반영으로 해소 |
-| A7 | 채택 = 저장, 실행 허용 = `is_supported`, operation_scope = `effect.operation` | R03 제안, R01·R04·R05 공유함 |
+| A7 | 채택 = 저장, 실행 허용 = `is_supported`, operation_scope = `effect.operation` | R04 v0.7 및 R01 후보 D2와 논리 일치. R05 최종 관문과 계약 통합 확인 필요 |
 | A8 | 열린 incident 조회. 같은 범위의 현재 최대 버전에서 원래 실패 해소를 확인한 뒤 종료 | R01 통합 범위 확인 및 종료 조건 재검토 요청 반영. R04·R05의 재검증 적용 확인 대기 |
 | 전문 AI | 대체 경로 탐색·구성, R03↔R05 입출력 | R03 제안, R05 공유함 |
 | Q-R03-6 | 프람피 FAQ 고정 문항 | R04 공유 완료 |
@@ -244,8 +249,8 @@ R01이 통합 범위를 확인한 네 기능의 시점·조건, 입출력, 실�
 | 항목 | 담당 |
 |---|---|
 | incident 조회, 최대 버전 변경 통지, R03 저장 권한, run 결과 기록의 통합 계약 및 운영 PostgreSQL 버전 확인 | R01 |
-| 실행 중 실패 정보 인계에 필요한 버전·대상·범위·증거 참조 및 R03 어댑터의 동일 화면 재현 가능 여부 확인 | R03·R05 |
-| R04: A7(admission → `is_supported`, operation_scope 도출), 통지 이름 반영 | R04 |
+| I2 실패 JSON → 복구·보류 합성 연결 10/10 재검증. 전송 규격과 R03 어댑터의 같은 화면 재현 확인 | R03·R05 |
+| R04 v0.7의 A7·A8·통지 논리는 대조 완료. I8·I9 필드 왕복과 통지/직접 조회 연동 확인 | R01·R03·R04 |
 | 플랫폼별 필수 표시 신호의 DOM 판정 방법, 숨고·프람피 신호 재관측 | R03 |
 | A안 합성 시험 13/13 완료. 실제 모델의 MA-REQ/MA-CLS 정확도·호출 비용·지연(B1-A) 평가 미실시 | R03 |
 | ~~실제 PostgreSQL 동시 저장·복구 경합~~ → 8칸 시험 8/8 완료(PostgreSQL 14). 저장 프로세스 종료 모의 5/5 완료(8칸). 운영 PostgreSQL 버전 및 실제 모듈 재기동 미검증 | R03 |
