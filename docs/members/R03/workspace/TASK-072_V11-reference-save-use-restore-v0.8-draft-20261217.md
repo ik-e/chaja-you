@@ -42,7 +42,7 @@
 ## 3. reference_digest 계산 규칙
 
 - 입력: `reference.pages` 배열만. `version`은 넣지 않는다. 그래서 복구본(이전 pages 복사)은 버전이 달라도 이전본과 같은 digest를 가진다.
-- 정규화: 객체 키 정렬·공백 없음·UTF-8 JSON(Q-R03-2 R04 기존 합의). 기준 구현 `json.dumps(pages, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")`. 배열 순서는 유지한다(항목 위치가 의미를 가짐). Reference 데이터(ASCII 키, 정수·문자열·불리언·null)에서는 RFC 8785(JCS) 결과와 같다.
+- 정규화: RFC 8785 JSON Canonicalization Scheme(JCS). 키 정렬, 공백 제거, 숫자·문자열 표준 표기. 배열 순서는 유지한다(항목 위치가 의미를 가짐). R04 v0.6과 같은 기준이며, 현재 데이터에서는 `json.dumps(pages, sort_keys=True, separators=(",", ":"), ensure_ascii=False)` 결과와 같다(R04 후보 7개 확인).
 - 해시: SHA-256, 표기 `sha256:<소문자 hex 64자>`.
 - 용도: 저장 결과 확인(같은 내용이 저장됐는지), 복구 중복 판단, R04·R05가 "내용이 같은지" 참고하는 값.
 - 제한: digest가 같아도 버전이 다르면 R04·R05의 STALE 판정은 그대로 한다(7절). digest는 재검증을 빠르게 하는 참고값이지 승인 유지 근거가 아니다.
