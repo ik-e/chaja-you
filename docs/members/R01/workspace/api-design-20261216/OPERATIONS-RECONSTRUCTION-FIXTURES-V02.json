@@ -1,0 +1,1501 @@
+{
+  "source": "36a2b799814792672b1eeb2770b5cf5851f68c3d",
+  "tests": [
+    {
+      "name": "create",
+      "pass": true,
+      "rows": [
+        {
+          "id": 1,
+          "type": "REQUEST",
+          "action": "Q13",
+          "account_id": 101,
+          "record_refs": [],
+          "data": {
+            "input": {
+              "goal": {
+                "purpose": "CREATE",
+                "target": {
+                  "platform_id": 3,
+                  "url": "https://example.com/post/1"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": 2,
+          "type": "TASK",
+          "action": "EXTERNAL_GOAL",
+          "account_id": 101,
+          "record_refs": [
+            1
+          ],
+          "data": {
+            "goal_index": 0
+          }
+        },
+        {
+          "id": 3,
+          "type": "RESPONSE",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2
+          ],
+          "data": {
+            "http_status": 202
+          }
+        },
+        {
+          "id": 4,
+          "type": "TASK",
+          "action": "CREATE_EXTERNAL",
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2
+          ],
+          "data": {}
+        },
+        {
+          "id": 5,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            4
+          ],
+          "data": {
+            "result": {
+              "attempt": "attempted"
+            }
+          }
+        },
+        {
+          "id": 6,
+          "type": "TASK",
+          "action": "VERIFY_EXTERNAL",
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2,
+            5
+          ],
+          "data": {}
+        },
+        {
+          "id": 7,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            6
+          ],
+          "data": {
+            "result": {
+              "outcome": "confirmed",
+              "evidence": [
+                {
+                  "observed_at": "2026-12-18T00:00:00Z",
+                  "target": {
+                    "platform_id": 3,
+                    "url": "https://example.com/post/1"
+                  },
+                  "facts": [
+                    {
+                      "observed": true
+                    }
+                  ]
+                }
+              ],
+              "target": {
+                "platform_id": 3,
+                "url": "https://example.com/post/1"
+              },
+              "confirmed_scope": {
+                "observed": true
+              }
+            }
+          }
+        },
+        {
+          "id": 8,
+          "type": "TASK",
+          "action": "APPLY_EXTERNAL_RESULT",
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2,
+            7
+          ],
+          "data": {}
+        },
+        {
+          "id": 9,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            8
+          ],
+          "data": {
+            "result": {
+              "applied_update": "confirmed"
+            }
+          }
+        },
+        {
+          "id": 10,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            2,
+            5,
+            7,
+            9
+          ],
+          "data": {
+            "outcome": "SUCCESS",
+            "result": {
+              "outcome": "confirmed",
+              "cleanup": "not_applicable",
+              "attempt_ref": 5,
+              "verification_ref": 7,
+              "apply_ref": 9
+            }
+          }
+        }
+      ],
+      "result": {
+        "goal_ref": "2",
+        "target": {
+          "platform_id": 3,
+          "url": "https://example.com/post/1"
+        },
+        "attempt": "attempted",
+        "effect": "confirmed",
+        "outcome": "confirmed",
+        "applied_update": "confirmed",
+        "cleanup": "not_applicable",
+        "evidence_refs": [
+          "7"
+        ],
+        "verified_effect": {
+          "outcome": "confirmed",
+          "evidence": [
+            {
+              "observed_at": "2026-12-18T00:00:00Z",
+              "target": {
+                "platform_id": 3,
+                "url": "https://example.com/post/1"
+              },
+              "facts": [
+                {
+                  "observed": true
+                }
+              ]
+            }
+          ],
+          "target": {
+            "platform_id": 3,
+            "url": "https://example.com/post/1"
+          },
+          "confirmed_scope": {
+            "observed": true
+          }
+        }
+      }
+    },
+    {
+      "name": "update",
+      "pass": true,
+      "rows": [
+        {
+          "id": 1,
+          "type": "REQUEST",
+          "action": "Q13",
+          "account_id": 101,
+          "record_refs": [],
+          "data": {
+            "input": {
+              "goal": {
+                "purpose": "UPDATE",
+                "target": {
+                  "platform_id": 3,
+                  "url": "https://example.com/post/1"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": 2,
+          "type": "TASK",
+          "action": "EXTERNAL_GOAL",
+          "account_id": 101,
+          "record_refs": [
+            1
+          ],
+          "data": {
+            "goal_index": 0
+          }
+        },
+        {
+          "id": 3,
+          "type": "RESPONSE",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2
+          ],
+          "data": {
+            "http_status": 202
+          }
+        },
+        {
+          "id": 4,
+          "type": "TASK",
+          "action": "UPDATE_EXTERNAL",
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2
+          ],
+          "data": {}
+        },
+        {
+          "id": 5,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            4
+          ],
+          "data": {
+            "result": {
+              "attempt": "attempted"
+            }
+          }
+        },
+        {
+          "id": 6,
+          "type": "TASK",
+          "action": "VERIFY_EXTERNAL",
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2,
+            5
+          ],
+          "data": {}
+        },
+        {
+          "id": 7,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            6
+          ],
+          "data": {
+            "result": {
+              "outcome": "confirmed",
+              "evidence": [
+                {
+                  "observed_at": "2026-12-18T00:00:00Z",
+                  "target": {
+                    "platform_id": 3,
+                    "url": "https://example.com/post/1"
+                  },
+                  "facts": [
+                    {
+                      "observed": true
+                    }
+                  ]
+                }
+              ],
+              "target": {
+                "platform_id": 3,
+                "url": "https://example.com/post/1"
+              },
+              "confirmed_scope": {
+                "observed": true
+              }
+            }
+          }
+        },
+        {
+          "id": 8,
+          "type": "TASK",
+          "action": "APPLY_EXTERNAL_RESULT",
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2,
+            7
+          ],
+          "data": {}
+        },
+        {
+          "id": 9,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            8
+          ],
+          "data": {
+            "result": {
+              "applied_update": "confirmed"
+            }
+          }
+        },
+        {
+          "id": 10,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            2,
+            5,
+            7,
+            9
+          ],
+          "data": {
+            "outcome": "SUCCESS",
+            "result": {
+              "outcome": "confirmed",
+              "cleanup": "not_applicable",
+              "attempt_ref": 5,
+              "verification_ref": 7,
+              "apply_ref": 9
+            }
+          }
+        }
+      ],
+      "result": {
+        "goal_ref": "2",
+        "target": {
+          "platform_id": 3,
+          "url": "https://example.com/post/1"
+        },
+        "attempt": "attempted",
+        "effect": "confirmed",
+        "outcome": "confirmed",
+        "applied_update": "confirmed",
+        "cleanup": "not_applicable",
+        "evidence_refs": [
+          "7"
+        ],
+        "verified_effect": {
+          "outcome": "confirmed",
+          "evidence": [
+            {
+              "observed_at": "2026-12-18T00:00:00Z",
+              "target": {
+                "platform_id": 3,
+                "url": "https://example.com/post/1"
+              },
+              "facts": [
+                {
+                  "observed": true
+                }
+              ]
+            }
+          ],
+          "target": {
+            "platform_id": 3,
+            "url": "https://example.com/post/1"
+          },
+          "confirmed_scope": {
+            "observed": true
+          }
+        }
+      }
+    },
+    {
+      "name": "delete",
+      "pass": true,
+      "rows": [
+        {
+          "id": 1,
+          "type": "REQUEST",
+          "action": "Q13",
+          "account_id": 101,
+          "record_refs": [],
+          "data": {
+            "input": {
+              "goal": {
+                "purpose": "DELETE",
+                "target": {
+                  "platform_id": 3,
+                  "url": "https://example.com/post/1"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": 2,
+          "type": "TASK",
+          "action": "EXTERNAL_GOAL",
+          "account_id": 101,
+          "record_refs": [
+            1
+          ],
+          "data": {
+            "goal_index": 0
+          }
+        },
+        {
+          "id": 3,
+          "type": "RESPONSE",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2
+          ],
+          "data": {
+            "http_status": 202
+          }
+        },
+        {
+          "id": 4,
+          "type": "TASK",
+          "action": "DELETE_EXTERNAL",
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2
+          ],
+          "data": {}
+        },
+        {
+          "id": 5,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            4
+          ],
+          "data": {
+            "result": {
+              "attempt": "attempted"
+            }
+          }
+        },
+        {
+          "id": 6,
+          "type": "TASK",
+          "action": "VERIFY_EXTERNAL",
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2,
+            5
+          ],
+          "data": {}
+        },
+        {
+          "id": 7,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            6
+          ],
+          "data": {
+            "result": {
+              "outcome": "confirmed",
+              "evidence": [
+                {
+                  "observed_at": "2026-12-18T00:00:00Z",
+                  "target": {
+                    "platform_id": 3,
+                    "url": "https://example.com/post/1"
+                  },
+                  "facts": [
+                    {
+                      "observed": true
+                    }
+                  ]
+                }
+              ],
+              "target": {
+                "platform_id": 3,
+                "url": "https://example.com/post/1"
+              },
+              "confirmed_scope": {
+                "observed": true
+              }
+            }
+          }
+        },
+        {
+          "id": 8,
+          "type": "TASK",
+          "action": "APPLY_EXTERNAL_RESULT",
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2,
+            7
+          ],
+          "data": {}
+        },
+        {
+          "id": 9,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            8
+          ],
+          "data": {
+            "result": {
+              "applied_update": "confirmed"
+            }
+          }
+        },
+        {
+          "id": 10,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            2,
+            5,
+            7,
+            9
+          ],
+          "data": {
+            "outcome": "SUCCESS",
+            "result": {
+              "outcome": "confirmed",
+              "cleanup": "not_applicable",
+              "attempt_ref": 5,
+              "verification_ref": 7,
+              "apply_ref": 9
+            }
+          }
+        }
+      ],
+      "result": {
+        "goal_ref": "2",
+        "target": {
+          "platform_id": 3,
+          "url": "https://example.com/post/1"
+        },
+        "attempt": "attempted",
+        "effect": "confirmed",
+        "outcome": "confirmed",
+        "applied_update": "confirmed",
+        "cleanup": "not_applicable",
+        "evidence_refs": [
+          "7"
+        ],
+        "verified_effect": {
+          "outcome": "confirmed",
+          "evidence": [
+            {
+              "observed_at": "2026-12-18T00:00:00Z",
+              "target": {
+                "platform_id": 3,
+                "url": "https://example.com/post/1"
+              },
+              "facts": [
+                {
+                  "observed": true
+                }
+              ]
+            }
+          ],
+          "target": {
+            "platform_id": 3,
+            "url": "https://example.com/post/1"
+          },
+          "confirmed_scope": {
+            "observed": true
+          }
+        }
+      }
+    },
+    {
+      "name": "refresh",
+      "pass": true,
+      "rows": [
+        {
+          "id": 1,
+          "type": "REQUEST",
+          "action": "Q13",
+          "account_id": 101,
+          "record_refs": [],
+          "data": {
+            "input": {
+              "goal": {
+                "purpose": "REFRESH",
+                "target": {
+                  "platform_id": 3,
+                  "url": "https://example.com/post/1"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": 2,
+          "type": "TASK",
+          "action": "EXTERNAL_GOAL",
+          "account_id": 101,
+          "record_refs": [
+            1
+          ],
+          "data": {
+            "goal_index": 0
+          }
+        },
+        {
+          "id": 3,
+          "type": "RESPONSE",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2
+          ],
+          "data": {
+            "http_status": 202
+          }
+        },
+        {
+          "id": 4,
+          "type": "TASK",
+          "action": "REFRESH_EXTERNAL",
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2
+          ],
+          "data": {}
+        },
+        {
+          "id": 5,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            4
+          ],
+          "data": {
+            "result": {
+              "attempt": "attempted"
+            }
+          }
+        },
+        {
+          "id": 6,
+          "type": "TASK",
+          "action": "VERIFY_EXTERNAL",
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2,
+            5
+          ],
+          "data": {}
+        },
+        {
+          "id": 7,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            6
+          ],
+          "data": {
+            "result": {
+              "outcome": "confirmed",
+              "evidence": [
+                {
+                  "observed_at": "2026-12-18T00:00:00Z",
+                  "target": {
+                    "platform_id": 3,
+                    "url": "https://example.com/post/1"
+                  },
+                  "facts": [
+                    {
+                      "observed": true
+                    }
+                  ]
+                }
+              ],
+              "target": {
+                "platform_id": 3,
+                "url": "https://example.com/post/1"
+              },
+              "confirmed_scope": {
+                "observed": true
+              }
+            }
+          }
+        },
+        {
+          "id": 8,
+          "type": "TASK",
+          "action": "APPLY_EXTERNAL_RESULT",
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2,
+            7
+          ],
+          "data": {}
+        },
+        {
+          "id": 9,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            8
+          ],
+          "data": {
+            "result": {
+              "applied_update": "confirmed"
+            }
+          }
+        },
+        {
+          "id": 10,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            2,
+            5,
+            7,
+            9
+          ],
+          "data": {
+            "outcome": "SUCCESS",
+            "result": {
+              "outcome": "confirmed",
+              "cleanup": "not_applicable",
+              "attempt_ref": 5,
+              "verification_ref": 7,
+              "apply_ref": 9
+            }
+          }
+        }
+      ],
+      "result": {
+        "goal_ref": "2",
+        "target": {
+          "platform_id": 3,
+          "url": "https://example.com/post/1"
+        },
+        "attempt": "attempted",
+        "effect": "confirmed",
+        "outcome": "confirmed",
+        "applied_update": "confirmed",
+        "cleanup": "not_applicable",
+        "evidence_refs": [
+          "7"
+        ],
+        "verified_effect": {
+          "outcome": "confirmed",
+          "evidence": [
+            {
+              "observed_at": "2026-12-18T00:00:00Z",
+              "target": {
+                "platform_id": 3,
+                "url": "https://example.com/post/1"
+              },
+              "facts": [
+                {
+                  "observed": true
+                }
+              ]
+            }
+          ],
+          "target": {
+            "platform_id": 3,
+            "url": "https://example.com/post/1"
+          },
+          "confirmed_scope": {
+            "observed": true
+          }
+        }
+      }
+    },
+    {
+      "name": "partial",
+      "pass": true,
+      "rows": [
+        {
+          "id": 1,
+          "type": "REQUEST",
+          "action": "Q13",
+          "account_id": 101,
+          "record_refs": [],
+          "data": {
+            "input": {
+              "goal": {
+                "purpose": "UPDATE",
+                "target": {
+                  "platform_id": 3,
+                  "url": "https://example.com/post/1"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": 2,
+          "type": "TASK",
+          "action": "EXTERNAL_GOAL",
+          "account_id": 101,
+          "record_refs": [
+            1
+          ],
+          "data": {
+            "goal_index": 0
+          }
+        },
+        {
+          "id": 3,
+          "type": "RESPONSE",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2
+          ],
+          "data": {
+            "http_status": 202
+          }
+        },
+        {
+          "id": 4,
+          "type": "TASK",
+          "action": "UPDATE_EXTERNAL",
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2
+          ],
+          "data": {}
+        },
+        {
+          "id": 5,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            4
+          ],
+          "data": {
+            "result": {
+              "attempt": "attempted"
+            }
+          }
+        },
+        {
+          "id": 6,
+          "type": "TASK",
+          "action": "VERIFY_EXTERNAL",
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2,
+            5
+          ],
+          "data": {}
+        },
+        {
+          "id": 7,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            6
+          ],
+          "data": {
+            "result": {
+              "outcome": "partial",
+              "evidence": [
+                {
+                  "observed_at": "2026-12-18T00:00:00Z",
+                  "target": {
+                    "platform_id": 3,
+                    "url": "https://example.com/post/1"
+                  },
+                  "facts": [
+                    {
+                      "observed": true
+                    }
+                  ]
+                }
+              ],
+              "target": {
+                "platform_id": 3,
+                "url": "https://example.com/post/1"
+              },
+              "confirmed_scope": {
+                "observed": true
+              }
+            }
+          }
+        },
+        {
+          "id": 8,
+          "type": "TASK",
+          "action": "APPLY_EXTERNAL_RESULT",
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2,
+            7
+          ],
+          "data": {}
+        },
+        {
+          "id": 9,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            8
+          ],
+          "data": {
+            "result": {
+              "applied_update": "confirmed"
+            }
+          }
+        },
+        {
+          "id": 10,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            2,
+            5,
+            7,
+            9
+          ],
+          "data": {
+            "outcome": "FAILED",
+            "result": {
+              "outcome": "failed",
+              "cleanup": "not_applicable",
+              "attempt_ref": 5,
+              "verification_ref": 7,
+              "apply_ref": 9
+            }
+          }
+        }
+      ],
+      "result": {
+        "goal_ref": "2",
+        "target": {
+          "platform_id": 3,
+          "url": "https://example.com/post/1"
+        },
+        "attempt": "attempted",
+        "effect": "partial",
+        "outcome": "failed",
+        "applied_update": "confirmed",
+        "cleanup": "not_applicable",
+        "evidence_refs": [
+          "7"
+        ],
+        "verified_effect": {
+          "outcome": "partial",
+          "evidence": [
+            {
+              "observed_at": "2026-12-18T00:00:00Z",
+              "target": {
+                "platform_id": 3,
+                "url": "https://example.com/post/1"
+              },
+              "facts": [
+                {
+                  "observed": true
+                }
+              ]
+            }
+          ],
+          "target": {
+            "platform_id": 3,
+            "url": "https://example.com/post/1"
+          },
+          "confirmed_scope": {
+            "observed": true
+          }
+        }
+      }
+    },
+    {
+      "name": "unknown",
+      "pass": true,
+      "rows": [
+        {
+          "id": 1,
+          "type": "REQUEST",
+          "action": "Q13",
+          "account_id": 101,
+          "record_refs": [],
+          "data": {
+            "input": {
+              "goal": {
+                "purpose": "CREATE",
+                "target": {
+                  "platform_id": 3,
+                  "url": "https://example.com/post/1"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": 2,
+          "type": "TASK",
+          "action": "EXTERNAL_GOAL",
+          "account_id": 101,
+          "record_refs": [
+            1
+          ],
+          "data": {
+            "goal_index": 0
+          }
+        },
+        {
+          "id": 3,
+          "type": "RESPONSE",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2
+          ],
+          "data": {
+            "http_status": 202
+          }
+        },
+        {
+          "id": 4,
+          "type": "TASK",
+          "action": "CREATE_EXTERNAL",
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2
+          ],
+          "data": {}
+        },
+        {
+          "id": 5,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            4
+          ],
+          "data": {
+            "result": {
+              "attempt": "unknown"
+            }
+          }
+        },
+        {
+          "id": 6,
+          "type": "TASK",
+          "action": "VERIFY_EXTERNAL",
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2,
+            5
+          ],
+          "data": {}
+        },
+        {
+          "id": 7,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            6
+          ],
+          "data": {
+            "result": {
+              "outcome": "unknown",
+              "evidence": []
+            }
+          }
+        },
+        {
+          "id": 8,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            2,
+            5,
+            7
+          ],
+          "data": {
+            "outcome": "UNKNOWN",
+            "result": {
+              "outcome": "unknown",
+              "cleanup": "not_applicable",
+              "attempt_ref": 5,
+              "verification_ref": 7,
+              "applied_update": "not_applicable"
+            }
+          }
+        }
+      ],
+      "result": {
+        "goal_ref": "2",
+        "target": {
+          "platform_id": 3,
+          "url": "https://example.com/post/1"
+        },
+        "attempt": "unknown",
+        "effect": "unknown",
+        "outcome": "unknown",
+        "applied_update": "not_applicable",
+        "cleanup": "not_applicable",
+        "evidence_refs": [
+          "7"
+        ],
+        "verified_effect": {
+          "outcome": "unknown",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "name": "db failure",
+      "pass": true,
+      "rows": [
+        {
+          "id": 1,
+          "type": "REQUEST",
+          "action": "Q13",
+          "account_id": 101,
+          "record_refs": [],
+          "data": {
+            "input": {
+              "goal": {
+                "purpose": "CREATE",
+                "target": {
+                  "platform_id": 3,
+                  "url": "https://example.com/post/1"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": 2,
+          "type": "TASK",
+          "action": "EXTERNAL_GOAL",
+          "account_id": 101,
+          "record_refs": [
+            1
+          ],
+          "data": {
+            "goal_index": 0
+          }
+        },
+        {
+          "id": 3,
+          "type": "RESPONSE",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2
+          ],
+          "data": {
+            "http_status": 202
+          }
+        },
+        {
+          "id": 4,
+          "type": "TASK",
+          "action": "CREATE_EXTERNAL",
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2
+          ],
+          "data": {}
+        },
+        {
+          "id": 5,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            4
+          ],
+          "data": {
+            "result": {
+              "attempt": "attempted"
+            }
+          }
+        },
+        {
+          "id": 6,
+          "type": "TASK",
+          "action": "VERIFY_EXTERNAL",
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2,
+            5
+          ],
+          "data": {}
+        },
+        {
+          "id": 7,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            6
+          ],
+          "data": {
+            "result": {
+              "outcome": "confirmed",
+              "evidence": [
+                {
+                  "observed_at": "2026-12-18T00:00:00Z",
+                  "target": {
+                    "platform_id": 3,
+                    "url": "https://example.com/post/1"
+                  },
+                  "facts": [
+                    {
+                      "observed": true
+                    }
+                  ]
+                }
+              ],
+              "target": {
+                "platform_id": 3,
+                "url": "https://example.com/post/1"
+              },
+              "confirmed_scope": {
+                "observed": true
+              }
+            }
+          }
+        },
+        {
+          "id": 8,
+          "type": "TASK",
+          "action": "APPLY_EXTERNAL_RESULT",
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2,
+            7
+          ],
+          "data": {}
+        },
+        {
+          "id": 9,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            8
+          ],
+          "data": {
+            "result": {
+              "applied_update": "failed"
+            }
+          }
+        },
+        {
+          "id": 10,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            2,
+            5,
+            7,
+            9
+          ],
+          "data": {
+            "outcome": "FAILED",
+            "result": {
+              "outcome": "failed",
+              "cleanup": "not_applicable",
+              "attempt_ref": 5,
+              "verification_ref": 7,
+              "apply_ref": 9
+            }
+          }
+        }
+      ],
+      "result": {
+        "goal_ref": "2",
+        "target": {
+          "platform_id": 3,
+          "url": "https://example.com/post/1"
+        },
+        "attempt": "attempted",
+        "effect": "confirmed",
+        "outcome": "failed",
+        "applied_update": "failed",
+        "cleanup": "not_applicable",
+        "evidence_refs": [
+          "7"
+        ],
+        "verified_effect": {
+          "outcome": "confirmed",
+          "evidence": [
+            {
+              "observed_at": "2026-12-18T00:00:00Z",
+              "target": {
+                "platform_id": 3,
+                "url": "https://example.com/post/1"
+              },
+              "facts": [
+                {
+                  "observed": true
+                }
+              ]
+            }
+          ],
+          "target": {
+            "platform_id": 3,
+            "url": "https://example.com/post/1"
+          },
+          "confirmed_scope": {
+            "observed": true
+          }
+        }
+      }
+    },
+    {
+      "name": "not reached",
+      "pass": true,
+      "rows": [
+        {
+          "id": 1,
+          "type": "REQUEST",
+          "action": "Q13",
+          "account_id": 101,
+          "record_refs": [],
+          "data": {
+            "input": {
+              "goal": {
+                "purpose": "CREATE",
+                "target": {
+                  "platform_id": 3,
+                  "url": "https://example.com/post/1"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": 2,
+          "type": "TASK",
+          "action": "EXTERNAL_GOAL",
+          "account_id": 101,
+          "record_refs": [
+            1
+          ],
+          "data": {
+            "goal_index": 0
+          }
+        },
+        {
+          "id": 3,
+          "type": "RESPONSE",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            1,
+            2
+          ],
+          "data": {
+            "http_status": 202
+          }
+        },
+        {
+          "id": 4,
+          "type": "END",
+          "action": null,
+          "account_id": 101,
+          "record_refs": [
+            2
+          ],
+          "data": {
+            "outcome": "FAILED",
+            "result": {
+              "outcome": "not_reached",
+              "cleanup": "not_applicable",
+              "attempt": "not_attempted",
+              "effect": "not_occurred",
+              "applied_update": "not_applicable"
+            }
+          }
+        }
+      ],
+      "result": {
+        "goal_ref": "2",
+        "target": {
+          "platform_id": 3,
+          "url": "https://example.com/post/1"
+        },
+        "attempt": "not_attempted",
+        "effect": "not_occurred",
+        "outcome": "not_reached",
+        "applied_update": "not_applicable",
+        "cleanup": "not_applicable",
+        "evidence_refs": []
+      }
+    },
+    {
+      "name": "wrong target",
+      "pass": true,
+      "error": "Error: target mismatch"
+    },
+    {
+      "name": "wrong goal",
+      "pass": true,
+      "error": "Error: role/goal mismatch"
+    },
+    {
+      "name": "missing ref",
+      "pass": true,
+      "error": "Error: role/goal mismatch"
+    },
+    {
+      "name": "unverified apply",
+      "pass": true,
+      "error": "Error: unverified apply"
+    }
+  ],
+  "limitations": [
+    "synthetic partial record projections, not valid complete Operations rows; CREATE target already known in fixture, target discovery untested",
+    "custom schema subset excludes format and uniqueItems and other keywords; not full JSON Schema validation",
+    "confirmed_scope/facts illustrative; no actual platform/SQL execution",
+    "Q15 and multi-goal not tested; no cleanup/approval/recovery verification"
+  ]
+}
