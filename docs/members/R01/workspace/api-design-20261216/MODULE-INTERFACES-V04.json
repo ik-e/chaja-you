@@ -123,9 +123,9 @@
       "contracts": [
         {
           "id": "L1",
-          "input": "context:AuthorizedContext, content:Content, materials:Materials, kind:SnapshotKind",
-          "output": "lesson:LessonView",
-          "conditions": "draft/latest만, 최초 본 원자 생성; UI",
+          "input": "context:AuthorizedContext, OpenAPI LessonCreate (including creation_ref)",
+          "output": "OpenAPI Lesson",
+          "conditions": "draft/latest만, 최초 본 원자 생성; UI; preserve exact creation attempt correlation; atomic mechanism pending",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -141,7 +141,7 @@
         {
           "id": "L2",
           "input": "context:AuthorizedContext, lesson_id?:LessonId, query?:ListQuery, kinds?:SnapshotKind[]",
-          "output": "lesson:LessonView 또는 lessons:LessonView[]",
+          "output": "OpenAPI Lesson or LessonList according to request",
           "conditions": "ID/목록 조건 중 하나; UI/D2/Q08",
           "status": "existing_logical_contract",
           "errorHandling": [
@@ -157,8 +157,8 @@
         },
         {
           "id": "L3",
-          "input": "context:AuthorizedContext, lesson_id:LessonId, content:Content, materials:Materials, basis:ChangeBasis",
-          "output": "lesson:LessonView",
+          "input": "context:AuthorizedContext, lesson_id:LessonId, OpenAPI DraftSave",
+          "output": "OpenAPI Lesson",
           "conditions": "draft 및 자료 참조 원자 정합; UI",
           "status": "existing_logical_contract",
           "errorHandling": [
@@ -178,8 +178,8 @@
         },
         {
           "id": "L4",
-          "input": "context:AuthorizedContext, lesson_id:LessonId, content:Content, basis:ChangeBasis, materials:Materials",
-          "output": "lesson:LessonView",
+          "input": "context:AuthorizedContext, lesson_id:LessonId, OpenAPI LatestSave",
+          "output": "OpenAPI Lesson",
           "conditions": "명시 latest 저장, 기존 자료와 정합; UI; latest scope only; preserve other snapshots and material links",
           "status": "existing_logical_contract",
           "errorHandling": [
@@ -200,7 +200,7 @@
         {
           "id": "L5",
           "input": "context:AuthorizedContext, lesson_id:LessonId, scope:SnapshotKind 또는 ALL, basis:ChangeBasis, confirm:boolean",
-          "output": "deleted_scope:삭제 범위, retired:boolean",
+          "output": "OpenAPI Mutation (outcome, retired); actual deleted scope from request and confirmed mutation evidence",
           "conditions": "명시 삭제, 마지막 본 논리폐기; UI; direct applied deletion held; ALL retires lesson without external deletion; account retirement caller may use restricted system authorization context only for owned lesson ALL, with account confirmation inherited; no independent external action",
           "status": "existing_logical_contract",
           "errorHandling": [
@@ -225,7 +225,7 @@
         {
           "id": "L6",
           "input": "context:AuthorizedContext, lesson_id:LessonId, basis:ChangeBasis, record_id:RecordId, target:Target, confirmed:VerifiedEffect|CurrentObservation",
-          "output": "lesson:LessonView",
+          "output": "OpenAPI Lesson",
           "conditions": "confirmed scope only; current observation sync independent of historical causality; exact target and record linkage; prior END immutable; DB V11 applied semantics; atomic storage",
           "status": "existing_logical_contract",
           "errorHandling": [
@@ -245,7 +245,7 @@
         },
         {
           "id": "L7",
-          "input": "context:AuthorizedContext, lesson_id:LessonId, action:ADD/UPDATE/REMOVE, old_url?:URL, material?:DB material item, basis:ChangeBasis",
+          "input": "context:AuthorizedContext, lesson_id:LessonId, OpenAPI MaterialChange",
           "output": "materials:Materials, basis:ChangeBasis",
           "conditions": "ADD material required; UPDATE old_url and material required; REMOVE old_url required; protect other snapshot links",
           "status": "existing_logical_contract",
@@ -273,7 +273,7 @@
         {
           "nf": "NF012",
           "name": "lookupLessonOwnership",
-          "input": "trusted identity caller, principal, lesson_id",
+          "input": "trusted identity caller, verified account_id, lesson_id",
           "output": "OwnershipFacts",
           "rule": "minimal facts only; no AuthorizedContext recursion",
           "module": "lesson",
@@ -287,9 +287,9 @@
         {
           "nf": "NF022",
           "name": "checkSave",
-          "input": "context, attempt reference, LessonView?, RecordFacts[]",
-          "output": "confirmed|unknown|failed",
-          "rule": "value equality alone insufficient",
+          "input": "context:AuthorizedContext, exact save attempt reference, OpenAPI Lesson if found, RecordFacts[]",
+          "output": "OpenAPI SaveCheck; known failed attempt remains internal evidence, never reported confirmed",
+          "rule": "value equality alone insufficient; confirmed requires exact attempt and same account/lesson identity",
           "module": "lesson",
           "errorHandling": [
             {
