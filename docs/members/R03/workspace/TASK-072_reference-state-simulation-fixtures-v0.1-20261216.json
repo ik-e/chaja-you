@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "test_type": "in-memory_fake_reference_store",
+    "date": "2026-12-16",
+    "external_network": false,
+    "real_database": false,
+    "external_platform_writes": 0
+  },
+  "summary": {
+    "total": 16,
+    "passed": 16,
+    "failed": 0
+  },
+  "tests": [
+    {
+      "id": "SAVE-01",
+      "name": "save success keeps candidate inactive",
+      "pass": true
+    },
+    {
+      "id": "SAVE-02",
+      "name": "save response lost reconciles same attempt without second write",
+      "pass": true
+    },
+    {
+      "id": "SAVE-03",
+      "name": "same attempt different digest conflicts",
+      "pass": true
+    },
+    {
+      "id": "SAVE-04",
+      "name": "crash after save commit reconciles",
+      "pass": true
+    },
+    {
+      "id": "ACT-01",
+      "name": "CAS success increments generation",
+      "pass": true
+    },
+    {
+      "id": "ACT-02",
+      "name": "stale generation conflict preserves active",
+      "pass": true
+    },
+    {
+      "id": "ACT-03",
+      "name": "activation response lost reconciles without reissue",
+      "pass": true
+    },
+    {
+      "id": "ACT-04",
+      "name": "crash after activation reconciles with gate blocked",
+      "pass": true
+    },
+    {
+      "id": "ACT-05",
+      "name": "consumer mismatch blocks admission",
+      "pass": true
+    },
+    {
+      "id": "ACT-06",
+      "name": "unknown health candidate not activated",
+      "pass": true
+    },
+    {
+      "id": "RB-01",
+      "name": "rollback success keeps generation monotonic",
+      "pass": true
+    },
+    {
+      "id": "RB-02",
+      "name": "rollback response lost reconciles without reissue",
+      "pass": true
+    },
+    {
+      "id": "RB-03",
+      "name": "crash after rollback commit reconciles",
+      "pass": true
+    },
+    {
+      "id": "RB-04",
+      "name": "rollback CAS conflict preserves newer revision",
+      "pass": true
+    },
+    {
+      "id": "RB-05",
+      "name": "rollback does not open gate before consumer check",
+      "pass": true
+    },
+    {
+      "id": "ISO-01",
+      "name": "external write count is zero",
+      "pass": true
+    }
+  ]
+}
