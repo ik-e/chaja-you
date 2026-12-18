@@ -193,7 +193,7 @@
           "id": "D3",
           "input": "grant:Grant, prepared?:PreparedInput, target:Target, purpose:Purpose, confirm:boolean, reference_basis:ChangeBasis, impact:승인 영향",
           "output": "approval:ApprovalScope",
-          "conditions": "CREATE/UPDATE prepared 필수, DELETE 영향 필수; confirm=true; D4~6",
+          "conditions": "CREATE/UPDATE prepared 필수, DELETE 영향 필수; confirm=true; D4~6; bind exact prepared candidate and pinned basis, no silent replacement; see AI-RUNTIME-CONTRACTS-V01 handoffs",
           "status": "existing_logical_contract"
         }
       ],
@@ -305,7 +305,7 @@
           "name": "accept",
           "input": "grant, command_ref, goals:validated goals[], conditions, existing:RecordFacts[], conflicts:ConflictFacts",
           "output": "accepted_scope, work:WorkRef | rejected | unknown",
-          "rule": "atomic recheck of command and conflicts at acceptance; prior query not lock; durable acceptance before response; independent identical content allowed",
+          "rule": "atomic recheck of command and conflicts at acceptance; prior query not lock; durable acceptance before response; independent identical content allowed; EXECUTION-DISPATCH-CONTRACT-V01 accept governs durable acceptance and delivery; same command returns existing acceptance, changed command conflicts",
           "module": "work_control"
         },
         {
@@ -313,7 +313,7 @@
           "name": "start",
           "input": "grant, work:WorkRef, goal_ref, accepted_goal, conditions, approval?:ApprovalScope, prepared?:PreparedInput, reference:ReferenceSnapshot, access:AccessDecision",
           "output": "execution:ExecutionRef | blocked | unknown",
-          "rule": "dispatch only matching accepted goal and purpose; execution gate revalidation; no duplicate execution",
+          "rule": "dispatch only matching accepted goal and purpose; execution gate revalidation; no duplicate execution; dispatch claim must be exclusive and fenced; revalidate before effect boundary",
           "module": "work_control"
         },
         {
@@ -329,7 +329,7 @@
           "name": "finishGoal",
           "input": "work:WorkRef, goal_ref, attempt_state:AttemptState, effect?:VerifiedEffect, observation?:CurrentObservation, goal_outcome, applied_update, cleanup:CleanupResult, issue?:Issue",
           "output": "ended goal result, record status",
-          "rule": "종료 불변; READ 효과/반영 해당 없음; 확인된 사실만; 기록 실패와 실제 효과 독립; single canonical VerifiedEffect",
+          "rule": "종료 불변; READ 효과/반영 해당 없음; 확인된 사실만; 기록 실패와 실제 효과 독립; single canonical VerifiedEffect; dispatch finish governs durable terminal state and same-DB mutation/evidence atomicity",
           "module": "work_control"
         },
         {
@@ -337,7 +337,7 @@
           "name": "getState",
           "input": "grant, scope:Resource, work?:WorkRef",
           "output": "active state or ConflictFacts or unknown; known RecordFacts[]",
-          "rule": "삭제 충돌 조회와 작업 조회 구별; 조회만으로 원자 배제 보장 금지",
+          "rule": "삭제 충돌 조회와 작업 조회 구별; 조회만으로 원자 배제 보장 금지; account/lesson retirement must share atomic conflict protection with acceptance and claim; unknown conflict blocks retirement (logical candidate)",
           "module": "work_control"
         },
         {
@@ -415,7 +415,7 @@
           "name": "findExistingCommand",
           "input": "grant, command_ref, exact goal scope",
           "output": "RecordFacts[], ConflictFacts",
-          "rule": "same account; atomic check at acceptance",
+          "rule": "same account; atomic check at acceptance; compare same-account command_ref and canonical command content; return existing acceptance or conflict; atomic check belongs to NF062",
           "module": "operations"
         }
       ]
@@ -494,6 +494,33 @@
         "NF072"
       ],
       "scope": "logical producer/consumer presence only"
+    },
+    "crossContractAlignment": {
+      "sources": [
+        "EXECUTION-DISPATCH-CONTRACT-V01.json",
+        "AI-RUNTIME-CONTRACTS-V01.json"
+      ],
+      "updatedEdges": [
+        "LD07",
+        "LD08",
+        "LD18",
+        "LD21",
+        "LD26",
+        "LD29"
+      ],
+      "remaining": [
+        "LD05",
+        "LD07",
+        "LD08",
+        "LD13",
+        "LD18",
+        "LD21",
+        "LD26",
+        "LD28",
+        "LD29",
+        "LD31"
+      ],
+      "note": "No edge promoted solely on candidate rules"
     }
   },
   "limits": [
@@ -601,16 +628,16 @@
       "contracts": "A5/NF066",
       "type": "ConflictFacts",
       "status": "partial",
-      "detail": "계정 범위 및 원자 보호",
-      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
+      "detail": "Atomic account conflict protection linked to dispatch; exact persistence mechanism pending",
+      "revision": "2026-12-18 cross-contract alignment; not runtime verified"
     },
     {
       "edge": "LD08",
       "contracts": "L5/NF066",
       "type": "ConflictFacts",
       "status": "partial",
-      "detail": "레슨/저장본 범위 및 원자 보호",
-      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
+      "detail": "Atomic lesson conflict protection linked to dispatch; exact persistence mechanism pending",
+      "revision": "2026-12-18 cross-contract alignment; not runtime verified"
     },
     {
       "edge": "LD09",
@@ -689,8 +716,8 @@
       "contracts": "NF049/D2",
       "type": "PreparedInput",
       "status": "partial",
-      "detail": "고정 후보 및 검증 결과 비교",
-      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
+      "detail": "Candidate and pinned basis binding explicit; R04 latest concrete schema pending",
+      "revision": "2026-12-18 cross-contract alignment; not runtime verified"
     },
     {
       "edge": "LD19",
@@ -713,8 +740,8 @@
       "contracts": "NF063/D4-D6,NF053",
       "type": "AttemptEvidence",
       "status": "partial",
-      "detail": "수락 목표·실행 참조·조건 전달",
-      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
+      "detail": "Exclusive claim and execution boundary linked; R05 exact AttemptEvidence pending",
+      "revision": "2026-12-18 cross-contract alignment; not runtime verified"
     },
     {
       "edge": "LD22",
@@ -753,8 +780,8 @@
       "contracts": "NF062,NF065/O1",
       "type": "RecordFacts",
       "status": "partial",
-      "detail": "원자 수락/종료 기록 상세",
-      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
+      "detail": "Durable acceptance and terminal state linked; direct JSON and transaction implementation pending",
+      "revision": "2026-12-18 cross-contract alignment; not runtime verified"
     },
     {
       "edge": "LD27",
@@ -777,8 +804,8 @@
       "contracts": "NF062/O2",
       "type": "RecordFacts",
       "status": "partial",
-      "detail": "명령/대상/미해결 효과 조회 조건; findExistingCommand exists; identifier and exact lookup pending",
-      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
+      "detail": "Same command lookup and conflict semantics linked; duplicate NF072 remains unresolved",
+      "revision": "2026-12-18 cross-contract alignment; not runtime verified"
     },
     {
       "edge": "LD30",
