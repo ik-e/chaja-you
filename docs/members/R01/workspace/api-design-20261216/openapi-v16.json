@@ -5831,8 +5831,7 @@
             "additionalProperties": false
           },
           "impact": {
-            "type": "object",
-            "description": "기존 DB/팀 계약 연결 필요; 임시 구조, 최종 wire 미확정"
+            "$ref": "#/components/schemas/PreparedInput/properties/impact"
           },
           "required_action": {
             "type": "object",
@@ -9572,10 +9571,7 @@
             "type": "string",
             "enum": [
               "CREATE",
-              "UPDATE",
-              "DELETE",
-              "READ",
-              "REFRESH"
+              "UPDATE"
             ]
           },
           "target": {
@@ -9587,15 +9583,58 @@
           },
           "values": {
             "type": "object",
-            "minProperties": 1
+            "properties": {
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/components/schemas/PlanItem"
+                }
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "additionalProperties": false
           },
           "validation": {
             "type": "object",
-            "minProperties": 1
+            "properties": {
+              "status": {
+                "const": "READY_FOR_APPROVAL"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "additionalProperties": false
           },
           "impact": {
             "type": "object",
-            "minProperties": 1
+            "properties": {
+              "purpose": {
+                "enum": [
+                  "CREATE",
+                  "UPDATE",
+                  "DELETE",
+                  "READ",
+                  "REFRESH"
+                ]
+              },
+              "target": {
+                "$ref": "#/components/schemas/Target"
+              },
+              "effect_summary": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "purpose",
+              "target",
+              "effect_summary"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -9607,7 +9646,8 @@
           "impact"
         ],
         "additionalProperties": false,
-        "x-approval-binding": "Exact candidate, resolved target, approved values and internal pins retained server-side; rules_blob and applied_digest internal; ABSENT preserves external value; unresolved required inputs block approval."
+        "x-approval-binding": "Exact candidate, resolved target, approved values and internal pins retained server-side; rules_blob and applied_digest internal; ABSENT preserves external value; unresolved required inputs block approval.",
+        "x-validation": "Executable candidate only; unique field_id; binding/value/type/source must match current Reference and confirmed latest or explicit override; excluded ABSENT/HOLD/UNBOUND/CONSTRAINT_UNKNOWN items never written; impact purpose/target must equal candidate; server retains full pins and checks exact approval. Proposed integration wire; team source semantic validation and durable candidate storage pending."
       },
       "Evidence": {
         "type": "object",
@@ -9788,6 +9828,61 @@
             }
           }
         ]
+      },
+      "PlanItem": {
+        "type": "object",
+        "properties": {
+          "field_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "binding": {
+            "type": "object",
+            "properties": {
+              "page_url": {
+                "type": "string",
+                "minLength": 1
+              },
+              "locator": {
+                "$ref": "#/components/schemas/DB_Reference_locator"
+              }
+            },
+            "required": [
+              "page_url",
+              "locator"
+            ],
+            "additionalProperties": false
+          },
+          "value": {},
+          "value_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "produced_by": {
+            "enum": [
+              "CODE",
+              "USER",
+              "AI_ASSIST"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "field_id",
+          "binding",
+          "value",
+          "value_type",
+          "produced_by",
+          "sources"
+        ],
+        "additionalProperties": false
       }
     }
   },
