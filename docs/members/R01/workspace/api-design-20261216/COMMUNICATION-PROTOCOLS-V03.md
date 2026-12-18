@@ -15,7 +15,7 @@
 | Reference 관측 실행기–브라우저 | Playwright (필요 시) | 허용된 규격 관측 및 회수 | 사용자 인증정보 없는 관측만 서버에서 허용; 인증 필요 시 기존 로컬 정책 적용 |
 | 브라우저–외부 플랫폼 | HTTPS, 허용 웹 경로 또는 공식 API | 기존 Reference 및 승인 범위 | CAPTCHA/차단 중단; 효과 불명 재쓰기 금지; 인증 연결 입증 전 모의 실행 |
 | 사용자 로컬–서버 | 기존 HTTPS API 상태 전달 | Q11/Q13 auth_required 및 사용자 환경 인증 요청; 인증 후 새 요청 | 인증정보·쿠키·토큰·세션 복제 자료 전송 금지; 상태는 권한 증명 자체가 아님 |
-| 사용자 PC 내 실행기–전용 브라우저 | Playwright / Chromium | B안: 직접 로그인, 승인된 작업 실행, 종료 시 작업 세션 폐기 | 외부 인증정보는 사용자 PC에만 존재; 서버에는 승인 명령과 최소 결과만 전달; 실제 인증 업무는 실증 전 비활성 |
+| 사용자 PC 내 실행기–전용 브라우저 | Playwright / Chromium | B안: 직접 로그인, 승인된 작업 실행, 작업 종료 후 브라우저 자원 반환 | 외부 인증정보는 사용자 PC에만 존재; 서버에는 승인 명령과 최소 결과만 전달; 실제 인증 업무는 실증 전 비활성 |
 | Core–PostgreSQL | native driver + pool | repository, 짧은 트랜잭션, 원자 비교/변경 | 최소 권한, 외부 I/O 중 트랜잭션 금지, 연결 제한, 원격 연결 TLS |
 | Core–운영 알림 | HTTPS webhook 비동기 | 비민감 사건 및 전달 결과 | 원 업무 결과 불변, 제한 재시도 후보, 재귀 금지 |
 
@@ -26,7 +26,7 @@ Q01 Google/DB; Q02 DB; Q03 자체 세션/자원 회수; Q04–09 DB; Q10 변환 
 - request_id는 추적, command_ref는 Q13 동일 명령 식별, work_ref/goal_ref는 수락 작업 식별. 서로 대체 금지.
 - 전송 성공/실패, 수락, 외부 시도, 효과, 내부 반영을 구분. Q13 응답 유실 시 동일 명령으로 수락 확인; 새 명령 자동 생성 금지.
 - 실행 명령은 정확 대상·허용 동작·승인 범위·Reference 기준을 제한. 결과는 관측/시도 근거와 통신 상태를 분리. 직접 업무 DB 쓰기 금지.
-- 시간 제한은 연결/응답/전체 작업으로 구분; 남은 deadline 전달. 취소는 외부 효과 취소를 보장하지 않음.
+- 시간 제한은 연결/응답/전체 작업으로 구분; 남은 deadline 전달. 사용자 업무 취소 기능은 현재 범위에서 제외; 내부 안전 중단은 유지.
 - 일반 API 처리 용량 확보, AI/브라우저 별도 동시성 제한, 계정/대상 충돌 제한, 유한 대기. 용량 부족 시 수락 전 거절; 수락 후에는 기록된 상태로 종료/복구.
 - Polling은 활성 작업만, 종료 시 중지, 오류 시 backoff. 초기 주기 및 모든 수치 제한은 실측 후 결정.
 - AI Runtime이 복수 프로세스에 배치되면 공유 admission 필요. 초기 단일 프로세스 가정.
@@ -43,7 +43,7 @@ Q01 Google/DB; Q02 DB; Q03 자체 세션/자원 회수; Q04–09 DB; Q10 변환 
 OBSERVABILITY-V01.md 기준: private HTTP scrape (Prometheus→core/worker/exporters), private query (Grafana→Prometheus), 제한 읽기 SQL(업무 통계), JSON stdout(로그 수집 및 회전). 원격 경계 인증/TLS 또는 검증된 격리. 사용자 API 추가 없음. 기존 webhook 유지. 계측 실패와 업무 근거 기록 실패를 분리한다.
 
 ## R01 실행 위치 결정 (2026-12-18)
-사용자 로컬 Playwright 실행을 우선 검증한다. 서버는 제한된 업무 명령과 안전한 결과만 교환한다. 설치·연결·인증·종료 폐기 실증 전 실제 인증 업무는 비활성화한다. 로컬 실행 불가능 시 원격 실행을 재검토하되 서버 인증정보 비수신 조건을 완화하지 않는다.
+사용자 로컬 Playwright 실행을 우선 검증한다. 서버는 제한된 업무 명령과 안전한 결과만 교환한다. 설치·연결·인증·작업 종료 후 자원 반환 실증 전 실제 인증 업무는 비활성화한다. 로컬 실행 불가능 시 원격 실행을 재검토하되 서버 인증정보 비수신 조건을 완화하지 않는다.
 
 ## 최소 기술 구성
 FastAPI/Uvicorn, asyncio, Pydantic, psycopg, Google Auth Library, HTTPX, Playwright, 모델 SDK, Python logging 활용. 자체 pair/poll/claim/permit/report/close 프로토콜은 기본 설계에서 제거한다. UI–로컬 연결 기술 및 영속 수락 실증 후 필요한 어댑터만 정의한다. Celery/Redis/RabbitMQ 및 추가 DB 테이블은 필요성 입증 전 보류. 기존 승인·효과 경계·중복 방지·결과 확인 정책 유지.
@@ -55,3 +55,6 @@ FastAPI/Uvicorn, asyncio, Pydantic, psycopg, Google Auth Library, HTTPX, Playwri
 - 자체 세션 cookie의 Secure/HttpOnly/SameSite, CSRF 및 Origin 검증, 로컬 실행기 연결 인증·명령 무결성·재전송 방지, 안전한 자료 전달, 운영 알림 제공자는 구현 검증 필요. 외부 인증정보 서버 비수신 유지.
 - Q13 상위 그래프 사례 순회 7/7: replay=PASS; changed=PASS; lookup unknown=PASS; auth required=PASS; acceptance unknown=PASS; lost delivery then auth lost=PASS; write unknown observation=PASS. 이는 분기 도달성 검사이며 실제 전송/DB/권한/효과 판정 검증이 아니다.
 - Q13 handoff의 응답 전달과 로컬 명령 전달 구분, Q14 재접속 시 전체 수락 목표 복원, Q10/11/12/15 동기 지연, S01 중복 실행 방지, 실제 브라우저 및 DB 장애 실증은 미완료.
+
+## R01 정책 확정
+자체 인증은 Google 인증 증명 검증과 표준 요청 인증을 사용한다. 외부 인증정보 및 인증 세션 자체는 서비스 관리 대상이 아니다. 작업 종료 후 반환 대상은 브라우저 자원이며 외부 플랫폼 로그아웃을 요구하지 않는다. 연결 복구 시 사용자 확인 및 미시도 입증, 현재 승인·권한 재검증을 모두 충족한 미종료 목표만 재개 가능하다. 인증 필요로 종료된 목표의 자동 재개 및 효과 불명 재쓰기는 금지한다.
