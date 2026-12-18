@@ -874,9 +874,9 @@
       "contracts": [
         {
           "id": "O1",
-          "input": "context:AuthorizedContext, event_type:REQUEST/RESPONSE/TASK/END, facts:안전한 사건 데이터, record_refs:RecordId[]",
+          "input": "authorized recording context (verified account or explicitly permitted pre-auth/system scope), event_type:REQUEST/RESPONSE/TASK/END, action:existing action registry entry, facts:actual safe contract data, record_refs:RecordId[]",
           "output": "record_id:RecordId",
-          "conditions": "Existing DB reference constraints; actual API/module JSON stored directly, prohibited secrets excluded; record binding and atomicity pending; OPERATIONS-CONTRACT-REUSE-V01 governs",
+          "conditions": "Existing DB reference constraints; actual API/module JSON stored directly, prohibited secrets excluded; record binding and atomicity pending; OPERATIONS-CONTRACT-REUSE-V01 governs; derive account_id from trusted context, version from source contract registry and created_at/id from persistence; never record GoogleProof credentials or session material; pre-auth Q01 and system ownership constraints require DB verification",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -915,7 +915,7 @@
         {
           "nf": "NF072",
           "name": "lookupRecordOwnership",
-          "input": "trusted identity caller, principal, record_id",
+          "input": "trusted identity caller, verified account_id, record_id",
           "output": "OwnershipFacts",
           "rule": "no record content",
           "module": "operations",
@@ -1017,6 +1017,25 @@
         "R05 exact attempt output"
       ],
       "monitoring": "R01 confirmed: Reference daily 00:00, skip overlapping run and report; event-triggered scoped observation; no scheduled user listing observation"
+    },
+    "necessityReview": {
+      "status": "PARTIAL",
+      "reviewedModules": [
+        "identity",
+        "lesson",
+        "operations"
+      ],
+      "reviewedContracts": 20,
+      "findings": [
+        "NF007 distinguish verified Google identity lookup from internal account lookup; exact mapping pending DB identity contract.",
+        "A5/L5 confirm may duplicate explicit request intent; retain pending approval semantics review.",
+        "L1 creation_ref and NF022 exact save correlation require atomic proof.",
+        "L3/L4 materials and L6 target/basis may be redundant only if existing source and concurrency guarantees suffice.",
+        "O1 action required by existing DB and registry; account/version/id/time derived, not caller-supplied.",
+        "NF072 uses verified account_id, not legacy principal.",
+        "O2 query and record_id alternatives require consumer-specific review."
+      ],
+      "scope": "contract-level necessity review only; nested fields, branch availability, DB and runtime sufficiency not proven"
     }
   },
   "checks": {
