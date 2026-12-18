@@ -18,8 +18,8 @@ R03 내부 설계는 R03이 확정한다. 아래 4건은 다른 모듈에 영향
 | A1 | 실행 게이트(admission OPEN/CHECKING/BLOCKED) 폐기 후 신규 업무 진입 기준 | 게이트를 두지 않는다. R05는 전송 직전 "고정한 `platforms_version` = 현재 최대 버전"만 확인하고, 다르면 STALE로 보류·재준비 | R05 |
 | A2 | 사용 가능성 검증 U4(R04 변환·R05 계획 dry-run)가 제공되기 전의 저장 기준 | U1~U3(구조·의미·실화면 해석) 통과 시 저장. 단 **변경 항목에 R04 binding 영향이 있으면 U4 제공 전까지 저장 보류** | R01(정책), R04·R05(dry-run 제공) |
 | A3 | Reference 변경 통지 전달 수단 | DB 이벤트를 쓰지 않으므로 API 계약에 "최대 버전 변경 통지"를 포함. 통지는 참고 신호이고 소비자는 사용 직전에 최대 버전을 직접 조회 | R01(API) |
-| A6 | pins의 `platform_id` 의미 | 변환에 사용한 Reference **버전 행의 `platforms.id`**. 버전이 바뀌면 행 id가 바뀌어 pins 대조만으로 STALE 감지. 플랫폼 그룹은 그 행의 `homepage_url`로 판단 | R04, R05 |
-| A7 | admission(외부 실행 허용)·채택 상태 대체 | 저장 = 채택·검증 완료. 외부 실행 허용은 **최대 버전 행 `is_supported`**(false면 R04 `PREVIEW_ONLY`, R05 쓰기 차단). 업무 범위(`operation_scope`)는 page의 `actions[].effect.operation`에서 도출, 없으면 `UNKNOWN` | R04, R05 |
+| A6 | ~~pins의 `platform_id` 의미~~ | **해소**: R04 v0.6이 `platform_id` = 버전 행, pins에 `reference_version` 추가로 반영 | — |
+| A7 | admission(외부 실행 허용)·채택 상태·업무 범위 대체 | 저장 = 채택·검증 완료. 외부 실행 허용은 **최대 버전 행 `is_supported`**(false면 R04 `PREVIEW_ONLY`, R05 쓰기 차단). 업무 범위(`operation_scope`)는 page의 `actions[].effect.operation`에서 도출, 없으면 `UNKNOWN`. R04 v0.6 R-05·R-06이 R03 담당으로 둔 항목 | R04, R05 |
 | A5 | 양쪽 Reference 사용 불가 시 대응 범위 | V11 규칙(해당 범위 실행 중단 + 운영자 알림)에 더해, R01 12/17 회신대로 **전문 AI 진단·대체 경로 제안을 시작**한다. 대체 경로의 실제 실행은 R05 승인·검증 경로로만 하며, 정책 미활성 시 진단 결과로 종료 | R01, R05 |
 
 ## 1. 최근 합의 및 DB V11 반영 내용
@@ -35,7 +35,7 @@ R03 내부 설계는 R03이 확정한다. 아래 4건은 다른 모듈에 영향
 | 복구 = 이전 pages 복사 신규 버전 | 신규본 사용 실패 → 직전 버전 실화면 확인 → 직전 `pages` 복사본을 새 버전으로 저장 |
 | 양쪽 불가 → 운영자 알림 + 전문 AI | 기존 incident 인계(MI → S01) 유지 |
 | `revision_id`·`generation` 미도입 | `platforms.id`, `reference.version` 사용 |
-| digest 런타임 계산 | `reference_digest` = `pages`만 객체 키 정렬·무공백 UTF-8 JSON SHA-256(Q-R03-2 기존 합의) |
+| digest 런타임 계산 | `reference_digest` = `pages`만 RFC 8785 정규화 후 SHA-256(R04 v0.6과 동일) |
 | AI는 제안만, 코드가 검증·병합·저장 | 유지. AI 판단 범위는 의미 매핑 + 필수/선택 판정 + 신규 항목 분류(A안) |
 | 모니터링 주기 | 매일 00:00 1회 실행(사용자 결정). 이전 run이 끝나지 않았으면 새 run을 시작하지 않고 보고 |
 | 구체 검증·동시성 처리는 담당 모듈이 정의(V11 무결성 규칙 2026-12-18) | 저장 트랜잭션(그룹 단위 advisory lock + 최대 버전 재확인 + INSERT)은 R03 저장 모듈이 수행. 유일 인덱스가 최종 방어선 |
@@ -86,7 +86,7 @@ R03 내부 설계는 R03이 확정한다. 아래 4건은 다른 모듈에 영향
 | O4 | incident 인계(양쪽 불가) | 전문 AI 제어 코드, R05, 운영자 | `incident_id`, `platform_key`, `affected_scope`, `old_reference`·`new_reference`(각 `{reference_row_id, reference_version, reference_digest}` + 실패 근거), `evidence_refs`, `operator_alert_ref` | M08F BOTH_FAILED |
 | O5 | 전문 AI 계획 제안(PlanProposal) | R05 | `incident_id`, `work_id`, `plan_revision`, `goal_ref`, `ordered_action_proposals[]`, `screen_evidence_refs`, `uncertainty`, `required_human_steps`, `estimated_upper_cost`, `estimated_time` | S05 검증 통과 시 |
 | O6 | run 결과 기록 | R01(operations 기록) | `run_id`, `platform_key`, `outcome`(SUCCESS/FAILED/UNKNOWN), `result_code`(NEW_ACTIVE, NO_CHANGE, RESTORED, NOT_USABLE, STALE_BASE, SAVE_UNKNOWN 등), `reference_version`, `errors[]` | 매 run 종료 |
-| O7 | digest 계산 규칙 | R04·R05 | `sha256(json.dumps(pages, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))` → `sha256:<hex>` (Q-R03-2 기존 합의: 객체 키 정렬·무공백 UTF-8 JSON SHA-256, 대상 = V11 `reference.pages`) | 계약 공유 시 1회 |
+| O7 | digest 계산 규칙 | R04·R05 | `reference.pages`만(version 제외) RFC 8785 정규화 → SHA-256 → `sha256:<hex>`. 현재 데이터에서는 `json.dumps(pages, sort_keys=True, separators=(",", ":"), ensure_ascii=False)`와 결과 동일(R04 v0.6 확인) | 계약 공유 시 1회 |
 
 O6의 operations 매핑(type·action 이름)은 R01이 API 계약과 함께 확정한다. R03 제안: run 시작 `TASK / MONITOR_REFERENCE`, 종료 `END`(V11 CHECK: outcome SUCCESS/FAILED/UNKNOWN, 실패 시 `errors` 필수).
 
@@ -100,7 +100,7 @@ O6의 operations 매핑(type·action 이름)은 R01이 API 계약과 함께 확�
 | I4 | 실행 계획 dry-run 결과(U4) | R05 | 요청 `{platform_key, candidate_reference, goal}` → `{status, plan_ref, blocked_reasons[]}` | 저장 전 검증 |
 | I5 | WorkContext | R05 | `work_id`, `goal_index`, `approval_ref`, `approved_goal`, `target_ref`, `pins`(`platforms_version` 포함), `prior_execution_status`, `claim_ref` | 전문 AI 계획 수립 |
 | I6 | 실행 결과(Outcome) | R05 | `work_outcome`(VERIFIED_SUCCESS 등), `result_ref`, `evidence_refs`, `send_phase` | incident 종료 판단 |
-| I8 | Reference 보완 신호(익명 집계, R04 D-12) | R04 → API 로그 집계 | `platform_id`, `field_id`, `operation`, `reference_row_id`, `reference_digest`, `rules_blob`, `issue_code`, `unknown_part`, `binding_ref`, 집계 카운트·시각(사용자·레슨 ID·원문 제외) | 다음 run 관측 우선순위 조정. 신호만으로 Reference를 바꾸지 않음 |
+| I8 | Reference 보완 신호(익명 집계, R04 D-12) | R04 → API 로그 집계 | `platform_id`(버전 행), `field_id`, `operation`, `reference_version`, `reference_digest`, `rules_blob`, `issue_code`, `unknown_part`, `binding_ref`, 집계 카운트·시각(사용자·레슨 ID·원문 제외) | 다음 run 관측 우선순위 조정. 신호만으로 Reference를 바꾸지 않음 |
 | I7 | 실행 정책·예산 | 운영자 / R01 | 허용 도구·도메인, 시간·비용 한도, 중지 상태 | 전문 AI 진단·제안 허용 |
 
 ## 3. 다른 모듈에 요청하거나 제공할 것
@@ -153,13 +153,13 @@ R03 내부에서 처리가 끝나는 오류(형식 재생성, STALE 재비교 1�
 
 | # | 사항 | 담당 | 비고 |
 |---|---|---|---|
-| U-1 | 0절 A1~A3·A5~A7 | R01·R04·R05 | R03 제안 제시함. 이의 없으면 제안대로 적용 |
+| U-1 | 0절 A1~A3·A5·A7 | R01·R04·R05 | R03 제안 제시함. 이의 없으면 제안대로 적용 |
 | U-7 | ~~양쪽 불가 시 전문 AI 포함 여부~~ → 0절 A5로 R03 제안 제시 | R01 | — |
 | U-2 | 전문 AI 대체 경로 탐색 상세(화면 관측→분석→추가 관측 반복, 경로 생성·선택 방법, 단계별 도구, 시간·비용 한도) | R03·R05 | R01 12/17 요청 ②. v0.7에 상태 그래프와 계약만 있음. R05 TASK-074 v1.0 오류 대응과 맞춰 작성 예정 |
 | U-3 | 플랫폼별 필수 표시 신호의 DOM 판정 방법 | R03 | 현재는 관측 기록 문구 수준. 숨고·프람피는 신호 미확립 |
 | U-4 | U3 표본 크기(변경 없는 page당 3개) | R03 | 평가 후 조정 |
 | U-5 | AI 모델·비용 단가 | R03 | B0/B1/B1-A 평가 후 결정 |
-| U-6 | ~~R04 v0.4·R05 v1.0 필드 대조~~ → 완료: `TASK-072_R04-R05-contract-crosscheck-20261218.md`. R05는 일치, R04는 A6·A7·C4·C5 반영 요청 | R03 | 완료 |
+| U-6 | ~~R04·R05 필드 대조~~ → 완료(R04 v0.6, R05 v1.0 기준): `TASK-072_R04-R05-contract-crosscheck-20261218.md`. V11 핵심 결정은 양쪽 일치, R04에 A7·operation_scope·통지 이름 반영 요청 | R03 | 완료 |
 
 ### 5.2 추가 검증 필요
 
