@@ -58,7 +58,8 @@
       "Every terminal preserves prior facts; necessary own cleanup and recording may fail independently; no automatic retry.",
       "Q13 batch is finite accepted goal set; continue only independent safe goals under CP04; no reentry into ended goal.",
       "Node with multiple NF is an ordered semantic group, not exhaustive subgraph; outcomes carry prior facts, not overwrite them.",
-      "Q03/Q16 cleanup only when safe and applicable; preserve prior revocation and retirement outcomes; no unrelated active resource interruption; Q16 unconfirmed retirement does not authorize follow-on revocation."
+      "Q03/Q16 cleanup only when safe and applicable; preserve prior revocation and retirement outcomes; no unrelated active resource interruption; Q16 unconfirmed retirement does not authorize follow-on revocation.",
+      "Q03/Q16 !completed means processing ended only; preserve each retirement/revocation/cleanup fact for API, Operations and user guidance; never infer success from terminal label. cleanup not_applicable only when no applicable resource; unsafe or uncertain return is not confirmed."
     ],
     "entry": {
       "protected": "authority",
@@ -184,9 +185,10 @@
           ],
           "meaning": "자체 자원",
           "branches": {
-            "done": "!ok",
-            "failed": "!cleanup_failed",
-            "unknown": "!cleanup_unknown"
+            "done": "!completed",
+            "failed": "!completed",
+            "unknown": "!completed",
+            "not_applicable": "!completed"
           }
         }
       ]
@@ -1272,9 +1274,10 @@
           ],
           "meaning": "자체 자원 정리",
           "branches": {
-            "done": "!ok",
-            "failed": "!cleanup_failed",
-            "unknown": "!cleanup_unknown"
+            "done": "!completed",
+            "failed": "!completed",
+            "unknown": "!completed",
+            "not_applicable": "!completed"
           }
         }
       ]
