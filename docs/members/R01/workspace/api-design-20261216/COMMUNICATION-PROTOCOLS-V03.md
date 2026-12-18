@@ -10,8 +10,8 @@
 | Core–업무 모듈 | typed function / awaitable | V04 48 계약 및 AI V02 경계; 호출자 결과 분기 | I/O 비동기, CPU 블로킹 분리 필요 시; 네트워크 재시도 없음 |
 | 업무 모듈–AI Runtime | typed async function | invoke 요청/결과, 호출자 소유 schema | 공유 admission, deadline, 비용/토큰 제한; 자동 재시도 없음 |
 | AI Runtime–제공자 | HTTPS JSON SDK | 구조화 요청/응답, 사용량 | 비밀/불필요 개인정보 제외, SDK 자동 재시도 비활성, 늦은 결과 폐기 |
-| Core–Browser Worker | 실행기 발신 인증 HTTPS JSON Polling | 제한 명령/관측, request/work/goal/execution 참조 및 허용 범위; 외부 비밀 없음 | 작업 범위 단기 실행기 인증, TLS; 제한 동시성, 타임아웃은 효과 불명 가능 |
-| Core–장시간 업무 실행 | 영속 수락 및 비동기 전달 | Q13 수락 기록→202; 실행 선점→재검증→시도→관측→종료; Q14 기록 조회 | 수락과 전달 분리, 재시작 복구, 중복 효과 금지; PostgreSQL 기반 전달 우선 검증, 확정 아님 |
+| Core–로컬 실행 코드 | 기존 HTTPS 및 로컬 연결 기술 검토 | 기존 승인·실행·관측 I/O 재사용 | 사용자 PC 연결 실증 전 실제 실행 금지 |
+| Core–장시간 업무 실행 | UI 주도 로컬 실행 후보 | Q13 영속 수락, NF063 시작, Q14 상태 확인 | 기본 큐·브로커 제외; 원자 수락 및 복구 입증 필요 |
 | Worker–브라우저 | Playwright | 제한 실행/관측/회수 | 작업별 격리, 권한 범위; 내부 제어 세부사항 제외 |
 | 브라우저–외부 플랫폼 | HTTPS, 허용 웹 경로 또는 공식 API | 기존 Reference 및 승인 범위 | CAPTCHA/차단 중단; 효과 불명 재쓰기 금지; 인증 연결 입증 전 모의 실행 |
 | 사용자 로컬–서버 | 기존 HTTPS API 상태 전달 | Q11/Q13 auth_required 및 사용자 환경 인증 요청; 인증 후 새 요청 | 인증정보·쿠키·토큰·세션 복제 자료 전송 금지; 상태는 권한 증명 자체가 아님 |
@@ -45,5 +45,5 @@ OBSERVABILITY-V01.md 기준: private HTTP scrape (Prometheus→core/worker/expor
 ## R01 실행 위치 결정 (2026-12-18)
 사용자 로컬 Playwright 실행을 우선 검증한다. 서버는 제한된 업무 명령과 안전한 결과만 교환한다. 설치·연결·인증·종료 폐기 실증 전 실제 인증 업무는 비활성화한다. 로컬 실행 불가능 시 원격 실행을 재검토하되 서버 인증정보 비수신 조건을 완화하지 않는다.
 
-## 로컬 실행기 상세 계약
-EXECUTION-DISPATCH-CONTRACT-V01.json workerProtocol 참조. pair → poll → claim → permit_effect → report → close. 외부 효과 가능 경계는 permit 발급 전 영속 기록한다. permit 응답 유실 시 쓰기 금지. 기존 4개 업무 테이블 유지; PostgreSQL 영속 상태 구현 입증 전 실제 업무 수락 비활성. 로컬 PC 실증 및 메시지 스키마 검증은 미완료.
+## 최소 기술 구성
+FastAPI/Uvicorn, asyncio, Pydantic, psycopg, Google Auth Library, HTTPX, Playwright, 모델 SDK, Python logging 활용. 자체 pair/poll/claim/permit/report/close 프로토콜은 기본 설계에서 제거한다. UI–로컬 연결 기술 및 영속 수락 실증 후 필요한 어댑터만 정의한다. Celery/Redis/RabbitMQ 및 추가 DB 테이블은 필요성 입증 전 보류. 기존 승인·효과 경계·중복 방지·결과 확인 정책 유지.
