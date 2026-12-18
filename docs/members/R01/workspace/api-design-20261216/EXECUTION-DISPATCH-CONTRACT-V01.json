@@ -1,0 +1,146 @@
+{
+  "status": "LOGICAL_CANDIDATE",
+  "sources": [
+    "openapi-v16.json",
+    "COMMUNICATION-PROTOCOLS-V03.md",
+    "OPERATIONS-CONTRACT-V03.md",
+    "OPERATIONS-CONTRACT-REUSE-V01.json"
+  ],
+  "boundary": "Operations is immutable evidence, not mutable dispatch/lease state. No physical DB change approved.",
+  "interfaces": [
+    {
+      "id": "accept",
+      "input": "authenticated account, ExecutionRequest, validated approval/read scope",
+      "output": "Acceptance | AcceptanceDecision | Error",
+      "rules": [
+        "atomic uniqueness by account and command_ref; compare canonical command equality",
+        "same command returns existing acceptance; changed command conflicts",
+        "commit durable accepted scope and recoverable delivery intent before 202; if atomicity unavailable disable acceptance"
+      ]
+    },
+    {
+      "id": "claim",
+      "input": "work/goal ref, worker identity",
+      "output": "exclusive fenced claim or unavailable",
+      "rules": [
+        "atomic claim and account/target conflict protection",
+        "lease expiry alone never authorizes another external write",
+        "worker must verify current fence before effect; remote in-flight effect cannot be fenced by local lock alone"
+      ]
+    },
+    {
+      "id": "execute",
+      "input": "accepted goal, current claim, pinned approval/reference, access",
+      "output": "AttemptEvidence or not_attempted/unknown",
+      "rules": [
+        "revalidate scope and authorization before external effect",
+        "durably mark effect boundary before transmission; marker is not proof of transmission",
+        "no blind retry; no write when access or effect unknown"
+      ]
+    },
+    {
+      "id": "finish",
+      "input": "attempt evidence, verification, internal apply result",
+      "output": "ExecutionResult and durable terminal state",
+      "rules": [
+        "internal mutation and required evidence atomic where same DB",
+        "external effect independent from record/cleanup failure",
+        "Q14 reads accepted scope and actual durable state"
+      ]
+    },
+    {
+      "id": "recover",
+      "input": "durable work state and evidence",
+      "output": "resume pre-effect only if proven safe | read-only verify | terminal unknown",
+      "rules": [
+        "no automatic resumption after auth required",
+        "no second write after uncertain transmission",
+        "stale worker cannot publish state; late external effects still require verification"
+      ]
+    }
+  ],
+  "states": [
+    [
+      "accepted",
+      "claimed",
+      "exclusive claim"
+    ],
+    [
+      "claimed",
+      "pre_effect",
+      "revalidation passed"
+    ],
+    [
+      "claimed",
+      "ended",
+      "prerequisite failed; proven not attempted"
+    ],
+    [
+      "pre_effect",
+      "effect_possible",
+      "durable boundary before external send"
+    ],
+    [
+      "effect_possible",
+      "verifying",
+      "attempt completed or uncertain"
+    ],
+    [
+      "verifying",
+      "ended",
+      "verified or unknown result"
+    ],
+    [
+      "accepted",
+      "ended",
+      "proven not attempted and cancelled/expired"
+    ],
+    [
+      "claimed",
+      "accepted",
+      "only proven no effect and prior worker stopped"
+    ],
+    [
+      "effect_possible",
+      "verifying",
+      "crash/lease expiry; read only"
+    ]
+  ],
+  "storageOptions": [
+    {
+      "option": "PostgreSQL dedicated mutable dispatch state",
+      "status": "candidate; requires explicit physical design decision and atomic acceptance with log"
+    },
+    {
+      "option": "external durable broker",
+      "status": "candidate; requires atomic outbox or equivalent recovery proof"
+    },
+    {
+      "option": "Operations alone",
+      "status": "not selected; immutable evidence is not a lease/queue"
+    }
+  ],
+  "tests": [
+    "concurrent same command",
+    "same command changed payload",
+    "crash before commit",
+    "crash after commit before 202",
+    "duplicate delivery",
+    "claim race",
+    "lease expires during external request",
+    "crash after boundary before send",
+    "crash after send before result",
+    "record failure after effect",
+    "auth required",
+    "Q14 accepted scope equality",
+    "REFRESH conflict protection"
+  ],
+  "pending": [
+    "select physical dispatch mechanism without assuming extra table approved",
+    "exact claim fencing and conflict key including create without target ID",
+    "canonical command equality and retention",
+    "timeouts/capacity measurement",
+    "transaction and crash tests",
+    "R05 exact AttemptEvidence schema"
+  ]
+}
