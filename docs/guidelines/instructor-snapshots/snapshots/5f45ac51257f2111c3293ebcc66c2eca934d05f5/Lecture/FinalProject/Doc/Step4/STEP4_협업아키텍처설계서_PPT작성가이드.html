@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STEP 4 ① 멀티 에이전트 협업 아키텍처 설계서 — PPT 작성 가이드</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>:root{
+  --navy:#14213D;
+  --ink:#1F2A44;
+  --body:#4A5568;
+  --light:#F7F8F5;
+  --paper:#FDFDFB;
+  --line:#D9DEE5;
+  --teal:#17736A;
+  --teal-lt:#5CC2B5;
+  --teal-soft:#E3F1EE;
+  --amber:#A4541A;
+  --amber-soft:#FBEFE3;
+  --codebg:#0F1A30;
+  --codefg:#CFE8E4;
+  --on-dark:#F2F4EF;
+  --on-dark-body:#BFD8D5;
+}
+section{padding:128px;background:var(--light);color:var(--ink);font-family:'Noto Sans KR',Arial,sans-serif;display:flex;flex-direction:column}
+section.dark{background:var(--navy);color:var(--on-dark)}
+.eyebrow{font-size:24px;font-weight:700;color:var(--teal);letter-spacing:0.04em;margin:0 0 16px}
+.dark .eyebrow{color:var(--teal-lt)}
+h1{font-size:80px;font-weight:900;line-height:1.2;margin:0;color:var(--navy)}
+.dark h1{color:var(--on-dark)}
+h2{font-size:56px;font-weight:700;line-height:1.25;margin:0 0 48px;color:var(--navy)}
+.dark h2{color:var(--on-dark)}
+.lead{font-size:32px;line-height:1.5;color:var(--body);margin:0}
+.dark .lead{color:var(--on-dark-body)}
+.small{font-size:24px;line-height:1.5;color:var(--body);margin:0}
+.dark .small{color:var(--on-dark-body)}
+.mono{font-family:'JetBrains Mono','Courier New',monospace}
+
+/* cover */
+.cover-bar{width:120px;height:10px;background:var(--teal-lt);margin:0 0 40px}
+.cover-body{display:flex;flex-direction:column;justify-content:center;flex:1;gap:32px}
+
+/* statement cards on dark */
+.trio{display:flex;gap:32px;margin-top:24px}
+.trio-c{flex:1;background:#1C2B4D;border-top:6px solid var(--teal-lt);border-radius:12px;padding:40px 40px 48px}
+.trio-t{font-size:32px;font-weight:700;color:var(--on-dark);margin:0 0 16px}
+.trio-p{font-size:28px;line-height:1.55;color:var(--on-dark-body);margin:0}
+.trio-c{display:flex;flex-direction:column}
+.trio-s{font-size:24px;line-height:1.5;font-weight:700;color:var(--teal-lt);margin:auto 0 8px;padding-top:28px;border-top:1px solid #34456B}
+.trio-l{font-size:24px;line-height:1.7;font-weight:500;color:var(--on-dark);margin:0}
+.trio{flex:1;margin-bottom:24px}
+
+/* three-stage flow */
+.stages{display:flex;gap:24px;align-items:stretch}
+.stage{flex:1;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:32px}
+.stage-n{font-size:24px;font-weight:700;color:var(--teal);margin:0 0 8px}
+.stage-t{font-size:32px;font-weight:700;color:var(--navy);margin:0 0 16px}
+.stage-p{font-size:24px;line-height:1.55;color:var(--body);margin:0}
+.stage-arrow{font-size:32px;color:var(--teal);align-self:center;margin:0}
+.callout{margin-top:40px;background:var(--teal-soft);border-left:6px solid var(--teal);padding:24px 32px;border-radius:8px}
+.callout-p{font-size:28px;line-height:1.5;color:var(--ink);margin:0}
+
+/* 12-tile map */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.tile{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:22px 24px}
+.tile-n{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;font-weight:600;color:var(--teal);margin:0}
+.tile-t{font-size:28px;font-weight:700;color:var(--navy);margin:4px 0 6px}
+.tile-q{font-size:24px;line-height:1.4;color:var(--body);margin:0}
+
+/* how-to template: two columns */
+.cols{display:flex;gap:64px;flex:1}
+.col-l{width:860px;display:flex;flex-direction:column;gap:28px}
+.col-r{width:740px;display:flex;flex-direction:column;gap:16px}
+.label{font-size:24px;font-weight:700;color:var(--teal);margin:0}
+.must{font-size:26px;line-height:1.5;color:var(--ink);margin:0;padding-left:36px}
+.must li{margin-bottom:12px}
+.warn{background:var(--amber-soft);border-left:6px solid var(--amber);padding:24px 32px;border-radius:8px}
+.warn-t{font-size:24px;font-weight:700;color:var(--amber);margin:0 0 8px}
+.warn-p{font-size:24px;line-height:1.5;color:var(--ink);margin:0}
+.mock{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.mock-t{font-size:24px;font-weight:700;color:var(--navy);margin:0}
+
+/* tables */
+table.tbl{border-collapse:collapse;width:100%;font-size:24px}
+.tbl th{background:var(--navy);color:var(--on-dark);text-align:left;padding:12px 16px;font-weight:700}
+.tbl td{padding:12px 16px;border-bottom:1px solid var(--line);color:var(--ink);vertical-align:top;line-height:1.4}
+
+.tbl .nw{white-space:nowrap}
+
+/* code */
+.code{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;line-height:1.5;background:var(--codebg);color:var(--codefg);padding:24px 28px;border-radius:12px;margin:0}
+
+/* mini diagram */
+.node{background:var(--teal-soft);border:2px solid var(--teal);border-radius:10px;padding:12px 14px;font-size:24px;font-weight:700;color:var(--navy);text-align:center}
+.node.sup{background:var(--navy);color:var(--on-dark);border-color:var(--navy)}
+.node.ext{background:var(--paper);border:2px dashed #8A94A6;font-weight:500}
+.arrow{font-size:24px;color:var(--body);text-align:center;margin:0}
+.row{display:flex;gap:12px}
+.row .node{flex:1}
+
+/* numbered steps */
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:16px;align-items:center}
+.step-n{width:44px;height:44px;border-radius:22px;background:var(--navy);color:var(--on-dark);font-size:24px;font-weight:700;text-align:center;line-height:44px;margin:0}
+.step-p{font-size:24px;line-height:1.4;color:var(--ink);margin:0}
+.step-p .mono{color:var(--teal);font-size:24px}
+
+/* principle cards */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:28px 32px}
+.card-n{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;font-weight:600;color:var(--teal);margin:0 0 6px}
+.card-t{font-size:28px;font-weight:700;color:var(--navy);margin:0 0 10px;line-height:1.35}
+.card-p{font-size:24px;line-height:1.5;color:var(--body);margin:0}
+
+/* before / after */
+.ba{display:flex;gap:48px;flex:1}
+.ba-col{flex:1;display:flex;flex-direction:column;gap:20px}
+.ba-tag{font-size:24px;font-weight:700;margin:0}
+.ba-tag.bad{color:var(--amber)}
+.ba-tag.good{color:var(--teal)}
+.slide-mock{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:32px;display:flex;flex-direction:column;gap:16px}
+.slide-mock.bad{border-color:var(--amber)}
+.slide-mock.good{border-color:var(--teal)}
+.sm-title{font-size:32px;font-weight:700;color:var(--navy);margin:0;line-height:1.35}
+.sm-p{font-size:24px;line-height:1.5;color:var(--body);margin:0}
+.why{font-size:24px;line-height:1.5;color:var(--ink);margin:0}
+
+/* checklist */
+.checks{display:flex;gap:64px}
+.check-col{flex:1;font-size:28px;line-height:1.5;color:var(--ink);margin:0;padding-left:48px}
+.check-col li{margin-bottom:20px}
+
+/* end */
+.next{display:flex;gap:32px;margin-top:48px}
+.next-c{flex:1;border:2px solid var(--teal-lt);border-radius:16px;padding:32px}
+.next-t{font-size:32px;font-weight:700;color:var(--on-dark);margin:0 0 12px}
+.next-p{font-size:24px;line-height:1.55;color:var(--on-dark-body);margin:0}
+</style>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#2B3348}
+section{width:1920px;height:1080px;overflow:hidden;position:relative}
+section, section *{font-family:'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.mono, .code, .tile-n, .card-n, .mono *{font-family:'JetBrains Mono','Noto Sans Mono','Courier New','Noto Sans CJK KR',monospace !important}
+ul,ol{margin-top:0}
+.stage{position:relative}
+.slide-wrap{margin:0 auto 24px;box-shadow:0 6px 24px rgba(0,0,0,.35);overflow:hidden}
+.slide-wrap > .scaler{transform-origin:0 0;width:1920px;height:1080px}
+.bar{color:#F2F4EF;font:500 15px 'Noto Sans KR','Noto Sans CJK KR',sans-serif;padding:16px 24px;text-align:center}
+.num{color:#BFD8D5;font:13px 'Noto Sans KR','Noto Sans CJK KR',sans-serif;text-align:center;margin:-16px 0 24px}
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{background:none}
+  .bar,.num{display:none}
+  .slide-wrap{margin:0;box-shadow:none;width:1920px!important;height:1080px!important;page-break-after:always;break-after:page}
+  .slide-wrap > .scaler{transform:none!important}
+}
+</style>
+</head><body>
+<div class="bar">STEP 4 ① 멀티 에이전트 협업 아키텍처 설계서 — PPT 작성 가이드 · 인쇄(Ctrl/Cmd+P) 시 한 장에 슬라이드 하나로 출력됩니다</div>
+<div class="slide-wrap"><div class="scaler"><section id="cover" class="dark">
+<div class="cover-body">
+<div class="cover-bar"></div>
+<p class="eyebrow">최종 프로젝트 · STEP 4 산출물 ①</p>
+<h1>멀티 에이전트 협업 아키텍처 설계서<br>잘 작성하는 법</h1>
+<p class="lead">예시 목차 9개 절별 작성법 · 필수 요소 · 흔한 실수 · 제출 전 체크리스트</p>
+<p class="small">예시는 1팀 InfraCare AI(교육용 가상 샘플) 기준입니다. 이름과 값은 우리 팀 주제로 바꿔 쓰세요.</p>
+</div>
+
+</section></div></div><p class="num">1 / 19</p><div class="slide-wrap"><div class="scaler"><section id="why" class="dark">
+<p class="eyebrow">이 설계서가 증명해야 하는 것</p>
+<h2>에이전트 수가 아니라, 누가 무엇을 언제 넘기고<br>실패하면 어떻게 되는지를 보여주는 문서입니다</h2>
+<div class="trio">
+<div class="trio-c"><p class="trio-t">누가</p><p class="trio-p">에이전트별 책임과 Tool 권한. 무엇을 할 수 있고, 무엇을 할 수 없는지</p><p class="trio-s">답하는 절</p><p class="trio-l">1 아키텍처 관계<br>3 역할 · 권한<br>7 역할 · 책임 매트릭스</p></div>
+<div class="trio-c"><p class="trio-t">무엇을 · 언제</p><p class="trio-p">인계 메시지의 필드, 공유 상태, 사람 승인이 끼어드는 지점</p><p class="trio-s">답하는 절</p><p class="trio-l">4 라우팅 · 인계 · MCP<br>8 인계 계약<br>9 공유 상태</p></div>
+<div class="trio-c"><p class="trio-t">실패하면</p><p class="trio-p">타임아웃 · 중복 실행 · 경합 · 순환 대기와 재시도 한도, 사람 이관</p><p class="trio-s">답하는 절</p><p class="trio-l">2 구조 선택 근거<br>5 메시지 실패 · 데드락 · 폴백<br>6 협업 검증</p></div>
+</div>
+
+</section></div></div><p class="num">2 / 19</p><div class="slide-wrap"><div class="scaler"><section id="eval">
+<p class="eyebrow">평가 관점</p>
+<h2>평가는 문서의 존재가 아니라 설계·구현·검증의 연결을 봅니다</h2>
+<div class="stages">
+<div class="stage"><p class="stage-n">1 · 설계</p><p class="stage-t">장표에 그린 것</p><p class="stage-p">관계도, 역할·권한표, 인계 계약, 공유 상태, 실패 처리 정책</p></div>
+<p class="stage-arrow">→</p>
+<div class="stage"><p class="stage-n">2 · 구현</p><p class="stage-t">코드에 있는 것</p><p class="stage-p">LangGraph 노드 이름, State 필드, 인계 스키마, Tool 바인딩이 장표와 같은 이름으로 존재</p></div>
+<p class="stage-arrow">→</p>
+<div class="stage"><p class="stage-n">3 · 검증</p><p class="stage-t">돌려서 확인한 것</p><p class="stage-p">협업 테스트(MA-xx)의 실제 결과, trace ID, 실행 로그 캡처</p></div>
+</div>
+<div class="callout"><p class="callout-p">STEP 4 평가에서 특히 보는 것은 <b>협업 예외 처리</b>입니다. 정상 흐름만 있는 설계서는 절반짜리입니다.</p></div>
+
+</section></div></div><p class="num">3 / 19</p><div class="slide-wrap"><div class="scaler"><section id="structure">
+<p class="eyebrow">장표 구성 · 예시 문서 07번 목차</p>
+<h2>목차 9개 절을 순서 그대로, 한 절에 한 장씩</h2>
+<div class="grid3">
+<div class="tile"><p class="tile-n">1</p><p class="tile-t">아키텍처 관계</p><p class="tile-q">누가 누구와 연결되나?</p></div>
+<div class="tile"><p class="tile-n">2</p><p class="tile-t">구조 선택 근거</p><p class="tile-q">왜 이 협업 구조인가?</p></div>
+<div class="tile"><p class="tile-n">3</p><p class="tile-t">역할 · 권한</p><p class="tile-q">누가 어떤 Tool을 쓰나?</p></div>
+<div class="tile"><p class="tile-n">4</p><p class="tile-t">라우팅 · 인계 · MCP</p><p class="tile-q">다음은 누구, 도구는 어디로?</p></div>
+<div class="tile"><p class="tile-n">5</p><p class="tile-t">메시지 실패 · 데드락 · 폴백</p><p class="tile-q">깨지면 어떻게 되나?</p></div>
+<div class="tile"><p class="tile-n">6</p><p class="tile-t">협업 검증</p><p class="tile-q">어떻게 증명했나?</p></div>
+<div class="tile"><p class="tile-n">7</p><p class="tile-t">역할 · 책임 매트릭스</p><p class="tile-q">무엇을 받아 무엇을 내나?</p></div>
+<div class="tile"><p class="tile-n">8</p><p class="tile-t">인계 계약</p><p class="tile-q">정확히 무엇을 넘기나?</p></div>
+<div class="tile"><p class="tile-n">9</p><p class="tile-t">공유 상태</p><p class="tile-q">누가 쓰고 누가 읽나?</p></div>
+</div>
+<p class="small" style="margin-top:28px">표지와 마무리 장은 자유롭게 더하고, 내용이 많은 절은 두 장까지 나눠도 됩니다. 절 번호와 이름은 바꾸지 않습니다.</p>
+
+</section></div></div><p class="num">4 / 19</p><div class="slide-wrap"><div class="scaler"><section id="s-arch">
+<p class="eyebrow">1절 · 아키텍처 관계</p>
+<h2>관계도 한 장으로 전체 그림을 끝냅니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>제목 아래 한 줄 요약: [사용자]가 [상황]일 때 [에이전트 N개]가 [결과]를 만든다</li>
+<li>사용자 화면 → API → Supervisor → 각 에이전트 순서의 박스</li>
+<li>화살표마다 라벨: 그 선으로 무엇이 흐르는지</li>
+<li>공유 상태 저장소, MCP Server, 사람 승인 지점</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">라벨 없는 화살표로 박스만 나열 · 코드에 없는 에이전트를 그림</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<div class="node ext">Operator UI</div>
+<p class="arrow">↓ 장애 요청 (incident_id)</p>
+<div class="node sup">Supervisor · 중앙제어</div>
+<p class="arrow">↓ task 분배 · ↑ 결과 보고</p>
+<div class="row"><div class="node">Prediction</div><div class="node">Diagnosis</div></div>
+<div class="row"><div class="node">Recovery</div><div class="node">Verification</div></div>
+<p class="arrow">↕ 읽기·쓰기 &nbsp;&nbsp;&nbsp; → Tool 호출</p>
+<div class="row"><div class="node ext">공유 State</div><div class="node ext">MCP Server</div></div>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">5 / 19</p><div class="slide-wrap"><div class="scaler"><section id="s-choice">
+<p class="eyebrow">2절 · 구조 선택 근거</p>
+<h2>고른 이유와 함께 포기한 것을 씁니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>후보 구조 2개 이상: 중앙제어형 · 분산형 · 계층형</li>
+<li>우리 서비스 기준 3~4개로 비교</li>
+<li>결론 한 문장 + 감수하는 단점</li>
+<li>단점을 줄이는 장치(예: Supervisor 타임아웃)</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">“많이 쓰여서”가 근거 · 단점이 하나도 없는 선택</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>기준</th><th>중앙제어형</th><th>분산형</th></tr>
+<tr><td>승인 게이트</td><td>한 곳에서 관리</td><td>에이전트마다 구현</td></tr>
+<tr><td>중복 복구 방지</td><td>Supervisor가 통제</td><td>경합 방지 비용 큼</td></tr>
+<tr><td>병목</td><td>Supervisor 한 곳</td><td>낮음</td></tr>
+<tr><td>디버깅</td><td>흐름 추적 쉬움</td><td>메시지 추적 필요</td></tr>
+</table>
+<p class="small"><b>결론:</b> 중앙제어형. 병목은 단계별 타임아웃으로 줄인다.</p>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">6 / 19</p><div class="slide-wrap"><div class="scaler"><section id="s-roles">
+<p class="eyebrow">3절 · 역할 · 권한</p>
+<h2>Tool 권한은 “할 수 없는 것”까지 적어야 완성입니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>에이전트별 책임 한 줄 (겹치지 않게)</li>
+<li>Tool 권한: read / execute 구분</li>
+<li>금지 항목: 보안 가드레일 문서의 출발점</li>
+<li>7절과 차이: 3절은 Tool 단위 권한</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">모든 에이전트에 모든 Tool · 두 에이전트의 책임이 겹침</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>Agent</th><th>책임</th><th>Tool 권한</th></tr>
+<tr><td>Prediction</td><td>지표 이상 탐지</td><td>metrics.read</td></tr>
+<tr><td>Diagnosis</td><td>로그 원인 분석</td><td>logs.read<br>metrics.read</td></tr>
+<tr><td>Recovery</td><td>승인 후 복구</td><td>recovery.execute</td></tr>
+<tr><td>Verification</td><td>정상화 확인</td><td>health.read</td></tr>
+</table>
+<p class="small"><b>금지 예:</b> Diagnosis의 recovery.execute 요청 → 403</p>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">7 / 19</p><div class="slide-wrap"><div class="scaler"><section id="s-routing">
+<p class="eyebrow">4절 · 라우팅 · 인계 · MCP</p>
+<h2>상태를 보고 다음 에이전트를 고르는 규칙을 씁니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>Supervisor의 라우팅 규칙: 현재 상태 → 다음 에이전트</li>
+<li>사람 승인이 끼어드는 지점</li>
+<li>MCP 호출 예: server · tool · arguments</li>
+<li>8절과 차이: 4절은 흐름, 8절은 메시지 필드</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">정상 흐름만 있고 검증 실패 시 경로가 없음 · MCP를 이름만 언급</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>상태</th><th>다음</th></tr>
+<tr><td class="mono">detected</td><td>Diagnosis</td></tr>
+<tr><td class="mono">diagnosing 완료</td><td><b>운영자 승인 대기</b></td></tr>
+<tr><td class="mono">approved</td><td>Recovery</td></tr>
+<tr><td class="mono">recovering 완료</td><td>Verification</td></tr>
+<tr><td class="mono">verify 실패</td><td>재시도 또는 사람 이관</td></tr>
+</table>
+<p class="small mono">MCP: infra-tools / get_recent_logs<br>{"service_id": "svc-api-01"}</p>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">8 / 19</p><div class="slide-wrap"><div class="scaler"><section id="s-failure">
+<p class="eyebrow">5절 · 메시지 실패 · 데드락 · 폴백</p>
+<h2>재시도에는 반드시 숫자와 끝이 있어야 합니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>실패 유형 4가지 이상과 감지 방법</li>
+<li>대응: 재시도 횟수 · 대기 시간 · 대체 경로</li>
+<li>종료 조건: 한도 초과 시 사람 이관</li>
+<li>중복 방지 장치: idempotency key, lock TTL</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">“실패하면 재시도”만 적음 → 무한 대기 결함으로 이어짐</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>실패</th><th>대응</th><th>끝</th></tr>
+<tr><td>응답 10초 초과</td><td>최대 2회 재시도</td><td>사람 이관</td></tr>
+<tr><td>같은 요청 중복</td><td>idempotency key</td><td>job 1개만</td></tr>
+<tr><td>동시 점유</td><td>Redis lock TTL</td><td>후순위 거절</td></tr>
+<tr><td>순환 대기 의심</td><td>lock 만료 감지</td><td>중단 · 이관</td></tr>
+</table>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">9 / 19</p><div class="slide-wrap"><div class="scaler"><section id="s-verify">
+<p class="eyebrow">6절 · 협업 검증</p>
+<h2>5절의 정책마다 테스트 하나씩 짝을 짓습니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>TC ID · 조건 · 합격 기준 · 실제 결과</li>
+<li>정상 1건 + 5절 실패 유형마다 1건 이상</li>
+<li>증빙: trace ID, 실행 로그 캡처</li>
+<li>FAIL은 원인과 조치 계획을 함께</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">예시 결과를 그대로 복사 · FAIL을 숨김</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">작성 틀 (결과는 직접 실행 후 기입)</p>
+<table class="tbl">
+<tr><th class="nw">TC</th><th>조건</th><th>합격 기준</th><th class="nw">결과</th></tr>
+<tr><td class="nw">MA-01</td><td>정상 장애</td><td>진단→승인→복구→검증 순서</td><td class="nw">[ &nbsp; ]</td></tr>
+<tr><td class="nw">MA-02</td><td>Tool 타임아웃</td><td>2회 후 폴백·이관</td><td class="nw">[ &nbsp; ]</td></tr>
+<tr><td class="nw">MA-03</td><td>중복 복구 요청</td><td>job 1개만 생성</td><td class="nw">[ &nbsp; ]</td></tr>
+</table>
+<p class="small">증빙: trace_id = [ &nbsp;&nbsp;&nbsp; ] · 캡처 파일 = [ &nbsp;&nbsp;&nbsp; ]</p>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">10 / 19</p><div class="slide-wrap"><div class="scaler"><section id="s-matrix">
+<p class="eyebrow">7절 · 역할 · 책임 매트릭스</p>
+<h2>한 에이전트의 출력이 다음 에이전트의 입력으로 이어져야 합니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>에이전트마다 입력 · 출력 · 권한 범위</li>
+<li>Supervisor도 한 줄로 (권한: 라우팅만)</li>
+<li>출력 열과 다음 행의 입력 열이 맞물리는지</li>
+<li>3절과 차이: 7절은 데이터 흐름과 권한 범위</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">3절 표를 그대로 복사 · 아무도 만들지 않는 입력이 있음</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>Agent</th><th>입력</th><th>출력</th><th>권한</th></tr>
+<tr><td>Supervisor</td><td>장애 요청</td><td>작업 분배·최종 상태</td><td>라우팅만</td></tr>
+<tr><td>Diagnosis</td><td>로그·장애 메타</td><td>원인 및 근거</td><td>읽기 전용</td></tr>
+<tr><td>Recovery</td><td>승인된 복구 계획</td><td>실행 결과</td><td>승인 범위 내</td></tr>
+<tr><td>Verification</td><td>복구 후 상태</td><td>정상 여부</td><td>조회만</td></tr>
+</table>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">11 / 19</p><div class="slide-wrap"><div class="scaler"><section id="s-contract">
+<p class="eyebrow">8절 · 인계 계약</p>
+<h2>“결과를 넘긴다”가 아니라 필드 단위로 씁니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>송신 → 수신 쌍마다 메시지 하나</li>
+<li>필드 이름 · 필수 여부</li>
+<li>모든 메시지에 같은 추적 ID (correlation_id)</li>
+<li>필드가 빠졌을 때 수신자의 처리</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">자연어로만 설명 · 장표의 필드명이 코드와 다름</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상) · Diagnosis → Recovery</p>
+<p class="code">{<br>&nbsp;&nbsp;"incident_id": "inc-001",<br>&nbsp;&nbsp;"correlation_id": "req-001",<br>&nbsp;&nbsp;"plan": "restart",<br>&nbsp;&nbsp;"evidence": ["log-01"],<br>&nbsp;&nbsp;"approval_id": null<br>}</p>
+<p class="small"><b>실패 시:</b> approval_id가 없으면 Recovery가 실행을 거절합니다.</p>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">12 / 19</p><div class="slide-wrap"><div class="scaler"><section id="s-state">
+<p class="eyebrow">9절 · 공유 상태</p>
+<h2>필드마다 “쓰는 쪽은 하나”가 보이게 합니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>State 필드표: 이름 · 쓰는 쪽 · 읽는 쪽</li>
+<li>저장 위치 (LangGraph 체크포인트, Redis 등)</li>
+<li>correlation_id로 단계를 추적하는 방법</li>
+<li>같은 작업의 중복 실행을 막는 방법</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">필드 이름만 나열 · 쓰는 쪽이 둘인 필드 → 경합</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>필드</th><th>쓰는 쪽</th><th>읽는 쪽</th></tr>
+<tr><td class="mono">incident_id</td><td>Supervisor</td><td>전체</td></tr>
+<tr><td class="mono">current_agent</td><td>Supervisor</td><td>UI</td></tr>
+<tr><td class="mono">status</td><td>Supervisor</td><td>전체 · UI</td></tr>
+<tr><td class="mono">approval_id</td><td>API (운영자)</td><td>Recovery</td></tr>
+<tr><td class="mono">retry_count</td><td>Supervisor</td><td>Supervisor</td></tr>
+<tr><td class="mono">audit_id</td><td>각 실행 단계</td><td>감사 조회</td></tr>
+</table>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">13 / 19</p><div class="slide-wrap"><div class="scaler"><section id="design">
+<p class="eyebrow">장표 디자인 원칙</p>
+<h2>설계서 PPT를 읽히게 만드는 여섯 가지</h2>
+<div class="grid3">
+<div class="card"><p class="card-n">01</p><p class="card-t">제목은 결론 문장으로</p><p class="card-p">“역할·권한” 대신 “진단은 읽기만, 실행은 승인 후 Recovery만”</p></div>
+<div class="card"><p class="card-n">02</p><p class="card-t">한 장에 한 메시지</p><p class="card-p">표 하나 또는 그림 하나. 둘이 필요하면 장을 나눕니다</p></div>
+<div class="card"><p class="card-n">03</p><p class="card-t">그림으로 이해, 표로 확정</p><p class="card-p">관계도·흐름도를 먼저 보여주고 세부는 표로</p></div>
+<div class="card"><p class="card-n">04</p><p class="card-t">이름은 하나로</p><p class="card-p">에이전트·필드 이름을 코드와 똑같이, 모든 장표에서 같게</p></div>
+<div class="card"><p class="card-n">05</p><p class="card-t">색에 뜻을 고정</p><p class="card-p">에이전트마다 한 색, 승인·위험은 한 색. 끝까지 유지</p></div>
+<div class="card"><p class="card-n">06</p><p class="card-t">글자는 24pt 이상</p><p class="card-p">JSON은 5~7줄만, 전체 스키마는 부록이나 저장소 링크로</p></div>
+</div>
+
+</section></div></div><p class="num">14 / 19</p><div class="slide-wrap"><div class="scaler"><section id="before-after">
+<p class="eyebrow">고치기 전 · 고친 후</p>
+<h2>같은 내용, 다른 장표</h2>
+<div class="ba">
+<div class="ba-col">
+<p class="ba-tag bad">고치기 전</p>
+<div class="slide-mock bad">
+<p class="sm-title">에이전트 구성</p>
+<p class="sm-p">· 진단 에이전트가 장애를 진단함<br>· 복구 에이전트가 복구함<br>· 검증 에이전트가 확인함<br>· 서로 협업하여 문제를 해결함</p>
+</div>
+<p class="why">제목이 주제만 말하고, 권한·인계·실패 정보가 없습니다. “협업한다”는 설계가 아니라 희망입니다.</p>
+</div>
+<div class="ba-col">
+<p class="ba-tag good">고친 후</p>
+<div class="slide-mock good">
+<p class="sm-title">진단은 읽기만 하고, 복구는 운영자 승인 후에만 실행한다</p>
+<table class="tbl">
+<tr><th>Agent</th><th>권한</th><th>넘기는 것</th></tr>
+<tr><td>Diagnosis</td><td>logs.read</td><td>evidence_ids</td></tr>
+<tr><td>Recovery</td><td>승인 후 execute</td><td>job_id</td></tr>
+<tr><td>Verification</td><td>health.read</td><td>resolved / 이관</td></tr>
+</table>
+</div>
+<p class="why">제목만 읽어도 설계 결정이 보이고, 표가 그 결정을 확정합니다.</p>
+</div>
+</div>
+
+</section></div></div><p class="num">15 / 19</p><div class="slide-wrap"><div class="scaler"><section id="adapt">
+<p class="eyebrow">우리 팀 주제로 바꿔 쓰기</p>
+<h2>1팀 예시는 뼈대만 가져오고, 이름과 값은 모두 바꿉니다</h2>
+<table class="tbl">
+<tr><th>1팀 예시</th><th>우리 팀에서 정할 것</th><th>바꾸는 예</th></tr>
+<tr><td class="mono">incident_id</td><td>모든 메시지를 잇는 작업 단위 ID</td><td>주문 묶음 ID, 상담 세션 ID</td></tr>
+<tr><td>Diagnosis / Recovery</td><td>우리 도메인의 판단 역할과 실행 역할</td><td>경로 재배정, 공공 API 대체 호출</td></tr>
+<tr><td class="mono">restart_service</td><td>되돌리기 어려운 위험 Tool</td><td>고객 알림 발송, 배차 변경</td></tr>
+<tr><td>운영자 승인</td><td>사람이 꼭 확인해야 하는 순간</td><td>환불 결정, 안전 경고 발송</td></tr>
+<tr><td>장애 · 헬스체크</td><td>우리 서비스의 “고장” 정의와 정상 판정</td><td>외부 API 오류율, 응답 지연</td></tr>
+</table>
+<div class="callout"><p class="callout-p"><b>유지할 공통 흐름:</b> 감지 → 자동 조치 → 재검증 → 종료, 재시도 초과 시 사람 이관</p></div>
+
+</section></div></div><p class="num">16 / 19</p><div class="slide-wrap"><div class="scaler"><section id="code-match">
+<p class="eyebrow">설계서와 코드 대조하기</p>
+<h2>코딩 에이전트가 짠 코드라도, 장표와 같은지는 직접 확인합니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">네 군데만 맞춰 보세요</p>
+<ul class="must">
+<li>관계도의 에이전트 ↔ <span class="mono">add_node</span> 이름</li>
+<li>공유 상태 장표 ↔ State <span class="mono">TypedDict</span> 필드</li>
+<li>인계 계약 ↔ Pydantic 모델 필드</li>
+<li>권한표 ↔ 에이전트에 실제로 묶인 Tool 목록</li>
+</ul>
+<div class="callout"><p class="callout-p">코딩 에이전트에게 “설계서 표와 코드가 다른 곳을 찾아줘”를 맡기되, 고칠지는 팀이 판단합니다.</p></div>
+</div>
+<div class="col-r">
+<p class="code">graph.add_node("diagnosis", diagnosis)<br>graph.add_node("recovery", recovery)<br><br>class SharedState(TypedDict):<br>&nbsp;&nbsp;&nbsp;&nbsp;incident_id: str<br>&nbsp;&nbsp;&nbsp;&nbsp;status: str<br>&nbsp;&nbsp;&nbsp;&nbsp;retry_count: int<br>&nbsp;&nbsp;&nbsp;&nbsp;approval_id: str | None</p>
+<p class="small">장표의 이름이 여기 그대로 보여야 합니다.</p>
+</div>
+</div>
+
+</section></div></div><p class="num">17 / 19</p><div class="slide-wrap"><div class="scaler"><section id="checklist">
+<p class="eyebrow">제출 전 체크리스트</p>
+<h2>목차 9개 절마다 한 가지씩 확인합니다</h2>
+<div class="checks">
+<ol class="check-col">
+<li>관계도의 화살표마다 라벨이 있다</li>
+<li>비교 대상과 감수한 단점이 있다</li>
+<li>에이전트마다 금지 Tool이 적혀 있다</li>
+<li>상태별 다음 에이전트와 MCP 경로가 있다</li>
+<li>재시도 횟수와 종료 조건이 숫자로 있다</li>
+</ol>
+<ol class="check-col" start="6">
+<li>TC에 실제 결과와 증빙이 붙어 있다</li>
+<li>출력과 다음 입력이 맞물린다</li>
+<li>인계 계약이 필드 단위다</li>
+<li>공유 상태 필드마다 쓰는 쪽이 하나다</li>
+<li>이름이 코드와 같고, 예시 값이 남아 있지 않다</li>
+</ol>
+</div>
+
+</section></div></div><p class="num">18 / 19</p><div class="slide-wrap"><div class="scaler"><section id="end" class="dark">
+<p class="eyebrow">다음 산출물로</p>
+<h2>이 설계서는 STEP 4 나머지 두 문서의 출발점입니다</h2>
+<div class="next">
+<div class="next-c"><p class="next-t">② AI 보안 가드레일 설계 문서</p><p class="next-p">3절의 Tool 권한과 금지 항목이 그대로 위협 분석과 권한표가 됩니다. 금지를 적지 않았다면 여기서 막힙니다.</p></div>
+<div class="next-c"><p class="next-t">③ Auto-Healing 구현 결과서</p><p class="next-p">5절의 실패 · 폴백 정책을 실제로 주입하고, 감지 · 복구 시간과 성공률로 측정합니다.</p></div>
+</div>
+<p class="lead" style="margin-top:56px">설계서에 적은 숫자는 나중에 측정할 숫자입니다. 지킬 수 있는 숫자를 적으세요.</p>
+
+</section></div></div><p class="num">19 / 19</p>
+
+<script>
+function fit(){
+  var w=Math.min(window.innerWidth-48,1600);
+  var s=w/1920;
+  document.querySelectorAll('.slide-wrap').forEach(function(el){
+    el.style.width=w+'px'; el.style.height=(1080*s)+'px';
+    el.firstElementChild.style.transform='scale('+s+')';
+  });
+}
+window.addEventListener('resize',fit); window.addEventListener('load',fit); fit();
+</script>
+
+</body></html>

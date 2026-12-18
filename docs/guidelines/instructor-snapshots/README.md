@@ -43,3 +43,13 @@ GitHub Action [archive-full-instructor-finalproject.yml](../../../.github/workfl
 - 수정(Step3, 각 HTML/PDF): 단일에이전트 상태전이그래프 설계서 가이드, 자기성찰 테스트결과서 가이드.
 - 원본에서 삭제(Step4, HTML/PDF): 멀티에이전트 AutoHealing 적용가이드. 이전 스냅샷은 그대로 유지한다.
 - [원본 수집 및 SHA-256 검증 실행](https://github.com/ik-e/chaja-you/actions/runs/46819165052) 성공. 검증된 수집 브랜치의 스냅샷 Git tree를 그대로 main에 추가한다. R01 요청에 따른 원본 보존만 수행하며, 기존 기획·설계·TASK·WBS와 기술 선택을 변경하지 않는다.
+
+## 2026-12-17 동기화
+
+- 최신 원본: [`5f45ac51257f2111c3293ebcc66c2eca934d05f5`](https://gt.isitsoft.kr/publicproj/aio-01d4-stu/src/commit/5f45ac51257f2111c3293ebcc66c2eca934d05f5/Lecture/FinalProject)
+- [전체 원본 스냅샷](snapshots/5f45ac51257f2111c3293ebcc66c2eca934d05f5/Lecture/FinalProject/) · [무결성 manifest](snapshots/5f45ac51257f2111c3293ebcc66c2eca934d05f5/manifest.json)
+- 원본 수집 시점: 2026-12-17 15:47:56 KST. 전체 56개 파일, 21,060,898 bytes(별도 manifest 제외).
+- 직전 2026-12-02 스냅샷 `f6567fab4052a1b013c0b9c87a260f2010d447bf` 대비 신규 11개, 수정 1개, 원본 경로 삭제 0개, 변경 없는 파일 44개.
+- 신규 자료: JBB 및 LogHub 준비 자료와 결과 데이터/샘플, System-One 의사결정 가이드, Step5 자동화 AI 애플리케이션 작성 가이드.
+- 새 스냅샷의 56개 파일·크기·SHA-256은 원본 커밋의 Git blob과 모두 일치한다. 기존 세 스냅샷도 저장소 Git blob 기준으로 manifest와 모두 일치한다. Windows 작업 사본은 CRLF 줄바꿈으로 변환될 수 있으므로 검증기는 체크아웃 파일 대신 저장소 blob을 확인한다.
+- 원본 보존만 수행하며 기존 기획·설계·TASK·WBS와 기술 선택은 변경하지 않는다.
