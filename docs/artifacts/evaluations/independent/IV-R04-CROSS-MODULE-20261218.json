@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "id": "IV-R04-CROSS-MODULE-20261218",
+  "kind": "document",
+  "subtype": "independent_verification",
+  "status": "초기 교차 검증 기록·담당자 협의 및 보완 후 재검증 대기",
+  "title": "R04 담당 R03·R05 AI 활용 모듈 교차 검증",
+  "date": "2026-12-18",
+  "scope": [
+    "R04 → R03 TASK-072 v0.8",
+    "R04 → R05 TASK-074 4a0cd5a3"
+  ],
+  "assignment_basis": "사용자가 전달한 팀장 교차 검증 지시 및 현재 R04 작업 이력. 다른 담당자의 역방향 검증을 대리 완료하지 않음.",
+  "results": [
+    "docs/artifacts/evaluations/independent/IV-R04-R03-20261218.json",
+    "docs/artifacts/evaluations/independent/IV-R04-R05-20261218.json"
+  ],
+  "decision": "통합 적합성 확정 유보. 논리 설계 대조·합성 시험의 관측과 실제 DB·모델·플랫폼 미검증을 구분한다.",
+  "coordination": [
+    {
+      "owner": "R03",
+      "finding_refs": [
+        "IV-R04-R03-20261218/F01",
+        "IV-R04-R03-20261218/F02",
+        "IV-R04-R03-20261218/F03"
+      ],
+      "request": "현행 R04 v0.7 참조 정리, digest 경계값 시험, 부분 관측 O6 출력 예시를 제시해 주십시오. 의미 변경 없이 해결 가능한 담당 계약부터 협의합니다.",
+      "status": "GitHub PR로 검토 요청 예정",
+      "reverification": "수정 커밋 고정 후 동일 입력 및 추가 경계값 재실행"
+    },
+    {
+      "owner": "R05",
+      "finding_refs": [
+        "IV-R04-R05-20261218/F01"
+      ],
+      "request": "기존 합성 PASS의 실행 원본·완전 fixture·명령·환경을 연결해 주십시오.",
+      "status": "GitHub PR로 검토 요청 예정",
+      "reverification": "고정 fixture로 원 검증 독립 재실행 후 이번 정적/합성 결과와 비교"
+    }
+  ],
+  "r01_escalation": {
+    "status": "신규 공통 정책 변경 요청 없음",
+    "condition": "담당자 협의로 해결되지 않는 공통 정책·권한·필수 완료 조건 충돌만 근거와 대안으로 반환"
+  },
+  "design_changes": {
+    "status": "미반영",
+    "reason": "담당자 설계는 발견 사항 협의 전 대리 수정하지 않음. 수정·합의·재검증 완료로 표시하지 않음."
+  },
+  "validation": {
+    "project_docs": "원본 검증 및 생성 수행, 기존 main의 TASK-071 상태/기준일 프로젝션 2건 갱신. --check 77개 최신 확인",
+    "diff_check": "git diff --check 통과",
+    "dependencies": "추가 설치 없음",
+    "limitations": [
+      "독립 세션에 대상/기준 제공, 강제 격리 없음",
+      "실서비스 접근·외부 쓰기 없음",
+      "미실행·skip 시험을 성공으로 집계하지 않음"
+    ]
+  },
+  "recommendation": {
+    "A": "담당자 보완 커밋 회신 후 재검증 권장",
+    "B": "현 결과를 제한된 논리 설계 검토로 보존하고 통합 확정 유보"
+  }
+}
