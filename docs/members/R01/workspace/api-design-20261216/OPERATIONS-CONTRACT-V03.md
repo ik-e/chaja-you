@@ -1,11 +1,11 @@
 # Operations 상세 계약 V03 — 기록 사실 및 데이터 후보
-기준: OpenAPI V15 (36a2b799814792672b1eeb2770b5cf5851f68c3d), MODULE-INTERFACES-V04 (234019a9d86396eeb80ade6a5abeace93c24fbe7), OBSERVABILITY-V01, 기존 V01. 4종 기록, 8개 물리 컬럼 유지. 업무 근거 전용; 큐/실시간 상태/자원 지표 제외. 아래 action은 기존 요청/업무 목적에 대한 논리 표기이며 신규 enum 확정 아님.
+기준: OpenAPI V16 (L01–L06 반영), MODULE-INTERFACES-V04 (Q05 정렬 반영), OBSERVABILITY-V01, 기존 V01. 4종 기록, 8개 물리 컬럼 유지. 업무 근거 전용; 큐/실시간 상태/자원 지표 제외. 아래 action은 기존 요청/업무 목적에 대한 논리 표기이며 신규 enum 확정 아님.
 
 ## 공통 데이터 및 참조
 REQUEST: 실제 수신한 정제 요청의 필요한 값, request_id(추적), 대상 및 변경 기준. RESPONSE: 실제 생성한 응답의 필요한 값, HTTP status(외부 API만), 첫 record_refs=REQUEST.id. TASK: 독립 업무의 실제 수락 또는 시작 사실, 대상/범위/기준 중 이전 기록에 없는 값; 실제 요청이 있으면 첫 ref=REQUEST.id, 독립 시스템 업무는 요청 참조 없이 허용; 추가 ref=관련 기존 기록. END: 첫 ref=TASK.id, outcome(SUCCESS/FAILED/UNKNOWN 기존 SQL), result(해당 업무 결과), errors(실제 오류, 비성공 시 필요). 사용자 목표 outcome은 기존 API enum으로 별도 보존. 성공한 관측 업무가 외부 효과 불명이라는 판단을 반환할 수 있음. 기록 부재는 미실행 증거 아님.
 id/account_id/version/type/action/record_refs/data/created_at 유지. account_id는 신뢰된 계정 또는 미식별 null. created_at은 기록 시각; 관측/시도 시각이 다르면 실제 시각을 result에 보존. REQUEST/RESPONSE/TASK/END의 데이터는 기존 API/모듈 계약의 실제 JSON을 직접 저장한다. 금지된 비밀정보만 제외하며 별도 업무 데이터 projection을 만들지 않는다. 가변 원본의 과거 값이 필요하면 최초 기록에 고정 값 보존, 이후 참조. 오류는 기존 Error/Issue의 code 또는 cause, phase, impact, resolution_owner, 안전한 evidence만; 원문 예외/비밀 제외.
 
-## 요청별 기록 대상 (18/18)
+## 요청별 기록 대상 (16/16)
 | 요청 | REQUEST | RESPONSE | 독립 TASK → END (필요 시) |
 |---|---|---|---|
 | Q01 로그인 | request_id, 인증 방식만 | 계정 ID, 성공/실패, 안전 오류 | 계정 생성/복구 실제 변경 → 결과; 인증 증명/세션 비밀 금지 |
@@ -43,7 +43,7 @@ id/account_id/version/type/action/record_refs/data/created_at 유지. account_id
 필수 요청/승인/수락 근거를 기록할 수 없으면 외부 쓰기 시작 금지. 외부 효과 후 기록 실패는 효과를 실패로 바꾸지 않으며 안전한 운영 사건 알림 및 허용된 재조회로 복구; 재쓰기 금지. 내부 변경과 필수 결과 기록은 가능한 동일 DB 트랜잭션. 응답 생성 기록은 실제 클라이언트 수신 증거가 아님.
 
 ## 남은 검증
-18 요청 매핑 완료(정적). 정확 action enum, END outcome별 JSON schema, 기존 SQL claim/refs 제약, 내부 사건 연결, 기록 실패 시 복구 및 18 요청 실제 사례 검증은 미완료. V01의 큐/claim 관련 후보는 별도 실행 제어 설계로 이관 검토; 물리 DB 변경 없음.
+16 요청 매핑 완료(정적). 정확 action enum, END outcome별 JSON schema, 기존 SQL claim/refs 제약, 내부 사건 연결, 기록 실패 시 복구 및 16 요청 실제 사례 검증은 미완료. V01의 큐/claim 관련 후보는 별도 실행 제어 설계로 이관 검토; 물리 DB 변경 없음.
 
 ## V03 사례 검토 반영 (OPERATIONS-CASE-REVIEW-V01)
 | 사례 | 보완 계약 | 남은 구현 조건 |
