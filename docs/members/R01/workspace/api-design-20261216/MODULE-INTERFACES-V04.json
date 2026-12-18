@@ -195,9 +195,9 @@
         },
         {
           "id": "L5",
-          "input": "context:AuthorizedContext, lesson_id:LessonId, scope:SnapshotKind 또는 ALL, basis:ChangeBasis, confirm:boolean",
+          "input": "context:AuthorizedContext, lesson_id:LessonId, scope:SnapshotKind 또는 ALL, basis:ChangeBasis",
           "output": "OpenAPI Mutation (outcome, retired); actual deleted scope from request and confirmed mutation evidence",
-          "conditions": "명시 삭제, 마지막 본 논리폐기; UI; direct applied deletion held; ALL retires lesson without external deletion; account retirement caller may use restricted system authorization context only for owned lesson ALL, with account confirmation inherited; no independent external action",
+          "conditions": "명시 삭제, 마지막 본 논리폐기; UI; direct applied deletion held; ALL retires lesson without external deletion; account retirement caller may use restricted system authorization context only for owned lesson ALL, with account confirmation inherited; no independent external action; explicit authenticated DELETE after UI impact confirmation; no separate confirm field; account retirement inherits restricted authority",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -207,10 +207,6 @@
             {
               "code": "basis_conflict",
               "callerAction": "reload"
-            },
-            {
-              "code": "confirmation_required",
-              "callerAction": "request_confirmation"
             },
             {
               "code": "persistence_unknown",
@@ -1124,6 +1120,18 @@
         "session implementation/revocation",
         "account retirement retention and atomic conflict",
         "field consumers and standard schema validation"
+      ]
+    },
+    "lessonIndependentReview": {
+      "status": "PARTIAL",
+      "scope": "L1-L5,L7,NF012,NF022; L6/NF073 team-dependent semantics excluded",
+      "findings": [
+        "L5 redundant confirm removed; account retirement inherited authority retained",
+        "L7 output materials/basis versus public Lesson requires consumer decision",
+        "L2 list query/kinds not public parameters; distinguish internal projection",
+        "creation_ref exact attempt correlation and atomicity pending",
+        "basis encoding and material overlap pending",
+        "Mutation retired boolean under unknown outcome needs semantic review"
       ]
     }
   },
