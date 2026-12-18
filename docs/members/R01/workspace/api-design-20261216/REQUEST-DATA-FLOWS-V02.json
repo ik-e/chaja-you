@@ -582,7 +582,7 @@
           "branches": {
             "confirmed": "!ok",
             "conflict": "!conflict",
-            "unknown": "!check_Q08",
+            "unknown": "!unknown",
             "failed": "!failed",
             "invalid": "!invalid"
           },
@@ -731,7 +731,7 @@
           "branches": {
             "confirmed": "!ok",
             "conflict": "!conflict",
-            "unknown": "!check_Q08",
+            "unknown": "!unknown",
             "failed": "!failed",
             "invalid": "!invalid"
           },
@@ -891,7 +891,7 @@
           "branches": {
             "confirmed": "!ok",
             "conflict": "!conflict",
-            "unknown": "!check_Q08",
+            "unknown": "!unknown",
             "failed": "!failed",
             "invalid": "!invalid"
           },
@@ -950,7 +950,7 @@
           "branches": {
             "confirmed": "!ok",
             "conflict": "!conflict",
-            "unknown": "!check_Q08",
+            "unknown": "!unknown",
             "failed": "!failed"
           }
         }
@@ -1310,7 +1310,7 @@
           "branches": {
             "confirmed": "!ok",
             "conflict": "!conflict",
-            "unknown": "!check_Q08",
+            "unknown": "!unknown",
             "failed": "!failed"
           }
         },
@@ -1371,154 +1371,8 @@
           "branches": {
             "confirmed": "!ok",
             "conflict": "!conflict",
-            "unknown": "!check_Q08",
+            "unknown": "!unknown",
             "failed": "!failed"
-          }
-        }
-      ]
-    },
-    "Q08": {
-      "start": "evidence",
-      "nodes": [
-        {
-          "key": "evidence",
-          "subflow": null,
-          "calls": [
-            {
-              "nf": "NF072",
-              "inputs": [
-                {
-                  "concept": "authorization",
-                  "sources": [
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF006"
-                    }
-                  ],
-                  "conditionRef": "authorization",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "record_link",
-                  "sources": [
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF071"
-                    }
-                  ],
-                  "conditionRef": "record_link",
-                  "required": "branch_specific_unverified"
-                }
-              ],
-              "outputs": [
-                "record",
-                "lookup_result",
-                "ownership",
-                "save_attempt_link",
-                "observation_history"
-              ]
-            },
-            {
-              "nf": "NF012",
-              "inputs": [
-                {
-                  "concept": "owner",
-                  "sources": [
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF005"
-                    }
-                  ],
-                  "conditionRef": "owner",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "lesson_id",
-                  "sources": [
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF010"
-                    }
-                  ],
-                  "conditionRef": "lesson_id",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "snapshot_kind",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "요청 본 선택"
-                    }
-                  ],
-                  "conditionRef": "snapshot_kind",
-                  "required": "branch_specific_unverified"
-                }
-              ],
-              "outputs": [
-                "lesson_snapshot",
-                "materials",
-                "basis",
-                "lookup_result",
-                "latest_snapshot",
-                "applied_snapshot",
-                "ownership"
-              ]
-            }
-          ],
-          "branches": {
-            "available": "compare",
-            "insufficient": "!unknown",
-            "error": "!unknown"
-          }
-        },
-        {
-          "key": "compare",
-          "subflow": null,
-          "calls": [
-            {
-              "nf": "NF022",
-              "inputs": [
-                {
-                  "concept": "save_attempt_link",
-                  "sources": [
-                    {
-                      "kind": "prior_branch_candidate",
-                      "key": "evidence"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF072"
-                    }
-                  ],
-                  "conditionRef": "save_attempt_link",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "lesson_snapshot",
-                  "sources": [
-                    {
-                      "kind": "prior_branch_candidate",
-                      "key": "evidence"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF012"
-                    }
-                  ],
-                  "conditionRef": "lesson_snapshot",
-                  "required": "branch_specific_unverified"
-                }
-              ],
-              "outputs": [
-                "save_verification"
-              ]
-            }
-          ],
-          "branches": {
-            "confirmed": "!ok",
-            "not_confirmed": "!unknown",
-            "contradiction": "!unknown"
           }
         }
       ]
@@ -9583,42 +9437,6 @@
       ]
     },
     {
-      "request": "Q08",
-      "node": "evidence",
-      "nf": "NF072",
-      "concept": "authorization",
-      "providers": [
-        "NF006"
-      ]
-    },
-    {
-      "request": "Q08",
-      "node": "evidence",
-      "nf": "NF072",
-      "concept": "record_link",
-      "providers": [
-        "NF071"
-      ]
-    },
-    {
-      "request": "Q08",
-      "node": "evidence",
-      "nf": "NF012",
-      "concept": "owner",
-      "providers": [
-        "NF005"
-      ]
-    },
-    {
-      "request": "Q08",
-      "node": "evidence",
-      "nf": "NF012",
-      "concept": "lesson_id",
-      "providers": [
-        "NF010"
-      ]
-    },
-    {
       "request": "Q09",
       "node": "support",
       "nf": "NF025",
@@ -11001,20 +10819,6 @@
       "rule": "진행 중에는 종료·효과·저장 결과 요구 금지; 확보된 사실만 제공."
     },
     {
-      "id": "D09",
-      "scope": "Q04.create/Q08.evidence",
-      "nf": "NF010/NF022",
-      "when": "저장 응답 불명",
-      "input": [
-        "기존 저장 시도 연결 근거(있을 때)",
-        "인가된 저장 대상 및 현재 상태"
-      ],
-      "output": [
-        "확인 또는 미확인"
-      ],
-      "rule": "연결 불가 시 미확인; ID 생성 주체 미결; 값 일치만으로 특정 저장 성공 단정 금지."
-    },
-    {
       "id": "D10",
       "scope": "Q10.deficiency",
       "nf": "NF033/NF035/NF036/NF069/NF074",
@@ -11124,7 +10928,6 @@
     "Q04": "편집 내용 또는 저장 결과 및 확보된 식별; 자료 변경은 저장 결과에 포함",
     "Q05": "목록/저장본/마지막 관측 중 선택 결과",
     "Q07": "본 삭제 또는 레슨 폐기 결과",
-    "Q08": "저장 확인 또는 미확인",
     "Q09": "지원 목록/조건/규격 중 선택 결과",
     "Q10": "미리보기·준비 상태 또는 부족 대상별 조치",
     "Q11": "인증 필요/이용/권한 판정 및 조치",
@@ -11206,5 +11009,8 @@
       "status": "partial",
       "detail": "Q02/Q03/Q16 provenance corrected; retirement transaction and independent outcomes require implementation proof."
     }
-  ]
+  ],
+  "x-L05-decision": {
+    "policy": "Unknown local save/delete: report unknown; user may query Q05 list/detail; no automatic mutation replay or historical success proof. External effect verification unchanged."
+  }
 }
