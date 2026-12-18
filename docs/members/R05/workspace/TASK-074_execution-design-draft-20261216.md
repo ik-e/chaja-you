@@ -18,7 +18,7 @@
 
 쓰기 준비에 필요한 레슨 사실은 사용자가 확정한 `latest`에서 읽는다. 변환 보완값은 승인 적용값으로 구분한다. 미리보기는 승인 전까지 외부 쓰기 권한을 갖지 않는다. R05는 쓰기 직전에 승인에 사용한 최신본과 적용값, 대상·영향 범위, Reference의 페이지·동작·결과 규칙을 다시 대조한다. 기준 변경 시 STALE 처리 후 새 Reference 기준으로 재검증한다. 실질 변경 또는 비교 불가 시 기존 승인 입력을 보존하고 새 준비나 승인이 필요한 상태로 종료한다. 기존 승인 유지 여부는 7.4절의 동일성 판정으로 결정한다.
 
-R04가 제안한 pins 묶음은 lesson_id, latest_digest, lesson_updated_at, platform_id, reference_digest, rules_blob이다. R05는 승인 당시 묶음과 실행 직전 묶음을 대조한다. 페이지 URL의 대상 변수는 확인된 외부 식별값으로만 해석한다.
+공통 `pins`는 `lesson_id`, `latest_digest`, `lesson_updated_at`, `platform_id`, `reference_version`, `reference_digest`, `rules_blob`을 담는다. 수정(UPDATE)에는 `target_url`과 `applied_digest`도 담는다. `platform_id`는 사용한 Reference 버전 행 ID이며, `reference_version`은 그 행의 `reference.version`이다. R05는 전송 직전에 승인한 행과 버전을 현재 최대 버전과 대조한다. digest가 같아도 버전이 다르면 먼저 STALE로 처리한다. 수정 대상 URL은 같은 플랫폼 그룹의 유일한 등록물과 대조하고, `applied_digest`는 `pins` 안의 반영 기준으로 전달한다. 반영 기준의 비교 방식은 R01 통합 결정으로 남긴다. 페이지 URL의 대상 변수는 확인된 외부 식별값으로만 해석한다. [R04 v0.8 인계 대조 IF-18](https://github.com/ik-e/chaja-you/blob/b9f153b502eb0fa2eb0e707259952bad5adba08f/docs/members/R04/workspace/2026-12-18_R04_TASK-073_%EB%A0%88%EC%8A%A8%EC%A0%95%EB%B3%B4%EB%B3%80%ED%99%98_AI%ED%99%9C%EC%9A%A9_%EB%85%BC%EB%A6%AC%EC%84%A4%EA%B3%84%EC%84%9C_v0.8.md#L1397)
 
 **출력은 목표별 결과를 기본 단위로 한다.** 수락 여부, 시도 여부, 관측 판정, 외부 효과, 마지막 확인값과 시각, 다음 조치, 근거 참조를 구별한다. 반영본용 데이터는 확인된 대상과 필드의 변경 후보로 반환한다. R01 API가 결과 코드와 전송 형식을 확정한다. [현행 설계 기준](../../../artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/DESIGN-BASELINE-20261216.md)
 

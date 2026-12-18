@@ -57,9 +57,12 @@ def main():
     path = Path(__file__).with_name("TASK-074-execution-design-20261216.json")
     design = json.loads(path.read_text(encoding="utf-8"))
     contracts = {c["id"]: c for c in design["runtime_contracts"]}
-    r04_pins = set(contracts["IF-R04-IN"]["version_fields"])
-    assert {"platform_id", "reference_version", "reference_digest"} <= r04_pins
-    assert not {"admission", "generation", "revision_id"} & r04_pins
+    r04 = contracts["IF-R04-IN"]
+    assert r04["version_fields"] == [
+        "lesson_id", "latest_digest", "lesson_updated_at", "platform_id",
+        "reference_version", "reference_digest", "rules_blob",
+    ]
+    assert r04["update_only_pins"] == ["target_url", "applied_digest"]
     r03_i2 = set(contracts["IF-R03-OUT"]["fields"])
     assert {"send_state", "send_evidence_refs", "masked_evidence_ref"} <= r03_i2
     r01_report = set(contracts["IF-R01-OUT"]["fields"])
