@@ -669,9 +669,9 @@
         {
           "nf": "NF049",
           "name": "checkConditions",
-          "input": "context, goal, prepared?:PreparedInput, approval?:ApprovalScope, reference:ReferenceSnapshot, phase:accept|start, support:SupportFacts, access?:AccessDecision",
+          "input": "context, goal, prepared?:PreparedInput, approval?:ApprovalScope, reference:ReferenceSnapshot, phase:accept|start, support:SupportFacts, access?:AccessDecision; current conflict facts and capacity availability when relevant to acceptance/start (obtained from existing state/resource checks, not new public fields)",
           "output": "eligible|blocked|unknown, reasons",
-          "rule": "READ 승인 불필요; 변경 목적 승인 일치; 실행 직전 재검증; access required at execution gate when applicable",
+          "rule": "READ 승인 불필요; 변경 목적 승인 일치; 실행 직전 재검증; access required at execution gate when applicable; preliminary facts do not replace atomic conflict recheck in NF062/NF063",
           "module": "work_control",
           "errorHandling": [
             {
@@ -707,7 +707,7 @@
           "name": "accept",
           "input": "context:AuthorizedContext, OpenAPI ExecutionRequest, validated conditions, existing RecordFacts and ConflictFacts",
           "output": "OpenAPI Acceptance | AcceptanceDecision | Error; internal accepted scope derived from durable acceptance record and validated request",
-          "rule": "atomic recheck of command and conflicts at acceptance; prior query not lock; durable acceptance before response; independent identical content allowed; EXECUTION-DISPATCH-CONTRACT-V01 accept governs durable acceptance and delivery; same command returns existing acceptance, changed command conflicts",
+          "rule": "atomic recheck of command and conflicts at acceptance; prior query not lock; durable acceptance before response; independent identical content allowed; EXECUTION-DISPATCH-CONTRACT-V01 accept governs durable acceptance and delivery; same command returns existing acceptance, changed command conflicts; authenticate and authorize access to existing acceptance before same-command lookup; existing acceptance lookup must precede new-command-only readiness, reference and capacity gates; changed payload conflicts; unknown lookup must not create new acceptance",
           "module": "work_control",
           "errorHandling": [
             {
@@ -1023,9 +1023,11 @@
       "reviewedModules": [
         "identity",
         "lesson",
-        "operations"
+        "operations",
+        "work_control",
+        "incident"
       ],
-      "reviewedContracts": 20,
+      "reviewedContracts": 33,
       "findings": [
         "NF007 distinguish verified Google identity lookup from internal account lookup; exact mapping pending DB identity contract.",
         "A5/L5 confirm may duplicate explicit request intent; retain pending approval semantics review.",
@@ -1033,7 +1035,13 @@
         "L3/L4 materials and L6 target/basis may be redundant only if existing source and concurrency guarantees suffice.",
         "O1 action required by existing DB and registry; account/version/id/time derived, not caller-supplied.",
         "NF072 uses verified account_id, not legacy principal.",
-        "O2 query and record_id alternatives require consumer-specific review."
+        "O2 query and record_id alternatives require consumer-specific review.",
+        "NF049 flow consumes conflict/capacity facts absent from interface; explicitly reuse existing checks.",
+        "Q13 existing lookup occurs after new-work gates and uses generic NF072 record lookup without command_ref; graph/data correction pending.",
+        "Q14 projection must use durable accepted scope and existing terminal result, not require fresh observation or attempt facts.",
+        "NF063 accepted goal and approval/prepared/reference overlap; retain until source and current-vs-pinned distinction verified.",
+        "NF065 output needs exact target and evidence refs from durable goal/verification records; source mapping pending.",
+        "N1 work_ref and record_id conditional; record failure must not suppress alert."
       ],
       "scope": "contract-level necessity review only; nested fields, branch availability, DB and runtime sufficiency not proven"
     }
