@@ -97,7 +97,8 @@
       ],
       "v11_semantics": "해당 플랫폼의 승인 입력값과 사용 Reference를 대조. 수정은 기존 반영본의 정확한 등록물 URL을 검증. 버전 또는 승인값 변경 시 영향 확인.",
       "v11_applied_basis_proposal": "서버에 승인 대상의 반영 기준을 보관하고 쓰기 직전 대조. R04가 실제로 필요할 때만 최소 참조 인계 방식 협의.",
-      "reference_metadata_status": "R03 C1·C3·C4를 반영한 논리안. pins의 platform_id는 버전 행 ID, 신규 DB 컬럼 없음. wire 확정 후 조정."
+      "reference_metadata_status": "R03 C1·C3·C4를 반영한 논리안. pins의 platform_id는 버전 행 ID, 신규 DB 컬럼 없음. wire 확정 후 조정.",
+      "d06_v11_review": "확정 대상 URL 또는 안전 참조, 승인 pins 내 반영 비교 기준, 현재 화면에서 읽기 검증할 when 조건을 분리해 인계."
     },
     {
       "id": "IF-R03-IN",
@@ -196,7 +197,8 @@
       ],
       "policy": "실행에서 관측한 차이를 검토용 신호로만 전달. 규격 자동 변경 금지 기대·실제 관측, 그 차이와 R05 효과 판정을 구분한다.",
       "status": "pending",
-      "v11_semantics": "시도에 이용한 버전 행 ID·reference.version·런타임 digest와 비식별 변경 근거 전달. 실제 외부 효과는 R05가 판정."
+      "v11_semantics": "시도에 이용한 버전 행 ID·reference.version·런타임 digest와 비식별 변경 근거 전달. 실제 외부 효과는 R05가 판정.",
+      "i2_v11_review": "I2 본문 JSON은 공식 논리 명칭에 맞추되 API 물리 형식은 통합 설계에서 확정. 이전 버전 재관측과 snapshot 생성 주체는 R03."
     },
     {
       "id": "IF-LOCAL-AUTH",
@@ -10446,9 +10448,17 @@
           "wire_status": "R01·R04와 필드형 또는 대상 참조 형식 확인"
         },
         "applied_digest": {
-          "answer": "해당 글의 내부 반영 기준을 R01에서 서버 보관·비교하는 기본안 지지",
+          "answer": "R04 계산 기준을 승인 pins 내부의 대상별 비교 참조로 인계하는 방향에 동의.",
           "inter_module": "모듈 간 필요성이 입증되면 최소 기준 참조를 협의",
-          "wire_status": "API 공통 필수 또는 공개 응답 필드로 미확정"
+          "wire_status": "독립 외부 API 필드나 별도 재계산 규약은 통합 설계에서 확정."
+        },
+        "when_runtime_checks": {
+          "answer": "동일 목표·필드의 화면 조건을 인계하며 R05가 미전송 상태에서 허용된 읽기로 확인한다.",
+          "outcomes": {
+            "TRUE": "승인값·기존 실행 관문으로 이동",
+            "FALSE": "승인 효과가 동일하게 유지되는 조건부 단계만 생략",
+            "UNKNOWN": "해당 목표의 쓰기 보류"
+          }
         }
       },
       "error_mapping": [
@@ -10810,14 +10820,15 @@
         },
         "specialist_review": {
           "proposal_status": "R03 제안 기반 R05 논리 검토",
-          "previous_locator": "열린 같은 화면에서 읽기만. 유일한 일치는 R03 복구 검토에 전달. 관측 불가와 부재 구분.",
+          "previous_locator": "R03가 R05의 I2 피드백으로 같은 대상·역할·업무 범위를 읽기 전용 재관측해 직전 버전 사용 가능 여부를 판정. R05는 판정에 필요한 현재 실패 근거를 한정해 제공.",
           "candidate_elements_max": 5,
           "model_selection_max": 1,
           "model_direct_tools": 0,
           "format_regeneration": 0,
           "additional_read_rounds": 1,
           "candidate_reuse": false,
-          "verified_candidate": "같은 승인, 검증된 효과, 별도 예외 허용 및 기존 R05 관문을 전부 적용."
+          "verified_candidate": "같은 승인, 검증된 효과, 별도 예외 허용 및 기존 R05 관문을 전부 적용.",
+          "diagnostic_snapshot_owner": "R03. R05는 필요 시 실패 영역의 가린 캡처 참조만 선택적으로 보낸다."
         },
         "incident_api_proposal": {
           "status": "R01 API·통합 설계 미확정",
@@ -11375,6 +11386,199 @@
             }
           ],
           "actual_platform_actions": 0
+        }
+      },
+      "handoff_review_20261218_1243": {
+        "status": "12:36 R03과 12:43 R04 인계 요청에 대한 R05 검토. 물리 API 형식은 미확정.",
+        "sources": {
+          "r03": "https://github.com/ik-e/chaja-you/blob/c963ad79/docs/members/R03/workspace/TASK-072_R03-module-contract-summary-20261218.md",
+          "r04": "https://github.com/ik-e/chaja-you/blob/1d871e1e/docs/members/R04/workspace/2026-12-18_R04_TASK-073_%EB%A0%88%EC%8A%A8%EC%A0%95%EB%B3%B4%EB%B3%80%ED%99%98_AI%ED%99%9C%EC%9A%A9_%EB%85%BC%EB%A6%AC%EC%84%A4%EA%B3%84%EC%84%9C_v0.7.md"
+        },
+        "i2": {
+          "required": [
+            "applied_reference",
+            "evidence_refs",
+            "expected",
+            "failed_step",
+            "feedback_id",
+            "observation_scope",
+            "observed",
+            "observed_at",
+            "platform_key",
+            "send_phase"
+          ],
+          "conditional": [
+            "send_evidence_refs: 미전송 입증 및 전문 AI 진단 검토에 필요",
+            "masked_capture_ref: 실패 범위 재현에 필요한 경우만"
+          ],
+          "sample": {
+            "feedback_id": "feedback-syn-41",
+            "platform_key": "https://example.invalid",
+            "applied_reference": {
+              "reference_row_id": 81,
+              "reference_version": 8,
+              "reference_digest": "sha256:abababababababababababababababababababababababababababababababab"
+            },
+            "failed_step": {
+              "page_url": "https://example.invalid/lessons/{id}/edit",
+              "item_locator": "css=#save",
+              "action_type": "CLICK",
+              "operation": "UPDATE"
+            },
+            "observation_scope": {
+              "target_ref": "goal-target-syn",
+              "role": "SELLER",
+              "region": "제목 폼",
+              "active_tab": "기본 정보"
+            },
+            "expected": "저장 버튼 하나",
+            "observed": "현재 영역에서 미발견",
+            "observed_at": "2026-12-18T12:36:00+09:00",
+            "evidence_refs": [
+              "masked-evidence-syn"
+            ],
+            "send_phase": "NOT_SENT",
+            "send_evidence_refs": [
+              "local-journal-proof-syn"
+            ]
+          },
+          "restrictions": "권한 밖 대상 참조·변경 요청·전체 DOM·세션·승인 입력값 원문 제외.",
+          "prior_reference_owner": "R03",
+          "diagnostic_snapshot_owner": "R03"
+        },
+        "d06": {
+          "approved_target": "기존 등록 업무의 확정 URL 또는 엄밀하게 해석할 참조, 같은 그룹 유일 항목 및 외부 계정 검증",
+          "applied_digest": "R04 승인 pins의 대상별 기준 참조, R01 내부 검증 방식은 협의",
+          "when": "실제 같은 화면에서 읽기로 확인. 불명 또는 기대 효과 변경 시 보류."
+        },
+        "prompie_faq": "16문항은 매핑 준비에 사용. 채택 Reference에 바인딩하고 사용 시점 검증하기 전 HOLD/PREVIEW_ONLY.",
+        "validation": {
+          "runs": 7,
+          "cases": [
+            {
+              "id": "I2-01",
+              "case": "문서의 진단 요청은 정확한 버전·범위와 미전송 증거를 필요로 함",
+              "expected": [
+                [
+                  "INCOMPLETE_EVIDENCE",
+                  "NO_DIAGNOSIS"
+                ],
+                [
+                  "R03_REOBSERVATION_FEEDBACK",
+                  "HOLD_DIAGNOSIS"
+                ],
+                [
+                  "R03_REOBSERVATION_FEEDBACK",
+                  "REVIEW_DIAGNOSIS_GATES"
+                ]
+              ],
+              "observed": [
+                [
+                  "INCOMPLETE_EVIDENCE",
+                  "NO_DIAGNOSIS"
+                ],
+                [
+                  "R03_REOBSERVATION_FEEDBACK",
+                  "HOLD_DIAGNOSIS"
+                ],
+                [
+                  "R03_REOBSERVATION_FEEDBACK",
+                  "REVIEW_DIAGNOSIS_GATES"
+                ]
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "I2-02",
+              "case": "전송 또는 불명은 R03에 근거를 공유해도 같은 작업은 결과만 조회",
+              "expected": [
+                [
+                  "R03_REOBSERVATION_FEEDBACK",
+                  "R05_READBACK_ONLY"
+                ],
+                [
+                  "R03_REOBSERVATION_FEEDBACK",
+                  "R05_READBACK_ONLY"
+                ]
+              ],
+              "observed": [
+                [
+                  "R03_REOBSERVATION_FEEDBACK",
+                  "R05_READBACK_ONLY"
+                ],
+                [
+                  "R03_REOBSERVATION_FEEDBACK",
+                  "R05_READBACK_ONLY"
+                ]
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "I2-03",
+              "case": "필수 근거는 유지하고 스냅샷·세션·입력 원문은 JSON 밖에 둠",
+              "expected": [
+                true,
+                [],
+                true
+              ],
+              "observed": [
+                true,
+                [],
+                true
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "D06-01",
+              "case": "같은 그룹의 유일한 반영본이 승인한 URL과 일치해야 함",
+              "expected": [
+                "MATCH_EXACT_TARGET",
+                "HOLD_TARGET_MISMATCH",
+                "HOLD_TARGET_MISMATCH"
+              ],
+              "observed": [
+                "MATCH_EXACT_TARGET",
+                "HOLD_TARGET_MISMATCH",
+                "HOLD_TARGET_MISMATCH"
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "D06-02",
+              "case": "when이 참일 때도 승인값과 전체 관문은 별도 확인",
+              "expected": [
+                "CHECK_EXISTING_R05_GATE",
+                "REPREPARE_INPUT"
+              ],
+              "observed": [
+                "CHECK_EXISTING_R05_GATE",
+                "REPREPARE_INPUT"
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "D06-03",
+              "case": "when이 거짓일 때 동일한 승인 효과로 건너뛸 수 있는 단계만 생략",
+              "expected": [
+                "SKIP_APPROVED_CONDITIONAL_STEP",
+                "REVIEW_EFFECT_OR_NEW_APPROVAL"
+              ],
+              "observed": [
+                "SKIP_APPROVED_CONDITIONAL_STEP",
+                "REVIEW_EFFECT_OR_NEW_APPROVAL"
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "D06-04",
+              "case": "when 화면 상태 불명은 쓰기 차단",
+              "expected": "HOLD_NO_WRITE",
+              "observed": "HOLD_NO_WRITE",
+              "status": "PASS"
+            }
+          ],
+          "actual_api_calls": 0,
+          "external_platform_actions": 0
         }
       }
     }
