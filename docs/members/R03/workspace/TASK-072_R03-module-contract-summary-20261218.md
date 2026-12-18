@@ -29,7 +29,7 @@ R03 내부 설계는 R03이 확정한다. 아래 4건은 다른 모듈에 영향
 
 | 결정 | R03 설계 반영 |
 |---|---|
-| 게시 상태를 DB에 저장하지 않음 | 저장 = 활성화. 활성화 전 검사를 모두 저장 전 검증(M07U)으로 이동 |
+| 게시 상태를 DB에 저장하지 않음 | 저장 = 활성화. 저장 전에는 저장 시점 검증(M07V)만 하고, 실제 동작 검증은 사용 시점(아래 12/18 정책) |
 | 저장 시점 검증 후 신규 버전 저장(R01 12/18 정책 변경) | M07V: 구조(V11 Schema·SQL 규칙), 규격·의미, 변경 항목별 관측 근거를 검증하고 통과하면 저장. 실제 동작 검증은 R04·R05 사용 시점. R04·R05 dry-run은 보조 |
 | 사용 시점 실패 시 복구·중단 | R04·R05 실패 피드백 → 직전 버전 사용 가능하면 복구 버전 저장, 아니면 해당 범위 정상 실행 중단 + 운영자 알림 + 전문 AI(기존 합의). 병행해 대상 범위 즉시 관측 run으로 신규 버전 생성 시도 |
 | 최대 버전 = 활성본 | 활성본 조회 = `platforms`에서 같은 `homepage_url`의 최대 `reference.version` |
@@ -58,7 +58,7 @@ R03 내부 설계는 R03이 확정한다. 아래 4건은 다른 모듈에 영향
 
 | v0.7 개념 | 대체 |
 |---|---|
-| 비활성 저장 → 활성화 CAS(M08A·M08B) | 저장 전 검증(M07U) → 저장(즉시 활성) |
+| 비활성 저장 → 활성화 CAS(M08A·M08B) | 저장 시점 검증(M07V) → 저장(즉시 활성) |
 | 활성 포인터·`activation_generation`·`active_revision_id` | 최대 `reference_version` |
 | admission 게이트(OPEN/CHECKING/BLOCKED) | 없음. A1 규칙으로 대체 |
 | `ReferenceChangeNotice.phase`(SAVED_INACTIVE, ACTIVATION_CHECKING, ACTIVE_CONFIRMED, ROLLBACK_CONFIRMED 등) | "최대 버전 변경 통지"(`change_kind` = UPDATE / RESTORE) |
@@ -172,10 +172,10 @@ R03 내부에서 처리가 끝나는 오류(형식 재생성, STALE 재비교 1�
 
 | # | 검증 | 방법 |
 |---|---|---|
-| V-1 | 저장 트랜잭션(advisory lock + 최대 버전 확인 + INSERT)과 유일 인덱스 경합 | PostgreSQL에서 V11 `schema.sql`로 동시 저장 시험 |
-| V-2 | U1 런타임 검증이 V11 `valid_platform_reference`·JSON Schema와 같은 결과를 내는지 | 정상·위반 fixture로 양쪽 비교 |
-| V-3 | 저장 불명 → 조회 → 재시도 절차가 중복 저장을 만들지 않는지 | 응답 유실 모의 시험 |
-| V-4 | 복구 경합(복구 중 다른 갱신) 처리 | 동시 시험 |
-| V-5 | 조건부 필수(`value_required.when`) 변환이 V11 Schema를 통과하는지 | 크몽 오프라인 지역 사례 합성 fixture |
+| V-1 | ~~저장 트랜잭션과 유일 인덱스 경합~~ → **완료**: PostgreSQL 14 일회용 클러스터 + V11 `schema.sql`, `TASK-072_v0.8-v11-postgres-save-tests-20261218.py` D2·D3 통과 | — |
+| V-2 | ~~U1 런타임 검증과 V11 규칙 일치~~ → **완료**: `TASK-072_v0.8-v11-representation-check-20261218.py`(JSON Schema 10/10), PG 시험 D8(SQL 규칙). page_url 중복은 SQL 규칙만 거부함을 확인 → M07V는 두 규칙 모두 적용 | — |
+| V-3 | ~~저장 불명 후 재시도~~ → **완료(DB 부분)**: PG 시험 D4. 실제 연결 끊김 상황 모의는 미실시 | 구현 단계 |
+| V-4 | ~~복구 경합~~ → **완료(DB 부분)**: PG 시험 D5·D6 | — |
+| V-5 | ~~조건부 필수 V11 표현~~ → **완료**: 표현 검사 V1·V5 | — |
 | V-6 | AI 판단(A안) 정확도·비용 | B1-A 평가: 필수→선택 오판정 0건 목표 |
 | V-7 | ~~새 저장·복구 흐름 전이 원장과 합성 회귀~~ → 완료: `TASK-072_v0.8-save-restore-transition-ledger-20261218.md`, 합성 시험 28/28 통과(전이 35개 전부 실행) | 노드별 판정 정확성·실제 DB 동시성은 V-1·V-3·V-4 |

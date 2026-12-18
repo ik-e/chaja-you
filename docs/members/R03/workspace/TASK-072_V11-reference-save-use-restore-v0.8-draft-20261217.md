@@ -252,6 +252,8 @@ COMMIT;
 
 ## 8. 흐름도
 
+> **2026-12-18 변경**: 아래 그림은 정책 변경 전(M07U) 흐름이다. 현재 흐름은 [v0.8 통합 설계서](TASK-072_reference-monitoring-integrated-design-v0.8-20261218.md) 2칸 그림과 [전이 원장](TASK-072_v0.8-save-restore-transition-ledger-20261218.md)(MV-01~35)을 따른다.
+
 ```mermaid
 flowchart TD
     M06["M06 코드 검증 VALID"] --> M07U["M07U 저장 전 사용 가능성 검증<br/>U1 구조 · U2 의미 · U3 실화면 · U4 dry-run"]
