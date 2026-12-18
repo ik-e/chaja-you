@@ -11,9 +11,8 @@ id/account_id/version/type/action/record_refs/data/created_at 유지. account_id
 | Q01 로그인 | request_id, 인증 방식만 | 계정 ID, 성공/실패, 안전 오류 | 계정 생성/복구 실제 변경 → 결과; 인증 증명/세션 비밀 금지 |
 | Q02 계정 조회 | 정상 제외 | 정상 제외 | 중요 권한 거부 사건만 |
 | Q03 로그아웃 | 자체 종료 요청 | Cleanup 결과 | 자체 자원 회수 → 결과(독립 수행 시) |
-| Q04 레슨 생성/저장 | LessonCreate 또는 DraftSave/LatestSave의 kind/content/materials/creation_ref/basis 및 lesson_id 해당 시 | lesson_id, 저장 결과/기준, 오류 | 비동기 또는 독립 저장 시도만 → 실제 결과; 동기 원자 저장은 요청/응답으로 충분 |
+| Q04 레슨 생성/저장 | LessonCreate 또는 DraftSave/LatestSave의 kind/content/materials/creation_ref/basis 및 lesson_id 해당 시 | lesson_id, 저장 결과/기준, 오류 | 비동기 또는 독립 저장 시도만 → 실제 결과; 동기 원자 저장은 요청/응답으로 충분; 자료 추가·교체·제거는 Q04 저장 요청에 포함 |
 | Q05 레슨 조회 | 정상 제외 | 정상 제외 | 중요 권한 거부 사건만 |
-| Q06 자료 변경 | lesson_id, MaterialChange의 action/basis/old_url/material 해당 시 | 변경 결과 및 기준 | 독립 작업일 때만 |
 | Q07 레슨/본 폐기 | lesson_id, kind 또는 ALL, 변경 기준 | Mutation 결과, 실제 폐기 범위 | 독립 작업일 때만 |
 | Q08 저장 확인 | 정상 제외 | 정상 제외 | 새로운 확인 근거 발생 시에만 별도 기록 |
 | Q09 플랫폼 조회 | 정상 제외 | 정상 제외 | 중요 오류만; 업무에서 사용한 Reference는 해당 업무에 기록 |
