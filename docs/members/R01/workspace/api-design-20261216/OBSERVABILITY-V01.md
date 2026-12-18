@@ -12,8 +12,8 @@ Operations는 업무 사실의 정본이며 큐/실시간 자원 상태/디버�
 | ai_tokens_total | counter/token | AI Runtime | model profile, input/output |
 | ai_cost_estimated_total | counter/USD 추정 | AI Runtime | model profile; 가격 기준 별도 |
 | ai_inflight, ai_capacity | gauge/건 | AI Runtime | service |
-| browser_active, browser_capacity | gauge/슬롯 | Worker | service |
-| browser_command_duration_seconds, browser_commands_total | histogram/counter | Worker | command kind, outcome |
+| browser_active, browser_capacity | gauge/슬롯 | 서버 관리 관측 실행기(존재 시) | service |
+| browser_command_duration_seconds, browser_commands_total | histogram/counter | 관측 실행기 또는 안전한 로컬 업무 결과 수신 경계 | command kind, outcome |
 | db_pool_active, db_pool_capacity | gauge/연결 | repository | pool |
 | db_query_duration_seconds, db_errors_total | histogram/counter | repository | operation class |
 | host/container CPU, memory, disk, network | exporter native units | OS/container | bounded instance/service |
@@ -37,7 +37,7 @@ timestamp UTC, severity, service, event, outcome, safe_error_code, request_id/wo
 | AI 활용률/후보 채택률 | AI 사용 업무 / 대상 업무; 검증 채택 후보 / 생성 후보; 분모 및 업무 연결 근거 필요 |
 | 예외 복구율 | 복구 확인 업무 / 예외 대응 업무; 불명 별도 |
 | 완료당 AI 비용 | 동일 cohort 관련 AI 비용 / 완료 목표; 추정 및 누락 표시, 비용 연결 근거 필요 |
-| Reference 변경 감지 | 관측에서 변경 확인된 사건 수; 자동 모니터링 제외 |
+| Reference 변경 감지 | 정기(매일 00시) 및 업무 중 변경 감지에 따른 Reference 관측에서 변경 확인된 사건 수; 사용자 등록물 자동 조회 제외 |
 업무 통계의 필요한 사실은 Operations 상세 설계에서 기존 계약으로부터 추출. 근거 없는 통계는 미지원으로 표시. 시스템 사용량은 telemetry 정본, 업무별 비용 귀속이 필요할 때만 최소 참조/요약 기록 검토.
 ## 통신 및 장애
 - Prometheus → private metrics endpoint: HTTP scrape, 원격 경계 TLS/인증 또는 격리 네트워크, 공개 사용자 API 아님. DB exporter는 최소 읽기 권한.
@@ -47,3 +47,6 @@ timestamp UTC, severity, service, event, outcome, safe_error_code, request_id/wo
 - telemetry 실패는 업무 실패로 바꾸지 않음; 필수 Operations 기록 실패는 기존 업무 정책 적용. 관측성 지표를 승인/실행 권한의 정본으로 사용 금지.
 ## 초기 운영 후보 및 검증
 scrape 15초, metrics 30일, system logs 14~30일(용량 상한 및 회전 필수), 상세 trace 도입 시 7~14일. 실제 배포/비용/보존 정책에 따라 조정. Operations 보존 기간 별도. 초기 검증: 정상/오류/timeout/용량 초과/재시작에서 카운터 및 지연, 비밀 마스킹, 라벨 상한, scrape 장애 격리, cohort 집계 및 중복 방지. 현재 설계만 작성, 배포·실측 미수행.
+
+## R01 최소 계측 적용
+기본 HTTP/프로세스/DB 지표는 기존 라이브러리 및 exporter를 우선 사용한다. 사용자 PC 자원 원격 수집은 기본 범위에서 제외하며 서버에서 확인 가능한 업무 결과만 계측한다. 업무별 추가 계측은 실제 통계 근거가 필요한 경우에만 적용한다. Reference 정기 실행은 기존 스케줄러 활용 후보이며 중복 실행 방지 및 실패 보고를 유지한다. 제품 및 보존 수치는 배포 검증 전 확정하지 않는다.
