@@ -90,12 +90,14 @@
         "Q04"
       ],
       "reference_metadata": [
-        "revision_id",
-        "generation",
-        "admission"
+        "reference_row_id",
+        "reference_version",
+        "reference_digest",
+        "is_supported"
       ],
       "v11_semantics": "해당 플랫폼의 승인 입력값과 사용 Reference를 대조. 수정은 기존 반영본의 정확한 등록물 URL을 검증. 버전 또는 승인값 변경 시 영향 확인.",
-      "v11_applied_basis_proposal": "서버에 승인 대상의 반영 기준을 보관하고 쓰기 직전 대조. R04가 실제로 필요할 때만 최소 참조 인계 방식 협의."
+      "v11_applied_basis_proposal": "서버에 승인 대상의 반영 기준을 보관하고 쓰기 직전 대조. R04가 실제로 필요할 때만 최소 참조 인계 방식 협의.",
+      "reference_metadata_status": "R03 C1·C3·C4를 반영한 논리안. pins의 platform_id는 버전 행 ID, 신규 DB 컬럼 없음. wire 확정 후 조정."
     },
     {
       "id": "IF-R03-IN",
@@ -123,7 +125,8 @@
         "Q03",
         "Q05"
       ],
-      "v11_semantics": "동일 homepage_url 그룹의 최대 검증 저장본인 행 ID·reference.version과 런타임 digest를 대조. 복구는 이전 pages를 검증해 새 버전으로 저장. 인계 직렬화 형식은 협의."
+      "v11_semantics": "동일 homepage_url 그룹의 최대 검증 저장본인 행 ID·reference.version과 런타임 digest를 대조. 복구는 이전 pages를 검증해 새 버전으로 저장. 인계 직렬화 형식은 협의.",
+      "v11_alignment": "최대 저장 reference.version과 해당 행을 직접 조회. R03 admission 상태는 인계에서 제외. is_supported 및 operation_scope와 별도 R05 권한을 대조."
     },
     {
       "id": "IF-R01-IN",
@@ -9246,7 +9249,8 @@
       },
       "persistence": "별도 게시 상태 컬럼·operations 게시 이벤트·revision_id/generation DB 컬럼 추가 없음.",
       "admission_rule": "최대 검증 저장본을 기준으로 승인·지원·실행 허용을 별도 검사한다.",
-      "uncertain_publication": "복구 저장 여부가 불명확하면 R03가 동일 버전 행의 저장 여부를 확인한다. 확인 전 중복 INSERT를 하지 않는다. R05는 활성 기준이 확인될 때까지 미전송 실행을 보류하고, 전송한 효과는 읽기로 확인한다."
+      "uncertain_publication": "복구 저장 여부가 불명확하면 R03가 동일 버전 행의 저장 여부를 확인한다. 확인 전 중복 INSERT를 하지 않는다. R05는 활성 기준이 확인될 때까지 미전송 실행을 보류하고, 전송한 효과는 읽기로 확인한다.",
+      "digest_basis_proposal": "R03 C2의 reference.pages 객체 키 정렬·무공백 UTF-8 JSON SHA-256. 일반 RFC 8785 전체와 동일하다고 가정하지 않으며, 행 ID·버전을 별도로 대조."
     },
     "applied": {
       "item_fields": [
@@ -10596,6 +10600,190 @@
             "status": "PASS"
           }
         ]
+      },
+      "r03_alignment": {
+        "status": "R03 통합 제안에 대한 R05 검토 반영. 공통 wire와 운영 검증은 미확정.",
+        "sources": {
+          "r03_summary": "https://github.com/ik-e/chaja-you/blob/29365c27e9e8568ff343accea97b9420db3c73a6/docs/members/R03/workspace/TASK-072_R03-module-contract-summary-20261218.md",
+          "r03_crosscheck": "https://github.com/ik-e/chaja-you/blob/29365c27e9e8568ff343accea97b9420db3c73a6/docs/members/R03/workspace/TASK-072_R04-R05-contract-crosscheck-20261218.md",
+          "rfc_8785": "https://www.rfc-editor.org/rfc/rfc8785.html"
+        },
+        "reference_selection": {
+          "lookup": "동일 homepage_url 그룹의 최대 저장 reference.version 직접 조회",
+          "pins_platform_id": "변환에 사용한 platforms.id 버전 행",
+          "stale": "행 또는 reference.version 불일치면 STALE. 같은 digest라도 유지 직행 금지. 새 기준 검증 후 승인 유지 조건 판단.",
+          "notification": "UPDATE/RESTORE는 힌트. 사용 직전 조회가 실제 기준.",
+          "separate_r05_guards": [
+            "사용자 승인",
+            "계정·대상",
+            "지원 플래그",
+            "알려진 effect.operation",
+            "중복·전송 상태",
+            "독립 효과 근거"
+          ],
+          "extra_admission_flag": "R03 전용 상태를 요구하지 않는 방향을 수용"
+        },
+        "r05_plan_dry_run": {
+          "status": "논리 인계안",
+          "inputs": [
+            "platform_key",
+            "후보 Reference",
+            "합성 목표·승인 범위 참조"
+          ],
+          "output": [
+            "OK/FAIL/NEEDS_REVIEW",
+            "검토용 계획 참조",
+            "차단 이유"
+          ],
+          "external_writes": 0,
+          "execution_claims": 0,
+          "policy_pending": "U4 도입 전 저장 허용 기준과 R04 바인딩 영향의 보류는 공통 협의"
+        },
+        "digest": {
+          "input": "reference.pages",
+          "wire_example_basis": "R03 C2의 JSON 객체 키 정렬·무공백 UTF-8 SHA-256 형식",
+          "conflict": "09:32 RFC 8785 표기와 후속 C2 정의의 차이를 기록. 지원값 직렬화 규약은 공동 고정.",
+          "version_compared_separately": true
+        },
+        "failure_and_holds": {
+          "both_references_unusable": "해당 범위 중단, 운영자 알림, R03 진단 후보. 별도 예외 허용 및 R05 실행 관문을 모두 통과한 경우에 한해 적용.",
+          "prompie_fixed_questions": "R03 전체 문항 관측 전 해당 필드 HOLD"
+        },
+        "validation": {
+          "runs": 7,
+          "policy_cases": [
+            {
+              "id": "R03-01",
+              "scenario": "저장된 버전 재조회와 동일 행 비교",
+              "expected": [
+                "PROCEED_TO_EXISTING_R05_GATE",
+                "STALE"
+              ],
+              "observed": [
+                "PROCEED_TO_EXISTING_R05_GATE",
+                "STALE"
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "R03-02",
+              "scenario": "복구 pages 지문이 같아도 새 버전 행에서는 기존 시도 STALE",
+              "expected": [
+                true,
+                "STALE"
+              ],
+              "observed": [
+                true,
+                "STALE"
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "R03-03",
+              "scenario": "지원·업무범위·사용자 승인 검증이 각각 별도로 적용",
+              "expected": [
+                "PREVIEW_ONLY_WRITE_BLOCKED",
+                "UNKNOWN_OPERATION_SCOPE",
+                "APPROVAL_REQUIRED"
+              ],
+              "observed": [
+                "PREVIEW_ONLY_WRITE_BLOCKED",
+                "UNKNOWN_OPERATION_SCOPE",
+                "APPROVAL_REQUIRED"
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "R03-04",
+              "scenario": "변경 통지가 있어도 직접 조회 실패 시 보류, 전송 불명은 읽기 결과 확인",
+              "expected": [
+                "HOLD_ACTIVE_READ_UNCONFIRMED",
+                "READBACK_ONLY"
+              ],
+              "observed": [
+                "HOLD_ACTIVE_READ_UNCONFIRMED",
+                "READBACK_ONLY"
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "R03-05",
+              "scenario": "실행 계획 dry-run은 통과·필수값 누락·범위 불명 모두 외부 동작 0",
+              "expected": [
+                [
+                  "OK",
+                  [],
+                  0
+                ],
+                [
+                  "FAIL",
+                  [
+                    "MISSING_REQUIRED_INPUT"
+                  ],
+                  0
+                ],
+                [
+                  "NEEDS_REVIEW",
+                  [
+                    "UNKNOWN_OPERATION_SCOPE"
+                  ],
+                  0
+                ]
+              ],
+              "observed": [
+                [
+                  "OK",
+                  [],
+                  0
+                ],
+                [
+                  "FAIL",
+                  [
+                    "MISSING_REQUIRED_INPUT"
+                  ],
+                  0
+                ],
+                [
+                  "NEEDS_REVIEW",
+                  [
+                    "UNKNOWN_OPERATION_SCOPE"
+                  ],
+                  0
+                ]
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "R03-06",
+              "scenario": "객체 키 순서에 무관하고 pages 내용이 바뀌면 지문이 달라짐",
+              "expected": [
+                true,
+                true
+              ],
+              "observed": [
+                true,
+                true
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "R03-07",
+              "scenario": "일반 JSON에서 Python compact와 RFC 8785 숫자 표현이 달라질 수 있음",
+              "expected": [
+                "[{\"value\":1.0}]",
+                "[{\"value\":1}]",
+                false
+              ],
+              "observed": [
+                "[{\"value\":1.0}]",
+                "[{\"value\":1}]",
+                false
+              ],
+              "status": "PASS"
+            }
+          ],
+          "mode": "합성 계약 검사, 운영 dry-run/API/플랫폼 호출 0회"
+        }
       }
     }
   }
