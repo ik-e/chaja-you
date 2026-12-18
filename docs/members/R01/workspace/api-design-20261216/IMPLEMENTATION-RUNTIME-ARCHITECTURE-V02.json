@@ -245,11 +245,11 @@
     },
     {
       "id": "NF030",
-      "name": "승인된 Reference 변경 반영",
-      "status": "hold",
+      "name": "검증된 Reference 변경 반영",
+      "status": "active",
       "owner": "reference",
       "resource": "database",
-      "execution": "disabled"
+      "execution": "application_core"
     },
     {
       "id": "NF031",
@@ -705,12 +705,12 @@
     {
       "id": "browser_worker",
       "owns": "restricted browser commands and observation; isolated per user/work session",
-      "deployment": "User PC local Playwright worker preferred; feasibility pending; remote fallback only if local infeasible and no external credentials reach server including memory"
+      "deployment": "User PC Playwright library; UI-initiated integration candidate, no custom worker service assumed; local feasibility pending; remote fallback subject to unchanged credential isolation"
     },
     {
       "id": "ai_runtime",
       "owns": "three specialized agent adapters, quotas and model calls; proposals only",
-      "deployment": "initially core or worker caller library with shared admission limits; independent process only when justified"
+      "deployment": "in-process core SDK initially"
     },
     {
       "id": "persistence",
@@ -735,7 +735,7 @@
   "checks": {
     "functions": 75,
     "unique": 75,
-    "held": 2,
+    "held": 1,
     "requests": 18
   },
   "pending": [
@@ -744,7 +744,8 @@
     "Q10/Q11/Q12/Q15 sync deadline and possible async contract change",
     "durable dispatch and crash recovery",
     "actual load measurement",
-    "external auth link feasibility"
+    "external auth link feasibility",
+    "prove UI-to-local execution integration and durable acceptance without new business tables"
   ],
   "observability": {
     "source": "OBSERVABILITY-V01.md",
@@ -759,6 +760,25 @@
     "ai": "in-process SDK initially",
     "browser": "local Playwright/Chromium",
     "observability": "Prometheus/Grafana",
-    "dispatch": "PostgreSQL candidate, not finalized"
+    "dispatch": "UI-initiated local execution candidate; no default queue/broker or custom worker lifecycle; durable acceptance and conflict protection must be proven",
+    "libraries": [
+      "FastAPI",
+      "Uvicorn",
+      "asyncio",
+      "Pydantic",
+      "psycopg",
+      "Google Auth Library",
+      "HTTPX",
+      "Playwright",
+      "model SDK",
+      "Python logging"
+    ],
+    "deferred": [
+      "Celery",
+      "Redis",
+      "RabbitMQ",
+      "custom worker polling/pairing/lease protocol",
+      "additional DB tables"
+    ]
   }
 }
