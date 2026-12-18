@@ -95,17 +95,6 @@
       "operationRequired": true
     },
     {
-      "action": "Q06",
-      "policy": "record",
-      "variants": [
-        {
-          "operationId": "Q06_post__lessons__lesson_id__materials_changes",
-          "policy": "record"
-        }
-      ],
-      "operationRequired": false
-    },
-    {
       "action": "Q08",
       "policy": "exception_only",
       "variants": [
@@ -424,7 +413,6 @@
                 "Q04",
                 "Q05",
                 "Q07",
-                "Q06",
                 "Q08",
                 "Q09",
                 "Q10",
@@ -878,29 +866,6 @@
               "const": "REQUEST"
             },
             "action": {
-              "const": "Q06"
-            }
-          }
-        },
-        "then": {
-          "properties": {
-            "data": {
-              "not": {
-                "required": [
-                  "operation_id"
-                ]
-              }
-            }
-          }
-        }
-      },
-      {
-        "if": {
-          "properties": {
-            "type": {
-              "const": "REQUEST"
-            },
-            "action": {
               "const": "Q08"
             }
           }
@@ -1160,5 +1125,6 @@
     "lookup": "operationId",
     "rule": "Resolve method, path, request and response schemas directly from OpenAPI; registry owns recording policy only."
   },
-  "taskRecordingRule": "Use actual module input/output per reuse contract. Registry specifies when to record, not a second payload schema. Preserve durable acceptance, external effect evidence and verified internal application; team-owned action policies unchanged."
+  "taskRecordingRule": "Use actual module input/output per reuse contract. Registry specifies when to record, not a second payload schema. Preserve durable acceptance, external effect evidence and verified internal application; team-owned action policies unchanged.",
+  "materialIntegrationNote": "New material changes use Q04; historical records retain original contract version."
 }
