@@ -1,0 +1,38 @@
+# TASK-072 프람피 FAQ 기존 ID·신규 네트워크 관측 대조 (2026-12-18)
+
+상태: 근거 연결 초안 / REVIEW_ONLY. 구현·운영 Reference 갱신·v0.7 변경 없음.
+
+## 기준 자료
+- R03 2026-12-14 EVIDENCE-INDEX (commit a4cc4869cf2394118793d6cacd88a0bc50b38e61), 섹션 `#prompie-p20`.
+- R03 PAGE-OBSERVATION-CHECKLIST 동일 commit, PROMPIE-P20 행.
+- R01 platform-reference-20261212/prompie.json (commit a57b14c66e69e1a2b14b3f710325565f82da3a81), FAQ 항목.
+- main Reference V06.3 `prompie.candidate.json`, FAQ page_url와 items: [].
+- 2026-12-18 사용자 제공 Chrome DevTools Network Headers/Payload/Response 캡처 및 저장 완료 팝업 대화. 인증 값은 산출물에 기록하지 않음. 캡처는 대화 첨부 자료이며 GitHub 영구 근거 경로 미배정.
+
+## 기존 ID 대조
+| 구분 | 기존 ID / 키 | 신규 관측 | 판정 |
+|---|---|---|---|
+| 페이지 | **PROMPIE-P20** | `https://prompie.com/partners/profile/me/faq/` | URL 일치, 기존 페이지 ID 연결 가능 |
+| 필드 | 기존 고유 필드 ID 미확인 | API body `faq_id`, `faq_answer_text` | 신규 전송 키 근거. `faq_id`는 화면 입력칸으로 단정 금지 |
+| 동작 | 기존 고유 동작 ID 미확인 | FAQ 저장 POST | 기존 저장 버튼 관측과 의미 연결, ID 생성 보류 |
+| 전이 | 기존 고유 전이 ID 미확인 | 동일 페이지 저장 → 200/성공 응답 → 완료 팝업 | URL 이동 여부·DOM 상태 별도 확인 필요 |
+| 결과 | 기존 고유 결과 ID 미확인 | 200 OK, JSON `{\"messages\":\"성공\"}`, `저장 되었습니다.` | 정상 경로 관측; 새로고침 후 유지 미검증 |
+
+## 관측된 요청·응답
+- 요청: `POST https://prompie.com/api/partners/profile/me/faq/`
+- Payload: Form Data, `faq_id=10`, `faq_answer_text` (실제 답변 문구는 개인정보/콘텐츠 최소화 차원에서 여기 재기재하지 않음).
+- 응답: HTTP 200, JSON `{\"messages\":\"성공\"}`.
+- UI: `저장 되었습니다.` 팝업.
+- Request Content-Type의 정확한 값, 실패 응답, 삭제 API, 영구 저장, 실제 DOM locator 미확인.
+
+## 기존 조사와 차이
+- R03 EVIDENCE-INDEX의 PROMPIE-P20은 기존 FAQ 입력/저장 버튼 화면을 확인했으나 실제 요청·응답 원문은 X, STEP03 전이는 △로 기재.
+- R01 프람피 통합 초안은 FAQ 문항별 답변(15~1,000자)과 문항별 API 저장을 보고했으나 wire 키는 미확인으로 기재. 길이 제약은 이번 네트워크 관측으로 재검증되지 않음.
+- 이번 캡처는 해당 정상 저장 사례의 API 키·메서드·응답 근거를 보완함. 과거 보고의 모든 조건을 확정하거나 플랫폼 규격 변경을 입증하지 않음.
+
+## 다음 검증 / HOLD
+1. REF-STEP 상세 원본에서 필드·동작·전이·결과 고유 ID가 별도 존재하는지 확인. 미확인 상태에서 임의 ID 생성 금지.
+2. 실제 DOM의 답변 입력 locator와 저장 버튼 locator 확인.
+3. 저장 후 재조회/새로고침으로 동일 FAQ ID의 값 유지 확인.
+4. 요청 Content-Type과 실패·빈값·길이 제한은 별도 허용된 관측에서 검증.
+5. 운영 Reference 적용, 자동 변경 확정, 외부 CRUD 실행은 범위 밖.
