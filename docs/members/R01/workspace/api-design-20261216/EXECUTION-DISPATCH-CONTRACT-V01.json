@@ -51,11 +51,12 @@
     {
       "id": "recover",
       "input": "durable work state and evidence",
-      "output": "resume pre-effect only if proven safe | read-only verify | terminal unknown",
+      "output": "resume unended proven-not-attempted goal after explicit user confirmation and current authorization recheck | read-only verify | terminal unknown",
       "rules": [
         "no automatic resumption after auth required",
         "no second write after uncertain transmission",
-        "late evidence cannot overwrite confirmed historical results"
+        "late evidence cannot overwrite confirmed historical results",
+        "never reopen terminal goal; no user cancellation feature"
       ]
     }
   ],
@@ -115,7 +116,9 @@
       "start only after exclusive business authorization and current prerequisites",
       "record durable pre-effect boundary before possible external write; boundary is not transmission proof",
       "verify actual effect before terminal result; unknown effect prohibits new write",
-      "recovery before effect only with proof prior execution stopped and no effect possible"
+      "recovery before effect only with proof prior execution stopped and no effect possible",
+      "isolate failure to affected goals; stop all affected goals only for shared invalid authorization or other shared unsafe condition",
+      "reconnection alone never authorizes execution; explicit user confirmation and proven no attempt required"
     ]
   }
 }
