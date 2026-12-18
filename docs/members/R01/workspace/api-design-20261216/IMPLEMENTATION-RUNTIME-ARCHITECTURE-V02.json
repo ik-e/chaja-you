@@ -705,7 +705,7 @@
     {
       "id": "browser_worker",
       "owns": "restricted browser commands and observation; isolated per user/work session",
-      "deployment": "User PC Playwright library; UI-initiated integration candidate, no custom worker service assumed; local feasibility pending; remote fallback subject to unchanged credential isolation"
+      "deployment": "B approved: installed local Playwright runner and dedicated browser both on user Windows PC; direct user login; no existing browser session copy; server sends approved commands and receives minimized results"
     },
     {
       "id": "ai_runtime",
@@ -758,7 +758,7 @@
     "core": "FastAPI/Uvicorn modular monolith",
     "database": "PostgreSQL",
     "ai": "in-process SDK initially",
-    "browser": "local Playwright/Chromium",
+    "browser": "B approved: installed local Playwright runner and dedicated browser both on user Windows PC; direct user login; no existing browser session copy; server sends approved commands and receives minimized results",
     "observability": "Prometheus/Grafana",
     "dispatch": "UI-initiated local execution candidate; no default queue/broker or custom worker lifecycle; durable acceptance and conflict protection must be proven",
     "libraries": [
@@ -779,6 +779,7 @@
       "RabbitMQ",
       "custom worker polling/pairing/lease protocol",
       "additional DB tables"
-    ]
+    ],
+    "browserVerification": "Cody reported mock HTTP isolation and response-loss test: one write, zero credential values received by core, new client denied. Actual Windows Playwright/API integration and real platform not verified; keep real writes disabled until pass."
   }
 }
