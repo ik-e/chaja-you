@@ -983,10 +983,13 @@
         "x-functions": [
           "NF010",
           "NF014",
-          "NF015"
+          "NF015",
+          "NF019",
+          "NF020",
+          "NF021"
         ],
         "x-db": "lessons; 계정 소유권 및 operations 기록 계약 연계",
-        "x-validation": "최초 레슨과 선택 저장본을 원자적으로 생성; 서버 UUID 발급; applied 입력 금지; 계정별 creation_ref와 동일 요청을 원자 연결; 다른 내용 재사용 거부; 저장 기록 계약 확정 전 후보"
+        "x-validation": "최초 레슨과 선택 저장본을 원자적으로 생성; 서버 UUID 발급; applied 입력 금지; 계정별 creation_ref와 동일 요청을 원자 연결; 다른 내용 재사용 거부; 저장 기록 계약 확정 전 후보; 자료 추가·교체·제거는 명시 저장에 포함; 소유권·규격·진행 업무 보호 참조 검증; 외부 원본 삭제 금지; 검증 실패 시 전체 저장 취소"
       },
       "get": {
         "operationId": "Q05_get__lessons",
@@ -1504,10 +1507,13 @@
           "concurrency": "레슨 단위 잠금 및 변경 기준 비교"
         },
         "x-functions": [
-          "NF014"
+          "NF014",
+          "NF019",
+          "NF020",
+          "NF021"
         ],
         "x-db": "lessons; 계정 소유권 및 operations 기록 계약 연계",
-        "x-validation": "본인 활성 레슨의 draft 교체; basis 비교 및 자료 연결 검증; latest/applied 보존; materials는 해당 저장본 연결만 교체; 다른 저장본 및 applied 연결 보존; 타 저장본 경로 입력 거부; 동일 URL 병합 및 원자 검증"
+        "x-validation": "본인 활성 레슨의 draft 교체; basis 비교 및 자료 연결 검증; latest/applied 보존; materials는 해당 저장본 연결만 교체; 다른 저장본 및 applied 연결 보존; 타 저장본 경로 입력 거부; 동일 URL 병합 및 원자 검증; 자료 추가·교체·제거는 명시 저장에 포함; 소유권·규격·진행 업무 보호 참조 검증; 외부 원본 삭제 금지; 검증 실패 시 전체 저장 취소"
       }
     },
     "/lessons/{lesson_id}/latest": {
@@ -1793,10 +1799,13 @@
           "concurrency": "레슨 단위 잠금 및 변경 기준 비교"
         },
         "x-functions": [
-          "NF015"
+          "NF015",
+          "NF019",
+          "NF020",
+          "NF021"
         ],
         "x-db": "lessons; 계정 소유권 및 operations 기록 계약 연계",
-        "x-validation": "사용자 명시 확정 latest 교체; 자료와 원자 저장; draft/applied 보존; materials는 해당 저장본 연결만 교체; 다른 저장본 및 applied 연결 보존; 타 저장본 경로 입력 거부; 동일 URL 병합 및 원자 검증"
+        "x-validation": "사용자 명시 확정 latest 교체; 자료와 원자 저장; draft/applied 보존; materials는 해당 저장본 연결만 교체; 다른 저장본 및 applied 연결 보존; 타 저장본 경로 입력 거부; 동일 URL 병합 및 원자 검증; 자료 추가·교체·제거는 명시 저장에 포함; 소유권·규격·진행 업무 보호 참조 검증; 외부 원본 삭제 금지; 검증 실패 시 전체 저장 취소"
       }
     },
     "/lessons/{lesson_id}": {
@@ -2312,301 +2321,6 @@
         ],
         "x-db": "lessons; 계정 소유권 및 operations 기록 계약 연계",
         "x-validation": "논리 폐기; 외부 등록물 삭제 금지; 신규 작업과 충돌 검사"
-      }
-    },
-    "/lessons/{lesson_id}/materials/changes": {
-      "post": {
-        "operationId": "Q06_post__lessons__lesson_id__materials_changes",
-        "x-request": "Q06",
-        "security": [
-          {
-            "ownSession": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "lesson_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "X-Request-ID",
-            "in": "header",
-            "required": false,
-            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "요청 결과",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Lesson"
-                },
-                "example": {
-                  "lesson_id": "123e4567-e89b-42d3-a456-426614174000",
-                  "snapshots": {
-                    "draft": {
-                      "lesson": {
-                        "title": "기타 레슨"
-                      }
-                    },
-                    "latest": null,
-                    "applied": null
-                  },
-                  "materials": [
-                    {
-                      "url": "https://example.com/a",
-                      "targets": [
-                        "/draft/lesson"
-                      ]
-                    }
-                  ],
-                  "basis": "basis-example",
-                  "created_at": "2026-12-17T00:00:00Z",
-                  "updated_at": "2026-12-17T00:00:00Z"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-ID": {
-                "description": "서버가 확정한 요청 추적 ID",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "요청 구문 오류",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "code": "BAD_REQUEST",
-                  "message": "요청 구문 오류",
-                  "request_id": "req-example"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-ID": {
-                "description": "서버가 확정한 요청 추적 ID",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "자체 인증 누락 또는 무효",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "code": "UNAUTHENTICATED",
-                  "message": "자체 인증 누락 또는 무효",
-                  "request_id": "req-example"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-ID": {
-                "description": "서버가 확정한 요청 추적 ID",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "권한 또는 승인 범위 불충족",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "code": "FORBIDDEN",
-                  "message": "권한 또는 승인 범위 불충족",
-                  "request_id": "req-example"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-ID": {
-                "description": "서버가 확정한 요청 추적 ID",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "인가된 대상 없음",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "code": "NOT_FOUND",
-                  "message": "인가된 대상 없음",
-                  "request_id": "req-example"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-ID": {
-                "description": "서버가 확정한 요청 추적 ID",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "변경 기준 또는 실행 범위 충돌",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "code": "CONFLICT",
-                  "message": "변경 기준 또는 실행 범위 충돌",
-                  "request_id": "req-example"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-ID": {
-                "description": "서버가 확정한 요청 추적 ID",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "입력 형식 또는 제약 위반",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "code": "VALIDATION_ERROR",
-                  "message": "입력 형식 또는 제약 위반",
-                  "request_id": "req-example"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-ID": {
-                "description": "서버가 확정한 요청 추적 ID",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "서버 내부 오류; 상세 비노출",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "code": "INTERNAL_ERROR",
-                  "message": "서버 내부 오류; 상세 비노출",
-                  "request_id": "req-example"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-ID": {
-                "description": "서버가 확정한 요청 추적 ID",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "필수 의존성 이용 불가",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "code": "UNAVAILABLE",
-                  "message": "필수 의존성 이용 불가",
-                  "request_id": "req-example"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-ID": {
-                "description": "서버가 확정한 요청 추적 ID",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MaterialChange"
-              },
-              "example": {
-                "action": "ADD",
-                "basis": "basis-example",
-                "material": {
-                  "url": "https://example.com/a",
-                  "targets": [
-                    "/draft/lesson"
-                  ]
-                }
-              }
-            }
-          }
-        },
-        "summary": "자료 참조 변경",
-        "x-request-flow": "Q06",
-        "description": "기존 URL 식별 및 연결 검증; 외부 원본 삭제 금지; applied 연결 변경은 확인된 사실을 훼손하지 않도록 제한",
-        "x-execution-policy": {
-          "timeout": "측정 후 확정",
-          "retry": "응답 유실 시 결과 조회 우선; 자동 재실행 금지",
-          "concurrency": "레슨 단위 잠금 및 변경 기준 비교"
-        },
-        "x-functions": [
-          "NF019",
-          "NF020",
-          "NF021"
-        ],
-        "x-db": "lessons; 계정 소유권 및 operations 기록 계약 연계",
-        "x-validation": "기존 URL 식별 및 연결 검증; 외부 원본 삭제 금지; applied 연결 변경은 확인된 사실을 훼손하지 않도록 제한; applied 연결의 직접 변경 금지; 공유 URL 제거/변경은 보호 연결 존재 시 거부"
       }
     },
     "/lessons/{lesson_id}/snapshots/{kind}": {
@@ -5359,115 +5073,6 @@
           "items"
         ],
         "additionalProperties": false
-      },
-      "MaterialChange": {
-        "oneOf": [
-          {
-            "type": "object",
-            "properties": {
-              "action": {
-                "const": "ADD"
-              },
-              "basis": {
-                "type": "string",
-                "minLength": 1
-              },
-              "material": {
-                "type": "object",
-                "properties": {
-                  "url": {
-                    "type": "string",
-                    "pattern": "^https?://[^\\s/?#@%{}\\\\]+([/?#][^\\s{}\\\\]*)?$"
-                  },
-                  "targets": {
-                    "type": "array",
-                    "uniqueItems": true,
-                    "items": {
-                      "$ref": "#/components/schemas/DB_Lesson_MaterialTarget"
-                    }
-                  }
-                },
-                "required": [
-                  "url",
-                  "targets"
-                ],
-                "additionalProperties": false
-              }
-            },
-            "required": [
-              "action",
-              "basis",
-              "material"
-            ],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
-              "action": {
-                "const": "UPDATE"
-              },
-              "basis": {
-                "type": "string",
-                "minLength": 1
-              },
-              "old_url": {
-                "type": "string",
-                "pattern": "^https?://[^\\s/?#@%{}\\\\]+([/?#][^\\s{}\\\\]*)?$"
-              },
-              "material": {
-                "type": "object",
-                "properties": {
-                  "url": {
-                    "type": "string",
-                    "pattern": "^https?://[^\\s/?#@%{}\\\\]+([/?#][^\\s{}\\\\]*)?$"
-                  },
-                  "targets": {
-                    "type": "array",
-                    "uniqueItems": true,
-                    "items": {
-                      "$ref": "#/components/schemas/DB_Lesson_MaterialTarget"
-                    }
-                  }
-                },
-                "required": [
-                  "url",
-                  "targets"
-                ],
-                "additionalProperties": false
-              }
-            },
-            "required": [
-              "action",
-              "basis",
-              "old_url",
-              "material"
-            ],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
-              "action": {
-                "const": "REMOVE"
-              },
-              "basis": {
-                "type": "string",
-                "minLength": 1
-              },
-              "old_url": {
-                "type": "string",
-                "pattern": "^https?://[^\\s/?#@%{}\\\\]+([/?#][^\\s{}\\\\]*)?$"
-              }
-            },
-            "required": [
-              "action",
-              "basis",
-              "old_url"
-            ],
-            "additionalProperties": false
-          }
-        ]
       },
       "Mutation": {
         "type": "object",
@@ -10029,18 +9634,6 @@
         "mapping": "last observation projection pending"
       },
       {
-        "q": "Q06",
-        "terminals": [
-          "!invalid",
-          "!unknown",
-          "!ok",
-          "!conflict",
-          "!failed",
-          "!check_Q08"
-        ],
-        "mapping": "unknown save -> Q08"
-      },
-      {
         "q": "Q07",
         "terminals": [
           "!conflict",
@@ -10363,5 +9956,17 @@
       "retirement retention/atomicity",
       "response timestamp consumer proof"
     ]
+  },
+  "x-material-integration": {
+    "status": "cross-artifact alignment pending",
+    "source": [
+      "B-006",
+      "B-015",
+      "B-016",
+      "B-029",
+      "B-030",
+      "US09"
+    ],
+    "rule": "Q06 independent HTTP mutation removed; NF019–021 retained in Q04 explicit save"
   }
 }
