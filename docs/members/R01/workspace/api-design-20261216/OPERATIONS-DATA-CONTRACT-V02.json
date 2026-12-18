@@ -249,32 +249,6 @@
       "operationRequired": true
     },
     {
-      "action": "Q06",
-      "policy": "record",
-      "variants": [
-        {
-          "operationId": "Q06_POST__LESSONS__LESSON_ID__MATERIALS_CHANGES",
-          "request": "Q06",
-          "method": "post",
-          "path": "/lessons/{lesson_id}/materials/changes",
-          "requestSchema": "#/components/schemas/MaterialChange",
-          "responseSchemas": {
-            "200": "#/components/schemas/Lesson",
-            "400": "#/components/schemas/Error",
-            "401": "#/components/schemas/Error",
-            "403": "#/components/schemas/Error",
-            "404": "#/components/schemas/Error",
-            "409": "#/components/schemas/Error",
-            "422": "#/components/schemas/Error",
-            "500": "#/components/schemas/Error",
-            "503": "#/components/schemas/Error"
-          },
-          "policy": "record"
-        }
-      ],
-      "operationRequired": false
-    },
-    {
       "action": "Q08",
       "policy": "exception_only",
       "variants": [
@@ -774,5 +748,6 @@
       "problem": "N1 notification delivery and security incident evidence not mapped explicitly; system log default, business-impact notification only if independent evidence needed",
       "status": "partial_pending_validation_or_upstream"
     }
-  ]
+  ],
+  "materialIntegrationNote": "New material changes are recorded under Q04 explicit save; historical records retain their original contract version. Q07 direct applied deletion prohibited."
 }
