@@ -186,7 +186,7 @@
           "id": "D2",
           "input": "grant:Grant, content:Content, materials:Materials, snapshot:ReferenceSnapshot, support:SupportFacts, purpose:Purpose, target:Target, observations?:Evidence[]; lesson_id, account_id (from grant), execution ID, task_overrides?: map keyed by field_id; UPDATE resolved applied target; fixed rules blob and current max reference version",
           "output": "prepared:PreparedInput; R04 result items[], preparation status, unresolved information, pins, optional sanitized Reference improvement signal",
-          "conditions": "CREATE/UPDATE conversion only; support and snapshot same generation; observations only when required for comparison; missing information or system gap distinct; R04 v0.6 sections 12.2–12.3; latest only, no external writes, overrides do not modify latest; material metadata needed where rule requires; admission conflict remains open; DB V11 one applied per homepage_url group; multiple is integrity violation, not user choice; maximum stored Reference version active; purpose support and authorization independent",
+          "conditions": "CREATE/UPDATE conversion only; support and snapshot same generation; observations only when required for comparison; missing information or system gap distinct; R04 v0.6 sections 12.2–12.3; latest only, no external writes, overrides do not modify latest; material metadata needed where rule requires; DB V11 one applied per homepage_url group; multiple is integrity violation, not user choice; maximum stored Reference version active; purpose support and authorization independent",
           "status": "existing_logical_contract"
         },
         {
@@ -443,10 +443,10 @@
     "verification": "Q15 current observation and historical causality independent; L6 receives confirmed scope only",
     "recording": "O1 owns record write; acceptance/finish coordination invokes O1, no direct work_control DB write",
     "typesPending": [
-      "accepted goal and scope concrete types",
-      "goal result single effect representation",
-      "issue and observation team types",
-      "record references and transaction contract"
+      "exact fact/binding/impact unions from team schemas",
+      "error code mapping and typed return variants",
+      "record references and transaction implementation",
+      "session storage and worker wire protocol"
     ]
   },
   "checks": {
@@ -535,6 +535,16 @@
     "identifierResolution": {
       "NF072": "record lookup per IMPLEMENTATION-RUNTIME-ARCHITECTURE-V02",
       "findExistingCommand": "NF062 helper; no new function ID"
+    },
+    "detailPass": {
+      "status": "candidate field-level definitions; not schema validated",
+      "addedTypes": 14,
+      "remaining": [
+        "exact fact/binding/impact unions from team schemas",
+        "error code mapping and typed return variants",
+        "record references and transaction implementation",
+        "session storage and worker wire protocol"
+      ]
     }
   },
   "limits": [
@@ -578,21 +588,126 @@
       "record_id": "RecordId",
       "event_type": "REQUEST|RESPONSE|TASK|END",
       "record_refs": "RecordId[]",
-      "facts": "event-specific data pending"
+      "facts": "actual API/module JSON per OPERATIONS-CONTRACT-REUSE-V01; no separate projection"
     },
     "Issue": {
       "phase": "control-flow node",
       "cause": "safe reason",
       "impact": "scope",
       "resolution_owner": "user|system|operator|none|unknown",
-      "evidence": "Evidence[]"
+      "evidence": "Evidence[]",
+      "code": "canonical safe error code; mapping pending",
+      "retry": "no automatic write retry; read verification only if effect possible"
     },
     "CurrentObservation": {
       "target": "Target",
       "evidence": "Evidence[]",
       "confirmed_scope": "scope?",
       "confirmed_content": "Content?",
-      "status": "confirmed|partial|unknown|failed"
+      "status": "confirmed|partial|unknown|failed|auth_required|denied|unsupported|not_found",
+      "observed_at": "Instant required confirmed/partial/not_found",
+      "facts": "same Observation.facts; concrete fact union pending"
+    },
+    "Principal": {
+      "account_id": "AccountId",
+      "session_ref": "opaque server session reference"
+    },
+    "Grant": {
+      "account_id": "AccountId",
+      "resource": "Resource",
+      "action": "canonical function/action",
+      "expires_at": "Instant",
+      "issuer": "identity|restricted system",
+      "rule": "server-only; check current account and scope at use; no external credential"
+    },
+    "Resource": {
+      "kind": "account|lesson|platform|work|record",
+      "id": "matching canonical ID"
+    },
+    "OwnSession": {
+      "session_ref": "opaque server-side reference",
+      "account_id": "AccountId",
+      "expires_at": "Instant",
+      "rule": "revocable; never record session secret"
+    },
+    "ReferenceSnapshot": {
+      "platform_id": "PlatformId",
+      "homepage_url": "URI",
+      "reference": "DB_PlatformReference",
+      "reference_digest": "SHA256 RFC8785 pages",
+      "current_reference_version": "positive integer"
+    },
+    "PlanItem": {
+      "field_id": "string",
+      "binding": "existing Reference locator binding",
+      "value": "typed JSON value",
+      "value_type": "Reference input type",
+      "produced_by": "CODE|USER|AI_ASSIST",
+      "sources": "source references[]",
+      "status": "R04 status; only approved valid items executable"
+    },
+    "PreparationPins": {
+      "lesson_id": "LessonId",
+      "latest_digest": "SHA256",
+      "lesson_updated_at": "Instant",
+      "platform_id": "PlatformId",
+      "reference_version": "positive integer",
+      "reference_digest": "SHA256",
+      "rules_blob": "existing R04 rules",
+      "target_url": "URI required UPDATE",
+      "applied_digest": "SHA256 required UPDATE"
+    },
+    "ApprovalScope": {
+      "account_id": "AccountId",
+      "purpose": "Purpose",
+      "target": "Target",
+      "candidate_ref": "preparation_ref required CREATE/UPDATE",
+      "pins": "PreparationPins where applicable",
+      "approved_items": "PlanItem[] where applicable",
+      "impact": "approved effect scope",
+      "confirmed_at": "Instant",
+      "rule": "server derived from explicit confirmation; no silent substitution"
+    },
+    "AttemptEvidence": {
+      "execution_ref": "ExecutionRef",
+      "goal_ref": "string",
+      "target": "Target",
+      "attempt": "AttemptState",
+      "transmission": "not_sent|sent|unknown",
+      "evidence": "Evidence[]",
+      "rule": "not_sent requires positive evidence; sent/unknown prohibits blind retry"
+    },
+    "CleanupResult": {
+      "revocation": "confirmed|failed|unknown|not_applicable",
+      "cleanup": "confirmed|failed|unknown|not_applicable"
+    },
+    "NextAction": {
+      "kind": "existing API required_action or none",
+      "reason": "safe reason",
+      "rule": "no automatic external write retry"
+    },
+    "AcceptedGoal": {
+      "goal_ref": "string",
+      "goal": "Goal",
+      "approval": "ApprovalScope conditional write",
+      "candidate": "PreparedInput conditional CREATE/UPDATE"
+    },
+    "AcceptedScope": {
+      "work_ref": "WorkRef",
+      "command_ref": "string",
+      "account_id": "AccountId",
+      "goals": "AcceptedGoal[]"
+    },
+    "ExecutionRef": {
+      "execution_id": "opaque identifier",
+      "work_ref": "WorkRef",
+      "goal_ref": "string",
+      "fence": "monotonic claim token"
+    },
+    "ActiveState": {
+      "work_ref": "WorkRef",
+      "state": "accepted|running|ended|unknown",
+      "goals": "accepted goal state[]"
     }
   },
   "edgeDisposition": [
