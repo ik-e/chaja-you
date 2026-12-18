@@ -688,7 +688,7 @@
           "nf": "NF054",
           "name": "cleanup",
           "input": "context, owned_resources:Resource[]",
-          "output": "CleanupResult",
+          "output": "OpenAPI Cleanup",
           "rule": "자체 자원만; 외부 인증 변경 금지",
           "module": "work_control",
           "errorHandling": [
@@ -705,8 +705,8 @@
         {
           "nf": "NF062",
           "name": "accept",
-          "input": "context, command_ref, goals:validated goals[], conditions, existing:RecordFacts[], conflicts:ConflictFacts",
-          "output": "accepted_scope, work:WorkRef | rejected | unknown",
+          "input": "context:AuthorizedContext, OpenAPI ExecutionRequest, validated conditions, existing RecordFacts and ConflictFacts",
+          "output": "OpenAPI Acceptance | AcceptanceDecision | Error; internal accepted scope derived from durable acceptance record and validated request",
           "rule": "atomic recheck of command and conflicts at acceptance; prior query not lock; durable acceptance before response; independent identical content allowed; EXECUTION-DISPATCH-CONTRACT-V01 accept governs durable acceptance and delivery; same command returns existing acceptance, changed command conflicts",
           "module": "work_control",
           "errorHandling": [
@@ -764,7 +764,7 @@
           "nf": "NF065",
           "name": "finishGoal",
           "input": "work:WorkRef, goal_ref, attempt_state:AttemptState, effect?:VerifiedEffect, observation?:CurrentObservation, goal_outcome, applied_update, cleanup:CleanupResult, issue?:Issue",
-          "output": "ended goal result, record status",
+          "output": "OpenAPI ExecutionResult and persistence outcome (internal only)",
           "rule": "종료 불변; READ 효과/반영 해당 없음; 확인된 사실만; 기록 실패와 실제 효과 독립; single canonical VerifiedEffect; dispatch finish governs durable terminal state and same-DB mutation/evidence atomicity",
           "module": "work_control",
           "errorHandling": [
@@ -782,7 +782,7 @@
           "nf": "NF066",
           "name": "getState",
           "input": "context, scope:Resource, work?:WorkRef",
-          "output": "active state or ConflictFacts or unknown; known RecordFacts[]",
+          "output": "actual durable work facts for NF067/NF068 or ConflictFacts for retirement/acceptance; unknown when unavailable",
           "rule": "삭제 충돌 조회와 작업 조회 구별; 조회만으로 원자 배제 보장 금지; account/lesson retirement must share atomic conflict protection with acceptance and execution start; unknown conflict blocks retirement (logical candidate)",
           "module": "work_control",
           "errorHandling": [
@@ -796,7 +796,7 @@
           "nf": "NF067",
           "name": "projectGoal",
           "input": "context, accepted goal, actual state, ended result?",
-          "output": "goal view",
+          "output": "actual goal lifecycle fact and existing ExecutionResult if ended; internal aggregation helper, no independent wire schema",
           "rule": "진행 중 최종 결과 합성 금지",
           "module": "work_control",
           "errorHandling": [
@@ -810,8 +810,8 @@
           "nf": "NF068",
           "name": "aggregate",
           "input": "accepted_scope, goal views",
-          "output": "work view",
-          "rule": "goal_ref 유일 및 수락 집합 일치; 부분 성공 보존",
+          "output": "OpenAPI WorkResult",
+          "rule": "goal_ref 유일 및 수락 집합 일치; 부분 성공 보존; reuse API state and completed_results/result rules; no separate work view schema",
           "module": "work_control",
           "errorHandling": [
             {
@@ -1246,10 +1246,8 @@
       "candidate": "PreparedInput conditional CREATE/UPDATE"
     },
     "AcceptedScope": {
-      "work_ref": "WorkRef",
-      "command_ref": "string",
-      "account_id": "AccountId",
-      "goals": "AcceptedGoal[]"
+      "source": "OpenAPI ExecutionRequest + Acceptance + owned immutable approval record",
+      "rule": "derive internal accepted goals from durable acceptance; preserve exact approved values and pins; no separate persistent schema"
     },
     "ExecutionRef": {
       "execution_id": "opaque identifier",
@@ -1257,9 +1255,8 @@
       "goal_ref": "string"
     },
     "ActiveState": {
-      "work_ref": "WorkRef",
-      "state": "accepted|running|ended|unknown",
-      "goals": "accepted goal state[]"
+      "source": "OpenAPI WorkResult and durable acceptance/start/end records",
+      "rule": "accepted/running/ended are business lifecycle; unknown is observation uncertainty; no separate state schema or worker lifecycle"
     },
     "AuthorizedContext": {
       "account_id": "AccountId from verified session or explicitly restricted system operation",
