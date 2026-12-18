@@ -7,7 +7,7 @@ R03 회신·v0.8 통합본(프람피 고정 질문 16문항 원문 대조, is_su
 DB V11과 R01·R03·R05 최신 문서는 고정 blob으로 읽으므로 `git fetch origin`이 필요하다.
 
 실행: python3 docs/members/R04/workspace/2026-12-18_R04_TASK-073_자체검증_v0.7.py
-변이 시험(28종): python3 docs/members/R04/workspace/2026-12-18_R04_TASK-073_자체검증_v0.7.py --mutate-test
+변이 시험(29종): python3 docs/members/R04/workspace/2026-12-18_R04_TASK-073_자체검증_v0.7.py --mutate-test
 """
 import argparse
 import html
@@ -71,7 +71,7 @@ DB_SCRIPT = WS / "2026-12-17_R04_TASK-073_DB_V11_동작확인_v0.1.py"
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--doc", default=str(WS / "2026-12-18_R04_TASK-073_레슨정보변환_AI활용_논리설계서_v0.7.md"))
-ap.add_argument("--mutate-test", action="store_true", help="28종 변이 사본을 생성해 모두 FAIL로 검출되는지 시험")
+ap.add_argument("--mutate-test", action="store_true", help="29종 변이 사본을 생성해 모두 FAIL로 검출되는지 시험")
 args = ap.parse_args()
 
 
@@ -665,7 +665,7 @@ def run_checks(doc_path):
           sorted(t for t in tc if t.startswith("CV")) == [f"CV-{n:02d}" for n in range(1, 59)]
           and sorted(t for t in tc if t.startswith("SV")) == [f"SV-{n:02d}" for n in range(1, 8)])
     v11_tc = {"CV-44": "KMONG-P08.4-F02", "CV-45": "TALING-P06.6-F01", "CV-46": "KMONG-P08.4-F04", "CV-47": "PRICE_BASIS_MISSING",
-              "CV-48": "CONV_TARGET_REQUIRED", "CV-49": "homepage_url", "CV-50": "APPLIED_AMBIGUOUS", "CV-51": "reference_version",
+              "CV-48": "CONV_TARGET_REQUIRED", "CV-49": "homepage_url", "CV-50": "APPLIED_NOT_FOUND", "CV-51": "reference_version",
               "CV-52": "MATERIAL_SOURCE_UNKNOWN", "CV-53": "KMONG-P08.4-F03", "CV-54": "SOURCE_NOT_MAPPED",
               "CV-55": "CONV_REFERENCE_NOT_CURRENT", "CV-56": "latest_digest",
               "CV-57": "REFERENCE_INCIDENT_OPEN", "CV-58": "LENGTH_TOO_SHORT"}
@@ -916,7 +916,7 @@ def run_checks(doc_path):
     set_group("G16_v07_팀회신_R03v08정합")
     info = section(doc, "## 문서 정보", "## 변경 이력")
     hist = section(doc, "## 변경 이력", "## 핵심 요약")
-    check("문서 정보 v0.7·기준일 12-18·이전 판에 v0.6", "| 버전 | v0.7 |" in info and "| 최종 수정일 | 2026-12-18 |" in info
+    check("문서 정보 v0.7.1·기준일 12-18·이전 판에 v0.6", "| 버전 | v0.7.1 |" in info and "| 최종 수정일 | 2026-12-18 |" in info
           and "논리설계서_v0.6.md)" in info)
     check("변경 이력 v0.7 행에 6개 변경(①~⑥)", "| **v0.7** | **2026-12-18** |" in hist and all(m in hist.split("| **v0.7**", 1)[1] for m in "①②③④⑤⑥"))
     s123 = section(doc, "### 12.3 통합 설계 제출 정리", "## 13.")
@@ -941,13 +941,15 @@ def run_checks(doc_path):
           and "확인하기 어려운 작업" in sec55 and len(mod_rows) == 5, (len(mod_rows), d16))
     sec57 = section(doc, "### 5.7", "### 5.8")
     check("§5.7 수정 대상: 그룹 반영본 1건 자동 확정·URL 표시, 0건·2건 이상 E31, target_url 있으면 일치 필수",
-          "**1건:** 그 등록물을 대상으로 쓰고 응답에 확정 URL을 표시" in sec57 and "0건 또는 2건 이상:**" in sec57
+          "**1건:** URL이 없으면 자동 확정" in sec57 and "0건 또는 2건 이상:**" in sec57
+          and "`target_url` 유무와 무관하게 건수를 먼저 검사" in sec57
           and "반드시 일치해야 하며" in sec57 and "1건이어도 자동" not in doc, "")
     e31 = next((r for r in table_rows(sec72, r"E31")), [""] * 8)
     t05 = next((r for r in table_rows(section(doc, "### 8.3", "## 9."), r"T05")), [""] * 5)
     cv48 = next((r for r in table_rows(section(doc, "## 11.", "## 12."), r"\*\*CV-48\*\*")), [""] * 7)
     check("E31·T05·CV-48이 같은 기준(0건 또는 2건 이상, 1건이면 자동 확정)",
-          "0건 또는 2건 이상" in e31[4] and "0건 또는 2건 이상" in t05[2] and "1건뿐이면" in cv48[2] and "후보 2건" in cv48[3], (e31[4:5], t05[2:3], cv48[2:4]))
+          "0건 또는 2건 이상" in e31[4] and "0건 또는 2건 이상" in t05[2] and "유무와 무관하게" in e31[4] and "유무와 무관하게" in t05[2]
+          and "URL A 지정 모두 차단" in cv48[2] and "후보 2건" in cv48[3], (e31[4:5], t05[2:3], cv48[2:4]))
     e05 = next((r for r in table_rows(sec72, r"E05")), [""] * 8)
     cv55 = next((r for r in table_rows(section(doc, "## 11.", "## 12."), r"\*\*CV-55\*\*")), [""] * 7)
     sec58 = section(doc, "### 5.8", "---\n\n## 6.")
@@ -1049,7 +1051,8 @@ def run_mutations(doc_path):
         ("V11에 없는 레슨 경로 사용", lambda s: s.replace("`lesson.notice` → `TALING-P06.6-F01`", "`lesson.notices` → `TALING-P06.6-F01`", 1)),
         ("낡은 Reference 버전을 다시 FAILED로 표기 (CV-55)", lambda s: s.replace("`STALE` · `CONV_REFERENCE_NOT_CURRENT`. 버전 2로 몰래", "`FAILED` · `CONV_REFERENCE_NOT_CURRENT`. 버전 2로 몰래", 1)),
         ("D-16 FAQ 위치를 상단으로 변경", lambda s: s.replace("공지 본문 상단·FAQ 본문 하단 원문 추가(코드 처리, AI 없음", "공지 본문 상단·FAQ 본문 상단 원문 추가(코드 처리, AI 없음", 1)),
-        ("수정 대상 1건 자동 확정 철회 문구 복원", lambda s: s.replace("그 등록물을 대상으로 쓰고 응답에 확정 URL을 표시", "후보가 1건이어도 자동 확정하지 않고 후보 목록을 표시", 1)),
+        ("명시 URL이 그룹 중복 관문을 건너뜀", lambda s: s.replace("`target_url` 유무와 무관하게 건수를 먼저 검사", "`target_url`이 없을 때에만 건수를 먼저 검사", 1)),
+        ("수정 대상 1건 자동 확정 철회 문구 복원", lambda s: s.replace("**1건:** URL이 없으면 자동 확정", "**1건:** URL이 없어도 후보 목록만 표시", 1)),
         ("§12.3 오류 전달 항목 삭제", lambda s: s.replace("**④ 오류 시 전달 정보**", "", 1)),
         ("generation 표현 재도입", lambda s: s.replace("| `lesson_id` | 레슨 식별자 | 다른 요청 |", "| `lesson_id` | 레슨 식별자(`generation` 포함) | 다른 요청 |", 1)),
         ("구버전 admission: OPEN 표기 재도입", lambda s: s.replace("`is_supported: true`", "`admission: OPEN`", 1)),

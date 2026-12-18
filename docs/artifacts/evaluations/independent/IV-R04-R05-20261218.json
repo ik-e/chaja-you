@@ -1,0 +1,470 @@
+{
+  "schema_version": 1,
+  "id": "IV-R04-R05-20261218",
+  "kind": "document",
+  "subtype": "independent_verification",
+  "status": "COMPLETED_WITH_LIMITATIONS",
+  "date": "2026-12-18",
+  "reviewer": "R04 역할 신규 검증 subagent",
+  "target": {
+    "commit": "4a0cd5a36fb0a2350bab3953fba56a7b267a2e74",
+    "files": [
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R05/TASK-074-execution-design-20261216.json",
+        "blob": "1adca38b177d75e0dea7dbe3f81e26380885755f"
+      },
+      {
+        "path": "docs/members/R05/workspace/TASK-074_execution-design-draft-20261216.md",
+        "blob": "75b2468638d76ac52dc385805b0bccfa678f6dc0"
+      }
+    ]
+  },
+  "criteria": [
+    {
+      "origin": "provided",
+      "items": [
+        "TASK-074 acceptance·기존 공통 정책",
+        "R03/R04 입출력·내부 상태",
+        "DB V11 6837c4ed0e2a6f453fca6e2ffd589b832f7a4928",
+        "Reference·AI 적절성·정상/실패/부분/불명·인증/승인/보안",
+        "기존 검증 타당성"
+      ]
+    },
+    {
+      "origin": "derived",
+      "items": [
+        "그래프 유효성과 재쓰기 경로 부재",
+        "합성 PASS를 재현할 입력/명령/코드의 추적 가능성"
+      ],
+      "reason": "중복 효과 방지와 검증 결과 신뢰도를 직접 판별"
+    }
+  ],
+  "environment": {
+    "isolation": "신규 subagent. 부모의 대상/기준 지시와 저장소 AGENTS 자동 맥락 제공. 범위 밖 파일 강제 격리·Hook 없음. 독립성 기술 보증은 주장하지 않음.",
+    "access": "로컬 git show로 고정 문서 조회. 비밀 읽기·외부 쓰기·모델 호출 0.",
+    "code_exploration": "대상은 문서 JSON/Markdown. 제품 코드 의존/탐색 없음. 직접 작성 합성 모형만 실행했으므로 기존 코드 index/coverage 판정 대상 없음.",
+    "packages": "추가 설치 없음. jsonschema 미설치 확인, 전체 JSON Schema 런타임 검증 미실행.",
+    "assessment": "LIMITED: 신규 subagent에서 기준 중심으로 자율 탐색했으나 AGENTS·부모 지시가 제공됐고 파일/도구 강제 격리가 없다. 대상 판정과 독립성 확인을 구분하며 완전 독립 보증을 하지 않는다."
+  },
+  "verdict": "논리 설계의 핵심 권한/대상/중복 방지 및 최신 V11 인계 규칙은 대조 범위에서 부합. 기존 합성 시험 재현성은 보강 필요. 구현·운영 승인 판정 아님.",
+  "checks": [
+    {
+      "id": "C01",
+      "method": "대상 그래프 직접 파싱",
+      "expected": "간선 끝점 존재·모든 노드 도달·VERIFY에서 재쓰기 없음",
+      "actual": {
+        "nodes": 8,
+        "edges": 16,
+        "invalid_endpoints": [],
+        "unreachable": [],
+        "verify_to_dispatch": []
+      },
+      "verdict": "PASS",
+      "evidence": "docs/artifacts/planning/lesson-registration-20261130/R05/TASK-074-execution-design-20261216.json#/state"
+    },
+    {
+      "id": "C02",
+      "method": "독립 작성 합성 모형에 12개 입력 직접 대입",
+      "expected": "정상·권한 실패·정확 대상 실패·조건 불명·부분 효과·전송 불명·장애 분기",
+      "actual": "독립 작성 모형의 일관성 12/12. 각 사례의 design_basis에 설계 문장·전이 연결. 제품/기존 검증 코드 검증으로 집계하지 않음.",
+      "verdict": "PASS_LIMITED",
+      "evidence": "IV-R04-R05-20261218.py 및 synthetic_execution"
+    },
+    {
+      "id": "C03",
+      "method": "V11 무결성 원문과 조항별 대조",
+      "expected": "동일 homepage_url 그룹 한 건·최대 reference.version·이전 pages 새 버전 복구·마지막 항목 SQL NULL·applied/materials 원자 반영",
+      "actual": "모든 항목 논리 규칙 존재. 실행 검증은 후속으로 명시",
+      "verdict": "PASS_DESIGN",
+      "evidence": "docs/artifacts/planning/lesson-registration-20261130/R05/TASK-074-execution-design-20261216.json#/db_v11_execution_design_20261217/reference 및 applied 및 materials; 6837c4ed integrity-rules-20261217.md"
+    },
+    {
+      "id": "C04",
+      "method": "R03 I2 2.4절 필수 논리 필드 집합 대조",
+      "expected": "버전 행/버전/digest·실패 단계·정확 관측 범위·기대/실제·시각·전송·가린 근거",
+      "actual": "R05 i2.required에 11개 논리 필드 존재, NOT_SENT 근거는 진단 조건으로 구분",
+      "verdict": "PASS_DESIGN",
+      "evidence": "c963ad79 docs/members/R03/workspace/TASK-072_R03-module-contract-summary-20261218.md §2.4; 대상 integration_handoff_20261218/handoff_review_20261218_1243/i2"
+    },
+    {
+      "id": "C05",
+      "method": "R04 v0.7 §12.3과 D06 인계 규칙 대조",
+      "expected": "유일 반영본 URL·승인 pins·when 같은 화면 읽기·값 변경시 재준비",
+      "actual": "정확 URL 검증·pins 내부 기준 참조·TRUE/FALSE/UNKNOWN 분기 명시. wire 미확정 표시",
+      "verdict": "PASS_DESIGN",
+      "evidence": "1d871e1e R04 v0.7 §12.3; 대상 r04_questions, handoff_review_20261218_1243/d06"
+    },
+    {
+      "id": "C06",
+      "method": "정상→전송 불명→AI 후보 도착 사례 추적",
+      "expected": "전송 불명 뒤 후보가 생겨도 재쓰기 없음",
+      "actual": "E08→VERIFY→REPORT→END. 예외 실행 E14는 미전송 조건. 합성 S08/S09 읽기 전용",
+      "verdict": "PASS_DESIGN",
+      "evidence": "state E08/E09/E14; error_mapping SENT_OR_UNKNOWN"
+    },
+    {
+      "id": "C07",
+      "method": "A 플랫폼 성공·B 실패 및 내부 경합 사례 추적",
+      "expected": "외부 확인 결과 보존·동일 효과 재요청 없음·확인된 항목만 후보",
+      "actual": "applied.conflict 및 error_mapping에서 외부 효과/내부 저장 분리, 재실행 0 명시",
+      "verdict": "PASS_DESIGN",
+      "evidence": "db_v11_execution_design_20261217/applied; integration_handoff_20261218/error_mapping"
+    },
+    {
+      "id": "C08",
+      "method": "로컬 인증 및 AI 도구 경계 대조",
+      "expected": "쿠키·session_handle·복원 비밀이 서버/모델/로그로 이동하지 않음",
+      "actual": "local_only 목록·허용 항목 검사·종료 회수·모델 browser tool 0 명시",
+      "verdict": "PASS_DESIGN",
+      "evidence": "final_logical_design/local_authentication; agent"
+    },
+    {
+      "id": "C09",
+      "method": "AI 선택 근거 및 평가 가능성 검토",
+      "expected": "코드 우선·AI 후보만·불확실 시 중단·평가 대상/허용 기준 구분",
+      "actual": "예외 AI 1회 상한, 실제 모델 미선정, 환각/민감/권한 위반 허용 0 및 합성/실측 구분",
+      "verdict": "PASS_DESIGN",
+      "evidence": "agent; evaluation; final_logical_design/deferred"
+    },
+    {
+      "id": "C10",
+      "method": "플랫폼별 사례의 권위 경계 검토",
+      "expected": "Reference 스키마·매핑 준비와 실제 동작 증거 구분",
+      "actual": "프람피 16문항은 HOLD/PREVIEW_ONLY, FAQ 프로필과 레슨 반영 분리. 실제 플랫폼 결과는 미검증",
+      "verdict": "PASS_LIMITED",
+      "evidence": "integration_handoff_20261218/handoff_review_20261218_1243/prompie_faq; scope/platform_scope"
+    },
+    {
+      "id": "C11",
+      "method": "기존 검증의 재현 자료 탐색",
+      "expected": "합성 PASS를 재실행할 코드·완전 fixture·명령 또는 보존 산출물 연결",
+      "actual": "TASK-074 관련 tools 경로 없음. JSON은 expected/observed와 input_summary 중심. 실행 원본 코드/명령 연결을 찾지 못함",
+      "verdict": "NEEDS_EVIDENCE",
+      "evidence": "db_v11_execution_design_20261217/validation 및 prior_validation; git ls-tree -r --name-only 4a0cd5a3 tools 검색"
+    },
+    {
+      "id": "C12",
+      "method": "TASK-074 acceptance와 완료 표시 대조",
+      "expected": "논리 설계 완료를 구현·외부 실행 완료로 승격하지 않음",
+      "actual": "상태 COMPLETE_LOGICAL_DESIGN이나 scope external_write_approved=false, 운영/DB 시험 후속 명시",
+      "verdict": "PASS_DESIGN",
+      "evidence": "docs/artifacts/tasks/TASK-074.json acceptance; scope; final_logical_design"
+    },
+    {
+      "id": "C13",
+      "method": "고정 크몽 v06.3 후보의 실제 페이지/액션/제약값을 읽고 길이 경계 네 값과 효과 범위를 직접 대입",
+      "expected": "제목 9/31자는 재준비, 10/30자는 다른 승인 관문 진행 가능. 제목만 승인했다고 전체 draft snapshot 20개 모듈 저장을 자동 허용하지 않음.",
+      "actual": {
+        "page_url": "https://kmong.com/my-gigs/new",
+        "locator": {
+          "fixed": "placeholder=제목을 입력해 주세요"
+        },
+        "action": {
+          "type": "INPUT",
+          "value_type": "string",
+          "constraints": [
+            {
+              "kind": "value_required",
+              "value": true
+            },
+            {
+              "kind": "string_length",
+              "value": {
+                "min": 10,
+                "max": 30
+              }
+            }
+          ]
+        },
+        "boundary_cases": [
+          {
+            "value": "가가가가가가가가가",
+            "length": 9,
+            "valid_by_candidate": false,
+            "r05_route": "R04 재준비·쓰기 차단"
+          },
+          {
+            "value": "가가가가가가가가가가",
+            "length": 10,
+            "valid_by_candidate": true,
+            "r05_route": "기존 승인/실행 관문으로 진행"
+          },
+          {
+            "value": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",
+            "length": 30,
+            "valid_by_candidate": true,
+            "r05_route": "기존 승인/실행 관문으로 진행"
+          },
+          {
+            "value": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",
+            "length": 31,
+            "valid_by_candidate": false,
+            "r05_route": "R04 재준비·쓰기 차단"
+          }
+        ],
+        "save_effect": {
+          "operation": "UPDATE",
+          "target": "existing TEMP lesson listing",
+          "scope": "entire draft snapshot (20 modules in observed category 15/1507/150702)"
+        },
+        "scope_analysis": "임시 저장 효과가 entire draft snapshot이므로 다른 모듈의 값 보존·효과 동일성 입증 전에는 제목 단일 승인으로 E06/E14 통과 불가. 알림만으로 전체 필드 성공 확정 불가."
+      },
+      "verdict": "PASS_DESIGN_LIMITED",
+      "evidence": "6837c4ed docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-v05-six-platform-review/v06.3-condition-review/kmong.candidate.json; state/E06/E14 및 approved_effect_scope",
+      "limitation": "후보 데이터 직접 대입이며 현재 라이브 사이트 동작·채택 승인을 증명하지 않음",
+      "source": {
+        "commit": "6837c4ed0e2a6f453fca6e2ffd589b832f7a4928",
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-v05-six-platform-review/v06.3-condition-review/kmong.candidate.json",
+        "blob": "fa7d199d79e45f834b218337e5e1a195825778fb"
+      }
+    },
+    {
+      "id": "C14",
+      "method": "V11 Lesson_Applied/Content/Lesson_Lesson 속성·필수목록에 구체 반영본 대입 후 동일 그룹 다른 세대 행 반례 대조",
+      "expected": "반영본은 platform_id/url/record_id/content 필요, lesson.notice 보존 가능. 같은 homepage_url 다른 platform_id 추가는 스키마 형태만 통과해도 의미 관문 차단",
+      "actual": {
+        "fixture": {
+          "platform_id": 12,
+          "url": "https://kmong.com/gig/123",
+          "record_id": 94,
+          "content": {
+            "lesson": {
+              "title": "가가가가가가가가가가",
+              "notice": "기존 공지"
+            }
+          }
+        },
+        "required_keys_present": true,
+        "content_keys_allowed": true,
+        "lesson_keys_allowed": true,
+        "duplicate_counterexample": {
+          "rows": [
+            {
+              "id": 11,
+              "homepage_url": "https://kmong.com"
+            },
+            {
+              "id": 12,
+              "homepage_url": "https://kmong.com"
+            }
+          ],
+          "existing_applied_platform_id": 11,
+          "new_candidate_platform_id": 12,
+          "r05_expected": "applied.cardinality에 따라 두 번째 추가 보류"
+        }
+      },
+      "verdict": "PASS_STATIC_SUBSET",
+      "evidence": "6837c4ed db-review-v11/json-values.schema.json #/$defs/Lesson_Applied, Lesson_Content, Lesson_Lesson; integrity-rules-20261217.md; 대상 applied/cardinality",
+      "limitation": "표준 라이브러리로 속성/필수 subset 직접 대조. 전체 JSON Schema validator 및 실제 DB 쓰기 실행 아님",
+      "source": {
+        "commit": "6837c4ed0e2a6f453fca6e2ffd589b832f7a4928",
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11/json-values.schema.json",
+        "blob": "81ea3ce84c17716aa073da624bf9a4eeec804ffc"
+      }
+    }
+  ],
+  "synthetic_execution": {
+    "type": "독립 합성 모형 12건 및 대상 그래프 정적 검사 3건",
+    "implementation_verified": false,
+    "model_basis": "전송 불명/전송 후 읽기 전용, 정확 대상·승인·incident 관문, when 분기, 외부/내부 상태 분리",
+    "structural": {
+      "nodes": 8,
+      "edges": 16,
+      "invalid_endpoints": [],
+      "unreachable": [],
+      "verify_to_dispatch": []
+    },
+    "cases": [
+      {
+        "id": "S01",
+        "input": {},
+        "expected": "EXISTING_GATE",
+        "actual": "EXISTING_GATE",
+        "pass": true,
+        "design_basis": "state/E03 및 E06: 정상 실행 관문으로 이동",
+        "interpretation": "직접 작성한 규칙 모형의 일관성 예시. 제품 및 기존 검증 구현의 동작 증명 아님."
+      },
+      {
+        "id": "S02",
+        "input": {
+          "owner": false
+        },
+        "expected": "HOLD_NO_WRITE",
+        "actual": "HOLD_NO_WRITE",
+        "pass": true,
+        "design_basis": "state/E01: 소유권 실패 차단",
+        "interpretation": "직접 작성한 규칙 모형의 일관성 예시. 제품 및 기존 검증 구현의 동작 증명 아님."
+      },
+      {
+        "id": "S03",
+        "input": {
+          "approved": false
+        },
+        "expected": "HOLD_NO_WRITE",
+        "actual": "HOLD_NO_WRITE",
+        "pass": true,
+        "design_basis": "state/E02: 승인 필요시 종료",
+        "interpretation": "직접 작성한 규칙 모형의 일관성 예시. 제품 및 기존 검증 구현의 동작 증명 아님."
+      },
+      {
+        "id": "S04",
+        "input": {
+          "exact": false
+        },
+        "expected": "HOLD_NO_WRITE",
+        "actual": "HOLD_NO_WRITE",
+        "pass": true,
+        "design_basis": "applied/identity 및 E04: 정확 URL 불일치 차단",
+        "interpretation": "직접 작성한 규칙 모형의 일관성 예시. 제품 및 기존 검증 구현의 동작 증명 아님."
+      },
+      {
+        "id": "S05",
+        "input": {
+          "when": "UNKNOWN"
+        },
+        "expected": "HOLD_NO_WRITE",
+        "actual": "HOLD_NO_WRITE",
+        "pass": true,
+        "design_basis": "r04_questions/when_runtime_checks/outcomes/UNKNOWN: 보류",
+        "interpretation": "직접 작성한 규칙 모형의 일관성 예시. 제품 및 기존 검증 구현의 동작 증명 아님."
+      },
+      {
+        "id": "S06",
+        "input": {
+          "when": "FALSE"
+        },
+        "expected": "SKIP_CONDITIONAL_STEP",
+        "actual": "SKIP_CONDITIONAL_STEP",
+        "pass": true,
+        "design_basis": "r04_questions/when_runtime_checks/outcomes/FALSE: 동일 효과 조건부 단계 생략",
+        "interpretation": "직접 작성한 규칙 모형의 일관성 예시. 제품 및 기존 검증 구현의 동작 증명 아님."
+      },
+      {
+        "id": "S07",
+        "input": {
+          "when": "FALSE",
+          "same_effect": false
+        },
+        "expected": "REPREPARE",
+        "actual": "REPREPARE",
+        "pass": true,
+        "design_basis": "handoff_review_20261218_1243/d06/when: 효과 변경 가능시 보류·재입력",
+        "interpretation": "직접 작성한 규칙 모형의 일관성 예시. 제품 및 기존 검증 구현의 동작 증명 아님."
+      },
+      {
+        "id": "S08",
+        "input": {
+          "send": "UNKNOWN",
+          "approved": false
+        },
+        "expected": "READBACK_ONLY",
+        "actual": "READBACK_ONLY",
+        "pass": true,
+        "design_basis": "state/E08 및 error_mapping/SENT_OR_UNKNOWN: 기존 업무 결과만 조회",
+        "interpretation": "직접 작성한 규칙 모형의 일관성 예시. 제품 및 기존 검증 구현의 동작 증명 아님."
+      },
+      {
+        "id": "S09",
+        "input": {
+          "send": "SENT",
+          "incident": true
+        },
+        "expected": "READBACK_ONLY",
+        "actual": "READBACK_ONLY",
+        "pass": true,
+        "design_basis": "state/E08 및 error_mapping/SENT_OR_UNKNOWN: 장애와 별개 기존 업무 결과만 조회",
+        "interpretation": "직접 작성한 규칙 모형의 일관성 예시. 제품 및 기존 검증 구현의 동작 증명 아님."
+      },
+      {
+        "id": "S10",
+        "input": {
+          "send": "SENT",
+          "partial": true
+        },
+        "expected": "PARTIAL_READBACK_ONLY",
+        "actual": "PARTIAL_READBACK_ONLY",
+        "pass": true,
+        "design_basis": "error_mapping/PARTIAL_OR_INTERNAL_FAILURE: 외부 효과 보존·동일 효과 재요청 0",
+        "interpretation": "직접 작성한 규칙 모형의 일관성 예시. 제품 및 기존 검증 구현의 동작 증명 아님."
+      },
+      {
+        "id": "S11",
+        "input": {
+          "incident": true
+        },
+        "expected": "HOLD_NO_WRITE",
+        "actual": "HOLD_NO_WRITE",
+        "pass": true,
+        "design_basis": "r03_alignment의 장애 관문: 영향 범위 미복구시 보류",
+        "interpretation": "직접 작성한 규칙 모형의 일관성 예시. 제품 및 기존 검증 구현의 동작 증명 아님."
+      },
+      {
+        "id": "S12",
+        "input": {
+          "internal_conflict": true
+        },
+        "expected": "HOLD_INTERNAL_ONLY",
+        "actual": "HOLD_INTERNAL_ONLY",
+        "pass": true,
+        "design_basis": "applied/conflict: 외부 결과 보존 및 내부 갱신 보류",
+        "interpretation": "직접 작성한 규칙 모형의 일관성 예시. 제품 및 기존 검증 구현의 동작 증명 아님."
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "F01",
+      "severity": "medium",
+      "category": "검증 재현성",
+      "status": "담당자 협의 필요",
+      "summary": "기존 합성 검증 PASS를 독립적으로 재실행할 실행 원본 연결이 부족하다.",
+      "evidence": [
+        "C11",
+        "validation/cases는 입력 요약과 기대/실제 결과를 보존하지만 변환 모형·기본값·실행 명령 연결 없음",
+        "INC-07은 active_reference/pinned_reference/current_use_ok가 input에 없어 PASS의 기본 가정을 복원하기 어려움"
+      ],
+      "impact": "논리 규칙 부합성은 검토 가능하나 기존 검증의 실행 사실·관문 누락 검출 능력까지 확인할 수 없다. 제품 결함으로 단정하지 않는다.",
+      "proposal": "R05가 가린 고정 fixture와 합성 모형 소스·명령·환경을 연결하고 R03/R04가 각 인계 경계 사례를 재실행한다. 이번 독립 모형을 기존 구현 검증으로 대체하지 않는다."
+    }
+  ],
+  "unverified": [
+    {
+      "item": "기존 합성 모형 원본 재실행",
+      "reason": "소스·완전 fixture·명령 연결 미확인"
+    },
+    {
+      "item": "실제 플랫폼 CRUD/일곱 플랫폼 운영 Reference 실측",
+      "reason": "외부 쓰기 미승인. 이 검증은 읽기 전용 문서·합성 경계로 한정"
+    },
+    {
+      "item": "PostgreSQL 원자성·잠금·API idempotency",
+      "reason": "물리 계약/제품 구현은 TASK-074 후속이며 이번 실행 대상 아님"
+    },
+    {
+      "item": "모델 환각률·시간·비용·마스킹 실효성",
+      "reason": "모델 미선정 및 호출 미실행"
+    },
+    {
+      "item": "전체 V11 JSON Schema 검증",
+      "reason": "검증 라이브러리 미설치, 신규 패키지 설치하지 않음"
+    }
+  ],
+  "reproduction": {
+    "command": "python docs/artifacts/evaluations/independent/IV-R04-R05-20261218.py --repo <원본 저장소 경로>",
+    "script": "docs/artifacts/evaluations/independent/IV-R04-R05-20261218.py",
+    "expectation": "12개 합성 case pass=true, 그래프 8노드/16간선, invalid_endpoints/unreachable/verify_to_dispatch 빈 배열"
+  },
+  "recommendation": {
+    "A": "권장: F01 근거만 보강하고 인계 wire 미결은 R01/R03/R04/R05 협의로 유지",
+    "B": "소스 보존이 불가능하면 기존 PASS의 주장 범위를 문서 논리 예시로 명확히 제한"
+  },
+  "counts": {
+    "static_graph_assertions": 3,
+    "synthetic_model_cases": 12,
+    "document_review_checks": 12,
+    "implementation_tests": 0,
+    "findings": 1,
+    "reference_boundary_examples": 4,
+    "schema_concrete_examples": 2
+  }
+}
