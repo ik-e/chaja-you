@@ -1212,7 +1212,7 @@
         },
         "summary": "소유 레슨 조회",
         "x-request-flow": "Q05",
-        "description": "본인 소유 활성 레슨만 반환; 폐기 레슨 제외; 없으면 200 items: []; 조회 실패는 오류 응답; 저장본 부재는 null; 신규 외부 호출 없음; 페이지네이션 현재 미지원",
+        "description": "본인 소유 활성 레슨만 반환; 폐기 레슨 제외; 없으면 200 items: []; 조회 실패는 오류 응답; 저장본 부재는 null; 신규 외부 호출 없음; 페이지네이션 현재 미지원 저장 응답이 불명일 때의 조회는 현재 상태를 보여줄 뿐 이전 저장 시도의 성공을 확정하지 않으며, 자동 재저장을 하지 않는다.",
         "x-execution-policy": {
           "timeout": "측정 후 확정",
           "retry": "일시적 조회 실패만 제한 재시도",
@@ -1222,7 +1222,7 @@
           "NF011"
         ],
         "x-db": "lessons; 계정 소유권 및 operations 기록 계약 연계",
-        "x-validation": "본인 소유 활성 레슨만 반환; 폐기 레슨 제외; 없으면 200 items: []; 조회 실패는 오류 응답; 저장본 부재는 null; 신규 외부 호출 없음; 페이지네이션 현재 미지원"
+        "x-validation": "본인 소유 활성 레슨만 반환; 폐기 레슨 제외; 없으면 200 items: []; 조회 실패는 오류 응답; 저장본 부재는 null; 신규 외부 호출 없음; 페이지네이션 현재 미지원 저장 응답이 불명일 때의 조회는 현재 상태를 보여줄 뿐 이전 저장 시도의 성공을 확정하지 않으며, 자동 재저장을 하지 않는다."
       }
     },
     "/lessons/{lesson_id}/draft": {
@@ -2030,7 +2030,7 @@
         },
         "summary": "소유 레슨 조회",
         "x-request-flow": "Q05",
-        "description": "본인 활성 레슨 전체 저장본과 자료 조회",
+        "description": "본인 활성 레슨 전체 저장본과 자료 조회 저장 응답이 불명일 때의 조회는 현재 상태를 보여줄 뿐 이전 저장 시도의 성공을 확정하지 않으며, 자동 재저장을 하지 않는다.",
         "x-execution-policy": {
           "timeout": "측정 후 확정",
           "retry": "일시적 조회 실패만 제한 재시도",
@@ -2040,7 +2040,7 @@
           "NF012"
         ],
         "x-db": "lessons; 계정 소유권 및 operations 기록 계약 연계",
-        "x-validation": "본인 활성 레슨 전체 저장본과 자료 조회"
+        "x-validation": "본인 활성 레슨 전체 저장본과 자료 조회 저장 응답이 불명일 때의 조회는 현재 상태를 보여줄 뿐 이전 저장 시도의 성공을 확정하지 않으며, 자동 재저장을 하지 않는다."
       },
       "delete": {
         "operationId": "Q07_delete__lessons__lesson_id_",
@@ -9612,6 +9612,7 @@
   "x-L06-decision": {
     "policy": "Reuse Lesson for list and detail; no pagination or new summary schema in current scope",
     "source": "US07/B-007–011; R01 approval",
-    "limits": "No measured payload/load evidence; revisit if needed"
+    "limits": "No measured payload/load evidence; revisit if needed",
+    "verificationBoundary": "Q05 shows current list/detail only after an unknown save; never asserts success from content match or triggers automatic resave"
   }
 }
