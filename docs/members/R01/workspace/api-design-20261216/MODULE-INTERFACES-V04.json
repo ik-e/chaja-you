@@ -390,7 +390,7 @@
           "id": "O1",
           "input": "grant:Grant, event_type:REQUEST/RESPONSE/TASK/END, facts:안전한 사건 데이터, record_refs:RecordId[]",
           "output": "record_id:RecordId",
-          "conditions": "DB V10 참조 제약; 세부 data/action은 operations 후속; 요청 제어",
+          "conditions": "Existing DB reference constraints; actual API/module JSON stored directly, prohibited secrets excluded; record binding and atomicity pending; OPERATIONS-CONTRACT-REUSE-V01 governs",
           "status": "existing_logical_contract"
         },
         {
@@ -467,12 +467,40 @@
       "D5",
       "D6",
       "NF053"
-    ]
+    ],
+    "edgeRecheck": {
+      "before": {
+        "gap": 10,
+        "partial": 14,
+        "aligned": 10
+      },
+      "after": {
+        "aligned": 24,
+        "partial": 10
+      },
+      "remaining": [
+        "LD05",
+        "LD07",
+        "LD08",
+        "LD13",
+        "LD18",
+        "LD21",
+        "LD26",
+        "LD28",
+        "LD29",
+        "LD31"
+      ],
+      "duplicateIdentifiers": [
+        "NF072"
+      ],
+      "scope": "logical producer/consumer presence only"
+    }
   },
   "limits": [
-    "operations record binding and atomicity pending",
-    "concrete schemas and AI integration pending",
-    "full recheck pending"
+    "record binding and atomicity pending",
+    "concrete team schemas and AI integration pending",
+    "NF072 duplicate identifier reconciliation",
+    "remaining partial edges and semantic recheck"
   ],
   "sources": {
     "previous": "646a6782e3cb1db9447b5b074ba688ac41da7b93"
@@ -532,25 +560,25 @@
       "edge": "LD02",
       "contracts": "A2/A3",
       "type": "OwnershipFacts",
-      "status": "gap",
-      "detail": "인가 전 제한된 신원/소유 사실 조회; 일반 Grant 조회와 분리",
-      "revision": "V03 recheck pending"
+      "status": "aligned",
+      "detail": "인가 전 제한된 신원/소유 사실 조회; 일반 Grant 조회와 분리; V04 producer/consumer logical contract present",
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD03",
       "contracts": "A2/L2",
       "type": "OwnershipFacts",
-      "status": "gap",
-      "detail": "인가 전 레슨 소유 사실만 내부 조회",
-      "revision": "V03 recheck pending"
+      "status": "aligned",
+      "detail": "인가 전 레슨 소유 사실만 내부 조회; V04 producer/consumer logical contract present",
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD04",
       "contracts": "A2/O2",
       "type": "OwnershipFacts",
-      "status": "gap",
-      "detail": "인가 전 기록 소유 사실만 내부 조회",
-      "revision": "V03 recheck pending"
+      "status": "aligned",
+      "detail": "인가 전 기록 소유 사실만 내부 조회; V04 producer/consumer logical contract present",
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD05",
@@ -558,15 +586,15 @@
       "type": "CleanupResult",
       "status": "partial",
       "detail": "시스템 제한 Grant 및 계정 폐기 범위",
-      "revision": "V03 recheck pending"
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD06",
       "contracts": "A5/A4",
       "type": "CleanupResult",
-      "status": "partial",
-      "detail": "계정 범위 자체 세션 무효화와 단일 세션 구별",
-      "revision": "V03 recheck pending"
+      "status": "aligned",
+      "detail": "계정 범위 자체 세션 무효화와 단일 세션 구별; V04 producer/consumer logical contract present",
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD07",
@@ -574,7 +602,7 @@
       "type": "ConflictFacts",
       "status": "partial",
       "detail": "계정 범위 및 원자 보호",
-      "revision": "V03 recheck pending"
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD08",
@@ -582,15 +610,15 @@
       "type": "ConflictFacts",
       "status": "partial",
       "detail": "레슨/저장본 범위 및 원자 보호",
-      "revision": "V03 recheck pending"
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD09",
       "contracts": "L2/O2",
       "type": "RecordFacts",
-      "status": "gap",
-      "detail": "NF022/NF073 결과 투영 별도",
-      "revision": "V03 recheck pending"
+      "status": "aligned",
+      "detail": "NF022/NF073 결과 투영 별도; V04 producer/consumer logical contract present",
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD10",
@@ -598,7 +626,7 @@
       "type": "ReferenceSnapshot",
       "status": "aligned",
       "detail": "기준 규격 전달",
-      "revision": "V03 recheck pending"
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD11",
@@ -606,7 +634,7 @@
       "type": "LessonView",
       "status": "aligned",
       "detail": "latest 및 자료 선택",
-      "revision": "V03 recheck pending"
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD12",
@@ -614,7 +642,7 @@
       "type": "ReferenceSnapshot",
       "status": "aligned",
       "detail": "정확 세대 전달",
-      "revision": "V03 recheck pending"
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD13",
@@ -622,15 +650,15 @@
       "type": "Evidence",
       "status": "partial",
       "detail": "준비 단계 읽기 범위 및 실행 참조",
-      "revision": "V03 recheck pending"
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD14",
       "contracts": "D1/D8",
       "type": "AccessDecision",
-      "status": "gap",
-      "detail": "인증 필요/권한/불명 분리",
-      "revision": "V03 recheck pending"
+      "status": "aligned",
+      "detail": "인증 필요/권한/불명 분리; V04 producer/consumer logical contract present",
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD15",
@@ -638,15 +666,15 @@
       "type": "ReferenceSnapshot",
       "status": "aligned",
       "detail": "조회 허용 규격",
-      "revision": "V03 recheck pending"
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD16",
       "contracts": "D4-D6,NF053/P2",
       "type": "ReferenceSnapshot",
-      "status": "partial",
-      "detail": "승인 기준과 현재 기준 비교",
-      "revision": "V03 recheck pending"
+      "status": "aligned",
+      "detail": "승인 기준과 현재 기준 비교; V04 producer/consumer logical contract present",
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD17",
@@ -654,7 +682,7 @@
       "type": "ApprovalScope",
       "status": "aligned",
       "detail": "서버 생성 승인 소비",
-      "revision": "V03 recheck pending"
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD18",
@@ -662,23 +690,23 @@
       "type": "PreparedInput",
       "status": "partial",
       "detail": "고정 후보 및 검증 결과 비교",
-      "revision": "V03 recheck pending"
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD19",
       "contracts": "NF049/D8",
       "type": "AccessDecision",
-      "status": "gap",
-      "detail": "조건 입력에 접근 판정 추가; 수락/시작 단계 구분",
-      "revision": "V03 recheck pending"
+      "status": "aligned",
+      "detail": "조건 입력에 접근 판정 추가; 수락/시작 단계 구분; V04 producer/consumer logical contract present",
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD20",
       "contracts": "NF049/P2",
       "type": "SupportFacts",
-      "status": "gap",
-      "detail": "NF025 지원/선행 조건 계약 필요",
-      "revision": "V03 recheck pending"
+      "status": "aligned",
+      "detail": "NF025 지원/선행 조건 계약 필요; V04 producer/consumer logical contract present",
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD21",
@@ -686,7 +714,7 @@
       "type": "AttemptEvidence",
       "status": "partial",
       "detail": "수락 목표·실행 참조·조건 전달",
-      "revision": "V03 recheck pending"
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD22",
@@ -694,23 +722,23 @@
       "type": "Evidence",
       "status": "aligned",
       "detail": "허용 관측 사실 전달",
-      "revision": "V03 recheck pending"
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD23",
       "contracts": "NF065/D7",
       "type": "VerifiedEffect",
-      "status": "partial",
-      "detail": "목표 판정과 READ 관측 분리",
-      "revision": "V03 recheck pending"
+      "status": "aligned",
+      "detail": "목표 판정과 READ 관측 분리; V04 producer/consumer logical contract present",
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD24",
       "contracts": "NF065/L6",
       "type": "VerifiedEffect",
-      "status": "partial",
-      "detail": "lesson_id,basis,정확 외부 대상 및 기록 참조",
-      "revision": "V03 recheck pending"
+      "status": "aligned",
+      "detail": "lesson_id,basis,정확 외부 대상 및 기록 참조; V04 producer/consumer logical contract present",
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD25",
@@ -718,7 +746,7 @@
       "type": "Issue",
       "status": "aligned",
       "detail": "오류 영향 전달",
-      "revision": "V03 recheck pending"
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD26",
@@ -726,15 +754,15 @@
       "type": "RecordFacts",
       "status": "partial",
       "detail": "원자 수락/종료 기록 상세",
-      "revision": "V03 recheck pending"
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD27",
       "contracts": "NF055/P2",
       "type": "SupportFacts",
-      "status": "gap",
-      "detail": "허용 직접 절차 근거",
-      "revision": "V03 recheck pending"
+      "status": "aligned",
+      "detail": "허용 직접 절차 근거; V04 producer/consumer logical contract present",
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD28",
@@ -742,23 +770,23 @@
       "type": "RecordFacts",
       "status": "partial",
       "detail": "운영자 제한 조회",
-      "revision": "V03 recheck pending"
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD29",
       "contracts": "NF062/O2",
       "type": "RecordFacts",
-      "status": "gap",
-      "detail": "명령/대상/미해결 효과 조회 조건",
-      "revision": "V03 recheck pending"
+      "status": "partial",
+      "detail": "명령/대상/미해결 효과 조회 조건; findExistingCommand exists; identifier and exact lookup pending",
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD30",
       "contracts": "D2/P2",
       "type": "SupportFacts",
-      "status": "gap",
-      "detail": "지원 업무 및 선행 조건",
-      "revision": "V03 recheck pending"
+      "status": "aligned",
+      "detail": "지원 업무 및 선행 조건; V04 producer/consumer logical contract present",
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD31",
@@ -766,7 +794,7 @@
       "type": "Evidence",
       "status": "partial",
       "detail": "공식 미리보기 허용 관측",
-      "revision": "V03 recheck pending"
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD32",
@@ -774,15 +802,15 @@
       "type": "Evidence",
       "status": "aligned",
       "detail": "변경 후보 근거만 전달",
-      "revision": "V03 recheck pending"
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD33",
       "contracts": "D7/D1",
       "type": "Target",
-      "status": "partial",
-      "detail": "식별 일치/불명 및 근거",
-      "revision": "V03 recheck pending"
+      "status": "aligned",
+      "detail": "식별 일치/불명 및 근거; V04 producer/consumer logical contract present",
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD34",
@@ -790,7 +818,7 @@
       "type": "AttemptState",
       "status": "aligned",
       "detail": "이미 생산한 시도 판정 소비; 재진입 금지",
-      "revision": "V03 recheck pending"
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
       "edge": "LD35",
@@ -798,7 +826,7 @@
       "type": "Issue",
       "status": "aligned",
       "detail": "확정 오류 기반 안내",
-      "revision": "V03 recheck pending"
+      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     }
   ]
 }
