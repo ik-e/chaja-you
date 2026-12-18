@@ -57,7 +57,8 @@
       "All protected requests deny on invalid/unknown own session or object authority.",
       "Every terminal preserves prior facts; necessary own cleanup and recording may fail independently; no automatic retry.",
       "Q13 batch is finite accepted goal set; continue only independent safe goals under CP04; no reentry into ended goal.",
-      "Node with multiple NF is an ordered semantic group, not exhaustive subgraph; outcomes carry prior facts, not overwrite them."
+      "Node with multiple NF is an ordered semantic group, not exhaustive subgraph; outcomes carry prior facts, not overwrite them.",
+      "Q03/Q16 cleanup only when safe and applicable; preserve prior revocation and retirement outcomes; no unrelated active resource interruption; Q16 unconfirmed retirement does not authorize follow-on revocation."
     ],
     "entry": {
       "protected": "authority",
@@ -172,7 +173,8 @@
           "branches": {
             "confirmed": "cleanup",
             "already": "cleanup",
-            "unknown": "!unknown"
+            "failed": "cleanup",
+            "unknown": "cleanup"
           }
         },
         {
@@ -1241,15 +1243,26 @@
           "key": "retire",
           "nf": [
             "NF009",
-            "NF018",
-            "NF008"
+            "NF018"
           ],
-          "meaning": "경쟁 배제 조건 하 접근 제한 및 논리 정리",
+          "meaning": "Atomic account and owned lesson retirement; preserve committed result",
           "branches": {
-            "confirmed": "cleanup",
+            "confirmed": "revoke",
             "conflict": "!conflict",
             "failed": "!failed",
             "unknown": "!unknown"
+          }
+        },
+        {
+          "key": "revoke",
+          "nf": [
+            "NF008"
+          ],
+          "meaning": "Invalidate own account authentication independently of committed retirement",
+          "branches": {
+            "confirmed": "cleanup",
+            "failed": "cleanup",
+            "unknown": "cleanup"
           }
         },
         {
