@@ -10823,8 +10823,9 @@
           "status": "R01 API·통합 설계 미확정",
           "scope": "동일 플랫폼·업무 범위",
           "open": "정상 미전송 실행 보류",
-          "closed": "저장·통지·운영자 지시만으로 종료하지 않는다. 동일 실패 범위에서 현재 활성 버전의 복구 근거 확인 후 R05 최대 버전·승인·효과 재검증.",
-          "external_existing_effect": "이미 전송됐거나 불명인 목표는 기존 결과 확인"
+          "closed": "현재 최대 버전의 일반 경로에서 원래 실패 범위의 복구 근거로 종료. R05 최대 버전·승인·효과 재검증.",
+          "external_existing_effect": "이미 전송됐거나 불명인 목표는 기존 결과 확인",
+          "pending_detail": "R01 통합 API에서 열린 장애 조회, 범위 겹침 판정, 종료와 버전 비교의 동시성, operations 기록 형식 확정."
         },
         "validation": {
           "runs": 7,
@@ -10949,10 +10950,11 @@
           "production_jcs_conformance": "NOT_RUN"
         },
         "incident_closure_review_20261218_1124": {
-          "status": "R01 피드백 반영. 종료 기준·외부 계약은 R05 제안.",
+          "status": "11:47 R01이 동일 범위·현재 최대 버전 정상 경로의 복구 기준에 동의. 운영 조회 및 기록 형식은 통합 설계에서 확정.",
           "sources": {
             "r03_integrated_v08": "https://github.com/ik-e/chaja-you/blob/78bde88833242071b61c36de59e49a6ea087c9f0/docs/members/R03/workspace/TASK-072_reference-monitoring-integrated-design-v0.8-20261218.md",
-            "r03_contract_summary": "https://github.com/ik-e/chaja-you/blob/78bde88833242071b61c36de59e49a6ea087c9f0/docs/members/R03/workspace/TASK-072_R03-module-contract-summary-20261218.md"
+            "r03_contract_summary": "https://github.com/ik-e/chaja-you/blob/78bde88833242071b61c36de59e49a6ea087c9f0/docs/members/R03/workspace/TASK-072_R03-module-contract-summary-20261218.md",
+            "r03_approved_contract_summary": "https://github.com/ik-e/chaja-you/blob/45d5416561879fd677b221b85beb51b3f979b7ed/docs/members/R03/workspace/TASK-072_R03-module-contract-summary-20261218.md"
           },
           "signals_only": [
             "Reference 저장",
@@ -10962,7 +10964,7 @@
           "closure_evidence": [
             "동일 플랫폼·업무 범위 및 실패 동작",
             "현재 최대 Reference 버전 행·버전",
-            "사용 가능성을 뒷받침하는 마스킹된 근거·시각",
+            "정상 경로에서 원래 실패한 동작이 해소됐다는 마스킹 근거와 시각. AI 대체 경로 성공은 재관측 신호로 전달.",
             "권한 있는 종료 판정"
           ],
           "interface_proposal": {
@@ -11132,6 +11134,68 @@
             "actual_platform_actions": 0,
             "actual_incident_api_calls": 0,
             "r03_postgresql_results_are_separate": true
+          },
+          "closure_followup_validation": {
+            "runs": 4,
+            "cases": [
+              {
+                "id": "INC-R01",
+                "scenario": "대체 경로 성공",
+                "input": {
+                  "send_state": "NOT_SENT",
+                  "evidence_kind": "ALTERNATIVE_SUCCESS",
+                  "max_version": 8,
+                  "observed_version": 8,
+                  "same_scope": true
+                },
+                "expected": "SEND_REOBSERVATION_SIGNAL_KEEP_INCIDENT",
+                "observed": "SEND_REOBSERVATION_SIGNAL_KEEP_INCIDENT",
+                "status": "PASS"
+              },
+              {
+                "id": "INC-R02",
+                "scenario": "정상 경로에서 원래 실패 해소",
+                "input": {
+                  "send_state": "NOT_SENT",
+                  "evidence_kind": "NORMAL_PATH_VERIFIED",
+                  "max_version": 8,
+                  "observed_version": 8,
+                  "same_scope": true
+                },
+                "expected": "CLOSURE_EVIDENCE_FOR_R03_THEN_R05_REVALIDATE",
+                "observed": "CLOSURE_EVIDENCE_FOR_R03_THEN_R05_REVALIDATE",
+                "status": "PASS"
+              },
+              {
+                "id": "INC-R03",
+                "scenario": "정상 경로 근거가 이전 버전에 해당",
+                "input": {
+                  "send_state": "NOT_SENT",
+                  "evidence_kind": "NORMAL_PATH_VERIFIED",
+                  "max_version": 8,
+                  "observed_version": 7,
+                  "same_scope": true
+                },
+                "expected": "KEEP_INCIDENT",
+                "observed": "KEEP_INCIDENT",
+                "status": "PASS"
+              },
+              {
+                "id": "INC-R04",
+                "scenario": "전송 불명은 결과 조회만",
+                "input": {
+                  "send_state": "UNKNOWN",
+                  "evidence_kind": "NORMAL_PATH_VERIFIED",
+                  "max_version": 8,
+                  "observed_version": 8,
+                  "same_scope": true
+                },
+                "expected": "READBACK_ONLY",
+                "observed": "READBACK_ONLY",
+                "status": "PASS"
+              }
+            ],
+            "actual_incident_api_calls": 0
           }
         }
       },
