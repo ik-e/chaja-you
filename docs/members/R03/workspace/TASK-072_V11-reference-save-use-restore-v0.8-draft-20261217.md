@@ -118,7 +118,7 @@ COMMIT;
 
 - advisory lock이 없어도 유일 인덱스 `platforms_reference_generation_unique`(homepage_url, version)가 최종 방어선이다. 동시 INSERT 중 하나만 성공하고 나머지는 유일성 위반 → `STALE_BASE`.
 - 행의 `version` 컬럼(행 낙관적 잠금용)은 신규 행이므로 1로 둔다. `reference.version`과 다른 값이다.
-- `name`·`is_supported`를 base 행에서 복사하는 규칙은 R03 제안이다. 이 두 값의 버전 간 관리 주체는 R01 확인이 필요하다(9절).
+- `name`·`is_supported`는 base 행(직전 최대 버전)에서 그대로 복사한다(**R03 결정, 2026-12-18**). R03은 두 값을 바꾸지 않으며, 지원 여부는 최대 버전 행 기준으로 판단한다.
 
 ### 5.2 M08C 저장 후 사용 확인
 
@@ -243,7 +243,7 @@ flowchart TD
 
 | # | 항목 | 담당 |
 |---|---|---|
-| 1 | 신규 버전 행의 `name`·`is_supported`를 base 행에서 복사하는 규칙이 맞는지 | R01 확인 |
+| 1 | ~~신규 버전 행의 `name`·`is_supported` 복사 규칙~~ → R03 결정으로 확정(5.1) | 완료 |
 | 2 | R04·R05 dry-run 진입점 제공 여부와 시점(제공 전 U4 = NOT_AVAILABLE) | R04·R05 |
 | 3 | 최대 버전 변경 통지의 전달 수단(런타임 메시지·API) — DB 이벤트를 쓰지 않으므로 API 계약에 포함 필요 | R01(API) |
 | 4 | U3 변경 없는 page 표본 수(page당 3개)의 적정성 | R03, B1-A 평가 때 측정 |
