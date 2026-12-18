@@ -10647,7 +10647,7 @@
         },
         "failure_and_holds": {
           "both_references_unusable": "해당 범위 중단, 운영자 알림, R03 진단 후보. 별도 예외 허용 및 R05 실행 관문을 모두 통과한 경우에 한해 적용.",
-          "prompie_fixed_questions": "R03 전체 문항 관측 전 해당 필드 HOLD"
+          "prompie_fixed_questions": "목록·문항 식별 관측으로 전체 HOLD 해소. 적용값·대상·실사용 확인은 작업별 검사."
         },
         "validation": {
           "runs": 7,
@@ -10947,6 +10947,184 @@
           "platform_actions": 0,
           "actual_api_calls": 0,
           "production_jcs_conformance": "NOT_RUN"
+        }
+      },
+      "prompie_faq_observation_20261218": {
+        "source": "https://github.com/ik-e/chaja-you/blob/65c6f905d023fc25e3dac6c2994d6772b18f1a88/docs/members/R03/workspace/TASK-072_prompie-faq-fixed-questions-observation-20261218.md",
+        "page": "PROMPIE-P20",
+        "question_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "groups": 5,
+        "scope": "전문가 프로필 고정 질문. 레슨 등록물 applied 자동 변경 금지.",
+        "client_length_observed": [
+          15,
+          1000
+        ],
+        "uncertain": [
+          "답변 없는 상태의 펼침 버튼 DOM ID",
+          "서버의 15자 미만 저장 동작",
+          "저장 요청 형식",
+          "모달 DOM",
+          "분야별 동일 여부"
+        ],
+        "effect": "동일 문항 답변 값과 표시/전이로 저장 확인. 삭제 후 질문 유지 및 답변 없는 상태 대조. 전송 불명 시 조회만.",
+        "validation": {
+          "runs": 8,
+          "cases": [
+            {
+              "id": "FAQ-01",
+              "scenario": "문항 범위와 계정·페이지 대조",
+              "expected": [
+                "EXISTING_R05_GATE",
+                "HOLD_TARGET_OR_ELEMENT",
+                "HOLD_TARGET_OR_ELEMENT"
+              ],
+              "observed": [
+                "EXISTING_R05_GATE",
+                "HOLD_TARGET_OR_ELEMENT",
+                "HOLD_TARGET_OR_ELEMENT"
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "FAQ-02",
+              "scenario": "표시된 최소·최대 입력 길이의 합성 경계",
+              "expected": [
+                "RETURN_TO_INPUT_PREPARATION",
+                "EXISTING_R05_GATE",
+                "EXISTING_R05_GATE",
+                "RETURN_TO_INPUT_PREPARATION"
+              ],
+              "observed": [
+                "RETURN_TO_INPUT_PREPARATION",
+                "EXISTING_R05_GATE",
+                "EXISTING_R05_GATE",
+                "RETURN_TO_INPUT_PREPARATION"
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "FAQ-03",
+              "scenario": "답변 없는 화면에서 식별자가 확인되지 않으면 보류",
+              "expected": "HOLD_TARGET_OR_ELEMENT",
+              "observed": "HOLD_TARGET_OR_ELEMENT",
+              "status": "PASS"
+            },
+            {
+              "id": "FAQ-04",
+              "scenario": "답변 삭제는 답변이 있는 동일 문항에서만 승인 관문으로 이동",
+              "expected": [
+                "REQUIRE_DELETE_APPROVAL_AND_PRESENT_ANSWER",
+                "HOLD_DELETE_ABSENT_OR_UNKNOWN"
+              ],
+              "observed": [
+                "REQUIRE_DELETE_APPROVAL_AND_PRESENT_ANSWER",
+                "HOLD_DELETE_ABSENT_OR_UNKNOWN"
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "FAQ-05",
+              "scenario": "저장 알림만으로 확정하지 않고 같은 문항에서 표시값을 대조",
+              "expected": [
+                "ANSWER_CONFIRMED",
+                "EFFECT_UNKNOWN",
+                "EFFECT_UNKNOWN"
+              ],
+              "observed": [
+                "ANSWER_CONFIRMED",
+                "EFFECT_UNKNOWN",
+                "EFFECT_UNKNOWN"
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "FAQ-06",
+              "scenario": "삭제 후 같은 질문은 남고 답변만 없어져야 함",
+              "expected": [
+                "ANSWER_ABSENCE_CONFIRMED_QUESTION_RETAINED",
+                "EFFECT_UNKNOWN"
+              ],
+              "observed": [
+                "ANSWER_ABSENCE_CONFIRMED_QUESTION_RETAINED",
+                "EFFECT_UNKNOWN"
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "FAQ-07",
+              "scenario": "전송 가능성이 있으면 재시도하지 않고 결과만 확인",
+              "expected": "READBACK_ONLY",
+              "observed": "READBACK_ONLY",
+              "status": "PASS"
+            },
+            {
+              "id": "FAQ-08",
+              "scenario": "전문가 프로필 문항을 레슨 등록물과 자동으로 합치지 않음",
+              "expected": [
+                [
+                  "PROFILE_RESULT_ONLY",
+                  [
+                    {
+                      "platform": "prompie",
+                      "listing": "L-SYN-01",
+                      "faq": "unchanged"
+                    }
+                  ]
+                ],
+                [
+                  "EFFECT_UNKNOWN",
+                  [
+                    {
+                      "platform": "prompie",
+                      "listing": "L-SYN-01",
+                      "faq": "unchanged"
+                    }
+                  ]
+                ]
+              ],
+              "observed": [
+                [
+                  "PROFILE_RESULT_ONLY",
+                  [
+                    {
+                      "platform": "prompie",
+                      "listing": "L-SYN-01",
+                      "faq": "unchanged"
+                    }
+                  ]
+                ],
+                [
+                  "EFFECT_UNKNOWN",
+                  [
+                    {
+                      "platform": "prompie",
+                      "listing": "L-SYN-01",
+                      "faq": "unchanged"
+                    }
+                  ]
+                ]
+              ],
+              "status": "PASS"
+            }
+          ],
+          "actual_platform_actions": 0
         }
       }
     }
