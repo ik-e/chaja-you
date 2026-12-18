@@ -121,7 +121,7 @@
           "id": "L1",
           "input": "context:AuthorizedContext, OpenAPI LessonCreate (including creation_ref)",
           "output": "OpenAPI Lesson",
-          "conditions": "draft/latest만, 최초 본 원자 생성; UI; preserve exact creation attempt correlation; atomic mechanism pending",
+          "conditions": "draft/latest만, 최초 본 원자 생성; UI; preserve exact creation attempt correlation; atomic mechanism pending; validate material rights, format, ownership and protected references; change only selected snapshot links atomically; preserve other links and external originals",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -131,6 +131,10 @@
             {
               "code": "persistence_unknown",
               "callerAction": "check_save"
+            },
+            {
+              "code": "material_in_use",
+              "callerAction": "preserve_links_and_reject_save"
             }
           ]
         },
@@ -155,7 +159,7 @@
           "id": "L3",
           "input": "context:AuthorizedContext, lesson_id:LessonId, OpenAPI DraftSave",
           "output": "OpenAPI Lesson",
-          "conditions": "draft 및 자료 참조 원자 정합; UI",
+          "conditions": "draft 및 자료 참조 원자 정합; UI; validate material rights, format, ownership and protected references; change only selected snapshot links atomically; preserve other links and external originals",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -169,6 +173,10 @@
             {
               "code": "persistence_unknown",
               "callerAction": "check_save"
+            },
+            {
+              "code": "material_in_use",
+              "callerAction": "preserve_links_and_reject_save"
             }
           ]
         },
@@ -176,7 +184,7 @@
           "id": "L4",
           "input": "context:AuthorizedContext, lesson_id:LessonId, OpenAPI LatestSave",
           "output": "OpenAPI Lesson",
-          "conditions": "명시 latest 저장, 기존 자료와 정합; UI; latest scope only; preserve other snapshots and material links",
+          "conditions": "명시 latest 저장, 기존 자료와 정합; UI; latest scope only; preserve other snapshots and material links; validate material rights, format, ownership and protected references; change only selected snapshot links atomically; preserve other links and external originals",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -190,6 +198,10 @@
             {
               "code": "persistence_unknown",
               "callerAction": "check_save"
+            },
+            {
+              "code": "material_in_use",
+              "callerAction": "preserve_links_and_reject_save"
             }
           ]
         },
@@ -237,26 +249,18 @@
         },
         {
           "id": "L7",
-          "input": "context:AuthorizedContext, lesson_id:LessonId, OpenAPI MaterialChange",
-          "output": "materials:Materials, basis:ChangeBasis",
-          "conditions": "ADD material required; UPDATE old_url and material required; REMOVE old_url required; protect other snapshot links",
+          "input": "internal to L1/L3/L4: AuthorizedContext, selected draft/latest, proposed Materials, existing protected links",
+          "output": "validated scoped material merge or rejection; no independent persistence",
+          "conditions": "NF019–021; validate add/replace/remove during explicit save; preserve other snapshots and active work references; no standalone API or write",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
               "code": "invalid_input",
-              "callerAction": "reject"
-            },
-            {
-              "code": "basis_conflict",
-              "callerAction": "reload"
+              "callerAction": "reject_save"
             },
             {
               "code": "material_in_use",
-              "callerAction": "preserve_links"
-            },
-            {
-              "code": "persistence_unknown",
-              "callerAction": "check_save"
+              "callerAction": "preserve_links_and_reject_save"
             }
           ]
         }
