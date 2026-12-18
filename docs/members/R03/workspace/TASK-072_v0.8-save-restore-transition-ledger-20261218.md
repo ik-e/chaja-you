@@ -3,7 +3,7 @@
 - 작성일: 2026-12-18 / 작성: R03
 - 대상 설계: `TASK-072_V11-reference-save-use-restore-v0.8-draft-20261217.md` 0절(R01 12/18 정책 변경)·5절
 - 시험: `TASK-072_v0.8-save-restore-transition-tests-20261218.py` (표준 라이브러리만 사용)
-- 결과: **28/28 통과**(시나리오 26 + 불변 조건 2). 전이 35개 전부 1회 이상 실행됨. 실행: `python -I TASK-072_v0.8-save-restore-transition-tests-20261218.py`
+- 결과: **31/31 통과**(시나리오 29 + 불변 조건 2). 전이 35개 전부 1회 이상 실행됨. 실행: `python -I TASK-072_v0.8-save-restore-transition-tests-20261218.py`
 - 범위: 라우팅 규칙(전이, 재시도·저장 한도, 통지, incident 열기·닫기, DB 쓰기 횟수) 검증. 각 노드의 판정 결과는 합성 값이며 실제 DB·플랫폼·모델 호출은 없다. v0.7 원장 MT-22~MT-52·MT-60을 대체한다.
 
 ## 1. 노드
@@ -19,7 +19,7 @@
 | M08E | 직전 버전 같은 범위 사용 가능 확인 | PREV_USABLE / PREV_FAILED / NO_PREVIOUS / UNKNOWN |
 | M08D | 복구 버전 저장(직전 pages 복사, 5.1 저장 규칙) | RESTORED / ALREADY_RESTORED / SUPERSEDED / UNKNOWN |
 | MI | incident 기록, 해당 범위 정상 실행 중단, 운영자 긴급 알림, 전문 AI 인계 | INCIDENT_RECORDED / RECORD_FAILED |
-| SCOPED_RUN | 대상 범위 즉시 관측 run(M01~M04 요약), 운영자 재개 run 포함 | CHANGED / NO_CHANGE / CURRENT_USABLE |
+| SCOPED_RUN | 대상 범위 관측 및 별도 재검증(새 버전 저장 또는 운영자 재개 요청 뒤) | CHANGED / NO_CHANGE / CURRENT_USABLE / FAILED / UNVERIFIED |
 | M04 | 새 기준으로 재비교 | (M07V로 복귀) |
 | MR | 결과 기록·통지·종료 | — |
 
@@ -43,7 +43,7 @@
 | MV-14 | M07C | FOUND_OTHER_DIGEST, 재비교 소진 | MR | `STALE_BASE` | T25 |
 | MV-15 | M07C | NOT_FOUND, 재시도 1회 남음 | M07B | 같은 version으로 재INSERT(유일 인덱스로 중복 불가) | T07 |
 | MV-16 | M07C | NOT_FOUND 재시도 소진 또는 LOOKUP_FAILED | MR | `SAVE_UNKNOWN`, 운영자 알림, 재저장 금지 | T09 |
-| MV-17 | M08C | CONFIRMED | MR | 통지 UPDATE(복구면 RESTORE), 열린 incident 닫기 | T01·T12·T13 |
+| MV-17 | M08C | CONFIRMED | MR | 통지 UPDATE(복구면 RESTORE), 열린 incident 유지 | T01·T12·T13·T27 |
 | MV-18 | M08C | SUPERSEDED(더 큰 버전 존재) | MR | 통지 없음, 이력 보존 | T11 |
 | MV-19 | M08C | MISMATCH | MR | `READBACK_MISMATCH`, 운영자 알림 | T10 |
 | MV-20 | M09 | 피드백 대상 = 현재 최대 버전 | M08E | — | T12 |
@@ -60,8 +60,8 @@
 | MV-31 | MI | INCIDENT_RECORDED | SCOPED_RUN | incident 열림, 범위 정상 실행 중단, 운영자 긴급 알림, 전문 AI 인계 | T13 |
 | MV-32 | MI | RECORD_FAILED | MR | 긴급 알림은 이미 시도, `INCIDENT_RECORD_UNKNOWN` | T22 |
 | MV-33 | SCOPED_RUN | CHANGED | M07V | 일반 저장 흐름 | T13 |
-| MV-34 | SCOPED_RUN | NO_CHANGE·UNVERIFIED | MR | incident 유지 | T14 |
-| MV-35 | SCOPED_RUN | CURRENT_USABLE(운영자 재개 후 확인) | MR | incident 닫기, 쓰기 없음 | T21 |
+| MV-34 | SCOPED_RUN | NO_CHANGE·FAILED·UNVERIFIED 또는 종료 근거 없음·불일치 | MR | incident 유지 | T14·T29 |
+| MV-35 | SCOPED_RUN | 열린 incident의 원래 실패 범위를 현재 최대 버전의 일반 경로에서 해소한 근거 확인 | MR | incident 종료 기록, Reference 쓰기 0 | T21·T28 |
 
 ## 3. 한도와 불변 조건
 
@@ -90,7 +90,7 @@
 | T10 | readback 불일치 | …→MV-19 | 운영자 알림 |
 | T11 | 저장 직후 더 큰 버전 존재 | …→MV-18 | 통지 없음 |
 | T12 | 사용 시점 실패 → 직전 버전으로 복구 | MV-20→24→27→17 | RESTORED, 통지 RESTORE |
-| T13 | 양쪽 불가 → incident → 즉시 관측 run으로 새 버전 → incident 닫힘 | MV-20→25→31→33→01→04→07→17 | incident 열림·닫힘, 통지 UPDATE |
+| T13 | 양쪽 불가 → incident → 즉시 관측 run으로 새 버전 저장 | MV-20→25→31→33→01→04→07→17 | incident 열림 유지, 통지 UPDATE |
 | T14 | 첫 버전 실패(직전 없음), 즉시 관측에서 변화 없음 | MV-20→25→31→34 | incident 유지, 범위 중단 |
 | T15 | 이전 버전 대상 피드백 | MV-21 | 기록만 |
 | T16 | 같은 범위 중복 피드백 | MV-23 | incident에 첨부 |
@@ -98,12 +98,15 @@
 | T18 | 복구 중 다른 갱신 | MV-20→24→29 | RECOVERY_SUPERSEDED |
 | T19 | 직전 버전 확인 불가 | MV-20→26 | 보류, incident 없음 |
 | T20 | incident 중 두 번째 저장 시도 | MV-01→30 | 저장 금지 |
-| T21 | 운영자 재개 → 현재 버전 사용 가능 | MV-35 | incident 닫힘, 쓰기 0 |
+| T21 | 운영자 재개 요청 후 현재 버전으로 원래 실패 범위 해소 확인 | MV-35 | incident 닫힘, Reference 쓰기 0 |
 | T22 | incident 기록 실패 | …→MV-32 | 긴급 알림은 시도됨 |
 | T23 | 유일성 충돌 2회 | …→MV-08→…→MV-09 | STALE_BASE |
 | T24 | 저장 실패 확정 | …→MV-10 | 활성본 유지 |
 | T25 | 재비교 뒤 다시 다른 작성자 | …→MV-05→…→MV-14 | STALE_BASE |
 | T26 | 범위·근거 없는 피드백 | MV-22 | FEEDBACK_INVALID |
+| T27 | 열린 incident에 대해 복구 버전 저장·확인 | MV-27→17 | incident 열림 유지, 통지 RESTORE |
+| T28 | 새 버전 저장 후 같은 실패 범위·최대 버전에서 해소 근거 확인 | MV-35 | incident 닫힘, Reference 쓰기 0 |
+| T29 | 실패·미확인·근거 없음·범위 불일치·버전 변경·대체 경로 결과 | MV-34 | incident 열림 유지 |
 
 ## 5. 시험이 보장하지 않는 것
 
