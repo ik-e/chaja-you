@@ -133,14 +133,119 @@
     "record failure after effect",
     "auth required",
     "Q14 accepted scope equality",
-    "REFRESH conflict protection"
+    "REFRESH conflict protection",
+    "lost permit response",
+    "duplicate report",
+    "stale worker late evidence",
+    "expired worker grant",
+    "credential payload rejection"
   ],
   "pending": [
     "select physical dispatch mechanism without assuming extra table approved",
-    "exact claim fencing and conflict key including create without target ID",
     "canonical command equality and retention",
     "timeouts/capacity measurement",
     "transaction and crash tests",
-    "R05 exact AttemptEvidence schema"
-  ]
+    "R05 exact AttemptEvidence schema",
+    "prove conflict key and storage transaction implementation; candidate account+homepage group conservative serialization including CREATE",
+    "validate worker wire schemas and pairing on actual PC"
+  ],
+  "workerProtocol": {
+    "status": "logical wire candidate; local feasibility and durable storage unverified",
+    "transport": "worker initiated HTTPS JSON polling; no inbound local port",
+    "authentication": "short-lived revocable service worker grant bound to account, worker, work and allowed actions; pairing requires authenticated user confirmation; never external platform credentials",
+    "messages": [
+      {
+        "name": "pair",
+        "input": {
+          "pairing_code": "single-use short-lived opaque code"
+        },
+        "output": {
+          "worker_ref": "opaque",
+          "worker_grant": "secret",
+          "expires_at": "Instant"
+        }
+      },
+      {
+        "name": "poll",
+        "input": {
+          "worker_ref": "opaque",
+          "work_ref": "WorkRef"
+        },
+        "output": {
+          "status": "idle|assigned|closed",
+          "command": "WorkerCommand iff assigned"
+        }
+      },
+      {
+        "name": "claim",
+        "input": {
+          "work_ref": "WorkRef",
+          "goal_ref": "string",
+          "worker_ref": "opaque"
+        },
+        "output": {
+          "status": "claimed|unavailable|unknown",
+          "execution": "ExecutionRef iff claimed"
+        }
+      },
+      {
+        "name": "permit_effect",
+        "input": {
+          "execution": "ExecutionRef",
+          "approval_ref": "opaque",
+          "reference_digest": "SHA256",
+          "access": "AccessDecision"
+        },
+        "output": {
+          "status": "permitted|blocked|unknown",
+          "permit_ref": "single-use opaque iff permitted"
+        },
+        "rule": "durable effect_possible before permit; lost response never authorizes send; no reissue after ambiguity"
+      },
+      {
+        "name": "report",
+        "input": {
+          "execution": "ExecutionRef",
+          "report_ref": "unique per execution",
+          "attempt": "AttemptEvidence",
+          "observations": "Evidence[]",
+          "cleanup": "CleanupResult optional"
+        },
+        "output": {
+          "status": "recorded|duplicate|conflict|unknown"
+        },
+        "rule": "same report_ref and same canonical payload idempotent; stale fence cannot change current state; late evidence quarantined for verification"
+      },
+      {
+        "name": "close",
+        "input": {
+          "worker_ref": "opaque",
+          "work_ref": "WorkRef",
+          "cleanup": "CleanupResult"
+        },
+        "output": {
+          "status": "closed|unknown"
+        }
+      }
+    ],
+    "command": {
+      "work_ref": "WorkRef",
+      "goal_ref": "string",
+      "target": "Target",
+      "purpose": "Purpose",
+      "approval": "ApprovalScope conditional write",
+      "prepared": "PreparedInput conditional CREATE/UPDATE",
+      "reference": "ReferenceSnapshot",
+      "deadline": "Instant",
+      "allowed_scope": "existing approved actions"
+    },
+    "rules": [
+      "no arbitrary scripts or credential/cookie/token/DOM dump transfer; only allowlisted typed observations",
+      "worker verifies local target, scope and permit before effect; no effect on missing/expired permit",
+      "server cannot assume worker termination on disconnect; no replacement write if prior effect possible",
+      "poll and report retry only with same identity and payload; no external write retry",
+      "read-only verification after ambiguous effect; auth required ends current attempt"
+    ],
+    "storageDecision": "PostgreSQL preferred; existing four business tables unchanged; dedicated mutable state requires approval if necessary; no production acceptance until atomic durable state proven"
+  }
 }
