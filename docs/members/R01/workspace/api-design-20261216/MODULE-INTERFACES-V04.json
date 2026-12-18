@@ -411,11 +411,11 @@
           "module": "operations"
         },
         {
-          "nf": "NF072",
+          "nf": "NF062",
           "name": "findExistingCommand",
           "input": "grant, command_ref, exact goal scope",
           "output": "RecordFacts[], ConflictFacts",
-          "rule": "same account; atomic check at acceptance; compare same-account command_ref and canonical command content; return existing acceptance or conflict; atomic check belongs to NF062",
+          "rule": "same account; atomic check at acceptance; compare same-account command_ref and canonical command content; return existing acceptance or conflict; atomic check belongs to NF062; helper of NF062 acceptance, not an independent canonical function; NF072 remains record lookup",
           "module": "operations"
         }
       ]
@@ -533,12 +533,15 @@
         "admission conflict"
       ],
       "scope": "logical field mapping, not final wire validation"
+    },
+    "identifierResolution": {
+      "NF072": "record lookup per IMPLEMENTATION-RUNTIME-ARCHITECTURE-V02",
+      "findExistingCommand": "NF062 helper; no new function ID"
     }
   },
   "limits": [
     "record binding and atomicity pending",
     "concrete team schemas and AI integration pending",
-    "NF072 duplicate identifier reconciliation",
     "remaining partial edges and semantic recheck"
   ],
   "sources": {
@@ -816,7 +819,7 @@
       "contracts": "NF062/O2",
       "type": "RecordFacts",
       "status": "partial",
-      "detail": "Same command lookup and conflict semantics linked; duplicate NF072 remains unresolved",
+      "detail": "NF062 acceptance helper consumes O2 record lookup; exact persistence and atomicity pending",
       "revision": "2026-12-18 cross-contract alignment; not runtime verified"
     },
     {
