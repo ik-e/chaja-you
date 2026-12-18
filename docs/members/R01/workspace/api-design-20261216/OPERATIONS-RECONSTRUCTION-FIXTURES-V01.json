@@ -1,0 +1,196 @@
+{
+  "status": "partial_fixture_review",
+  "source": "cdb44e92ed8c74f0f379278d9260aa725ff58c33",
+  "fixture": [
+    {
+      "id": 1,
+      "account_id": 101,
+      "type": "REQUEST",
+      "action": "Q13",
+      "record_refs": [],
+      "data": {
+        "request_id": "r1",
+        "input": {
+          "command_ref": "c1",
+          "goals": [
+            {
+              "goal": {
+                "purpose": "READ",
+                "target": {
+                  "platform_id": 3
+                }
+              },
+              "read_scope": {
+                "kind": "detail"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "account_id": 101,
+      "type": "TASK",
+      "action": "EXTERNAL_GOAL",
+      "record_refs": [
+        1
+      ],
+      "data": {
+        "goal_index": 0,
+        "reference_version": 1
+      }
+    },
+    {
+      "id": 3,
+      "account_id": 101,
+      "type": "RESPONSE",
+      "action": null,
+      "record_refs": [
+        1,
+        2
+      ],
+      "data": {
+        "http_status": 202,
+        "result": {
+          "work_ref": "1",
+          "accepted_scope": [
+            {
+              "goal_ref": "2",
+              "purpose": "READ",
+              "target": {
+                "platform_id": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 4,
+      "account_id": 101,
+      "type": "TASK",
+      "action": "OBSERVE_EXTERNAL",
+      "record_refs": [
+        1,
+        2
+      ],
+      "data": {
+        "observation_scope": "detail"
+      }
+    },
+    {
+      "id": 5,
+      "account_id": 101,
+      "type": "END",
+      "action": null,
+      "record_refs": [
+        4
+      ],
+      "data": {
+        "outcome": "SUCCESS",
+        "result": {
+          "status": "confirmed",
+          "facts": [
+            {
+              "title": "sample"
+            }
+          ],
+          "target": {
+            "platform_id": 3,
+            "url": "https://example.com/lesson/1"
+          },
+          "reference_version": 1,
+          "observed_at": "2026-12-18T00:00:00Z"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "account_id": 101,
+      "type": "END",
+      "action": null,
+      "record_refs": [
+        2,
+        5
+      ],
+      "data": {
+        "outcome": "SUCCESS",
+        "result": {
+          "attempt": "attempted",
+          "effect": "not_applicable",
+          "outcome": "confirmed",
+          "applied_update": "not_applicable",
+          "cleanup": "not_applicable",
+          "observation_ref": 5
+        }
+      }
+    }
+  ],
+  "tests": [
+    {
+      "name": "normal read",
+      "pass": true,
+      "result": {
+        "attempt": "attempted",
+        "effect": "not_applicable",
+        "outcome": "confirmed",
+        "applied_update": "not_applicable",
+        "cleanup": "not_applicable",
+        "goal_ref": "2",
+        "target": {
+          "platform_id": 3,
+          "url": "https://example.com/lesson/1"
+        },
+        "evidence_refs": [
+          "5"
+        ],
+        "observation": {
+          "status": "confirmed",
+          "facts": [
+            {
+              "title": "sample"
+            }
+          ],
+          "target": {
+            "platform_id": 3,
+            "url": "https://example.com/lesson/1"
+          },
+          "reference_version": 1,
+          "observed_at": "2026-12-18T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "foreign account",
+      "pass": true,
+      "error": "Error: invalid reference"
+    },
+    {
+      "name": "forward reference",
+      "pass": true,
+      "error": "Error: invalid reference"
+    },
+    {
+      "name": "wrong observation role",
+      "pass": true,
+      "error": "Error: invalid observation role"
+    },
+    {
+      "name": "missing explicit reference",
+      "pass": true,
+      "error": "Error: invalid observation role"
+    },
+    {
+      "name": "wrong goal",
+      "pass": true,
+      "error": "Error: invalid observation role"
+    }
+  ],
+  "limitations": [
+    "synthetic READ only; facts/read_scope are illustrative and not approved upstream types",
+    "observation_ref is proposed explicit role, not final schema",
+    "custom reference checks only; no full API schema validation or SQL execution",
+    "write/partial/unknown/internal failure fixtures and all 17 task projections remain pending"
+  ]
+}
