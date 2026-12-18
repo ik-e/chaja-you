@@ -21,7 +21,7 @@
 
 ## 운영 상태
 
-기준일 2026-12-16 · 2026-12-16 R01 승인: API 설계와 AI 활용 설계를 병렬 진행. R01 DB 멘토 검토 및 API 설계, R03 Reference 대조·변경 감지·수정 후보 검증 가능성, R04 레슨 정보 추출·구조화·플랫폼별 변환, R05 대행 업무 실행·결과 확인·예외 처리. R02 부재 유지. Operations 상세는 API 이후. 기존 미완료 TASK 및 책임 보존. 실제 외부 쓰기·배포 승인 없음.
+기준일 2026-12-18 · 2026-12-16 R01 승인: API 설계와 AI 활용 설계를 병렬 진행. R01 DB 멘토 검토 및 API 설계, R03 Reference 대조·변경 감지·수정 후보 검증 가능성, R04 레슨 정보 추출·구조화·플랫폼별 변환, R05 대행 업무 실행·결과 확인·예외 처리. R02 부재 유지. Operations 상세는 API 이후. 기존 미완료 TASK 및 책임 보존. 실제 외부 쓰기·배포 승인 없음. 12/18: R01 TASK-071 진행 중, OpenAPI V15 등 작업 후보 확인. 팀 상세 계약 협의와 독립 설계 병렬 진행; 확정/실행 승인 아님.
 
 ## 현재 적용 의도
 
@@ -74,9 +74,10 @@
 
 ## 우선 작업
 
-1. 2026-12-16 R01 승인: API 설계와 AI 활용 설계를 병렬 진행. R01 DB 멘토 검토 및 API 설계, R03 Reference 대조·변경 감지·수정 후보 검증 가능성, R04 레슨 정보 추출·구조화·플랫폼별 변환, R05 대행 업무 실행·결과 확인·예외 처리. R02 부재 유지. Operations 상세는 API 이후. 기존 미완료 TASK 및 책임 보존. 실제 외부 쓰기·배포 승인 없음.
-2. 공통 기준: docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/DESIGN-BASELINE-20261216.md
-3. 기존 TASK-067~070 미완료 의무와 조사 공백 보존; 신규 설계와 구분.
+1. 현행 작업 후보·분류·라우팅: docs/design/api/README.md 및 docs/design/lesson-registration/WORK-CONTEXT.json. R01 독립 API/Operations/공통 가드레일/실행 제어 우선. 팀원 공식 상태는 owner 원본 유지.
+2. 2026-12-16 R01 승인: API 설계와 AI 활용 설계를 병렬 진행. R01 DB 멘토 검토 및 API 설계, R03 Reference 대조·변경 감지·수정 후보 검증 가능성, R04 레슨 정보 추출·구조화·플랫폼별 변환, R05 대행 업무 실행·결과 확인·예외 처리. R02 부재 유지. Operations 상세는 API 이후. 기존 미완료 TASK 및 책임 보존. 실제 외부 쓰기·배포 승인 없음.
+3. 공통 기준: docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/DESIGN-BASELINE-20261216.md
+4. 기존 TASK-067~070 미완료 의무와 조사 공백 보존; 신규 설계와 구분.
 
 ## 결정할 항목
 
@@ -93,7 +94,7 @@
 
 | 작업 | 할 일 | 담당 | 내부 목표일 | 선행 작업 | 구분 | 상태 |
 | --- | --- | --- | --- | --- | --- | --- |
-| [TASK-071](docs/artifacts/tasks/TASK-071.json) | API 설계 및 DB 멘토 검토 | R01 | 미정 | 없음 | 보완 | 할 일 |
+| [TASK-071](docs/artifacts/tasks/TASK-071.json) | API 설계 및 DB 멘토 검토 | R01 | 미정 | 없음 | 보완 | 진행 중 |
 | [TASK-072](docs/artifacts/tasks/TASK-072.json) | Reference 모니터링 및 수정 가능성 설계 | R03 | 미정 | 없음 | 보완 | 할 일 |
 | [TASK-073](docs/artifacts/tasks/TASK-073.json) | 레슨 정보 변환 설계 | R04 | 미정 | 없음 | 보완 | 할 일 |
 | [TASK-074](docs/artifacts/tasks/TASK-074.json) | 대행 업무 설계 | R05 | 미정 | 없음 | 보완 | 할 일 |
