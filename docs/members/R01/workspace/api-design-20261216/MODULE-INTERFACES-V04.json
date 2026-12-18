@@ -119,9 +119,9 @@
       "contracts": [
         {
           "id": "L1",
-          "input": "context:AuthorizedContext, OpenAPI LessonCreate (including creation_ref)",
+          "input": "context:AuthorizedContext, OpenAPI LessonCreate",
           "output": "OpenAPI Lesson",
-          "conditions": "draft/latest만, 최초 본 원자 생성; UI; preserve exact creation attempt correlation; atomic mechanism pending; validate material rights, format, ownership and protected references; change only selected snapshot links atomically; preserve other links and external originals",
+          "conditions": "draft/latest만, 최초 본 원자 생성; UI; validate material rights, format, ownership and protected references; change only selected snapshot links atomically; preserve other links and external originals",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -130,7 +130,7 @@
             },
             {
               "code": "persistence_unknown",
-              "callerAction": "check_save"
+              "callerAction": "report_unknown_and_offer_Q05"
             },
             {
               "code": "material_in_use",
@@ -142,7 +142,7 @@
           "id": "L2",
           "input": "context:AuthorizedContext, lesson_id?:LessonId, query?:ListQuery, kinds?:SnapshotKind[]",
           "output": "OpenAPI Lesson or LessonList according to request",
-          "conditions": "ID/목록 조건 중 하나; UI/D2/Q08",
+          "conditions": "ID/목록 조건 중 하나; UI/D2/Q05",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -168,7 +168,7 @@
             },
             {
               "code": "persistence_unknown",
-              "callerAction": "check_save"
+              "callerAction": "report_unknown_and_offer_Q05"
             },
             {
               "code": "material_in_use",
@@ -189,7 +189,7 @@
             },
             {
               "code": "persistence_unknown",
-              "callerAction": "check_save"
+              "callerAction": "report_unknown_and_offer_Q05"
             },
             {
               "code": "material_in_use",
@@ -265,20 +265,6 @@
             {
               "code": "ownership_unknown",
               "callerAction": "deny"
-            }
-          ]
-        },
-        {
-          "nf": "NF022",
-          "name": "checkSave",
-          "input": "context:AuthorizedContext, exact save attempt reference, OpenAPI Lesson if found, RecordFacts[]",
-          "output": "OpenAPI SaveCheck; known failed attempt remains internal evidence, never reported confirmed",
-          "rule": "value equality alone insufficient; confirmed requires exact attempt and same account/lesson identity",
-          "module": "lesson",
-          "errorHandling": [
-            {
-              "code": "evidence_missing",
-              "callerAction": "return_unknown"
             }
           ]
         },
@@ -881,7 +867,7 @@
           "id": "O2",
           "input": "context:AuthorizedContext, query:ListQuery, record_id?:RecordId",
           "output": "RecordFacts[]",
-          "conditions": "민감정보 제거; Q08/Q14/Q15; N1 restricted system authorization context permits only incident-linked record_id and minimized facts; no unrestricted account search; missing record does not prevent notification; restricted R03 A8 lookup by platform group and page/item/action scope, return overlapping open incident identifiers/scope/status; lookup failure or overlap unknown is not absence",
+          "conditions": "민감정보 제거; Q14/Q15; N1 restricted system authorization context permits only incident-linked record_id and minimized facts; no unrestricted account search; missing record does not prevent notification; restricted R03 A8 lookup by platform group and page/item/action scope, return overlapping open incident identifiers/scope/status; lookup failure or overlap unknown is not absence",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -1116,7 +1102,7 @@
     },
     "lessonIndependentReview": {
       "status": "PARTIAL",
-      "scope": "L1-L5,L7,NF012,NF022; L6/NF073 team-dependent semantics excluded",
+      "scope": "L1-L5,L7,NF012; L6/NF073 team-dependent semantics excluded",
       "findings": [
         "L5 redundant confirm removed; account retirement inherited authority retained",
         "L7 output materials/basis versus public Lesson requires consumer decision",
@@ -1436,7 +1422,7 @@
       "contracts": "L2/O2",
       "type": "RecordFacts",
       "status": "aligned",
-      "detail": "NF022/NF073 결과 투영 별도; V04 producer/consumer logical contract present",
+      "detail": "NF073 결과 투영 별도; V04 producer/consumer logical contract present",
       "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
