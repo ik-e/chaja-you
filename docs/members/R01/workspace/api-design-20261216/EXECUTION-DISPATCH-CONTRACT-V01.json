@@ -59,53 +59,6 @@
       ]
     }
   ],
-  "states": [
-    [
-      "accepted",
-      "claimed",
-      "exclusive claim"
-    ],
-    [
-      "claimed",
-      "pre_effect",
-      "revalidation passed"
-    ],
-    [
-      "claimed",
-      "ended",
-      "prerequisite failed; proven not attempted"
-    ],
-    [
-      "pre_effect",
-      "effect_possible",
-      "durable boundary before external send"
-    ],
-    [
-      "effect_possible",
-      "verifying",
-      "attempt completed or uncertain"
-    ],
-    [
-      "verifying",
-      "ended",
-      "verified or unknown result"
-    ],
-    [
-      "accepted",
-      "ended",
-      "proven not attempted and cancelled/expired"
-    ],
-    [
-      "claimed",
-      "accepted",
-      "only proven no effect and prior worker stopped"
-    ],
-    [
-      "effect_possible",
-      "verifying",
-      "crash/lease expiry; read only"
-    ]
-  ],
   "storageOptions": [
     {
       "option": "existing PostgreSQL and Operations evidence with library primitives",
@@ -126,8 +79,8 @@
     "crash before commit",
     "crash after commit before 202",
     "duplicate delivery",
-    "claim race",
-    "lease expires during external request",
+    "concurrent start race",
+    "execution authorization lost during external request",
     "crash after boundary before send",
     "crash after send before result",
     "record failure after effect",
@@ -135,7 +88,7 @@
     "Q14 accepted scope equality",
     "REFRESH conflict protection",
     "duplicate report",
-    "stale worker late evidence",
+    "late evidence after termination",
     "credential payload rejection"
   ],
   "pending": [
@@ -149,6 +102,20 @@
   "integration": {
     "status": "candidate",
     "reuse": "Q13 acceptance, NF063 start, D4-D6 execution, D7 verification, NF065 finish, Q14 status; existing I/O reused",
-    "rule": "no custom pair/poll/claim/permit/report/close wire protocol selected; choose only missing cross-boundary adapter after feasibility proof; no real authenticated execution until verified"
+    "rule": "B approved: installed local Playwright runner and dedicated browser, direct user login; server approved commands and minimized results only; no external credentials reach server; adapter and concurrency mechanism implementation pending; no real authenticated execution until verified"
+  },
+  "businessLifecycle": {
+    "states": [
+      "accepted",
+      "running",
+      "ended"
+    ],
+    "unknown": "observation uncertainty, not proof of a transition",
+    "rules": [
+      "start only after exclusive business authorization and current prerequisites",
+      "record durable pre-effect boundary before possible external write; boundary is not transmission proof",
+      "verify actual effect before terminal result; unknown effect prohibits new write",
+      "recovery before effect only with proof prior execution stopped and no effect possible"
+    ]
   }
 }
