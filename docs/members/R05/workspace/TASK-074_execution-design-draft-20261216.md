@@ -74,11 +74,12 @@ DB V11에서는 외부 등록물마다 `applied` 항목을 독립적으로 보�
 
 ### 3.1. Reference 선택·복구 및 승인 대조
 
-12월 17~18일 팀 결정에 따라 R03는 신규 Reference 후보를 런타임에서 검증하고, 사용 가능하다고 확인한 경우에만 DB에 새 행으로 저장한다. R05는 동일한 `homepage_url` 그룹에서 **저장된 `reference.version`이 가장 높은 행**을 활성본으로 읽는다. `platforms.id`는 버전 행 식별자이고 `reference.version`은 그룹 내 버전이다. 테이블의 `platforms.version`과 구분한다. 내용 비교용 digest는 런타임에서 계산한다. 게시 상태 컬럼·게시 이벤트·별도 버전 식별 컬럼을 추가하지 않는다.
+12월 18일 10:13 팀 결정에 따라 R03는 저장 시 확인 가능한 구조·규격·관측 근거를 검증해 통과한 신규 Reference를 저장한다. 실제 업무 동작은 R05가 해당 업무의 사용 시점에 검증한다. R04·R05 dry-run은 보조 수단으로 활용한다. R05는 동일한 `homepage_url` 그룹에서 **저장된 `reference.version`이 가장 높은 행**을 활성본으로 읽는다. `platforms.id`는 버전 행 식별자이고 `reference.version`은 그룹 내 버전이다. 테이블의 `platforms.version`과 구분한다. 내용 비교용 digest는 런타임에서 계산한다. 게시 상태 컬럼·게시 이벤트·별도 버전 식별 컬럼을 추가하지 않는다.
 
 | 상황 | R03·R05가 하는 일 |
 | --- | --- |
-| 새 후보 검증 실패 | 후보를 저장하지 않아 현재 활성본이 유지된다. |
+| 새 후보 구조·규격·관측 근거 검사 실패 | 후보를 저장하지 않아 현재 활성본이 유지된다. |
+| 최대 버전으로 업무를 준비함 | R05가 접근·동일 대상·필수값·전이·동작의 승인 효과와 결과 확인 근거를 대조한다. 실패하면 현재 시도를 중단하고 사용한 버전·실패 위치·마스킹한 근거·전송 상태를 R03에 전달한다. |
 | 활성본 실패, 이전 규칙으로 복구 가능 | R03가 이전 `pages`의 현재 사용 가능성을 확인한다. 이전 `pages`를 복제해 **저장 직전 그룹의 최대값에 1을 더한 새 버전**으로 저장하고 기존 행을 보존한다. R05는 새 저장본으로 실행 기준과 승인을 다시 검증한다. |
 | 복구 버전 저장 여부가 불명확함 | R03가 실제 저장된 버전 행을 먼저 확인하고 동일 버전을 중복 저장하지 않는다. R05는 활성본을 재확인할 때까지 미전송 실행을 보류한다. |
 | 활성본과 이전 규칙 모두 사용 불가 | 운영자에게 알리고 R03 AI 진단·검토 제안을 요청한다. 미전송, 기존 승인·권한, 같은 효과의 독립 근거와 별도 예외 실행 허용을 확인한 후보만 R05 실행 관문에 넘긴다. 조건을 충족하지 못하면 보류한다. |
@@ -115,7 +116,7 @@ DB V11에서는 외부 등록물마다 `applied` 항목을 독립적으로 보�
 
 `record_id`가 연결할 작업 기록 유형, 동시성 제어, `applied`·`materials` 원자 반영과 빈 활성 레슨의 처리는 R01 API·operations 설계에서 결정한다. R03과는 버전 행 ID·`reference.version`·런타임 digest와 복구 결과 인계를, R04와는 `homepage_url`·정확 등록물 URL·승인 입력안을 맞춘다.
 
-동시 갱신 두 사례는 순서를 교차시킨 합성 모형으로 검증했다. PostgreSQL, 실제 플랫폼과 모델 실행은 미실시다. 12월 18일 확정 원본과 검증에 사용한 SQL·JSON Schema의 파일 내용이 동일한 점을 확인했다. 이전 합성 검증에서 같은 플랫폼의 다른 글 두 개를 정상으로 둔 사례는 12월 18일 기준에서 중복 차단 사례로 전환했다. 6절의 V10 검증은 당시 기록으로 보존했다.
+동시 갱신 두 사례는 순서를 교차시킨 합성 모형으로 검증했다. PostgreSQL, 실제 플랫폼과 모델 실행은 미실시다. 12월 18일 확정 원본과 검증에 사용한 SQL·JSON Schema의 파일 내용이 동일한 점을 확인했다. 저장·사용 정책 변경 후 추가 검증은 9.5절에 기록했다. 이전 합성 검증에서 같은 플랫폼의 다른 글 두 개를 정상으로 둔 사례는 12월 18일 기준에서 중복 차단 사례로 전환했다. 6절의 V10 검증은 당시 기록으로 보존했다.
 
 [V11 설계와 검증 자료](https://github.com/ik-e/chaja-you/tree/6837c4ed0e2a6f453fca6e2ffd589b832f7a4928/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11) · [V11 SQL](https://github.com/ik-e/chaja-you/blob/6837c4ed0e2a6f453fca6e2ffd589b832f7a4928/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11/schema.sql) · [V11 JSON 값 스키마](https://github.com/ik-e/chaja-you/blob/6837c4ed0e2a6f453fca6e2ffd589b832f7a4928/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11/json-values.schema.json) · [12월 18일 확정 무결성 규칙](https://github.com/ik-e/chaja-you/blob/6837c4ed0e2a6f453fca6e2ffd589b832f7a4928/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11/integrity-rules-20261217.md)
 
@@ -747,13 +748,30 @@ R03의 12월 18일 버전 회신과 통합 계약 초안을 대조했다. V11의
 | --- | --- |
 | A1·A6 · 활성 버전 | 별도의 R03 `admission` 상태를 입력 계약에서 제외하는 방향을 수용한다. `pins.platform_id`는 사용한 `platforms.id` 행을 가리키며, 고정한 `reference.version`과 현재 최대 저장본을 전송 직전에 직접 대조한다. 행 또는 버전이 바뀌면 digest가 같아도 먼저 STALE로 보류한다. 기존 승인 의미의 동일성을 새 기준에서 입증한 뒤 다시 진행할 수 있다. 사용자 승인·계정·대상·행동 범위·중복 및 효과 검증은 R05 실행 관문에서 각각 적용한다. `platforms_version` 표기는 작업에 고정된 Reference 버전 값의 인계 후보다. |
 | A7 · 지원과 업무 범위 | 활성 행의 `is_supported=false` 또는 승인 범위에 필요한 효과 정의가 불명이면 쓰기를 차단한다. `actions[].effect.operation` 정의를 코드로 확인한다. 조회는 별도의 정확 대상·읽기 권한과 근거가 필요하다. |
-| A2·I4 · 저장 전 실행 계획 검증 | R03가 후보 Reference와 합성 목표 참조를 넘기면, R05가 접근 전제·대상 식별 규칙·승인값 바인딩·전이·효과와 결과 확인 규칙을 코드로 대조한다. 출력은 `OK / FAIL / NEEDS_REVIEW`, 검토용 계획 참조와 막힌 이유다. 계획 검증 단계의 외부 변경·실행 예약은 0회다. U4 구현 전에 허용할 저장 조건과 R04 바인딩 영향에 따른 보류는 R01과 협의한다. |
+| A2·I4 · 저장 전 실행 계획 검증 | R03가 후보 Reference와 합성 목표 참조를 넘기면, R05가 접근 전제·대상 식별 규칙·승인값 바인딩·전이·효과와 결과 확인 규칙을 코드로 대조한다. 출력은 `OK / FAIL / NEEDS_REVIEW`, 검토용 계획 참조와 막힌 이유다. 계획 검증 단계의 외부 변경·실행 예약은 0회다. U4는 저장 전 보조 수단이다. 실제 대행에 필요한 검증은 사용 시점에 적용한다. |
 | A3 · 변경 통지 | UPDATE/RESTORE 통지는 재검증을 알리는 신호로 취급한다. 통지를 받지 못해도 사용 직전 최대 저장본을 조회한다. 직접 조회로 활성본을 확인할 수 없으면 미전송 작업은 보류한다. 통지 형식은 R01 API에서 협의한다. |
 | A5 · 복구 불가 및 전문가 진단 | 양쪽 규칙이 사용 불가하면 해당 범위를 중단하고 운영자에게 알린다. R03 AI의 진단·대체 후보는 근거와 함께 받을 수 있다. 실제 외부 실행은 동일 승인·효과 검증 및 별도 예외 허용이 확인된 경우만 R05가 처리한다. 이미 전송됐을 수 있으면 실제 효과만 조회한다. |
 | 프람피 고정 질문 | R03가 전체 질문·ID·순서 근거를 공유하기 전까지 해당 필드의 HOLD를 유지한다. 영향을 받는 목표에는 임의 값을 넣지 않고 R04 입력안 검토로 넘긴다. |
 
-**digest 대조.** R03 메시지의 RFC 8785 표기와 R03 정리 문서의 계산식은 표현이 다르다. 후속 교차 검토 C2는 기존 Q-R03-2 기준인 **`reference.pages`만 객체 키 정렬·무공백 UTF-8 JSON으로 만든 후 SHA-256**을 유지하자고 명시했다. R05의 논리 비교는 C2 계산식을 기준으로 검증하고 운영 계약의 최종 직렬화는 공동 고정이 필요하다. 예를 들어 Python의 간결한 JSON에서 숫자 `1.0`이 유지되지만 RFC 8785의 ECMAScript 방식은 `1`로 직렬화할 수 있어 일반 입력에서 지문이 달라질 수 있다. 행·버전 변경은 digest와 별도로 감지한다.
+**digest 대조.** R03와 R04의 최신 교차 검토에 맞춰 `reference.pages`만 RFC 8785로 정규화한 뒤 UTF-8 바이트를 SHA-256으로 비교한다. `reference.version`과 버전 행 ID는 지문 계산과 별도로 대조한다. 이전 C2 계산식 제안은 철회됐다. 운영 환경에서는 동일 규격을 구현한 공통 테스트 벡터로 검증한다.
 
 **검증 결과.** 최신 행 불일치, 같은 digest의 복구 버전, 지원·범위·승인 차단, 최대 버전 조회 실패, dry-run 외부 동작 0회, pages 해시 비교와 숫자 표현 차이를 합성 7건으로 확인했다. 운영 dry-run·실제 API와 플랫폼은 실행하지 않았다.
 
-[R03 통합 계약 초안](https://github.com/ik-e/chaja-you/blob/29365c27e9e8568ff343accea97b9420db3c73a6/docs/members/R03/workspace/TASK-072_R03-module-contract-summary-20261218.md) · [R03 교차 검토 C2](https://github.com/ik-e/chaja-you/blob/29365c27e9e8568ff343accea97b9420db3c73a6/docs/members/R03/workspace/TASK-072_R04-R05-contract-crosscheck-20261218.md#c2-digest-계산-방식-표현-통일) · [RFC 8785 숫자 직렬화](https://www.rfc-editor.org/rfc/rfc8785.html#section-3.2.2.3)
+[R03 통합 계약 초안](https://github.com/ik-e/chaja-you/blob/29365c27e9e8568ff343accea97b9420db3c73a6/docs/members/R03/workspace/TASK-072_R03-module-contract-summary-20261218.md) · [R03 최신 교차 검토](https://github.com/ik-e/chaja-you/blob/c92c2533744a6d71a684e0e9a7d1eae1047eb920/docs/members/R03/workspace/TASK-072_R04-R05-contract-crosscheck-20261218.md) · [RFC 8785 숫자 직렬화](https://www.rfc-editor.org/rfc/rfc8785.html#section-3.2.2.3)
+
+### 9.5. 저장과 실제 사용 시점 검증 분리
+
+**확정 정책.** 최대 저장 버전을 활성본으로 읽는다. 업무 시작·전송 직전에 R05가 사용한 버전과 현재 화면을 대조하고, 계정·승인 대상·입력 규격·효과와 재조회 근거를 확인한다. 해당 업무에서 처음 검증 가능한 결과는 한 번의 승인된 시도 뒤 확인한다. 활성본 사용 실패 시 영향을 받는 범위를 중단하고 R03에 버전 행 ID·버전·digest, 실패한 페이지·항목·동작, 기대/실제의 가린 근거와 전송 상태를 보낸다. 전송됐거나 전송 여부가 불명확한 작업은 동일 대상의 결과 확인으로 바로 간다.
+
+| 상황 | R05 처리와 인계 |
+| --- | --- |
+| 이전 저장 규칙을 확인할 수 있음 | R05 로컬 코드가 열린 동일 대상 화면에서 이전 버전의 같은 단계 요소를 읽기 전용으로 대조하는 R03 제안을 검토안에 반영했다. 유일하게 일치하면 R03 복구 검토로 인계한다. 요소 일치는 이전 규칙의 저장 효과를 증명하지 않는다. 복구 버전이 저장된 뒤 STALE 재검증을 거친다. |
+| 이전 요소가 관측 가능한 범위에서 확인되지 않음 | 확인한 부재를 R03에 전달한다. 두 기준의 복구 불가와 미전송이 확인되고 진단 조건을 충족하면 AI 진단을 요청한다. 가려진 화면·대상 불일치·읽기 권한 없음은 관측 불가로 남겨 현재 작업을 보류한다. |
+| AI가 대체 요소를 제안 | R03 코드가 같은 폼·호환 유형·위험 라벨 제외 기준으로 관측 요소를 최대 5개 좁힌다. AI는 하나 또는 없음만 제안한다. 가린 실패 화면 영역과 근거만 보내고, 실패 단계 하나 교체와 결과 확인을 포함한다. 형식 오류로 재호출하지 않는다. R05는 같은 대상·승인값·효과를 독립 근거로 확인하고 예외 실행 권한을 다시 검증한다. |
+| 후보로 외부 효과를 확인함 | 확인된 결과와 근거를 R03 재관측에 전달한다. R03의 일반 갱신 검증을 거쳐야 Reference에 반영할 수 있다. 후보 자체를 다른 작업에 재사용하지 않는다. |
+
+**통합 협의 항목.** R03가 제안한 `REFERENCE_INCIDENT` 및 사용 직전 열린 장애 조회는 API 확정 전의 논리안이다. 채택 시 동일 플랫폼·업무 범위에 열린 장애가 있으면 미전송 정상 실행을 보류하고, 새 버전 저장이나 운영자 조치 후 재관측을 통해 장애가 닫힌 뒤 최대 버전·승인을 다시 검증한다. 다른 독립 범위의 결과와 이미 전송한 시도의 조회 정책은 유지한다. 조회 응답의 업무 범위, 상태 불명 시 처리, 운영자 재개 신호 및 `operations` 기록 형식은 R01·R03와 합의한다.
+
+**검증.** 저장과 dry-run 분리, 사용 시 검증 실패, 전송 불명, 읽기 증거의 세 갈래, 후보 범위·승인 효과 차단, 장애 범위·재개 및 RFC 8785 제한 벡터를 합성 7건으로 확인했다. 운영 API, 실제 플랫폼 및 전체 JCS 적합성 검증은 남아 있다.
+
+[R03 저장·복구 보완](https://github.com/ik-e/chaja-you/blob/c92c2533744a6d71a684e0e9a7d1eae1047eb920/docs/members/R03/workspace/TASK-072_V11-reference-save-use-restore-v0.8-draft-20261217.md#0-2026-12-18-정책-변경-반영-이-절이-우선) · [R03 전문 AI 제안](https://github.com/ik-e/chaja-you/blob/c92c2533744a6d71a684e0e9a7d1eae1047eb920/docs/members/R03/workspace/TASK-072_specialist-ai-alternative-path-proposal-20261218.md)

@@ -9238,7 +9238,7 @@
       ],
       "before_send": "기준 변화 시 새 기준으로 재검증. 승인 의미와 현재 권한의 동일성이 확인된 경우에만 기존 승인 유지. 값 변경은 R04 재준비 및 필요 재승인.",
       "after_send_or_unknown": "당시 시도의 Reference와 정확한 외부 대상 근거 보존. 읽기 허용 범위에서 결과 확인만 가능.",
-      "active_selection": "런타임 검증을 통과한 후보만 새 버전 행으로 저장. 동일 homepage_url 그룹에서 가장 높은 reference.version이 활성본.",
+      "active_selection": "구조·규격·관측 근거를 저장 시점에 확인한 후보만 새 행으로 저장. 같은 homepage_url 그룹의 최대 reference.version이 활성본. 실제 업무 검증은 사용 시점.",
       "recovery": "활성본 사용 실패로 이전 pages의 현재 사용 가능성을 재검증. 검증된 pages는 기존 최대값보다 높은 새 버전 행에 저장. 기존 행은 보존. 저장 시 그룹 단위 직렬화와 저장 직전 최대 버전+1 검증은 R03 계약이다.",
       "both_unusable": "운영자 통보와 R03 전문 AI 진단. 별도 허용된 예외 경로와 기존 R05 관문이 입증될 때에만 실행 후보 사용.",
       "identity_fields": {
@@ -9250,7 +9250,7 @@
       "persistence": "별도 게시 상태 컬럼·operations 게시 이벤트·revision_id/generation DB 컬럼 추가 없음.",
       "admission_rule": "최대 검증 저장본을 기준으로 승인·지원·실행 허용을 별도 검사한다.",
       "uncertain_publication": "복구 저장 여부가 불명확하면 R03가 동일 버전 행의 저장 여부를 확인한다. 확인 전 중복 INSERT를 하지 않는다. R05는 활성 기준이 확인될 때까지 미전송 실행을 보류하고, 전송한 효과는 읽기로 확인한다.",
-      "digest_basis_proposal": "R03 C2의 reference.pages 객체 키 정렬·무공백 UTF-8 JSON SHA-256. 일반 RFC 8785 전체와 동일하다고 가정하지 않으며, 행 ID·버전을 별도로 대조."
+      "digest_basis_proposal": "R03·R04 최신 기준. reference.pages RFC 8785 정규화 후 UTF-8 SHA-256. 행 ID·버전 별도 대조."
     },
     "applied": {
       "item_fields": [
@@ -10637,12 +10637,12 @@
           ],
           "external_writes": 0,
           "execution_claims": 0,
-          "policy_pending": "U4 도입 전 저장 허용 기준과 R04 바인딩 영향의 보류는 공통 협의"
+          "policy_pending": "저장 전 보조 수단. R05 운영 구현·입출력은 후속 협의."
         },
         "digest": {
           "input": "reference.pages",
-          "wire_example_basis": "R03 C2의 JSON 객체 키 정렬·무공백 UTF-8 SHA-256 형식",
-          "conflict": "09:32 RFC 8785 표기와 후속 C2 정의의 차이를 기록. 지원값 직렬화 규약은 공동 고정.",
+          "wire_example_basis": "reference.pages RFC 8785 정규화 후 UTF-8 SHA-256",
+          "conflict": "이전 C2의 단순 JSON 표현 제안 철회. 12월 18일 최신 R03·R04 교차 검토로 기준 정합.",
           "version_compared_separately": true
         },
         "failure_and_holds": {
@@ -10783,6 +10783,170 @@
             }
           ],
           "mode": "합성 계약 검사, 운영 dry-run/API/플랫폼 호출 0회"
+        }
+      },
+      "reference_use_policy_20261218_1013": {
+        "status": "R01 10:13 정책 반영과 R03 10:23 인계 제안 구분",
+        "sources": {
+          "save_and_use": "https://github.com/ik-e/chaja-you/blob/c92c2533744a6d71a684e0e9a7d1eae1047eb920/docs/members/R03/workspace/TASK-072_V11-reference-save-use-restore-v0.8-draft-20261217.md",
+          "specialist_proposal": "https://github.com/ik-e/chaja-you/blob/c92c2533744a6d71a684e0e9a7d1eae1047eb920/docs/members/R03/workspace/TASK-072_specialist-ai-alternative-path-proposal-20261218.md",
+          "r03_r04_r05_crosscheck": "https://github.com/ik-e/chaja-you/blob/c92c2533744a6d71a684e0e9a7d1eae1047eb920/docs/members/R03/workspace/TASK-072_R04-R05-contract-crosscheck-20261218.md"
+        },
+        "fixed_policy": {
+          "persist": "구조·규격·관측 근거 검증, dry-run 보조",
+          "use": "R05 업무별 실제 사용 시점 검증",
+          "selection": "최대 저장 버전 및 과거 행 보존",
+          "changed_reference": "이전본 검증 후 새 복구 버전 또는 영향 범위 중단 및 운영자 알림",
+          "already_dispatched": "추가 쓰기 없이 동일 결과 확인"
+        },
+        "r05_feedback": {
+          "minimum": [
+            "사용한 버전 행과 reference.version",
+            "RFC 8785 pages digest",
+            "실패 page·item·action",
+            "가린 기대·실제 근거",
+            "전송 상태와 확인한 효과"
+          ]
+        },
+        "specialist_review": {
+          "proposal_status": "R03 제안 기반 R05 논리 검토",
+          "previous_locator": "열린 같은 화면에서 읽기만. 유일한 일치는 R03 복구 검토에 전달. 관측 불가와 부재 구분.",
+          "candidate_elements_max": 5,
+          "model_selection_max": 1,
+          "model_direct_tools": 0,
+          "format_regeneration": 0,
+          "additional_read_rounds": 1,
+          "candidate_reuse": false,
+          "verified_candidate": "같은 승인, 검증된 효과, 별도 예외 허용 및 기존 R05 관문을 전부 적용."
+        },
+        "incident_api_proposal": {
+          "status": "R01 API·통합 설계 미확정",
+          "scope": "동일 플랫폼·업무 범위",
+          "open": "정상 미전송 실행 보류",
+          "closed": "최대 버전 및 승인·효과 재검증",
+          "external_existing_effect": "이미 전송됐거나 불명인 목표는 기존 결과 확인"
+        },
+        "validation": {
+          "runs": 7,
+          "cases": [
+            {
+              "id": "USE-01",
+              "scenario": "구조·규격·관측을 통과하면 dry-run을 저장 필수 조건으로 삼지 않음",
+              "expected": [
+                "STORE",
+                "STORE",
+                "STORE",
+                "REJECT"
+              ],
+              "observed": [
+                "STORE",
+                "STORE",
+                "STORE",
+                "REJECT"
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "USE-02",
+              "scenario": "최대 저장 버전의 실업무 검증이 실패하면 보류하고 근거를 전달",
+              "expected": [
+                "EXISTING_R05_GATES",
+                "HOLD_FEEDBACK_TO_R03",
+                "WRITE_BLOCKED"
+              ],
+              "observed": [
+                "EXISTING_R05_GATES",
+                "HOLD_FEEDBACK_TO_R03",
+                "WRITE_BLOCKED"
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "USE-03",
+              "scenario": "전송 불명은 실사용 오류나 복구 버전과 무관하게 동일 대상 조회",
+              "expected": [
+                "READBACK_ONLY",
+                "READBACK_ONLY"
+              ],
+              "observed": [
+                "READBACK_ONLY",
+                "READBACK_ONLY"
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "USE-04",
+              "scenario": "읽기 전용 locator 대조에서 유일하면 복구 검토, 미발견과 관측불가를 구분",
+              "expected": [
+                "R03_RESTORE_REVIEW",
+                "R03_DIAGNOSIS_REVIEW",
+                "HOLD_FAILURE_EVIDENCE_UNKNOWN",
+                "HOLD_FAILURE_EVIDENCE_UNKNOWN"
+              ],
+              "observed": [
+                "R03_RESTORE_REVIEW",
+                "R03_DIAGNOSIS_REVIEW",
+                "HOLD_FAILURE_EVIDENCE_UNKNOWN",
+                "HOLD_FAILURE_EVIDENCE_UNKNOWN"
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "USE-05",
+              "scenario": "가려진 5개 이하 요소 중 하나를 고르며 효과·권한 입증 시에만 실행 관문 인계",
+              "expected": [
+                "VALIDATE_EXISTING_EXECUTION_GATE",
+                "HOLD",
+                "HOLD",
+                "HOLD",
+                "HOLD",
+                "HOLD"
+              ],
+              "observed": [
+                "VALIDATE_EXISTING_EXECUTION_GATE",
+                "HOLD",
+                "HOLD",
+                "HOLD",
+                "HOLD",
+                "HOLD"
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "USE-06",
+              "scenario": "열린 incident 조회 제안은 영향 범위만 보류하고 종료 이후 새 버전에 재검증",
+              "expected": [
+                "HOLD_AFFECTED_SCOPE",
+                "EXISTING_R05_GATES",
+                "HOLD_AFFECTED_SCOPE",
+                "STALE_REVALIDATE"
+              ],
+              "observed": [
+                "HOLD_AFFECTED_SCOPE",
+                "EXISTING_R05_GATES",
+                "HOLD_AFFECTED_SCOPE",
+                "STALE_REVALIDATE"
+              ],
+              "status": "PASS"
+            },
+            {
+              "id": "USE-07",
+              "scenario": "pages 지문 규칙에 숫자와 UTF-16 키 순서 차이를 반영하고 배열 순서 보존",
+              "expected": [
+                "[{\"😀\":1,\"\":2},{\"a\":null,\"z\":false}]",
+                true
+              ],
+              "observed": [
+                "[{\"😀\":1,\"\":2},{\"a\":null,\"z\":false}]",
+                true
+              ],
+              "status": "PASS"
+            }
+          ],
+          "mode": "합성 분기 및 RFC 8785 제한 테스트 벡터",
+          "platform_actions": 0,
+          "actual_api_calls": 0,
+          "production_jcs_conformance": "NOT_RUN"
         }
       }
     }
