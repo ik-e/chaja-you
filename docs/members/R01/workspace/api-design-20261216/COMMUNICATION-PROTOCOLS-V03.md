@@ -1,6 +1,6 @@
 # 통신 프로토콜 V03 — 구현 기준 후보
 
-기준: OpenAPI V15, MODULE-INTERFACES-V04, AI-MODULE-BOUNDARIES-V02, IMPLEMENTATION-RUNTIME-ARCHITECTURE-V02. 내부 알고리즘 제외. 외부 플랫폼 인증정보는 사용자 로컬에서만 처리하며 서버 수신·저장·관리 금지. 자체 Google 인증은 별도.
+기준: OpenAPI V16, MODULE-INTERFACES-V04, AI-MODULE-BOUNDARIES-V02, IMPLEMENTATION-RUNTIME-ARCHITECTURE-V02. 내부 알고리즘 제외. 외부 플랫폼 인증정보는 사용자 로컬에서만 처리하며 서버 수신·저장·관리 금지. 자체 Google 인증은 별도.
 
 | 경계 | 선택 | 계약 및 순서 | 장애·부하·보안 |
 |---|---|---|---|
