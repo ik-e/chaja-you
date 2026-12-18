@@ -373,7 +373,7 @@
           "id": "P4",
           "input": "context:AuthorizedContext, platform_id:PlatformId, candidate:Reference, evidence:Evidence[], basis:ChangeBasis",
           "output": "snapshot:ReferenceSnapshot",
-          "conditions": "Validate structure, specification/semantic consistency and observation evidence before save; dry-run R04/R05 optional, not storage gate; serialize homepage group and recheck max version; insert max+1; readback digest and maximum version; restore by new version; use-time validation R04/R05 mandatory; no AI direct DB write or prior operator approval; unknown persistence verify before retry; failure alert; scheduled monitoring policy conflict pending R01 confirmation; event-triggered use failure feedback supported",
+          "conditions": "Validate structure, specification/semantic consistency and observation evidence before save; dry-run R04/R05 optional, not storage gate; serialize homepage group and recheck max version; insert max+1; readback digest and maximum version; restore by new version; use-time validation R04/R05 mandatory; no AI direct DB write or prior operator approval; unknown persistence verify before retry; failure alert; Reference monitoring daily 00:00 and event-triggered use failure feedback; no scheduled user listing observation",
           "status": "authorized_logical_contract",
           "errorHandling": [
             {
@@ -1009,13 +1009,13 @@
       "R05": "0a9a33ae2b32713d6031a3999b2319a3301a87c0",
       "aligned": "maximum stored version; no admission state; is_supported and observed action scope required independently of authorization; R04/R05 use-time validation; R03 storage-only validation",
       "pending": [
-        "daily monitoring policy conflict",
         "R03 A8 incident lookup and closure mapping",
         "A3 change notification delivery necessity",
         "specialist additional observation exact contract",
         "MA format regeneration policy",
         "R05 exact attempt output"
-      ]
+      ],
+      "monitoring": "R01 confirmed: Reference daily 00:00, skip overlapping run and report; event-triggered scoped observation; no scheduled user listing observation"
     }
   },
   "checks": {
@@ -1093,7 +1093,7 @@
       ],
       "scope": "logical field mapping, not final wire validation",
       "latestR03": "559df1e02e2bbe3a7983ce5151b2c1a5840826d0",
-      "storageVsUse": "R03 section 0 supersedes older storage gate; dry-run optional; no scheduled monitoring"
+      "storageVsUse": "R03 section 0 supersedes older storage gate; dry-run optional; daily 00:00 Reference monitoring only; no scheduled user listing observation"
     },
     "identifierResolution": {
       "NF072": "record lookup per IMPLEMENTATION-RUNTIME-ARCHITECTURE-V02",
