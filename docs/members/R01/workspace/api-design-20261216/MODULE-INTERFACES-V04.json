@@ -163,7 +163,7 @@
           "id": "P4",
           "input": "grant:Grant, platform_id:PlatformId, candidate:Reference, evidence:Evidence[], basis:ChangeBasis",
           "output": "snapshot:ReferenceSnapshot",
-          "conditions": "R01 approved: validate structure/spec/evidence and usability before save; serialize homepage group and recheck max version; insert max+1; restore by new version; no AI direct DB write; no prior operator approval; unknown persistence verify before retry; failure alert operator; no scheduled monitoring",
+          "conditions": "Validate structure, specification/semantic consistency and observation evidence before save; dry-run R04/R05 optional, not storage gate; serialize homepage group and recheck max version; insert max+1; readback digest and maximum version; restore by new version; use-time validation R04/R05 mandatory; no AI direct DB write or prior operator approval; unknown persistence verify before retry; failure alert; no scheduled monitoring",
           "status": "authorized_logical_contract"
         }
       ],
@@ -530,7 +530,9 @@
         "material metadata source",
         "admission conflict"
       ],
-      "scope": "logical field mapping, not final wire validation"
+      "scope": "logical field mapping, not final wire validation",
+      "latestR03": "559df1e02e2bbe3a7983ce5151b2c1a5840826d0",
+      "storageVsUse": "R03 section 0 supersedes older storage gate; dry-run optional; no scheduled monitoring"
     },
     "identifierResolution": {
       "NF072": "record lookup per IMPLEMENTATION-RUNTIME-ARCHITECTURE-V02",
@@ -655,7 +657,8 @@
       "reference_digest": "SHA256",
       "rules_blob": "existing R04 rules",
       "target_url": "URI required UPDATE",
-      "applied_digest": "SHA256 required UPDATE"
+      "applied_digest": "SHA256 required UPDATE",
+      "rule": "compare exact row and version with maximum stored version before effect; digest pages only RFC8785 SHA256; changed row/version STALE even if digest same; existing approval only if independently proven same target, values, effect, impact and result criteria"
     },
     "ApprovalScope": {
       "account_id": "AccountId",
@@ -675,7 +678,7 @@
       "attempt": "AttemptState",
       "transmission": "not_sent|sent|unknown",
       "evidence": "Evidence[]",
-      "rule": "not_sent requires positive evidence; sent/unknown prohibits blind retry"
+      "rule": "not_sent requires same-attempt local evidence stopped before first possible effect, no delayed autosave or conflicting observations; sent requires linked outbound observation; unknown if boundary crossed and evidence missing; sent/unknown prohibit blind retry"
     },
     "CleanupResult": {
       "revocation": "confirmed|failed|unknown|not_applicable",
