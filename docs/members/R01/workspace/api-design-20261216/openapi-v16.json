@@ -9198,7 +9198,6 @@
     "source": "5cc1983ac6fda7b0e77a22928f28892fd1e04c76",
     "remaining": [
       "B02 승인/후보 실제 참조 계약",
-      "B03 creation_ref 기록 원자성",
       "B05 applied 삭제 정책 확정",
       "B06 집계/부분 수락 정책",
       "B07 확인 범위 및 관측 근거 실제 구조",
@@ -9206,7 +9205,6 @@
       "B10 세션/오류/타임아웃 및 표준 검증"
     ],
     "decisions": [
-      "creation_ref 후보",
       "goals 배열 및 goal_ref 후보",
       "applied 직접 삭제 보류"
     ]
@@ -9264,10 +9262,10 @@
           "!ok",
           "!invalid",
           "!conflict",
-          "!check_Q08",
+          "!unknown",
           "!failed"
         ],
-        "mapping": "unknown save -> Q08; import/no_save UI composition not new REST"
+        "mapping": "unknown save -> report unknown; optional Q05 current-state lookup; import/no_save UI composition not new REST"
       },
       {
         "q": "Q05",
@@ -9284,10 +9282,10 @@
           "!conflict",
           "!unknown",
           "!ok",
-          "!check_Q08",
+          "!unknown",
           "!failed"
         ],
-        "mapping": "unknown save -> Q08; conflict vs precondition"
+        "mapping": "unknown save -> report unknown; optional Q05 current-state lookup; conflict vs precondition"
       },
       {
         "q": "Q09",
@@ -9444,7 +9442,6 @@
     "changes": [
       "not_reached requires proven non-attempt",
       "non-success reason required",
-      "save-check identity and evidence",
       "verification causal evidence",
       "command replay semantics"
     ],
@@ -9518,8 +9515,8 @@
     },
     "findings": [
       {
-        "scope": "Q04/Q06/Q07/Q08",
-        "issue": "creation_ref, save attempt correlation, basis/If-Match encoding and material mutation overlap require proof"
+        "scope": "Q04/Q07",
+        "issue": "L03-L05 policy applied; remaining regression verification"
       },
       {
         "scope": "Q10/Q13",
@@ -9555,7 +9552,6 @@
       "Goal.supplement references PreparationGoal.supplement; no second definition"
     ],
     "retained": [
-      "creation_ref until atomic create proof",
       "basis until concurrency proof",
       "candidate and approval fields until immutable preparation proof",
       "target assertion in VerifyRequest until D7 alignment"
