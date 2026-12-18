@@ -25,9 +25,9 @@
         },
         {
           "id": "A2",
-          "input": "principal:Principal, resource:Resource, action:허용 행위",
-          "output": "grant:Grant",
-          "conditions": "verified Principal; internally consume minimal OwnershipFacts from NF007/NF012/NF072 as applicable; deny absent, retired, unknown or owner mismatch; issue Grant bound to resource/action only; creation/list authorize parent account scope, not nonexistent child; login proof is separate from own session",
+          "input": "account_id:AccountId (verified own session), resource:Resource, action:허용 행위",
+          "output": "context:AuthorizedContext",
+          "conditions": "Own session verified by authentication middleware; check current account and ownership via NF007/NF012/NF072 as applicable; deny absent, retired, unknown or owner mismatch; return server-only authorization context bound to resource/action, not a token; creation/list authorize parent account scope; login proof separate from own session",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -46,7 +46,7 @@
         },
         {
           "id": "A3",
-          "input": "grant:Grant",
+          "input": "context:AuthorizedContext",
           "output": "account:AccountView",
           "conditions": "본인 범위; UI",
           "status": "existing_logical_contract",
@@ -80,9 +80,9 @@
         },
         {
           "id": "A5",
-          "input": "grant:Grant, confirm:boolean",
+          "input": "context:AuthorizedContext, confirm:boolean",
           "output": "account:AccountView, cleanup:CleanupResult",
-          "conditions": "confirm=true 및 영향 확인; 요청 제어/UI; restricted system grant for owned lesson retirement; revoke all own account sessions, not external sessions; atomic conflict guard pending; enumerate owned active lessons under account scope; restricted grant per lesson permits L5 ALL only, no external delete; retirement blocked on conflict/unknown; atomic persistence remains pending",
+          "conditions": "confirm=true 및 영향 확인; 요청 제어/UI; restricted system authorization context for owned lesson retirement; revoke all own account sessions, not external sessions; atomic conflict guard pending; enumerate owned active lessons under account scope; restricted context per lesson permits L5 ALL only, no external delete; retirement blocked on conflict/unknown; atomic persistence remains pending",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -123,7 +123,7 @@
       "contracts": [
         {
           "id": "L1",
-          "input": "grant:Grant, content:Content, materials:Materials, kind:SnapshotKind",
+          "input": "context:AuthorizedContext, content:Content, materials:Materials, kind:SnapshotKind",
           "output": "lesson:LessonView",
           "conditions": "draft/latest만, 최초 본 원자 생성; UI",
           "status": "existing_logical_contract",
@@ -140,7 +140,7 @@
         },
         {
           "id": "L2",
-          "input": "grant:Grant, lesson_id?:LessonId, query?:ListQuery, kinds?:SnapshotKind[]",
+          "input": "context:AuthorizedContext, lesson_id?:LessonId, query?:ListQuery, kinds?:SnapshotKind[]",
           "output": "lesson:LessonView 또는 lessons:LessonView[]",
           "conditions": "ID/목록 조건 중 하나; UI/D2/Q08",
           "status": "existing_logical_contract",
@@ -157,7 +157,7 @@
         },
         {
           "id": "L3",
-          "input": "grant:Grant, lesson_id:LessonId, content:Content, materials:Materials, basis:ChangeBasis",
+          "input": "context:AuthorizedContext, lesson_id:LessonId, content:Content, materials:Materials, basis:ChangeBasis",
           "output": "lesson:LessonView",
           "conditions": "draft 및 자료 참조 원자 정합; UI",
           "status": "existing_logical_contract",
@@ -178,7 +178,7 @@
         },
         {
           "id": "L4",
-          "input": "grant:Grant, lesson_id:LessonId, content:Content, basis:ChangeBasis, materials:Materials",
+          "input": "context:AuthorizedContext, lesson_id:LessonId, content:Content, basis:ChangeBasis, materials:Materials",
           "output": "lesson:LessonView",
           "conditions": "명시 latest 저장, 기존 자료와 정합; UI; latest scope only; preserve other snapshots and material links",
           "status": "existing_logical_contract",
@@ -199,9 +199,9 @@
         },
         {
           "id": "L5",
-          "input": "grant:Grant, lesson_id:LessonId, scope:SnapshotKind 또는 ALL, basis:ChangeBasis, confirm:boolean",
+          "input": "context:AuthorizedContext, lesson_id:LessonId, scope:SnapshotKind 또는 ALL, basis:ChangeBasis, confirm:boolean",
           "output": "deleted_scope:삭제 범위, retired:boolean",
-          "conditions": "명시 삭제, 마지막 본 논리폐기; UI; direct applied deletion held; ALL retires lesson without external deletion; account retirement caller may use restricted system grant only for owned lesson ALL, with account confirmation inherited; no independent external action",
+          "conditions": "명시 삭제, 마지막 본 논리폐기; UI; direct applied deletion held; ALL retires lesson without external deletion; account retirement caller may use restricted system authorization context only for owned lesson ALL, with account confirmation inherited; no independent external action",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -224,7 +224,7 @@
         },
         {
           "id": "L6",
-          "input": "grant:Grant, lesson_id:LessonId, basis:ChangeBasis, record_id:RecordId, target:Target, confirmed:VerifiedEffect|CurrentObservation",
+          "input": "context:AuthorizedContext, lesson_id:LessonId, basis:ChangeBasis, record_id:RecordId, target:Target, confirmed:VerifiedEffect|CurrentObservation",
           "output": "lesson:LessonView",
           "conditions": "confirmed scope only; current observation sync independent of historical causality; exact target and record linkage; prior END immutable; DB V11 applied semantics; atomic storage",
           "status": "existing_logical_contract",
@@ -245,7 +245,7 @@
         },
         {
           "id": "L7",
-          "input": "grant:Grant, lesson_id:LessonId, action:ADD/UPDATE/REMOVE, old_url?:URL, material?:DB material item, basis:ChangeBasis",
+          "input": "context:AuthorizedContext, lesson_id:LessonId, action:ADD/UPDATE/REMOVE, old_url?:URL, material?:DB material item, basis:ChangeBasis",
           "output": "materials:Materials, basis:ChangeBasis",
           "conditions": "ADD material required; UPDATE old_url and material required; REMOVE old_url required; protect other snapshot links",
           "status": "existing_logical_contract",
@@ -275,7 +275,7 @@
           "name": "lookupLessonOwnership",
           "input": "trusted identity caller, principal, lesson_id",
           "output": "OwnershipFacts",
-          "rule": "minimal facts only; no Grant recursion",
+          "rule": "minimal facts only; no AuthorizedContext recursion",
           "module": "lesson",
           "errorHandling": [
             {
@@ -287,7 +287,7 @@
         {
           "nf": "NF022",
           "name": "checkSave",
-          "input": "grant, attempt reference, LessonView?, RecordFacts[]",
+          "input": "context, attempt reference, LessonView?, RecordFacts[]",
           "output": "confirmed|unknown|failed",
           "rule": "value equality alone insufficient",
           "module": "lesson",
@@ -301,7 +301,7 @@
         {
           "nf": "NF073",
           "name": "lastObservation",
-          "input": "grant, lesson_id, RecordFacts[]",
+          "input": "context, lesson_id, RecordFacts[]",
           "output": "CurrentObservation?",
           "rule": "no new external read",
           "module": "lesson",
@@ -324,7 +324,7 @@
       "contracts": [
         {
           "id": "P1",
-          "input": "query:ListQuery, grant?:Grant",
+          "input": "query:ListQuery, context?:AuthorizedContext",
           "output": "platforms:PlatformView[]",
           "conditions": "공개 범위만 무인가; UI",
           "status": "existing_logical_contract",
@@ -354,7 +354,7 @@
         },
         {
           "id": "P3",
-          "input": "grant:Grant, snapshot:ReferenceSnapshot, observation_scope:허용 관측 범위",
+          "input": "context:AuthorizedContext, snapshot:ReferenceSnapshot, observation_scope:허용 관측 범위",
           "output": "changed:boolean, candidate?:Reference, evidence:Evidence[]",
           "conditions": "변경 시 후보/근거 필수; R03 연계; 자동 적용 금지",
           "status": "existing_logical_contract",
@@ -371,7 +371,7 @@
         },
         {
           "id": "P4",
-          "input": "grant:Grant, platform_id:PlatformId, candidate:Reference, evidence:Evidence[], basis:ChangeBasis",
+          "input": "context:AuthorizedContext, platform_id:PlatformId, candidate:Reference, evidence:Evidence[], basis:ChangeBasis",
           "output": "snapshot:ReferenceSnapshot",
           "conditions": "Validate structure, specification/semantic consistency and observation evidence before save; dry-run R04/R05 optional, not storage gate; serialize homepage group and recheck max version; insert max+1; readback digest and maximum version; restore by new version; use-time validation R04/R05 mandatory; no AI direct DB write or prior operator approval; unknown persistence verify before retry; failure alert; no scheduled monitoring",
           "status": "authorized_logical_contract",
@@ -418,7 +418,7 @@
       "contracts": [
         {
           "id": "D2",
-          "input": "grant:Grant, content:Content, materials:Materials, snapshot:ReferenceSnapshot, support:SupportFacts, purpose:Purpose, target:Target, observations?:Evidence[]; lesson_id, account_id (from grant), execution ID, task_overrides?: map keyed by field_id; UPDATE resolved applied target; fixed rules blob and current max reference version",
+          "input": "context:AuthorizedContext, content:Content, materials:Materials, snapshot:ReferenceSnapshot, support:SupportFacts, purpose:Purpose, target:Target, observations?:Evidence[]; lesson_id, account_id (from context), execution ID, task_overrides?: map keyed by field_id; UPDATE resolved applied target; fixed rules blob and current max reference version",
           "output": "prepared:PreparedInput; R04 result items[], preparation status, unresolved information, pins, optional sanitized Reference improvement signal",
           "conditions": "CREATE/UPDATE conversion only; support and snapshot same generation; observations only when required for comparison; missing information or system gap distinct; R04 v0.6 sections 12.2–12.3; latest only, no external writes, overrides do not modify latest; material metadata needed where rule requires; DB V11 one applied per homepage_url group; multiple is integrity violation, not user choice; maximum stored Reference version active; purpose support and authorization independent; D1 detail/preview observation only for resolved target and documented read path, same account/reference, request-scoped before acceptance; absent optional observation never treated as confirmed",
           "status": "existing_logical_contract",
@@ -451,7 +451,7 @@
         },
         {
           "id": "D3",
-          "input": "grant:Grant, prepared?:PreparedInput, target:Target, purpose:Purpose, confirm:boolean, reference_basis:ChangeBasis, impact:승인 영향",
+          "input": "context:AuthorizedContext, prepared?:PreparedInput, target:Target, purpose:Purpose, confirm:boolean, reference_basis:ChangeBasis, impact:승인 영향",
           "output": "approval:ApprovalScope",
           "conditions": "CREATE/UPDATE prepared 필수, DELETE 영향 필수; confirm=true; D4~6; bind exact prepared candidate and pinned basis, no silent replacement; see AI-RUNTIME-CONTRACTS-V01 handoffs",
           "status": "existing_logical_contract",
@@ -479,7 +479,7 @@
       "contracts": [
         {
           "id": "D8",
-          "input": "grant:Grant, target:Target, purpose:Purpose, work?:WorkRef, execution?:ExecutionRef",
+          "input": "context:AuthorizedContext, target:Target, purpose:Purpose, work?:WorkRef, execution?:ExecutionRef",
           "output": "AccessDecision",
           "conditions": "standalone/preparation checks need no accepted work; execution gate requires accepted context; no external secrets; exact target or platform scope for list/create",
           "status": "existing_logical_contract",
@@ -507,9 +507,9 @@
       "contracts": [
         {
           "id": "D1",
-          "input": "grant:Grant, target:Target, execution?:ExecutionRef, snapshot:ReferenceSnapshot, access:AccessDecision, observation_scope:list|detail|preview|result",
+          "input": "context:AuthorizedContext, target:Target, execution?:ExecutionRef, snapshot:ReferenceSnapshot, access:AccessDecision, observation_scope:list|detail|preview|result",
           "output": "target:Target, observations:Evidence[]",
-          "conditions": "allowed scope only; detail/result exact target; preview only documented read path; access and snapshot match target; required for accepted execution, standalone read uses request-scoped resource; pre-acceptance caller D2 uses request-scoped grant, no ExecutionRef required; preview unavailable returns no confirmed evidence",
+          "conditions": "allowed scope only; detail/result exact target; preview only documented read path; access and snapshot match target; required for accepted execution, standalone read uses request-scoped resource; pre-acceptance caller D2 uses request-scoped context, no ExecutionRef required; preview unavailable returns no confirmed evidence",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -528,7 +528,7 @@
         },
         {
           "id": "D4",
-          "input": "grant:Grant, work:WorkRef, approval:ApprovalScope, prepared:PreparedInput, execution:ExecutionRef, reference:ReferenceSnapshot, access:AccessDecision",
+          "input": "context:AuthorizedContext, work:WorkRef, approval:ApprovalScope, prepared:PreparedInput, execution:ExecutionRef, reference:ReferenceSnapshot, access:AccessDecision",
           "output": "attempt:AttemptEvidence",
           "conditions": "CREATE 및 수락 범위 일치; D7; match approved reference basis and current permitted target; revalidate before action; R05 v1.0 section 1: approved PlanItem fields field_id,binding,value,value_type,produced_by,sources plus pins; ABSENT preserves existing value; required UNBOUND/HOLD/CONSTRAINT_UNKNOWN blocks; explicit clearing not supported",
           "status": "existing_logical_contract",
@@ -549,7 +549,7 @@
         },
         {
           "id": "D5",
-          "input": "grant:Grant, work:WorkRef, approval:ApprovalScope, prepared:PreparedInput, target:Target, execution:ExecutionRef, reference:ReferenceSnapshot, access:AccessDecision",
+          "input": "context:AuthorizedContext, work:WorkRef, approval:ApprovalScope, prepared:PreparedInput, target:Target, execution:ExecutionRef, reference:ReferenceSnapshot, access:AccessDecision",
           "output": "attempt:AttemptEvidence",
           "conditions": "UPDATE 및 정확 기존 대상; D7; match approved reference basis and current permitted target; revalidate before action; R05 v1.0 section 1: approved PlanItem fields field_id,binding,value,value_type,produced_by,sources plus pins; ABSENT preserves existing value; required UNBOUND/HOLD/CONSTRAINT_UNKNOWN blocks; explicit clearing not supported",
           "status": "existing_logical_contract",
@@ -570,7 +570,7 @@
         },
         {
           "id": "D6",
-          "input": "grant:Grant, work:WorkRef, approval:ApprovalScope, target:Target, execution:ExecutionRef, reference:ReferenceSnapshot, access:AccessDecision",
+          "input": "context:AuthorizedContext, work:WorkRef, approval:ApprovalScope, target:Target, execution:ExecutionRef, reference:ReferenceSnapshot, access:AccessDecision",
           "output": "attempt:AttemptEvidence",
           "conditions": "DELETE 및 정확 영향; D7; match approved reference basis and current permitted target; revalidate before action",
           "status": "existing_logical_contract",
@@ -594,7 +594,7 @@
         {
           "nf": "NF053",
           "name": "refresh",
-          "input": "grant, work:WorkRef, approval:ApprovalScope, target:Target, execution:ExecutionRef, reference:ReferenceSnapshot, access:AccessDecision",
+          "input": "context, work:WorkRef, approval:ApprovalScope, target:Target, execution:ExecutionRef, reference:ReferenceSnapshot, access:AccessDecision",
           "output": "AttemptEvidence",
           "rule": "정확 기존 대상, 승인된 노출 갱신만; 신규 등록 금지; match approved reference basis and current permitted target; revalidate before action",
           "module": "external_execution",
@@ -616,7 +616,7 @@
         {
           "nf": "NF047",
           "name": "identifyTarget",
-          "input": "grant, target candidate, Evidence[]",
+          "input": "context, target candidate, Evidence[]",
           "output": "match:matched|mismatch|unknown, target?:Target, evidence:Evidence[]",
           "rule": "exact identity required",
           "module": "external_execution",
@@ -639,7 +639,7 @@
       "contracts": [
         {
           "id": "D7",
-          "input": "grant:Grant, goal:Goal, target?:Target, approval?:ApprovalScope, attempt?:AttemptEvidence, attempt_state?:AttemptState, observations:Evidence[], observation_scope, execution?:ExecutionRef, identity_match?:matched|mismatch|unknown",
+          "input": "context:AuthorizedContext, goal:Goal, target?:Target, approval?:ApprovalScope, attempt?:AttemptEvidence, attempt_state?:AttemptState, observations:Evidence[], observation_scope, execution?:ExecutionRef, identity_match?:matched|mismatch|unknown",
           "output": "current:CurrentObservation; effect?:VerifiedEffect; goal_outcome:confirmed|failed|not_reached|unknown",
           "conditions": "READ uses current observation only; write causal judgment requires attempt and matching evidence; Q15 historical effect separate from current observation; no reentry into execution; absent historical evidence is not not_attempted; exact match required for confirmed target; standalone observation does not require accepted execution; R05 v1.0 goal-level output maps to existing ExecutionResult/VerificationResult; exact target, observation time, evidence and effect distinct; applied change candidate only for confirmed fields",
           "status": "existing_logical_contract",
@@ -669,7 +669,7 @@
         {
           "nf": "NF049",
           "name": "checkConditions",
-          "input": "grant, goal, prepared?:PreparedInput, approval?:ApprovalScope, reference:ReferenceSnapshot, phase:accept|start, support:SupportFacts, access?:AccessDecision",
+          "input": "context, goal, prepared?:PreparedInput, approval?:ApprovalScope, reference:ReferenceSnapshot, phase:accept|start, support:SupportFacts, access?:AccessDecision",
           "output": "eligible|blocked|unknown, reasons",
           "rule": "READ 승인 불필요; 변경 목적 승인 일치; 실행 직전 재검증; access required at execution gate when applicable",
           "module": "work_control",
@@ -687,7 +687,7 @@
         {
           "nf": "NF054",
           "name": "cleanup",
-          "input": "grant, owned_resources:Resource[]",
+          "input": "context, owned_resources:Resource[]",
           "output": "CleanupResult",
           "rule": "자체 자원만; 외부 인증 변경 금지",
           "module": "work_control",
@@ -705,7 +705,7 @@
         {
           "nf": "NF062",
           "name": "accept",
-          "input": "grant, command_ref, goals:validated goals[], conditions, existing:RecordFacts[], conflicts:ConflictFacts",
+          "input": "context, command_ref, goals:validated goals[], conditions, existing:RecordFacts[], conflicts:ConflictFacts",
           "output": "accepted_scope, work:WorkRef | rejected | unknown",
           "rule": "atomic recheck of command and conflicts at acceptance; prior query not lock; durable acceptance before response; independent identical content allowed; EXECUTION-DISPATCH-CONTRACT-V01 accept governs durable acceptance and delivery; same command returns existing acceptance, changed command conflicts",
           "module": "work_control",
@@ -727,7 +727,7 @@
         {
           "nf": "NF063",
           "name": "start",
-          "input": "grant, work:WorkRef, goal_ref, accepted_goal, conditions, approval?:ApprovalScope, prepared?:PreparedInput, reference:ReferenceSnapshot, access:AccessDecision",
+          "input": "context, work:WorkRef, goal_ref, accepted_goal, conditions, approval?:ApprovalScope, prepared?:PreparedInput, reference:ReferenceSnapshot, access:AccessDecision",
           "output": "execution:ExecutionRef | blocked | unknown",
           "rule": "dispatch only matching accepted goal and purpose; execution gate revalidation; no duplicate execution; exclusive business execution authorization required; implementation mechanism not selected; revalidate before effect boundary",
           "module": "work_control",
@@ -781,7 +781,7 @@
         {
           "nf": "NF066",
           "name": "getState",
-          "input": "grant, scope:Resource, work?:WorkRef",
+          "input": "context, scope:Resource, work?:WorkRef",
           "output": "active state or ConflictFacts or unknown; known RecordFacts[]",
           "rule": "삭제 충돌 조회와 작업 조회 구별; 조회만으로 원자 배제 보장 금지; account/lesson retirement must share atomic conflict protection with acceptance and execution start; unknown conflict blocks retirement (logical candidate)",
           "module": "work_control",
@@ -795,7 +795,7 @@
         {
           "nf": "NF067",
           "name": "projectGoal",
-          "input": "grant, accepted goal, actual state, ended result?",
+          "input": "context, accepted goal, actual state, ended result?",
           "output": "goal view",
           "rule": "진행 중 최종 결과 합성 금지",
           "module": "work_control",
@@ -855,7 +855,7 @@
         {
           "nf": "NF055",
           "name": "guideProcedure",
-          "input": "grant, target:Target, permitted procedure, issue, support:SupportFacts",
+          "input": "context, target:Target, permitted procedure, issue, support:SupportFacts",
           "output": "user guidance",
           "rule": "안내만; NF056 보류 유지",
           "module": "work_control",
@@ -874,7 +874,7 @@
       "contracts": [
         {
           "id": "O1",
-          "input": "grant:Grant, event_type:REQUEST/RESPONSE/TASK/END, facts:안전한 사건 데이터, record_refs:RecordId[]",
+          "input": "context:AuthorizedContext, event_type:REQUEST/RESPONSE/TASK/END, facts:안전한 사건 데이터, record_refs:RecordId[]",
           "output": "record_id:RecordId",
           "conditions": "Existing DB reference constraints; actual API/module JSON stored directly, prohibited secrets excluded; record binding and atomicity pending; OPERATIONS-CONTRACT-REUSE-V01 governs",
           "status": "existing_logical_contract",
@@ -895,9 +895,9 @@
         },
         {
           "id": "O2",
-          "input": "grant:Grant, query:ListQuery, record_id?:RecordId",
+          "input": "context:AuthorizedContext, query:ListQuery, record_id?:RecordId",
           "output": "RecordFacts[]",
-          "conditions": "민감정보 제거; Q08/Q14/Q15; N1 restricted system grant permits only incident-linked record_id and minimized facts; no unrestricted account search; missing record does not prevent notification",
+          "conditions": "민감정보 제거; Q08/Q14/Q15; N1 restricted system authorization context permits only incident-linked record_id and minimized facts; no unrestricted account search; missing record does not prevent notification",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -928,7 +928,7 @@
         },
         {
           "name": "findExistingCommand",
-          "input": "grant, command_ref, exact goal scope",
+          "input": "context, command_ref, exact goal scope",
           "output": "RecordFacts[], ConflictFacts",
           "rule": "same account; atomic check at acceptance; compare same-account command_ref and canonical command content; return existing acceptance or conflict; atomic check belongs to NF062; helper of NF062 acceptance, not an independent canonical function; NF072 remains record lookup",
           "module": "operations",
@@ -952,9 +952,9 @@
       "contracts": [
         {
           "id": "N1",
-          "input": "grant:Grant, event_class:운영 사건 분류, occurred_at:Instant, impact:영향 범위, evidence:Evidence[], work?:WorkRef, record_id?:RecordId",
+          "input": "context:AuthorizedContext, event_class:운영 사건 분류, occurred_at:Instant, impact:영향 범위, evidence:Evidence[], work?:WorkRef, record_id?:RecordId",
           "output": "delivery:CONFIRMED/FAILED/UNKNOWN",
-          "conditions": "시스템 권한, 기록 실패 시 ID 불필요; 재귀 금지; 운영 대응; optional O2 lookup only with incident-linked restricted grant, safe facts only; lookup failure does not recurse or suppress safe alert",
+          "conditions": "시스템 권한, 기록 실패 시 ID 불필요; 재귀 금지; 운영 대응; optional O2 lookup only with incident-linked restricted context, safe facts only; lookup failure does not recurse or suppress safe alert",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -973,7 +973,7 @@
   ],
   "common": {
     "db": "DB V11 types supersede V09/V10 labels; no physical change",
-    "trust": "Grant/Principal server only",
+    "trust": "Verified own session via authentication middleware; AuthorizedContext server-only, not a credential; explicit system scope checks",
     "read": "READ uses observation, not write effect",
     "refresh": "NF053 uses existing target and approval; Purpose extension REFRESH candidate",
     "verification": "Q15 current observation and historical causality independent; L6 receives confirmed scope only",
@@ -982,7 +982,7 @@
       "exact fact/binding/impact unions from team schemas",
       "error code mapping and typed return variants",
       "record references and transaction implementation",
-      "session storage and worker wire protocol"
+      "own session storage/revocation and local integration implementation"
     ],
     "errorContract": {
       "status": "internal semantic codes; HTTP mapping pending",
@@ -1180,27 +1180,12 @@
       "observed_at": "Instant required confirmed/partial/not_found",
       "facts": "same Observation.facts; concrete fact union pending"
     },
-    "Principal": {
-      "account_id": "AccountId",
-      "session_ref": "opaque server session reference"
-    },
-    "Grant": {
-      "account_id": "AccountId",
-      "resource": "Resource",
-      "action": "canonical function/action",
-      "expires_at": "Instant",
-      "issuer": "identity|restricted system",
-      "rule": "server-only; check current account and scope at use; no external credential"
-    },
     "Resource": {
       "kind": "account|lesson|platform|work|record",
       "id": "matching canonical ID"
     },
     "OwnSession": {
-      "session_ref": "opaque server-side reference",
-      "account_id": "AccountId",
-      "expires_at": "Instant",
-      "rule": "revocable; never record session secret"
+      "rule": "framework-managed revocable own session; account identity obtained from verified session; no independent business session schema or secret in records; storage and revocation implementation pending"
     },
     "ReferenceSnapshot": {
       "platform_id": "PlatformId",
@@ -1280,6 +1265,12 @@
       "work_ref": "WorkRef",
       "state": "accepted|running|ended|unknown",
       "goals": "accepted goal state[]"
+    },
+    "AuthorizedContext": {
+      "account_id": "AccountId from verified session or explicitly restricted system operation",
+      "resource": "existing Resource",
+      "action": "canonical permitted action",
+      "rule": "in-process authorization result only; no token, separate expiry, persistence or external credential; recheck current session/account/scope at execution boundary; restricted system operations cannot widen scope"
     }
   },
   "edgeDisposition": [
