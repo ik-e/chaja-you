@@ -225,7 +225,7 @@
       "status": "active",
       "owner": "reference",
       "resource": "browser",
-      "execution": "browser_worker_via_owner"
+      "execution": "reference_observation_via_owner"
     },
     {
       "id": "NF028",
@@ -345,7 +345,7 @@
       "status": "active",
       "owner": "external_access",
       "resource": "browser",
-      "execution": "browser_worker_via_owner"
+      "execution": "user_local_runner_via_owner"
     },
     {
       "id": "NF043",
@@ -361,7 +361,7 @@
       "status": "active",
       "owner": "external_access",
       "resource": "browser",
-      "execution": "browser_worker_via_owner"
+      "execution": "user_local_runner_via_owner"
     },
     {
       "id": "NF048",
@@ -369,7 +369,7 @@
       "status": "active",
       "owner": "external_access",
       "resource": "browser",
-      "execution": "browser_worker_via_owner"
+      "execution": "user_local_runner_via_owner"
     },
     {
       "id": "NF045",
@@ -377,7 +377,7 @@
       "status": "active",
       "owner": "external_execution",
       "resource": "browser",
-      "execution": "browser_worker_via_owner"
+      "execution": "user_local_runner_via_owner"
     },
     {
       "id": "NF046",
@@ -385,7 +385,7 @@
       "status": "active",
       "owner": "external_execution",
       "resource": "browser",
-      "execution": "browser_worker_via_owner"
+      "execution": "user_local_runner_via_owner"
     },
     {
       "id": "NF047",
@@ -401,7 +401,7 @@
       "status": "active",
       "owner": "external_execution",
       "resource": "browser",
-      "execution": "browser_worker_via_owner"
+      "execution": "user_local_runner_via_owner"
     },
     {
       "id": "NF051",
@@ -409,7 +409,7 @@
       "status": "active",
       "owner": "external_execution",
       "resource": "browser",
-      "execution": "browser_worker_via_owner"
+      "execution": "user_local_runner_via_owner"
     },
     {
       "id": "NF052",
@@ -417,7 +417,7 @@
       "status": "active",
       "owner": "external_execution",
       "resource": "browser",
-      "execution": "browser_worker_via_owner"
+      "execution": "user_local_runner_via_owner"
     },
     {
       "id": "NF053",
@@ -425,7 +425,7 @@
       "status": "active",
       "owner": "external_execution",
       "resource": "browser",
-      "execution": "browser_worker_via_owner"
+      "execution": "user_local_runner_via_owner"
     },
     {
       "id": "NF057",
@@ -687,7 +687,7 @@
     },
     {
       "id": "S01",
-      "mode": "operator_triggered_candidate",
+      "mode": "scheduled_and_event_triggered",
       "resource": "browser/conditional AI"
     },
     {
@@ -703,7 +703,7 @@
       "deployment": "application server"
     },
     {
-      "id": "browser_worker",
+      "id": "user_local_runner",
       "owns": "restricted browser commands and observation; isolated per user/work session",
       "deployment": "B approved: installed local Playwright runner and dedicated browser both on user Windows PC; direct user login; no existing browser session copy; server sends approved commands and receives minimized results"
     },
@@ -722,6 +722,11 @@
       "owns": "structured system logs, metrics, correlation, read-only business aggregates and safe notification; no business evidence ownership",
       "deployment": "instrument core and worker; private Prometheus scrape and Grafana; stdout rotation",
       "contract": "OBSERVABILITY-V01.md"
+    },
+    {
+      "id": "reference_observation",
+      "owns": "permitted reference observation without user credentials",
+      "deployment": "server-side HTTP/API or Playwright as needed; authenticated observation only under existing local policy; no mandatory separate worker process"
     }
   ],
   "limits": {
@@ -754,7 +759,7 @@
   },
   "physicalBaseline": {
     "status": "R01 approved baseline; implementation validation pending",
-    "frontend": "SPA/static hosting/CDN",
+    "frontend": "SPA/static hosting; CDN optional",
     "core": "FastAPI/Uvicorn modular monolith",
     "database": "PostgreSQL",
     "ai": "in-process SDK initially",
@@ -780,6 +785,31 @@
       "custom worker polling/pairing/lease protocol",
       "additional DB tables"
     ],
-    "browserVerification": "Cody reported mock HTTP isolation and response-loss test: one write, zero credential values received by core, new client denied. Actual Windows Playwright/API integration and real platform not verified; keep real writes disabled until pass."
+    "browserVerification": "Cody reported mock HTTP isolation and response-loss test: one write, zero credential values received by core, new client denied. Actual Windows Playwright/API integration and real platform not verified; keep real writes disabled until pass.",
+    "referenceObservation": "daily 00:00 and scoped change-triggered observation; skip overlapping run and report; no scheduled user listing",
+    "databaseAccess": "psycopg pool and in-process repositories; no independent adapter service"
+  },
+  "necessityReview": {
+    "status": "PARTIAL",
+    "basis": [
+      "REQUIREMENTS-APPLICABILITY-V01.md",
+      "COMMUNICATION-PROTOCOLS-V03.md",
+      "OBSERVABILITY-V01.md"
+    ],
+    "rule": "Distinguish required capability from replaceable technology and independent deployment. No additional service without demonstrated need.",
+    "findings": [
+      "Local runner and server reference observation have different trust boundaries.",
+      "Scheduler capability required; separate scheduler service not required.",
+      "CDN optional; repository and AI wrapper in-process.",
+      "MODULE-RUNTIME-BINDINGS-V01 is stale: references old runtime/interface versions, disables P4 and retains old Grant/browser RPC; do not use as current contract."
+    ],
+    "unproven": [
+      "actual local authenticated execution and secure transport",
+      "durable acceptance and concurrency using existing DB",
+      "reference scheduler overlap and failure handling",
+      "file transfer/storage path",
+      "session revocation mechanism",
+      "load and operational telemetry"
+    ]
   }
 }
