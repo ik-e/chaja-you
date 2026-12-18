@@ -2548,7 +2548,7 @@
         },
         "summary": "저장본 또는 레슨 폐기",
         "x-request-flow": "Q07",
-        "description": "지정 저장본 제거; 마지막 저장본 삭제 거부; 자료 경로 원자 정리; applied 삭제 의미 및 권한 미확정",
+        "description": "지정 draft/latest 제거; 마지막 저장본 삭제 거부; 자료 연결 원자 정리; applied 직접 삭제 금지",
         "x-execution-policy": {
           "timeout": "측정 후 확정",
           "retry": "응답 유실 시 결과 조회 우선; 자동 재실행 금지",
@@ -2558,8 +2558,7 @@
           "NF017"
         ],
         "x-db": "lessons; 계정 소유권 및 operations 기록 계약 연계",
-        "x-validation": "다른 저장본 존재 시 지정 draft/latest 및 해당 자료 연결만 원자 제거; 마지막 저장본 삭제는 409 CONFLICT로 거부하고 명시적 레슨 삭제 안내; applied 직접 삭제 금지",
-        "x-unresolved": "applied 삭제는 외부 삭제와 구별; 사용자 직접 삭제 허용 여부 확정 전 실행 금지"
+        "x-validation": "다른 저장본 존재 시 지정 draft/latest 및 해당 자료 연결만 원자 제거; 마지막 저장본 삭제는 409 CONFLICT로 거부하고 명시적 레슨 삭제 안내; applied 직접 삭제 금지"
       }
     },
     "/platforms": {
@@ -9145,13 +9144,17 @@
     ]
   },
   "x-lesson-design-status": {
-    "status": "candidate",
-    "unresolved": [
-      "latest 저장 자료 전체 교체 후보의 권한 및 기존 applied 연결 보존",
-      "최초 생성 응답 유실 식별",
-      "applied 직접 삭제 정책",
-      "목록 페이지 분할"
-    ]
+    "status": "logical_contract_aligned",
+    "resolved": [
+      "L01 last snapshot deletion rejected; explicit retirement preserves snapshots; direct applied deletion prohibited",
+      "L02 shared DraftSave/LatestSave",
+      "L03 atomic scoped materials save; protect other snapshots and active work",
+      "L04 no edit-session concurrency contract",
+      "L05 current list/detail for unknown save; no automatic replay",
+      "L06 shared Lesson schema; no pagination"
+    ],
+    "unresolved": [],
+    "limits": "Runtime transaction and authorization implementation not verified"
   },
   "x-platform-design-status": {
     "status": "candidate",
