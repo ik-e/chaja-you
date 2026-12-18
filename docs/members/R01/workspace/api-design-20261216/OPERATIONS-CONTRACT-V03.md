@@ -3,7 +3,7 @@
 
 ## 공통 데이터 및 참조
 REQUEST: 실제 수신한 정제 요청의 필요한 값, request_id(추적), 대상 및 변경 기준. RESPONSE: 실제 생성한 응답의 필요한 값, HTTP status(외부 API만), 첫 record_refs=REQUEST.id. TASK: 독립 업무의 실제 수락 또는 시작 사실, 대상/범위/기준 중 이전 기록에 없는 값; 실제 요청이 있으면 첫 ref=REQUEST.id, 독립 시스템 업무는 요청 참조 없이 허용; 추가 ref=관련 기존 기록. END: 첫 ref=TASK.id, outcome(SUCCESS/FAILED/UNKNOWN 기존 SQL), result(해당 업무 결과), errors(실제 오류, 비성공 시 필요). 사용자 목표 outcome은 기존 API enum으로 별도 보존. 성공한 관측 업무가 외부 효과 불명이라는 판단을 반환할 수 있음. 기록 부재는 미실행 증거 아님.
-id/account_id/version/type/action/record_refs/data/created_at 유지. account_id는 신뢰된 계정 또는 미식별 null. created_at은 기록 시각; 관측/시도 시각이 다르면 실제 시각을 result에 보존. REQUEST/RESPONSE/TASK/END의 데이터는 기존 API/모듈 타입의 allowlist projection; 원본 전체 복제 금지. 가변 원본의 과거 값이 필요하면 최초 기록에 고정 값 보존, 이후 참조. 오류는 기존 Error/Issue의 code 또는 cause, phase, impact, resolution_owner, 안전한 evidence만; 원문 예외/비밀 제외.
+id/account_id/version/type/action/record_refs/data/created_at 유지. account_id는 신뢰된 계정 또는 미식별 null. created_at은 기록 시각; 관측/시도 시각이 다르면 실제 시각을 result에 보존. REQUEST/RESPONSE/TASK/END의 데이터는 기존 API/모듈 계약의 실제 JSON을 직접 저장한다. 금지된 비밀정보만 제외하며 별도 업무 데이터 projection을 만들지 않는다. 가변 원본의 과거 값이 필요하면 최초 기록에 고정 값 보존, 이후 참조. 오류는 기존 Error/Issue의 code 또는 cause, phase, impact, resolution_owner, 안전한 evidence만; 원문 예외/비밀 제외.
 
 ## 요청별 기록 대상 (18/18)
 | 요청 | REQUEST | RESPONSE | 독립 TASK → END (필요 시) |
@@ -34,7 +34,7 @@ id/account_id/version/type/action/record_refs/data/created_at 유지. account_id
 - 실제 시도 TASK/END: D4/D5/D6/refresh의 제한 범위, 실제 시도 여부 및 안전한 AttemptEvidence; 전송 오류는 외부 효과와 분리. 시도 여부 unknown이면 재쓰기 금지.
 - 검증 END: D7 CurrentObservation/VerifiedEffect 중 해당 값, exact target, observed_at, 확인 범위/내용/근거. applied.record_id는 이미 존재하는 이 검증 END 참조 후보. 현재 관측과 과거 인과 판단 별도.
 - 내부 반영 END: L6의 lesson_id/target/검증 record_id/변경 기준/실제 반영 결과. 검증 결과 원문 반복 금지.
-- 목표 END: ExecutionResult의 attempt/effect/outcome/applied_update/cleanup/reason 및 근거 참조. 동일 사실은 하위 END 참조로 재구성 가능해야 함. API 응답 스키마와 저장 projection은 구별.
+- 목표 END: ExecutionResult의 attempt/effect/outcome/applied_update/cleanup/reason 및 근거 참조. 동일 사실은 하위 END 참조로 재구성 가능해야 함. API 응답 및 내부 모듈 결과 계약을 그대로 재사용한다. 기록 전용 메타데이터만 별도로 정의한다.
 - Q15는 신규 검증 기록만 추가; 기존 목표 END 불변. 확인된 현재 범위만 applied 동기화 가능, 과거 인과 불명과 독립.
 - 요청/응답 유실, 중복 요청은 기존 command_ref 및 기록 참조 사용. 기록은 큐/락/실시간 상태 자체가 아님. 실제 전달/선점 수단 별도 설계.
 
