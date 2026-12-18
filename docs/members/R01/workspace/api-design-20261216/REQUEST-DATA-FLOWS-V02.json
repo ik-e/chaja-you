@@ -50,26 +50,15 @@
               "nf": "NF007",
               "inputs": [
                 {
-                  "concept": "authorization",
+                  "concept": "identity",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF006"
+                      "kind": "prior_branch_candidate",
+                      "key": "proof"
                     }
                   ],
-                  "conditionRef": "authorization",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "account_lookup",
-                  "sources": [
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF007"
-                    }
-                  ],
-                  "conditionRef": "account_lookup",
-                  "required": "branch_specific_unverified"
+                  "conditionRef": "identity",
+                  "required": "required"
                 }
               ],
               "outputs": [
@@ -3445,7 +3434,7 @@
       ]
     },
     "Q13": {
-      "start": "scope",
+      "start": "existing",
       "nodes": [
         {
           "key": "scope",
@@ -3839,7 +3828,7 @@
             }
           ],
           "branches": {
-            "valid": "existing",
+            "valid": "accept",
             "invalid": "!not_accepted",
             "auth_needed": "!auth_required",
             "unknown": "!not_accepted",
@@ -3851,43 +3840,52 @@
           "subflow": null,
           "calls": [
             {
-              "nf": "NF072",
+              "nf": "NF062",
+              "helper": "operations/findExistingCommand",
               "inputs": [
                 {
                   "concept": "authorization",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF006"
+                      "kind": "boundary",
+                      "detail": "verified own session and account scope"
                     }
                   ],
                   "conditionRef": "authorization",
                   "required": "branch_specific_unverified"
                 },
                 {
-                  "concept": "record_link",
+                  "concept": "command_ref",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF071"
+                      "kind": "boundary",
+                      "detail": "ExecutionRequest.command_ref"
                     }
                   ],
-                  "conditionRef": "record_link",
+                  "conditionRef": "command_ref",
+                  "required": "branch_specific_unverified"
+                },
+                {
+                  "concept": "command_content",
+                  "sources": [
+                    {
+                      "kind": "boundary",
+                      "detail": "exact ExecutionRequest command content"
+                    }
+                  ],
+                  "conditionRef": "command_content",
                   "required": "branch_specific_unverified"
                 }
               ],
               "outputs": [
                 "record",
-                "lookup_result",
-                "ownership",
-                "save_attempt_link",
-                "observation_history"
+                "lookup_result"
               ]
             }
           ],
           "branches": {
             "same": "!existing_result",
-            "new": "accept",
+            "new": "scope",
             "conflict": "!not_accepted",
             "unknown": "!not_accepted"
           }
@@ -6962,48 +6960,14 @@
           "subflow": null,
           "calls": [
             {
-              "nf": "NF072",
-              "inputs": [
-                {
-                  "concept": "authorization",
-                  "sources": [
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF006"
-                    }
-                  ],
-                  "conditionRef": "authorization",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "record_link",
-                  "sources": [
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF071"
-                    }
-                  ],
-                  "conditionRef": "record_link",
-                  "required": "branch_specific_unverified"
-                }
-              ],
-              "outputs": [
-                "record",
-                "lookup_result",
-                "ownership",
-                "save_attempt_link",
-                "observation_history"
-              ]
-            },
-            {
               "nf": "NF066",
               "inputs": [
                 {
                   "concept": "authorization",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF006"
+                      "kind": "boundary",
+                      "detail": "verified own session and work ownership"
                     }
                   ],
                   "conditionRef": "authorization",
@@ -7013,47 +6977,18 @@
                   "concept": "work_lookup",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF062"
+                      "kind": "boundary",
+                      "detail": "Q14 work_ref"
                     }
                   ],
                   "conditionRef": "work_lookup",
                   "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "active_state",
-                  "sources": [
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF062"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF063"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF065"
-                    }
-                  ],
-                  "conditionRef": "active_state",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "record",
-                  "sources": [
-                    {
-                      "kind": "same_group_candidate",
-                      "nf": "NF072"
-                    }
-                  ],
-                  "conditionRef": "record",
-                  "required": "branch_specific_unverified"
                 }
               ],
               "outputs": [
-                "progress_result",
-                "conflict"
+                "accepted_scope",
+                "durable_goal_facts",
+                "progress_result"
               ]
             }
           ],
@@ -7071,113 +7006,26 @@
               "nf": "NF067",
               "inputs": [
                 {
-                  "concept": "goal",
+                  "concept": "accepted_scope",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF031"
+                      "kind": "prior_branch_candidate",
+                      "key": "records"
                     }
                   ],
-                  "conditionRef": "goal",
-                  "required": "branch_specific_unverified"
+                  "conditionRef": "accepted_scope",
+                  "required": "required"
                 },
                 {
-                  "concept": "goal_result",
+                  "concept": "durable_goal_facts",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF060"
+                      "kind": "prior_branch_candidate",
+                      "key": "records"
                     }
                   ],
-                  "conditionRef": "goal_result",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "end_fact",
-                  "sources": [
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF065"
-                    }
-                  ],
-                  "conditionRef": "end_fact",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "attempt_status",
-                  "sources": [
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF064"
-                    }
-                  ],
-                  "conditionRef": "attempt_status",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "cleanup_result",
-                  "sources": [
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF009"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF054"
-                    }
-                  ],
-                  "conditionRef": "cleanup_result",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "save_result",
-                  "sources": [
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF010"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF014"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF015"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF016"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF023"
-                    }
-                  ],
-                  "conditionRef": "save_result",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "observation_evidence",
-                  "sources": [
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF027"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF029"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF045"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF046"
-                    }
-                  ],
-                  "conditionRef": "observation_evidence",
-                  "required": "branch_specific_unverified"
+                  "conditionRef": "durable_goal_facts",
+                  "required": "required"
                 }
               ],
               "outputs": [
@@ -7188,15 +7036,15 @@
               "nf": "NF068",
               "inputs": [
                 {
-                  "concept": "accepted",
+                  "concept": "accepted_scope",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF062"
+                      "kind": "prior_branch_candidate",
+                      "key": "records"
                     }
                   ],
-                  "conditionRef": "accepted",
-                  "required": "branch_specific_unverified"
+                  "conditionRef": "accepted_scope",
+                  "required": "required"
                 },
                 {
                   "concept": "individual_result",
