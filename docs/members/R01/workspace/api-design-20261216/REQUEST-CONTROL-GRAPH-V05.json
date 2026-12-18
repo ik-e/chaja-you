@@ -788,7 +788,7 @@
       ]
     },
     "Q13": {
-      "start": "scope",
+      "start": "existing",
       "nodes": [
         {
           "key": "scope",
@@ -813,7 +813,7 @@
           ],
           "meaning": "지원/규격/후보/대상/접근 선행 조건",
           "branches": {
-            "valid": "existing",
+            "valid": "accept",
             "invalid": "!not_accepted",
             "auth_needed": "!auth_required",
             "unknown": "!not_accepted",
@@ -824,12 +824,12 @@
         {
           "key": "existing",
           "nf": [
-            "NF072"
+            "NF062"
           ],
-          "meaning": "동일 명령/미해결 효과",
+          "meaning": "Authenticated same-account command lookup via NF062 helper before new-command gates; no acceptance mutation",
           "branches": {
             "same": "!existing_result",
-            "new": "accept",
+            "new": "scope",
             "conflict": "!not_accepted",
             "unknown": "!not_accepted"
           }
@@ -1363,7 +1363,8 @@
   "checks": {
     "paths": 12693,
     "errors": [],
-    "scope": "structural path traversal only"
+    "scope": "structural path traversal only",
+    "latestChange": "Q13 existing lookup precedes new-command gates; structural recheck pending"
   },
   "limits": [
     "Logical rules and scenario validation only; no runtime or physical concurrency proof.",
