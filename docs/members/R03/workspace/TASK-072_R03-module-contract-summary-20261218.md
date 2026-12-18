@@ -16,7 +16,8 @@ R03 내부 설계는 R03이 확정한다. 아래 4건은 다른 모듈에 영향
 | # | 사항 | R03 제안(이의 없으면 적용) | 영향 대상 |
 |---|---|---|---|
 | A1 | 실행 게이트(admission OPEN/CHECKING/BLOCKED) 폐기 후 신규 업무 진입 기준 | 게이트를 두지 않는다. R05는 전송 직전 "고정한 `platforms_version` = 현재 최대 버전"만 확인하고, 다르면 STALE로 보류·재준비 | R05 |
-| A2 | 사용 가능성 검증 U4(R04 변환·R05 계획 dry-run)가 제공되기 전의 저장 기준 | U1~U3(구조·의미·실화면 해석) 통과 시 저장. 단 **변경 항목에 R04 binding 영향이 있으면 U4 제공 전까지 저장 보류** | R01(정책), R04·R05(dry-run 제공) |
+| A2 | ~~저장 전 사용 가능성 검증 기준~~ | **R01 정책 변경(12/18)으로 대체**: 저장 시점에는 구조·규격·관측 근거만 검증해 저장, 실제 동작 검증은 R04·R05 사용 시점. dry-run은 보조 | — |
+| A8 | 사용 불가 Reference의 반복 사용 방지·재개 | 복구·갱신 버전이 저장되면 실패 버전은 최대 버전이 아니므로 자동 해소. 양쪽 불가로 incident가 열린 동안은 R03이 operations에 `REFERENCE_INCIDENT`를 남기고, R04·R05는 사용 직전 "해당 플랫폼·범위에 열린 incident 여부"를 조회해 있으면 정상 실행을 시작하지 않음. 새 버전 저장 또는 운영자 지시 후 재관측으로 사용 가능 확인 시 R03이 incident를 닫고 통지 | R01(API·operations), R04, R05 |
 | A3 | Reference 변경 통지 전달 수단 | DB 이벤트를 쓰지 않으므로 API 계약에 "최대 버전 변경 통지"를 포함. 통지는 참고 신호이고 소비자는 사용 직전에 최대 버전을 직접 조회 | R01(API) |
 | A6 | ~~pins의 `platform_id` 의미~~ | **해소**: R04 v0.6이 `platform_id` = 버전 행, pins에 `reference_version` 추가로 반영 | — |
 | A7 | admission(외부 실행 허용)·채택 상태·업무 범위 대체 | 저장 = 채택·검증 완료. 외부 실행 허용은 **최대 버전 행 `is_supported`**(false면 R04 `PREVIEW_ONLY`, R05 쓰기 차단). 업무 범위(`operation_scope`)는 page의 `actions[].effect.operation`에서 도출, 없으면 `UNKNOWN`. R04 v0.6 R-05·R-06이 R03 담당으로 둔 항목 | R04, R05 |
@@ -29,7 +30,8 @@ R03 내부 설계는 R03이 확정한다. 아래 4건은 다른 모듈에 영향
 | 결정 | R03 설계 반영 |
 |---|---|
 | 게시 상태를 DB에 저장하지 않음 | 저장 = 활성화. 활성화 전 검사를 모두 저장 전 검증(M07U)으로 이동 |
-| 검증 통과본만 신규 버전으로 저장 | M07U 4단계(U1 구조, U2 의미, U3 실화면 해석, U4 소비자 dry-run) 통과 시에만 INSERT |
+| 저장 시점 검증 후 신규 버전 저장(R01 12/18 정책 변경) | M07V: 구조(V11 Schema·SQL 규칙), 규격·의미, 변경 항목별 관측 근거를 검증하고 통과하면 저장. 실제 동작 검증은 R04·R05 사용 시점. R04·R05 dry-run은 보조 |
+| 사용 시점 실패 시 복구·중단 | R04·R05 실패 피드백 → 직전 버전 사용 가능하면 복구 버전 저장, 아니면 해당 범위 정상 실행 중단 + 운영자 알림 + 전문 AI(기존 합의). 병행해 대상 범위 즉시 관측 run으로 신규 버전 생성 시도 |
 | 최대 버전 = 활성본 | 활성본 조회 = `platforms`에서 같은 `homepage_url`의 최대 `reference.version` |
 | 기존 행 삭제 금지 | 실패한 버전도 이력으로 보존(V11 트리거와 일치) |
 | 복구 = 이전 pages 복사 신규 버전 | 신규본 사용 실패 → 직전 버전 실화면 확인 → 직전 `pages` 복사본을 새 버전으로 저장 |
@@ -96,8 +98,9 @@ O6의 operations 매핑(type·action 이름)은 R01이 API 계약과 함께 확�
 |---|---|---|---|---|
 | I1 | 활성 Reference 조회 | DB(R01 API) | `homepage_url`별 최대 `reference.version` 행 | 비교 기준(M01) |
 | I2 | Reference 오류 피드백 | R05 | `feedback_id`, `platform_key`, `applied_reference`(`{reference_row_id, reference_version, reference_digest}`), `operation`, `failed_page`, `failed_item`, `expected`/`observed`, 마스킹 근거 | 저장 후 사용 실패 감지(M09 → M08C) |
-| I3 | 변환 dry-run 결과(U4) | R04 | 요청 `{platform_key, candidate_reference, lesson_ref}` → `{status: OK/FAIL/NEEDS_REVIEW, unbound_required_fields[], errors[]}` | 저장 전 검증 |
-| I4 | 실행 계획 dry-run 결과(U4) | R05 | 요청 `{platform_key, candidate_reference, goal}` → `{status, plan_ref, blocked_reasons[]}` | 저장 전 검증 |
+| I3 | 변환 dry-run 결과(보조) | R04 | 요청 `{platform_key, candidate_reference, lesson_ref}` → `{status: OK/FAIL/NEEDS_REVIEW, unbound_required_fields[], errors[]}` | 저장 전 보조 검증(저장 조건 아님) |
+| I9 | 변환 시점 Reference 실패 피드백 | R04 | `platform_id`(버전 행), `reference_version`, `reference_digest`, 실패 page·`field_id`·binding, 오류 코드(E05·E13·E14 등), 근거 | 사용 시점 실패 감지(0.2절 M09) |
+| I4 | 실행 계획 dry-run 결과(보조) | R05 | 요청 `{platform_key, candidate_reference, goal}` → `{status, plan_ref, blocked_reasons[]}` | 저장 전 보조 검증(저장 조건 아님) |
 | I5 | WorkContext | R05 | `work_id`, `goal_index`, `approval_ref`, `approved_goal`, `target_ref`, `pins`(`platforms_version` 포함), `prior_execution_status`, `claim_ref` | 전문 AI 계획 수립 |
 | I6 | 실행 결과(Outcome) | R05 | `work_outcome`(VERIFIED_SUCCESS 등), `result_ref`, `evidence_refs`, `send_phase` | incident 종료 판단 |
 | I8 | Reference 보완 신호(익명 집계, R04 D-12) | R04 → API 로그 집계 | `platform_id`(버전 행), `field_id`, `operation`, `reference_version`, `reference_digest`, `rules_blob`, `issue_code`, `unknown_part`, `binding_ref`, 집계 카운트·시각(사용자·레슨 ID·원문 제외) | 다음 run 관측 우선순위 조정. 신호만으로 Reference를 바꾸지 않음 |
@@ -113,9 +116,11 @@ O6의 operations 매핑(type·action 이름)은 R01이 API 계약과 함께 확�
 | R01 | 활성 Reference 조회 API(최대 버전) | R03·R04·R05 공통 기준 | — (필수) |
 | R01 | 최대 버전 변경 통지 전달 수단(A3) | R04·R05 재검증 시작 신호 | 통지 없이 소비자가 사용 직전 조회 |
 | R01 | O6 run 결과의 operations 매핑 확정 | 실행 이력·감사 | 런타임 로그로만 보존 |
-| R04 | U4 변환 dry-run 진입점(I3) | 저장 전 "사용 가능" 확인 | A2 규칙(binding 영향 시 저장 보류) |
+| R04 | 변환 dry-run 진입점(I3, 보조) | 저장 전 보조 확인 | 없이 저장(R01 12/18) |
+| R04 | 변환 시점 Reference 실패 피드백(I9) | 사용 시점 실패 감지 | 다음 00:00 run까지 감지 지연 |
+| R04·R05 | 사용 직전 열린 incident 조회(A8) | 사용 불가 Reference 반복 사용 방지 | 실패 버전으로 반복 시도 |
 | R04 | O3 수신 후 binding 추가 여부 회신 | 필수 신규 항목이 업무를 막는지 판단 | 해당 업무 보류 상태 유지 |
-| R05 | U4 실행 계획 dry-run 진입점(I4) | 저장 전 "사용 가능" 확인 | A2 규칙 |
+| R05 | 실행 계획 dry-run 진입점(I4, 보조) | 저장 전 보조 확인 | 없이 저장(R01 12/18) |
 | R05 | 전송 직전 `platforms_version` = 최대 버전 확인(A1) | 게이트 폐기 후 안전 장치 | — (필수) |
 | R05 | Reference 오류 피드백(I2)을 V11 용어로 송신 | 저장 후 실패 감지 | 다음 00:00 run까지 감지 지연 |
 | R05 | 전문 AI 계획의 실행(S06)과 효과 확인(S07) | R03은 외부 쓰기를 하지 않음 | 계획은 진단 결과로만 종료 |
@@ -135,7 +140,9 @@ R03 내부에서 처리가 끝나는 오류(형식 재생성, STALE 재비교 1�
 
 | 상황 | 전달 대상 | 전달 정보 | R03 대응 | 상대 대응 |
 |---|---|---|---|---|
-| 신규 후보가 사용 불가(NOT_USABLE) | O6 기록, 운영자(요약) | `platform_key`, 실패 단계(U1~U4), 근거 | 저장 안 함. 활성본 유지 | 없음(활성본 변화 없음) |
+| 신규 후보 저장 시점 검증 실패(INVALID·INSUFFICIENT_EVIDENCE) | O6 기록, 운영자(요약) | `platform_key`, 실패 검사(구조·규격·근거), 근거 | 저장 안 함. 활성본 유지 | 없음(활성본 변화 없음) |
+| 사용 시점 실패(R04 I9·R05 I2) → 직전 버전 사용 가능 | R04·R05(O2 `RESTORE`), O6 | 실패 버전, 복구 버전, `restored_from_version` | 복구 버전 저장 | STALE 재검증 후 재개 |
+| 사용 시점 실패 → 직전 버전도 불가 | 운영자(긴급), R04·R05, 전문 AI(실행 중 진입 시) | 실패 범위, 양쪽 실패 근거, incident 참조 | 해당 범위 정상 실행 중단, incident 등록, 대상 범위 즉시 관측 run | R04 `PREVIEW_ONLY`, R05 보류. incident 닫힘 후 재개 |
 | 관측 범위 부족·접근 실패(PARTIAL/UNKNOWN) | O6 기록 | 미관측 범위, 원인 | 저장 안 함. 다음 run 재관측 | 없음 |
 | 대규모 변경(FIELD_ADDED 10개 초과 또는 AI 호출 20회 초과) | 운영자 | `platform_key`, 변경 수, 보류 항목 | 전 항목 HOLD | 운영자 검토 |
 | 동시 갱신 패배(STALE 재비교 실패) | O6 기록 | 기준 버전, 현재 최대 버전 | 다음 run에서 새 기준으로 처리 | 없음 |
@@ -153,9 +160,9 @@ R03 내부에서 처리가 끝나는 오류(형식 재생성, STALE 재비교 1�
 
 | # | 사항 | 담당 | 비고 |
 |---|---|---|---|
-| U-1 | 0절 A1~A3·A5·A7 | R01·R04·R05 | R03 제안 제시함. 이의 없으면 제안대로 적용 |
+| U-1 | 0절 A1·A3·A5·A7·A8 | R01·R04·R05 | R03 제안 제시함. 이의 없으면 제안대로 적용 |
 | U-7 | ~~양쪽 불가 시 전문 AI 포함 여부~~ → 0절 A5로 R03 제안 제시 | R01 | — |
-| U-2 | 전문 AI 대체 경로 탐색 상세(화면 관측→분석→추가 관측 반복, 경로 생성·선택 방법, 단계별 도구, 시간·비용 한도) | R03·R05 | R01 12/17 요청 ②. v0.7에 상태 그래프와 계약만 있음. R05 TASK-074 v1.0 오류 대응과 맞춰 작성 예정 |
+| U-2 | ~~전문 AI 대체 경로 탐색 상세~~ → R03 제안 작성: `TASK-072_specialist-ai-alternative-path-proposal-20261218.md` | R03·R05 | R05 회신 대기 |
 | U-3 | 플랫폼별 필수 표시 신호의 DOM 판정 방법 | R03 | 현재는 관측 기록 문구 수준. 숨고·프람피는 신호 미확립 |
 | U-4 | U3 표본 크기(변경 없는 page당 3개) | R03 | 평가 후 조정 |
 | U-5 | AI 모델·비용 단가 | R03 | B0/B1/B1-A 평가 후 결정 |
