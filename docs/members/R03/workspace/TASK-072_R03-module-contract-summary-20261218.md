@@ -89,7 +89,7 @@ R03 내부 설계는 R03이 확정한다. 아래 4건은 다른 모듈에 영향
 | 관측 | 7개 플랫폼 화면을 read-only로 관측하고 근거 수집 | 외부 플랫폼 쓰기(등록·수정·삭제) |
 | 변환·비교 | 관측 결과를 Reference 형식으로 변환, 활성본과 비교, 변경 분류 | 레슨 정보 → 플랫폼 입력값 변환(R04) |
 | AI 판단 | 코드로 정해지지 않는 의미 매핑·필수/선택·신규 항목 분류를 AI 제안으로 받고 코드로 검증 | AI에게 저장·실행 권한 부여 |
-| 저장·복구 | 검증된 Reference를 신규 버전으로 저장, 사용 확인, 실패 시 복구 버전 저장 | DB 물리 구조·API(R01) |
+| 저장·복구 | 검증된 Reference 저장, 실패 범위 재관측 및 직전 버전 사용 가능 확인, 복구 버전 저장 | DB 물리 구조·API(R01), 외부 업무 실행·결과 확인(R05) |
 | 통지 | 최대 버전 변경 통지, R04 binding 영향 표시 | 통지 수신 후 입력안 재검증(R04), 실행 보류(R05) |
 | 예외 | 양쪽 Reference 불가 판정, incident 등록, 운영자 알림, 전문 AI 대체 경로 제안 | 대체 경로의 실제 실행과 효과 확인(R05) |
 
@@ -112,7 +112,7 @@ O6의 논리 입력은 0.1절을 따른다. `TASK / MONITOR_REFERENCE`와 `END`�
 | ID | 입력 | 주는 쪽 | 주요 필드 | 용도 |
 |---|---|---|---|---|
 | I1 | 활성 Reference 조회 | DB(R01 API) | `homepage_url`별 최대 `reference.version` 행 | 비교 기준(M01) |
-| I2 | Reference 오류 피드백 | R05 | `feedback_id`, `platform_key`, `applied_reference`(`{reference_row_id, reference_version, reference_digest}`), `operation`, `failed_page`, `failed_item`, `expected`/`observed`, 마스킹 근거 | 저장 후 사용 실패 감지(M09 → M08C) |
+| I2 | Reference 오류 피드백 | R05 | 적용 버전, 실패 단계, 관측 범위, 기대·관측 결과, 전송 상태, 가린 근거 참조를 담은 JSON(2.4절) | 사용 실패 분류 및 동일 범위 재관측(M09 → M08E 등) |
 | I3 | 변환 dry-run 결과(보조) | R04 | 요청 `{platform_key, candidate_reference, lesson_ref}` → `{status: OK/FAIL/NEEDS_REVIEW, unbound_required_fields[], errors[]}` | 저장 전 보조 검증(저장 조건 아님) |
 | I9 | 변환 시점 Reference 실패 피드백 | R04 | `platform_id`(버전 행), `reference_version`, `reference_digest`, 실패 page·`field_id`·binding, 오류 코드(E05·E13·E14 등), 근거 | 사용 시점 실패 감지(0.2절 M09) |
 | I4 | 실행 계획 dry-run 결과(보조) | R05 | 요청 `{platform_key, candidate_reference, goal}` → `{status, plan_ref, blocked_reasons[]}` | 저장 전 보조 검증(저장 조건 아님) |
@@ -120,6 +120,55 @@ O6의 논리 입력은 0.1절을 따른다. `TASK / MONITOR_REFERENCE`와 `END`�
 | I6 | 실행 결과(Outcome) | R05 | `work_outcome`(VERIFIED_SUCCESS 등), `result_ref`, `evidence_refs`, `send_phase` | 원래 실패의 재검증 근거 확인. 대체 경로 결과는 재관측 신호 |
 | I8 | Reference 보완 신호(익명 집계, R04 D-12) | R04 → API 로그 집계 | `platform_id`(버전 행), `field_id`, `operation`, `reference_version`, `reference_digest`, `rules_blob`, `issue_code`, `unknown_part`, `binding_ref`, 집계 카운트·시각(사용자·레슨 ID·원문 제외) | 다음 run 관측 우선순위 조정. 신호만으로 Reference를 바꾸지 않음 |
 | I7 | 실행 정책·예산 | 운영자 / R01 | 허용 도구·도메인, 시간·비용 한도, 중지 상태 | 전문 AI 진단·제안 허용 |
+
+### 2.4 R05 실패 피드백 JSON과 화면 정보 범위 (I2)
+
+R05가 정상 경로 실행 중 Reference 실패를 관측하면 아래 정보를 R03에 넘긴다. R03이 같은 범위를 관측할 수 있도록 논리적인 위치와 맥락을 적는다. 필드명과 전송 상태의 실제 코드값은 R01 통합 API에서 맞춘다.
+
+| 논리 필드 | 필요 조건 및 내용 |
+|---|---|
+| `feedback_id`, `platform_key` | 필수. 실패 피드백 식별자, 플랫폼 그룹의 `homepage_url` |
+| `applied_reference` | 필수. 실제 사용한 `reference_row_id`, `reference_version`, `reference_digest`. R03은 현재 최대 버전과 대조한다. |
+| `failed_step` | 필수. 페이지 URL, 실패한 항목 locator, 동작 유형 및 업무 동작. 주소의 사용자 정보나 비공개 매개변수는 제거하고 필요하면 대상 참조를 함께 쓴다. |
+| `observation_scope` | 필수. 정확한 대상을 가리키는 참조, 관측 역할과 실패 영역. 활성 탭·열린 모달·부모 컨테이너는 같은 범위를 재현하는 데 필요한 값만 넣는다. |
+| `expected`, `observed`, `observed_at`, `evidence_refs` | 필수. 기대한 화면 상태 또는 동작, 관측 결과, 시각, 마스킹된 근거 참조. 문구만으로 구분이 어려울 때 실패 영역만 가린 화면 캡처의 참조를 선택적으로 포함한다. |
+| `send_phase`, `send_evidence_refs` | 전송 상태는 필수. 전문 AI 예외 경로를 요청하려면 `NOT_SENT`와 미전송 근거 참조가 필요하다. 전송됐거나 여부가 불명확한 기존 업무는 R05가 결과만 조회한다. |
+
+아래 값은 저장 버튼이 화면에서 보이지 않은 상황을 가정한 예시다.
+
+```json
+{
+  "feedback_id": "feedback-1042",
+  "platform_key": "https://example.invalid",
+  "applied_reference": {
+    "reference_row_id": 81,
+    "reference_version": 8,
+    "reference_digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  "failed_step": {
+    "page_url": "https://example.invalid/lessons/42/edit",
+    "item_locator": "css=#save",
+    "action_type": "CLICK",
+    "operation": "UPDATE"
+  },
+  "observation_scope": {
+    "target_ref": "target-42",
+    "role": "SELLER",
+    "region": "기본 정보 폼",
+    "active_tab": "기본 정보"
+  },
+  "expected": "저장 버튼이 하나 표시됨",
+  "observed": "해당 버튼을 찾지 못함",
+  "observed_at": "2026-12-18T11:30:00+09:00",
+  "evidence_refs": ["evidence-1042"],
+  "send_phase": "NOT_SENT",
+  "send_evidence_refs": ["send-trace-1042"]
+}
+```
+
+화면 정보의 경계는 실패한 페이지·단계·폼과 이를 식별하는 최소한의 탭·모달·부모 조건이다. 전체 DOM·화면, 다른 탭의 데이터, 승인 입력값 원문, 계정 정보·인증정보·세션은 인계 대상에서 제외한다. 근거 참조는 받은 쪽이 권한 범위에서만 볼 수 있게 연결한다.
+
+R03은 같은 대상·역할·범위를 허용된 읽기 경로로 재현해 직전 버전 사용 가능 여부와 내부 `screen_snapshot`을 만든다. 스냅샷에서도 실패 폼의 태그·역할·라벨·안정 속성·표시 및 활성 상태 등 판정에 필요한 값만 마스킹해 사용한다. 같은 화면이나 조건을 재현할 수 없거나 관측 근거가 부족하면 `UNKNOWN`으로 기록하고 복구 판단을 보류한다. 과거 버전 피드백은 해당 버전의 이력으로만 남긴다.
 
 ## 3. 다른 모듈에 요청하거나 제공할 것
 
@@ -137,7 +186,7 @@ O6의 논리 입력은 0.1절을 따른다. `TASK / MONITOR_REFERENCE`와 `END`�
 | R04 | O3 수신 후 binding 추가 여부 회신 | 필수 신규 항목이 업무를 막는지 판단 | 해당 업무 보류 상태 유지 |
 | R05 | 실행 계획 dry-run 진입점(I4, 보조) | 저장 전 보조 확인 | 없이 저장(R01 12/18) |
 | R05 | 전송 직전 `platforms_version` = 최대 버전 확인(A1) | 게이트 폐기 후 안전 장치 | — (필수) |
-| R05 | Reference 오류 피드백(I2)을 V11 용어로 송신 | 저장 후 실패 감지 | 다음 00:00 run까지 감지 지연 |
+| R05 | Reference 오류 피드백(I2)을 2.4절의 구조화된 JSON으로 전달 | 실패한 대상을 식별해 R03이 재관측 | 다음 정기 run에서 확인. 범위·근거를 재현할 수 없으면 판단 보류 |
 | R05 | 전문 AI 계획의 실행(S06)과 효과 확인(S07) | R03은 외부 쓰기를 하지 않음 | 계획은 진단 결과로만 종료 |
 
 ### 3.2 제공
@@ -177,7 +226,7 @@ R03 내부에서 처리가 끝나는 오류(형식 재생성, STALE 재비교 1�
 |---|---|---|---|
 | U-1 | R01 네 항목 통합 설계 범위 확인, R03 논리 계약과 종료 조건 교정 완료(0.1절). 물리 계약 및 전달 수단은 통합 설계에서 결정 | R01·R03 | R04·R05의 적용 확인과 운영 PostgreSQL 버전 확인 대기 |
 | U-7 | ~~양쪽 불가 시 전문 AI 포함 여부~~ → 0절 A5로 R03 제안 제시 | R01 | — |
-| U-2 | ~~전문 AI 대체 경로 탐색 상세~~ → R03 제안 작성: `TASK-072_specialist-ai-alternative-path-proposal-20261218.md` | R03·R05 | R05 회신 대기 |
+| U-2 | 전문 AI 진입 전 직전 버전 관측과 진단용 추가 읽기는 R03 관측 어댑터가 수행. [전문 AI 제안](./TASK-072_specialist-ai-alternative-path-proposal-20261218.md) | R03·R05 | R05의 실패 정보 인계 필드와 동일 화면·대상 재현 가능 여부 확인 대기 |
 | U-3 | 플랫폼별 필수 표시 신호의 DOM 판정 방법 | R03 | 현재는 관측 기록 문구 수준. 숨고·프람피는 신호 미확립 |
 | U-4 | U3 표본 크기(변경 없는 page당 3개) | R03 | 평가 후 조정 |
 | U-5 | AI 모델·비용 단가 | R03 | B0/B1/B1-A 평가 후 결정 |
