@@ -77,35 +77,48 @@ def save_version(conn, base_version: int, base_row_id: int, new_pages, *, lock=T
         return new_id
 
 
-@unittest.skipIf(SKIP, SKIP or "")
-class V11PostgresSave(unittest.TestCase):
+class PostgresCluster(unittest.TestCase):
+    """V11 저장·재시작 시험에서 공유하는 일회용 클러스터."""
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix="task072_pg_"))
         data = cls.tmp / "data"
-        run = lambda *a: subprocess.run([str(PG_BIN / a[0]), *a[1:]], check=True, capture_output=True)
+        cls.addClassCleanup(cls.cleanup_cluster, cls.tmp)
+        run = lambda *a: subprocess.run([str(PG_BIN / a[0]), *a[1:]], check=True, capture_output=True, timeout=30)
         run("initdb", "-D", str(data), "-U", "postgres", "-A", "trust", "-E", "UTF8", "--locale=C")
         # Windows: 출력 파이프를 잡으면 서버가 핸들을 물고 있어 멈추므로 DEVNULL로 보낸다
         subprocess.run([str(PG_BIN / "pg_ctl"), "-D", str(data), "-o", f"-p {PORT} -c listen_addresses=localhost",
                         "-l", str(cls.tmp / "log.txt"), "-w", "start"],
                        check=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                        timeout=60)
-        cls.data = data
-        cls.dsn = f"host=localhost port={PORT} user=postgres dbname=postgres"
+        cls.dsn = f"host=127.0.0.1 port={PORT} user=postgres dbname=postgres connect_timeout=5"
         sql = subprocess.run(["git", "show", f"{V11_REF}:{V11_SQL}"], cwd=HERE, capture_output=True, check=True).stdout
         with psycopg.connect(cls.dsn, autocommit=True) as c:
             c.execute(sql.decode("utf-8"))
 
-    @classmethod
-    def tearDownClass(cls):
-        subprocess.run([str(PG_BIN / "pg_ctl"), "-D", str(cls.data), "-m", "fast", "-w", "stop"],
-                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
-        shutil.rmtree(cls.tmp, ignore_errors=True)
+    @staticmethod
+    def cleanup_cluster(tmp):
+        if tmp.resolve().parent != Path(tempfile.gettempdir()).resolve() or not tmp.name.startswith("task072_pg_"):
+            raise ValueError(f"일회용 클러스터 경로가 아닙니다: {tmp}")
+        data = tmp / "data"
+        if (data / "postmaster.pid").exists():
+            subprocess.run([str(PG_BIN / "pg_ctl"), "-D", str(data), "-m", "fast", "-w", "stop"],
+                           check=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=60)
+        shutil.rmtree(tmp)
+
+    @staticmethod
+    def open_connection(dsn):
+        conn = psycopg.connect(dsn, autocommit=True)
+        try:
+            conn.execute("SET search_path = chaja_db_review_v11, pg_catalog")
+        except Exception:
+            conn.close()
+            raise
+        return conn
 
     def connect(self):
-        c = psycopg.connect(self.dsn, autocommit=True)
-        c.execute("SET search_path = chaja_db_review_v11, pg_catalog")
-        return c
+        return self.open_connection(self.dsn)
 
     def setUp(self):
         with self.connect() as c:
@@ -121,6 +134,9 @@ class V11PostgresSave(unittest.TestCase):
         return c.execute("SELECT max((reference->>'version')::bigint) FROM platforms WHERE homepage_url=%s",
                          (URL,)).fetchone()[0]
 
+
+@unittest.skipIf(SKIP, SKIP or "")
+class V11PostgresSave(PostgresCluster):
     def test_D1_normal_save_becomes_max_and_copies_name_is_supported(self):
         with self.connect() as c:
             new_id = save_version(c, 1, self.v1_id, pages("v2"))

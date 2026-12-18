@@ -174,8 +174,8 @@ flowchart TD
 - 저장·사용 시점 실패·복구: **MV-01~MV-35**(v0.7 MT-22~52·60 대체). 원장·시나리오 26개·불변 조건(시나리오당 DB 쓰기 1회 이하, 원장 밖 전이 0, 미시험 전이 0)은 전이 원장 문서. 합성 시험 **28/28 통과**.
 - V11 표현 검사 `TASK-072_v0.8-v11-representation-check-20261218.py` **10/10**: 조건부 필수(`value_required.when`)·OPTIONAL·프람피 FAQ 템플릿이 V11 스키마를 통과하고, 순서 필드·item 종류·revision_id·V10 루트 배열은 거부됨. page_url 중복은 SQL 규칙만 거부하므로 M07V는 JSON Schema와 SQL 규칙을 모두 적용한다.
 - 실제 DB 시험 `TASK-072_v0.8-v11-postgres-save-tests-20261218.py` **8/8**(PostgreSQL 14 일회용 클러스터, V11 schema.sql): 정상 저장·name/is_supported 복사, advisory lock 동시 저장(두 번째는 대기 후 STALE), 잠금 없이도 유일 인덱스가 중복 차단, 저장 불명 후 재시도 차단, 복구 = 새 버전·digest 동일, 복구 경합 시 ALREADY_RESTORED 판정, 저장본 수정·삭제 거부, SQL 규칙의 중복 page_url·추가 키 거부.
-- 관측·변환(MT-01~21), MA(MT-09~13, A안 MT-09a·11a 추가), 전문 AI(ST-01~25)는 v0.7 8칸을 유지한다. A안 전이 시험은 미작성(13칸).
-- v0.7 재시작 복구 시험 8개는 Windows에 SIGKILL이 없어 건너뜀(skipped). 이 시험은 폐기된 활성화 게이트(CHECKING)를 다루므로 v0.8 기준 재작성 대상이다.
+- 관측·변환(MT-01~21), MA(MT-09~13, A안 MT-09a·11a 추가), 전문 AI(ST-01~25)는 v0.7 8칸을 유지한다. A안 FIELD_ADDED 합성 시험 **13/13 통과**. MT-15·09a·11a·12·13 전이를 모두 실행했고 코드 검증에 통과한 항목만 M05에 진입했다. [시험 코드](./TASK-072_v0.8-a-plan-validation-tests-20261218.py)
+- v0.8 재시작 복구 시험 **5/5 통과**(Windows, 일회용 PostgreSQL 14.24, V11 DDL). 일반 저장과 M08D 복구 저장에서 커밋 전후에 저장 프로세스를 각각 강제 종료했다. 새 연결에서 커밋 전은 `NOT_FOUND` 뒤 1회 재저장, 커밋 후는 `FOUND_SAME_DIGEST`와 같은 기준 버전 재요청 시 `STALE`을 확인했다. 잠금 대기 중인 다른 저장도 종료 후 완료됐다. v0.7 활성화 게이트 시험은 이력으로 보존한다. [시험 코드](./TASK-072_v0.8-v11-postgres-restart-tests-20261218.py)
 
 ## 9칸. 종료 상태
 
@@ -241,7 +241,7 @@ flowchart TD
 | R05: A1·A8 수용, 전문 AI 제안(직전 버전 locator 대조, screen_snapshot 범위) 회신 | R05 |
 | R04: A7(admission → `is_supported`, operation_scope 도출), 통지 이름 반영 | R04 |
 | 플랫폼별 필수 표시 신호의 DOM 판정 방법, 숨고·프람피 신호 재관측 | R03 |
-| A안 전이(MT-09a·11a)·MA-REQ/MA-CLS 합성 시험 | R03 |
+| A안 합성 시험 13/13 완료. 실제 모델의 MA-REQ/MA-CLS 정확도·호출 비용·지연(B1-A) 평가 미실시 | R03 |
 | ~~실제 PostgreSQL 동시 저장·복구 경합~~ → 8칸 시험 8/8 완료(PostgreSQL 14). R01 운영 버전에서 재확인, 실제 연결 끊김 모의는 구현 단계 | R03 |
 | B0/B1/B1-A 모델 평가, 비용 단가 | R03 |
 | 프람피 FAQ 저장·삭제 모달 DOM 식별자, 15자 미만 저장 동작 | R03 |
