@@ -1,0 +1,509 @@
+{
+  "schema_version": 1,
+  "id": "IV-TASK-074-R03-R04-20261218",
+  "kind": "document",
+  "subtype": "independent_verification",
+  "status": "교차 검증 1차 · 담당자 보완 및 재검증 대기",
+  "task_id": "TASK-074",
+  "target": {
+    "ref": "b7308add3cea045a7409b3fa150d5114dd258709",
+    "scope": [
+      "docs/members/R03/workspace/TASK-072_reference-monitoring-integrated-design-v0.8-20261218.md",
+      "docs/members/R04/workspace/2026-12-18_R04_TASK-073_레슨정보변환_AI활용_논리설계서_v0.7.md"
+    ],
+    "dependencies": {
+      "r01_db_v11": "6837c4ed0e2a6f453fca6e2ffd589b832f7a4928",
+      "r05_alignment": "4a0cd5a36fb0a2350bab3953fba56a7b267a2e74"
+    },
+    "paths": [
+      "https://github.com/ik-e/chaja-you/blob/b7308add3cea045a7409b3fa150d5114dd258709/docs/members/R03/workspace/TASK-072_reference-monitoring-integrated-design-v0.8-20261218.md",
+      "https://github.com/ik-e/chaja-you/blob/b7308add3cea045a7409b3fa150d5114dd258709/docs/members/R04/workspace/2026-12-18_R04_TASK-073_%EB%A0%88%EC%8A%A8%EC%A0%95%EB%B3%B4%EB%B3%80%ED%99%98_AI%ED%99%9C%EC%9A%A9_%EB%85%BC%EB%A6%AC%EC%84%A4%EA%B3%84%EC%84%9C_v0.7.md"
+    ]
+  },
+  "criteria": [
+    {
+      "id": "C01",
+      "criterion": "기존 요구사항·공통 정책",
+      "basis": "승인 범위, 플랫폼당 1건, 실제 사용 검증, 같은 범위 근거로만 작업 재개.",
+      "source": "provided",
+      "source_name": "R01 2026-12-18 14:15 교차 검증 요청"
+    },
+    {
+      "id": "C02",
+      "criterion": "처리 흐름과 상태 전이",
+      "basis": "성공뿐 아니라 보류 때도 이유가 반환되고 터미널 상태가 구분됨.",
+      "source": "provided",
+      "source_name": "R01 2026-12-18 14:15 교차 검증 요청"
+    },
+    {
+      "id": "C03",
+      "criterion": "모듈 간 기능 및 입출력",
+      "basis": "발신·수신의 정확 대상, 버전, 권한, 상태·후속 처리 조건이 합치함.",
+      "source": "provided",
+      "source_name": "R01 2026-12-18 14:15 교차 검증 요청"
+    },
+    {
+      "id": "C04",
+      "criterion": "DB V11·플랫폼 Reference 정합",
+      "basis": "실제 스키마·후보 데이터와 입력 조건·식별자 비교.",
+      "source": "provided",
+      "source_name": "R01 2026-12-18 14:15 교차 검증 요청"
+    },
+    {
+      "id": "C05",
+      "criterion": "AI 적절성 및 출력 검증",
+      "basis": "규칙 우선, AI 결과 근거·범위 제한 및 실패 처리.",
+      "source": "provided",
+      "source_name": "R01 2026-12-18 14:15 교차 검증 요청"
+    },
+    {
+      "id": "C06",
+      "criterion": "정상·실패·부분 성공·불명",
+      "basis": "현재 확인한 범위만 결과로 보고하고 불명 동작 반복 금지.",
+      "source": "provided",
+      "source_name": "R01 2026-12-18 14:15 교차 검증 요청"
+    },
+    {
+      "id": "C07",
+      "criterion": "승인·인증·권한·보안",
+      "basis": "쓰기 전 정확 대상·최대 버전·승인 및 인증 격리.",
+      "source": "provided",
+      "source_name": "R01 2026-12-18 14:15 교차 검증 요청"
+    },
+    {
+      "id": "C08",
+      "criterion": "검증 타당성",
+      "basis": "원본 재실행과 추가 반례를 분리. 문서 변이·합성·실 DB 범위 구분.",
+      "source": "provided",
+      "source_name": "R01 2026-12-18 14:15 교차 검증 요청"
+    },
+    {
+      "id": "A01",
+      "criterion": "검증 산출물의 실행 여부를 분리",
+      "basis": "DB 환경 부족이나 API 부재를 통과로 기록하지 않기 위해 결과별로 실행 범위를 구분",
+      "source": "derived"
+    }
+  ],
+  "environment": {
+    "runtime": "Windows, 로컬 임시 디렉터리와 별도 Python 프로세스",
+    "agent": {
+      "tool": "Codex 및 Python/Git",
+      "model": "unknown",
+      "version": "Python 3.12.7"
+    },
+    "session": {
+      "fresh": "no",
+      "prior_context": "현재 대화에는 R05 기존 설계 및 앞선 인계가 포함돼 있음. 시험 프로세스는 고정 파일에서 별도로 실행."
+    },
+    "context": {
+      "provided": [
+        "R01이 지정한 8개 검증 기준"
+      ],
+      "auto_loaded": [
+        "현재 TASK-074 세션의 이전 문맥"
+      ],
+      "accessed": [
+        "고정된 R03·R04 원본과 자체 시험",
+        "공통 정책",
+        "DB V11 스키마, 기존 후보 Reference",
+        "R05 경계 규칙"
+      ]
+    },
+    "access_control": {
+      "physical_separation": "used",
+      "hook": {
+        "status": "not_used"
+      },
+      "sandbox": {
+        "status": "not_used"
+      },
+      "allowed_scope": [
+        "선택 추출한 대상·근거와 Git blob"
+      ],
+      "out_of_scope_access": "unverified"
+    },
+    "evidence": [
+      {
+        "type": "execution_log_summary",
+        "source": "지정 회차의 원본 실행 및 결과 출력",
+        "observations": [
+          "R03 저장·복구 전이 31/31",
+          "R03 스키마 표현 10/10",
+          "R03 AI A안 합성 13/13",
+          "R04 문서 점검 305/305",
+          "R04 변이 검출 28/28",
+          "운영 DB 시험 미실행"
+        ]
+      }
+    ],
+    "limitations": [
+      "PostgreSQL 실행 파일 없음",
+      "실제 플랫폼·모델·통합 API 및 계정 권한 미실행",
+      "동일 세션의 사전 맥락 때문에 판단 환경의 완전 독립성은 성립하지 않음"
+    ],
+    "assessment": {
+      "status": "limited",
+      "reason": "시험 재실행 및 추가 반례는 대상 원본과 선택 근거를 다른 로컬 디렉터리에서 사용했으나 판단 세션에 기존 대화가 있고 파일·네트워크 기술적 접근 제한 없음."
+    }
+  },
+  "checks": {
+    "source_suites": [
+      {
+        "id": "R03-T",
+        "source": "https://github.com/ik-e/chaja-you/blob/b7308add3cea045a7409b3fa150d5114dd258709/docs/members/R03/workspace/TASK-072_v0.8-save-restore-transition-tests-20261218.py",
+        "status": "PASS",
+        "executed": true,
+        "passed": 31,
+        "total": 31,
+        "method": "고정 원본을 별도 디렉터리에서 Python -I로 재실행"
+      },
+      {
+        "id": "R03-S",
+        "source": "https://github.com/ik-e/chaja-you/blob/b7308add3cea045a7409b3fa150d5114dd258709/docs/members/R03/workspace/TASK-072_v0.8-v11-representation-check-20261218.py",
+        "status": "PASS",
+        "executed": true,
+        "passed": 10,
+        "total": 10,
+        "method": "고정 원본을 별도 디렉터리에서 Python -I로 재실행"
+      },
+      {
+        "id": "R03-A",
+        "source": "https://github.com/ik-e/chaja-you/blob/b7308add3cea045a7409b3fa150d5114dd258709/docs/members/R03/workspace/TASK-072_v0.8-a-plan-validation-tests-20261218.py",
+        "status": "PASS",
+        "executed": true,
+        "passed": 13,
+        "total": 13,
+        "method": "고정 원본을 별도 디렉터리에서 Python -I로 재실행"
+      },
+      {
+        "id": "R04-S",
+        "source": "https://github.com/ik-e/chaja-you/blob/b7308add3cea045a7409b3fa150d5114dd258709/docs/members/R04/workspace/2026-12-18_R04_TASK-073_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_v0.7.py",
+        "status": "PASS",
+        "executed": true,
+        "passed": 305,
+        "total": 305,
+        "method": "고정 blob 참조를 확보한 뒤 원본 스크립트 재실행"
+      },
+      {
+        "id": "R04-M",
+        "source": "https://github.com/ik-e/chaja-you/blob/b7308add3cea045a7409b3fa150d5114dd258709/docs/members/R04/workspace/2026-12-18_R04_TASK-073_%EC%9E%90%EC%B2%B4%EA%B2%80%EC%A6%9D_v0.7.py",
+        "status": "PASS",
+        "executed": true,
+        "passed": 28,
+        "total": 28,
+        "method": "원본의 --mutate-test, 문서 변이 검출 범위"
+      },
+      {
+        "id": "PG-R03",
+        "source": "https://github.com/ik-e/chaja-you/blob/b7308add3cea045a7409b3fa150d5114dd258709/docs/members/R03/workspace/TASK-072_v0.8-v11-postgres-save-tests-20261218.py",
+        "status": "NOT_RUN",
+        "executed": false,
+        "reason": "PostgreSQL initdb 미설치. 저장 시험 8개 skip, 재시작 시험도 의존성 오류로 실행되지 않음."
+      },
+      {
+        "id": "PG-R04",
+        "source": "https://github.com/ik-e/chaja-you/blob/b7308add3cea045a7409b3fa150d5114dd258709/docs/members/R04/workspace/2026-12-17_R04_TASK-073_DB_V11_%EB%8F%99%EC%9E%91%ED%99%95%EC%9D%B8_v0.1.py",
+        "status": "NOT_RUN",
+        "executed": false,
+        "reason": "initdb 미설치로 16개 DB 시험 실행 차단."
+      }
+    ],
+    "additional_cases": [
+      {
+        "id": "R03-X01",
+        "expected": [
+          [
+            true,
+            [],
+            [
+              "MV-17"
+            ]
+          ],
+          [
+            false,
+            [
+              "CLOSED"
+            ],
+            [
+              "MV-35"
+            ]
+          ],
+          [
+            true,
+            [],
+            [
+              "MV-34"
+            ]
+          ],
+          [
+            true,
+            [],
+            [
+              "MV-34"
+            ]
+          ]
+        ],
+        "observed": [
+          [
+            true,
+            [],
+            [
+              "MV-17"
+            ]
+          ],
+          [
+            false,
+            [
+              "CLOSED"
+            ],
+            [
+              "MV-35"
+            ]
+          ],
+          [
+            true,
+            [],
+            [
+              "MV-34"
+            ]
+          ],
+          [
+            true,
+            [],
+            [
+              "MV-34"
+            ]
+          ]
+        ],
+        "status": "PASS",
+        "reproduction": "execute(M08C, CONFIRMED) 및 RecoveryCheck의 정상/대체/구버전을 각각 직접 인가."
+      },
+      {
+        "id": "R03-X02",
+        "expected": {
+          "edge": "MV-34",
+          "incident_open": true,
+          "final_present": true
+        },
+        "observed": {
+          "edge": "MV-34",
+          "incident_open": true,
+          "final_present": false
+        },
+        "status": "FAIL",
+        "reproduction": "execute('SCOPED_RUN', {'SCOPED_RUN':['CURRENT_UNKNOWN']}, context='OPERATOR_RESUME', incident_open=True). 반환 객체 final 확인."
+      },
+      {
+        "id": "R03-X03",
+        "expected": {
+          "save_retry": 0,
+          "notice": [
+            "UPDATE"
+          ],
+          "incident_open": true
+        },
+        "observed": {
+          "save_retry": 0,
+          "notice": [
+            "UPDATE"
+          ],
+          "incident_open": true
+        },
+        "status": "PASS",
+        "reproduction": "합성 저장 응답 불명 뒤 동일 digest 저장 행이 재조회되는 경우의 재저장 횟수·통지·장애 상태 확인."
+      },
+      {
+        "id": "R04-X01",
+        "expected": "중복 그룹을 실행 가능 입력안으로 승인하기 전에 차단 경계를 명시",
+        "observed": {
+          "schema_valid": true,
+          "group_count": 2,
+          "exact_url_count": 1,
+          "section_5_7_route": "ROUTE_TO_COMPARE_WITHOUT_GROUP_HOLD"
+        },
+        "status": "FAIL",
+        "reproduction": "V11 Lesson_Applied에 두 버전 행·서로 다른 URL을 넣고 같은 homepage_url로 해석. 명시적 target_url이 첫 URL일 때 §5.7 ②→③→④를 대입. R05는 같은 그룹 중복을 전송 전 차단."
+      },
+      {
+        "id": "R04-X02",
+        "expected": {
+          "ids": 16,
+          "binding_items": 0,
+          "v07_hold": true
+        },
+        "observed": {
+          "ids": 16,
+          "binding_items": 0,
+          "v07_hold": true
+        },
+        "status": "PASS",
+        "reproduction": "R03 프람피 고정 문항 표와 V06.3 prompie 후보 FAQ 페이지, R04 v0.7의 바인딩 보류를 비교."
+      },
+      {
+        "id": "R04-X03",
+        "expected": {
+          "reference_limit": 255,
+          "accept_255": true,
+          "accept_256": false,
+          "designed_conflict": true
+        },
+        "observed": {
+          "reference_limit": 255,
+          "accept_255": true,
+          "accept_256": false,
+          "designed_conflict": true
+        },
+        "status": "PASS",
+        "reproduction": "크몽 후보 FAQ.answer 입력 제약의 max를 추출해 255/256자 경계 대입, R04 CV-44의 CONFLICT 가드 대조."
+      },
+      {
+        "id": "R04-X04",
+        "expected": {
+          "readiness_block": true,
+          "hold_status": true,
+          "surface_user_task": true
+        },
+        "observed": {
+          "readiness_block": true,
+          "hold_status": true,
+          "surface_user_task": true
+        },
+        "status": "PASS",
+        "reproduction": "열린 장애와 사용자 필수값 누락이 동시에 있는 경우 §8.5와 §12.3 적용. 실행 보류와 필요한 조치 항목을 분리할 수 있는지 확인."
+      }
+    ],
+    "coverage": [
+      {
+        "criterion": "C01",
+        "status": "PARTIAL",
+        "evidence": [
+          "R03-X01",
+          "R04-X01"
+        ],
+        "note": "장애 재개 근거는 합의와 일치. 중복 그룹에 정확 URL이 입력된 경우의 차단 시점 명시 필요."
+      },
+      {
+        "criterion": "C02",
+        "status": "PARTIAL",
+        "evidence": [
+          "R03-T",
+          "R03-X02",
+          "R04-S"
+        ],
+        "note": "표준 전이 재실행은 통과. 운영자 재개 미확인 경로에서 종료 결과 누락 관측."
+      },
+      {
+        "criterion": "C03",
+        "status": "PARTIAL",
+        "evidence": [
+          "R03-X02",
+          "R04-X01",
+          "R04-X04"
+        ],
+        "note": "미확인 별도 인계는 확인. 오류 종료 코드와 중복 그룹 계약 보완, 실제 통합 API 미확정."
+      },
+      {
+        "criterion": "C04",
+        "status": "PARTIAL",
+        "evidence": [
+          "R03-S",
+          "R04-X01",
+          "R04-X02",
+          "R04-X03"
+        ],
+        "note": "실제 후보 데이터 및 JSON Schema 비교. PostgreSQL 엔진은 미실행."
+      },
+      {
+        "criterion": "C05",
+        "status": "PARTIAL",
+        "evidence": [
+          "R03-A",
+          "R04-S",
+          "R04-M",
+          "R04-X02"
+        ],
+        "note": "합성 및 문서 검증에서 구조·근거·미바인딩 보류. 실제 모델 정확도·비용은 미검증."
+      },
+      {
+        "criterion": "C06",
+        "status": "PARTIAL",
+        "evidence": [
+          "R03-X01",
+          "R03-X02",
+          "R03-X03",
+          "R04-X03",
+          "R04-X04"
+        ],
+        "note": "합성 정상·실패·저장 불명·범위 분리를 적용. 운영자 재개 미확인 terminal 결과 보완."
+      },
+      {
+        "criterion": "C07",
+        "status": "PARTIAL",
+        "evidence": [
+          "R03-X01",
+          "R04-X01",
+          "R04-X04"
+        ],
+        "note": "논리 승인·범위 조합 검토. 실제 세션과 권한은 실행하지 않았으며 같은 그룹 중복 승인은 경계 불일치."
+      },
+      {
+        "criterion": "C08",
+        "status": "PARTIAL",
+        "evidence": [
+          "R03-T",
+          "R03-S",
+          "R03-A",
+          "R04-S",
+          "R04-M",
+          "PG-R03",
+          "PG-R04"
+        ],
+        "note": "재현 가능 시험을 재실행했으며 두 DB 원본 실행은 바이너리 부재로 미확인."
+      }
+    ]
+  },
+  "verdict": "partial",
+  "findings": [
+    {
+      "id": "F-R03-01",
+      "check": "R03-X02",
+      "severity": "MEDIUM",
+      "owner": "R03",
+      "criterion_refs": [
+        "C02",
+        "C03",
+        "C06"
+      ],
+      "location": "https://github.com/ik-e/chaja-you/blob/b7308add3cea045a7409b3fa150d5114dd258709/docs/members/R03/workspace/TASK-072_v0.8-save-restore-transition-tests-20261218.py#L142-L159",
+      "finding": "운영자 재개 상태에서 현재 사용 가능 여부가 미확인인 경로가 MV-34로 정상 보류되지만, 초기 final이 비어 있으면 MR로 final=None이 전달된다. 장애 상태는 보존된다.",
+      "proposal": "MV-34에서 적절한 보류·미확인 결과 코드와 사유를 채우고 새 SCOPED_RUN과 기존 장애 흐름을 구분해 회귀 검사한다.",
+      "retest": "R03 수정 이후 대기"
+    },
+    {
+      "id": "F-R04-01",
+      "check": "R04-X01",
+      "severity": "MEDIUM",
+      "owner": "R04",
+      "criterion_refs": [
+        "C01",
+        "C03",
+        "C04",
+        "C07"
+      ],
+      "location": "https://github.com/ik-e/chaja-you/blob/b7308add3cea045a7409b3fa150d5114dd258709/docs/members/R04/workspace/2026-12-18_R04_TASK-073_%EB%A0%88%EC%8A%A8%EC%A0%95%EB%B3%B4%EB%B3%80%ED%99%98_AI%ED%99%9C%EC%9A%A9_%EB%85%BC%EB%A6%AC%EC%84%A4%EA%B3%84%EC%84%9C_v0.7.md#L621-L631",
+      "finding": "같은 플랫폼 그룹의 URL A·B가 중복 보존된 자료가 V11 JSON Schema를 통과한다. target_url=A를 명시하면 §5.7 ②·③을 거쳐 정확 URL 1건을 비교할 수 있으나, 그룹 중복 차단이 그 분기에 명시돼 있지 않다. R05 전송은 그룹 중복을 차단한다.",
+      "proposal": "URL 명시 여부와 무관하게 그룹 중복을 먼저 표시하고 해당 그룹의 실행 승인 불가와 데이터 정리 담당을 인계한다. 변환용 비교를 허용하더라도 실행 가능 상태와 구분한다.",
+      "retest": "R04 수정 이후 대기"
+    }
+  ],
+  "proposals": [
+    "MV-34에서 적절한 보류·미확인 결과 코드와 사유를 채우고 새 SCOPED_RUN과 기존 장애 흐름을 구분해 회귀 검사한다.",
+    "URL 명시 여부와 무관하게 그룹 중복을 먼저 표시하고 해당 그룹의 실행 승인 불가와 데이터 정리 담당을 인계한다. 변환용 비교를 허용하더라도 실행 가능 상태와 구분한다."
+  ],
+  "uncertainties": [
+    "실제 PostgreSQL 저장 및 재시작 처리",
+    "통합 API·operations와 권한 집행",
+    "실제 AI 판단 품질 및 외부 플랫폼 효과",
+    "담당자 수정 후 재검증"
+  ]
+}
