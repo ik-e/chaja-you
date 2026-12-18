@@ -1,0 +1,778 @@
+{
+  "status": "revised_candidate_not_schema_frozen",
+  "sources": {
+    "api": "36a2b799814792672b1eeb2770b5cf5851f68c3d",
+    "module": "234019a9d86396eeb80ade6a5abeace93c24fbe7",
+    "operations": "OPERATIONS-CONTRACT-V03.md"
+  },
+  "requestActions": [
+    {
+      "action": "Q01",
+      "policy": "record",
+      "variants": [
+        {
+          "operationId": "Q01_POST__AUTH_GOOGLE",
+          "request": "Q01",
+          "method": "post",
+          "path": "/auth/google",
+          "requestSchema": "#/components/schemas/GoogleProof",
+          "responseSchemas": {
+            "200": "#/components/schemas/AccountSession",
+            "400": "#/components/schemas/Error",
+            "401": "#/components/schemas/Error",
+            "403": "#/components/schemas/Error",
+            "422": "#/components/schemas/Error",
+            "500": "#/components/schemas/Error",
+            "503": "#/components/schemas/Error"
+          },
+          "policy": "record"
+        }
+      ],
+      "operationRequired": false
+    },
+    {
+      "action": "Q02",
+      "policy": "exception_only",
+      "variants": [
+        {
+          "operationId": "Q02_GET__ACCOUNT",
+          "request": "Q02",
+          "method": "get",
+          "path": "/account",
+          "requestSchema": null,
+          "responseSchemas": {
+            "200": "#/components/schemas/Account",
+            "401": "#/components/schemas/Error",
+            "500": "#/components/schemas/Error",
+            "503": "#/components/schemas/Error"
+          },
+          "policy": "exception_only"
+        }
+      ],
+      "operationRequired": false
+    },
+    {
+      "action": "Q16",
+      "policy": "record",
+      "variants": [
+        {
+          "operationId": "Q16_DELETE__ACCOUNT",
+          "request": "Q16",
+          "method": "delete",
+          "path": "/account",
+          "requestSchema": null,
+          "responseSchemas": {
+            "200": "#/components/schemas/AccountRetirement",
+            "401": "#/components/schemas/Error",
+            "409": "#/components/schemas/Error",
+            "500": "#/components/schemas/Error",
+            "503": "#/components/schemas/Error"
+          },
+          "policy": "record"
+        }
+      ],
+      "operationRequired": false
+    },
+    {
+      "action": "Q03",
+      "policy": "record",
+      "variants": [
+        {
+          "operationId": "Q03_DELETE__AUTH_SESSION",
+          "request": "Q03",
+          "method": "delete",
+          "path": "/auth/session",
+          "requestSchema": null,
+          "responseSchemas": {
+            "200": "#/components/schemas/Cleanup",
+            "401": "#/components/schemas/Error",
+            "500": "#/components/schemas/Error",
+            "503": "#/components/schemas/Error"
+          },
+          "policy": "record"
+        }
+      ],
+      "operationRequired": false
+    },
+    {
+      "action": "Q04",
+      "policy": "record",
+      "variants": [
+        {
+          "operationId": "Q04_POST__LESSONS",
+          "request": "Q04",
+          "method": "post",
+          "path": "/lessons",
+          "requestSchema": "#/components/schemas/LessonCreate",
+          "responseSchemas": {
+            "201": "#/components/schemas/Lesson",
+            "400": "#/components/schemas/Error",
+            "401": "#/components/schemas/Error",
+            "403": "#/components/schemas/Error",
+            "404": "#/components/schemas/Error",
+            "409": "#/components/schemas/Error",
+            "422": "#/components/schemas/Error",
+            "500": "#/components/schemas/Error",
+            "503": "#/components/schemas/Error"
+          },
+          "policy": "record"
+        },
+        {
+          "operationId": "Q04_PUT__LESSONS__LESSON_ID__DRAFT",
+          "request": "Q04",
+          "method": "put",
+          "path": "/lessons/{lesson_id}/draft",
+          "requestSchema": "#/components/schemas/DraftSave",
+          "responseSchemas": {
+            "200": "#/components/schemas/Lesson",
+            "400": "#/components/schemas/Error",
+            "401": "#/components/schemas/Error",
+            "403": "#/components/schemas/Error",
+            "404": "#/components/schemas/Error",
+            "409": "#/components/schemas/Error",
+            "422": "#/components/schemas/Error",
+            "500": "#/components/schemas/Error",
+            "503": "#/components/schemas/Error"
+          },
+          "policy": "record"
+        },
+        {
+          "operationId": "Q04_PUT__LESSONS__LESSON_ID__LATEST",
+          "request": "Q04",
+          "method": "put",
+          "path": "/lessons/{lesson_id}/latest",
+          "requestSchema": "#/components/schemas/LatestSave",
+          "responseSchemas": {
+            "200": "#/components/schemas/Lesson",
+            "400": "#/components/schemas/Error",
+            "401": "#/components/schemas/Error",
+            "403": "#/components/schemas/Error",
+            "404": "#/components/schemas/Error",
+            "409": "#/components/schemas/Error",
+            "422": "#/components/schemas/Error",
+            "500": "#/components/schemas/Error",
+            "503": "#/components/schemas/Error"
+          },
+          "policy": "record"
+        }
+      ],
+      "operationRequired": true
+    },
+    {
+      "action": "Q05",
+      "policy": "exception_only",
+      "variants": [
+        {
+          "operationId": "Q05_GET__LESSONS",
+          "request": "Q05",
+          "method": "get",
+          "path": "/lessons",
+          "requestSchema": null,
+          "responseSchemas": {
+            "200": "#/components/schemas/LessonList",
+            "400": "#/components/schemas/Error",
+            "401": "#/components/schemas/Error",
+            "403": "#/components/schemas/Error",
+            "404": "#/components/schemas/Error",
+            "422": "#/components/schemas/Error",
+            "500": "#/components/schemas/Error",
+            "503": "#/components/schemas/Error"
+          },
+          "policy": "exception_only"
+        },
+        {
+          "operationId": "Q05_GET__LESSONS__LESSON_ID_",
+          "request": "Q05",
+          "method": "get",
+          "path": "/lessons/{lesson_id}",
+          "requestSchema": null,
+          "responseSchemas": {
+            "200": "#/components/schemas/Lesson",
+            "400": "#/components/schemas/Error",
+            "401": "#/components/schemas/Error",
+            "403": "#/components/schemas/Error",
+            "404": "#/components/schemas/Error",
+            "422": "#/components/schemas/Error",
+            "500": "#/components/schemas/Error",
+            "503": "#/components/schemas/Error"
+          },
+          "policy": "exception_only"
+        }
+      ],
+      "operationRequired": true
+    },
+    {
+      "action": "Q07",
+      "policy": "record",
+      "variants": [
+        {
+          "operationId": "Q07_DELETE__LESSONS__LESSON_ID_",
+          "request": "Q07",
+          "method": "delete",
+          "path": "/lessons/{lesson_id}",
+          "requestSchema": null,
+          "responseSchemas": {
+            "200": "#/components/schemas/Mutation",
+            "400": "#/components/schemas/Error",
+            "401": "#/components/schemas/Error",
+            "403": "#/components/schemas/Error",
+            "404": "#/components/schemas/Error",
+            "409": "#/components/schemas/Error",
+            "412": "#/components/schemas/Error",
+            "422": "#/components/schemas/Error",
+            "500": "#/components/schemas/Error",
+            "503": "#/components/schemas/Error"
+          },
+          "policy": "record"
+        },
+        {
+          "operationId": "Q07_DELETE__LESSONS__LESSON_ID__SNAPSHOTS__KIND_",
+          "request": "Q07",
+          "method": "delete",
+          "path": "/lessons/{lesson_id}/snapshots/{kind}",
+          "requestSchema": null,
+          "responseSchemas": {
+            "200": "#/components/schemas/Mutation",
+            "400": "#/components/schemas/Error",
+            "401": "#/components/schemas/Error",
+            "403": "#/components/schemas/Error",
+            "404": "#/components/schemas/Error",
+            "409": "#/components/schemas/Error",
+            "412": "#/components/schemas/Error",
+            "422": "#/components/schemas/Error",
+            "500": "#/components/schemas/Error",
+            "503": "#/components/schemas/Error"
+          },
+          "policy": "record"
+        }
+      ],
+      "operationRequired": true
+    },
+    {
+      "action": "Q06",
+      "policy": "record",
+      "variants": [
+        {
+          "operationId": "Q06_POST__LESSONS__LESSON_ID__MATERIALS_CHANGES",
+          "request": "Q06",
+          "method": "post",
+          "path": "/lessons/{lesson_id}/materials/changes",
+          "requestSchema": "#/components/schemas/MaterialChange",
+          "responseSchemas": {
+            "200": "#/components/schemas/Lesson",
+            "400": "#/components/schemas/Error",
+            "401": "#/components/schemas/Error",
+            "403": "#/components/schemas/Error",
+            "404": "#/components/schemas/Error",
+            "409": "#/components/schemas/Error",
+            "422": "#/components/schemas/Error",
+            "500": "#/components/schemas/Error",
+            "503": "#/components/schemas/Error"
+          },
+          "policy": "record"
+        }
+      ],
+      "operationRequired": false
+    },
+    {
+      "action": "Q08",
+      "policy": "exception_only",
+      "variants": [
+        {
+          "operationId": "Q08_GET__SAVE_CHECK",
+          "request": "Q08",
+          "method": "get",
+          "path": "/save-check",
+          "requestSchema": null,
+          "responseSchemas": {
+            "200": "#/components/schemas/SaveCheck",
+            "400": "#/components/schemas/Error",
+            "401": "#/components/schemas/Error",
+            "403": "#/components/schemas/Error",
+            "404": "#/components/schemas/Error",
+            "422": "#/components/schemas/Error",
+            "500": "#/components/schemas/Error",
+            "503": "#/components/schemas/Error"
+          },
+          "policy": "exception_only"
+        }
+      ],
+      "operationRequired": false
+    },
+    {
+      "action": "Q09",
+      "policy": "exception_only",
+      "variants": [
+        {
+          "operationId": "Q09_GET__PLATFORMS",
+          "request": "Q09",
+          "method": "get",
+          "path": "/platforms",
+          "requestSchema": null,
+          "responseSchemas": {
+            "200": "#/components/schemas/PlatformList",
+            "401": "#/components/schemas/Error",
+            "500": "#/components/schemas/Error",
+            "503": "#/components/schemas/Error"
+          },
+          "policy": "exception_only"
+        },
+        {
+          "operationId": "Q09_GET__PLATFORMS__PLATFORM_ID__REFERENCE",
+          "request": "Q09",
+          "method": "get",
+          "path": "/platforms/{platform_id}/reference",
+          "requestSchema": null,
+          "responseSchemas": {
+            "200": "#/components/schemas/ReferenceView",
+            "400": "#/components/schemas/Error",
+            "401": "#/components/schemas/Error",
+            "404": "#/components/schemas/Error",
+            "422": "#/components/schemas/Error",
+            "500": "#/components/schemas/Error",
+            "503": "#/components/schemas/Error"
+          },
+          "policy": "exception_only"
+        }
+      ],
+      "operationRequired": true
+    },
+    {
+      "action": "Q10",
+      "policy": "record",
+      "variants": [
+        {
+          "operationId": "Q10_POST__PREPARATIONS",
+          "request": "Q10",
+          "method": "post",
+          "path": "/preparations",
+          "requestSchema": "#/components/schemas/PreparationGoal",
+          "responseSchemas": {
+            "200": "#/components/schemas/Preparation",
+            "400": "#/components/schemas/Error",
+            "401": "#/components/schemas/Error",
+            "403": "#/components/schemas/Error",
+            "404": "#/components/schemas/Error",
+            "409": "#/components/schemas/Error",
+            "422": "#/components/schemas/Error",
+            "500": "#/components/schemas/Error",
+            "503": "#/components/schemas/Error"
+          },
+          "policy": "record"
+        }
+      ],
+      "operationRequired": false
+    },
+    {
+      "action": "Q11",
+      "policy": "record",
+      "variants": [
+        {
+          "operationId": "Q11_POST__EXTERNAL_AUTH_CHECK",
+          "request": "Q11",
+          "method": "post",
+          "path": "/external-auth/check",
+          "requestSchema": "#/components/schemas/ExternalAccessCheck",
+          "responseSchemas": {
+            "200": "#/components/schemas/AccessResult",
+            "400": "#/components/schemas/Error",
+            "401": "#/components/schemas/Error",
+            "403": "#/components/schemas/Error",
+            "422": "#/components/schemas/Error",
+            "500": "#/components/schemas/Error",
+            "503": "#/components/schemas/Error"
+          },
+          "policy": "record"
+        }
+      ],
+      "operationRequired": false
+    },
+    {
+      "action": "Q12",
+      "policy": "record",
+      "variants": [
+        {
+          "operationId": "Q12_POST__EXTERNAL_TARGETS_OBSERVE",
+          "request": "Q12",
+          "method": "post",
+          "path": "/external-targets/observe",
+          "requestSchema": "#/components/schemas/ExternalObserveRequest",
+          "responseSchemas": {
+            "200": "#/components/schemas/Observation",
+            "400": "#/components/schemas/Error",
+            "401": "#/components/schemas/Error",
+            "403": "#/components/schemas/Error",
+            "404": "#/components/schemas/Error",
+            "422": "#/components/schemas/Error",
+            "500": "#/components/schemas/Error",
+            "503": "#/components/schemas/Error"
+          },
+          "policy": "record"
+        }
+      ],
+      "operationRequired": false
+    },
+    {
+      "action": "Q13",
+      "policy": "record",
+      "variants": [
+        {
+          "operationId": "Q13_POST__EXECUTIONS",
+          "request": "Q13",
+          "method": "post",
+          "path": "/executions",
+          "requestSchema": "#/components/schemas/ExecutionRequest",
+          "responseSchemas": {
+            "200": "#/components/schemas/AcceptanceDecision",
+            "202": "#/components/schemas/Acceptance",
+            "400": "#/components/schemas/Error",
+            "401": "#/components/schemas/Error",
+            "403": "#/components/schemas/Error",
+            "404": "#/components/schemas/Error",
+            "409": "#/components/schemas/Error",
+            "422": "#/components/schemas/Error",
+            "500": "#/components/schemas/Error",
+            "503": "#/components/schemas/Error"
+          },
+          "policy": "record"
+        }
+      ],
+      "operationRequired": false
+    },
+    {
+      "action": "Q14",
+      "policy": "exception_only",
+      "variants": [
+        {
+          "operationId": "Q14_GET__WORKS__WORK_REF_",
+          "request": "Q14",
+          "method": "get",
+          "path": "/works/{work_ref}",
+          "requestSchema": null,
+          "responseSchemas": {
+            "200": "#/components/schemas/WorkResult",
+            "400": "#/components/schemas/Error",
+            "401": "#/components/schemas/Error",
+            "403": "#/components/schemas/Error",
+            "404": "#/components/schemas/Error",
+            "422": "#/components/schemas/Error",
+            "500": "#/components/schemas/Error",
+            "503": "#/components/schemas/Error"
+          },
+          "policy": "exception_only"
+        }
+      ],
+      "operationRequired": false
+    },
+    {
+      "action": "Q15",
+      "policy": "record",
+      "variants": [
+        {
+          "operationId": "Q15_POST__WORKS__WORK_REF__VERIFY",
+          "request": "Q15",
+          "method": "post",
+          "path": "/works/{work_ref}/verify",
+          "requestSchema": "#/components/schemas/VerifyRequest",
+          "responseSchemas": {
+            "200": "#/components/schemas/VerificationResult",
+            "400": "#/components/schemas/Error",
+            "401": "#/components/schemas/Error",
+            "403": "#/components/schemas/Error",
+            "404": "#/components/schemas/Error",
+            "409": "#/components/schemas/Error",
+            "422": "#/components/schemas/Error",
+            "500": "#/components/schemas/Error",
+            "503": "#/components/schemas/Error"
+          },
+          "policy": "record"
+        }
+      ],
+      "operationRequired": false
+    },
+    {
+      "action": "S01",
+      "policy": "actual internal request only",
+      "variants": [
+        {
+          "operationId": "S01_OBSERVE_REFERENCE",
+          "request": "S01",
+          "policy": "actual internal request only"
+        }
+      ],
+      "operationRequired": false
+    },
+    {
+      "action": "S02",
+      "policy": "actual internal request only",
+      "variants": [
+        {
+          "operationId": "S02_CLEANUP_RESOURCES",
+          "request": "S02",
+          "policy": "actual internal request only"
+        }
+      ],
+      "operationRequired": false
+    }
+  ],
+  "taskActions": [
+    {
+      "action": "ACCOUNT_CREATE_RESTORE",
+      "source": "A1",
+      "input": "operation(create|restore); account_id only after verified identification; synchronous response preferred",
+      "result": "account_id, actual mutation result",
+      "policy": "conditional_only"
+    },
+    {
+      "action": "LESSON_SAVE",
+      "source": "L1/L3/L4",
+      "input": "lesson_id if known, kind, request reference",
+      "result": "lesson_id, basis, actual save result",
+      "policy": "conditional_only"
+    },
+    {
+      "action": "LESSON_RETIRE",
+      "source": "L5",
+      "input": "lesson_id, scope, basis",
+      "result": "deleted_scope, retired",
+      "policy": "conditional_only"
+    },
+    {
+      "action": "MATERIAL_CHANGE",
+      "source": "L7",
+      "input": "lesson_id, request reference",
+      "result": "materials change result, basis",
+      "policy": "conditional_only"
+    },
+    {
+      "action": "PREPARE_EXTERNAL",
+      "source": "D2/D3",
+      "input": "target, reference_version, request reference",
+      "result": "Preparation projection or response reference",
+      "policy": "conditional_only"
+    },
+    {
+      "action": "CHECK_EXTERNAL_ACCESS",
+      "source": "D8",
+      "input": "target, purpose",
+      "result": "AccessResult",
+      "policy": "conditional_only"
+    },
+    {
+      "action": "OBSERVE_EXTERNAL",
+      "source": "D1",
+      "input": "target, observation_scope, reference_version",
+      "result": "Observation or Evidence",
+      "policy": "conditional_only"
+    },
+    {
+      "action": "EXTERNAL_GOAL",
+      "source": "NF062/NF065",
+      "input": "goal_index, purpose, target, reference_version, approval reference if write",
+      "result": "ExecutionResult projection",
+      "policy": "retain"
+    },
+    {
+      "action": "CREATE_EXTERNAL",
+      "source": "D4",
+      "input": "goal reference, actual start time if different",
+      "result": "AttemptEvidence",
+      "policy": "retain"
+    },
+    {
+      "action": "UPDATE_EXTERNAL",
+      "source": "D5",
+      "input": "goal reference, actual start time if different",
+      "result": "AttemptEvidence",
+      "policy": "retain"
+    },
+    {
+      "action": "DELETE_EXTERNAL",
+      "source": "D6",
+      "input": "goal reference, actual start time if different",
+      "result": "AttemptEvidence",
+      "policy": "retain"
+    },
+    {
+      "action": "REFRESH_EXTERNAL",
+      "source": "NF053",
+      "input": "goal reference, actual start time if different",
+      "result": "AttemptEvidence",
+      "policy": "retain"
+    },
+    {
+      "action": "VERIFY_EXTERNAL",
+      "source": "D7",
+      "input": "target, observation/attempt references",
+      "result": "CurrentObservation, VerifiedEffect, goal_outcome as applicable",
+      "policy": "retain"
+    },
+    {
+      "action": "APPLY_EXTERNAL_RESULT",
+      "source": "L6",
+      "input": "lesson_id, target, basis, verification record reference",
+      "result": "actual mutation result, basis",
+      "policy": "retain"
+    },
+    {
+      "action": "OBSERVE_REFERENCE",
+      "source": "P3",
+      "input": "platform_id, reference_version, observation_scope",
+      "result": "changed, candidate if produced, Evidence",
+      "policy": "retain"
+    },
+    {
+      "action": "CLEANUP_RESOURCES",
+      "source": "A4/A5/NF054",
+      "input": "actual resource scope, no session secrets",
+      "result": "CleanupResult",
+      "policy": "retain"
+    },
+    {
+      "action": "RETIRE_ACCOUNT",
+      "source": "A5",
+      "input": "account_id, request reference",
+      "result": "AccountRetirement projection",
+      "policy": "conditional_only"
+    }
+  ],
+  "fields": {
+    "REQUEST": {
+      "required": {
+        "request_id": "nonempty string"
+      },
+      "conditional": {
+        "input": "sanitized projection of action-specific request body/path/query; absent if no input or invalid untrusted body",
+        "operation_id": "existing API operationId, required only when action has multiple endpoints"
+      },
+      "forbidden": [
+        "GoogleProof",
+        "credential",
+        "cookie",
+        "token"
+      ]
+    },
+    "RESPONSE": {
+      "required": {},
+      "conditional": {
+        "http_status": "integer 100..599 for external API",
+        "result": "sanitized action-specific response projection or referenced facts",
+        "error": "safe Error.code; request_id derived from REQUEST; allowlisted message only",
+        "result_ref": "positive record ID; prior evidence only"
+      },
+      "rule": "first ref REQUEST; action null; result or error or explicit prior result_ref required; result_ref must be in record_refs and point to compatible completed evidence"
+    },
+    "TASK": {
+      "required": {},
+      "conditional": {
+        "goal_index": "integer >=0 for EXTERNAL_GOAL",
+        "purpose": "Goal.purpose",
+        "target": "Target",
+        "reference_version": "positive integer",
+        "started_at": "date-time if different from created_at",
+        "basis": "nonempty string where applicable"
+      },
+      "rule": "action-specific input from taskActions, required locally or resolvable from explicit prior references; accepted goal is not actual start"
+    },
+    "END": {
+      "required": {
+        "outcome": "SUCCESS|FAILED|UNKNOWN"
+      },
+      "conditional": {
+        "result": "nonempty action-specific projection or explicit result_ref; required for SUCCESS and whenever result facts exist",
+        "errors": "nonempty array of safe code/cause and applicable phase/impact/resolution_owner; required if non-SUCCESS"
+      },
+      "rule": "first ref TASK; action null; no other top-level fields; SUCCESS requires actual action-specific result or result.result_ref pointing to compatible prior evidence"
+    }
+  },
+  "semanticRules": [
+    "all references exist and role/owner verified; Q01 null-to-account exception only verified success",
+    "Q13 candidate reference only after equality check; rejected mismatch records safe reason, not falsely matched candidate",
+    "goal END projection must reconstruct full API ExecutionResult from referenced facts; validate reconstructed object against API schema",
+    "no arbitrary open-object payload persistence: supplement, impact, facts, read_scope, AttemptEvidence and CurrentObservation require explicit allowlists before schema finalization",
+    "no execution_claim removal until equivalent execution protection verified",
+    "no credentials or raw provider payload; URLs must not contain secrets",
+    "P4 held; no task action for activation"
+  ],
+  "pending": [
+    "typed action-specific projections including unresolved upstream open objects",
+    "reference reconstruction fixtures and negative tests",
+    "AI/intervention field schema and incident case verification",
+    "SQL migration including Q01 action compatibility and execution guard replacement",
+    "runtime tests"
+  ],
+  "referenceRoles": {
+    "request": "first ref of RESPONSE and request-driven TASK",
+    "task": "first ref of END",
+    "goal": "prior EXTERNAL_GOAL TASK for independent attempt/verification/apply",
+    "preparation": "prior Q10 RESPONSE for accepted write; equality verified",
+    "verification": "prior VERIFY_EXTERNAL END for L6/applied.record_id",
+    "result": "explicit result_ref included in record_refs; no forward/self/cyclic refs; same owner except verified Q01 transition",
+    "other": "additional evidence refs with role checked by writer; no positional inference beyond first ref"
+  },
+  "additionalRules": {
+    "rejectedCandidate": "record actual safe mismatch reason and compared field identifiers; do not substitute approved candidate for rejected payload; exact rejected payload not required",
+    "safeProjection": "allowlist recursively; reject credentials and signed/auth URLs; unresolved open objects cannot be persisted until safe projection defined; do not silently drop required evidence",
+    "metrics": "AI used and candidate counts/adopted counts only if actually observed; intervention observed|none_confirmed|unknown; no cost/token duplication; exact field schema pending",
+    "incident": "system logs default; N1 delivery only if independent business-impact evidence needed; existing related END may hold delivery outcome; standalone incident action not added pending concrete case",
+    "reconstruction": "resolve references then validate reconstructed accepted scope/ExecutionResult against V15; response reference only when semantically identical; no claim of runtime verification"
+  },
+  "reviewSource": "3637906d4603356faadbdcefcaa6edb208d5fb2d",
+  "gapDisposition": [
+    {
+      "id": "G1",
+      "problem": "REQUEST action uses route-shaped operationId; use stable existing Q ID plus endpoint discriminator only where necessary; no change without agreement",
+      "status": "contract_rule_added"
+    },
+    {
+      "id": "G2",
+      "problem": "Q01 account creation TASK input requires account_id before creation; remove requirement until known; response canonical for synchronous case",
+      "status": "contract_rule_added"
+    },
+    {
+      "id": "G3",
+      "problem": "RESPONSE reference-only result lacks explicit representation; define projection and reference roles, avoid self/forward references",
+      "status": "contract_rule_added"
+    },
+    {
+      "id": "G4",
+      "problem": "TASK field list omits lesson_id, scope, observation_scope and other action-specific required fields; formal schema not ready",
+      "status": "partial_pending_validation_or_upstream"
+    },
+    {
+      "id": "G5",
+      "problem": "END SUCCESS can be empty even for verification/apply; require action-specific result or valid prior evidence",
+      "status": "contract_rule_added"
+    },
+    {
+      "id": "G6",
+      "problem": "Q13 rejected candidate mismatch cannot reconstruct exact request via preparation ref; retain safe mismatch facts only and distinguish from accepted command",
+      "status": "contract_rule_added"
+    },
+    {
+      "id": "G7",
+      "problem": "request_id duplicated in error; retain once or derive from REQUEST",
+      "status": "contract_rule_added"
+    },
+    {
+      "id": "G8",
+      "problem": "raw URL and open object types may carry secrets; explicit allowlists and safe URL policy needed",
+      "status": "partial_pending_validation_or_upstream"
+    },
+    {
+      "id": "G9",
+      "problem": "goal END reconstruction requires explicit reference roles and target changes; no demonstrated reconstruction",
+      "status": "partial_pending_validation_or_upstream"
+    },
+    {
+      "id": "G10",
+      "problem": "AI use/adoption and intervention evidence not typed; operating metrics not yet supported",
+      "status": "partial_pending_validation_or_upstream"
+    },
+    {
+      "id": "G11",
+      "problem": "N1 notification delivery and security incident evidence not mapped explicitly; system log default, business-impact notification only if independent evidence needed",
+      "status": "partial_pending_validation_or_upstream"
+    }
+  ]
+}
