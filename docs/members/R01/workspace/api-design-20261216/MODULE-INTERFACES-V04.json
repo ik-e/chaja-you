@@ -373,7 +373,7 @@
           "id": "P4",
           "input": "context:AuthorizedContext, platform_id:PlatformId, candidate:Reference, evidence:Evidence[], basis:ChangeBasis",
           "output": "snapshot:ReferenceSnapshot",
-          "conditions": "Validate structure, specification/semantic consistency and observation evidence before save; dry-run R04/R05 optional, not storage gate; serialize homepage group and recheck max version; insert max+1; readback digest and maximum version; restore by new version; use-time validation R04/R05 mandatory; no AI direct DB write or prior operator approval; unknown persistence verify before retry; failure alert; no scheduled monitoring",
+          "conditions": "Validate structure, specification/semantic consistency and observation evidence before save; dry-run R04/R05 optional, not storage gate; serialize homepage group and recheck max version; insert max+1; readback digest and maximum version; restore by new version; use-time validation R04/R05 mandatory; no AI direct DB write or prior operator approval; unknown persistence verify before retry; failure alert; scheduled monitoring policy conflict pending R01 confirmation; event-triggered use failure feedback supported",
           "status": "authorized_logical_contract",
           "errorHandling": [
             {
@@ -419,8 +419,8 @@
         {
           "id": "D2",
           "input": "context:AuthorizedContext, content:Content, materials:Materials, snapshot:ReferenceSnapshot, support:SupportFacts, purpose:Purpose, target:Target, observations?:Evidence[]; lesson_id, account_id (from context), execution ID, task_overrides?: map keyed by field_id; UPDATE resolved applied target; fixed rules blob and current max reference version",
-          "output": "prepared:PreparedInput; R04 result items[], preparation status, unresolved information, pins, optional sanitized Reference improvement signal",
-          "conditions": "CREATE/UPDATE conversion only; support and snapshot same generation; observations only when required for comparison; missing information or system gap distinct; R04 v0.6 sections 12.2–12.3; latest only, no external writes, overrides do not modify latest; material metadata needed where rule requires; DB V11 one applied per homepage_url group; multiple is integrity violation, not user choice; maximum stored Reference version active; purpose support and authorization independent; D1 detail/preview observation only for resolved target and documented read path, same account/reference, request-scoped before acceptance; absent optional observation never treated as confirmed",
+          "output": "R04 v0.6 §12.3 conversion result: items[], preparation status, unresolved information, pins, optional sanitized Reference improvement signal; PreparedInput is API projection, not a second internal conversion schema",
+          "conditions": "CREATE/UPDATE conversion only; support and snapshot refer to same exact version row; observations only when required for comparison; missing information or system gap distinct; R04 v0.6 sections 12.2–12.3; latest only, no external writes, overrides do not modify latest; material metadata needed where rule requires; DB V11 one applied per homepage_url group; multiple is integrity violation, not user choice; maximum stored Reference version active; purpose support and authorization independent; D1 detail/preview observation only for resolved target and documented read path, same account/reference, request-scoped before acceptance; absent optional observation never treated as confirmed",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -1001,6 +1001,21 @@
           "callerAction": "stop_preserve_known_evidence_classify_unknown"
         }
       ]
+    },
+    "latestTeamReview": {
+      "R03": "b30c53ee84caf0ac3a58f01d2f24307366f44c0b",
+      "R03contract": "e1586ecc49e0b2e3b0afd9e5681299448d818b85",
+      "R04": "a23666f6b3134c3d976c1adb17221c21aef0ac7a",
+      "R05": "0a9a33ae2b32713d6031a3999b2319a3301a87c0",
+      "aligned": "maximum stored version; no admission state; is_supported and observed action scope required independently of authorization; R04/R05 use-time validation; R03 storage-only validation",
+      "pending": [
+        "daily monitoring policy conflict",
+        "R03 A8 incident lookup and closure mapping",
+        "A3 change notification delivery necessity",
+        "specialist additional observation exact contract",
+        "MA format regeneration policy",
+        "R05 exact attempt output"
+      ]
     }
   },
   "checks": {
@@ -1195,36 +1210,16 @@
       "current_reference_version": "positive integer"
     },
     "PlanItem": {
-      "field_id": "string",
-      "binding": "existing Reference locator binding",
-      "value": "typed JSON value",
-      "value_type": "Reference input type",
-      "produced_by": "CODE|USER|AI_ASSIST",
-      "sources": "source references[]",
-      "status": "R04 status; only approved valid items executable"
+      "source": "R04 TASK-073 v0.6 §12.3 and R05 D-06",
+      "rule": "reuse R04 approved items unchanged: field_id, binding, value, value_type, produced_by, sources; ABSENT preserves existing values; UNBOUND/HOLD/CONSTRAINT_UNKNOWN excluded and block required scope"
     },
     "PreparationPins": {
-      "lesson_id": "LessonId",
-      "latest_digest": "SHA256",
-      "lesson_updated_at": "Instant",
-      "platform_id": "PlatformId",
-      "reference_version": "positive integer",
-      "reference_digest": "SHA256",
-      "rules_blob": "existing R04 rules",
-      "target_url": "URI required UPDATE",
-      "applied_digest": "SHA256 required UPDATE",
-      "rule": "compare exact row and version with maximum stored version before effect; digest pages only RFC8785 SHA256; changed row/version STALE even if digest same; existing approval only if independently proven same target, values, effect, impact and result criteria"
+      "source": "R04 v0.6 §5.8; R03 crosscheck 2026-12-18; R05 latest execution design",
+      "rule": "reuse exact R04 pins; compare exact row and maximum stored version; digest pages only RFC8785 SHA256; changed row/version STALE even if digest same; approval retained only on proven same target, values, effect, impact and result criteria"
     },
     "ApprovalScope": {
-      "account_id": "AccountId",
-      "purpose": "Purpose",
-      "target": "Target",
-      "candidate_ref": "preparation_ref required CREATE/UPDATE",
-      "pins": "PreparationPins where applicable",
-      "approved_items": "PlanItem[] where applicable",
-      "impact": "approved effect scope",
-      "confirmed_at": "Instant",
-      "rule": "server derived from explicit confirmation; no silent substitution"
+      "source": "existing ExecutionItem.approval and owned immutable R04 preparation record",
+      "rule": "derive authorized purpose/target/approved items/pins/impact from confirmed record; no separate persistent approval schema; revalidate current authorization; no silent substitution; non-conversion goals require their own approved scope"
     },
     "AttemptEvidence": {
       "execution_ref": "ExecutionRef",
