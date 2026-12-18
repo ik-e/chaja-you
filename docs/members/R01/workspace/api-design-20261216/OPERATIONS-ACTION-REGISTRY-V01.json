@@ -226,30 +226,26 @@
     {
       "action": "ACCOUNT_CREATE_RESTORE",
       "source": "A1",
-      "input": "operation(create|restore); account_id only after verified identification; synchronous response preferred",
-      "result": "account_id, actual mutation result",
-      "policy": "conditional_only"
+      "policy": "independent_only",
+      "recordWhen": "Only if actual independent execution or completion cannot be represented by the originating REQUEST/RESPONSE; synchronous atomic mutation uses REQUEST/RESPONSE, including failure. No synthetic TASK/END."
     },
     {
       "action": "LESSON_SAVE",
       "source": "L1/L3/L4",
-      "input": "lesson_id if known, kind, request reference",
-      "result": "lesson_id, basis, actual save result",
-      "policy": "conditional_only"
+      "policy": "independent_only",
+      "recordWhen": "Only if actual independent execution or completion cannot be represented by the originating REQUEST/RESPONSE; synchronous atomic mutation uses REQUEST/RESPONSE, including failure. No synthetic TASK/END."
     },
     {
       "action": "LESSON_RETIRE",
       "source": "L5",
-      "input": "lesson_id, scope, basis",
-      "result": "deleted_scope, retired",
-      "policy": "conditional_only"
+      "policy": "independent_only",
+      "recordWhen": "Only if actual independent execution or completion cannot be represented by the originating REQUEST/RESPONSE; synchronous atomic mutation uses REQUEST/RESPONSE, including failure. No synthetic TASK/END."
     },
     {
       "action": "MATERIAL_CHANGE",
       "source": "L7",
-      "input": "lesson_id, request reference",
-      "result": "materials change result, basis",
-      "policy": "conditional_only"
+      "policy": "independent_only",
+      "recordWhen": "Only if actual independent execution or completion cannot be represented by the originating REQUEST/RESPONSE; synchronous atomic mutation uses REQUEST/RESPONSE, including failure. No synthetic TASK/END."
     },
     {
       "action": "PREPARE_EXTERNAL",
@@ -333,14 +329,14 @@
       "source": "A4/A5/NF054",
       "input": "actual resource scope, no session secrets",
       "result": "CleanupResult",
-      "policy": "retain"
+      "policy": "independent_only",
+      "recordWhen": "Independent cleanup, or separately completed cleanup whose outcome cannot be established from originating response; synchronous cleanup result already in response needs no extra pair."
     },
     {
       "action": "RETIRE_ACCOUNT",
       "source": "A5",
-      "input": "account_id, request reference",
-      "result": "AccountRetirement projection",
-      "policy": "conditional_only"
+      "policy": "independent_only",
+      "recordWhen": "Only if actual independent execution or completion cannot be represented by the originating REQUEST/RESPONSE; synchronous atomic mutation uses REQUEST/RESPONSE, including failure. No synthetic TASK/END."
     }
   ],
   "envelope": {
@@ -1163,5 +1159,6 @@
     "file": "openapi-v16.json",
     "lookup": "operationId",
     "rule": "Resolve method, path, request and response schemas directly from OpenAPI; registry owns recording policy only."
-  }
+  },
+  "taskRecordingRule": "Use actual module input/output per reuse contract. Registry specifies when to record, not a second payload schema. Preserve durable acceptance, external effect evidence and verified internal application; team-owned action policies unchanged."
 }
