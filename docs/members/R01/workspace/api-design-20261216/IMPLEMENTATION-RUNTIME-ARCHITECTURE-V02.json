@@ -704,7 +704,7 @@
     },
     {
       "id": "user_local_runner",
-      "owns": "restricted browser commands and observation; isolated per user/work session",
+      "owns": "restricted browser commands and observation; isolated per user/work resource allocation; return browser resources after work; external authentication not managed by service",
       "deployment": "B approved: installed local Playwright runner and dedicated browser both on user Windows PC; direct user login; no existing browser session copy; server sends approved commands and receives minimized results"
     },
     {
@@ -732,7 +732,7 @@
   "limits": {
     "api": "bounded in-flight requests; reserve capacity for Q14 and ordinary CRUD",
     "ai": "global and per-account concurrency/token budgets; bounded timeout; no unrestricted tools",
-    "browser": "global/per-account/per-platform concurrency; exclusive session and conflicting target; bounded lifetime",
+    "browser": "global/per-account/per-platform concurrency; exclusive browser resource and conflicting target; bounded resource allocation",
     "db": "connection pool; no external calls in transaction",
     "acceptance": "durable before 202; reject before acceptance if no capacity or durable dispatch; no blind retry after uncertain effect",
     "measurement": "measure arrival rate, p50/p95 duration, queue wait, peak memory per browser, AI tokens and DB pool saturation; concurrency estimate arrival rate times mean duration; numeric limits not yet measured"
@@ -811,5 +811,6 @@
       "session revocation mechanism",
       "load and operational telemetry"
     ]
-  }
+  },
+  "approvedPolicySource": "MODULE-INTERFACES-V04.json#/common/approvedPolicies"
 }
