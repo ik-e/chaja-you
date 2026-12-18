@@ -965,8 +965,7 @@
                     "title": "기타 레슨"
                   }
                 },
-                "materials": [],
-                "creation_ref": "creation-example"
+                "materials": []
               }
             }
           }
@@ -988,7 +987,7 @@
           "NF021"
         ],
         "x-db": "lessons; 계정 소유권 및 operations 기록 계약 연계",
-        "x-validation": "최초 레슨과 선택 저장본을 원자적으로 생성; 서버 UUID 발급; applied 입력 금지; 계정별 creation_ref와 동일 요청을 원자 연결; 다른 내용 재사용 거부; 저장 기록 계약 확정 전 후보; 자료 추가·교체·제거는 명시 저장에 포함; 소유권·규격·진행 업무 보호 참조 검증; 외부 원본 삭제 금지; 검증 실패 시 전체 저장 취소"
+        "x-validation": "최초 레슨과 선택 저장본을 원자적으로 생성; 서버 UUID 발급; applied 입력 금지; 자료 추가·교체·제거는 명시 저장에 포함; 소유권·규격·진행 업무 보호 참조 검증; 외부 원본 삭제 금지; 검증 실패 시 전체 저장 취소"
       },
       "get": {
         "operationId": "Q05_get__lessons",
@@ -2561,256 +2560,6 @@
         "x-db": "lessons; 계정 소유권 및 operations 기록 계약 연계",
         "x-validation": "다른 저장본 존재 시 지정 draft/latest 및 해당 자료 연결만 원자 제거; 마지막 저장본 삭제는 409 CONFLICT로 거부하고 명시적 레슨 삭제 안내; applied 직접 삭제 금지",
         "x-unresolved": "applied 삭제는 외부 삭제와 구별; 사용자 직접 삭제 허용 여부 확정 전 실행 금지"
-      }
-    },
-    "/save-check": {
-      "get": {
-        "operationId": "Q08_get__save_check",
-        "x-request": "Q08",
-        "security": [
-          {
-            "ownSession": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "work_ref",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          {
-            "name": "lesson_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "X-Request-ID",
-            "in": "header",
-            "required": false,
-            "description": "추적용; 미제공 시 서버 발급. 중복 방지 키와 별개.",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "creation_ref",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "요청 결과",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SaveCheck"
-                },
-                "example": {
-                  "outcome": "unknown"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-ID": {
-                "description": "서버가 확정한 요청 추적 ID",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "요청 구문 오류",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "code": "BAD_REQUEST",
-                  "message": "요청 구문 오류",
-                  "request_id": "req-example"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-ID": {
-                "description": "서버가 확정한 요청 추적 ID",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "자체 인증 누락 또는 무효",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "code": "UNAUTHENTICATED",
-                  "message": "자체 인증 누락 또는 무효",
-                  "request_id": "req-example"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-ID": {
-                "description": "서버가 확정한 요청 추적 ID",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "권한 또는 승인 범위 불충족",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "code": "FORBIDDEN",
-                  "message": "권한 또는 승인 범위 불충족",
-                  "request_id": "req-example"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-ID": {
-                "description": "서버가 확정한 요청 추적 ID",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "인가된 대상 없음",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "code": "NOT_FOUND",
-                  "message": "인가된 대상 없음",
-                  "request_id": "req-example"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-ID": {
-                "description": "서버가 확정한 요청 추적 ID",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "입력 형식 또는 제약 위반",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "code": "VALIDATION_ERROR",
-                  "message": "입력 형식 또는 제약 위반",
-                  "request_id": "req-example"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-ID": {
-                "description": "서버가 확정한 요청 추적 ID",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "서버 내부 오류; 상세 비노출",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "code": "INTERNAL_ERROR",
-                  "message": "서버 내부 오류; 상세 비노출",
-                  "request_id": "req-example"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-ID": {
-                "description": "서버가 확정한 요청 추적 ID",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "필수 의존성 이용 불가",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "code": "UNAVAILABLE",
-                  "message": "필수 의존성 이용 불가",
-                  "request_id": "req-example"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-ID": {
-                "description": "서버가 확정한 요청 추적 ID",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        },
-        "summary": "기존 저장 시도 확인",
-        "x-request-flow": "Q08",
-        "description": "creation_ref 또는 work_ref로 본인 저장 시도 확인; lesson_id는 보조 대조값; 자동 재실행 금지",
-        "x-execution-policy": {
-          "timeout": "측정 후 확정",
-          "retry": "일시적 조회 실패만 제한 재시도",
-          "concurrency": "일관된 조회"
-        },
-        "x-functions": [
-          "NF022",
-          "NF072"
-        ],
-        "x-db": "lessons; 계정 소유권 및 operations 기록 계약 연계",
-        "x-validation": "creation_ref 또는 기존 work_ref 중 하나 필수; lesson_id는 보조 대조값; 빈 조건 400; 본인 기록과 저장 사실 대조, 기록 부재 unknown",
-        "x-unresolved": "creation_ref 또는 work_ref 필요; 최초 생성 기록 원자성 미확정"
       }
     },
     "/platforms": {
@@ -4867,17 +4616,12 @@
           },
           "materials": {
             "$ref": "#/components/schemas/Materials"
-          },
-          "creation_ref": {
-            "type": "string",
-            "minLength": 1
           }
         },
         "required": [
           "kind",
           "content",
-          "materials",
-          "creation_ref"
+          "materials"
         ],
         "additionalProperties": false
       },
@@ -5037,47 +4781,6 @@
           "retired"
         ],
         "additionalProperties": false
-      },
-      "SaveCheck": {
-        "type": "object",
-        "properties": {
-          "outcome": {
-            "type": "string",
-            "enum": [
-              "confirmed",
-              "unknown"
-            ]
-          },
-          "lesson_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "lesson": {
-            "$ref": "#/components/schemas/Lesson"
-          }
-        },
-        "required": [
-          "outcome"
-        ],
-        "additionalProperties": false,
-        "allOf": [
-          {
-            "if": {
-              "properties": {
-                "outcome": {
-                  "const": "confirmed"
-                }
-              }
-            },
-            "then": {
-              "required": [
-                "lesson_id",
-                "lesson"
-              ]
-            }
-          }
-        ],
-        "x-validation": "confirmed는 정확한 저장 시도 기록과 동일 계정의 lesson_id 및 lesson.lesson_id 일치 근거 필요. 내용 일치만으로 성공 판정 금지. 최초 생성 식별 및 원자 기록 방식은 미결."
       },
       "PlatformList": {
         "type": "object",
@@ -9587,14 +9290,6 @@
         "mapping": "unknown save -> Q08; conflict vs precondition"
       },
       {
-        "q": "Q08",
-        "terminals": [
-          "!unknown",
-          "!ok"
-        ],
-        "mapping": "unknown remains unknown"
-      },
-      {
         "q": "Q09",
         "terminals": [
           "!ok",
@@ -9785,7 +9480,7 @@
     "execution_id": "internal actual attempt TASK record_id where attempt record exists before effect; pre-attempt correlation remains separate if needed",
     "request_id": "middleware request tracing; not idempotency",
     "command_ref": "stable caller-supplied command correlation before acceptance; same account and same command content required; cannot substitute post-acceptance record_id",
-    "creation_ref": "retain existing wire until client-generated lesson UUID and atomic create/recovery semantics are verified; server-issued lesson_id cannot replace pre-request reference",
+    "creation_ref": "Removed by L05; current state lookup only",
     "rule": "reuse existing DB identifiers without adding columns or independent identifier stores; opaque references never confer authorization; no wire type change in this revision"
   },
   "x-common-error-policy": {
@@ -9914,5 +9609,8 @@
   "x-L04-decision": {
     "date": "2026-12-18",
     "policy": "Explicit save replaces selected snapshot; last successful save wins. Editing session and lost-update detection deferred. Preserve atomicity, ownership, protected references, external approval and reference checks."
+  },
+  "x-L05-decision": {
+    "policy": "Unknown local save/delete: report unknown; user may query Q05 list/detail; no automatic mutation replay or historical success proof. External effect verification unchanged."
   }
 }
