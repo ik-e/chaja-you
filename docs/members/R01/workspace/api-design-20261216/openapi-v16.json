@@ -5545,7 +5545,7 @@
             }
           }
         ],
-        "x-validation": "confirmed는 정확한 저장 시도 기록과 동일 계정의 lesson_id 및 lesson.id 일치 근거 필요. 내용 일치만으로 성공 판정 금지. 최초 생성 식별 및 원자 기록 방식은 미결."
+        "x-validation": "confirmed는 정확한 저장 시도 기록과 동일 계정의 lesson_id 및 lesson.lesson_id 일치 근거 필요. 내용 일치만으로 성공 판정 금지. 최초 생성 식별 및 원자 기록 방식은 미결."
       },
       "PlatformList": {
         "type": "object",
@@ -5671,7 +5671,8 @@
           "reference_version"
         ],
         "additionalProperties": false,
-        "x-unresolved": "지원 업무 판정 근거 및 사용자용 입력 제약 투영 범위 미확정; 내부 모듈은 DB_PlatformReference 사용. 지원 여부는 외부 쓰기 허가 아님."
+        "x-unresolved": "지원 업무 판정 근거 및 사용자용 입력 제약 투영 범위 미확정; 내부 모듈은 DB_PlatformReference 사용. 지원 여부는 외부 쓰기 허가 아님.",
+        "x-version-policy": "homepage_url group; maximum stored reference.version is active; platform_id identifies exact version row; pages-only RFC8785 SHA256 computed internally; no silent substitution; support is not execution permission."
       },
       "Target": {
         "type": "object",
@@ -6096,7 +6097,8 @@
             }
           }
         ],
-        "x-validation": "prepared 후보와 승인 범위는 서버 근거에 결합; 후보 식별/보존 계약은 R04 및 operations와 확정 전 실행 금지"
+        "x-validation": "prepared 후보와 승인 범위는 서버 근거에 결합; 후보 식별/보존 계약은 R04 및 operations와 확정 전 실행 금지",
+        "x-target-resolution": "UPDATE: explicit target URL must match owned applied target in same homepage_url group; absent URL with exactly one applied target resolves to it; zero or multiple require target_required; resolved URL shown before approval."
       },
       "AccessResult": {
         "type": "object",
@@ -6272,7 +6274,8 @@
           "goals"
         ],
         "additionalProperties": false,
-        "x-validation": "동일 계정/command_ref/동일 명령은 기존 수락 참조 반환; 다른 내용은 충돌. 수락 원자성 및 전달 방식은 별도 계약. 자동 새 명령 생성 금지."
+        "x-validation": "동일 계정/command_ref/동일 명령은 기존 수락 참조 반환; 다른 내용은 충돌. 수락 원자성 및 전달 방식은 별도 계약. 자동 새 명령 생성 금지.",
+        "x-stale-policy": "Changed reference row/version blocks execution until revalidation even if digest matches. Existing approval retained only if target, values, effect, impact scope and result criteria all proven identical and authorization valid; otherwise require new approval. Never silently substitute."
       },
       "Acceptance": {
         "type": "object",
@@ -6393,7 +6396,8 @@
                 "target": {
                   "platform_id": 3
                 },
-                "evidence_refs": []
+                "evidence_refs": [],
+                "reason": "External effect could not be confirmed"
               }
             ]
           }
@@ -8821,7 +8825,8 @@
               ]
             }
           }
-        ]
+        ],
+        "x-target-resolution": "UPDATE: explicit target URL must match owned applied target in same homepage_url group; absent URL with exactly one applied target resolves to it; zero or multiple require target_required; resolved URL shown before approval."
       },
       "ExternalAccessCheck": {
         "type": "object",
@@ -9511,7 +9516,8 @@
           "validation",
           "impact"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "x-approval-binding": "Exact candidate, resolved target, approved values and internal pins retained server-side; rules_blob and applied_digest internal; ABSENT preserves external value; unresolved required inputs block approval."
       },
       "Evidence": {
         "type": "object",
@@ -9730,10 +9736,12 @@
     "status": "candidate",
     "rules_blob": "84bb82155f44b2765b85d027923fc02088aca771",
     "unresolved": [
-      "homepage_url 그룹 및 최대 승인 버전 선택 정책 확인",
       "Reference 없는 그룹의 대표 행 선택",
       "사용자용 입력 제약 투영",
       "지원 업무 판정 근거 및 R03/R05 계약"
+    ],
+    "resolved": [
+      "homepage_url group maximum stored reference.version active; restore by new version; storage authority remains held"
     ]
   },
   "x-preparation-design-status": {
@@ -10045,6 +10053,17 @@
       "persistence and atomic acceptance",
       "remaining policy decisions"
     ],
-    "status": "CANDIDATE"
+    "status": "CANDIDATE",
+    "latestTeamAlignment": {
+      "R03": "v0.8 draft",
+      "R04": "v0.6",
+      "R05": "2026-12-18 V11 branch",
+      "pending": [
+        "exact PlanItem and supplement wire schemas",
+        "P4 authority and incident gate",
+        "local/remote execution architecture",
+        "notice/FAQ tentative policy"
+      ]
+    }
   }
 }
