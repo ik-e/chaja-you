@@ -729,11 +729,11 @@
           "name": "start",
           "input": "grant, work:WorkRef, goal_ref, accepted_goal, conditions, approval?:ApprovalScope, prepared?:PreparedInput, reference:ReferenceSnapshot, access:AccessDecision",
           "output": "execution:ExecutionRef | blocked | unknown",
-          "rule": "dispatch only matching accepted goal and purpose; execution gate revalidation; no duplicate execution; dispatch claim must be exclusive and fenced; revalidate before effect boundary",
+          "rule": "dispatch only matching accepted goal and purpose; execution gate revalidation; no duplicate execution; exclusive business execution authorization required; implementation mechanism not selected; revalidate before effect boundary",
           "module": "work_control",
           "errorHandling": [
             {
-              "code": "claim_conflict",
+              "code": "conflict",
               "callerAction": "block"
             },
             {
@@ -783,7 +783,7 @@
           "name": "getState",
           "input": "grant, scope:Resource, work?:WorkRef",
           "output": "active state or ConflictFacts or unknown; known RecordFacts[]",
-          "rule": "삭제 충돌 조회와 작업 조회 구별; 조회만으로 원자 배제 보장 금지; account/lesson retirement must share atomic conflict protection with acceptance and claim; unknown conflict blocks retirement (logical candidate)",
+          "rule": "삭제 충돌 조회와 작업 조회 구별; 조회만으로 원자 배제 보장 금지; account/lesson retirement must share atomic conflict protection with acceptance and execution start; unknown conflict blocks retirement (logical candidate)",
           "module": "work_control",
           "errorHandling": [
             {
@@ -1274,8 +1274,7 @@
     "ExecutionRef": {
       "execution_id": "opaque identifier",
       "work_ref": "WorkRef",
-      "goal_ref": "string",
-      "fence": "monotonic claim token"
+      "goal_ref": "string"
     },
     "ActiveState": {
       "work_ref": "WorkRef",
@@ -1441,7 +1440,7 @@
       "contracts": "NF063/D4-D6,NF053",
       "type": "AttemptEvidence",
       "status": "partial",
-      "detail": "Exclusive claim and execution boundary linked; R05 exact AttemptEvidence pending",
+      "detail": "Exclusive business execution authorization and effect boundary required; R05 exact AttemptEvidence pending; no specific concurrency mechanism selected",
       "revision": "2026-12-18 cross-contract alignment; not runtime verified"
     },
     {
