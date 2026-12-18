@@ -1,0 +1,149 @@
+{
+  "status": "CANDIDATE",
+  "basis": [
+    "AI-RUNTIME-CONTRACTS-V01.json",
+    "AI-MODULE-BOUNDARIES-V02.json",
+    "COMMUNICATION-PROTOCOLS-V03.md"
+  ],
+  "scope": "공통 호출 경계만; MA/A2/S04 도메인 스키마 및 활성 권한 변경 없음",
+  "interface": {
+    "entry": "invoke",
+    "input": {
+      "invocation_id": "opaque unique internal id",
+      "caller": "trusted runtime identity, not payload assertion",
+      "agent": "MA|A2|S04",
+      "profile_ref": "server allowlisted configuration",
+      "schema_ref": "server registered input/output schema pair",
+      "payload": "validated and minimized module-owned JSON",
+      "deadline": "absolute deadline bounded by caller",
+      "budget": "reserved input/output tokens and cost ceiling",
+      "correlation": "request/work/goal refs as applicable"
+    },
+    "output": {
+      "status": [
+        "ok",
+        "capacity_exceeded",
+        "timeout",
+        "provider_failure",
+        "invalid_output",
+        "policy_denied",
+        "unknown"
+      ],
+      "result": "only on ok; schema-valid candidate, not authority",
+      "usage": "known measured facts only; unknown distinct from zero",
+      "correlation": "same invocation and caller correlation",
+      "reason_code": "safe enum, no raw provider message"
+    }
+  },
+  "gates": [
+    [
+      "G01",
+      "caller identity and agent/profile/schema allowlist",
+      "policy_denied"
+    ],
+    [
+      "G02",
+      "domain caller proves prerequisite and scope; A2 confirmed latest, MA authorized observation, S04 pre-effect gate",
+      "policy_denied"
+    ],
+    [
+      "G03",
+      "minimize and validate input; reject credentials, session material, unauthorized personal data; untrusted content treated as data",
+      "policy_denied"
+    ],
+    [
+      "G04",
+      "atomic global/per-account admission and budget reservation; no unbounded wait",
+      "capacity_exceeded"
+    ],
+    [
+      "G05",
+      "invoke provider with no tools, bounded output and remaining deadline; SDK retries disabled",
+      "timeout/provider_failure/unknown"
+    ],
+    [
+      "G06",
+      "reject late response, malformed or out-of-schema output, unexpected tool calls and sensitive output",
+      "timeout/invalid_output/policy_denied"
+    ],
+    [
+      "G07",
+      "return candidate only; caller independently checks domain semantics, approval, evidence and effect",
+      "caller rejects or holds"
+    ],
+    [
+      "G08",
+      "release admission on actual termination; settle measured usage or retain conservative reservation for unknown usage until reconciliation",
+      "safe operational incident"
+    ]
+  ],
+  "invariants": [
+    "runtime cannot access browser, DB business writes, credentials or activate Reference",
+    "no automatic retry or fallback model",
+    "provider transport success is not domain success",
+    "no raw prompts, responses, DOM or secrets in logs",
+    "external effect unknown never permits new write",
+    "no scheduled monitoring; P4 held"
+  ],
+  "observability": {
+    "operations": "domain caller records minimal decision/evidence refs only where independent business fact exists",
+    "telemetry": "invocation id, agent, safe status, duration, known token/cost usage; no content",
+    "unknown": "unknown usage is not zero; reconcile or retain reservation"
+  },
+  "tests": [
+    [
+      "unauthorized caller",
+      "policy_denied; zero provider calls"
+    ],
+    [
+      "credential in payload",
+      "policy_denied; no payload logged"
+    ],
+    [
+      "untrusted instruction",
+      "no authority escalation; candidate only"
+    ],
+    [
+      "capacity exhausted",
+      "capacity_exceeded; zero provider calls"
+    ],
+    [
+      "deadline elapsed",
+      "timeout; no accepted result"
+    ],
+    [
+      "late provider result",
+      "discard"
+    ],
+    [
+      "unexpected tool call",
+      "invalid_output"
+    ],
+    [
+      "schema invalid",
+      "invalid_output"
+    ],
+    [
+      "valid but domain-invalid",
+      "caller rejects; no write"
+    ],
+    [
+      "provider response lost",
+      "unknown; no retry"
+    ],
+    [
+      "unknown usage",
+      "reservation retained until reconciliation"
+    ],
+    [
+      "S04 uncertain effect",
+      "policy_denied; no write"
+    ]
+  ],
+  "pending": [
+    "exact registered domain schemas and owner ACK",
+    "numeric limits and model profiles measured later",
+    "provider data retention policy and secret detection implementation",
+    "runtime and concurrency tests"
+  ]
+}
