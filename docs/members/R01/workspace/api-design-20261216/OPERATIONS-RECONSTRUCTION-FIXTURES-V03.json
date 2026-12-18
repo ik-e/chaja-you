@@ -164,5 +164,35 @@
     "URL rule rejects all query strings; legitimate platform URLs require allowlist; key denylist is not sufficient secret protection",
     "AI counts/intervention proposed only; no upstream evidence contract",
     "PostgreSQL, actual platform and full schema tests not run"
-  ]
+  ],
+  "retest": {
+    "runtimeURL": "undefined",
+    "method": "limited synthetic regex check, not production URL parser",
+    "cases": [
+      {
+        "name": "plain",
+        "expected": true,
+        "actual": true,
+        "pass": true
+      },
+      {
+        "name": "query",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "userinfo",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      },
+      {
+        "name": "fragment",
+        "expected": false,
+        "actual": false,
+        "pass": true
+      }
+    ]
+  }
 }
