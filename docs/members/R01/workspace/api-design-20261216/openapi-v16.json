@@ -62,9 +62,7 @@
                 },
                 "example": {
                   "account": {
-                    "account_id": 1,
-                    "created_at": "2026-12-17T00:00:00Z",
-                    "updated_at": "2026-12-17T00:00:00Z"
+                    "account_id": 1
                   }
                 }
               }
@@ -313,9 +311,7 @@
                   "$ref": "#/components/schemas/Account"
                 },
                 "example": {
-                  "account_id": 1,
-                  "created_at": "2026-12-17T00:00:00Z",
-                  "updated_at": "2026-12-17T00:00:00Z"
+                  "account_id": 1
                 }
               }
             },
@@ -573,7 +569,7 @@
           "NF054"
         ],
         "x-db": "accounts.retired_at; 레슨 및 작업 기록 보존/폐기 범위 미확정",
-        "x-validation": "신규 작업 차단과 계정 폐기를 일관되게 처리; 진행 중 외부 효과는 별도 확인; 외부 게시물 삭제 금지; explicit authenticated DELETE after UI impact confirmation; no separate confirm field; CSRF/Origin validation; committed retirement distinct from revocation and cleanup; serialize account retirement against new acceptance; enumerate owned active lessons under account scope; preserve committed retirement independently of revocation/resource return."
+        "x-validation": "신규 작업 차단과 계정 폐기를 일관되게 처리; 진행 중 외부 효과는 별도 확인; 외부 게시물 삭제 금지; explicit authenticated DELETE after UI impact confirmation; no separate confirm field; CSRF/Origin validation; committed retirement distinct from revocation and cleanup; serialize account retirement against new acceptance; enumerate owned active lessons under account scope; preserve committed retirement independently of revocation/resource return.; if a business outcome is available return 200 with independent result fields, including failed/unknown; generic HTTP error only when contracted result cannot be produced; preserve durable facts; not_applicable only when no applicable action exists, never as substitute for unknown."
       }
     },
     "/auth/session": {
@@ -711,7 +707,7 @@
           "NF054"
         ],
         "x-db": "accounts 읽기; 자체 세션 저장 방식 미확정",
-        "x-validation": "본인 세션만 종료; 외부 플랫폼 계정 또는 게시물 삭제 금지; 정리 실패와 세션 무효화 결과 구분; own request authentication only; return allocated browser resources separately; no external platform logout; CSRF/Origin validation"
+        "x-validation": "본인 세션만 종료; 외부 플랫폼 계정 또는 게시물 삭제 금지; 정리 실패와 세션 무효화 결과 구분; own request authentication only; return allocated browser resources separately; no external platform logout; CSRF/Origin validation; if a business outcome is available return 200 with independent result fields, including failed/unknown; generic HTTP error only when contracted result cannot be produced; preserve durable facts; not_applicable only when no applicable action exists, never as substitute for unknown."
       }
     },
     "/lessons": {
@@ -5136,31 +5132,10 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 9007199254740991
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "retired_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ]
           }
         },
         "required": [
-          "account_id",
-          "created_at",
-          "updated_at"
+          "account_id"
         ],
         "additionalProperties": false
       },
@@ -10392,9 +10367,9 @@
       "g_csrf_token": "GIS double-submit CSRF check, cookie and body",
       "client_id": "optional transport metadata, not trusted audience",
       "account_id": "internal account identity; derived from verified identity",
-      "created_at": "DB metadata; UI necessity pending",
-      "updated_at": "DB metadata; UI necessity pending",
-      "retired_at": "DB lifecycle metadata; active-account response necessity pending",
+      "created_at": "DB only; no current public consumer established",
+      "updated_at": "DB only; no current public consumer established",
+      "retired_at": "DB only; active account check server-side",
       "retirement": "committed account mutation outcome",
       "revocation": "own request authentication invalidation outcome",
       "cleanup": "resource return outcome"
