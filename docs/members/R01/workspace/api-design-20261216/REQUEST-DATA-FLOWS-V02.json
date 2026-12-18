@@ -8318,7 +8318,7 @@
             }
           ],
           "branches": {
-            "ready": "incident",
+            "ready": "save",
             "failed": "!failed"
           }
         },
@@ -8388,8 +8388,54 @@
             }
           ],
           "branches": {
-            "done": "!ok",
+            "done": "!save_unconfirmed",
             "failed": "!notification_failed"
+          }
+        },
+        {
+          "key": "save",
+          "subflow": null,
+          "calls": [
+            {
+              "nf": "NF030",
+              "inputs": [
+                {
+                  "concept": "reference_candidate",
+                  "sources": [
+                    {
+                      "kind": "prior_branch_candidate",
+                      "key": "candidate"
+                    }
+                  ],
+                  "required": "candidate ready"
+                },
+                {
+                  "concept": "reference_basis_and_evidence",
+                  "sources": [
+                    {
+                      "kind": "prior_branch_candidate",
+                      "key": "reference"
+                    },
+                    {
+                      "kind": "prior_branch_candidate",
+                      "key": "observe"
+                    }
+                  ],
+                  "required": "validated evidence and current basis"
+                }
+              ],
+              "outputs": [
+                "reference_save_result",
+                "reference_snapshot_if_confirmed",
+                "incident_facts_if_failed"
+              ]
+            }
+          ],
+          "branches": {
+            "confirmed": "!ok",
+            "validation_failed": "incident",
+            "persistence_unknown": "incident",
+            "restore_failed": "incident"
           }
         }
       ]
@@ -11444,7 +11490,7 @@
     },
     {
       "id": "D09",
-      "status": "candidate_addressed_pending_reverification"
+      "status": "creation_ref exists in OpenAPI V16; issuance and atomic correlation pending"
     },
     {
       "id": "D10",
