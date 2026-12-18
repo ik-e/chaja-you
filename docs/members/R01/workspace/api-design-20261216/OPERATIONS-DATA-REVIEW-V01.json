@@ -1,0 +1,261 @@
+{
+  "source": "bcad1f70ad2b69d4fe067368d4eba2fbcc3fa952",
+  "api": "36a2b799814792672b1eeb2770b5cf5851f68c3d",
+  "checks": {
+    "apiCoverage": true,
+    "uniqueRequest": true,
+    "uniqueTask": true
+  },
+  "requestReview": [
+    {
+      "action": "Q01_POST__AUTH_GOOGLE",
+      "decision": "retain",
+      "reason": "actual intent and response boundary"
+    },
+    {
+      "action": "Q02_GET__ACCOUNT",
+      "decision": "exception_only",
+      "reason": "normal read does not create new business evidence"
+    },
+    {
+      "action": "Q16_DELETE__ACCOUNT",
+      "decision": "retain",
+      "reason": "actual intent and response boundary"
+    },
+    {
+      "action": "Q03_DELETE__AUTH_SESSION",
+      "decision": "retain",
+      "reason": "actual intent and response boundary"
+    },
+    {
+      "action": "Q04_POST__LESSONS",
+      "decision": "retain",
+      "reason": "actual intent and response boundary"
+    },
+    {
+      "action": "Q05_GET__LESSONS",
+      "decision": "exception_only",
+      "reason": "normal read does not create new business evidence"
+    },
+    {
+      "action": "Q04_PUT__LESSONS__LESSON_ID__DRAFT",
+      "decision": "retain",
+      "reason": "actual intent and response boundary"
+    },
+    {
+      "action": "Q04_PUT__LESSONS__LESSON_ID__LATEST",
+      "decision": "retain",
+      "reason": "actual intent and response boundary"
+    },
+    {
+      "action": "Q05_GET__LESSONS__LESSON_ID_",
+      "decision": "exception_only",
+      "reason": "normal read does not create new business evidence"
+    },
+    {
+      "action": "Q07_DELETE__LESSONS__LESSON_ID_",
+      "decision": "retain",
+      "reason": "actual intent and response boundary"
+    },
+    {
+      "action": "Q06_POST__LESSONS__LESSON_ID__MATERIALS_CHANGES",
+      "decision": "retain",
+      "reason": "actual intent and response boundary"
+    },
+    {
+      "action": "Q07_DELETE__LESSONS__LESSON_ID__SNAPSHOTS__KIND_",
+      "decision": "retain",
+      "reason": "actual intent and response boundary"
+    },
+    {
+      "action": "Q08_GET__SAVE_CHECK",
+      "decision": "exception_only",
+      "reason": "normal read does not create new business evidence"
+    },
+    {
+      "action": "Q09_GET__PLATFORMS",
+      "decision": "exception_only",
+      "reason": "normal read does not create new business evidence"
+    },
+    {
+      "action": "Q09_GET__PLATFORMS__PLATFORM_ID__REFERENCE",
+      "decision": "exception_only",
+      "reason": "normal read does not create new business evidence"
+    },
+    {
+      "action": "Q10_POST__PREPARATIONS",
+      "decision": "retain",
+      "reason": "actual intent and response boundary"
+    },
+    {
+      "action": "Q11_POST__EXTERNAL_AUTH_CHECK",
+      "decision": "retain",
+      "reason": "actual intent and response boundary"
+    },
+    {
+      "action": "Q12_POST__EXTERNAL_TARGETS_OBSERVE",
+      "decision": "retain",
+      "reason": "actual intent and response boundary"
+    },
+    {
+      "action": "Q13_POST__EXECUTIONS",
+      "decision": "retain",
+      "reason": "actual intent and response boundary"
+    },
+    {
+      "action": "Q14_GET__WORKS__WORK_REF_",
+      "decision": "exception_only",
+      "reason": "normal read does not create new business evidence"
+    },
+    {
+      "action": "Q15_POST__WORKS__WORK_REF__VERIFY",
+      "decision": "retain",
+      "reason": "actual intent and response boundary"
+    },
+    {
+      "action": "S01_OBSERVE_REFERENCE",
+      "decision": "conditional_actual_request",
+      "reason": "no synthetic request"
+    },
+    {
+      "action": "S02_CLEANUP_RESOURCES",
+      "decision": "conditional_actual_request",
+      "reason": "no synthetic request"
+    }
+  ],
+  "taskReview": [
+    {
+      "action": "ACCOUNT_CREATE_RESTORE",
+      "decision": "conditional_only",
+      "reason": "synchronous mutation can be recorded in response; initial account unknown"
+    },
+    {
+      "action": "LESSON_SAVE",
+      "decision": "conditional_only",
+      "reason": "atomic response sufficient unless independently executed"
+    },
+    {
+      "action": "LESSON_RETIRE",
+      "decision": "conditional_only",
+      "reason": "atomic response sufficient"
+    },
+    {
+      "action": "MATERIAL_CHANGE",
+      "decision": "conditional_only",
+      "reason": "atomic response sufficient"
+    },
+    {
+      "action": "PREPARE_EXTERNAL",
+      "decision": "conditional_only",
+      "reason": "Q10 response canonical candidate; independent execution only"
+    },
+    {
+      "action": "CHECK_EXTERNAL_ACCESS",
+      "decision": "conditional_only",
+      "reason": "Q11 response sufficient; within Q13 only if distinct evidence needed"
+    },
+    {
+      "action": "OBSERVE_EXTERNAL",
+      "decision": "conditional_only",
+      "reason": "Q12 response sufficient unless independent observation"
+    },
+    {
+      "action": "EXTERNAL_GOAL",
+      "decision": "retain",
+      "reason": "accepted goal and final outcome distinct from request acceptance"
+    },
+    {
+      "action": "CREATE_EXTERNAL",
+      "decision": "retain",
+      "reason": "actual attempt distinct from accepted goal; purpose can be derived from parent but existing SQL action compatibility favors retaining"
+    },
+    {
+      "action": "UPDATE_EXTERNAL",
+      "decision": "retain",
+      "reason": "actual attempt distinct from accepted goal; purpose can be derived from parent but existing SQL action compatibility favors retaining"
+    },
+    {
+      "action": "DELETE_EXTERNAL",
+      "decision": "retain",
+      "reason": "actual attempt distinct from accepted goal; purpose can be derived from parent but existing SQL action compatibility favors retaining"
+    },
+    {
+      "action": "REFRESH_EXTERNAL",
+      "decision": "retain",
+      "reason": "actual attempt distinct from accepted goal; purpose can be derived from parent but existing SQL action compatibility favors retaining"
+    },
+    {
+      "action": "VERIFY_EXTERNAL",
+      "decision": "retain",
+      "reason": "prior verification END required for applied record_id"
+    },
+    {
+      "action": "APPLY_EXTERNAL_RESULT",
+      "decision": "retain",
+      "reason": "external effect and internal mutation distinct"
+    },
+    {
+      "action": "OBSERVE_REFERENCE",
+      "decision": "retain",
+      "reason": "independent monitoring evidence"
+    },
+    {
+      "action": "CLEANUP_RESOURCES",
+      "decision": "retain",
+      "reason": "independent cleanup or failure evidence"
+    },
+    {
+      "action": "RETIRE_ACCOUNT",
+      "decision": "conditional_only",
+      "reason": "response sufficient for synchronous retirement; cleanup separate if independent"
+    }
+  ],
+  "gaps": [
+    [
+      "G1",
+      "REQUEST action uses route-shaped operationId; use stable existing Q ID plus endpoint discriminator only where necessary; no change without agreement"
+    ],
+    [
+      "G2",
+      "Q01 account creation TASK input requires account_id before creation; remove requirement until known; response canonical for synchronous case"
+    ],
+    [
+      "G3",
+      "RESPONSE reference-only result lacks explicit representation; define projection and reference roles, avoid self/forward references"
+    ],
+    [
+      "G4",
+      "TASK field list omits lesson_id, scope, observation_scope and other action-specific required fields; formal schema not ready"
+    ],
+    [
+      "G5",
+      "END SUCCESS can be empty even for verification/apply; require action-specific result or valid prior evidence"
+    ],
+    [
+      "G6",
+      "Q13 rejected candidate mismatch cannot reconstruct exact request via preparation ref; retain safe mismatch facts only and distinguish from accepted command"
+    ],
+    [
+      "G7",
+      "request_id duplicated in error; retain once or derive from REQUEST"
+    ],
+    [
+      "G8",
+      "raw URL and open object types may carry secrets; explicit allowlists and safe URL policy needed"
+    ],
+    [
+      "G9",
+      "goal END reconstruction requires explicit reference roles and target changes; no demonstrated reconstruction"
+    ],
+    [
+      "G10",
+      "AI use/adoption and intervention evidence not typed; operating metrics not yet supported"
+    ],
+    [
+      "G11",
+      "N1 notification delivery and security incident evidence not mapped explicitly; system log default, business-impact notification only if independent evidence needed"
+    ]
+  ],
+  "status": "NOT_READY_FOR_SCHEMA_FREEZE",
+  "method": "static source comparison and manual necessity review; no runtime tests"
+}
