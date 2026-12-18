@@ -265,26 +265,15 @@
               "nf": "NF007",
               "inputs": [
                 {
-                  "concept": "authorization",
+                  "concept": "account_id",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF006"
+                      "kind": "boundary",
+                      "detail": "verified current request authentication, not caller account ID"
                     }
                   ],
-                  "conditionRef": "authorization",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "account_lookup",
-                  "sources": [
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF007"
-                    }
-                  ],
-                  "conditionRef": "account_lookup",
-                  "required": "branch_specific_unverified"
+                  "conditionRef": "account_id",
+                  "required": "required"
                 }
               ],
               "outputs": [
@@ -316,23 +305,23 @@
                   "concept": "session",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF004"
+                      "kind": "boundary",
+                      "detail": "current verified own request authentication"
                     }
                   ],
                   "conditionRef": "session",
-                  "required": "branch_specific_unverified"
+                  "required": "required"
                 },
                 {
                   "concept": "authorization",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF006"
+                      "kind": "boundary",
+                      "detail": "current own authentication authority"
                     }
                   ],
                   "conditionRef": "authorization",
-                  "required": "branch_specific_unverified"
+                  "required": "required"
                 }
               ],
               "outputs": [
@@ -358,22 +347,22 @@
                   "sources": [
                     {
                       "kind": "boundary",
-                      "detail": "실행 환경 자체 자원"
+                      "detail": "allocated own resources for authorized account/work; do not interrupt unrelated active effects"
                     }
                   ],
                   "conditionRef": "own_resource",
-                  "required": "branch_specific_unverified"
+                  "required": "required"
                 },
                 {
                   "concept": "cleanup_authority",
                   "sources": [
                     {
                       "kind": "boundary",
-                      "detail": "자체 자원 소유 및 정책"
+                      "detail": "restricted cleanup authority captured before authentication invalidation"
                     }
                   ],
                   "conditionRef": "cleanup_authority",
-                  "required": "branch_specific_unverified"
+                  "required": "required"
                 }
               ],
               "outputs": [
@@ -7790,31 +7779,23 @@
                   "concept": "account",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF002"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF003"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF007"
+                      "kind": "boundary",
+                      "detail": "verified current account context"
                     }
                   ],
                   "conditionRef": "account",
-                  "required": "branch_specific_unverified"
+                  "required": "required"
                 },
                 {
                   "concept": "user_intent",
                   "sources": [
                     {
                       "kind": "boundary",
-                      "detail": "사용자 명시 의사"
+                      "detail": "explicit authenticated DELETE /account"
                     }
                   ],
                   "conditionRef": "user_intent",
-                  "required": "branch_specific_unverified"
+                  "required": "required"
                 },
                 {
                   "concept": "conflict",
@@ -7822,23 +7803,14 @@
                     {
                       "kind": "prior_branch_candidate",
                       "key": "conflict"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF061"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF066"
                     }
                   ],
                   "conditionRef": "conflict",
-                  "required": "branch_specific_unverified"
+                  "required": "required"
                 }
               ],
               "outputs": [
-                "account_mutation_result",
-                "cleanup_result"
+                "account_mutation_result"
               ]
             },
             {
@@ -7848,23 +7820,23 @@
                   "concept": "lesson_id",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF010"
+                      "kind": "boundary",
+                      "detail": "enumerate owned active lessons from DB within retirement transaction; no caller IDs"
                     }
                   ],
                   "conditionRef": "lesson_id",
-                  "required": "branch_specific_unverified"
+                  "required": "required"
                 },
                 {
                   "concept": "user_intent",
                   "sources": [
                     {
                       "kind": "boundary",
-                      "detail": "사용자 명시 의사"
+                      "detail": "restricted inherited account retirement authority"
                     }
                   ],
                   "conditionRef": "user_intent",
-                  "required": "branch_specific_unverified"
+                  "required": "required"
                 },
                 {
                   "concept": "conflict",
@@ -7872,18 +7844,10 @@
                     {
                       "kind": "prior_branch_candidate",
                       "key": "conflict"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF061"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF066"
                     }
                   ],
                   "conditionRef": "conflict",
-                  "required": "branch_specific_unverified"
+                  "required": "required"
                 }
               ],
               "outputs": [
@@ -7894,26 +7858,15 @@
               "nf": "NF008",
               "inputs": [
                 {
-                  "concept": "session",
+                  "concept": "account_id",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF004"
+                      "kind": "boundary",
+                      "detail": "verified retiring account; invalidate own authentication for account, not external sessions"
                     }
                   ],
-                  "conditionRef": "session",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "authorization",
-                  "sources": [
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF006"
-                    }
-                  ],
-                  "conditionRef": "authorization",
-                  "required": "branch_specific_unverified"
+                  "conditionRef": "account_id",
+                  "required": "required"
                 }
               ],
               "outputs": [
@@ -7940,22 +7893,22 @@
                   "sources": [
                     {
                       "kind": "boundary",
-                      "detail": "실행 환경 자체 자원"
+                      "detail": "allocated own resources for authorized account/work; do not interrupt unrelated active effects"
                     }
                   ],
                   "conditionRef": "own_resource",
-                  "required": "branch_specific_unverified"
+                  "required": "required"
                 },
                 {
                   "concept": "cleanup_authority",
                   "sources": [
                     {
                       "kind": "boundary",
-                      "detail": "자체 자원 소유 및 정책"
+                      "detail": "restricted cleanup authority captured before authentication invalidation"
                     }
                   ],
                   "conditionRef": "cleanup_authority",
-                  "required": "branch_specific_unverified"
+                  "required": "required"
                 }
               ],
               "outputs": [
@@ -11367,6 +11320,11 @@
     {
       "id": "D16",
       "status": "candidate_addressed_pending_reverification"
+    },
+    {
+      "id": "AUTH-REVIEW",
+      "status": "partial",
+      "detail": "Q02/Q03/Q16 provenance corrected; retirement transaction and independent outcomes require implementation proof."
     }
   ]
 }
