@@ -1,0 +1,68 @@
+{
+  "status": "AUDIT_COMPLETE_CONTRACT_FREEZE_PENDING",
+  "sources": {
+    "api": "36a2b799814792672b1eeb2770b5cf5851f68c3d",
+    "module": "234019a9d86396eeb80ade6a5abeace93c24fbe7",
+    "r04": "55ca8814520ed7630bb3648aa43386a183ad9652",
+    "r03": "5287ba591611cad05eff225502c90afa06d58089",
+    "r05": "19041fabcdba889524420ca7c1ab97bbe2b0358b"
+  },
+  "counts": {
+    "schemas": 68,
+    "interfaces": 48,
+    "openObjectLocations": 11
+  },
+  "bindings": [
+    [
+      "Goal.supplement; PreparationGoal.supplement",
+      "R04 task_overrides",
+      "dynamic field_id map; validate against pinned rules and Reference; value domain from field rule"
+    ],
+    [
+      "Preparation.impact; PreparedInput.impact",
+      "R05 approval effect/price/visibility/scope/success criteria",
+      "explicit approved effect projection; not R03 reference-change impact"
+    ],
+    [
+      "PreparedInput.values",
+      "R04 PlanItem and pins",
+      "reuse exact team contract; no duplicate value map"
+    ],
+    [
+      "PreparedInput.validation",
+      "R04 status and constraint results",
+      "reuse team output; block required unresolved items"
+    ],
+    [
+      "ExecutionItem.read_scope",
+      "D1 observation_scope",
+      "list/detail for user READ; preview/result internal only unless upstream allows"
+    ],
+    [
+      "Observation.facts; Evidence.facts",
+      "R03 typed observed values and R05 actual target observations",
+      "separate reference observation and lesson observation; no arbitrary payload"
+    ],
+    [
+      "VerifiedEffect.confirmed_scope",
+      "R05 confirmed fields and DB V11 applied content",
+      "exact target, confirmed paths and actual values; deletion separately"
+    ],
+    [
+      "GoogleProof",
+      "Google provider input",
+      "intentional extensibility candidate; consume allowlisted fields only; never persist"
+    ]
+  ],
+  "internalPending": [
+    "AttemptEvidence",
+    "CurrentObservation",
+    "ApprovalScope",
+    "accepted goal/scope",
+    "Issue",
+    "ReferenceSnapshot and ChangeBasis concrete binding",
+    "CleanupResult and RecordFacts projection"
+  ],
+  "method": "source inspection, recursive open object scan, team document comparison; no complete type graph or runtime validation",
+  "next": "fetch machine-readable team contracts and DB schema, resolve exact field types, then revise API and module contracts together; Operations paused"
+}
