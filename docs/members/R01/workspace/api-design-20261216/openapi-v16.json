@@ -4283,7 +4283,7 @@
             }
           },
           "202": {
-            "description": "내구성 수락만; 실행 성공 아님",
+            "description": "Durable acceptance of a new command or replay of the same owned accepted command; not execution success. Replay lookup precedes new-command-only gates.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10288,5 +10288,48 @@
       "503": "temporarily unavailable dependency prevents contracted response"
     },
     "pending": "Verify per-operation reachability and disclosure policy; team semantic mapping deferred."
+  },
+  "x-necessity-review": {
+    "status": "PARTIAL",
+    "baselineBlob": "e486f32c0e0804bcd11d2b0ec9cef6dd4c6036e7",
+    "coverage": {
+      "httpOperations": 21,
+      "schemas": 69,
+      "declaredPropertyOccurrences": 509,
+      "locallyRequiredOccurrences": 248,
+      "localRefs": 269,
+      "missingRefs": 0
+    },
+    "findings": [
+      {
+        "scope": "Q04/Q06/Q07/Q08",
+        "issue": "creation_ref, save attempt correlation, basis/If-Match encoding and material mutation overlap require proof"
+      },
+      {
+        "scope": "Q10/Q13",
+        "issue": "candidate duplicated with immutable preparation_ref; confirm and repeated goal/impact fields require approval boundary proof; do not remove until proven"
+      },
+      {
+        "scope": "Q12/Q15",
+        "issue": "target identity, observation facts and confirmed scope need exact team schema; Q15 target may derive from owned goal_ref"
+      },
+      {
+        "scope": "Q14",
+        "issue": "accepted/running response lacks pending goal identities unless client retains Acceptance; recovery UI consumer review needed"
+      },
+      {
+        "scope": "common",
+        "issue": "request_id body/header duplication, timestamp consumers, session CSRF, per-operation error reachability pending"
+      }
+    ],
+    "openObjectPaths": [
+      "Goal.supplement",
+      "PreparationGoal.supplement",
+      "Observation.facts[]",
+      "ExecutionItem.read_scope",
+      "Evidence.facts[]",
+      "VerifiedEffect.confirmed_scope"
+    ],
+    "limits": "Inventory and first-pass review only; no per-field necessity proof, standard schema validation, runtime or DB verification. No wire field removed."
   }
 }
