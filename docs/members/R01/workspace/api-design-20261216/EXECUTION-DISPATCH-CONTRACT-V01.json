@@ -1,12 +1,12 @@
 {
-  "status": "LOGICAL_CANDIDATE",
+  "status": "BUSINESS_INVARIANTS_ONLY_IMPLEMENTATION_PENDING",
   "sources": [
     "openapi-v16.json",
     "COMMUNICATION-PROTOCOLS-V03.md",
     "OPERATIONS-CONTRACT-V03.md",
     "OPERATIONS-CONTRACT-REUSE-V01.json"
   ],
-  "boundary": "Operations is immutable evidence, not mutable dispatch/lease state. No physical DB change approved.",
+  "boundary": "Use existing libraries for transport, execution and concurrency; no custom queue/worker lifecycle selected; Operations immutable evidence; no physical DB change approved.",
   "interfaces": [
     {
       "id": "accept",
@@ -19,18 +19,18 @@
       ]
     },
     {
-      "id": "claim",
-      "input": "work/goal ref, worker identity",
-      "output": "exclusive fenced claim or unavailable",
+      "id": "start",
+      "input": "accepted goal, authorized execution context",
+      "output": "exclusive authorized execution or blocked/unknown",
       "rules": [
-        "atomic claim and account/target conflict protection",
-        "lease expiry alone never authorizes another external write",
-        "worker must verify current fence before effect; remote in-flight effect cannot be fenced by local lock alone"
+        "atomic business conflict protection",
+        "no second external write when previous effect possible",
+        "implementation via existing libraries/DB primitives to be verified"
       ]
     },
     {
       "id": "execute",
-      "input": "accepted goal, current claim, pinned approval/reference, access",
+      "input": "accepted goal, authorized execution context, pinned approval/reference, access",
       "output": "AttemptEvidence or not_attempted/unknown",
       "rules": [
         "revalidate scope and authorization before external effect",
@@ -55,7 +55,7 @@
       "rules": [
         "no automatic resumption after auth required",
         "no second write after uncertain transmission",
-        "stale worker cannot publish state; late external effects still require verification"
+        "late evidence cannot overwrite confirmed historical results"
       ]
     }
   ],
@@ -108,16 +108,16 @@
   ],
   "storageOptions": [
     {
-      "option": "PostgreSQL dedicated mutable dispatch state",
-      "status": "candidate; requires explicit physical design decision and atomic acceptance with log"
+      "option": "existing PostgreSQL and Operations evidence with library primitives",
+      "status": "first evaluate; no mutable queue assumed; atomicity and recovery unproven"
     },
     {
-      "option": "external durable broker",
-      "status": "candidate; requires atomic outbox or equivalent recovery proof"
+      "option": "existing durable task library/broker",
+      "status": "deferred until need demonstrated"
     },
     {
-      "option": "Operations alone",
-      "status": "not selected; immutable evidence is not a lease/queue"
+      "option": "additional mutable DB state",
+      "status": "deferred; requires approval if necessary"
     }
   ],
   "tests": [
@@ -134,118 +134,21 @@
     "auth required",
     "Q14 accepted scope equality",
     "REFRESH conflict protection",
-    "lost permit response",
     "duplicate report",
     "stale worker late evidence",
-    "expired worker grant",
     "credential payload rejection"
   ],
   "pending": [
-    "select physical dispatch mechanism without assuming extra table approved",
-    "canonical command equality and retention",
-    "timeouts/capacity measurement",
-    "transaction and crash tests",
+    "prove local UI integration using existing technology",
+    "prove durable acceptance and business conflict protection without additional tables",
+    "exact command equality and retention",
+    "transaction/crash tests",
     "R05 exact AttemptEvidence schema",
-    "prove conflict key and storage transaction implementation; candidate account+homepage group conservative serialization including CREATE",
-    "validate worker wire schemas and pairing on actual PC"
+    "measured limits"
   ],
-  "workerProtocol": {
-    "status": "logical wire candidate; local feasibility and durable storage unverified",
-    "transport": "worker initiated HTTPS JSON polling; no inbound local port",
-    "authentication": "short-lived revocable service worker grant bound to account, worker, work and allowed actions; pairing requires authenticated user confirmation; never external platform credentials",
-    "messages": [
-      {
-        "name": "pair",
-        "input": {
-          "pairing_code": "single-use short-lived opaque code"
-        },
-        "output": {
-          "worker_ref": "opaque",
-          "worker_grant": "secret",
-          "expires_at": "Instant"
-        }
-      },
-      {
-        "name": "poll",
-        "input": {
-          "worker_ref": "opaque",
-          "work_ref": "WorkRef"
-        },
-        "output": {
-          "status": "idle|assigned|closed",
-          "command": "WorkerCommand iff assigned"
-        }
-      },
-      {
-        "name": "claim",
-        "input": {
-          "work_ref": "WorkRef",
-          "goal_ref": "string",
-          "worker_ref": "opaque"
-        },
-        "output": {
-          "status": "claimed|unavailable|unknown",
-          "execution": "ExecutionRef iff claimed"
-        }
-      },
-      {
-        "name": "permit_effect",
-        "input": {
-          "execution": "ExecutionRef",
-          "approval_ref": "opaque",
-          "reference_digest": "SHA256",
-          "access": "AccessDecision"
-        },
-        "output": {
-          "status": "permitted|blocked|unknown",
-          "permit_ref": "single-use opaque iff permitted"
-        },
-        "rule": "durable effect_possible before permit; lost response never authorizes send; no reissue after ambiguity"
-      },
-      {
-        "name": "report",
-        "input": {
-          "execution": "ExecutionRef",
-          "report_ref": "unique per execution",
-          "attempt": "AttemptEvidence",
-          "observations": "Evidence[]",
-          "cleanup": "CleanupResult optional"
-        },
-        "output": {
-          "status": "recorded|duplicate|conflict|unknown"
-        },
-        "rule": "same report_ref and same canonical payload idempotent; stale fence cannot change current state; late evidence quarantined for verification"
-      },
-      {
-        "name": "close",
-        "input": {
-          "worker_ref": "opaque",
-          "work_ref": "WorkRef",
-          "cleanup": "CleanupResult"
-        },
-        "output": {
-          "status": "closed|unknown"
-        }
-      }
-    ],
-    "command": {
-      "work_ref": "WorkRef",
-      "goal_ref": "string",
-      "target": "Target",
-      "purpose": "Purpose",
-      "approval": "ApprovalScope conditional write",
-      "prepared": "PreparedInput conditional CREATE/UPDATE",
-      "reference": "ReferenceSnapshot",
-      "deadline": "Instant",
-      "allowed_scope": "existing approved actions"
-    },
-    "rules": [
-      "no arbitrary scripts or credential/cookie/token/DOM dump transfer; only allowlisted typed observations",
-      "worker verifies local target, scope and permit before effect; no effect on missing/expired permit",
-      "server cannot assume worker termination on disconnect; no replacement write if prior effect possible",
-      "poll and report retry only with same identity and payload; no external write retry",
-      "read-only verification after ambiguous effect; auth required ends current attempt"
-    ],
-    "storageDecision": "PostgreSQL preferred; existing four business tables unchanged; dedicated mutable state requires approval if necessary; no production acceptance until atomic durable state proven"
+  "integration": {
+    "status": "candidate",
+    "reuse": "Q13 acceptance, NF063 start, D4-D6 execution, D7 verification, NF065 finish, Q14 status; existing I/O reused",
+    "rule": "no custom pair/poll/claim/permit/report/close wire protocol selected; choose only missing cross-boundary adapter after feasibility proof; no real authenticated execution until verified"
   }
 }
