@@ -5720,8 +5720,7 @@
             "format": "uuid"
           },
           "supplement": {
-            "type": "object",
-            "description": "기존 DB/팀 계약 연결 필요; 임시 구조, 최종 wire 미확정"
+            "$ref": "#/components/schemas/PreparationGoal/properties/supplement"
           }
         },
         "required": [
@@ -6551,7 +6550,8 @@
             }
           }
         ],
-        "x-validation": "goal_ref 기준 유일; 수락 집합과 종료 결과 집합 정확히 일치; verified_effect.outcome과 effect 일치; 관측은 인과 증거 아님; 서버 검증 completed_results는 실제 종료된 목표의 부분집합만; goal_ref 유일; 최종 result와 중복 반환 금지."
+        "x-validation": "goal_ref 기준 유일; 수락 집합과 종료 결과 집합 정확히 일치; verified_effect.outcome과 effect 일치; 관측은 인과 증거 아님; 서버 검증 completed_results는 실제 종료된 목표의 부분집합만; goal_ref 유일; 최종 result와 중복 반환 금지.",
+        "x-simplification": "Recover complete accepted scope from durable acceptance; reuse Acceptance.accepted_scope schema when Q14 response projection is aligned; do not infer pending goals from completed results."
       },
       "VerifyRequest": {
         "type": "object",
@@ -6568,7 +6568,8 @@
           "target",
           "goal_ref"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "x-validation": "Resolve exact target from owned work_ref and goal_ref; supplied target is a consistency assertion only, never authority or a new target. Retain wire until D7 caller and examples are aligned."
       },
       "Error": {
         "type": "object",
@@ -9565,7 +9566,8 @@
             }
           }
         ],
-        "x-validation": "D3 서버가 본인 준비 기록에서 principal,purpose,target,input_basis,reference_basis,impact,validity를 구성·검증. 클라이언트 승인 객체는 의사 표시일 뿐 권한 아님. 최신본/후보/대상/규격/영향 불일치 시 미수락. preparation_ref는 기존 기록 참조 후보; 저장 계약 미확정이면 실행 금지."
+        "x-validation": "D3 서버가 본인 준비 기록에서 principal,purpose,target,input_basis,reference_basis,impact,validity를 구성·검증. 클라이언트 승인 객체는 의사 표시일 뿐 권한 아님. 최신본/후보/대상/규격/영향 불일치 시 미수락. preparation_ref는 기존 기록 참조 후보; 저장 계약 미확정이면 실행 금지.",
+        "x-simplification": "For mutation goals, immutable owned preparation_ref is the intended source of purpose, target, values and pins. Retain current goal/candidate/confirm wire until durable Q10 record and exact approval reconstruction are proven; never trust client copies."
       },
       "PreparedInput": {
         "type": "object",
@@ -10335,5 +10337,22 @@
     ],
     "limits": "Inventory and first-pass review only; no per-field necessity proof, standard schema validation, runtime or DB verification. No wire field removed."
   },
-  "x-approved-policy-source": "MODULE-INTERFACES-V04.json#/common/approvedPolicies"
+  "x-approved-policy-source": "MODULE-INTERFACES-V04.json#/common/approvedPolicies",
+  "x-contract-reuse-review": {
+    "status": "PARTIAL",
+    "changes": [
+      "Goal.supplement references PreparationGoal.supplement; no second definition"
+    ],
+    "retained": [
+      "creation_ref until atomic create proof",
+      "basis until concurrency proof",
+      "candidate and approval fields until immutable preparation proof",
+      "target assertion in VerifyRequest until D7 alignment"
+    ],
+    "pending": [
+      "Q14 accepted scope projection",
+      "R04 exact override schema",
+      "R05 observation and evidence schema"
+    ]
+  }
 }
