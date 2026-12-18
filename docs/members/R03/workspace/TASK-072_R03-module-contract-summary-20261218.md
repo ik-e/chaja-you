@@ -1,7 +1,7 @@
 # R03 모듈 책임·외부 계약 정리 (통합 설계 입력용)
 
 - 작성일: 2026-12-18 / 작성: R03 / 대상 TASK: TASK-072
-- 목적: R01 2026-12-18 오전 요청(11시까지 5개 항목 정리)에 대한 R03 제출본. 논리 설계 기준이며 구현·실행 검증은 NOT_RUN.
+- 목적: R01 2026-12-18 오전 요청(11시까지 5개 항목 정리)에 대한 R03 제출본. 논리 설계 기준이다. 0.1절에 R01 후속 회신과 R03 검토 근거를 기록했다. 실제 모듈 연동은 미검증이다.
 - 기준: DB V11(`origin/r01/db-reference-minimal-20261216` @ `6837c4ed`, 2026-12-18 확정 무결성 규칙), R01 2026-12-17 회신(게시 상태 미저장·최대 버전 = 활성본·복구 = 신규 버전), R01 2026-12-18 09:28 검토 결과, TASK-072 v0.7 및 v0.8 초안
 - 상세 근거 문서
   - 저장·사용 확인·복구: `TASK-072_V11-reference-save-use-restore-v0.8-draft-20261217.md`
@@ -15,12 +15,28 @@ R03 내부 설계는 R03이 확정한다. 아래 4건은 다른 모듈에 영향
 
 | # | 사항 | R03 제안(이의 없으면 적용) | 영향 대상 |
 |---|---|---|---|
-| A1 | 실행 게이트(admission OPEN/CHECKING/BLOCKED) 폐기 후 신규 업무 진입 기준 | 게이트를 두지 않는다. R05는 전송 직전 "고정한 `platforms_version` = 현재 최대 버전"만 확인하고, 다르면 STALE로 보류·재준비 | R05 |
-| A2 | 사용 가능성 검증 U4(R04 변환·R05 계획 dry-run)가 제공되기 전의 저장 기준 | U1~U3(구조·의미·실화면 해석) 통과 시 저장. 단 **변경 항목에 R04 binding 영향이 있으면 U4 제공 전까지 저장 보류** | R01(정책), R04·R05(dry-run 제공) |
+| A1 | 실행 게이트(admission OPEN/CHECKING/BLOCKED) 폐기 후 신규 업무 진입 기준 | 게이트를 두지 않는다. R05는 전송 직전 "고정한 `platforms_version` = 현재 최대 버전"을 확인하고, 다르면 STALE로 보류·재준비 | R05 |
+| A2 | ~~저장 전 사용 가능성 검증 기준~~ | **R01 정책 변경(12/18)으로 대체**: 저장 시점에는 구조·규격·관측 근거만 검증해 저장, 실제 동작 검증은 R04·R05 사용 시점. dry-run은 보조 | — |
+| A8 | 사용 불가 Reference의 반복 사용 방지·재개 | 양쪽 불가 시 R03이 incident를 기록한다. R04·R05는 사용 직전 해당 범위의 열린 incident를 조회한다. 새 버전 저장 후에도 중단 상태를 유지하고, 현재 최대 버전의 일반 경로에서 원래 실패 범위의 해소 근거가 확인되면 닫는다. 종료 근거와 버전을 기록한다(0.1절·상세안 0.3절). | R01(API·operations), R04, R05 |
 | A3 | Reference 변경 통지 전달 수단 | DB 이벤트를 쓰지 않으므로 API 계약에 "최대 버전 변경 통지"를 포함. 통지는 참고 신호이고 소비자는 사용 직전에 최대 버전을 직접 조회 | R01(API) |
 | A6 | ~~pins의 `platform_id` 의미~~ | **해소**: R04 v0.6이 `platform_id` = 버전 행, pins에 `reference_version` 추가로 반영 | — |
 | A7 | admission(외부 실행 허용)·채택 상태·업무 범위 대체 | 저장 = 채택·검증 완료. 외부 실행 허용은 **최대 버전 행 `is_supported`**(false면 R04 `PREVIEW_ONLY`, R05 쓰기 차단). 업무 범위(`operation_scope`)는 page의 `actions[].effect.operation`에서 도출, 없으면 `UNKNOWN`. R04 v0.6 R-05·R-06이 R03 담당으로 둔 항목 | R04, R05 |
 | A5 | 양쪽 Reference 사용 불가 시 대응 범위 | V11 규칙(해당 범위 실행 중단 + 운영자 알림)에 더해, R01 12/17 회신대로 **전문 AI 진단·대체 경로 제안을 시작**한다. 대체 경로의 실제 실행은 R05 승인·검증 경로로만 하며, 정책 미활성 시 진단 결과로 종료 | R01, R05 |
+
+### 0.1 R01 후속 회신 대조 및 통합 설계 입력
+
+회신 근거는 사용자가 전달한 R01 메시지다. [인계서 5절](./TASK-072_handoff-20261218.md#5-대기-중인-회신)의 R01 확인 항목 중 열린 incident 조회, 최대 버전 변경 통지, R03 저장 권한, run 결과 기록이 통합 설계 범위에 해당한다. R01은 R03에 호출 시점·조건, 입출력, 결과 처리와 오류 대응을 정의하도록 요청했다. 기존 API나 operations 후보에 맞출 의무는 없으며, 신규 Reference 저장만으로 incident를 닫는 기준은 재검토하도록 했다. 운영 PostgreSQL 버전은 회신에 제시되지 않았다. [검토 근거 원본](../../../artifacts/planning/lesson-registration-20261130/R03/TASK-072-r01-feedback-review-20261218.json)
+
+| 항목·기존 근거 | 시점·조건 및 입력 | 결과·오류 대응(R03 제안) |
+|---|---|---|
+| 열린 incident 조회(A8, 3.1절) | R04 정상 변환 시작 전, R05 외부 전송 직전. 입력은 플랫폼 그룹(`platform_key`)과 대상 업무 범위(페이지·항목·동작) | 일치하거나 겹치는 열린 incident의 식별자·범위·상태를 반환한다. OPEN이면 R04는 PREVIEW_ONLY, R05는 전송 보류. 조회 실패·범위 판정 불명도 같은 보류를 적용하고 원인을 기록한다. 열림 없음이면 기존 버전·지원 여부·승인 검사를 이어간다. |
+| 최대 버전 변경 통지(A3, O2) | 갱신·복구 저장 후 M08C에서 digest와 최대 버전 일치를 확인한 시점. 입력은 확정된 버전 행, 이전 버전, 변경 범위, 실행 참조 | O2의 UPDATE/RESTORE 정보를 전달한다. 수신자는 영향 범위를 재검증하고 사용 직전 최대 버전을 직접 조회한다. 전달 불명·실패는 저장 결과와 별도로 기록하고, 중복 수신이나 뒤늦은 도착은 버전 비교로 처리한다. |
+| R03 저장 권한(O1, M07V·M07A/B·M08D) | 구조·규격·관측 근거를 통과한 갱신 또는 확인된 직전 pages의 복구 저장 시. 입력은 기준 행·버전, 대상 플랫폼, 후보 pages와 digest | 신뢰된 R03 저장 모듈에 신규 행 INSERT가 필요하다. 성공 시 행·버전을 반환한다. 기준 변경은 재비교, 응답 유실은 목표 버전·digest 재조회 후 미저장일 때만 1회 재시도한다. 권한 거부·확정 실패는 기록하고 운영자에게 보고한다. |
+| run 결과 기록(O6, MR) | 모니터링·갱신·복구 run이 끝날 때. 입력은 run ID, 플랫폼·범위, 결과·코드, 관련 버전, 근거·오류 | 결과 기록 참조 또는 기록 실패를 반환한다. 저장 성공과 incident 해소 여부를 독립적으로 기록한다. 기록 실패 시 원래 처리 결과를 보존하고 운영자에게 보고한다. |
+
+**종료 조건 교정 근거.** M07V는 구조·규격·관측 근거를, M08C는 저장 행의 digest와 최신성을 확인한다. 두 검사는 R04 변환 또는 R05 실행에서 관측된 원래 실패가 해소됐다는 증거를 제공하지 않는다. 기존 MV-17/T13은 저장 확인과 incident 닫기를 묶고 있어 분리했다. 새 버전 저장·변경 통지는 MV-17, 같은 범위의 최신 버전 사용 가능 확인과 종료는 MV-35, 실패·미확인·범위 또는 버전 불일치는 MV-34다. [저장·복구 상세안 0.3절](./TASK-072_V11-reference-save-use-restore-v0.8-draft-20261217.md#03-사용-불가-reference의-반복-사용-방지와-재개-r03-제안) · [전이 원장](./TASK-072_v0.8-save-restore-transition-ledger-20261218.md)
+
+**통합 및 검증 후 재검토할 사항.** 범위 겹침 기준과 R04·R05가 확인할 구체 증거는 넓게 보류하거나 잘못 재개할 위험이 있어 플랫폼·업무별 사례로 확인한다. 최신 버전 비교와 incident 종료 기록을 결합하는 방법, 통지의 재전달·중복 처리, 권한 주체 등록 및 결과 기록 방식은 R01 통합에서 결정한다. 기존 운영 권한 안에서 동작을 입증할 수 없는 범위는 열린 상태로 유지한다.
 
 ## 1. 최근 합의 및 DB V11 반영 내용
 
@@ -28,8 +44,9 @@ R03 내부 설계는 R03이 확정한다. 아래 4건은 다른 모듈에 영향
 
 | 결정 | R03 설계 반영 |
 |---|---|
-| 게시 상태를 DB에 저장하지 않음 | 저장 = 활성화. 활성화 전 검사를 모두 저장 전 검증(M07U)으로 이동 |
-| 검증 통과본만 신규 버전으로 저장 | M07U 4단계(U1 구조, U2 의미, U3 실화면 해석, U4 소비자 dry-run) 통과 시에만 INSERT |
+| 게시 상태를 DB에 저장하지 않음 | 저장 = 활성화. 저장 전에는 저장 시점 검증(M07V)만 하고, 실제 동작 검증은 사용 시점(아래 12/18 정책) |
+| 저장 시점 검증 후 신규 버전 저장(R01 12/18 정책 변경) | M07V: 구조(V11 Schema·SQL 규칙), 규격·의미, 변경 항목별 관측 근거를 검증하고 통과하면 저장. 실제 동작 검증은 R04·R05 사용 시점. R04·R05 dry-run은 보조 |
+| 사용 시점 실패 시 복구·중단 | R04·R05 실패 피드백 → 직전 버전 사용 가능하면 복구 버전 저장, 아니면 해당 범위 정상 실행 중단 + 운영자 알림 + 전문 AI(기존 합의). 병행해 대상 범위 즉시 관측 run으로 신규 버전 생성 시도 |
 | 최대 버전 = 활성본 | 활성본 조회 = `platforms`에서 같은 `homepage_url`의 최대 `reference.version` |
 | 기존 행 삭제 금지 | 실패한 버전도 이력으로 보존(V11 트리거와 일치) |
 | 복구 = 이전 pages 복사 신규 버전 | 신규본 사용 실패 → 직전 버전 실화면 확인 → 직전 `pages` 복사본을 새 버전으로 저장 |
@@ -56,7 +73,7 @@ R03 내부 설계는 R03이 확정한다. 아래 4건은 다른 모듈에 영향
 
 | v0.7 개념 | 대체 |
 |---|---|
-| 비활성 저장 → 활성화 CAS(M08A·M08B) | 저장 전 검증(M07U) → 저장(즉시 활성) |
+| 비활성 저장 → 활성화 CAS(M08A·M08B) | 저장 시점 검증(M07V) → 저장(즉시 활성) |
 | 활성 포인터·`activation_generation`·`active_revision_id` | 최대 `reference_version` |
 | admission 게이트(OPEN/CHECKING/BLOCKED) | 없음. A1 규칙으로 대체 |
 | `ReferenceChangeNotice.phase`(SAVED_INACTIVE, ACTIVATION_CHECKING, ACTIVE_CONFIRMED, ROLLBACK_CONFIRMED 등) | "최대 버전 변경 통지"(`change_kind` = UPDATE / RESTORE) |
@@ -88,7 +105,7 @@ R03 내부 설계는 R03이 확정한다. 아래 4건은 다른 모듈에 영향
 | O6 | run 결과 기록 | R01(operations 기록) | `run_id`, `platform_key`, `outcome`(SUCCESS/FAILED/UNKNOWN), `result_code`(NEW_ACTIVE, NO_CHANGE, RESTORED, NOT_USABLE, STALE_BASE, SAVE_UNKNOWN 등), `reference_version`, `errors[]` | 매 run 종료 |
 | O7 | digest 계산 규칙 | R04·R05 | `reference.pages`만(version 제외) RFC 8785 정규화 → SHA-256 → `sha256:<hex>`. 현재 데이터에서는 `json.dumps(pages, sort_keys=True, separators=(",", ":"), ensure_ascii=False)`와 결과 동일(R04 v0.6 확인) | 계약 공유 시 1회 |
 
-O6의 operations 매핑(type·action 이름)은 R01이 API 계약과 함께 확정한다. R03 제안: run 시작 `TASK / MONITOR_REFERENCE`, 종료 `END`(V11 CHECK: outcome SUCCESS/FAILED/UNKNOWN, 실패 시 `errors` 필수).
+O6의 논리 입력은 0.1절을 따른다. `TASK / MONITOR_REFERENCE`와 `END`는 이전 operations 매핑 후보이며, 기록 형식과 전달 방식은 R01 통합 설계에서 정한다.
 
 ### 2.3 R03이 받는 입력
 
@@ -96,10 +113,11 @@ O6의 operations 매핑(type·action 이름)은 R01이 API 계약과 함께 확�
 |---|---|---|---|---|
 | I1 | 활성 Reference 조회 | DB(R01 API) | `homepage_url`별 최대 `reference.version` 행 | 비교 기준(M01) |
 | I2 | Reference 오류 피드백 | R05 | `feedback_id`, `platform_key`, `applied_reference`(`{reference_row_id, reference_version, reference_digest}`), `operation`, `failed_page`, `failed_item`, `expected`/`observed`, 마스킹 근거 | 저장 후 사용 실패 감지(M09 → M08C) |
-| I3 | 변환 dry-run 결과(U4) | R04 | 요청 `{platform_key, candidate_reference, lesson_ref}` → `{status: OK/FAIL/NEEDS_REVIEW, unbound_required_fields[], errors[]}` | 저장 전 검증 |
-| I4 | 실행 계획 dry-run 결과(U4) | R05 | 요청 `{platform_key, candidate_reference, goal}` → `{status, plan_ref, blocked_reasons[]}` | 저장 전 검증 |
+| I3 | 변환 dry-run 결과(보조) | R04 | 요청 `{platform_key, candidate_reference, lesson_ref}` → `{status: OK/FAIL/NEEDS_REVIEW, unbound_required_fields[], errors[]}` | 저장 전 보조 검증(저장 조건 아님) |
+| I9 | 변환 시점 Reference 실패 피드백 | R04 | `platform_id`(버전 행), `reference_version`, `reference_digest`, 실패 page·`field_id`·binding, 오류 코드(E05·E13·E14 등), 근거 | 사용 시점 실패 감지(0.2절 M09) |
+| I4 | 실행 계획 dry-run 결과(보조) | R05 | 요청 `{platform_key, candidate_reference, goal}` → `{status, plan_ref, blocked_reasons[]}` | 저장 전 보조 검증(저장 조건 아님) |
 | I5 | WorkContext | R05 | `work_id`, `goal_index`, `approval_ref`, `approved_goal`, `target_ref`, `pins`(`platforms_version` 포함), `prior_execution_status`, `claim_ref` | 전문 AI 계획 수립 |
-| I6 | 실행 결과(Outcome) | R05 | `work_outcome`(VERIFIED_SUCCESS 등), `result_ref`, `evidence_refs`, `send_phase` | incident 종료 판단 |
+| I6 | 실행 결과(Outcome) | R05 | `work_outcome`(VERIFIED_SUCCESS 등), `result_ref`, `evidence_refs`, `send_phase` | 원래 실패의 재검증 근거 확인. 대체 경로 결과는 재관측 신호 |
 | I8 | Reference 보완 신호(익명 집계, R04 D-12) | R04 → API 로그 집계 | `platform_id`(버전 행), `field_id`, `operation`, `reference_version`, `reference_digest`, `rules_blob`, `issue_code`, `unknown_part`, `binding_ref`, 집계 카운트·시각(사용자·레슨 ID·원문 제외) | 다음 run 관측 우선순위 조정. 신호만으로 Reference를 바꾸지 않음 |
 | I7 | 실행 정책·예산 | 운영자 / R01 | 허용 도구·도메인, 시간·비용 한도, 중지 상태 | 전문 AI 진단·제안 허용 |
 
@@ -113,9 +131,11 @@ O6의 operations 매핑(type·action 이름)은 R01이 API 계약과 함께 확�
 | R01 | 활성 Reference 조회 API(최대 버전) | R03·R04·R05 공통 기준 | — (필수) |
 | R01 | 최대 버전 변경 통지 전달 수단(A3) | R04·R05 재검증 시작 신호 | 통지 없이 소비자가 사용 직전 조회 |
 | R01 | O6 run 결과의 operations 매핑 확정 | 실행 이력·감사 | 런타임 로그로만 보존 |
-| R04 | U4 변환 dry-run 진입점(I3) | 저장 전 "사용 가능" 확인 | A2 규칙(binding 영향 시 저장 보류) |
+| R04 | 변환 dry-run 진입점(I3, 보조) | 저장 전 보조 확인 | 없이 저장(R01 12/18) |
+| R04 | 변환 시점 Reference 실패 피드백(I9) | 사용 시점 실패 감지 | 다음 00:00 run까지 감지 지연 |
+| R01·R04·R05 | 사용 직전 열린 incident 조회(A8), 원래 실패에 대한 일반 경로 재검증 근거 | 해당 업무 범위 반복 실패 방지 | R04 PREVIEW_ONLY, R05 전송 보류. 조회 실패 또는 재검증 미확인은 기록 |
 | R04 | O3 수신 후 binding 추가 여부 회신 | 필수 신규 항목이 업무를 막는지 판단 | 해당 업무 보류 상태 유지 |
-| R05 | U4 실행 계획 dry-run 진입점(I4) | 저장 전 "사용 가능" 확인 | A2 규칙 |
+| R05 | 실행 계획 dry-run 진입점(I4, 보조) | 저장 전 보조 확인 | 없이 저장(R01 12/18) |
 | R05 | 전송 직전 `platforms_version` = 최대 버전 확인(A1) | 게이트 폐기 후 안전 장치 | — (필수) |
 | R05 | Reference 오류 피드백(I2)을 V11 용어로 송신 | 저장 후 실패 감지 | 다음 00:00 run까지 감지 지연 |
 | R05 | 전문 AI 계획의 실행(S06)과 효과 확인(S07) | R03은 외부 쓰기를 하지 않음 | 계획은 진단 결과로만 종료 |
@@ -135,7 +155,9 @@ R03 내부에서 처리가 끝나는 오류(형식 재생성, STALE 재비교 1�
 
 | 상황 | 전달 대상 | 전달 정보 | R03 대응 | 상대 대응 |
 |---|---|---|---|---|
-| 신규 후보가 사용 불가(NOT_USABLE) | O6 기록, 운영자(요약) | `platform_key`, 실패 단계(U1~U4), 근거 | 저장 안 함. 활성본 유지 | 없음(활성본 변화 없음) |
+| 신규 후보 저장 시점 검증 실패(INVALID·INSUFFICIENT_EVIDENCE) | O6 기록, 운영자(요약) | `platform_key`, 실패 검사(구조·규격·근거), 근거 | 저장 안 함. 활성본 유지 | 없음(활성본 변화 없음) |
+| 사용 시점 실패(R04 I9·R05 I2) → 직전 버전 사용 가능 | R04·R05(O2 `RESTORE`), O6 | 실패 버전, 복구 버전, `restored_from_version` | 복구 버전 저장 | STALE 재검증 후 재개 |
+| 사용 시점 실패 → 직전 버전도 불가 | 운영자(긴급), R04·R05, 전문 AI(실행 중 진입 시) | 실패 범위, 양쪽 실패 근거, incident 참조 | 해당 범위 정상 실행 중단, incident 등록, 대상 범위 즉시 관측 run | R04 `PREVIEW_ONLY`, R05 보류. incident 닫힘 후 재개 |
 | 관측 범위 부족·접근 실패(PARTIAL/UNKNOWN) | O6 기록 | 미관측 범위, 원인 | 저장 안 함. 다음 run 재관측 | 없음 |
 | 대규모 변경(FIELD_ADDED 10개 초과 또는 AI 호출 20회 초과) | 운영자 | `platform_key`, 변경 수, 보류 항목 | 전 항목 HOLD | 운영자 검토 |
 | 동시 갱신 패배(STALE 재비교 실패) | O6 기록 | 기준 버전, 현재 최대 버전 | 다음 run에서 새 기준으로 처리 | 없음 |
@@ -153,9 +175,9 @@ R03 내부에서 처리가 끝나는 오류(형식 재생성, STALE 재비교 1�
 
 | # | 사항 | 담당 | 비고 |
 |---|---|---|---|
-| U-1 | 0절 A1~A3·A5·A7 | R01·R04·R05 | R03 제안 제시함. 이의 없으면 제안대로 적용 |
+| U-1 | R01 네 항목 통합 설계 범위 확인, R03 논리 계약과 종료 조건 교정 완료(0.1절). 물리 계약 및 전달 수단은 통합 설계에서 결정 | R01·R03 | R04·R05의 적용 확인과 운영 PostgreSQL 버전 확인 대기 |
 | U-7 | ~~양쪽 불가 시 전문 AI 포함 여부~~ → 0절 A5로 R03 제안 제시 | R01 | — |
-| U-2 | 전문 AI 대체 경로 탐색 상세(화면 관측→분석→추가 관측 반복, 경로 생성·선택 방법, 단계별 도구, 시간·비용 한도) | R03·R05 | R01 12/17 요청 ②. v0.7에 상태 그래프와 계약만 있음. R05 TASK-074 v1.0 오류 대응과 맞춰 작성 예정 |
+| U-2 | ~~전문 AI 대체 경로 탐색 상세~~ → R03 제안 작성: `TASK-072_specialist-ai-alternative-path-proposal-20261218.md` | R03·R05 | R05 회신 대기 |
 | U-3 | 플랫폼별 필수 표시 신호의 DOM 판정 방법 | R03 | 현재는 관측 기록 문구 수준. 숨고·프람피는 신호 미확립 |
 | U-4 | U3 표본 크기(변경 없는 page당 3개) | R03 | 평가 후 조정 |
 | U-5 | AI 모델·비용 단가 | R03 | B0/B1/B1-A 평가 후 결정 |
@@ -165,10 +187,10 @@ R03 내부에서 처리가 끝나는 오류(형식 재생성, STALE 재비교 1�
 
 | # | 검증 | 방법 |
 |---|---|---|
-| V-1 | 저장 트랜잭션(advisory lock + 최대 버전 확인 + INSERT)과 유일 인덱스 경합 | PostgreSQL에서 V11 `schema.sql`로 동시 저장 시험 |
-| V-2 | U1 런타임 검증이 V11 `valid_platform_reference`·JSON Schema와 같은 결과를 내는지 | 정상·위반 fixture로 양쪽 비교 |
-| V-3 | 저장 불명 → 조회 → 재시도 절차가 중복 저장을 만들지 않는지 | 응답 유실 모의 시험 |
-| V-4 | 복구 경합(복구 중 다른 갱신) 처리 | 동시 시험 |
-| V-5 | 조건부 필수(`value_required.when`) 변환이 V11 Schema를 통과하는지 | 크몽 오프라인 지역 사례 합성 fixture |
-| V-6 | AI 판단(A안) 정확도·비용 | B1-A 평가: 필수→선택 오판정 0건 목표 |
-| V-7 | 새 저장·복구 흐름 전이 원장과 합성 회귀 | v0.7 G5 방식으로 재작성 |
+| V-1 | ~~저장 트랜잭션과 유일 인덱스 경합~~ → **완료**: PostgreSQL 14 일회용 클러스터 + V11 `schema.sql`, `TASK-072_v0.8-v11-postgres-save-tests-20261218.py` D2·D3 통과 | — |
+| V-2 | ~~U1 런타임 검증과 V11 규칙 일치~~ → **완료**: `TASK-072_v0.8-v11-representation-check-20261218.py`(JSON Schema 10/10), PG 시험 D8(SQL 규칙). page_url 중복은 SQL 규칙만 거부함을 확인 → M07V는 두 규칙 모두 적용 | — |
+| V-3 | **DB 검증 완료**. PG 시험 D4와 Windows 저장 프로세스 강제 종료 시험 5/5 통과. 일반 저장·M08D 복구 저장의 커밋 전후 재조회, 중복 방지, advisory lock 해제를 확인했다. [시험 코드](./TASK-072_v0.8-v11-postgres-restart-tests-20261218.py) | 운영 PostgreSQL 버전 재검증 및 실제 모듈 재기동은 미실시 |
+| V-4 | ~~복구 경합~~ → **완료(DB 부분)**: PG 시험 D5·D6 | — |
+| V-5 | ~~조건부 필수 V11 표현~~ → **완료**: 표현 검사 V1·V5 | — |
+| V-6 | A안 코드 판정 합성 시험 **13/13 통과**. [시험 코드](./TASK-072_v0.8-a-plan-validation-tests-20261218.py) | 실제 모델 B1-A 평가 미실시. 필수→선택 오판정 0건 목표 |
+| V-7 | ~~새 저장·복구 흐름 전이 원장과 합성 회귀~~ → 완료: `TASK-072_v0.8-save-restore-transition-ledger-20261218.md`, 합성 시험 31/31 통과(전이 35개 전부 실행, 저장 후 열림 유지와 최신·동일 범위 해소 근거 확인 포함) | 노드별 판정 정확성·실제 DB 동시성은 V-1·V-3·V-4 |

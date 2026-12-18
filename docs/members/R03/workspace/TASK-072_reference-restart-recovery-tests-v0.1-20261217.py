@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """TASK-072 v0.7 B5: SQLite crash/restart simulation (POSIX, standard library).
 
+v0.8에서 `TASK-072_v0.8-v11-postgres-restart-tests-20261218.py`로 대체.
+
 Run: python3 TASK-072_reference-restart-recovery-tests-v0.1-20261217.py
 A worker kills itself with SIGKILL at a selected transaction boundary. A
 separate process opens the same temporary database and reads durable state.

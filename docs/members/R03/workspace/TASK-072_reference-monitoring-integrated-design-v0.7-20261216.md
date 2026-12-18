@@ -1,5 +1,7 @@
 # R03 TASK-072 — Reference 모니터링·업데이트 및 전문 예외 대응 통합 설계서 v0.7 (R04·R05 연계 반영)
 
+> **2026-12-18: 이 문서는 [v0.8 통합 설계서](TASK-072_reference-monitoring-integrated-design-v0.8-20261218.md)로 대체됐다.** generation·활성 포인터·admission·롤백 포인터 등 V10 시점 개념은 v0.8 11칸에서 폐기했다. 바뀌지 않은 상세 기준만 v0.8 10칸 표에 따라 참조한다.
+
 - 작성일: 2026-12-16 / STEP 7 연계 반영본 v0.7 (STEP 5 v0.5 + STEP 6 검증 + STEP 7 협의 초안)
 - 기준: PR #118 병합 main `1b005ecb2343e65d0f64034155291c1a52578d5c`, DB V10 / Reference V06.3. R04 main 파일 blob `97f96f1491186d46424a1bf5e2e57da7faf6e611`; R05 branch `e3780ed443d88d77402c17ad5548d70d49694cc2`; R01 branch `8c70dd8487d490173ee75a8527538c9d48a8132f`. 재조회 결과 모두 STEP7 기준과 동일.
 - 근거: 팀 회의 요약 및 이후 사용자 확정 정책, STEP 1~4 검토 산출물, TASK-072/074, 강사 STEP3 단일 에이전트 상태 전이 그래프 9칸 및 STEP4 협업·가드레일 가이드.
