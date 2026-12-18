@@ -82,7 +82,7 @@
           "id": "A5",
           "input": "grant:Grant, confirm:boolean",
           "output": "account:AccountView, cleanup:CleanupResult",
-          "conditions": "confirm=true 및 영향 확인; 요청 제어/UI; restricted system grant for owned lesson retirement; revoke all own account sessions, not external sessions; atomic conflict guard pending",
+          "conditions": "confirm=true 및 영향 확인; 요청 제어/UI; restricted system grant for owned lesson retirement; revoke all own account sessions, not external sessions; atomic conflict guard pending; enumerate owned active lessons under account scope; restricted grant per lesson permits L5 ALL only, no external delete; retirement blocked on conflict/unknown; atomic persistence remains pending",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -201,7 +201,7 @@
           "id": "L5",
           "input": "grant:Grant, lesson_id:LessonId, scope:SnapshotKind 또는 ALL, basis:ChangeBasis, confirm:boolean",
           "output": "deleted_scope:삭제 범위, retired:boolean",
-          "conditions": "명시 삭제, 마지막 본 논리폐기; UI; direct applied deletion held; ALL retires lesson without external deletion",
+          "conditions": "명시 삭제, 마지막 본 논리폐기; UI; direct applied deletion held; ALL retires lesson without external deletion; account retirement caller may use restricted system grant only for owned lesson ALL, with account confirmation inherited; no independent external action",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -420,7 +420,7 @@
           "id": "D2",
           "input": "grant:Grant, content:Content, materials:Materials, snapshot:ReferenceSnapshot, support:SupportFacts, purpose:Purpose, target:Target, observations?:Evidence[]; lesson_id, account_id (from grant), execution ID, task_overrides?: map keyed by field_id; UPDATE resolved applied target; fixed rules blob and current max reference version",
           "output": "prepared:PreparedInput; R04 result items[], preparation status, unresolved information, pins, optional sanitized Reference improvement signal",
-          "conditions": "CREATE/UPDATE conversion only; support and snapshot same generation; observations only when required for comparison; missing information or system gap distinct; R04 v0.6 sections 12.2–12.3; latest only, no external writes, overrides do not modify latest; material metadata needed where rule requires; DB V11 one applied per homepage_url group; multiple is integrity violation, not user choice; maximum stored Reference version active; purpose support and authorization independent",
+          "conditions": "CREATE/UPDATE conversion only; support and snapshot same generation; observations only when required for comparison; missing information or system gap distinct; R04 v0.6 sections 12.2–12.3; latest only, no external writes, overrides do not modify latest; material metadata needed where rule requires; DB V11 one applied per homepage_url group; multiple is integrity violation, not user choice; maximum stored Reference version active; purpose support and authorization independent; D1 detail/preview observation only for resolved target and documented read path, same account/reference, request-scoped before acceptance; absent optional observation never treated as confirmed",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -509,7 +509,7 @@
           "id": "D1",
           "input": "grant:Grant, target:Target, execution?:ExecutionRef, snapshot:ReferenceSnapshot, access:AccessDecision, observation_scope:list|detail|preview|result",
           "output": "target:Target, observations:Evidence[]",
-          "conditions": "allowed scope only; detail/result exact target; preview only documented read path; access and snapshot match target; required for accepted execution, standalone read uses request-scoped resource",
+          "conditions": "allowed scope only; detail/result exact target; preview only documented read path; access and snapshot match target; required for accepted execution, standalone read uses request-scoped resource; pre-acceptance caller D2 uses request-scoped grant, no ExecutionRef required; preview unavailable returns no confirmed evidence",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -897,7 +897,7 @@
           "id": "O2",
           "input": "grant:Grant, query:ListQuery, record_id?:RecordId",
           "output": "RecordFacts[]",
-          "conditions": "민감정보 제거; Q08/Q14/Q15",
+          "conditions": "민감정보 제거; Q08/Q14/Q15; N1 restricted system grant permits only incident-linked record_id and minimized facts; no unrestricted account search; missing record does not prevent notification",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -954,7 +954,7 @@
           "id": "N1",
           "input": "grant:Grant, event_class:운영 사건 분류, occurred_at:Instant, impact:영향 범위, evidence:Evidence[], work?:WorkRef, record_id?:RecordId",
           "output": "delivery:CONFIRMED/FAILED/UNKNOWN",
-          "conditions": "시스템 권한, 기록 실패 시 ID 불필요; 재귀 금지; 운영 대응",
+          "conditions": "시스템 권한, 기록 실패 시 ID 불필요; 재귀 금지; 운영 대응; optional O2 lookup only with incident-linked restricted grant, safe facts only; lookup failure does not recurse or suppress safe alert",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -1029,20 +1029,16 @@
         "aligned": 10
       },
       "after": {
-        "aligned": 24,
-        "partial": 10
+        "aligned": 28,
+        "partial": 6
       },
       "remaining": [
-        "LD05",
         "LD07",
         "LD08",
-        "LD13",
         "LD18",
         "LD21",
         "LD26",
-        "LD28",
-        "LD29",
-        "LD31"
+        "LD29"
       ],
       "duplicateIdentifiers": [],
       "scope": "logical producer/consumer presence only"
@@ -1061,16 +1057,12 @@
         "LD29"
       ],
       "remaining": [
-        "LD05",
         "LD07",
         "LD08",
-        "LD13",
         "LD18",
         "LD21",
         "LD26",
-        "LD28",
-        "LD29",
-        "LD31"
+        "LD29"
       ],
       "note": "No edge promoted solely on candidate rules"
     },
@@ -1108,6 +1100,23 @@
       "missing": [],
       "branches": 110,
       "status": "static coverage only; control-flow edge and HTTP mapping pending"
+    },
+    "latestSemanticReview": {
+      "scope": "targeted logical contract review; no runtime proof",
+      "aligned": [
+        "LD05",
+        "LD13",
+        "LD28",
+        "LD31"
+      ],
+      "remaining": [
+        "LD07",
+        "LD08",
+        "LD18",
+        "LD21",
+        "LD26",
+        "LD29"
+      ]
     }
   },
   "limits": [
@@ -1303,8 +1312,8 @@
       "edge": "LD05",
       "contracts": "A5/L5",
       "type": "CleanupResult",
-      "status": "partial",
-      "detail": "시스템 제한 Grant 및 계정 폐기 범위",
+      "status": "aligned",
+      "detail": "시스템 제한 Grant 및 계정 폐기 범위; explicit producer/consumer scope and failure rule added; logical only",
       "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
@@ -1367,8 +1376,8 @@
       "edge": "LD13",
       "contracts": "D2/D1",
       "type": "Evidence",
-      "status": "partial",
-      "detail": "준비 단계 읽기 범위 및 실행 참조",
+      "status": "aligned",
+      "detail": "준비 단계 읽기 범위 및 실행 참조; explicit producer/consumer scope and failure rule added; logical only",
       "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
@@ -1487,8 +1496,8 @@
       "edge": "LD28",
       "contracts": "N1/O2",
       "type": "RecordFacts",
-      "status": "partial",
-      "detail": "운영자 제한 조회",
+      "status": "aligned",
+      "detail": "운영자 제한 조회; explicit producer/consumer scope and failure rule added; logical only",
       "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
@@ -1511,8 +1520,8 @@
       "edge": "LD31",
       "contracts": "D2/D1",
       "type": "Evidence",
-      "status": "partial",
-      "detail": "공식 미리보기 허용 관측",
+      "status": "aligned",
+      "detail": "공식 미리보기 허용 관측; explicit producer/consumer scope and failure rule added; logical only",
       "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
