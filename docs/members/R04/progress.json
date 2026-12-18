@@ -6,16 +6,19 @@
   "work": [
     {
       "task_id": "TASK-073",
-      "status": "working",
-      "summary": "AI 활용 논리 설계서 v0.7 작성(12/18 R01 2차 회신·R03 v0.8 정합 반영; 실행 주체 JSON v0.4 유지): ① §12.2 기존 API 후보를 참고 대조로 전환하고 §12.3에 결과·미확정·오류·후속 처리 정보를 누락 없이 전달하는 API 비종속 모듈 독립 입출력 계약 정의 ② 공지·FAQ 본문 추가(D-16) 미확정 사유 및 추가 확인 시 수정 가능 5건 기록 ③ R03 프람피 고정 질문 16문항(faq_id 1~16·15~1,000자) 매핑 기준 수록(§5.3 (5), Reference 반영 전 G1 유지) ④ R03 v0.8 정합(저장=채택, is_supported, actions[].effect.operation 도출, UPDATE/RESTORE 통지, 열린 incident A8·E34). 예외 34·시험 65, 검증 305/305·변이 28/28.",
-      "next": "통합 설계에서 §12.3 A2 독립 입출력 계약 기반 API 확정(열린 incident A8·통지 A3·자료 메타 D-17·질문 표현 D-14·캐시 D-03). R01 대기: 공지·FAQ 형식/제약(D-16), PROMPIE-P19-F02↔pricing.note(Q-V11-01), DB V11 무결성(Q-V11-04~06). R03 대기: 프람피 16문항 Reference 반영·크몽 카테고리 목록(D-13). R05 대기: applied[] URL·target_url/applied_digest(D-06). A1은 UI 설계 후 재검토(D-15).",
-      "blockers": [
-        "R01 통합 설계(API 계약) 확정 대기: A2는 §12.3에 API 후보 비종속 독립 입출력 계약을 정의 완료했으며, 통합 API 매핑·열린 incident 조회(A8)·통지 전달(A3)·후보 보관/캐시(D-03)·호출 상한(D-09)·질문 표현/묶기(D-14)·자료 메타(D-17) 결정 대기",
-        "공지·FAQ 본문 추가(D-16)는 플랫폼별 형식·제약 확인 난이도로 최종 미확정(현재 공지 상단·FAQ 하단 방향 유지, 추가 확인 시 수정 가능 5건 기록)",
-        "LLM 재시도·재생성·재추론은 CP-03 합의 전 0회(D-02, CP-03 담당 R03·R02·R05) 및 외부 AI 전송 고지·미동의 코드 전용 폴백 정책 합의 대기(D-08)",
-        "Reference 후보 7개 미채택·실행 가능 바인딩 0, 규칙 148/199 입력 위치 없음: 프람피 고정 질문 16문항은 관측 완료됐으나 Reference 반영 전이며, 실제 데이터로는 모든 플랫폼이 PREVIEW_ONLY(승인 가능 경로는 스키마 기반 합성 사례로만 확인)"
-      ],
+      "status": "reported_done",
+      "summary": "AI 활용 논리 설계서 v0.8(A2 논리 설계 마무리본) 작성·main 반영: ① 검증 보고 3건(R03 8개 기준 독립 검토, R05 R03·R04 교차 검증, R04 교차 검증)의 지적 7건과 최종 정합 점검 13건 보완·재검증(§13.1) ② 모듈 간 요청·제공 기능·입출력 계약 접점 18개를 R01·R03(계약 정리 7134ebe5·최종 정리 f85ecbec)·R05(b94e0479·4a0b0f56)와 대조: 일치 4·보완 8·정정 4·확인 요청 2(§12.4). STALE 종료 경로·I9 필드·I3 미제공·E05 감지 조건 정정, O3 회신 절차와 E35(규칙 없는 필수 입력, 크몽 1·2차 카테고리 2건) 신설 ③ 구현 이후 검증 13개(대상·방법·완료 증거·담당, §12.5)와 추가 확인 시 변경 가능 14건(§12.6) 기록 ④ 예외 35·시험 66, 자체 검증 369/369·변이 38/38, DB V11 동작 16/16 재실행. 새 기능 추가 없음.",
+      "next": "R01 통합 설계(API·전체 제어 흐름)에 §12.3 독립 입출력 계약 제공. 확인 요청: R01 applied_digest 비교 방식(IF-14), R05 1절 pins 요약 갱신(IF-18). 변경 가능 사항 14건(§12.6: D-16 5건, I9 E14 포함 여부, A8 범위, 통지 수단·wire, 재시도 D-02, 모델·시간 D-08·D-09, 자료 메타 D-17, 크몽 카테고리 D-13, 프람피 16문항 반영)은 결정되면 영향 위치만 고치고 같은 자체 검증 재실행. 구현 TASK가 열리면 §12.5 PV-01~PV-13을 시험 계획으로 옮김. A1은 UI 설계 후 재검토(D-15).",
+      "blockers": [],
       "evidence_refs": [
+        "docs/members/R04/workspace/2026-12-18_R04_TASK-073_레슨정보변환_AI활용_논리설계서_v0.8.md",
+        "docs/members/R04/workspace/2026-12-18_R04_TASK-073_자체검증_v0.8.py",
+        "docs/artifacts/evaluations/independent/IV-R04-CROSS-MODULE-20261218.md",
+        "https://github.com/ik-e/chaja-you/blob/dfb4c50b60dd3bb3a28522d408e45f0bee11c060/docs/members/R03/workspace/TASK-072_independent-review-eight-criteria-20261218.md",
+        "https://github.com/ik-e/chaja-you/blob/b94e047970920f45b6597a63dad021f2551c6304/docs/artifacts/evaluations/independent/IV-TASK-074-R03-R04-20261218.json",
+        "https://github.com/ik-e/chaja-you/blob/7134ebe587e50dc9a4f26bf45f29a634b83a6b64/docs/members/R03/workspace/TASK-072_R03-module-contract-summary-20261218.md",
+        "https://github.com/ik-e/chaja-you/blob/f85ecbecf1500f880351fc36bf1a39f4ac66afe4/docs/members/R03/workspace/TASK-072_final-closeout-20261218.md",
+        "https://github.com/ik-e/chaja-you/blob/4a0b0f569a3229ad915b6d54527fecb1ae545254/docs/members/R05/workspace/TASK-074_execution-design-draft-20261216.md",
         "docs/artifacts/tasks/TASK-073.json",
         "docs/human/responses/HRESP-20261216-02_r04-scope-clarification.md",
         "docs/human/responses/HRESP-20261216-01_api-ai-design-assignment.md",
