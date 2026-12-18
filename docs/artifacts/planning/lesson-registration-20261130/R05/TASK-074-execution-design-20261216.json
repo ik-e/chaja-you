@@ -10823,7 +10823,7 @@
           "status": "R01 API·통합 설계 미확정",
           "scope": "동일 플랫폼·업무 범위",
           "open": "정상 미전송 실행 보류",
-          "closed": "최대 버전 및 승인·효과 재검증",
+          "closed": "저장·통지·운영자 지시만으로 종료하지 않는다. 동일 실패 범위에서 현재 활성 버전의 복구 근거 확인 후 R05 최대 버전·승인·효과 재검증.",
           "external_existing_effect": "이미 전송됐거나 불명인 목표는 기존 결과 확인"
         },
         "validation": {
@@ -10947,6 +10947,192 @@
           "platform_actions": 0,
           "actual_api_calls": 0,
           "production_jcs_conformance": "NOT_RUN"
+        },
+        "incident_closure_review_20261218_1124": {
+          "status": "R01 피드백 반영. 종료 기준·외부 계약은 R05 제안.",
+          "sources": {
+            "r03_integrated_v08": "https://github.com/ik-e/chaja-you/blob/78bde88833242071b61c36de59e49a6ea087c9f0/docs/members/R03/workspace/TASK-072_reference-monitoring-integrated-design-v0.8-20261218.md",
+            "r03_contract_summary": "https://github.com/ik-e/chaja-you/blob/78bde88833242071b61c36de59e49a6ea087c9f0/docs/members/R03/workspace/TASK-072_R03-module-contract-summary-20261218.md"
+          },
+          "signals_only": [
+            "Reference 저장",
+            "최대 버전 변경 통지",
+            "운영자 재개 요청"
+          ],
+          "closure_evidence": [
+            "동일 플랫폼·업무 범위 및 실패 동작",
+            "현재 최대 Reference 버전 행·버전",
+            "사용 가능성을 뒷받침하는 마스킹된 근거·시각",
+            "권한 있는 종료 판정"
+          ],
+          "interface_proposal": {
+            "input": [
+              "플랫폼 그룹",
+              "업무 범위",
+              "현재 기준 참조"
+            ],
+            "output": [
+              "영향 범위",
+              "열림·종료·미확인 판정",
+              "장애 참조",
+              "종료 근거·검증 버전·시각",
+              "다음 조치"
+            ],
+            "unresolved": [
+              "API·operations 기록 표현",
+              "운영자 검증 및 종료 권한"
+            ]
+          },
+          "validation": {
+            "runs": 10,
+            "cases": [
+              {
+                "id": "INC-01",
+                "scenario": "새 버전 저장만 했고 해당 장애가 열려 있으면 보류",
+                "input": {
+                  "send": "NOT_SENT",
+                  "scope": "AFFECTED",
+                  "incident": "OPEN",
+                  "active_reference": 3
+                },
+                "expected": "HOLD_AFFECTED_SCOPE",
+                "observed": "HOLD_AFFECTED_SCOPE",
+                "status": "PASS"
+              },
+              {
+                "id": "INC-02",
+                "scenario": "운영자 진행 요청만 있고 복구 증거가 없음",
+                "input": {
+                  "send": "NOT_SENT",
+                  "scope": "AFFECTED",
+                  "incident": "CLOSED",
+                  "proof_reference": 2
+                },
+                "expected": "HOLD_CLOSURE_UNVERIFIED",
+                "observed": "HOLD_CLOSURE_UNVERIFIED",
+                "status": "PASS"
+              },
+              {
+                "id": "INC-03",
+                "scenario": "다른 업무 범위의 증거로는 종료를 인정하지 않음",
+                "input": {
+                  "send": "NOT_SENT",
+                  "scope": "AFFECTED",
+                  "incident": "CLOSED",
+                  "proof_authority": true,
+                  "proof_scope_exact": false,
+                  "proof_reference": 2
+                },
+                "expected": "HOLD_CLOSURE_UNVERIFIED",
+                "observed": "HOLD_CLOSURE_UNVERIFIED",
+                "status": "PASS"
+              },
+              {
+                "id": "INC-04",
+                "scenario": "복구 증거가 이전 버전만 가리키면 보류",
+                "input": {
+                  "send": "NOT_SENT",
+                  "scope": "AFFECTED",
+                  "incident": "CLOSED",
+                  "proof_authority": true,
+                  "proof_scope_exact": true,
+                  "proof_reference": 2,
+                  "active_reference": 3
+                },
+                "expected": "HOLD_CLOSURE_UNVERIFIED",
+                "observed": "HOLD_CLOSURE_UNVERIFIED",
+                "status": "PASS"
+              },
+              {
+                "id": "INC-05",
+                "scenario": "현재 버전의 종료 근거가 유효해도 기존 기준 불일치는 STALE",
+                "input": {
+                  "send": "NOT_SENT",
+                  "scope": "AFFECTED",
+                  "incident": "CLOSED",
+                  "proof_authority": true,
+                  "proof_scope_exact": true,
+                  "proof_reference": 3,
+                  "active_reference": 3,
+                  "pinned_reference": 2
+                },
+                "expected": "STALE_REVALIDATE",
+                "observed": "STALE_REVALIDATE",
+                "status": "PASS"
+              },
+              {
+                "id": "INC-06",
+                "scenario": "정확 범위 종료 확인 뒤에도 현재 작업 검증에 실패하면 보류",
+                "input": {
+                  "send": "NOT_SENT",
+                  "scope": "AFFECTED",
+                  "incident": "CLOSED",
+                  "proof_authority": true,
+                  "proof_scope_exact": true,
+                  "proof_reference": 2,
+                  "current_use_ok": false
+                },
+                "expected": "HOLD_CURRENT_USE",
+                "observed": "HOLD_CURRENT_USE",
+                "status": "PASS"
+              },
+              {
+                "id": "INC-07",
+                "scenario": "같은 범위·최대 버전 근거와 현재 사전 검증이 맞으면 기존 관문으로 이동",
+                "input": {
+                  "send": "NOT_SENT",
+                  "scope": "AFFECTED",
+                  "incident": "CLOSED",
+                  "proof_authority": true,
+                  "proof_scope_exact": true,
+                  "proof_reference": 2
+                },
+                "expected": "EXISTING_R05_GATE",
+                "observed": "EXISTING_R05_GATE",
+                "status": "PASS"
+              },
+              {
+                "id": "INC-08",
+                "scenario": "영향이 독립된 다른 범위는 자체 실행 관문 적용",
+                "input": {
+                  "send": "NOT_SENT",
+                  "scope": "INDEPENDENT",
+                  "incident": "OPEN"
+                },
+                "expected": "EXISTING_R05_GATE",
+                "observed": "EXISTING_R05_GATE",
+                "status": "PASS"
+              },
+              {
+                "id": "INC-09",
+                "scenario": "전송 불명은 열린 장애나 버전 변경 뒤에도 결과 조회만",
+                "input": {
+                  "send": "UNKNOWN",
+                  "scope": "AFFECTED",
+                  "incident": "OPEN",
+                  "active_reference": 3
+                },
+                "expected": "READBACK_ONLY",
+                "observed": "READBACK_ONLY",
+                "status": "PASS"
+              },
+              {
+                "id": "INC-10",
+                "scenario": "열린 장애 여부 응답이 불명확하면 해당 범위 보류",
+                "input": {
+                  "send": "NOT_SENT",
+                  "scope": "AFFECTED",
+                  "incident": "UNKNOWN"
+                },
+                "expected": "HOLD_AFFECTED_SCOPE",
+                "observed": "HOLD_AFFECTED_SCOPE",
+                "status": "PASS"
+              }
+            ],
+            "actual_platform_actions": 0,
+            "actual_incident_api_calls": 0,
+            "r03_postgresql_results_are_separate": true
+          }
         }
       },
       "prompie_faq_observation_20261218": {
