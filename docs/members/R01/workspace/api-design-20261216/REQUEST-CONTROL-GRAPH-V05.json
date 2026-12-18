@@ -223,7 +223,7 @@
           "branches": {
             "confirmed": "!ok",
             "conflict": "!conflict",
-            "unknown": "!check_Q08",
+            "unknown": "!unknown",
             "failed": "!failed",
             "invalid": "!invalid"
           }
@@ -240,7 +240,7 @@
           "branches": {
             "confirmed": "!ok",
             "conflict": "!conflict",
-            "unknown": "!check_Q08",
+            "unknown": "!unknown",
             "failed": "!failed",
             "invalid": "!invalid"
           }
@@ -257,7 +257,7 @@
           "branches": {
             "confirmed": "!ok",
             "conflict": "!conflict",
-            "unknown": "!check_Q08",
+            "unknown": "!unknown",
             "failed": "!failed",
             "invalid": "!invalid"
           }
@@ -271,7 +271,7 @@
           "branches": {
             "confirmed": "!ok",
             "conflict": "!conflict",
-            "unknown": "!check_Q08",
+            "unknown": "!unknown",
             "failed": "!failed"
           }
         }
@@ -354,7 +354,7 @@
           "branches": {
             "confirmed": "!ok",
             "conflict": "!conflict",
-            "unknown": "!check_Q08",
+            "unknown": "!unknown",
             "failed": "!failed"
           }
         },
@@ -367,38 +367,8 @@
           "branches": {
             "confirmed": "!ok",
             "conflict": "!conflict",
-            "unknown": "!check_Q08",
+            "unknown": "!unknown",
             "failed": "!failed"
-          }
-        }
-      ]
-    },
-    "Q08": {
-      "start": "evidence",
-      "nodes": [
-        {
-          "key": "evidence",
-          "nf": [
-            "NF072",
-            "NF012"
-          ],
-          "meaning": "소유 권한 및 기존 저장 시도 연결 근거 확인; 최초 생성 ID는 서버 UUID 발급, 응답 유실 시 클라이언트 ID 미보유 가능; creation_ref로 기존 시도 연결, 연결 불가 시 미확인",
-          "branches": {
-            "available": "compare",
-            "insufficient": "!unknown",
-            "error": "!unknown"
-          }
-        },
-        {
-          "key": "compare",
-          "nf": [
-            "NF022"
-          ],
-          "meaning": "기존 명령과 현재 값 대조",
-          "branches": {
-            "confirmed": "!ok",
-            "not_confirmed": "!unknown",
-            "contradiction": "!unknown"
           }
         }
       ]
@@ -1854,5 +1824,8 @@
         "boundary": "first goal uses accepted-goal segment; check uses prior effects if any; uncertain termination blocks conflicting continuation; response delivery after aggregation, not per-goal prerequisite Segment returns immediately after end node, before result/result_uncertain; batch caller alone aggregates and delivers."
       }
     }
+  },
+  "x-L05-decision": {
+    "policy": "Unknown local save/delete: report unknown; user may query Q05 list/detail; no automatic mutation replay or historical success proof. External effect verification unchanged."
   }
 }
