@@ -5672,7 +5672,8 @@
         ],
         "additionalProperties": false,
         "x-unresolved": "지원 업무 판정 근거 및 사용자용 입력 제약 투영 범위 미확정; 내부 모듈은 DB_PlatformReference 사용. 지원 여부는 외부 쓰기 허가 아님.",
-        "x-version-policy": "homepage_url group; maximum stored reference.version is active; platform_id identifies exact version row; pages-only RFC8785 SHA256 computed internally; no silent substitution; support is not execution permission."
+        "x-version-policy": "homepage_url group; maximum stored reference.version is active; platform_id identifies exact version row; pages-only RFC8785 SHA256 computed internally; no silent substitution; support is not execution permission.",
+        "x-admission-policy": "No separate active admission state; maximum stored version is active. Per-purpose support and execution authorization remain independent."
       },
       "Target": {
         "type": "object",
@@ -5794,7 +5795,8 @@
               "approval_required",
               "auth_required",
               "preview_unavailable",
-              "ended"
+              "ended",
+              "stale"
             ]
           },
           "candidate": {
@@ -5855,13 +5857,47 @@
                   "type": "string",
                   "minLength": 1
                 }
+              },
+              "target_candidates": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "uniqueItems": true
               }
             },
             "required": [
               "kind",
               "message"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "identify_target"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "target_candidates"
+                  ]
+                },
+                "else": {
+                  "not": {
+                    "required": [
+                      "target_candidates"
+                    ]
+                  }
+                }
+              }
+            ]
           },
           "purpose": {
             "type": "string",
@@ -5876,6 +5912,38 @@
           "preparation_ref": {
             "type": "string",
             "minLength": 1
+          },
+          "unresolved_items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reason_code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "responsible": {
+                  "enum": [
+                    "user",
+                    "system"
+                  ]
+                }
+              },
+              "required": [
+                "field_id",
+                "reason_code",
+                "responsible"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "current_reference_version": {
+            "type": "integer",
+            "minimum": 1
           }
         },
         "required": [
@@ -6095,9 +6163,31 @@
                 }
               }
             }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "stale"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "required": [
+                "current_reference_version"
+              ],
+              "not": {
+                "required": [
+                  "preparation_ref"
+                ]
+              }
+            }
           }
         ],
-        "x-validation": "prepared 후보와 승인 범위는 서버 근거에 결합; 후보 식별/보존 계약은 R04 및 operations와 확정 전 실행 금지",
+        "x-validation": "prepared 후보와 승인 범위는 서버 근거에 결합; 후보 식별/보존 계약은 R04 및 operations와 확정 전 실행 금지; system_gap takes precedence when system and user gaps coexist; unresolved_items retains both; target_candidates only owned applied URLs; stale never authorizes execution.",
         "x-target-resolution": "UPDATE: explicit target URL must match owned applied target in same homepage_url group; absent URL with exactly one applied target resolves to it; zero or multiple require target_required; resolved URL shown before approval."
       },
       "AccessResult": {
@@ -8799,7 +8889,7 @@
           },
           "supplement": {
             "type": "object",
-            "description": "작업 한정 보완 정보; R04 계약 확정 전 세부 형식 미정"
+            "description": "Task-only overrides keyed by field_id; never modifies latest; validate against R04 rule."
           }
         },
         "required": [
@@ -10064,6 +10154,11 @@
         "local/remote execution architecture",
         "notice/FAQ tentative policy"
       ]
+    },
+    "preparationResolution": {
+      "status": "candidate",
+      "materialMetadata": "existing material lookup verifies ownership, size and format; no new DB column; source feasibility pending",
+      "executionEvidence": "reuse Evidence, ExecutionResult, VerificationResult; exact internal AttemptEvidence pending"
     }
   }
 }
