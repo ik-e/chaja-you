@@ -10266,5 +10266,27 @@
     "command_ref": "stable caller-supplied command correlation before acceptance; same account and same command content required; cannot substitute post-acceptance record_id",
     "creation_ref": "retain existing wire until client-generated lesson UUID and atomic create/recovery semantics are verified; server-issued lesson_id cannot replace pre-request reference",
     "rule": "reuse existing DB identifiers without adding columns or independent identifier stores; opaque references never confer authorization; no wire type change in this revision"
+  },
+  "x-common-error-policy": {
+    "scope": "R01 common API boundary; team module semantic codes unchanged",
+    "source": "#/components/schemas/Error",
+    "rules": [
+      "Normal domain decisions and known or unknown business outcomes use the existing operation response schema; HTTP success does not imply external effect success.",
+      "HTTP Error is used for request-level rejection or inability to produce the contracted response; preserve existing durable work/effect evidence.",
+      "Do not map internal code to HTTP status without operation context; no automatic external write retry from any HTTP error.",
+      "Use safe message/action and request_id; no raw exception, credential or provider payload."
+    ],
+    "statusRules": {
+      "400": "malformed request",
+      "401": "missing or invalid own authentication",
+      "403": "authenticated but not authorized, where operation exposes this status",
+      "404": "resource unavailable under operation disclosure policy",
+      "409": "conflicting command, current basis or business concurrency",
+      "412": "explicit precondition not satisfied where declared",
+      "422": "well-formed request violates input contract",
+      "500": "unexpected internal failure prevents contracted response",
+      "503": "temporarily unavailable dependency prevents contracted response"
+    },
+    "pending": "Verify per-operation reachability and disclosure policy; team semantic mapping deferred."
   }
 }
