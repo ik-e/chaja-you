@@ -19,11 +19,25 @@
 
 결과 미기록.
 
-### TASK-072 · 할 일
+### TASK-072 · 검토 중
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-072.json)
 
-결과 미기록.
+R03 v0.8 논리 설계 보완·재검증 완료. MV-34 결과를 일관화하고 R01·R04·R05 논리 계약과 대조했다. R01 후속 V11 규칙에 대한 기술 대조는 충족했고 공통 기준 포인터 확인은 대기 중이다.
+
+검증과 근거
+
+- acceptance 1 · 모듈 논리 정의 및 정상·실패 대조 · pass
+- acceptance 2 · 코드·AI 책임 및 에이전트 구조 선택 · pass
+- acceptance 3 · 확정 기획·DB 일치 — 후속 V11 정책 기술 대조 완료, 공식 참조 확인 · inconclusive
+- [최종 통합 설계 v0.8](../members/R03/workspace/TASK-072_reference-monitoring-integrated-design-v0.8-20261218.md)
+- [최종 검증·계약 대조·후속 작업](../members/R03/workspace/TASK-072_final-closeout-20261218.md)
+- [MV 전이 원장](../members/R03/workspace/TASK-072_v0.8-save-restore-transition-ledger-20261218.md)
+
+남은 불확실성과 결정 요청
+
+- 통합 wire, 열린 incident 종료 경합, 운영 권한 및 실제 모델·플랫폼 검증은 후속이다.
+- R01은 TASK/WORK-CONTEXT의 V11 공식 적용 참조와 공통 API·전체 제어 흐름을 통합할 때 본 검증 보고서의 계약을 확인한다.
 
 ### TASK-073 · 할 일
 

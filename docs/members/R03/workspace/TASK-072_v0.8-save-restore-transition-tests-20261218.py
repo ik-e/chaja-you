@@ -137,7 +137,6 @@ def route(run: Run, node: str) -> str:
         run.alerts.append("OPERATOR_URGENT")
         if r == "INCIDENT_RECORDED":
             run.edges.append("MV-31"); run.incident_open = True; run.incident_events.append("OPENED")
-            run.final = "SCOPE_STOPPED"
             return "SCOPED_RUN"
         run.edges.append("MV-32"); run.final = "INCIDENT_RECORD_UNKNOWN"; return "MR"
     if node == "SCOPED_RUN":  # 대상 범위 즉시 관측 run (M01~M04 요약)
@@ -154,6 +153,7 @@ def route(run: Run, node: str) -> str:
             run.final = "INCIDENT_CLOSED_NO_SAVE"
             return "MR"
         run.edges.append("MV-34")
+        run.final = "INCIDENT_REMAINS_OPEN" if run.incident_open else r
         return "MR"  # 변경 없음, 실패, 미확인 또는 종료 근거 불일치
     raise AssertionError(f"알 수 없는 노드 {node}")
 
@@ -164,6 +164,8 @@ def execute(start: str, outcomes: dict, **kw) -> Run:
     for _ in range(40):
         run.path.append(node)
         if node == "MR":
+            if run.final is None:
+                raise AssertionError(f"종료 결과 없음: {run.path}")
             return run
         node = route(run, node)
     raise AssertionError(f"종료되지 않음: {run.path}")
@@ -249,7 +251,7 @@ class UseTimeFailure(unittest.TestCase):
                             "SCOPED_RUN": ["NO_CHANGE"]}, context="USE_FAILURE")
         self.assertEqual(r.edges, ["MV-20", "MV-25", "MV-31", "MV-34"])
         self.assertTrue(r.incident_open)
-        self.assertEqual((r.final, r.writes), ("SCOPE_STOPPED", 0))
+        self.assertEqual((r.final, r.writes), ("INCIDENT_REMAINS_OPEN", 0))
 
     def test_T15_feedback_on_old_version_recorded_only(self):
         r = execute("M09", {"M09": ["OLD_VERSION"]})
@@ -302,6 +304,7 @@ class UseTimeFailure(unittest.TestCase):
                       recovery_check=RecoveryCheck("form:item:UPDATE", 3, 3, ("E1",)))
         self.assertEqual((run.edges, run.incident_events, run.writes), (["MV-35"], ["CLOSED"], 0))
         self.assertFalse(run.incident_open)
+        self.assertEqual(run.final, "INCIDENT_CLOSED_NO_SAVE")
 
     def test_T29_unresolved_or_mismatched_recheck_keeps_incident_open(self):
         valid = RecoveryCheck("form:item:UPDATE", 3, 3, ("E1",))
@@ -314,12 +317,18 @@ class UseTimeFailure(unittest.TestCase):
             ("CURRENT_USABLE", RecoveryCheck("form:item:UPDATE", 3, 3, ())),
             ("CURRENT_USABLE", RecoveryCheck("form:item:UPDATE", 3, 3, ("E1",), "ALTERNATIVE_PATH")),
         ]
+        cases.append(("NO_CHANGE", None))
         for outcome, check in cases:
-            with self.subTest(outcome=outcome, check=check):
-                run = execute("SCOPED_RUN", {"SCOPED_RUN": [outcome]}, incident_open=True,
-                              recovery_check=check)
-                self.assertEqual((run.edges, run.incident_events, run.writes), (["MV-34"], [], 0))
-                self.assertTrue(run.incident_open)
+            for start in ("SCOPED_RUN", "MI"):
+                with self.subTest(start=start, outcome=outcome, check=check):
+                    opened_here = start == "MI"
+                    run = execute(start, {"SCOPED_RUN": [outcome], "MI": ["INCIDENT_RECORDED"]},
+                                  incident_open=not opened_here, recovery_check=check)
+                    self.assertEqual(run.edges, ["MV-31", "MV-34"] if opened_here else ["MV-34"])
+                    self.assertEqual(run.incident_events, ["OPENED"] if opened_here else [])
+                    self.assertEqual((run.writes, run.notices), (0, []))
+                    self.assertTrue(run.incident_open)
+                    self.assertEqual(run.final, "INCIDENT_REMAINS_OPEN")
 
 
 class EdgeCoverage(unittest.TestCase):
