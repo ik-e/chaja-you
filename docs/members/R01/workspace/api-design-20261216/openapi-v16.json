@@ -6188,7 +6188,7 @@
           }
         ],
         "x-validation": "prepared 후보와 승인 범위는 서버 근거에 결합; 후보 식별/보존 계약은 R04 및 operations와 확정 전 실행 금지; system_gap takes precedence when system and user gaps coexist; unresolved_items retains both; target_candidates only owned applied URLs; stale never authorizes execution.",
-        "x-target-resolution": "UPDATE: explicit target URL must match owned applied target in same homepage_url group; absent URL with exactly one applied target resolves to it; zero or multiple require target_required; resolved URL shown before approval."
+        "x-target-resolution": "UPDATE: DB V11 permits at most one applied target per homepage_url group. Explicit URL must match owned applied target; absent URL resolves the single target; zero requires target_required; multiple indicates integrity violation, blocks execution and alerts operator, never offers selection. Resolved URL shown before approval."
       },
       "AccessResult": {
         "type": "object",
@@ -8916,7 +8916,7 @@
             }
           }
         ],
-        "x-target-resolution": "UPDATE: explicit target URL must match owned applied target in same homepage_url group; absent URL with exactly one applied target resolves to it; zero or multiple require target_required; resolved URL shown before approval."
+        "x-target-resolution": "UPDATE: DB V11 permits at most one applied target per homepage_url group. Explicit URL must match owned applied target; absent URL resolves the single target; zero requires target_required; multiple indicates integrity violation, blocks execution and alerts operator, never offers selection. Resolved URL shown before approval."
       },
       "ExternalAccessCheck": {
         "type": "object",
