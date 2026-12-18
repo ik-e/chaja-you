@@ -432,6 +432,99 @@
           "subflow": null,
           "calls": [
             {
+              "nf": "NF019",
+              "inputs": [
+                {
+                  "concept": "materials",
+                  "sources": [
+                    {
+                      "kind": "boundary",
+                      "detail": "명시 저장 요청의 선택 저장본 Materials"
+                    }
+                  ],
+                  "conditionRef": "materials",
+                  "required": "branch_specific_unverified"
+                },
+                {
+                  "concept": "material_validation",
+                  "sources": [
+                    {
+                      "kind": "boundary",
+                      "detail": "L7 저장 내부 경계: L7이 동일 트랜잭션 안에서 읽는 소유권·자료 규격·기존 및 보호 참조; API 입력이 아님"
+                    }
+                  ],
+                  "conditionRef": "material_validation",
+                  "required": "branch_specific_unverified"
+                }
+              ],
+              "outputs": [
+                "material_validation"
+              ],
+              "executionScope": "parent save transaction; applicable material change only; no independent write"
+            },
+            {
+              "nf": "NF020",
+              "inputs": [
+                {
+                  "concept": "materials",
+                  "sources": [
+                    {
+                      "kind": "boundary",
+                      "detail": "명시 저장 요청의 선택 저장본 Materials"
+                    }
+                  ],
+                  "conditionRef": "materials",
+                  "required": "branch_specific_unverified"
+                },
+                {
+                  "concept": "material_validation",
+                  "sources": [
+                    {
+                      "kind": "boundary",
+                      "detail": "L7 저장 내부 경계: L7이 동일 트랜잭션 안에서 읽는 소유권·자료 규격·기존 및 보호 참조; API 입력이 아님"
+                    }
+                  ],
+                  "conditionRef": "material_validation",
+                  "required": "branch_specific_unverified"
+                }
+              ],
+              "outputs": [
+                "material_validation"
+              ],
+              "executionScope": "parent save transaction; applicable material change only; no independent write"
+            },
+            {
+              "nf": "NF021",
+              "inputs": [
+                {
+                  "concept": "materials",
+                  "sources": [
+                    {
+                      "kind": "boundary",
+                      "detail": "명시 저장 요청의 선택 저장본 Materials"
+                    }
+                  ],
+                  "conditionRef": "materials",
+                  "required": "branch_specific_unverified"
+                },
+                {
+                  "concept": "material_validation",
+                  "sources": [
+                    {
+                      "kind": "boundary",
+                      "detail": "L7 저장 내부 경계: L7이 동일 트랜잭션 안에서 읽는 소유권·자료 규격·기존 및 보호 참조; API 입력이 아님"
+                    }
+                  ],
+                  "conditionRef": "material_validation",
+                  "required": "branch_specific_unverified"
+                }
+              ],
+              "outputs": [
+                "material_validation"
+              ],
+              "executionScope": "parent save transaction; applicable material change only; no independent write"
+            },
+            {
               "nf": "NF010",
               "inputs": [
                 {
@@ -486,97 +579,8 @@
               "outputs": [
                 "lesson_id",
                 "save_result"
-              ]
-            },
-            {
-              "nf": "NF019",
-              "inputs": [
-                {
-                  "concept": "materials",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "명시 저장 요청의 선택 저장본 Materials"
-                    }
-                  ],
-                  "conditionRef": "materials",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "material_validation",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "저장 트랜잭션 내부에서 소유권·규격·다른 저장본 및 업무 보호 참조 확인; 변경 유형별 적용"
-                    }
-                  ],
-                  "conditionRef": "material_validation",
-                  "required": "branch_specific_unverified"
-                }
               ],
-              "outputs": [
-                "material_validation"
-              ]
-            },
-            {
-              "nf": "NF020",
-              "inputs": [
-                {
-                  "concept": "materials",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "명시 저장 요청의 선택 저장본 Materials"
-                    }
-                  ],
-                  "conditionRef": "materials",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "material_validation",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "저장 트랜잭션 내부에서 소유권·규격·다른 저장본 및 업무 보호 참조 확인; 변경 유형별 적용"
-                    }
-                  ],
-                  "conditionRef": "material_validation",
-                  "required": "branch_specific_unverified"
-                }
-              ],
-              "outputs": [
-                "material_validation"
-              ]
-            },
-            {
-              "nf": "NF021",
-              "inputs": [
-                {
-                  "concept": "materials",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "명시 저장 요청의 선택 저장본 Materials"
-                    }
-                  ],
-                  "conditionRef": "materials",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "material_validation",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "저장 트랜잭션 내부에서 소유권·규격·다른 저장본 및 업무 보호 참조 확인; 변경 유형별 적용"
-                    }
-                  ],
-                  "conditionRef": "material_validation",
-                  "required": "branch_specific_unverified"
-                }
-              ],
-              "outputs": [
-                "material_validation"
-              ]
+              "executionScope": "single atomic commit after all applicable L7 validations; validation rejected means no lesson/material write"
             }
           ],
           "branches": {
@@ -593,14 +597,107 @@
           "subflow": null,
           "calls": [
             {
+              "nf": "NF019",
+              "inputs": [
+                {
+                  "concept": "materials",
+                  "sources": [
+                    {
+                      "kind": "boundary",
+                      "detail": "명시 저장 요청의 선택 저장본 Materials"
+                    }
+                  ],
+                  "conditionRef": "materials",
+                  "required": "branch_specific_unverified"
+                },
+                {
+                  "concept": "material_validation",
+                  "sources": [
+                    {
+                      "kind": "boundary",
+                      "detail": "L7 저장 내부 경계: L7이 동일 트랜잭션 안에서 읽는 소유권·자료 규격·기존 및 보호 참조; API 입력이 아님"
+                    }
+                  ],
+                  "conditionRef": "material_validation",
+                  "required": "branch_specific_unverified"
+                }
+              ],
+              "outputs": [
+                "material_validation"
+              ],
+              "executionScope": "parent save transaction; applicable material change only; no independent write"
+            },
+            {
+              "nf": "NF020",
+              "inputs": [
+                {
+                  "concept": "materials",
+                  "sources": [
+                    {
+                      "kind": "boundary",
+                      "detail": "명시 저장 요청의 선택 저장본 Materials"
+                    }
+                  ],
+                  "conditionRef": "materials",
+                  "required": "branch_specific_unverified"
+                },
+                {
+                  "concept": "material_validation",
+                  "sources": [
+                    {
+                      "kind": "boundary",
+                      "detail": "L7 저장 내부 경계: L7이 동일 트랜잭션 안에서 읽는 소유권·자료 규격·기존 및 보호 참조; API 입력이 아님"
+                    }
+                  ],
+                  "conditionRef": "material_validation",
+                  "required": "branch_specific_unverified"
+                }
+              ],
+              "outputs": [
+                "material_validation"
+              ],
+              "executionScope": "parent save transaction; applicable material change only; no independent write"
+            },
+            {
+              "nf": "NF021",
+              "inputs": [
+                {
+                  "concept": "materials",
+                  "sources": [
+                    {
+                      "kind": "boundary",
+                      "detail": "명시 저장 요청의 선택 저장본 Materials"
+                    }
+                  ],
+                  "conditionRef": "materials",
+                  "required": "branch_specific_unverified"
+                },
+                {
+                  "concept": "material_validation",
+                  "sources": [
+                    {
+                      "kind": "boundary",
+                      "detail": "L7 저장 내부 경계: L7이 동일 트랜잭션 안에서 읽는 소유권·자료 규격·기존 및 보호 참조; API 입력이 아님"
+                    }
+                  ],
+                  "conditionRef": "material_validation",
+                  "required": "branch_specific_unverified"
+                }
+              ],
+              "outputs": [
+                "material_validation"
+              ],
+              "executionScope": "parent save transaction; applicable material change only; no independent write"
+            },
+            {
               "nf": "NF014",
               "inputs": [
                 {
                   "concept": "lesson_id",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF010"
+                      "kind": "boundary",
+                      "detail": "인가 대상과 일치하는 현재 요청 경로 {lesson_id}; 과거 레슨 생성 호출이나 출력에 의존하지 않음"
                     }
                   ],
                   "conditionRef": "lesson_id",
@@ -635,97 +732,8 @@
               ],
               "outputs": [
                 "save_result"
-              ]
-            },
-            {
-              "nf": "NF019",
-              "inputs": [
-                {
-                  "concept": "materials",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "명시 저장 요청의 선택 저장본 Materials"
-                    }
-                  ],
-                  "conditionRef": "materials",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "material_validation",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "저장 트랜잭션 내부에서 소유권·규격·다른 저장본 및 업무 보호 참조 확인; 변경 유형별 적용"
-                    }
-                  ],
-                  "conditionRef": "material_validation",
-                  "required": "branch_specific_unverified"
-                }
               ],
-              "outputs": [
-                "material_validation"
-              ]
-            },
-            {
-              "nf": "NF020",
-              "inputs": [
-                {
-                  "concept": "materials",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "명시 저장 요청의 선택 저장본 Materials"
-                    }
-                  ],
-                  "conditionRef": "materials",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "material_validation",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "저장 트랜잭션 내부에서 소유권·규격·다른 저장본 및 업무 보호 참조 확인; 변경 유형별 적용"
-                    }
-                  ],
-                  "conditionRef": "material_validation",
-                  "required": "branch_specific_unverified"
-                }
-              ],
-              "outputs": [
-                "material_validation"
-              ]
-            },
-            {
-              "nf": "NF021",
-              "inputs": [
-                {
-                  "concept": "materials",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "명시 저장 요청의 선택 저장본 Materials"
-                    }
-                  ],
-                  "conditionRef": "materials",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "material_validation",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "저장 트랜잭션 내부에서 소유권·규격·다른 저장본 및 업무 보호 참조 확인; 변경 유형별 적용"
-                    }
-                  ],
-                  "conditionRef": "material_validation",
-                  "required": "branch_specific_unverified"
-                }
-              ],
-              "outputs": [
-                "material_validation"
-              ]
+              "executionScope": "single atomic commit after all applicable L7 validations; validation rejected means no lesson/material write"
             }
           ],
           "branches": {
@@ -742,14 +750,107 @@
           "subflow": null,
           "calls": [
             {
+              "nf": "NF019",
+              "inputs": [
+                {
+                  "concept": "materials",
+                  "sources": [
+                    {
+                      "kind": "boundary",
+                      "detail": "명시 저장 요청의 선택 저장본 Materials"
+                    }
+                  ],
+                  "conditionRef": "materials",
+                  "required": "branch_specific_unverified"
+                },
+                {
+                  "concept": "material_validation",
+                  "sources": [
+                    {
+                      "kind": "boundary",
+                      "detail": "L7 저장 내부 경계: L7이 동일 트랜잭션 안에서 읽는 소유권·자료 규격·기존 및 보호 참조; API 입력이 아님"
+                    }
+                  ],
+                  "conditionRef": "material_validation",
+                  "required": "branch_specific_unverified"
+                }
+              ],
+              "outputs": [
+                "material_validation"
+              ],
+              "executionScope": "parent save transaction; applicable material change only; no independent write"
+            },
+            {
+              "nf": "NF020",
+              "inputs": [
+                {
+                  "concept": "materials",
+                  "sources": [
+                    {
+                      "kind": "boundary",
+                      "detail": "명시 저장 요청의 선택 저장본 Materials"
+                    }
+                  ],
+                  "conditionRef": "materials",
+                  "required": "branch_specific_unverified"
+                },
+                {
+                  "concept": "material_validation",
+                  "sources": [
+                    {
+                      "kind": "boundary",
+                      "detail": "L7 저장 내부 경계: L7이 동일 트랜잭션 안에서 읽는 소유권·자료 규격·기존 및 보호 참조; API 입력이 아님"
+                    }
+                  ],
+                  "conditionRef": "material_validation",
+                  "required": "branch_specific_unverified"
+                }
+              ],
+              "outputs": [
+                "material_validation"
+              ],
+              "executionScope": "parent save transaction; applicable material change only; no independent write"
+            },
+            {
+              "nf": "NF021",
+              "inputs": [
+                {
+                  "concept": "materials",
+                  "sources": [
+                    {
+                      "kind": "boundary",
+                      "detail": "명시 저장 요청의 선택 저장본 Materials"
+                    }
+                  ],
+                  "conditionRef": "materials",
+                  "required": "branch_specific_unverified"
+                },
+                {
+                  "concept": "material_validation",
+                  "sources": [
+                    {
+                      "kind": "boundary",
+                      "detail": "L7 저장 내부 경계: L7이 동일 트랜잭션 안에서 읽는 소유권·자료 규격·기존 및 보호 참조; API 입력이 아님"
+                    }
+                  ],
+                  "conditionRef": "material_validation",
+                  "required": "branch_specific_unverified"
+                }
+              ],
+              "outputs": [
+                "material_validation"
+              ],
+              "executionScope": "parent save transaction; applicable material change only; no independent write"
+            },
+            {
               "nf": "NF015",
               "inputs": [
                 {
                   "concept": "lesson_id",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF010"
+                      "kind": "boundary",
+                      "detail": "인가 대상과 일치하는 현재 요청 경로 {lesson_id}; 과거 레슨 생성 호출이나 출력에 의존하지 않음"
                     }
                   ],
                   "conditionRef": "lesson_id",
@@ -771,17 +872,6 @@
                   "required": "branch_specific_unverified"
                 },
                 {
-                  "concept": "material_validation",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "저장 모듈 내부 자료 정합 검사"
-                    }
-                  ],
-                  "conditionRef": "material_validation",
-                  "required": "branch_specific_unverified"
-                },
-                {
                   "concept": "materials",
                   "sources": [
                     {
@@ -795,97 +885,8 @@
               ],
               "outputs": [
                 "save_result"
-              ]
-            },
-            {
-              "nf": "NF019",
-              "inputs": [
-                {
-                  "concept": "materials",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "명시 저장 요청의 선택 저장본 Materials"
-                    }
-                  ],
-                  "conditionRef": "materials",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "material_validation",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "저장 트랜잭션 내부에서 소유권·규격·다른 저장본 및 업무 보호 참조 확인; 변경 유형별 적용"
-                    }
-                  ],
-                  "conditionRef": "material_validation",
-                  "required": "branch_specific_unverified"
-                }
               ],
-              "outputs": [
-                "material_validation"
-              ]
-            },
-            {
-              "nf": "NF020",
-              "inputs": [
-                {
-                  "concept": "materials",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "명시 저장 요청의 선택 저장본 Materials"
-                    }
-                  ],
-                  "conditionRef": "materials",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "material_validation",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "저장 트랜잭션 내부에서 소유권·규격·다른 저장본 및 업무 보호 참조 확인; 변경 유형별 적용"
-                    }
-                  ],
-                  "conditionRef": "material_validation",
-                  "required": "branch_specific_unverified"
-                }
-              ],
-              "outputs": [
-                "material_validation"
-              ]
-            },
-            {
-              "nf": "NF021",
-              "inputs": [
-                {
-                  "concept": "materials",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "명시 저장 요청의 선택 저장본 Materials"
-                    }
-                  ],
-                  "conditionRef": "materials",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "material_validation",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "저장 트랜잭션 내부에서 소유권·규격·다른 저장본 및 업무 보호 참조 확인; 변경 유형별 적용"
-                    }
-                  ],
-                  "conditionRef": "material_validation",
-                  "required": "branch_specific_unverified"
-                }
-              ],
-              "outputs": [
-                "material_validation"
-              ]
+              "executionScope": "single atomic commit after all applicable L7 validations; validation rejected means no lesson/material write"
             }
           ],
           "branches": {
@@ -1020,8 +1021,8 @@
                   "concept": "lesson_id",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF010"
+                      "kind": "boundary",
+                      "detail": "인가 대상과 일치하는 현재 요청 경로 {lesson_id}; 과거 레슨 생성 호출이나 출력에 의존하지 않음"
                     }
                   ],
                   "conditionRef": "lesson_id",
@@ -1099,8 +1100,8 @@
                   "concept": "lesson_id",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF010"
+                      "kind": "boundary",
+                      "detail": "인가 대상과 일치하는 현재 요청 경로 {lesson_id}; 과거 레슨 생성 호출이나 출력에 의존하지 않음"
                     }
                   ],
                   "conditionRef": "lesson_id",
@@ -1173,51 +1174,33 @@
                   "required": "branch_specific_unverified"
                 },
                 {
-                  "concept": "work_lookup",
+                  "concept": "lesson_id",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF062"
+                      "kind": "boundary",
+                      "detail": "인가 대상과 일치하는 현재 요청 경로 {lesson_id}; 과거 레슨 생성 호출이나 출력에 의존하지 않음"
                     }
                   ],
-                  "conditionRef": "work_lookup",
+                  "conditionRef": "lesson_id",
                   "required": "branch_specific_unverified"
                 },
                 {
-                  "concept": "active_state",
+                  "concept": "deletion_scope",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF062"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF063"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF065"
+                      "kind": "boundary",
+                      "detail": "현재 경로의 draft/latest 또는 명시적 레슨 폐기 전체 범위"
                     }
                   ],
-                  "conditionRef": "active_state",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "record",
-                  "sources": [
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF072"
-                    }
-                  ],
-                  "conditionRef": "record",
+                  "conditionRef": "deletion_scope",
                   "required": "branch_specific_unverified"
                 }
               ],
               "outputs": [
                 "progress_result",
                 "conflict"
-              ]
+              ],
+              "executionScope": "scoped read of durable accepted work and effect state; no individual work_ref or transient output required. Mutation rechecks atomically."
             }
           ],
           "branches": {
@@ -1240,8 +1223,8 @@
                   "concept": "lesson_id",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF010"
+                      "kind": "boundary",
+                      "detail": "인가 대상과 일치하는 현재 요청 경로 {lesson_id}; 과거 레슨 생성 호출이나 출력에 의존하지 않음"
                     }
                   ],
                   "conditionRef": "lesson_id",
@@ -1312,8 +1295,8 @@
                   "concept": "lesson_id",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF010"
+                      "kind": "boundary",
+                      "detail": "인가 대상과 일치하는 현재 요청 경로 {lesson_id}; 과거 레슨 생성 호출이나 출력에 의존하지 않음"
                     }
                   ],
                   "conditionRef": "lesson_id",
@@ -9239,42 +9222,6 @@
     },
     {
       "request": "Q04",
-      "node": "draft",
-      "nf": "NF014",
-      "concept": "lesson_id",
-      "providers": [
-        "NF010"
-      ]
-    },
-    {
-      "request": "Q04",
-      "node": "draft",
-      "nf": "NF014",
-      "concept": "basis",
-      "providers": [
-        "NF012"
-      ]
-    },
-    {
-      "request": "Q04",
-      "node": "latest",
-      "nf": "NF015",
-      "concept": "lesson_id",
-      "providers": [
-        "NF010"
-      ]
-    },
-    {
-      "request": "Q04",
-      "node": "latest",
-      "nf": "NF015",
-      "concept": "basis",
-      "providers": [
-        "NF012"
-      ]
-    },
-    {
-      "request": "Q04",
       "node": "import",
       "nf": "NF023",
       "concept": "observation",
@@ -9321,15 +9268,6 @@
     },
     {
       "request": "Q05",
-      "node": "snapshot",
-      "nf": "NF012",
-      "concept": "lesson_id",
-      "providers": [
-        "NF010"
-      ]
-    },
-    {
-      "request": "Q05",
       "node": "last",
       "nf": "NF072",
       "concept": "authorization",
@@ -9350,15 +9288,6 @@
       "request": "Q05",
       "node": "last",
       "nf": "NF073",
-      "concept": "lesson_id",
-      "providers": [
-        "NF010"
-      ]
-    },
-    {
-      "request": "Q05",
-      "node": "last",
-      "nf": "NF073",
       "concept": "observation_result",
       "providers": [
         "NF073",
@@ -9373,53 +9302,6 @@
       "concept": "authorization",
       "providers": [
         "NF006"
-      ]
-    },
-    {
-      "request": "Q07",
-      "node": "conflict",
-      "nf": "NF066",
-      "concept": "work_lookup",
-      "providers": [
-        "NF062"
-      ]
-    },
-    {
-      "request": "Q07",
-      "node": "conflict",
-      "nf": "NF066",
-      "concept": "active_state",
-      "providers": [
-        "NF062",
-        "NF063",
-        "NF065"
-      ]
-    },
-    {
-      "request": "Q07",
-      "node": "conflict",
-      "nf": "NF066",
-      "concept": "record",
-      "providers": [
-        "NF072"
-      ]
-    },
-    {
-      "request": "Q07",
-      "node": "snapshot",
-      "nf": "NF017",
-      "concept": "lesson_id",
-      "providers": [
-        "NF010"
-      ]
-    },
-    {
-      "request": "Q07",
-      "node": "lesson",
-      "nf": "NF018",
-      "concept": "lesson_id",
-      "providers": [
-        "NF010"
       ]
     },
     {
@@ -11004,5 +10886,29 @@
     "list": "NF011: verified owner only; no query or pagination",
     "snapshot": "Q05 returns current saved state, not causality of a prior save; no automatic write or new external observation",
     "preserved": "NF012 basis outside Q05 retained; NF072 record ownership and external observation history retained"
+  },
+  "x-L01-L06-regression": {
+    "baseline": "4ac29e363c5a3322a24e0fbb0a51b096293dd6f6",
+    "source": [
+      "OpenAPI V16",
+      "Module Interfaces V04 L1–L7",
+      "R01 L04/L05 decisions",
+      "US07/B-007–011"
+    ],
+    "checks": {
+      "L01_lastSnapshotGuard": true,
+      "L01_appliedNotDeletable": true,
+      "L02_schemaReuse": true,
+      "L03_noStandaloneMaterials": true,
+      "L03_materialsBeforeAtomicCommit": true,
+      "L04_noEditSessionPrecondition": true,
+      "L05_noPriorSaveProof": true,
+      "L06_listOwnerOnly": true,
+      "L06_currentRequestSuppliesLessonId": true,
+      "L01_deleteDoesNotRequireSpecificWorkRef": true,
+      "externalGraphSame": true,
+      "staleReviewQueueEntriesRemoved": true
+    },
+    "limits": "Static contract assertions only. DB transaction, authentication, UI recovery and actual external behavior are not executed."
   }
 }
