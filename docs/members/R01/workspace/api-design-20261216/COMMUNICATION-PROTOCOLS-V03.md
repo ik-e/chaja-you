@@ -5,7 +5,7 @@
 | 경계 | 선택 | 계약 및 순서 | 장애·부하·보안 |
 |---|---|---|---|
 | 브라우저–CDN/웹 호스트 | HTTPS HTTP/2, HTTP/3 지원 시 협상 | 정적 리소스 GET, 버전 자산 | 공개 자산만 캐시, 개인 응답 캐시 금지 |
-| UI–API (CDN 프록시 경유 가능) | HTTPS REST JSON | OpenAPI V15; Q13 202 Location, Q14 GET polling | 자체 세션, 객체 인가, CSRF 방어; GET 제한 재시도, 쓰기 자동 재시도 금지; 요청 크기/동시성 제한 |
+| UI–API (CDN 프록시 경유 가능) | HTTPS REST JSON | OpenAPI V16; Q13 202 Location, Q14 GET polling | 자체 세션, 객체 인가, CSRF 방어; GET 제한 재시도, 쓰기 자동 재시도 금지; 요청 크기/동시성 제한 |
 | UI–Google / API–Google | GIS/OIDC HTTPS | 기존 Q01 ID token 검증 및 자체 세션; 검증키 조회/캐시 | 서명/aud/iss/exp/sub 검증; 증거 로그 금지; 실제 GIS 방식 검증 필요 |
 | Core–업무 모듈 | typed function / awaitable | V04 48 계약 및 AI V02 경계; 호출자 결과 분기 | I/O 비동기, CPU 블로킹 분리 필요 시; 네트워크 재시도 없음 |
 | 업무 모듈–AI Runtime | typed async function | invoke 요청/결과, 호출자 소유 schema | 공유 admission, deadline, 비용/토큰 제한; 자동 재시도 없음 |
