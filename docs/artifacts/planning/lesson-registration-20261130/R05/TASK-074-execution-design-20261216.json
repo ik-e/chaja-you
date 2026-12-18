@@ -94,7 +94,8 @@
         "generation",
         "admission"
       ],
-      "v11_semantics": "해당 플랫폼의 승인 입력값과 사용 Reference를 대조. 수정은 기존 반영본의 정확한 등록물 URL을 검증. 버전 또는 승인값 변경 시 영향 확인."
+      "v11_semantics": "해당 플랫폼의 승인 입력값과 사용 Reference를 대조. 수정은 기존 반영본의 정확한 등록물 URL을 검증. 버전 또는 승인값 변경 시 영향 확인.",
+      "v11_applied_basis_proposal": "서버에 승인 대상의 반영 기준을 보관하고 쓰기 직전 대조. R04가 실제로 필요할 때만 최소 참조 인계 방식 협의."
     },
     {
       "id": "IF-R03-IN",
@@ -145,7 +146,8 @@
       "decision_refs": [
         "Q01",
         "Q02"
-      ]
+      ],
+      "v11_target_rule": "수정·외부 삭제·단건 조회에 승인된 정확 URL 또는 해석 가능한 참조 필요. 새로운 wire 필드나 DB 컬럼 확정은 아님."
     },
     {
       "id": "IF-R01-OUT",
@@ -170,7 +172,8 @@
         "Q01",
         "Q02"
       ],
-      "v11_semantics": "외부 효과·증거와 레슨별 플랫폼 그룹 하나의 갱신 후보를 분리. 정확 URL과 반영 기준을 대조하고 record_id·Operations 연결과 잠금 계약은 후속."
+      "v11_semantics": "외부 효과·증거와 레슨별 플랫폼 그룹 하나의 갱신 후보를 분리. 정확 URL과 반영 기준을 대조하고 record_id·Operations 연결과 잠금 계약은 후속.",
+      "v11_error_contract": "전송 상태와 외부 확인 효과, 반영 제안, 내부 저장 결과 및 미확인 사유를 구분."
     },
     {
       "id": "IF-R03-OUT",
@@ -10358,6 +10361,207 @@
           "status": "PASS"
         }
       ]
+    },
+    "integration_handoff_20261218": {
+      "status": "팀 통합 설계용 논리 인계, API wire 확정 전",
+      "responsibility": {
+        "R05": "정상 및 승인된 예외 외부 실행과 대상별 효과 판정, 반영 후보 인계",
+        "R01": "요청 수락·승인 전달 및 내부 원자 반영",
+        "R03": "Reference 런타임 검증·복구와 구조 변경 진단 후보",
+        "R04": "승인 범위에 맞는 플랫폼별 입력안 준비"
+      },
+      "inbound": [
+        {
+          "from": "R01",
+          "required": [
+            "요청·목표·계정·레슨 참조",
+            "CRUD 종류와 플랫폼 그룹",
+            "기존 글 업무의 정확 대상 참조",
+            "승인값·효과 범위",
+            "지원 및 권한 정책"
+          ]
+        },
+        {
+          "from": "R04",
+          "required": [
+            "승인된 최신본·적용값 참조",
+            "값별 입력 위치와 제약",
+            "입력안에 사용한 Reference와 변환 규칙 기준"
+          ]
+        },
+        {
+          "from": "R03",
+          "required": [
+            "homepage_url",
+            "활성 버전 행 ID",
+            "reference.version",
+            "런타임 digest 비교 근거",
+            "접근·동작·효과 확인 규칙"
+          ],
+          "conditional": "복구 결과, 마스킹된 진단 후보 또는 보류 사유"
+        }
+      ],
+      "outbound": [
+        {
+          "to": "R01",
+          "minimum": [
+            "요청·목표·시도 참조",
+            "정확 대상과 사용 기준",
+            "전송 상태",
+            "외부 효과·확인 범위·근거",
+            "내부 반영 후보 또는 내부 상태",
+            "사유와 필요한 조치"
+          ]
+        },
+        {
+          "to": "R03",
+          "minimum": [
+            "장애·목표 참조",
+            "Reference 버전 행 ID와 내부 버전",
+            "실패 페이지·항목·동작",
+            "기대와 가린 실제 관측",
+            "전송·효과 상태",
+            "근거 ID와 시각"
+          ]
+        },
+        {
+          "to": "R04",
+          "conditional": "변경된 필수조건·허용값·매핑 범위 또는 대상 불일치의 근거와 R04 재준비 요청"
+        }
+      ],
+      "r04_questions": {
+        "target_url": {
+          "answer": "기존 글의 수정·외부 삭제·단건 조회에서 정확한 승인 URL 또는 해석 가능한 대상 참조 인계 가능",
+          "lookup": "homepage_url 그룹 내 유일 항목과 실행 계정·정확 URL 검증",
+          "exceptions": "등록·목록 조회는 기존 대상 URL을 요구하지 않음. 등록 결과에서 정확 신규 URL을 검증.",
+          "wire_status": "R01·R04와 필드형 또는 대상 참조 형식 확인"
+        },
+        "applied_digest": {
+          "answer": "해당 글의 내부 반영 기준을 R01에서 서버 보관·비교하는 기본안 지지",
+          "inter_module": "모듈 간 필요성이 입증되면 최소 기준 참조를 협의",
+          "wire_status": "API 공통 필수 또는 공개 응답 필드로 미확정"
+        }
+      },
+      "error_mapping": [
+        {
+          "case": "NOT_SENT_APPROVAL_OR_INPUT",
+          "route": "R01 미시도/승인 요청 또는 R04 새 입력안",
+          "write": "차단"
+        },
+        {
+          "case": "NOT_SENT_REFERENCE_ERROR",
+          "route": "R03 진단·복구 근거 및 R01 보류",
+          "write": "검증과 별도 허용 전 차단"
+        },
+        {
+          "case": "SENT_OR_UNKNOWN",
+          "route": "같은 대상의 읽기 결과 및 불명 사유 반환",
+          "write": "추가 요청 0"
+        },
+        {
+          "case": "PARTIAL_OR_INTERNAL_FAILURE",
+          "route": "외부 효과·내부 상태·근거 각각 반환",
+          "write": "동일 효과 재요청 0"
+        },
+        {
+          "case": "INTERNAL_CONCURRENT_UPDATE",
+          "route": "최신 근거와 비교하여 내부 반영 보류·이관",
+          "write": "외부 재실행 0"
+        }
+      ],
+      "pending": [
+        "R01 record_id 참조·잠금/충돌·원자 반영",
+        "R03 Reference 데이터 인계 및 digest 비교 규칙",
+        "R04 URL·반영 기준 참조 필요와 wire 표현",
+        "실제 API·PostgreSQL·외부 플랫폼 검증"
+      ],
+      "validation": {
+        "method": "외부 모듈 인계 논리 모형 검증",
+        "runs": 6,
+        "status": "PASS",
+        "actual_api_calls": 0,
+        "actual_platform_writes": 0,
+        "cases": [
+          {
+            "id": "IF-01",
+            "scenario": "기존 글 수정에 정확 URL과 일치 근거 필요",
+            "expected": [
+              "TARGET_URL_REQUIRED",
+              "APPROVED_TARGET_MISMATCH",
+              "READY_FOR_EXISTING_GATE"
+            ],
+            "observed": [
+              "TARGET_URL_REQUIRED",
+              "APPROVED_TARGET_MISMATCH",
+              "READY_FOR_EXISTING_GATE"
+            ],
+            "status": "PASS"
+          },
+          {
+            "id": "IF-02",
+            "scenario": "신규·목록 조회는 기존 URL을 요구하지 않음",
+            "expected": [
+              "READY_FOR_EXISTING_GATE",
+              "READY_FOR_EXISTING_GATE"
+            ],
+            "observed": [
+              "READY_FOR_EXISTING_GATE",
+              "READY_FOR_EXISTING_GATE"
+            ],
+            "status": "PASS"
+          },
+          {
+            "id": "IF-03",
+            "scenario": "같은 플랫폼에 이미 글이 있으면 등록 보류",
+            "expected": "EXISTING_LISTING",
+            "observed": "EXISTING_LISTING",
+            "status": "PASS"
+          },
+          {
+            "id": "IF-04",
+            "scenario": "승인 변경과 내부 기준 충돌을 각각 구분",
+            "expected": [
+              "APPROVAL_REQUIRED",
+              "INTERNAL_BASIS_RECHECK"
+            ],
+            "observed": [
+              "APPROVAL_REQUIRED",
+              "INTERNAL_BASIS_RECHECK"
+            ],
+            "status": "PASS"
+          },
+          {
+            "id": "IF-05",
+            "scenario": "전송 또는 전송 불명은 이후 비교보다 결과 확인을 우선",
+            "expected": [
+              "READBACK_ONLY",
+              "READBACK_ONLY"
+            ],
+            "observed": [
+              "READBACK_ONLY",
+              "READBACK_ONLY"
+            ],
+            "status": "PASS"
+          },
+          {
+            "id": "IF-06",
+            "scenario": "외부 성공·내부 실패를 분리하고 로컬 인증값·서버 내부 digest를 인계 응답에서 제외",
+            "expected": {
+              "request_ref": "REQ-SYN-01",
+              "send_state": "SENT",
+              "effect_status": "CONFIRMED",
+              "internal_persistence": "FAILED"
+            },
+            "observed": {
+              "request_ref": "REQ-SYN-01",
+              "send_state": "SENT",
+              "effect_status": "CONFIRMED",
+              "internal_persistence": "FAILED"
+            },
+            "status": "PASS"
+          }
+        ]
+      }
     }
   }
 }
