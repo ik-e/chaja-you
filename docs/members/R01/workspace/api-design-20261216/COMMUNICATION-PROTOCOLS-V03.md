@@ -10,7 +10,7 @@
 | Core–업무 모듈 | typed function / awaitable | V04 48 계약 및 AI V02 경계; 호출자 결과 분기 | I/O 비동기, CPU 블로킹 분리 필요 시; 네트워크 재시도 없음 |
 | 업무 모듈–AI Runtime | typed async function | invoke 요청/결과, 호출자 소유 schema | 공유 admission, deadline, 비용/토큰 제한; 자동 재시도 없음 |
 | AI Runtime–제공자 | HTTPS JSON SDK | 구조화 요청/응답, 사용량 | 비밀/불필요 개인정보 제외, SDK 자동 재시도 비활성, 늦은 결과 폐기 |
-| Core–Browser Worker | 사설 인증 HTTP JSON RPC | 제한 명령/관측, request/work/goal/execution 참조 및 허용 범위; 외부 비밀 없음 | 서비스 인증, TLS 또는 검증된 로컬 격리 채널; 제한 동시성, 타임아웃은 효과 불명 가능 |
+| Core–Browser Worker | 실행기 발신 인증 HTTPS JSON Polling | 제한 명령/관측, request/work/goal/execution 참조 및 허용 범위; 외부 비밀 없음 | 작업 범위 단기 실행기 인증, TLS; 제한 동시성, 타임아웃은 효과 불명 가능 |
 | Core–장시간 업무 실행 | 영속 수락 및 비동기 전달 | Q13 수락 기록→202; 실행 선점→재검증→시도→관측→종료; Q14 기록 조회 | 수락과 전달 분리, 재시작 복구, 중복 효과 금지; PostgreSQL 기반 전달 우선 검증, 확정 아님 |
 | Worker–브라우저 | Playwright | 제한 실행/관측/회수 | 작업별 격리, 권한 범위; 내부 제어 세부사항 제외 |
 | 브라우저–외부 플랫폼 | HTTPS, 허용 웹 경로 또는 공식 API | 기존 Reference 및 승인 범위 | CAPTCHA/차단 중단; 효과 불명 재쓰기 금지; 인증 연결 입증 전 모의 실행 |
@@ -37,10 +37,13 @@ Q01 Google/DB; Q02 DB; Q03 자체 세션/자원 회수; Q04–09 DB; Q10 변환 
 2. 영속 전달/선점/장애 복구를 기존 Operations 구조로 구현 가능한지 검증. 큐 제품 및 추가 테이블 미확정.
 3. 서비스 인증 구현, 자체 세션 방식, RPC 상세 wire schema, 알림 제공자 및 파일 전달 경로.
 4. 부하/시간 제한 실측, Q10/11/12/15 동기 응답 적합성.
-5. V15 전체 schema 및 18 요청 의미 검증. V14의 Q13 202 Location 누락만 복구함.
+5. V16 전체 schema 및 18 요청 의미 검증. V14의 Q13 202 Location 누락만 복구함.
 
 ## 운영 관측 통신 경계
 OBSERVABILITY-V01.md 기준: private HTTP scrape (Prometheus→core/worker/exporters), private query (Grafana→Prometheus), 제한 읽기 SQL(업무 통계), JSON stdout(로그 수집 및 회전). 원격 경계 인증/TLS 또는 검증된 격리. 사용자 API 추가 없음. 기존 webhook 유지. 계측 실패와 업무 근거 기록 실패를 분리한다.
 
 ## R01 실행 위치 결정 (2026-12-18)
 사용자 로컬 Playwright 실행을 우선 검증한다. 서버는 제한된 업무 명령과 안전한 결과만 교환한다. 설치·연결·인증·종료 폐기 실증 전 실제 인증 업무는 비활성화한다. 로컬 실행 불가능 시 원격 실행을 재검토하되 서버 인증정보 비수신 조건을 완화하지 않는다.
+
+## 로컬 실행기 상세 계약
+EXECUTION-DISPATCH-CONTRACT-V01.json workerProtocol 참조. pair → poll → claim → permit_effect → report → close. 외부 효과 가능 경계는 permit 발급 전 영속 기록한다. permit 응답 유실 시 쓰기 금지. 기존 4개 업무 테이블 유지; PostgreSQL 영속 상태 구현 입증 전 실제 업무 수락 비활성. 로컬 PC 실증 및 메시지 스키마 검증은 미완료.
