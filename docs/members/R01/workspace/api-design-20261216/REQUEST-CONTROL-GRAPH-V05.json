@@ -286,8 +286,7 @@
           "meaning": "조회 범위",
           "branches": {
             "list": "list",
-            "snapshot": "snapshot",
-            "last": "last"
+            "snapshot": "snapshot"
           }
         },
         {
@@ -306,20 +305,7 @@
           "nf": [
             "NF012"
           ],
-          "meaning": "지정 저장본",
-          "branches": {
-            "found": "!ok",
-            "absent": "!absent",
-            "error": "!unknown"
-          }
-        },
-        {
-          "key": "last",
-          "nf": [
-            "NF072",
-            "NF073"
-          ],
-          "meaning": "마지막 관측 및 시점",
+          "meaning": "현재 요청 ID의 본인 활성 레슨 전체 저장본 및 자료; 기존 관측은 선택 반환",
           "branches": {
             "found": "!ok",
             "absent": "!absent",
@@ -1827,5 +1813,8 @@
   },
   "x-L05-decision": {
     "policy": "Unknown local save/delete: report unknown; user may query Q05 list/detail; no automatic mutation replay or historical success proof. External effect verification unchanged."
+  },
+  "x-Q05-alignment": {
+    "policy": "목록/상세 두 요청만; 전체 저장본 반환; 선택 관측은 인가된 레슨의 기존 기록에서만 조립; 과거 호출 출력 및 신규 관측 불필요"
   }
 }
