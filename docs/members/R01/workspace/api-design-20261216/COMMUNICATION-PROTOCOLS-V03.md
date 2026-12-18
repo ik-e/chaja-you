@@ -47,3 +47,11 @@ OBSERVABILITY-V01.md 기준: private HTTP scrape (Prometheus→core/worker/expor
 
 ## 최소 기술 구성
 FastAPI/Uvicorn, asyncio, Pydantic, psycopg, Google Auth Library, HTTPX, Playwright, 모델 SDK, Python logging 활용. 자체 pair/poll/claim/permit/report/close 프로토콜은 기본 설계에서 제거한다. UI–로컬 연결 기술 및 영속 수락 실증 후 필요한 어댑터만 정의한다. Celery/Redis/RabbitMQ 및 추가 DB 테이블은 필요성 입증 전 보류. 기존 승인·효과 경계·중복 방지·결과 확인 정책 유지.
+
+## 통신 경계 필요성 및 사례 검증 (2026-12-18)
+- Core–장시간 업무는 별도 wire protocol이 아니라 기존 업무 생명주기 계약이다. Core–로컬 실행 및 로컬–서버 상태 전달은 하나의 연결 경계 후보로 관리한다. 연결 기술 자체는 미확정이다.
+- 정적 호스팅 CDN 선택 사항, 내부 함수 호출 및 DB driver/SDK 재사용. 운영 관측 scrape/query/stdout은 사용자 API가 아니다.
+- 로컬 명령 전달은 수락 응답 전달과 별개다. 실제 로컬 실행기 연결 및 독점 실행 권한이 확인되지 않으면 외부 효과를 발생시키지 않는다. 수락 응답 유실만으로 로컬 명령 수신을 가정하지 않는다. 연결 복구 후 기존 수락 확인은 가능하나 효과 불명 시 재쓰기 금지.
+- 자체 세션 cookie의 Secure/HttpOnly/SameSite, CSRF 및 Origin 검증, 로컬 실행기 연결 인증·명령 무결성·재전송 방지, 안전한 자료 전달, 운영 알림 제공자는 구현 검증 필요. 외부 인증정보 서버 비수신 유지.
+- Q13 상위 그래프 사례 순회 7/7: replay=PASS; changed=PASS; lookup unknown=PASS; auth required=PASS; acceptance unknown=PASS; lost delivery then auth lost=PASS; write unknown observation=PASS. 이는 분기 도달성 검사이며 실제 전송/DB/권한/효과 판정 검증이 아니다.
+- Q13 handoff의 응답 전달과 로컬 명령 전달 구분, Q14 재접속 시 전체 수락 목표 복원, Q10/11/12/15 동기 지연, S01 중복 실행 방지, 실제 브라우저 및 DB 장애 실증은 미완료.
