@@ -1,0 +1,59 @@
+{
+  "status": "PARTIAL_PASS",
+  "sourceBlob": "36a2b799814792672b1eeb2770b5cf5851f68c3d",
+  "checks": {
+    "jsonParse": true,
+    "operations": 21,
+    "uniqueOperationIds": 21,
+    "localRefs": 265,
+    "missingRefs": 0,
+    "pathParameterFailures": 0,
+    "missingSuccessResponses": 0,
+    "acceptanceLocation": true,
+    "ownSessionDeclared": 20,
+    "loginExempt": 1
+  },
+  "semanticReview": [
+    {
+      "id": "IND-01",
+      "finding": "ExecutionResult permits effect=confirmed with verified_effect.outcome=confirmed but outcome=not_reached; semantic contradiction with goal not reached if same approved goal effect confirmed; define goal outcome independently of applied/cleanup and test.",
+      "status": "candidate_gap"
+    },
+    {
+      "id": "IND-02",
+      "finding": "WorkResult uniqueItems does not ensure unique goal_ref or accepted-set equality; existing x-validation explicitly requires server checks.",
+      "status": "runtime_obligation"
+    },
+    {
+      "id": "IND-03",
+      "finding": "VerificationResult can contain current unknown observation and historical confirmed effect; not intrinsically invalid because current observation and historical causality are distinct. Require exact historical evidence linkage, not equality of statuses.",
+      "status": "runtime_obligation"
+    },
+    {
+      "id": "IND-04",
+      "finding": "SaveCheck confirmed lesson_id and nested lesson identity must match and link exact attempt; schema alone cannot prove persistence.",
+      "status": "runtime_obligation"
+    },
+    {
+      "id": "IND-05",
+      "finding": "Own session declarations present; CSRF, ownership, external credential isolation and actual session implementation remain untested.",
+      "status": "runtime_obligation"
+    }
+  ],
+  "independentNext": [
+    "standard OpenAPI and JSON Schema validation",
+    "operations action registry from existing Q/S and independent task facts",
+    "record projection schema and SQL reference/atomicity tests",
+    "durable dispatch and recovery design without selecting new infrastructure prematurely"
+  ],
+  "held": [
+    "team-specific exact AI schemas",
+    "reference activation authority",
+    "external authenticated execution"
+  ],
+  "limits": [
+    "static inspection only; no standard validator or runtime executed",
+    "no policy changes or team owner edits",
+    "main synchronization deferred"
+  ]
+}
