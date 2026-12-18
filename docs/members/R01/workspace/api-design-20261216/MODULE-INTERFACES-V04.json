@@ -9,7 +9,7 @@
         {
           "id": "A1",
           "input": "proof:GoogleProof",
-          "output": "account:AccountView, session:OwnSession",
+          "output": "account:OpenAPI Account; own session issued by authentication mechanism separately from JSON response",
           "conditions": "증명 검증 및 계정 확인 후만 발급; UI/요청 제어",
           "status": "existing_logical_contract",
           "errorHandling": [
@@ -47,7 +47,7 @@
         {
           "id": "A3",
           "input": "context:AuthorizedContext",
-          "output": "account:AccountView",
+          "output": "account:OpenAPI Account",
           "conditions": "본인 범위; UI",
           "status": "existing_logical_contract",
           "errorHandling": [
@@ -64,7 +64,7 @@
         {
           "id": "A4",
           "input": "session:OwnSession",
-          "output": "revoked:차단 확인 결과, cleanup:CleanupResult",
+          "output": "OpenAPI Cleanup (revocation, cleanup); no duplicate revoked field",
           "conditions": "이미 종료 구별; 요청 제어/UI",
           "status": "existing_logical_contract",
           "errorHandling": [
@@ -81,8 +81,8 @@
         {
           "id": "A5",
           "input": "context:AuthorizedContext, confirm:boolean",
-          "output": "account:AccountView, cleanup:CleanupResult",
-          "conditions": "confirm=true 및 영향 확인; 요청 제어/UI; restricted system authorization context for owned lesson retirement; revoke all own account sessions, not external sessions; atomic conflict guard pending; enumerate owned active lessons under account scope; restricted context per lesson permits L5 ALL only, no external delete; retirement blocked on conflict/unknown; atomic persistence remains pending",
+          "output": "OpenAPI AccountRetirement (retirement, revocation, cleanup)",
+          "conditions": "confirm=true 및 영향 확인; 요청 제어/UI; restricted system authorization context for owned lesson retirement; revoke all own account sessions, not external sessions; atomic conflict guard pending; enumerate owned active lessons under account scope; restricted context per lesson permits L5 ALL only, no external delete; retirement blocked on conflict/unknown; atomic persistence remains pending; confirmed retirement requires actual committed internal retirement, not merely session revocation; cleanup and revocation outcomes remain independent; no external platform deletion",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -104,7 +104,7 @@
         {
           "nf": "NF007",
           "name": "lookupAccountFacts",
-          "input": "verified principal, account identity",
+          "input": "account_id from verified own session or verified login identity as applicable; target account identity",
           "output": "OwnershipFacts",
           "rule": "trusted internal only",
           "module": "identity",
@@ -1231,8 +1231,8 @@
       "rule": "not_sent requires same-attempt local evidence stopped before first possible effect, no delayed autosave or conflicting observations; sent requires linked outbound observation; unknown if boundary crossed and evidence missing; sent/unknown prohibit blind retry"
     },
     "CleanupResult": {
-      "revocation": "confirmed|failed|unknown|not_applicable",
-      "cleanup": "confirmed|failed|unknown|not_applicable"
+      "source": "openapi-v16.json#/components/schemas/Cleanup",
+      "rule": "reuse revocation and cleanup independently; no duplicate revoked field"
     },
     "NextAction": {
       "kind": "existing API required_action or none",
@@ -1298,7 +1298,7 @@
       "contracts": "A5/L5",
       "type": "CleanupResult",
       "status": "aligned",
-      "detail": "시스템 제한 Grant 및 계정 폐기 범위; explicit producer/consumer scope and failure rule added; logical only",
+      "detail": "시스템 제한 AuthorizedContext 및 계정 폐기 범위; explicit producer/consumer scope and failure rule added; logical only",
       "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
