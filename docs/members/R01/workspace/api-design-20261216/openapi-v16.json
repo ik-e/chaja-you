@@ -752,7 +752,6 @@
                     "applied": null
                   },
                   "materials": [],
-                  "basis": "basis-example",
                   "created_at": "2026-12-17T00:00:00Z",
                   "updated_at": "2026-12-17T00:00:00Z"
                 }
@@ -860,7 +859,7 @@
             }
           },
           "409": {
-            "description": "변경 기준 또는 실행 범위 충돌",
+            "description": "업무 또는 보호 참조 충돌",
             "content": {
               "application/json": {
                 "schema": {
@@ -868,7 +867,7 @@
                 },
                 "example": {
                   "code": "CONFLICT",
-                  "message": "변경 기준 또는 실행 범위 충돌",
+                  "message": "업무 또는 보호 참조 충돌",
                   "request_id": "req-example"
                 }
               }
@@ -978,7 +977,7 @@
         "x-execution-policy": {
           "timeout": "측정 후 확정",
           "retry": "응답 유실 시 결과 조회 우선; 자동 재실행 금지",
-          "concurrency": "레슨 단위 잠금 및 변경 기준 비교"
+          "concurrency": "레슨 단위 원자 변경 및 보호 참조 검증"
         },
         "x-functions": [
           "NF010",
@@ -1034,7 +1033,6 @@
                         "applied": null
                       },
                       "materials": [],
-                      "basis": "basis-example",
                       "created_at": "2026-12-17T00:00:00Z",
                       "updated_at": "2026-12-17T00:00:00Z"
                     }
@@ -1279,7 +1277,6 @@
                     "applied": null
                   },
                   "materials": [],
-                  "basis": "basis-example",
                   "created_at": "2026-12-17T00:00:00Z",
                   "updated_at": "2026-12-17T00:00:00Z"
                 }
@@ -1387,7 +1384,7 @@
             }
           },
           "409": {
-            "description": "변경 기준 또는 실행 범위 충돌",
+            "description": "업무 또는 보호 참조 충돌",
             "content": {
               "application/json": {
                 "schema": {
@@ -1395,7 +1392,7 @@
                 },
                 "example": {
                   "code": "CONFLICT",
-                  "message": "변경 기준 또는 실행 범위 충돌",
+                  "message": "업무 또는 보호 참조 충돌",
                   "request_id": "req-example"
                 }
               }
@@ -1492,19 +1489,18 @@
                     "title": "기타 레슨"
                   }
                 },
-                "materials": [],
-                "basis": "basis-example"
+                "materials": []
               }
             }
           }
         },
         "summary": "레슨 생성 또는 명시적 저장",
         "x-request-flow": "Q04",
-        "description": "본인 활성 레슨의 draft 교체; basis 비교 및 자료 연결 검증; latest/applied 보존",
+        "description": "본인 활성 레슨의 draft 교체; 자료 연결 검증; latest/applied 보존",
         "x-execution-policy": {
           "timeout": "측정 후 확정",
           "retry": "응답 유실 시 결과 조회 우선; 자동 재실행 금지",
-          "concurrency": "레슨 단위 잠금 및 변경 기준 비교"
+          "concurrency": "레슨 단위 원자 변경 및 보호 참조 검증"
         },
         "x-functions": [
           "NF014",
@@ -1513,7 +1509,7 @@
           "NF021"
         ],
         "x-db": "lessons; 계정 소유권 및 operations 기록 계약 연계",
-        "x-validation": "본인 활성 레슨의 draft 교체; basis 비교 및 자료 연결 검증; latest/applied 보존; materials는 해당 저장본 연결만 교체; 다른 저장본 및 applied 연결 보존; 타 저장본 경로 입력 거부; 동일 URL 병합 및 원자 검증; 자료 추가·교체·제거는 명시 저장에 포함; 소유권·규격·진행 업무 보호 참조 검증; 외부 원본 삭제 금지; 검증 실패 시 전체 저장 취소"
+        "x-validation": "본인 활성 레슨의 draft 교체; 자료 연결 검증; latest/applied 보존; materials는 해당 저장본 연결만 교체; 다른 저장본 및 applied 연결 보존; 타 저장본 경로 입력 거부; 동일 URL 병합 및 원자 검증; 자료 추가·교체·제거는 명시 저장에 포함; 소유권·규격·진행 업무 보호 참조 검증; 외부 원본 삭제 금지; 검증 실패 시 전체 저장 취소"
       }
     },
     "/lessons/{lesson_id}/latest": {
@@ -1571,7 +1567,6 @@
                     "applied": null
                   },
                   "materials": [],
-                  "basis": "basis-example",
                   "created_at": "2026-12-17T00:00:00Z",
                   "updated_at": "2026-12-17T00:00:00Z"
                 }
@@ -1679,7 +1674,7 @@
             }
           },
           "409": {
-            "description": "변경 기준 또는 실행 범위 충돌",
+            "description": "업무 또는 보호 참조 충돌",
             "content": {
               "application/json": {
                 "schema": {
@@ -1687,7 +1682,7 @@
                 },
                 "example": {
                   "code": "CONFLICT",
-                  "message": "변경 기준 또는 실행 범위 충돌",
+                  "message": "업무 또는 보호 참조 충돌",
                   "request_id": "req-example"
                 }
               }
@@ -1784,8 +1779,7 @@
                     "title": "기타 레슨"
                   }
                 },
-                "materials": [],
-                "basis": "basis-example"
+                "materials": []
               }
             }
           }
@@ -1796,7 +1790,7 @@
         "x-execution-policy": {
           "timeout": "측정 후 확정",
           "retry": "응답 유실 시 결과 조회 우선; 자동 재실행 금지",
-          "concurrency": "레슨 단위 잠금 및 변경 기준 비교"
+          "concurrency": "레슨 단위 원자 변경 및 보호 참조 검증"
         },
         "x-functions": [
           "NF015",
@@ -1859,7 +1853,6 @@
                     "applied": null
                   },
                   "materials": [],
-                  "basis": "basis-example",
                   "created_at": "2026-12-17T00:00:00Z",
                   "updated_at": "2026-12-17T00:00:00Z"
                 }
@@ -2078,16 +2071,6 @@
               "minLength": 1,
               "maxLength": 128
             }
-          },
-          {
-            "name": "If-Match",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            },
-            "description": "조회에서 반환한 변경 기준을 HTTP entity-tag로 전달하는 후보; 인코딩 규격 미확정"
           }
         ],
         "responses": {
@@ -2206,7 +2189,7 @@
             }
           },
           "409": {
-            "description": "변경 기준 또는 실행 범위 충돌",
+            "description": "업무 또는 보호 참조 충돌",
             "content": {
               "application/json": {
                 "schema": {
@@ -2214,7 +2197,7 @@
                 },
                 "example": {
                   "code": "CONFLICT",
-                  "message": "변경 기준 또는 실행 범위 충돌",
+                  "message": "업무 또는 보호 참조 충돌",
                   "request_id": "req-example"
                 }
               }
@@ -2224,16 +2207,6 @@
                 "description": "서버가 확정한 요청 추적 ID",
                 "schema": {
                   "type": "string"
-                }
-              }
-            }
-          },
-          "412": {
-            "description": "변경 기준 불일치",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -2314,7 +2287,7 @@
         "x-execution-policy": {
           "timeout": "측정 후 확정",
           "retry": "응답 유실 시 결과 조회 우선; 자동 재실행 금지",
-          "concurrency": "레슨 단위 잠금 및 변경 기준 비교"
+          "concurrency": "레슨 단위 원자 변경 및 보호 참조 검증"
         },
         "x-functions": [
           "NF018"
@@ -2364,16 +2337,6 @@
               "minLength": 1,
               "maxLength": 128
             }
-          },
-          {
-            "name": "If-Match",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            },
-            "description": "조회에서 반환한 변경 기준을 HTTP entity-tag로 전달하는 후보; 인코딩 규격 미확정"
           }
         ],
         "responses": {
@@ -2492,7 +2455,7 @@
             }
           },
           "409": {
-            "description": "변경 기준 또는 실행 범위 충돌",
+            "description": "업무 또는 보호 참조 충돌",
             "content": {
               "application/json": {
                 "schema": {
@@ -2500,7 +2463,7 @@
                 },
                 "example": {
                   "code": "CONFLICT",
-                  "message": "변경 기준 또는 실행 범위 충돌",
+                  "message": "업무 또는 보호 참조 충돌",
                   "request_id": "req-example"
                 }
               }
@@ -2510,16 +2473,6 @@
                 "description": "서버가 확정한 요청 추적 ID",
                 "schema": {
                   "type": "string"
-                }
-              }
-            }
-          },
-          "412": {
-            "description": "변경 기준 불일치",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -2600,7 +2553,7 @@
         "x-execution-policy": {
           "timeout": "측정 후 확정",
           "retry": "응답 유실 시 결과 조회 우선; 자동 재실행 금지",
-          "concurrency": "레슨 단위 잠금 및 변경 기준 비교"
+          "concurrency": "레슨 단위 원자 변경 및 보호 참조 검증"
         },
         "x-functions": [
           "NF017"
@@ -4936,16 +4889,11 @@
           },
           "materials": {
             "$ref": "#/components/schemas/Materials"
-          },
-          "basis": {
-            "type": "string",
-            "minLength": 1
           }
         },
         "required": [
           "content",
-          "materials",
-          "basis"
+          "materials"
         ],
         "additionalProperties": false
       },
@@ -5032,10 +4980,6 @@
           "materials": {
             "$ref": "#/components/schemas/Materials"
           },
-          "basis": {
-            "type": "string",
-            "minLength": 1
-          },
           "created_at": {
             "type": "string",
             "format": "date-time"
@@ -5052,7 +4996,6 @@
           "lesson_id",
           "snapshots",
           "materials",
-          "basis",
           "created_at",
           "updated_at"
         ],
@@ -9502,7 +9445,6 @@
     "status": "candidate",
     "unresolved": [
       "latest 저장 자료 전체 교체 후보의 권한 및 기존 applied 연결 보존",
-      "삭제 If-Match 인코딩",
       "최초 생성 응답 유실 식별",
       "applied 직접 삭제 정책",
       "목록 페이지 분할"
@@ -9968,5 +9910,9 @@
       "US09"
     ],
     "rule": "Q06 independent HTTP mutation removed; NF019–021 retained in Q04 explicit save"
+  },
+  "x-L04-decision": {
+    "date": "2026-12-18",
+    "policy": "Explicit save replaces selected snapshot; last successful save wins. Editing session and lost-update detection deferred. Preserve atomicity, ownership, protected references, external approval and reference checks."
   }
 }
