@@ -154,7 +154,7 @@ v0.7 부록 C 4.3 필드를 V11 용어로 바꾼다.
 
 ### 4.5 Outcome (R05 → R03)
 
-R05 TASK-074 결과 판정(`VERIFIED_SUCCESS` / `PARTIAL_EFFECT` / `FAILED_NO_EFFECT` / `UNKNOWN_EFFECT` / `NOT_ATTEMPTED` 등), `proposal_id`, 결과 확인 근거. R03은 이 값을 incident 종료 판단과 재관측 우선순위에만 쓴다.
+R05 TASK-074 결과 판정(`VERIFIED_SUCCESS` / `PARTIAL_EFFECT` / `FAILED_NO_EFFECT` / `UNKNOWN_EFFECT` / `NOT_ATTEMPTED` 등), `proposal_id`, 결과 확인 근거. R03은 이 값을 재관측 우선순위와 동일 범위 재검증의 참고 근거로 쓴다. 대체 경로에서의 개별 업무 성공으로 incident를 종료하지 않는다. [저장·복구 상세안 0.3절](./TASK-072_V11-reference-save-use-restore-v0.8-draft-20261217.md#03-사용-불가-reference의-반복-사용-방지와-재개-r03-제안)
 
 ## 5. 검증과 분기
 

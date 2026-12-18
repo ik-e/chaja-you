@@ -16,6 +16,15 @@ SAVE_UNKNOWN_RETRY_LIMIT = 1  # 저장 불명 → 미저장 확인 후 재시도
 INCIDENT_SAVE_LIMIT = 1     # 같은 incident·범위에서 R03 저장 1회
 
 
+@dataclass(frozen=True)
+class RecoveryCheck:
+    scope: str
+    checked_version: int
+    current_version: int
+    evidence_refs: tuple[str, ...]
+    source: str = "NORMAL_PATH"
+
+
 @dataclass
 class Run:
     """한 번의 실행 문맥과 결과."""
@@ -24,6 +33,8 @@ class Run:
     context: str = "MONITOR"    # MONITOR / USE_FAILURE / SCOPED / OPERATOR_RESUME
     incident_open: bool = False
     incident_saves: int = 0
+    affected_scope: str = "form:item:UPDATE"
+    recovery_check: RecoveryCheck | None = None
     path: list = field(default_factory=list)
     edges: list = field(default_factory=list)
     writes: int = 0
@@ -97,8 +108,6 @@ def route(run: Run, node: str) -> str:
         if r == "CONFIRMED":
             run.edges.append("MV-17")
             run.notices.append("RESTORE" if run.restoring else "UPDATE")
-            if run.incident_open:
-                run.incident_open = False; run.incident_events.append("CLOSED")
             run.final = "RESTORED" if run.restoring else "NEW_ACTIVE"
             return "MR"
         if r == "SUPERSEDED":
@@ -134,10 +143,18 @@ def route(run: Run, node: str) -> str:
     if node == "SCOPED_RUN":  # 대상 범위 즉시 관측 run (M01~M04 요약)
         if r == "CHANGED":
             run.edges.append("MV-33"); run.restoring = False; return "M07V"
-        if r == "CURRENT_USABLE":  # 운영자 재개 후 현재 최대 버전 사용 가능 확인
-            run.edges.append("MV-35"); run.incident_open = False; run.incident_events.append("CLOSED")
-            run.final = "INCIDENT_CLOSED_NO_SAVE"; return "MR"
-        run.edges.append("MV-34"); return "MR"  # NO_CHANGE / UNVERIFIED: incident 유지
+        check = run.recovery_check
+        if (r == "CURRENT_USABLE" and run.incident_open and check is not None
+                and check.scope == run.affected_scope
+                and check.checked_version == check.current_version
+                and check.evidence_refs and check.source == "NORMAL_PATH"):
+            run.edges.append("MV-35")
+            run.incident_open = False
+            run.incident_events.append("CLOSED")
+            run.final = "INCIDENT_CLOSED_NO_SAVE"
+            return "MR"
+        run.edges.append("MV-34")
+        return "MR"  # 변경 없음, 실패, 미확인 또는 종료 근거 불일치
     raise AssertionError(f"알 수 없는 노드 {node}")
 
 
@@ -217,12 +234,13 @@ class UseTimeFailure(unittest.TestCase):
         self.assertEqual(r.edges, ["MV-20", "MV-24", "MV-27", "MV-17"])
         self.assertEqual((r.final, r.writes, r.notices, r.incident_events), ("RESTORED", 1, ["RESTORE"], []))
 
-    def test_T13_both_fail_incident_then_scoped_run_saves_and_closes(self):
+    def test_T13_both_fail_incident_then_scoped_run_saves_and_keeps_open(self):
         r = execute("M09", {"M09": ["CURRENT_MAX"], "M08E": ["PREV_FAILED"], "MI": ["INCIDENT_RECORDED"],
                             "SCOPED_RUN": ["CHANGED"], "M07V": ["VALID_FOR_SAVE"], "M07A": ["FRESH"],
                             "M07B": ["SAVED"], "M08C": ["CONFIRMED"]}, context="USE_FAILURE")
         self.assertEqual(r.edges, ["MV-20", "MV-25", "MV-31", "MV-33", "MV-01", "MV-04", "MV-07", "MV-17"])
-        self.assertEqual(r.incident_events, ["OPENED", "CLOSED"])
+        self.assertEqual(r.incident_events, ["OPENED"])
+        self.assertTrue(r.incident_open)
         self.assertEqual((r.notices, r.writes), (["UPDATE"], 1))
         self.assertIn("OPERATOR_URGENT", r.alerts)
 
@@ -260,7 +278,8 @@ class UseTimeFailure(unittest.TestCase):
         self.assertTrue(r.incident_open)
 
     def test_T21_operator_resume_current_usable_closes_incident(self):
-        r = execute("SCOPED_RUN", {"SCOPED_RUN": ["CURRENT_USABLE"]}, context="OPERATOR_RESUME", incident_open=True)
+        r = execute("SCOPED_RUN", {"SCOPED_RUN": ["CURRENT_USABLE"]}, context="OPERATOR_RESUME",
+                    incident_open=True, recovery_check=RecoveryCheck("form:item:UPDATE", 2, 2, ("E1",)))
         self.assertEqual((r.edges, r.incident_events, r.writes), (["MV-35"], ["CLOSED"], 0))
         self.assertFalse(r.incident_open)
 
@@ -268,6 +287,39 @@ class UseTimeFailure(unittest.TestCase):
         r = execute("M09", {"M09": ["CURRENT_MAX"], "M08E": ["PREV_FAILED"], "MI": ["RECORD_FAILED"]})
         self.assertEqual((r.edges[-1], r.final), ("MV-32", "INCIDENT_RECORD_UNKNOWN"))
         self.assertIn("OPERATOR_URGENT", r.alerts)
+
+
+    def test_T27_confirmed_restore_keeps_open_incident(self):
+        run = execute("M08D", {"M08D": ["RESTORED"], "M08C": ["CONFIRMED"]},
+                      restoring=True, incident_open=True)
+        self.assertEqual((run.edges, run.notices, run.writes), (["MV-27", "MV-17"], ["RESTORE"], 1))
+        self.assertTrue(run.incident_open)
+        self.assertFalse(run.incident_events)
+
+    def test_T28_same_scope_current_version_recheck_closes_after_update(self):
+        run = execute("SCOPED_RUN", {"SCOPED_RUN": ["CURRENT_USABLE"]}, context="SCOPED",
+                      incident_open=True, incident_saves=1,
+                      recovery_check=RecoveryCheck("form:item:UPDATE", 3, 3, ("E1",)))
+        self.assertEqual((run.edges, run.incident_events, run.writes), (["MV-35"], ["CLOSED"], 0))
+        self.assertFalse(run.incident_open)
+
+    def test_T29_unresolved_or_mismatched_recheck_keeps_incident_open(self):
+        valid = RecoveryCheck("form:item:UPDATE", 3, 3, ("E1",))
+        cases = [
+            ("FAILED", valid),
+            ("UNVERIFIED", valid),
+            ("CURRENT_USABLE", None),
+            ("CURRENT_USABLE", RecoveryCheck("other:item:UPDATE", 3, 3, ("E1",))),
+            ("CURRENT_USABLE", RecoveryCheck("form:item:UPDATE", 2, 3, ("E1",))),
+            ("CURRENT_USABLE", RecoveryCheck("form:item:UPDATE", 3, 3, ())),
+            ("CURRENT_USABLE", RecoveryCheck("form:item:UPDATE", 3, 3, ("E1",), "ALTERNATIVE_PATH")),
+        ]
+        for outcome, check in cases:
+            with self.subTest(outcome=outcome, check=check):
+                run = execute("SCOPED_RUN", {"SCOPED_RUN": [outcome]}, incident_open=True,
+                              recovery_check=check)
+                self.assertEqual((run.edges, run.incident_events, run.writes), (["MV-34"], [], 0))
+                self.assertTrue(run.incident_open)
 
 
 class EdgeCoverage(unittest.TestCase):
@@ -298,7 +350,7 @@ class Invariants(unittest.TestCase):
     def test_scenario_count(self):
         loader = unittest.TestLoader()
         names = [n for c in (SaveFlow, UseTimeFailure, EdgeCoverage) for n in loader.getTestCaseNames(c)]
-        self.assertEqual(len(names), 26)
+        self.assertEqual(len(names), 29)
 
     def test_every_edge_id_is_in_ledger(self):
         ledger = {f"MV-{i:02d}" for i in range(1, 36)}
