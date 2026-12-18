@@ -550,7 +550,7 @@
           "NF054"
         ],
         "x-db": "accounts.retired_at; 레슨 및 작업 기록 보존/폐기 범위 미확정",
-        "x-validation": "신규 작업 차단과 계정 폐기를 일관되게 처리; 진행 중 외부 효과는 별도 확인; 외부 게시물 삭제 금지"
+        "x-validation": "신규 작업 차단과 계정 폐기를 일관되게 처리; 진행 중 외부 효과는 별도 확인; 외부 게시물 삭제 금지; explicit authenticated DELETE after UI impact confirmation; no separate confirm field; CSRF/Origin validation; committed retirement distinct from revocation and cleanup"
       }
     },
     "/auth/session": {
@@ -688,7 +688,7 @@
           "NF054"
         ],
         "x-db": "accounts 읽기; 자체 세션 저장 방식 미확정",
-        "x-validation": "본인 세션만 종료; 외부 플랫폼 계정 또는 게시물 삭제 금지; 정리 실패와 세션 무효화 결과 구분"
+        "x-validation": "본인 세션만 종료; 외부 플랫폼 계정 또는 게시물 삭제 금지; 정리 실패와 세션 무효화 결과 구분; own request authentication only; return allocated browser resources separately; no external platform logout; CSRF/Origin validation"
       }
     },
     "/lessons": {
@@ -5096,7 +5096,8 @@
           },
           "client_id": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "Optional GIS transport metadata; never used as audience authority; server configuration supplies allowed audience."
           }
         },
         "required": [
@@ -10353,6 +10354,34 @@
       "Q14 accepted scope projection",
       "R04 exact override schema",
       "R05 observation and evidence schema"
+    ]
+  },
+  "x-independent-identity-review": {
+    "status": "PARTIAL",
+    "scope": [
+      "Q01",
+      "Q02",
+      "Q03 own authentication",
+      "Q16 own account"
+    ],
+    "fieldBasis": {
+      "credential": "Google identity proof, write-only",
+      "g_csrf_token": "GIS double-submit CSRF check, cookie and body",
+      "client_id": "optional transport metadata, not trusted audience",
+      "account_id": "internal account identity; derived from verified identity",
+      "created_at": "DB metadata; UI necessity pending",
+      "updated_at": "DB metadata; UI necessity pending",
+      "retired_at": "DB lifecycle metadata; active-account response necessity pending",
+      "retirement": "committed account mutation outcome",
+      "revocation": "own request authentication invalidation outcome",
+      "cleanup": "resource return outcome"
+    },
+    "pending": [
+      "standard GIS integration",
+      "session implementation",
+      "account DB identity mapping and uniqueness",
+      "retirement retention/atomicity",
+      "response timestamp consumer proof"
     ]
   }
 }
