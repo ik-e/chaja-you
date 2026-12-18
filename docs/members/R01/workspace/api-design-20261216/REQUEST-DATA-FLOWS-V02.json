@@ -332,7 +332,8 @@
           "branches": {
             "confirmed": "cleanup",
             "already": "cleanup",
-            "unknown": "!unknown"
+            "failed": "cleanup",
+            "unknown": "cleanup"
           }
         },
         {
@@ -7853,7 +7854,19 @@
               "outputs": [
                 "lesson_delete_result"
               ]
-            },
+            }
+          ],
+          "branches": {
+            "confirmed": "revoke",
+            "conflict": "!conflict",
+            "failed": "!failed",
+            "unknown": "!unknown"
+          }
+        },
+        {
+          "key": "revoke",
+          "subflow": null,
+          "calls": [
             {
               "nf": "NF008",
               "inputs": [
@@ -7876,9 +7889,8 @@
           ],
           "branches": {
             "confirmed": "cleanup",
-            "conflict": "!conflict",
-            "failed": "!failed",
-            "unknown": "!unknown"
+            "failed": "cleanup",
+            "unknown": "cleanup"
           }
         },
         {
@@ -11239,7 +11251,7 @@
   "responseProjection": {
     "Q01": "자체 세션 또는 인증/계정 처리 결과",
     "Q02": "인가 계정 조회 결과",
-    "Q03": "세션 무효화 및 정리 결과",
+    "Q03": "Cleanup: preserve revocation independently; already => confirmed; cleanup done/failed/unknown maps independently; not_applicable only if no applicable resource; pre-auth denial HTTP 401.",
     "Q04": "편집 내용 또는 저장 결과 및 확보된 식별",
     "Q05": "목록/저장본/마지막 관측 중 선택 결과",
     "Q06": "자료 참조 변경 결과",
@@ -11252,7 +11264,7 @@
     "Q13": "수락 및 조회 근거; 별도 개별/집계 결과",
     "Q14": "진행 또는 종료 또는 불명",
     "Q15": "새 관측 및 동기화 결과, 과거 인과 독립",
-    "Q16": "폐기 및 정리 결과",
+    "Q16": "AccountRetirement: confirmed retirement preserved through revoke and cleanup; retirement failed/unknown before follow-on actions => revocation and cleanup not_applicable; conflict before mutation HTTP 409; unknown conflict check prevents mutation, HTTP dependency/internal error if no business outcome; no external logout.",
     "S01": "규격 비교/후보 및 운영 알림 결과",
     "S02": "자체 자원 정리 결과"
   },
