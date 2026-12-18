@@ -79,7 +79,8 @@ DB V11에서는 외부 등록물마다 `applied` 항목을 독립적으로 보�
 | 상황 | R03·R05가 하는 일 |
 | --- | --- |
 | 새 후보 검증 실패 | 후보를 저장하지 않아 현재 활성본이 유지된다. |
-| 활성본 실패, 이전 규칙으로 복구 가능 | R03가 이전 `pages`의 현재 사용 가능성을 확인한다. 이전 `pages`를 복제해 **기존 최대값보다 높은 새 버전**으로 저장하고 기존 행을 보존한다. R05는 새 저장본으로 실행 기준과 승인을 다시 검증한다. |
+| 활성본 실패, 이전 규칙으로 복구 가능 | R03가 이전 `pages`의 현재 사용 가능성을 확인한다. 이전 `pages`를 복제해 **저장 직전 그룹의 최대값에 1을 더한 새 버전**으로 저장하고 기존 행을 보존한다. R05는 새 저장본으로 실행 기준과 승인을 다시 검증한다. |
+| 복구 버전 저장 여부가 불명확함 | R03가 실제 저장된 버전 행을 먼저 확인하고 동일 버전을 중복 저장하지 않는다. R05는 활성본을 재확인할 때까지 미전송 실행을 보류한다. |
 | 활성본과 이전 규칙 모두 사용 불가 | 운영자에게 알리고 R03 AI 진단·검토 제안을 요청한다. 미전송, 기존 승인·권한, 같은 효과의 독립 근거와 별도 예외 실행 허용을 확인한 후보만 R05 실행 관문에 넘긴다. 조건을 충족하지 못하면 보류한다. |
 | 이미 전송했거나 전송 여부 불명 | 해당 시도의 버전·대상·근거를 보존하고, 허용된 읽기로 같은 글의 결과를 확인한다. 동일 변경 자동 재전송은 0회다. |
 
@@ -114,9 +115,9 @@ DB V11에서는 외부 등록물마다 `applied` 항목을 독립적으로 보�
 
 `record_id`가 연결할 작업 기록 유형, 동시성 제어, `applied`·`materials` 원자 반영과 빈 활성 레슨의 처리는 R01 API·operations 설계에서 결정한다. R03과는 버전 행 ID·`reference.version`·런타임 digest와 복구 결과 인계를, R04와는 `homepage_url`·정확 등록물 URL·승인 입력안을 맞춘다.
 
-동시 갱신 두 사례는 순서를 교차시킨 합성 모형으로 검증했다. PostgreSQL, 실제 플랫폼과 모델 실행은 미실시다. 이전 합성 검증에서 같은 플랫폼의 다른 글 두 개를 정상으로 둔 사례는 12월 18일 기준에서 중복 차단 사례로 전환했다. 6절의 V10 검증은 당시 기록으로 보존했다.
+동시 갱신 두 사례는 순서를 교차시킨 합성 모형으로 검증했다. PostgreSQL, 실제 플랫폼과 모델 실행은 미실시다. 12월 18일 확정 원본과 검증에 사용한 SQL·JSON Schema의 파일 내용이 동일한 점을 확인했다. 이전 합성 검증에서 같은 플랫폼의 다른 글 두 개를 정상으로 둔 사례는 12월 18일 기준에서 중복 차단 사례로 전환했다. 6절의 V10 검증은 당시 기록으로 보존했다.
 
-[V11 설계와 검증 자료](https://github.com/ik-e/chaja-you/tree/d1bd072c81a9f6b3f5e74b4439ad23afd7a6a660/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11) · [V11 SQL](https://github.com/ik-e/chaja-you/blob/d1bd072c81a9f6b3f5e74b4439ad23afd7a6a660/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11/schema.sql) · [V11 JSON 값 스키마](https://github.com/ik-e/chaja-you/blob/d1bd072c81a9f6b3f5e74b4439ad23afd7a6a660/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11/json-values.schema.json)
+[V11 설계와 검증 자료](https://github.com/ik-e/chaja-you/tree/6837c4ed0e2a6f453fca6e2ffd589b832f7a4928/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11) · [V11 SQL](https://github.com/ik-e/chaja-you/blob/6837c4ed0e2a6f453fca6e2ffd589b832f7a4928/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11/schema.sql) · [V11 JSON 값 스키마](https://github.com/ik-e/chaja-you/blob/6837c4ed0e2a6f453fca6e2ffd589b832f7a4928/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11/json-values.schema.json) · [12월 18일 확정 무결성 규칙](https://github.com/ik-e/chaja-you/blob/6837c4ed0e2a6f453fca6e2ffd589b832f7a4928/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11/integrity-rules-20261217.md)
 
 ## 4. AI와 코드, 보안 경계
 
@@ -736,4 +737,4 @@ R05의 책임은 **승인받은 외부 업무 실행, 정확한 등록물의 효
 
 **합의가 남은 것.** R01과는 `record_id`가 참조하는 기록, 정확 대상 참조의 형식, `applied`·`materials`의 원자 반영과 동시 갱신, 결과 상태 표현을 확정한다. R03와는 검증 저장된 최대 버전과 복구 버전을 전달하는 방식, 런타임 digest 계산 규칙을 맞춘다. R04와는 `target_url` 또는 정확 대상 참조 인계, 서버 보관 반영 기준을 다른 모듈에 전달할 필요가 있는지 확인한다.
 
-08:30 팀장님 결정과 09:21 통합 인계 요청, 09:26 R04의 입력 문의를 반영했다. 설계 판정 검증 16건에 더해 인계 모형 6건에서 대상 URL 누락·불일치, 같은 플랫폼 재등록, 승인·반영 기준 변화, 전송 불명, 비공개 인증값 제외와 결과 분리를 확인했다. 실제 API와 플랫폼은 호출하지 않았다.
+08:30 팀장님 결정과 09:21 통합 인계 요청, 09:26 R04 입력 문의와 09:28 확정 무결성 규칙을 반영했다. 설계 판정 검증 16건에 더해 인계 모형 7건에서 대상 URL 누락·불일치, 같은 플랫폼 재등록, 승인·반영 기준 변화, 전송 불명, 비공개 인증값 제외, 결과 분리, 복구 버전 저장 불명확 시 중복 방지를 확인했다. 실제 API와 플랫폼은 호출하지 않았다.

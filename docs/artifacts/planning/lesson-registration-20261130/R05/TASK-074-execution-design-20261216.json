@@ -35,8 +35,8 @@
     "guide_eval": "docs/guidelines/instructor-snapshots/snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject/Doc/Step3/MODEL-TOOL-SERVICE-EVALUATION.html",
     "guide_arch": "docs/guidelines/instructor-snapshots/snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject/Doc/Step4/STEP4_협업아키텍처설계서_PPT작성가이드.html",
     "guide_security": "docs/guidelines/instructor-snapshots/snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject/Doc/Step4/STEP4_AI보안가드레일설계문서_작성가이드.html",
-    "db_v11_review": "https://github.com/ik-e/chaja-you/tree/d1bd072c81a9f6b3f5e74b4439ad23afd7a6a660/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11",
-    "db_v11_integrity_proposal": "https://github.com/ik-e/chaja-you/blob/d1bd072c81a9f6b3f5e74b4439ad23afd7a6a660/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11/integrity-rules-20261217.md"
+    "db_v11_review": "https://github.com/ik-e/chaja-you/tree/6837c4ed0e2a6f453fca6e2ffd589b832f7a4928/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11",
+    "db_v11_integrity_rules": "https://github.com/ik-e/chaja-you/blob/6837c4ed0e2a6f453fca6e2ffd589b832f7a4928/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11/integrity-rules-20261217.md"
   },
   "traceability": [
     "C01",
@@ -9217,8 +9217,12 @@
       "tree": "https://github.com/ik-e/chaja-you/tree/d1bd072c81a9f6b3f5e74b4439ad23afd7a6a660/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11",
       "json_values_schema": "https://github.com/ik-e/chaja-you/blob/d1bd072c81a9f6b3f5e74b4439ad23afd7a6a660/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11/json-values.schema.json",
       "ddl": "https://github.com/ik-e/chaja-you/blob/d1bd072c81a9f6b3f5e74b4439ad23afd7a6a660/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11/schema.sql",
-      "integrity_proposal": "https://github.com/ik-e/chaja-you/blob/d1bd072c81a9f6b3f5e74b4439ad23afd7a6a660/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11/integrity-rules-20261217.md",
-      "historical_db_freeze": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/freeze-20261216.json"
+      "historical_db_freeze": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/freeze-20261216.json",
+      "policy_commit": "6837c4ed0e2a6f453fca6e2ffd589b832f7a4928",
+      "policy_tree": "https://github.com/ik-e/chaja-you/tree/6837c4ed0e2a6f453fca6e2ffd589b832f7a4928/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11",
+      "integrity_rules": "https://github.com/ik-e/chaja-you/blob/6837c4ed0e2a6f453fca6e2ffd589b832f7a4928/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11/integrity-rules-20261217.md",
+      "shape_blobs_unchanged_from_validation": true,
+      "prior_integrity_proposal": "https://github.com/ik-e/chaja-you/blob/d1bd072c81a9f6b3f5e74b4439ad23afd7a6a660/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11/integrity-rules-20261217.md"
     },
     "reference": {
       "record_shape": "platforms.reference={version,pages}. platforms.id는 저장 버전 행이고 platforms.version은 reference.version과 별개.",
@@ -9232,7 +9236,7 @@
       "before_send": "기준 변화 시 새 기준으로 재검증. 승인 의미와 현재 권한의 동일성이 확인된 경우에만 기존 승인 유지. 값 변경은 R04 재준비 및 필요 재승인.",
       "after_send_or_unknown": "당시 시도의 Reference와 정확한 외부 대상 근거 보존. 읽기 허용 범위에서 결과 확인만 가능.",
       "active_selection": "런타임 검증을 통과한 후보만 새 버전 행으로 저장. 동일 homepage_url 그룹에서 가장 높은 reference.version이 활성본.",
-      "recovery": "활성본 사용 실패로 이전 pages의 현재 사용 가능성을 재검증. 검증된 pages는 기존 최대값보다 높은 새 버전 행에 저장. 기존 행은 보존.",
+      "recovery": "활성본 사용 실패로 이전 pages의 현재 사용 가능성을 재검증. 검증된 pages는 기존 최대값보다 높은 새 버전 행에 저장. 기존 행은 보존. 저장 시 그룹 단위 직렬화와 저장 직전 최대 버전+1 검증은 R03 계약이다.",
       "both_unusable": "운영자 통보와 R03 전문 AI 진단. 별도 허용된 예외 경로와 기존 R05 관문이 입증될 때에만 실행 후보 사용.",
       "identity_fields": {
         "row": "platforms.id",
@@ -9241,7 +9245,8 @@
         "digest": "런타임 계산"
       },
       "persistence": "별도 게시 상태 컬럼·operations 게시 이벤트·revision_id/generation DB 컬럼 추가 없음.",
-      "admission_rule": "최대 검증 저장본을 기준으로 승인·지원·실행 허용을 별도 검사한다."
+      "admission_rule": "최대 검증 저장본을 기준으로 승인·지원·실행 허용을 별도 검사한다.",
+      "uncertain_publication": "복구 저장 여부가 불명확하면 R03가 동일 버전 행의 저장 여부를 확인한다. 확인 전 중복 INSERT를 하지 않는다. R05는 활성 기준이 확인될 때까지 미전송 실행을 보류하고, 전송한 효과는 읽기로 확인한다."
     },
     "applied": {
       "item_fields": [
@@ -10398,7 +10403,7 @@
             "런타임 digest 비교 근거",
             "접근·동작·효과 확인 규칙"
           ],
-          "conditional": "복구 결과, 마스킹된 진단 후보 또는 보류 사유"
+          "conditional": "복구 결과, 마스킹된 진단 후보 또는 보류 사유 복구 버전 저장 불명확 시 확인 완료 여부와 최종 활성본 전달."
         }
       ],
       "outbound": [
@@ -10467,6 +10472,11 @@
           "case": "INTERNAL_CONCURRENT_UPDATE",
           "route": "최신 근거와 비교하여 내부 반영 보류·이관",
           "write": "외부 재실행 0"
+        },
+        {
+          "case": "REFERENCE_RECOVERY_PERSISTENCE_UNKNOWN",
+          "route": "R03가 저장된 버전 행을 확인하고 활성본 근거를 전달",
+          "write": "R03 중복 INSERT 0. R05 미전송 실행 보류 또는 기존 효과의 읽기 확인."
         }
       ],
       "pending": [
@@ -10477,7 +10487,7 @@
       ],
       "validation": {
         "method": "외부 모듈 인계 논리 모형 검증",
-        "runs": 6,
+        "runs": 7,
         "status": "PASS",
         "actual_api_calls": 0,
         "actual_platform_writes": 0,
@@ -10558,6 +10568,31 @@
               "effect_status": "CONFIRMED",
               "internal_persistence": "FAILED"
             },
+            "status": "PASS"
+          },
+          {
+            "id": "IF-07",
+            "scenario": "복구 버전 저장 응답 유실 시 재삽입을 막고 저장본 확인 이후에만 재검증",
+            "expected": [
+              {
+                "reference_insert_repeats": 0,
+                "execution": "HOLD_NO_CONFIRMED_ACTIVE_BASIS"
+              },
+              {
+                "reference_insert_repeats": 0,
+                "execution": "RECHECK_APPROVAL_ON_STORED_VERSION"
+              }
+            ],
+            "observed": [
+              {
+                "reference_insert_repeats": 0,
+                "execution": "HOLD_NO_CONFIRMED_ACTIVE_BASIS"
+              },
+              {
+                "reference_insert_repeats": 0,
+                "execution": "RECHECK_APPROVAL_ON_STORED_VERSION"
+              }
+            ],
             "status": "PASS"
           }
         ]
