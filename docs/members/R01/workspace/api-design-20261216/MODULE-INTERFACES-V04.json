@@ -1060,6 +1060,36 @@
         "R03": "7f0731bda803160f9a7e0ad7aeb01fa62482d45d",
         "R04": "a23666f6b3134c3d976c1adb17221c21aef0ac7a"
       }
+    },
+    "connectionReview": {
+      "status": "PARTIAL",
+      "registeredEdges": 34,
+      "corrected": [
+        "LD02",
+        "LD03",
+        "LD04",
+        "LD05",
+        "LD11",
+        "LD20",
+        "LD26",
+        "LD29",
+        "LD30",
+        "LD33"
+      ],
+      "pending": [
+        "LD27 procedure source",
+        "enumerate missing edges from actual calls including P4/O1/N1 and R03 feedback/incident",
+        "all branch-specific field sources",
+        "Q13 atomic replay and acceptance",
+        "Q14 durable projection and ownership",
+        "subflow semantic checks"
+      ],
+      "graphCheck": {
+        "nodes": 94,
+        "branches": 301,
+        "paths": 12693,
+        "differences": 0
+      }
     }
   },
   "checks": {
@@ -1312,35 +1342,35 @@
   "edgeDisposition": [
     {
       "edge": "LD02",
-      "contracts": "A2/A3",
+      "contracts": "A2/NF007",
       "type": "OwnershipFacts",
-      "status": "aligned",
+      "status": "partial",
       "detail": "인가 전 제한된 신원/소유 사실 조회; 일반 Grant 조회와 분리; V04 producer/consumer logical contract present",
-      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
+      "revision": "2026-12-18 endpoint/type corrected; producer/consumer field and branch proof pending"
     },
     {
       "edge": "LD03",
-      "contracts": "A2/L2",
+      "contracts": "A2/NF012",
       "type": "OwnershipFacts",
-      "status": "aligned",
+      "status": "partial",
       "detail": "인가 전 레슨 소유 사실만 내부 조회; V04 producer/consumer logical contract present",
-      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
+      "revision": "2026-12-18 endpoint/type corrected; producer/consumer field and branch proof pending"
     },
     {
       "edge": "LD04",
-      "contracts": "A2/O2",
+      "contracts": "A2/NF072",
       "type": "OwnershipFacts",
-      "status": "aligned",
+      "status": "partial",
       "detail": "인가 전 기록 소유 사실만 내부 조회; V04 producer/consumer logical contract present",
-      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
+      "revision": "2026-12-18 endpoint/type corrected; producer/consumer field and branch proof pending"
     },
     {
       "edge": "LD05",
       "contracts": "A5/L5",
-      "type": "CleanupResult",
-      "status": "aligned",
+      "type": "OpenAPI Mutation",
+      "status": "partial",
       "detail": "시스템 제한 AuthorizedContext 및 계정 폐기 범위; explicit producer/consumer scope and failure rule added; logical only",
-      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
+      "revision": "2026-12-18 endpoint/type corrected; producer/consumer field and branch proof pending"
     },
     {
       "edge": "LD06",
@@ -1385,10 +1415,10 @@
     {
       "edge": "LD11",
       "contracts": "D2/L2",
-      "type": "LessonView",
-      "status": "aligned",
+      "type": "OpenAPI Lesson",
+      "status": "partial",
       "detail": "latest 및 자료 선택",
-      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
+      "revision": "2026-12-18 endpoint/type corrected; producer/consumer field and branch proof pending"
     },
     {
       "edge": "LD12",
@@ -1456,11 +1486,11 @@
     },
     {
       "edge": "LD20",
-      "contracts": "NF049/P2",
+      "contracts": "NF049/NF025",
       "type": "SupportFacts",
-      "status": "aligned",
+      "status": "partial",
       "detail": "NF025 지원/선행 조건 계약 필요; V04 producer/consumer logical contract present",
-      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
+      "revision": "2026-12-18 endpoint/type corrected; producer/consumer field and branch proof pending"
     },
     {
       "edge": "LD21",
@@ -1505,17 +1535,17 @@
     {
       "edge": "LD26",
       "contracts": "NF062,NF065/O1",
-      "type": "RecordFacts",
+      "type": "record_id",
       "status": "partial",
       "detail": "Durable acceptance and terminal state linked; direct JSON and transaction implementation pending",
-      "revision": "2026-12-18 cross-contract alignment; not runtime verified"
+      "revision": "2026-12-18 endpoint/type corrected; producer/consumer field and branch proof pending"
     },
     {
       "edge": "LD27",
       "contracts": "NF055/P2",
       "type": "SupportFacts",
-      "status": "aligned",
-      "detail": "허용 직접 절차 근거; V04 producer/consumer logical contract present",
+      "status": "partial",
+      "detail": "P2 provides ReferenceSnapshot; NF025 provides SupportFacts; exact procedure projection pending",
       "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     },
     {
@@ -1528,19 +1558,19 @@
     },
     {
       "edge": "LD29",
-      "contracts": "NF062/O2",
-      "type": "RecordFacts",
+      "contracts": "NF062/operations.findExistingCommand",
+      "type": "RecordFacts[], ConflictFacts",
       "status": "partial",
       "detail": "NF062 acceptance helper consumes O2 record lookup; exact persistence and atomicity pending",
-      "revision": "2026-12-18 cross-contract alignment; not runtime verified"
+      "revision": "2026-12-18 endpoint/type corrected; producer/consumer field and branch proof pending"
     },
     {
       "edge": "LD30",
-      "contracts": "D2/P2",
+      "contracts": "D2/NF025",
       "type": "SupportFacts",
-      "status": "aligned",
+      "status": "partial",
       "detail": "지원 업무 및 선행 조건; V04 producer/consumer logical contract present",
-      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
+      "revision": "2026-12-18 endpoint/type corrected; producer/consumer field and branch proof pending"
     },
     {
       "edge": "LD31",
@@ -1560,11 +1590,11 @@
     },
     {
       "edge": "LD33",
-      "contracts": "D7/D1",
-      "type": "Target",
-      "status": "aligned",
+      "contracts": "D7/NF047",
+      "type": "match, target?, evidence",
+      "status": "partial",
       "detail": "식별 일치/불명 및 근거; V04 producer/consumer logical contract present",
-      "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
+      "revision": "2026-12-18 endpoint/type corrected; producer/consumer field and branch proof pending"
     },
     {
       "edge": "LD34",
