@@ -966,8 +966,7 @@
           "calls": [],
           "branches": {
             "list": "list",
-            "snapshot": "snapshot",
-            "last": "last"
+            "snapshot": "snapshot"
           }
         },
         {
@@ -981,12 +980,12 @@
                   "concept": "owner",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF005"
+                      "kind": "boundary",
+                      "detail": "현재 요청의 검증된 계정 ID (인가 문맥)"
                     }
                   ],
                   "conditionRef": "owner",
-                  "required": "branch_specific_unverified"
+                  "required": "required"
                 }
               ],
               "outputs": [
@@ -1010,12 +1009,12 @@
                   "concept": "owner",
                   "sources": [
                     {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF005"
+                      "kind": "boundary",
+                      "detail": "현재 요청의 검증된 계정 ID (인가 문맥)"
                     }
                   ],
                   "conditionRef": "owner",
-                  "required": "branch_specific_unverified"
+                  "required": "required"
                 },
                 {
                   "concept": "lesson_id",
@@ -1026,18 +1025,7 @@
                     }
                   ],
                   "conditionRef": "lesson_id",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "snapshot_kind",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "요청 본 선택"
-                    }
-                  ],
-                  "conditionRef": "snapshot_kind",
-                  "required": "branch_specific_unverified"
+                  "required": "required"
                 }
               ],
               "outputs": [
@@ -1047,100 +1035,6 @@
                 "latest_snapshot",
                 "applied_snapshot",
                 "ownership"
-              ]
-            }
-          ],
-          "branches": {
-            "found": "!ok",
-            "absent": "!absent",
-            "error": "!unknown"
-          }
-        },
-        {
-          "key": "last",
-          "subflow": null,
-          "calls": [
-            {
-              "nf": "NF072",
-              "inputs": [
-                {
-                  "concept": "authorization",
-                  "sources": [
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF006"
-                    }
-                  ],
-                  "conditionRef": "authorization",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "record_link",
-                  "sources": [
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF071"
-                    }
-                  ],
-                  "conditionRef": "record_link",
-                  "required": "branch_specific_unverified"
-                }
-              ],
-              "outputs": [
-                "record",
-                "lookup_result",
-                "ownership",
-                "observation_history"
-              ]
-            },
-            {
-              "nf": "NF073",
-              "inputs": [
-                {
-                  "concept": "lesson_id",
-                  "sources": [
-                    {
-                      "kind": "boundary",
-                      "detail": "인가 대상과 일치하는 현재 요청 경로 {lesson_id}; 과거 레슨 생성 호출이나 출력에 의존하지 않음"
-                    }
-                  ],
-                  "conditionRef": "lesson_id",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "observation_history",
-                  "sources": [
-                    {
-                      "kind": "same_group_candidate",
-                      "nf": "NF072"
-                    }
-                  ],
-                  "conditionRef": "observation_history",
-                  "required": "branch_specific_unverified"
-                },
-                {
-                  "concept": "observation_result",
-                  "sources": [
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF073"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF045"
-                    },
-                    {
-                      "kind": "provider_or_prior_fact_candidate",
-                      "nf": "NF046"
-                    }
-                  ],
-                  "conditionRef": "observation_result",
-                  "required": "branch_specific_unverified"
-                }
-              ],
-              "outputs": [
-                "last_confirmed_observation",
-                "observation_result"
               ]
             }
           ],
@@ -10794,7 +10688,7 @@
     "Q02": "인가 계정 조회 결과",
     "Q03": "Cleanup: preserve revocation independently; already => confirmed; cleanup done/failed/unknown maps independently; not_applicable only if no applicable resource; pre-auth denial HTTP 401. Q03/Q16 !completed means processing ended only; preserve each retirement/revocation/cleanup fact for API, Operations and user guidance; never infer success from terminal label. cleanup not_applicable only when no applicable resource; unsafe or uncertain return is not confirmed.",
     "Q04": "편집 내용 또는 저장 결과 및 확보된 식별; 자료 변경은 저장 결과에 포함",
-    "Q05": "목록/저장본/마지막 관측 중 선택 결과",
+    "Q05": "LessonList 또는 전체 Lesson; 기존 확인 관측은 근거가 있을 때만 선택 반환; 신규 외부 조회 없음",
     "Q07": "본 삭제 또는 레슨 폐기 결과",
     "Q09": "지원 목록/조건/규격 중 선택 결과",
     "Q10": "미리보기·준비 상태 또는 부족 대상별 조치",
@@ -10910,5 +10804,8 @@
       "staleReviewQueueEntriesRemoved": true
     },
     "limits": "Static contract assertions only. DB transaction, authentication, UI recovery and actual external behavior are not executed."
+  },
+  "x-Q05-alignment": {
+    "policy": "목록/상세 두 요청만; 전체 저장본 반환; 선택 관측은 인가된 레슨의 기존 기록에서만 조립; 과거 호출 출력 및 신규 관측 불필요"
   }
 }
