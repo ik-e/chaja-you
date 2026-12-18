@@ -913,3 +913,9 @@ R05 논리 설계 검증을 마쳤다. 공통 API와 전체 서비스 제어 흐
 - **플랫폼별 입력·성공 근거.** 프람피 고정 FAQ의 채택 Reference 바인딩과 실제 결과가 부족하다. 크몽 등의 실제 저장 효과 및 R04 공지·FAQ 본문 삽입 정책은 운영 근거 또는 R01 결정을 받아 확정한다.
 
 합성 시험 재실행 명령은 `python docs/artifacts/planning/lesson-registration-20261130/R05/TASK-074-verify-final-handoff.py`이다. 운영 플랫폼, DB, 모델 및 통합 API 호출은 이번 최종 검증 범위 밖이다.
+
+## 12. Windows 브라우저 확장 모의 검증
+
+Windows 11의 Edge에 테스트용 Manifest V3 확장만 로드해, 실제 브라우저의 백그라운드 탭에서 승인한 모의 대상과 값으로 등록하는 기술 시험을 진행했다. Playwright가 없는 환경에서 정상 등록 1회, 허가 응답 단절 시 쓰기 0회, 플랫폼 등록 응답 또는 찾아유 결과 접수 응답 단절 뒤 추가 쓰기 0회를 확인했다. 모의 찾아유 서버의 요청·로그·저장 데이터에서 가짜 세션·토큰은 발견되지 않았다.
+
+브라우저를 다시 켜는 장애 복구, Chrome, 운영 API와 실제 플랫폼 검증은 남아 있다. [실행 환경·재현 절차·사례별 쓰기와 가린 로그](../../../artifacts/planning/lesson-registration-20261130/R05/task-074-browser-probe-20261218/README.md) · [계측 JSON](../../../artifacts/planning/lesson-registration-20261130/R05/task-074-browser-probe-20261218/evidence.json)
