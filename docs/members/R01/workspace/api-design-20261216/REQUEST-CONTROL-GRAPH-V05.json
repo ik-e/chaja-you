@@ -1311,7 +1311,7 @@
           ],
           "meaning": "변경 후보만 구성",
           "branches": {
-            "ready": "incident",
+            "ready": "save",
             "failed": "!failed"
           }
         },
@@ -1323,8 +1323,21 @@
           ],
           "meaning": "필요시 운영 전달",
           "branches": {
-            "done": "!ok",
+            "done": "!save_unconfirmed",
             "failed": "!notification_failed"
+          }
+        },
+        {
+          "key": "save",
+          "nf": [
+            "NF030"
+          ],
+          "meaning": "P4 코드 검증 및 저장/복구; U1-U3 필수, U4 선택; 저장 불명 재조회, 실패 운영 알림",
+          "branches": {
+            "confirmed": "!ok",
+            "validation_failed": "incident",
+            "persistence_unknown": "incident",
+            "restore_failed": "incident"
           }
         }
       ]
@@ -1348,8 +1361,9 @@
     }
   },
   "checks": {
-    "paths": 12688,
-    "errors": []
+    "paths": 12693,
+    "errors": [],
+    "scope": "structural path traversal only"
   },
   "limits": [
     "Logical rules and scenario validation only; no runtime or physical concurrency proof.",
