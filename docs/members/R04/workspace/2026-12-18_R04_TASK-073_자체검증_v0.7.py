@@ -7,7 +7,7 @@ R03 회신·v0.8 통합본(프람피 고정 질문 16문항 원문 대조, is_su
 DB V11과 R01·R03·R05 최신 문서는 고정 blob으로 읽으므로 `git fetch origin`이 필요하다.
 
 실행: python3 docs/members/R04/workspace/2026-12-18_R04_TASK-073_자체검증_v0.7.py
-변이 시험(28종): python3 docs/members/R04/workspace/2026-12-18_R04_TASK-073_자체검증_v0.7.py --mutate-test
+변이 시험(29종): python3 docs/members/R04/workspace/2026-12-18_R04_TASK-073_자체검증_v0.7.py --mutate-test
 """
 import argparse
 import html
@@ -71,7 +71,7 @@ DB_SCRIPT = WS / "2026-12-17_R04_TASK-073_DB_V11_동작확인_v0.1.py"
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--doc", default=str(WS / "2026-12-18_R04_TASK-073_레슨정보변환_AI활용_논리설계서_v0.7.md"))
-ap.add_argument("--mutate-test", action="store_true", help="28종 변이 사본을 생성해 모두 FAIL로 검출되는지 시험")
+ap.add_argument("--mutate-test", action="store_true", help="29종 변이 사본을 생성해 모두 FAIL로 검출되는지 시험")
 args = ap.parse_args()
 
 
@@ -916,7 +916,7 @@ def run_checks(doc_path):
     set_group("G16_v07_팀회신_R03v08정합")
     info = section(doc, "## 문서 정보", "## 변경 이력")
     hist = section(doc, "## 변경 이력", "## 핵심 요약")
-    check("문서 정보 v0.7·기준일 12-18·이전 판에 v0.6", "| 버전 | v0.7 |" in info and "| 최종 수정일 | 2026-12-18 |" in info
+    check("문서 정보 v0.7.1·기준일 12-18·이전 판에 v0.6", "| 버전 | v0.7.1 |" in info and "| 최종 수정일 | 2026-12-18 |" in info
           and "논리설계서_v0.6.md)" in info)
     check("변경 이력 v0.7 행에 6개 변경(①~⑥)", "| **v0.7** | **2026-12-18** |" in hist and all(m in hist.split("| **v0.7**", 1)[1] for m in "①②③④⑤⑥"))
     s123 = section(doc, "### 12.3 통합 설계 제출 정리", "## 13.")
@@ -1051,6 +1051,7 @@ def run_mutations(doc_path):
         ("V11에 없는 레슨 경로 사용", lambda s: s.replace("`lesson.notice` → `TALING-P06.6-F01`", "`lesson.notices` → `TALING-P06.6-F01`", 1)),
         ("낡은 Reference 버전을 다시 FAILED로 표기 (CV-55)", lambda s: s.replace("`STALE` · `CONV_REFERENCE_NOT_CURRENT`. 버전 2로 몰래", "`FAILED` · `CONV_REFERENCE_NOT_CURRENT`. 버전 2로 몰래", 1)),
         ("D-16 FAQ 위치를 상단으로 변경", lambda s: s.replace("공지 본문 상단·FAQ 본문 하단 원문 추가(코드 처리, AI 없음", "공지 본문 상단·FAQ 본문 상단 원문 추가(코드 처리, AI 없음", 1)),
+        ("명시 URL이 그룹 중복 관문을 건너뜀", lambda s: s.replace("`target_url` 유무와 무관하게 건수를 먼저 검사", "`target_url`이 없을 때에만 건수를 먼저 검사", 1)),
         ("수정 대상 1건 자동 확정 철회 문구 복원", lambda s: s.replace("**1건:** URL이 없으면 자동 확정", "**1건:** URL이 없어도 후보 목록만 표시", 1)),
         ("§12.3 오류 전달 항목 삭제", lambda s: s.replace("**④ 오류 시 전달 정보**", "", 1)),
         ("generation 표현 재도입", lambda s: s.replace("| `lesson_id` | 레슨 식별자 | 다른 요청 |", "| `lesson_id` | 레슨 식별자(`generation` 포함) | 다른 요청 |", 1)),
