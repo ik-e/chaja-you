@@ -90,4 +90,4 @@ TASK-071의 통합 설계 작업 기준은 [2026-12-18 고정 기준 묶음 및 
 - [명령·응답 JSON Schema](LOCAL-RUNNER-WIRE-V01.schema.json)
 - [통신·권한·복구 계약](LOCAL-RUNNER-PROTOCOL-V01.md)
 - [기존 통신 설계 연결](COMMUNICATION-PROTOCOLS-V03.md)
-- 내부 어댑터 계약 후보이며 OpenAPI V16 및 기존 업무 모듈 I/O를 대체하지 않는다. LR01~LR17 보완 및 부분 합성 검증 완료. 원본 표준 회귀 검증, 물리 연결 및 구현 실증 미완료. 실제 Reference 데이터 구축은 논리 설계의 선행 조건이 아니다. 동결 선언 없음.
+- 내부 어댑터 논리 설계 기준이며 OpenAPI V16 및 기존 업무 모듈 I/O를 대체하지 않는다. LR01~LR17 보완 및 부분 합성 검증 완료. 원본 표준 회귀 검증 36/36 PASS. 물리 연결 및 구현 실증 미완료. 실제 Reference 데이터 구축은 논리 설계의 선행 조건이 아니다. [논리 설계 완료 판정](LOCAL-RUNNER-CLOSEOUT-V01.md). 전역 동결 선언 없음.
