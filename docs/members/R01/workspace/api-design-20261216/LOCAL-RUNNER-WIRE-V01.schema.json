@@ -295,7 +295,54 @@
             "target",
             "input"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "input": {
+                    "properties": {
+                      "property": {
+                        "enum": [
+                          "text",
+                          "value",
+                          "checked",
+                          "visible",
+                          "enabled",
+                          "exists",
+                          "count",
+                          "attribute",
+                          "choices"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "target": {
+                    "type": "object",
+                    "properties": {
+                      "page_ref": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "locator": {
+                        "type": "string",
+                        "pattern": "^(css|xpath|text|label|placeholder|role|dialog)=.+$"
+                      }
+                    },
+                    "required": [
+                      "page_ref",
+                      "locator"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          ]
         },
         {
           "type": "object",
@@ -734,13 +781,43 @@
                     "boolean",
                     "null"
                   ]
+                },
+                "op": {
+                  "enum": [
+                    "lt",
+                    "gte"
+                  ]
                 }
               },
               "required": [
                 "condition",
                 "expected"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "allOf": [
+                {
+                  "if": {
+                    "required": [
+                      "op"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "condition": {
+                        "properties": {
+                          "property": {
+                            "const": "count"
+                          }
+                        }
+                      },
+                      "expected": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                }
+              ]
             }
           },
           "required": [
@@ -749,7 +826,58 @@
             "target",
             "input"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "input": {
+                    "properties": {
+                      "condition": {
+                        "properties": {
+                          "property": {
+                            "enum": [
+                              "text",
+                              "value",
+                              "checked",
+                              "visible",
+                              "enabled",
+                              "exists",
+                              "count",
+                              "attribute",
+                              "choices"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "target": {
+                    "type": "object",
+                    "properties": {
+                      "page_ref": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "locator": {
+                        "type": "string",
+                        "pattern": "^(css|xpath|text|label|placeholder|role|dialog)=.+$"
+                      }
+                    },
+                    "required": [
+                      "page_ref",
+                      "locator"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          ]
         },
         {
           "type": "object",
@@ -775,8 +903,7 @@
           },
           "required": [
             "command_id",
-            "action",
-            "target"
+            "action"
           ],
           "additionalProperties": false
         }
@@ -1027,7 +1154,19 @@
                       }
                     },
                     "required": [],
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "anyOf": [
+                      {
+                        "required": [
+                          "label"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "value"
+                        ]
+                      }
+                    ]
                   }
                 }
               },
@@ -1090,10 +1229,26 @@
         }
       },
       "required": [
-        "observed_at",
-        "data"
+        "observed_at"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "page_ref"
+          ]
+        },
+        {
+          "required": [
+            "url"
+          ]
+        },
+        {
+          "required": [
+            "data"
+          ]
+        }
+      ]
     },
     "error": {
       "type": "object",
