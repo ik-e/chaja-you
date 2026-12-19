@@ -85,3 +85,9 @@ TASK-071의 통합 설계 작업 기준은 [2026-12-18 고정 기준 묶음 및 
 ## 6. 확인 범위
 
 2026-12-18 기준: 19개 HTTP 연산을 요청부터 모듈 handoff·결과 복원까지 재추적했다. Q03 반복 204와 Q10 동기 최종 결과 규칙을 OpenAPI·Operations·Communication 문서에 맞췄고, Q01/Q02 계정 식별자 및 Q10 공개 candidate 등 오래된 투영 설명도 정정했다. DB V11 후보의 DB 모양 schema 30개는 일치하지만 V11 검증은 FAIL_NOT_FROZEN이며 전역 기준은 V10이다. Q04 생성 응답 유실 뒤 요청별 재생성 상관자는 두지 않는다. L05 정책대로 Q05는 현재 상태만 보여 주고 모호하면 unknown으로 유지하며 자동 재실행하지 않는다. Q04 draft/latest는 OpenAPI x-L04-decision의 last-successful-save-wins 정책을 따른다. V16 런타임, transaction/recovery, R03/R04/R05 adapter는 별도 미검증이다. 상세 판정과 구현 검증 잔여는 [API 계약 필요충분성 검토](../../../../artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/api-contract-sufficiency-review-20261218.json)를 본다.
+
+## 로컬 실행기 상세 계약 (2026-12-19)
+- [명령·응답 JSON Schema](LOCAL-RUNNER-WIRE-V01.schema.json)
+- [통신·권한·복구 계약](LOCAL-RUNNER-PROTOCOL-V01.md)
+- [기존 통신 설계 연결](COMMUNICATION-PROTOCOLS-V03.md)
+- 내부 어댑터 계약 후보이며 OpenAPI V16 및 기존 업무 모듈 I/O를 대체하지 않는다. LR01~LR17 보완 및 부분 합성 검증 완료. 원본 표준 회귀 검증, 물리 연결 및 구현 실증 미완료. 실제 Reference 데이터 구축은 논리 설계의 선행 조건이 아니다. 동결 선언 없음.
