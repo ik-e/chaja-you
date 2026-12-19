@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "API-CONTRACT-SUFFICIENCY-REVIEW-20261218",
   "status": "R01_FLOW_RECONCILED_NO_OPEN_CONTRACT_FINDINGS_V16_RUNTIME_UNVERIFIED",
-  "updated_at": "2026-12-18",
+  "updated_at": "2026-12-19",
   "owner": "R01",
   "task_ref": "docs/artifacts/tasks/TASK-071.json",
   "purpose": "요청과 필드가 상위 요구 및 후속 소비자에 필요한지, 값 부재·불명·실패에도 계약이 충분한지 정적 설계 자료로 검토한다.",
@@ -153,7 +153,7 @@
     "Verify server deadline and R03/R04/R05 adapters",
     "Reopen API design only if implementation evidence contradicts the contract"
   ],
-  "github_reflection": "not performed; local review only",
+  "github_reflection": "Local runner integration and evidence recorded on r01/design-20261216; no main merge.",
   "kind": "document",
   "baseline": {
     "task": "TASK-071",
@@ -942,5 +942,56 @@
       "remaining": "Six semantic/integration edges LD07/LD08/LD18/LD21/LD26/LD29 remain partial for persistence, exact handoff, or runtime proof; they are not unacknowledged API operation mismatches."
     }
   },
-  "operation_review_history_note": "Historical candidate findings retain their original issue text; statuses and changes now reflect V16 flow reconciliation. Earlier review snapshots are retained only as revision history."
+  "operation_review_history_note": "Historical candidate findings retain their original issue text; statuses and changes now reflect V16 flow reconciliation. Earlier review snapshots are retained only as revision history.",
+  "local_runner_integration": {
+    "status": "logical_baseline_adopted_runtime_unverified",
+    "schema": "docs/members/R01/workspace/api-design-20261216/LOCAL-RUNNER-WIRE-V01.schema.json",
+    "protocol": "docs/members/R01/workspace/api-design-20261216/LOCAL-RUNNER-PROTOCOL-V01.md",
+    "closeout": "docs/members/R01/workspace/api-design-20261216/LOCAL-RUNNER-CLOSEOUT-V01.md",
+    "commit": "c5c9db923df8db2833a3421b548a27d6ad0028e5",
+    "verification": {
+      "run_id": 50436318064,
+      "passed": 36,
+      "total": 36
+    },
+    "boundary": {
+      "observation": [
+        "Q10",
+        "Q11",
+        "Q12",
+        "Q15"
+      ],
+      "execution": [
+        "Q13"
+      ],
+      "record_only": [
+        "Q14"
+      ],
+      "cleanup": [
+        "NF054",
+        "S02"
+      ],
+      "domain_interfaces": [
+        "D8",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "D7"
+      ]
+    },
+    "unchanged": [
+      "OpenAPI V16",
+      "MODULE-INTERFACES-V04",
+      "R03/R04/R05 pins",
+      "DB V10 global / V11 comparison"
+    ],
+    "pending": [
+      "physical transport and authentication",
+      "artifact/material transfer and redaction",
+      "actual browser CRUD",
+      "durable exclusive execution and recovery",
+      "measured limits"
+    ]
+  }
 }
