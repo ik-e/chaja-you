@@ -1,4 +1,4 @@
-# Local runner protocol V01 — design candidate
+# Local runner protocol V01 — logical design baseline
 Baseline: LOCAL-RUNNER-WIRE-V01.schema.json; OpenAPI V16; MODULE-INTERFACES-V04; COMMUNICATION-PROTOCOLS-V03. No new public business API or DB table. Physical transport remains subject to local runner implementation selection.
 
 ## LR09 — paired validation
@@ -21,3 +21,6 @@ Pair tests: wrong ID, wrong property, missing open page, wrong page, unmet wait,
 - LR13: Standalone read-only Q10/Q11/Q12/Q15 requests may establish a connection scoped to the authenticated user, target and observation purpose without mutation approval. Only demonstrably non-mutating actions are allowed; click/input/navigation are classified by possible effect, including autosave. Unknown effect is denied. Mutations require current approved work and exclusive execution authority. Authentication itself remains user-controlled locally.
 - LR14: Material handles are bound to user, authorized request/work, purpose and expiry; reject expired, revoked, cross-user or cross-scope use. Artifact/evidence handles are bound to originating command and authorized recipient; access expiry is separate from evidence retention. Reuse only within explicitly authorized scope; never treat a handle as authorization alone.
 - LR15: On connection loss the runner stops accepting and starting commands, cancels pending commands, and attempts safe interruption of in-flight actions without assuming rollback. Already dispatched effects may finish; classify unresolved effects unknown. Reconnect only after authority and approval revalidation, reconciliation and positive proof of non-attempt before any permitted continuation. Cleanup owned resources and temporary files; never log out external accounts.
+
+## LR16–LR17 and closeout
+Close without target returns the owned context; close with target requires page_ref. Select accepts an empty string as a valid option value; an empty array clears selection only where supported. Neither implies external business effect. See [logical closeout](LOCAL-RUNNER-CLOSEOUT-V01.md): standard regression 36/36 PASS; implementation gates remain.
