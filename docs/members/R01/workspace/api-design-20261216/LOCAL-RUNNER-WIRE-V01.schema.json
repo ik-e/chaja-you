@@ -711,66 +711,6 @@
                         "property"
                       ],
                       "additionalProperties": false
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "property": {
-                          "const": "pages"
-                        }
-                      },
-                      "required": [
-                        "property"
-                      ],
-                      "additionalProperties": false
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "property": {
-                          "const": "dom"
-                        }
-                      },
-                      "required": [
-                        "property"
-                      ],
-                      "additionalProperties": false
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "property": {
-                          "const": "screenshot"
-                        }
-                      },
-                      "required": [
-                        "property"
-                      ],
-                      "additionalProperties": false
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "property": {
-                          "const": "choices"
-                        }
-                      },
-                      "required": [
-                        "property"
-                      ],
-                      "additionalProperties": false
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "property": {
-                          "const": "transmission"
-                        }
-                      },
-                      "required": [
-                        "property"
-                      ],
-                      "additionalProperties": false
                     }
                   ]
                 },
@@ -813,6 +753,102 @@
                       "expected": {
                         "type": "integer",
                         "minimum": 0
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "condition": {
+                        "properties": {
+                          "property": {
+                            "enum": [
+                              "checked",
+                              "visible",
+                              "enabled",
+                              "exists"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "expected": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "condition": {
+                        "properties": {
+                          "property": {
+                            "enum": [
+                              "text",
+                              "url"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "expected": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "condition": {
+                        "properties": {
+                          "property": {
+                            "enum": [
+                              "count"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "expected": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "condition": {
+                        "properties": {
+                          "property": {
+                            "enum": [
+                              "attribute"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "expected": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       }
                     }
                   }
