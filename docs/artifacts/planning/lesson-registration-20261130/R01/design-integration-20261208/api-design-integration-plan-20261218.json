@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "API-DESIGN-INTEGRATION-PLAN-20261218",
   "status": "local_api_flow_reconciled_runtime_unverified",
-  "updated_at": "2026-12-18",
+  "updated_at": "2026-12-19",
   "owner": "R01",
   "scope": "TASK-071 API 필요충분성 확인과 R03/R04/R05 최신 논리 계약의 공유 경계 통합. OpenAPI/RPC/Operations 계약 및 관련 제어·데이터 흐름의 정적 설계 작업. 실제 외부 쓰기·배포는 범위 밖.",
   "purpose": "전체 사용자 API 흐름을 먼저 고정하고, 팀원 내부 모듈 책임을 대신 재설계하지 않으면서 생산자·소비자·wire·실패 결과를 연결한다. 확인된 스키마 반례와 권한/기준 포인터 경계를 해결 또는 명시적 미결로 남긴다.",
@@ -207,7 +207,7 @@
       "status": "out of scope; V10 remains global baseline, V11 is not frozen"
     }
   ],
-  "local_change_policy": "Keep all results as local uncommitted work until explicitly requested otherwise. No push or GitHub update is part of this plan.",
+  "local_change_policy": "Original local-only policy superseded for the explicitly authorized local runner integration commits; no main merge or global freeze.",
   "kind": "document",
   "current_execution_focus": {
     "priority": [
@@ -221,5 +221,56 @@
       "global DB pointer change"
     ],
     "reason": "End-to-end API flow review found no open contract mismatch after correcting Q03/Q10 documentation. Q04 ambiguous create response is explicitly bounded by L05; runtime and independent DB verification remain separate."
+  },
+  "local_runner_integration": {
+    "status": "logical_baseline_adopted_runtime_unverified",
+    "schema": "docs/members/R01/workspace/api-design-20261216/LOCAL-RUNNER-WIRE-V01.schema.json",
+    "protocol": "docs/members/R01/workspace/api-design-20261216/LOCAL-RUNNER-PROTOCOL-V01.md",
+    "closeout": "docs/members/R01/workspace/api-design-20261216/LOCAL-RUNNER-CLOSEOUT-V01.md",
+    "commit": "c5c9db923df8db2833a3421b548a27d6ad0028e5",
+    "verification": {
+      "run_id": 50436318064,
+      "passed": 36,
+      "total": 36
+    },
+    "boundary": {
+      "observation": [
+        "Q10",
+        "Q11",
+        "Q12",
+        "Q15"
+      ],
+      "execution": [
+        "Q13"
+      ],
+      "record_only": [
+        "Q14"
+      ],
+      "cleanup": [
+        "NF054",
+        "S02"
+      ],
+      "domain_interfaces": [
+        "D8",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "D7"
+      ]
+    },
+    "unchanged": [
+      "OpenAPI V16",
+      "MODULE-INTERFACES-V04",
+      "R03/R04/R05 pins",
+      "DB V10 global / V11 comparison"
+    ],
+    "pending": [
+      "physical transport and authentication",
+      "artifact/material transfer and redaction",
+      "actual browser CRUD",
+      "durable exclusive execution and recovery",
+      "measured limits"
+    ]
   }
 }
