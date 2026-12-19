@@ -1,9 +1,38 @@
 {
   "schema_version": 1,
   "owner": "R01",
-  "reported_on": "2026-12-04",
+  "reported_on": "2026-12-18",
   "origin": "R01 지시에 따른 AI 작성",
   "work": [
+    {
+      "task_id": "TASK-071",
+      "status": "working",
+      "summary": "19개 HTTP 작업의 요청·응답 필요충분성을 흐름과 모듈 계약까지 정적으로 재검토했다. OpenAPI·Operations·Communication 계약의 불일치를 보완했고, 스키마 예제 검증 156개를 통과했다. 현재 문서 간 열린 API 계약 불일치는 없다. 런타임/API 구현, DB V11 및 물리 adapter 동작 검증은 별도 미완료다.",
+      "next": "구현 검증을 이어간다: Q13 내구 수락·복구, Q03/Q16 정리 상태, Q10/Q12/Q15 기한 및 adapter 연결, DB V11 freeze/런타임 동작을 확인한다. 현행 설계의 정적 필요충분성 완료와 구현 검증 상태를 구분해 보고한다.",
+      "blockers": [
+        "V16 서버/API 경로가 구현되어 있지 않아 실제 요청·응답 적합성을 검증하지 못했다.",
+        "DB V11은 FAIL_NOT_FROZEN이며 전역 포인터는 V10이다; V11 기준 물리 저장 동작은 미검증이다.",
+        "MODULE-INTERFACES V04의 LD07/LD08/LD18/LD21/LD26/LD29는 저장 원자성·정확 handoff 또는 런타임 adapter 증거가 부분 상태다.",
+        "Q13 원자적 수락·복구, Q03/Q16 후속 정리, Q10/Q12/Q15 기한 및 외부 실행 연결은 런타임에서 검증되지 않았다."
+      ],
+      "evidence_refs": [
+        "docs/artifacts/tasks/TASK-071.json",
+        "docs/members/R01/workspace/api-design-20261216/README.md",
+        "docs/members/R01/workspace/api-design-20261216/openapi-v16.json",
+        "docs/members/R01/workspace/api-design-20261216/MODULE-INTERFACES-V04.json",
+        "docs/members/R01/workspace/api-design-20261216/REQUEST-CONTROL-GRAPH-V05.json",
+        "docs/members/R01/workspace/api-design-20261216/REQUEST-DATA-FLOWS-V02.json",
+        "docs/members/R01/workspace/api-design-20261216/AI-RUNTIME-CONTRACTS-V01.json",
+        "docs/members/R01/workspace/api-design-20261216/COMMUNICATION-PROTOCOLS-V03.md",
+        "docs/members/R01/workspace/api-design-20261216/OPERATIONS-CONTRACT-V03.md",
+        "https://github.com/ik-e/chaja-you/commit/163eca4a24fe7addb122d0e2aee7386fac2504fd",
+        "https://github.com/ik-e/chaja-you/commit/fc43d0175af055099c7cf570340ae9515d4c16e0",
+        "https://github.com/ik-e/chaja-you/commit/6d5534b59fbcfb378b68b496d9e7d953aa686fb5",
+        "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/api-design-integration-plan-20261218.json",
+        "docs/members/R01/workspace/api-design-20261216/DESIGN-PROCESS-BASELINE.md",
+        "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/api-contract-sufficiency-review-20261218.json"
+      ]
+    },
     {
       "task_id": "TASK-058",
       "status": "working",

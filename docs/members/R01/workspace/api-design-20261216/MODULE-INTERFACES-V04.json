@@ -1,5 +1,5 @@
 {
-  "status": "REVISED_CANDIDATE",
+  "status": "R01_BOUNDARY_DEFINED_IMPLEMENTATION_UNVERIFIED",
   "source": "df5c3a069134ccd2e2294dc030329cc948667001",
   "modules": [
     {
@@ -9,7 +9,7 @@
         {
           "id": "A1",
           "input": "proof:GoogleProof",
-          "output": "account:OpenAPI Account; own session issued by authentication mechanism separately from JSON response",
+          "output": "verified account/session outcome; HTTP 204 success with own session issued in Set-Cookie, no public account identifier",
           "conditions": "증명 검증 및 계정 확인 후만 발급; UI/요청 제어",
           "status": "existing_logical_contract",
           "errorHandling": [
@@ -47,7 +47,7 @@
         {
           "id": "A3",
           "input": "context:AuthorizedContext",
-          "output": "account:OpenAPI Account",
+          "output": "own account exists for this verified session; HTTP 204, no public account identifier",
           "conditions": "본인 범위; UI",
           "status": "existing_logical_contract",
           "errorHandling": [
@@ -200,7 +200,7 @@
         {
           "id": "L5",
           "input": "context:AuthorizedContext, lesson_id:LessonId, scope:SnapshotKind 또는 ALL",
-          "output": "OpenAPI Mutation (outcome, retired); actual deleted scope from request and confirmed mutation evidence",
+          "output": "OpenAPI Mutation (outcome; retired is optional and reports known current lesson retirement state); actual deleted scope from request and confirmed mutation evidence",
           "conditions": "명시 삭제; 다른 저장본 존재 시 지정 draft/latest 및 해당 자료 연결만 원자 제거; 마지막 본 삭제는 conflict로 거부; 명시적 ALL만 저장본 보존 및 retired_at 기록; UI; direct applied deletion held; ALL retires lesson without external deletion; account retirement caller may use restricted system authorization context only for owned lesson ALL, with account confirmation inherited; no independent external action; explicit authenticated DELETE after UI impact confirmation; no separate confirm field; account retirement inherits restricted authority; no edit-session basis check; atomic scoped mutation and business conflicts remain",
           "status": "existing_logical_contract",
           "errorHandling": [
@@ -389,8 +389,8 @@
         {
           "id": "D2",
           "input": "context:AuthorizedContext, content:Content, materials:Materials, snapshot:ReferenceSnapshot, support:SupportFacts, purpose:Purpose, target:Target, observations?:Evidence[]; lesson_id, account_id (from context), request correlation (pre-acceptance; R04 execution ID naming requires alignment), task_overrides?: map keyed by field_id; UPDATE resolved applied target; fixed rules blob and current max reference version",
-          "output": "R04 v0.7 §12.3 independent result: run_status, readiness (absent on FAILED/STALE), resolved_target_url/target_candidates, items[], unresolved[] (target, reason_code, verified_facts, satisfaction_condition, selectable_options, owner, impact), pins, reference_signals[], use_failure_feedback[], error; PreparedInput is executable API projection only",
-          "conditions": "CREATE/UPDATE conversion only; support and snapshot refer to same exact version row; observations only when required for comparison; missing information or system gap distinct; R04 v0.7 sections 12.2–12.3; latest only, no external writes, overrides do not modify latest; material metadata needed where rule requires; DB V11 one applied per homepage_url group; multiple is integrity violation, not user choice; maximum stored Reference version active; purpose support and authorization independent; D1 detail/preview observation only for resolved target and documented read path, same account/reference, request-scoped before acceptance; absent optional observation never treated as confirmed; before normal conversion query overlapping open incident via O2; open or lookup/scope unknown => PREVIEW_ONLY/system_gap, retain user unresolved items; no approval; no approval unless COMPLETED and READY_FOR_APPROVAL; preserve all unresolved owners and impacts; route sanitized I8/I9 to R03.",
+          "output": "R04 v0.8 §12.3 independent result: run_status, readiness when present, resolved_target_url/target_candidates, full items[] (field identity, mode/executor, value/type/status, producer/source, constraint results, binding, requires, when_runtime_checks, applied_diff), full unresolved[] (target, reason_code, verified_facts, satisfaction_condition, selectable_options, owner, impact), internal pins, reference_signals[], use_failure_feedback[], error. Q10 returns the full user-review items/unresolved projection. The narrower PreparedInput remains server-side under preparation_ref for Q13; it is not a second client values payload.",
+          "conditions": "CREATE/UPDATE conversion only; support and snapshot refer to the same exact version row; observations only when required for comparison; missing information or system gap distinct; R04 v0.8 sections 12.3–12.4; latest only, no external writes, overrides do not modify latest; material metadata needed where rule requires; DB V11 one applied per homepage_url group; multiple is integrity violation, not user choice; maximum stored Reference version active; purpose support and authorization independent; D1 detail/preview observation only for resolved target and documented read path, same account/reference, request-scoped before acceptance; absent optional observation never treated as confirmed; before normal conversion query overlapping open incident via O2 with platform_key/homepage_url, operation, and target scope; store incident_id/affected_scope/status as internal basis; OPEN or lookup/scope/status unknown => PREVIEW_ONLY/system_gap and safe unresolved reason; no approval; no approval unless COMPLETED and READY_FOR_APPROVAL; preserve all unresolved owners and impacts; route sanitized I8/I9 to R03.",
           "status": "existing_logical_contract",
           "errorHandling": [
             {
@@ -949,13 +949,11 @@
     "verification": "Q15 current observation and historical causality independent; L6 receives confirmed scope only",
     "recording": "O1 owns record write; acceptance/finish coordination invokes O1, no direct work_control DB write",
     "typesPending": [
-      "exact fact/binding/impact unions from team schemas",
-      "error code mapping and typed return variants",
-      "record references and transaction implementation",
-      "own session storage/revocation and local integration implementation"
+      "Runtime serialization and producer/consumer conformance for the typed evidence, field-binding and impact projections",
+      "Durable record/transaction/session/worker implementation proof"
     ],
     "errorContract": {
-      "status": "internal semantic codes; HTTP mapping pending",
+      "status": "R01 HTTP boundary mapping is defined in OpenAPI V16; module semantic code/typed return mapping and runtime adapter conformance remain pending.",
       "rule": "Normal domain branches use existing output; contract failures return Issue; execution failures preserve AttemptEvidence and known effect; no automatic external write retry; unknown is not absence",
       "commonFailures": [
         {
@@ -974,22 +972,23 @@
       "httpBoundary": "openapi-v16.json#/x-common-error-policy; map at API boundary only, preserve normal domain outcomes and actual effect evidence; no new shared error payload"
     },
     "latestTeamReview": {
-      "R03": "b30c53ee84caf0ac3a58f01d2f24307366f44c0b",
-      "R03contract": "e1586ecc49e0b2e3b0afd9e5681299448d818b85",
-      "R04": "a23666f6b3134c3d976c1adb17221c21aef0ac7a",
-      "R05": "0a9a33ae2b32713d6031a3999b2319a3301a87c0",
-      "aligned": "maximum stored version; no admission state; is_supported and observed action scope required independently of authorization; R04/R05 use-time validation; R03 storage-only validation",
+      "R03": "f85ecbecf1500f880351fc36bf1a39f4ac66afe4",
+      "R03sourceBlob": "5ccbf238920b7e6669981d9a7a45349b092dea84",
+      "R04": "b9f153b502eb0fa2eb0e707259952bad5adba08f",
+      "R05": "e6cd232b567cda0b108bc4a012b7ce35bb28e6f6",
+      "R05sourceBlob": "1adca38b177d75e0dea7dbe3f81e26380885755f",
+      "DB_V11": "6837c4ed0e2a6f453fca6e2ffd589b832f7a4928 (TASK-071 scoped; FAIL_NOT_FROZEN)",
+      "aligned": "Latest pinned logical sources reviewed: R03 storage/use separation and incident/record responsibilities; R04 v0.8 Q10 review projection; R05 v1.0 execution/evidence handoff. R01 owns the external API/RPC/Operations projection.",
       "pending": [
-        "R03 A8 incident lookup and closure mapping",
-        "A3 change notification delivery necessity",
-        "specialist additional observation exact contract",
-        "MA format regeneration policy",
-        "R05 exact attempt output"
+        "R03/R04/R05 physical adapter conformance and runtime evidence",
+        "LD07/LD08/LD26/LD29 durable transaction, command lookup and recovery proof",
+        "DB V11 freeze verification; global V10 pointer remains unchanged"
       ],
-      "monitoring": "R01 confirmed: Reference daily 00:00, skip overlapping run and report; event-triggered scoped observation; no scheduled user listing observation"
+      "monitoring": "R01 confirmed: Reference daily 00:00 and event-triggered scoped observation; skip overlapping runs; no scheduled user listing observation.",
+      "updated_at": "2026-12-18"
     },
     "necessityReview": {
-      "status": "PARTIAL",
+      "status": "historical_first_pass_superseded",
       "reviewedModules": [
         "identity",
         "lesson",
@@ -1028,10 +1027,13 @@
       "teamSourceBlobs": {
         "R03": "7f0731bda803160f9a7e0ad7aeb01fa62482d45d",
         "R04": "a23666f6b3134c3d976c1adb17221c21aef0ac7a"
-      }
+      },
+      "recordKind": "historical_first_pass",
+      "currentDisposition": "Superseded for current status by openapi-v16.json#/x-necessity-review and api-contract-sufficiency-review-20261218.json#/flow_reconciliation.",
+      "originalStatus": "PARTIAL"
     },
     "connectionReview": {
-      "status": "PARTIAL",
+      "status": "historical_first_pass_superseded",
       "registeredEdges": 34,
       "corrected": [
         "LD02",
@@ -1053,11 +1055,22 @@
         "Q14 durable projection and ownership",
         "subflow semantic checks"
       ],
-      "graphCheck": {
+      "recordKind": "historical_first_pass_superseded",
+      "currentDisposition": "Superseded graph count: use REQUEST-CONTROL-GRAPH-V05.json#/checks.latestStructuralReview. Current edge semantics are in checks.edgeRecheck, checks.crossContractAlignment, checks.latestSemanticReview and edgeDisposition.",
+      "originalStatus": "PARTIAL",
+      "historicalGraphCheck": {
         "nodes": 94,
         "branches": 301,
         "paths": 12693,
         "differences": 0
+      },
+      "currentGraphCheck": {
+        "nodes": 95,
+        "branches": 307,
+        "paths": 12711,
+        "differences": 0,
+        "source": "REQUEST-CONTROL-GRAPH-V05.json#/checks.latestStructuralReview",
+        "scope": "structural path traversal and NF/branch equality only; not runtime proof"
       }
     },
     "approvedPolicies": {
@@ -1071,7 +1084,7 @@
       "authentication": "Google proof verification and standard own request authentication; no external credential/session management; return browser resources after work, not mandatory external logout."
     },
     "teamIntegration": {
-      "status": "PARTIAL",
+      "status": "historical_first_pass_superseded",
       "sourceBlobs": {
         "R03": "5ccbf238920b7e6669981d9a7a45349b092dea84",
         "R04": "a23666f6b3134c3d976c1adb17221c21aef0ac7a",
@@ -1083,10 +1096,13 @@
         "exact R05 additional observation and evidence shape",
         "R04 request correlation naming and overrides validation",
         "graph/data edges and actual DB tests"
-      ]
+      ],
+      "recordKind": "historical_first_pass",
+      "currentDisposition": "Source pins and remaining adapter evidence refreshed in sources.latestTeamPins, common.latestTeamReview and checks.teamFieldAlignment.",
+      "originalStatus": "PARTIAL"
     },
     "identityReview": {
-      "status": "PARTIAL",
+      "status": "historical_first_pass_superseded",
       "aligned": [
         "A5 explicit DELETE matches API without invented confirm input",
         "NF007 pre-auth subject vs authenticated account_id",
@@ -1097,10 +1113,13 @@
         "session implementation/revocation",
         "account retirement retention and atomic conflict",
         "field consumers and standard schema validation"
-      ]
+      ],
+      "recordKind": "historical_first_pass",
+      "currentDisposition": "Current public identity projections and current open items are in OpenAPI V16 and x-necessity-review; retain this as the initial review record.",
+      "originalStatus": "PARTIAL"
     },
     "lessonIndependentReview": {
-      "status": "PARTIAL",
+      "status": "historical_first_pass_superseded",
       "scope": "L1-L5,L7,NF012; L6/NF073 team-dependent semantics excluded",
       "findings": [
         "L5 redundant confirm removed; account retirement inherited authority retained",
@@ -1108,8 +1127,17 @@
         "L2 list query/kinds not public parameters; distinguish internal projection",
         "basis encoding and material overlap pending",
         "Mutation retired boolean under unknown outcome needs semantic review"
-      ]
-    }
+      ],
+      "recordKind": "historical_first_pass",
+      "currentDisposition": "Current L04/L05/L06 decisions and shared Lesson projection are in OpenAPI V16; retain this as the initial review record.",
+      "originalStatus": "PARTIAL"
+    },
+    "historicalTypesPending": [
+      "exact fact/binding/impact unions from team schemas",
+      "error code mapping and typed return variants",
+      "record references and transaction implementation",
+      "own session storage/revocation and local integration implementation"
+    ]
   },
   "checks": {
     "contracts": 48,
@@ -1149,7 +1177,19 @@
         "LD29"
       ],
       "duplicateIdentifiers": [],
-      "scope": "logical producer/consumer presence only"
+      "scope": "logical producer/consumer presence only",
+      "statusBasis": {
+        "logicalRecheck": "28 edges have a logical producer/consumer mapping; 6 require further semantic/record detail. This count only checks logical presence.",
+        "edgeDisposition": "Current per-edge totals are 19 aligned and 15 partial. Partial denotes incomplete exact-field/branch/persistence/runtime evidence; it does not mean the producer or consumer is absent. Logical recheck totals are a separate, narrower measure.",
+        "currentSemanticRemaining": [
+          "LD07",
+          "LD08",
+          "LD18",
+          "LD21",
+          "LD26",
+          "LD29"
+        ]
+      }
     },
     "crossContractAlignment": {
       "sources": [
@@ -1175,18 +1215,19 @@
       "note": "No edge promoted solely on candidate rules"
     },
     "teamFieldAlignment": {
-      "R04": "a23666f6b3134c3d976c1adb17221c21aef0ac7a",
-      "R05": "6ebda32437b9af94c7ee84f5125669a32c4dca01",
+      "R03": "f85ecbecf1500f880351fc36bf1a39f4ac66afe4",
+      "R04": "b9f153b502eb0fa2eb0e707259952bad5adba08f",
+      "R05": "e6cd232b567cda0b108bc4a012b7ce35bb28e6f6",
+      "latestR03SourceBlob": "5ccbf238920b7e6669981d9a7a45349b092dea84",
+      "latestR05SourceBlob": "1adca38b177d75e0dea7dbe3f81e26380885755f",
       "pending": [
-        "PlanItem concrete schema and public safe view",
-        "R04 target candidates and STALE wire mapping",
-        "R05 AttemptEvidence exact schema",
-        "material metadata source",
-        "admission conflict"
+        "LD07/LD08 conflict and retirement transaction proof",
+        "LD18 R04 Q10 producer/renderer adapter conformance",
+        "LD21 R05 AttemptEvidence adapter conformance",
+        "LD26/LD29 durable O1/O2 persistence and replay proof"
       ],
-      "scope": "logical field mapping, not final wire validation",
-      "latestR03": "559df1e02e2bbe3a7983ce5151b2c1a5840826d0",
-      "storageVsUse": "R03 section 0 supersedes older storage gate; dry-run optional; daily 00:00 Reference monitoring only; no scheduled user listing observation"
+      "scope": "Logical R01 boundary is mapped to the latest pinned team designs. This does not claim physical adapter, transaction, storage or runtime conformance.",
+      "storageVsUse": "R03 storage validation and R04/R05 use-time validation remain distinct; daily 00:00 Reference monitoring and event-triggered scoped observation; no scheduled user listing observation."
     },
     "identifierResolution": {
       "NF072": "record lookup per IMPLEMENTATION-RUNTIME-ARCHITECTURE-V02",
@@ -1227,13 +1268,15 @@
       ]
     }
   },
-  "limits": [
-    "record binding and atomicity pending",
-    "concrete team schemas and AI integration pending",
-    "remaining partial edges and semantic recheck"
-  ],
+  "limits": "R01 TASK-071 has fixed the public API and module adapter boundary from the latest pinned R03/R04/R05 logical designs. Team ACK is not represented. Producer/consumer conformance, durable persistence and runtime proof remain verification scope; DB V11 remains FAIL_NOT_FROZEN.",
   "sources": {
-    "previous": "646a6782e3cb1db9447b5b074ba688ac41da7b93"
+    "previous": "646a6782e3cb1db9447b5b074ba688ac41da7b93",
+    "latestTeamPins": {
+      "R03": "f85ecbecf1500f880351fc36bf1a39f4ac66afe4",
+      "R04": "b9f153b502eb0fa2eb0e707259952bad5adba08f",
+      "R05": "e6cd232b567cda0b108bc4a012b7ce35bb28e6f6",
+      "DB_V11": "6837c4ed0e2a6f453fca6e2ffd589b832f7a4928 (TASK-071 scoped; FAIL_NOT_FROZEN)"
+    }
   },
   "commonTypes": {
     "OwnershipFacts": {
@@ -1303,12 +1346,16 @@
       "current_reference_version": "positive integer"
     },
     "PlanItem": {
-      "source": "R04 TASK-073 v0.6 §12.3 and R05 D-06",
-      "rule": "reuse R04 approved items unchanged: field_id, binding, value, value_type, produced_by, sources; ABSENT preserves existing values; UNBOUND/HOLD/CONSTRAINT_UNKNOWN excluded and block required scope"
+      "source": "R04 TASK-073 v0.8 §12.3–12.4 and R05 TASK-074 final handoff",
+      "rule": "PreparationItem preserves all R04 review fields. Internal executable PlanItem is a projection containing field_id, binding, value, value_type, produced_by, sources, and when_runtime_checks; ABSENT preserves existing values; UNBOUND/HOLD/CONSTRAINT_UNKNOWN excluded and block required scope. Q10 returns the full PreparationItem review projection; the narrower executable candidate remains server-side under preparation_ref for Q13. User-visible unresolved[] retains a typed target reference (field_id or screen_item_ref), verified_facts, satisfaction_condition, selectable_options, owner, and impact. R01 has fixed the public projection; adapter conformance is implementation verification."
+    },
+    "PreparationResponseProjection": {
+      "source": "R04 TASK-073 v0.8 §12.3–12.4; R01 OpenAPI V16 Q10",
+      "rule": "Return full items[] for user review; do not duplicate its values in a public candidate object. Preparation.purpose, Preparation.target, impact.effect_summary, and top-level readiness each have one canonical occurrence. Keep the narrower executable candidate and all pins server-side under preparation_ref; Q13 retrieves that exact immutable record. R01 has fixed full items rendering and the canonical effect summary; UI conformance is implementation verification."
     },
     "PreparationPins": {
-      "source": "R04 v0.6 §5.8; R03 crosscheck 2026-12-18; R05 latest execution design",
-      "rule": "reuse exact R04 pins; compare exact row and maximum stored version; digest pages only RFC8785 SHA256; changed row/version STALE even if digest same; approval retained only on proven same target, values, effect, impact and result criteria"
+      "source": "R04 TASK-073 v0.8 §§8, 12.3–12.4; R03 final closeout; R05 latest committed execution design",
+      "rule": "Logical alignment: reuse exact R04 v0.8 pins {lesson_id, latest_digest, lesson_updated_at, platform_id, reference_version, reference_digest, rules_blob}; UPDATE adds target_url and opaque applied_digest produced by R04 from applied content plus linked-material digest. R01 maps these to API/RPC/Operations. reference_digest is SHA256(RFC8785(Reference.pages)); check the pinned version row and current maximum version separately. R05 treats applied_digest as opaque and does not recompute it. Before an internal applied update, compare the current digest using the same R04 producer; equality permits the scoped merge, mismatch fails closed, and unknown leaves external result intact with no resend. Physical mapping and implementation proof remain open."
     },
     "ApprovalScope": {
       "source": "existing ExecutionItem.approval and owned immutable R04 preparation record",
@@ -1336,11 +1383,11 @@
       "goal_ref": "string",
       "goal": "Goal",
       "approval": "ApprovalScope conditional write",
-      "candidate": "PreparedInput conditional CREATE/UPDATE"
+      "candidate": "server-retained PreparedInput conditional CREATE/UPDATE; Q10 response returns full items/unresolved and preparation_ref only"
     },
     "AcceptedScope": {
-      "source": "OpenAPI ExecutionRequest + Acceptance + owned immutable approval record",
-      "rule": "derive internal accepted goals from durable acceptance; preserve exact approved values and pins; no separate persistent schema"
+      "source": "OpenAPI Acceptance and WorkResult; durable Q13 acceptance record",
+      "rule": "Complete set of accepted goals/targets; retain lesson_id for CREATE/UPDATE so Q14 reload identifies the same source lesson; reuse one contract type in Q13/Q14. Preserve approved values/pins in the owned durable record, while Q14 returns only the accepted scope and execution results."
     },
     "ExecutionRef": {
       "execution_id": "opaque identifier",
@@ -1492,7 +1539,7 @@
       "contracts": "NF049/D2",
       "type": "PreparedInput",
       "status": "partial",
-      "detail": "Candidate and pinned basis binding explicit; R04 latest concrete schema pending",
+      "detail": "R04 v0.8 items/unresolved/readiness are mapped to Q10; internal candidate/pins bind through preparation_ref. Physical producer/renderer conformance remains unverified.",
       "revision": "2026-12-18 cross-contract alignment; not runtime verified"
     },
     {
@@ -1516,7 +1563,7 @@
       "contracts": "NF063/D4-D6,NF053",
       "type": "AttemptEvidence",
       "status": "partial",
-      "detail": "Exclusive business execution authorization and effect boundary required; R05 exact AttemptEvidence pending; no specific concurrency mechanism selected",
+      "detail": "R05 attempt/effect/evidence concepts map to AttemptEvidence and Q13/Q15 projections; exact physical serialization and exclusive worker execution proof remain unverified.",
       "revision": "2026-12-18 cross-contract alignment; not runtime verified"
     },
     {
@@ -1631,5 +1678,11 @@
       "detail": "확정 오류 기반 안내",
       "revision": "2026-12-18 logical recheck; concrete schema/runtime not verified"
     }
-  ]
+  ],
+  "r01BoundaryDecisions": {
+    "Q09_Q10": "Q09 is authoritative for platform availability and latest Reference row/version/digest; Q10 is the sole detailed user-facing source for prerequisites, allowed scope, field constraints, unresolved inputs, and impact.",
+    "idempotency": "Only Q16 requires a high-entropy Idempotency-Key because retirement revokes its caller credential. Q13 uses command_ref; Q03 is keyed by own session identity and repeated revoke returns 204 without repeating cleanup; Q10/Q12/Q15 may deliberately create a fresh unapproved preparation/read observation/verification after timeout. Automatic retries remain disabled.",
+    "sync": "Q10/Q12/Q15 are synchronous final-result APIs with configured deadlines, no 202 job. Timeout is unknown; an explicit repeat creates a fresh operation-specific non-executing result. Q15 never repeats external execution or mutates lessons.applied; each repeat persists a fresh observation.",
+    "Q15_B05": "Each Q15 request persists a fresh current observation with observed_at/evidence. Q15 never mutates lessons.applied; that snapshot records values at their original application time. The API maps Q15 applied_update to not_applicable. DB V11 B05 concerns definition version/change monitoring, not this Q15 behavior."
+  }
 }

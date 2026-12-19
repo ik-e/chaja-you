@@ -1,0 +1,946 @@
+{
+  "schema_version": 1,
+  "id": "API-CONTRACT-SUFFICIENCY-REVIEW-20261218",
+  "status": "R01_FLOW_RECONCILED_NO_OPEN_CONTRACT_FINDINGS_V16_RUNTIME_UNVERIFIED",
+  "updated_at": "2026-12-18",
+  "owner": "R01",
+  "task_ref": "docs/artifacts/tasks/TASK-071.json",
+  "purpose": "요청과 필드가 상위 요구 및 후속 소비자에 필요한지, 값 부재·불명·실패에도 계약이 충분한지 정적 설계 자료로 검토한다.",
+  "method": "Static necessity/sufficiency review: enumerated every HTTP operation, request/header/path parameter and successful response field; traced Q01-Q16 to request control/data graphs, module boundaries, Operations contract and DB V11 schema at its pinned commit. For shared database-shaped payloads compared each DB_* OpenAPI schema against the exact pinned V11 JSON Schema. Classified fields by producer/consumer and omission/unknown behavior. No runtime, transaction, authentication or external platform behavior is claimed.",
+  "findings": [
+    {
+      "id": "F-Q13-APPROVAL-REQUIRED",
+      "severity": "high",
+      "status": "candidate_fixed",
+      "issue": "ExecutionItem prose required mutation approval but schema allowed omission and misplaced read_scope.",
+      "change": "Schema requires approval for CREATE/UPDATE/DELETE/REFRESH and READ scope only for READ."
+    },
+    {
+      "id": "F-Q07-SNAPSHOT-KIND",
+      "severity": "medium",
+      "status": "candidate_fixed",
+      "issue": "Snapshot kind accepted arbitrary values despite applied deletion prohibition.",
+      "change": "Path enum now draft|latest."
+    },
+    {
+      "id": "F-Q14-UNKNOWN-SCOPE",
+      "severity": "high",
+      "status": "candidate_fixed",
+      "issue": "WorkResult now requires accepted_scope for accepted/running/ended, but allows unknown to omit it if unavailable; when recoverable, the scope may still be returned. This makes the flow’s absent-record→unknown response constructible without claiming non-execution.",
+      "decision_needed": "Choose response for missing/inaccessible/indeterminate records without treating absence as proof of non-execution.",
+      "change": "Added conditional accepted_scope requirement for known accepted work states and documented unknown-without-scope semantics."
+    },
+    {
+      "id": "F-Q10-OUTPUT-REDUNDANCY",
+      "severity": "medium",
+      "status": "r01_boundary_decided",
+      "issue": "The public candidate duplicated purpose, target, effect/impact, readiness and field values already represented by Preparation fields/items; Q13 does not accept candidate values because it resolves the immutable preparation_ref.",
+      "change": "Removed candidate from the public Q10 Preparation response. Q10 now returns one purpose, target, impact summary, readiness and full items[] review projection. The executable PreparedInput remains internal under preparation_ref and is resolved by Q13.",
+      "verification": "R01 fixes the public shape: full items[] is the review projection; unresolved target is field_id or screen_item_ref and must resolve during Q10 construction. UI implementation conformance remains runtime verification."
+    },
+    {
+      "id": "F-Q10-Q12-Q15-ASYNC",
+      "severity": "medium",
+      "status": "resolved_contract_runtime_budget_pending",
+      "issue": "Earlier V15 mismatch: Q10/Q12/Q15 sync-only candidates lacked deadline/fallback language.",
+      "change": "V16 now defines synchronous final result, configured deadline, transport timeout unknown, no 202/polling, and deliberate fresh non-executing repeats. Runtime deadline measurement remains implementation verification.",
+      "verification": "OpenAPI x-synchronous-policy, x-repeat-policy, OPERATIONS-CONTRACT-V03, and COMMUNICATION-PROTOCOLS-V03 were cross-checked."
+    },
+    {
+      "id": "F-Q12-RECORD-STATUS",
+      "severity": "medium",
+      "status": "candidate_fixed",
+      "issue": "Q12 returned a bare prior-observation-exists lookup flag without the prior observation payload or a documented client consumer; it also required an extra history read on the current-observation response path.",
+      "change": "Removed record_status from the public Observation schema and removed Q12's conditional requirement. Q12 now returns current status/facts/evidence only; history remains an internal concern unless a concrete UI/API consumer is established.",
+      "verification": "Validated against the current schema: 156 schema-adjacent examples pass; no module or data-flow consumer for Q12 record_status was found."
+    },
+    {
+      "id": "F-Q13-DECISION-REASON",
+      "severity": "medium",
+      "status": "candidate_fixed",
+      "issue": "200 not_accepted lacked a caller action, and command_ref generation/reuse was not described at the request boundary.",
+      "change": "Added reason + mapped required_action for not_accepted; acceptance_unknown explicitly retries only with the same command_ref/body. ExecutionRequest documents a caller-generated stable command_ref distinct from X-Request-ID.",
+      "verification": "15 targeted schema cases and all schema-adjacent examples pass. Contract requires reason/action mapping and stable command_ref retry semantics; retention duration and durable replay proof remain implementation verification."
+    },
+    {
+      "id": "F-Q15-APPLY-EVIDENCE",
+      "severity": "high",
+      "status": "resolved_by_R01",
+      "issue": "Q15 returns a fresh current observation separately from the historical applied snapshot. DB V11 B05 concerns definition version/change monitoring, not applied deletion mapping.",
+      "change": "Q13/Q15 causal evidence is required. Q15 persists the new observation; the schema requires applied_update=not_applicable for whole-target ABSENT because that observation does not rewrite the historical applied snapshot.",
+      "verification": "Schema enforces applied_update=not_applicable for whole-target ABSENT; Q15 persists each fresh Observation with timestamp/evidence separately. Prior 22 targeted schema cases and 158 embedded examples validated the relevant schema rule."
+    },
+    {
+      "id": "F-Q10-UNRESOLVED-TARGET-IDENTITY",
+      "severity": "medium",
+      "status": "r01_boundary_decided",
+      "issue": "UnresolvedItem.target was an arbitrary string, so the UI could not reliably connect an unresolved question to Preparation.items[].field_id or a concrete screen item.",
+      "change": "R01 response projection now requires a typed target object containing field_id or screen_item_ref, with optional display_label.",
+      "verification": "R01 fixes the public shape: full items[] is the review projection; unresolved target is field_id or screen_item_ref and must resolve during Q10 construction. UI implementation conformance remains runtime verification.",
+      "remaining": "R04 producer contract and UI consumer must acknowledge the field_id/screen_item_ref mapping before this is closed as a shared contract."
+    },
+    {
+      "id": "F-Q07-RETIREMENT-STATE",
+      "severity": "medium",
+      "status": "candidate_fixed",
+      "issue": "Mutation.retired was required even when persistence or current state was unknown, which could force the API to overstate a boolean.",
+      "change": "retired is now optional and means known current lesson retirement state, independently from this request's outcome. Unknown state is omitted; confirmed snapshot deletion can report false and confirmed whole-lesson retirement true. Q05 is the read path when status must be refreshed.",
+      "verification": "Mutation unknown without retired and confirmed with a known retired value pass targeted validation; all schema-adjacent examples pass."
+    },
+    {
+      "id": "F-Q01-Q02-IDENTITY-PROJECTION",
+      "severity": "low",
+      "status": "candidate_fixed",
+      "issue": "Q01/Q02 returned only a server-internal account_id and had no documented client consumer; Q01 client_id was not present in current V16 and the finding was stale.",
+      "change": "Q01 and Q02 now return 204 with no body; Q01 still issues the own-session/XSRF cookies. Removed the unused Account and AccountSession public schemas. Internal authorization continues to derive account_id from the verified session.",
+      "verification": "All 156 schema-adjacent examples pass after the response projection change."
+    },
+    {
+      "id": "F-Q15-CORRELATION-ECHO",
+      "severity": "low",
+      "status": "retained_justified",
+      "issue": "Q15 echoes work_ref and goal_ref in a single-result response.",
+      "disposition": "Retain both on the durable verification result: the request path/body select one goal inside a potentially multi-goal work item, and the result is independently stored/projected as audit evidence. Echoing the parent and selected goal keeps a detached result self-correlating; neither field accepts caller-selected target authority."
+    },
+    {
+      "id": "F-Q03-Q16-LOST-OUTCOME",
+      "severity": "medium",
+      "status": "narrowed_by_R01",
+      "issue": "R01 decision: required high-entropy Idempotency-Key replays only the exact durable result after revocation; it cannot authorize a new action.",
+      "change": "Q03 repeats by own session identity and returns 204 for an already-revoked session without repeating cleanup; Q16 alone requires a recovery key because it revokes its own credential.",
+      "verification": "API contract distinction recorded; durable Q16 result recovery and Q03 stage persistence remain implementation verification."
+    },
+    {
+      "id": "F-Q09-REFERENCE-PROJECTION",
+      "severity": "medium",
+      "status": "r01_boundary_decided",
+      "issue": "R01 decision: Q09 is availability/latest-row metadata; Q10 is the sole user-facing source for concrete prerequisites, allowed scope, field constraints and impact.",
+      "change": "Q09 projects platform availability/latest row identity and version; Q10 is the sole user-facing source of concrete prerequisites, allowed scope, field constraints, unresolved items and impact.",
+      "verification": "Q10 full review projection and Q09 authoritative latest-row path are present in the local contract; runtime/UI rendering remains unverified."
+    }
+  ],
+  "open_coverage": {
+    "operation_reviews": 19,
+    "closed_candidate_findings": 14,
+    "open_contract_findings": 0,
+    "remaining_paths": [],
+    "openapi": "Recursively counted 19 HTTP operations, 78 component schemas, 589 property occurrences, 417 locally required-name occurrences, and 266 local references; 0 unresolved local JSON Pointers.",
+    "static_checks": {
+      "component_and_operation_examples": {
+        "checked": 158,
+        "errors": 0
+      },
+      "targeted_contract_cases": {
+        "checked": 22,
+        "passed": 22,
+        "note": "Q10 canonical projection/typed target; Q13 reason and retry mapping; Q07 retirement unknown/known; Q14/Q15 causal no-effect; Q13/Q15 historical applied state versus fresh observation; Idempotency-Key and sync policy operation coverage."
+      },
+      "local_json_pointers": 0
+    },
+    "shared_boundary_open": "No open API contract mismatch; logical flow review complete, runtime verification pending.",
+    "implementation_verification": [
+      "Q16 durable retirement-key result store and recovery after session revocation.",
+      "Q03 known-revoked-session 204 behavior and cleanup stage durability.",
+      "Q10 abandoned preparation cleanup and measured deadline; Q12/Q15 operation deadlines.",
+      "Q15 current-observation persistence with observed_at/evidence, kept separate from historical applied state.",
+      "R03/R04/R05 adapters conform to XMB-01~06.",
+      "DB V11 remains FAIL_NOT_FROZEN; global V10 remains current."
+    ],
+    "decision_confirmation": []
+  },
+  "next_review_order": [
+    "Verify durable idempotency and recovery implementation",
+    "Verify server deadline and R03/R04/R05 adapters",
+    "Reopen API design only if implementation evidence contradicts the contract"
+  ],
+  "github_reflection": "not performed; local review only",
+  "kind": "document",
+  "baseline": {
+    "task": "TASK-071",
+    "api_commit": "6d5534b59fbcfb378b68b496d9e7d953aa686fb5",
+    "global_db": "DB V10 freeze remains current global baseline",
+    "comparison_db": "DB V11 at 6837c4ed0e2a6f453fca6e2ffd589b832f7a4928; scoped comparison only; verification FAIL_NOT_FROZEN",
+    "team_pins": {
+      "R03": "f85ecbecf1500f880351fc36bf1a39f4ac66afe4",
+      "R04": "b9f153b502eb0fa2eb0e707259952bad5adba08f",
+      "R05": "e6cd232b567cda0b108bc4a012b7ce35bb28e6f6"
+    }
+  },
+  "cross_cutting_review": {
+    "common_request_header": "Optional X-Request-ID on all operations; canonical response header on success/error; Error.request_id repeats it intentionally for standalone error bodies. Tracing only, separate from command_ref.",
+    "auth": "Q01 has no own session and validates GIS cookie/body CSRF; other 18 operations use ownSession. All 7 unsafe ownSession operations also require XSRF cookie + matching header; safe GETs do not.",
+    "errors": "All 19 declare 400/500/503; 401 on all; 403 for unsafe ownSession and Q01; resource-dependent 404; mutation/command conflict 409; validated-input 422. Sets are operation-specific.",
+    "field_necessity": "Account identity is server-derived. Q01/Q02 return 204 without account_id; prior account_id response-consumer concern is resolved by the V16 projection.",
+    "status": "Static V16 contract review; runtime/adapters unverified."
+  },
+  "operation_reviews": [
+    {
+      "id": "Q01",
+      "method": "POST",
+      "path": "/auth/google",
+      "request_fields": [
+        "credential",
+        "g_csrf_token body + GIS cookie",
+        "client_id?",
+        "X-Request-ID?"
+      ],
+      "response_fields": [
+        "account.account_id",
+        "Set-Cookie session",
+        "Set-Cookie XSRF-TOKEN"
+      ],
+      "flow": "proof→account→create/restore→session",
+      "status": "resolved_in_V16",
+      "assessment": "Verified GIS proof, CSRF, and own-session issuance remain necessary. Response is 204/no account_id; prior client_id/account_id consumer questions are stale.",
+      "open": [],
+      "historical_open": [
+        "Justify/remove optional client_id and bound GIS transport fields",
+        "Document account_id consumer or remove from response"
+      ]
+    },
+    {
+      "id": "Q02",
+      "method": "GET",
+      "path": "/account",
+      "request_fields": [
+        "ownSession",
+        "X-Request-ID?"
+      ],
+      "response_fields": [
+        "account_id"
+      ],
+      "flow": "read own active account",
+      "status": "resolved_in_V16",
+      "assessment": "Own-session scope is sufficient; 204 intentionally exposes no account identifier.",
+      "open": [],
+      "historical_open": [
+        "Document consumer or remove account_id; map absent vs invalid/retired account responses"
+      ]
+    },
+    {
+      "id": "Q16",
+      "method": "DELETE",
+      "path": "/account",
+      "request_fields": [
+        "ownSession",
+        "CSRF cookie/header",
+        "X-Request-ID?"
+      ],
+      "response_fields": [
+        "retirement",
+        "revocation",
+        "cleanup",
+        "expired cookies"
+      ],
+      "flow": "conflict→atomic retirement→revocation→cleanup",
+      "status": "contract_complete_runtime_pending",
+      "assessment": "Exact Idempotency-Key recovery after revocation is specified; persistence/recovery remains runtime verification.",
+      "open": [],
+      "historical_open": [
+        "Response-loss recovery: session is revoked/expired and there is no status resource; clarify safe reauthentication without silently restoring retired account"
+      ]
+    },
+    {
+      "id": "Q03",
+      "method": "DELETE",
+      "path": "/auth/session",
+      "request_fields": [
+        "ownSession",
+        "CSRF cookie/header",
+        "X-Request-ID?"
+      ],
+      "response_fields": [
+        "revocation",
+        "cleanup",
+        "expired cookies"
+      ],
+      "flow": "revoke own session then return allocated resources",
+      "status": "contract_aligned_runtime_pending",
+      "assessment": "First termination returns Cleanup; repeat of known revoked session returns documented 204/cookie expiry. Unknown cleanup stage remains an operational record; response-loss detail is intentionally not replayed.",
+      "open": [],
+      "historical_open": [
+        "Define visibility/recovery of cleanup outcome when response is lost after revocation"
+      ]
+    },
+    {
+      "id": "Q04-create",
+      "method": "POST",
+      "path": "/lessons",
+      "request_fields": [
+        "kind=draft|latest",
+        "content",
+        "materials",
+        "X-Request-ID?"
+      ],
+      "response_fields": [
+        "lesson_id",
+        "snapshots draft/latest/applied",
+        "materials",
+        "last_observation?"
+      ],
+      "flow": "initial create, selected snapshot and materials in one atomic save",
+      "status": "contract_complete_bounded_unknown",
+      "assessment": "Create schema and atomic save are clear. L05 intentionally defines Q05 as current-state lookup only; ambiguity stays unknown and is never automatically retried. Exact request-level recovery is outside the current contract.",
+      "open": [],
+      "historical_open": [
+        "No durable request-to-created-lesson correlation after response loss"
+      ]
+    },
+    {
+      "id": "Q05-list",
+      "method": "GET",
+      "path": "/lessons",
+      "request_fields": [
+        "ownSession",
+        "X-Request-ID?"
+      ],
+      "response_fields": [
+        "items[]: full Lesson aggregate"
+      ],
+      "flow": "owned active lesson list",
+      "status": "contract_complete",
+      "assessment": "L06 explicitly reuses the complete Lesson aggregate for list/detail; no pagination is in current scope.",
+      "open": [],
+      "historical_open": [
+        "No evidence list consumer needs all snapshot bodies/material links/last_observation; payload need is unmeasured"
+      ]
+    },
+    {
+      "id": "Q04-draft",
+      "method": "PUT",
+      "path": "/lessons/{lesson_id}/draft",
+      "request_fields": [
+        "lesson_id",
+        "content",
+        "materials",
+        "X-Request-ID?"
+      ],
+      "response_fields": [
+        "Lesson aggregate"
+      ],
+      "flow": "replace draft; preserve latest/applied; atomic material rebasing",
+      "status": "contract_complete_runtime_pending",
+      "assessment": "Full replacement is atomic; x-L04 explicitly selects last-successful-save-wins and defers lost-update detection. Shared Lesson response is retained.",
+      "open": [],
+      "historical_open": []
+    },
+    {
+      "id": "Q04-latest",
+      "method": "PUT",
+      "path": "/lessons/{lesson_id}/latest",
+      "request_fields": [
+        "lesson_id",
+        "content",
+        "materials",
+        "X-Request-ID?"
+      ],
+      "response_fields": [
+        "Lesson aggregate"
+      ],
+      "flow": "explicit latest confirmation; preserve draft/applied; atomic material rebasing",
+      "status": "contract_complete_runtime_pending",
+      "assessment": "Dedicated endpoint selects latest; full replacement is atomic; x-L04 explicitly selects last-successful-save-wins and defers lost-update detection. Shared Lesson response is retained.",
+      "open": [],
+      "historical_open": []
+    },
+    {
+      "id": "Q05-detail",
+      "method": "GET",
+      "path": "/lessons/{lesson_id}",
+      "request_fields": [
+        "lesson_id",
+        "ownSession",
+        "X-Request-ID?"
+      ],
+      "response_fields": [
+        "Lesson aggregate",
+        "last_observation?"
+      ],
+      "flow": "exact owned active lesson and existing observation only",
+      "status": "contract_complete",
+      "assessment": "Returns stored aggregate and optional historical Observation with observed_at; it is not a fresh observation and triggers no external call.",
+      "open": [],
+      "historical_open": [
+        "Cached observation freshness and public consumer rule are unspecified"
+      ]
+    },
+    {
+      "id": "Q07-lesson-delete",
+      "method": "DELETE",
+      "path": "/lessons/{lesson_id}",
+      "request_fields": [
+        "lesson_id",
+        "ownSession",
+        "CSRF cookie/header",
+        "X-Request-ID?"
+      ],
+      "response_fields": [
+        "outcome",
+        "retired"
+      ],
+      "flow": "conflict guard then logical retirement; preserve snapshots/external listing",
+      "status": "contract_complete_runtime_pending",
+      "assessment": "Unknown retirement state is not overclaimed; Q05 is current-state read, not historical proof of a specific delete.",
+      "open": [],
+      "historical_open": [
+        "retired boolean cannot represent unknown and its relation to outcome/current state is unspecified",
+        "Response loss lookup is not historical proof"
+      ]
+    },
+    {
+      "id": "Q07-snapshot-delete",
+      "method": "DELETE",
+      "path": "/lessons/{lesson_id}/snapshots/{kind}",
+      "request_fields": [
+        "lesson_id",
+        "kind=draft|latest",
+        "ownSession",
+        "CSRF cookie/header",
+        "X-Request-ID?"
+      ],
+      "response_fields": [
+        "outcome",
+        "retired"
+      ],
+      "flow": "delete selected draft/latest; reject last snapshot; never delete applied",
+      "status": "contract_complete_runtime_pending",
+      "assessment": "Path limits deletion to draft/latest; Mutation.retired may be omitted if current state is unknown.",
+      "open": [],
+      "historical_open": [
+        "Shared Mutation.retired needs unknown/current-state semantics; applied deletion stays prohibited"
+      ]
+    },
+    {
+      "id": "Q09-platform-list",
+      "method": "GET",
+      "path": "/platforms",
+      "request_fields": [
+        "ownSession",
+        "X-Request-ID?"
+      ],
+      "response_fields": [
+        "items[].platform_id",
+        "name",
+        "is_supported",
+        "homepage_url",
+        "reference_version|null"
+      ],
+      "flow": "group platforms and show current max version row",
+      "status": "contract_complete",
+      "assessment": "Platform ID/support/latest Reference metadata serve platform selection and display; detailed prerequisites are in Q10.",
+      "open": [],
+      "historical_open": [
+        "Confirm each list attribute has UI consumer; explain null version and distinguish unsupported from no Reference row"
+      ]
+    },
+    {
+      "id": "Q09-reference",
+      "method": "GET",
+      "path": "/platforms/{platform_id}/reference",
+      "request_fields": [
+        "exact platform_id",
+        "ownSession",
+        "X-Request-ID?"
+      ],
+      "response_fields": [
+        "support.is_supported",
+        "support.tasks[].purpose/availability",
+        "reference_version|null"
+      ],
+      "flow": "exact version support/reference lookup",
+      "status": "boundary_documented",
+      "assessment": "Q09 returns exact versioned Reference metadata; Q10 is the documented user-facing source of concrete prerequisites and field constraints.",
+      "open": [],
+      "historical_open": [
+        "No prerequisites/allowed scope/input constraints are returned. Sufficient only if Q10 is the sole UI source of exact constraints; document this boundary"
+      ]
+    },
+    {
+      "id": "Q10",
+      "method": "POST",
+      "path": "/preparations",
+      "request_fields": [
+        "purpose",
+        "target(platform_id,url?,external_id?)",
+        "lesson_id for CREATE/UPDATE",
+        "supplement?",
+        "ownSession",
+        "CSRF cookie/header",
+        "X-Request-ID?"
+      ],
+      "response_fields": [
+        "status",
+        "purpose",
+        "candidate?",
+        "provenance?",
+        "impact?",
+        "required_action?",
+        "preparation_ref?",
+        "items?",
+        "unresolved?",
+        "error?",
+        "current_reference_version?",
+        "run_status?",
+        "readiness?"
+      ],
+      "flow": "goal/support/reference/latest/convert/compare/deficiency/preview",
+      "status": "contract_complete_runtime_pending",
+      "assessment": "Canonical items/unresolved review output binds immutable preparation_ref; status/run_status/readiness are conditionally constrained; synchronous policy now consistent. R04/UI producer-consumer conformance and retention duration are runtime/shared-boundary verification.",
+      "open": [],
+      "historical_open": [
+        "candidate repeats outer purpose,target,impact and values projected by items; exact consumers for both layers are unproven",
+        "status/run_status/readiness and candidate.validation/readiness need consistent enforced cross-field mapping",
+        "sync 200 has no bound/deadline/fallback while policy defers long work to async review",
+        "preparation_ref retention/expiry and response-loss/reprepare semantics open"
+      ]
+    },
+    {
+      "id": "Q11",
+      "method": "POST",
+      "path": "/external-auth/check",
+      "request_fields": [
+        "purpose",
+        "target",
+        "ownSession",
+        "CSRF cookie/header",
+        "X-Request-ID?"
+      ],
+      "response_fields": [
+        "status",
+        "target",
+        "required_action?"
+      ],
+      "flow": "auth need→local availability→external account→permission",
+      "status": "contract_complete",
+      "assessment": "Access state values distinguish public/available/auth-required/denied/unknown/unsupported/failed. A safe reason field is not needed to preserve the decision class; auth-required carries next action.",
+      "open": [],
+      "historical_open": [
+        "Unknown/failed/denied have no safe reason or next-action field; decide if status alone serves UI"
+      ]
+    },
+    {
+      "id": "Q12",
+      "method": "POST",
+      "path": "/external-targets/observe",
+      "request_fields": [
+        "target",
+        "scope=list|detail",
+        "ownSession",
+        "CSRF cookie/header",
+        "X-Request-ID?"
+      ],
+      "response_fields": [
+        "status",
+        "facts[]",
+        "target",
+        "reference_version?",
+        "observed_at?",
+        "required_action?",
+        "record_status?"
+      ],
+      "flow": "allowed read→list/detail→identify→prior observation lookup",
+      "status": "contract_complete_runtime_pending",
+      "assessment": "record_status removed; repeats produce fresh read observations; sync deadline/no-202/unknown behavior documented.",
+      "open": [],
+      "historical_open": [
+        "record_status describes prior-record lookup and no consumer is identified; schema infers lookup phase solely from observation status",
+        "failed/unknown can precede or follow lookup, so record_status requiredness may be impossible to satisfy consistently",
+        "sync-only 200 lacks duration/fallback contract"
+      ]
+    },
+    {
+      "id": "Q13",
+      "method": "POST",
+      "path": "/executions",
+      "request_fields": [
+        "command_ref",
+        "goals[].goal(purpose,target,lesson_id?,supplement?)",
+        "approval(preparation_ref,confirm=true) for non-READ",
+        "read_scope for READ",
+        "ownSession",
+        "CSRF cookie/header",
+        "X-Request-ID?"
+      ],
+      "response_fields": [
+        "202 work_ref",
+        "202 accepted_scope[]",
+        "200 status/command_ref/required_action?"
+      ],
+      "flow": "replay lookup→scope/conditions→atomic durable acceptance→202; decision 200",
+      "status": "contract_complete_runtime_pending",
+      "assessment": "Stable command_ref, same-body replay, changed-body conflict, reason/action for not_accepted, and atomic durable acceptance are specified; physical atomicity is runtime proof.",
+      "open": [],
+      "historical_open": [
+        "command_ref generation, client persistence-before-send and reuse after 200 decisions unspecified",
+        "not_accepted has no safe reason or next action",
+        "atomic acceptance is semantic contract; implementation proof separate"
+      ]
+    },
+    {
+      "id": "Q14",
+      "method": "GET",
+      "path": "/works/{work_ref}",
+      "request_fields": [
+        "work_ref",
+        "ownSession",
+        "X-Request-ID?"
+      ],
+      "response_fields": [
+        "state",
+        "work_ref",
+        "accepted_scope[]",
+        "result[] ended",
+        "completed_results[] partial progress"
+      ],
+      "flow": "records/active state→result, partial or unknown",
+      "status": "contract_complete_runtime_pending",
+      "assessment": "Unknown can omit accepted_scope only when unavailable; omission never proves non-acceptance. Safe reason code is not required for that semantic distinction.",
+      "open": [],
+      "historical_open": [
+        "Consider whether a safe reason code should distinguish missing durable scope from active-state lookup uncertainty"
+      ]
+    },
+    {
+      "id": "Q15",
+      "method": "POST",
+      "path": "/works/{work_ref}/verify",
+      "request_fields": [
+        "work_ref",
+        "goal_ref",
+        "ownSession",
+        "CSRF cookie/header",
+        "X-Request-ID?"
+      ],
+      "response_fields": [
+        "original_work_ref",
+        "goal_ref",
+        "observation",
+        "effect",
+        "verified_effect?",
+        "applied_update",
+        "cleanup"
+      ],
+      "flow": "prior attempt + allowed fresh observation + separate causal judgment + scoped internal apply",
+      "status": "contract_complete_runtime_pending",
+      "assessment": "Fresh observation, causal evidence, applied_update and historical applied snapshot are separated; deadline/no-202 and correlation fields are justified.",
+      "open": [],
+      "historical_open": [
+        "Q15 fresh observation persistence and separation from historical applied snapshot",
+        "Q15 response correlation echoes and sync duration"
+      ]
+    }
+  ],
+  "shared_schema_reviews": [
+    {
+      "schema": "DB-shaped lesson/reference schemas",
+      "result": "30/30 DB_* OpenAPI components structurally match the exact DB V11 JSON Schema at 6837c4e (field names, types, constraints, requiredness and nested refs).",
+      "limit": "V11 verification is FAIL_NOT_FROZEN; schema shape alignment neither freezes V11 nor changes global V10."
+    },
+    {
+      "schema": "Lesson content vs global V10",
+      "result": "pricing.note, lesson.faq and lesson.notice are present in V11 and absent from frozen V10 schema. API candidate is V11-aligned but not V10-compatible on these three fields.",
+      "limit": "Use only as task-scoped V11 comparison; no global pointer change."
+    },
+    {
+      "schema": "Content/Materials on Q04",
+      "result": "Nested DB-shaped content and material targets match; materials required on create/save makes replacement and clear explicit; kind/path selects the snapshot.",
+      "limit": "Ownership and semantic validation remain server-side."
+    },
+    {
+      "schema": "Fact/effect schemas",
+      "result": "Observation facts and confirmed fields distinguish PRESENT/ABSENT/UNKNOWN and carry evidence refs.",
+      "limit": "Allowed field IDs, causal evidence sufficiency and status-to-applied-update rules remain server-side/open."
+    }
+  ],
+  "implementation_verification_run": {
+    "id": "IV-TASK071-20261218-01",
+    "status": "LEGACY_MODULE_TESTS_PASS; V16_RUNTIME_IMPLEMENTATION_NOT_FOUND",
+    "purpose": "Check available local product implementation against the finalized V16 API boundary without external platform writes.",
+    "source": {
+      "branch": "r01/design-20261216",
+      "head": "6d5534b59fbcfb378b68b496d9e7d953aa686fb5",
+      "implementation_root": "product/lesson-registration",
+      "implementation_scope": "Existing R03/R04/R05 mock implementation pinned to the earlier product contract; not a V16 API server."
+    },
+    "route_inventory": {
+      "v16_http_operations": 19,
+      "syntactic_method_path_matches_after_normalizing_legacy_/v1_prefix_and_parameter_names": 5,
+      "unmatched_v16_operations": 14,
+      "matching_operation_ids": [
+        "Q04 draft PUT",
+        "Q05 lessons GET/detail GET",
+        "Q09 platforms GET",
+        "Q14 work GET"
+      ],
+      "unmatched_operation_ids": [
+        "Q01",
+        "Q02",
+        "Q03",
+        "Q04 create/latest",
+        "Q07 delete/snapshot",
+        "Q09 reference detail",
+        "Q10",
+        "Q11",
+        "Q12",
+        "Q13",
+        "Q15",
+        "Q16"
+      ],
+      "interpretation": "A syntactic route match is not semantic or schema compatibility. In particular, Q03 session DELETE, Q16 account DELETE, Q10 preparation POST, Q12 target observation POST and Q15 work verification POST have no corresponding current route."
+    },
+    "test_runs": [
+      {
+        "scope": "r03-app",
+        "command": "PYTHONUTF8=1 uv run --locked --group app --group verification python dev.py test r03-app",
+        "result": "272 tests passed after correcting the concurrent-confirm test to accept the documented pending/reserved outcome while asserting one command and one committed receipt. No R03 runtime behavior was changed."
+      },
+      {
+        "scope": "r05-remote",
+        "command": "uv run --locked --group remote python dev.py test r05-remote",
+        "result": "37 tests passed."
+      },
+      {
+        "scope": "r04-soomgo",
+        "command": "uv run --locked --group app --group verification python dev.py test r04-soomgo",
+        "result": "6 tests passed."
+      },
+      {
+        "scope": "r05-kmong",
+        "command": "uv run --locked --group app --group verification python dev.py test r05-kmong",
+        "result": "64 tests passed."
+      },
+      {
+        "scope": "r02-preparation",
+        "command": "uv run --locked --group app --group verification python dev.py test r02-preparation",
+        "result": "66 tests passed."
+      },
+      {
+        "scope": "r04-web",
+        "command": "PYTHONUTF8=1 uv run --locked --group verification python dev.py test r04-web",
+        "result": "18 tests passed. PYTHONUTF8=1 avoids Windows cp949 subprocess-output decoding."
+      },
+      {
+        "scope": "common",
+        "command": "uv run --locked --group verification python dev.py test common",
+        "result": "24 tests passed."
+      },
+      {
+        "scope": "integration",
+        "command": "PYTHONUTF8=1 uv run --locked --group app --group remote --group verification python -m unittest discover -s tests/integration",
+        "result": "7 tests passed after making the immutable logical-gate pin check use git hash-object --path, which applies Git clean filters on core.autocrlf Windows checkouts."
+      }
+    ],
+    "aggregate": "All 487 tests across the seven workspace package suites passed after the two verification-harness corrections; all 7 integration tests also passed. The package driver bootstrap replay and integrated synthetic HTTP smoke passed. These are checks of the legacy mock implementation, not V16 API conformance.",
+    "not_run": [
+      {
+        "scope": "R03 PostgreSQL module suite",
+        "reason": "PostgreSQL 14 initdb.exe and pg_ctl.exe are not installed at the documented default path; no PG_BIN configured."
+      },
+      {
+        "scope": "V16 end-to-end API contract tests",
+        "reason": "No V16 server/routes exist in product/lesson-registration; only the earlier mock API is implemented."
+      },
+      {
+        "scope": "DB V11 runtime verification",
+        "reason": "DB V11 remains FAIL_NOT_FROZEN and global baseline remains V10."
+      },
+      {
+        "scope": "real external platform actions",
+        "reason": "Not authorized by the active phase; no external writes were attempted."
+      }
+    ],
+    "conclusion": "Legacy module and integration suites pass. V16 implementation verification remains blocked: product/lesson-registration exposes the older mock routes, with only 5 syntactic method/path matches among 19 V16 operations and no corresponding Q03/Q10/Q12/Q15/Q16 routes. No V16 runtime, DB V11 behavior, or Q15 observation persistence was tested.",
+    "follow_up_changes": [
+      {
+        "path": "product/lesson-registration/tests/modules/app/test_l2_lesson_confirm.py",
+        "change": "Concurrency test now accepts the documented pending/reserved response while asserting both callers share one command, exactly one revision is committed, and the durable receipt is queryable."
+      },
+      {
+        "path": "product/lesson-registration/evidence/product_gate.py",
+        "change": "Logical gate pin hashes the worktree file through Git clean filters, avoiding false mismatch under Windows core.autocrlf."
+      }
+    ]
+  },
+  "necessity_sufficiency_rereview": {
+    "reviewed_at": "2026-12-18",
+    "scope": "Fresh pass across all 19 OpenAPI operations, required request/response fields, repeat and failure policies, plus module/control/data flow links. This is static contract review; it does not claim runtime or external integration verification.",
+    "result": "No open API contract mismatches after document reconciliation; Q04 create ambiguity is bounded by the existing L05 policy. Runtime verification remains separate.",
+    "findings": [
+      {
+        "id": "REREVIEW-Q03-204-RESPONSE",
+        "severity": "medium",
+        "status": "resolved_in_documents",
+        "operation": "DELETE /auth/session (Q03)",
+        "resolution": "Added 204 no-body response with X-Request-ID and Set-Cookie headers to OpenAPI; Operations and Communication contracts now match same-session repeat behavior."
+      },
+      {
+        "id": "REREVIEW-Q04-CREATE-LOST-RESPONSE",
+        "severity": "informational",
+        "status": "bounded_by_existing_L05_policy",
+        "operation": "POST /lessons (Q04)",
+        "behavior": "After response loss, Q05 is a current-state read, not proof of a particular create. If state is ambiguous, preserve unknown; do not automatically recreate.",
+        "assessment": "Consistent with x-L05-decision and OPERATIONS-CONTRACT. Exact request-level recovery is not promised and is not necessary for the current safe contract. Add create_ref/idempotency only if product requires exact recovery."
+      },
+      {
+        "id": "REREVIEW-Q10-SYNC-POLICY-CONFLICT",
+        "severity": "medium",
+        "status": "resolved_in_documents",
+        "operation": "POST /preparations (Q10)",
+        "resolution": "OpenAPI, Operations and Communication docs specify synchronous final result, configured deadline, no 202/polling, no automatic AI retry, transport timeout unknown, and deliberate repeat creates a fresh unapproved preparation."
+      }
+    ],
+    "policy_clarification": [],
+    "not_findings": [
+      "Q10 prepared response binds purpose, exact target, impact, Reference provenance and immutable preparation_ref; Q13 consumes that ref rather than a second editable candidate.",
+      "Q13 uses stable command_ref and durable same-body replay; Q14 distinguishes missing/inaccessible work from proof of non-execution.",
+      "Q15 returns a fresh observation while leaving applied as the application-time snapshot.",
+      "Q16 Idempotency-Key is limited to exact post-revocation result recovery; it does not authorize a new action.",
+      "Q01 cookie/body CSRF double-submit fields serve distinct roles.",
+      "Q04 L04 explicitly says last successful atomic save wins and lost-update detection is deferred; no expected revision is required by the chosen policy.",
+      "Q04 create request-level correlation after a lost response is intentionally not guaranteed by L05: Q05 reads current state, ambiguity remains unknown, and automatic replay is prohibited. This is a bounded safe behavior, not a contract contradiction."
+    ],
+    "implementation_gap_separate": "V16 runtime implementation remains unverified; legacy module tests do not close runtime transaction, recovery, authentication, or external integration verification."
+  },
+  "flow_reconciliation": {
+    "reviewed_at": "2026-12-18",
+    "scope": "End-to-end pass over all 19 HTTP operations and module handoffs: identity/session, lesson CRUD, Reference lookup/change, Q10 preparation, incident/access gates, Q13 durable acceptance, worker execution, Q14 restoration, Q15 verification/applied update, and Q16 retirement. Compared OpenAPI V16 with MODULE-INTERFACES-V04, REQUEST-CONTROL-GRAPH-V05, REQUEST-DATA-FLOWS-V02, AI-RUNTIME-CONTRACTS-V01, COMMUNICATION-PROTOCOLS-V03, OPERATIONS-CONTRACT-V03 and the pinned R03/R04/R05 inputs.",
+    "flows": [
+      {
+        "operation": "Q01 POST /auth/google",
+        "trace": "GIS proof/CSRF → verified subject → account lookup/create/restore → own-session/XSRF cookies",
+        "result": "OpenAPI 204 without account_id is aligned with communication and operations docs; session issuance occurs only on confirmed active account."
+      },
+      {
+        "operation": "Q02 GET /account",
+        "trace": "ownSession → own account state",
+        "result": "204/no public account identifier; previous operation review claiming an account_id response is stale."
+      },
+      {
+        "operation": "Q03 DELETE /auth/session",
+        "trace": "active ownSession+CSRF → revoke → independent own-resource cleanup → expire cookies",
+        "result": "Repeat of known revoked session returns 204 and expires cookies; added missing OpenAPI response. Unknown cleanup remains recorded/operationally handled; repeat does not rerun completed cleanup."
+      },
+      {
+        "operation": "Q04 POST /lessons",
+        "trace": "authorized owner → validate content/material references → atomically create initial snapshot → return lesson_id",
+        "result": "Q05 returns current state only and cannot prove a particular create. Under the explicit L05 policy, ambiguous response-loss outcomes remain unknown and are not automatically retried; this is a bounded behavior, not an open recoverability contract gap."
+      },
+      {
+        "operation": "Q04 PUT /lessons/{lesson_id}/draft",
+        "trace": "owner/path selects lesson → full draft+materials replacement → atomic save → Lesson response",
+        "result": "Full snapshot replacement is atomic. OpenAPI x-L04-decision explicitly chooses last-successful-save-wins and defers lost-update detection; no revision precondition is part of the selected policy."
+      },
+      {
+        "operation": "Q04 PUT /lessons/{lesson_id}/latest",
+        "trace": "owner/path selects lesson → explicit latest+materials replacement → atomic save → Lesson response",
+        "result": "Full snapshot replacement is atomic. OpenAPI x-L04-decision explicitly chooses last-successful-save-wins and defers lost-update detection; no revision precondition is part of the selected policy."
+      },
+      {
+        "operation": "Q05 GET /lessons",
+        "trace": "ownSession → consistent owned active lesson list",
+        "result": "Read-only; empty list is valid. L06 explicitly reuses the complete Lesson aggregate for list/detail with no pagination in current scope."
+      },
+      {
+        "operation": "Q05 GET /lessons/{lesson_id}",
+        "trace": "owner/path → active lesson aggregate and historical snapshots/materials; cached observation optional",
+        "result": "Restores current stored state without a new external observation; cached observation is explicitly not a fresh read."
+      },
+      {
+        "operation": "Q07 DELETE /lessons/{lesson_id}",
+        "trace": "inspect protected/in-flight references → conflict gate → atomic retirement",
+        "result": "Applied state is not a deletable snapshot; unknown mutation state is not overclaimed."
+      },
+      {
+        "operation": "Q07 DELETE /lessons/{lesson_id}/snapshots/{kind}",
+        "trace": "path enum draft|latest → ownership/protection checks → atomic selected snapshot deletion",
+        "result": "Path now excludes applied; shared Mutation.retired is optional when current state is unknown."
+      },
+      {
+        "operation": "Q09 GET /platforms",
+        "trace": "single consistent read → latest stored Reference row per homepage group → support metadata",
+        "result": "Platform picker/display uses row ID, support and latest-version metadata; detailed constraints remain in Q10. No external call or write authorization."
+      },
+      {
+        "operation": "Q09 GET /platforms/{platform_id}/reference",
+        "trace": "exact row lookup → versioned Reference snapshot",
+        "result": "Exact row/version provenance is preserved; Q10 remains the sole detailed prerequisite/field-constraint projection."
+      },
+      {
+        "operation": "Q10 POST /preparations",
+        "trace": "goal+latest lesson → support/reference+incident gate → R04 conversion → target/input resolution → immutable review projection+preparation_ref",
+        "result": "Q13 binds the exact server-held preparation. Q10/Q12/Q15 sync/no-202 policy is now consistent in OpenAPI; no external write occurs in preparation."
+      },
+      {
+        "operation": "Q11 POST /external-auth/check",
+        "trace": "local auth availability → account/permission status",
+        "result": "Returns access state only; credentials stay in user environment; does not execute or mutate external target."
+      },
+      {
+        "operation": "Q12 POST /external-targets/observe",
+        "trace": "allowed scope → list/detail read → identify target → persist fresh observation",
+        "result": "Read-only; each deliberate repeat is a fresh observation; unknown/auth-needed remains non-execution."
+      },
+      {
+        "operation": "Q13 POST /executions",
+        "trace": "same-command lookup → validate preparation/approval/current reference/access/incident/conflict → atomic durable acceptance → worker handoff",
+        "result": "command_ref replays same body; changed body conflicts. 202 is durable acceptance, not execution success."
+      },
+      {
+        "operation": "Q14 GET /works/{work_ref}",
+        "trace": "authorized durable work lookup → full accepted_scope + known results/next action",
+        "result": "Known work restores unfinished goals. Unknown may omit scope only when unavailable; omission never proves non-acceptance."
+      },
+      {
+        "operation": "Q15 POST /works/{work_ref}/verify",
+        "trace": "owned accepted goal → prior attempt/evidence → permitted fresh read → causal judgment → scoped applied reconciliation → persist new verification",
+        "result": "No execution replay. Fresh observation is separate from historical applied snapshot; only verified scope can update applied."
+      },
+      {
+        "operation": "Q16 DELETE /account",
+        "trace": "Idempotency-Key replay lookup → conflict gate → atomic retirement → revoke → cleanup → persist stage outcomes",
+        "result": "After session revocation the same key retrieves only the exact stored result; it cannot authorize a new action."
+      }
+    ],
+    "cross_flow_results": [
+      "Q10 preparation_ref is the immutable bridge from R04 review output to Q13 approval; Q13 does not accept a second mutable values payload.",
+      "Q13 durable acceptance and worker execution are separate; Q14 restores accepted scope after reconnect; Q15 observes and judges without re-entering execution.",
+      "R03 latest Reference row and P3/P4 monitoring/save path remain distinct from user-target observation; Q09/Q10/Q13 check current row basis before use.",
+      "Q03/Q16 termination and Q13 command replay use different identities and purposes; X-Request-ID remains tracing only.",
+      "Six MODULE-INTERFACES V04 edges remain marked partial for concrete persistence/AttemptEvidence producer proof; these are implementation/adapter verification limits, not silently treated as aligned runtime contracts.",
+      "Q04 draft/latest concurrency was already decided in OpenAPI x-L04-decision: serialized explicit saves are last-successful-save-wins; stale-write detection is deferred. It is not an open decision.",
+      "Q04 draft/latest last-successful-save-wins and Q05 full Lesson list/detail reuse are explicit L04/L06 scope decisions, not open gaps.",
+      "Q04 create has no durable attempt-to-resource key; L05 deliberately defines current-state lookup only, unknown if ambiguous, no automatic replay. This is a bounded policy, not a contract contradiction. Add correlation only if exact request-level recovery becomes a user requirement.",
+      "A second consistency pass found stale pre-V04 team pins and graph counts in MODULE-INTERFACES-V04. Current R03/R04/R05 pins and the current 95-node/307-branch control-graph count are now explicit; old first-pass reviews remain labeled historical. Logical edge-presence counts are separated from stricter per-edge partial proof status."
+    ],
+    "document_sync_changes": [
+      "OpenAPI info.version advanced from stale 0.15.0 to 0.16.0.",
+      "Q03 documented 204 response was added to match repeated-revoked-session rule.",
+      "Q10 stale async/retry wording was replaced with synchronous final-result/no-202 policy.",
+      "Q04 create response-loss policy now explicitly leaves uncorrelated outcomes unknown and forbids automatic recreation.",
+      "OPERATIONS and COMMUNICATION docs were updated from stale account_id/candidate/16-operation/async descriptions.",
+      "MODULE-INTERFACES V04 current team pins, first-pass review statuses, graph counts and logical-versus-detailed edge status bases were synchronized."
+    ],
+    "open_items": [],
+    "implementation_separate": [
+      "V16 runtime route coverage and transaction/recovery behavior remain unverified.",
+      "R03/R04/R05 physical adapters and the six partial module edges remain unverified.",
+      "Q03/Q16 cleanup persistence, Q13 atomic acceptance/recovery, and Q10/Q12/Q15 configured deadlines remain implementation verification."
+    ],
+    "module_interface_sync": {
+      "latest_pins": {
+        "R03": "f85ecbecf1500f880351fc36bf1a39f4ac66afe4",
+        "R04": "b9f153b502eb0fa2eb0e707259952bad5adba08f",
+        "R05": "e6cd232b567cda0b108bc4a012b7ce35bb28e6f6"
+      },
+      "current_control_graph": {
+        "nodes": 95,
+        "branches": 307,
+        "paths": 12711,
+        "differences": 0
+      },
+      "status_basis": "edgeRecheck counts logical producer/consumer presence (28 aligned, 6 partial); edgeDisposition rates detailed field/branch/runtime proof (19 aligned, 15 partial). The measures are now distinguished in the document.",
+      "remaining": "Six semantic/integration edges LD07/LD08/LD18/LD21/LD26/LD29 remain partial for persistence, exact handoff, or runtime proof; they are not unacknowledged API operation mismatches."
+    }
+  },
+  "operation_review_history_note": "Historical candidate findings retain their original issue text; statuses and changes now reflect V16 flow reconciliation. Earlier review snapshots are retained only as revision history."
+}

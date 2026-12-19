@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "id": "API-DESIGN-INTEGRATION-PLAN-20261218",
+  "status": "local_api_flow_reconciled_runtime_unverified",
+  "updated_at": "2026-12-18",
+  "owner": "R01",
+  "scope": "TASK-071 API 필요충분성 확인과 R03/R04/R05 최신 논리 계약의 공유 경계 통합. OpenAPI/RPC/Operations 계약 및 관련 제어·데이터 흐름의 정적 설계 작업. 실제 외부 쓰기·배포는 범위 밖.",
+  "purpose": "전체 사용자 API 흐름을 먼저 고정하고, 팀원 내부 모듈 책임을 대신 재설계하지 않으면서 생산자·소비자·wire·실패 결과를 연결한다. 확인된 스키마 반례와 권한/기준 포인터 경계를 해결 또는 명시적 미결로 남긴다.",
+  "source_pins": {
+    "api_branch": {
+      "ref": "r01/design-20261216",
+      "commit": "6d5534b59fbcfb378b68b496d9e7d953aa686fb5",
+      "state": "working branch HEAD"
+    },
+    "main_snapshot": {
+      "ref": "main",
+      "commit": "b9f153b502eb0fa2eb0e707259952bad5adba08f",
+      "state": "latest fetched; R04 v0.8 integrated"
+    },
+    "db_task_target": {
+      "ref": "r01/db-reference-minimal-20261216",
+      "commit": "6837c4ed0e2a6f453fca6e2ffd589b832f7a4928",
+      "ddl_commit": "d1bd072c81a9f6b3f5e74b4439ad23afd7a6a660",
+      "state": "TASK-071 scoped comparison target; FAIL_NOT_FROZEN"
+    },
+    "r03": {
+      "ref": "r03/task-072-final-closeout-20261218",
+      "commit": "f85ecbecf1500f880351fc36bf1a39f4ac66afe4",
+      "state": "pinned R03 logical closeout; R01 boundary adapter now fixed locally"
+    },
+    "r04": {
+      "ref": "main",
+      "commit": "b9f153b502eb0fa2eb0e707259952bad5adba08f",
+      "document": "docs/members/R04/workspace/2026-12-18_R04_TASK-073_레슨정보변환_AI활용_논리설계서_v0.8.md",
+      "state": "latest fetched design; owner reports design complete"
+    },
+    "r05": {
+      "ref": "r05/design-20261216",
+      "commit": "e6cd232b567cda0b108bc4a012b7ce35bb28e6f6",
+      "state": "pinned R05 logical handoff; R01 AttemptEvidence projection now fixed locally"
+    }
+  },
+  "authority_scope": {
+    "db_v11": "Use only as the TASK-071 comparison target per R01 instruction. It is not globally frozen.",
+    "global_pointer": "CURRENT and active phase still point to DB V10 freeze.",
+    "known_db_gap": "V11 verification records FAIL_NOT_FROZEN; F01 DDL valid_applied SQL has a dollar-quote defect. Do not state V11 is accepted or production-ready.",
+    "external_actions": "No external writes, deployment, or service activation is authorized by this design review."
+  },
+  "method": "정본 API 19개 연산을 계정/레슨관리, 플랫폼·준비, 승인·실행·확인, R03 Reference 수명주기로 나눠 흐름을 고정한다. R03/R04/R05의 최신 pinned logical designs를 producer/consumer 기준으로 대조한 뒤 physical wire와 Operations 매핑을 공동 경계로 확정한다. 기존 정책으로 해결되는 것은 동기화로 처리하고, 합성 반례로 확인한 스키마 결함과 미정의 소비자/상태만 별도 계약 이슈로 유지한다. 각 결과를 논리 설계, 정적 스키마 검증, 실제 런타임/운영 증거로 분리한다.",
+  "work_items": [
+    {
+      "id": "S1",
+      "title": "기준 커밋과 권위 범위 고정",
+      "status": "complete",
+      "result": "R01 API 기준 6d5534b5, R03 f85ecbec, R04 main b9f153b5, R05 e6cd232b, DB V11 6837c4ed를 작업 비교 핀으로 기록. V11은 scoped candidate이며 CURRENT/활성 Phase의 global 기준은 V10."
+    },
+    {
+      "id": "S2",
+      "title": "19개 API 전체 사용자 흐름 및 모듈 side-flow 지도",
+      "status": "complete",
+      "result": "Q01/02 인증, Q04/05/07 내부 레슨, Q09 플랫폼·Reference, Q10 준비, 선택 Q11/Q12, Q13 수락, Q14 상태 복원, Q15 사후 관측을 정리. R03 S01 저장·O2 통지, R04 변환, R05 실행 및 incident gate는 별도 모듈 side-flow로 표시. Q03/Q16은 세션/계정 종료 경로."
+    },
+    {
+      "id": "S3",
+      "title": "공유 경계 producer/consumer 및 wire 매핑",
+      "status": "complete",
+      "owners": [
+        "R03",
+        "R04",
+        "R05",
+        "R01"
+      ],
+      "mappings": [
+        "R03 O1/O2/O3/O6, M07V/A/B/C 결과와 incident gate → R01 API/Operations 및 R04/R05 최신 기준 확인",
+        "R04 Q10 items/unresolved/readiness/pins/when_runtime_checks/impact → Q10 응답·불변 preparation_ref·승인 화면",
+        "R05 실행 승인 pins/AttemptEvidence/I2 → Q13/Q14/Q15 결과 및 내부 반영 근거",
+        "Q09 현재 최대 Reference 행 조회 → Q10 STALE 후 재준비; stale 응답에 새 행 ID가 꼭 필요한지 기존 Q09 경로로 검증"
+      ],
+      "result": "R01 finalized the shared boundary without treating peer ACK as a prerequisite. XMB-01~06 specify Q09/Q10 latest Reference and review projection, advisory O2, incident gate, Q13/Q15 evidence projection, and O6 record mapping. Physical adapter conformance is implementation verification."
+    },
+    {
+      "id": "S4",
+      "title": "확인된 스키마 반례와 필드 동일성 결함 정리",
+      "status": "complete",
+      "items": [
+        "Q14/Q15: require causal evidence for not_occurred; Q14 unknown attempt cannot assert no effect.",
+        "Q10: one public review projection, internal PreparedInput remains server-side under preparation_ref.",
+        "Q10 unresolved target: typed field_id or screen_item_ref; R01 boundary fixed; semantic membership is enforced during Q10 construction.",
+        "Q13: reason/action pairing and stable command_ref retry rules.",
+        "Q07/Q12/Q01-Q02: remove unsupported projections and express unknown/known semantics.",
+        "Q15 stores each fresh external observation separately; applied remains the historical record from its application time."
+      ],
+      "result": "Q10 canonical review projection and typed unresolved target; Q13 reason/action and idempotency; Q07/Q12/Q01-Q02 projection cleanup; Q14/Q15 causal evidence; schemas distinguish a fresh whole-target ABSENT observation from mutation of the historical applied snapshot."
+    },
+    {
+      "id": "S5",
+      "title": "모듈별 상태를 API 제어·데이터 흐름에 동기화",
+      "status": "complete",
+      "items": [
+        "R03 P4/M07 저장결과 구분을 R01 REQUEST-CONTROL-GRAPH에 반영; M07 내부 노드를 새 공개 endpoint로 오인시키지 않는다.",
+        "Reference 최신성/STALE 재준비, O2 통지와 Q09 최신 목록 조회의 우선·대체 관계를 명시한다.",
+        "incident open/unknown/clear와 같은 범위 해소 증거, 소비자 차단, 운영자 alert와 일반 change notice를 분리한다.",
+        "R04/R05 Q10→Q13→Q14→Q15의 정확한 승인 대상·핀·수락 범위·결과 근거 보존을 data-flow와 Operations에 연결한다."
+      ],
+      "result": "R03 save outcomes, Q09 authoritative latest-row refresh, incident gate state/scope/closure, O2 advisory and O6 record linkage are fixed. Delayed/missed notices never authorize stale use; unknown incident state blocks."
+    },
+    {
+      "id": "S6",
+      "title": "나머지 19개 연산 필요충분성 판정 마무리",
+      "status": "complete",
+      "review_topics": [
+        {
+          "topic": "Q01/Q02 identity response",
+          "decision": "Remove unused account_id projection; bodyless success with session cookies where applicable."
+        },
+        {
+          "topic": "Q07 retired",
+          "decision": "Optional known current state; omit when unknown; Q05 is refresh path."
+        },
+        {
+          "topic": "Q10 candidate/items/impact",
+          "decision": "R01 fixes full items[] as review projection; executable record stays under preparation_ref; renderer conformance is implementation verification."
+        },
+        {
+          "topic": "Q12 record_status",
+          "decision": "Removed; current observation only; no identified history flag consumer."
+        },
+        {
+          "topic": "Q13 denial and command_ref",
+          "decision": "Reason/action pairing and stable retry identity specified; retention duration/durable replay are implementation verification."
+        },
+        {
+          "topic": "Q03/Q16 response loss",
+          "decision": "Q16 exact-result recovery is specified with Idempotency-Key; Q03 repeat returns 204 and expires cookies without replaying cleanup detail. Runtime persistence/cleanup evidence remains separate."
+        },
+        {
+          "topic": "Q09 user constraints",
+          "decision": "Resolved at API boundary: Q09 returns versioned Reference metadata; Q10 is sole detailed user-facing source for concrete constraints. UI/adapter conformance remains implementation verification."
+        },
+        {
+          "topic": "Q15 work_ref/goal_ref",
+          "decision": "Retain; durable detached result needs parent work and selected goal correlation."
+        },
+        {
+          "topic": "Q10/Q12/Q15 sync/async",
+          "decision": "Synchronous final result only, no 202 job; configured deadline. Transport timeout is unknown; automatic retry prohibited. Deliberate repeat creates a fresh unapproved preparation/read observation/verification, not same-key replay."
+        },
+        {
+          "topic": "Q15 V11 B05",
+          "decision": "Resolved: persist each fresh Q15 observation separately; keep applied as the historical record from its application time; Q15 never mutates applied and returns applied_update=not_applicable. DB V11 B05 concerns definition version/change monitoring."
+        }
+      ],
+      "result": "19-operation flow rereview complete. Q03 and Q10 document mismatches were corrected. Q04 creation ambiguity follows the existing L05 unknown/no-auto-replay rule; Q04 L04 last-successful-save-wins was already explicit. No open API contract mismatch remains."
+    },
+    {
+      "id": "S7",
+      "title": "정적 검증 및 설계 상태 확정",
+      "status": "complete",
+      "checks": [
+        "OpenAPI 요청/응답 및 component schemas의 모든 예제와 조건부 제약 검증",
+        "Q10→Q13→Q14→Q15 정상·stale·unknown·incident 차단 흐름의 합성 반례 대조",
+        "19개 operation coverage, local JSON Pointer, 문서 프로젝션 최신성 확인",
+        "각 finding을 논리 설계/정적 검증/런타임 또는 DB evidence로 분리 표기"
+      ],
+      "result": "Static validation: 158 embedded schema examples and 22 targeted contract cases pass; 272 local references resolve. R01 API design is complete locally. Durable idempotency, runtime deadline/adapter proof and DB V11 verification remain separate implementation work."
+    }
+  ],
+  "completion_criteria": [
+    "19개 HTTP 연산과 별도 R03 side-flow가 전체 사용자 흐름에서 역할·조건·분기로 연결됨",
+    "각 cross-module field/state에 producer, consumer, version pin, omission/unknown/failure 동작, wire owner가 기록됨",
+    "Q10 승인 화면의 값·대상·영향·Reference 핀이 Q13 수락과 R05 실행까지 같은 의미로 보존됨",
+    "Q14/Q15 unknown/evidence 및 Q10 unresolved/impact 스키마 반례가 제거되거나 권한 있는 owner 결정으로 제한됨",
+    "R03 change notice/incident와 Q09 latest lookup은 advisory/direct-read 및 unknown-block 규칙으로 지연·유실·불명 시 안전하게 처리됨",
+    "R03/R04/R05 모듈 내부 책임과 R01 공개 API/RPC/Operations projection이 구분되고 R01 경계 결정이 기록됨",
+    "DB V11 task-scoped 비교와 global V10 pointer가 분리되고, 미동결 상태가 완결·승인으로 승격되지 않음",
+    "정적 설계·스키마 검증 결과와 실제 runtime/transaction/platform verification evidence가 분리됨"
+  ],
+  "open_decisions": [
+    {
+      "id": "OD1",
+      "question": "R03 O2/incident and O6 exact wire",
+      "status": "R01 boundary decided locally; runtime adapter conformance remains verification, not a design blocker"
+    },
+    {
+      "id": "OD2",
+      "question": "Q09 latest maximum-version row and Q10 STALE path",
+      "status": "Resolved in API/flow candidate; Q09 lookup provides latest row metadata and Q10 STALE requires a fresh read/reprepare."
+    },
+    {
+      "id": "OD3",
+      "question": "R04 Q10 items/unresolved/impact projection",
+      "status": "Resolved at API boundary: Q10 owns concrete user-facing constraints; adapter/rendering conformance remains implementation verification."
+    },
+    {
+      "id": "OD4",
+      "question": "R05 evidence and Q15 current-observation persistence",
+      "status": "Resolved: each Q15 request persists a fresh current observation; applied remains the historical record from its application time. Runtime adapter conformance is implementation verification."
+    },
+    {
+      "id": "OD5",
+      "question": "Per-operation API field necessity, timeout and response-loss recovery",
+      "status": "Resolved in local contract; Q03/Q10 text synchronized. Q04 ambiguous create outcome intentionally remains unknown under L05; no idempotency key is required unless exact recovery becomes a product requirement."
+    },
+    {
+      "id": "OD6",
+      "question": "Authority to change global DB baseline from V10 to V11",
+      "status": "out of scope; V10 remains global baseline, V11 is not frozen"
+    }
+  ],
+  "local_change_policy": "Keep all results as local uncommitted work until explicitly requested otherwise. No push or GitHub update is part of this plan.",
+  "kind": "document",
+  "current_execution_focus": {
+    "priority": [
+      "Verify durable idempotency/recovery and configured deadlines",
+      "Verify R03/R04/R05 adapters against R01 boundary mapping",
+      "Keep DB V11 task-scoped until independent freeze criteria pass"
+    ],
+    "excludes_for_now": [
+      "Mentor feedback receipt/disposition per user direction",
+      "external platform execution/deployment",
+      "global DB pointer change"
+    ],
+    "reason": "End-to-end API flow review found no open contract mismatch after correcting Q03/Q10 documentation. Q04 ambiguous create response is explicitly bounded by L05; runtime and independent DB verification remain separate."
+  }
+}

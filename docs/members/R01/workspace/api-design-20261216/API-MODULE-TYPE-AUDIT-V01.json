@@ -1,16 +1,20 @@
 {
-  "status": "AUDIT_COMPLETE_CONTRACT_FREEZE_PENDING",
+  "status": "R01_API_BOUNDARY_DEFINED_IMPLEMENTATION_UNVERIFIED",
   "sources": {
-    "api": "36a2b799814792672b1eeb2770b5cf5851f68c3d",
-    "module": "234019a9d86396eeb80ade6a5abeace93c24fbe7",
-    "r04": "55ca8814520ed7630bb3648aa43386a183ad9652",
-    "r03": "5287ba591611cad05eff225502c90afa06d58089",
-    "r05": "19041fabcdba889524420ca7c1ab97bbe2b0358b"
+    "api": "6d5534b59fbcfb378b68b496d9e7d953aa686fb5",
+    "module": "local candidate after 2026-12-18 review",
+    "r04": "b9f153b502eb0fa2eb0e707259952bad5adba08f",
+    "r03": "f85ecbecf1500f880351fc36bf1a39f4ac66afe4",
+    "r05": "e6cd232b567cda0b108bc4a012b7ce35bb28e6f6",
+    "db": "6837c4ed0e2a6f453fca6e2ffd589b832f7a4928 (TASK-071 scoped; FAIL_NOT_FROZEN)"
   },
   "counts": {
-    "schemas": 68,
-    "interfaces": 48,
-    "openObjectLocations": 11
+    "operations": 19,
+    "schemas": 78,
+    "propertyOccurrences": 589,
+    "requiredNameOccurrences": 417,
+    "localReferences": 266,
+    "unresolvedLocalReferences": []
   },
   "bindings": [
     [
@@ -19,19 +23,18 @@
       "dynamic field_id map; validate against pinned rules and Reference; value domain from field rule"
     ],
     [
-      "Preparation.impact; PreparedInput.impact",
+      "Preparation.impact.effect_summary; Preparation.purpose; Preparation.target",
       "R05 approval effect/price/visibility/scope/success criteria",
-      "explicit approved effect projection; not R03 reference-change impact"
+      "one impact summary plus canonical purpose/target; Q13 binds the exact immutable Q10 response through preparation_ref; not R03 reference-change impact"
     ],
     [
-      "PreparedInput.values",
+      "server-retained PreparedInput.values under preparation_ref",
       "R04 PlanItem and pins",
       "reuse exact team contract; no duplicate value map"
     ],
     [
-      "PreparedInput.validation",
-      "R04 status and constraint results",
-      "reuse team output; block required unresolved items"
+      "Preparation.readiness + R04 constraint results",
+      "one public readiness value; block approval unless READY_FOR_APPROVAL and required unresolved scope is clear"
     ],
     [
       "ExecutionItem.read_scope",
@@ -54,6 +57,134 @@
       "intentional extensibility candidate; consume allowlisted fields only; never persist"
     ]
   ],
+  "crossModuleBindings": [
+    {
+      "id": "XMB-01-R03-REFERENCE-READ",
+      "producer": "R03 stored Reference row; R01 P1/P2 serves it",
+      "consumer": "R04 preparation and R05 pre-send validation",
+      "logical_fields": [
+        "platform_key/homepage_url",
+        "reference_row_id/platforms.id",
+        "reference_version/reference.version",
+        "reference_digest/pages SHA-256",
+        "is_supported",
+        "reference/pages"
+      ],
+      "decision": "R01_boundary_fixed",
+      "api_projection": "Q09 list/current row and Q09 reference detail; Q10 pins the exact row/version/digest; consumers compare pinned version with current maximum before use",
+      "failure_rule": "missing or unreadable Reference blocks preparation/use; non-maximum pin is STALE and requires reprepare/revalidation",
+      "limit": "Physical R03-to-R01 database/API read boundary is not runtime-verified; Q10 STALE need not return row ID if Q09 refresh is the canonical latest-row path.",
+      "wire_mapping": "Q09 returns supported-platform metadata and the max-version Reference row identity/version/digest. Q10, Q13 and R05 pre-send gates pin and compare the exact row plus current maximum. Q10 carries field-level prerequisites and constraints; Q09 need not duplicate them.",
+      "implementation_verification": "Direct R03-to-R01 read adapter and maximum-row query remain runtime verification.",
+      "r01_decision_authority": "R01 TASK-071 integration boundary; owner_ack is not required for this API projection."
+    },
+    {
+      "id": "XMB-02-R03-CHANGE-NOTICE",
+      "producer": "R03 O2 after persisted-and-readback-confirmed UPDATE/RESTORE",
+      "consumer": "R04 and R05 notice handlers; R01 records/projections the shared contract",
+      "logical_fields": [
+        "platform_key",
+        "reference_row_id",
+        "reference_version",
+        "previous_version",
+        "reference_digest",
+        "change_kind",
+        "restored_from_version",
+        "changed_scope[]",
+        "run_id"
+      ],
+      "decision": "R01_boundary_fixed",
+      "api_projection": "No new public user endpoint is justified by the current contract; O2 is an internal notification, while Q09 latest lookup is authoritative before consumption",
+      "failure_rule": "duplicate, delayed, reverse-ordered, or missed notice cannot authorize stale use; compare version and refresh from Q09; if current maximum cannot be read, hold use",
+      "wire_mapping": "O2 is an advisory ReferenceChanged event with platform_key, reference_row_id, reference_version, previous_version, reference_digest, change_kind, restored_from_version, changed_scope[], and run_id. Deduplicate by (platform_key, reference_version, reference_digest). Only emit after save+readback. Consumers always reread Q09 before use; delayed/missed/duplicate notice never authorizes stale use. Operator alert is derived from the durable R03 O6 run record; O2 delivery is not a correctness dependency.",
+      "implementation_verification": "Event delivery and alert rendering remain implementation verification.",
+      "r01_decision_authority": "R01 TASK-071 integration boundary; owner_ack is not required for this API projection."
+    },
+    {
+      "id": "XMB-03-R03-INCIDENT",
+      "producer": "R03 incident registry and O4 handoff",
+      "consumer": "R04 before normal conversion; R05 immediately before external send; R03 resolution path",
+      "logical_fields": [
+        "incident_id",
+        "platform_key",
+        "affected_scope",
+        "status",
+        "reference_row_id/version/digest",
+        "evidence_refs",
+        "closure_version/evidence"
+      ],
+      "decision": "R01_boundary_fixed",
+      "api_projection": "R01 D2/D4 and Operations projection; OPEN or lookup/scope/status unknown blocks normal conversion/send. New Reference save or notice alone does not close the incident.",
+      "failure_rule": "keep blocked until same-scope ordinary-path evidence on current maximum version establishes resolution; closure must retain version and evidence; alternative-path success only triggers re-observation",
+      "wire_mapping": "IncidentGateResult = {state: OPEN|CLEAR|UNKNOWN, scope: EXACT|OVERLAP|NONE|UNKNOWN, incident_refs: string[], evidence_refs: string[], checked_reference_version?: integer}. CLEAR requires complete lookup and no open exact/overlapping incident. Any OPEN, UNKNOWN state/scope, missing evidence, or lookup failure blocks Q10 preparation approval and Q13 send. Resolve only the same incident_ref with evidence, recheck current max Reference version, and persist closure with O6 result atomically; otherwise remain open.",
+      "implementation_verification": "Status provider, transactional closure and alert adapter remain implementation verification.",
+      "r01_decision_authority": "R01 TASK-071 integration boundary; owner_ack is not required for this API projection."
+    },
+    {
+      "id": "XMB-04-R04-PREPARATION",
+      "producer": "R04 conversion module A2",
+      "consumer": "Q10 UI review; Q13 acceptance; R05 execution handoff",
+      "logical_fields": [
+        "items[].field_id/value/type/status/source/constraint_results/binding/requires/when_runtime_checks/applied_diff",
+        "unresolved[].target/reason_code/verified_facts/satisfaction_condition/selectable_options/owner/impact",
+        "pins",
+        "readiness",
+        "preparation_ref",
+        "apply_digest"
+      ],
+      "decision": "R01_boundary_fixed",
+      "api_projection": "Q10 returns the full review projection, exact target, impact summary, readiness and preparation_ref; it does not return a duplicate executable values object. Q13 resolves only the exact server-retained READY_FOR_APPROVAL preparation, preserving selected target, values, impact, pins and digest; R05 rechecks those against current target and Reference before any send.",
+      "failure_rule": "PREVIEW_ONLY, unresolved required data, missing/unknown incident state, changed pins or changed approval effect cannot enter execution; require reprepare or reapproval as applicable",
+      "wire_mapping": "Q10 returns one user review projection: purpose, target, impact.effect_summary, readiness, complete items[], typed unresolved[] and preparation_ref. Each unresolved field_id resolves to an items[].field_id; screen_item_ref resolves to an explicit UI item. The server stores the narrower executable PreparedInput and R04 pins under preparation_ref. Q13 binds that immutable record once. Q10 is the sole detailed user-facing source for concrete prerequisites/constraints.",
+      "implementation_verification": "R04 producer/UI conformance, semantic membership check, and preparation record retention remain implementation verification.",
+      "r01_decision_authority": "R01 TASK-071 integration boundary; owner_ack is not required for this API projection."
+    },
+    {
+      "id": "XMB-05-R05-ATTEMPT-AND-RESULT",
+      "producer": "R05 execution and observation modules",
+      "consumer": "Q13 acceptance/handoff result, Q14 durable work lookup, Q15 verification and internal apply; R03 I2 feedback",
+      "logical_fields": [
+        "work_ref/goal_ref",
+        "accepted scope and exact approval",
+        "pins/reference version",
+        "AttemptEvidence",
+        "target reference",
+        "attempt/transport state",
+        "observations/facts/effect",
+        "applied_digest",
+        "evidence_refs",
+        "timestamps"
+      ],
+      "decision": "R01_boundary_fixed",
+      "api_projection": "Q13 records durable acceptance before handoff; Q14 returns only persisted known facts or unknown; Q15 is a fresh observation and independently reports causal result, current observation and internal apply result; I2 reports failure location and transmission state to R03.",
+      "failure_rule": "SENT or UNKNOWN transmission is result-query only, never resend; unknown observation cannot assert no effect; internal apply is limited to confirmed evidence and its own persistence result",
+      "wire_mapping": "R05 internal AttemptEvidence adapts to existing OpenAPI ExecutionResult/VerificationResult and VerifiedEffect; no second public evidence schema. Map attempt/effect/outcome/applied_update/cleanup/reason/goal_ref/target/evidence_refs plus causal VerifiedEffect; unknown stays unknown. Q15 uses work_ref+goal_ref and required Idempotency-Key for one verification result. Confirmed whole-target ABSENT in VerifiedEffect.confirmed_scope requires applied_update=not_applicable in both Q13 and Q15 schemas.",
+      "implementation_verification": "R05 adapter and durable no-replay behavior remain implementation verification.",
+      "r01_decision_authority": "R01 TASK-071 integration boundary; owner_ack is not required for this API projection."
+    },
+    {
+      "id": "XMB-06-R03-RUN-RECORD",
+      "producer": "R03 monitor/save/restore run",
+      "consumer": "R01 Operations contract and incident audit; R03 closes against own run evidence",
+      "logical_fields": [
+        "run_id",
+        "platform_key",
+        "affected_scope",
+        "outcome",
+        "result_code",
+        "reference_version",
+        "evidence_refs",
+        "errors",
+        "record_result"
+      ],
+      "decision": "R01_boundary_fixed",
+      "api_projection": "P3/P4 return run outcomes, and Operations records the attempt independently from Reference save and incident closure",
+      "failure_rule": "recording failure must not rewrite the original operation outcome; preserve it and alert/report the missing record",
+      "wire_mapping": "O6 uses existing Operations TASK/END records as the durable result: stable run_id as source reference, actual event/operation, reference row/version/digest and incident_ref where applicable, changed scope, independent save/restore/notification/cleanup outcomes, evidence refs, and occurred_at. Duplicate delivery references the same run_id; unknown stays UNKNOWN; do not create a parallel API-specific event store.",
+      "implementation_verification": "Exact storage constraints and durable writer behavior remain implementation verification.",
+      "r01_decision_authority": "R01 TASK-071 integration boundary; owner_ack is not required for this API projection."
+    }
+  ],
   "internalPending": [
     "AttemptEvidence",
     "CurrentObservation",
@@ -61,8 +192,11 @@
     "accepted goal/scope",
     "Issue",
     "ReferenceSnapshot and ChangeBasis concrete binding",
-    "CleanupResult and RecordFacts projection"
+    "CleanupResult and RecordFacts projection",
+    "Q10/Q13 durable preparation and approval linkage",
+    "Q12/Q15 typed target/observation/effect schema",
+    "R04 ACK for typed unresolved target projection (field_id or screen_item_ref)"
   ],
-  "method": "source inspection, recursive open object scan, team document comparison; no complete type graph or runtime validation",
-  "next": "fetch machine-readable team contracts and DB schema, resolve exact field types, then revise API and module contracts together; Operations paused"
+  "method": "Latest-source static comparison and recursive OpenAPI inventory. Field necessity is still partial; no runtime validation or complete type-graph proof.",
+  "next": "The shared R01 API boundary is fixed in XMB-01~06. Verify producer/consumer adapters, durability and runtime behavior against the mapping; revise only if evidence contradicts the contract."
 }

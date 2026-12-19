@@ -4,18 +4,28 @@
 
 ## 1. 현행 필수 입력
 
+아래 V10 freeze/DDL은 관측된 CURRENT/Phase의 전역 포인터를 확인하는 근거다. TASK-071 API 통합의 작업 대조 기준은 R01의 2026-12-18 지시에 따라 [DB V11 candidate pin](../../../../artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/api-design-integration-plan-20261218.json)으로 따로 고정한다. V11은 아직 동결되지 않았으므로 전역 V10 포인터와 구분해 읽는다.
+
 - [WORK-CONTEXT.json](https://github.com/ik-e/chaja-you/blob/r01/design-20261216/docs/design/lesson-registration/WORK-CONTEXT.json)
 - [proposal-v1.2.json](https://github.com/ik-e/chaja-you/blob/61c99e845dde2aaa299dbdbe5577b478bc75c3e0/docs/artifacts/planning/lesson-registration-20261123/proposal-v1.2.json) — 목적·요구사항
 - [common-design-baseline.json](https://github.com/ik-e/chaja-you/blob/f81071636b6286626008cae1ea73b17fbfd559d8/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-design-baseline.json) — 채택 공통 정책 및 우선순위
 - [HRESP-20261216-01_api-ai-design-assignment.md](https://github.com/ik-e/chaja-you/blob/r01/design-20261216/docs/human/responses/HRESP-20261216-01_api-ai-design-assignment.md)
 - [PHASE-20261216-01.md](https://github.com/ik-e/chaja-you/blob/r01/design-20261216/docs/human/phase-intents/PHASE-20261216-01.md)
 - [DESIGN-BASELINE-20261216.md](https://github.com/ik-e/chaja-you/blob/r01/design-20261216/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/DESIGN-BASELINE-20261216.md)
-- [freeze-20261216.json](https://github.com/ik-e/chaja-you/blob/r01/design-20261216/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/freeze-20261216.json)
+- [freeze-20261216.json](https://github.com/ik-e/chaja-you/blob/r01/design-20261216/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/freeze-20261216.json) — CURRENT/Phase 전역 포인터 확인용 V10 freeze
 - [design.json](https://github.com/ik-e/chaja-you/blob/r01/design-20261216/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/design.json)
 - [json-values.schema.json](https://github.com/ik-e/chaja-you/blob/r01/design-20261216/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/json-values.schema.json)
 - [schema.sql](https://github.com/ik-e/chaja-you/blob/r01/design-20261216/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/schema.sql)
 - [reference.v06.3.schema.json](https://github.com/ik-e/chaja-you/blob/r01/design-20261216/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-v05-six-platform-review/v06.3-condition-review/reference.v06.3.schema.json)
 - [conversion-rules.json](https://github.com/ik-e/chaja-you/blob/r01/design-20261216/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/conversion-rules.json)
+
+### TASK-071 DB V11 작업 대조 기준
+
+- 기준 브랜치/커밋: [`r01/db-reference-minimal-20261216` @ `6837c4e`](https://github.com/ik-e/chaja-you/tree/6837c4ed0e2a6f453fca6e2ffd589b832f7a4928/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11)
+- [V11 schema.sql](https://github.com/ik-e/chaja-you/blob/6837c4ed0e2a6f453fca6e2ffd589b832f7a4928/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11/schema.sql)
+- [V11 json-values.schema.json](https://github.com/ik-e/chaja-you/blob/6837c4ed0e2a6f453fca6e2ffd589b832f7a4928/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11/json-values.schema.json)
+- [V11 integrity-rules-20261217.md](https://github.com/ik-e/chaja-you/blob/6837c4ed0e2a6f453fca6e2ffd589b832f7a4928/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11/integrity-rules-20261217.md)
+- [V11 verification-20261217.json](https://github.com/ik-e/chaja-you/blob/6837c4ed0e2a6f453fca6e2ffd589b832f7a4928/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v11/verification-20261217.json) — 상태 `FAIL_NOT_FROZEN`; 미결 검증을 보존한다.
 
 ### 공통 정책의 정확한 근거
 
@@ -53,24 +63,25 @@ API 목록·상세 명세·공통 인증/오류·검증/권한·Tool 정의/호�
 
 ## 5. 적용 우선순위 및 미확정 경계
 
-현행 Phase/R01 결정, DB V10 및 12/16 연결 기준 우선. 기획 V1.2와 유지된 공통 정책 적용. 강사 가이드는 방법론이며 예시 기술 강제 아님.
+TASK-071의 통합 설계 작업 기준은 [2026-12-18 고정 기준 묶음 및 완료·통합 계획](../../../../artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/api-design-integration-plan-20261218.json)이다. R01의 지시에 따라 DB V11을 이번 API 통합의 작업 기준으로 대조한다. 단, V11은 현재 후보/미동결이며 저장소 전역 CURRENT와 활성 Phase는 V10 freeze를 가리키므로, 이 작업 지시는 전역 기준 변경이나 V11 동결 선언이 아니다. V10과 V11 차이는 숨기지 않고 V11 검증·기준 포인터가 정리될 때까지 미결로 추적한다. 기획 V1.2와 유지된 공통 정책은 계속 적용하며, 강사 가이드는 방법론으로 사용한다.
+
+### TASK-071 고정 입력 묶음
+
+| 영역 | 고정 ref | 적용 상태 |
+|---|---|---|
+| API/R01 | [`6d5534b`](https://github.com/ik-e/chaja-you/commit/6d5534b59fbcfb378b68b496d9e7d953aa686fb5) (`r01/design-20261216`) + 현재 로컬 변경 | OpenAPI V16 (0.16.0); 이 응답 동기화분은 미커밋·미병합 |
+| DB V11 | [`6837c4e`](https://github.com/ik-e/chaja-you/commit/6837c4ed0e2a6f453fca6e2ffd589b832f7a4928) (`r01/db-reference-minimal-20261216`) | R01 지시로 API 작업 대조 기준에 사용. candidate / not frozen |
+| R03 | [`f85ecbe`](https://github.com/ik-e/chaja-you/commit/f85ecbecf1500f880351fc36bf1a39f4ac66afe4) (`r03/task-072-final-closeout-20261218`) | 논리 closeout 및 R04/R05 교차검토 기록. 물리 API/wire와 V11 공식 포인터 확인은 미결 |
+| R04 | [`b9f153b`](https://github.com/ik-e/chaja-you/commit/b9f153b5) (`main`) | TASK-073 v0.8 최신 설계. 설계 완료 보고; R05 TASK-074 v1.0 논리 인계는 R04 v0.8과 정합; 물리 API wire는 R01 통합 범위 |
+| R05 | [`e6cd232`](https://github.com/ik-e/chaja-you/commit/e6cd232b) (`r05/design-20261216`) | 최신 설계 handoff; 물리 API wire 미확정 |
+
+각 ref의 정확 경로·상태·미결 항목과 교체 조건은 JSON 계획 정본에 둔다. 참조 커밋 고정은 팀 설계 내부 승인이나 main 병합을 뜻하지 않는다.
 
 - 각 레슨 본 SQL NULL 허용, 활성 행 최소 한 본; JSON null 금지. 외부 인증 및 세션은 사용자 로컬에서 관리하며 서버로 인증정보를 전송하지 않는다. 서비스는 인증 이용 가능 여부 확인 및 필요 시 사용자 요청만 수행하고 자체 실행 자원만 정리한다. settings 없음.
-- 명시 승인, 정확 대상, 불명 효과 재쓰기 차단, 자동 재시도 없음, 범용 멱등키 의무 없음. 가이드 중복 방지 예시와 구분.
-- 프로토콜, 오류 분류/전달/대응, 동기/비동기, 모듈 계약은 후속 설계에서 정의. 큐/멀티에이전트 강제 없음.
-- Operations 상세는 API 이후. AI 모듈 계약 병행 합의. Reference 데이터 완성 및 외부 실행 승인 별도. 멘토 피드백 수신 후 반영 여부 기록.
+- 명시 승인, 정확 대상, 불명 효과 재쓰기 차단, 외부 쓰기 자동 재시도 없음. TASK-071은 Q16의 인증 폐기 후 결과 회수를 위해 작업 범위에 한정한 `Idempotency-Key`를 사용하며 Q13 `command_ref`와 추적용 `X-Request-ID`를 구분한다.
+- TASK-071에서 REST/JSON, Q16 전용 결과 회수 키, 동기/비동기 경계, R03/R04/R05 wire projection을 R01 API 계약으로 정했다. 큐/멀티에이전트 강제 없음.
+- Operations V03와 AI 모듈 입력을 API wire에 연결했다. 내구성·복구·timeout·실제 플랫폼 동작과 DB V11은 별도 구현 검증 범위다. 외부 실행 승인과 DB 전역 포인터 변경은 포함하지 않는다.
 
 ## 6. 확인 범위
 
-TASK 지정 입력 11개 조회 확인, 공통 기준 catalog 확인. 조건부 원본 및 모듈별 세부 내용 전수 대조는 아직 수행하지 않음. 실제 외부 쓰기·배포 없음.
-
-
-## 7. 논리 구조 기반 설계 입력 확정 방향
-
-- [기존 논리 컴포넌트 원본](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/contract-v03.json)의 components 및 component_integration만 상위 구조 참고로 사용. 이전 routes/transactions/wire 및 9개 관계는 채택하지 않는다.
-- 현행 기획·공통 정책·12/16 연결 기준·DB V10·강사 원본을 우선 적용한다. 업무 흐름 원본은 누락 대조용이며 이전 동작 후보를 그대로 API로 전환하지 않는다.
-- H6/H8 등 명시 유지된 보안 불변조건, CP-02/03/04/06/07 및 J11 오류 정책을 적용한다. 기존 상세 계약은 선택 근거만 사용한다.
-- 다음 작업: [논리 모듈 및 연결 검토](LOGICAL-MODULES.md). 모듈 책임 및 정상/예외 분기를 도출하고 API/프로토콜/오류 계약으로 연결한다. R03~05 상세는 병행 합의. Operations 상세는 이후 확정.
-
-## 설계 진행 기준 (R01 승인 2026-12-17)
-[DESIGN-PROCESS-BASELINE.md](DESIGN-PROCESS-BASELINE.md)를 TASK-071의 단계별 결정 및 검증 기준으로 적용한다. 기존 초안은 검증 대상이며 상위 결정부터 재검증한다.
+2026-12-18 기준: 19개 HTTP 연산을 요청부터 모듈 handoff·결과 복원까지 재추적했다. Q03 반복 204와 Q10 동기 최종 결과 규칙을 OpenAPI·Operations·Communication 문서에 맞췄고, Q01/Q02 계정 식별자 및 Q10 공개 candidate 등 오래된 투영 설명도 정정했다. DB V11 후보의 DB 모양 schema 30개는 일치하지만 V11 검증은 FAIL_NOT_FROZEN이며 전역 기준은 V10이다. Q04 생성 응답 유실 뒤 요청별 재생성 상관자는 두지 않는다. L05 정책대로 Q05는 현재 상태만 보여 주고 모호하면 unknown으로 유지하며 자동 재실행하지 않는다. Q04 draft/latest는 OpenAPI x-L04-decision의 last-successful-save-wins 정책을 따른다. V16 런타임, transaction/recovery, R03/R04/R05 adapter는 별도 미검증이다. 상세 판정과 구현 검증 잔여는 [API 계약 필요충분성 검토](../../../../artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/api-contract-sufficiency-review-20261218.json)를 본다.

@@ -2,9 +2,9 @@
   "status": "CANDIDATE",
   "sources": {
     "bindings": "d3f4bbaced5f67d62b376e085333146dd632bc42",
-    "R03": "5287ba591611cad05eff225502c90afa06d58089",
-    "R04": "55ca8814520ed7630bb3648aa43386a183ad9652",
-    "R05": "9b83fbb5a3301afff68062c1e782abae72155130"
+    "R03": "f85ecbecf1500f880351fc36bf1a39f4ac66afe4",
+    "R04": "b9f153b502eb0fa2eb0e707259952bad5adba08f",
+    "R05": "e6cd232b567cda0b108bc4a012b7ce35bb28e6f6"
   },
   "agents": [
     {
@@ -73,10 +73,10 @@
       "from": "D2",
       "to": "D3/D4/D5",
       "data": [
-        "PlanItem field_id,binding,value,value_type,produced_by,sources,status",
+        "PlanItem field_id,binding,value,value_type,produced_by,sources,status,when_runtime_checks",
         "pins lesson_id,latest_digest,lesson_updated_at,platform_id,reference_version,reference_digest,rules_blob; UPDATE target_url,applied_digest"
       ],
-      "rule": "ABSENT preserve; UNBOUND/HOLD/CONSTRAINT_UNKNOWN block affected required goals; no silent latest substitution; R04 v0.6 target resolution and version rules apply; internal pins not necessarily public response fields; no approval of ambiguous target"
+      "rule": "Logical alignment confirmed against R04 TASK-073 v0.8 §§12.3–12.4 and R05 TASK-074 v1.0 §11.2: full review projection is distinct from executable PlanItem/pins; exact when_runtime_checks is read before first effect-capable action; applied_digest is an opaque R04-produced pin. R01 owns physical API/RPC/Operations mapping; implementation proof remains separate."
     },
     {
       "from": "R05",
@@ -103,7 +103,7 @@
   "conflicts": [
     {
       "id": "C1",
-      "issue": "R03 and R05 source still DB V10; R04 V11",
+      "issue": "R03 and R05 source V11 remains candidate; DB V11 verification is FAIL_NOT_FROZEN and global CURRENT/Phase remains V10.",
       "proposal": "use platform_id generation row + reference.version + pages digest; no new persisted generation; restore as new row; confirm with R03/R05",
       "resolution": "DB V11 maximum stored version and new-version restore govern; no generation field"
     },
@@ -120,7 +120,8 @@
     {
       "id": "C4",
       "issue": "R03/R05 proposal field naming differs",
-      "proposal": "reuse R05 PlanProposal with R03 evidence and budget metadata; exact schema pending"
+      "proposal": "reuse R05 PlanProposal with R03 evidence and budget metadata; exact schema pending",
+      "resolution": "Logical proposal/evidence/budget concepts retained; exact logical handoff aligns with R05 v1.0 and R04 v0.8. R01 physical API/RPC/Operations boundary is fixed in XMB-01~06; implementation conformance remains unverified."
     },
     {
       "id": "C5",
@@ -140,31 +141,37 @@
     "ownership": "R05 is execution/verification code, not a second independent recovery model"
   },
   "pending": [
-    "exact JSON schema and examples",
-    "operations record linkage",
-    "semantic and runtime tests",
-    "Map R04 v0.7 independent result into preparation API without collapsing readiness or responsible parties; confirm exact wire schemas and R05 handoffs."
+    "Durable idempotency result persistence and process-interruption recovery",
+    "Atomic Q13 acceptance and command_ref replay implementation proof",
+    "Q16 exact-result recovery after session revocation and Q03 cleanup-stage persistence; Q03 API repeat intentionally returns 204 without cleanup details",
+    "Configured Q10/Q12/Q15 deadlines and unknown timeout behavior; no 202 polling job, and deliberate repeats create fresh non-executing results",
+    "R03/R04/R05 adapters conforming to the R01 boundary mapping",
+    "DB V11 verification failure remediation and separate global-pointer authority"
   ],
   "latestSourceAlignment": {
     "R03": {
       "path": "docs/members/R03/workspace/TASK-072_R03-module-contract-summary-20261218.md",
       "blob": "5ccbf238920b7e6669981d9a7a45349b092dea84",
-      "status": "A8 scoped open incident lookup before conversion and transmission; OPEN or unknown blocks transmission; O2 UPDATE/RESTORE notification advisory; direct max version check authoritative; O6 run result independent of incident closure."
+      "status": "Pinned R03 logical closeout; its source left wire open, and the R01 boundary is now fixed in XMB-01~06."
     },
     "R04": {
-      "path": "docs/members/R04/workspace/2026-12-18_R04_TASK-073_레슨정보변환_AI활용_논리설계서_v0.7.md",
-      "blob": "df7b6d0cd6c104464f97c11ebc8cdeba5e18ad62",
-      "status": "Section 12.3 independent output: run_status and readiness separate; preserve unresolved information by responsible party and work impact; pins opaque to API except required execution checks; Prompie 16 questions mapped; actual file input metadata and five D-16 cases pending."
+      "path": "docs/members/R04/workspace/2026-12-18_R04_TASK-073_레슨정보변환_AI활용_논리설계서_v0.8.md",
+      "commit": "b9f153b502eb0fa2eb0e707259952bad5adba08f",
+      "status": "Latest fetched v0.8. §12.3 full items[] and unresolved[] result; run_status/readiness separate; §12.4 crosscheck reports corrections/supplements; physical API wire belongs to R01."
     },
     "R05": {
       "path": "docs/artifacts/planning/lesson-registration-20261130/R05/TASK-074-execution-design-20261216.json",
       "blob": "1adca38b177d75e0dea7dbe3f81e26380885755f",
-      "commit": "4a0cd5a36fb0a2350bab3953fba56a7b267a2e74",
-      "status": "Pinned cross-review baseline; later changes not assumed."
+      "commit": "e6cd232b567cda0b108bc4a012b7ce35bb28e6f6",
+      "status": "Pinned R05 logical handoff; its source left physical mapping open, and the R01 AttemptEvidence projection is now fixed in XMB-05."
+    },
+    "R01FlowReview": {
+      "date": "2026-12-18",
+      "result": "19-operation flow rereview corrected Q03 204 and Q10 sync metadata drift; Q04 creation ambiguity follows L05 unknown/no-automatic-replay policy. No open API document mismatch; runtime proof remains pending."
     }
   },
   "staticReview": {
-    "scope": "source and guardrail policy comparison only",
+    "scope": "Static source, module-boundary, and candidate schema comparison against the latest fetched team pins; no execution claims.",
     "aligned": [
       "code-first",
       "no model tools",
@@ -174,10 +181,9 @@
       "daily 00:00 Reference monitoring only; no scheduled user listing observation"
     ],
     "remaining": [
-      "exact domain JSON schemas",
-      "S04 proposal field naming",
-      "provider retention and runtime enforcement",
-      "R04 v0.7 independent output mapping; Prompie actual input verification"
+      "Durable idempotency, transaction and process-recovery evidence",
+      "Configured runtime deadline evidence and API adapter conformance",
+      "DB V11 remains task-scoped and FAIL_NOT_FROZEN"
     ]
   }
 }

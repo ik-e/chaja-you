@@ -195,8 +195,8 @@ class LessonConfirmTests(unittest.TestCase):
 
         def confirm():
             barrier.wait()
-            results.append(self.drafts.confirm(OWNER, lesson_id, request_key="save-1", base_revision=0,
-                                               draft_generation=1))
+            results.append(self.drafts.confirm_with_status(OWNER, lesson_id, request_key="save-1", base_revision=0,
+                                                           draft_generation=1))
 
         threads = [threading.Thread(target=confirm) for _ in range(2)]
         for t in threads:
@@ -204,7 +204,19 @@ class LessonConfirmTests(unittest.TestCase):
         for t in threads:
             t.join(10)
         self.assertEqual(len(results), 2)
-        self.assertEqual(results[0], results[1])  # both callers see the same receipt
+        # A concurrent caller may see the durable reservation (202) before the
+        # holder commits. Both outcomes must identify the same command; after
+        # the holder finishes, the single stored receipt is committed and queryable.
+        self.assertTrue(all(state in {"created", "replayed", "pending"} for state, _ in results))
+        command_ids = {result["command_id"] for _, result in results}
+        self.assertEqual(len(command_ids), 1)
+        receipt = self.drafts.command_result(OWNER, "lesson.commit", "save-1")
+        self.assertEqual(receipt["state"], "committed")
+        for state, result in results:
+            if state == "pending":
+                self.assertEqual(result["state"], "reserved")
+            else:
+                self.assertEqual(result, receipt)
         self.assertEqual(self.drafts.get_lesson(OWNER, lesson_id)["revision"], 1)
         self.assertEqual(self.count("commands"), 1)
 

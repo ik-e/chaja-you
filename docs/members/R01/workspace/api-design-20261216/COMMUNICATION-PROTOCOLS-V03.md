@@ -20,7 +20,7 @@
 | Core–운영 알림 | HTTPS webhook 비동기 | 비민감 사건 및 전달 결과 | 원 업무 결과 불변, 제한 재시도 후보, 재귀 금지 |
 
 ## 요청별 연결
-Q01 Google/DB; Q02 DB; Q03 자체 세션/자원 회수; Q04–09 DB; Q10 변환 및 조건부 AI/관측; Q11 로컬 인증 필요 판정; Q12 제한 관측; Q13 영속 수락 및 작업 전달/브라우저/조건부 AI/DB; Q14 DB 상태 조회; Q15 새 관측 및 확인된 범위 반영; Q16 계정 은퇴/자체 자원 회수; S01 Reference 관측/조건부 AI(매일 00시 및 업무 중 변경 감지 시 해당 범위 재관측, 운영자 요청 포함; 사용자 등록물 자동 조회 제외; P4 검증 통과 시 코드 저장·복구 허용); S02 자체 자원 회수. Q10/11/12/15는 제한된 요청-응답 후보이며 실제 지연에 따라 비동기 전환 검토.
+Q01 Google/DB; Q02 DB; Q03 자체 세션/자원 회수; Q04–09 DB; Q10 변환 및 조건부 AI/관측; Q11 로컬 인증 필요 판정; Q12 제한 관측; Q13 영속 수락 및 작업 전달/브라우저/조건부 AI/DB; Q14 DB 상태 조회; Q15 새 관측 및 확인된 범위 반영; Q16 계정 은퇴/자체 자원 회수; S01 Reference 관측/조건부 AI(매일 00시 및 업무 중 변경 감지 시 해당 범위 재관측, 운영자 요청 포함; 사용자 등록물 자동 조회 제외; P4 검증 통과 시 코드 저장·복구 허용); S02 자체 자원 회수. Q10/Q12/Q15는 동기 최종 결과(200)만 반환하고 202/polling job을 만들지 않는다. 구성 deadline 또는 전송 유실은 unknown이며 자동 재시도하지 않는다. Q11은 접근 상태 확인 요청-응답이다.
 
 ## 공통 통신 규칙
 - request_id는 추적, command_ref는 Q13 동일 명령 식별, work_ref/goal_ref는 수락 작업 식별. 서로 대체 금지.
@@ -36,8 +36,8 @@ Q01 Google/DB; Q02 DB; Q03 자체 세션/자원 회수; Q04–09 DB; Q10 변환 
 1. 로컬 인증 연결의 실제 구현 가능성 및 플랫폼 허용 범위.
 2. 영속 전달/선점/장애 복구를 기존 Operations 구조로 구현 가능한지 검증. 큐 제품 및 추가 테이블 미확정.
 3. 서비스 인증 구현, 자체 세션 방식, 로컬 연결 어댑터의 필요한 wire schema, 알림 제공자 및 파일 전달 경로.
-4. 부하/시간 제한 실측, Q10/11/12/15 동기 응답 적합성.
-5. V16 전체 schema 및 18 요청 의미 검증. V14의 Q13 202 Location 누락만 복구함.
+4. 부하/시간 제한 실측, Q10/Q12/Q15 동기 deadline 및 Q11 접근 확인 응답 적합성.
+5. V16 전체 schema 및 19 HTTP 작업 의미 검증. Q13 202 Location과 Q03 반복 204 응답을 계약에 명시한다.
 
 ## 운영 관측 통신 경계
 OBSERVABILITY-V01.md 기준: private HTTP scrape (Prometheus→core/worker/exporters), private query (Grafana→Prometheus), 제한 읽기 SQL(업무 통계), JSON stdout(로그 수집 및 회전). 원격 경계 인증/TLS 또는 검증된 격리. 사용자 API 추가 없음. 기존 webhook 유지. 계측 실패와 업무 근거 기록 실패를 분리한다.
@@ -58,3 +58,16 @@ FastAPI/Uvicorn, asyncio, Pydantic, psycopg, Google Auth Library, HTTPX, Playwri
 
 ## R01 정책 확정
 자체 인증은 Google 인증 증명 검증과 표준 요청 인증을 사용한다. 외부 인증정보 및 인증 세션 자체는 서비스 관리 대상이 아니다. 작업 종료 후 반환 대상은 브라우저 자원이며 외부 플랫폼 로그아웃을 요구하지 않는다. 연결 복구 시 사용자 확인 및 미시도 입증, 현재 승인·권한 재검증을 모두 충족한 미종료 목표만 재개 가능하다. 인증 필요로 종료된 목표의 자동 재개 및 효과 불명 재쓰기는 금지한다.
+
+
+## R01 operation-scoped idempotency and synchronous results (TASK-071)
+
+- `X-Request-ID` is tracing only. Q13 continues to use `command_ref`. Only Q16 requires `Idempotency-Key` because it revokes the caller’s own session. Q13 uses `command_ref`; Q03 is idempotent by session identity; Q10/Q12/Q15 repeats create fresh non-executing results.
+- The key is scoped by authenticated account and operation and bound to canonical path/body. Same key and same request returns the original durable response; same key with a changed request returns 409. A completed side-effect stage is never repeated. For Q16 only, after the first request revokes the session, the high-entropy key is a recovery-only capability for that retirement result. It cannot authorize a new action or reveal an account identifier; store only a keyed hash and never log the raw key. Q03 uses a known-revoked session identity to return 204 without repeating cleanup.
+- Q10/Q12/Q15 are synchronous final-result APIs: 200 contains a completed result; no 202 polling resource is created. The server uses a configured bounded deadline. A transport timeout means unknown to the caller; automatic retry is disabled. The caller may deliberately issue a new request according to operation semantics: new unapproved preparation (Q10), read observation (Q12), or verification only (Q15). No automatic retry and no external execution replay.
+- Key/result retention lasts at least as long as the linked preparation, observation, verification, or operation record remains replayable. Expired keys are rejected, never treated as new commands.
+
+
+## TASK-071 흐름 동기화 재검토 (2026-12-18)
+
+Q03의 알려진 무효 세션 반복은 204와 세션/XSRF 쿠키 만료를 반환하며 Cleanup body는 없다. Q04 생성 응답 유실은 Q05로 현재 상태를 확인하되 특정 생성 요청과 연결할 수 없으면 unknown으로 유지하고 자동 재생성하지 않는다. Q10/Q12/Q15는 모두 동기 최종 결과 계약을 따른다.

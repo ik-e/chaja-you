@@ -1262,7 +1262,7 @@
                 }
               ],
               "outputs": [
-                "platform_list"
+                "platform_list; each homepage_url group contributes the maximum Reference version row id (platform_id) and reference_version"
               ]
             }
           ],
@@ -1333,7 +1333,9 @@
                 }
               ],
               "outputs": [
-                "reference",
+                "current maximum-version Reference row",
+                "platform_id row id",
+                "reference_version",
                 "reference_basis"
               ]
             }
@@ -1519,9 +1521,20 @@
             }
           ],
           "branches": {
-            "found": "kind",
+            "found": "incident_gate",
             "absent": "!unsupported",
             "error": "!unknown"
+          }
+        },
+        {
+          "key": "incident_gate",
+          "subflow": "incident_gate",
+          "calls": [],
+          "branches": {
+            "clear": "kind",
+            "open": "!preparation_blocked",
+            "unknown": "!preparation_blocked",
+            "scope_unknown": "!preparation_blocked"
           }
         },
         {
@@ -4011,12 +4024,23 @@
             }
           ],
           "branches": {
-            "valid": "start",
+            "valid": "incident_gate",
             "invalid": "no_attempt",
             "unknown": "no_attempt",
             "auth_lost": "no_attempt",
             "reapproval": "no_attempt",
             "auth_needed": "no_attempt"
+          }
+        },
+        {
+          "key": "incident_gate",
+          "subflow": "incident_gate",
+          "calls": [],
+          "branches": {
+            "clear": "start",
+            "open": "no_attempt",
+            "unknown": "no_attempt",
+            "scope_unknown": "no_attempt"
           }
         },
         {
@@ -7933,14 +7957,15 @@
               "outputs": [
                 "reference_save_result",
                 "reference_snapshot_if_confirmed",
-                "incident_facts_if_failed"
+                "save_failure_evidence"
               ]
             }
           ],
           "branches": {
             "confirmed": "!ok",
-            "validation_failed": "incident",
-            "persistence_unknown": "incident",
+            "validation_failed": "!reject_candidate",
+            "basis_conflict": "!reprepare_from_current_maximum",
+            "persistence_unknown": "!save_unknown_no_replay",
             "restore_failed": "incident"
           }
         }
@@ -7994,6 +8019,52 @@
     }
   },
   "subflows": {
+    "reference_notice": {
+      "rule": "R03 O2 is emitted only after save and readback-confirmed UPDATE/RESTORE. It carries platform_key, reference_row_id, reference_version, previous_version, reference_digest, change_kind, restored_from_version when applicable, changed_scope[], and run_id. It is advisory and may be delivered more than once or missed; consumers deduplicate by (platform_key, reference_version, reference_digest) and always query Q09 latest maximum before use. A missed notice cannot authorize stale use. Operator alert derives from the durable R03 O6 run record. O2 delivery failure does not roll back a committed save.",
+      "steps": [
+        {
+          "nf": [],
+          "target": "R03 O2 maximum-version-change notice to R04/R05",
+          "outcomes": [
+            "delivered",
+            "failed",
+            "unknown",
+            "duplicate",
+            "delayed",
+            "missed"
+          ],
+          "when": "after confirmed UPDATE/RESTORE readback",
+          "calls": []
+        }
+      ],
+      "composition": null,
+      "aggregation": null,
+      "status": "R01_boundary_fixed_runtime_delivery_unverified",
+      "deduplication_key": "platform_key+reference_version+reference_digest",
+      "consumer_rule": "Q09 latest row/version/digest is authoritative; if unreadable or different from pinned basis, hold and reprepare/revalidate."
+    },
+    "incident_gate": {
+      "rule": "R01 incident gate wire: IncidentGateResult state OPEN|CLEAR|UNKNOWN and scope EXACT|OVERLAP|NONE|UNKNOWN with incident_refs/evidence_refs and checked_reference_version. CLEAR requires a complete lookup and no open exact or overlapping incident. OPEN/UNKNOWN/unknown scope/missing evidence/lookup failure blocks Q10 approval and Q13 send. Resolve the same incident_ref only with resolution evidence and current max Reference version; persist closure and O6 result atomically. A new Reference or O2 notice never clears an incident.",
+      "steps": [
+        {
+          "nf": [],
+          "target": "R03 open incident state for exact platform_key, operation and target scope",
+          "outcomes": [
+            "clear",
+            "open",
+            "unknown",
+            "scope_unknown"
+          ],
+          "when": "Q10 before normal conversion; Q13 immediately before send",
+          "calls": []
+        }
+      ],
+      "composition": null,
+      "aggregation": null,
+      "status": "R01_boundary_fixed_runtime_provider_unverified",
+      "scope_representation": "EXACT|OVERLAP|NONE|UNKNOWN",
+      "clear_condition": "complete lookup; no open exact/overlapping incident; current Reference version checked"
+    },
     "authority": {
       "rule": "보호 요청 진입 전; 실패/불명 종료. 공개 및 로그인 예외, 시스템 요청은 신뢰된 시스템 권한 확인.",
       "steps": [
@@ -10800,5 +10871,12 @@
     "scope": "edit/create/draft/latest content only",
     "basis": "OpenAPI V16 LessonCreate/DraftSave/LatestSave",
     "limits": "import and material validation result linkage remain separate checks"
+  },
+  "idempotencyPolicy": {
+    "trace": "X-Request-ID is correlation only; it never deduplicates or authorizes a replay.",
+    "execution": "Q13 uses command_ref.",
+    "operationKeys": "Only Q16 requires Idempotency-Key for result recovery after its session is revoked. Q13 uses command_ref. Q03 is keyed by its own session identity; Q10/Q12/Q15 deliberate repeats create fresh non-executing results. Automatic retry is disabled.",
+    "lostResponse": "Transport timeout is unknown. No automatic retry. Q16 caller may explicitly recover the exact retirement result with its key; Q03 repeat DELETE of a known revoked own session returns 204 without repeating cleanup; Q10/Q12/Q15 explicit repeats create fresh unapproved preparation/read observation/verification only.",
+    "unknown": "If durable state cannot prove the original effect/result, preserve unknown and do not repeat an external effect."
   }
 }

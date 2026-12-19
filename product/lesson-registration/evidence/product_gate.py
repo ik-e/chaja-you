@@ -8,7 +8,6 @@ calls a paid model or a live platform.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -33,7 +32,9 @@ def gate_spec():
     workspace = json.loads((ROOT / "WORKSPACE.json").read_text(encoding="utf-8"))
     pin, = [p for p in workspace["pins"] if p["path"] == GATE_PATH]
     raw = (REPO / GATE_PATH).read_bytes()
-    blob = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+    # Hash through Git's clean filters so core.autocrlf on Windows does not
+    # make a byte-identical checkout appear to differ from the pinned blob.
+    blob = git("hash-object", "--path=" + GATE_PATH, str(REPO / GATE_PATH))
     if blob != pin["blob"] or git("rev-parse", pin["commit"] + ":" + GATE_PATH) != blob:
         raise ValueError("logical gate pin mismatch")
     gate = json.loads(raw)["gate"]

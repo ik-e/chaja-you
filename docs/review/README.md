@@ -13,11 +13,25 @@
 
 ## 작업 결과
 
-### TASK-071 · 할 일
+### TASK-071 · 진행 중
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-071.json)
 
-결과 미기록.
+19개 API를 종단 흐름으로 재대조했다. Q03 반복 204·Q10 동기 규칙을 고쳤고, 두 번째 대조에서 찾은 MODULE-INTERFACES의 오래된 팀 핀·그래프 수치·상태 요약도 최신 기준과 구분해 동기화했다. 현재 문서 간 열린 API 계약 불일치는 없다.
+
+검증과 근거
+
+- 수정 JSON/OpenAPI 파싱, 작업 수 19, Q03 204 및 Q10 no-202 응답 계약 · pass
+- OpenAPI 스키마 예제 156개 검증 · pass
+- 19개 흐름의 문서 간 계약 정합성과 알려진 unknown/retry 분기 · pass
+- [19개 API 전 흐름 및 필요충분성 재검토 원장](../artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/api-contract-sufficiency-review-20261218.json)
+- [현재 OpenAPI V16 작업본](../members/R01/workspace/api-design-20261216/openapi-v16.json)
+- [모듈 인터페이스와 최신 R03/R04/R05 핀 비교](../members/R01/workspace/api-design-20261216/MODULE-INTERFACES-V04.json)
+
+남은 불확실성과 결정 요청
+
+- Q04 생성 이후 응답이 유실되면 Q05 결과가 특정 요청과 유일하게 연결되지 않을 수 있다. 현재 L05는 이 경우 unknown 유지 및 자동 재실행 금지로 규정한다. 정확한 요청별 결과 회수는 요구하지 않는다.
+- V16 runtime, transaction/recovery, R03/R04/R05 physical adapter와 DB V11 freeze는 정적 문서 검토 범위 밖이다.
 
 ### TASK-072 · 할 일
 

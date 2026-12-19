@@ -377,7 +377,7 @@
           "nf": [
             "NF024"
           ],
-          "meaning": "지원 목록",
+          "meaning": "지원 목록; each homepage_url group resolves to its maximum stored Reference version row, whose platform_id identifies that exact row",
           "branches": {
             "ok": "!ok",
             "error": "!unknown"
@@ -400,7 +400,7 @@
           "nf": [
             "NF026"
           ],
-          "meaning": "적용 규격",
+          "meaning": "적용 규격: current maximum version row for homepage_url; returned platform_id identifies the version row",
           "branches": {
             "found": "!ok",
             "absent": "!absent",
@@ -442,11 +442,22 @@
           "nf": [
             "NF026"
           ],
-          "meaning": "현재 규격",
+          "meaning": "현재 최대 Reference 버전 행; exact row id and version become the Q10 pins",
           "branches": {
-            "found": "kind",
+            "found": "incident_gate",
             "absent": "!unsupported",
             "error": "!unknown"
+          }
+        },
+        {
+          "key": "incident_gate",
+          "nf": [],
+          "meaning": "R03 A8 logical incident-status lookup for exact platform/operation/target scope; R01 IncidentGateResult boundary fixed; provider runtime conformance remains to verify",
+          "branches": {
+            "clear": "kind",
+            "open": "!preparation_blocked",
+            "unknown": "!preparation_blocked",
+            "scope_unknown": "!preparation_blocked"
           }
         },
         {
@@ -772,7 +783,7 @@
           ],
           "meaning": "실행 직전 재검증 및 필수 기록 확보",
           "branches": {
-            "valid": "start",
+            "valid": "incident_gate",
             "invalid": "no_attempt",
             "unknown": "no_attempt",
             "auth_lost": "no_attempt",
@@ -780,6 +791,17 @@
             "auth_needed": "no_attempt"
           },
           "subflow": "conditions"
+        },
+        {
+          "key": "incident_gate",
+          "nf": [],
+          "meaning": "R03 A8 logical check immediately before external send; OPEN/unknown/scope unknown records no_attempt and sends nothing; R01 IncidentGateResult boundary fixed; provider runtime conformance remains to verify",
+          "branches": {
+            "clear": "start",
+            "open": "no_attempt",
+            "unknown": "no_attempt",
+            "scope_unknown": "no_attempt"
+          }
         },
         {
           "key": "start",
@@ -1263,8 +1285,9 @@
           "meaning": "P4 코드 검증 및 저장/복구; U1-U3 필수, U4 선택; 저장 불명 재조회, 실패 운영 알림",
           "branches": {
             "confirmed": "!ok",
-            "validation_failed": "incident",
-            "persistence_unknown": "incident",
+            "validation_failed": "!reject_candidate",
+            "basis_conflict": "!reprepare_from_current_maximum",
+            "persistence_unknown": "!save_unknown_no_replay",
             "restore_failed": "incident"
           }
         }
@@ -1816,5 +1839,12 @@
   },
   "x-Q05-alignment": {
     "policy": "목록/상세 두 요청만; 전체 저장본 반환; 선택 관측은 인가된 레슨의 기존 기록에서만 조립; 과거 호출 출력 및 신규 관측 불필요"
+  },
+  "idempotencyPolicy": {
+    "trace": "X-Request-ID is correlation only; it never deduplicates or authorizes a replay.",
+    "execution": "Q13 uses command_ref.",
+    "operationKeys": "Only Q16 requires Idempotency-Key for result recovery after its session is revoked. Q13 uses command_ref. Q03 is keyed by its own session identity; Q10/Q12/Q15 deliberate repeats create fresh non-executing results. Automatic retry is disabled.",
+    "lostResponse": "Transport timeout is unknown. No automatic retry. Q16 caller may explicitly recover the exact retirement result with its key; Q03 repeat DELETE of a known revoked own session returns 204 without repeating cleanup; Q10/Q12/Q15 explicit repeats create fresh unapproved preparation/read observation/verification only.",
+    "unknown": "If durable state cannot prove the original effect/result, preserve unknown and do not repeat an external effect."
   }
 }

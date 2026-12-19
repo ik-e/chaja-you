@@ -2,14 +2,14 @@
   "schema_version": 1,
   "id": "TASK-071",
   "kind": "task",
-  "status": "할 일",
+  "status": "진행 중",
   "owner": "R01",
   "suggested_owner": null,
   "due": null,
   "depends_on": [],
   "submission_ids": [],
   "required_for_submission": false,
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-18",
   "title": "API 설계 및 DB 멘토 검토",
   "question": "API 설계 및 DB 멘토 검토의 책임과 입출력을 어떻게 정의하는가?",
   "goal": "API 설계 및 DB 멘토 검토",
@@ -24,7 +24,8 @@
     "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-v05-six-platform-review/v06.3-condition-review/reference.v06.3.schema.json",
     "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/conversion-rules.json",
     "docs/guidelines/instructor-snapshots/snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject/Doc/Step2/API설계문서_작성법.html",
-    "docs/guidelines/instructor-snapshots/snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject/Doc/Step2/최종프로젝트_API서버_백그라운드워커_구조.html"
+    "docs/guidelines/instructor-snapshots/snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject/Doc/Step2/최종프로젝트_API서버_백그라운드워커_구조.html",
+    "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/api-design-integration-plan-20261218.json"
   ],
   "scope": [
     "API 설계 및 DB 멘토 검토",
@@ -32,7 +33,8 @@
   ],
   "outputs": [
     "API 논리 설계서",
-    "검증 근거 및 미해결 사항"
+    "검증 근거 및 미해결 사항",
+    "통합 기준 포인터 묶음 및 API 설계 완료·통합 계획"
   ],
   "acceptance": [
     "확정 기획·DB와 일치하는 API 논리 계약 정의",
@@ -40,7 +42,9 @@
     "멘토 피드백 확인 및 반영 여부 기록"
   ],
   "verification": [
-    "정상 및 실패 사례와 확정 기준 대조"
+    "요구/기능에서 요청·필드의 생산자·소비자·필수/생략 조건·부재/불명/충돌 분기까지 정적으로 대조",
+    "정상 및 실패 조건이 요청·응답·오류·재조회 계약으로 표현되는지 확인; 런타임 효과 검증과 분리",
+    "멘토 피드백 수신 여부 및 항목별 반영/보류 기록"
   ],
   "references": [
     {
@@ -57,9 +61,122 @@
     },
     {
       "path": "docs/guidelines/instructor-snapshots/snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject/Doc/Step2/최종프로젝트_API서버_백그라운드워커_구조.html"
+    },
+    {
+      "path": "docs/members/R01/workspace/api-design-20261216/README.md"
+    },
+    {
+      "path": "docs/members/R01/workspace/api-design-20261216/openapi-v16.json"
+    },
+    {
+      "path": "docs/members/R01/workspace/api-design-20261216/MODULE-INTERFACES-V04.json"
+    },
+    {
+      "path": "docs/members/R01/workspace/api-design-20261216/REQUEST-CONTROL-GRAPH-V05.json"
+    },
+    {
+      "path": "docs/members/R01/workspace/api-design-20261216/REQUEST-DATA-FLOWS-V02.json"
+    },
+    {
+      "path": "docs/members/R01/workspace/api-design-20261216/AI-RUNTIME-CONTRACTS-V01.json"
+    },
+    {
+      "path": "docs/members/R01/workspace/api-design-20261216/COMMUNICATION-PROTOCOLS-V03.md"
+    },
+    {
+      "path": "docs/members/R01/workspace/api-design-20261216/OPERATIONS-CONTRACT-V03.md"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/api-design-integration-plan-20261218.json"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/api-contract-sufficiency-review-20261218.json"
     }
   ],
-  "result": null,
+  "result": {
+    "summary": "19개 API를 종단 흐름으로 재대조했다. Q03 반복 204·Q10 동기 규칙을 고쳤고, 두 번째 대조에서 찾은 MODULE-INTERFACES의 오래된 팀 핀·그래프 수치·상태 요약도 최신 기준과 구분해 동기화했다. 현재 문서 간 열린 API 계약 불일치는 없다.",
+    "claims": [
+      {
+        "id": "T071-R1",
+        "text": "OpenAPI V16, module/control/data flows, Operations, Communication 및 integration plan을 대조해 19개 HTTP 작업을 추적했다.",
+        "status": "정적 검토 완료",
+        "evidence_ids": [
+          "E071-1"
+        ]
+      },
+      {
+        "id": "T071-R2",
+        "text": "Q03 반복 204 응답과 Q10 synchronous final-result/no-202 규칙을 관련 계약 문서에 동기화했다.",
+        "status": "문서 반영",
+        "evidence_ids": [
+          "E071-1",
+          "E071-2"
+        ]
+      },
+      {
+        "id": "T071-R3",
+        "text": "Q04 생성 응답 유실은 요청별 재생성 연결을 보장하지 않으며, 모호하면 unknown으로 유지하고 자동 재실행하지 않는 L05 정책으로 제한된다. 런타임·내구성·adapter 검증은 미실행이다.",
+        "status": "명시된 안전 경계/미검증",
+        "evidence_ids": [
+          "E071-1"
+        ]
+      },
+      {
+        "id": "T071-R4",
+        "text": "MODULE-INTERFACES V04의 최신 팀 핀과 graph status count를 최신 출처에 맞췄고, 과거 1차 검토 항목은 현재 잔여 사항과 구분했다.",
+        "status": "문서 동기화",
+        "evidence_ids": [
+          "E071-1",
+          "E071-3"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E071-1",
+        "label": "19개 API 전 흐름 및 필요충분성 재검토 원장",
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/api-contract-sufficiency-review-20261218.json"
+      },
+      {
+        "id": "E071-2",
+        "label": "현재 OpenAPI V16 작업본",
+        "path": "docs/members/R01/workspace/api-design-20261216/openapi-v16.json"
+      },
+      {
+        "id": "E071-3",
+        "label": "모듈 인터페이스와 최신 R03/R04/R05 핀 비교",
+        "path": "docs/members/R01/workspace/api-design-20261216/MODULE-INTERFACES-V04.json"
+      }
+    ],
+    "verification": [
+      {
+        "criterion": "수정 JSON/OpenAPI 파싱, 작업 수 19, Q03 204 및 Q10 no-202 응답 계약",
+        "verdict": "pass",
+        "evidence_ids": [
+          "E071-2"
+        ]
+      },
+      {
+        "criterion": "OpenAPI 스키마 예제 156개 검증",
+        "verdict": "pass",
+        "evidence_ids": [
+          "E071-2"
+        ]
+      },
+      {
+        "criterion": "19개 흐름의 문서 간 계약 정합성과 알려진 unknown/retry 분기",
+        "verdict": "pass",
+        "evidence_ids": [
+          "E071-1"
+        ]
+      }
+    ],
+    "uncertainties": [
+      "Q04 생성 이후 응답이 유실되면 Q05 결과가 특정 요청과 유일하게 연결되지 않을 수 있다. 현재 L05는 이 경우 unknown 유지 및 자동 재실행 금지로 규정한다. 정확한 요청별 결과 회수는 요구하지 않는다.",
+      "V16 runtime, transaction/recovery, R03/R04/R05 physical adapter와 DB V11 freeze는 정적 문서 검토 범위 밖이다."
+    ],
+    "decision_requests": []
+  },
   "traceability": {
     "intent_refs": [],
     "design_refs": [],
@@ -80,9 +197,9 @@
   "intent_ref": "docs/human/responses/HRESP-20261216-01_api-ai-design-assignment.md",
   "registration_authority_ref": "docs/human/responses/HRESP-20261216-01_api-ai-design-assignment.md",
   "assignment_mode": "assigned",
-  "assignment_status": "R01 직접 배정 2026-12-16 · 수신/착수 미확인",
+  "assignment_status": "R01 직접 배정 2026-12-16 · 2026-12-18 사용자 확인으로 착수 상태 동기화; 작업 브랜치 r01/design-20261216 HEAD 6d5534b59fbcfb378b68b496d9e7d953aa686fb5",
   "work_branch": "r01/design-20261216",
-  "workspace_path": null,
+  "workspace_path": "docs/members/R01/workspace/api-design-20261216/",
   "owned_paths": [
     "docs/members/R01/workspace/"
   ],
