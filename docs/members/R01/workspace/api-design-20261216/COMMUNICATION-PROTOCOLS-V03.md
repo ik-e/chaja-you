@@ -35,7 +35,7 @@ Q01 Google/DB; Q02 DB; Q03 자체 세션/자원 회수; Q04–09 DB; Q10 변환 
 ## 미결 및 검증
 1. 로컬 인증 연결의 실제 구현 가능성 및 플랫폼 허용 범위.
 2. 영속 전달/선점/장애 복구를 기존 Operations 구조로 구현 가능한지 검증. 큐 제품 및 추가 테이블 미확정.
-3. 서비스 인증 구현, 자체 세션 방식, 로컬 연결 어댑터의 필요한 wire schema, 알림 제공자 및 파일 전달 경로.
+3. 서비스 인증 구현, 자체 세션 방식, 로컬 연결 어댑터의 물리 전송 실증, 알림 제공자 및 파일 전달 구현.
 4. 부하/시간 제한 실측, Q10/Q12/Q15 동기 deadline 및 Q11 접근 확인 응답 적합성.
 5. V16 전체 schema 및 19 HTTP 작업 의미 검증. Q13 202 Location과 Q03 반복 204 응답을 계약에 명시한다.
 
@@ -71,3 +71,9 @@ FastAPI/Uvicorn, asyncio, Pydantic, psycopg, Google Auth Library, HTTPX, Playwri
 ## TASK-071 흐름 동기화 재검토 (2026-12-18)
 
 Q03의 알려진 무효 세션 반복은 204와 세션/XSRF 쿠키 만료를 반환하며 Cleanup body는 없다. Q04 생성 응답 유실은 Q05로 현재 상태를 확인하되 특정 생성 요청과 연결할 수 없으면 unknown으로 유지하고 자동 재생성하지 않는다. Q10/Q12/Q15는 모두 동기 최종 결과 계약을 따른다.
+
+## Local runner logical wire integration (2026-12-19)
+- [LOCAL-RUNNER-WIRE-V01.schema.json](LOCAL-RUNNER-WIRE-V01.schema.json): server command / local response, seven atomic action types. [LOCAL-RUNNER-PROTOCOL-V01.md](LOCAL-RUNNER-PROTOCOL-V01.md): paired validation, authorization, recovery and artifact rules. These are internal adapter contracts, not new HTTP operations.
+- Q10/Q11/Q12/Q15 use authorized observations; Q13 uses approved execution commands; Q14 remains server record lookup. NF054/S02 cleanup maps to close for owned resources. D8/D1/D4–D7 retain their existing domain I/O; the server translates to/from wire messages, and retains business effect judgment.
+- command_id is atomic wire identity, distinct from Q13 command_ref and request_id. subject_command_id links transmission observation to the original atomic command. No external credentials cross this boundary.
+- LR01–LR17 changes are reflected in wire/protocol candidates. Targeted synthetic checks passed; full standard-validator regression on exact source and implementation tests remain pending. No freeze or production enablement implied. Physical transport and artifact transfer implementation remain open.
