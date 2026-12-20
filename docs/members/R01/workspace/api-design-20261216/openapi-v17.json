@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Chaja-you service API",
-    "version": "17.0.0",
+    "version": "17.1.0",
     "description": "Baseline detailed contract 95f97c9 and sequences 4437f66; server-side semantic constraints additionally apply."
   },
   "paths": {
@@ -104,33 +104,6 @@
               }
             }
           },
-          "400": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
           "401": {
             "description": "Error",
             "content": {
@@ -159,87 +132,6 @@
             }
           },
           "403": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "422": {
             "description": "Error",
             "content": {
               "application/json": {
@@ -358,32 +250,13 @@
                   "additionalProperties": false
                 }
               }
-            }
-          },
-          "400": {
-            "description": "Error",
-            "content": {
-              "application/json": {
+            },
+            "headers": {
+              "Set-Cookie": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
+                  "type": "string"
+                },
+                "description": "Expire session and CSRF cookies"
               }
             }
           },
@@ -441,61 +314,7 @@
               }
             }
           },
-          "404": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
           "409": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "422": {
             "description": "Error",
             "content": {
               "application/json": {
@@ -582,7 +401,7 @@
     "/auth/session": {
       "delete": {
         "operationId": "A04",
-        "description": "Same-origin expired/invalid session cleanup exception; expire cookies.",
+        "description": "Same-origin expired/invalid session cleanup exception; expire cookies. Missing/expired/invalid session exception requires trusted Origin; valid session requires CSRF.",
         "security": [
           {
             "ownSession": [],
@@ -617,144 +436,17 @@
                   "additionalProperties": false
                 }
               }
-            }
-          },
-          "400": {
-            "description": "Error",
-            "content": {
-              "application/json": {
+            },
+            "headers": {
+              "Set-Cookie": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
+                  "type": "string"
+                },
+                "description": "Expire session and CSRF cookies"
               }
             }
           },
           "403": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "422": {
             "description": "Error",
             "content": {
               "application/json": {
@@ -976,33 +668,6 @@
               }
             }
           },
-          "404": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
           "409": {
             "description": "Error",
             "content": {
@@ -1163,33 +828,6 @@
               }
             }
           },
-          "400": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
           "401": {
             "description": "Error",
             "content": {
@@ -1218,87 +856,6 @@
             }
           },
           "403": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "422": {
             "description": "Error",
             "content": {
               "application/json": {
@@ -1501,60 +1058,6 @@
             }
           },
           "404": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "422": {
             "description": "Error",
             "content": {
               "application/json": {
@@ -1795,33 +1298,6 @@
             }
           },
           "409": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "422": {
             "description": "Error",
             "content": {
               "application/json": {
@@ -2367,33 +1843,6 @@
               }
             }
           },
-          "422": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
           "500": {
             "description": "Error",
             "content": {
@@ -2782,33 +2231,6 @@
               }
             }
           },
-          "400": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
           "401": {
             "description": "Error",
             "content": {
@@ -2837,87 +2259,6 @@
             }
           },
           "403": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "422": {
             "description": "Error",
             "content": {
               "application/json": {
@@ -3004,7 +2345,7 @@
     "/preparations": {
       "post": {
         "operationId": "W01",
-        "description": "Preparation ID iff any executable; DELETE inputs empty; required missing or blocking error prevents execution.",
+        "description": "Preparation ID iff any executable; DELETE inputs empty; required missing or blocking error prevents execution. Server validates operation-specific target and DELETE empty inputs; errors array contains blocking errors only.",
         "security": [
           {
             "ownSession": [],
@@ -3095,33 +2436,6 @@
             }
           },
           "403": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "404": {
             "description": "Error",
             "content": {
               "application/json": {
@@ -3295,7 +2609,7 @@
     "/external-targets/observe": {
       "post": {
         "operationId": "W02",
-        "description": "",
+        "description": "Omitted lesson_id selects platform list; null forbidden. Overlapping scopes retain per-request results.",
         "security": [
           {
             "ownSession": [],
@@ -3405,33 +2719,6 @@
             }
           },
           "403": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "404": {
             "description": "Error",
             "content": {
               "application/json": {
@@ -4034,60 +3321,6 @@
             }
           },
           "404": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "null"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "422": {
             "description": "Error",
             "content": {
               "application/json": {
@@ -6794,15 +6027,14 @@
         "properties": {
           "url": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https?://"
+            "pattern": "^https?://[^\\s/?#@%{}\\\\]+([/?#][^\\s{}\\\\]*)?$"
           },
           "targets": {
             "type": "array",
+            "uniqueItems": true,
             "items": {
-              "type": "string"
-            },
-            "minItems": 0
+              "$ref": "#/components/schemas/DB_Lesson_MaterialTarget"
+            }
           }
         },
         "required": [
@@ -7514,11 +6746,7 @@
             ]
           },
           "materials": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Material"
-            },
-            "minItems": 0
+            "$ref": "#/components/schemas/DB_Lesson_Materials"
           },
           "observations": {
             "type": "array",
@@ -7638,11 +6866,7 @@
             "$ref": "#/components/schemas/Content"
           },
           "materials": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Material"
-            },
-            "minItems": 0
+            "$ref": "#/components/schemas/DB_Lesson_Materials"
           }
         },
         "required": [
@@ -7665,11 +6889,7 @@
             "$ref": "#/components/schemas/Content"
           },
           "materials": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Material"
-            },
-            "minItems": 0
+            "$ref": "#/components/schemas/DB_Lesson_Materials"
           }
         },
         "required": [
@@ -7786,7 +7006,42 @@
           "errors",
           "effects"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "executable": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "effects": {
+                  "minItems": 1
+                },
+                "missing": {
+                  "not": {
+                    "contains": {
+                      "properties": {
+                        "required": {
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "required"
+                      ]
+                    }
+                  }
+                },
+                "errors": {
+                  "maxItems": 0
+                }
+              }
+            }
+          }
+        ]
       },
       "Preparation": {
         "type": "object",
@@ -7807,7 +7062,39 @@
         "required": [
           "targets"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "targets": {
+                  "contains": {
+                    "properties": {
+                      "executable": {
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "executable"
+                    ]
+                  }
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "preparation_id"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "preparation_id"
+                ]
+              }
+            }
+          }
+        ]
       },
       "ReadItem": {
         "type": "object",
