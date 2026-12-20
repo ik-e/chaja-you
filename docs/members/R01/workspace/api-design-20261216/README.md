@@ -1,0 +1,13 @@
+# TASK-071 selected API baseline — 2026-12-20
+
+Logical design baseline; implementation and DB V11 freeze not asserted.
+
+## Current contracts (precedence)
+- [OpenAPI 17.3](openapi-v17.json), [detailed API](SERVICE-API-DETAILED-CONTRACT-20261220.md), [sequences](SERVICE-API-SEQUENCES-20261220.md), [sequence data](SERVICE-API-SEQUENCE-DATA-20261220.md).
+- [Auth](AUTH-DETAILED-CONTRACT-20261220.md), [external work](EXTERNAL-WORK-COMMON-CONTRACT-20261220.md).
+- [Runtime V03](IMPLEMENTATION-RUNTIME-ARCHITECTURE-V03.json), [remote browser transport](REMOTE-BROWSER-TRANSPORT-V01.md). Server remote browser, no local runner; no external credential extraction or separate storage.
+- [Module interfaces](MODULE-INTERFACES-V04.json), [AI contracts](AI-RUNTIME-CONTRACTS-V01.json), [AI guardrails](AI-RUNTIME-GUARDRAILS-V01.json), [operations data](OPERATIONS-DATA-CONTRACT-V02.json), [action registry](OPERATIONS-ACTION-REGISTRY-V01.json), [payload projections](OPERATIONS-PAYLOAD-PROJECTIONS-V01.json), [observability](OBSERVABILITY-V01.md).
+
+The last group is inherited supporting design, not an override of current API/sequence/auth/transport contracts. Old Q identifiers, V16 request mappings and local runner/transport references are historical; implementation must map to the 17 current API operations and fail closed on unresolved conflicts. Field-level mapping of inherited contracts remains to be verified. Reference monitoring remains; scheduled user listing monitoring excluded.
+
+Historical source and alternatives: [design branch](https://github.com/ik-e/chaja-you/tree/e5e32b7d303776233e4045509918afe92c38cd7f/docs/members/R01/workspace/api-design-20261216). DB V11 candidate remains not frozen; do not change global DB pointer through this integration. No production enablement implied.
