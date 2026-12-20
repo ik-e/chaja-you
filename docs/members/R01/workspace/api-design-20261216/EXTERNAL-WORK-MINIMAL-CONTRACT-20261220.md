@@ -4,7 +4,7 @@
 Target={lesson_id:UUID,platform_id:positive safe integer}. targets는 비어 있지 않은 중복 없는 배열. 계정은 인증에서 결정. 소유 활성 레슨 확인. 요청 내 동일 operation. URL/record_id/reference.version/latest/materials는 내부 참조. 동일 쌍의 복수 applied는 전부 대상으로 하는 후보 정책이며 개별 선택 요구가 있으면 재검토. UPDATE/DELETE 대상 부재는 대상별 오류, 임의 신규 등록 금지. CREATE/UPDATE 최신본 필요, DELETE/READ 불필요. 최대 배치 크기와 기한은 실측 후 확정.
 ## W01 POST /preparations
 Request {operation:CREATE|UPDATE|DELETE,targets:Target[]}. Response 200 {preparation_id?:integer,targets:[Target & {inputs?:object,required_inputs?:[{field_id:string,label:string,schema:object}],error?:{code:string,message:string},effects?:string[]}]}.
-변환 및 필수 사항 검사만 수행, 외부 접근 없음. inputs는 플랫폼 입력 ID별 예상 값, 사용자 표시 명칭/제약은 필요한 경우 함께 제공할 구조 검증 후 확정. DELETE에는 inputs 없음. effects는 실제 예상 제출/공개/삭제 및 마지막 applied 삭제에 따른 내부 논리 삭제 등 승인에 필요한 효과 표시. 내부 효과는 구조화하여 기록. 모든 대상 준비 완료 시에만 preparation_id 반환(일괄 승인 후보); 일부 실패 시 준비 가능한 대상만 명시 새 요청 가능. 입력 부족은 레슨 최신본 보완 후 재준비를 기본 후보로 하되 플랫폼 전용 입력이 원본에 표현 불가능한 경우 별도 보완 계약 필요. 기존 supplement 삭제 확정 아님. 승인 기준은 불변 기록, 변경/만료 시 재준비.
+변환 및 필수 사항 검사만 수행, 외부 접근 없음. inputs는 플랫폼 입력 ID별 예상 값, 사용자 표시 명칭/제약은 필요한 경우 함께 제공할 구조 검증 후 확정. DELETE에는 inputs 없음. effects는 실제 예상 제출/공개/삭제 및 마지막 applied 삭제에 따른 내부 논리 삭제 등 승인에 필요한 효과 표시. 내부 효과는 구조화하여 기록. 대상별 실행 가능 여부와 필수/비필수 누락 정보를 반환. 가능한 대상이 하나 이상이면 preparation_id 반환, W03에서 가능한 대상의 부분집합을 명시 승인. 부족한 정보는 저장 레슨 수정 및 최신본 확정 후 재준비. 별도 supplement는 기본 계약에서 제외하되 레슨 스키마 표현 불가 항목은 매핑 검증 대상으로 기록. 승인 기준은 불변 기록, 변경/만료 시 재준비.
 ## W02 POST /external-targets/observe
 Request {targets:Target[]}. Response 202 {work_id:integer}, Location /works/{work_id}. 명시 대상만 조회. 현재 등록/노출/심사/수강생 요청 등 사용자 관리 정보 반환. 자동 변경/과거 END 변경 금지. 추가 조회 필드 제거는 UI 요구 확인 후 확정.
 ## W03 POST /executions
@@ -40,3 +40,6 @@ sequenceDiagram
  S->>D: Read recorded results
  S-->>U: Results
 ```
+
+## 사용자 방향 반영 — 우선 적용
+W01 대상별 결과는 Target & {executable:boolean,inputs?:object,missing?:[{field_id:string,label:string,required:boolean}],error?:{code:string,message:string},effects?:string[]} 후보로 간소화. missing은 저장 레슨에서 누락된 정보이며 레슨에서 보완할 위치를 매핑할 수 있어야 한다. 필수 누락 또는 다른 차단 사유는 executable=false, 비필수 누락만으로 차단하지 않는다. W03 요청 후보 {preparation_id:integer,targets:Target[]}이며 준비된 실행 가능 대상의 비어 있지 않은 부분집합만 승인. 승인 대상과 준비 기준 불변 기록, 동일 준비 재수락 시 동일 선택은 기존 업무 ID, 다른 선택은 충돌 및 새 준비. 기존 연결 등록물은 applied 참조로 처리. 미연결 등록물은 별도 불러오기/연결 기능 지원 방향으로 범위 복원; 탐색, 사용자 선택, 기존/신규 레슨 연결 및 외부 내용 저장 계약은 별도 설계 후 API 수 확정. 임의 연결 및 외부 쓰기 금지. 기존 상충 후보 문구보다 본 절 우선. 실제 플랫폼 매핑 및 실행 검증 미완료.
