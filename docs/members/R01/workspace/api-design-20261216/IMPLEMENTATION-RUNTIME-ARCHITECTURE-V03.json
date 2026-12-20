@@ -604,98 +604,6 @@
       "execution": "application_core"
     }
   ],
-  "requests": [
-    {
-      "id": "Q01",
-      "mode": "sync",
-      "resource": "network/db"
-    },
-    {
-      "id": "Q02",
-      "mode": "sync",
-      "resource": "db"
-    },
-    {
-      "id": "Q03",
-      "mode": "sync_candidate",
-      "resource": "db/cleanup"
-    },
-    {
-      "id": "Q04",
-      "mode": "sync",
-      "resource": "db"
-    },
-    {
-      "id": "Q05",
-      "mode": "sync",
-      "resource": "db"
-    },
-    {
-      "id": "Q06",
-      "mode": "sync",
-      "resource": "db"
-    },
-    {
-      "id": "Q07",
-      "mode": "sync",
-      "resource": "db"
-    },
-    {
-      "id": "Q08",
-      "mode": "sync",
-      "resource": "db"
-    },
-    {
-      "id": "Q09",
-      "mode": "sync",
-      "resource": "db"
-    },
-    {
-      "id": "Q10",
-      "mode": "sync_bounded_candidate",
-      "resource": "conditional AI/browser"
-    },
-    {
-      "id": "Q11",
-      "mode": "sync_bounded_candidate",
-      "resource": "browser"
-    },
-    {
-      "id": "Q12",
-      "mode": "sync_bounded_candidate",
-      "resource": "browser"
-    },
-    {
-      "id": "Q13",
-      "mode": "durable_202",
-      "resource": "browser/conditional AI"
-    },
-    {
-      "id": "Q14",
-      "mode": "sync",
-      "resource": "db"
-    },
-    {
-      "id": "Q15",
-      "mode": "sync_bounded_candidate",
-      "resource": "browser"
-    },
-    {
-      "id": "Q16",
-      "mode": "sync_candidate",
-      "resource": "db/cleanup"
-    },
-    {
-      "id": "S01",
-      "mode": "scheduled_and_event_triggered",
-      "resource": "browser/conditional AI"
-    },
-    {
-      "id": "S02",
-      "mode": "internal",
-      "resource": "cleanup"
-    }
-  ],
   "runtimes": [
     {
       "id": "api_core",
@@ -730,18 +638,12 @@
     }
   ],
   "limits": {
-    "api": "bounded in-flight requests; reserve capacity for Q14 and ordinary CRUD",
+    "api": "bounded in-flight requests; reserve capacity for W04 and ordinary CRUD",
     "ai": "global and per-account concurrency/token budgets; bounded timeout; no unrestricted tools",
     "browser": "global/per-account/per-platform concurrency; exclusive browser resource and conflicting target; bounded resource allocation",
     "db": "connection pool; no external calls in transaction",
     "acceptance": "durable before 202; reject before acceptance if no capacity or durable dispatch; no blind retry after uncertain effect",
     "measurement": "measure arrival rate, p50/p95 duration, queue wait, peak memory per browser, AI tokens and DB pool saturation; concurrency estimate arrival rate times mean duration; numeric limits not yet measured"
-  },
-  "checks": {
-    "functions": 75,
-    "unique": 75,
-    "held": 1,
-    "requests": 18
   },
   "pending": [
     "remote viewer and isolation implementation",
@@ -792,8 +694,9 @@
     "status": "PARTIAL",
     "basis": [
       "REQUIREMENTS-APPLICABILITY-V01.md",
-      "COMMUNICATION-PROTOCOLS-V03.md",
-      "OBSERVABILITY-V01.md"
+      "REMOTE-BROWSER-TRANSPORT-V01.md",
+      "OBSERVABILITY-V01.md",
+      "EXTERNAL-WORK-COMMON-CONTRACT-20261220.md"
     ],
     "rule": "Distinguish required capability from replaceable technology and independent deployment. No additional service without demonstrated need.",
     "findings": [
@@ -803,7 +706,7 @@
       "MODULE-RUNTIME-BINDINGS-V01 is stale: references old runtime/interface versions, disables P4 and retains old Grant/browser RPC; do not use as current contract."
     ],
     "unproven": [
-      "actual local authenticated execution and secure transport",
+      "actual remote authenticated execution and secure transport",
       "durable acceptance and concurrency using existing DB",
       "reference scheduler overlap and failure handling",
       "file transfer/storage path",
@@ -827,5 +730,131 @@
       "IMPLEMENTATION-RUNTIME-ARCHITECTURE-V01.json",
       "IMPLEMENTATION-RUNTIME-ARCHITECTURE-V02.json"
     ]
+  },
+  "legacy_request_inventory": {
+    "status": "Historical internal Q identifiers; not current HTTP routing",
+    "requests": [
+      {
+        "id": "Q01",
+        "mode": "sync",
+        "resource": "network/db"
+      },
+      {
+        "id": "Q02",
+        "mode": "sync",
+        "resource": "db"
+      },
+      {
+        "id": "Q03",
+        "mode": "sync_candidate",
+        "resource": "db/cleanup"
+      },
+      {
+        "id": "Q04",
+        "mode": "sync",
+        "resource": "db"
+      },
+      {
+        "id": "Q05",
+        "mode": "sync",
+        "resource": "db"
+      },
+      {
+        "id": "Q06",
+        "mode": "sync",
+        "resource": "db"
+      },
+      {
+        "id": "Q07",
+        "mode": "sync",
+        "resource": "db"
+      },
+      {
+        "id": "Q08",
+        "mode": "sync",
+        "resource": "db"
+      },
+      {
+        "id": "Q09",
+        "mode": "sync",
+        "resource": "db"
+      },
+      {
+        "id": "Q10",
+        "mode": "sync_bounded_candidate",
+        "resource": "conditional AI/browser"
+      },
+      {
+        "id": "Q11",
+        "mode": "sync_bounded_candidate",
+        "resource": "browser"
+      },
+      {
+        "id": "Q12",
+        "mode": "sync_bounded_candidate",
+        "resource": "browser"
+      },
+      {
+        "id": "Q13",
+        "mode": "durable_202",
+        "resource": "browser/conditional AI"
+      },
+      {
+        "id": "Q14",
+        "mode": "sync",
+        "resource": "db"
+      },
+      {
+        "id": "Q15",
+        "mode": "sync_bounded_candidate",
+        "resource": "browser"
+      },
+      {
+        "id": "Q16",
+        "mode": "sync_candidate",
+        "resource": "db/cleanup"
+      },
+      {
+        "id": "S01",
+        "mode": "scheduled_and_event_triggered",
+        "resource": "browser/conditional AI"
+      },
+      {
+        "id": "S02",
+        "mode": "internal",
+        "resource": "cleanup"
+      }
+    ],
+    "checks": {
+      "functions": 75,
+      "unique": 75,
+      "held": 1,
+      "requests": 18
+    }
+  },
+  "current_http_requests": {
+    "sync": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "L01",
+      "L02",
+      "L03",
+      "L04",
+      "L05",
+      "L06",
+      "L07",
+      "P01",
+      "W01",
+      "W04"
+    ],
+    "async_acceptance": [
+      "W02",
+      "W03",
+      "I01"
+    ],
+    "source": "SERVICE-API-DETAILED-CONTRACT-20261220.md",
+    "count": 17
   }
 }
