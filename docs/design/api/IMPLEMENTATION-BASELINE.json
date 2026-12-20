@@ -1,5 +1,5 @@
 {
-  "status": "fixed logical baseline with pending file-management amendment and data-flow sufficiency review",
+  "status": "logical backend baseline selected with FILE-01 amendment; runtime and CI verification pending",
   "source_pr": 142,
   "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
   "root": "docs/members/R01/workspace/api-design-20261216/",
@@ -39,6 +39,7 @@
     ]
   },
   "precedence": [
+    "FILE-01 amendment and OpenAPI 17.5 govern file transfer and affected lesson saves; PR142 remains baseline for other contracts.",
     "Final session lifecycle overrides earlier session policies; monitoring policy applies consistently with lifecycle.",
     "OpenAPI 17.4.1 governs public wire; detailed API and current sequences govern behavior; closure supplements internal handoffs.",
     "DB V12 governs physical target; Operations V03 and registry V02 govern event semantics.",
@@ -153,13 +154,18 @@
     "historical_checklist": "optional reference only",
     "authority": "user direction 2026-12-21"
   },
-  "pending_design_amendments": [
+  "pending_design_amendments": [],
+  "amendments": [
     {
       "id": "FILE-01",
-      "status": "user-approved direction; detailed contract pending",
-      "date": "2026-12-21",
-      "scope": "Private S3 object storage, presigned direct upload, server verification, stable materials.url and targets, authorized temporary read URLs, remote browser temporary download/upload, reference-aware cleanup; CloudFront optional for private media, OAC and signed access if used. Preserve external originals. No new table or service assumed; verify necessity. Do not enable unverified uploads.",
-      "required": "Define upload/read/delete authorization, size/type/integrity, ownership, pending objects, immutable identity, active-work pins, cleanup and failure recovery; synchronize API/DB/module/runtime contracts."
+      "contract": "docs/design/api/FILE-TRANSFER-CONTRACT-V01.md",
+      "revision": "998aa90b48c941266bf29b4e79d890335a764e65",
+      "openapi": "docs/design/api/openapi-v17.5.json",
+      "openapi_revision": "d4c526523d6c70ed71a28da3cb9f307271db964e",
+      "public_operations": 20,
+      "system_flows": 7,
+      "precedence": "OpenAPI 17.5 supersedes 17.4.1 for public wire; FILE-01 supplements lesson, storage, execution, S03, auth and Operations contracts. Pinned PR142 files otherwise unchanged.",
+      "verification": "20 unique operation IDs and all local refs resolve; full schema, CI and runtime pending"
     }
   ]
 }
