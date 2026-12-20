@@ -22,3 +22,32 @@ I01 POST /imports {work_id,targets:[{platform_id,url,lesson_id:UUID|null}]} -> 2
 Observation={platform_id,url,observed_at,review?,student_requests?}; 상세 L03에는 registration_status/exposure_status도 필요 시 포함. 각 정보는 확인된 값과 absent/not_applicable/unsupported/unknown 구분을 보존. 최신 시도 실패를 최신 성공으로 위장 금지: 마지막 확인 시각과 최근 실패를 구분해 표현할 상세 계약 필요. 정확 현재 applied 연결 및 소유 계정 범위로 operations 참조; 연결 해제/삭제 후 과거 알림 제외. 이전 확인 기록과 비교 가능한 경우에만 변경 표시; 최초 관측 신규 사건 단정 금지. 별도 알림 API/테이블 없음. L02 목록에서 알림 표시 가능한 후보이며 과거 전체 이력 및 미연결 등록물 알림은 범위 아님. 목록 부하 실측 필요.
 ## 남은 검증
 L01/L04/L05 축소 응답은 서버 정규화/자료 병합 결과를 UI가 즉시 필요로 하는지 확인 후 확정. 공통 미연결 materials 전체 교체는 다른 저장본 영향 때문에 보류; 명시 범위 계약 필요. 공통 envelope 유지 후보, code/message 중복은 실제 소비 확인 후 판단. W04 배치 로그인 대상 식별, 조회 범위별 오류, 결과 종류, 불러오기 record_id, 배치 END, 실제 7개 플랫폼 매핑, DB V11 고정 플랫폼 ID 충돌 검증 필요. 기존 보안/승인/불명 처리 유지. 정적 검토만, 실행 테스트 없음.
+
+## 2차 필드 필요충분성 검토 — 우선 적용 후보
+판정 기준: 요청에서 대상/의도/사용자 입력을 식별, 응답에서 다음 사용자 행동 및 결과 판단 가능, 내부 파생/근거는 제외. 기존 인증/오류/승인 정책 유지.
+| API | 필드 판정 및 근거 | 잔여 조건 |
+|---|---|---|
+| A01 | GIS credential/g_csrf_token 및 cookie 유지, client_id는 권한 근거 아님, 303/cookie 유지 | 실제 GIS 검증 |
+| A02 | 요청 없음, data:null 유지, 계정 조회 책임 유지 | 향후 계정 정보 필요 시 추가 |
+| A03 | 요청 없음, data:null, 쿠키 제거 | 폐기 관문 |
+| A04 | 요청 없음, data:null, 쿠키 제거 | 화면 종료 |
+| L01 | snapshot_type/content/materials 유지, lesson_id만 반환 | 서버 정규화 UI 확인 |
+| L02 | lesson_id/title/snapshots/observations 유지 후보, snapshots 배열은 존재 여부만 | 목록 UI/부하 |
+| L03 | lesson_id/draft/latest/applied/materials/observations 유지; snapshots 중첩 제거 후보, record_id 내부화 | UI |
+| L04 | path ID/content/materials 유지, data:null 후보 | 저장 결과 정규화 |
+| L05 | L04 동일, 최신본 확정 의도는 URL로 표현 | 저장 결과 정규화 |
+| L06 | path ID만, data:null | 외부 게시물 잔존 고지 |
+| L07 | path ID만, data:null | 마지막 저장본 보호 |
+| P01 | platform_id/name/operations map 유지, IMPORT 독립 지원 판정 | 실제 근거 |
+| W01 | operation/targets 유지, executable/inputs/missing/error/effects 유지, preparation_id는 가능 대상 존재 시만 | 플랫폼 입력 라벨 및 원본 누락 경로 |
+| W02 | platform_id 필수, lesson_id 선택, work_id 반환 | 목록과 연결 조회 범위 오류 |
+| W03 | preparation_id/targets 유지, work_id 반환 | 승인 부분집합 및 효과 재검증 |
+| W04 | status/interaction/results 유지, operation 필수 후보로 결과 형태 구분, interaction에 platform_id 추가 | 동시 로그인은 한 번에 한 요청으로 직렬화 후보 |
+| I01 | 조회 근거 work_id 및 platform_id/url/lesson_id(null 신규) 유지, work_id 반환 | 정확 외부 대상/중복 연결 |
+## 관계 및 경계
+W01 missing은 실제 적용 가능한 조건에서 누락된 필수/비필수만, 조건 미충족 필드는 제외. 값 존재하지만 부적합하면 error로 구분하고 사용자 보완 위치 제공. executable=false면 필수 누락 또는 차단 사유 존재; true면 필수 누락/차단 없음. inputs는 예상 적용값 및 사용자 이해 가능한 명칭 제공 필요. effects는 실제 저장/제출/공개/삭제 및 내부 삭제 영향을 승인 전에 표시. W03 승인 부분집합의 결합 효과(마지막 applied 제거 등)가 준비 표시와 달라지면 409 재준비, 승인되지 않은 효과 금지.
+W02 범위별 결과는 요청 범위 {platform_id,lesson_id?}와 items 배열 또는 error로 표현. 정상 빈 목록과 실패 구분. items는 url,title,lesson_id(nullable), 관측 정보; 연결 불명은 오류 및 불러오기 불가. W04 operation=READ|CREATE|UPDATE|DELETE|IMPORT 후보, status=accepted|running|interaction_required|ended, interaction은 대기 시만 {platform_id,url,expires_at}, results는 종료 시만. 변경 결과 외부 효과와 DB 반영 결과는 기존 허용 조합 유지. IMPORT는 외부 쓰기 없음, 결과 {platform_id,url,lesson_id?,result:confirmed|failed|not_reached|unknown,error?}; 신규 ID는 확정 시만. 모든 요청 범위/승인 대상에 결과 또는 명시 오류 존재. 원 END 불변.
+관측 필드는 {state:present|absent|not_applicable|unsupported|unknown,value?}; present만 value, 문의 0은 확인된 0. 최근 확인 시각은 해당 값의 관측 시각, 최근 시도 실패는 별도 오류/시각으로 표현 필요 시 제공. 정확 연결/계정 범위, 이전 확인과 비교 가능한 경우만 변경 강조. 알림 저장 없음.
+자료 정책 후보: L04/L05는 해당 저장본 연결만 전체 교체, 다른 저장본 및 기존 미연결 자료 보존. 공통 미연결 자료 추가/삭제 UI 요구 확인 전 별도 API 추가 금지; L01 최초 자료 허용. 기존 전체 교체 정책과 충돌하므로 사용자/UI 검토 필요.
+## 정적 사례 판정
+대상 식별/인증/CRUD/부분 준비/선택 승인/불러오기/알림 재접속은 계약 후보로 표현 가능. 미확인: 플랫폼 실제 입력 매핑, 자료 편집 범위, UI 소비, DB record_id/플랫폼 ID, 배치 대표 END/하위 결과, 승인 효과 결합, 실제 로그인/동시성/장애 복구. 17개 API 정적 필드 검토 완료, 전체 필요충분성 확정 아님. 기존 정본/DB/OpenAPI 미변경. 실제 실행 테스트 없음.
