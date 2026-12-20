@@ -2,6 +2,14 @@
 
 2026-12-16 · R01 작업 기준. 기존 TASK/WORK-CONTEXT를 대체하지 않는다. API 범위: 외부 REST, 내부 모듈/Tool 계약, 프로토콜, 오류 전달·대응, 비동기, 기록 계약.
 
+## 채택 설계 (2026-12-20)
+
+- [OpenAPI 17.3.0](openapi-v17.json) — 사용자 API 정본 (17개).
+- [상세 계약](SERVICE-API-DETAILED-CONTRACT-20261220.md), [시퀀스](SERVICE-API-SEQUENCES-20261220.md), [공통 외부 업무 계약](EXTERNAL-WORK-COMMON-CONTRACT-20261220.md).
+- [런타임 V03](IMPLEMENTATION-RUNTIME-ARCHITECTURE-V03.json) — 서버 원격 브라우저 채택; 이전 런타임은 이력.
+- [원격 브라우저 통신](REMOTE-BROWSER-TRANSPORT-V01.md) — 로컬 실행기 통신 계약 대체.
+- DB V11은 작업 대조 기준이며 동결 및 실제 구현 검증과 구분한다.
+
 ## 1. 현행 필수 입력
 
 아래 V10 freeze/DDL은 관측된 CURRENT/Phase의 전역 포인터를 확인하는 근거다. TASK-071 API 통합의 작업 대조 기준은 R01의 2026-12-18 지시에 따라 [DB V11 candidate pin](../../../../artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/api-design-integration-plan-20261218.json)으로 따로 고정한다. V11은 아직 동결되지 않았으므로 전역 V10 포인터와 구분해 읽는다.
