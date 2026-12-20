@@ -51,3 +51,13 @@ W02 범위별 결과는 요청 범위 {platform_id,lesson_id?}와 items 배열 �
 자료 정책 후보: L04/L05는 해당 저장본 연결만 전체 교체, 다른 저장본 및 기존 미연결 자료 보존. 공통 미연결 자료 추가/삭제 UI 요구 확인 전 별도 API 추가 금지; L01 최초 자료 허용. 기존 전체 교체 정책과 충돌하므로 사용자/UI 검토 필요.
 ## 정적 사례 판정
 대상 식별/인증/CRUD/부분 준비/선택 승인/불러오기/알림 재접속은 계약 후보로 표현 가능. 미확인: 플랫폼 실제 입력 매핑, 자료 편집 범위, UI 소비, DB record_id/플랫폼 ID, 배치 대표 END/하위 결과, 승인 효과 결합, 실제 로그인/동시성/장애 복구. 17개 API 정적 필드 검토 완료, 전체 필요충분성 확정 아님. 기존 정본/DB/OpenAPI 미변경. 실제 실행 테스트 없음.
+
+## DB 정합성 독립 대조
+근거 V11 schema.sql blob 644b6676b8fd8c0959771df5975d4643fd6c8c83, integrity-rules blob 551493a2db0a9363323303c61eaa6dcabb51d60c.
+1. 기존 무결성은 레슨당 동일 플랫폼 최대 하나의 applied를 명시한다. 복수 applied 동일 플랫폼 처리 후보를 폐기 권장. W01/W02/W03 lesson_id+platform_id로 단일 연결 대상 식별. I01 기존 레슨에 같은 플랫폼 연결 존재 시 충돌, 자동 덮어쓰기 금지. 동일 외부 등록물의 다른 레슨 중복 연결도 계정 범위 관문에서 검사. SQL 자체는 행 내부 platform_id+url 중복만 제한하므로 trusted writer 필요.
+2. 고정 API platform_id와 DB 세대 행 id는 의미 충돌. 기존 homepage_url 그룹 및 최대 reference.version 정책 유지 후보: 최초 보존된 비null reference 세대 행 ID를 고정 API ID로 사용, 신규 세대 ID는 내부 전용. 과거 applied 세대 ID를 그룹으로 해석하여 고정 API ID로 투영. 최초 reference 없는 플랫폼의 안정 ID 발급, 기존 데이터 정규화/이전 및 그룹 불변성은 별도 검증 필요. DB 변경 확정 아님.
+3. applied.record_id는 확정 대상별 TASK의 END id 권장. CREATE/UPDATE/IMPORT 대상별 END와 applied/materials를 동일 트랜잭션으로 저장, END 결과에 정확 대상 및 확인된 content 근거 포함. 외부 효과 성공+DB 실패는 별도 실패 결과 기록, 기존 applied 보존. READ는 applied 변경 없음. END immutable. JSON nested FK 및 의미는 writer 검사.
+4. 배치 기록: REQUEST(work_id), RESPONSE(첫 ref REQUEST), 대표 TASK(첫 ref REQUEST, 실행 claim 없음), 개별 TASK(첫 ref REQUEST, 승인 목표 index, 필요한 외부 쓰기 claim), 각 END(첫 ref 해당 TASK), 대표 END(첫 ref 대표 TASK, result 객체 안 results 배열). 모든 대상 종료 후 대표 END 생성. 부분 실패는 결과별 보존, 대표 outcome은 unknown 존재 UNKNOWN, 그 외 실패/미도달 존재 FAILED, 모두 성공 SUCCESS 후보. 비성공 errors 필수. 대표 TASK 유일성 및 승인 재수락은 SQL 보장 아님, writer 관문 필요.
+5. materials: 선택 저장본 포인터만 교체하고 다른 저장본/기존 미연결 보존 후보. applied 삭제/배열 재배치 시 포인터 재계산 원자 처리. SQL은 포인터가 객체로 해석되어야 함. 마지막 applied 제거 SQL NULL, 다른 저장본 없으면 논리 폐기 동일 트랜잭션.
+6. 계정 PK bigint JS-safe, Google sub UNIQUE, 레슨 UUID, operations ID bigint JS-safe는 API 타입과 일치. 알림은 계정/정확 연결 대상 관측 END 조회로 파생, 별도 테이블 불필요. 관측 검색 인덱스 및 성능 실측 필요.
+판정: DB 구조상 4테이블 유지 가능 후보. 플랫폼 고정 ID 매핑, record_id 의미, writer 동시성, 자료 편집 범위, 내부 R03/R04/R05 최신 계약 원문 대조 및 실제 테스트 미완료. 이번은 DDL/무결성 규칙 정적 대조이며 DB/정본/OpenAPI 미변경.
