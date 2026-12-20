@@ -10,7 +10,6 @@
 
 | TASK | 담당 | 작업 |
 | --- | --- | --- |
-| [TASK-071](../../artifacts/tasks/TASK-071.json) | R01 | API 설계 및 DB 멘토 검토 |
 | [TASK-072](../../artifacts/tasks/TASK-072.json) | R03 | Reference 모니터링 및 수정 가능성 설계 |
 | [TASK-073](../../artifacts/tasks/TASK-073.json) | R04 | 레슨 정보 변환 설계 |
 | [TASK-074](../../artifacts/tasks/TASK-074.json) | R05 | 대행 업무 설계 |
