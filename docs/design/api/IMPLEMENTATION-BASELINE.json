@@ -1,0 +1,75 @@
+{
+  "status": "selected TASK-071 implementation contract scope; external dependencies pending",
+  "source_pr": 142,
+  "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+  "root": "docs/members/R01/workspace/api-design-20261216/",
+  "groups": {
+    "policy": [
+      "SESSION-LIFECYCLE-CONTRACT-V01.md",
+      "SESSION-MONITORING-POLICY-20261220.md",
+      "REMOTE-BROWSER-TRANSPORT-V01.md"
+    ],
+    "public": [
+      "openapi-v17.json",
+      "SERVICE-API-DETAILED-CONTRACT-20261220.md",
+      "SERVICE-API-SEQUENCES-20261220.md",
+      "SERVICE-API-SEQUENCE-DATA-20261220.md",
+      "SYSTEM-SEQUENCES-20261220.md",
+      "SEQUENCE-CONTRACT-CLOSURE-20261220.md",
+      "AUTH-DETAILED-CONTRACT-20261220.md",
+      "EXTERNAL-WORK-COMMON-CONTRACT-20261220.md"
+    ],
+    "database": [
+      "db-v12-candidate/schema.sql",
+      "db-v12-candidate/json-values.schema.json"
+    ],
+    "operations": [
+      "OPERATIONS-SEQUENCE-CONTRACT-V03.md",
+      "OPERATIONS-ACTION-REGISTRY-V02.json"
+    ],
+    "support": [
+      "IMPLEMENTATION-RUNTIME-ARCHITECTURE-V03.json",
+      "MODULE-INTERFACES-V04.json",
+      "INTERNAL-CONTRACT-RESOLUTION-V01.md",
+      "AI-RUNTIME-CONTRACTS-V01.json",
+      "AI-RUNTIME-GUARDRAILS-V01.json",
+      "OPERATIONS-DATA-CONTRACT-V02.json",
+      "OPERATIONS-PAYLOAD-PROJECTIONS-V01.json",
+      "OBSERVABILITY-V01.md"
+    ]
+  },
+  "precedence": [
+    "Final session lifecycle overrides earlier session policies; monitoring policy applies consistently with lifecycle.",
+    "OpenAPI 17.4.1 governs public wire; detailed API and current sequences govern behavior; closure supplements internal handoffs.",
+    "DB V12 governs physical target; Operations V03 and registry V02 govern event semantics.",
+    "Supporting files apply only to compatible module, AI, runtime, projection and observability semantics; old Q/V16 mappings, V10/V11 DB targets and local runner references are not implementation authority. Unresolved mappings block affected implementation, not license to infer."
+  ],
+  "excluded": [
+    "OPERATIONS-ACTION-REGISTRY-V01.json"
+  ],
+  "navigation_only": [
+    "README.md"
+  ],
+  "external_dependencies": {
+    "status": "pending exact file selection",
+    "areas": [
+      "current planning requirements",
+      "UI design",
+      "R03/R04/R05 detailed contracts",
+      "platform reference data",
+      "service evaluation"
+    ]
+  },
+  "release_gates": [
+    "PostgreSQL and full schema validation",
+    "payload reconstruction",
+    "runtime concurrency recovery isolation fencing",
+    "platform permission and expiry evidence",
+    "retained profile and unattended access disabled until gates pass"
+  ],
+  "notes": [
+    "No old code reuse requirement; existing code is optional reference only.",
+    "No new task assignment or deployment authorization.",
+    "DDL valid_session_policy dollar delimiter requires verification."
+  ]
+}
