@@ -15,7 +15,7 @@ Request: {lesson_ids?: UUID[], platform_ids?: integer[], fields?: string[]}
 ## Response
 202 {code,message,data:{work_ref:integer}}; Location /works/{work_ref}. 아래는 W04 ended result 구조.
 {status:confirmed|partial|blocked|unknown|auth_required,lessons:[{lesson_id,targets:[{platform_id,url,status:confirmed|partial|blocked|unknown|auth_required|not_found,observed_at?:date-time,registration_status,exposure_status,review,student_requests,fields?:[{field_id,state,value?}],issues:array}]}],issues:array}
-각 기본 정보는 위 state 객체. 확인된 대상 부재만 not_found, 조회 실패는 unknown. 관측된 사실과 시각 기록, applied 자동 수정 금지. 전체 confirmed는 모든 대상 요청 범위 확인(명시적 unsupported/not_applicable 포함), 일부 대상 미확인 partial, 전체 인증 필요 auth_required, 전체 명시 차단 blocked, 전체 불명 unknown; 혼합 미확인은 partial. 빈 연결 confirmed. 인증 필요 시 공통 계약의 동일 브라우저 대기 및 재검증 적용. HTTP 400/401/403/404/409/422/500/503 공통 오류 data:null. X-Request-ID, no-store.
+각 기본 정보는 위 state 객체. 확인된 대상 부재만 not_found, 조회 실패는 unknown. 관측된 사실과 시각 기록, applied 자동 수정 금지. 전체 결과 집계는 공통 계약 5항을 단일 기준으로 적용. 인증 필요 시 공통 계약의 동일 브라우저 대기 및 재검증 적용. HTTP 400/401/403/404/409/422/500/503 공통 오류 data:null. X-Request-ID, no-store.
 ## 시퀀스
 ```mermaid
 sequenceDiagram
