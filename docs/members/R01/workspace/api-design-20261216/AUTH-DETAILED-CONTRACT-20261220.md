@@ -7,14 +7,14 @@ HTTPS. JSON 응답 code:string, message:string, data:object|array|null. X-Reques
 ## Q02 GET /account
 인증 session cookie 필수. query/body 없음. 200 {"code":"SUCCESS","message":"인증되었습니다.","data":null}. 401 AUTH_REQUIRED, 403 ACCOUNT_RETIRED, 503 UNAVAILABLE, 500 INTERNAL_ERROR. 쿠키 갱신 없음.
 ## Q03 DELETE /auth/session
-session cookie 존재 시 사용. 유효 세션이면 XSRF-TOKEN cookie 및 X-CSRF-Token header 필수; 신뢰 Origin 필수. body 없음. 200 {"code":"SUCCESS","message":"로그아웃되었습니다.","data":null}. session 및 XSRF-TOKEN 동일 속성으로 Max-Age=0. 만료/누락/잘못된 세션은 신뢰 Origin에서 쿠키 제거 후 동일 200. 유효 세션 CSRF 불일치 또는 Origin 불일치 403 CSRF_INVALID. DB/Google 호출 없음. 복제 JWT는 발급 후 최대 24시간 유효. GIS 자동 로그인 정책 변경 없음; 명시적 로그아웃 직후 서비스가 자동 인증 요청하지 않음.
+session cookie 존재 시 사용. 유효 세션이면 XSRF-TOKEN cookie 및 X-CSRF-Token header 필수; 신뢰 Origin 필수. body 없음. 200 {"code":"SUCCESS","message":"로그아웃되었습니다.","data":null}. session 및 XSRF-TOKEN 동일 속성으로 Max-Age=0. 만료/누락/잘못된 세션은 신뢰 Origin에서 쿠키 제거 후 동일 200. 유효 세션 CSRF 불일치 또는 Origin 불일치 403 CSRF_INVALID. 로그아웃 자체는 DB/Google 호출 없음. UI는 원격 화면 연결 및 개인 화면 데이터를 종료/제거한다. 원격 화면 연결 종료 실패 시 공용 PC에서 안전한 종료를 보장하지 못했음을 안내한다. 이미 승인·수락된 업무는 취소하지 않으며 사용자 추가 입력이 필요한 경우 안전 중단 정책을 따른다. 원격 연결은 독립 권한 검증과 유한 수명, 종료 관측이 필요하다. 응답 유실 시 동일 로그아웃 재요청 또는 Q02 확인; 성공 단정 금지. 복제 JWT는 발급 후 최대 24시간 유효. GIS 자동 로그인 정책 변경 없음; 명시적 로그아웃 직후 서비스가 자동 인증 요청하지 않음.
 ## Q16 DELETE /account
-session cookie, XSRF-TOKEN cookie, X-CSRF-Token header, 신뢰 Origin 필수. body 없음. 계정 및 소유 활성 레슨 논리 폐기 트랜잭션, 스냅샷/로그 보존. 계정 폐기와 신규 작업 수락을 직렬화하고 외부 쓰기 직전 활성 계정 재검증 및 실행 관문을 적용; 원격 브라우저 정리 요청, 진행 중 효과 불명 가능. 외부 게시물 삭제 금지. DB 폐기 확인 후 200 {"code":"SUCCESS","message":"계정이 폐기되었습니다.","data":{"retirement":"confirmed","cleanup":"confirmed"}}. cleanup enum confirmed/failed/unknown/not_applicable. 인증 쿠키 제거. 401 AUTH_REQUIRED, 403 CSRF_INVALID 또는 ACCOUNT_RETIRED, 409 CONFLICT, 503 UNAVAILABLE, 500 INTERNAL_ERROR. 응답 유실 시 자동 계정 재생성 금지; 기존 V16 복구 키 계약 유지 여부는 미결이며 결과 회수 경로 확정 전 완료 판정 금지. 복구 정책 확정 전 자동 복구 금지. 작업 진입 경쟁 및 정리 타임아웃 계약 검증 필요.
+session cookie, XSRF-TOKEN cookie, X-CSRF-Token header, 신뢰 Origin 필수. body 없음. 계정 및 소유 활성 레슨 논리 폐기 트랜잭션, 스냅샷/로그 보존. 계정 폐기와 신규 작업 수락을 직렬화하고 외부 쓰기 직전 활성 계정 재검증 및 실행 관문을 적용; 원격 브라우저 정리 요청, 진행 중 효과 불명 가능. 외부 게시물 삭제 금지. DB 폐기 확인 후 200 {"code":"SUCCESS","message":"계정이 폐기되었습니다.","data":{"retirement":"confirmed","cleanup":"confirmed"}}. cleanup enum confirmed/failed/unknown/not_applicable. 인증 쿠키 제거. 401 AUTH_REQUIRED, 403 CSRF_INVALID 또는 ACCOUNT_RETIRED, 409 CONFLICT, 503 UNAVAILABLE, 500 INTERNAL_ERROR. 응답 유실 시 자동 계정 재생성 금지. 권장 후보: 기존 V16의 결과 회수 전용 Idempotency-Key 헤더 유지. 최초 요청은 활성 계정 및 CSRF 검증 필수; 동일 키는 기존 폐기 결과 조회만 허용하며 신규 효과 금지. 원래 요청과 결과를 안전하게 연결하여 영속 기록하고 원문 키는 기록하지 않는다. 불일치/만료/미확인 키는 결과 비노출; 진행 중이면 409, 결과 불명이면 성공 단정 금지. 실제 키 설정 및 보존 정책 미확정. 복구 정책 확정 전 자동 복구 금지. 작업 수락과 외부 쓰기 시작, 계정 폐기는 공통 계정 단위 실행 관문에서 순서 결정. 폐기 관문 이후 신규 효과 시작 금지; 이미 시작된 효과는 관측하고 불명 시 재쓰기 금지. 외부 I/O 중 DB 트랜잭션 유지 금지. 정리 실패/불명은 폐기 성공과 분리하고 운영자에게 전달. 분산 실행 관문 및 정리 타임아웃 실증 필요.
 ## G-EXT-03 GET https://www.googleapis.com/oauth2/v1/certs
 Google-auth 라이브러리 기본 공개키 조회 후보. 인증/query/body 없음. 200 JSON kid:PEM 매핑, Cache-Control 준수. 키 조회 실패 및 사용 가능한 캐시 없음은 503, 잘못된 인증 증거는 거절. 실제 라이브러리 버전 검증 필요. Google ID Token 만료 정책 변경 없음. 공식 문서 https://developers.google.com/identity/gsi/web/guides/verify-google-id-token
 ## 오류 공통
 {"code":"AUTH_REQUIRED","message":"다시 로그인해 주세요.","data":null}. Q01 redirect 및 Google 응답은 공통 JSON 예외. 내부 예외/비밀 노출 금지.
-## 시퀀스
+## 시퀀스 (오류 분기 포함)
 ```mermaid
 sequenceDiagram
  participant F as Browser
@@ -24,13 +24,30 @@ sequenceDiagram
  F->>G: GIS login
  G-->>F: credential
  F->>B: Q01 form and CSRF cookie
- B->>B: Verify CSRF
- B->>G: Keys on cache miss
- G-->>B: Keys
- B->>B: Verify proof
- B->>D: Find or create account
- D-->>B: Account
- B-->>F: 303 and cookies
+ alt malformed or CSRF invalid
+ B-->>F: 303 login error
+ else valid request
+ opt signing key cache miss
+ B->>G: GET signing keys
+ G-->>B: keys or failure
+ end
+ B->>B: Verify Google proof
+ alt proof invalid or keys unavailable
+ B-->>F: 303 login error
+ else proof valid
+ B->>D: Find or create by verified sub
+ D-->>B: committed account or conflict or failure
+ opt uniqueness conflict
+ B->>D: Re-read verified sub
+ D-->>B: account or failure
+ end
+ alt confirmed active account
+ B-->>F: 303 home and cookies
+ else retired or persistence unknown or error
+ B-->>F: 303 login error
+ end
+ end
+ end
 ```
 ```mermaid
 sequenceDiagram
@@ -39,17 +56,35 @@ sequenceDiagram
  participant D as DB
  F->>B: Q02 cookie
  B->>B: Verify JWT
+ alt invalid or expired
+ B-->>F: 401
+ else valid
  B->>D: Check active account
- D-->>B: Account state
- B-->>F: 200 or error
+ D-->>B: account or failure
+ alt active
+ B-->>F: 200 envelope
+ else retired
+ B-->>F: 403
+ else dependency or internal failure
+ B-->>F: 503 or 500
+ end
+ end
 ```
 ```mermaid
 sequenceDiagram
  participant F as Browser
  participant B as Backend
  F->>B: Q03 cookie and CSRF
- B->>B: Verify Origin and applicable CSRF
+ alt untrusted origin or applicable CSRF invalid
+ B-->>F: 403 no cookie change
+ else trusted request
  B-->>F: 200 and expired cookies
+ F->>F: Clear private UI and close remote view
+ opt response lost
+ F->>B: Repeat Q03 or check Q02
+ B-->>F: Current outcome
+ end
+ end
 ```
 ```mermaid
 sequenceDiagram
@@ -57,16 +92,49 @@ sequenceDiagram
  participant B as Backend
  participant D as DB
  participant W as Remote worker
- F->>B: Q16 cookie and CSRF
- B->>B: Verify authorization
+ F->>B: Q16 cookie CSRF and recovery key
+ alt authorized original request
+ B->>B: Serialize retirement against effect admission
  B->>D: Retire account and lessons
- D-->>B: Commit confirmed
- B->>W: Block new effects and request cleanup
- W-->>B: Cleanup observation
- B-->>F: 200 and expired cookies
+ alt commit confirmed
+ D-->>B: committed
+ B->>W: Stop new effects and clean resources
+ W-->>B: confirmed failed unknown or not applicable
+ B->>D: Persist independent result
+ B-->>F: 200 result and expired cookies
+ else failure or unknown commit
+ B-->>F: error without claiming success
+ end
+ else matching recovery-only request
+ B->>D: Read original durable result
+ D-->>B: result or pending or unknown
+ B-->>F: original result or error
+ else unauthorized
+ B-->>F: 401 or 403
+ end
+```
+```mermaid
+sequenceDiagram
+ participant B as Verification library
+ participant G as Google key endpoint
+ alt usable cached key
+ B->>B: Verify proof using cache
+ else key retrieval needed
+ B->>G: GET signing keys
+ alt successful response
+ G-->>B: 200 keys and cache metadata
+ B->>B: Verify proof
+ else unavailable
+ G-->>B: failure
+ B->>B: Fail closed if no usable key
+ end
+ end
 ```
 ## 검증 경계
 24시간은 사용자 확정. 서명 알고리즘 및 nonce 정책 미확정, 오류 redirect, 자동 복구 금지, 누락 세션 로그아웃은 상세 후보. DB 고유 sub/생명주기, Q16 동시성/응답 유실, GIS 실제 POST, 키 캐시, JWT/CSRF 테스트 및 OpenAPI 동기화 미완료. 원격 플랫폼 인증은 격리 브라우저 내부 임시 유지, 로컬 실행기 API 제외.
 
 ## 정적 검증 결과 (2026-12-20)
 근거: DB V11 schema.sql @6837c4ed0e2a6f453fca6e2ffd589b832f7a4928; 작업 브랜치 openapi-v16.json. DB accounts.google_sub UNIQUE, id PK, retired_at, lessons.account_id FK 확인. 추가 인증 테이블 불필요. 폐기 계정 복구 시 기존 토큰 재활성화 위험으로 보류. API 필요성 Q01 로그인/생성, Q02 화면 진입 확인, Q03 공용 PC 로그아웃, Q16 계정 폐기, G-EXT-03 공개키 조회 각각 대응. Q02는 별도 초기 화면 인증 확인이 필요한 경우 유지. 정상/만료/로그아웃/CSRF/잘못된 Google 증거는 계약상 대응; 실제 테스트 미실행. Q16 응답 유실 후 결과 회수 및 작업 관문 동시성 미해결. Q03 로그아웃과 진행 중 원격 작업/화면 연결의 관계 미확정. V16 충돌: Q01 204 vs 303 및 복구, Q02 204 vs 200, Q03 강제 폐기/정리 vs 쿠키 삭제, Q16 복구키 및 revocation 필드, 공통 오류 envelope. 통합 전 조정 필요. 비밀키/실제 설정값/중요 보안 파라미터는 공개 문서에 확정하지 않음; 실제 값 없음. 판정 조건부 통과, 전체 완료 아님.
+
+## 2차 보완 및 재검증 범위
+ROUND2 A01–A15 대응: 오류 시퀀스 보완, Q03 응답 유실/화면 종료, Q16 회수 전용 키 및 실행 관문 후보 반영. Q16 헤더는 후보 필수(최초 및 회수), 일반 인증 실패 시 회수 전용 경로만 허용. 원래 결과 영속화와 폐기 커밋 사이 장애는 복구 설계 필요; 결과 저장 실패 시 성공 응답 금지. 기존 V16 정책 재사용 후보이며 R01 최종 승인 전 확정 아님. 실제 키/알고리즘/중요 설정값 미확정. 정적 문서 보완이며 실제 실행 검증 및 OpenAPI 통합 미실시.
