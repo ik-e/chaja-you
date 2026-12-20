@@ -6,8 +6,9 @@ UI cookie → A2: 검증된 account_id, resource(요청 path/body), action(metho
 | API | 호출 및 입력 출처 | 출력 및 소비 |
 |---|---|---|
 | A01 | UI→A1 GoogleProof(credential, CSRF 검증); A1→NF007 verified sub; accounts 조회/생성 | 계정 활성/커밋→세션 sub/iat/exp/iss/aud/CSRF hash→303 cookies; retired 거절, 복원 없음 |
-| A02 | A2→A3 context; NF007 account_id | 활성 계정 사실→200 null; 실패→오류 |
+| A02 | A2→A3 context; NF007 account_id | 활성 계정 settings→200 {settings:{background_access:boolean}}; 실패→오류 |
 | A03 | A2→A5 context; A5→L5 restricted context, owned lesson IDs, ALL; O1 retirement facts | 계정/레슨 retired_at 및 기록 원자 커밋→200 cookie 만료; cleanup obligation→정리; 외부 삭제 없음 |
+| A05 | UI→auth/account gate: background_access boolean, session/CSRF/Origin; DB atomic settings + Operations consent evidence | committed settings→200; withdrawal fences background access and creates purge obligation; unknown→503 |
 | A04 | UI→A4 session cookie, Origin/CSRF | 검증 결과→cookie 만료; 연결 정리 별도, 서버 revocation 결과 요구 제거 |
 | L01 | A2→L1 context,snapshot_type,Content,Material[]; L1→L7 selected snapshot,proposed materials,protected links | L7 validated merge→lessons insert UUID/account_id/snapshot/materials→201 lesson_id |
 | L02 | A2→L2 context; lessons account_id/active filter; L2→O2 context,current linked targets | lesson rows + RecordFacts→title,snapshots,review/student_requests observations→list |
@@ -61,3 +62,6 @@ UI→RC source work_id, selected platform_id/url/destination UUID|null→A2/O2 e
 8. P1/P2: 기존 homepage_url 그룹을 기준으로 보존된 최초 비null reference 행 ID를 사용자 ID 후보로 사용, 활성 세대는 그룹의 최대 reference.version. P2에서 stable ID→generation row ID, reference version/digest 변환; applied 과거 행 ID→stable ID 투영. 최초 reference 없는 그룹은 기존 최소 행 ID를 사용한다는 대안은 이후 최초 비null ID로 변경될 위험이 있어 채택하지 않음. 따라서 무규격 그룹의 안정 ID는 미해결; ID 불변성 및 DB 이관 검증 전 확정 금지.
 ## 검증 범위
 01~07 논리 연결 후보 작성, 08 부분 해결. 기존 모듈 책임/사용자 API 유지. 실제 데이터 스키마, 역변환 규칙, 실행 소유권 구현, DB 트랜잭션 및 안정 ID 검증 미완료. 기존 통합 정본 변경 전 후보.
+
+## Session amendment
+S06/S07 reuse W02/D8 observation contracts under SESSION-LIFECYCLE-CONTRACT-V01. Browser-native credentials never enter message payloads. Account settings is authoritative; Reference supplies permitted maintenance rules. S03 releases process/viewer, purges retained profile on withdrawal, retirement or retention expiry.
