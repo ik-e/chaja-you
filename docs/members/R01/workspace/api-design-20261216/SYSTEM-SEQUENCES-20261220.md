@@ -95,7 +95,7 @@ opt failed or unknown
 C->>N: safe resource incident
 end
 ```
-No new effect after work deadline or termination; viewer grant expiry alone revokes viewer input, not an otherwise authorized running work. in-flight effect uncertainty enters S04 recovery. Logout/retirement follow auth contract. Cleanup failure never changes confirmed business effect. Retry disposal only for same resource identity, not external action.
+Return browser process and viewer at work end; retain only consented isolated profile within retention deadline. Disconnect/retirement purges profile. No new effect after work deadline or termination; viewer grant expiry alone revokes viewer input, not an otherwise authorized running work. in-flight effect uncertainty enters S04 recovery. Logout/retirement follow auth contract. Cleanup failure never changes confirmed business effect. Retry disposal only for same resource identity, not external action.
 
 ## S04 Interrupted accepted work reconciliation
 ```mermaid
@@ -142,5 +142,40 @@ end
 ```
 Reuse OBSERVABILITY-V01; no business API, no user PC resource collection, no business state inferred from metrics. Actual thresholds/retention are deployment decisions. Telemetry failure isolated from business outcome.
 
+## S06 Daily linked listing observation
+```mermaid
+sequenceDiagram
+participant S as Scheduler
+participant C as Work control
+participant O as Operations
+participant B as Existing W02 read flow
+S->>C: daily tick, active consenting linked targets
+C->>C: verify scope, policy and profile lock
+C->>O: owned REQUEST and TASK
+C->>B: read-only observation without interactive login
+B-->>C: confirmed fields or safe error
+C->>O: END and latest confirmed observation projection
+C->>C: release process, retain authorized profile
+```
+Reuse W02 D8/D1/D7 and result projection. No external writes. Failed fields preserve previous confirmed values; newer observation wins by observed_at. Manual W02 always requests fresh observation and may request login. Manual work has priority before next background goal.
+
+## S07 Permitted session maintenance
+```mermaid
+sequenceDiagram
+participant S as Scheduler
+participant C as Profile control
+participant B as Browser and D8
+S->>C: due profile
+C->>C: verify consent, policy, deadline and exclusive lock
+alt permitted and due
+C->>B: approved read-only refresh or activity
+B-->>C: authenticated, expired or unknown
+C->>C: record state and release process
+else unavailable or prohibited
+C->>C: skip maintenance
+end
+```
+Unknown policy disables maintenance. Expired/unknown authentication requires user interaction before further unattended access. Never bypass absolute expiry or challenges. S06 and W02 activity counts only with platform evidence. See SESSION-MONITORING-POLICY-20261220.md.
+
 ## Contract boundary
-S01/S02 use trusted code for DB writes, no AI direct tools. S03/S04 share existing work control and Operations. S05 is operational telemetry, not business Operations. Proposed internal identifiers S01–S05 are sequence labels, not public API or final action registry. Record projections are defined in OPERATIONS-SEQUENCE-CONTRACT-V03.md; existing module routing is in SEQUENCE-CONTRACT-CLOSURE-20261220.md. No runtime verification claimed.
+S01/S02 use trusted code for DB writes, no AI direct tools. S03/S04 share existing work control and Operations. S05 is operational telemetry, not business Operations. Proposed internal identifiers S01–S07 are sequence labels, not public API or final action registry. Record projections are defined in OPERATIONS-SEQUENCE-CONTRACT-V03.md; existing module routing is in SEQUENCE-CONTRACT-CLOSURE-20261220.md. No runtime verification claimed.
