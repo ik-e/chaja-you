@@ -5,7 +5,7 @@ HTTPS. JSON 응답 code:string, message:string, data:object|array|null. X-Reques
 ## Q01 POST /auth/google
 인증: Google credential. Content-Type application/x-www-form-urlencoded. Body credential:string 필수, g_csrf_token:string 필수, client_id:string 선택(권한 근거 아님). Cookie g_csrf_token 필수. CSRF 일치 확인 후 Google 서명/aud/iss/exp/sub 검증. nonce 발급 시 검증; nonce 적용 여부 및 발급/검증 계약은 구현 전 보안 검증에서 결정. Google sub 고유 계정 조회/최초 생성 트랜잭션. 동시 생성 충돌 시 검증된 sub로 재조회하고 활성 계정 및 커밋 확인 후에만 인증 발급. 폐기 계정 자동 복구 금지. 성공 303 Location /, session 및 XSRF-TOKEN Set-Cookie, body 없음. 실패는 고정 /login?error=허용코드 로 303, 인증 쿠키 신규 발급 없음. 내부 오류 분류 BAD_REQUEST, LOGIN_CSRF_INVALID, INVALID_GOOGLE_PROOF, ACCOUNT_RETIRED, UNAVAILABLE, INTERNAL_ERROR. 비밀값 및 임의 redirect 금지.
 ## Q02 GET /account
-인증 session cookie 필수. query/body 없음. 200 {"code":"SUCCESS","message":"인증되었습니다.","data":null}. 401 AUTH_REQUIRED, 403 ACCOUNT_RETIRED, 503 UNAVAILABLE, 500 INTERNAL_ERROR. 쿠키 갱신 없음.
+인증 session cookie 필수. query/body 없음. 200 {"code":"SUCCESS","message":"인증되었습니다.","data":{"settings":{"background_access":false}}}. 401 AUTH_REQUIRED, 403 ACCOUNT_RETIRED, 503 UNAVAILABLE, 500 INTERNAL_ERROR. 쿠키 갱신 없음.
 ## Q03 DELETE /auth/session
 session cookie 존재 시 사용. 유효 세션이면 XSRF-TOKEN cookie 및 X-CSRF-Token header 필수; 신뢰 Origin 필수. body 없음. 200 {"code":"SUCCESS","message":"로그아웃되었습니다.","data":null}. session 및 XSRF-TOKEN 동일 속성으로 Max-Age=0. 만료/누락/잘못된 세션은 신뢰 Origin에서 쿠키 제거 후 동일 200. 유효 세션 CSRF 불일치 또는 Origin 불일치 403 CSRF_INVALID. 로그아웃 자체는 DB/Google 호출 없음. UI는 원격 화면 연결 및 개인 화면 데이터를 종료/제거한다. 원격 화면 연결 종료 실패 시 공용 PC에서 안전한 종료를 보장하지 못했음을 안내한다. 이미 승인·수락된 업무는 취소하지 않으며 사용자 추가 입력이 필요한 경우 안전 중단 정책을 따른다. 원격 연결은 독립 권한 검증과 유한 수명, 종료 관측이 필요하다. 응답 유실 시에도 개인 UI 제거 및 원격 화면 연결 종료를 시도하고 동일 로그아웃 재요청; Q02는 현재 인증 상태 확인에만 사용하며 로그아웃 성공 증명으로 사용하지 않는다. 성공 단정 금지. 복제 JWT는 발급 후 최대 24시간 유효. GIS 자동 로그인 정책 변경 없음; 명시적 로그아웃 직후 서비스가 자동 인증 요청하지 않음.
 ## Q16 DELETE /account
@@ -184,3 +184,6 @@ ROUND3 간소화안 채택. Q16 복구 키와 사용자 cleanup/revocation 결�
 
 ## 4차 보완 (2026-12-20)
 Q03 전달 성공/유실 상호 배타 분기, Q16 커밋 불명 및 재인증 활성/폐기/불명 분기, 409/503/500, 독립 정리 병렬 흐름 반영. 실제 연결 종료, 실행 관문 및 장애 복구는 구현 검증 대상. OpenAPI 통합 전 단계.
+
+## Current A05 / external profile amendment (supersedes historical Q contracts)
+A02 returns current account settings, not null; A05 PATCH /account/settings requires session, CSRF, Origin and active account, strict boolean background_access. Atomic settings and consent evidence; withdrawal fences new background commands and records durable purge obligation before success. A03 retires account and revokes background access atomically with purge obligation. A04 clears service cookies and viewer only; separate explicit background consent survives logout. Service JWT remains stateless; external native browser profiles may persist only under consent and bounded retention, never extracted into service DB. See SESSION-LIFECYCLE-CONTRACT-V01 and OpenAPI 17.4.
