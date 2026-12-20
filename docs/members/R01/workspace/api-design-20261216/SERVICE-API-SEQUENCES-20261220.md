@@ -296,7 +296,7 @@ alt CREATE or UPDATE with latest
 C->>C: derive request correlation and fixed rules blob from request and pinned rules
 C->>D: D2 context,content,materials,snapshot,support,purpose,target,correlation,rules pins
 D->>D: transform and validate against pinned rules; unresolved inputs remain explicit
-D-->>C: items,unresolved,readiness,pins,errors
+D-->>C: items,unresolved,readiness,pins,errors,applied_diff
 else DELETE with exact applied target
 C->>C: empty inputs; derive deletion impact from applied and remaining snapshots
 else missing required facts
@@ -308,10 +308,10 @@ end
 else lesson read failed or target missing
 C->>C: executable false and blocking error
 end
-C->>C: project inputs,missing,errors,effects,executable
+C->>C: project exact target_url, changes from applied_diff, inputs,missing,errors,effects,executable; validate operation-specific projection
 end
 alt any executable
-C->>O: durable preparation basis and expiry
+C->>O: durable preparation basis including exact target and expected changes, and expiry
 O-->>C: preparation_id or failure
 alt durable confirmed
 C-->>U: 200 preparation_id,targets
