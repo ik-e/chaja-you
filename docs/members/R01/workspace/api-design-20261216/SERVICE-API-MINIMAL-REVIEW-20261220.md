@@ -61,3 +61,11 @@ W02 범위별 결과는 요청 범위 {platform_id,lesson_id?}와 items 배열 �
 5. materials: 선택 저장본 포인터만 교체하고 다른 저장본/기존 미연결 보존 후보. applied 삭제/배열 재배치 시 포인터 재계산 원자 처리. SQL은 포인터가 객체로 해석되어야 함. 마지막 applied 제거 SQL NULL, 다른 저장본 없으면 논리 폐기 동일 트랜잭션.
 6. 계정 PK bigint JS-safe, Google sub UNIQUE, 레슨 UUID, operations ID bigint JS-safe는 API 타입과 일치. 알림은 계정/정확 연결 대상 관측 END 조회로 파생, 별도 테이블 불필요. 관측 검색 인덱스 및 성능 실측 필요.
 판정: DB 구조상 4테이블 유지 가능 후보. 플랫폼 고정 ID 매핑, record_id 의미, writer 동시성, 자료 편집 범위, 내부 R03/R04/R05 최신 계약 원문 대조 및 실제 테스트 미완료. 이번은 DDL/무결성 규칙 정적 대조이며 DB/정본/OpenAPI 미변경.
+
+## 내부 모듈 계약 대조
+근거 R03 main TASK-072_R03-module-contract-summary-20261218.md blob 27bf4aa533cdf18e7d7187422e618da5c6cafee4; R04 main 2026-12-18_R04_TASK-073_레슨정보변환_AI활용_논리설계서_v0.8.md; R05 과거 고정 commit 63c8e08b52f61561ab17660838803771657c7b6e TASK-074_execution-design-draft-20261216.md blob 9b83fbb5a3301afff68062c1e782abae72155130. main R05 workspace에는 README만 확인, 최신 R05 계약 확인 미완료.
+- R03 내부 입력: 플랫폼 그룹/업무 범위, 실패 피드백(세대/locator/기대/관측/전송 상태/근거), 실행 context. 출력: 활성 Reference/열린 incident/변경 통지/대체 계획/저장 결과. 사용자 API에 노출하지 않음. 매일 00시 자동 모니터링은 최신 사용자 범위에서 제외, 사용 시 실패 기반 대응만 후보. 내부 통지는 참고 신호, 실행 전 직접 최신성 확인. incident 조회 실패는 쓰기 보류.
+- R04 내부 입력: latest/materials/대상 applied/세대 행/Reference/rules/incident/업무 지정값. 출력 items/준비 상태/미확정/pins/보완 신호. W01은 이를 사용자 표시용 inputs/missing/error/effects/executable로 투영. PREVIEW_ONLY/NOT_READY는 실행 불가. READY_FOR_APPROVAL도 전체 승인 효과 및 필수 조건 검사 후만 실행 가능. 199 규칙 중 USER 54, EXPLICIT_PLATFORM_INPUT 24: 필수 여부 및 DB 표현 가능성 별도 대조 필요. 업무 지정값을 묵시적으로 생성하지 않으며 저장 레슨으로 표현 불가한 필수값은 차단. 별도 supplement API 추가하지 않음.
+- R05 과거 계약: 승인 PlanItem/pins/목표/대상/효과/소유권을 내부 준비 기록에서 전달, ABSENT는 기존 외부 값 보존, 불명/미전송 구분, 외부 효과와 DB 갱신 분리. W03/W04와 개념상 일치. V10 applied_refs는 V11 applied로 적응 필요. STALE는 동일 승인 의미 입증 시에만 유지, 실질 변경/불명은 재준비; 예외 경로는 미전송 근거와 운영 허용 필요. 최신 R05 원문 검증 전 확정 금지.
+- I01 역변환은 R04 A2의 정방향 범위 밖이다. 외부 관측 -> Lesson_Content 역매핑/검증 내부 함수 책임을 별도 정의해야 함. 확인된 사실만 저장, 역변환 불가 필수 식별/내용은 오류, 외부 쓰기 없음. 사용자 API 추가 근거 없음.
+- 내부 모듈 인터페이스와 사용자 HTTP API 분리, pins/근거/incident/locator는 내부 기록만. 현재 17개 유지 후보. 실제 모듈 호출, 최신 R05, 역변환 및 플랫폼 고유 필수 입력 매핑 검증 미완료. 정본/DB/OpenAPI 미변경.
