@@ -32,7 +32,9 @@ class WorkContextTests(unittest.TestCase):
                     "TASK-072": (4, {"/Step3/", "/Step4/"}),
                     "TASK-073": (4, {"/Step3/", "/Step4/"}),
                     "TASK-074": (4, {"/Step3/", "/Step4/"})}
-        for task, (count, steps) in expected.items():
+        for task in self.state["active_task_ids"]:
+            self.assertIn(task, expected)
+            count, steps = expected[task]
             with self.subTest(task=task):
                 ctx = wc.task_context(task, self.cfg, self.state, self.resolved)
                 guides = ctx["instructor_guides"]
