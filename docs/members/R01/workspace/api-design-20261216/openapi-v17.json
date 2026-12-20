@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Chaja-you service API",
-    "version": "17.4.0",
+    "version": "17.4.1",
     "description": "Baseline detailed contract b21c8b5 and sequences d2e10ad; server semantic constraints apply. Settings-based session lifecycle amendment."
   },
   "paths": {
@@ -4594,6 +4594,9 @@
           },
           "pages": {
             "$ref": "#/components/schemas/DB_ReferencePages"
+          },
+          "session_policy": {
+            "$ref": "#/components/schemas/DB_SessionPolicy"
           }
         },
         "required": [
@@ -7819,6 +7822,73 @@
         },
         "required": [
           "background_access"
+        ],
+        "additionalProperties": false
+      },
+      "DB_SessionPolicy": {
+        "type": "object",
+        "properties": {
+          "idle_timeout_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "absolute_timeout_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "maintenance_interval_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "maintenance_action": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "\\S"
+          },
+          "auth_check": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "\\S"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "automation_permission": {
+            "enum": [
+              "allowed",
+              "denied",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "idle_timeout_seconds",
+          "absolute_timeout_seconds",
+          "maintenance_interval_seconds",
+          "maintenance_action",
+          "auth_check",
+          "evidence",
+          "automation_permission"
         ],
         "additionalProperties": false
       }
