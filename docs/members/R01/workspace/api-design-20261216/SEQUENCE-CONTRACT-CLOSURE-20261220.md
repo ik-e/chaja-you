@@ -18,5 +18,32 @@ Sources: SERVICE-API-DETAILED-CONTRACT-20261220.md (076fc372), SERVICE-API-SEQUE
 | S04 | Durable accepted goal inventory and claim/END facts -> exclusive recovery, safe read-only evidence if available, missing END reconciliation, representative END only when complete. |
 | S05 | Existing observability contract; bounded telemetry separate from business evidence. |
 
+## Existing integrated contract routing (22 flows)
+Use MODULE-INTERFACES-V04 identifiers as internal references, not new APIs. Public sequence and detailed contract override legacy Q mappings. Operations V03 supplies durable facts; AI runtime/guardrails apply only at their existing gates.
+| Flow | Integrated contract route |
+|---|---|
+| A01 | identity + auth + Operations |
+| A02 | identity + auth |
+| A03 | identity + lesson + work control cleanup + Operations |
+| A04 | auth + work control interaction revocation |
+| L01 | lesson + Operations |
+| L02 | lesson + lastObservation |
+| L03 | lesson + lastObservation |
+| L04 | lesson + Operations |
+| L05 | lesson + Operations |
+| L06 | lesson + Operations |
+| L07 | lesson + Operations |
+| P01 | reference P1/P2 + getSupport |
+| W01 | lesson + P2 + D2/D3 + AI A2 conditional + Operations |
+| W02 | work control + D8 + D1 + D7 + Operations |
+| W03 | work control + D8 + D4/D5/D6 + D7 + L6 + Operations; specialist AI only existing gate |
+| W04 | work control getState/projectGoal/aggregate + Operations |
+| I01 | work control + D8/D1/D7 + deterministic reverse mapping + L6 + Operations |
+| S01 | reference P2/P3/P4 + AI MA conditional + Operations + incident N1 |
+| S02 | reference P3/P4 + incident N1 + Operations; specialist stays in W03 |
+| S03 | work control cleanup + Operations + incident N1 |
+| S04 | work control + D1/D7 authorized read + Operations |
+| S05 | OBSERVABILITY-V01 only; incident notification as configured |
+All effect-capable commands, including autosave-triggering input/navigation, require committed claim and current approval/ownership before first possible effect. Unknown boundary crossing forbids additional writes. This routing is a logical index, not proof of every message or runtime behavior.
 ## Remaining implementation evidence (not new design scope)
-Concrete reverse mappings require actual platform reference fields and R04 mapping evidence; do not invent mappings or mark IMPORT supported without them. Physical DB V11 and anchor migration, runtime ownership/locking, actual remote viewer and platform CRUD remain unverified. R04 applied_diff field-level projection requires source check. Operations exact action registry and record payloads still require sequence-based reconciliation. Schedule timezone and internal notification transport are proposed defaults in system sequences, not separately approved. This document does not claim all 22 sequences or every message independently verified.
+Concrete reverse mappings require actual platform reference fields and R04 mapping evidence; do not invent mappings or mark IMPORT supported without them. Physical DB V11 and anchor migration, runtime ownership/locking, actual remote viewer and platform CRUD remain unverified. R04 applied_diff projection is resolved in INTERNAL-CONTRACT-RESOLUTION-V01.md; Operations sequence mapping and payload rules are in OPERATIONS-SEQUENCE-CONTRACT-V03.md. Schedule timezone and internal notification transport are proposed defaults in system sequences, not separately approved. This document does not claim all 22 sequences or every message independently verified.
