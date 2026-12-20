@@ -13,8 +13,9 @@ Request: {lesson_ids?: UUID[], platform_ids?: integer[], fields?: string[]}
 - 추가 fields: 제목/설명/가격/수업 조건 등 레퍼런스에서 지원되는 정보.
 각 정보는 {state:present|absent|not_applicable|unsupported|unknown,value?:JSON}; present만 value 필수, 나머지 금지. 빈 요청 배열은 확인된 0건, unsupported/unknown과 구별. 상태 문자열은 플랫폼 원문 보존, 공통 정규화는 근거 있을 때만. 요청 목록 일부 확인은 partial 및 누락 범위 표시. 개인정보 최소화, 인증정보/세션 비밀 저장 금지.
 ## Response
-200 {code,message,data:{status:confirmed|partial|blocked|unknown|auth_required,lessons:[{lesson_id,targets:[{platform_id,url,status:confirmed|partial|blocked|unknown|auth_required|not_found,observed_at?:date-time,registration_status,exposure_status,review,student_requests,fields?:[{field_id,state,value?}],issues:array}]}],issues:array}}
-각 기본 정보는 위 state 객체. 확인된 대상 부재만 not_found, 조회 실패는 unknown. 관측된 사실과 시각 기록, applied 자동 수정 금지. 전체 confirmed는 모든 대상 요청 범위 확인(명시적 unsupported/not_applicable 포함), 일부 대상 미확인 partial, 전체 인증 필요 auth_required, 전체 명시 차단 blocked, 전체 불명 unknown; 혼합 미확인은 partial. 빈 연결 confirmed. 인증 연결/재개 및 장시간 조회의 동기/비동기 전달은 W03/W04 공통 계약에서 확정; 현재 인증 필요 시 해당 대상 상태 반환, 브라우저 반환, 새 명시 요청 가능. HTTP 400/401/403/404/409/422/500/503 공통 오류 data:null. X-Request-ID, no-store.
+202 {code,message,data:{work_ref:integer}}; Location /works/{work_ref}. 아래는 W04 ended result 구조.
+{status:confirmed|partial|blocked|unknown|auth_required,lessons:[{lesson_id,targets:[{platform_id,url,status:confirmed|partial|blocked|unknown|auth_required|not_found,observed_at?:date-time,registration_status,exposure_status,review,student_requests,fields?:[{field_id,state,value?}],issues:array}]}],issues:array}
+각 기본 정보는 위 state 객체. 확인된 대상 부재만 not_found, 조회 실패는 unknown. 관측된 사실과 시각 기록, applied 자동 수정 금지. 전체 confirmed는 모든 대상 요청 범위 확인(명시적 unsupported/not_applicable 포함), 일부 대상 미확인 partial, 전체 인증 필요 auth_required, 전체 명시 차단 blocked, 전체 불명 unknown; 혼합 미확인은 partial. 빈 연결 confirmed. 인증 필요 시 공통 계약의 동일 브라우저 대기 및 재검증 적용. HTTP 400/401/403/404/409/422/500/503 공통 오류 data:null. X-Request-ID, no-store.
 ## 시퀀스
 ```mermaid
 sequenceDiagram
@@ -28,15 +29,23 @@ sequenceDiagram
  alt invalid request
  S-->>U: HTTP error
  else valid
+ S->>D: Persist accepted request
+ S-->>U: 202 work_ref
  loop each connected target
  S->>B: Acquire isolated browser
  B->>P: Read allowed management information
+ alt authentication needed
+ S->>D: Record interaction required
+ Note over U,B: Direct login via separate connection
+ B->>P: Reverify account and access
+ end
  P-->>B: Facts or access condition
  B-->>S: Observation
  S->>D: Record facts and outcome
  S->>B: Release browser
  end
- S-->>U: Grouped lesson and target results
+ S->>D: Record grouped END result
+ Note over U,D: W04 retrieves recorded result
  end
 ```
 URL allowlist/redirect checks, exact target/account verification, cleanup on errors and expiry, operator alert on cleanup failure. No automatic external writes. Runtime, platform-specific read support, student request attribution, deadlines and authentication interaction remain unverified.
@@ -44,3 +53,5 @@ URL allowlist/redirect checks, exact target/account verification, cleanup on err
 W01 uses owned applied target evidence; W02 is not a discovery or linking API and observation_ref is not a W01 user input. US24/25/26 historical discovery/link/import scope needs reconciliation against latest user direction. No DB/OpenAPI/internal module changes.
 
 W05 제거 결정: W02는 현재 외부 관리 정보 관측만 수행하며 과거 실행 결과를 자동 확정/변경하지 않는다. W03 내부 검증 및 W04 기록 조회와 분리.
+
+공통 규범 EXTERNAL-WORK-COMMON-CONTRACT-20261220.md 적용. 집계는 공통 규범 5항 우선.
