@@ -526,8 +526,10 @@ participant R as Work control live state
 U->>C: GET /works/work_id
 C->>O: context,work_id
 O-->>C: owned REQUEST,TASK,END facts or error
-alt valid representative END
+alt valid representative END and exact one-to-one accepted goal/result match
 C-->>U: 200 operation,ended,typed results
+else END present but incomplete, duplicate or mismatched goals
+C-->>U: 503
 else accepted request without END
 C->>R: work_id and owner scope
 R-->>C: owner-bound work_id, execution ownership, phase, deadline, optional scoped interaction or unavailable
@@ -558,13 +560,20 @@ participant O as Operations
 participant B as Remote browser
 participant R as Work control live state
 U->>C: source work_id,targets platform_id/url/destination
-C->>C: A2 validate request and owner scope
+C->>C: A2 validate request and owner scope; reject composite duplicates 422
+C->>O: under account transaction lock, lookup owned prior acceptance by source READ and normalized full target/destination set
+O-->>C: exact prior work or confirmed absence or unknown
+alt exact prior acceptance
+C-->>U: 202 original work_id and Location; no new work
+else lookup unknown
+C-->>U: 503; no new work
+else confirmed absence
 C->>O: O2 owned ended READ evidence
 O-->>C: confirmed unlinked selection facts
-C->>L: destination ownership and duplicate checks
+C->>L: destination ownership, existing links and active import conflicts under same account lock
 L-->>C: destination basis or conflict; null means new UUID at commit
 alt source and destination valid
-C->>O: atomic REQUEST, RESPONSE and representative TASK with goal list
+C->>O: atomic REQUEST, RESPONSE and representative TASK with normalized goal list; release lock on commit or rollback
 O-->>C: work_id or failure
 alt accepted
 C-->>U: 202 work_id and Location
@@ -641,6 +650,7 @@ C-->>U: 503
 end
 else rejected
 C-->>U: 404/409/422/503 as applicable
+end
 end
 ```
 
