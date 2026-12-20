@@ -1,5 +1,5 @@
 # System-initiated sequences — logical integration
-Sources: R03 TASK-072 module contract summary 2026-12-18 §§0–4, AI runtime V01, external work common contract, service API sequences, observability V01. No new public API or table. User listing monitoring excluded.
+Sources: R03 TASK-072 module contract summary 2026-12-18 §§0–4, AI runtime V01, external work common contract, service API sequences, observability V01. A05 settings API added; no new table. S06 user listing observation and S07 session maintenance included.
 
 ## S01 Scheduled Reference observation
 ```mermaid
@@ -88,14 +88,14 @@ participant O as Operations
 participant N as Operator notification
 T->>C: deadline, termination or cleanup obligation
 C->>C: validate owner/work and revoke expired interaction
-C->>B: stop new commands and dispose isolated resource
-B-->>C: disposal confirmed or unknown
+C->>B: stop new commands and return process/viewer; purge profile if required
+B-->>C: resource return and required purge confirmed or unknown
 C->>O: cleanup outcome when business relevant
 opt failed or unknown
 C->>N: safe resource incident
 end
 ```
-Return browser process and viewer at work end; retain only consented isolated profile within retention deadline. Disconnect/retirement purges profile. No new effect after work deadline or termination; viewer grant expiry alone revokes viewer input, not an otherwise authorized running work. in-flight effect uncertainty enters S04 recovery. Logout/retirement follow auth contract. Cleanup failure never changes confirmed business effect. Retry disposal only for same resource identity, not external action.
+Return browser process and viewer at work end; retain only consented isolated profile within retention deadline. Consent withdrawal, explicit profile disconnect, retirement or retention expiry purges profile; viewer disconnect alone does not. No new effect after work deadline or termination; viewer grant expiry alone revokes viewer input, not an otherwise authorized running work. in-flight effect uncertainty enters S04 recovery. Logout/retirement follow auth contract. Cleanup failure never changes confirmed business effect. Retry resource return or required purge only for same resource identity, not external action.
 
 ## S04 Interrupted accepted work reconciliation
 ```mermaid
