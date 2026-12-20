@@ -277,7 +277,6 @@ participant L as Lesson L2
 participant P as Reference P2
 participant D as External domain
 participant O as Operations
-participant AI as R04 A2
 U->>C: operation, targets
 C->>C: A2 and validate request
 loop each target
@@ -289,12 +288,7 @@ alt supported and required target facts valid
 alt CREATE or UPDATE with latest
 C->>C: derive request correlation and fixed rules blob from request and pinned rules
 C->>D: D2 context,content,materials,snapshot,support,purpose,target,correlation,rules pins
-D->>D: code mapping first; identify allowed unresolved tasks
-opt allowed AI tasks remain
-D->>AI: meta,untrusted_sources,tasks with task_id and allowed mode
-AI-->>D: task_id keyed classification/choice/quote candidates
-D->>D: validate schema, source, constraints and final mapping
-end
+D->>D: transform and validate against pinned rules; unresolved inputs remain explicit
 D-->>C: items,unresolved,readiness,pins,errors
 else DELETE with exact applied target
 C->>C: empty inputs; derive deletion impact from applied and remaining snapshots
@@ -324,13 +318,13 @@ end
 sequenceDiagram
 participant U as UI
 participant C as Request control
-participant L as Lesson L2
+participant L as Lesson L2/L6
 participant P as Reference P2
 participant D as External domain
 participant O as Operations
 participant B as Remote browser
-participant AI as R05 S04
 U->>C: preparation_id,targets
+C->>C: A2 validate request and owner scope
 C->>O: O2 owned preparation and prior acceptance
 O-->>C: PlanItems,pins,effects,prior work if any
 alt identical prior selection
@@ -369,9 +363,7 @@ D->>D: D8 reobserve identity and permission before deadline; replace AccessDecis
 end
 D->>D: recheck approval,identity,basis,effect and runtime constraints
 opt structural failure and proven no transmission; exception enabled
-D->>AI: scoped incident, approved refs, failed reference evidence, masked observations, budget
-AI-->>D: PlanProposal or HOLD with evidence and validity
-D->>D: independently validate same target, values, effect, evidence and operator permission; otherwise block
+D->>D: obtain and independently validate scoped recovery candidate or block
 end
 alt access and all gates valid
 D->>O: separate TASK execution claim before effect linked to accepted goal
@@ -380,6 +372,7 @@ alt claim confirmed
 D->>B: approved action once
 B-->>D: AttemptEvidence and observations
 D->>D: D7 goal,target,approval,attempt,observations,identity_match
+D->>O: END for claim_task_id with attempt outcome; reconcile unknown commit
 D-->>C: goal_outcome,VerifiedEffect if confirmed,confirmed effects
 else claim failed or unknown
 D-->>C: not_reached, no write
@@ -388,7 +381,7 @@ else blocked or timeout
 D-->>C: not_reached
 end
 alt confirmed effect requiring applied update
-C->>L: L6 context,lesson_id,basis,target,VerifiedEffect
+C->>L: L6 context,lesson_id,basis,target,VerifiedEffect,approved content/materials,target task_id
 L->>O: target END referencing target task_id in same transaction
 O-->>L: record_id
 L->>L: applied/materials commit or rollback
@@ -412,7 +405,7 @@ else record unavailable
 C->>C: retain unresolved accepted goal; no representative END
 end
 end
-C->>O: representative END only if every target END confirmed
+C->>O: representative END only if every target and claim END confirmed
 else acceptance failed
 C-->>U: 503
 end
@@ -446,8 +439,8 @@ C->>P: platform_id,READ,target
 P-->>C: snapshot,support
 C->>O: target TASK
 O-->>C: task_id or failure
-alt valid scope and task recorded
-C->>D: context,target,execution,snapshot
+alt supported scope and task recorded
+C->>D: context,target,execution,snapshot,support,work_id,purpose
 D->>B: allocate isolated browser
 D->>D: D8 context,target,purpose,work,execution; produce AccessDecision
 opt interaction required
@@ -471,8 +464,6 @@ D->>B: release
 else blocked
 C->>C: scope error
 end
-C->>O: scope END if TASK confirmed; otherwise recover from accepted goal
-end
 C->>O: reconcile TASK by accepted request and goal index
 O-->>C: existing TASK or proven absence or unknown
 alt TASK absent confirmed
@@ -483,6 +474,7 @@ alt TASK confirmed
 C->>O: ensure END referencing task_id; reread on commit unknown
 else record unavailable
 C->>C: retain unresolved accepted goal; no representative END
+end
 end
 C->>O: representative END only if every scope END confirmed
 else acceptance failed
@@ -525,17 +517,19 @@ Note over C,R: GET does not resume or recover work
 sequenceDiagram
 participant U as UI
 participant C as Request control
-participant L as Lesson L2
+participant L as Lesson L2/L6
 participant P as Reference P2
 participant D as External domain
 participant O as Operations
 participant B as Remote browser
 U->>C: source work_id,targets platform_id/url/destination
+C->>C: A2 validate request and owner scope
 C->>O: O2 owned ended READ evidence
 O-->>C: confirmed unlinked selection facts
 C->>L: destination ownership and duplicate checks
 L-->>C: destination basis or conflict
-C->>O: durable acceptance if valid
+alt source and destination valid
+C->>O: durable acceptance
 O-->>C: work_id or failure
 alt accepted
 C-->>U: 202 work_id and Location
@@ -544,8 +538,8 @@ C->>P: platform_id,IMPORT,target
 P-->>C: snapshot,support
 C->>O: target TASK
 O-->>C: task_id or failure
-alt valid scope and task recorded
-C->>D: context,target,execution,snapshot
+alt supported scope and task recorded
+C->>D: context,target,execution,snapshot,support,work_id,purpose
 D->>B: allocate isolated browser
 D->>D: D8 context,target,purpose,work,execution; produce AccessDecision
 opt interaction required
@@ -566,7 +560,7 @@ alt verified identity and sufficient evidence
 C->>D: reverse mapping target,verified_fields,reference
 D-->>C: Content,Materials,unmapped_fields,errors
 alt valid content and no blocking errors
-C->>L: L6 context,destination,basis,target,confirmed Content,Materials
+C->>L: L6 context,destination,basis,target,confirmed Content,Materials,target task_id
 L->>L: recheck links and allocate UUID if new
 L->>O: target END insert in same transaction
 O-->>L: record_id
@@ -598,6 +592,9 @@ C->>C: retain unresolved accepted goal; no representative END
 end
 end
 C->>O: representative END only if every target END confirmed
+else acceptance failed
+C-->>U: 503
+end
 else rejected
 C-->>U: 404/409/422/503 as applicable
 end
@@ -614,3 +611,6 @@ SERVICE-API-SEQUENCE-DATA-20261220.md blob 83e3cb0f2e2988cf975340d3fe76899e6533f
 
 ## 3차 보완
 재검증 ecd1b4a의 잔여 10개만 수정. AI runtime 기준 19ae9bdd60cd9b1f9f3a7802333079177da876d9. 복구 원천은 accepted REQUEST 목표 목록; TASK/END 재조회, 확인된 부재에서만 비실행 복구 TASK 생성. 대표 END는 모든 목표 종료 확인 후. 실행 claim TASK 자체의 종료 및 대상 TASK와의 관계, 동시성 보장, live state 구현, 실제 역변환 규칙은 추가 계약 검증 필요. 실제 DB/렌더 미검증.
+
+## API 설계 범위 고정
+D2 및 예외 후보 내부 구현은 black box. 기존 팀원 설계 변경/완료를 요구하지 않는다. API 계약은 입력, 출력, 차단 조건만 고정. W02 복구는 각 목표 루프 내부. W03 claim END와 target END 구분. 실제 claim 불명은 재조회 전 쓰기 금지. 대표 TASK는 수락 시 REQUEST에 연결하고 대표 END는 해당 TASK 참조. 목표 TASK는 REQUEST+goal_index+role로 식별, 동시 생성은 동일 work 소유권으로 직렬화; 구현 제약 검증은 후속. W04 live state는 작업 제어의 유효 소유권/기한/개입 정보, 저장 기술 미지정. I01 역변환 세부 알고리즘은 범위 밖, Content/Materials 유효성 및 근거 부족 차단만 계약. 플랫폼 anchor는 기존 후보 유지. 논리 API 설계 기준, 구현/렌더 미검증.
