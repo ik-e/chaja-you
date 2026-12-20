@@ -95,7 +95,7 @@ opt failed or unknown
 C->>N: safe resource incident
 end
 ```
-Return browser process and viewer at work end; retain only consented isolated profile within retention deadline. Consent withdrawal, explicit profile disconnect, retirement or retention expiry purges profile; viewer disconnect alone does not. No new effect after work deadline or termination; viewer grant expiry alone revokes viewer input, not an otherwise authorized running work. in-flight effect uncertainty enters S04 recovery. Logout/retirement follow auth contract. Cleanup failure never changes confirmed business effect. Retry resource return or required purge only for same resource identity, not external action.
+Return browser process and viewer at work end; retain only consented isolated profile within retention deadline. Consent withdrawal, retirement or retention expiry purges profile; viewer disconnect alone does not. No new effect after work deadline or termination; viewer grant expiry alone revokes viewer input, not an otherwise authorized running work. in-flight effect uncertainty enters S04 recovery. Logout/retirement follow auth contract. Cleanup failure never changes confirmed business effect. Retry resource return or required purge only for same resource identity, not external action.
 
 ## S04 Interrupted accepted work reconciliation
 ```mermaid
@@ -150,12 +150,20 @@ participant C as Work control
 participant O as Operations
 participant B as Existing W02 read flow
 S->>C: daily tick, active consenting linked targets
-C->>C: verify scope, policy and profile lock
-C->>O: owned REQUEST and TASK
+C->>C: verify consent, policy and profile lock
+C->>O: lookup occurrence under acceptance lock
+O-->>C: existing occurrence, proven absence or unknown
+alt proven absence
+C->>O: owned REQUEST with frozen goals and TASK
+else existing or unknown
+C->>C: reuse existing via S04 or hold unknown
+end
+opt newly accepted occurrence
 C->>B: read-only observation without interactive login
 B-->>C: confirmed fields or safe error
 C->>O: END and latest confirmed observation projection
 C->>C: release process, retain authorized profile
+end
 ```
 Reuse W02 D8/D1/D7 and result projection. No external writes. Failed fields preserve previous confirmed values; newer observation wins by observed_at. Manual W02 always requests fresh observation and may request login. Manual work has priority before next background goal.
 
@@ -166,11 +174,11 @@ participant S as Scheduler
 participant C as Profile control
 participant B as Browser and D8
 S->>C: due profile
-C->>C: verify consent, policy, deadline and exclusive lock
+C->>C: verify consent, generation, policy digest, timestamps and exclusive lock
 alt permitted and due
 C->>B: approved read-only refresh or activity
 B-->>C: authenticated, expired or unknown
-C->>C: record state and release process
+C->>C: record verified activity in Operations and release process
 else unavailable or prohibited
 C->>C: skip maintenance
 end
@@ -179,3 +187,6 @@ Unknown policy disables maintenance. Expired/unknown authentication requires use
 
 ## Contract boundary
 S01/S02 use trusted code for DB writes, no AI direct tools. S03/S04 share existing work control and Operations. S05 is operational telemetry, not business Operations. Proposed internal identifiers S01–S07 are sequence labels, not public API or final action registry. Record projections are defined in OPERATIONS-SEQUENCE-CONTRACT-V03.md; existing module routing is in SEQUENCE-CONTRACT-CLOSURE-20261220.md. No runtime verification claimed.
+
+## N01–N07 lifecycle synchronization
+Normative details: SESSION-LIFECYCLE-CONTRACT-V01.md. S03 purges only the recorded profile creation TASK generation; no individual platform disconnect API. Unknown consent commit blocks dispatch; recheck committed consent and lease before every command. Missing retention evidence blocks reuse and triggers purge; refresh never extends retention. S06 occurrence identity is account/platform/local date; freeze goals, no missed-date replay. S04 reconciles existing unfinished occurrences by authorized read only. S07 requires known idle/absolute limits and verified same-generation authentication start and extending activity; interval shorter than idle limit, before both deadlines. Resolve exact maintenance_action/auth_check JSON Pointers in pinned Reference; verify permitted read-only effect and origin, compare separate canonical session_policy digest. S06/S07 code only; S01 AI scope unchanged.
