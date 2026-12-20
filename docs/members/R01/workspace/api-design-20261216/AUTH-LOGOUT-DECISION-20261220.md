@@ -1,0 +1,10 @@
+# Authentication and logout decision — 2026-12-20
+TASK-071 / R01. Supersedes conflicting Q03 and automatic-login proposals in AUTH-POLICY-DECISION-20261220.md. R01 approved this direction.
+
+Google GIS handles identity authentication and Google account login/logout according to Google policy. Keep GIS direct POST and minimal signed finite-lived service JWT in Secure HttpOnly cookie. No per-user server session storage, revocation list, refresh API, signup API or new DB table. Validate token and active account/ownership on protected requests. Expiry requires Google reauthentication.
+
+Q03 DELETE /auth/session is retained for explicit service logout, including shared-PC use. It clears service authentication and CSRF cookies using matching path/domain and Max-Age=0; no Google API call, DB access or server token revocation required. Validate CSRF for authenticated logout. Return 200 JSON with code/message/data:null; detailed expired/missing cookie handling remains to be specified. A copied token remains valid until expiry unless account access is blocked. Google account logout is user responsibility. Do not change GIS automatic-login settings or invoke disableAutoSelect as a mandatory logout step. Do not initiate a new service authentication automatically immediately after explicit logout; subsequent login is user initiated.
+
+Backend provided APIs: Q01 POST /auth/google, Q02 GET /account, Q03 DELETE /auth/session, Q16 DELETE /account. External consumed interface: Google signing keys via verification library. JSON envelope code/message/data; redirect and provider responses are exceptions. Q16 account retirement blocks service access; remote browser cleanup and restoration safety require detailed contract. Remote platform authentication remains isolated and temporary, no local runner API.
+
+Remaining: TTL, CSRF and nonce details, logout cookie attributes and failure behavior, account restoration safety, Google integration tests, OpenAPI synchronization, individual API contracts and sequence diagrams. This is a policy decision, not implementation or global freeze.
