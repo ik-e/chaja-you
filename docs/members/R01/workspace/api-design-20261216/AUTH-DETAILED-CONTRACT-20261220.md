@@ -7,9 +7,9 @@ HTTPS. JSON 응답 code:string, message:string, data:object|array|null. X-Reques
 ## Q02 GET /account
 인증 session cookie 필수. query/body 없음. 200 {"code":"SUCCESS","message":"인증되었습니다.","data":null}. 401 AUTH_REQUIRED, 403 ACCOUNT_RETIRED, 503 UNAVAILABLE, 500 INTERNAL_ERROR. 쿠키 갱신 없음.
 ## Q03 DELETE /auth/session
-session cookie 존재 시 사용. 유효 세션이면 XSRF-TOKEN cookie 및 X-CSRF-Token header 필수; 신뢰 Origin 필수. body 없음. 200 {"code":"SUCCESS","message":"로그아웃되었습니다.","data":null}. session 및 XSRF-TOKEN 동일 속성으로 Max-Age=0. 만료/누락/잘못된 세션은 신뢰 Origin에서 쿠키 제거 후 동일 200. 유효 세션 CSRF 불일치 또는 Origin 불일치 403 CSRF_INVALID. 로그아웃 자체는 DB/Google 호출 없음. UI는 원격 화면 연결 및 개인 화면 데이터를 종료/제거한다. 원격 화면 연결 종료 실패 시 공용 PC에서 안전한 종료를 보장하지 못했음을 안내한다. 이미 승인·수락된 업무는 취소하지 않으며 사용자 추가 입력이 필요한 경우 안전 중단 정책을 따른다. 원격 연결은 독립 권한 검증과 유한 수명, 종료 관측이 필요하다. 응답 유실 시 동일 로그아웃 재요청 또는 Q02 확인; 성공 단정 금지. 복제 JWT는 발급 후 최대 24시간 유효. GIS 자동 로그인 정책 변경 없음; 명시적 로그아웃 직후 서비스가 자동 인증 요청하지 않음.
+session cookie 존재 시 사용. 유효 세션이면 XSRF-TOKEN cookie 및 X-CSRF-Token header 필수; 신뢰 Origin 필수. body 없음. 200 {"code":"SUCCESS","message":"로그아웃되었습니다.","data":null}. session 및 XSRF-TOKEN 동일 속성으로 Max-Age=0. 만료/누락/잘못된 세션은 신뢰 Origin에서 쿠키 제거 후 동일 200. 유효 세션 CSRF 불일치 또는 Origin 불일치 403 CSRF_INVALID. 로그아웃 자체는 DB/Google 호출 없음. UI는 원격 화면 연결 및 개인 화면 데이터를 종료/제거한다. 원격 화면 연결 종료 실패 시 공용 PC에서 안전한 종료를 보장하지 못했음을 안내한다. 이미 승인·수락된 업무는 취소하지 않으며 사용자 추가 입력이 필요한 경우 안전 중단 정책을 따른다. 원격 연결은 독립 권한 검증과 유한 수명, 종료 관측이 필요하다. 응답 유실 시에도 개인 UI 제거 및 원격 화면 연결 종료를 시도하고 동일 로그아웃 재요청; Q02는 현재 인증 상태 확인에만 사용하며 로그아웃 성공 증명으로 사용하지 않는다. 성공 단정 금지. 복제 JWT는 발급 후 최대 24시간 유효. GIS 자동 로그인 정책 변경 없음; 명시적 로그아웃 직후 서비스가 자동 인증 요청하지 않음.
 ## Q16 DELETE /account
-Authorization: 유효한 session cookie, CSRF cookie/header, 신뢰 Origin. Body/query 없음. 별도 결과 회수 키 없음. 계정 및 소유 활성 레슨 논리 폐기와 폐기 근거 기록을 동일 DB 트랜잭션으로 커밋한다. 스냅샷/로그/외부 게시물 보존. 성공 200 {"code":"SUCCESS","message":"계정이 폐기되었습니다.","data":null}, 인증 쿠키 제거. 401 AUTH_REQUIRED, 403 CSRF_INVALID 또는 ACCOUNT_RETIRED, 409 CONFLICT, 503 UNAVAILABLE, 500 INTERNAL_ERROR. 커밋 불명 시 성공 단정 금지. 응답 유실 시 사용자가 Q01 Google 재인증을 명시적으로 요청하면 검증된 Google sub의 retired_at을 확인하고 ACCOUNT_RETIRED 오류 화면으로 폐기 사실을 안내한다. 인증 발급/계정 재생성/자동 복구 금지. 이는 현재 폐기 사실 확인이며 원래 응답 재현이 아니다.
+Authorization: 유효한 session cookie, CSRF cookie/header, 신뢰 Origin. Body/query 없음. 별도 결과 회수 키 없음. 계정 및 소유 활성 레슨 논리 폐기와 폐기 근거 기록을 동일 DB 트랜잭션으로 커밋한다. 스냅샷/로그/외부 게시물 보존. 성공 200 {"code":"SUCCESS","message":"계정이 폐기되었습니다.","data":null}, 인증 쿠키 제거. 401 AUTH_REQUIRED, 403 CSRF_INVALID 또는 ACCOUNT_RETIRED, 409 CONFLICT, 503 UNAVAILABLE, 500 INTERNAL_ERROR. 커밋 불명 시 성공 단정 금지. 응답 유실 시 사용자가 Q01 Google 재인증을 명시적으로 요청하면 검증된 Google sub의 retired_at을 확인하고 ACCOUNT_RETIRED 오류 화면으로 폐기 사실을 안내한다. 인증 발급/계정 재생성/자동 복구 금지. 커밋 불명도 동일 확인 경로를 사용한다. 활성 계정 확인 시 정상 로그인 후 현재 활성 상태를 안내하고 명시적 폐기 재요청만 허용한다. 인증 증거 검증 또는 DB 조회 실패 시 폐기 여부 불명으로 안내한다. 이는 현재 폐기 사실 확인이며 원래 응답 재현이 아니다.
 계정 폐기와 업무 수락 및 외부 쓰기 시작은 동일 계정 단위 실행 권한 관리자에서 직렬화한다. 폐기 관문 이후 신규 효과 시작 금지. 이미 시작한 효과는 안전 중단 및 관측, 불명 시 재쓰기 금지. 실제 dispatch와 관문의 원자적 순서 보장 및 분산 실행권 검증은 구현 전 필요. 외부 I/O 중 DB 트랜잭션 유지 금지.
 브라우저 자원 정리는 사용자 응답과 독립된 내부 책임이다. 폐기 커밋과 함께 정리 의무를 영속 기록하고 내부 작업자가 재조회하여 처리한다. TASK/END에 정리 결과를 기록하고 실패/불명은 운영자 알림 및 안전한 정리 재시도 대상으로 관리한다. 폐기 성공을 정리 실패로 뒤집지 않는다. 기존 Operations 구조 사용 후보, 신규 API/테이블 없음. 정리 의무 기록과 장애 복구의 실제 구현 검증 필요.
 ## G-EXT-03 GET https://www.googleapis.com/oauth2/v1/certs
@@ -80,11 +80,18 @@ sequenceDiagram
  alt untrusted origin or applicable CSRF invalid
  B-->>F: 403 no cookie change
  else trusted request
+ alt response received
  B-->>F: 200 and expired cookies
  F->>F: Clear private UI and close remote view
- opt response lost
- F->>B: Repeat Q03 or check Q02
- B-->>F: Current outcome
+ else response lost
+ B--xF: 200 and expired cookies
+ F->>F: Close remote view and clear private UI
+ F->>B: Repeat Q03
+ B-->>F: 200 or error
+ opt authentication state check needed
+ F->>B: Q02
+ B-->>F: Current authentication state only
+ end
  end
  end
 ```
@@ -95,30 +102,55 @@ sequenceDiagram
  participant D as DB
  participant W as Remote worker
  F->>B: Q16 cookie and CSRF
- alt authorized active account
+ alt unauthorized or retired
+ B-->>F: 401 or 403
+ else authorized
  B->>B: Serialize retirement and effect admission
+ alt conflicting operation
+ B-->>F: 409
+ else admitted
  B->>D: Retire account and lessons and record cleanup obligation
  alt commit confirmed
  D-->>B: committed
+ par response delivery
+ alt received
  B-->>F: 200 envelope and expired cookies
+ else lost
+ B--xF: 200 envelope and expired cookies
+ end
+ and independent cleanup
  W->>D: Read durable cleanup obligation
  W->>W: Safe stop and cleanup
  W->>D: Record cleanup outcome
  opt cleanup failed or unknown
  W->>W: Notify operator and reconcile
  end
- opt response lost
- F->>B: Q01 explicit Google reauthentication
- B->>B: Verify Google proof
- B->>D: Lookup verified Google sub
- D-->>B: retired account
- B-->>F: 303 ACCOUNT_RETIRED no new cookie
  end
  else commit failed or unknown
- B-->>F: error without claiming success
+ D-->>B: failure or unknown
+ B-->>F: 503 or 500 without claiming success
  end
- else unauthorized or retired
- B-->>F: 401 or 403
+ opt response lost or commit unknown
+ F->>B: Q01 explicit Google reauthentication
+ B->>B: Verify Google proof
+ alt proof valid
+ B->>D: Lookup verified Google sub
+ alt retired
+ D-->>B: retired account
+ B-->>F: 303 ACCOUNT_RETIRED no new cookie
+ else active
+ D-->>B: active account
+ B-->>F: 303 home and cookies
+ F->>F: Show current active state and allow explicit retry
+ else lookup failed
+ D-->>B: failure
+ B-->>F: 303 login error; retirement unknown
+ end
+ else proof invalid or unavailable
+ B-->>F: 303 login error; retirement unknown
+ end
+ end
+ end
  end
 ```
 ```mermaid
@@ -149,3 +181,6 @@ ROUND2 A01–A15 대응: 오류 시퀀스 보완, Q03 응답 유실/화면 종�
 
 ## 3차 검토 후 R01 승인 방향 (2026-12-20)
 ROUND3 간소화안 채택. Q16 복구 키와 사용자 cleanup/revocation 결과 제거; data:null. Q01 재인증으로 폐기 사실만 확인. 내부 정리 의무 및 결과는 Operations, 운영자 알림. 기존 V16 회수 키 계약은 이 결정으로 대체 예정. Q03 정책 유지. 과거 검증 기록은 이력이며 현재 계약에 우선하지 않는다. 중요 보안 설정 미확정. 실제 DB/worker 및 GIS 테스트, 실행 관문 검증, OpenAPI 통합 미완료.
+
+## 4차 보완 (2026-12-20)
+Q03 전달 성공/유실 상호 배타 분기, Q16 커밋 불명 및 재인증 활성/폐기/불명 분기, 409/503/500, 독립 정리 병렬 흐름 반영. 실제 연결 종료, 실행 관문 및 장애 복구는 구현 검증 대상. OpenAPI 통합 전 단계.
