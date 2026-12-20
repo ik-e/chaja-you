@@ -1,0 +1,556 @@
+{
+  "status": "PARTIAL_CANDIDATE_NOT_PERSISTENCE_AUTHORIZATION",
+  "sources": [
+    "OPERATIONS-ACTION-REGISTRY-V01.json",
+    "OPERATIONS-DATA-CONTRACT-V02.json",
+    "openapi-v16.json"
+  ],
+  "projectionRules": [
+    "These are nested input/result projections, not complete record envelopes.",
+    "Resolve action of RESPONSE/END from first prior reference.",
+    "No raw API bodies, URL, credentials, tokens, prompts or arbitrary objects. URL-dependent target identity is unresolved; never silently drop it or substitute platform_id.",
+    "Required evidence missing or unresolved projection blocks persistence of that projection; record safe operational incident without claiming business success.",
+    "Opaque strings require field-specific semantic validation and secret rejection; schema alone is insufficient.",
+    "REQUEST invalid input may omit input projection; never persist invalid raw body.",
+    "END non-success errors require safe registered code; registry pending."
+  ],
+  "schemas": {
+    "REQUEST_input": {
+      "Q01": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "Q02": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "Q03": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "Q04": {
+        "type": "object",
+        "properties": {
+          "lesson_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "Q05": {
+        "type": "object",
+        "properties": {
+          "lesson_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "Q07": {
+        "type": "object",
+        "properties": {
+          "lesson_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "enum": [
+              "draft",
+              "latest"
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "Q09": {
+        "type": "object",
+        "properties": {
+          "platform_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "Q11": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "object",
+            "properties": {
+              "platform_id": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "external_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "platform_id"
+            ],
+            "additionalProperties": false
+          },
+          "purpose": {
+            "enum": [
+              "CREATE",
+              "UPDATE",
+              "DELETE",
+              "READ",
+              "REFRESH"
+            ]
+          }
+        },
+        "required": [
+          "target",
+          "purpose"
+        ],
+        "additionalProperties": false
+      },
+      "Q14": {
+        "type": "object",
+        "properties": {
+          "work_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "work_ref"
+        ],
+        "additionalProperties": false
+      },
+      "Q16": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "TASK_data": {
+      "ACCOUNT_CREATE_RESTORE": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "enum": [
+              "create",
+              "restore"
+            ]
+          },
+          "account_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "LESSON_SAVE": {
+        "type": "object",
+        "properties": {
+          "lesson_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "enum": [
+              "draft",
+              "latest"
+            ]
+          },
+          "basis": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "LESSON_RETIRE": {
+        "type": "object",
+        "properties": {
+          "lesson_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scope": {
+            "enum": [
+              "lesson",
+              "draft",
+              "latest",
+              "applied"
+            ]
+          },
+          "basis": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "lesson_id",
+          "scope"
+        ],
+        "additionalProperties": false
+      },
+      "MATERIAL_CHANGE": {
+        "type": "object",
+        "properties": {
+          "lesson_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "lesson_id"
+        ],
+        "additionalProperties": false
+      },
+      "CHECK_EXTERNAL_ACCESS": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "object",
+            "properties": {
+              "platform_id": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "external_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "platform_id"
+            ],
+            "additionalProperties": false
+          },
+          "purpose": {
+            "enum": [
+              "CREATE",
+              "UPDATE",
+              "DELETE",
+              "READ",
+              "REFRESH"
+            ]
+          }
+        },
+        "required": [
+          "target",
+          "purpose"
+        ],
+        "additionalProperties": false
+      },
+      "EXTERNAL_GOAL": {
+        "type": "object",
+        "properties": {
+          "goal_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "purpose": {
+            "enum": [
+              "CREATE",
+              "UPDATE",
+              "DELETE",
+              "READ",
+              "REFRESH"
+            ]
+          },
+          "target": {
+            "type": "object",
+            "properties": {
+              "platform_id": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "external_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "platform_id"
+            ],
+            "additionalProperties": false
+          },
+          "reference_version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "goal_index",
+          "purpose",
+          "target",
+          "reference_version"
+        ],
+        "additionalProperties": false
+      },
+      "APPLY_EXTERNAL_RESULT": {
+        "type": "object",
+        "properties": {
+          "lesson_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "target": {
+            "type": "object",
+            "properties": {
+              "platform_id": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "external_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "platform_id"
+            ],
+            "additionalProperties": false
+          },
+          "basis": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "verification_ref": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "lesson_id",
+          "target",
+          "basis",
+          "verification_ref"
+        ],
+        "additionalProperties": false
+      },
+      "RETIRE_ACCOUNT": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "CREATE_EXTERNAL": {
+        "type": "object",
+        "properties": {
+          "goal_ref": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "goal_ref"
+        ],
+        "additionalProperties": false
+      },
+      "UPDATE_EXTERNAL": {
+        "type": "object",
+        "properties": {
+          "goal_ref": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "goal_ref"
+        ],
+        "additionalProperties": false
+      },
+      "DELETE_EXTERNAL": {
+        "type": "object",
+        "properties": {
+          "goal_ref": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "goal_ref"
+        ],
+        "additionalProperties": false
+      },
+      "REFRESH_EXTERNAL": {
+        "type": "object",
+        "properties": {
+          "goal_ref": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "goal_ref"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "END_result": {
+      "LESSON_SAVE": {
+        "type": "object",
+        "properties": {
+          "lesson_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "basis": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "lesson_id",
+          "basis"
+        ],
+        "additionalProperties": false
+      },
+      "ACCOUNT_CREATE_RESTORE": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "account_id"
+        ],
+        "additionalProperties": false
+      },
+      "APPLY_EXTERNAL_RESULT": {
+        "type": "object",
+        "properties": {
+          "lesson_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "basis": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "lesson_id",
+          "basis"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "blocked": {
+    "REQUEST": [
+      "Q10",
+      "Q12",
+      "Q13",
+      "Q15",
+      "S01",
+      "S02"
+    ],
+    "TASK": [
+      "PREPARE_EXTERNAL",
+      "OBSERVE_EXTERNAL",
+      "VERIFY_EXTERNAL",
+      "OBSERVE_REFERENCE",
+      "CLEANUP_RESOURCES"
+    ],
+    "END": [
+      "LESSON_RETIRE",
+      "MATERIAL_CHANGE",
+      "PREPARE_EXTERNAL",
+      "CHECK_EXTERNAL_ACCESS",
+      "OBSERVE_EXTERNAL",
+      "EXTERNAL_GOAL",
+      "CREATE_EXTERNAL",
+      "UPDATE_EXTERNAL",
+      "DELETE_EXTERNAL",
+      "REFRESH_EXTERNAL",
+      "VERIFY_EXTERNAL",
+      "OBSERVE_REFERENCE",
+      "CLEANUP_RESOURCES",
+      "RETIRE_ACCOUNT"
+    ],
+    "RESPONSE": [
+      "Q01",
+      "Q02",
+      "Q16",
+      "Q03",
+      "Q04",
+      "Q05",
+      "Q07",
+      "Q09",
+      "Q10",
+      "Q11",
+      "Q12",
+      "Q13",
+      "Q14",
+      "Q15",
+      "S01",
+      "S02"
+    ]
+  },
+  "referenceChecks": [
+    "first RESPONSE ref REQUEST; first END ref TASK; request-driven TASK first ref REQUEST",
+    "same owner except verified Q01 transition; prior existing refs only",
+    "goal_ref must identify prior EXTERNAL_GOAL TASK and same goal scope",
+    "verification_ref must identify prior VERIFY_EXTERNAL END; include in record_refs",
+    "result_ref must be prior compatible completed record; no duplicate result payload"
+  ],
+  "pending": [
+    "exact target URL safe projection and identity",
+    "Q13 approval and command evidence, Q10 preparation",
+    "team-owned observation, attempt, verification and candidate types",
+    "RESPONSE and remaining END result projections, safe error code registry",
+    "SQL enforcement and transaction/reconstruction tests"
+  ],
+  "checks": {
+    "requestProjectionCandidates": 11,
+    "taskProjectionCandidates": 12,
+    "endProjectionCandidates": 3
+  },
+  "materialIntegrationNote": "New material changes use Q04; historical records retain original contract version."
+}
