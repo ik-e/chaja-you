@@ -64,8 +64,11 @@ W02 범위별 결과는 요청 범위 {platform_id,lesson_id?}와 items 배열 �
 
 ## 내부 모듈 계약 대조
 근거 R03 main TASK-072_R03-module-contract-summary-20261218.md blob 27bf4aa533cdf18e7d7187422e618da5c6cafee4; R04 main 2026-12-18_R04_TASK-073_레슨정보변환_AI활용_논리설계서_v0.8.md; R05 과거 고정 commit 63c8e08b52f61561ab17660838803771657c7b6e TASK-074_execution-design-draft-20261216.md blob 9b83fbb5a3301afff68062c1e782abae72155130. main R05 workspace에는 README만 확인, 최신 R05 계약 확인 미완료.
-- R03 내부 입력: 플랫폼 그룹/업무 범위, 실패 피드백(세대/locator/기대/관측/전송 상태/근거), 실행 context. 출력: 활성 Reference/열린 incident/변경 통지/대체 계획/저장 결과. 사용자 API에 노출하지 않음. 매일 00시 자동 모니터링은 최신 사용자 범위에서 제외, 사용 시 실패 기반 대응만 후보. 내부 통지는 참고 신호, 실행 전 직접 최신성 확인. incident 조회 실패는 쓰기 보류.
+- R03 내부 입력: 플랫폼 그룹/업무 범위, 실패 피드백(세대/locator/기대/관측/전송 상태/근거), 실행 context. 출력: 활성 Reference/열린 incident/변경 통지/대체 계획/저장 결과. 사용자 API에 노출하지 않음. 사용자 등록물 자동 모니터링만 제외. R03 Reference 정기 read-only 관측 설계는 유지하며 스케줄러 활성화 보류(매일 00:00 후보), 사용 시 실패 기반 즉시 관측도 유지. 내부 통지는 참고 신호, 실행 전 직접 최신성 확인. incident 조회 실패는 쓰기 보류.
 - R04 내부 입력: latest/materials/대상 applied/세대 행/Reference/rules/incident/업무 지정값. 출력 items/준비 상태/미확정/pins/보완 신호. W01은 이를 사용자 표시용 inputs/missing/error/effects/executable로 투영. PREVIEW_ONLY/NOT_READY는 실행 불가. READY_FOR_APPROVAL도 전체 승인 효과 및 필수 조건 검사 후만 실행 가능. 199 규칙 중 USER 54, EXPLICIT_PLATFORM_INPUT 24: 필수 여부 및 DB 표현 가능성 별도 대조 필요. 업무 지정값을 묵시적으로 생성하지 않으며 저장 레슨으로 표현 불가한 필수값은 차단. 별도 supplement API 추가하지 않음.
 - R05 과거 계약: 승인 PlanItem/pins/목표/대상/효과/소유권을 내부 준비 기록에서 전달, ABSENT는 기존 외부 값 보존, 불명/미전송 구분, 외부 효과와 DB 갱신 분리. W03/W04와 개념상 일치. V10 applied_refs는 V11 applied로 적응 필요. STALE는 동일 승인 의미 입증 시에만 유지, 실질 변경/불명은 재준비; 예외 경로는 미전송 근거와 운영 허용 필요. 최신 R05 원문 검증 전 확정 금지.
 - I01 역변환은 R04 A2의 정방향 범위 밖이다. 외부 관측 -> Lesson_Content 역매핑/검증 내부 함수 책임을 별도 정의해야 함. 확인된 사실만 저장, 역변환 불가 필수 식별/내용은 오류, 외부 쓰기 없음. 사용자 API 추가 근거 없음.
 - 내부 모듈 인터페이스와 사용자 HTTP API 분리, pins/근거/incident/locator는 내부 기록만. 현재 17개 유지 후보. 실제 모듈 호출, 최신 R05, 역변환 및 플랫폼 고유 필수 입력 매핑 검증 미완료. 정본/DB/OpenAPI 미변경.
+
+### 모니터링 범위 정정
+R03 통합 설계 v0.8 blob b36fe49b58a0ca6237f428c822b409b3c16e5648 직접 확인: 7개 플랫폼 CRUD 화면 규격 read-only 관측, 정기 run 매일 00:00 후보(활성화 보류, 시간대 R01 통합), 즉시 관측 및 운영자 재개. 사용자 등록물 심사/문의 자동 모니터링 제외와 별개다. 이전 자동 모니터링 일괄 제외 판정 철회. 사용자 API 추가 없음. 실제 인증 필요 범위와 스케줄러 활성화는 미확정.
