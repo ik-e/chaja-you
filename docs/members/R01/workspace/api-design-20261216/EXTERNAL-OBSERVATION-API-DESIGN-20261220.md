@@ -1,80 +1,44 @@
-# 외부 대상 조회 API 초안
-근거 V16 Q12, US22/24/26/34 @cb4760becfba52909744de4bce2a217c1c80dbe7. 서버 원격 브라우저 내부 일시 인증, 비밀 추출/복사/저장 금지. 독립 브라우저/인증 API 없음. 조회는 외부 쓰기/레슨 저장/연결/변경 승인 없이 가능. US25 연결은 별도 범위 확인.
-## W02 POST /external-targets/observe
-POST: 현재 외부 관측 요청 및 작업기록 생성, GET DB 조회와 구별. HTTPS JSON, service session cookie, CSRF cookie/header + Origin, no path/query.
-Request {platform_id:integer,scope:list|detail,target_url?:string,observation_ref?:integer}. platform_id JS-safe positive, scope 필수. list target_url 금지, detail 필수(관측된 URL 또는 사용자 단서, 허용 경로 및 정확 대상/권한 검증 전 탐색 금지). observation_ref는 인증 대기 재개 시만, 동일 계정/플랫폼/범위/대상, 만료/재사용 금지. lesson_id/latest 불필요. 외부 인증값 입력 금지. 조회 범위는 본인 등록물 목록 및 선택 상세의 허용된 필드 전체 후보; 공개 조회는 허용 경로에서만, 공개 접근은 소유/쓰기 권한 증거 아님.
-예 {"platform_id":1,"scope":"list"}
+# W02 연결된 외부 레슨 관리 정보 조회
+2026-12-20 사용자 방향 반영. 이전 9853a5d의 외부 등록물 탐색 계약을 대체한다.
+## 상세 계약
+POST /external-targets/observe
+HTTPS JSON, 서비스 세션 쿠키, CSRF/Origin 검증. path/query 없음.
+Request: {lesson_ids?: UUID[], platform_ids?: integer[], fields?: string[]}
+모든 배열은 지정 시 nonempty unique. 생략은 해당 범위 전체. 소유 활성 레슨만; 명시한 미소유/없는 레슨 404. 플랫폼 ID는 applied의 정확한 연결 ID 기준, 현재 활성 레퍼런스와 호환성 검증; 임의 대체 금지. fields는 허용된 추가 정보 ID만, 미지원 필드는 명시적 상태 반환, 임의 locator 금지. target_url/scope/observation_ref 입력 제거. 대상은 applied의 platform_id/url/record_id로 서버 확정, 동일 플랫폼 복수 등록물도 URL별 구분. 연결 없음은 정상 빈 결과. 자동 모니터링 없음.
+## 기본 조회 정보
+- registration_status: 임시저장/심사 중/등록 완료/반려 등 실제 관측 상태
+- exposure_status: 공개/비공개/판매 중/중지 등 실제 관측 상태
+- review: 심사 결과, 반려 사유, 보완 요청
+- student_requests: 연결 등록물에 귀속 확인된 문의/신청/예약 요청. 확인 가능한 유형, 건수, 요청 식별자, 상태, 시각, 관리에 필요한 최소 내용. 계정 전체 문의를 임의 귀속 금지. 답변/수락/거절 등 쓰기 금지.
+- 추가 fields: 제목/설명/가격/수업 조건 등 레퍼런스에서 지원되는 정보.
+각 정보는 {state:present|absent|not_applicable|unsupported|unknown,value?:JSON}; present만 value 필수, 나머지 금지. 빈 요청 배열은 확인된 0건, unsupported/unknown과 구별. 상태 문자열은 플랫폼 원문 보존, 공통 정규화는 근거 있을 때만. 요청 목록 일부 확인은 partial 및 누락 범위 표시. 개인정보 최소화, 인증정보/세션 비밀 저장 금지.
 ## Response
-200 {code,message,data}, X-Request-ID, private no cache. data {status,observation_ref?,platform_id,scope,observed_at?,items?,issues?,interaction?}. status confirmed|partial|not_found|auth_required|blocked|unknown. confirmed list items[] (완전한 요청 범위 빈 목록 [] 허용), detail 정확 한 항목; not_found는 상세 부재가 입증된 경우만 items []; partial 관측된 항목과 누락 범위 issues 필수, 빈 결과를 부재로 해석 금지. blocked 명시 지원/권한/선행조건 차단, unknown 확인 불가; 둘 다 issues 필수. auth_required observation_ref/interaction 필수, items 미제공. observed_at 및 observation_ref는 confirmed/partial/not_found 필수, 확정 기록 후 응답. 
-items [{url:string,title:string|null,management_scope:confirmed|denied|unknown,fields?:array}]; list URL 정확 식별 필수, title 미확인 null, 상세 fields [{field_id,label,state:present|absent|not_applicable|unknown,value?:JSON}]; present만 value 필수, 그 외 value 금지. 필드 목록은 요청 범위의 레퍼런스 기반, 누락을 absent로 해석 금지. issues [{kind,message}] 실제 누락 범위/원인 포함. observation_ref는 operations RESPONSE id 후보, 소유 및 정확 기준/관측 시각/내부 근거 결합. 공개 조회 결과와 본인 관리 권한 확인 결과는 내부 근거에서 분리; 준비 API가 URL만으로 권한 확정 금지. 조회 결과는 현재 관측이지 과거 실행 효과 증명 아님.
-interaction {url,expires_at}: auth_required만, 단기 소유자 제한 원격 화면 연결, 인증값/쿠키 아님. 직접 로그인 후 동일 POST + observation_ref 명시 재개, 서버 실제 인증/계정/권한 재관측. 연결 및 참조 일회성/만료/재발급 계약 후속. 브라우저는 로그인 대기 동안만 유지, 조회 종료/만료/계정 폐기 시 반환; 로그인 성공 자체로 쓰기/자동 재개 금지. 인증 대기 응답 유실 시 만료 정리, 자동 재요청 금지. 새 명시 조회는 새 관측. 외부 페이지 입력/저장/삭제 금지(인증은 사용자 직접 수행).
-예 {"code":"SUCCESS","message":"조회 완료","data":{"status":"confirmed","observation_ref":201,"platform_id":1,"scope":"list","observed_at":"2026-12-20T09:00:00Z","items":[{"url":"https://example.com/lesson/1","title":"기타 레슨"}],"issues":[]}} (가상 예시)
-## 오류
-400 BAD_REQUEST,401 AUTH_REQUIRED(서비스),403 CSRF_INVALID/ACCOUNT_RETIRED,404 NOT_FOUND(플랫폼/소유 참조 없음),409 CONFLICT(세대/재개 기준 변경/만료),422 VALIDATION_ERROR,500 INTERNAL_ERROR,503 UNAVAILABLE. data:null. 외부 대상 부재는 200 not_found, 외부 인증 필요는 200 auth_required. DB 장애는 unknown으로 은폐 금지. 동기 단계 응답 후보, 로그인 대기는 HTTP 요청 유지하지 않음.
-## Sequence
+200 {code,message,data:{status:confirmed|partial|blocked|unknown|auth_required,lessons:[{lesson_id,targets:[{platform_id,url,status:confirmed|partial|blocked|unknown|auth_required|not_found,observed_at?:date-time,registration_status,exposure_status,review,student_requests,fields?:[{field_id,state,value?}],issues:array}]}],issues:array}}
+각 기본 정보는 위 state 객체. 확인된 대상 부재만 not_found, 조회 실패는 unknown. 관측된 사실과 시각 기록, applied 자동 수정 금지. 전체 confirmed는 모든 대상 요청 범위 확인(명시적 unsupported/not_applicable 포함), 일부 대상 미확인 partial, 전체 인증 필요 auth_required, 전체 명시 차단 blocked, 전체 불명 unknown; 혼합 미확인은 partial. 빈 연결 confirmed. 인증 연결/재개 및 장시간 조회의 동기/비동기 전달은 W03/W04 공통 계약에서 확정; 현재 인증 필요 시 해당 대상 상태 반환, 브라우저 반환, 새 명시 요청 가능. HTTP 400/401/403/404/409/422/500/503 공통 오류 data:null. X-Request-ID, no-store.
+## 시퀀스
 ```mermaid
 sequenceDiagram
  actor U as User
- participant B as Backend
+ participant S as Service
  participant D as DB
- participant R as Server browser
- participant P as External platform
- U->>B: POST /external-targets/observe
- B->>B: Validate service auth and request
- B->>D: Read exact platform generation and record request
- alt invalid or unavailable
- B-->>U: HTTP error
- else allowed
- B->>R: Acquire isolated browser
- R->>P: Observe permitted read path
- alt login needed
- B->>D: Record pending observation without secrets
- B-->>U: auth_required and connection
- U->>R: Direct login
- U->>B: Explicit resume with observation_ref
- Note over B,R: Revalidate owner, expiry, basis and actual account
- else observation finished
- R-->>B: Observed facts and scope
- B->>D: Append response and evidence
- B->>R: Release browser
- B-->>U: Observation result or record error
- end
- end
-```
-## 후속 검증
-목록 완전성/페이지 처리, detail field schema 및 권한 표시 필요성, 대상 단서 URL 허용 정책, 인증 재개 원자성/자원 정리/동시성, 정확 세대와 준비 API 연결, US26 가져오기/US25 연결 범위, READ vs REFRESH, 실제 플랫폼 지원 및 runtime. 중요 보안 파라미터 미확정. DB/OpenAPI/내부 모듈 변경 없음.
-
-## 2차 보완 (1차 검증 20df027)
-- 목록 confirmed는 허용된 전체 요청 범위의 페이지/필터/종료 조건 확인 시만. 제한 또는 누락은 partial 및 issues에 범위 명시. detail 대상 자체 미확정은 unknown, 대상 확정 후 일부 필드 미확인은 partial. confirmed/partial/not_found는 observed_at, observation_ref, items, issues 필수. blocked/unknown은 issues 필수, items 금지; auth_required는 interaction 및 pending observation_ref 필수, items/observed_at 금지.
-- management_scope는 관측 당시 본인 관리 대상 근거 여부이며 실제 쓰기 허가 아님. 공개 접근만으로 confirmed 금지. 상세 fields는 레퍼런스별 검증된 타입/단위/반복 구조 유지, 단위가 필요한 값은 value 내부 구조에 포함; 추측 변환 금지. title null은 미확인. 선택 필드 요청은 독립 UI 요구 입증 전 추가하지 않음.
-- URL은 HTTPS/허용 origin 및 경로 패턴 검증, redirect와 하위 탐색도 재검증, 사설/루프백/내부 네트워크 및 임의 탐색 차단. 허용 경로 미입증 시 차단.
-- pending RESPONSE와 완료 RESPONSE는 별도 요청 기록. 재개는 동일 계정/플랫폼/범위/대상/세대, 유효한 pending 참조의 원자적 단일 소비; 동시/만료 재개 409. 재개 후 인증이 여전히 필요하면 새 pending 참조 발급. 연결 비밀은 로그에 저장하지 않음. 로그아웃/폐기/만료/실패/종료 시 연결 차단 및 브라우저 반환, 반환 실패 운영자 알림 및 안전 정리 재시도. 실제 원자성 구현 후속.
-- W01은 외부 관측으로 선택한 대상의 observation_ref와 target_url을 함께 받아 정확 소유/세대/URL/management_scope 확인. pending/unknown/공개만 확인된 결과는 관리 대상 근거 불가. 실제 쓰기 직전 재검증.
-- 아래 시퀀스가 앞의 초안 시퀀스를 대체한다.
-```mermaid
-sequenceDiagram
- actor U as User
- participant B as Backend
- participant D as DB
- participant R as Server browser
+ participant B as Remote browser
  participant P as Platform
- U->>B: POST observe or explicit resume
- B->>D: Validate basis and record request
- alt invalid or resume conflict
- B-->>U: HTTP error
- else accepted
- B->>R: Acquire or resume isolated browser
- R->>P: Observe permitted path
- alt authentication required
- B->>D: Record pending without secrets
- B-->>U: auth_required and connection
- Note over U,R: Direct login then new explicit request
- else terminal result or failure
- R-->>B: Facts or failure
- B->>D: Record outcome and evidence
- B->>R: Release browser
- B-->>U: Result or HTTP error
+ U->>S: POST observe (optional filters)
+ S->>D: Verify owner and resolve applied targets
+ alt invalid request
+ S-->>U: HTTP error
+ else valid
+ loop each connected target
+ S->>B: Acquire isolated browser
+ B->>P: Read allowed management information
+ P-->>B: Facts or access condition
+ B-->>S: Observation
+ S->>D: Record facts and outcome
+ S->>B: Release browser
  end
+ S-->>U: Grouped lesson and target results
  end
 ```
-Pending 기록 실패 시 연결 발급 금지 및 반환. 종료/만료/로그아웃/폐기 시 별도 내부 정리. 실제 플랫폼/DB/통신 검증 후속.
+URL allowlist/redirect checks, exact target/account verification, cleanup on errors and expiry, operator alert on cleanup failure. No automatic external writes. Runtime, platform-specific read support, student request attribution, deadlines and authentication interaction remain unverified.
+## Cross-contract
+W01 uses owned applied target evidence; W02 is not a discovery or linking API and observation_ref is not a W01 user input. US24/25/26 historical discovery/link/import scope needs reconciliation against latest user direction. No DB/OpenAPI/internal module changes.
