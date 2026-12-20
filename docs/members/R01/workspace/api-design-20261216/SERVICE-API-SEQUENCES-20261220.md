@@ -42,11 +42,32 @@ U->>A: GET /account
 A->>DB: verified session account lookup
 DB-->>A: account facts or error
 alt active
-A-->>U: 200 data null
+A-->>U: 200 data settings
 else invalid or unavailable
 A-->>U: 401/403/503
 end
 ```
+
+## A05 계정 설정 변경
+```mermaid
+sequenceDiagram
+participant U as UI
+participant A as Identity and account gate
+participant DB as accounts and Operations
+participant C as Cleanup S03
+U->>A: PATCH settings, background_access boolean
+A->>A: verify session, CSRF, Origin and active owner
+A->>DB: atomic settings and consent evidence, purge obligation if revoked
+alt committed
+opt withdrawal
+A->>C: fence background access and schedule purge
+end
+A-->>U: 200 data settings
+else invalid or unknown
+A-->>U: 400/401/403/500/503
+end
+```
+See SESSION-LIFECYCLE-CONTRACT-V01; account gate fences before success, purge asynchronous.
 
 ## A03 계정 탈퇴
 ```mermaid
