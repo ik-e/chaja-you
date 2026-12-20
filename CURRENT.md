@@ -5,7 +5,7 @@
 
 ## 현행 작업 참조
 
-관찰일 2026-12-03. 고정 참조는 현재 확인된 기획·설계·개발 준비·제출 작업의 탐색 기준이다. 현행 원본의 main 배치와 보관 역할은 [작업 기준 원장](docs/design/lesson-registration/WORKING-BASELINE-20261202.json)에서 확인한다. 활성 Phase/TASK는 아래 운영 상태를 따른다. [작업별 정보 선택 원장](docs/design/lesson-registration/WORK-CONTEXT.json)은 필수/조건부/선택 입력을 구분한다. R03의 RB-03 공식 검사 191/191 보고 및 별도 로컬 MOCK 10단계 인계 준비 보고를 연결한다. 원실행 기록·직접 IF ACK·최종 승인 및 실제 허용 범위는 별도 확인하며 참조 지정만으로 TASK 재개·실제 플랫폼 실행·제출 완료를 허용하지 않는다. 과거 배정 기준은 작업별 application에서 현행 의무와 구분한다.
+관찰일 2026-12-21. 최신 API/DB/AI 계약은 PR #142 병합 기준을 우선한다. 이전 RB-03 및 개발환경은 재사용·비교 근거이며 충돌 시 최신 계약 우선. 참조 지정은 외부 실행·배포·신규 TASK 승인 아님.
 
 | 참조 | 적용 상태 |
 | --- | --- |
@@ -13,7 +13,7 @@
 | [단계·TASK 배정 인계](https://github.com/ik-e/chaja-you/blob/c5a278059cfef20d30b2b8f7ef54630f7a1c4832/docs/artifacts/state/design-task-handoff-20261130.json) | 기존 배정 및 식별자 정정 근거; 활성 TASK는 운영 정본을 따름 |
 | [공통 설계 12/1](https://github.com/ik-e/chaja-you/blob/f81071636b6286626008cae1ea73b17fbfd559d8/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-design-baseline.json) | R01 채택 원본 main 배치(고정 pin 유지); 상세 계약·실행 승인 별도 |
 | [서비스 가치·평가 V0.3.1](https://github.com/ik-e/chaja-you/blob/42c56c7d5496827255a506c631eb690194c8a4b9/docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/README.md) · [정형 평가 기준](https://github.com/ik-e/chaja-you/blob/42c56c7d5496827255a506c631eb690194c8a4b9/docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/service-criteria-v0.3.json) · [V0.3.1 검증 보완](https://github.com/ik-e/chaja-you/blob/42c56c7d5496827255a506c631eb690194c8a4b9/docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/19-SV-VERIFICATION-FOLLOWUP.md) | 평가 설계 기준; 실측·목표값·운영 활성화 별도 |
-| [통합 상세 설계 RB-03](https://github.com/ik-e/chaja-you/blob/a1272285c29429baedf79b68e34603fff342dfe8/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/TEAM-REVIEW-BASELINE-20261202-03.md) · [고정 설계 정본](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/README.md) | 고정 설계 d810814; R03 공식 validator 191/191 보고, 원실행 기록·직접 IF ACK·최종 승인 별도 확인 |
+| [통합 상세 설계 RB-03](https://github.com/ik-e/chaja-you/blob/a1272285c29429baedf79b68e34603fff342dfe8/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/TEAM-REVIEW-BASELINE-20261202-03.md) · [API V17.4.1 / DB V12 구현 기준](https://github.com/ik-e/chaja-you/blob/649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac/docs/members/R01/workspace/api-design-20261216/README.md) · [고정 설계 정본](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/README.md) | 이전 RB-03 비교·재사용 이력; 최신 API/DB 계약 우선 |
 | [개발환경 DEV-BASELINE](https://github.com/ik-e/chaja-you/blob/9c5bdf4e57cfa9e477020c156086f816bd608e3d/docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/DEV-BASELINE-20261202.json) · [R03 환경 및 검사 보고](https://github.com/ik-e/chaja-you/blob/9c056bade639bd469806dbfdfafedc336a8a4f9d/docs/artifacts/runs/R03-DEV-STAGE1-20261202.json) · [R03 9단계 로컬 MOCK 결과](https://github.com/ik-e/chaja-you/blob/bde39d6a9293e16c7934b783028a7af1215bc962/docs/artifacts/runs/R03-DEV-STAGE9-20261202.json) · [R03 10단계 로컬 서버·인계 준비 보고](https://github.com/ik-e/chaja-you/blob/285c2b59514b543cecadf2b420150bc907bbe9b1/docs/artifacts/runs/R03-DEV-STAGE10-20261202.json) | 개발 참조 확정; 신규 TASK 활성화·실행·배포 승인 아님 |
 | [목적별 멘토링·제출 준비](https://github.com/ik-e/chaja-you/blob/e59198d980195e12c8a0f92e7cb8666a72ee28bc/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/README.md) · [16개 산출물 현행화 계획(12/2 관측)](https://github.com/ik-e/chaja-you/blob/e59198d980195e12c8a0f92e7cb8666a72ee28bc/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/SUBMISSION-UPDATE-PLAN-20261202.md) | RB-03 기반 목적별 멘토 검토·제출 준비; 공유 자료의 고정 버전 보존; 공식 제출·접수·제품 검증 아님 |
 
@@ -21,7 +21,7 @@
 
 ## 운영 상태
 
-기준일 2026-12-18 · 2026-12-16 R01 승인: API 설계와 AI 활용 설계를 병렬 진행. R01 DB 멘토 검토 및 API 설계, R03 Reference 대조·변경 감지·수정 후보 검증 가능성, R04 레슨 정보 추출·구조화·플랫폼별 변환, R05 대행 업무 실행·결과 확인·예외 처리. R02 부재 유지. Operations 상세는 API 이후. 기존 미완료 TASK 및 책임 보존. 실제 외부 쓰기·배포 승인 없음. 12/18: R01 TASK-071 진행 중, OpenAPI V15 등 작업 후보 확인. 팀 상세 계약 협의와 독립 설계 병렬 진행; 확정/실행 승인 아님.
+기준일 2026-12-21 · R01 TASK-071 설계 완료(PR #142 main 병합). 이전 DB 멘토 검토 완료(R01 확인). API V17.4.1 / DB V12 / Operations V02를 구현 기준으로 사용. 구현 준비 및 계획 수립 단계; 신규 배정, 실제 외부 실행 및 배포는 별도. 팀원 TASK 상태와 기존 미완료 의무 보존.
 
 ## 현재 적용 의도
 
@@ -74,10 +74,9 @@
 
 ## 우선 작업
 
-1. 현행 작업 후보·분류·라우팅: docs/design/api/README.md 및 docs/design/lesson-registration/WORK-CONTEXT.json. R01 독립 API/Operations/공통 가드레일/실행 제어 우선. 팀원 공식 상태는 owner 원본 유지.
-2. 2026-12-16 R01 승인: API 설계와 AI 활용 설계를 병렬 진행. R01 DB 멘토 검토 및 API 설계, R03 Reference 대조·변경 감지·수정 후보 검증 가능성, R04 레슨 정보 추출·구조화·플랫폼별 변환, R05 대행 업무 실행·결과 확인·예외 처리. R02 부재 유지. Operations 상세는 API 이후. 기존 미완료 TASK 및 책임 보존. 실제 외부 쓰기·배포 승인 없음.
-3. 공통 기준: docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/DESIGN-BASELINE-20261216.md
-4. 기존 TASK-067~070 미완료 의무와 조사 공백 보존; 신규 설계와 구분.
+1. 최신 설계 기준: docs/design/api/README.md; 기존 코드 대비 재사용·수정·신규 구현 범위 확인 및 구현 계획 수립.
+2. 팀원 공식 상태는 owner 원본 유지; 신규 구현 배정 별도.
+3. 기존 TASK-067~070 미완료 의무와 조사 공백 보존.
 
 ## 결정할 항목
 
@@ -94,7 +93,6 @@
 
 | 작업 | 할 일 | 담당 | 내부 목표일 | 선행 작업 | 구분 | 상태 |
 | --- | --- | --- | --- | --- | --- | --- |
-| [TASK-071](docs/artifacts/tasks/TASK-071.json) | API 설계 및 DB 멘토 검토 | R01 | 미정 | 없음 | 보완 | 진행 중 |
 | [TASK-072](docs/artifacts/tasks/TASK-072.json) | Reference 모니터링 및 수정 가능성 설계 | R03 | 미정 | 없음 | 보완 | 검토 중 |
 | [TASK-073](docs/artifacts/tasks/TASK-073.json) | 레슨 정보 변환 설계 | R04 | 미정 | 없음 | 보완 | 할 일 |
 | [TASK-074](docs/artifacts/tasks/TASK-074.json) | 대행 업무 설계 | R05 | 미정 | 없음 | 보완 | 할 일 |
@@ -103,7 +101,7 @@
 
 ## 이전 TASK · 정산 이력
 
-과거 60개 TASK의 당시 상태와 결과는 원본에서 보존하며 새 실행 업무에서 제외합니다.
+과거 61개 TASK의 당시 상태와 결과는 원본에서 보존하며 새 실행 업무에서 제외합니다.
 
 [TASK별 사유·후속 작업 원장](docs/artifacts/state/legacy_task_closeout_20261118.json) · [당시 원문 Git blob 보존](docs/archive/2026-11-18-task-closeout/manifest.json)
 
