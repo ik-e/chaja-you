@@ -23,10 +23,10 @@ UI cookie → A2: 검증된 account_id, resource(요청 path/body), action(metho
 | UI→RC | operation,Target[] | A2 및 대상별 반복 |
 | RC→L2 | context,lesson_id | latest Content,Materials,applied target,change basis→D2/D3 준비 |
 | RC→P2 | platform_id,purpose,target? | ReferenceSnapshot + SupportFacts 필요(기존 P2 output은 snapshot만 명시, support 제공 위치 미확정) |
-| RC→D2 | context,content,materials,snapshot,support,purpose,target,lesson_id,account_id(context),request correlation, fixed rules blob, current max version; UPDATE exact applied URL; observations? only available | run_status/readiness, items,unresolved,pins,signals,feedback,error→RC projection; task_overrides 없음(기존 계약 optional) |
-| RC→O1 | preparation basis: selected targets, PlanItems,pins,approval effects,ownership,expiry | RESPONSE record ID→preparation_id; 실패 시 승인 ID 금지 |
-| RC→UI | items→inputs, unresolved→missing/errors, readiness+checks→executable, impact→effects | 사용자 선택/승인 |
-DELETE D2 미호출; applied exact target, support, effect/retirement basis 필요. W01 외부 조회 없음. D2 target 후보 중 실제 연결과 다른 URL 승인 금지.
+| RC→D2 | context,content,materials,snapshot,support,purpose,target,lesson_id,account_id(context),request correlation, fixed rules blob, current max version; UPDATE exact applied URL; observations? only available | run_status/readiness, items,unresolved,pins,signals,feedback,error,applied_diff→RC projection; task_overrides 없음(기존 계약 optional) |
+| RC→O1 | preparation basis: selected targets, PlanItems,pins,exact target URL,expected changes,approval effects,ownership,expiry | RESPONSE record ID→preparation_id; 실패 시 승인 ID 금지 |
+| RC→UI | items→inputs, unresolved→missing/errors, readiness+checks→executable, impact→effects, exact applied URL→target_url, applied_diff→changes | 사용자 선택/승인 |
+CREATE target_url 금지, CREATE/DELETE changes=[]; 실행 가능 UPDATE/DELETE는 target_url 필수. UPDATE before는 확인된 applied 값 또는 생략, after는 승인 예정 값. DELETE D2 미호출; applied exact target, support, effect/retirement basis 필요. W01 외부 조회 없음. D2 target 후보 중 실제 연결과 다른 URL 승인 금지.
 ## W03 실행
 | 송신→수신 | 입력/출처 | 출력→소비 |
 |---|---|---|
