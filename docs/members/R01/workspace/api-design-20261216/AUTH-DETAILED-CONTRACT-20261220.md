@@ -9,7 +9,9 @@ HTTPS. JSON 응답 code:string, message:string, data:object|array|null. X-Reques
 ## Q03 DELETE /auth/session
 session cookie 존재 시 사용. 유효 세션이면 XSRF-TOKEN cookie 및 X-CSRF-Token header 필수; 신뢰 Origin 필수. body 없음. 200 {"code":"SUCCESS","message":"로그아웃되었습니다.","data":null}. session 및 XSRF-TOKEN 동일 속성으로 Max-Age=0. 만료/누락/잘못된 세션은 신뢰 Origin에서 쿠키 제거 후 동일 200. 유효 세션 CSRF 불일치 또는 Origin 불일치 403 CSRF_INVALID. 로그아웃 자체는 DB/Google 호출 없음. UI는 원격 화면 연결 및 개인 화면 데이터를 종료/제거한다. 원격 화면 연결 종료 실패 시 공용 PC에서 안전한 종료를 보장하지 못했음을 안내한다. 이미 승인·수락된 업무는 취소하지 않으며 사용자 추가 입력이 필요한 경우 안전 중단 정책을 따른다. 원격 연결은 독립 권한 검증과 유한 수명, 종료 관측이 필요하다. 응답 유실 시 동일 로그아웃 재요청 또는 Q02 확인; 성공 단정 금지. 복제 JWT는 발급 후 최대 24시간 유효. GIS 자동 로그인 정책 변경 없음; 명시적 로그아웃 직후 서비스가 자동 인증 요청하지 않음.
 ## Q16 DELETE /account
-session cookie, XSRF-TOKEN cookie, X-CSRF-Token header, 신뢰 Origin 필수. body 없음. 계정 및 소유 활성 레슨 논리 폐기 트랜잭션, 스냅샷/로그 보존. 계정 폐기와 신규 작업 수락을 직렬화하고 외부 쓰기 직전 활성 계정 재검증 및 실행 관문을 적용; 원격 브라우저 정리 요청, 진행 중 효과 불명 가능. 외부 게시물 삭제 금지. DB 폐기 확인 후 200 {"code":"SUCCESS","message":"계정이 폐기되었습니다.","data":{"retirement":"confirmed","cleanup":"confirmed"}}. cleanup enum confirmed/failed/unknown/not_applicable. 인증 쿠키 제거. 401 AUTH_REQUIRED, 403 CSRF_INVALID 또는 ACCOUNT_RETIRED, 409 CONFLICT, 503 UNAVAILABLE, 500 INTERNAL_ERROR. 응답 유실 시 자동 계정 재생성 금지. 권장 후보: 기존 V16의 결과 회수 전용 Idempotency-Key 헤더 유지. 최초 요청은 활성 계정 및 CSRF 검증 필수; 동일 키는 기존 폐기 결과 조회만 허용하며 신규 효과 금지. 원래 요청과 결과를 안전하게 연결하여 영속 기록하고 원문 키는 기록하지 않는다. 불일치/만료/미확인 키는 결과 비노출; 진행 중이면 409, 결과 불명이면 성공 단정 금지. 실제 키 설정 및 보존 정책 미확정. 복구 정책 확정 전 자동 복구 금지. 작업 수락과 외부 쓰기 시작, 계정 폐기는 공통 계정 단위 실행 관문에서 순서 결정. 폐기 관문 이후 신규 효과 시작 금지; 이미 시작된 효과는 관측하고 불명 시 재쓰기 금지. 외부 I/O 중 DB 트랜잭션 유지 금지. 정리 실패/불명은 폐기 성공과 분리하고 운영자에게 전달. 분산 실행 관문 및 정리 타임아웃 실증 필요.
+Authorization: 유효한 session cookie, CSRF cookie/header, 신뢰 Origin. Body/query 없음. 별도 결과 회수 키 없음. 계정 및 소유 활성 레슨 논리 폐기와 폐기 근거 기록을 동일 DB 트랜잭션으로 커밋한다. 스냅샷/로그/외부 게시물 보존. 성공 200 {"code":"SUCCESS","message":"계정이 폐기되었습니다.","data":null}, 인증 쿠키 제거. 401 AUTH_REQUIRED, 403 CSRF_INVALID 또는 ACCOUNT_RETIRED, 409 CONFLICT, 503 UNAVAILABLE, 500 INTERNAL_ERROR. 커밋 불명 시 성공 단정 금지. 응답 유실 시 사용자가 Q01 Google 재인증을 명시적으로 요청하면 검증된 Google sub의 retired_at을 확인하고 ACCOUNT_RETIRED 오류 화면으로 폐기 사실을 안내한다. 인증 발급/계정 재생성/자동 복구 금지. 이는 현재 폐기 사실 확인이며 원래 응답 재현이 아니다.
+계정 폐기와 업무 수락 및 외부 쓰기 시작은 동일 계정 단위 실행 권한 관리자에서 직렬화한다. 폐기 관문 이후 신규 효과 시작 금지. 이미 시작한 효과는 안전 중단 및 관측, 불명 시 재쓰기 금지. 실제 dispatch와 관문의 원자적 순서 보장 및 분산 실행권 검증은 구현 전 필요. 외부 I/O 중 DB 트랜잭션 유지 금지.
+브라우저 자원 정리는 사용자 응답과 독립된 내부 책임이다. 폐기 커밋과 함께 정리 의무를 영속 기록하고 내부 작업자가 재조회하여 처리한다. TASK/END에 정리 결과를 기록하고 실패/불명은 운영자 알림 및 안전한 정리 재시도 대상으로 관리한다. 폐기 성공을 정리 실패로 뒤집지 않는다. 기존 Operations 구조 사용 후보, 신규 API/테이블 없음. 정리 의무 기록과 장애 복구의 실제 구현 검증 필요.
 ## G-EXT-03 GET https://www.googleapis.com/oauth2/v1/certs
 Google-auth 라이브러리 기본 공개키 조회 후보. 인증/query/body 없음. 200 JSON kid:PEM 매핑, Cache-Control 준수. 키 조회 실패 및 사용 가능한 캐시 없음은 503, 잘못된 인증 증거는 거절. 실제 라이브러리 버전 검증 필요. Google ID Token 만료 정책 변경 없음. 공식 문서 https://developers.google.com/identity/gsi/web/guides/verify-google-id-token
 ## 오류 공통
@@ -92,24 +94,30 @@ sequenceDiagram
  participant B as Backend
  participant D as DB
  participant W as Remote worker
- F->>B: Q16 cookie CSRF and recovery key
- alt authorized original request
- B->>B: Serialize retirement against effect admission
- B->>D: Retire account and lessons
+ F->>B: Q16 cookie and CSRF
+ alt authorized active account
+ B->>B: Serialize retirement and effect admission
+ B->>D: Retire account and lessons and record cleanup obligation
  alt commit confirmed
  D-->>B: committed
- B->>W: Stop new effects and clean resources
- W-->>B: confirmed failed unknown or not applicable
- B->>D: Persist independent result
- B-->>F: 200 result and expired cookies
- else failure or unknown commit
+ B-->>F: 200 envelope and expired cookies
+ W->>D: Read durable cleanup obligation
+ W->>W: Safe stop and cleanup
+ W->>D: Record cleanup outcome
+ opt cleanup failed or unknown
+ W->>W: Notify operator and reconcile
+ end
+ opt response lost
+ F->>B: Q01 explicit Google reauthentication
+ B->>B: Verify Google proof
+ B->>D: Lookup verified Google sub
+ D-->>B: retired account
+ B-->>F: 303 ACCOUNT_RETIRED no new cookie
+ end
+ else commit failed or unknown
  B-->>F: error without claiming success
  end
- else matching recovery-only request
- B->>D: Read original durable result
- D-->>B: result or pending or unknown
- B-->>F: original result or error
- else unauthorized
+ else unauthorized or retired
  B-->>F: 401 or 403
  end
 ```
@@ -137,4 +145,7 @@ sequenceDiagram
 근거: DB V11 schema.sql @6837c4ed0e2a6f453fca6e2ffd589b832f7a4928; 작업 브랜치 openapi-v16.json. DB accounts.google_sub UNIQUE, id PK, retired_at, lessons.account_id FK 확인. 추가 인증 테이블 불필요. 폐기 계정 복구 시 기존 토큰 재활성화 위험으로 보류. API 필요성 Q01 로그인/생성, Q02 화면 진입 확인, Q03 공용 PC 로그아웃, Q16 계정 폐기, G-EXT-03 공개키 조회 각각 대응. Q02는 별도 초기 화면 인증 확인이 필요한 경우 유지. 정상/만료/로그아웃/CSRF/잘못된 Google 증거는 계약상 대응; 실제 테스트 미실행. Q16 응답 유실 후 결과 회수 및 작업 관문 동시성 미해결. Q03 로그아웃과 진행 중 원격 작업/화면 연결의 관계 미확정. V16 충돌: Q01 204 vs 303 및 복구, Q02 204 vs 200, Q03 강제 폐기/정리 vs 쿠키 삭제, Q16 복구키 및 revocation 필드, 공통 오류 envelope. 통합 전 조정 필요. 비밀키/실제 설정값/중요 보안 파라미터는 공개 문서에 확정하지 않음; 실제 값 없음. 판정 조건부 통과, 전체 완료 아님.
 
 ## 2차 보완 및 재검증 범위
-ROUND2 A01–A15 대응: 오류 시퀀스 보완, Q03 응답 유실/화면 종료, Q16 회수 전용 키 및 실행 관문 후보 반영. Q16 헤더는 후보 필수(최초 및 회수), 일반 인증 실패 시 회수 전용 경로만 허용. 원래 결과 영속화와 폐기 커밋 사이 장애는 복구 설계 필요; 결과 저장 실패 시 성공 응답 금지. 기존 V16 정책 재사용 후보이며 R01 최종 승인 전 확정 아님. 실제 키/알고리즘/중요 설정값 미확정. 정적 문서 보완이며 실제 실행 검증 및 OpenAPI 통합 미실시.
+ROUND2 A01–A15 대응: 오류 시퀀스 보완, Q03 응답 유실/화면 종료, Q16 회수 전용 키 후보(후속 간소화 결정으로 폐기) 및 실행 관문 후보 반영. Q16 복구 헤더 후보는 후속 결정으로 제거. 폐기 근거 및 정리 의무의 원자 기록은 구현 검증 필요. 기존 V16 정책 재사용 후보이며 R01 최종 승인 전 확정 아님. 실제 키/알고리즘/중요 설정값 미확정. 정적 문서 보완이며 실제 실행 검증 및 OpenAPI 통합 미실시.
+
+## 3차 검토 후 R01 승인 방향 (2026-12-20)
+ROUND3 간소화안 채택. Q16 복구 키와 사용자 cleanup/revocation 결과 제거; data:null. Q01 재인증으로 폐기 사실만 확인. 내부 정리 의무 및 결과는 Operations, 운영자 알림. 기존 V16 회수 키 계약은 이 결정으로 대체 예정. Q03 정책 유지. 과거 검증 기록은 이력이며 현재 계약에 우선하지 않는다. 중요 보안 설정 미확정. 실제 DB/worker 및 GIS 테스트, 실행 관문 검증, OpenAPI 통합 미완료.
