@@ -1,0 +1,35 @@
+# 서비스 API 목록 — 설계 작업 정본
+17개 후보: 기본 완료 13, 초안 1, 예정/필요성 검토 3. 기본 완료는 정적 설계이며 구현/통합 확정 아님.
+
+| ID | 명칭 | Method | URL | 상태 |
+|---|---|---|---|---|
+| A01 | Google 로그인 | POST | /auth/google | 기본 완료 |
+| A02 | 서비스 인증 확인 | GET | /account | 기본 완료 |
+| A03 | 계정 탈퇴 | DELETE | /account | 기본 완료 |
+| A04 | 서비스 로그아웃 | DELETE | /auth/session | 기본 완료 |
+| L01 | 레슨 생성 | POST | /lessons | 기본 완료 |
+| L02 | 레슨 목록 조회 | GET | /lessons | 기본 완료 |
+| L03 | 레슨 상세 조회 | GET | /lessons/{lesson_id} | 기본 완료 |
+| L04 | 임시본 저장 | PUT | /lessons/{lesson_id}/draft | 기본 완료 |
+| L05 | 최신본 저장 | PUT | /lessons/{lesson_id}/latest | 기본 완료 |
+| L06 | 레슨 삭제 | DELETE | /lessons/{lesson_id} | 기본 완료 |
+| L07 | 임시본 삭제 | DELETE | /lessons/{lesson_id}/draft | 기본 완료 |
+| P01 | 플랫폼 목록 조회 | GET | /platforms | 기본 완료 |
+| W01 | 외부 업무 준비 | POST | /preparations | 기본 완료 |
+| W02 | 외부 등록물 조회 | POST | /external-targets/observe | 초안 |
+| W03 | 외부 업무 실행 | POST | /executions | 예정 |
+| W04 | 업무 진행 및 결과 조회 | GET | /works/{work_ref} | 예정 |
+| W05 | 외부 업무 결과 재확인 | POST | /works/{work_ref}/verify | 필요성 검토 |
+
+## 상세 계약
+- A01~04 AUTH-DETAILED-CONTRACT-20261220.md
+- L01~07 LESSON-API-DESIGN-20261220.md
+- P01 PLATFORM-API-DESIGN-20261220.md
+- W01 PREPARATION-API-DESIGN-20261220.md
+- W02 EXTERNAL-OBSERVATION-API-DESIGN-20261220.md
+
+## 제외 및 후속
+레퍼런스 조회, 외부 인증 확인, 브라우저 자원 관리, AI 변환/예외는 내부 처리. 로컬 실행기 폐기, 자동 모니터링 제외. 원격 화면 연결 및 Google 외부 인터페이스는 별도 통신 계약. W05 독립 필요성 미확정. READ/REFRESH 의미 및 실제 목표 범위 후속 검증. 기존 V16 OpenAPI는 역사적 후보이며 본 목록과 아직 미동기화.
+
+## 관리 규칙
+목록→상세 계약→개별 시퀀스→필요충분 검증→보완→목록 상태 갱신. 추가/삭제/변경은 근거와 커밋 기록. 전체 사용자 API 이후 내부 모듈/통신/OpenAPI 통합. 다음 W02 필요충분성 검증.
