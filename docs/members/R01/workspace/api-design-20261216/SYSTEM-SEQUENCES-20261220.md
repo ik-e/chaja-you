@@ -76,7 +76,7 @@ P-->>D: hold affected scope
 end
 end
 ```
-Failure feedback reuses R03 I2/I9; actual external write uncertainty permits result observation only. S04 specialist proposal remains inside approved W03 flow, never autonomous write. Incident query before W01 conversion and W03 transmission: overlap or unknown blocks execution; preview only where applicable. New version alone never closes incident. Close only after latest-version same-scope ordinary-path resolution evidence, under group lock and version recheck; append closure referencing open incident. No automatic user write to test closure; if safe evidence unavailable remain open. Change notice fields reuse R03 O2, binding impact O3. In-process notification proposed; consumers independently reread current version, no new public endpoint.
+Failure feedback reuses R03 I2/I9; actual external write uncertainty permits result observation only. AI runtime specialist proposal (not system sequence S04) remains inside approved W03 flow, never autonomous write. Incident query before W01 conversion and W03 transmission: overlap or unknown blocks execution; preview only where applicable. New version alone never closes incident. Close only after latest-version same-scope ordinary-path resolution evidence, under group lock and version recheck; append closure referencing open incident. No automatic user write to test closure; if safe evidence unavailable remain open. Change notice fields reuse R03 O2, binding impact O3. In-process notification proposed; consumers independently reread current version, no new public endpoint.
 
 ## S03 Deadline and resource cleanup
 ```mermaid
@@ -95,7 +95,7 @@ opt failed or unknown
 C->>N: safe resource incident
 end
 ```
-No new effect after expiry; in-flight effect uncertainty enters S04 recovery. Logout/retirement follow auth contract. Cleanup failure never changes confirmed business effect. Retry disposal only for same resource identity, not external action.
+No new effect after work deadline or termination; viewer grant expiry alone revokes viewer input, not an otherwise authorized running work. in-flight effect uncertainty enters S04 recovery. Logout/retirement follow auth contract. Cleanup failure never changes confirmed business effect. Retry disposal only for same resource identity, not external action.
 
 ## S04 Interrupted accepted work reconciliation
 ```mermaid
@@ -143,4 +143,4 @@ end
 Reuse OBSERVABILITY-V01; no business API, no user PC resource collection, no business state inferred from metrics. Actual thresholds/retention are deployment decisions. Telemetry failure isolated from business outcome.
 
 ## Contract boundary
-S01/S02 use trusted code for DB writes, no AI direct tools. S03/S04 share existing work control and Operations. S05 is operational telemetry, not business Operations. Proposed internal identifiers S01–S05 are sequence labels, not public API or final action registry. Detailed record projections to be derived from these and the 17 user sequences. No runtime verification claimed.
+S01/S02 use trusted code for DB writes, no AI direct tools. S03/S04 share existing work control and Operations. S05 is operational telemetry, not business Operations. Proposed internal identifiers S01–S05 are sequence labels, not public API or final action registry. Record projections are defined in OPERATIONS-SEQUENCE-CONTRACT-V03.md; existing module routing is in SEQUENCE-CONTRACT-CLOSURE-20261220.md. No runtime verification claimed.
