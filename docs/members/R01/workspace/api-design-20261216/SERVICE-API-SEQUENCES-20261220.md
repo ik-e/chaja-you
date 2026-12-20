@@ -9,8 +9,14 @@ participant A as Identity A1
 participant G as Google
 participant DB as accounts
 U->>A: credential, g_csrf_token
-A->>G: verify proof / keys
-A->>DB: verified sub lookup or create
+A->>A: validate form and matching CSRF cookie
+opt verification keys needed
+A->>G: retrieve verification keys
+G-->>A: public keys
+end
+A->>A: verify proof signature, issuer, audience, expiry, subject
+A->>DB: verified sub lookup or create if absent
+DB-->>A: active committed account or retired/error
 alt active and committed
 A-->>U: 303 / + session and CSRF cookies
 else invalid, retired or unknown
@@ -26,6 +32,7 @@ participant A as Identity A2/A3
 participant DB as accounts
 U->>A: GET /account
 A->>DB: verified session account lookup
+DB-->>A: account facts or error
 alt active
 A-->>U: 200 data null
 else invalid or unavailable
@@ -42,9 +49,11 @@ participant L as Lesson L5
 participant O as Operations O1
 participant DB as DB transaction
 U->>A: DELETE /account
-A->>L: restricted owned ALL retirement
-A->>O: retirement and cleanup evidence
+A->>A: account retirement and effect-start gate
+A->>L: restricted owned ALL retirement in same transaction
+A->>O: retirement facts and cleanup obligation in same transaction
 A->>DB: atomic account and lesson retirement with evidence
+DB-->>A: commit outcome
 alt committed
 A-->>U: 200 clear cookies
 else conflict or unknown
@@ -58,13 +67,14 @@ Note over A,DB: no external deletion; cleanup independent
 sequenceDiagram
 participant U as UI
 participant A as Identity A4
-U->>A: DELETE /auth/session
+U->>A: DELETE /auth/session with cookie, Origin and CSRF
+A->>A: verify origin and applicable session/CSRF
 alt valid CSRF or allowed expired session cleanup
 A-->>U: 200 expire cookies
 else invalid origin or CSRF
 A-->>U: 403
 end
-Note over U,A: close remote view; no server session store or global revocation
+Note over U,A: close remote view and safely stop waiting work; accepted running work independent
 ```
 
 ## L01 레슨 생성
@@ -74,14 +84,14 @@ participant U as UI
 participant A as Request control A2
 participant L as Lesson L1
 participant DB as lessons
-participant O as Operations
-U->>A: POST /lessons
+U->>A: POST /lessons with content and materials, snapshot_type
 A->>L: authorized context, snapshot_type, content, materials
-L->>L: L7 validate scoped material links
-L->>DB: atomic scoped save
+L->>L: validate content and L7 scoped links; preserve protected and unlinked refs
+L->>DB: atomic scoped save with protected material refs
+DB-->>L: commit outcome and lesson_id
 alt commit confirmed
-L-->>A: 201 lesson_id
-A-->>U: 201 lesson_id
+L-->>A: confirmed lesson_id
+A-->>U: 201 lesson_id and Location
 else rejected or unavailable
 A-->>U: 404/409/422/503 as applicable
 end
@@ -98,10 +108,12 @@ participant O as Operations
 U->>A: GET /lessons
 A->>L: authorized context, account scope
 L->>DB: read owned active records
+DB-->>L: lesson rows or error
 L->>O: O2 current linked observation evidence
 O-->>L: record facts
 alt read confirmed
-L-->>A: 200 summaries and observations
+L-->>A: rows and linked observation facts
+A->>A: project title,snapshots,review/student_requests,changed and attempted_at
 A-->>U: 200 summaries and observations
 else rejected or unavailable
 A-->>U: 404/503
@@ -119,10 +131,12 @@ participant O as Operations
 U->>A: GET /lessons/id
 A->>L: authorized context, lesson_id
 L->>DB: read owned active records
+DB-->>L: lesson rows or error
 L->>O: O2 current linked observation evidence
 O-->>L: record facts
 alt read confirmed
-L-->>A: 200 draft latest applied materials observations
+L-->>A: rows and linked observation facts
+A->>A: project full observations and stable platform IDs; omit record_id
 A-->>U: 200 draft latest applied materials observations
 else rejected or unavailable
 A-->>U: 404/503
@@ -136,13 +150,13 @@ participant U as UI
 participant A as Request control A2
 participant L as Lesson L3
 participant DB as lessons
-participant O as Operations
-U->>A: PUT /lessons/id/draft
+U->>A: PUT /lessons/id/draft with content and materials
 A->>L: authorized context, lesson_id, content, materials
-L->>L: L7 validate scoped material links
-L->>DB: atomic scoped save
+L->>L: validate content and L7 scoped links; preserve protected and unlinked refs
+L->>DB: atomic scoped save with protected material refs
+DB-->>L: commit outcome and lesson_id
 alt commit confirmed
-L-->>A: 200 data null
+L-->>A: confirmed mutation outcome
 A-->>U: 200 data null
 else rejected or unavailable
 A-->>U: 404/409/422/503 as applicable
@@ -156,13 +170,13 @@ participant U as UI
 participant A as Request control A2
 participant L as Lesson L4
 participant DB as lessons
-participant O as Operations
-U->>A: PUT /lessons/id/latest
+U->>A: PUT /lessons/id/latest with content and materials
 A->>L: authorized context, lesson_id, content, materials
-L->>L: L7 validate scoped material links
-L->>DB: atomic scoped save
+L->>L: validate content and L7 scoped links; preserve protected and unlinked refs; require nonempty latest
+L->>DB: atomic scoped save with protected material refs
+DB-->>L: commit outcome and lesson_id
 alt commit confirmed
-L-->>A: 200 data null
+L-->>A: confirmed mutation outcome
 A-->>U: 200 data null
 else rejected or unavailable
 A-->>U: 404/409/422/503 as applicable
@@ -176,12 +190,12 @@ participant U as UI
 participant A as Request control A2
 participant L as Lesson L5
 participant DB as lessons
-participant O as Operations
 U->>A: DELETE /lessons/id
 A->>L: authorized context, lesson_id, ALL
-L->>DB: logical retirement
+L->>DB: owned active gate and logical retirement
+DB-->>L: commit outcome
 alt commit confirmed
-L-->>A: 200 data null
+L-->>A: confirmed mutation outcome
 A-->>U: 200 data null
 else rejected or unavailable
 A-->>U: 404/409/422/503 as applicable
@@ -195,12 +209,12 @@ participant U as UI
 participant A as Request control A2
 participant L as Lesson L5
 participant DB as lessons
-participant O as Operations
 U->>A: DELETE /lessons/id/draft
 A->>L: authorized context, lesson_id, draft
-L->>DB: remove draft if another snapshot exists
+L->>DB: remove draft and scoped pointers if another snapshot exists
+DB-->>L: commit outcome, absent no-op or last snapshot conflict
 alt commit confirmed
-L-->>A: 200 data null
+L-->>A: confirmed mutation outcome
 A-->>U: 200 data null
 else rejected or unavailable
 A-->>U: 404/409/422/503 as applicable
@@ -217,7 +231,8 @@ participant DB as platforms
 U->>A: GET /platforms
 A->>P: authorized list
 P->>DB: platform and support evidence
-P->>P: group by homepage_url; stable anchor ID
+DB-->>P: rows and evidence or error
+P->>P: group by homepage_url; stable anchor ID; independent IMPORT support
 P-->>A: platform_id, name, operations
 A-->>U: 200 list or 503
 ```
@@ -229,79 +244,115 @@ participant U as UI
 participant C as Request control
 participant L as Lesson L2
 participant P as Reference P2
-participant D as D2 conversion
+participant D as External domain
 participant O as Operations
+participant B as Remote browser
 U->>C: operation, targets
+C->>C: A2 and validate request
 loop each target
-C->>L: owned latest/materials/applied as needed
-C->>P: platform_id, purpose, target
-P-->>C: ReferenceSnapshot, SupportFacts
-opt CREATE or UPDATE
-C->>D: context, content, materials, snapshot, support, purpose, target, correlation, rules pins
-D-->>C: run_status, items, unresolved, readiness, pins, signals, errors
+C->>L: context,lesson_id
+L-->>C: latest,materials,applied,basis or error
+C->>P: platform_id,purpose,resolved target
+P-->>C: ReferenceSnapshot,SupportFacts or error
+alt supported and required target facts valid
+alt CREATE or UPDATE with latest
+C->>D: D2 context,content,materials,snapshot,support,purpose,target,correlation,rules pins
+D-->>C: items,unresolved,readiness,pins,errors
+else DELETE with exact applied target
+C->>C: empty inputs and deletion impact
+else missing required facts
+C->>C: missing or blocking error
 end
-C->>C: project inputs, missing, errors, effects, executable
+else unavailable or invalid target
+C->>C: executable false and errors
 end
-opt any executable
-C->>O: durable preparation basis
-O-->>C: preparation_id
+C->>C: project inputs,missing,errors,effects,executable
 end
-C-->>U: 200 target preparation results
-Note over C,O: persistence failure cannot return usable approval
+alt any executable
+C->>O: durable preparation basis and expiry
+O-->>C: preparation_id or failure
+alt durable confirmed
+C-->>U: 200 preparation_id,targets
+else persistence failed or unknown
+C-->>U: 503
+end
+else none executable
+C-->>U: 200 targets without preparation_id
+end
 ```
 
 ## W03 업무 실행
 ```mermaid
 sequenceDiagram
 participant U as UI
-participant C as Request control D3
+participant C as Request control
+participant L as Lesson L2
+participant P as Reference P2
+participant D as External domain
 participant O as Operations
-participant D as D4/D5/D6 and D7
-participant P as Reference P2/P3
 participant B as Remote browser
-participant X as External platform
-participant L as Lesson L6
-U->>C: preparation_id, selected targets
-C->>O: O2 context, preparation_id
-O-->>C: prepared inputs, pins, effects
-C->>C: D3 validate selected targets and ApprovalScope
-C->>O: O1 durable acceptance with approval
+U->>C: preparation_id,targets
+C->>O: O2 owned preparation and prior acceptance
+O-->>C: PlanItems,pins,effects,prior work if any
+alt identical prior selection
+C-->>U: 202 existing work_id
+else changed selection or invalid basis
+C-->>U: 409 or applicable error
+else valid new approval
+C->>C: D3 ApprovalScope and combined effects
+C->>O: atomic durable acceptance
+O-->>C: work_id or failure
 alt accepted
-C-->>U: 202 work_id
+C-->>U: 202 work_id and Location
 loop approved target
-C->>D: approved PlanItems, pins, scope
-D->>P: platform_id, purpose, target
-P-->>D: ReferenceSnapshot, SupportFacts
-D->>D: D8 context, target, purpose, work, execution
-D->>B: isolated browser and exact target
-opt login needed
-D->>C: AccessDecision interaction_required
-C->>C: issue scoped remote view URL and expiry
+C->>P: platform_id,purpose,target
+P-->>C: snapshot,support
+C->>L: context,lesson_id
+L-->>C: current basis and target
+C->>D: context,work,approval,prepared,target,execution,snapshot
+D->>B: allocate isolated browser
+D->>D: D8 context,target,purpose,work,execution
+opt interaction required
+D-->>C: AccessDecision interaction_required
+C->>C: scoped view URL and expiry
 U->>C: W04 work_id
-C-->>U: interaction platform_id, url, expires_at
-U->>B: direct login via authorized remote view
+C-->>U: interaction
+U->>B: direct login
+D->>D: D8 reobserve identity and permission before deadline
 end
-D->>D: verify approval, target, effect and transmission gate
-alt authorized and proven safe
+D->>D: recheck approval,identity,basis,effect and runtime constraints
+alt access and all gates valid
+D->>O: TASK execution claim before effect
+O-->>D: task_id or failure
+alt claim confirmed
 D->>B: approved action once
-B->>X: external effect
-D->>B: observe actual result
-D->>D: D7 goal, target, approval, AttemptEvidence, observations, identity_match
-opt confirmed effect
-D->>L: verified effect and evidence
-L->>O: insert target END within same transaction
+B-->>D: AttemptEvidence and observations
+D->>D: D7 goal,target,approval,attempt,observations,identity_match
+D-->>C: goal_outcome,VerifiedEffect if confirmed,confirmed effects
+else claim failed or unknown
+D-->>C: not_reached, no write
+end
+else blocked or timeout
+D-->>C: not_reached
+end
+alt confirmed effect requiring applied update
+C->>L: L6 context,lesson_id,basis,target,VerifiedEffect
+L->>O: target END insert in same transaction
 O-->>L: record_id
-L->>L: applied/materials update and commit atomically
+L->>L: applied/materials commit or rollback
+L-->>C: confirmed/failed/unknown persistence
+else no applied update
+C->>C: preserve applied
 end
-else blocked or unknown
-D->>O: no further write, target result
+C->>O: ensure exactly one target END or recovery obligation
+D->>B: release
 end
-D->>B: release browser
+C->>O: representative END after all target ENDs
+else acceptance failed
+C-->>U: 503
 end
-C->>O: representative END
-else rejected
-C-->>U: 409/422/503
 end
+Note over C,D: unknown external effect never retried
 ```
 
 ## W02 외부 조회
@@ -309,35 +360,54 @@ end
 sequenceDiagram
 participant U as UI
 participant C as Request control
-participant O as Operations
 participant L as Lesson L2
 participant P as Reference P2
-participant D as D1/D7
+participant D as External domain
+participant O as Operations
 participant B as Remote browser
-participant X as External platform
 U->>C: targets platform_id and optional lesson_id
-C->>O: durable acceptance
-C-->>U: 202 work_id
-loop each scope
-C->>L: owned linked targets or account link facts
-C->>P: read reference
-C->>D: context, Target union, execution, snapshot, AccessDecision, scope
-D->>B: open isolated browser
-opt login needed
-D->>C: AccessDecision interaction_required
-C->>C: issue scoped remote view URL and expiry
+C->>C: A2 validate and normalize scopes
+C->>O: durable REQUEST and RESPONSE
+O-->>C: work_id or failure
+alt accepted
+C-->>U: 202 work_id and Location
+loop each requested scope
+C->>L: context,lesson_id or account scope
+L-->>C: exact linked target or link facts
+C->>P: platform_id,READ,target
+P-->>C: snapshot,support
+C->>O: target TASK
+O-->>C: task_id or failure
+alt valid scope and task recorded
+C->>D: context,target,execution,snapshot
+D->>B: allocate isolated browser
+D->>D: D8 context,target,purpose,work,execution
+opt interaction required
+D-->>C: AccessDecision interaction_required
+C->>C: scoped view URL and expiry
 U->>C: W04 work_id
-C-->>U: interaction platform_id, url, expires_at
+C-->>U: interaction
 U->>B: direct login
+D->>D: D8 reobserve identity and permission before deadline
 end
-B->>X: read only
-D->>D: D7 goal, target, observations, scope, identity_match
-D-->>C: CurrentObservation, goal_outcome, exact target evidence
-C->>O: scoped result or error
+alt access available
+D->>B: D1 read only
+B-->>D: target and observations
+D->>D: D7 goal,target,observations,scope,identity_match
+D-->>C: CurrentObservation,goal_outcome,evidence
+else denied or timeout
+D-->>C: scope error and no invented observations
+end
 D->>B: release
+else blocked
+C->>C: scope error
 end
-C->>O: representative END
-Note over L,O: no applied mutation
+C->>O: scope END or durable recovery obligation
+end
+C->>O: representative END after all scope results
+else acceptance failed
+C-->>U: 409/422/503 as applicable
+end
 ```
 
 ## W04 업무 결과 조회
@@ -346,21 +416,28 @@ sequenceDiagram
 participant U as UI
 participant C as Request control A2
 participant O as Operations O2
+participant R as Work control live state
 U->>C: GET /works/work_id
-C->>O: O2 context, work_id
-O-->>C: REQUEST, TASK, END facts
-C->>C: combine durable facts with live execution ownership and interaction
-alt ended
-O-->>C: representative END and results
-C-->>U: 200 operation, ended, results
-else active interaction
-C-->>U: 200 interaction_required, platform_id, url, expires_at
-else accepted or running
-C-->>U: 200 operation and status
-else missing or inconsistent
+C->>O: context,work_id
+O-->>C: owned REQUEST,TASK,END facts or error
+alt valid representative END
+C-->>U: 200 operation,ended,typed results
+else accepted request without END
+C->>R: work_id and owner scope
+R-->>C: live ownership,interaction,deadline or unavailable
+alt valid waiting interaction
+C-->>U: 200 interaction_required and scoped connection
+else valid running ownership
+C-->>U: 200 running
+else accepted not started
+C-->>U: 200 accepted
+else lost ownership or inconsistent
+C-->>U: 503
+end
+else missing or storage failure
 C-->>U: 404/503
 end
-Note over C,O: no external call or resume
+Note over C,R: GET does not resume or recover work
 ```
 
 ## I01 불러오기
@@ -368,39 +445,71 @@ Note over C,O: no external call or resume
 sequenceDiagram
 participant U as UI
 participant C as Request control
+participant L as Lesson L2
+participant P as Reference P2
+participant D as External domain
 participant O as Operations
-participant D as D1/D7
 participant B as Remote browser
-participant L as Lesson L6
-U->>C: source work_id, selected URL and destination
-C->>O: verify owned READ evidence and accept
-alt valid selection
-C-->>U: 202 work_id
-loop selected registration
-C->>D: exact target read
-D->>B: remote browser read only
-opt login needed
-D->>C: AccessDecision interaction_required
-C->>C: issue scoped remote view URL and expiry
+U->>C: source work_id,targets platform_id/url/destination
+C->>O: O2 owned ended READ evidence
+O-->>C: confirmed unlinked selection facts
+C->>L: destination ownership and duplicate checks
+L-->>C: destination basis or conflict
+C->>O: durable acceptance if valid
+O-->>C: work_id or failure
+alt accepted
+C-->>U: 202 work_id and Location
+loop each selection
+C->>P: platform_id,IMPORT,target
+P-->>C: snapshot,support
+C->>O: target TASK
+O-->>C: task_id or failure
+alt valid scope and task recorded
+C->>D: context,target,execution,snapshot
+D->>B: allocate isolated browser
+D->>D: D8 context,target,purpose,work,execution
+opt interaction required
+D-->>C: AccessDecision interaction_required
+C->>C: scoped view URL and expiry
 U->>C: W04 work_id
-C-->>U: interaction platform_id, url, expires_at
+C-->>U: interaction
 U->>B: direct login
+D->>D: D8 reobserve identity and permission before deadline
 end
-D-->>C: verified external content
-C->>D: target, verified_fields, reference
-D-->>C: Content, Materials, unmapped_fields, errors
-C->>L: context, destination UUID or null, basis, target, confirmed content
-L->>L: recheck duplicate links; allocate UUID for new applied-only lesson
-L->>O: insert target END within same transaction
+alt access available
+D->>B: D1 exact read only
+B-->>D: verified field candidates and evidence
+D->>D: D7 identity and observation validation
+D-->>C: verified fields or error
+alt verified identity and sufficient evidence
+C->>D: reverse mapping target,verified_fields,reference
+D-->>C: Content,Materials,unmapped_fields,errors
+alt valid content and no blocking errors
+C->>L: L6 context,destination,basis,target,confirmed content
+L->>L: recheck links and allocate UUID if new
+L->>O: target END insert in same transaction
 O-->>L: record_id
-L->>L: applied/materials commit atomically
+L->>L: applied/materials commit or rollback
+L-->>C: lesson_id and mutation outcome
+else mapping blocked
+C->>C: failed or unknown
+end
+else evidence insufficient
+C->>C: failed or unknown
+end
+else access blocked
+C->>C: not_reached
+end
 D->>B: release
+else blocked
+C->>C: not_reached
 end
-C->>O: representative END
-else invalid or conflict
-C-->>U: 404/409/422/503
+C->>O: ensure target END or recovery obligation
 end
-Note over C,L: reverse mapping interface gap; no external write
+C->>O: representative END after all target ENDs
+else rejected
+C-->>U: 404/409/422/503 as applicable
+end
 ```
 
 ## 연결 검토 잔여
@@ -408,3 +517,6 @@ Note over C,L: reverse mapping interface gap; no external write
 
 ## 상세 데이터 보완 기준
 SERVICE-API-SEQUENCE-DATA-20261220.md blob 83e3cb0f2e2988cf975340d3fe76899e6533f091의 01~07 후보 반영. 플랫폼 ID 08 정정 후보: homepage_url 그룹의 최초 생성 행을 영구 anchor로 사용(Reference null 포함). 최초 행은 그룹 생성 시 지정하고 보존, ID 재사용/행 삭제/그룹 URL 변경 금지. 기존 그룹은 최소 id를 초기 anchor로 선택하는 이관 후보이며 기존 공개 ID 변경 여부 확인 필요. 신규 행은 같은 그룹에만 추가하고 anchor보다 작은 ID 삽입 금지. P1은 anchor id, P2는 anchor→최대 reference.version의 실제 행 id를 해석. reference 없는 그룹도 anchor 유지, 지원 unverified. applied에는 실제 세대 행 ID 유지, 응답 시 anchor 투영. SQL 현재 보장하지 않는 불변성은 trusted writer 및 이관 검증 필요. 사용자 명시 확정 전 후보이며 DB 변경 없음. 상세 매핑 문서의 기존 최초 비null 기준보다 본 절 우선 후보. 렌더 및 실행 검증 미수행.
+
+## 2차 보완
+검증 보고서 9543e69 기준 17개 도식 보완. 수락 후 모든 대상 종료 또는 복구 의무, 실행 전 claim, 로그인 재확인, 역변환 차단, 내부 결과/HTTP 투영 구분 반영. 복구 의무의 영속화 및 실제 타입/렌더/DB/실행 검증은 남음. 새 API/DB 변경 없음.
