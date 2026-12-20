@@ -3,8 +3,8 @@
   "id": "STATE-001",
   "kind": "state",
   "status": "운영 중",
-  "as_of": "2026-12-18",
-  "scope": "2026-12-16 R01 승인: API 설계와 AI 활용 설계를 병렬 진행. R01 DB 멘토 검토 및 API 설계, R03 Reference 대조·변경 감지·수정 후보 검증 가능성, R04 레슨 정보 추출·구조화·플랫폼별 변환, R05 대행 업무 실행·결과 확인·예외 처리. R02 부재 유지. Operations 상세는 API 이후. 기존 미완료 TASK 및 책임 보존. 실제 외부 쓰기·배포 승인 없음. 12/18: R01 TASK-071 진행 중, OpenAPI V15 등 작업 후보 확인. 팀 상세 계약 협의와 독립 설계 병렬 진행; 확정/실행 승인 아님.",
+  "as_of": "2026-12-21",
+  "scope": "R01 TASK-071 설계 완료(PR #142 main 병합). 이전 DB 멘토 검토 완료(R01 확인). API V17.4.1 / DB V12 / Operations V02를 구현 기준으로 사용. 구현 준비 및 계획 수립 단계; 신규 배정, 실제 외부 실행 및 배포는 별도. 팀원 TASK 상태와 기존 미완료 의무 보존.",
   "confirmed": [
     "기획서는 서비스 개요부터 사용자·Pain·원인·핵심 기능·가치·비즈니스 모델·요구사항·기술 제약·MVP·검증까지 12항목을 갖추며, 실제 가치와 설계 입력의 연결을 설명해야 한다.",
     "R02~R05 개인 산출물과 TASK 결과는 각 담당자가 관리하고, R01이 공통 기획 원본에 통합한다.",
@@ -39,10 +39,9 @@
     "2026-12-16 R01 승인: API 설계와 AI 활용 설계를 병렬 진행. R01 DB 멘토 검토 및 API 설계, R03 Reference 대조·변경 감지·수정 후보 검증 가능성, R04 레슨 정보 추출·구조화·플랫폼별 변환, R05 대행 업무 실행·결과 확인·예외 처리. R02 부재 유지. Operations 상세는 API 이후. 기존 미완료 TASK 및 책임 보존. 실제 외부 쓰기·배포 승인 없음."
   ],
   "priorities": [
-    "현행 작업 후보·분류·라우팅: docs/design/api/README.md 및 docs/design/lesson-registration/WORK-CONTEXT.json. R01 독립 API/Operations/공통 가드레일/실행 제어 우선. 팀원 공식 상태는 owner 원본 유지.",
-    "2026-12-16 R01 승인: API 설계와 AI 활용 설계를 병렬 진행. R01 DB 멘토 검토 및 API 설계, R03 Reference 대조·변경 감지·수정 후보 검증 가능성, R04 레슨 정보 추출·구조화·플랫폼별 변환, R05 대행 업무 실행·결과 확인·예외 처리. R02 부재 유지. Operations 상세는 API 이후. 기존 미완료 TASK 및 책임 보존. 실제 외부 쓰기·배포 승인 없음.",
-    "공통 기준: docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/DESIGN-BASELINE-20261216.md",
-    "기존 TASK-067~070 미완료 의무와 조사 공백 보존; 신규 설계와 구분."
+    "최신 설계 기준: docs/design/api/README.md; 기존 코드 대비 재사용·수정·신규 구현 범위 확인 및 구현 계획 수립.",
+    "팀원 공식 상태는 owner 원본 유지; 신규 구현 배정 별도.",
+    "기존 TASK-067~070 미완료 의무와 조사 공백 보존."
   ],
   "decisions_needed": [
     {
@@ -877,7 +876,6 @@
   },
   "operating_transition_ref": "docs/artifacts/state/transition-20261118.json",
   "active_task_ids": [
-    "TASK-071",
     "TASK-072",
     "TASK-073",
     "TASK-074"
@@ -951,11 +949,11 @@
   },
   "detail_design_reuse_authority_ref": "docs/human/responses/HRESP-20261130-02_reuse-team-work-and-task-handoff.md",
   "reference_navigation": {
-    "observed_at": "2026-12-03",
-    "operational_main_ref": "61c99e845dde2aaa299dbdbe5577b478bc75c3e0",
+    "observed_at": "2026-12-21",
+    "operational_main_ref": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
     "product_title": "음악 레슨 강사 다중 플랫폼 등록·관리 지원 서비스",
     "product_summary": "개인 음악 레슨 강사가 같은 레슨 정보를 여러 플랫폼에서 준비·등록·수정·갱신·확인하는 반복 업무 부담을 줄이는 것이 기획 목적이다. 기존 크몽 우선 MVP 및 7개 플랫폼 조사 범위를 따르며 실제 지원 범위와 실행 허용은 별도 근거·승인에 따른다.",
-    "notice": "고정 참조는 현재 확인된 기획·설계·개발 준비·제출 작업의 탐색 기준이다. 현행 원본의 main 배치와 보관 역할은 [작업 기준 원장](docs/design/lesson-registration/WORKING-BASELINE-20261202.json)에서 확인한다. 활성 Phase/TASK는 아래 운영 상태를 따른다. [작업별 정보 선택 원장](docs/design/lesson-registration/WORK-CONTEXT.json)은 필수/조건부/선택 입력을 구분한다. R03의 RB-03 공식 검사 191/191 보고 및 별도 로컬 MOCK 10단계 인계 준비 보고를 연결한다. 원실행 기록·직접 IF ACK·최종 승인 및 실제 허용 범위는 별도 확인하며 참조 지정만으로 TASK 재개·실제 플랫폼 실행·제출 완료를 허용하지 않는다. 과거 배정 기준은 작업별 application에서 현행 의무와 구분한다.",
+    "notice": "최신 API/DB/AI 계약은 PR #142 병합 기준을 우선한다. 이전 RB-03 및 개발환경은 재사용·비교 근거이며 충돌 시 최신 계약 우선. 참조 지정은 외부 실행·배포·신규 TASK 승인 아님.",
     "sources": [
       {
         "role": "planning",
@@ -1009,7 +1007,7 @@
         "commit": "a1272285c29429baedf79b68e34603fff342dfe8",
         "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/TEAM-REVIEW-BASELINE-20261202-03.md",
         "blob": "aaf9c9b18eb65ba664952d572445d323a409deda",
-        "status": "고정 설계 d810814; R03 공식 validator 191/191 보고, 원실행 기록·직접 IF ACK·최종 승인 별도 확인"
+        "status": "이전 RB-03 비교·재사용 이력; 최신 API/DB 계약 우선"
       },
       {
         "role": "development",
@@ -1062,6 +1060,14 @@
         "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-final-review-index-v01.json",
         "blob": "980404fbabda19521ab68f3c11c6f9e086c8a763",
         "status": "통합 비교·재사용 근거; 필요할 때만 조회"
+      },
+      {
+        "role": "implementation_design",
+        "title": "API V17.4.1 / DB V12 구현 기준",
+        "commit": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+        "path": "docs/members/R01/workspace/api-design-20261216/README.md",
+        "blob": "f90bc479ece52cadbceb509d12921c6db0d135d9",
+        "status": "설계 완료; 실행 검증 구현 단계, 실제 외부 실행 및 배포 별도"
       }
     ]
   },
