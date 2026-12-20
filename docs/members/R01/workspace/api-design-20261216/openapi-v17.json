@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Chaja-you service API",
-    "version": "17.1.0",
-    "description": "Baseline detailed contract 95f97c9 and sequences 4437f66; server-side semantic constraints additionally apply."
+    "version": "17.2.0",
+    "description": "Baseline detailed contract b21c8b5 and sequences d2e10ad; server semantic constraints apply."
   },
   "paths": {
     "/auth/google": {
@@ -2172,7 +2172,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Save"
+                "$ref": "#/components/schemas/LatestSave"
               }
             }
           }
@@ -3205,7 +3205,7 @@
     "/works/{work_id}": {
       "get": {
         "operationId": "W04",
-        "description": "",
+        "description": "Ended requires exact one-to-one match with accepted goal identities; missing, duplicate, extra or mismatched results return 503. GET does not recover or execute.",
         "security": [
           {
             "ownSession": []
@@ -3419,7 +3419,7 @@
     "/imports": {
       "post": {
         "operationId": "I01",
-        "description": "Confirmed unlinked READ selection only; duplicate platform/url or destination/platform rejected; null creates applied-only lesson.",
+        "description": "Confirmed unlinked READ selection only; duplicate platform/url or destination/platform rejected; null creates applied-only lesson. Same owned source READ work_id and normalized full target/destination set returns original 202 and Location regardless of phase, before current link checks. Serialize acceptance per account; unknown lookup/commit 503 without new work; conflicting active or linked targets 409; composite duplicates 422. Different destination never returns original ID.",
         "security": [
           {
             "ownSession": [],
@@ -6897,7 +6897,25 @@
           "content",
           "materials"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "snapshot_type": {
+                  "const": "latest"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "content": {
+                  "$ref": "#/components/schemas/LatestValue"
+                }
+              }
+            }
+          }
+        ]
       },
       "PreparationTarget": {
         "type": "object",
@@ -7510,6 +7528,50 @@
               "results"
             ],
             "additionalProperties": false
+          }
+        ]
+      },
+      "LatestValue": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "array",
+            "contains": {
+              "$ref": "#/components/schemas/LatestValue"
+            }
+          },
+          {
+            "type": "object",
+            "not": {
+              "additionalProperties": {
+                "not": {
+                  "$ref": "#/components/schemas/LatestValue"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "LatestSave": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Save"
+          },
+          {
+            "properties": {
+              "content": {
+                "$ref": "#/components/schemas/LatestValue"
+              }
+            }
           }
         ]
       }
