@@ -1,5 +1,5 @@
 # Sequence contract closure — logical baseline
-Sources: SERVICE-API-DETAILED-CONTRACT-20261220.md (076fc372), SERVICE-API-SEQUENCE-DATA-20261220.md, SYSTEM-SEQUENCES-20261220.md. This supplement resolves the eight connection candidates at logical level; existing public contract takes precedence. No new public API or table.
+Sources: SERVICE-API-DETAILED-CONTRACT-20261220.md (076fc372), SERVICE-API-SEQUENCE-DATA-20261220.md, SYSTEM-SEQUENCES-20261220.md. This supplement resolves the eight connection candidates at logical level; existing public contract takes precedence. A05 added; no new table. Settings lifecycle contract governs session changes.
 
 | Flow | Required internal contract / invariant |
 |---|---|
@@ -44,6 +44,9 @@ Use MODULE-INTERFACES-V04 identifiers as internal references, not new APIs. Publ
 | S03 | work control cleanup + Operations + incident N1 |
 | S04 | work control + D1/D7 authorized read + Operations |
 | S05 | OBSERVABILITY-V01 only; incident notification as configured |
+| A05 | identity/auth + account settings gate + Operations + S03 purge obligation |
+| S06 | account settings + work control + D8/D1/D7 + Operations |
+| S07 | account settings + reference session policy + D8 + profile lock + Operations/telemetry |
 All effect-capable commands, including autosave-triggering input/navigation, require committed claim and current approval/ownership before first possible effect. Unknown boundary crossing forbids additional writes. This routing is a logical index, not proof of every message or runtime behavior.
 ## Remaining implementation evidence (not new design scope)
-Concrete reverse mappings require actual platform reference fields and R04 mapping evidence; do not invent mappings or mark IMPORT supported without them. Physical DB V11 and anchor migration, runtime ownership/locking, actual remote viewer and platform CRUD remain unverified. R04 applied_diff projection is resolved in INTERNAL-CONTRACT-RESOLUTION-V01.md; Operations sequence mapping and payload rules are in OPERATIONS-SEQUENCE-CONTRACT-V03.md. Schedule timezone and internal notification transport are proposed defaults in system sequences, not separately approved. This document does not claim all 22 sequences or every message independently verified.
+Concrete reverse mappings require actual platform reference fields and R04 mapping evidence; do not invent mappings or mark IMPORT supported without them. Physical DB V11 and anchor migration, runtime ownership/locking, actual remote viewer and platform CRUD remain unverified. R04 applied_diff projection is resolved in INTERNAL-CONTRACT-RESOLUTION-V01.md; Operations sequence mapping and payload rules are in OPERATIONS-SEQUENCE-CONTRACT-V03.md. Schedule timezone and internal notification transport are proposed defaults in system sequences, not separately approved. This document does not claim all 25 sequences or every message independently verified.
