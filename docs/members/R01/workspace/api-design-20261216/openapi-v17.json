@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Chaja-you service API",
-    "version": "17.2.0",
+    "version": "17.3.0",
     "description": "Baseline detailed contract b21c8b5 and sequences d2e10ad; server semantic constraints apply."
   },
   "paths": {
@@ -2345,7 +2345,7 @@
     "/preparations": {
       "post": {
         "operationId": "W01",
-        "description": "Preparation ID iff any executable; DELETE inputs empty; required missing or blocking error prevents execution. Server validates operation-specific target and DELETE empty inputs; errors array contains blocking errors only.",
+        "description": "Preparation ID iff any executable; DELETE inputs empty; required missing or blocking error prevents execution. Server validates operation-specific target and DELETE empty inputs; errors array contains blocking errors only. Server validates response against request operation: CREATE no target_url, CREATE/DELETE changes empty, executable UPDATE/DELETE exact target_url required. Bind target and changes to approval; reapprove if changed.",
         "security": [
           {
             "ownSession": [],
@@ -7013,6 +7013,35 @@
               "type": "string"
             },
             "minItems": 0
+          },
+          "target_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://",
+            "description": "Exact applied target for UPDATE/DELETE; forbidden for CREATE."
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field_id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "before": {},
+                "after": {}
+              },
+              "required": [
+                "field_id",
+                "label",
+                "after"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Expected UPDATE differences; before omitted when unknown. Empty for CREATE/DELETE."
           }
         },
         "required": [
@@ -7022,7 +7051,8 @@
           "inputs",
           "missing",
           "errors",
-          "effects"
+          "effects",
+          "changes"
         ],
         "additionalProperties": false,
         "allOf": [
