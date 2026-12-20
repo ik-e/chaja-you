@@ -2,14 +2,14 @@
   "schema_version": 1,
   "id": "TASK-071",
   "kind": "task",
-  "status": "진행 중",
+  "status": "완료",
   "owner": "R01",
   "suggested_owner": null,
   "due": null,
   "depends_on": [],
   "submission_ids": [],
   "required_for_submission": false,
-  "updated_at": "2026-12-18",
+  "updated_at": "2026-12-21",
   "title": "API 설계 및 DB 멘토 검토",
   "question": "API 설계 및 DB 멘토 검토의 책임과 입출력을 어떻게 정의하는가?",
   "goal": "API 설계 및 DB 멘토 검토",
@@ -59,7 +59,34 @@
       "path": "docs/guidelines/instructor-snapshots/snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject/Doc/Step2/최종프로젝트_API서버_백그라운드워커_구조.html"
     }
   ],
-  "result": null,
+  "result": {
+    "summary": "API V17.4.1 / DB V12 설계 기준 main 병합. R01 확인: 이전 멘토 검토 완료, 세부 변경마다 재검토 불필요.",
+    "evidence": [
+      {
+        "id": "merge",
+        "url": "https://github.com/ik-e/chaja-you/pull/142",
+        "claim": "main 병합 649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac"
+      },
+      {
+        "id": "ci",
+        "url": "https://github.com/ik-e/chaja-you/actions/runs/50643841149",
+        "claim": "project-docs-check PASS on premerge head"
+      }
+    ],
+    "verification": [
+      {
+        "criterion": "API ID mapping 18/18 and unique REQUEST actions",
+        "verdict": "pass",
+        "evidence_ids": [
+          "merge"
+        ]
+      }
+    ],
+    "uncertainties": [
+      "Full JSON Schema fixtures, PostgreSQL execution and runtime tests deferred to implementation. Platform permission and expiry evidence required before activation."
+    ],
+    "decision": "Design closure only; no deployment or external execution authorization."
+  },
   "traceability": {
     "intent_refs": [],
     "design_refs": [],
@@ -81,11 +108,11 @@
   "registration_authority_ref": "docs/human/responses/HRESP-20261216-01_api-ai-design-assignment.md",
   "assignment_mode": "assigned",
   "assignment_status": "R01 직접 배정 2026-12-16 · R01 작업본 및 검증 기록 확인",
-  "work_branch": "r01/design-20261216",
+  "work_branch": "r01/api-final-integration-20261220",
   "workspace_path": "docs/members/R01/workspace/api-design-20261216",
   "owned_paths": [
     "docs/members/R01/workspace/"
   ],
-  "priority_note": "R01 독립 계약 작업 우선; 팀 교차 계약은 병렬 협의. 현행 후보 및 분류: docs/design/api/README.md",
+  "priority_note": "설계 완료; 실행 검증은 구현 단계. 외부 실행 및 배포 승인 별도.",
   "prior_task_refs": []
 }
