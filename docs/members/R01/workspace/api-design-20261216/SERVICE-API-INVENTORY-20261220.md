@@ -1,5 +1,5 @@
 # 서비스 API 목록 — 설계 작업 정본
-16개 후보: 기본 완료 13, 재설계 검증 중 1, 예정 2. 기본 완료는 정적 설계이며 구현/통합 확정 아님.
+16개 후보: 기본 완료 13, 재설계 검증 중 1, 초안 1, 예정 1. 기본 완료는 정적 설계이며 구현/통합 확정 아님.
 
 | ID | 명칭 | Method | URL | 상태 |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@
 | P01 | 플랫폼 목록 조회 | GET | /platforms | 기본 완료 |
 | W01 | 외부 업무 준비 | POST | /preparations | 기본 완료 |
 | W02 | 연결된 외부 레슨 관리 정보 조회 | POST | /external-targets/observe | 재설계 검증 중 |
-| W03 | 외부 업무 실행 | POST | /executions | 예정 |
+| W03 | 외부 업무 실행 | POST | /executions | 초안 |
 | W04 | 업무 진행 및 결과 조회 | GET | /works/{work_ref} | 예정 |
 
 ## 상세 계약
@@ -26,6 +26,7 @@
 - P01 PLATFORM-API-DESIGN-20261220.md
 - W01 PREPARATION-API-DESIGN-20261220.md
 - W02 EXTERNAL-OBSERVATION-API-DESIGN-20261220.md
+- W03 EXECUTION-API-DESIGN-20261220.md
 
 ## 제외 및 후속
 레퍼런스 조회, 외부 인증 확인, 브라우저 자원 관리, AI 변환/예외는 내부 처리. 로컬 실행기 폐기, 자동 모니터링 제외. 원격 화면 연결 및 Google 외부 인터페이스는 별도 통신 계약. W05 독립 API 제거: 실행 결과 검증 및 응답 유실 대응은 W03 내부 처리, 기록된 진행/결과 조회는 W04, 현재 외부 관리 정보 조회는 W02. 현재 관측만으로 과거 업무 성공 확정 금지. 종료 후 불명 결과는 근거 없이는 UNKNOWN 유지. READ/REFRESH 의미 및 실제 목표 범위 후속 검증. 기존 V16 OpenAPI는 역사적 후보이며 본 목록과 아직 미동기화.
