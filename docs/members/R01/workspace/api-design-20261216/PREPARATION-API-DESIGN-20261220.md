@@ -49,3 +49,6 @@ sequenceDiagram
 W02는 applied 연결 대상 관리 조회 전용. 이전 외부 탐색 기반 observation_ref 입력 제안 폐기. UPDATE/DELETE 대상은 소유 applied의 정확한 URL/플랫폼으로 확인. 미연결 대상 탐색/연결/가져오기는 최신 범위와 별도 대조 전 지원 확정하지 않음. 실행 직전 권한/대상 재검증 유지. 이 정책은 앞선 외부 관측 기반 대상 선택 문구를 대체한다.
 
 platform_id는 고정 플랫폼 식별자이며 reference.version은 내부 승인 기준. DB 물리 매핑은 통합 검토 대상.
+
+## 최종 삭제 영향 규칙
+DELETE 준비 시 마지막 applied 제거 후 draft/latest/applied 모두 부재하면 레슨 ID 논리 삭제 영향까지 impact에 명시하고 승인 기준에 결합한다. 실행 직전 재검증, 영향 변경 시 새 준비 및 승인. 공통 계약 적용.
