@@ -76,12 +76,30 @@ CREATE TABLE lessons (
  CHECK(retired_at IS NOT NULL OR draft IS NOT NULL OR latest IS NOT NULL OR applied IS NOT NULL),
  CHECK(valid_material_targets(materials,jsonb_build_object('draft',draft,'latest',latest,'applied',applied)))
 );
+CREATE FUNCTION valid_session_policy(v jsonb) RETURNS boolean LANGUAGE plpgsql IMMUTABLE STRICT AS $
+DECLARE k text; n numeric;
+BEGIN
+ IF jsonb_typeof(v) IS DISTINCT FROM 'object' OR NOT (v ?& ARRAY['idle_timeout_seconds','absolute_timeout_seconds','maintenance_interval_seconds','maintenance_action','auth_check','evidence','automation_permission']) OR v - ARRAY['idle_timeout_seconds','absolute_timeout_seconds','maintenance_interval_seconds','maintenance_action','auth_check','evidence','automation_permission'] <> '{}'::jsonb THEN RETURN false; END IF;
+ FOREACH k IN ARRAY ARRAY['idle_timeout_seconds','absolute_timeout_seconds','maintenance_interval_seconds'] LOOP
+  IF v->k = 'null'::jsonb THEN CONTINUE; END IF;
+  IF jsonb_typeof(v->k) IS DISTINCT FROM 'number' THEN RETURN false; END IF;
+  n := (v->>k)::numeric;
+  IF n<1 OR n>9007199254740991 OR trunc(n)<>n THEN RETURN false; END IF;
+ END LOOP;
+ FOREACH k IN ARRAY ARRAY['maintenance_action','auth_check'] LOOP
+  IF v->k <> 'null'::jsonb AND (jsonb_typeof(v->k) IS DISTINCT FROM 'string' OR (v->>k) !~ '[^[:space:]]') THEN RETURN false; END IF;
+ END LOOP;
+ IF jsonb_typeof(v->'evidence') IS DISTINCT FROM 'array' THEN RETURN false; END IF;
+ IF EXISTS(SELECT 1 FROM jsonb_array_elements(v->'evidence') AS q(x) WHERE jsonb_typeof(x) IS DISTINCT FROM 'string' OR (x #>> '{}') !~ '[^[:space:]]') THEN RETURN false; END IF;
+ RETURN jsonb_typeof(v->'automation_permission')='string' AND v->>'automation_permission' IN ('allowed','denied','unknown');
+END $;
 CREATE FUNCTION valid_platform_reference(v jsonb) RETURNS boolean LANGUAGE plpgsql IMMUTABLE STRICT AS $$
 DECLARE p jsonb; u text; seen_urls text[] := ARRAY[]::text[];
 BEGIN
- IF jsonb_typeof(v) IS DISTINCT FROM 'object' OR NOT (v ?& ARRAY['version','pages']) OR v - 'version' - 'pages' <> '{}'::jsonb THEN RETURN false; END IF;
+ IF jsonb_typeof(v) IS DISTINCT FROM 'object' OR NOT (v ?& ARRAY['version','pages']) OR v - 'version' - 'pages' - 'session_policy' <> '{}'::jsonb THEN RETURN false; END IF;
  IF jsonb_typeof(v->'version') IS DISTINCT FROM 'number' OR jsonb_typeof(v->'pages') IS DISTINCT FROM 'array' THEN RETURN false; END IF;
  IF (v->>'version')::numeric < 1 OR trunc((v->>'version')::numeric) <> (v->>'version')::numeric OR (v->>'version')::numeric > 9007199254740991 OR jsonb_array_length(v->'pages')=0 THEN RETURN false; END IF;
+ IF v ? 'session_policy' AND NOT valid_session_policy(v->'session_policy') THEN RETURN false; END IF;
  FOR p IN SELECT x FROM jsonb_array_elements(v->'pages') AS q(x) LOOP
   IF jsonb_typeof(p) IS DISTINCT FROM 'object' OR NOT (p ?& ARRAY['page_url','items']) OR p - 'page_url' - 'items' - 'access'<>'{}'::jsonb OR jsonb_typeof(p->'page_url') IS DISTINCT FROM 'string' OR (p->>'page_url') !~ '^https?://[^[:space:]]+$' OR jsonb_typeof(p->'items') IS DISTINCT FROM 'array' OR (p ? 'access' AND jsonb_typeof(p->'access') IS DISTINCT FROM 'array') THEN RETURN false; END IF;
   u := p->>'page_url';
