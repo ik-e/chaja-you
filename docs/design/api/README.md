@@ -4,7 +4,14 @@
 
 ## 현행 구현 기준 (2026-12-21)
 
-PR #142 병합 완료. API V17.4.1 (18 공개 API, 7 시스템 시퀀스), DB V12 (4 테이블, 33 컬럼), Operations registry V02를 구현 기준으로 사용한다. 이전 멘토 검토는 완료되었으며 세부 수정마다 재검토를 요구하지 않는다(R01 확인). 실행 검증은 구현 단계에서 수행하며 실제 외부 실행 및 배포 승인은 별도이다.
+PR #142 병합 완료. API V17.5 (20 공개 API, 7 시스템 시퀀스; PR #142의 V17.4.1에 FILE-01 보완 적용), DB V12 (4 테이블, 33 컬럼), Operations registry V02를 구현 기준으로 사용한다. 이전 멘토 검토는 완료되었으며 세부 수정마다 재검토를 요구하지 않는다(R01 확인). 실행 검증은 구현 단계에서 수행하며 실제 외부 실행 및 배포 승인은 별도이다.
+
+- [현행 구현 기준 및 우선순위](IMPLEMENTATION-BASELINE.json)
+- [현행 OpenAPI V17.5](openapi-v17.5.json)
+- [파일 전송 상세 계약](FILE-TRANSFER-CONTRACT-V01.md)
+- [파일 내부 계약 및 시퀀스 보완](FILE-01-INTEGRATION.json)
+
+아래 PR #142 원본은 FILE-01 보완과 함께 적용하며, 이전 OpenAPI V17.4.1은 현행 wire 기준이 아니다. UI 상세 설계 및 실제 실행 검증은 별도이다.
 
 - [README.md](https://github.com/ik-e/chaja-you/blob/649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac/docs/members/R01/workspace/api-design-20261216/README.md)
 - [openapi-v17.json](https://github.com/ik-e/chaja-you/blob/649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac/docs/members/R01/workspace/api-design-20261216/openapi-v17.json)
