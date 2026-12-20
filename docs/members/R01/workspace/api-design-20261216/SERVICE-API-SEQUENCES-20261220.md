@@ -133,10 +133,10 @@ DB-->>L: lesson rows or error
 alt lesson rows confirmed
 L->>O: O2 context and exact current linked targets
 O-->>L: record facts or error
-L->>L: omit never observed; compare only confirmed comparable values; preserve observed_at; pair latest error with attempted_at
 alt read confirmed
+L->>L: omit never observed; compare only confirmed comparable values; preserve observed_at; pair latest error with attempted_at
 L-->>A: rows and linked observation facts
-A->>A: project title,snapshots,review/student_requests,changed and attempted_at
+A->>A: project lesson_id,title,snapshots,anchor platform_id,url,review/student_requests,changed,error and attempted_at
 A-->>U: 200 summaries and observations
 else rejected or unavailable
 A-->>U: 404/503
@@ -263,9 +263,14 @@ U->>A: GET /platforms
 A->>P: authorized list
 P->>DB: platform and support evidence
 DB-->>P: rows and evidence or error
+alt read confirmed
 P->>P: group by homepage_url; stable anchor ID; independent IMPORT support
 P-->>A: platform_id, name, operations
-A-->>U: 200 list or 503
+A-->>U: 200 list
+else storage failure
+P-->>A: error
+A-->>U: 503
+end
 ```
 
 ## W01 업무 준비
@@ -282,6 +287,8 @@ C->>C: A2 and validate request
 loop each target
 C->>L: context,lesson_id
 L-->>C: latest,materials,applied,basis or error
+alt lesson facts confirmed and target resolvable
+C->>C: CREATE uses lesson/platform; UPDATE/DELETE require exact applied URL
 C->>P: platform_id,purpose,resolved target
 P-->>C: ReferenceSnapshot,SupportFacts or error
 alt supported and required target facts valid
@@ -297,6 +304,9 @@ C->>C: missing or blocking error
 end
 else unavailable or invalid target
 C->>C: executable false and errors
+end
+else lesson read failed or target missing
+C->>C: executable false and blocking error
 end
 C->>C: project inputs,missing,errors,effects,executable
 end
@@ -323,6 +333,7 @@ participant P as Reference P2
 participant D as External domain
 participant O as Operations
 participant B as Remote browser
+participant R as Work control live state
 U->>C: preparation_id,targets
 C->>C: A2 validate request and owner scope
 C->>O: O2 owned preparation and prior acceptance
@@ -338,10 +349,11 @@ C->>P: current reference and support
 P-->>C: current pins and support
 C->>C: D3 compare basis and combined effects
 alt basis unchanged and approval valid
-C->>O: atomic durable acceptance
+C->>O: atomic REQUEST, RESPONSE and representative TASK with goal list
 O-->>C: work_id or failure
 alt accepted
 C-->>U: 202 work_id and Location
+C->>R: publish owner,work_id,operation,deadline and execution ownership
 loop approved target
 C->>P: platform_id,purpose,target
 P-->>C: snapshot,support
@@ -355,11 +367,13 @@ D->>B: allocate isolated browser
 D->>D: D8 context,target,purpose,work,execution; produce AccessDecision
 opt interaction required
 D-->>C: AccessDecision interaction_required
-C->>C: scoped view URL and expiry
+C->>R: publish scoped interaction URL,platform_id,expiry and waiting phase
 U->>C: W04 work_id
 C-->>U: interaction
 U->>B: direct login
 D->>D: D8 reobserve identity and permission before deadline; replace AccessDecision
+D-->>C: access outcome
+C->>R: clear interaction; publish running phase if valid
 end
 D->>D: recheck approval,identity,basis,effect and runtime constraints
 opt structural failure and proven no transmission; exception enabled
@@ -367,14 +381,18 @@ D->>D: obtain and independently validate scoped recovery candidate or block
 end
 alt access and all gates valid
 D->>O: separate TASK execution claim before effect linked to accepted goal
-O-->>D: claim_task_id or failure
-alt claim confirmed
+O-->>D: newly inserted claim_task_id or existing or unknown or failure
+alt new claim committed and ownership valid
 D->>B: approved action once
 B-->>D: AttemptEvidence and observations
 D->>D: D7 goal,target,approval,attempt,observations,identity_match
 D->>O: END for claim_task_id with attempt outcome; reconcile unknown commit
 D-->>C: goal_outcome,VerifiedEffect if confirmed,confirmed effects
-else claim failed or unknown
+else existing or unknown claim
+D->>O: reread claim and END; recover evidence only
+O-->>D: confirmed facts or unknown
+D-->>C: recovered outcome or unknown; no new write
+else claim rejected before any effect
 D-->>C: not_reached, no write
 end
 else blocked or timeout
@@ -383,8 +401,8 @@ end
 alt confirmed effect requiring applied update
 C->>L: L6 context,lesson_id,basis,target,VerifiedEffect,approved content/materials,target task_id
 L->>O: target END referencing target task_id in same transaction
-O-->>L: record_id
-L->>L: applied/materials commit or rollback
+O-->>L: staged record_id or failure
+L->>L: commit applied/materials and END only if staging succeeds; otherwise rollback
 L-->>C: confirmed/failed/unknown persistence
 else no applied update
 C->>C: preserve applied
@@ -400,12 +418,18 @@ C->>O: create non-executing recovery TASK
 O-->>C: task_id or failure
 end
 alt TASK confirmed
-C->>O: ensure END referencing task_id; reread on commit unknown
+C->>O: ensure END referencing task_id with target IDs,URL,external_effect,applied_update,effects,error; reread on commit unknown
 else record unavailable
 C->>C: retain unresolved accepted goal; no representative END
 end
 end
-C->>O: representative END only if every target and claim END confirmed
+C->>O: representative END referencing representative TASK only if every target and claim END confirmed
+O-->>C: confirmed or unknown
+alt representative END confirmed
+C->>R: clear live ownership and interaction
+else not confirmed
+C->>R: retain recovery obligation; no new external effect
+end
 else acceptance failed
 C-->>U: 503
 end
@@ -426,12 +450,14 @@ participant P as Reference P2
 participant D as External domain
 participant O as Operations
 participant B as Remote browser
+participant R as Work control live state
 U->>C: targets platform_id and optional lesson_id
 C->>C: A2 validate and normalize scopes
-C->>O: durable REQUEST and RESPONSE
+C->>O: atomic REQUEST, RESPONSE and representative TASK with goal list
 O-->>C: work_id or failure
 alt accepted
 C-->>U: 202 work_id and Location
+C->>R: publish owner,work_id,operation,deadline and execution ownership
 loop each requested scope
 C->>L: context,lesson_id or account scope
 L-->>C: exact linked target or link facts
@@ -445,11 +471,13 @@ D->>B: allocate isolated browser
 D->>D: D8 context,target,purpose,work,execution; produce AccessDecision
 opt interaction required
 D-->>C: AccessDecision interaction_required
-C->>C: scoped view URL and expiry
+C->>R: publish scoped interaction URL,platform_id,expiry and waiting phase
 U->>C: W04 work_id
 C-->>U: interaction
 U->>B: direct login
 D->>D: D8 reobserve identity and permission before deadline; replace AccessDecision
+D-->>C: access outcome
+C->>R: clear interaction; publish running phase if valid
 end
 alt AccessDecision available
 D->>D: D1 context,target,execution,snapshot,AccessDecision,scope
@@ -471,12 +499,18 @@ C->>O: create non-executing recovery TASK
 O-->>C: task_id or failure
 end
 alt TASK confirmed
-C->>O: ensure END referencing task_id; reread on commit unknown
+C->>O: ensure END referencing task_id with scope platform_id,optional lesson_id,items with URL/title/link/observation,error; reread on commit unknown
 else record unavailable
 C->>C: retain unresolved accepted goal; no representative END
 end
 end
-C->>O: representative END only if every scope END confirmed
+C->>O: representative END referencing representative TASK only if every scope END confirmed
+O-->>C: confirmed or unknown
+alt representative END confirmed
+C->>R: clear live ownership and interaction
+else not confirmed
+C->>R: retain recovery obligation; no new external effect
+end
 else acceptance failed
 C-->>U: 409/422/503 as applicable
 end
@@ -498,11 +532,11 @@ else accepted request without END
 C->>R: work_id and owner scope
 R-->>C: owner-bound work_id, execution ownership, phase, deadline, optional scoped interaction or unavailable
 alt valid waiting interaction
-C-->>U: 200 interaction_required and scoped connection
+C-->>U: 200 operation,interaction_required,platform_id,url,expires_at
 else valid running ownership
-C-->>U: 200 running
+C-->>U: 200 operation,running
 else durable acceptance and no start evidence before deadline
-C-->>U: 200 accepted
+C-->>U: 200 operation,accepted
 else lost ownership or inconsistent
 C-->>U: 503
 end
@@ -522,17 +556,19 @@ participant P as Reference P2
 participant D as External domain
 participant O as Operations
 participant B as Remote browser
+participant R as Work control live state
 U->>C: source work_id,targets platform_id/url/destination
 C->>C: A2 validate request and owner scope
 C->>O: O2 owned ended READ evidence
 O-->>C: confirmed unlinked selection facts
 C->>L: destination ownership and duplicate checks
-L-->>C: destination basis or conflict
+L-->>C: destination basis or conflict; null means new UUID at commit
 alt source and destination valid
-C->>O: durable acceptance
+C->>O: atomic REQUEST, RESPONSE and representative TASK with goal list
 O-->>C: work_id or failure
 alt accepted
 C-->>U: 202 work_id and Location
+C->>R: publish owner,work_id,operation,deadline and execution ownership
 loop each selection
 C->>P: platform_id,IMPORT,target
 P-->>C: snapshot,support
@@ -544,11 +580,13 @@ D->>B: allocate isolated browser
 D->>D: D8 context,target,purpose,work,execution; produce AccessDecision
 opt interaction required
 D-->>C: AccessDecision interaction_required
-C->>C: scoped view URL and expiry
+C->>R: publish scoped interaction URL,platform_id,expiry and waiting phase
 U->>C: W04 work_id
 C-->>U: interaction
 U->>B: direct login
 D->>D: D8 reobserve identity and permission before deadline; replace AccessDecision
+D-->>C: access outcome
+C->>R: clear interaction; publish running phase if valid
 end
 alt AccessDecision available
 D->>D: D1 context,target,execution,snapshot,AccessDecision,detail scope
@@ -563,8 +601,8 @@ alt valid content and no blocking errors
 C->>L: L6 context,destination,basis,target,confirmed Content,Materials,target task_id
 L->>L: recheck links and allocate UUID if new
 L->>O: target END insert in same transaction
-O-->>L: record_id
-L->>L: applied/materials commit or rollback
+O-->>L: staged record_id or failure
+L->>L: commit applied/materials and END only if staging succeeds; otherwise rollback
 L-->>C: lesson_id and mutation outcome
 else mapping blocked
 C->>C: failed or unknown
@@ -586,12 +624,18 @@ C->>O: create non-executing recovery TASK
 O-->>C: task_id or failure
 end
 alt TASK confirmed
-C->>O: ensure END referencing task_id; reread on commit unknown
+C->>O: ensure END referencing task_id with platform_id,URL,destination/result lesson_id,result,error; reread on commit unknown
 else record unavailable
 C->>C: retain unresolved accepted goal; no representative END
 end
 end
-C->>O: representative END only if every target END confirmed
+C->>O: representative END referencing representative TASK only if every target END confirmed
+O-->>C: confirmed or unknown
+alt representative END confirmed
+C->>R: clear live ownership and interaction
+else not confirmed
+C->>R: retain recovery obligation; no new external effect
+end
 else acceptance failed
 C-->>U: 503
 end
@@ -614,3 +658,6 @@ SERVICE-API-SEQUENCE-DATA-20261220.md blob 83e3cb0f2e2988cf975340d3fe76899e6533f
 
 ## API 설계 범위 고정
 D2 및 예외 후보 내부 구현은 black box. 기존 팀원 설계 변경/완료를 요구하지 않는다. API 계약은 입력, 출력, 차단 조건만 고정. W02 복구는 각 목표 루프 내부. W03 claim END와 target END 구분. 실제 claim 불명은 재조회 전 쓰기 금지. 대표 TASK는 수락 시 REQUEST에 연결하고 대표 END는 해당 TASK 참조. 목표 TASK는 REQUEST+goal_index+role로 식별, 동시 생성은 동일 work 소유권으로 직렬화; 구현 제약 검증은 후속. W04 live state는 작업 제어의 유효 소유권/기한/개입 정보, 저장 기술 미지정. I01 역변환 세부 알고리즘은 범위 밖, Content/Materials 유효성 및 근거 부족 차단만 계약. 플랫폼 anchor는 기존 후보 유지. 논리 API 설계 기준, 구현/렌더 미검증.
+
+## 최종 대조 보완
+a89ee45의 7개 지적 반영. 수락/종료 기록과 live state 발행, 신규 claim만 실행 허가, 조회/저장 실패 차단, 결과 필드 근거 명시. 기존 claim 또는 불명은 근거 복구만 허용. 구현 기술과 팀원 내부 설계는 범위 밖.
