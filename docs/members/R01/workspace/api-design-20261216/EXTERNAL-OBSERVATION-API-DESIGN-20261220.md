@@ -4,7 +4,7 @@
 POST /external-targets/observe
 HTTPS JSON, 서비스 세션 쿠키, CSRF/Origin 검증. path/query 없음.
 Request: {lesson_ids?: UUID[], platform_ids?: integer[], fields?: string[]}
-모든 배열은 지정 시 nonempty unique. 생략은 해당 범위 전체. lesson_ids와 platform_ids 동시 지정은 교집합. 유효한 필터에 일치하는 연결 없음은 빈 결과. 소유 활성 레슨만; 명시한 미소유/없는 레슨 404. 플랫폼 ID는 applied의 정확한 연결 ID 기준, 현재 활성 레퍼런스와 호환성 검증; 임의 대체 금지. fields는 허용된 추가 정보 ID만, 미지원 필드는 명시적 상태 반환, 임의 locator 금지. target_url/scope/observation_ref 입력 제거. 대상은 applied의 platform_id/url/record_id로 서버 확정, 동일 플랫폼 복수 등록물도 URL별 구분. 연결 없음은 정상 빈 결과. 자동 모니터링 없음.
+모든 배열은 지정 시 nonempty unique. 생략은 해당 범위 전체. lesson_ids와 platform_ids 동시 지정은 교집합. 유효한 필터에 일치하는 연결 없음은 빈 결과. 소유 활성 레슨만; 명시한 미소유/없는 레슨 404. 플랫폼 ID는 P01 및 applied에서 동일한 고정 플랫폼 식별자. 내부 활성 레퍼런스 호환성은 별도 검증하며 ID는 변경하지 않는다. fields는 허용된 추가 정보 ID만, 미지원 필드는 명시적 상태 반환, 임의 locator 금지. target_url/scope/observation_ref 입력 제거. 대상은 applied의 platform_id/url/record_id로 서버 확정, 동일 플랫폼 복수 등록물도 URL별 구분. 연결 없음은 정상 빈 결과. 자동 모니터링 없음.
 ## 기본 조회 정보
 - registration_status: 임시저장/심사 중/등록 완료/반려 등 실제 관측 상태
 - exposure_status: 공개/비공개/판매 중/중지 등 실제 관측 상태
@@ -55,3 +55,5 @@ W01 uses owned applied target evidence; W02 is not a discovery or linking API an
 W05 제거 결정: W02는 현재 외부 관리 정보 관측만 수행하며 과거 실행 결과를 자동 확정/변경하지 않는다. W03 내부 검증 및 W04 기록 조회와 분리.
 
 공통 규범 EXTERNAL-WORK-COMMON-CONTRACT-20261220.md 적용. 집계는 공통 규범 5항 우선.
+
+READ는 현재 정보 조회 및 명시 재조회를 포함하며 외부 노출 변경은 수행하지 않는다.
