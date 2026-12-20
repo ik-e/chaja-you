@@ -1,0 +1,21 @@
+name: R01 OpenAPI standard check
+on:
+  push:
+    branches: [r01/design-20261216]
+    paths:
+      - '.github/workflows/r01-openapi-standard-check.yml'
+      - 'docs/members/R01/workspace/api-design-20261216/openapi-v17.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install openapi-spec-validator==0.7.2
+      - run: openapi-spec-validator docs/members/R01/workspace/api-design-20261216/openapi-v17.json
