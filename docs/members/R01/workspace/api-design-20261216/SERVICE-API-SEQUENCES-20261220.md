@@ -10,17 +10,25 @@ participant G as Google
 participant DB as accounts
 U->>A: credential, g_csrf_token
 A->>A: validate form and matching CSRF cookie
+alt form and CSRF valid
 opt verification keys needed
 A->>G: retrieve verification keys
 G-->>A: public keys
 end
 A->>A: verify proof signature, issuer, audience, expiry, subject
+alt proof valid
 A->>DB: verified sub lookup or create if absent
 DB-->>A: active committed account or retired/error
 alt active and committed
 A-->>U: 303 / + session and CSRF cookies
 else invalid, retired or unknown
 A-->>U: 303 /login?error=code
+end
+else invalid proof
+A-->>U: 303 /login?error=INVALID_GOOGLE_PROOF
+end
+else invalid form or CSRF
+A-->>U: 303 /login?error=LOGIN_CSRF_INVALID
 end
 ```
 
@@ -50,14 +58,27 @@ participant O as Operations O1
 participant DB as DB transaction
 U->>A: DELETE /account
 A->>A: account retirement and effect-start gate
+A->>DB: begin transaction under gate
 A->>L: restricted owned ALL retirement in same transaction
+L-->>A: owned retirement outcome
+alt retirement staging confirmed
 A->>O: retirement facts and cleanup obligation in same transaction
+O-->>A: record staging outcome
+alt record staged
 A->>DB: atomic account and lesson retirement with evidence
 DB-->>A: commit outcome
 alt committed
 A-->>U: 200 clear cookies
 else conflict or unknown
 A-->>U: 409/503
+end
+else record staging failed
+A->>DB: rollback
+A-->>U: 503
+end
+else lesson staging failed
+A->>DB: rollback
+A-->>U: 503
 end
 Note over A,DB: no external deletion; cleanup independent
 ```
@@ -109,14 +130,19 @@ U->>A: GET /lessons
 A->>L: authorized context, account scope
 L->>DB: read owned active records
 DB-->>L: lesson rows or error
-L->>O: O2 current linked observation evidence
-O-->>L: record facts
+alt lesson rows confirmed
+L->>O: O2 context and exact current linked targets
+O-->>L: record facts or error
+L->>L: omit never observed; compare only confirmed comparable values; preserve observed_at; pair latest error with attempted_at
 alt read confirmed
 L-->>A: rows and linked observation facts
 A->>A: project title,snapshots,review/student_requests,changed and attempted_at
 A-->>U: 200 summaries and observations
 else rejected or unavailable
 A-->>U: 404/503
+end
+else lesson read failed
+A-->>U: 404/503 as applicable
 end
 ```
 
@@ -132,14 +158,19 @@ U->>A: GET /lessons/id
 A->>L: authorized context, lesson_id
 L->>DB: read owned active records
 DB-->>L: lesson rows or error
-L->>O: O2 current linked observation evidence
-O-->>L: record facts
+alt lesson rows confirmed
+L->>O: O2 context and exact current linked targets
+O-->>L: record facts or error
+L->>L: omit never observed; compare only confirmed comparable values; preserve observed_at; pair latest error with attempted_at
 alt read confirmed
 L-->>A: rows and linked observation facts
 A->>A: project full observations and stable platform IDs; omit record_id
 A-->>U: 200 draft latest applied materials observations
 else rejected or unavailable
 A-->>U: 404/503
+end
+else lesson read failed
+A-->>U: 404/503 as applicable
 end
 ```
 
@@ -213,7 +244,7 @@ U->>A: DELETE /lessons/id/draft
 A->>L: authorized context, lesson_id, draft
 L->>DB: remove draft and scoped pointers if another snapshot exists
 DB-->>L: commit outcome, absent no-op or last snapshot conflict
-alt commit confirmed
+alt commit confirmed or draft already absent
 L-->>A: confirmed mutation outcome
 A-->>U: 200 data null
 else rejected or unavailable
@@ -246,7 +277,7 @@ participant L as Lesson L2
 participant P as Reference P2
 participant D as External domain
 participant O as Operations
-participant B as Remote browser
+participant AI as R04 A2
 U->>C: operation, targets
 C->>C: A2 and validate request
 loop each target
@@ -256,10 +287,17 @@ C->>P: platform_id,purpose,resolved target
 P-->>C: ReferenceSnapshot,SupportFacts or error
 alt supported and required target facts valid
 alt CREATE or UPDATE with latest
+C->>C: derive request correlation and fixed rules blob from request and pinned rules
 C->>D: D2 context,content,materials,snapshot,support,purpose,target,correlation,rules pins
+D->>D: code mapping first; identify allowed unresolved tasks
+opt allowed AI tasks remain
+D->>AI: meta,untrusted_sources,tasks with task_id and allowed mode
+AI-->>D: task_id keyed classification/choice/quote candidates
+D->>D: validate schema, source, constraints and final mapping
+end
 D-->>C: items,unresolved,readiness,pins,errors
 else DELETE with exact applied target
-C->>C: empty inputs and deletion impact
+C->>C: empty inputs; derive deletion impact from applied and remaining snapshots
 else missing required facts
 C->>C: missing or blocking error
 end
@@ -291,6 +329,7 @@ participant P as Reference P2
 participant D as External domain
 participant O as Operations
 participant B as Remote browser
+participant AI as R05 S04
 U->>C: preparation_id,targets
 C->>O: O2 owned preparation and prior acceptance
 O-->>C: PlanItems,pins,effects,prior work if any
@@ -299,7 +338,12 @@ C-->>U: 202 existing work_id
 else changed selection or invalid basis
 C-->>U: 409 or applicable error
 else valid new approval
-C->>C: D3 ApprovalScope and combined effects
+C->>L: current basis for selected targets
+L-->>C: current snapshots and targets
+C->>P: current reference and support
+P-->>C: current pins and support
+C->>C: D3 compare basis and combined effects
+alt basis unchanged and approval valid
 C->>O: atomic durable acceptance
 O-->>C: work_id or failure
 alt accepted
@@ -309,21 +353,29 @@ C->>P: platform_id,purpose,target
 P-->>C: snapshot,support
 C->>L: context,lesson_id
 L-->>C: current basis and target
+C->>O: target TASK without execution claim
+O-->>C: target task_id or failure
+alt target TASK confirmed
 C->>D: context,work,approval,prepared,target,execution,snapshot
 D->>B: allocate isolated browser
-D->>D: D8 context,target,purpose,work,execution
+D->>D: D8 context,target,purpose,work,execution; produce AccessDecision
 opt interaction required
 D-->>C: AccessDecision interaction_required
 C->>C: scoped view URL and expiry
 U->>C: W04 work_id
 C-->>U: interaction
 U->>B: direct login
-D->>D: D8 reobserve identity and permission before deadline
+D->>D: D8 reobserve identity and permission before deadline; replace AccessDecision
 end
 D->>D: recheck approval,identity,basis,effect and runtime constraints
+opt structural failure and proven no transmission; exception enabled
+D->>AI: scoped incident, approved refs, failed reference evidence, masked observations, budget
+AI-->>D: PlanProposal or HOLD with evidence and validity
+D->>D: independently validate same target, values, effect, evidence and operator permission; otherwise block
+end
 alt access and all gates valid
-D->>O: TASK execution claim before effect
-O-->>D: task_id or failure
+D->>O: separate TASK execution claim before effect linked to accepted goal
+O-->>D: claim_task_id or failure
 alt claim confirmed
 D->>B: approved action once
 B-->>D: AttemptEvidence and observations
@@ -337,20 +389,36 @@ D-->>C: not_reached
 end
 alt confirmed effect requiring applied update
 C->>L: L6 context,lesson_id,basis,target,VerifiedEffect
-L->>O: target END insert in same transaction
+L->>O: target END referencing target task_id in same transaction
 O-->>L: record_id
 L->>L: applied/materials commit or rollback
 L-->>C: confirmed/failed/unknown persistence
 else no applied update
 C->>C: preserve applied
 end
-C->>O: ensure exactly one target END or recovery obligation
 D->>B: release
+else target TASK unavailable
+C->>C: not_reached; no external write
 end
-C->>O: representative END after all target ENDs
+C->>O: reconcile TASK by accepted request and goal index
+O-->>C: existing TASK or proven absence or unknown
+alt TASK absent confirmed
+C->>O: create non-executing recovery TASK
+O-->>C: task_id or failure
+end
+alt TASK confirmed
+C->>O: ensure END referencing task_id; reread on commit unknown
+else record unavailable
+C->>C: retain unresolved accepted goal; no representative END
+end
+end
+C->>O: representative END only if every target END confirmed
 else acceptance failed
 C-->>U: 503
 end
+end
+else basis changed or approval invalid
+C-->>U: 409 or applicable error
 end
 Note over C,D: unknown external effect never retried
 ```
@@ -381,17 +449,18 @@ O-->>C: task_id or failure
 alt valid scope and task recorded
 C->>D: context,target,execution,snapshot
 D->>B: allocate isolated browser
-D->>D: D8 context,target,purpose,work,execution
+D->>D: D8 context,target,purpose,work,execution; produce AccessDecision
 opt interaction required
 D-->>C: AccessDecision interaction_required
 C->>C: scoped view URL and expiry
 U->>C: W04 work_id
 C-->>U: interaction
 U->>B: direct login
-D->>D: D8 reobserve identity and permission before deadline
+D->>D: D8 reobserve identity and permission before deadline; replace AccessDecision
 end
-alt access available
-D->>B: D1 read only
+alt AccessDecision available
+D->>D: D1 context,target,execution,snapshot,AccessDecision,scope
+D->>B: read only
 B-->>D: target and observations
 D->>D: D7 goal,target,observations,scope,identity_match
 D-->>C: CurrentObservation,goal_outcome,evidence
@@ -402,9 +471,20 @@ D->>B: release
 else blocked
 C->>C: scope error
 end
-C->>O: scope END or durable recovery obligation
+C->>O: scope END if TASK confirmed; otherwise recover from accepted goal
 end
-C->>O: representative END after all scope results
+C->>O: reconcile TASK by accepted request and goal index
+O-->>C: existing TASK or proven absence or unknown
+alt TASK absent confirmed
+C->>O: create non-executing recovery TASK
+O-->>C: task_id or failure
+end
+alt TASK confirmed
+C->>O: ensure END referencing task_id; reread on commit unknown
+else record unavailable
+C->>C: retain unresolved accepted goal; no representative END
+end
+C->>O: representative END only if every scope END confirmed
 else acceptance failed
 C-->>U: 409/422/503 as applicable
 end
@@ -424,12 +504,12 @@ alt valid representative END
 C-->>U: 200 operation,ended,typed results
 else accepted request without END
 C->>R: work_id and owner scope
-R-->>C: live ownership,interaction,deadline or unavailable
+R-->>C: owner-bound work_id, execution ownership, phase, deadline, optional scoped interaction or unavailable
 alt valid waiting interaction
 C-->>U: 200 interaction_required and scoped connection
 else valid running ownership
 C-->>U: 200 running
-else accepted not started
+else durable acceptance and no start evidence before deadline
 C-->>U: 200 accepted
 else lost ownership or inconsistent
 C-->>U: 503
@@ -467,17 +547,18 @@ O-->>C: task_id or failure
 alt valid scope and task recorded
 C->>D: context,target,execution,snapshot
 D->>B: allocate isolated browser
-D->>D: D8 context,target,purpose,work,execution
+D->>D: D8 context,target,purpose,work,execution; produce AccessDecision
 opt interaction required
 D-->>C: AccessDecision interaction_required
 C->>C: scoped view URL and expiry
 U->>C: W04 work_id
 C-->>U: interaction
 U->>B: direct login
-D->>D: D8 reobserve identity and permission before deadline
+D->>D: D8 reobserve identity and permission before deadline; replace AccessDecision
 end
-alt access available
-D->>B: D1 exact read only
+alt AccessDecision available
+D->>D: D1 context,target,execution,snapshot,AccessDecision,detail scope
+D->>B: exact read only
 B-->>D: verified field candidates and evidence
 D->>D: D7 identity and observation validation
 D-->>C: verified fields or error
@@ -485,7 +566,7 @@ alt verified identity and sufficient evidence
 C->>D: reverse mapping target,verified_fields,reference
 D-->>C: Content,Materials,unmapped_fields,errors
 alt valid content and no blocking errors
-C->>L: L6 context,destination,basis,target,confirmed content
+C->>L: L6 context,destination,basis,target,confirmed Content,Materials
 L->>L: recheck links and allocate UUID if new
 L->>O: target END insert in same transaction
 O-->>L: record_id
@@ -504,9 +585,19 @@ D->>B: release
 else blocked
 C->>C: not_reached
 end
-C->>O: ensure target END or recovery obligation
+C->>O: reconcile TASK by accepted request and goal index
+O-->>C: existing TASK or proven absence or unknown
+alt TASK absent confirmed
+C->>O: create non-executing recovery TASK
+O-->>C: task_id or failure
 end
-C->>O: representative END after all target ENDs
+alt TASK confirmed
+C->>O: ensure END referencing task_id; reread on commit unknown
+else record unavailable
+C->>C: retain unresolved accepted goal; no representative END
+end
+end
+C->>O: representative END only if every target END confirmed
 else rejected
 C-->>U: 404/409/422/503 as applicable
 end
@@ -520,3 +611,6 @@ SERVICE-API-SEQUENCE-DATA-20261220.md blob 83e3cb0f2e2988cf975340d3fe76899e6533f
 
 ## 2차 보완
 검증 보고서 9543e69 기준 17개 도식 보완. 수락 후 모든 대상 종료 또는 복구 의무, 실행 전 claim, 로그인 재확인, 역변환 차단, 내부 결과/HTTP 투영 구분 반영. 복구 의무의 영속화 및 실제 타입/렌더/DB/실행 검증은 남음. 새 API/DB 변경 없음.
+
+## 3차 보완
+재검증 ecd1b4a의 잔여 10개만 수정. AI runtime 기준 19ae9bdd60cd9b1f9f3a7802333079177da876d9. 복구 원천은 accepted REQUEST 목표 목록; TASK/END 재조회, 확인된 부재에서만 비실행 복구 TASK 생성. 대표 END는 모든 목표 종료 확인 후. 실행 claim TASK 자체의 종료 및 대상 TASK와의 관계, 동시성 보장, live state 구현, 실제 역변환 규칙은 추가 계약 검증 필요. 실제 DB/렌더 미검증.
