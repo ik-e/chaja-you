@@ -1,0 +1,198 @@
+"""Identity module: A01–A05 (AUTH-DETAILED, SESSION-LIFECYCLE, Operations V03, transaction policy v0.1).
+
+External I/O (Google proof) happens before any transaction. Each mutation and its Operations records commit
+together; unknown commits are reread by existing fields (request_id, google_sub) under the same locks.
+"""
+import logging
+from dataclasses import dataclass
+from enum import Enum
+
+from app.config import Settings
+from app.ports.google_proof import ProofStatus
+from app.ports.types import AccountRow
+from app.ports.uow import UnitOfWork
+from app.services.container import Services
+from app.services.errors import AccountRetired, AuthRequired, MutationUnknown, ServiceError, ServiceUnavailable
+from app.services.identity.session import SessionClaims, SessionCodec
+from app.services.operations.outcomes import Outcome
+from app.services.operations.writer import OperationWriter
+from app.services.transaction import Lock, run_read, run_transaction
+
+logger = logging.getLogger(__name__)
+
+
+class LoginError(Enum):
+    BAD_REQUEST = "BAD_REQUEST"
+    LOGIN_CSRF_INVALID = "LOGIN_CSRF_INVALID"
+    INVALID_GOOGLE_PROOF = "INVALID_GOOGLE_PROOF"
+    ACCOUNT_RETIRED = "ACCOUNT_RETIRED"
+    UNAVAILABLE = "UNAVAILABLE"
+    INTERNAL_ERROR = "INTERNAL_ERROR"
+
+
+class LoginRejected(Exception):
+    def __init__(self, code: LoginError):
+        super().__init__(code.value)
+        self.code = code
+
+
+@dataclass(frozen=True)
+class AuthContext:
+    account: AccountRow
+    claims: SessionClaims
+
+
+class IdentityService:
+    def __init__(self, services: Services, settings: Settings):
+        if not settings.identity_configured:
+            raise ServiceUnavailable()
+        self._s = services
+        self._settings = settings
+        self.codec = SessionCodec(settings.session_secret, settings.session_issuer, settings.session_audience)
+
+    # ---------- A01 ----------
+    def login(self, request_id: str, credential: str) -> int:
+        """Returns the active account id to issue a session for; raises LoginRejected otherwise."""
+        try:
+            proof = self._s.google_verifier.verify(credential, self._settings.google_client_id)
+        except Exception as exc:  # adapter failure must fail closed
+            logger.warning("google proof verifier failed: %s", type(exc).__name__)
+            raise LoginRejected(LoginError.UNAVAILABLE) from None
+        if proof.status is ProofStatus.INVALID:
+            raise LoginRejected(LoginError.INVALID_GOOGLE_PROOF)
+        if proof.status is not ProofStatus.VALID or proof.sub is None:
+            raise LoginRejected(LoginError.UNAVAILABLE)
+        sub = proof.sub
+
+        def work(uow: UnitOfWork) -> tuple[int, bool]:
+            account, created = uow.accounts.get_by_google_sub(sub), False
+            if account is None:
+                account = uow.accounts.create(sub)
+                created = account is not None
+                if account is None:  # concurrent creation: reread the committed row
+                    account = uow.accounts.get_by_google_sub(sub)
+                if account is None:
+                    raise ServiceUnavailable()
+            writer = OperationWriter(uow.operations)
+            req = writer.request(account.id, "A01", {"request_id": request_id})
+            if account.retired_at is not None:
+                writer.response(req, {"http_status": 303, "error": {"code": "ACCOUNT_RETIRED"}})
+                return account.id, False
+            writer.response(req, {"http_status": 303,
+                                  "result": {"account_id": account.id, "created": created, "login": "issued"}})
+            return account.id, True
+
+        def reconcile(uow: UnitOfWork) -> tuple[int, bool] | None:
+            account = uow.accounts.get_by_google_sub(sub)
+            if account is None or not uow.operations.find_requests(account.id, "A01", {"request_id": request_id}):
+                return None
+            return account.id, account.retired_at is None
+
+        try:
+            account_id, active = run_transaction(self._s.uow_factory, work, reconcile=reconcile)
+        except (ServiceUnavailable, MutationUnknown):
+            raise LoginRejected(LoginError.UNAVAILABLE) from None
+        except ServiceError:
+            raise LoginRejected(LoginError.INTERNAL_ERROR) from None
+        if not active:
+            raise LoginRejected(LoginError.ACCOUNT_RETIRED)
+        return account_id
+
+    # ---------- session gate ----------
+    def authenticate(self, token: str | None) -> AuthContext:
+        claims = self.codec.verify(token, self._s.clock()) if token else None
+        if claims is None:
+            raise AuthRequired()
+        account = run_read(self._s.uow_factory, lambda uow: uow.accounts.get(claims.account_id))
+        if account is None:
+            raise AuthRequired()
+        if account.retired_at is not None:
+            raise AccountRetired()
+        return AuthContext(account=account, claims=claims)
+
+    # ---------- A05 ----------
+    def update_settings(self, ctx: AuthContext, request_id: str, background_access: bool) -> bool:
+        account_id = ctx.account.id
+        now = self._s.clock()
+
+        def work(uow: UnitOfWork) -> bool:
+            account = self._active(uow, account_id)
+            writer = OperationWriter(uow.operations)
+            req = writer.request(account_id, "A05", {"request_id": request_id,
+                                                     "input": {"background_access": background_access}})
+            if account.settings.get("background_access") != background_access:
+                if self._settings.consent_policy_version is None:
+                    raise ServiceUnavailable()
+                updated = uow.accounts.update_settings(account_id, {"background_access": background_access}, account.version)
+                if updated is None:
+                    raise ServiceUnavailable()
+                consent = writer.task(account_id, "RECORD_CONSENT", (req,), {
+                    "background_access": background_access,
+                    "policy_version": self._settings.consent_policy_version,
+                    "effective_at": now.isoformat(),
+                })
+                writer.end(consent, Outcome.SUCCESS, result={"background_access": background_access})
+                if not background_access:
+                    writer.task(account_id, "CLEANUP_RESOURCES", (req,), {
+                        "account_id": account_id, "resource": "retained_profiles", "reason": "consent_withdrawn"})
+            writer.response(req, {"http_status": 200, "result": {"settings": {"background_access": background_access}}})
+            return background_access
+
+        def reconcile(uow: UnitOfWork) -> bool | None:
+            if not uow.operations.find_requests(account_id, "A05", {"request_id": request_id}):
+                return None
+            account = uow.accounts.get(account_id)
+            return None if account is None else bool(account.settings.get("background_access"))
+
+        return run_transaction(self._s.uow_factory, work, locks=[Lock.account(account_id)], reconcile=reconcile)
+
+    # ---------- A03 ----------
+    def retire(self, ctx: AuthContext, request_id: str) -> None:
+        account_id = ctx.account.id
+
+        def work(uow: UnitOfWork) -> bool:
+            account = self._active(uow, account_id)
+            lesson_ids = sorted(str(lesson.id) for lesson in uow.lessons.list_active(account_id))
+            writer = OperationWriter(uow.operations)
+            req = writer.request(account_id, "A03", {"request_id": request_id})
+            if account.settings.get("background_access") is not False:
+                account = uow.accounts.update_settings(account_id, {"background_access": False}, account.version)
+                if account is None:
+                    raise ServiceUnavailable()
+            if uow.accounts.retire(account_id, account.version) is None:
+                raise ServiceUnavailable()
+            uow.lessons.retire_all_for_account(account_id)
+            cleanup = writer.task(account_id, "CLEANUP_RESOURCES", (req,), {
+                "account_id": account_id, "resource": "account_resources", "reason": "account_retired"})
+            writer.response(req, {"http_status": 200, "result": {
+                "retired": True, "lesson_ids": lesson_ids, "cleanup_task_ref": cleanup}}, extra_refs=(cleanup,))
+            return True
+
+        def reconcile(uow: UnitOfWork) -> bool | None:
+            account = uow.accounts.get(account_id)
+            return True if account is not None and account.retired_at is not None else None
+
+        run_transaction(self._s.uow_factory, work, locks=[Lock.account(account_id)], reconcile=reconcile)
+
+    # ---------- A04 ----------
+    def record_logout(self, account_id: int, request_id: str) -> None:
+        """Best effort: logout never depends on storage (AUTH-DETAILED Q03)."""
+        def work(uow: UnitOfWork) -> None:
+            writer = OperationWriter(uow.operations)
+            req = writer.request(account_id, "A04", {"request_id": request_id})
+            writer.response(req, {"http_status": 200, "result": {"logout": "response_issued"}})
+
+        try:
+            run_transaction(self._s.uow_factory, work)
+        except Exception as exc:
+            logger.warning("logout record not stored: %s", type(exc).__name__)
+
+    # ---------- helpers ----------
+    @staticmethod
+    def _active(uow: UnitOfWork, account_id: int) -> AccountRow:
+        account = uow.accounts.get(account_id)
+        if account is None:
+            raise AuthRequired()
+        if account.retired_at is not None:
+            raise AccountRetired()
+        return account

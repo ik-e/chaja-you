@@ -3,16 +3,19 @@ import uuid
 
 from fastapi import FastAPI, Request
 
+from app.api import identity
 from app.api.errors import install_error_handlers, internal_error_response
 from app.config import Settings, load_settings
+from app.services.container import Services
 
 REQUEST_ID_HEADER = "X-Request-ID"
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, services: Services | None = None) -> FastAPI:
     settings = settings or load_settings()
     app = FastAPI(title="Chaja-you service API")
     app.state.settings = settings
+    app.state.services = services
     install_error_handlers(app)
 
     @app.middleware("http")
@@ -30,6 +33,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def health():
         return {"status": "bootstrap", "external": "enabled" if settings.external_execution_enabled else "disabled"}
 
+    app.include_router(identity.router)
     return app
 
 

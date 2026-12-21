@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from app.ports.repositories import AccountRepository, LessonRepository, OperationRepository, PlatformRepository
 from app.ports.uow import UnitOfWork
 from app.services.errors import MutationUnknown, ServiceInternalError, ServiceUnavailable
-from app.services.transaction import Lock, run_transaction
+from app.services.transaction import Lock, run_read, run_transaction
 from tests.r03.fakes import InMemoryDatabase, RepositoryRejected, RepositoryUnavailable
 
 F1 = UUID("00000000-0000-0000-0000-000000000001")
@@ -170,6 +170,24 @@ def test_locks_are_taken_before_work(db):
 
     run_transaction(db, work, locks=[Lock.account(3)])
     assert seen == [[("account", 3)]]
+
+
+# --- read-only ---
+
+def test_run_read_returns_value_without_commit(db):
+    run_transaction(db, _create)
+    assert run_read(db, _reread) == 1 and db.commits == 1
+
+
+def test_run_read_discards_accidental_writes(db):
+    run_read(db, _create)
+    assert db.accounts.get(1) is None
+
+
+def test_run_read_maps_repository_failures(db):
+    db.fail_on_enter = RepositoryUnavailable()
+    with pytest.raises(ServiceUnavailable):
+        run_read(db, _reread)
 
 
 # --- HTTP mapping of service errors ---

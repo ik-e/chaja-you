@@ -7,7 +7,9 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.envelope import error_body
-from app.services.errors import MutationUnknown, ServiceInternalError, ServiceUnavailable
+from app.services.errors import (
+    AccountRetired, AuthRequired, CsrfInvalid, MutationUnknown, ServiceInternalError, ServiceUnavailable,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -51,6 +53,18 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(StarletteHTTPException)
     async def _http(_: Request, exc: StarletteHTTPException) -> JSONResponse:
         return _default(exc.status_code)
+
+    @app.exception_handler(AuthRequired)
+    async def _auth(_: Request, __: AuthRequired) -> JSONResponse:
+        return _default(401)
+
+    @app.exception_handler(AccountRetired)
+    async def _retired(_: Request, __: AccountRetired) -> JSONResponse:
+        return _respond(403, "ACCOUNT_RETIRED", "폐기된 계정입니다.")
+
+    @app.exception_handler(CsrfInvalid)
+    async def _csrf(_: Request, __: CsrfInvalid) -> JSONResponse:
+        return _respond(403, "CSRF_INVALID", "요청을 확인할 수 없습니다. 페이지를 새로고침해 주세요.")
 
     @app.exception_handler(MutationUnknown)
     async def _unknown(_: Request, __: MutationUnknown) -> JSONResponse:

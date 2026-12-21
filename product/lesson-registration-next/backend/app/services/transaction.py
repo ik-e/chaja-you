@@ -68,6 +68,21 @@ def _open(factory: UnitOfWorkFactory, locks: list[Lock]):
     return uow, entered
 
 
+def run_read(factory: UnitOfWorkFactory, read: Callable[[UnitOfWork], T]) -> T:
+    """Read-only unit of work: never commits (exit rolls back). Same failure mapping as run_transaction."""
+    try:
+        ctx, uow = _open(factory, [])
+        try:
+            return read(uow)
+        finally:
+            ctx.__exit__(None, None, None)
+    except RepositoryUnavailable:
+        raise ServiceUnavailable() from None
+    except RepositoryRejected as exc:
+        logger.error("storage rule rejected R03 read: %s", type(exc).__name__)
+        raise ServiceInternalError() from None
+
+
 def run_transaction(factory: UnitOfWorkFactory, work: Callable[[UnitOfWork], T], *,
                     locks: Iterable[Lock] = (), reconcile: Callable[[UnitOfWork], T | None] | None = None) -> T:
     ordered = _ordered(locks)

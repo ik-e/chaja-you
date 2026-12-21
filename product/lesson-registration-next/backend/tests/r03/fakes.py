@@ -186,6 +186,8 @@ class InMemoryDatabase:
         self.state = _State()
         self.commit_script: list[str] = []      # consumed per commit; default "committed"
         self.fail_on_enter: Exception | None = None
+        self.fail_from_enter: int | None = None   # 1-based count of transactions opened (see `enters`)
+        self.enters = 0
         self.lock_log: list[list[tuple[str, ...]]] = []
         self.commits = 0
 
@@ -219,8 +221,11 @@ class InMemoryUnitOfWork:
         self._locks: list[tuple[str, ...]] = []
 
     def __enter__(self):
+        self._db.enters += 1
         if self._db.fail_on_enter is not None:
             raise self._db.fail_on_enter
+        if self._db.fail_from_enter is not None and self._db.enters >= self._db.fail_from_enter:
+            raise RepositoryUnavailable()
         self._work = copy.deepcopy(self._db.state)
         self.accounts = InMemoryAccounts(self._work)
         self.lessons = InMemoryLessons(self._work)
