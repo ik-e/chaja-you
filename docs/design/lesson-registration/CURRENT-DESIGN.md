@@ -6,13 +6,14 @@
 
 ## 현재 단계 및 활성 작업
 
-[PHASE-20261216-01](../../human/phase-intents/PHASE-20261216-01.md) · [실제 작업 상태](../../../CURRENT.md)
+[PHASE-20261221-01](../../human/phase-intents/PHASE-20261221-01.md) · [실제 작업 상태](../../../CURRENT.md)
 
 | TASK | 담당 | 작업 |
 | --- | --- | --- |
-| [TASK-072](../../artifacts/tasks/TASK-072.json) | R03 | Reference 모니터링 및 수정 가능성 설계 |
-| [TASK-073](../../artifacts/tasks/TASK-073.json) | R04 | 레슨 정보 변환 설계 |
-| [TASK-074](../../artifacts/tasks/TASK-074.json) | R05 | 대행 업무 설계 |
+| [TASK-075](../../artifacts/tasks/TASK-075.json) | R01 | 통합·인프라·시스템 검증 |
+| [TASK-076](../../artifacts/tasks/TASK-076.json) | R03 | 백엔드 내부 구현 |
+| [TASK-077](../../artifacts/tasks/TASK-077.json) | R04 | UI 설계·구현 및 독립 검증 |
+| [TASK-078](../../artifacts/tasks/TASK-078.json) | R05 | DB 및 외부 연동 구현 |
 
 이전 구현 기준선은 참고·이력 및 영향 검토용으로 보존하며 현재 실행 배정으로 사용하지 않는다. 아래 요구사항/결정/시험/패키지의 연결은 기존 기준선에 대한 추적이다.
 
