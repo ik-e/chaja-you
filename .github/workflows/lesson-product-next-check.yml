@@ -12,21 +12,63 @@ on:
 permissions:
   contents: read
 jobs:
-  backend-bootstrap:
+  environment:
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
     defaults:
       run:
-        working-directory: product/lesson-registration-next/backend
+        working-directory: product/lesson-registration-next
+    env:
+      BOOTSTRAP_DB_PASSWORD: disposable-ci-only
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
         with:
           version: '0.10.0'
           python-version: '3.12'
-      - run: uv sync --python 3.12
-      - run: uv run --locked python -m pytest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Backend
+        run: |
+          cd backend
+          if test -f uv.lock; then uv sync --locked; else uv sync; fi
+          uv run --locked python -m pytest
+      - name: Static frontend
+        run: |
+          cd frontend
+          node --check src/main.js
+          test -f src/style.css
+          test ! -f package.json
+          grep -F './src/main.js' index.html
+      - name: CDK offline synthesis
+        run: |
+          cd infra
+          if test -f uv.lock; then uv sync --locked; else uv sync; fi
+          uv run --locked python app.py
+          test -f cdk.out/NextBootstrap.template.json
       - uses: actions/upload-artifact@v4
         with:
-          name: candidate-backend-lock
-          path: product/lesson-registration-next/backend/uv.lock
-      - run: echo 'Bootstrap only; committed lock and integration verification pending.'
+          name: candidate-locks
+          path: |
+            product/lesson-registration-next/backend/uv.lock
+            product/lesson-registration-next/infra/uv.lock
+      - name: DDL and Compose isolation
+        run: |
+          cmp database/schema/001-baseline.sql ../../docs/design/api/db-v12-schema-corrected.sql
+          docker compose config --format json > /tmp/next-compose.json
+          python -c 'import json,pathlib; c=json.load(open("/tmp/next-compose.json")); root=pathlib.Path.cwd(); assert c["name"]=="chajayou-next"; assert all(pathlib.Path(s["build"]["context"]).is_relative_to(root) for s in c["services"].values() if "build" in s); assert all(pathlib.Path(v["source"]).is_relative_to(root) for s in c["services"].values() for v in s.get("volumes",[]) if v["type"]=="bind")'
+      - name: Boot containers and check schema
+        run: |
+          docker compose up -d --build --wait
+          curl --fail --retry 15 --retry-connrefused http://127.0.0.1:18000/health
+          curl --fail http://127.0.0.1:15173/
+          curl --fail http://127.0.0.1:15173/src/main.js
+          curl --fail http://127.0.0.1:15173/src/style.css
+          docker compose exec -T database psql -v ON_ERROR_STOP=1 -U next_bootstrap -d next_bootstrap -Atc "SELECT count(*) FROM information_schema.columns WHERE table_schema='public'" | grep -x 33
+          docker compose exec -T database psql -v ON_ERROR_STOP=1 -U next_bootstrap -d next_bootstrap -Atc "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'" | grep -x 4
+      - name: Cleanup
+        if: always()
+        run: |
+          docker compose logs --tail 100
+          docker compose down -v --remove-orphans
