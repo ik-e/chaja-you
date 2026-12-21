@@ -1,0 +1,32 @@
+name: lesson-product-next-check
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'product/lesson-registration-next/**'
+      - '.github/workflows/lesson-product-next-check.yml'
+  pull_request:
+    paths:
+      - 'product/lesson-registration-next/**'
+      - '.github/workflows/lesson-product-next-check.yml'
+permissions:
+  contents: read
+jobs:
+  backend-bootstrap:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: product/lesson-registration-next/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.10.0'
+          python-version: '3.12'
+      - run: uv sync --python 3.12
+      - run: uv run --locked python -m pytest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-backend-lock
+          path: product/lesson-registration-next/backend/uv.lock
+      - run: echo 'Bootstrap only; committed lock and integration verification pending.'
