@@ -1,0 +1,121 @@
+"""S04 record reconciliation while the interrupted worker still owns the work."""
+import logging
+
+from app.ports.external import ObservationStatus
+from app.ports.types import JsonObject, OperationRow, OperationType
+from app.ports.uow import UnitOfWork
+from app.services.container import Services
+from app.services.errors import ServiceError, ServiceUnavailable
+from app.services.external import aggregate_read
+from app.services.incident import IncidentClass, notify
+from app.services.operations.outcomes import Outcome, aggregate
+from app.services.operations.writer import DuplicateRecord, OperationWriter
+from app.services.read_work import work_rows
+from app.services.transaction import Lock, run_transaction
+from app.services.work_status import _effect_claims, _goal_tasks, accepted, terminal
+
+logger = logging.getLogger(__name__)
+
+_INTERRUPTED = {"code": "WORK_INTERRUPTED", "message": "작업이 중단되어 결과 기록을 완료하지 못했습니다."}
+_UNCONFIRMED = {"code": "EXTERNAL_EFFECT_UNKNOWN", "message": "외부 작업의 효과를 확인하지 못했습니다."}
+
+
+def recover_owned_work(services: Services, account_id: int, work_id: int) -> None:
+    """Called only inside the original worker's lease after its execution has stopped."""
+    try:
+        unknown_claims = _reconcile(services, account_id, work_id)
+    except ServiceError as exc:
+        logger.warning("Work %d left for recovery (%s)", work_id, type(exc).__name__)
+        notify(services, IncidentClass.WORK_RECORD_UNCONFIRMED, work_id=work_id)
+        return
+    for claim_id in unknown_claims:
+        notify(services, IncidentClass.EXTERNAL_EFFECT_UNKNOWN, work_id=work_id, record_id=claim_id)
+
+
+def _reconcile(services: Services, account_id: int, work_id: int) -> tuple[int, ...]:
+    new_unknown_claims: list[int] = []
+
+    def store(uow: UnitOfWork) -> tuple[int, ...]:
+        request, representative = accepted(uow, account_id, work_id)
+        if terminal(uow, request, representative) is not None:
+            return ()
+        tasks = _goal_tasks(uow, request)
+        claims = _effect_claims(uow, request, tasks)
+        writer = OperationWriter(uow.operations)
+        operation = request.data["operation"]
+        ends = []
+        for index, target in enumerate(request.data["targets"]):
+            task = tasks.get(index)
+            existing = work_rows(uow, task, OperationType.END) if task is not None else []
+            if len(existing) > 1:
+                raise ServiceUnavailable()
+            if existing:
+                ends.append(existing[0])
+                continue
+            claim = claims.get(index)
+            if claim is not None and work_rows(uow, claim, OperationType.END):
+                # The original worker persists both ENDs atomically. Hold inconsistent history.
+                raise ServiceUnavailable()
+            if not isinstance(target, dict):
+                raise ServiceUnavailable()
+            end_id = _close_goal(writer, request, index, target, task, claim)
+            end = uow.operations.get(end_id)
+            if end is None:
+                raise ServiceUnavailable()
+            ends.append(end)
+            if claim is not None:
+                new_unknown_claims.append(claim.id)
+
+        outcome = aggregate(Outcome(end.data["outcome"]) for end in ends) if ends else Outcome.SUCCESS
+        refs = [end.id for end in ends]
+        result = {"operation": operation, "goal_end_refs": refs, "aggregate_outcome": outcome.value}
+        if operation == "READ":
+            result["read_status"] = aggregate_read(
+                ObservationStatus(end.data["result"]["read_status"]) for end in ends
+            ).value
+        writer.end(representative.id, outcome, result, None if outcome is Outcome.SUCCESS else [_INTERRUPTED], refs)
+        # Validate the same result W04 will expose, before making any recovery records durable.
+        terminal(uow, request, representative)
+        return tuple(new_unknown_claims)
+
+    def reread(uow: UnitOfWork) -> tuple[int, ...] | None:
+        request, representative = accepted(uow, account_id, work_id)
+        return tuple(new_unknown_claims) if terminal(uow, request, representative) is not None else None
+
+    locks = [Lock.account(account_id), Lock.scope(f"work:{work_id}")]
+    try:
+        return run_transaction(services.uow_factory, store, locks=locks, reconcile=reread)
+    except (KeyError, TypeError, ValueError, AttributeError, DuplicateRecord):
+        raise ServiceUnavailable() from None
+
+
+def _close_goal(writer: OperationWriter, request: OperationRow, index: int, target: JsonObject,
+                task: OperationRow | None, claim: OperationRow | None) -> int:
+    operation = request.data["operation"]
+    data = {"goal_index": index}
+    result = dict(target)
+    error = _INTERRUPTED
+    outcome = Outcome.FAILED
+    if operation == "READ":
+        status = ObservationStatus.UNKNOWN if task is not None else ObservationStatus.BLOCKED
+        data["read_status"] = status.value
+        result.pop("url", None)
+        result["items"] = []
+        if status is ObservationStatus.UNKNOWN:
+            outcome = Outcome.UNKNOWN
+    elif operation == "IMPORT":
+        # The import's goal END commits atomically with the internal lesson change.
+        result["result"] = "not_reached"
+    else:
+        effect = "not_reached"
+        if claim is not None:
+            effect, outcome, error = "unknown", Outcome.UNKNOWN, _UNCONFIRMED
+            writer.end(claim.id, outcome, {"external_effect": effect}, [error])
+        result.update(external_effect=effect, applied_update="not_required", effects=[])
+    result["error"] = error
+    data["result"] = result
+    task_id = task.id if task is not None else writer.task(
+        request.account_id, "EXTERNAL_GOAL", (request.id,),
+        {"goal_index": index, "operation": operation, "target": target},
+    )
+    return writer.end(task_id, outcome, data, [error], (claim.id,) if claim is not None else ())

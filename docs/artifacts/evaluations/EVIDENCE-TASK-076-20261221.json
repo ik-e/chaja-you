@@ -148,9 +148,19 @@
       ]
     },
     {
+      "id": "S04-OWNED-WORK-RECORD-RECOVERY",
+      "verdict": "pass",
+      "observation": "기존 작업자가 실행권을 보유한 동안 기록 오류가 발생하면 계정 및 work 잠금으로 동일 수락 REQUEST의 목표·claim·END를 재조회하고, 누락 결과와 대표 END를 한 트랜잭션에서 저장. W03 claim 미커밋은 not_reached, 응답이 끊긴 뒤 claim만 남은 작업은 unknown 및 applied 유지. 복구 COMMIT 응답 유실 시 같은 잠금에서 대표 END를 확인. W02는 완료 목표를 보존하고 결과 미기록과 미착수를 각각 unknown과 blocked로 기록. I01은 레슨 변경과 목표 END 커밋이 함께 실패하면 레슨 변경 없이 종료. W03 외부 효과 확인 후 저장 실패가 지속되면 W04 503을 유지. 대역 기반 장애 시험 5개에서 외부 명령·조회 재실행 및 신규 수락 없음. 프로세스 재시작, 만료 후 소유권 인수, PostgreSQL에서 이 복구 경로의 경합 및 확인된 외부 효과의 후속 반영은 미검증.",
+      "evidence_refs": [
+        "product/lesson-registration-next/backend/app/services/work_recovery.py",
+        "product/lesson-registration-next/backend/tests/r03/test_work_recovery.py",
+        "docs/members/R01/workspace/api-design-20261216/SYSTEM-SEQUENCES-20261220.md#s04-interrupted-accepted-work-reconciliation"
+      ]
+    },
+    {
       "id": "REAL-EXECUTION-RUNTIME",
       "verdict": "unknown",
-      "observation": "CREATE/UPDATE의 확인 필드→applied 변환, I01의 역변환과 파일 근거, Reference 지원 매핑과 실제 DELETE 실행 허용 근거 미확정. S04 작업 재개와 다중 프로세스 소유권, 실제 R05 브라우저와 PostgreSQL 17 어댑터 통합 및 동시성 미검증. W03 삭제 로그인 개입은 테스트 대역으로 확인."
+      "observation": "CREATE/UPDATE의 확인 필드→applied 변환, I01의 역변환과 파일 근거, Reference 지원 매핑과 실제 DELETE 실행 허용 근거 미확정. S04 재시작·만료 복구와 다중 프로세스 소유권, 실제 R05 브라우저와 PostgreSQL 17 어댑터 통합 및 동시성 미검증. W03 삭제 로그인 개입은 테스트 대역으로 확인."
     },
     {
       "id": "OPERATIONS-INTEGRATION",
@@ -159,5 +169,5 @@
     }
   ],
   "verdict": "inconclusive",
-  "suite_summary": "518 passed, 1 warning (Starlette TestClient/httpx deprecation)"
+  "suite_summary": "523 passed, 1 warning (Starlette TestClient/httpx deprecation)"
 }

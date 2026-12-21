@@ -23,12 +23,17 @@ from app.services.operations.writer import RECORD_VERSION, OperationWriter
 from app.services.read_work import work_rows
 from app.services.reference.service import NoEvidenceSupport, group_platforms
 from app.services.transaction import Lock, run_read, run_transaction
+from app.services.work_recovery import recover_owned_work
 from app.services.work_resources import release_work_resources
 from app.services.work_runtime import WORK_DEADLINE
 from app.services.work_status import accepted, finish_goals, terminal, version_after_applied_goals
 from app.services.write_projection import approved_title_input, title_confirmation
 
 logger = logging.getLogger(__name__)
+
+
+class _KnownEffectRecordUnavailable(ServiceUnavailable):
+    """Do not replace a known external outcome with a synthesized recovery result."""
 
 
 def _digest(value) -> str:
@@ -248,16 +253,21 @@ class ChangeWorkService:
             with self._s.live_work.claim(account_id, work_id, deadline) as owned:
                 if not owned:
                     return
-                if (request.action == "W03" and self._enabled
-                        and (request.data["operation"] == "DELETE" or self._s.write_title_mappings)
-                        and self._s.write_admission is not None and self._s.external_access is not None
-                        and self._s.external_commands is not None):
-                    self._execute(request, representative, deadline)
-                elif (request.action == "I01" and self._enabled and self._s.import_projector is not None
-                      and self._s.external_access is not None and self._s.external_commands is not None):
-                    ImportWork(self._s).run(request, representative, deadline)
-                else:
-                    self.terminate_without_effect(account_id, work_id)
+                try:
+                    if (request.action == "W03" and self._enabled
+                            and (request.data["operation"] == "DELETE" or self._s.write_title_mappings)
+                            and self._s.write_admission is not None and self._s.external_access is not None
+                            and self._s.external_commands is not None):
+                        self._execute(request, representative, deadline)
+                    elif (request.action == "I01" and self._enabled and self._s.import_projector is not None
+                          and self._s.external_access is not None and self._s.external_commands is not None):
+                        ImportWork(self._s).run(request, representative, deadline)
+                    else:
+                        self.terminate_without_effect(account_id, work_id)
+                except _KnownEffectRecordUnavailable:
+                    raise
+                except ServiceError:
+                    recover_owned_work(self._s, account_id, work_id)
         except ServiceError as exc:
             logger.warning("Work %d left for recovery (%s)", work_id, type(exc).__name__)
             notify(self._s, IncidentClass.WORK_RECORD_UNCONFIRMED, work_id=work_id)
@@ -442,8 +452,13 @@ class ChangeWorkService:
                             confirmation = title_confirmation(plan, attempt)
                     except (ConnectionError, TimeoutError):
                         effect = EffectState.UNKNOWN
-            self._record_effect(request, goal, basis, index, task, claim, effect, decision,
-                                locks, result_url, confirmation, plan, claim_version)
+            try:
+                self._record_effect(request, goal, basis, index, task, claim, effect, decision,
+                                    locks, result_url, confirmation, plan, claim_version)
+            except ServiceError as exc:
+                if claim is not None and effect is not EffectState.UNKNOWN:
+                    raise _KnownEffectRecordUnavailable() from exc
+                raise
             if effect is EffectState.UNKNOWN:
                 notify(self._s, IncidentClass.EXTERNAL_EFFECT_UNKNOWN, work_id=request.id, record_id=claim)
         finally:
@@ -652,8 +667,4 @@ class ChangeWorkService:
             request, representative = accepted(uow, account_id, work_id)
             return True if terminal(uow, request, representative) is not None else None
 
-        try:
-            run_transaction(self._factory, store, locks=[Lock.scope(f"work:{work_id}")], reconcile=reconcile)
-        except ServiceError as exc:
-            logger.warning("Work %d left for recovery (%s)", work_id, type(exc).__name__)
-            notify(self._s, IncidentClass.WORK_RECORD_UNCONFIRMED, work_id=work_id)
+        run_transaction(self._factory, store, locks=[Lock.scope(f"work:{work_id}")], reconcile=reconcile)

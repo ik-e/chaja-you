@@ -134,6 +134,8 @@ class ReadWorkService:
             notify(self._s, IncidentClass.WORK_RECORD_UNCONFIRMED, work_id=work_id)
 
     def _run(self, account_id: int, work_id: int) -> None:
+        from app.services.work_recovery import recover_owned_work
+
         def load(uow: UnitOfWork) -> OperationRow:
             request = uow.operations.get(work_id)
             if (request is None or request.account_id != account_id or request.type is not OperationType.REQUEST
@@ -154,6 +156,8 @@ class ReadWorkService:
                 for index, goal in enumerate(goals):
                     self._run_goal(request, index, goal, locks, deadline)
                 self._finish(request, locks)
+            except ServiceError:
+                recover_owned_work(self._s, account_id, work_id)
             finally:
                 if self._enabled and self._s.external_profiles is not None:
                     release_work_resources(self._s, request)
