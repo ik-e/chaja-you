@@ -14,7 +14,7 @@ def references(request: Request) -> ReferenceService:
     services = request.app.state.services
     if services is None:
         raise ServiceUnavailable()
-    return ReferenceService(services.uow_factory)
+    return ReferenceService(services.uow_factory, services.support_policy)
 
 
 @router.get("/platforms")

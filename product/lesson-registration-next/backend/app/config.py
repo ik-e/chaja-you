@@ -26,6 +26,7 @@ class Settings:
     upload_allowed_types: tuple[str, ...] = ("image/png", "image/jpeg", "image/gif", "image/webp")
     upload_grant_ttl_seconds: int = 300
     read_url_ttl_seconds: int = 60
+    preparation_ttl_seconds: int = 1800
 
     @property
     def identity_configured(self) -> bool:
@@ -87,6 +88,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         upload_allowed_types=tuple(t.strip() for t in types.split(",")) if types else Settings.upload_allowed_types,
         upload_grant_ttl_seconds=_parse_positive("UPLOAD_GRANT_TTL_SECONDS", env.get("UPLOAD_GRANT_TTL_SECONDS"), 300),
         read_url_ttl_seconds=_parse_positive("READ_URL_TTL_SECONDS", env.get("READ_URL_TTL_SECONDS"), 60),
+        preparation_ttl_seconds=_parse_positive("PREPARATION_TTL_SECONDS", env.get("PREPARATION_TTL_SECONDS"), 1800),
         external_execution_enabled=_parse_bool("EXTERNAL_EXECUTION_ENABLED", env.get("EXTERNAL_EXECUTION_ENABLED")),
         trusted_origins=_parse_origins(env.get("TRUSTED_ORIGINS")),
         session_secret=secret,
