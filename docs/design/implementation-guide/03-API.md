@@ -1,1341 +1,5973 @@
-# Public API — V17.5
+# API 명세서 — OpenAPI V17.5
 
-> 파생 문서. [정본](../api/openapi-v17.5.json) 우선. FILE-01 적용.
+멘토 제공 RESTful API Sample의 Description / Request / Response (Success, Errors) 형식을 적용한 읽기용 명세. [OpenAPI 정본](../api/openapi-v17.5.json)이 우선한다. FILE-01 적용. 내부 시퀀스 및 구현 설계는 별도 문서 대상이다. 예시나 오류 코드를 임의 생성하지 않는다.
 
-## POST /auth/google
+## API 목록
 
-
-
-
-
-- Operation ID: A01
-- 파라미터: g_csrf_token (cookie, string, 필수 예)
-
-요청 (application/x-www-form-urlencoded): object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| credential | string | 예 | {} |
-| g_csrf_token | string | 예 | {} |
-| client_id | string | 아니오 | {} |
-
-
-- 응답 303: Redirect to / on success or fixed /login?error=allowlisted code on failure; success sets 24h session and CSRF cookies 
-
-## GET /account
-
-
-
-
-
-- Operation ID: A02
-
-- 응답 200: Success object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | object | 예 | {"required":["settings"],"additionalProperties":false} |
-
-- 응답 401: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 403: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 500: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 503: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-## DELETE /account
-
-
-
-Logical retirement; expire cookies; external posts unchanged.
-
-- Operation ID: A03
-
-- 응답 200: Success object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 401: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 403: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 409: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 500: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 503: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-## DELETE /auth/session
-
-
-
-Same-origin expired/invalid session cleanup exception; expire cookies. Missing/expired/invalid session exception requires trusted Origin; valid session requires CSRF.
-
-- Operation ID: A04
-
-- 응답 200: Success object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 403: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 500: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 503: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-## POST /lessons
-
-
-
- FILE-01: validate and finalize owned staged material before atomic lesson commit; missing/not-ready 409, invalid 422, dependency/unknown 503.
-
-- Operation ID: L01
-
-요청 (application/json): Create
-
-
-- 응답 201: Success object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | object | 예 | {"required":["lesson_id"],"additionalProperties":false} |
-
-- 응답 400: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 401: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 403: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 409: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 422: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 500: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 503: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-## GET /lessons
-
-
-
-
-
-- Operation ID: L02
-
-- 응답 200: Success object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | array<LessonSummary> | 예 | {"minItems":0} |
-
-- 응답 401: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 403: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 500: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 503: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-## GET /lessons/{lesson_id}
-
-
-
-
-
-- Operation ID: L03
-- 파라미터: lesson_id (path, string, 필수 예)
-
-- 응답 200: Success object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | Lesson | 예 | {} |
-
-- 응답 400: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 401: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 403: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 404: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 500: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 503: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-## DELETE /lessons/{lesson_id}
-
-
-
-
-
-- Operation ID: L06
-- 파라미터: lesson_id (path, string, 필수 예)
-
-- 응답 200: Success object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 400: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 401: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 403: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 404: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 409: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 500: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 503: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-## PUT /lessons/{lesson_id}/draft
-
-
-
- FILE-01: validate and finalize owned staged material before atomic lesson commit; missing/not-ready 409, invalid 422, dependency/unknown 503.
-
-- Operation ID: L04
-- 파라미터: lesson_id (path, string, 필수 예)
-
-요청 (application/json): Save
-
-
-- 응답 200: Success object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 400: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 401: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 403: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 404: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 409: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 422: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 500: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 503: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-## DELETE /lessons/{lesson_id}/draft
-
-
-
-Absent draft no-op; last snapshot conflict.
-
-- Operation ID: L07
-- 파라미터: lesson_id (path, string, 필수 예)
-
-- 응답 200: Success object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 400: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 401: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 403: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 404: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 409: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 500: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 503: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-## PUT /lessons/{lesson_id}/latest
-
-
-
-Nonempty semantic latest; selected snapshot material pointers only. FILE-01: validate and finalize owned staged material before atomic lesson commit; missing/not-ready 409, invalid 422, dependency/unknown 503.
-
-- Operation ID: L05
-- 파라미터: lesson_id (path, string, 필수 예)
-
-요청 (application/json): LatestSave
-
-
-- 응답 200: Success object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 400: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 401: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 403: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 404: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 409: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 422: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 500: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 503: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-## GET /platforms
-
-
-
-
-
-- Operation ID: P01
-
-- 응답 200: Success object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | array<Platform> | 예 | {"minItems":0} |
-
-- 응답 401: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 403: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 500: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 503: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-## POST /preparations
-
-
-
-Preparation ID iff any executable; DELETE inputs empty; required missing or blocking error prevents execution. Server validates operation-specific target and DELETE empty inputs; errors array contains blocking errors only. Server validates response against request operation: CREATE no target_url, CREATE/DELETE changes empty, executable UPDATE/DELETE exact target_url required. Bind target and changes to approval; reapprove if changed.
-
-- Operation ID: W01
-
-요청 (application/json): object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| operation | string | 예 | {"enum":["CREATE","UPDATE","DELETE"]} |
-| targets | array<Target> | 예 | {"minItems":1,"uniqueItems":true} |
-
-
-- 응답 200: Success object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | Preparation | 예 | {} |
-
-- 응답 400: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 401: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 403: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 409: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 422: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 500: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 503: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-## POST /external-targets/observe
-
-
-
-Omitted lesson_id selects platform list; null forbidden. Overlapping scopes retain per-request results.
-
-- Operation ID: W02
-
-요청 (application/json): object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| targets | array<object> | 예 | {"minItems":1,"uniqueItems":true} |
-
-
-- 응답 202: Success object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | object | 예 | {"required":["work_id"],"additionalProperties":false} |
-
-- 응답 400: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 401: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 403: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 409: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 422: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 500: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 503: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-## POST /executions
-
-
-
-Identical selection returns existing work; changed basis/selection conflict; no automatic external write retry.
-
-- Operation ID: W03
-
-요청 (application/json): object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| preparation_id | integer | 예 | {"minimum":1,"maximum":9007199254740991} |
-| targets | array<Target> | 예 | {"minItems":1,"uniqueItems":true} |
-
-
-- 응답 202: Success object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | object | 예 | {"required":["work_id"],"additionalProperties":false} |
-
-- 응답 400: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 401: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 403: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 404: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 409: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 422: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 500: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 503: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-## GET /works/{work_id}
-
-
-
-Ended requires exact one-to-one match with accepted goal identities; missing, duplicate, extra or mismatched results return 503. GET does not recover or execute.
-
-- Operation ID: W04
-- 파라미터: work_id (path, integer, 필수 예)
-
-- 응답 200: Success object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | Work | 예 | {} |
-
-- 응답 400: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 401: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 403: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 404: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 500: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 503: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-## POST /imports
-
-
-
-Confirmed unlinked READ selection only; duplicate platform/url or destination/platform rejected; null creates applied-only lesson. Same owned source READ work_id and normalized full target/destination set returns original 202 and Location regardless of phase, before current link checks. Serialize acceptance per account; unknown lookup/commit 503 without new work; conflicting active or linked targets 409; composite duplicates 422. Different destination never returns original ID.
-
-- Operation ID: I01
-
-요청 (application/json): object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| work_id | integer | 예 | {"minimum":1,"maximum":9007199254740991} |
-| targets | array<object> | 예 | {"minItems":1,"uniqueItems":true} |
-
-
-- 응답 202: Success object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | object | 예 | {"required":["work_id"],"additionalProperties":false} |
-
-- 응답 400: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 401: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 403: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 404: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 409: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 422: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 500: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 503: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-## PATCH /account/settings
-
-
-
-Update explicit background access consent; withdrawal fences background access and durably schedules profile purge. Origin required.
-
-- Operation ID: A05
-
-요청 (application/json): AccountSettings
-
-
-- 응답 200: Success object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | object | 예 | {"required":["settings"],"additionalProperties":false} |
-
-- 응답 400: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 401: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 403: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 500: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 503: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-## POST /materials/uploads
-
-
-
-Issue owner-scoped staging upload grant. Origin required. Does not confirm upload.
-
-- Operation ID: F01
-
-요청 (application/json): object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| size_bytes | integer | 예 | {"minimum":1,"maximum":9007199254740991} |
-| media_type | string | 예 | {"minLength":1} |
-| sha256 | string | 예 | {"pattern":"^[A-Za-z0-9+/]{43}=$"} |
-
-
-- 응답 201: Success object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
+| ID | 기능 | Method | URL |
 |---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | object | 예 | {"required":["file_id","url","upload"],"additionalProperties":false} |
+| A01 | Google 로그인 | POST | `/auth/google` |
+| A02 | 계정 조회 | GET | `/account` |
+| A03 | 계정 탈퇴 | DELETE | `/account` |
+| A04 | 로그아웃 | DELETE | `/auth/session` |
+| L01 | 레슨 생성 | POST | `/lessons` |
+| L02 | 레슨 목록 조회 | GET | `/lessons` |
+| L03 | 레슨 상세 조회 | GET | `/lessons/{lesson_id}` |
+| L06 | 레슨 삭제 | DELETE | `/lessons/{lesson_id}` |
+| L04 | 초안 저장 | PUT | `/lessons/{lesson_id}/draft` |
+| L07 | 초안 삭제 | DELETE | `/lessons/{lesson_id}/draft` |
+| L05 | 최신본 저장 | PUT | `/lessons/{lesson_id}/latest` |
+| P01 | 플랫폼 조회 | GET | `/platforms` |
+| W01 | 외부 작업 준비 | POST | `/preparations` |
+| W02 | 외부 대상 관측 | POST | `/external-targets/observe` |
+| W03 | 외부 작업 실행 | POST | `/executions` |
+| W04 | 작업 조회 | GET | `/works/{work_id}` |
+| I01 | 외부 정보 가져오기 | POST | `/imports` |
+| A05 | 계정 설정 변경 | PATCH | `/account/settings` |
+| F01 | 자료 업로드 준비 | POST | `/materials/uploads` |
+| F02 | 자료 조회 | GET | `/materials/{file_id}` |
 
-- 응답 400: Error object
+## 1. Google 로그인 (A01)
 
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 401: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 403: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 413: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 415: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 429: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
+- Description: Google 로그인
 
-- 응답 500: Error object
+### 1.1 Request
 
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-- 응답 503: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-## GET /materials/{file_id}
-
-
-
-Only verified final object referenced by active owned lesson; no grant logging.
+- URL: `/auth/google`
+- Method: `POST`
+- Authorization: 서비스 세션 불필요 (별도 요청 검증은 Parameters 참조)
+- ContentType: application/x-www-form-urlencoded
+- Parameters:
+  - `g_csrf_token` (cookie, string, Required):  {"type":"string"}
 
-- Operation ID: F02
-- 파라미터: file_id (path, string, 필수 예)
+**Request Body — application/x-www-form-urlencoded (Required)**
 
-- 응답 303: Temporary authorized read redirect 
+- Schema: object
 
-- 응답 400: Error object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
+| credential | string | Required | {} |
+| g_csrf_token | string | Required | {} |
+| client_id | string | Optional | {} |
 
-- 응답 401: Error object
+- 예시: 정본에 명시된 예시 없음.
 
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
 
-- 응답 403: Error object
+### 1.2 Response
 
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
+**Success**
 
-- 응답 404: Error object
+- HTTP Status: 303 — Redirect to / on success or fixed /login?error=allowlisted code on failure; success sets 24h session and CSRF cookies
+  - Header `Location`:  (string)
+  - Header `Set-Cookie`:  (string)
+
+**Errors**
+
+## 2. 계정 조회 (A02)
+
+- Description: 계정 조회
+
+### 2.1 Request
+
+- URL: `/account`
+- Method: `GET`
+- Authorization: cookie `session`
+- ContentType: 요청 본문 없음
+- Parameters:
+  - 없음
 
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
+### 2.2 Response
 
-- 응답 500: Error object
+**Success**
 
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
+- HTTP Status: 200 — Success
 
-- 응답 503: Error object
+  ContentType: application/json; Schema: object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
-| data | null | 예 | {} |
-
-# 공통 스키마
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | object | Required | {"required":["settings"],"additionalProperties":false} |
 
-## DB_Lesson_Credential
-
-object
-
-| 필드 | 타입 | 필수 | 제약/설명 |
-|---|---|---|---|
-| type | string | 예 | {"minLength":1,"pattern":"\\S"} |
-| description | string | 예 | {"minLength":1,"pattern":"\\S"} |
-| start_month | string | 아니오 | {"pattern":"^(?!0000)[0-9]{4}-(0[1-9]\|1[0-2])$"} |
-| end_month | string | 아니오 | {"pattern":"^(?!0000)[0-9]{4}-(0[1-9]\|1[0-2])$"} |
-| ongoing | boolean | 아니오 | {} |
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "settings": {
+          "$ref": "#/components/schemas/AccountSettings"
+        }
+      },
+      "required": [
+        "settings"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+**Errors**
+
+- HTTP Status: 401 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 403 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 500 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 503 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+## 3. 계정 탈퇴 (A03)
+
+- Description: Logical retirement; expire cookies; external posts unchanged.
+
+### 3.1 Request
+
+- URL: `/account`
+- Method: `DELETE`
+- Authorization: cookie `session` + cookie `XSRF-TOKEN` + header `X-CSRF-Token`
+- ContentType: 요청 본문 없음
+- Parameters:
+  - 없음
+
+### 3.2 Response
+
+**Success**
+
+- HTTP Status: 200 — Success
+  - Header `Set-Cookie`: Expire session and CSRF cookies (string)
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+**Errors**
+
+- HTTP Status: 401 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 403 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 409 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 500 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 503 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+## 4. 로그아웃 (A04)
+
+- Description: Same-origin expired/invalid session cleanup exception; expire cookies. Missing/expired/invalid session exception requires trusted Origin; valid session requires CSRF.
+
+### 4.1 Request
+
+- URL: `/auth/session`
+- Method: `DELETE`
+- Authorization: cookie `session` + cookie `XSRF-TOKEN` + header `X-CSRF-Token` 또는 
+- ContentType: 요청 본문 없음
+- Parameters:
+  - 없음
+
+### 4.2 Response
+
+**Success**
+
+- HTTP Status: 200 — Success
+  - Header `Set-Cookie`: Expire session and CSRF cookies (string)
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+**Errors**
+
+- HTTP Status: 403 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 500 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 503 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+## 5. 레슨 생성 (L01)
+
+- Description:  FILE-01: validate and finalize owned staged material before atomic lesson commit; missing/not-ready 409, invalid 422, dependency/unknown 503.
+
+### 5.1 Request
+
+- URL: `/lessons`
+- Method: `POST`
+- Authorization: cookie `session` + cookie `XSRF-TOKEN` + header `X-CSRF-Token`
+- ContentType: application/json
+- Parameters:
+  - 없음
+
+**Request Body — application/json (Required)**
+
+- Schema: [Create](#schema-create)
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| snapshot_type | string | Required | {"enum":["draft","latest"]} |
+| content | [Content](#schema-content) | Required | {} |
+| materials | [DB_Lesson_Materials](#schema-db_lesson_materials) | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+
+### 5.2 Response
+
+**Success**
+
+- HTTP Status: 201 — Success
+  - Header `Location`:  (string)
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | object | Required | {"required":["lesson_id"],"additionalProperties":false} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "lesson_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "lesson_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+**Errors**
+
+- HTTP Status: 400 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 401 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 403 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 409 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 422 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 500 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 503 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+## 6. 레슨 목록 조회 (L02)
+
+- Description: 레슨 목록 조회
+
+### 6.1 Request
+
+- URL: `/lessons`
+- Method: `GET`
+- Authorization: cookie `session`
+- ContentType: 요청 본문 없음
+- Parameters:
+  - 없음
+
+### 6.2 Response
+
+**Success**
+
+- HTTP Status: 200 — Success
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | array of [LessonSummary](#schema-lessonsummary) | Required | {"minItems":0} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "$ref": "#/components/schemas/LessonSummary"
+      },
+      "minItems": 0
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+**Errors**
+
+- HTTP Status: 401 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 403 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 500 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 503 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+## 7. 레슨 상세 조회 (L03)
+
+- Description: 레슨 상세 조회
+
+### 7.1 Request
+
+- URL: `/lessons/{lesson_id}`
+- Method: `GET`
+- Authorization: cookie `session`
+- ContentType: 요청 본문 없음
+- Parameters:
+  - `lesson_id` (path, string, Required):  {"type":"string","format":"uuid"}
+
+### 7.2 Response
+
+**Success**
+
+- HTTP Status: 200 — Success
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | [Lesson](#schema-lesson) | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "$ref": "#/components/schemas/Lesson"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+**Errors**
+
+- HTTP Status: 400 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 401 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 403 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 404 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 500 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 503 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+## 8. 레슨 삭제 (L06)
+
+- Description: 레슨 삭제
+
+### 8.1 Request
+
+- URL: `/lessons/{lesson_id}`
+- Method: `DELETE`
+- Authorization: cookie `session` + cookie `XSRF-TOKEN` + header `X-CSRF-Token`
+- ContentType: 요청 본문 없음
+- Parameters:
+  - `lesson_id` (path, string, Required):  {"type":"string","format":"uuid"}
+
+### 8.2 Response
+
+**Success**
+
+- HTTP Status: 200 — Success
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+**Errors**
+
+- HTTP Status: 400 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 401 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 403 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 404 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 409 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 500 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 503 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+## 9. 초안 저장 (L04)
+
+- Description:  FILE-01: validate and finalize owned staged material before atomic lesson commit; missing/not-ready 409, invalid 422, dependency/unknown 503.
+
+### 9.1 Request
+
+- URL: `/lessons/{lesson_id}/draft`
+- Method: `PUT`
+- Authorization: cookie `session` + cookie `XSRF-TOKEN` + header `X-CSRF-Token`
+- ContentType: application/json
+- Parameters:
+  - `lesson_id` (path, string, Required):  {"type":"string","format":"uuid"}
+
+**Request Body — application/json (Required)**
+
+- Schema: [Save](#schema-save)
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| content | [Content](#schema-content) | Required | {} |
+| materials | [DB_Lesson_Materials](#schema-db_lesson_materials) | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+
+### 9.2 Response
+
+**Success**
+
+- HTTP Status: 200 — Success
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+**Errors**
+
+- HTTP Status: 400 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 401 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 403 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 404 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 409 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 422 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 500 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 503 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+## 10. 초안 삭제 (L07)
+
+- Description: Absent draft no-op; last snapshot conflict.
+
+### 10.1 Request
+
+- URL: `/lessons/{lesson_id}/draft`
+- Method: `DELETE`
+- Authorization: cookie `session` + cookie `XSRF-TOKEN` + header `X-CSRF-Token`
+- ContentType: 요청 본문 없음
+- Parameters:
+  - `lesson_id` (path, string, Required):  {"type":"string","format":"uuid"}
+
+### 10.2 Response
+
+**Success**
+
+- HTTP Status: 200 — Success
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+**Errors**
+
+- HTTP Status: 400 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 401 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 403 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 404 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 409 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 500 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 503 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+## 11. 최신본 저장 (L05)
+
+- Description: Nonempty semantic latest; selected snapshot material pointers only. FILE-01: validate and finalize owned staged material before atomic lesson commit; missing/not-ready 409, invalid 422, dependency/unknown 503.
+
+### 11.1 Request
+
+- URL: `/lessons/{lesson_id}/latest`
+- Method: `PUT`
+- Authorization: cookie `session` + cookie `XSRF-TOKEN` + header `X-CSRF-Token`
+- ContentType: application/json
+- Parameters:
+  - `lesson_id` (path, string, Required):  {"type":"string","format":"uuid"}
+
+**Request Body — application/json (Required)**
+
+- Schema: [LatestSave](#schema-latestsave)
+
+- 예시: 정본에 명시된 예시 없음.
+
+
+### 11.2 Response
+
+**Success**
+
+- HTTP Status: 200 — Success
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+**Errors**
+
+- HTTP Status: 400 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 401 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 403 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 404 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 409 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 422 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 500 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 503 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+## 12. 플랫폼 조회 (P01)
+
+- Description: 플랫폼 조회
+
+### 12.1 Request
+
+- URL: `/platforms`
+- Method: `GET`
+- Authorization: cookie `session`
+- ContentType: 요청 본문 없음
+- Parameters:
+  - 없음
+
+### 12.2 Response
+
+**Success**
+
+- HTTP Status: 200 — Success
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | array of [Platform](#schema-platform) | Required | {"minItems":0} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "$ref": "#/components/schemas/Platform"
+      },
+      "minItems": 0
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+**Errors**
+
+- HTTP Status: 401 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 403 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 500 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 503 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+## 13. 외부 작업 준비 (W01)
+
+- Description: Preparation ID iff any executable; DELETE inputs empty; required missing or blocking error prevents execution. Server validates operation-specific target and DELETE empty inputs; errors array contains blocking errors only. Server validates response against request operation: CREATE no target_url, CREATE/DELETE changes empty, executable UPDATE/DELETE exact target_url required. Bind target and changes to approval; reapprove if changed.
+
+### 13.1 Request
+
+- URL: `/preparations`
+- Method: `POST`
+- Authorization: cookie `session` + cookie `XSRF-TOKEN` + header `X-CSRF-Token`
+- ContentType: application/json
+- Parameters:
+  - 없음
+
+**Request Body — application/json (Required)**
+
+- Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| operation | string | Required | {"enum":["CREATE","UPDATE","DELETE"]} |
+| targets | array of [Target](#schema-target) | Required | {"minItems":1,"uniqueItems":true} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+
+### 13.2 Response
+
+**Success**
+
+- HTTP Status: 200 — Success
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | [Preparation](#schema-preparation) | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "$ref": "#/components/schemas/Preparation"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+**Errors**
+
+- HTTP Status: 400 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 401 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 403 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 409 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 422 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 500 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 503 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+## 14. 외부 대상 관측 (W02)
+
+- Description: Omitted lesson_id selects platform list; null forbidden. Overlapping scopes retain per-request results.
+
+### 14.1 Request
+
+- URL: `/external-targets/observe`
+- Method: `POST`
+- Authorization: cookie `session` + cookie `XSRF-TOKEN` + header `X-CSRF-Token`
+- ContentType: application/json
+- Parameters:
+  - 없음
+
+**Request Body — application/json (Required)**
+
+- Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| targets | array of object | Required | {"minItems":1,"uniqueItems":true} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+
+### 14.2 Response
+
+**Success**
+
+- HTTP Status: 202 — Success
+  - Header `Location`:  (string)
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | object | Required | {"required":["work_id"],"additionalProperties":false} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "work_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "work_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+**Errors**
+
+- HTTP Status: 400 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 401 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 403 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 409 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 422 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 500 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 503 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+## 15. 외부 작업 실행 (W03)
+
+- Description: Identical selection returns existing work; changed basis/selection conflict; no automatic external write retry.
+
+### 15.1 Request
+
+- URL: `/executions`
+- Method: `POST`
+- Authorization: cookie `session` + cookie `XSRF-TOKEN` + header `X-CSRF-Token`
+- ContentType: application/json
+- Parameters:
+  - 없음
+
+**Request Body — application/json (Required)**
+
+- Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| preparation_id | integer | Required | {"minimum":1,"maximum":9007199254740991} |
+| targets | array of [Target](#schema-target) | Required | {"minItems":1,"uniqueItems":true} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+
+### 15.2 Response
+
+**Success**
+
+- HTTP Status: 202 — Success
+  - Header `Location`:  (string)
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | object | Required | {"required":["work_id"],"additionalProperties":false} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "work_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "work_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+**Errors**
+
+- HTTP Status: 400 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 401 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 403 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 404 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 409 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 422 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 500 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 503 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+## 16. 작업 조회 (W04)
+
+- Description: Ended requires exact one-to-one match with accepted goal identities; missing, duplicate, extra or mismatched results return 503. GET does not recover or execute.
+
+### 16.1 Request
+
+- URL: `/works/{work_id}`
+- Method: `GET`
+- Authorization: cookie `session`
+- ContentType: 요청 본문 없음
+- Parameters:
+  - `work_id` (path, integer, Required):  {"type":"integer","minimum":1,"maximum":9007199254740991}
+
+### 16.2 Response
+
+**Success**
+
+- HTTP Status: 200 — Success
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | [Work](#schema-work) | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "$ref": "#/components/schemas/Work"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+**Errors**
+
+- HTTP Status: 400 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 401 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 403 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 404 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 500 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 503 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+## 17. 외부 정보 가져오기 (I01)
+
+- Description: Confirmed unlinked READ selection only; duplicate platform/url or destination/platform rejected; null creates applied-only lesson. Same owned source READ work_id and normalized full target/destination set returns original 202 and Location regardless of phase, before current link checks. Serialize acceptance per account; unknown lookup/commit 503 without new work; conflicting active or linked targets 409; composite duplicates 422. Different destination never returns original ID.
+
+### 17.1 Request
+
+- URL: `/imports`
+- Method: `POST`
+- Authorization: cookie `session` + cookie `XSRF-TOKEN` + header `X-CSRF-Token`
+- ContentType: application/json
+- Parameters:
+  - 없음
+
+**Request Body — application/json (Required)**
+
+- Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| work_id | integer | Required | {"minimum":1,"maximum":9007199254740991} |
+| targets | array of object | Required | {"minItems":1,"uniqueItems":true} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+
+### 17.2 Response
+
+**Success**
+
+- HTTP Status: 202 — Success
+  - Header `Location`:  (string)
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | object | Required | {"required":["work_id"],"additionalProperties":false} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "work_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "work_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+**Errors**
+
+- HTTP Status: 400 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 401 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 403 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 404 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 409 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 422 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 500 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 503 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+## 18. 계정 설정 변경 (A05)
+
+- Description: Update explicit background access consent; withdrawal fences background access and durably schedules profile purge. Origin required.
+
+### 18.1 Request
+
+- URL: `/account/settings`
+- Method: `PATCH`
+- Authorization: cookie `session` + cookie `XSRF-TOKEN` + header `X-CSRF-Token`
+- ContentType: application/json
+- Parameters:
+  - 없음
+
+**Request Body — application/json (Required)**
+
+- Schema: [AccountSettings](#schema-accountsettings)
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| background_access | boolean | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+
+### 18.2 Response
+
+**Success**
+
+- HTTP Status: 200 — Success
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | object | Required | {"required":["settings"],"additionalProperties":false} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "settings": {
+          "$ref": "#/components/schemas/AccountSettings"
+        }
+      },
+      "required": [
+        "settings"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+**Errors**
+
+- HTTP Status: 400 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 401 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 403 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 500 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 503 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+## 19. 자료 업로드 준비 (F01)
+
+- Description: Issue owner-scoped staging upload grant. Origin required. Does not confirm upload.
+
+### 19.1 Request
+
+- URL: `/materials/uploads`
+- Method: `POST`
+- Authorization: cookie `session` + cookie `XSRF-TOKEN` + header `X-CSRF-Token`
+- ContentType: application/json
+- Parameters:
+  - 없음
+
+**Request Body — application/json (Required)**
+
+- Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| size_bytes | integer | Required | {"minimum":1,"maximum":9007199254740991} |
+| media_type | string | Required | {"minLength":1} |
+| sha256 | string | Required | {"pattern":"^[A-Za-z0-9+/]{43}=$"} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+
+### 19.2 Response
+
+**Success**
+
+- HTTP Status: 201 — Success
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | object | Required | {"required":["file_id","url","upload"],"additionalProperties":false} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "file_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "upload": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "url",
+            "fields",
+            "expires_at"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "file_id",
+        "url",
+        "upload"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+**Errors**
+
+- HTTP Status: 400 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 401 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 403 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 413 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 415 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 429 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 500 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 503 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+## 20. 자료 조회 (F02)
+
+- Description: Only verified final object referenced by active owned lesson; no grant logging.
+
+### 20.1 Request
+
+- URL: `/materials/{file_id}`
+- Method: `GET`
+- Authorization: cookie `session`
+- ContentType: 요청 본문 없음
+- Parameters:
+  - `file_id` (path, string, Required):  {"type":"string","format":"uuid"}
+
+### 20.2 Response
+
+**Success**
+
+- HTTP Status: 303 — Temporary authorized read redirect
+  - Header `Location`:  (string)
+  - Header `Cache-Control`:  (string)
+
+**Errors**
+
+- HTTP Status: 400 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 401 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 403 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 404 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 500 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+- HTTP Status: 503 — Error
+
+  ContentType: application/json; Schema: object
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| code | string | Required | {} |
+| message | string | Required | {} |
+| data | null | Required | {} |
+
+- 예시: 정본에 명시된 예시 없음.
+
+<details><summary>응답 스키마</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "data": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "data"
+  ],
+  "additionalProperties": false
+}
+```
+
+</details>
+
+## 공통 데이터 타입
+
+중첩 필드와 정확한 제약은 아래 스키마 및 정본을 참조한다.
+
+<a id="schema-db_lesson_credential"></a>
+### DB_Lesson_Credential
+
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| type | string | Required | {"minLength":1,"pattern":"\\S"} |
+| description | string | Required | {"minLength":1,"pattern":"\\S"} |
+| start_month | string | Optional | {"pattern":"^(?!0000)[0-9]{4}-(0[1-9]\|1[0-2])$"} |
+| end_month | string | Optional | {"pattern":"^(?!0000)[0-9]{4}-(0[1-9]\|1[0-2])$"} |
+| ongoing | boolean | Optional | {} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -1372,17 +6004,18 @@ object
   "additionalProperties": false
 }
 ```
+
 </details>
 
-## DB_Lesson_Contact
+<a id="schema-db_lesson_contact"></a>
+### DB_Lesson_Contact
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| type | string | 예 | {"enum":["PHONE","FAX"]} |
-| value | string | 예 | {"minLength":1,"pattern":"\\S"} |
-| public | boolean | 아니오 | {} |
+| type | string | Required | {"enum":["PHONE","FAX"]} |
+| value | string | Required | {"minLength":1,"pattern":"\\S"} |
+| public | boolean | Optional | {} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -1413,20 +6046,21 @@ object
   "additionalProperties": false
 }
 ```
+
 </details>
 
-## DB_Lesson_Profile
+<a id="schema-db_lesson_profile"></a>
+### DB_Lesson_Profile
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| description | string | 아니오 | {"minLength":1,"pattern":"\\S"} |
-| summary | string | 아니오 | {"minLength":1,"pattern":"\\S"} |
-| credentials | array<DB_Lesson_Credential> | 아니오 | {} |
-| contacts | array<DB_Lesson_Contact> | 아니오 | {"uniqueItems":true} |
-| activity_name | string | 아니오 | {"minLength":1,"pattern":"\\S"} |
-| headline | string | 아니오 | {"minLength":1,"pattern":"\\S"} |
+| description | string | Optional | {"minLength":1,"pattern":"\\S"} |
+| summary | string | Optional | {"minLength":1,"pattern":"\\S"} |
+| credentials | array of [DB_Lesson_Credential](#schema-db_lesson_credential) | Optional | {} |
+| contacts | array of [DB_Lesson_Contact](#schema-db_lesson_contact) | Optional | {"uniqueItems":true} |
+| activity_name | string | Optional | {"minLength":1,"pattern":"\\S"} |
+| headline | string | Optional | {"minLength":1,"pattern":"\\S"} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -1472,16 +6106,17 @@ object
   "additionalProperties": false
 }
 ```
+
 </details>
 
-## DB_Lesson_Item
+<a id="schema-db_lesson_item"></a>
+### DB_Lesson_Item
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| title | string | 아니오 | {"minLength":1,"pattern":"\\S"} |
-| description | string | 아니오 | {"minLength":1,"pattern":"\\S"} |
+| title | string | Optional | {"minLength":1,"pattern":"\\S"} |
+| description | string | Optional | {"minLength":1,"pattern":"\\S"} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -1505,17 +6140,18 @@ object
   "minProperties": 1
 }
 ```
+
 </details>
 
-## DB_Lesson_Curriculum
+<a id="schema-db_lesson_curriculum"></a>
+### DB_Lesson_Curriculum
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| items | array<DB_Lesson_Item> | 아니오 | {} |
-| stages | array<DB_Lesson_CurriculumGroup> | 아니오 | {} |
-| classes | array<DB_Lesson_CurriculumGroup> | 아니오 | {} |
+| items | array of [DB_Lesson_Item](#schema-db_lesson_item) | Optional | {} |
+| stages | array of [DB_Lesson_CurriculumGroup](#schema-db_lesson_curriculumgroup) | Optional | {} |
+| classes | array of [DB_Lesson_CurriculumGroup](#schema-db_lesson_curriculumgroup) | Optional | {} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -1547,17 +6183,18 @@ object
   "minProperties": 1
 }
 ```
+
 </details>
 
-## DB_Lesson_Participants
+<a id="schema-db_lesson_participants"></a>
+### DB_Lesson_Participants
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| description | string | 아니오 | {"minLength":1,"pattern":"\\S"} |
-| min | integer | 아니오 | {"minimum":1,"maximum":9007199254740991} |
-| max | anyOf | 아니오 | {"anyOf":[{"type":"integer","minimum":1,"maximum":9007199254740991},{"type":"null"}]} |
+| description | string | Optional | {"minLength":1,"pattern":"\\S"} |
+| min | integer | Optional | {"minimum":1,"maximum":9007199254740991} |
+| max | anyOf | Optional | {"anyOf":[{"type":"integer","minimum":1,"maximum":9007199254740991},{"type":"null"}]} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -1593,21 +6230,22 @@ object
   "minProperties": 1
 }
 ```
+
 </details>
 
-## DB_Lesson_Location
+<a id="schema-db_lesson_location"></a>
+### DB_Lesson_Location
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| mode | string | 아니오 | {"enum":["ONLINE","IN_PERSON"]} |
-| venue_type | string | 아니오 | {"enum":["INSTRUCTOR_SITE","PARTICIPANT_SITE","OTHER_SITE"]} |
-| region | string | 아니오 | {"minLength":1,"pattern":"\\S"} |
-| address | string | 아니오 | {"minLength":1,"pattern":"\\S"} |
-| negotiable | boolean | 아니오 | {} |
-| address_visibility | string | 아니오 | {"enum":["HIDDEN","REGION_ONLY","FULL_ADDRESS"]} |
-| online_meeting_place | string | 아니오 | {"minLength":1,"pattern":"\\S","description":"Explicit publicly shareable online meeting service or place; never private joining credentials."} |
+| mode | string | Optional | {"enum":["ONLINE","IN_PERSON"]} |
+| venue_type | string | Optional | {"enum":["INSTRUCTOR_SITE","PARTICIPANT_SITE","OTHER_SITE"]} |
+| region | string | Optional | {"minLength":1,"pattern":"\\S"} |
+| address | string | Optional | {"minLength":1,"pattern":"\\S"} |
+| negotiable | boolean | Optional | {} |
+| address_visibility | string | Optional | {"enum":["HIDDEN","REGION_ONLY","FULL_ADDRESS"]} |
+| online_meeting_place | string | Optional | Explicit publicly shareable online meeting service or place; never private joining credentials. {"minLength":1,"pattern":"\\S"} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -1699,17 +6337,18 @@ object
   ]
 }
 ```
+
 </details>
 
-## DB_Lesson_Slot
+<a id="schema-db_lesson_slot"></a>
+### DB_Lesson_Slot
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| day | string | 예 | {"enum":["MON","TUE","WED","THU","FRI","SAT","SUN"]} |
-| start | string | 예 | {"pattern":"^([01][0-9]\|2[0-3]):[0-5][0-9]$"} |
-| end | string | 예 | {"pattern":"^(([01][0-9]\|2[0-3]):[0-5][0-9]\|24:00)$"} |
+| day | string | Required | {"enum":["MON","TUE","WED","THU","FRI","SAT","SUN"]} |
+| start | string | Required | {"pattern":"^([01][0-9]\|2[0-3]):[0-5][0-9]$"} |
+| end | string | Required | {"pattern":"^(([01][0-9]\|2[0-3]):[0-5][0-9]\|24:00)$"} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -1746,16 +6385,17 @@ object
   "additionalProperties": false
 }
 ```
+
 </details>
 
-## DB_Lesson_Schedule
+<a id="schema-db_lesson_schedule"></a>
+### DB_Lesson_Schedule
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| location | DB_Lesson_Location | 아니오 | {} |
-| available_times | array<DB_Lesson_Slot> | 아니오 | {"uniqueItems":true,"description":"Recurring weekly teaching windows; not actual dated appointments."} |
+| location | [DB_Lesson_Location](#schema-db_lesson_location) | Optional | {} |
+| available_times | array of [DB_Lesson_Slot](#schema-db_lesson_slot) | Optional | Recurring weekly teaching windows; not actual dated appointments. {"uniqueItems":true} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -1780,21 +6420,22 @@ object
   "minProperties": 1
 }
 ```
+
 </details>
 
-## DB_Lesson_Pricing
+<a id="schema-db_lesson_pricing"></a>
+### DB_Lesson_Pricing
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| minutes_per_class | integer | 아니오 | {"minimum":1,"maximum":9007199254740991} |
-| class_count | anyOf | 아니오 | {"anyOf":[{"type":"integer","minimum":1,"maximum":9007199254740991},{"type":"null"}],"description":"Positive total count; null means explicitly undecided; omitted means not yet known."} |
-| amount | integer | 아니오 | {"minimum":0,"maximum":9007199254740991,"description":"Confirmed integer KRW amount paired with price_time_unit."} |
-| tax_included | boolean | 아니오 | {} |
-| price_time_unit | string | 아니오 | {"enum":["TOTAL","PER_CLASS","PER_HOUR"],"description":"Whole selected offer / one class / 60 minutes."} |
-| price_group_scope | string | 아니오 | {"enum":["PER_PERSON","PER_GROUP"]} |
-| note | string | 아니오 | {"minLength":1,"pattern":"\\S"} |
+| minutes_per_class | integer | Optional | {"minimum":1,"maximum":9007199254740991} |
+| class_count | anyOf | Optional | Positive total count; null means explicitly undecided; omitted means not yet known. {"anyOf":[{"type":"integer","minimum":1,"maximum":9007199254740991},{"type":"null"}]} |
+| amount | integer | Optional | Confirmed integer KRW amount paired with price_time_unit. {"minimum":0,"maximum":9007199254740991} |
+| tax_included | boolean | Optional | {} |
+| price_time_unit | string | Optional | Whole selected offer / one class / 60 minutes. {"enum":["TOTAL","PER_CLASS","PER_HOUR"]} |
+| price_group_scope | string | Optional | {"enum":["PER_PERSON","PER_GROUP"]} |
+| note | string | Optional | {"minLength":1,"pattern":"\\S"} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -1882,21 +6523,22 @@ object
   ]
 }
 ```
+
 </details>
 
-## DB_Lesson_Package
+<a id="schema-db_lesson_package"></a>
+### DB_Lesson_Package
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| title | string | 아니오 | {"minLength":1,"pattern":"\\S"} |
-| description | string | 아니오 | {"minLength":1,"pattern":"\\S"} |
-| curriculum | DB_Lesson_Curriculum | 아니오 | {} |
-| participants | DB_Lesson_Participants | 아니오 | {} |
-| schedule | array<DB_Lesson_Schedule> | 아니오 | {} |
-| preparations | array<string> | 아니오 | {"uniqueItems":true} |
-| pricing | DB_Lesson_Pricing | 아니오 | {} |
+| title | string | Optional | {"minLength":1,"pattern":"\\S"} |
+| description | string | Optional | {"minLength":1,"pattern":"\\S"} |
+| curriculum | [DB_Lesson_Curriculum](#schema-db_lesson_curriculum) | Optional | {} |
+| participants | [DB_Lesson_Participants](#schema-db_lesson_participants) | Optional | {} |
+| schedule | array of [DB_Lesson_Schedule](#schema-db_lesson_schedule) | Optional | {} |
+| preparations | array of string | Optional | {"uniqueItems":true} |
+| pricing | [DB_Lesson_Pricing](#schema-db_lesson_pricing) | Optional | {} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -1944,21 +6586,22 @@ object
   "minProperties": 1
 }
 ```
+
 </details>
 
-## DB_Lesson_Lesson
+<a id="schema-db_lesson_lesson"></a>
+### DB_Lesson_Lesson
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| title | string | 아니오 | {"minLength":1,"pattern":"\\S"} |
-| description | string | 아니오 | {"minLength":1,"pattern":"\\S"} |
-| summary | string | 아니오 | {"minLength":1,"pattern":"\\S"} |
-| keywords | array<string> | 아니오 | {"uniqueItems":true} |
-| packages | array<DB_Lesson_Package> | 아니오 | {} |
-| faq | array<object> | 아니오 | {} |
-| notice | string | 아니오 | {"minLength":1,"pattern":"\\S"} |
+| title | string | Optional | {"minLength":1,"pattern":"\\S"} |
+| description | string | Optional | {"minLength":1,"pattern":"\\S"} |
+| summary | string | Optional | {"minLength":1,"pattern":"\\S"} |
+| keywords | array of string | Optional | {"uniqueItems":true} |
+| packages | array of [DB_Lesson_Package](#schema-db_lesson_package) | Optional | {} |
+| faq | array of object | Optional | {} |
+| notice | string | Optional | {"minLength":1,"pattern":"\\S"} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -2029,16 +6672,17 @@ object
   "additionalProperties": false
 }
 ```
+
 </details>
 
-## DB_Lesson_Content
+<a id="schema-db_lesson_content"></a>
+### DB_Lesson_Content
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| profile | DB_Lesson_Profile | 아니오 | {} |
-| lesson | DB_Lesson_Lesson | 아니오 | {} |
+| profile | [DB_Lesson_Profile](#schema-db_lesson_profile) | Optional | {} |
+| lesson | [DB_Lesson_Lesson](#schema-db_lesson_lesson) | Optional | {} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -2057,11 +6701,12 @@ object
   "additionalProperties": false
 }
 ```
+
 </details>
 
-## DB_Lesson_Applied
+<a id="schema-db_lesson_applied"></a>
+### DB_Lesson_Applied
 
-array<object>
 
 <details><summary>정확한 스키마</summary>
 
@@ -2102,11 +6747,12 @@ array<object>
   "description": "Unique platform_id + exact listing URL; semantic gate. record_id meaning pending API."
 }
 ```
+
 </details>
 
-## DB_Lesson_Materials
+<a id="schema-db_lesson_materials"></a>
+### DB_Lesson_Materials
 
-array<object>
 
 <details><summary>정확한 스키마</summary>
 
@@ -2138,16 +6784,17 @@ array<object>
   "description": "Owned or external URL, unique by URL; ownership verified independently; never delete external original. Resolve exact object pointers; rebase atomically on array changes."
 }
 ```
+
 </details>
 
-## DB_Lesson_CurriculumGroup
+<a id="schema-db_lesson_curriculumgroup"></a>
+### DB_Lesson_CurriculumGroup
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| title | string | 아니오 | {"minLength":1,"pattern":"\\S"} |
-| item_indices | array<integer> | 예 | {} |
+| title | string | Optional | {"minLength":1,"pattern":"\\S"} |
+| item_indices | array of integer | Required | {} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -2175,11 +6822,12 @@ object
   "additionalProperties": false
 }
 ```
+
 </details>
 
-## DB_Lesson_MaterialTarget
+<a id="schema-db_lesson_materialtarget"></a>
+### DB_Lesson_MaterialTarget
 
-string
 
 <details><summary>정확한 스키마</summary>
 
@@ -2189,11 +6837,17 @@ string
   "pattern": "^/(draft|latest|applied/(0|[1-9][0-9]*)/content)/(profile|lesson)(/([^~/]|~[01])*)*$"
 }
 ```
+
 </details>
 
-## DB_Content
+<a id="schema-db_content"></a>
+### DB_Content
 
-DB_Lesson_Content
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| profile | [DB_Lesson_Profile](#schema-db_lesson_profile) | Optional | {} |
+| lesson | [DB_Lesson_Lesson](#schema-db_lesson_lesson) | Optional | {} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -2202,11 +6856,12 @@ DB_Lesson_Content
   "$ref": "#/components/schemas/DB_Lesson_Content"
 }
 ```
+
 </details>
 
-## DB_Applied
+<a id="schema-db_applied"></a>
+### DB_Applied
 
-DB_Lesson_Applied
 
 <details><summary>정확한 스키마</summary>
 
@@ -2215,11 +6870,12 @@ DB_Lesson_Applied
   "$ref": "#/components/schemas/DB_Lesson_Applied"
 }
 ```
+
 </details>
 
-## DB_Materials
+<a id="schema-db_materials"></a>
+### DB_Materials
 
-DB_Lesson_Materials
 
 <details><summary>정확한 스키마</summary>
 
@@ -2228,17 +6884,18 @@ DB_Lesson_Materials
   "$ref": "#/components/schemas/DB_Lesson_Materials"
 }
 ```
+
 </details>
 
-## DB_PlatformReference
+<a id="schema-db_platformreference"></a>
+### DB_PlatformReference
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| version | integer | 예 | {"minimum":1,"maximum":9007199254740991} |
-| pages | DB_ReferencePages | 예 | {} |
-| session_policy | DB_SessionPolicy | 아니오 | {} |
+| version | integer | Required | {"minimum":1,"maximum":9007199254740991} |
+| pages | [DB_ReferencePages](#schema-db_referencepages) | Required | {} |
+| session_policy | [DB_SessionPolicy](#schema-db_sessionpolicy) | Optional | {} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -2265,11 +6922,12 @@ object
   "additionalProperties": false
 }
 ```
+
 </details>
 
-## DB_Reference_locator
+<a id="schema-db_reference_locator"></a>
+### DB_Reference_locator
 
-oneOf
 
 <details><summary>정확한 스키마</summary>
 
@@ -2305,18 +6963,19 @@ oneOf
   ]
 }
 ```
+
 </details>
 
-## DB_Reference_target
+<a id="schema-db_reference_target"></a>
+### DB_Reference_target
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| page_url | string | 아니오 | {"pattern":"^https?://[^\\s]+$"} |
-| locator | string | 예 | {"pattern":"^(css\|xpath\|text\|label\|placeholder\|role\|dialog)=.+$"} |
-| property | 복합 | 예 | {"enum":["text","value","checked","visible","enabled","exists","count","attribute"]} |
-| attribute | string | 아니오 | {"minLength":1} |
+| page_url | string | Optional | {"pattern":"^https?://[^\\s]+$"} |
+| locator | string | Required | {"pattern":"^(css\|xpath\|text\|label\|placeholder\|role\|dialog)=.+$"} |
+| property | 복합 | Required | {"enum":["text","value","checked","visible","enabled","exists","count","attribute"]} |
+| attribute | string | Optional | {"minLength":1} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -2379,17 +7038,18 @@ object
   ]
 }
 ```
+
 </details>
 
-## DB_Reference_expectation
+<a id="schema-db_reference_expectation"></a>
+### DB_Reference_expectation
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| target | DB_Reference_target | 예 | {} |
-| expected | string,number,boolean,null | 예 | {} |
-| op | 복합 | 아니오 | {"enum":["lt","gte"]} |
+| target | [DB_Reference_target](#schema-db_reference_target) | Required | {} |
+| expected | string / number / boolean / null | Required | {} |
+| op | 복합 | Optional | {"enum":["lt","gte"]} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -2541,11 +7201,12 @@ object
   ]
 }
 ```
+
 </details>
 
-## DB_Reference_choices
+<a id="schema-db_reference_choices"></a>
+### DB_Reference_choices
 
-oneOf
 
 <details><summary>정확한 스키마</summary>
 
@@ -2611,11 +7272,12 @@ oneOf
   ]
 }
 ```
+
 </details>
 
-## DB_Reference_constraint
+<a id="schema-db_reference_constraint"></a>
+### DB_Reference_constraint
 
-oneOf
 
 <details><summary>정확한 스키마</summary>
 
@@ -3207,11 +7869,12 @@ oneOf
   ]
 }
 ```
+
 </details>
 
-## DB_Reference_action
+<a id="schema-db_reference_action"></a>
+### DB_Reference_action
 
-oneOf
 
 <details><summary>정확한 스키마</summary>
 
@@ -3740,17 +8403,18 @@ oneOf
   ]
 }
 ```
+
 </details>
 
-## DB_Reference_item
+<a id="schema-db_reference_item"></a>
+### DB_Reference_item
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| locator | DB_Reference_locator | 예 | {} |
-| requires | array<DB_Reference_expectation> | 아니오 | {"minItems":1} |
-| actions | array<DB_Reference_action> | 아니오 | {"minItems":1} |
+| locator | [DB_Reference_locator](#schema-db_reference_locator) | Required | {} |
+| requires | array of [DB_Reference_expectation](#schema-db_reference_expectation) | Optional | {"minItems":1} |
+| actions | array of [DB_Reference_action](#schema-db_reference_action) | Optional | {"minItems":1} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -3782,17 +8446,18 @@ object
   "additionalProperties": false
 }
 ```
+
 </details>
 
-## DB_Reference_page
+<a id="schema-db_reference_page"></a>
+### DB_Reference_page
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| page_url | string | 예 | {"pattern":"^https?://[^\\s]+$"} |
-| access | array<string> | 아니오 | {"minItems":1,"uniqueItems":true} |
-| items | array<DB_Reference_item> | 예 | {} |
+| page_url | string | Required | {"pattern":"^https?://[^\\s]+$"} |
+| access | array of string | Optional | {"minItems":1,"uniqueItems":true} |
+| items | array of [DB_Reference_item](#schema-db_reference_item) | Required | {} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -3827,17 +8492,18 @@ object
   "additionalProperties": false
 }
 ```
+
 </details>
 
-## DB_Reference_change
+<a id="schema-db_reference_change"></a>
+### DB_Reference_change
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| target | DB_Reference_target | 예 | {} |
-| expected | string,number,boolean,null | 예 | {} |
-| op | 복합 | 아니오 | {"const":"delta"} |
+| target | [DB_Reference_target](#schema-db_reference_target) | Required | {} |
+| expected | string / number / boolean / null | Required | {} |
+| op | 복합 | Optional | {"const":"delta"} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -3992,11 +8658,12 @@ object
   ]
 }
 ```
+
 </details>
 
-## DB_ReferencePages
+<a id="schema-db_referencepages"></a>
+### DB_ReferencePages
 
-array<DB_Reference_page>
 
 <details><summary>정확한 스키마</summary>
 
@@ -4009,11 +8676,12 @@ array<DB_Reference_page>
   }
 }
 ```
+
 </details>
 
-## ID
+<a id="schema-id"></a>
+### ID
 
-integer
 
 <details><summary>정확한 스키마</summary>
 
@@ -4024,11 +8692,12 @@ integer
   "maximum": 9007199254740991
 }
 ```
+
 </details>
 
-## UUID
+<a id="schema-uuid"></a>
+### UUID
 
-string
 
 <details><summary>정확한 스키마</summary>
 
@@ -4038,11 +8707,17 @@ string
   "format": "uuid"
 }
 ```
+
 </details>
 
-## Content
+<a id="schema-content"></a>
+### Content
 
-DB_Lesson_Content
+
+| 필드 | 타입 | 필수 | 설명 및 제약 |
+|---|---|---|---|
+| profile | [DB_Lesson_Profile](#schema-db_lesson_profile) | Optional | {} |
+| lesson | [DB_Lesson_Lesson](#schema-db_lesson_lesson) | Optional | {} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -4051,16 +8726,17 @@ DB_Lesson_Content
   "$ref": "#/components/schemas/DB_Lesson_Content"
 }
 ```
+
 </details>
 
-## Material
+<a id="schema-material"></a>
+### Material
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| url | string | 예 | {"pattern":"^https?://[^\\s/?#@%{}\\\\]+([/?#][^\\s{}\\\\]*)?$"} |
-| targets | array<DB_Lesson_MaterialTarget> | 예 | {"uniqueItems":true} |
+| url | string | Required | {"pattern":"^https?://[^\\s/?#@%{}\\\\]+([/?#][^\\s{}\\\\]*)?$"} |
+| targets | array of [DB_Lesson_MaterialTarget](#schema-db_lesson_materialtarget) | Required | {"uniqueItems":true} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -4087,17 +8763,18 @@ object
   "additionalProperties": false
 }
 ```
+
 </details>
 
-## Applied
+<a id="schema-applied"></a>
+### Applied
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| platform_id | integer | 예 | {"minimum":1,"maximum":9007199254740991} |
-| url | string | 예 | {"format":"uri","pattern":"^https?://"} |
-| content | Content | 예 | {} |
+| platform_id | integer | Required | {"minimum":1,"maximum":9007199254740991} |
+| url | string | Required | {"format":"uri","pattern":"^https?://"} |
+| content | [Content](#schema-content) | Required | {} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -4127,16 +8804,17 @@ object
   "additionalProperties": false
 }
 ```
+
 </details>
 
-## Target
+<a id="schema-target"></a>
+### Target
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| lesson_id | string | 예 | {"format":"uuid"} |
-| platform_id | integer | 예 | {"minimum":1,"maximum":9007199254740991} |
+| lesson_id | string | Required | {"format":"uuid"} |
+| platform_id | integer | Required | {"minimum":1,"maximum":9007199254740991} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -4161,16 +8839,17 @@ object
   "additionalProperties": false
 }
 ```
+
 </details>
 
-## Error
+<a id="schema-error"></a>
+### Error
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| code | string | 예 | {} |
-| message | string | 예 | {} |
+| code | string | Required | {} |
+| message | string | Required | {} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -4192,11 +8871,12 @@ object
   "additionalProperties": false
 }
 ```
+
 </details>
 
-## Availability
+<a id="schema-availability"></a>
+### Availability
 
-string
 
 <details><summary>정확한 스키마</summary>
 
@@ -4210,20 +8890,21 @@ string
   ]
 }
 ```
+
 </details>
 
-## ObservationBody
+<a id="schema-observationbody"></a>
+### ObservationBody
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| registration_status | oneOf | 예 | {"oneOf":[{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}]} |
-| exposure_status | oneOf | 예 | {"oneOf":[{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}]} |
-| review | oneOf | 예 | {"oneOf":[{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}]} |
-| student_requests | oneOf | 예 | {"oneOf":[{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"integer","minimum":0},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}]} |
-| error | Error | 아니오 | {} |
-| attempted_at | string | 아니오 | {"format":"date-time"} |
+| registration_status | oneOf | Required | {"oneOf":[{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}]} |
+| exposure_status | oneOf | Required | {"oneOf":[{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}]} |
+| review | oneOf | Required | {"oneOf":[{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}]} |
+| student_requests | oneOf | Required | {"oneOf":[{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"integer","minimum":0},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}]} |
+| error | [Error](#schema-error) | Optional | {} |
+| attempted_at | string | Optional | {"format":"date-time"} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -4451,22 +9132,23 @@ object
   }
 }
 ```
+
 </details>
 
-## Observation
+<a id="schema-observation"></a>
+### Observation
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| platform_id | integer | 예 | {"minimum":1,"maximum":9007199254740991} |
-| url | string | 예 | {"format":"uri","pattern":"^https?://"} |
-| registration_status | oneOf | 예 | {"oneOf":[{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}]} |
-| exposure_status | oneOf | 예 | {"oneOf":[{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}]} |
-| review | oneOf | 예 | {"oneOf":[{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}]} |
-| student_requests | oneOf | 예 | {"oneOf":[{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"integer","minimum":0},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}]} |
-| error | Error | 아니오 | {} |
-| attempted_at | string | 아니오 | {"format":"date-time"} |
+| platform_id | integer | Required | {"minimum":1,"maximum":9007199254740991} |
+| url | string | Required | {"format":"uri","pattern":"^https?://"} |
+| registration_status | oneOf | Required | {"oneOf":[{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}]} |
+| exposure_status | oneOf | Required | {"oneOf":[{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}]} |
+| review | oneOf | Required | {"oneOf":[{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}]} |
+| student_requests | oneOf | Required | {"oneOf":[{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"integer","minimum":0},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}]} |
+| error | [Error](#schema-error) | Optional | {} |
+| attempted_at | string | Optional | {"format":"date-time"} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -4706,20 +9388,21 @@ object
   }
 }
 ```
+
 </details>
 
-## ObservationSummary
+<a id="schema-observationsummary"></a>
+### ObservationSummary
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| platform_id | integer | 예 | {"minimum":1,"maximum":9007199254740991} |
-| url | string | 예 | {"format":"uri","pattern":"^https?://"} |
-| review | oneOf | 예 | {"oneOf":[{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}]} |
-| student_requests | oneOf | 예 | {"oneOf":[{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"integer","minimum":0},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}]} |
-| error | Error | 아니오 | {} |
-| attempted_at | string | 아니오 | {"format":"date-time"} |
+| platform_id | integer | Required | {"minimum":1,"maximum":9007199254740991} |
+| url | string | Required | {"format":"uri","pattern":"^https?://"} |
+| review | oneOf | Required | {"oneOf":[{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}]} |
+| student_requests | oneOf | Required | {"oneOf":[{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"integer","minimum":0},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}]} |
+| error | [Error](#schema-error) | Optional | {} |
+| attempted_at | string | Optional | {"format":"date-time"} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -4863,20 +9546,21 @@ object
   }
 }
 ```
+
 </details>
 
-## Lesson
+<a id="schema-lesson"></a>
+### Lesson
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| lesson_id | string | 예 | {"format":"uuid"} |
-| draft | anyOf | 예 | {"anyOf":[{"$ref":"#/components/schemas/Content"},{"type":"null"}]} |
-| latest | anyOf | 예 | {"anyOf":[{"$ref":"#/components/schemas/Content"},{"type":"null"}]} |
-| applied | anyOf | 예 | {"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/Applied"},"minItems":1},{"type":"null"}]} |
-| materials | DB_Lesson_Materials | 예 | {} |
-| observations | array<Observation> | 예 | {"minItems":0} |
+| lesson_id | string | Required | {"format":"uuid"} |
+| draft | anyOf | Required | {"anyOf":[{"$ref":"#/components/schemas/Content"},{"type":"null"}]} |
+| latest | anyOf | Required | {"anyOf":[{"$ref":"#/components/schemas/Content"},{"type":"null"}]} |
+| applied | anyOf | Required | {"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/Applied"},"minItems":1},{"type":"null"}]} |
+| materials | [DB_Lesson_Materials](#schema-db_lesson_materials) | Required | {} |
+| observations | array of [Observation](#schema-observation) | Required | {"minItems":0} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -4944,18 +9628,19 @@ object
   "additionalProperties": false
 }
 ```
+
 </details>
 
-## LessonSummary
+<a id="schema-lessonsummary"></a>
+### LessonSummary
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| lesson_id | string | 예 | {"format":"uuid"} |
-| title | anyOf | 예 | {"anyOf":[{"type":"string"},{"type":"null"}]} |
-| snapshots | array<string> | 예 | {"minItems":1,"uniqueItems":true} |
-| observations | array<ObservationSummary> | 예 | {"minItems":0} |
+| lesson_id | string | Required | {"format":"uuid"} |
+| title | anyOf | Required | {"anyOf":[{"type":"string"},{"type":"null"}]} |
+| snapshots | array of string | Required | {"minItems":1,"uniqueItems":true} |
+| observations | array of [ObservationSummary](#schema-observationsummary) | Required | {"minItems":0} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -5007,17 +9692,18 @@ object
   "additionalProperties": false
 }
 ```
+
 </details>
 
-## Platform
+<a id="schema-platform"></a>
+### Platform
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| platform_id | integer | 예 | {"minimum":1,"maximum":9007199254740991} |
-| name | string | 예 | {} |
-| operations | object | 예 | {"required":["CREATE","READ","UPDATE","DELETE","IMPORT"],"additionalProperties":false} |
+| platform_id | integer | Required | {"minimum":1,"maximum":9007199254740991} |
+| name | string | Required | {} |
+| operations | object | Required | {"required":["CREATE","READ","UPDATE","DELETE","IMPORT"],"additionalProperties":false} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -5070,16 +9756,17 @@ object
   "additionalProperties": false
 }
 ```
+
 </details>
 
-## Save
+<a id="schema-save"></a>
+### Save
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| content | Content | 예 | {} |
-| materials | DB_Lesson_Materials | 예 | {} |
+| content | [Content](#schema-content) | Required | {} |
+| materials | [DB_Lesson_Materials](#schema-db_lesson_materials) | Required | {} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -5101,17 +9788,18 @@ object
   "additionalProperties": false
 }
 ```
+
 </details>
 
-## Create
+<a id="schema-create"></a>
+### Create
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| snapshot_type | string | 예 | {"enum":["draft","latest"]} |
-| content | Content | 예 | {} |
-| materials | DB_Lesson_Materials | 예 | {} |
+| snapshot_type | string | Required | {"enum":["draft","latest"]} |
+| content | [Content](#schema-content) | Required | {} |
+| materials | [DB_Lesson_Materials](#schema-db_lesson_materials) | Required | {} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -5159,23 +9847,24 @@ object
   ]
 }
 ```
+
 </details>
 
-## PreparationTarget
+<a id="schema-preparationtarget"></a>
+### PreparationTarget
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| lesson_id | string | 예 | {"format":"uuid"} |
-| platform_id | integer | 예 | {"minimum":1,"maximum":9007199254740991} |
-| executable | boolean | 예 | {} |
-| inputs | array<object> | 예 | {"minItems":0} |
-| missing | array<object> | 예 | {"minItems":0} |
-| errors | array<object> | 예 | {"minItems":0} |
-| effects | array<string> | 예 | {"minItems":0} |
-| target_url | string | 아니오 | {"format":"uri","pattern":"^https?://","description":"Exact applied target for UPDATE/DELETE; forbidden for CREATE."} |
-| changes | array<object> | 예 | {"description":"Expected UPDATE differences; before omitted when unknown. Empty for CREATE/DELETE."} |
+| lesson_id | string | Required | {"format":"uuid"} |
+| platform_id | integer | Required | {"minimum":1,"maximum":9007199254740991} |
+| executable | boolean | Required | {} |
+| inputs | array of object | Required | {"minItems":0} |
+| missing | array of object | Required | {"minItems":0} |
+| errors | array of object | Required | {"minItems":0} |
+| effects | array of string | Required | {"minItems":0} |
+| target_url | string | Optional | Exact applied target for UPDATE/DELETE; forbidden for CREATE. {"format":"uri","pattern":"^https?://"} |
+| changes | array of object | Required | Expected UPDATE differences; before omitted when unknown. Empty for CREATE/DELETE. {} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -5355,16 +10044,17 @@ object
   ]
 }
 ```
+
 </details>
 
-## Preparation
+<a id="schema-preparation"></a>
+### Preparation
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| preparation_id | integer | 아니오 | {"minimum":1,"maximum":9007199254740991} |
-| targets | array<PreparationTarget> | 예 | {"minItems":1} |
+| preparation_id | integer | Optional | {"minimum":1,"maximum":9007199254740991} |
+| targets | array of [PreparationTarget](#schema-preparationtarget) | Required | {"minItems":1} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -5423,19 +10113,20 @@ object
   ]
 }
 ```
+
 </details>
 
-## ReadItem
+<a id="schema-readitem"></a>
+### ReadItem
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| url | string | 예 | {"format":"uri","pattern":"^https?://"} |
-| title | anyOf | 예 | {"anyOf":[{"type":"string"},{"type":"null"}]} |
-| lesson_id | anyOf | 아니오 | {"anyOf":[{"type":"string","format":"uuid"},{"type":"null"}]} |
-| observation | ObservationBody | 예 | {} |
-| error | Error | 아니오 | {} |
+| url | string | Required | {"format":"uri","pattern":"^https?://"} |
+| title | anyOf | Required | {"anyOf":[{"type":"string"},{"type":"null"}]} |
+| lesson_id | anyOf | Optional | {"anyOf":[{"type":"string","format":"uuid"},{"type":"null"}]} |
+| observation | [ObservationBody](#schema-observationbody) | Required | {} |
+| error | [Error](#schema-error) | Optional | {} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -5496,18 +10187,19 @@ object
   ]
 }
 ```
+
 </details>
 
-## ReadResult
+<a id="schema-readresult"></a>
+### ReadResult
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| platform_id | integer | 예 | {"minimum":1,"maximum":9007199254740991} |
-| lesson_id | string | 아니오 | {"format":"uuid"} |
-| items | array<ReadItem> | 예 | {"minItems":0} |
-| error | Error | 아니오 | {} |
+| platform_id | integer | Required | {"minimum":1,"maximum":9007199254740991} |
+| lesson_id | string | Optional | {"format":"uuid"} |
+| items | array of [ReadItem](#schema-readitem) | Required | {"minItems":0} |
+| error | [Error](#schema-error) | Optional | {} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -5542,21 +10234,22 @@ object
   "additionalProperties": false
 }
 ```
+
 </details>
 
-## WriteResult
+<a id="schema-writeresult"></a>
+### WriteResult
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| lesson_id | string | 예 | {"format":"uuid"} |
-| platform_id | integer | 예 | {"minimum":1,"maximum":9007199254740991} |
-| url | string | 아니오 | {"format":"uri","pattern":"^https?://"} |
-| external_effect | string | 예 | {"enum":["confirmed","failed","not_reached","unknown"]} |
-| applied_update | string | 예 | {"enum":["confirmed","not_required","failed","unknown"]} |
-| effects | array<string> | 예 | {"minItems":0} |
-| error | Error | 아니오 | {} |
+| lesson_id | string | Required | {"format":"uuid"} |
+| platform_id | integer | Required | {"minimum":1,"maximum":9007199254740991} |
+| url | string | Optional | {"format":"uri","pattern":"^https?://"} |
+| external_effect | string | Required | {"enum":["confirmed","failed","not_reached","unknown"]} |
+| applied_update | string | Required | {"enum":["confirmed","not_required","failed","unknown"]} |
+| effects | array of string | Required | {"minItems":0} |
+| error | [Error](#schema-error) | Optional | {} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -5669,19 +10362,20 @@ object
   ]
 }
 ```
+
 </details>
 
-## ImportResult
+<a id="schema-importresult"></a>
+### ImportResult
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| platform_id | integer | 예 | {"minimum":1,"maximum":9007199254740991} |
-| url | string | 예 | {"format":"uri","pattern":"^https?://"} |
-| lesson_id | anyOf | 예 | {"anyOf":[{"type":"string","format":"uuid"},{"type":"null"}]} |
-| result | string | 예 | {"enum":["confirmed","failed","not_reached","unknown"]} |
-| error | Error | 아니오 | {} |
+| platform_id | integer | Required | {"minimum":1,"maximum":9007199254740991} |
+| url | string | Required | {"format":"uri","pattern":"^https?://"} |
+| lesson_id | anyOf | Required | {"anyOf":[{"type":"string","format":"uuid"},{"type":"null"}]} |
+| result | string | Required | {"enum":["confirmed","failed","not_reached","unknown"]} |
+| error | [Error](#schema-error) | Optional | {} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -5756,11 +10450,12 @@ object
   ]
 }
 ```
+
 </details>
 
-## Work
+<a id="schema-work"></a>
+### Work
 
-oneOf
 
 <details><summary>정확한 스키마</summary>
 
@@ -5923,11 +10618,12 @@ oneOf
   ]
 }
 ```
+
 </details>
 
-## LatestValue
+<a id="schema-latestvalue"></a>
+### LatestValue
 
-anyOf
 
 <details><summary>정확한 스키마</summary>
 
@@ -5963,11 +10659,12 @@ anyOf
   ]
 }
 ```
+
 </details>
 
-## LatestSave
+<a id="schema-latestsave"></a>
+### LatestSave
 
-복합
 
 <details><summary>정확한 스키마</summary>
 
@@ -5987,15 +10684,16 @@ anyOf
   ]
 }
 ```
+
 </details>
 
-## AccountSettings
+<a id="schema-accountsettings"></a>
+### AccountSettings
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| background_access | boolean | 예 | {} |
+| background_access | boolean | Required | {} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -6013,21 +10711,22 @@ object
   "additionalProperties": false
 }
 ```
+
 </details>
 
-## DB_SessionPolicy
+<a id="schema-db_sessionpolicy"></a>
+### DB_SessionPolicy
 
-object
 
-| 필드 | 타입 | 필수 | 제약/설명 |
+| 필드 | 타입 | 필수 | 설명 및 제약 |
 |---|---|---|---|
-| idle_timeout_seconds | integer,null | 예 | {"minimum":1,"maximum":9007199254740991} |
-| absolute_timeout_seconds | integer,null | 예 | {"minimum":1,"maximum":9007199254740991} |
-| maintenance_interval_seconds | integer,null | 예 | {"minimum":1,"maximum":9007199254740991} |
-| maintenance_action | string,null | 예 | {"pattern":"\\S"} |
-| auth_check | string,null | 예 | {"pattern":"\\S"} |
-| evidence | array<string> | 예 | {} |
-| automation_permission | 복합 | 예 | {"enum":["allowed","denied","unknown"]} |
+| idle_timeout_seconds | integer / null | Required | {"minimum":1,"maximum":9007199254740991} |
+| absolute_timeout_seconds | integer / null | Required | {"minimum":1,"maximum":9007199254740991} |
+| maintenance_interval_seconds | integer / null | Required | {"minimum":1,"maximum":9007199254740991} |
+| maintenance_action | string / null | Required | {"pattern":"\\S"} |
+| auth_check | string / null | Required | {"pattern":"\\S"} |
+| evidence | array of string | Required | {} |
+| automation_permission | 복합 | Required | {"enum":["allowed","denied","unknown"]} |
 
 <details><summary>정확한 스키마</summary>
 
@@ -6100,4 +10799,5 @@ object
   "additionalProperties": false
 }
 ```
+
 </details>
