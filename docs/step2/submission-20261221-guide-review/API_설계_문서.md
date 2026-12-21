@@ -56,12 +56,25 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 - `g_csrf_token` (string, 필수)
 - `client_id` (string, 선택)
 
+**요청 예시** (폼 인코딩, 가상 값)
+
+```text
+credential=EXAMPLE&g_csrf_token=EXAMPLE
+```
+
 #### 응답 (Response)
 
 **성공 (Success)**
 
 - HTTP Status: 303 — 지정 경로로 이동
   - 응답 본문 및 헤더는 원본 계약 참조
+
+**응답 헤더 예시**
+
+```http
+HTTP/1.1 303 See Other
+Location: /
+```
 
 **오류 (Errors)**
 
@@ -90,6 +103,20 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 - `data` (object, 필수)
   - data 상세: object
 - `settings` (AccountSettings, 필수)
+
+**성공 응답 예시** (설명용 코드 및 값)
+
+```json
+{
+  "code": "EXAMPLE_SUCCESS",
+  "message": "정상 처리",
+  "data": {
+    "settings": {
+      "background_access": false
+    }
+  }
+}
+```
 
 **오류 (Errors)**
 
@@ -121,6 +148,16 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 - `data` (null, 필수)
   - data 상세: null
 
+
+**성공 응답 예시** (설명용 코드 및 값)
+
+```json
+{
+  "code": "EXAMPLE_SUCCESS",
+  "message": "정상 처리",
+  "data": null
+}
+```
 
 **오류 (Errors)**
 
@@ -154,6 +191,16 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
   - data 상세: null
 
 
+**성공 응답 예시** (설명용 코드 및 값)
+
+```json
+{
+  "code": "EXAMPLE_SUCCESS",
+  "message": "정상 처리",
+  "data": null
+}
+```
+
 **오류 (Errors)**
 
 - HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
@@ -179,6 +226,16 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 - `content` (Content, 필수)
 - `materials` (DB_Lesson_Materials, 필수)
 
+**요청 예시** (설명용 값)
+
+```json
+{
+  "snapshot_type": "draft",
+  "content": {},
+  "materials": []
+}
+```
+
 #### 응답 (Response)
 
 **성공 (Success)**
@@ -189,6 +246,18 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 - `data` (object, 필수)
   - data 상세: object
 - `lesson_id` (string, 필수)
+
+**성공 응답 예시** (설명용 코드 및 값)
+
+```json
+{
+  "code": "EXAMPLE_SUCCESS",
+  "message": "정상 처리",
+  "data": {
+    "lesson_id": "550e8400-e29b-41d4-a716-446655440000"
+  }
+}
+```
 
 **오류 (Errors)**
 
@@ -223,6 +292,16 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 - `data` (array, 필수)
   - data 상세: array
 
+
+**성공 응답 예시** (설명용 코드 및 값)
+
+```json
+{
+  "code": "EXAMPLE_SUCCESS",
+  "message": "정상 처리",
+  "data": []
+}
+```
 
 **오류 (Errors)**
 
@@ -293,6 +372,16 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
   - data 상세: null
 
 
+**성공 응답 예시** (설명용 코드 및 값)
+
+```json
+{
+  "code": "EXAMPLE_SUCCESS",
+  "message": "정상 처리",
+  "data": null
+}
+```
+
 **오류 (Errors)**
 
 - HTTP Status: 400 — 요청 형식 오류
@@ -321,6 +410,15 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 - `content` (Content, 필수)
 - `materials` (DB_Lesson_Materials, 필수)
 
+**요청 예시** (설명용 값)
+
+```json
+{
+  "content": {},
+  "materials": []
+}
+```
+
 #### 응답 (Response)
 
 **성공 (Success)**
@@ -331,6 +429,16 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 - `data` (null, 필수)
   - data 상세: null
 
+
+**성공 응답 예시** (설명용 코드 및 값)
+
+```json
+{
+  "code": "EXAMPLE_SUCCESS",
+  "message": "정상 처리",
+  "data": null
+}
+```
 
 **오류 (Errors)**
 
@@ -367,6 +475,16 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
   - data 상세: null
 
 
+**성공 응답 예시** (설명용 코드 및 값)
+
+```json
+{
+  "code": "EXAMPLE_SUCCESS",
+  "message": "정상 처리",
+  "data": null
+}
+```
+
 **오류 (Errors)**
 
 - HTTP Status: 400 — 요청 형식 오류
@@ -394,6 +512,19 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 
 구조: LatestSave
 
+**요청 예시** (설명용 값)
+
+```json
+{
+  "content": {
+    "lesson": {
+      "title": "기타 레슨"
+    }
+  },
+  "materials": []
+}
+```
+
 #### 응답 (Response)
 
 **성공 (Success)**
@@ -404,6 +535,16 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 - `data` (null, 필수)
   - data 상세: null
 
+
+**성공 응답 예시** (설명용 코드 및 값)
+
+```json
+{
+  "code": "EXAMPLE_SUCCESS",
+  "message": "정상 처리",
+  "data": null
+}
+```
 
 **오류 (Errors)**
 
@@ -440,6 +581,16 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
   - data 상세: array
 
 
+**성공 응답 예시** (설명용 코드 및 값)
+
+```json
+{
+  "code": "EXAMPLE_SUCCESS",
+  "message": "정상 처리",
+  "data": []
+}
+```
+
 **오류 (Errors)**
 
 - HTTP Status: 401 — 인증 필요 또는 만료
@@ -464,6 +615,20 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 
 - `operation` (string, 필수) — 허용값: CREATE, UPDATE, DELETE
 - `targets` (array, 필수)
+
+**요청 예시** (설명용 값)
+
+```json
+{
+  "operation": "CREATE",
+  "targets": [
+    {
+      "lesson_id": "550e8400-e29b-41d4-a716-446655440000",
+      "platform_id": 1
+    }
+  ]
+}
+```
 
 #### 응답 (Response)
 
@@ -504,6 +669,18 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 
 - `targets` (array, 필수)
 
+**요청 예시** (설명용 값)
+
+```json
+{
+  "targets": [
+    {
+      "platform_id": 1
+    }
+  ]
+}
+```
+
 #### 응답 (Response)
 
 **성공 (Success)**
@@ -514,6 +691,18 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 - `data` (object, 필수)
   - data 상세: object
 - `work_id` (integer, 필수)
+
+**성공 응답 예시** (설명용 코드 및 값)
+
+```json
+{
+  "code": "EXAMPLE_SUCCESS",
+  "message": "정상 처리",
+  "data": {
+    "work_id": 102
+  }
+}
+```
 
 **오류 (Errors)**
 
@@ -543,6 +732,20 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 - `preparation_id` (integer, 필수)
 - `targets` (array, 필수)
 
+**요청 예시** (설명용 값)
+
+```json
+{
+  "preparation_id": 101,
+  "targets": [
+    {
+      "lesson_id": "550e8400-e29b-41d4-a716-446655440000",
+      "platform_id": 1
+    }
+  ]
+}
+```
+
 #### 응답 (Response)
 
 **성공 (Success)**
@@ -553,6 +756,18 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 - `data` (object, 필수)
   - data 상세: object
 - `work_id` (integer, 필수)
+
+**성공 응답 예시** (설명용 코드 및 값)
+
+```json
+{
+  "code": "EXAMPLE_SUCCESS",
+  "message": "정상 처리",
+  "data": {
+    "work_id": 103
+  }
+}
+```
 
 **오류 (Errors)**
 
@@ -589,6 +804,19 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
   - data 상세: Work
 
 
+**성공 응답 예시** (설명용 코드 및 값)
+
+```json
+{
+  "code": "EXAMPLE_SUCCESS",
+  "message": "정상 처리",
+  "data": {
+    "operation": "CREATE",
+    "status": "accepted"
+  }
+}
+```
+
 **오류 (Errors)**
 
 - HTTP Status: 400 — 요청 형식 오류
@@ -616,6 +844,21 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 - `work_id` (integer, 필수)
 - `targets` (array, 필수)
 
+**요청 예시** (설명용 값)
+
+```json
+{
+  "work_id": 102,
+  "targets": [
+    {
+      "platform_id": 1,
+      "url": "https://example.com/listing/1",
+      "lesson_id": null
+    }
+  ]
+}
+```
+
 #### 응답 (Response)
 
 **성공 (Success)**
@@ -626,6 +869,18 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 - `data` (object, 필수)
   - data 상세: object
 - `work_id` (integer, 필수)
+
+**성공 응답 예시** (설명용 코드 및 값)
+
+```json
+{
+  "code": "EXAMPLE_SUCCESS",
+  "message": "정상 처리",
+  "data": {
+    "work_id": 104
+  }
+}
+```
 
 **오류 (Errors)**
 
@@ -655,6 +910,14 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 
 - `background_access` (boolean, 필수)
 
+**요청 예시** (설명용 값)
+
+```json
+{
+  "background_access": false
+}
+```
+
 #### 응답 (Response)
 
 **성공 (Success)**
@@ -665,6 +928,20 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 - `data` (object, 필수)
   - data 상세: object
 - `settings` (AccountSettings, 필수)
+
+**성공 응답 예시** (설명용 코드 및 값)
+
+```json
+{
+  "code": "EXAMPLE_SUCCESS",
+  "message": "정상 처리",
+  "data": {
+    "settings": {
+      "background_access": false
+    }
+  }
+}
+```
 
 **오류 (Errors)**
 
@@ -693,6 +970,16 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 - `media_type` (string, 필수)
 - `sha256` (string, 필수)
 
+**요청 예시** (설명용 값)
+
+```json
+{
+  "size_bytes": 1024,
+  "media_type": "image/png",
+  "sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+}
+```
+
 #### 응답 (Response)
 
 **성공 (Success)**
@@ -705,6 +992,26 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 - `file_id` (string, 필수)
 - `url` (string, 필수)
 - `upload` (object, 필수)
+
+**성공 응답 예시** (설명용 코드 및 값)
+
+```json
+{
+  "code": "EXAMPLE_SUCCESS",
+  "message": "정상 처리",
+  "data": {
+    "file_id": "550e8400-e29b-41d4-a716-446655440000",
+    "url": "https://example.com/materials/550e8400-e29b-41d4-a716-446655440000",
+    "upload": {
+      "url": "https://example.com/upload",
+      "fields": {
+        "key": "example"
+      },
+      "expires_at": "2026-12-21T12:00:00Z"
+    }
+  }
+}
+```
 
 **오류 (Errors)**
 
@@ -736,6 +1043,14 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 
 - HTTP Status: 303 — 지정 경로로 이동
   - 응답 본문 및 헤더는 원본 계약 참조
+
+**응답 헤더 예시**
+
+```http
+HTTP/1.1 303 See Other
+Location: https://example.com/temporary-download
+Cache-Control: no-store
+```
 
 **오류 (Errors)**
 
