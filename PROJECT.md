@@ -16,6 +16,6 @@
 
 ## 이전 제품 기준 (이력)
 
-[이전 PROJECT 프로젝션](https://github.com/ik-e/chaja-you/blob/61c99e845dde2aaa299dbdbe5577b478bc75c3e0/PROJECT.md) · [이전 목표 원본](docs/artifacts/state/project.json). 운영 원칙은 [사람의 장기 의도](docs/human/INTENT.md) 및 [팀 헌장](docs/charter/팀_헌장.md)을 따른다.
+[이전 PROJECT 프로젝션](https://github.com/ik-e/chaja-you/blob/e789bb97f5cab1ce01a2b43a9b99c3405515858c/PROJECT.md) · [이전 목표 원본](docs/artifacts/state/project.json). 운영 원칙은 [사람의 장기 의도](docs/human/INTENT.md) 및 [팀 헌장](docs/charter/팀_헌장.md)을 따른다.
 
 [CURRENT](CURRENT.md) · [EVAL](EVAL.md) · [TASK](TASK.md) · [ADR](docs/adr/README.md)

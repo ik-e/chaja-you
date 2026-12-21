@@ -2,32 +2,31 @@
 
 엔드포인트, 요청·응답 스키마, 인증, 오류 형식과 예시를 찾는 기술 참조 경로다. 전체 사람용 검토는 [설계 진입점](../README.md), 정확한 현재 revision과 적용 범위는 [CURRENT](../../../CURRENT.md#현행-작업-참조)를 확인한다.
 
-## 현행 작업 라우팅 (2026-12-18)
+## 현행 구현 기준 (2026-12-21)
 
-TASK-071 진행 중: 상세 계약 통합 및 검증 단계. 아래는 고정 작업 후보이며 확정 계약 또는 실행 승인 아님. 기존 12/2 RB-03은 비교/제출 이력으로만 사용한다.
+PR #142 병합 완료. API V17.5 (20 공개 API, 7 시스템 시퀀스; PR #142의 V17.4.1에 FILE-01 보완 적용), DB V12 (4 테이블, 33 컬럼), Operations registry V02를 구현 기준으로 사용한다. 이전 멘토 검토는 완료되었으며 세부 수정마다 재검토를 요구하지 않는다(R01 확인). 실행 검증은 구현 단계에서 수행하며 실제 외부 실행 및 배포 승인은 별도이다.
 
-### 적용 기준
-[작업별 정보 선택 원장](../lesson-registration/WORK-CONTEXT.json), [TASK-071](../../artifacts/tasks/TASK-071.json), [작업 기준 및 강사 원본 안내](https://github.com/ik-e/chaja-you/blob/5e281fdf1b4463bd55704ed771b8795f2058bb76/docs/members/R01/workspace/api-design-20261216/README.md). DB V10 동결 기준과 V11 변경 후보는 구분하며 최종 채택 여부를 확인한다.
+- [현행 구현 기준 및 우선순위](IMPLEMENTATION-BASELINE.json)
+- [현행 OpenAPI V17.5](openapi-v17.5.json)
+- [파일 전송 상세 계약](FILE-TRANSFER-CONTRACT-V01.md)
+- [파일 내부 계약 및 시퀀스 보완](FILE-01-INTEGRATION.json)
 
-### 작업본 (목적별)
-- [openapi-v15.json](https://github.com/ik-e/chaja-you/blob/5e281fdf1b4463bd55704ed771b8795f2058bb76/docs/members/R01/workspace/api-design-20261216/openapi-v15.json) — 외부 REST 21개 동작
-- [REQUEST-CONTROL-GRAPH-V05.json](https://github.com/ik-e/chaja-you/blob/5e281fdf1b4463bd55704ed771b8795f2058bb76/docs/members/R01/workspace/api-design-20261216/REQUEST-CONTROL-GRAPH-V05.json) — 요청 제어 흐름
-- [MODULE-INTERFACES-V04.json](https://github.com/ik-e/chaja-you/blob/5e281fdf1b4463bd55704ed771b8795f2058bb76/docs/members/R01/workspace/api-design-20261216/MODULE-INTERFACES-V04.json) — 내부 I/O
-- [AI-RUNTIME-CONTRACTS-V01.json](https://github.com/ik-e/chaja-you/blob/5e281fdf1b4463bd55704ed771b8795f2058bb76/docs/members/R01/workspace/api-design-20261216/AI-RUNTIME-CONTRACTS-V01.json) — AI 교차 계약 및 미결
-- [OPERATIONS-CONTRACT-V03.md](https://github.com/ik-e/chaja-you/blob/5e281fdf1b4463bd55704ed771b8795f2058bb76/docs/members/R01/workspace/api-design-20261216/OPERATIONS-CONTRACT-V03.md) — 업무 기록
-- [COMMUNICATION-PROTOCOLS-V03.md](https://github.com/ik-e/chaja-you/blob/5e281fdf1b4463bd55704ed771b8795f2058bb76/docs/members/R01/workspace/api-design-20261216/COMMUNICATION-PROTOCOLS-V03.md) — 통신 및 실행 경계
-- [OBSERVABILITY-V01.md](https://github.com/ik-e/chaja-you/blob/5e281fdf1b4463bd55704ed771b8795f2058bb76/docs/members/R01/workspace/api-design-20261216/OBSERVABILITY-V01.md) — 운영 관측
+아래 PR #142 원본은 FILE-01 보완과 함께 적용하며, 이전 OpenAPI V17.4.1은 현행 wire 기준이 아니다. UI 상세 설계 및 실제 실행 검증은 별도이다.
 
-### 검증 근거
-- [API-V15-INDEPENDENT-REVIEW-20261218.json](https://github.com/ik-e/chaja-you/blob/5e281fdf1b4463bd55704ed771b8795f2058bb76/docs/members/R01/workspace/api-design-20261216/API-V15-INDEPENDENT-REVIEW-20261218.json) — 정적 부분 검증; 표준 검증/실행 미완료
-- [API-V12-VERIFICATION-20261217.json](https://github.com/ik-e/chaja-you/blob/5e281fdf1b4463bd55704ed771b8795f2058bb76/docs/members/R01/workspace/api-design-20261216/API-V12-VERIFICATION-20261217.json) — 이전 후보 검증 이력
-
-### 작업 의존성
-- R01 독립 진행: API 의미/스키마 검증, Operations action/data/참조, 공통 AI 가드레일, 전달·선점·복구 계약.
-- 팀 협의: R03 Reference 활성 권한 및 S04, R04 A2 상세 타입, R05 최신 실행 계약과 교차 I/O. 자동 모니터링 제외; 실제 외부 쓰기·배포 미승인.
-- 담당자별 공식 상태 및 ACK는 owner 원본을 따르며 작업 후보 존재와 구분한다.
+- [README.md](https://github.com/ik-e/chaja-you/blob/649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac/docs/members/R01/workspace/api-design-20261216/README.md)
+- [openapi-v17.json](https://github.com/ik-e/chaja-you/blob/649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac/docs/members/R01/workspace/api-design-20261216/openapi-v17.json)
+- [MODULE-INTERFACES-V04.json](https://github.com/ik-e/chaja-you/blob/649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac/docs/members/R01/workspace/api-design-20261216/MODULE-INTERFACES-V04.json)
+- [SYSTEM-SEQUENCES-20261220.md](https://github.com/ik-e/chaja-you/blob/649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac/docs/members/R01/workspace/api-design-20261216/SYSTEM-SEQUENCES-20261220.md)
+- [AI-RUNTIME-CONTRACTS-V01.json](https://github.com/ik-e/chaja-you/blob/649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac/docs/members/R01/workspace/api-design-20261216/AI-RUNTIME-CONTRACTS-V01.json)
+- [AI-RUNTIME-GUARDRAILS-V01.json](https://github.com/ik-e/chaja-you/blob/649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac/docs/members/R01/workspace/api-design-20261216/AI-RUNTIME-GUARDRAILS-V01.json)
+- [OPERATIONS-SEQUENCE-CONTRACT-V03.md](https://github.com/ik-e/chaja-you/blob/649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac/docs/members/R01/workspace/api-design-20261216/OPERATIONS-SEQUENCE-CONTRACT-V03.md)
+- [OPERATIONS-ACTION-REGISTRY-V02.json](https://github.com/ik-e/chaja-you/blob/649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac/docs/members/R01/workspace/api-design-20261216/OPERATIONS-ACTION-REGISTRY-V02.json)
+- [REMOTE-BROWSER-TRANSPORT-V01.md](https://github.com/ik-e/chaja-you/blob/649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac/docs/members/R01/workspace/api-design-20261216/REMOTE-BROWSER-TRANSPORT-V01.md)
+- [db-v12-candidate/schema.sql](https://github.com/ik-e/chaja-you/blob/649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac/docs/members/R01/workspace/api-design-20261216/db-v12-candidate/schema.sql)
+- [db-v12-candidate/json-values.schema.json](https://github.com/ik-e/chaja-you/blob/649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac/docs/members/R01/workspace/api-design-20261216/db-v12-candidate/json-values.schema.json)
 
 ## 이전 레슨 등록 설계 (비교·제출 이력)
+
 
 12/2 고정 RB-03:
 

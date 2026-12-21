@@ -23,6 +23,8 @@ jobs:
           python tools/member_status.py --check
           python -m unittest discover -s tools -p test_member_status.py -v
           python tools/member_status.py >> "$GITHUB_STEP_SUMMARY"
+      - name: Check current implementation document dependencies
+        run: python tools/check_document_links.py
       - name: Compile projection tool
         run: python -m py_compile tools/project_docs.py
       - name: Test immutable reference verification
