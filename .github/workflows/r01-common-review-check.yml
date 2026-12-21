@@ -29,6 +29,32 @@ on:
 permissions:
   contents: read
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      legacy: ${{ steps.paths.outputs.legacy }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: paths
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT" == workflow_dispatch || -z "$BASE" || "$BASE" =~ ^0+$ ]]; then
+            echo 'legacy=true' >> "$GITHUB_OUTPUT"
+          else
+            if [[ "$EVENT" == pull_request ]]; then BASE=$(git merge-base "$BASE" "$HEAD"); fi
+            git diff --name-only "$BASE" "$HEAD" > /tmp/changed-paths
+            if grep -Eq '^(product/lesson-registration/|\.github/workflows/r01-common-review-check\.yml$)' /tmp/changed-paths; then
+              echo 'legacy=true' >> "$GITHUB_OUTPUT"
+            else
+              echo 'legacy=false' >> "$GITHUB_OUTPUT"
+            fi
+          fi
   projections:
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -50,6 +76,8 @@ jobs:
       - name: Existing deliverable mapping
         run: python tools/check_deliverables.py
   bootstrap-and-boundary:
+    needs: scope
+    if: needs.scope.outputs.legacy == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
