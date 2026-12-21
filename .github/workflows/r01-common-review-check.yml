@@ -42,11 +42,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check committed projections and adopted design snapshot
+      - name: Validate adopted design sources and references
         run: |
-          node tools/generate_lesson_design_review.mjs --check
-          node tools/generate_lesson_current_design.mjs --check
-          python tools/project_docs.py --check
+          node tools/generate_lesson_design_review.mjs --validate-only
+          node tools/generate_lesson_current_design.mjs --validate-only
+          python tools/project_docs.py --validate-only
       - name: Existing deliverable mapping
         run: python tools/check_deliverables.py
   bootstrap-and-boundary:

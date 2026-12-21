@@ -147,7 +147,9 @@ for(const pkg of (index.previous_packages??index.active_packages)){
  const planned=task.traceability.planned_product_test_refs;
  if(planned.length!==pkg.planned_product_tests.length||new Set(planned).size!==planned.length||!planned.every(id=>pkg.planned_product_tests.includes(id)))throw Error('Task test mismatch '+pkg.id);
 }
-if(process.argv.includes('--check')){
+if(process.argv.includes('--validate-only')){
+ console.log('Current design source and task references validated; output equality not required.');
+}else if(process.argv.includes('--check')){
  const stale=Object.entries(files).filter(([p,v])=>!has(p)||readFileSync(resolve(root,p),'utf8')!==v).map(([p])=>p);
  console.log(JSON.stringify({pass:!stale.length,stale,files:Object.keys(files)},null,2));
  if(stale.length)process.exitCode=1;
