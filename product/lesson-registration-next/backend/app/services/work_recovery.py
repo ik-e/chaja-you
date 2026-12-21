@@ -13,6 +13,7 @@ from app.services.external import aggregate_read
 from app.services.incident import IncidentClass, notify
 from app.services.operations.outcomes import Outcome, aggregate
 from app.services.operations.writer import DuplicateRecord, OperationWriter
+from app.services.profile_purge import purge_obsolete_profiles
 from app.services.read_work import work_rows
 from app.services.transaction import Lock, run_transaction
 from app.services.work_runtime import WORK_DEADLINE
@@ -57,8 +58,8 @@ def sweep_unresolved_work(services: Services) -> list[int]:
 
 @contextmanager
 def recovery_sweeper(services: Services, interval_seconds: int):
-    """Sweep once at startup, then every interval until the app stops (ownership expiry trigger)."""
-    if services.unresolved_work is None:
+    """Sweep once at startup, then every interval until the app stops: S04 ownership expiry and S03 purge retry."""
+    if services.unresolved_work is None and services.external_profiles is None:
         yield
         return
 
@@ -67,6 +68,7 @@ def recovery_sweeper(services: Services, interval_seconds: int):
             sweep_unresolved_work(services)
         except Exception:  # neither startup nor the sweeper may die on a single failure
             logger.exception("Work recovery sweep failed")
+        purge_obsolete_profiles(services)
 
     sweep()
     stop = Event()

@@ -146,7 +146,10 @@ class IdentityService:
             account = uow.accounts.get(account_id)
             return None if account is None else bool(account.settings.get("background_access"))
 
-        return run_transaction(self._s.uow_factory, work, locks=[Lock.account(account_id)], reconcile=reconcile)
+        stored = run_transaction(self._s.uow_factory, work, locks=[Lock.account(account_id)], reconcile=reconcile)
+        if stored is False:
+            self._purge_profiles(account_id)
+        return stored
 
     # ---------- A03 ----------
     def retire(self, ctx: AuthContext, request_id: str) -> None:
@@ -177,6 +180,7 @@ class IdentityService:
 
         run_transaction(self._s.uow_factory, work, locks=[Lock.account(account_id)], reconcile=reconcile)
         self._close_viewers(account_id)
+        self._purge_profiles(account_id)
 
     # ---------- A04 ----------
     def record_logout(self, account_id: int, request_id: str) -> None:
@@ -192,6 +196,12 @@ class IdentityService:
             run_transaction(self._s.uow_factory, work)
         except Exception as exc:
             logger.warning("logout record not stored: %s", type(exc).__name__)
+
+    def _purge_profiles(self, account_id: int) -> None:
+        """S03 purge is asynchronous to the committed obligation; first attempt right away, sweep retries."""
+        from app.services.profile_purge import purge_obsolete_profiles
+
+        purge_obsolete_profiles(self._s, account_id)
 
     def _close_viewers(self, account_id: int) -> None:
         self._s.live_work.cancel_interactions(account_id)
