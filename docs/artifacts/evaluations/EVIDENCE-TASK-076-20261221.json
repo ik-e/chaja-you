@@ -16,7 +16,8 @@
     "database": "PostgreSQL 14.24의 loopback 임시 클러스터, V12 DDL 직접 SQL. 제품 리포지토리 어댑터 미연결.",
     "commands": [
       "cd product/lesson-registration-next/backend; uv run --locked python -m pytest -q",
-      "빈 테스트 DB에 psql -X -v ON_ERROR_STOP=1 -f ../database/schema/001-baseline.sql 실행 후 같은 DB에 psql -X -v ON_ERROR_STOP=1 -f tests/r03/work_contract_v12.sql 실행"
+      "빈 테스트 DB에 psql -X -v ON_ERROR_STOP=1 -f ../database/schema/001-baseline.sql 실행 후 같은 DB에 psql -X -v ON_ERROR_STOP=1 -f tests/r03/work_contract_v12.sql 실행",
+      "빈 loopback 임시 DB에 V12 DDL 로드 후 libpq 환경 변수 PGHOST·PGPORT·PGUSER·PGDATABASE를 사용. PGDATABASE는 task076_ 접두사. python tests/r03/probe_v12_concurrency.py 실행 후 임시 DB 폐기."
     ]
   },
   "verification": [
@@ -101,6 +102,23 @@
       ]
     },
     {
+      "id": "W03-OVERLAPPING-ACCEPTANCE-AND-ISOLATION",
+      "verdict": "pass",
+      "observation": "API 테스트에서 첫 작업의 claim을 커밋한 뒤 외부 명령 대역을 대기시킴. 같은 승인 재전달은 기존 work ID, 다른 계정의 조회는 404, 동일 외부 URL에 대한 다른 계정의 실행은 미도달, 계정 폐기는 409. 수락 COMMIT 응답 유실과 외부 명령 응답 단절을 함께 주입한 경우 REQUEST 1건·외부 명령 1회·applied 보존 확인. 이 검사는 실제 DB 잠금 시험과 분리.",
+      "evidence_refs": [
+        "product/lesson-registration-next/backend/tests/r03/test_work_concurrency.py"
+      ]
+    },
+    {
+      "id": "V12-INTERSESSION-LOCK-AND-CLAIM",
+      "verdict": "pass",
+      "observation": "PostgreSQL 14.24 loopback 임시 클러스터의 빈 V12 DB 3개에서 각 4개 시나리오 통과. pg_blocking_pids로 실제 세션 대기 확인. 같은 advisory lock을 획득한 READ COMMITTED 재조회는 커밋된 work ID 1개를 재사용, 커밋 전 연결 종료는 롤백 후 한 건만 수락, 동시 중복 claim은 V12 유일 인덱스에서 거절, 잠금 타임아웃은 SQLSTATE 55P03과 수락 레코드 0건. 커밋 확인 응답을 읽지 않는 경우를 모형화했으며 실제 제품 드라이버의 COMMIT 신호 유실은 미검증.",
+      "evidence_refs": [
+        "product/lesson-registration-next/backend/tests/r03/probe_v12_concurrency.py",
+        "product/lesson-registration-next/backend/tests/r03/work_contract_v12.sql"
+      ]
+    },
+    {
       "id": "REAL-EXECUTION-RUNTIME",
       "verdict": "unknown",
       "observation": "CREATE/UPDATE의 확인 필드→applied 변환, I01의 역변환과 파일 근거, Reference 지원 매핑과 실제 DELETE 실행 허용 근거 미확정. S04 작업 재개와 다중 프로세스 소유권, 실제 R05 브라우저와 PostgreSQL 17 어댑터 통합 및 동시성 미검증. W03 삭제 로그인 개입은 테스트 대역으로 확인."
@@ -112,5 +130,5 @@
     }
   ],
   "verdict": "inconclusive",
-  "suite_summary": "511 passed, 1 warning (Starlette TestClient/httpx deprecation)"
+  "suite_summary": "513 passed, 1 warning (Starlette TestClient/httpx deprecation)"
 }
