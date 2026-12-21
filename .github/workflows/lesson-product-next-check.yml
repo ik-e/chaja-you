@@ -69,6 +69,15 @@ jobs:
           CHAJA_DB_TEST_DSN: user=next_bootstrap dbname=next_bootstrap
           CHAJA_DB_REQUIRED: '1'
         run: python3 -m unittest discover -s database/tests -v
+      - name: R05 adapter tests on PostgreSQL
+        env:
+          CHAJA_DB_REQUIRED: '1'
+        run: |
+          DB_IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$(docker compose ps -q database)")
+          test -n "$DB_IP"
+          cd backend
+          CHAJA_DB_TEST_DSN="host=$DB_IP port=5432 user=next_bootstrap password=$BOOTSTRAP_DB_PASSWORD dbname=next_bootstrap" \
+            uv run --locked python -m pytest tests/r05 -v -rs
       - name: Cleanup
         if: always()
         run: |
