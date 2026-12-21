@@ -35,386 +35,716 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 
 ## 3. 엔드포인트별 상세 명세
 
+작성 형식: [멘토 RESTful API Sample](https://app.notion.com/p/4389f0bdbadc8159ae1dcc5b964815ae). 실제 필드와 응답은 OpenAPI V17.5 기준이다.
+
 ### A01 · POST /auth/google
 
+**Google 로그인** — Google 증명과 CSRF 토큰을 검증하고 활성 계정을 조회 또는 생성한다. 성공 시 /, 실패 시 허용된 오류 코드의 로그인 경로로 이동한다.
 
+#### 요청 (Request)
 
-- cookie: g_csrf_token (필수), {"type":"string"}
+- URL: `/auth/google`
+- Method: `POST`
+- Authorization: 서비스 세션 불필요, Google 증명 및 CSRF 검증
+- ContentType: application/x-www-form-urlencoded
+- Parameters:
+  - `g_csrf_token` (cookie, string, 필수)
 
-요청: application/x-www-form-urlencoded (필수)
+**요청 본문** (application/x-www-form-urlencoded)
 
-| 필드 | 위치 | 타입 | 필수 | 제약 |
-|---|---|---|---|---|
-| credential | 본문 | string | 필수 | {"type":"string"} |
-| g_csrf_token | 본문 | string | 필수 | {"type":"string"} |
-| client_id | 본문 | string | 선택 | {"type":"string"} |
+- `credential` (string, 필수)
+- `g_csrf_token` (string, 필수)
+- `client_id` (string, 선택)
 
-| HTTP | 의미 | 응답 스키마 |
-|---|---|---|
-| 303 | Redirect to / on success or fixed /login?error=allowlisted code on failure; success sets 24h session and CSRF cookies | {"Location":{"required":true,"schema":{"type":"string"}},"Set-Cookie":{"schema":{"type":"string"}}} |
+#### 응답 (Response)
+
+**성공 (Success)**
+
+- HTTP Status: 303 — 지정 경로로 이동
+  - 응답 본문 및 헤더는 원본 계약 참조
+
+**오류 (Errors)**
+
+- 별도 오류 응답 대신 지정 경로 이동
 
 ### A02 · GET /account
 
+**계정 조회** — 현재 활성 계정의 설정을 반환한다.
 
+#### 요청 (Request)
 
-| HTTP | 의미 | 응답 스키마 |
-|---|---|---|
-| 200 | Success | object — settings |
-| 401 | Error | null |
-| 403 | Error | null |
-| 500 | Error | null |
-| 503 | Error | null |
+- URL: `/account`
+- Method: `GET`
+- Authorization: 서비스 세션 쿠키 필수
+- ContentType: 요청 본문 없음
+- Parameters:
+  - 없음
+
+#### 응답 (Response)
+
+**성공 (Success)**
+
+- HTTP Status: 200 — 정상 처리
+- `code` (string, 필수)
+- `message` (string, 필수)
+- `data` (object, 필수)
+  - data 상세: object
+- `settings` (AccountSettings, 필수)
+
+**오류 (Errors)**
+
+- HTTP Status: 401 — 인증 필요 또는 만료
+- HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
+- HTTP Status: 500 — 서버 내부 오류
+- HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
 ### A03 · DELETE /account
 
-Logical retirement; expire cookies; external posts unchanged.
+**계정 폐기** — 계정과 소유 레슨을 논리 폐기하고 프로필 폐기 의무를 기록한다. 외부 게시물은 유지한다.
 
-| HTTP | 의미 | 응답 스키마 |
-|---|---|---|
-| 200 | Success | null |
-| 401 | Error | null |
-| 403 | Error | null |
-| 409 | Error | null |
-| 500 | Error | null |
-| 503 | Error | null |
+#### 요청 (Request)
+
+- URL: `/account`
+- Method: `DELETE`
+- Authorization: 서비스 세션 쿠키 필수
+- ContentType: 요청 본문 없음
+- Parameters:
+  - 없음
+
+#### 응답 (Response)
+
+**성공 (Success)**
+
+- HTTP Status: 200 — 정상 처리
+- `code` (string, 필수)
+- `message` (string, 필수)
+- `data` (null, 필수)
+  - data 상세: null
+
+
+**오류 (Errors)**
+
+- HTTP Status: 401 — 인증 필요 또는 만료
+- HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
+- HTTP Status: 409 — 현재 상태 또는 승인 기준 충돌
+- HTTP Status: 500 — 서버 내부 오류
+- HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
 ### A04 · DELETE /auth/session
 
-Same-origin expired/invalid session cleanup exception; expire cookies. Missing/expired/invalid session exception requires trusted Origin; valid session requires CSRF.
+**로그아웃** — 쿠키와 뷰어 권한을 정리한다. 만료·무효 세션은 신뢰 Origin에서 정리 가능하다. 이미 수락된 업무를 취소하지 않는다.
 
-| HTTP | 의미 | 응답 스키마 |
-|---|---|---|
-| 200 | Success | null |
-| 403 | Error | null |
-| 500 | Error | null |
-| 503 | Error | null |
+#### 요청 (Request)
+
+- URL: `/auth/session`
+- Method: `DELETE`
+- Authorization: 세션 쿠키 (만료·무효 정리 예외)
+- ContentType: 요청 본문 없음
+- Parameters:
+  - 없음
+
+#### 응답 (Response)
+
+**성공 (Success)**
+
+- HTTP Status: 200 — 정상 처리
+- `code` (string, 필수)
+- `message` (string, 필수)
+- `data` (null, 필수)
+  - data 상세: null
+
+
+**오류 (Errors)**
+
+- HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
+- HTTP Status: 500 — 서버 내부 오류
+- HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
 ### L01 · POST /lessons
 
- FILE-01: validate and finalize owned staged material before atomic lesson commit; missing/not-ready 409, invalid 422, dependency/unknown 503.
+**레슨 생성** — 초안 또는 최신본을 생성한다. 최신본은 의미 있는 값이 필요하다.
 
+#### 요청 (Request)
 
-요청: application/json (필수)
+- URL: `/lessons`
+- Method: `POST`
+- Authorization: 서비스 세션 쿠키 필수
+- ContentType: application/json
+- Parameters:
+  - 없음
 
-| 필드 | 위치 | 타입 | 필수 | 제약 |
-|---|---|---|---|---|
-| snapshot_type | 본문 | string | 필수 | {"type":"string","enum":["draft","latest"]} |
-| content | 본문 | #/components/schemas/Content | 필수 | {"$ref":"#/components/schemas/Content"} |
-| materials | 본문 | #/components/schemas/DB_Lesson_Materials | 필수 | {"$ref":"#/components/schemas/DB_Lesson_Materials"} |
+**요청 본문** (application/json)
 
-| HTTP | 의미 | 응답 스키마 |
-|---|---|---|
-| 201 | Success | object — lesson_id |
-| 400 | Error | null |
-| 401 | Error | null |
-| 403 | Error | null |
-| 409 | Error | null |
-| 422 | Error | null |
-| 500 | Error | null |
-| 503 | Error | null |
+- `snapshot_type` (string, 필수) — 허용값: draft, latest
+- `content` (Content, 필수)
+- `materials` (DB_Lesson_Materials, 필수)
+
+#### 응답 (Response)
+
+**성공 (Success)**
+
+- HTTP Status: 201 — 생성 완료
+- `code` (string, 필수)
+- `message` (string, 필수)
+- `data` (object, 필수)
+  - data 상세: object
+- `lesson_id` (string, 필수)
+
+**오류 (Errors)**
+
+- HTTP Status: 400 — 요청 형식 오류
+- HTTP Status: 401 — 인증 필요 또는 만료
+- HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
+- HTTP Status: 409 — 현재 상태 또는 승인 기준 충돌
+- HTTP Status: 422 — 입력 의미 또는 제약 위반
+- HTTP Status: 500 — 서버 내부 오류
+- HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
 ### L02 · GET /lessons
 
+**레슨 목록** — 소유 활성 레슨과 기존 관측 요약을 조회한다. 외부 재접속 없음.
+
+#### 요청 (Request)
+
+- URL: `/lessons`
+- Method: `GET`
+- Authorization: 서비스 세션 쿠키 필수
+- ContentType: 요청 본문 없음
+- Parameters:
+  - 없음
+
+#### 응답 (Response)
+
+**성공 (Success)**
+
+- HTTP Status: 200 — 정상 처리
+- `code` (string, 필수)
+- `message` (string, 필수)
+- `data` (array, 필수)
+  - data 상세: array
 
 
-| HTTP | 의미 | 응답 스키마 |
-|---|---|---|
-| 200 | Success | array — LessonSummary |
-| 401 | Error | null |
-| 403 | Error | null |
-| 500 | Error | null |
-| 503 | Error | null |
+**오류 (Errors)**
+
+- HTTP Status: 401 — 인증 필요 또는 만료
+- HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
+- HTTP Status: 500 — 서버 내부 오류
+- HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
 ### L03 · GET /lessons/{lesson_id}
 
+**레슨 상세** — 소유 레슨의 세 저장본, 자료, 관측 정보를 반환한다.
 
+#### 요청 (Request)
 
-- path: lesson_id (필수), {"type":"string","format":"uuid"}
-| HTTP | 의미 | 응답 스키마 |
-|---|---|---|
-| 200 | Success | Lesson |
-| 400 | Error | null |
-| 401 | Error | null |
-| 403 | Error | null |
-| 404 | Error | null |
-| 500 | Error | null |
-| 503 | Error | null |
+- URL: `/lessons/{lesson_id}`
+- Method: `GET`
+- Authorization: 서비스 세션 쿠키 필수
+- ContentType: 요청 본문 없음
+- Parameters:
+  - `lesson_id` (path, string, 필수)
+
+#### 응답 (Response)
+
+**성공 (Success)**
+
+- HTTP Status: 200 — 정상 처리
+- `code` (string, 필수)
+- `message` (string, 필수)
+- `data` (Lesson, 필수)
+  - data 상세: Lesson
+- `lesson_id` (string, 필수)
+- `draft` (복합, 필수)
+- `latest` (복합, 필수)
+- `applied` (복합, 필수)
+- `materials` (DB_Lesson_Materials, 필수)
+- `observations` (array, 필수)
+
+**오류 (Errors)**
+
+- HTTP Status: 400 — 요청 형식 오류
+- HTTP Status: 401 — 인증 필요 또는 만료
+- HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
+- HTTP Status: 404 — 조회 가능한 대상 없음
+- HTTP Status: 500 — 서버 내부 오류
+- HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
 ### L06 · DELETE /lessons/{lesson_id}
 
+**레슨 삭제** — 레슨을 논리 삭제한다. 외부 게시물 유지.
+
+#### 요청 (Request)
+
+- URL: `/lessons/{lesson_id}`
+- Method: `DELETE`
+- Authorization: 서비스 세션 쿠키 필수
+- ContentType: 요청 본문 없음
+- Parameters:
+  - `lesson_id` (path, string, 필수)
+
+#### 응답 (Response)
+
+**성공 (Success)**
+
+- HTTP Status: 200 — 정상 처리
+- `code` (string, 필수)
+- `message` (string, 필수)
+- `data` (null, 필수)
+  - data 상세: null
 
 
-- path: lesson_id (필수), {"type":"string","format":"uuid"}
-| HTTP | 의미 | 응답 스키마 |
-|---|---|---|
-| 200 | Success | null |
-| 400 | Error | null |
-| 401 | Error | null |
-| 403 | Error | null |
-| 404 | Error | null |
-| 409 | Error | null |
-| 500 | Error | null |
-| 503 | Error | null |
+**오류 (Errors)**
+
+- HTTP Status: 400 — 요청 형식 오류
+- HTTP Status: 401 — 인증 필요 또는 만료
+- HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
+- HTTP Status: 404 — 조회 가능한 대상 없음
+- HTTP Status: 409 — 현재 상태 또는 승인 기준 충돌
+- HTTP Status: 500 — 서버 내부 오류
+- HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
 ### L04 · PUT /lessons/{lesson_id}/draft
 
- FILE-01: validate and finalize owned staged material before atomic lesson commit; missing/not-ready 409, invalid 422, dependency/unknown 503.
+**초안 저장** — 초안과 해당 자료 연결만 교체한다.
 
-- path: lesson_id (필수), {"type":"string","format":"uuid"}
+#### 요청 (Request)
 
-요청: application/json (필수)
+- URL: `/lessons/{lesson_id}/draft`
+- Method: `PUT`
+- Authorization: 서비스 세션 쿠키 필수
+- ContentType: application/json
+- Parameters:
+  - `lesson_id` (path, string, 필수)
 
-| 필드 | 위치 | 타입 | 필수 | 제약 |
-|---|---|---|---|---|
-| content | 본문 | #/components/schemas/Content | 필수 | {"$ref":"#/components/schemas/Content"} |
-| materials | 본문 | #/components/schemas/DB_Lesson_Materials | 필수 | {"$ref":"#/components/schemas/DB_Lesson_Materials"} |
+**요청 본문** (application/json)
 
-| HTTP | 의미 | 응답 스키마 |
-|---|---|---|
-| 200 | Success | null |
-| 400 | Error | null |
-| 401 | Error | null |
-| 403 | Error | null |
-| 404 | Error | null |
-| 409 | Error | null |
-| 422 | Error | null |
-| 500 | Error | null |
-| 503 | Error | null |
+- `content` (Content, 필수)
+- `materials` (DB_Lesson_Materials, 필수)
+
+#### 응답 (Response)
+
+**성공 (Success)**
+
+- HTTP Status: 200 — 정상 처리
+- `code` (string, 필수)
+- `message` (string, 필수)
+- `data` (null, 필수)
+  - data 상세: null
+
+
+**오류 (Errors)**
+
+- HTTP Status: 400 — 요청 형식 오류
+- HTTP Status: 401 — 인증 필요 또는 만료
+- HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
+- HTTP Status: 404 — 조회 가능한 대상 없음
+- HTTP Status: 409 — 현재 상태 또는 승인 기준 충돌
+- HTTP Status: 422 — 입력 의미 또는 제약 위반
+- HTTP Status: 500 — 서버 내부 오류
+- HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
 ### L07 · DELETE /lessons/{lesson_id}/draft
 
-Absent draft no-op; last snapshot conflict.
+**초안 삭제** — 초안이 없으면 정상 처리, 초안만 존재하면 409.
 
-- path: lesson_id (필수), {"type":"string","format":"uuid"}
-| HTTP | 의미 | 응답 스키마 |
-|---|---|---|
-| 200 | Success | null |
-| 400 | Error | null |
-| 401 | Error | null |
-| 403 | Error | null |
-| 404 | Error | null |
-| 409 | Error | null |
-| 500 | Error | null |
-| 503 | Error | null |
+#### 요청 (Request)
+
+- URL: `/lessons/{lesson_id}/draft`
+- Method: `DELETE`
+- Authorization: 서비스 세션 쿠키 필수
+- ContentType: 요청 본문 없음
+- Parameters:
+  - `lesson_id` (path, string, 필수)
+
+#### 응답 (Response)
+
+**성공 (Success)**
+
+- HTTP Status: 200 — 정상 처리
+- `code` (string, 필수)
+- `message` (string, 필수)
+- `data` (null, 필수)
+  - data 상세: null
+
+
+**오류 (Errors)**
+
+- HTTP Status: 400 — 요청 형식 오류
+- HTTP Status: 401 — 인증 필요 또는 만료
+- HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
+- HTTP Status: 404 — 조회 가능한 대상 없음
+- HTTP Status: 409 — 현재 상태 또는 승인 기준 충돌
+- HTTP Status: 500 — 서버 내부 오류
+- HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
 ### L05 · PUT /lessons/{lesson_id}/latest
 
-Nonempty semantic latest; selected snapshot material pointers only. FILE-01: validate and finalize owned staged material before atomic lesson commit; missing/not-ready 409, invalid 422, dependency/unknown 503.
+**최신본 확정** — 의미 있는 최신본을 확정하고 해당 자료 연결만 교체한다.
 
-- path: lesson_id (필수), {"type":"string","format":"uuid"}
+#### 요청 (Request)
 
-요청: application/json (필수)
+- URL: `/lessons/{lesson_id}/latest`
+- Method: `PUT`
+- Authorization: 서비스 세션 쿠키 필수
+- ContentType: application/json
+- Parameters:
+  - `lesson_id` (path, string, 필수)
 
-| 필드 | 위치 | 타입 | 필수 | 제약 |
-|---|---|---|---|---|
-| 전체 | 본문 | 복합 | 계약 참조 | {"$ref":"#/components/schemas/LatestSave"} |
+**요청 본문** (application/json)
 
-| HTTP | 의미 | 응답 스키마 |
-|---|---|---|
-| 200 | Success | null |
-| 400 | Error | null |
-| 401 | Error | null |
-| 403 | Error | null |
-| 404 | Error | null |
-| 409 | Error | null |
-| 422 | Error | null |
-| 500 | Error | null |
-| 503 | Error | null |
+구조: LatestSave
+
+#### 응답 (Response)
+
+**성공 (Success)**
+
+- HTTP Status: 200 — 정상 처리
+- `code` (string, 필수)
+- `message` (string, 필수)
+- `data` (null, 필수)
+  - data 상세: null
+
+
+**오류 (Errors)**
+
+- HTTP Status: 400 — 요청 형식 오류
+- HTTP Status: 401 — 인증 필요 또는 만료
+- HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
+- HTTP Status: 404 — 조회 가능한 대상 없음
+- HTTP Status: 409 — 현재 상태 또는 승인 기준 충돌
+- HTTP Status: 422 — 입력 의미 또는 제약 위반
+- HTTP Status: 500 — 서버 내부 오류
+- HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
 ### P01 · GET /platforms
 
+**플랫폼 목록** — 업무별 지원 여부를 반환한다. 근거 부족은 unverified.
+
+#### 요청 (Request)
+
+- URL: `/platforms`
+- Method: `GET`
+- Authorization: 서비스 세션 쿠키 필수
+- ContentType: 요청 본문 없음
+- Parameters:
+  - 없음
+
+#### 응답 (Response)
+
+**성공 (Success)**
+
+- HTTP Status: 200 — 정상 처리
+- `code` (string, 필수)
+- `message` (string, 필수)
+- `data` (array, 필수)
+  - data 상세: array
 
 
-| HTTP | 의미 | 응답 스키마 |
-|---|---|---|
-| 200 | Success | array — Platform |
-| 401 | Error | null |
-| 403 | Error | null |
-| 500 | Error | null |
-| 503 | Error | null |
+**오류 (Errors)**
+
+- HTTP Status: 401 — 인증 필요 또는 만료
+- HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
+- HTTP Status: 500 — 서버 내부 오류
+- HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
 ### W01 · POST /preparations
 
-Preparation ID iff any executable; DELETE inputs empty; required missing or blocking error prevents execution. Server validates operation-specific target and DELETE empty inputs; errors array contains blocking errors only. Server validates response against request operation: CREATE no target_url, CREATE/DELETE changes empty, executable UPDATE/DELETE exact target_url required. Bind target and changes to approval; reapprove if changed.
+**업무 준비** — 변환·필수 검사 후 승인 가능한 대상이 있을 때 준비 식별자를 발급한다.
 
+#### 요청 (Request)
 
-요청: application/json (필수)
+- URL: `/preparations`
+- Method: `POST`
+- Authorization: 서비스 세션 쿠키 필수
+- ContentType: application/json
+- Parameters:
+  - 없음
 
-| 필드 | 위치 | 타입 | 필수 | 제약 |
-|---|---|---|---|---|
-| operation | 본문 | string | 필수 | {"type":"string","enum":["CREATE","UPDATE","DELETE"]} |
-| targets | 본문 | array | 필수 | {"type":"array","items":{"$ref":"#/components/schemas/Target"},"minItems":1,"uniqueItems":true} |
+**요청 본문** (application/json)
 
-| HTTP | 의미 | 응답 스키마 |
-|---|---|---|
-| 200 | Success | Preparation |
-| 400 | Error | null |
-| 401 | Error | null |
-| 403 | Error | null |
-| 409 | Error | null |
-| 422 | Error | null |
-| 500 | Error | null |
-| 503 | Error | null |
+- `operation` (string, 필수) — 허용값: CREATE, UPDATE, DELETE
+- `targets` (array, 필수)
+
+#### 응답 (Response)
+
+**성공 (Success)**
+
+- HTTP Status: 200 — 정상 처리
+- `code` (string, 필수)
+- `message` (string, 필수)
+- `data` (Preparation, 필수)
+  - data 상세: Preparation
+- `preparation_id` (integer, 선택)
+- `targets` (array, 필수)
+
+**오류 (Errors)**
+
+- HTTP Status: 400 — 요청 형식 오류
+- HTTP Status: 401 — 인증 필요 또는 만료
+- HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
+- HTTP Status: 409 — 현재 상태 또는 승인 기준 충돌
+- HTTP Status: 422 — 입력 의미 또는 제약 위반
+- HTTP Status: 500 — 서버 내부 오류
+- HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
 ### W02 · POST /external-targets/observe
 
-Omitted lesson_id selects platform list; null forbidden. Overlapping scopes retain per-request results.
+**외부 대상 관측** — 사용자 플랫폼 목록 또는 연결 대상의 최신 관측을 요청한다. 임의 URL 입력 금지.
 
+#### 요청 (Request)
 
-요청: application/json (필수)
+- URL: `/external-targets/observe`
+- Method: `POST`
+- Authorization: 서비스 세션 쿠키 필수
+- ContentType: application/json
+- Parameters:
+  - 없음
 
-| 필드 | 위치 | 타입 | 필수 | 제약 |
-|---|---|---|---|---|
-| targets | 본문 | array | 필수 | {"type":"array","items":{"type":"object","properties":{"platform_id":{"type":"integer","minimum":1,"maximum":9007199254740991},"lesson_id":{"type":"string","format":"uuid"}},"required":["platform_id"],"additionalProperties":false},"minItems":1,"uniqueItems":true} |
+**요청 본문** (application/json)
 
-| HTTP | 의미 | 응답 스키마 |
-|---|---|---|
-| 202 | Success | object — work_id |
-| 400 | Error | null |
-| 401 | Error | null |
-| 403 | Error | null |
-| 409 | Error | null |
-| 422 | Error | null |
-| 500 | Error | null |
-| 503 | Error | null |
+- `targets` (array, 필수)
+
+#### 응답 (Response)
+
+**성공 (Success)**
+
+- HTTP Status: 202 — 업무 접수 (완료 아님)
+- `code` (string, 필수)
+- `message` (string, 필수)
+- `data` (object, 필수)
+  - data 상세: object
+- `work_id` (integer, 필수)
+
+**오류 (Errors)**
+
+- HTTP Status: 400 — 요청 형식 오류
+- HTTP Status: 401 — 인증 필요 또는 만료
+- HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
+- HTTP Status: 409 — 현재 상태 또는 승인 기준 충돌
+- HTTP Status: 422 — 입력 의미 또는 제약 위반
+- HTTP Status: 500 — 서버 내부 오류
+- HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
 ### W03 · POST /executions
 
-Identical selection returns existing work; changed basis/selection conflict; no automatic external write retry.
+**업무 실행 수락** — 승인 대상과 최신본·자료·연결·Reference 기준을 재검증한다. 동일 선택은 기존 업무 반환, 변경 선택은 충돌.
 
+#### 요청 (Request)
 
-요청: application/json (필수)
+- URL: `/executions`
+- Method: `POST`
+- Authorization: 서비스 세션 쿠키 필수
+- ContentType: application/json
+- Parameters:
+  - 없음
 
-| 필드 | 위치 | 타입 | 필수 | 제약 |
-|---|---|---|---|---|
-| preparation_id | 본문 | integer | 필수 | {"type":"integer","minimum":1,"maximum":9007199254740991} |
-| targets | 본문 | array | 필수 | {"type":"array","items":{"$ref":"#/components/schemas/Target"},"minItems":1,"uniqueItems":true} |
+**요청 본문** (application/json)
 
-| HTTP | 의미 | 응답 스키마 |
-|---|---|---|
-| 202 | Success | object — work_id |
-| 400 | Error | null |
-| 401 | Error | null |
-| 403 | Error | null |
-| 404 | Error | null |
-| 409 | Error | null |
-| 422 | Error | null |
-| 500 | Error | null |
-| 503 | Error | null |
+- `preparation_id` (integer, 필수)
+- `targets` (array, 필수)
+
+#### 응답 (Response)
+
+**성공 (Success)**
+
+- HTTP Status: 202 — 업무 접수 (완료 아님)
+- `code` (string, 필수)
+- `message` (string, 필수)
+- `data` (object, 필수)
+  - data 상세: object
+- `work_id` (integer, 필수)
+
+**오류 (Errors)**
+
+- HTTP Status: 400 — 요청 형식 오류
+- HTTP Status: 401 — 인증 필요 또는 만료
+- HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
+- HTTP Status: 404 — 조회 가능한 대상 없음
+- HTTP Status: 409 — 현재 상태 또는 승인 기준 충돌
+- HTTP Status: 422 — 입력 의미 또는 제약 위반
+- HTTP Status: 500 — 서버 내부 오류
+- HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
 ### W04 · GET /works/{work_id}
 
-Ended requires exact one-to-one match with accepted goal identities; missing, duplicate, extra or mismatched results return 503. GET does not recover or execute.
+**업무 결과 조회** — 수락 목표와 종료 결과 일대일 검증. 외부 효과와 내부 반영을 구분한다. 조회 자체는 실행 또는 복구하지 않는다.
 
-- path: work_id (필수), {"type":"integer","minimum":1,"maximum":9007199254740991}
-| HTTP | 의미 | 응답 스키마 |
-|---|---|---|
-| 200 | Success | Work |
-| 400 | Error | null |
-| 401 | Error | null |
-| 403 | Error | null |
-| 404 | Error | null |
-| 500 | Error | null |
-| 503 | Error | null |
+#### 요청 (Request)
+
+- URL: `/works/{work_id}`
+- Method: `GET`
+- Authorization: 서비스 세션 쿠키 필수
+- ContentType: 요청 본문 없음
+- Parameters:
+  - `work_id` (path, integer, 필수)
+
+#### 응답 (Response)
+
+**성공 (Success)**
+
+- HTTP Status: 200 — 정상 처리
+- `code` (string, 필수)
+- `message` (string, 필수)
+- `data` (Work, 필수)
+  - data 상세: Work
+
+
+**오류 (Errors)**
+
+- HTTP Status: 400 — 요청 형식 오류
+- HTTP Status: 401 — 인증 필요 또는 만료
+- HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
+- HTTP Status: 404 — 조회 가능한 대상 없음
+- HTTP Status: 500 — 서버 내부 오류
+- HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
 ### I01 · POST /imports
 
-Confirmed unlinked READ selection only; duplicate platform/url or destination/platform rejected; null creates applied-only lesson. Same owned source READ work_id and normalized full target/destination set returns original 202 and Location regardless of phase, before current link checks. Serialize acceptance per account; unknown lookup/commit 503 without new work; conflicting active or linked targets 409; composite duplicates 422. Different destination never returns original ID.
+**기존 등록 가져오기** — 확인된 미연결 등록물만 가져온다. 동일 정규화 선택은 기존 업무 반환. 신규 레슨은 applied-only.
 
+#### 요청 (Request)
 
-요청: application/json (필수)
+- URL: `/imports`
+- Method: `POST`
+- Authorization: 서비스 세션 쿠키 필수
+- ContentType: application/json
+- Parameters:
+  - 없음
 
-| 필드 | 위치 | 타입 | 필수 | 제약 |
-|---|---|---|---|---|
-| work_id | 본문 | integer | 필수 | {"type":"integer","minimum":1,"maximum":9007199254740991} |
-| targets | 본문 | array | 필수 | {"type":"array","items":{"type":"object","properties":{"platform_id":{"type":"integer","minimum":1,"maximum":9007199254740991},"url":{"type":"string","format":"uri","pattern":"^https?://"},"lesson_id":{"anyOf":[{"type":"string","format":"uuid"},{"type":"null"}]}},"required":["platform_id","url","lesson_id"],"additionalProperties":false},"minItems":1,"uniqueItems":true} |
+**요청 본문** (application/json)
 
-| HTTP | 의미 | 응답 스키마 |
-|---|---|---|
-| 202 | Success | object — work_id |
-| 400 | Error | null |
-| 401 | Error | null |
-| 403 | Error | null |
-| 404 | Error | null |
-| 409 | Error | null |
-| 422 | Error | null |
-| 500 | Error | null |
-| 503 | Error | null |
+- `work_id` (integer, 필수)
+- `targets` (array, 필수)
+
+#### 응답 (Response)
+
+**성공 (Success)**
+
+- HTTP Status: 202 — 업무 접수 (완료 아님)
+- `code` (string, 필수)
+- `message` (string, 필수)
+- `data` (object, 필수)
+  - data 상세: object
+- `work_id` (integer, 필수)
+
+**오류 (Errors)**
+
+- HTTP Status: 400 — 요청 형식 오류
+- HTTP Status: 401 — 인증 필요 또는 만료
+- HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
+- HTTP Status: 404 — 조회 가능한 대상 없음
+- HTTP Status: 409 — 현재 상태 또는 승인 기준 충돌
+- HTTP Status: 422 — 입력 의미 또는 제약 위반
+- HTTP Status: 500 — 서버 내부 오류
+- HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
 ### A05 · PATCH /account/settings
 
-Update explicit background access consent; withdrawal fences background access and durably schedules profile purge. Origin required.
+**설정 변경** — 동의와 근거를 원자적으로 저장한다. 철회 시 신규 자동 접근을 차단하고 폐기 의무를 기록한다.
 
+#### 요청 (Request)
 
-요청: application/json (필수)
+- URL: `/account/settings`
+- Method: `PATCH`
+- Authorization: 서비스 세션 쿠키 필수
+- ContentType: application/json
+- Parameters:
+  - 없음
 
-| 필드 | 위치 | 타입 | 필수 | 제약 |
-|---|---|---|---|---|
-| background_access | 본문 | boolean | 필수 | {"type":"boolean"} |
+**요청 본문** (application/json)
 
-| HTTP | 의미 | 응답 스키마 |
-|---|---|---|
-| 200 | Success | object — settings |
-| 400 | Error | null |
-| 401 | Error | null |
-| 403 | Error | null |
-| 500 | Error | null |
-| 503 | Error | null |
+- `background_access` (boolean, 필수)
+
+#### 응답 (Response)
+
+**성공 (Success)**
+
+- HTTP Status: 200 — 정상 처리
+- `code` (string, 필수)
+- `message` (string, 필수)
+- `data` (object, 필수)
+  - data 상세: object
+- `settings` (AccountSettings, 필수)
+
+**오류 (Errors)**
+
+- HTTP Status: 400 — 요청 형식 오류
+- HTTP Status: 401 — 인증 필요 또는 만료
+- HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
+- HTTP Status: 500 — 서버 내부 오류
+- HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
 ### F01 · POST /materials/uploads
 
-Issue owner-scoped staging upload grant. Origin required. Does not confirm upload.
+**자료 업로드 허가** — 소유자 범위의 자료 업로드 허가를 발급한다. 실제 저장 완료는 아니다.
 
+#### 요청 (Request)
 
-요청: application/json (필수)
+- URL: `/materials/uploads`
+- Method: `POST`
+- Authorization: 서비스 세션 쿠키 필수
+- ContentType: application/json
+- Parameters:
+  - 없음
 
-| 필드 | 위치 | 타입 | 필수 | 제약 |
-|---|---|---|---|---|
-| size_bytes | 본문 | integer | 필수 | {"type":"integer","minimum":1,"maximum":9007199254740991} |
-| media_type | 본문 | string | 필수 | {"type":"string","minLength":1} |
-| sha256 | 본문 | string | 필수 | {"type":"string","pattern":"^[A-Za-z0-9+/]{43}=$"} |
+**요청 본문** (application/json)
 
-| HTTP | 의미 | 응답 스키마 |
-|---|---|---|
-| 201 | Success | object — file_id, url, upload |
-| 400 | Error | null |
-| 401 | Error | null |
-| 403 | Error | null |
-| 413 | Error | null |
-| 415 | Error | null |
-| 429 | Error | null |
-| 500 | Error | null |
-| 503 | Error | null |
+- `size_bytes` (integer, 필수)
+- `media_type` (string, 필수)
+- `sha256` (string, 필수)
+
+#### 응답 (Response)
+
+**성공 (Success)**
+
+- HTTP Status: 201 — 생성 완료
+- `code` (string, 필수)
+- `message` (string, 필수)
+- `data` (object, 필수)
+  - data 상세: object
+- `file_id` (string, 필수)
+- `url` (string, 필수)
+- `upload` (object, 필수)
+
+**오류 (Errors)**
+
+- HTTP Status: 400 — 요청 형식 오류
+- HTTP Status: 401 — 인증 필요 또는 만료
+- HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
+- HTTP Status: 413 — 허용 크기 초과
+- HTTP Status: 415 — 지원하지 않는 자료 형식
+- HTTP Status: 429 — 개별 계약 참조
+- HTTP Status: 500 — 서버 내부 오류
+- HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
 ### F02 · GET /materials/{file_id}
 
-Only verified final object referenced by active owned lesson; no grant logging.
+**자료 조회** — 활성 소유 레슨에 연결된 검증된 최종 자료만 조회한다.
 
-- path: file_id (필수), {"type":"string","format":"uuid"}
-| HTTP | 의미 | 응답 스키마 |
-|---|---|---|
-| 303 | Temporary authorized read redirect | {"Location":{"required":true,"schema":{"type":"string","format":"uri","pattern":"^https://"}},"Cache-Control":{"required":true,"schema":{"type":"string","const":"no-store"}}} |
-| 400 | Error | null |
-| 401 | Error | null |
-| 403 | Error | null |
-| 404 | Error | null |
-| 500 | Error | null |
-| 503 | Error | null |
+#### 요청 (Request)
 
-### 업무별 처리 및 결과 판정
+- URL: `/materials/{file_id}`
+- Method: `GET`
+- Authorization: 서비스 세션 쿠키 필수
+- ContentType: 요청 본문 없음
+- Parameters:
+  - `file_id` (path, string, 필수)
 
-| API | 실행 조건 및 결과 |
-|---|---|
-| A01–A05 | Google 증명 검증, 활성 계정 확인, 탈퇴 시 외부 게시물 유지, 로그아웃은 뷰어 권한 폐기, 동의 철회는 신규 자동 접근 차단 및 프로필 폐기 |
-| L01–L05 | 소유권, 최신본 의미값, 자료 소유권·최종 객체 확인; 저장 후 상세 재조회 |
-| L06–L07 | 논리 삭제, 외부 게시물 유지; 초안만 존재하면 초안 삭제 409 |
-| P01 | 업무별 지원 여부, 불충분한 근거는 unverified |
-| W01 | 변환 및 필수 검사, 승인 가능한 대상만 preparation_id 발급 |
-| W02 | 소유 대상 읽기, 202는 접수, 이전 확인값 유지 |
-| W03 | 승인 기준 재검증, 동일 선택 기존 업무 반환, 변경 선택 충돌 |
-| W04 | 종료 목표와 결과 일대일 확인, 외부 효과와 내부 반영 구별, GET 자체는 복구하지 않음 |
-| I01 | 확인된 미연결 등록물만, 동일 정규화 선택 기존 접수 반환, 불명 접수 재실행 금지 |
-| F01–F02 | 업로드 허가는 완료 아님, 조회는 소유 활성 레슨의 검증된 최종 객체만 |
+#### 응답 (Response)
+
+**성공 (Success)**
+
+- HTTP Status: 303 — 지정 경로로 이동
+  - 응답 본문 및 헤더는 원본 계약 참조
+
+**오류 (Errors)**
+
+- HTTP Status: 400 — 요청 형식 오류
+- HTTP Status: 401 — 인증 필요 또는 만료
+- HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
+- HTTP Status: 404 — 조회 가능한 대상 없음
+- HTTP Status: 500 — 서버 내부 오류
+- HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
 ## 4. 입력 검증 및 권한 규칙
 
