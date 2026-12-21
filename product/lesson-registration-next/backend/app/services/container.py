@@ -1,0 +1,46 @@
+"""Port implementations handed to the app (R05 adapters in production, fakes in tests)."""
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import TYPE_CHECKING, Any
+
+from app.ports.external import ExternalAccessProbe, ExternalCommands, ProfileStore, RemoteViewer
+from app.ports.google_proof import GoogleProofVerifier
+from app.ports.storage import ObjectStorage
+from app.ports.types import Purpose, Target
+from app.ports.uow import UnitOfWork, UnitOfWorkFactory
+from app.services.grant_budget import GrantBudget
+from app.services.import_projection import ImportProjector
+from app.services.incident import IncidentNotifier
+from app.services.work_runtime import LiveWork
+
+
+if TYPE_CHECKING:
+    from app.services.write_projection import LessonTextMapping
+
+
+def _utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
+@dataclass
+class Services:
+    uow_factory: UnitOfWorkFactory
+    google_verifier: GoogleProofVerifier
+    clock: Callable[[], datetime] = field(default=_utc_now)
+    storage: ObjectStorage | None = None
+    converter: Any = None        # app.services.preparation.conversion.Converter; default fails closed
+    support_policy: Any = None   # app.services.reference.service.SupportPolicy; default unverified
+    external_access: ExternalAccessProbe | None = None
+    external_commands: ExternalCommands | None = None
+    external_profiles: ProfileStore | None = None
+    external_viewer: RemoteViewer | None = None
+    incident_notifier: IncidentNotifier | None = None
+    live_work: LiveWork = field(default_factory=LiveWork)
+    import_projector: ImportProjector | None = None
+    write_text_mappings: tuple["LessonTextMapping", ...] = ()
+    # S04 inventory of accepted works without a representative END, as (account_id, work_id).
+    # Not part of the agreed repository ports; None until an adapter provides it (sweep is then a no-op).
+    unresolved_work: Callable[[], Iterable[tuple[int, int]]] | None = None
+    grant_budget: GrantBudget = field(default_factory=GrantBudget)
+    write_admission: Callable[[UnitOfWork, Target, Purpose], bool] | None = None

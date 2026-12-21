@@ -19,11 +19,31 @@
 
 결과 미기록.
 
-### TASK-076 · 할 일
+### TASK-076 · 진행 중
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-076.json)
 
-결과 미기록.
+프로필 삭제 장애를 계정별로 분리하고 이미지 디코딩, F01 계정별 발급량 제한, R05 어댑터 구성, W03 다중 텍스트 입력 확인을 구현했다.
+
+검증과 근거
+
+- 계정별 프로필 정리 · pass
+- 파일 무결성 및 발급량 · pass
+- 다중 텍스트 입력과 결과 대조 · pass
+- PostgreSQL 복구 및 앱 구성 · pass
+- 실서비스 및 프론트 통합 · inconclusive
+- [계정별 프로필 정리](../../product/lesson-registration-next/backend/tests/r03/test_profile_purge.py)
+- [파일 무결성 및 발급량](../../product/lesson-registration-next/backend/tests/r03/test_files_api.py)
+- [다중 텍스트 입력과 결과 대조](../../product/lesson-registration-next/backend/tests/r03/test_applied_write.py)
+- [PostgreSQL 복구 및 앱 구성](../../product/lesson-registration-next/backend/tests/r03/test_work_expiry_postgres.py)
+- [검증 환경과 미확인 사항](../members/R03/workspace/TASK-076_handoff-20261221.md)
+
+남은 불확실성과 결정 요청
+
+- R05 #146은 임시 결합 검증이며 R03 브랜치에 병합되지 않았다.
+- 실제 플랫폼별 매핑·파일 전송, 프론트 연동, 실모델·실서비스·배포 미검증.
+- 발급량은 단일 프로세스 기준이며 영구 저장량이나 다중 서버 합산 한도가 아니다.
+- R01과 운영 발급량 및 저장량 산정 기준, 지원 업무별 매핑을 확정해야 한다.
 
 ### TASK-077 · 할 일
 
