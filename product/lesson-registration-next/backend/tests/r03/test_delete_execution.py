@@ -1,4 +1,4 @@
-from app.ports.external import AttemptEvidence, EffectState
+from app.ports.external import AttemptEvidence, EffectState, Tri
 from app.ports.types import OperationType
 from tests.r03.support import conforms, mutate
 from tests.r03.test_external_read import database_clock, setup
@@ -20,7 +20,7 @@ def test_delete_requires_durable_claim_and_does_not_repeat_external_effect():
                                command.expected_effects)
 
     browser.execute = execute
-    harness.db.commit_script = ["committed", "unknown_applied", "unknown_applied"]
+    harness.db.commit_script = ["committed", "unknown_applied", "unknown_applied", "unknown_applied"]
     first = mutate(client, "POST", "/executions", csrf, json=body)
     assert first.status_code == 202
     work_id = first.json()["data"]["work_id"]
@@ -51,7 +51,7 @@ def test_delete_unknown_claim_or_effect_preserves_applied():
 
         browser.execute = execute
         if failure == "claim":
-            harness.db.commit_script = ["committed", "unknown_lost"]
+            harness.db.commit_script = ["committed", "committed", "unknown_lost"]
         response = mutate(client, "POST", "/executions", csrf, json=body)
         assert response.status_code == 202
         assert harness.db.lessons.get(lesson_id, account).applied
@@ -74,7 +74,7 @@ def test_delete_retries_only_the_internal_transaction_when_commit_is_proven_lost
                                command.expected_effects)
 
     browser.execute = execute
-    harness.db.commit_script = ["committed", "committed", "unknown_lost"]
+    harness.db.commit_script = ["committed", "committed", "committed", "unknown_lost"]
     first = mutate(client, "POST", "/executions", csrf, json=body)
     result = client.get(first.headers["location"])
     assert result.status_code == 200
@@ -106,3 +106,26 @@ def test_delete_storage_outage_after_effect_keeps_pending_records_and_never_rese
     again = mutate(client, "POST", "/executions", csrf, json=body)
     assert again.json() == accepted.json()
     assert len(calls) == 1
+
+
+def test_delete_cleanup_failure_has_separate_records_and_preserves_confirmed_result():
+    harness, client, csrf, account, browser = setup()
+    services = harness.app.state.services
+    services.write_admission = lambda uow, target, purpose: True
+
+    class ProfileStore:
+        def release_work_resources(self, work_id):
+            return Tri.UNKNOWN
+
+    services.external_profiles = ProfileStore()
+    _, body = prepped(harness, client, csrf, account)
+    browser.execute = lambda command, reference: AttemptEvidence(
+        EffectState.CONFIRMED, command.claim_record_id, command.target.url, command.expected_effects)
+    response = mutate(client, "POST", "/executions", csrf, json=body)
+    work_id = response.json()["data"]["work_id"]
+    cleanup, = harness.db.operations.find_by_first_ref(work_id, OperationType.TASK, "CLEANUP_RESOURCES")
+    cleanup_end, = harness.db.operations.find_by_first_ref(cleanup.id, OperationType.END)
+    assert cleanup_end.data["outcome"] == "UNKNOWN"
+    result = client.get(response.headers["location"])
+    conforms("W04", result)
+    assert result.json()["data"]["results"][0]["external_effect"] == "confirmed"

@@ -9,7 +9,7 @@ from app.ports.types import CreateTarget, JsonObject, LinkedDetail, OperationRow
 from app.ports.uow import UnitOfWork
 from app.services.container import Services
 from app.services.errors import Conflict, MutationUnknown, NotFound, ServiceError, ServiceUnavailable, Unprocessable
-from app.services.external import AccessDecision, access_decision, element_is_safe, verify_effect
+from app.services.external import AccessDecision, access_decision, await_login, element_is_safe, verify_effect
 from app.services.incident import IncidentClass, notify
 from app.services.identity.service import IdentityService
 from app.services.lesson.materials import MaterialError, remove_applied_link
@@ -20,6 +20,7 @@ from app.services.operations.writer import RECORD_VERSION, OperationWriter
 from app.services.read_work import work_rows
 from app.services.reference.service import NoEvidenceSupport, group_platforms
 from app.services.transaction import Lock, run_read, run_transaction
+from app.services.work_resources import release_work_resources
 from app.services.work_runtime import WORK_DEADLINE
 from app.services.work_status import accepted, terminal
 
@@ -232,7 +233,10 @@ class ChangeWorkService:
             except ServiceError:
                 raise MutationUnknown() from None
 
-        return run_transaction(self._factory, store, locks=[Lock.account(account_id)], reconcile=reconcile)
+        locks = [Lock.account(account_id)]
+        if action == "W03":
+            locks.append(Lock.scope(f"preparation:{source['preparation_id']}"))
+        return run_transaction(self._factory, store, locks=locks, reconcile=reconcile)
 
     def run(self, account_id: int, work_id: int) -> None:
         try:
@@ -314,85 +318,115 @@ class ChangeWorkService:
                 raise ServiceUnavailable()
             return task, claims[0] if claims else None
 
-        allow = False
-        probed = False
-        try:
-            if self._s.clock() < deadline and run_read(self._factory, lambda uow: evidence(uow) is None):
-                probed = True
-                facts = self._s.external_access.observe_access(account_id, target, Purpose.DELETE, request.id)
-                allow = access_decision(facts) is AccessDecision.AVAILABLE
-        except (ConnectionError, TimeoutError):
-            pass
-
-        appended_task = appended_claim = None
-
-        def admit(uow: UnitOfWork):
-            nonlocal appended_task, appended_claim
-            previous = evidence(uow)
-            if previous is not None:
-                # This invocation must not repeat a previously admitted effect.
-                task, _ = previous
-                if not work_rows(uow, task, OperationType.END):
-                    raise ServiceUnavailable()
-                return task.id, None, None, False
-            writer = OperationWriter(uow.operations)
-            task = appended_task = writer.task(account_id, "EXTERNAL_GOAL", (request.id,), goal_data)
-            if not allow or self._s.clock() >= deadline:
-                return task, None, None, True
-            IdentityService._active(uow, account_id)
+        def can_execute(uow: UnitOfWork) -> bool:
+            if self._s.clock() >= deadline:
+                return False
+            account = uow.accounts.get(account_id)
+            if account is None or account.retired_at is not None:
+                return False
             try:
                 current_goal = self._recheck_basis(uow, account_id, Purpose.DELETE, basis)
             except Conflict:
-                return task, None, None, True
-            if (current_goal != goal or not self._s.write_admission(uow, target, Purpose.DELETE)
-                    or self._active_scope(uow, scope)):
-                return task, None, None, True
-            claim = appended_claim = writer.task(account_id, "DELETE_EXTERNAL", (request.id, task, request.data["preparation_id"]), {
-                "goal_index": index, "scope_key": scope, "platforms_version": basis["pins"]["reference_version"],
-                "execution_claim": True, "goal_task_ref": task, "preparation_id": request.data["preparation_id"],
-            })
-            reference = next(row.reference for row in uow.platforms.list_all()
-                             if row.id == basis["pins"]["reference_row_id"])
-            return task, claim, reference, True
+                return False
+            return (current_goal == goal and self._s.write_admission(uow, target, Purpose.DELETE)
+                    and not self._active_scope(uow, scope))
 
-        def reconcile(uow: UnitOfWork):
+        appended_task = None
+
+        def start(uow: UnitOfWork) -> int:
+            nonlocal appended_task
+            previous = evidence(uow)
+            if previous is not None:
+                task, _ = previous
+                if not work_rows(uow, task, OperationType.END):
+                    raise ServiceUnavailable()
+                return 0
+            appended_task = OperationWriter(uow.operations).task(
+                account_id, "EXTERNAL_GOAL", (request.id,), goal_data)
+            return appended_task
+
+        def reconcile_start(uow: UnitOfWork) -> int | None:
             existing = evidence(uow)
             if existing is None:
                 return None
             task, claim = existing
-            if task.id != appended_task or (claim.id if claim else None) != appended_claim:
+            if task.id != appended_task or claim is not None:
                 raise MutationUnknown()
-            if work_rows(uow, task, OperationType.END):
-                return task.id, None, None, False
-            reference = None
-            if claim is not None:
-                if (claim.record_refs != (request.id, task.id, request.data["preparation_id"])
-                        or claim.data.get("scope_key") != scope or claim.data.get("execution_claim") is not True):
-                    raise MutationUnknown()
-                reference = next((row.reference for row in uow.platforms.list_all()
-                                  if row.id == basis["pins"]["reference_row_id"]), None)
-                if reference is None or _digest(reference) != basis["pins"]["reference_digest"]:
-                    raise MutationUnknown()
-            return task.id, claim.id if claim else None, reference, True
+            return task.id
 
+        task = run_transaction(self._factory, start, locks=[work_lock], reconcile=reconcile_start)
+        if not task:
+            return
+
+        appended_claim = None
+
+        def admit(uow: UnitOfWork) -> tuple[int | None, JsonObject | None]:
+            nonlocal appended_claim
+            existing = evidence(uow)
+            if (existing is None or existing[0].id != task or existing[1] is not None
+                    or work_rows(uow, existing[0], OperationType.END)):
+                raise ServiceUnavailable()
+            if (interaction_lease is not None and interaction_lease.cancelled.is_set()) or not can_execute(uow):
+                return None, None
+            appended_claim = OperationWriter(uow.operations).task(
+                account_id, "DELETE_EXTERNAL", (request.id, task, request.data["preparation_id"]), {
+                    "goal_index": index, "scope_key": scope, "platforms_version": basis["pins"]["reference_version"],
+                    "execution_claim": True, "goal_task_ref": task, "preparation_id": request.data["preparation_id"],
+                })
+            reference = next(row.reference for row in uow.platforms.list_all()
+                             if row.id == basis["pins"]["reference_row_id"])
+            return appended_claim, reference
+
+        def reconcile_claim(uow: UnitOfWork) -> tuple[int | None, JsonObject | None] | None:
+            existing = evidence(uow)
+            if existing is None or existing[0].id != task:
+                raise MutationUnknown()
+            _, claim = existing
+            if claim is None:
+                return (None, None) if appended_claim is None else None
+            if (claim.id != appended_claim
+                    or claim.record_refs != (request.id, task, request.data["preparation_id"])
+                    or claim.data.get("scope_key") != scope or claim.data.get("execution_claim") is not True):
+                raise MutationUnknown()
+            reference = next((row.reference for row in uow.platforms.list_all()
+                              if row.id == basis["pins"]["reference_row_id"]), None)
+            if reference is None or _digest(reference) != basis["pins"]["reference_digest"]:
+                raise MutationUnknown()
+            return claim.id, reference
+
+        probed = False
+        interaction_lease = None
+        decision = AccessDecision.UNKNOWN
         try:
-            task, claim, reference, fresh = run_transaction(self._factory, admit, locks=locks, reconcile=reconcile)
-            if not fresh:
-                return
-            effect = EffectState.NOT_REACHED
-            if claim is not None and self._s.clock() < deadline:
-                command = WriteCommand(claim, request.id, account_id, target, Purpose.DELETE,
-                                       basis["pins"]["reference_version"], expected_effects=("EXTERNAL_DELETE",))
+            if run_read(self._factory, can_execute):
+                probed = True
                 try:
-                    effect = verify_effect(command, self._s.external_commands.execute(command, reference))
+                    facts = self._s.external_access.observe_access(account_id, target, Purpose.DELETE, request.id)
+                    decision = access_decision(facts)
+                    if decision is AccessDecision.INTERACTION_REQUIRED:
+                        interaction_lease = self._s.live_work.current(account_id, request.id, self._s.clock())
+                        decision = await_login(self._s, account_id, request.id, target, Purpose.DELETE,
+                                               target.url, deadline)
                 except (ConnectionError, TimeoutError):
-                    effect = EffectState.UNKNOWN
-            self._record_delete(request, goal, basis, index, task, claim, effect, locks)
+                    decision = AccessDecision.UNKNOWN
+
+            claim = None
+            effect = EffectState.NOT_REACHED
+            if decision is AccessDecision.AVAILABLE:
+                claim, reference = run_transaction(self._factory, admit, locks=locks, reconcile=reconcile_claim)
+                if claim is not None and self._s.clock() < deadline:
+                    command = WriteCommand(claim, request.id, account_id, target, Purpose.DELETE,
+                                           basis["pins"]["reference_version"], expected_effects=("EXTERNAL_DELETE",))
+                    try:
+                        effect = verify_effect(command, self._s.external_commands.execute(command, reference))
+                    except (ConnectionError, TimeoutError):
+                        effect = EffectState.UNKNOWN
+            self._record_delete(request, goal, basis, index, task, claim, effect, decision, locks)
             if effect is EffectState.UNKNOWN:
                 notify(self._s, IncidentClass.EXTERNAL_EFFECT_UNKNOWN, work_id=request.id, record_id=claim)
         finally:
             if probed:
-                self._release(request)
+                release_work_resources(self._s, request)
 
     @staticmethod
     def _active_scope(uow: UnitOfWork, scope: str) -> bool:
@@ -403,7 +437,7 @@ class ChangeWorkService:
         return False
 
     def _record_delete(self, request: OperationRow, goal: JsonObject, basis: JsonObject, index: int, task: int,
-                       claim: int | None, effect: EffectState, locks: list[Lock]) -> None:
+                       claim: int | None, effect: EffectState, access: AccessDecision, locks: list[Lock]) -> None:
         def saved(uow: UnitOfWork) -> bool | None:
             goal_task = uow.operations.get(task)
             ends = work_rows(uow, goal_task, OperationType.END)
@@ -417,8 +451,14 @@ class ChangeWorkService:
             if saved(uow):
                 return True
             writer = OperationWriter(uow.operations)
-            effect_error = {"code": "EXTERNAL_EFFECT_" + effect.value.upper(),
-                            "message": "외부 삭제 효과를 확인하지 못했습니다."}
+            if effect is EffectState.NOT_REACHED and access is AccessDecision.INTERACTION_REQUIRED:
+                effect_error = {"code": "EXTERNAL_AUTH_REQUIRED", "message": "외부 플랫폼 로그인이 완료되지 않았습니다."}
+            else:
+                effect_error = {
+                    "code": "EXTERNAL_EFFECT_" + effect.value.upper(),
+                    "message": ("삭제를 시작하기 위한 조건이 충족되지 않았습니다." if effect is EffectState.NOT_REACHED
+                                else "외부 삭제 효과를 확인하지 못했습니다."),
+                }
             if claim is not None:
                 claim_outcome = write_goal_outcome(effect.value, "not_required")
                 writer.end(claim, claim_outcome, {"external_effect": effect.value},
@@ -472,15 +512,6 @@ class ChangeWorkService:
         except MaterialError:
             run_transaction(self._factory, lambda uow: finish(uow, False), locks=locks, reconcile=saved)
             notify(self._s, IncidentClass.APPLIED_UPDATE_FAILED, work_id=request.id, record_id=task)
-
-    def _release(self, request: OperationRow) -> None:
-        try:
-            if self._s.external_profiles is not None:
-                release = self._s.external_profiles.release_work_resources(request.id)
-                if release.value != "yes":
-                    notify(self._s, IncidentClass.BROWSER_RELEASE_UNKNOWN, work_id=request.id)
-        except (ConnectionError, TimeoutError):
-            notify(self._s, IncidentClass.BROWSER_RELEASE_UNKNOWN, work_id=request.id)
 
     def terminate_without_effect(self, account_id: int, work_id: int) -> None:
         """Missing write/apply or reverse-mapping evidence: no command or domain mutation is attempted."""

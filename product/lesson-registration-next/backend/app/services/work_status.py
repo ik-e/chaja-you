@@ -62,6 +62,37 @@ def _goal_outcome(operation: str, data: JsonObject, wire: JsonObject) -> Outcome
     return write_goal_outcome(wire["external_effect"], wire["applied_update"])
 
 
+def _goal_tasks(uow: UnitOfWork, request: OperationRow) -> dict[int, OperationRow]:
+    targets = request.data["targets"]
+    operation = request.data["operation"]
+    goals = {}
+    for task in work_rows(uow, request, OperationType.TASK, "EXTERNAL_GOAL"):
+        index = task.data.get("goal_index")
+        if (type(index) is not int or not 0 <= index < len(targets) or index in goals
+                or task.data.get("target") != targets[index] or task.data.get("operation") != operation
+                or task.record_refs[:1] != (request.id,)):
+            raise ServiceUnavailable()
+        goals[index] = task
+    return goals
+
+
+def _effect_claims(uow: UnitOfWork, request: OperationRow,
+                   goals: dict[int, OperationRow]) -> dict[int, OperationRow]:
+    claims = {}
+    operation = request.data["operation"]
+    for row in work_rows(uow, request, OperationType.TASK):
+        if row.action not in EFFECT_TASK_ACTIONS:
+            continue
+        index = row.data.get("goal_index")
+        if (type(index) is not int or index not in goals or index in claims
+                or row.action != operation + "_EXTERNAL" or row.data.get("execution_claim") is not True
+                or row.data.get("goal_task_ref") != goals[index].id
+                or row.record_refs != (request.id, goals[index].id, request.data.get("preparation_id"))):
+            raise ServiceUnavailable()
+        claims[index] = row
+    return claims
+
+
 def terminal(uow: UnitOfWork, request: OperationRow, representative: OperationRow) -> JsonObject | None:
     ends = work_rows(uow, representative, OperationType.END)
     if not ends:
@@ -71,21 +102,14 @@ def terminal(uow: UnitOfWork, request: OperationRow, representative: OperationRo
     end = ends[0]
     targets = request.data["targets"]
     operation = request.data["operation"]
-    tasks = work_rows(uow, request, OperationType.TASK, "EXTERNAL_GOAL")
+    by_index = _goal_tasks(uow, request)
+    claim_by_index = _effect_claims(uow, request, by_index)
     try:
-        by_index = {task.data["goal_index"]: task for task in tasks if type(task.data["goal_index"]) is int}
-        if len(tasks) != len(targets) or set(by_index) != set(range(len(targets))):
-            raise ValueError
-        claims = [row for row in work_rows(uow, request, OperationType.TASK)
-                  if row.action in EFFECT_TASK_ACTIONS]
-        claim_by_index = {row.data["goal_index"]: row for row in claims}
-        if len(claim_by_index) != len(claims) or set(claim_by_index) - set(by_index):
+        if len(by_index) != len(targets):
             raise ValueError
         refs, results, outcomes, read_statuses = [], [], [], []
         for index, goal in enumerate(targets):
             task = by_index[index]
-            if task.data["target"] != goal or task.data["operation"] != operation:
-                raise ValueError
             goal_end, = work_rows(uow, task, OperationType.END)
             data = goal_end.data["result"]
             wire = data["result"]
@@ -101,13 +125,9 @@ def terminal(uow: UnitOfWork, request: OperationRow, representative: OperationRo
                         raise ValueError
                 else:
                     claim_end, = work_rows(uow, claim, OperationType.END)
-                    if (claim.action != operation + "_EXTERNAL" or claim.data.get("execution_claim") is not True
-                            or claim.data.get("goal_task_ref") != task.id or len(claim.record_refs) < 2
-                            or claim.record_refs[1] != task.id or goal_end.record_refs != (task.id, claim.id)
+                    if (goal_end.record_refs != (task.id, claim.id)
                             or claim_end.data.get("result", {}).get("external_effect") != wire["external_effect"]):
                         raise ValueError
-            elif claims:
-                raise ValueError
             if operation == "READ":
                 read_statuses.append(ObservationStatus(data["read_status"]))
             outcomes.append(outcome)
@@ -136,12 +156,18 @@ def work_status(services: Services, account_id: int, work_id: int) -> JsonObject
             return final
         now = services.clock()
         lease = services.live_work.current(account_id, work_id, now)
-        tasks = work_rows(uow, request, OperationType.TASK, "EXTERNAL_GOAL")
+        tasks = _goal_tasks(uow, request)
+        claims = _effect_claims(uow, request, tasks)
         if now >= request.created_at + WORK_DEADLINE or (tasks and lease is None):
             raise ServiceUnavailable()
         result = {"operation": request.data["operation"], "status": "running" if tasks else "accepted"}
         if lease and lease.interaction:
-            if lease.interaction.expires_at <= now:
+            grant = lease.interaction
+            waiting = any(index not in claims and not work_rows(uow, task, OperationType.END)
+                          and task.data["target"]["platform_id"] == grant.platform_id
+                          and task.data["target"].get("url", grant.target_url) == grant.target_url
+                          for index, task in tasks.items())
+            if not waiting or grant.expires_at <= now:
                 raise ServiceUnavailable()
             result.update(status="interaction_required", interaction={
                 "platform_id": lease.interaction.platform_id, "url": lease.interaction.viewer_url,

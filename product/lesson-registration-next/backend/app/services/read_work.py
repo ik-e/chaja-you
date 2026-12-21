@@ -4,7 +4,7 @@ from datetime import datetime
 from uuid import UUID
 
 from app.ports.types import JsonObject, LinkedDetail, OperationRow, OperationType, PlatformList, Purpose
-from app.ports.external import ObservationStatus, Tri
+from app.ports.external import ObservationStatus
 from app.ports.uow import UnitOfWork
 from app.services.container import Services
 from app.services.errors import AccountRetired, MutationUnknown, ServiceError, ServiceUnavailable, Unprocessable
@@ -16,6 +16,7 @@ from app.services.operations.safety import is_safe_business_url
 from app.services.operations.writer import RECORD_VERSION, OperationWriter
 from app.services.reference.service import ReferenceMissing, ReferenceService, group_platforms
 from app.services.transaction import Lock, run_read, run_transaction
+from app.services.work_resources import release_work_resources
 from app.services.work_runtime import WORK_DEADLINE
 
 logger = logging.getLogger(__name__)
@@ -155,7 +156,7 @@ class ReadWorkService:
                 self._finish(request, locks)
             finally:
                 if self._enabled and self._s.external_profiles is not None:
-                    self._cleanup(request, locks)
+                    release_work_resources(self._s, request)
 
     def _run_goal(self, request: OperationRow, index: int, goal: JsonObject, locks: list[Lock], deadline: datetime) -> None:
         target = _exact_target(goal)
@@ -265,21 +266,3 @@ class ReadWorkService:
                   "aggregate_outcome": outcome.value}
         errors = [ReadObservation(status).error] if outcome is not Outcome.SUCCESS else None
         self._end(representative.id, outcome, result, errors, locks, refs)
-
-    def _cleanup(self, request: OperationRow, locks: list[Lock]) -> None:
-        try:
-            released = self._s.external_profiles.release_work_resources(request.id)
-        except (TimeoutError, ConnectionError):
-            released = Tri.UNKNOWN
-        if released is Tri.YES:
-            return
-
-        def store(uow: UnitOfWork) -> None:
-            writer = OperationWriter(uow.operations)
-            task = writer.task(request.account_id, "CLEANUP_RESOURCES", (request.id,), {"work_id": request.id})
-            outcome = Outcome.FAILED if released is Tri.NO else Outcome.UNKNOWN
-            writer.end(task, outcome, {"released": released.value},
-                       [{"code": "CLEANUP_UNCONFIRMED", "message": "조회 자원 반환을 확인하지 못했습니다."}])
-
-        run_transaction(self._factory, store, locks=locks)
-        notify(self._s, IncidentClass.BROWSER_RELEASE_UNKNOWN, work_id=request.id)

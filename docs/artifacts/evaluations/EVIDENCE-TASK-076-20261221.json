@@ -67,9 +67,18 @@
       ]
     },
     {
+      "id": "W03-LOGIN-WAIT-AND-CLEANUP",
+      "verdict": "pass",
+      "observation": "W03 삭제 목표 시작 기록 후 동일 작업 범위의 뷰어를 소유자에게만 투영. 로그인 재관측 및 승인 기준 재검증 후 실행 claim 저장. 대기 중 로그아웃·만료·승인 기준 변경에서 미도달 및 applied 유지. W04는 활성 시작 기록 불일치에서 503. 뷰어 응답 유실 시 해당 작업 뷰어 해제 시도. 브라우저 반환 불확실성은 별도 종료 기록으로 남겨 확인된 외부 효과 결과 유지.",
+      "evidence_refs": [
+        "product/lesson-registration-next/backend/tests/r03/test_work_interaction.py",
+        "product/lesson-registration-next/backend/tests/r03/test_delete_execution.py"
+      ]
+    },
+    {
       "id": "REAL-EXECUTION-RUNTIME",
       "verdict": "unknown",
-      "observation": "CREATE/UPDATE의 확인 필드→applied 변환, I01의 역변환과 파일 근거, Reference 지원 매핑과 실제 DELETE 실행 허용 근거 미확정. S04 작업 재개와 다중 프로세스 소유권, 실제 R05 브라우저와 PostgreSQL 17 어댑터 통합 및 동시성 미검증. W03 로그인 개입은 미연결."
+      "observation": "CREATE/UPDATE의 확인 필드→applied 변환, I01의 역변환과 파일 근거, Reference 지원 매핑과 실제 DELETE 실행 허용 근거 미확정. S04 작업 재개와 다중 프로세스 소유권, 실제 R05 브라우저와 PostgreSQL 17 어댑터 통합 및 동시성 미검증. W03 삭제 로그인 개입은 테스트 대역으로 확인."
     },
     {
       "id": "OPERATIONS-INTEGRATION",
@@ -78,5 +87,5 @@
     }
   ],
   "verdict": "inconclusive",
-  "suite_summary": "486 passed, 1 warning (Starlette TestClient/httpx deprecation)"
+  "suite_summary": "493 passed, 1 warning (Starlette TestClient/httpx deprecation)"
 }

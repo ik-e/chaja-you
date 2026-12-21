@@ -202,8 +202,8 @@ def verify_read(target: Target, scope: ObservationScope, evidence: ObservationEv
     return ReadObservation(status, tuple(items))
 
 
-def _await_login(services: Services, account_id: int, work_id: int, target: PlatformList | LinkedDetail,
-                 target_url: str | None, deadline: datetime) -> AccessDecision:
+def await_login(services: Services, account_id: int, work_id: int, target: PlatformList | LinkedDetail,
+                purpose: Purpose, target_url: str | None, deadline: datetime) -> AccessDecision:
     viewer = services.external_viewer
     if viewer is None or not is_safe_business_url(target_url):
         return AccessDecision.INTERACTION_REQUIRED
@@ -211,10 +211,8 @@ def _await_login(services: Services, account_id: int, work_id: int, target: Plat
     if lease is None or lease.cancelled.is_set():
         return AccessDecision.INTERACTION_REQUIRED
 
-    opened = False
     try:
         grant = viewer.open(account_id, work_id, target.platform_id, target_url, deadline)
-        opened = True
         viewer_url = urlsplit(grant.viewer_url)
         if (viewer_url.scheme != "https" or not viewer_url.hostname or viewer_url.username is not None
                 or any(char.isspace() for char in grant.viewer_url)
@@ -224,7 +222,7 @@ def _await_login(services: Services, account_id: int, work_id: int, target: Plat
             return AccessDecision.INTERACTION_REQUIRED
         expires = monotonic() + (grant.expires_at - services.clock()).total_seconds()
         while not lease.cancelled.is_set() and monotonic() < expires and services.clock() < grant.expires_at:
-            observed = services.external_access.observe_access(account_id, target, Purpose.READ, work_id)
+            observed = services.external_access.observe_access(account_id, target, purpose, work_id)
             decision = access_decision(observed)
             if decision is not AccessDecision.INTERACTION_REQUIRED:
                 if lease.cancelled.is_set() or monotonic() >= expires or services.clock() >= grant.expires_at:
@@ -235,11 +233,10 @@ def _await_login(services: Services, account_id: int, work_id: int, target: Plat
         return AccessDecision.INTERACTION_REQUIRED
     finally:
         services.live_work.publish(work_id, None)
-        if opened:
-            try:
-                viewer.revoke(account_id, work_id)
-            except (ConnectionError, TimeoutError):
-                notify(services, IncidentClass.VIEWER_RELEASE_UNKNOWN, work_id=work_id)
+        try:
+            viewer.revoke(account_id, work_id)
+        except (ConnectionError, TimeoutError):
+            notify(services, IncidentClass.VIEWER_RELEASE_UNKNOWN, work_id=work_id)
     return AccessDecision.INTERACTION_REQUIRED
 
 
@@ -256,7 +253,7 @@ def observe_read(services: Services, account_id: int, work_id: int, target: Plat
         decision = access_decision(probe.observe_access(account_id, target, Purpose.READ, work_id))
         if decision is AccessDecision.INTERACTION_REQUIRED:
             target_url = target.url if isinstance(target, LinkedDetail) else snapshot.homepage_url
-            decision = _await_login(services, account_id, work_id, target, target_url, deadline)
+            decision = await_login(services, account_id, work_id, target, Purpose.READ, target_url, deadline)
         if decision is not AccessDecision.AVAILABLE:
             return ReadObservation({
                 AccessDecision.INTERACTION_REQUIRED: ObservationStatus.AUTH_REQUIRED,
