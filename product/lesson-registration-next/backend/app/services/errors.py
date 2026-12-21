@@ -25,5 +25,25 @@ class CsrfInvalid(ServiceError):
     """CSRF double-submit or trusted Origin check failed. 403 CSRF_INVALID."""
 
 
+class NotFound(ServiceError):
+    """Owned active target absent (foreign and missing are indistinguishable). 404 NOT_FOUND."""
+
+
+class Conflict(ServiceError):
+    """Business conflict with current state. 409 CONFLICT."""
+
+    def __init__(self, message: str):
+        super().__init__(message)
+        self.message = message
+
+
+class Unprocessable(ServiceError):
+    """Well-formed request violating semantic constraints. 422 UNPROCESSABLE."""
+
+    def __init__(self, message: str):
+        super().__init__(message)
+        self.message = message
+
+
 class ServiceInternalError(ServiceError):
     """R03 logic produced data a storage rule rejected (a bug, not user input). 500 INTERNAL_ERROR."""

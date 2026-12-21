@@ -1,4 +1,8 @@
-"""FastAPI dependency: JSON body -> OpenAPI 17.5 validation -> typed model. Any failure is 400 BAD_REQUEST."""
+"""FastAPI dependency: JSON body -> OpenAPI 17.5 validation -> typed model.
+
+Schema violations are 400 BAD_REQUEST, except when `semantic` says the body is structurally valid and only a
+semantic constraint failed (e.g. latest without a meaningful value) — then 422 UNPROCESSABLE per the detailed contract.
+"""
 import json
 from collections.abc import Awaitable, Callable
 from typing import Any, TypeVar
@@ -30,16 +34,46 @@ def _reject_constant(_: str) -> None:
     raise ValueError("NaN/Infinity not allowed")
 
 
-def contract_body(op_id: str, model: type[M]) -> Callable[[Request], Awaitable[M]]:
+def contract_body(op_id: str, model: type[M], semantic: tuple[Callable[[Any], bool], str] | None = None
+                  ) -> Callable[[Request], Awaitable[M]]:
     async def dependency(request: Request) -> M:
         media_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
         if media_type != "application/json":
             raise _bad_request()
         try:
             data = json.loads(await request.body(), object_pairs_hook=_no_duplicate_keys, parse_constant=_reject_constant)
+        except ValueError:
+            raise _bad_request() from None
+        try:
             CONTRACT.validate_request(op_id, data)
+        except ContractViolation:
+            if semantic is not None and semantic[0](data):
+                raise ApiError(422, "UNPROCESSABLE", semantic[1]) from None
+            raise _bad_request() from None
+        try:
             return model.model_validate(data)
-        except (ValueError, ContractViolation, ValidationError):
+        except ValidationError:
             raise _bad_request() from None
 
     return dependency
+
+
+def _valid(op_id: str, data: Any) -> bool:
+    try:
+        CONTRACT.validate_request(op_id, data)
+        return True
+    except (ContractViolation, KeyError):
+        return False
+
+
+LATEST_EMPTY = "최신본에는 비어 있지 않은 내용이 하나 이상 필요합니다."
+
+
+def latest_save_semantic(data: Any) -> bool:
+    """L05: structurally a valid Save (L04 shape) but no meaningful latest value."""
+    return _valid("L04", data)
+
+
+def latest_create_semantic(data: Any) -> bool:
+    """L01: snapshot_type=latest body that would be valid as a draft create."""
+    return isinstance(data, dict) and data.get("snapshot_type") == "latest" and _valid("L01", {**data, "snapshot_type": "draft"})

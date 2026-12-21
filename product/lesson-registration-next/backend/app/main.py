@@ -3,7 +3,7 @@ import uuid
 
 from fastapi import FastAPI, Request
 
-from app.api import identity
+from app.api import identity, lessons
 from app.api.errors import install_error_handlers, internal_error_response
 from app.config import Settings, load_settings
 from app.services.container import Services
@@ -34,6 +34,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
         return {"status": "bootstrap", "external": "enabled" if settings.external_execution_enabled else "disabled"}
 
     app.include_router(identity.router)
+    app.include_router(lessons.router)
     return app
 
 

@@ -8,7 +8,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.envelope import error_body
 from app.services.errors import (
-    AccountRetired, AuthRequired, CsrfInvalid, MutationUnknown, ServiceInternalError, ServiceUnavailable,
+    AccountRetired, AuthRequired, Conflict, CsrfInvalid, MutationUnknown, NotFound, ServiceInternalError,
+    ServiceUnavailable, Unprocessable,
 )
 
 logger = logging.getLogger(__name__)
@@ -65,6 +66,18 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(CsrfInvalid)
     async def _csrf(_: Request, __: CsrfInvalid) -> JSONResponse:
         return _respond(403, "CSRF_INVALID", "요청을 확인할 수 없습니다. 페이지를 새로고침해 주세요.")
+
+    @app.exception_handler(NotFound)
+    async def _not_found(_: Request, __: NotFound) -> JSONResponse:
+        return _default(404)
+
+    @app.exception_handler(Conflict)
+    async def _conflict(_: Request, exc: Conflict) -> JSONResponse:
+        return _respond(409, "CONFLICT", exc.message)
+
+    @app.exception_handler(Unprocessable)
+    async def _unprocessable(_: Request, exc: Unprocessable) -> JSONResponse:
+        return _respond(422, "UNPROCESSABLE", exc.message)
 
     @app.exception_handler(MutationUnknown)
     async def _unknown(_: Request, __: MutationUnknown) -> JSONResponse:
