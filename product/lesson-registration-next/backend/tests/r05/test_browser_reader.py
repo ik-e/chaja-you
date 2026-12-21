@@ -163,8 +163,54 @@ def test_adapter_runs_sent_no_unsafe_request(adapter, site):
 # ---------------------------------------------------------------- writes stay disabled
 def test_execute_is_disabled_and_opens_no_browser(site, profile):
     opened = []
-    a = PlaywrightReadAdapter({PID: profile}, lambda pw, acc, pid: opened.append(1))
+    a = PlaywrightReadAdapter({PID: profile}, lambda pw, acc, pid, work, hosts: opened.append(1))
     cmd = WriteCommand(1, 1, ALICE, CreateTarget(PID, uuid.uuid4()), Purpose.CREATE, 1)
     attempt = a.execute(cmd, {})
     assert attempt.effect is EffectState.NOT_REACHED and attempt.reason_code == "browser_write_disabled"
     assert opened == [] and site.unsafe_hits == []
+
+
+# ---------------------------------------------------------------- per-work browser profile (release gate)
+def test_login_lives_only_inside_its_work_profile(site, profile, tmp_path):
+    """A session stored in one work's profile is used within that work and disappears with it."""
+    from playwright.sync_api import sync_playwright
+
+    from app.adapters.browser import FileSystemProfileStore, work_profile_opener
+    from app.adapters.browser.session import CHROME_ARGS, network_lock_args
+
+    store = FileSystemProfileStore(tmp_path)
+    settings = BrowserSettings(navigation_timeout_ms=10_000)
+    with sync_playwright() as pw:   # stands in for the user logging in through the viewer during work 500
+        ctx = pw.chromium.launch_persistent_context(str(store.work_dir(500, ALICE, PID)), channel="chrome", headless=True,
+                                                    args=[*CHROME_ARGS, *network_lock_args(profile.allowed_hosts)])
+        ctx.add_cookies([{"name": "sid", "value": "sid-alice", "url": site.origin,
+                          "expires": 4102444800}])
+        ctx.close()
+    a = PlaywrightReadAdapter({PID: profile}, work_profile_opener(store, settings), settings)
+    assert a.observe_access(ALICE, PlatformList(PID), Purpose.READ, work_record_id=500).login_required is Tri.NO
+    assert a.observe_access(ALICE, PlatformList(PID), Purpose.READ, work_record_id=501).login_required is Tri.YES
+    assert a.observe_access(ALICE, PlatformList(PID), Purpose.READ).login_required is Tri.YES   # no work: throwaway
+    assert store.release_work_resources(500) is Tri.YES and store.list_work() == [501]
+    assert a.observe_access(ALICE, PlatformList(PID), Purpose.READ, work_record_id=500).login_required is Tri.YES
+    assert store.exists(ALICE, PID) is False and site.unsafe_hits == []
+
+
+def test_network_lock_blocks_other_hosts_at_browser_level(site, profile):
+    """Without the page guard: Chrome routes any non-profile host to the dead proxy and fails locally.
+    (Chrome always exempts loopback from proxy rules; loopback is covered by the page guard test above.)"""
+    from playwright.sync_api import Error as PlaywrightError
+    from playwright.sync_api import sync_playwright
+
+    from app.adapters.browser.session import CHROME_ARGS, network_lock_args
+
+    before = list(site.unsafe_hits)
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="chrome", headless=True,
+                                     args=[*CHROME_ARGS, *network_lock_args(profile.allowed_hosts)])
+        page = browser.new_page()
+        assert page.goto(f"{site.origin}/login").status == 200                    # allowed host works
+        with pytest.raises(PlaywrightError) as err:
+            page.goto("http://example.com/", timeout=5_000)                     # any non-profile host
+        assert "ERR_PROXY_CONNECTION_FAILED" in str(err.value)                  # stopped by the lock, locally
+        browser.close()
+    assert site.unsafe_hits == before

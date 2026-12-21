@@ -74,9 +74,10 @@ class PlaywrightReadAdapter:
     last_guard: GuardLog = field(default_factory=GuardLog)
 
     # ------------------------------------------------------------ plumbing
-    def _open(self, account_id: int, profile: ReadProfile):
+    def _open(self, account_id: int, profile: ReadProfile, work_record_id: int | None):
         self.last_guard = GuardLog()
-        ctx_manager = browser_context(self.opener, account_id, profile.platform_id, self.settings)
+        ctx_manager = browser_context(self.opener, account_id, profile.anchor, work_record_id, self.settings,
+                                      profile.allowed_hosts)
         context = ctx_manager.__enter__()
         install_read_only_guard(context, profile.allowed_hosts, self.last_guard)
         return ctx_manager, context
@@ -96,7 +97,7 @@ class PlaywrightReadAdapter:
         profile = self.profiles.get(target.platform_id)
         if profile is None:
             return AccessObservation(Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, _now(), "platform_not_supported")
-        manager, context = self._open(account_id, profile)
+        manager, context = self._open(account_id, profile, work_record_id)
         try:
             page = context.new_page()
             self._goto(page, profile.url(profile.account_path))
@@ -131,7 +132,7 @@ class PlaywrightReadAdapter:
             return result(ObservationStatus.UNKNOWN, reason="platform_not_supported")
         if isinstance(target, (LinkedDetail, ExternalDetail)) and not profile.owns_url(target.url):
             return result(ObservationStatus.UNKNOWN, reason="url_outside_platform")
-        manager, context = self._open(account_id, profile)
+        manager, context = self._open(account_id, profile, work_record_id)
         try:
             page = context.new_page()
             if isinstance(target, PlatformList) and scope is ObservationScope.LIST:

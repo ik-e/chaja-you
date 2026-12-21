@@ -27,6 +27,7 @@ class ReadProfile:
     forbidden_selector: str | None = None         # present when the account may not use the feature
     owner_selector: str | None = None             # on a detail page: element whose handle attr names the owner
     extra_hosts: tuple[str, ...] = ()             # e.g. a CDN for page assets (GET only)
+    anchor_id: int | None = None                  # stable platform anchor for profiles; defaults to platform_id
 
     def __post_init__(self) -> None:
         parts = urlsplit(self.origin)
@@ -35,6 +36,10 @@ class ReadProfile:
         unknown = set(self.status_selectors) - set(STATUS_FIELDS)
         if unknown:
             raise ValueError(f"unknown status fields: {sorted(unknown)}")
+
+    @property
+    def anchor(self) -> int:
+        return self.platform_id if self.anchor_id is None else self.anchor_id
 
     @property
     def allowed_hosts(self) -> frozenset[str]:
