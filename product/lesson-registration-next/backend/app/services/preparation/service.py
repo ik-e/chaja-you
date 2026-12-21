@@ -206,7 +206,10 @@ class PreparationService:
         if not executable:
             return _Outcome(public, {**base, "executable": False, "missing": missing, "errors": errors})
         plan_items = [{"label": i.get("field_name", i["field_id"]), **{k: i.get(k) for k in _PLAN_KEYS}} for i in usable]
-        basis = {**base, "executable": True, "pins": {**pins, **(result.pins or {})}, "plan_items": plan_items,
+        rules_blob = (result.pins or {}).get("rules_blob")
+        if isinstance(rules_blob, str) and rules_blob:
+            pins = {**pins, "rules_blob": rules_blob}
+        basis = {**base, "executable": True, "pins": pins, "plan_items": plan_items,
                  "changes": changes, "effects": effects}
         if target_url:
             basis["target_url"] = target_url

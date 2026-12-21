@@ -16,7 +16,8 @@
     "database": "PostgreSQL 14.24의 loopback 임시 클러스터, V12 DDL 직접 SQL. 제품 리포지토리 어댑터 미연결.",
     "commands": [
       "cd product/lesson-registration-next/backend; uv run --locked python -m pytest -q",
-      "빈 테스트 DB에 psql -X -v ON_ERROR_STOP=1 -f ../database/schema/001-baseline.sql 실행 후 같은 DB에 psql -X -v ON_ERROR_STOP=1 -f tests/r03/work_contract_v12.sql 실행"
+      "빈 테스트 DB에 psql -X -v ON_ERROR_STOP=1 -f ../database/schema/001-baseline.sql 실행 후 같은 DB에 psql -X -v ON_ERROR_STOP=1 -f tests/r03/work_contract_v12.sql 실행",
+      "빈 loopback 임시 DB에 V12 DDL 로드 후 libpq 환경 변수 PGHOST·PGPORT·PGUSER·PGDATABASE를 사용. PGDATABASE는 task076_ 접두사. python tests/r03/probe_v12_concurrency.py 실행 후 임시 DB 폐기."
     ]
   },
   "verification": [
@@ -84,6 +85,69 @@
       ]
     },
     {
+      "id": "W03-CREATE-UPDATE-CONFIRMED-TITLE",
+      "verdict": "pass",
+      "observation": "테스트 대역에 명시한 Reference 세대·규칙 해시·필드 매핑에서 단일 제목만 승인 계획으로 전달. 실행 claim 선행, 외부 효과와 같은 승인값의 관측이 모두 확인된 경우에만 대상 END와 applied를 원자 저장. 기존 초안·최신본·다른 applied 필드 및 자료는 보존. 미채택 매핑·추가 입력·최신본 자료는 미도달. 값 불일치와 관측 부재는 외부 효과 확인과 내부 반영 실패/불명으로 구분하고 동일 범위 재실행을 차단. 변환기로 서버 승인 기준을 덮어쓸 수 없음. 실제 플랫폼 매핑·파일 전송은 검증 범위 밖.",
+      "evidence_refs": [
+        "product/lesson-registration-next/backend/tests/r03/test_applied_write.py"
+      ]
+    },
+    {
+      "id": "N1-STRUCTURED-DELIVERY-AND-CORRELATION",
+      "verdict": "pass",
+      "observation": "서버 발급 X-Request-ID가 W03 응답 이후 백그라운드 작업의 N1 사건과 로그아웃의 뷰어 반환 실패까지 이어짐. UTC 시각·고정 사건 분류·전달 상태·단조 시계 지연·선택 참조만 구조화 로그로 출력. 수신 여부를 판정할 수 없는 연결 단절은 unknown, 전달기가 확인한 거절은 failed. 재귀 전달 차단 및 전달기/로그 처리기 실패에서 업무 응답과 저장 결과 유지. 실제 알림 전달처, 로그 수집기 및 Prometheus 사설 수집 배선은 미연결.",
+      "evidence_refs": [
+        "product/lesson-registration-next/backend/tests/r03/test_incident_notification.py",
+        "product/lesson-registration-next/backend/tests/r03/test_http_contract.py"
+      ]
+    },
+    {
+      "id": "W03-OVERLAPPING-ACCEPTANCE-AND-ISOLATION",
+      "verdict": "pass",
+      "observation": "API 테스트에서 첫 작업의 claim을 커밋한 뒤 외부 명령 대역을 대기시킴. 같은 승인 재전달은 기존 work ID, 다른 계정의 조회는 404, 동일 외부 URL에 대한 다른 계정의 실행은 미도달, 계정 폐기는 409. 수락 COMMIT 응답 유실과 외부 명령 응답 단절을 함께 주입한 경우 REQUEST 1건·외부 명령 1회·applied 보존 확인. 이 검사는 실제 DB 잠금 시험과 분리.",
+      "evidence_refs": [
+        "product/lesson-registration-next/backend/tests/r03/test_work_concurrency.py"
+      ]
+    },
+    {
+      "id": "V12-INTERSESSION-LOCK-AND-CLAIM",
+      "verdict": "pass",
+      "observation": "PostgreSQL 14.24 loopback 임시 클러스터의 빈 V12 DB 3개에서 각 4개 시나리오 통과. pg_blocking_pids로 실제 세션 대기 확인. 같은 advisory lock을 획득한 READ COMMITTED 재조회는 커밋된 work ID 1개를 재사용, 커밋 전 연결 종료는 롤백 후 한 건만 수락, 동시 중복 claim은 V12 유일 인덱스에서 거절, 잠금 타임아웃은 SQLSTATE 55P03과 수락 레코드 0건. 커밋 확인 응답을 읽지 않는 경우를 모형화했으며 실제 제품 드라이버의 COMMIT 신호 유실은 미검증.",
+      "evidence_refs": [
+        "product/lesson-registration-next/backend/tests/r03/probe_v12_concurrency.py",
+        "product/lesson-registration-next/backend/tests/r03/work_contract_v12.sql"
+      ]
+    },
+    {
+      "id": "W03-SAME-LESSON-MULTIPLE-APPROVED-PLATFORMS",
+      "verdict": "pass",
+      "observation": "동일 승인으로 같은 레슨의 서로 다른 두 플랫폼을 변경하면 앞선 목표의 저장 때문에 두 번째가 미도달로 끝나는 CREATE·UPDATE·DELETE 결함을 재현 후 수정. 외부 실행 claim에 확인한 레슨 버전을 고정하고, 실제 반영 전후 버전을 claim END와 목표 END·applied 변경과 같은 트랜잭션에 저장. 뒤 목표는 같은 작업의 앞선 목표에서 연결되는 버전만 인정. 첫 목표 반영 COMMIT 답변 유실 후 재조회에서도 두 목표 정상 완료. 사용자 초안 변경 및 마지막 연결 삭제로 승인에 없던 레슨 폐기 영향 발생 시 두 번째 외부 명령 차단. 실제 R05 저장소 통합은 미검증.",
+      "evidence_refs": [
+        "product/lesson-registration-next/backend/tests/r03/test_work_multiple_targets.py"
+      ]
+    },
+    {
+      "id": "PR146-GOOGLE-LOCKED-DEPENDENCIES",
+      "verdict": "pass",
+      "observation": "PyJWT 2.15.1을 유지하고 crypto extra를 백엔드 락파일에 고정. 추가 패키지는 cryptography 51.0.1, cffi 2.1.1, pycparser 3.12. 기존 패키지 버전 변경 0건. R03 518개 통과. R03 c097452d와 PR #146 85e30fa0 합성 작업 트리에서 추가 의존성을 임시 옵션으로 주입하지 않고 uv sync --locked 후 Google 로컬 서명 검증 17개 통과, loopback PostgreSQL 14.24 어댑터 시험 포함 전체 600개 통과. 실제 Google 네트워크 호출과 PostgreSQL 17 CI는 이 시험 범위 밖.",
+      "evidence_refs": [
+        "product/lesson-registration-next/backend/pyproject.toml",
+        "product/lesson-registration-next/backend/uv.lock",
+        "https://github.com/ik-e/chaja-you/pull/146"
+      ]
+    },
+    {
+      "id": "PR146-V12-VALIDATION-SCHEMA-COMPATIBILITY",
+      "verdict": "pass",
+      "observation": "R05 PR #146의 85e30fa0 DDL을 적용한 PostgreSQL 14.24 loopback 임시 DB에서 두 R03 검증 도구가 accounts를 찾지 못하는 문제를 재현. 공통 스키마 선택 SQL 적용 후 기존 chaja_db_review_v12와 PR의 chajayou를 별도 DB에 로드하여 각각 SQL 계약 검사와 동시성 시나리오 4건 통과. 빈 DB와 V12 스키마 두 개를 함께 로드한 DB에서는 두 도구 모두 명시적 오류로 중단. 두 스키마가 있는 DB의 accounts·operations는 시험 후 0건. R03 백엔드 전체 518개 통과. 이 결과는 R03 검증 도구와 두 DDL 조합의 증거이며 실제 R05 저장소 통합 및 PostgreSQL 17은 별도 검증.",
+      "evidence_refs": [
+        "product/lesson-registration-next/backend/tests/r03/select_v12_schema.sql",
+        "product/lesson-registration-next/backend/tests/r03/work_contract_v12.sql",
+        "product/lesson-registration-next/backend/tests/r03/probe_v12_concurrency.py",
+        "https://github.com/ik-e/chaja-you/pull/146/commits/85e30fa0ae55a41308d07a035acad4eab978808e"
+      ]
+    },
+    {
       "id": "REAL-EXECUTION-RUNTIME",
       "verdict": "unknown",
       "observation": "CREATE/UPDATE의 확인 필드→applied 변환, I01의 역변환과 파일 근거, Reference 지원 매핑과 실제 DELETE 실행 허용 근거 미확정. S04 작업 재개와 다중 프로세스 소유권, 실제 R05 브라우저와 PostgreSQL 17 어댑터 통합 및 동시성 미검증. W03 삭제 로그인 개입은 테스트 대역으로 확인."
@@ -95,5 +159,5 @@
     }
   ],
   "verdict": "inconclusive",
-  "suite_summary": "500 passed, 1 warning (Starlette TestClient/httpx deprecation)"
+  "suite_summary": "518 passed, 1 warning (Starlette TestClient/httpx deprecation)"
 }

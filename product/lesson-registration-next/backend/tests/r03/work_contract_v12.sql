@@ -1,6 +1,7 @@
 -- Run after loading 001-baseline.sql into a disposable PostgreSQL database.
+\set ON_ERROR_STOP on
 BEGIN;
-SET LOCAL search_path = chaja_db_review_v12, pg_catalog;
+\ir select_v12_schema.sql
 
 DO $$
 DECLARE

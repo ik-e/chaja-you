@@ -93,6 +93,52 @@ def _effect_claims(uow: UnitOfWork, request: OperationRow,
     return claims
 
 
+def version_after_applied_goals(uow: UnitOfWork, request: OperationRow, before_index: int,
+                                lesson_id: str, approved_version: int) -> int | None:
+    """Follow committed version transitions made by earlier goals of this same approval."""
+    earlier = [(index, goal) for index, goal in enumerate(request.data["targets"][:before_index])
+               if goal.get("lesson_id") == lesson_id]
+    if not earlier:
+        return approved_version
+    tasks = _goal_tasks(uow, request)
+    claims = _effect_claims(uow, request, tasks)
+    operation = request.data["operation"]
+    version = approved_version
+    for index, goal in earlier:
+        if index not in tasks:
+            raise ServiceUnavailable()
+        task = tasks[index]
+        ends = work_rows(uow, task, OperationType.END)
+        if len(ends) != 1:
+            raise ServiceUnavailable()
+        end = ends[0]
+        data = end.data.get("result", {})
+        wire = data.get("result", {})
+        if data.get("goal_index") != index or not _goal_result(operation, goal, wire):
+            raise ServiceUnavailable()
+        if wire["applied_update"] != "confirmed":
+            continue
+        claim = claims.get(index)
+        if (claim is None or end.record_refs != (task.id, claim.id) or end.data.get("outcome") != Outcome.SUCCESS.value
+                or wire["external_effect"] != "confirmed"):
+            raise ServiceUnavailable()
+        effects = work_rows(uow, claim, OperationType.END)
+        if len(effects) != 1 or effects[0].data.get("outcome") != Outcome.SUCCESS.value:
+            raise ServiceUnavailable()
+        facts = effects[0].data.get("result", {})
+        versions = facts.get("applied_lesson_versions")
+        if versions is None:
+            # Older completed goals lack a version transition. They cannot advance a new claim.
+            return None
+        if (facts.get("external_effect") != "confirmed" or not isinstance(versions, dict)
+                or type(claim.data.get("lesson_version")) is not int or claim.data["lesson_version"] != version
+                or type(versions.get("before")) is not int or versions["before"] != version
+                or type(versions.get("after")) is not int or versions["after"] <= version):
+            raise ServiceUnavailable()
+        version = versions["after"]
+    return version
+
+
 def terminal(uow: UnitOfWork, request: OperationRow, representative: OperationRow) -> JsonObject | None:
     ends = work_rows(uow, representative, OperationType.END)
     if not ends:

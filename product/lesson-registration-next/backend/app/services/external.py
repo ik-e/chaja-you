@@ -202,7 +202,7 @@ def verify_read(target: Target, scope: ObservationScope, evidence: ObservationEv
     return ReadObservation(status, tuple(items))
 
 
-def await_login(services: Services, account_id: int, work_id: int, target: PlatformList | LinkedDetail | ExternalDetail,
+def await_login(services: Services, account_id: int, work_id: int, target: Target,
                 purpose: Purpose, target_url: str | None, deadline: datetime) -> AccessDecision:
     viewer = services.external_viewer
     if viewer is None or not is_safe_business_url(target_url):

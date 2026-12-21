@@ -1,14 +1,19 @@
-"""N1: deliver safe operational facts, independently of work outcome and persistence."""
+"""N1 notification boundary and local structured evidence of the delivery result."""
+import json
 import logging
+from contextvars import ContextVar
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import Enum
+from time import monotonic_ns
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
     from app.services.container import Services
 
 logger = logging.getLogger(__name__)
+request_trace_id: ContextVar[str | None] = ContextVar("request_trace_id", default=None)
+_notifying: ContextVar[bool] = ContextVar("incident_notifying", default=False)
 
 
 class Delivery(Enum):
@@ -31,27 +36,56 @@ class Incident:
     occurred_at: datetime
     work_id: int | None
     record_id: int | None
+    request_id: str | None = None
 
 
 class IncidentNotifier(Protocol):
-    def __call__(self, incident: Incident) -> Delivery: ...
+    def __call__(self, incident: Incident) -> Delivery:
+        """Return FAILED only when non-delivery is known. A lost response is UNKNOWN."""
+        ...
+
+
+def _log_delivery(event: Incident, delivery: Delivery, started: int) -> None:
+    level = logging.INFO if delivery is Delivery.CONFIRMED else logging.WARNING
+    payload = {
+        "timestamp": event.occurred_at.astimezone(UTC).isoformat().replace("+00:00", "Z"),
+        "severity": logging.getLevelName(level),
+        "service": "lesson-registration-backend",
+        "event": event.event_class.value,
+        "outcome": delivery.value,
+        "duration_ms": (monotonic_ns() - started) // 1_000_000,
+    }
+    if delivery is not Delivery.CONFIRMED:
+        payload["safe_error_code"] = "N1_DELIVERY_" + delivery.name
+    for key, value in (("request_id", event.request_id), ("work_ref", event.work_id), ("record_ref", event.record_id)):
+        if value is not None:
+            payload[key] = value
+    try:
+        logger.log(level, "%s", json.dumps(payload))
+    except Exception:
+        # A faulty logging handler must not affect the operation or reenter N1.
+        pass
 
 
 def notify(services: "Services", event_class: IncidentClass, *, work_id: int | None = None,
            record_id: int | None = None) -> Delivery:
-    event = Incident(event_class, services.clock(), work_id, record_id)
-    delivery = Delivery.UNKNOWN
-    if services.incident_notifier is not None:
-        try:
-            result = services.incident_notifier(event)
-            if isinstance(result, Delivery):
-                delivery = result
-        except ConnectionError:
-            delivery = Delivery.FAILED
-        except Exception:
-            # Provider details may contain a delivery URL or authentication material.
-            pass
-    if delivery is not Delivery.CONFIRMED:
-        logger.warning("Operational incident %s work=%s record=%s delivery=%s",
-                       event.event_class.value, event.work_id, event.record_id, delivery.value)
-    return delivery
+    if _notifying.get():
+        return Delivery.UNKNOWN
+    scope = _notifying.set(True)
+    try:
+        event = Incident(event_class, services.clock(), work_id, record_id, request_trace_id.get())
+        started = monotonic_ns()
+        delivery = Delivery.UNKNOWN
+        notifier = services.incident_notifier
+        if notifier is not None:
+            try:
+                result = notifier(event)
+                if isinstance(result, Delivery):
+                    delivery = result
+            except Exception:
+                # A transport exception alone does not prove what the receiver observed.
+                pass
+        _log_delivery(event, delivery, started)
+        return delivery
+    finally:
+        _notifying.reset(scope)

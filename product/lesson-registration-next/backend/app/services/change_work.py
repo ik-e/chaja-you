@@ -1,19 +1,21 @@
 """W03 and I01 durable admission, with safe termination when execution prerequisites are absent."""
 import logging
+from dataclasses import replace
 from datetime import datetime
 from uuid import UUID
 
 from app.ports.external import EffectState, WriteCommand
 from app.ports.repositories import RepositoryRejected
-from app.ports.types import CreateTarget, JsonObject, LinkedDetail, OperationRow, OperationType, Purpose
+from app.ports.types import CreateTarget, JsonObject, LessonRow, LinkedDetail, OperationRow, OperationType, Purpose
 from app.ports.uow import UnitOfWork
+from app.schemas.contract import CONTRACT, ContractViolation
 from app.services.container import Services
 from app.services.errors import Conflict, MutationUnknown, NotFound, ServiceError, ServiceUnavailable, Unprocessable
 from app.services.external import AccessDecision, access_decision, await_login, element_is_safe, verify_effect
 from app.services.incident import IncidentClass, notify
 from app.services.identity.service import IdentityService
 from app.services.import_work import ImportWork, eligible_import_targets
-from app.services.lesson.materials import MaterialError, remove_applied_link
+from app.services.lesson.materials import MaterialError, remove_applied_link, validate_material_targets
 from app.services.operations.digest import canonical_digest
 from app.services.operations.outcomes import Outcome, write_goal_outcome
 from app.services.operations.safety import is_safe_business_url
@@ -23,7 +25,8 @@ from app.services.reference.service import NoEvidenceSupport, group_platforms
 from app.services.transaction import Lock, run_read, run_transaction
 from app.services.work_resources import release_work_resources
 from app.services.work_runtime import WORK_DEADLINE
-from app.services.work_status import accepted, finish_goals, terminal
+from app.services.work_status import accepted, finish_goals, terminal, version_after_applied_goals
+from app.services.write_projection import approved_title_input, title_confirmation
 
 logger = logging.getLogger(__name__)
 
@@ -135,12 +138,14 @@ class ChangeWorkService:
 
         return self._accept(store, account_id, "W03", source, chosen, request_id)
 
-    def _recheck_basis(self, uow: UnitOfWork, account_id: int, purpose: Purpose, basis: JsonObject) -> JsonObject:
+    def _recheck_basis(self, uow: UnitOfWork, account_id: int, purpose: Purpose, basis: JsonObject,
+                       *, expected_version: int | None = None) -> JsonObject:
         stale = Conflict("준비 이후 레슨 또는 플랫폼 기준이 변경되었습니다. 다시 준비해 주세요.")
         pins = basis["pins"]
         lesson_id, platform_id = UUID(basis["lesson_id"]), basis["platform_id"]
         lesson = uow.lessons.get(lesson_id, account_id)
-        if lesson is None or lesson.retired_at is not None or lesson.version != pins["lesson_version"]:
+        version = pins["lesson_version"] if expected_version is None else expected_version
+        if lesson is None or lesson.retired_at is not None or lesson.version != version:
             raise stale
         groups = group_platforms(uow.platforms.list_all())
         anchors = {row.id: group.anchor_id for group in groups for row in group.rows}
@@ -243,10 +248,11 @@ class ChangeWorkService:
             with self._s.live_work.claim(account_id, work_id, deadline) as owned:
                 if not owned:
                     return
-                if (request.data["operation"] == "DELETE" and self._enabled
+                if (request.action == "W03" and self._enabled
+                        and (request.data["operation"] == "DELETE" or self._s.write_title_mappings)
                         and self._s.write_admission is not None and self._s.external_access is not None
                         and self._s.external_commands is not None):
-                    self._delete(request, representative, deadline)
+                    self._execute(request, representative, deadline)
                 elif (request.action == "I01" and self._enabled and self._s.import_projector is not None
                       and self._s.external_access is not None and self._s.external_commands is not None):
                     ImportWork(self._s).run(request, representative, deadline)
@@ -256,7 +262,7 @@ class ChangeWorkService:
             logger.warning("Work %d left for recovery (%s)", work_id, type(exc).__name__)
             notify(self._s, IncidentClass.WORK_RECORD_UNCONFIRMED, work_id=work_id)
 
-    def _delete(self, request: OperationRow, representative: OperationRow, deadline: datetime) -> None:
+    def _execute(self, request: OperationRow, representative: OperationRow, deadline: datetime) -> None:
         account_id = request.account_id
         scope_lock = Lock.scope(f"work:{request.id}")
         finished = run_read(self._factory, lambda uow: terminal(uow, request, representative))
@@ -265,24 +271,34 @@ class ChangeWorkService:
         basis = run_read(self._factory, lambda uow: _preparation(uow, account_id, request.data["preparation_id"]))
         by_target = {_destination(t): t for t in basis["targets"]}
         for index, goal in enumerate(request.data["targets"]):
-            self._delete_goal(request, index, goal, by_target[_destination(goal)], deadline, scope_lock)
+            self._execute_goal(request, index, goal, by_target[_destination(goal)], deadline, scope_lock)
 
         finish_goals(self._factory, request, representative, scope_lock)
 
-    def _delete_goal(self, request: OperationRow, index: int, goal: JsonObject, basis: JsonObject,
+    def _execute_goal(self, request: OperationRow, index: int, goal: JsonObject, basis: JsonObject,
                      deadline: datetime, work_lock: Lock) -> None:
         account_id = request.account_id
-        target = LinkedDetail(goal["platform_id"], UUID(goal["lesson_id"]), goal["url"])
-        scope = "external:" + canonical_digest({"platform_id": target.platform_id, "url": target.url})
+        purpose = Purpose(request.data["operation"])
+        effect_name = f"EXTERNAL_{purpose.value}"
+        claim_action = f"{purpose.value}_EXTERNAL"
+        platform_id, lesson_id = goal["platform_id"], UUID(goal["lesson_id"])
+        if purpose is Purpose.CREATE:
+            target = CreateTarget(platform_id, lesson_id)
+            identity = {"platform_id": platform_id, "lesson_id": str(lesson_id), "account_id": account_id}
+        else:
+            target = LinkedDetail(platform_id, lesson_id, goal["url"])
+            identity = {"platform_id": platform_id, "url": target.url}
+        scope = "external:" + canonical_digest(identity)
+        plan = approved_title_input(basis, self._s.write_title_mappings) if purpose is not Purpose.DELETE else None
         locks = [Lock.account(account_id), work_lock, Lock.scope(scope)]
-        goal_data = {"goal_index": index, "operation": "DELETE", "target": goal,
+        goal_data = {"goal_index": index, "operation": purpose.value, "target": goal,
                      "reference_row_id": basis["pins"]["reference_row_id"],
                      "reference_version": basis["pins"]["reference_version"]}
 
         def evidence(uow: UnitOfWork):
             tasks = [t for t in work_rows(uow, request, OperationType.TASK, "EXTERNAL_GOAL")
                      if t.data.get("goal_index") == index]
-            claims = [t for t in work_rows(uow, request, OperationType.TASK, "DELETE_EXTERNAL")
+            claims = [t for t in work_rows(uow, request, OperationType.TASK, claim_action)
                       if t.data.get("goal_index") == index]
             if len(tasks) > 1 or len(claims) > 1 or (claims and not tasks):
                 raise ServiceUnavailable()
@@ -293,18 +309,29 @@ class ChangeWorkService:
                 raise ServiceUnavailable()
             return task, claims[0] if claims else None
 
-        def can_execute(uow: UnitOfWork) -> bool:
+        def executable_version(uow: UnitOfWork) -> int | None:
             if self._s.clock() >= deadline:
-                return False
+                return None
             account = uow.accounts.get(account_id)
             if account is None or account.retired_at is not None:
-                return False
+                return None
+            version = version_after_applied_goals(uow, request, index, goal["lesson_id"], basis["pins"]["lesson_version"])
+            if version is None:
+                return None
             try:
-                current_goal = self._recheck_basis(uow, account_id, Purpose.DELETE, basis)
+                current_goal = self._recheck_basis(uow, account_id, purpose, basis, expected_version=version)
             except Conflict:
-                return False
-            return (current_goal == goal and self._s.write_admission(uow, target, Purpose.DELETE)
-                    and not self._active_scope(uow, scope))
+                return None
+            if (current_goal != goal or not self._s.write_admission(uow, target, purpose)
+                    or self._active_scope(uow, scope)):
+                return None
+            if purpose is not Purpose.DELETE:
+                lesson = uow.lessons.get(lesson_id, account_id)
+                if (plan is None or plan != approved_title_input(basis, self._s.write_title_mappings)
+                        or lesson is None or any(pointer.startswith("/latest/") for material in lesson.materials
+                                                 for pointer in material["targets"])):
+                    return None
+            return version
 
         appended_task = None
 
@@ -334,69 +361,89 @@ class ChangeWorkService:
             return
 
         appended_claim = None
+        admitted_version = None
 
-        def admit(uow: UnitOfWork) -> tuple[int | None, JsonObject | None]:
-            nonlocal appended_claim
+        def admit(uow: UnitOfWork) -> tuple[int | None, JsonObject | None, int | None]:
+            nonlocal appended_claim, admitted_version
             existing = evidence(uow)
             if (existing is None or existing[0].id != task or existing[1] is not None
                     or work_rows(uow, existing[0], OperationType.END)):
                 raise ServiceUnavailable()
-            if (interaction_lease is not None and interaction_lease.cancelled.is_set()) or not can_execute(uow):
-                return None, None
+            if interaction_lease is not None and interaction_lease.cancelled.is_set():
+                return None, None, None
+            admitted_version = executable_version(uow)
+            if admitted_version is None:
+                return None, None, None
             appended_claim = OperationWriter(uow.operations).task(
-                account_id, "DELETE_EXTERNAL", (request.id, task, request.data["preparation_id"]), {
+                account_id, claim_action, (request.id, task, request.data["preparation_id"]), {
                     "goal_index": index, "scope_key": scope, "platforms_version": basis["pins"]["reference_version"],
                     "execution_claim": True, "goal_task_ref": task, "preparation_id": request.data["preparation_id"],
+                    "lesson_version": admitted_version,
                 })
             reference = next(row.reference for row in uow.platforms.list_all()
                              if row.id == basis["pins"]["reference_row_id"])
-            return appended_claim, reference
+            return appended_claim, reference, admitted_version
 
-        def reconcile_claim(uow: UnitOfWork) -> tuple[int | None, JsonObject | None] | None:
+        def reconcile_claim(uow: UnitOfWork) -> tuple[int | None, JsonObject | None, int | None] | None:
             existing = evidence(uow)
             if existing is None or existing[0].id != task:
                 raise MutationUnknown()
             _, claim = existing
             if claim is None:
-                return (None, None) if appended_claim is None else None
+                return (None, None, None) if appended_claim is None else None
             if (claim.id != appended_claim
                     or claim.record_refs != (request.id, task, request.data["preparation_id"])
-                    or claim.data.get("scope_key") != scope or claim.data.get("execution_claim") is not True):
+                    or claim.data.get("scope_key") != scope or claim.data.get("execution_claim") is not True
+                    or claim.data.get("lesson_version") != admitted_version):
                 raise MutationUnknown()
             reference = next((row.reference for row in uow.platforms.list_all()
                               if row.id == basis["pins"]["reference_row_id"]), None)
             if reference is None or _digest(reference) != basis["pins"]["reference_digest"]:
                 raise MutationUnknown()
-            return claim.id, reference
+            return claim.id, reference, admitted_version
 
         probed = False
         interaction_lease = None
         decision = AccessDecision.UNKNOWN
         try:
-            if run_read(self._factory, can_execute):
+            if run_read(self._factory, executable_version) is not None:
                 probed = True
                 try:
-                    facts = self._s.external_access.observe_access(account_id, target, Purpose.DELETE, request.id)
+                    facts = self._s.external_access.observe_access(account_id, target, purpose, request.id)
                     decision = access_decision(facts)
                     if decision is AccessDecision.INTERACTION_REQUIRED:
                         interaction_lease = self._s.live_work.current(account_id, request.id, self._s.clock())
-                        decision = await_login(self._s, account_id, request.id, target, Purpose.DELETE,
-                                               target.url, deadline)
+                        viewer_target = goal.get("url")
+                        if viewer_target is None:
+                            viewer_target = run_read(self._factory, lambda uow: next(
+                                (row.homepage_url for row in uow.platforms.list_all()
+                                 if row.id == basis["pins"]["reference_row_id"]), None))
+                        decision = await_login(self._s, account_id, request.id, target, purpose,
+                                               viewer_target, deadline)
                 except (ConnectionError, TimeoutError):
                     decision = AccessDecision.UNKNOWN
 
             claim = None
+            claim_version = None
             effect = EffectState.NOT_REACHED
+            result_url = goal.get("url")
+            confirmation = "unknown"
             if decision is AccessDecision.AVAILABLE:
-                claim, reference = run_transaction(self._factory, admit, locks=locks, reconcile=reconcile_claim)
+                claim, reference, claim_version = run_transaction(self._factory, admit, locks=locks, reconcile=reconcile_claim)
                 if claim is not None and self._s.clock() < deadline:
-                    command = WriteCommand(claim, request.id, account_id, target, Purpose.DELETE,
-                                           basis["pins"]["reference_version"], expected_effects=("EXTERNAL_DELETE",))
+                    command = WriteCommand(claim, request.id, account_id, target, purpose,
+                                           basis["pins"]["reference_version"], inputs=(plan,) if plan else (),
+                                           expected_effects=(effect_name,))
                     try:
-                        effect = verify_effect(command, self._s.external_commands.execute(command, reference))
+                        attempt = self._s.external_commands.execute(command, reference)
+                        effect = verify_effect(command, attempt)
+                        if effect is EffectState.CONFIRMED and plan is not None:
+                            result_url = attempt.url
+                            confirmation = title_confirmation(plan, attempt)
                     except (ConnectionError, TimeoutError):
                         effect = EffectState.UNKNOWN
-            self._record_delete(request, goal, basis, index, task, claim, effect, decision, locks)
+            self._record_effect(request, goal, basis, index, task, claim, effect, decision,
+                                locks, result_url, confirmation, plan, claim_version)
             if effect is EffectState.UNKNOWN:
                 notify(self._s, IncidentClass.EXTERNAL_EFFECT_UNKNOWN, work_id=request.id, record_id=claim)
         finally:
@@ -407,12 +454,30 @@ class ChangeWorkService:
     def _active_scope(uow: UnitOfWork, scope: str) -> bool:
         for claim in uow.operations.list_claims_by_scope(scope):
             ends = work_rows(uow, claim, OperationType.END)
-            if not ends or len(ends) != 1 or ends[0].data.get("outcome") == Outcome.UNKNOWN.value:
+            if len(ends) != 1 or ends[0].data.get("outcome") == Outcome.UNKNOWN.value:
                 return True
+            if ends[0].data.get("outcome") == Outcome.SUCCESS.value:
+                task_id = claim.data.get("goal_task_ref")
+                if type(task_id) is not int:
+                    return True
+                task = uow.operations.get(task_id)
+                if task is None or task.account_id != claim.account_id or task.version != claim.version:
+                    return True
+                goal_ends = work_rows(uow, task, OperationType.END)
+                if len(goal_ends) != 1:
+                    return True
+                applied = goal_ends[0].data.get("result", {}).get("result", {}).get("applied_update")
+                if applied not in ("confirmed", "not_required"):
+                    return True
         return False
 
-    def _record_delete(self, request: OperationRow, goal: JsonObject, basis: JsonObject, index: int, task: int,
-                       claim: int | None, effect: EffectState, access: AccessDecision, locks: list[Lock]) -> None:
+    def _record_effect(self, request: OperationRow, goal: JsonObject, basis: JsonObject, index: int, task: int,
+                       claim: int | None, effect: EffectState, access: AccessDecision, locks: list[Lock],
+                       result_url: str | None, confirmation: str, plan: JsonObject | None,
+                       claim_version: int | None) -> None:
+        purpose = Purpose(request.data["operation"])
+        effect_name = f"EXTERNAL_{purpose.value}"
+
         def saved(uow: UnitOfWork) -> bool | None:
             goal_task = uow.operations.get(task)
             ends = work_rows(uow, goal_task, OperationType.END)
@@ -431,48 +496,67 @@ class ChangeWorkService:
             else:
                 effect_error = {
                     "code": "EXTERNAL_EFFECT_" + effect.value.upper(),
-                    "message": ("삭제를 시작하기 위한 조건이 충족되지 않았습니다." if effect is EffectState.NOT_REACHED
-                                else "외부 삭제 효과를 확인하지 못했습니다."),
+                    "message": ("외부 작업을 시작하기 위한 조건이 충족되지 않았습니다." if effect is EffectState.NOT_REACHED
+                                else "외부 작업 효과를 확인하지 못했습니다."),
                 }
-            if claim is not None:
-                claim_outcome = write_goal_outcome(effect.value, "not_required")
-                writer.end(claim, claim_outcome, {"external_effect": effect.value},
-                           None if claim_outcome is Outcome.SUCCESS else [effect_error])
             applied, effects, error = "not_required", [], effect_error
+            updated = None
+            lesson = None
             if effect is EffectState.CONFIRMED:
-                effects = ["EXTERNAL_DELETE"]
-                if apply:
-                    lesson = uow.lessons.get(UUID(goal["lesson_id"]), request.account_id)
-                    if lesson is None:
-                        raise MaterialError("applied lesson missing")
-                    link_at = next((i for i, row in enumerate(lesson.applied or [])
-                                    if row["url"] == goal["url"] and _digest(row) == basis["pins"]["applied_digest"]), None)
-                    if lesson.retired_at is not None or link_at is None:
-                        raise MaterialError("applied target changed")
-                    updated = remove_applied_link(lesson, link_at, self._s.clock())
-                    if bool(updated.retired_at) != ("LESSON_RETIRE" in basis["effects"]):
-                        raise MaterialError("approved retirement scope changed")
-                    try:
-                        saved_row = uow.lessons.update(updated, lesson.version)
-                    except RepositoryRejected:
-                        raise MaterialError("applied update rejected") from None
-                    if saved_row is None:
-                        raise MaterialError("applied update rejected")
-                    if updated.retired_at is not None:
-                        effects.append("LESSON_RETIRE")
-                    applied, error = "confirmed", None
-                else:
+                effects = [effect_name]
+                if not apply:
                     applied = "failed"
                     error = {"code": "APPLIED_UPDATE_FAILED",
-                             "message": "외부 삭제는 확인했지만 서비스 저장본에 반영하지 못했습니다."}
+                             "message": "외부 효과는 확인했지만 서비스 저장본에 반영하지 못했습니다."}
+                elif purpose is Purpose.DELETE or confirmation == "confirmed":
+                    lesson = uow.lessons.get(UUID(goal["lesson_id"]), request.account_id)
+                    if lesson is None or lesson.retired_at is not None or lesson.version != claim_version:
+                        raise MaterialError("approved lesson version changed")
+                    if purpose is Purpose.DELETE:
+                        link_at = next((i for i, row in enumerate(lesson.applied or [])
+                                        if row["url"] == goal["url"]
+                                        and _digest(row) == basis["pins"]["applied_digest"]), None)
+                        if link_at is None:
+                            raise MaterialError("applied target changed")
+                        updated = remove_applied_link(lesson, link_at, self._s.clock())
+                        if bool(updated.retired_at) != ("LESSON_RETIRE" in basis["effects"]):
+                            raise MaterialError("approved retirement scope changed")
+                        if updated.retired_at is not None:
+                            effects.append("LESSON_RETIRE")
+                    applied, error = "confirmed", None
+                else:
+                    applied = confirmation
+                    error = ({"code": "APPLIED_VALUE_MISMATCH",
+                              "message": "외부 효과는 확인했지만 적용된 값이 승인한 값과 다릅니다."}
+                             if confirmation == "failed" else
+                             {"code": "APPLIED_VALUE_UNCONFIRMED",
+                              "message": "외부 효과는 확인했지만 승인한 값의 적용 여부를 확인하지 못했습니다."})
+
             wire = {**goal, "external_effect": effect.value, "applied_update": applied, "effects": effects}
+            if result_url is not None:
+                wire["url"] = result_url
             if error:
                 wire["error"] = error
             if not element_is_safe("WriteResult", wire):
                 raise ServiceUnavailable()
-            writer.end(task, write_goal_outcome(effect.value, applied),
-                       {"goal_index": index, "result": wire}, [error] if error else None,
-                       (claim,) if claim else ())
+            end_id = writer.end(task, write_goal_outcome(effect.value, applied),
+                                {"goal_index": index, "result": wire}, [error] if error else None,
+                                (claim,) if claim else ())
+            if applied == "confirmed":
+                if updated is None:
+                    updated = self._apply_title(uow, lesson, goal, basis, purpose, result_url, plan["value"], end_id)
+                try:
+                    saved_row = uow.lessons.update(updated, lesson.version)
+                except RepositoryRejected:
+                    raise MaterialError("applied update rejected") from None
+                if saved_row is None or saved_row.version <= lesson.version:
+                    raise MaterialError("applied update rejected")
+            if claim is not None:
+                claim_outcome = write_goal_outcome(effect.value, "not_required")
+                facts = {"external_effect": effect.value}
+                if applied == "confirmed":
+                    facts["applied_lesson_versions"] = {"before": lesson.version, "after": saved_row.version}
+                writer.end(claim, claim_outcome, facts, None if claim_outcome is Outcome.SUCCESS else [effect_error])
             return True
 
         def apply_confirmed(uow: UnitOfWork) -> bool:
@@ -487,6 +571,45 @@ class ChangeWorkService:
         except MaterialError:
             run_transaction(self._factory, lambda uow: finish(uow, False), locks=locks, reconcile=saved)
             notify(self._s, IncidentClass.APPLIED_UPDATE_FAILED, work_id=request.id, record_id=task)
+
+    @staticmethod
+    def _apply_title(uow: UnitOfWork, lesson: LessonRow, goal: JsonObject, basis: JsonObject, purpose: Purpose,
+                     url: str, title: str, end_id: int) -> LessonRow:
+        if not is_safe_business_url(url):
+            raise MaterialError("approved write URL is invalid")
+        platform_id = goal["platform_id"]
+        group = next((g for g in group_platforms(uow.platforms.list_all()) if g.anchor_id == platform_id), None)
+        if group is None:
+            raise MaterialError("applied platform missing")
+        anchor_ids = {row.id for row in group.rows}
+        applied = list(lesson.applied or [])
+        if purpose is Purpose.CREATE:
+            if any(row["platform_id"] in anchor_ids for row in applied):
+                raise MaterialError("lesson already linked to platform")
+            for other in uow.lessons.list_active(lesson.account_id):
+                if any(row["platform_id"] in anchor_ids and row["url"] == url for row in other.applied or []):
+                    raise MaterialError("external listing already linked")
+            applied.append({"platform_id": platform_id, "url": url, "record_id": end_id,
+                            "content": {"lesson": {"title": title}}})
+        else:
+            position = next((i for i, row in enumerate(applied) if row["platform_id"] in anchor_ids
+                             and row["url"] == url and _digest(row) == basis["pins"]["applied_digest"]), None)
+            if position is None:
+                raise MaterialError("approved update target changed")
+            prior = applied[position]
+            content = prior["content"]
+            existing_lesson = content.get("lesson", {})
+            if not isinstance(existing_lesson, dict):
+                raise MaterialError("applied content is invalid")
+            updated_content = {**content, "lesson": {**existing_lesson, "title": title}}
+            try:
+                CONTRACT.validate_component("Content", updated_content)
+            except ContractViolation:
+                raise MaterialError("updated applied content is invalid") from None
+            applied[position] = {**prior, "record_id": end_id, "content": updated_content}
+
+        validate_material_targets(lesson.materials, {"draft": lesson.draft, "latest": lesson.latest, "applied": applied})
+        return replace(lesson, applied=applied)
 
     def terminate_without_effect(self, account_id: int, work_id: int) -> None:
         """Missing write/apply or reverse-mapping evidence: no command or domain mutation is attempted."""
