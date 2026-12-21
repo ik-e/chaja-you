@@ -61,8 +61,14 @@ jobs:
           curl --fail http://127.0.0.1:15173/src/style.css
           curl --fail --retry 15 --retry-connrefused http://127.0.0.1:19090/-/ready
           curl --fail --retry 15 --retry-connrefused http://127.0.0.1:13000/api/health
-          docker compose exec -T database psql -v ON_ERROR_STOP=1 -U next_bootstrap -d next_bootstrap -Atc "SELECT count(*) FROM information_schema.columns WHERE table_schema='chaja_db_review_v12'" | grep -x 33
-          docker compose exec -T database psql -v ON_ERROR_STOP=1 -U next_bootstrap -d next_bootstrap -Atc "SELECT count(*) FROM information_schema.tables WHERE table_schema='chaja_db_review_v12' AND table_type='BASE TABLE'" | grep -x 4
+          docker compose exec -T database psql -v ON_ERROR_STOP=1 -U next_bootstrap -d next_bootstrap -Atc "SELECT count(*) FROM information_schema.columns WHERE table_schema='chajayou'" | grep -x 33
+          docker compose exec -T database psql -v ON_ERROR_STOP=1 -U next_bootstrap -d next_bootstrap -Atc "SELECT count(*) FROM information_schema.tables WHERE table_schema='chajayou' AND table_type='BASE TABLE'" | grep -x 4
+      - name: R05 database constraint tests
+        env:
+          CHAJA_DB_PSQL: docker compose exec -T database psql
+          CHAJA_DB_TEST_DSN: user=next_bootstrap dbname=next_bootstrap
+          CHAJA_DB_REQUIRED: '1'
+        run: python3 -m unittest discover -s database/tests -v
       - name: Cleanup
         if: always()
         run: |
