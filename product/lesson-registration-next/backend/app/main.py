@@ -1,5 +1,6 @@
 """Composition root."""
 import uuid
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 
@@ -8,13 +9,24 @@ from app.api.errors import install_error_handlers, internal_error_response
 from app.config import Settings, load_settings
 from app.services.container import Services
 from app.services.incident import request_trace_id
+from app.services.work_recovery import recovery_sweeper
 
 REQUEST_ID_HEADER = "X-Request-ID"
 
 
 def create_app(settings: Settings | None = None, services: Services | None = None) -> FastAPI:
     settings = settings or load_settings()
-    app = FastAPI(title="Chaja-you service API")
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        current = app.state.services
+        if current is None:
+            yield
+            return
+        with recovery_sweeper(current, settings.work_recovery_sweep_seconds):
+            yield
+
+    app = FastAPI(title="Chaja-you service API", lifespan=lifespan)
     app.state.settings = settings
     app.state.services = services
     install_error_handlers(app)

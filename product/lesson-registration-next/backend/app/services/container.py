@@ -1,5 +1,5 @@
 """Port implementations handed to the app (R05 adapters in production, fakes in tests)."""
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
@@ -38,4 +38,7 @@ class Services:
     live_work: LiveWork = field(default_factory=LiveWork)
     import_projector: ImportProjector | None = None
     write_title_mappings: tuple["TitleWriteMapping", ...] = ()
+    # S04 inventory of accepted works without a representative END, as (account_id, work_id).
+    # Not part of the agreed repository ports; None until an adapter provides it (sweep is then a no-op).
+    unresolved_work: Callable[[], Iterable[tuple[int, int]]] | None = None
     write_admission: Callable[[UnitOfWork, Target, Purpose], bool] | None = None

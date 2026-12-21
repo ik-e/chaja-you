@@ -1,5 +1,8 @@
 """S04 reconciliation for interrupted or expired accepted work."""
 import logging
+from contextlib import contextmanager
+from datetime import timedelta
+from threading import Event, Thread
 
 from app.ports.external import ObservationStatus
 from app.ports.types import JsonObject, OperationRow, OperationType
@@ -21,6 +24,63 @@ _INTERRUPTED = {"code": "WORK_INTERRUPTED", "message": "작업이 중단되어 �
 _UNCONFIRMED = {"code": "EXTERNAL_EFFECT_UNKNOWN", "message": "외부 작업의 효과를 확인하지 못했습니다."}
 
 
+# A worker re-checks WORK_DEADLINE right before an effect-capable call, so after the deadline no new
+# effect starts. An unfinished claim is only taken over once an in-flight call has also had time to
+# settle; the takeover records UNKNOWN and never replays the command (S04).
+CLAIM_SETTLE_GRACE = timedelta(minutes=2)
+
+
+def sweep_unresolved_work(services: Services) -> list[int]:
+    """S04 startup / ownership-expiry trigger. Returns the work ids it closed."""
+    inventory = services.unresolved_work
+    if inventory is None:
+        return []
+    closed = []
+    try:
+        candidates = list(inventory())
+    except Exception:
+        logger.warning("Unresolved work inventory unavailable")
+        notify(services, IncidentClass.WORK_RECORD_UNCONFIRMED)
+        return []
+    for account_id, work_id in candidates:
+        try:
+            if recover_expired_work(services, account_id, work_id):
+                closed.append(work_id)
+        except ServiceError as exc:
+            logger.warning("Work %d left for recovery (%s)", work_id, type(exc).__name__)
+            notify(services, IncidentClass.WORK_RECORD_UNCONFIRMED, work_id=work_id)
+    return closed
+
+
+@contextmanager
+def recovery_sweeper(services: Services, interval_seconds: int):
+    """Sweep once at startup, then every interval until the app stops (ownership expiry trigger)."""
+    if services.unresolved_work is None:
+        yield
+        return
+
+    def sweep() -> None:
+        try:
+            sweep_unresolved_work(services)
+        except Exception:  # neither startup nor the sweeper may die on a single failure
+            logger.exception("Work recovery sweep failed")
+
+    sweep()
+    stop = Event()
+
+    def loop() -> None:
+        while not stop.wait(interval_seconds):
+            sweep()
+
+    thread = Thread(target=loop, name="work-recovery-sweeper", daemon=True)
+    thread.start()
+    try:
+        yield
+    finally:
+        stop.set()
+        thread.join()
+
+
 def recover_owned_work(services: Services, account_id: int, work_id: int) -> None:
     """Called only inside the original worker's lease after its execution has stopped."""
     try:
@@ -38,7 +98,12 @@ def recover_expired_work(services: Services, account_id: int, work_id: int) -> b
     with services.live_work.claim(account_id, work_id, services.clock()) as owned:
         if not owned:
             return False
-        return _reconcile(services, account_id, work_id, expired=True) is not None
+        unknown_claims = _reconcile(services, account_id, work_id, expired=True)
+    if unknown_claims is None:
+        return False
+    for claim_id in unknown_claims:
+        notify(services, IncidentClass.EXTERNAL_EFFECT_UNKNOWN, work_id=work_id, record_id=claim_id)
+    return True
 
 
 def _reconcile(services: Services, account_id: int, work_id: int, *, expired: bool = False) -> tuple[int, ...] | None:
@@ -50,9 +115,11 @@ def _reconcile(services: Services, account_id: int, work_id: int, *, expired: bo
             return ()
         tasks = _goal_tasks(uow, request)
         claims = _effect_claims(uow, request, tasks)
-        if expired and (services.clock() < request.created_at + WORK_DEADLINE
-                        or any(not work_rows(uow, tasks[index], OperationType.END) for index in claims)):
-            return None
+        if expired:
+            now, deadline = services.clock(), request.created_at + WORK_DEADLINE
+            unfinished = any(not work_rows(uow, tasks[index], OperationType.END) for index in claims)
+            if now < deadline or (unfinished and now < deadline + CLAIM_SETTLE_GRACE):
+                return None
         writer = OperationWriter(uow.operations)
         operation = request.data["operation"]
         ends = []
