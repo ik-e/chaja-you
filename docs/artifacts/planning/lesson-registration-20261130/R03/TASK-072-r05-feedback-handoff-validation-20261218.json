@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "R03-TASK-072-I2-HANDOFF-VALIDATION-20261218",
+  "kind": "design_review",
+  "status": "합성 검증 통과, 실제 연동 미검증",
+  "owner": "R03",
+  "task_id": "TASK-072",
+  "purpose": "R05가 전달할 실패 JSON 예시를 R03 동일 범위 관측과 기존 복구·보류 전이에 연결해 통합 전에 입출력 공백을 찾는다.",
+  "inputs": [
+    {
+      "path": "docs/members/R03/workspace/TASK-072_R03-module-contract-summary-20261218.md",
+      "section": "2.4절 I2 예시 JSON"
+    },
+    {
+      "path": "docs/members/R03/workspace/TASK-072_specialist-ai-alternative-path-proposal-20261218.md",
+      "section": "1.3절, 4.1~4.2절"
+    },
+    {
+      "path": "docs/members/R03/workspace/TASK-072_v0.8-save-restore-transition-tests-20261218.py",
+      "section": "M09·M08E·M08D·M08C 및 MI 전이"
+    }
+  ],
+  "verification": {
+    "path": "docs/members/R03/workspace/TASK-072_v0.8-r05-feedback-handoff-tests-20261218.py",
+    "command": "python -I -X utf8 docs/members/R03/workspace/TASK-072_v0.8-r05-feedback-handoff-tests-20261218.py",
+    "passed": 10,
+    "failed": 0,
+    "cases": [
+      {
+        "id": "H01",
+        "condition": "같은 대상·범위의 직전 버전 사용 가능 증거",
+        "result": "RESTORED, 저장 1회와 RESTORE 통지 1회 모의"
+      },
+      {
+        "id": "H02~H05",
+        "condition": "재현 불가·부분 관측·대상/역할/화면 맥락 불일치·locator만 확인·오류 원인 근거 없음·다른 버전 행 증거",
+        "result": "PREVIOUS_UNKNOWN, 저장 0회"
+      },
+      {
+        "id": "H06",
+        "condition": "같은 범위에서 직전 규칙의 실패 확인",
+        "result": "SCOPE_STOPPED, incident 유지·저장 0회"
+      },
+      {
+        "id": "H07~H08",
+        "condition": "이전 버전 피드백, 필수 근거 누락·플랫폼 또는 digest 불일치",
+        "result": "기록 또는 거절, 추가 관측·저장 0회"
+      },
+      {
+        "id": "H09~H10",
+        "condition": "이미 전송·전송 불명, 미전송 증거 누락",
+        "result": "기존 결과 조회만 또는 보류, 복구 흐름 진입 0회"
+      }
+    ]
+  },
+  "remaining": "실제 R05 전송 스키마·API, 승인된 R03 어댑터의 같은 화면 재현과 소요 시간, 실제 모듈 연동 확인. 이번 합성 시험은 PostgreSQL·실제 플랫폼·모델에 접근하지 않았다."
+}
