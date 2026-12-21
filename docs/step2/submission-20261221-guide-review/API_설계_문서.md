@@ -30,6 +30,13 @@ AI 모델이 직접 호출하는 Tool은 채택하지 않는다. 코드가 AI �
 
 ### 1.6 공통 통신 구조
 
+일반 오류 응답은 code, message, data(null)로 구성한다. 아래 예시의 코드는 설명용이며 운영 코드 확정을 의미하지 않는다.
+
+```json
+{"code":"EXAMPLE_ERROR","message":"요청한 대상을 조회할 수 없습니다.","data":null}
+```
+
+
 **Error**
 
 | 필드 | 타입 | 필수 | 제약 |
@@ -500,6 +507,23 @@ Location: /
 - `materials` (DB_Lesson_Materials, 필수)
 - `observations` (array, 필수)
 
+**성공 응답 예시** (가상 값)
+
+```json
+{
+  "code": "EXAMPLE_SUCCESS",
+  "message": "정상 처리",
+  "data": {
+    "lesson_id": "550e8400-e29b-41d4-a716-446655440000",
+    "draft": {},
+    "latest": null,
+    "applied": null,
+    "materials": [],
+    "observations": []
+  }
+}
+```
+
 **오류 (Errors)**
 
 - HTTP Status: 400 — 요청 형식 오류
@@ -615,10 +639,6 @@ Location: /
 - HTTP Status: 409 — 현재 상태 또는 승인 기준 충돌
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
-
-#### 데이터 구조 및 참조
-
-
 
 ### L04 · PUT /lessons/{lesson_id}/draft
 
@@ -754,10 +774,6 @@ Location: /
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
-#### 데이터 구조 및 참조
-
-
-
 ### L05 · PUT /lessons/{lesson_id}/latest
 
 **최신본 확정** — 의미 있는 최신본을 확정하고 해당 자료 연결만 교체한다.
@@ -772,6 +788,9 @@ Location: /
   - `lesson_id` (path, string, 필수)
 
 **요청 본문** (application/json)
+
+- `content` (LatestValue, 필수) — 의미 있는 최신본
+- `materials` (DB_Lesson_Materials, 필수)
 
 구조: LatestSave
 
@@ -952,6 +971,35 @@ Location: /
   - data 상세: Preparation
 - `preparation_id` (integer, 선택)
 - `targets` (array, 필수)
+
+**성공 응답 예시** (가상 값; W01의 경우 실행 불가 대상 포함)
+
+```json
+{
+  "code": "EXAMPLE_SUCCESS",
+  "message": "정상 처리",
+  "data": {
+    "targets": [
+      {
+        "lesson_id": "550e8400-e29b-41d4-a716-446655440000",
+        "platform_id": 1,
+        "executable": false,
+        "inputs": [],
+        "missing": [
+          {
+            "field_id": "title",
+            "label": "제목",
+            "required": true
+          }
+        ],
+        "errors": [],
+        "effects": [],
+        "changes": []
+      }
+    ]
+  }
+}
+```
 
 **오류 (Errors)**
 
@@ -1407,7 +1455,7 @@ Location: /
 
 #### 데이터 구조 및 참조
 
-- AccountSettings: [공통 또는 최초 정의](#accountsettings) 참조.
+- AccountSettings: [공통 통신 구조](#16-공통-통신-구조) 참조.
 
 
 ### F01 · POST /materials/uploads
@@ -1482,10 +1530,6 @@ Location: /
 - HTTP Status: 429 — 개별 계약 참조
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
-
-#### 데이터 구조 및 참조
-
-
 
 ### F02 · GET /materials/{file_id}
 
