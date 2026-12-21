@@ -50,50 +50,74 @@ AI 모델이 직접 호출하는 Tool은 채택하지 않는다. 코드가 AI �
 
 ## 2. API 목록
 
+관련 요구사항은 STEP1 기획서의 F01–F29를 의미하며 API ID와 별개다. 아래 연결은 API가 지원하는 요구사항이며 구현 완료나 단독 충족을 의미하지 않는다. F21 갱신은 별도 공개 API가 아니며 지원되는 업무의 승인 범위에서만 가능하다.
+
+- A01: 서비스 인증 (공통)
+- A02: 서비스 계정 조회 (공통)
+- A03: 계정 폐기 (공통)
+- A04: 서비스 로그아웃 (공통)
+- A05: 백그라운드 접근 동의 (추가 정책)
+- L01: F01, F03, F05
+- L02: F02, F25
+- L03: F02, F25
+- L04: F01, F04, F05
+- L05: F03, F05
+- L06: 레슨 폐기 (지원)
+- L07: F04, F05
+- P01: F06
+- W01: F06–F11, F14–F16
+- W02: F12–F14, F22, F26–F28
+- W03: F12–F13, F16–F24 (F21은 지원 조건 충족 시)
+- W04: F12, F22–F25, F28–F29
+- I01: F14, F25 (기존 게시물 가져오기 추가 범위)
+- F01: F01, F05
+- F02: F02
+
+
 ### 2.1 계정 및 인증
 
-| ID | 메서드 | 경로 | 목적 |
-|---|---|---|---|
-| A01 | POST | `/auth/google` | Google 로그인 |
-| A02 | GET | `/account` | 계정 조회 |
-| A03 | DELETE | `/account` | 계정 폐기 |
-| A04 | DELETE | `/auth/session` | 로그아웃 |
-| A05 | PATCH | `/account/settings` | 설정 변경 |
+| ID | 메서드 | 경로 | 목적 | 관련 요구사항 |
+|---|---|---|---|---|
+| A01 | POST | `/auth/google` | Google 로그인 | 서비스 인증 (공통) |
+| A02 | GET | `/account` | 계정 조회 | 서비스 계정 조회 (공통) |
+| A03 | DELETE | `/account` | 계정 폐기 | 계정 폐기 (공통) |
+| A04 | DELETE | `/auth/session` | 로그아웃 | 서비스 로그아웃 (공통) |
+| A05 | PATCH | `/account/settings` | 설정 변경 | 백그라운드 접근 동의 (추가 정책) |
 
 ### 2.2 레슨 관리
 
-| ID | 메서드 | 경로 | 목적 |
-|---|---|---|---|
-| L01 | POST | `/lessons` | 레슨 생성 |
-| L02 | GET | `/lessons` | 레슨 목록 |
-| L03 | GET | `/lessons/{lesson_id}` | 레슨 상세 |
-| L06 | DELETE | `/lessons/{lesson_id}` | 레슨 삭제 |
-| L04 | PUT | `/lessons/{lesson_id}/draft` | 초안 저장 |
-| L07 | DELETE | `/lessons/{lesson_id}/draft` | 초안 삭제 |
-| L05 | PUT | `/lessons/{lesson_id}/latest` | 최신본 확정 |
+| ID | 메서드 | 경로 | 목적 | 관련 요구사항 |
+|---|---|---|---|---|
+| L01 | POST | `/lessons` | 레슨 생성 | F01, F03, F05 |
+| L02 | GET | `/lessons` | 레슨 목록 | F02, F25 |
+| L03 | GET | `/lessons/{lesson_id}` | 레슨 상세 | F02, F25 |
+| L06 | DELETE | `/lessons/{lesson_id}` | 레슨 삭제 | 레슨 폐기 (지원) |
+| L04 | PUT | `/lessons/{lesson_id}/draft` | 초안 저장 | F01, F04, F05 |
+| L07 | DELETE | `/lessons/{lesson_id}/draft` | 초안 삭제 | F04, F05 |
+| L05 | PUT | `/lessons/{lesson_id}/latest` | 최신본 확정 | F03, F05 |
 
 ### 2.3 플랫폼 조회
 
-| ID | 메서드 | 경로 | 목적 |
-|---|---|---|---|
-| P01 | GET | `/platforms` | 플랫폼 목록 |
+| ID | 메서드 | 경로 | 목적 | 관련 요구사항 |
+|---|---|---|---|---|
+| P01 | GET | `/platforms` | 플랫폼 목록 | F06 |
 
 ### 2.4 외부 업무 처리
 
-| ID | 메서드 | 경로 | 목적 |
-|---|---|---|---|
-| W01 | POST | `/preparations` | 업무 준비 |
-| W02 | POST | `/external-targets/observe` | 외부 대상 관측 |
-| W03 | POST | `/executions` | 업무 실행 수락 |
-| W04 | GET | `/works/{work_id}` | 업무 결과 조회 |
-| I01 | POST | `/imports` | 기존 등록 가져오기 |
+| ID | 메서드 | 경로 | 목적 | 관련 요구사항 |
+|---|---|---|---|---|
+| W01 | POST | `/preparations` | 업무 준비 | F06–F11, F14–F16 |
+| W02 | POST | `/external-targets/observe` | 외부 대상 관측 | F12–F14, F22, F26–F28 |
+| W03 | POST | `/executions` | 업무 실행 수락 | F12–F13, F16–F24 (F21은 지원 조건 충족 시) |
+| W04 | GET | `/works/{work_id}` | 업무 결과 조회 | F12, F22–F25, F28–F29 |
+| I01 | POST | `/imports` | 기존 등록 가져오기 | F14, F25 (기존 게시물 가져오기 추가 범위) |
 
 ### 2.5 자료 관리
 
-| ID | 메서드 | 경로 | 목적 |
-|---|---|---|---|
-| F01 | POST | `/materials/uploads` | 자료 업로드 허가 |
-| F02 | GET | `/materials/{file_id}` | 자료 조회 |
+| ID | 메서드 | 경로 | 목적 | 관련 요구사항 |
+|---|---|---|---|---|
+| F01 | POST | `/materials/uploads` | 자료 업로드 허가 | F01, F05 |
+| F02 | GET | `/materials/{file_id}` | 자료 조회 | F02 |
 
 ## 3. API 상세 명세
 
@@ -475,7 +499,7 @@ Location: /
 
 구조: object; additionalProperties: false; dependentRequired: {"error":["attempted_at"],"attempted_at":["error"]}
 
-- Error: [공통 또는 최초 정의](#error) 참조.
+- Error: [공통 통신 구조](#16-공통-통신-구조) 참조.
 
 
 ### L03 · GET /lessons/{lesson_id}
@@ -593,7 +617,7 @@ Location: /
 
 구조: object; additionalProperties: false; dependentRequired: {"error":["attempted_at"],"attempted_at":["error"]}
 
-- Error: [공통 또는 최초 정의](#error) 참조.
+- Error: [공통 통신 구조](#16-공통-통신-구조) 참조.
 
 
 ### L06 · DELETE /lessons/{lesson_id}
@@ -1265,7 +1289,7 @@ Location: /
 
 구조: object; additionalProperties: false; allOf: [{"if":{"properties":{"external_effect":{"const":"confirmed"}}},"else":{"properties":{"applied_update":{"const":"not_required"}}}},{"if":{"anyOf":[{"properties":{"external_effect":{"type":"string","enum":["failed","not_reached","unknown"]}}},{"properties":{"applied_update":{"type":"string","enum":["failed","unknown"]}}}]},"then":{"required":["error"]}}]
 
-- Error: [공통 또는 최초 정의](#error) 참조.
+- Error: [공통 통신 구조](#16-공통-통신-구조) 참조.
 
 ##### ReadResult
 
