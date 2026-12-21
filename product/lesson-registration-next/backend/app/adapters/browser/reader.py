@@ -156,7 +156,7 @@ class PlaywrightReadAdapter:
                 if status == 404 or not self._owned_by_viewer(page, profile, account_id):
                     return result(ObservationStatus.NOT_FOUND, observed_at)
                 if status is None or status >= 400:
-                    return result(ObservationStatus.UNKNOWN, observed_at, reason=f"http_{status}")
+                    return result(ObservationStatus.UNKNOWN, observed_at, reason="http_error")
                 title = _text(page, profile.detail_fields["title"]) if "title" in profile.detail_fields else None
                 return result(ObservationStatus.CONFIRMED, observed_at, items=[{"url": target.url, "title": title}],
                               fields=self._detail_fields(page, profile, target.url, observed_at))
