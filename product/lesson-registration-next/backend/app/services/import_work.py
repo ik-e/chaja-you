@@ -17,6 +17,7 @@ from app.services.reference.service import (
 )
 from app.services.transaction import Lock, run_read, run_transaction
 from app.services.work_resources import release_work_resources
+from app.services.work_runtime import WorkAlreadyStarted
 from app.services.work_status import finish_goals, terminal
 from app.services.read_work import work_rows
 
@@ -58,7 +59,7 @@ class ImportWork:
             prior = existing(uow)
             if prior is not None:
                 if not work_rows(uow, prior, OperationType.END):
-                    raise ServiceUnavailable()
+                    raise WorkAlreadyStarted()
                 return 0
             appended_task = OperationWriter(uow.operations).task(
                 request.account_id, "EXTERNAL_GOAL", (request.id,),

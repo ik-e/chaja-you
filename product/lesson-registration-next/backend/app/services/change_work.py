@@ -23,9 +23,9 @@ from app.services.operations.writer import RECORD_VERSION, OperationWriter
 from app.services.read_work import work_rows
 from app.services.reference.service import NoEvidenceSupport, group_platforms
 from app.services.transaction import Lock, run_read, run_transaction
-from app.services.work_recovery import recover_owned_work
+from app.services.work_recovery import recover_expired_work, recover_owned_work
 from app.services.work_resources import release_work_resources
-from app.services.work_runtime import WORK_DEADLINE
+from app.services.work_runtime import WORK_DEADLINE, WorkAlreadyStarted
 from app.services.work_status import accepted, finish_goals, terminal, version_after_applied_goals
 from app.services.write_projection import approved_title_input, title_confirmation
 
@@ -250,6 +250,9 @@ class ChangeWorkService:
         try:
             request, representative = run_read(self._factory, lambda uow: accepted(uow, account_id, work_id))
             deadline = request.created_at + WORK_DEADLINE
+            if self._s.clock() >= deadline:
+                recover_expired_work(self._s, account_id, work_id)
+                return
             with self._s.live_work.claim(account_id, work_id, deadline) as owned:
                 if not owned:
                     return
@@ -264,6 +267,8 @@ class ChangeWorkService:
                         ImportWork(self._s).run(request, representative, deadline)
                     else:
                         self.terminate_without_effect(account_id, work_id)
+                except WorkAlreadyStarted:
+                    return
                 except _KnownEffectRecordUnavailable:
                     raise
                 except ServiceError:
@@ -351,7 +356,7 @@ class ChangeWorkService:
             if previous is not None:
                 task, _ = previous
                 if not work_rows(uow, task, OperationType.END):
-                    raise ServiceUnavailable()
+                    raise WorkAlreadyStarted()
                 return 0
             appended_task = OperationWriter(uow.operations).task(
                 account_id, "EXTERNAL_GOAL", (request.id,), goal_data)

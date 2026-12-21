@@ -1,4 +1,4 @@
-"""S04 record reconciliation while the interrupted worker still owns the work."""
+"""S04 reconciliation for interrupted or expired accepted work."""
 import logging
 
 from app.ports.external import ObservationStatus
@@ -12,6 +12,7 @@ from app.services.operations.outcomes import Outcome, aggregate
 from app.services.operations.writer import DuplicateRecord, OperationWriter
 from app.services.read_work import work_rows
 from app.services.transaction import Lock, run_transaction
+from app.services.work_runtime import WORK_DEADLINE
 from app.services.work_status import _effect_claims, _goal_tasks, accepted, terminal
 
 logger = logging.getLogger(__name__)
@@ -28,19 +29,30 @@ def recover_owned_work(services: Services, account_id: int, work_id: int) -> Non
         logger.warning("Work %d left for recovery (%s)", work_id, type(exc).__name__)
         notify(services, IncidentClass.WORK_RECORD_UNCONFIRMED, work_id=work_id)
         return
-    for claim_id in unknown_claims:
+    for claim_id in unknown_claims or ():
         notify(services, IncidentClass.EXTERNAL_EFFECT_UNKNOWN, work_id=work_id, record_id=claim_id)
 
 
-def _reconcile(services: Services, account_id: int, work_id: int) -> tuple[int, ...]:
+def recover_expired_work(services: Services, account_id: int, work_id: int) -> bool:
+    """Close a known expired acceptance when no unfinished effect claim can still be active."""
+    with services.live_work.claim(account_id, work_id, services.clock()) as owned:
+        if not owned:
+            return False
+        return _reconcile(services, account_id, work_id, expired=True) is not None
+
+
+def _reconcile(services: Services, account_id: int, work_id: int, *, expired: bool = False) -> tuple[int, ...] | None:
     new_unknown_claims: list[int] = []
 
-    def store(uow: UnitOfWork) -> tuple[int, ...]:
+    def store(uow: UnitOfWork) -> tuple[int, ...] | None:
         request, representative = accepted(uow, account_id, work_id)
         if terminal(uow, request, representative) is not None:
             return ()
         tasks = _goal_tasks(uow, request)
         claims = _effect_claims(uow, request, tasks)
+        if expired and (services.clock() < request.created_at + WORK_DEADLINE
+                        or any(not work_rows(uow, tasks[index], OperationType.END) for index in claims)):
+            return None
         writer = OperationWriter(uow.operations)
         operation = request.data["operation"]
         ends = []

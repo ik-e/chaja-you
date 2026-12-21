@@ -158,9 +158,20 @@
       ]
     },
     {
+      "id": "S04-EXPIRED-WORK-TAKEOVER",
+      "verdict": "pass",
+      "observation": "대상 account_id/work_id가 주어진 만료 복구와 지연된 W02·W03·I01 작업자 진입 경로를 기존 포트로 연결. 계정·work 잠금 획득 후 수락 기록과 만료 시각을 확인하여 미종료 외부 실행 claim이 없을 때만 누락 종료 기록을 함께 저장. 미만료·로컬 작업자 실행 중·미종료 claim을 보류하고, 타 계정 작업은 거절. 다른 worker 인스턴스의 중복 dispatch도 이미 시작한 미종료 목표를 실행하거나 복구하지 않음. R05 PR #146 78ff712f 합성 작업 트리의 PostgreSQL 14.24 임시 DB에서 별도 연결의 두 복구자가 실제 잠금 대기 후 목표 END·대표 END 각 한 건, claim 커밋을 기다린 복구자는 새 END 0건 확인. R03 526개 통과·R05 의존 시험 모듈 1개 건너뜀, 합성 트리 614개 통과. 시작 시 미완료 작업 자동 탐색, 미종료 claim 작업자의 프로세스 간 소유권 상실 확인과 해소, PostgreSQL 17은 미검증.",
+      "evidence_refs": [
+        "product/lesson-registration-next/backend/app/services/work_recovery.py",
+        "product/lesson-registration-next/backend/tests/r03/test_work_expiry.py",
+        "product/lesson-registration-next/backend/tests/r03/test_work_expiry_postgres.py",
+        "https://github.com/ik-e/chaja-you/pull/146/commits/78ff712f848bdbbd7d101aa770c18ce72d0c79d7"
+      ]
+    },
+    {
       "id": "REAL-EXECUTION-RUNTIME",
       "verdict": "unknown",
-      "observation": "CREATE/UPDATE의 확인 필드→applied 변환, I01의 역변환과 파일 근거, Reference 지원 매핑과 실제 DELETE 실행 허용 근거 미확정. S04 재시작·만료 복구와 다중 프로세스 소유권, 실제 R05 브라우저와 PostgreSQL 17 어댑터 통합 및 동시성 미검증. W03 삭제 로그인 개입은 테스트 대역으로 확인."
+      "observation": "CREATE/UPDATE의 확인 필드→applied 변환, I01의 역변환과 파일 근거, Reference 지원 매핑과 실제 DELETE 실행 허용 근거 미확정. S04 재시작 자동 탐색과 미종료 claim의 다중 프로세스 소유권, 실제 R05 브라우저와 PostgreSQL 17 어댑터 통합 및 동시성 미검증. W03 삭제 로그인 개입은 테스트 대역으로 확인."
     },
     {
       "id": "OPERATIONS-INTEGRATION",
@@ -169,5 +180,5 @@
     }
   ],
   "verdict": "inconclusive",
-  "suite_summary": "523 passed, 1 warning (Starlette TestClient/httpx deprecation)"
+  "suite_summary": "526 passed, 1 adapter-dependent module skipped, 1 warning (Starlette TestClient/httpx deprecation)"
 }
