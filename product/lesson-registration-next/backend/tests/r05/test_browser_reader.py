@@ -131,10 +131,13 @@ def test_unreachable_platform_is_unknown(profile):
 # ---------------------------------------------------------------- read-only guard
 def test_guard_blocks_writes_and_foreign_hosts_inside_the_browser(site, profile):
     from playwright.sync_api import sync_playwright
+
+    from app.adapters.browser.session import CHROME_ARGS, network_lock_args
     log = GuardLog()
     before = list(site.unsafe_hits)
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel="chrome", headless=True)
+        browser = pw.chromium.launch(channel="chrome", headless=True,
+                                     args=[*CHROME_ARGS, *network_lock_args(profile.allowed_hosts)])
         context = browser.new_context()
         install_read_only_guard(context, profile.allowed_hosts, log)
         page = context.new_page()
