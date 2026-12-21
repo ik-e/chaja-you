@@ -6,6 +6,7 @@ The probe commits synthetic Operations rows, so discard the test database afterw
 """
 from contextlib import ExitStack
 from os import environ
+from pathlib import Path
 from queue import Empty, Queue
 import subprocess
 from subprocess import PIPE, STDOUT, Popen, TimeoutExpired
@@ -71,7 +72,8 @@ class Session:
 def session(stack):
     connection = Session()
     stack.callback(connection.close)
-    connection.query("SET search_path = chaja_db_review_v12, pg_catalog;")
+    selector = Path(__file__).with_name("select_v12_schema.sql")
+    connection.query(selector.read_text(encoding="utf-8"))
     return connection
 
 
@@ -116,7 +118,10 @@ def probe():
         observer = session(stack)
         if observer.query("SELECT (SELECT count(*) FROM accounts) + (SELECT count(*) FROM operations);") != ["0"]:
             raise SystemExit("The database must have an empty baseline schema before running this probe.")
-        print("PostgreSQL", *observer.query("SHOW server_version;"))
+        print(
+            "PostgreSQL", *observer.query("SHOW server_version;"),
+            "schema", *observer.query("SELECT current_schema();"),
+        )
         owner_id, = observer.query(
             "INSERT INTO accounts(version, google_sub) VALUES (1, 'synthetic-r03-concurrency') RETURNING id;")
         writer, waiter = session(stack), session(stack)
