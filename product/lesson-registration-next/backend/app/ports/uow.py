@@ -1,0 +1,40 @@
+"""Unit of Work: transaction scope chosen by R03, atomic storage and locking implemented by R05.
+
+Rules (EXTERNAL-WORK-COMMON §8, FILE-01):
+- Never hold a UoW open across external I/O (browser, S3, model, Google).
+- Locks are transaction-scoped and released at commit/rollback.
+- Multiple locks are taken in a stable order by the caller.
+"""
+from types import TracebackType
+from typing import Protocol, runtime_checkable
+from uuid import UUID
+
+from app.ports.outcome import CommitOutcome
+from app.ports.repositories import AccountRepository, LessonRepository, OperationRepository, PlatformRepository
+
+
+@runtime_checkable
+class UnitOfWork(Protocol):
+    accounts: AccountRepository
+    lessons: LessonRepository
+    platforms: PlatformRepository
+    operations: OperationRepository
+
+    def __enter__(self) -> "UnitOfWork": ...
+    def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+                 tb: TracebackType | None) -> None:
+        """Rolls back if commit() was not called successfully."""
+
+    def commit(self) -> CommitOutcome:
+        """COMMITTED / NOT_COMMITTED (rollback proven) / UNKNOWN (e.g. connection lost during COMMIT)."""
+
+    # transaction-scoped gates (e.g. pg_advisory_xact_lock)
+    def lock_account(self, account_id: int) -> None: ...
+    def lock_owner_file(self, account_id: int, file_id: UUID) -> None: ...
+    def lock_scope(self, scope_key: str) -> None:
+        """Serialises effect work per external account/platform/exact target."""
+
+
+@runtime_checkable
+class UnitOfWorkFactory(Protocol):
+    def __call__(self) -> UnitOfWork: ...

@@ -1,0 +1,125 @@
+"""Remote browser boundary (R05): D8 observation, D1/D4/D5/D6 commands, viewer, retained profiles.
+
+Split agreed 2026-12-21: adapters return observed facts only; R03 services decide
+(AccessDecision, verification D7, outcome aggregation). No credentials, cookies or raw page data cross this port.
+Every effect-capable call requires a committed claim (record id) issued by R03 before the first possible effect.
+"""
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import Enum
+from typing import Protocol, runtime_checkable
+
+from app.ports.types import JsonObject, Purpose, Target
+
+
+class Tri(Enum):
+    YES = "yes"
+    NO = "no"
+    UNKNOWN = "unknown"
+
+
+@dataclass(frozen=True)
+class AccessObservation:
+    """Facts for D8. R03 maps these to available / interaction_required / denied / unknown."""
+    login_required: Tri
+    login_reachable: Tri
+    account_matches: Tri      # current external account is the one bound to this owner/profile
+    permission: Tri           # account may perform `purpose` on target
+    observed_at: datetime
+    reason_code: str | None = None
+
+
+@dataclass(frozen=True)
+class ObservedField:
+    field_id: str
+    state: str                # present | absent | not_applicable | unsupported | unknown
+    value: object | None = None
+    evidence_ref: str | None = None
+
+
+@dataclass(frozen=True)
+class ObservationEvidence:
+    """D1 result: what was seen, scoped to target/observation_scope."""
+    target: Target
+    scope: str                # list | detail | preview | result
+    status: str               # confirmed | not_found | partial | blocked | auth_required | unknown
+    items: Sequence[JsonObject] = ()
+    fields: Sequence[ObservedField] = ()
+    observed_at: datetime | None = None
+    reason_code: str | None = None
+
+
+class EffectState(Enum):
+    CONFIRMED = "confirmed"
+    FAILED = "failed"            # effect proven not to have happened after attempt
+    NOT_REACHED = "not_reached"  # proven the effect-capable action was never reached
+    UNKNOWN = "unknown"
+
+
+@dataclass(frozen=True)
+class AttemptEvidence:
+    """D4/D5/D6 result. R03 D7 judges it; adapters never retry an uncertain effect."""
+    effect: EffectState
+    claim_record_id: int
+    url: str | None = None
+    effects: Sequence[str] = ()
+    observed: Sequence[ObservedField] = ()
+    reason_code: str | None = None
+
+
+@dataclass(frozen=True)
+class WriteCommand:
+    """Approved, pinned scope for one goal."""
+    claim_record_id: int
+    work_record_id: int
+    account_id: int
+    target: Target
+    purpose: Purpose
+    reference_version: int
+    inputs: Sequence[JsonObject] = ()                 # approved executable inputs
+    materials: Sequence[JsonObject] = ()              # pinned {file_id, sha256} identities
+    expected_effects: Sequence[str] = field(default_factory=tuple)
+
+
+@runtime_checkable
+class ExternalAccessProbe(Protocol):
+    def observe_access(self, account_id: int, target: Target, purpose: Purpose,
+                       work_record_id: int | None = None) -> AccessObservation: ...
+
+
+@runtime_checkable
+class ExternalCommands(Protocol):
+    def observe(self, account_id: int, target: Target, scope: str, reference: JsonObject,
+                work_record_id: int | None = None) -> ObservationEvidence:
+        """Read-only (D1)."""
+
+    def execute(self, command: WriteCommand, reference: JsonObject) -> AttemptEvidence:
+        """Effect-capable (D4/D5/D6). Must stop before effect if the claim/pins cannot be verified."""
+
+
+@dataclass(frozen=True)
+class ViewerGrant:
+    viewer_url: str          # owner-bound, short-lived
+    platform_id: int
+    target_url: str
+    expires_at: datetime
+
+
+@runtime_checkable
+class RemoteViewer(Protocol):
+    def open(self, account_id: int, work_record_id: int, platform_id: int, target_url: str,
+             expires_at: datetime) -> ViewerGrant: ...
+    def revoke(self, account_id: int, work_record_id: int | None = None) -> None:
+        """work_record_id None revokes all of the account's viewers (logout/retirement)."""
+
+
+@runtime_checkable
+class ProfileStore(Protocol):
+    """Retained encrypted browser profiles keyed by account + stable platform anchor (SESSION-LIFECYCLE)."""
+    def exists(self, account_id: int, platform_anchor: int) -> bool: ...
+    def purge(self, account_id: int, platform_anchor: int | None, creation_task_id: int | None) -> Tri:
+        """platform_anchor None purges all for the account. Only the given creation generation (N07)."""
+    def release_work_resources(self, work_record_id: int) -> Tri: ...
+    def list_retained(self, account_id: int | None = None) -> Sequence[tuple[int, int, int | None]]:
+        """(account_id, platform_anchor, creation_task_id)."""
