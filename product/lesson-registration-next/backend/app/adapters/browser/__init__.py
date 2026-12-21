@@ -1,0 +1,7 @@
+"""R05 read-only browser adapter (Playwright). Imports Playwright, so compose it only where it is installed."""
+from app.adapters.browser.profile import STATUS_FIELDS, ReadProfile
+from app.adapters.browser.reader import GuardLog, PlaywrightReadAdapter, install_read_only_guard
+from app.adapters.browser.session import CHROME_ARGS, BrowserSettings, ephemeral_opener, persistent_opener
+
+__all__ = ["CHROME_ARGS", "STATUS_FIELDS", "BrowserSettings", "GuardLog", "PlaywrightReadAdapter", "ReadProfile",
+           "ephemeral_opener", "install_read_only_guard", "persistent_opener"]
