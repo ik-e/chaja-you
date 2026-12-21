@@ -202,6 +202,17 @@
       ]
     },
     {
+      "id": "ADAPTER-FAILURE-AND-ROUTE-SECURITY-SWEEP",
+      "verdict": "pass",
+      "observation": "결함 수정: 어댑터 경계가 ConnectionError/TimeoutError만 처리해 그 밖의 어댑터 예외(예: 브라우저 드라이버 오류) 시 작업자 밖으로 예외가 전파되어 W04 503 정지, W03 실행 중이면 claim만 남고 UNKNOWN 기록·알림 없음, 예외 메시지 전파. 수정 후 D8 관측·D1 조회·D4~D6 실행·뷰어 해제·자원 반납의 모든 어댑터 예외를 연결 끊김과 같은 결과로 종료하고 예외 종류만 로그. W03 관측/실행, W02 관측/조회, I01 관측/조회 6경우에서 연결 끊김과 W04 결과·알림 동일, 기록에 예외 메시지 미포함, 실행 중 예외는 claim과 함께 EXTERNAL_EFFECT_UNKNOWN 알림. 전 API 17개 경로 일괄 시험: 세션 없음 401, CSRF 누락·불신 Origin·Origin 없음 403, DB 장애 503(내부 정보 미노출), 다른 계정의 레슨·작업·준비·불러오기 원본 접근이 없는 ID와 응답 동일. R03 543개, PR #146 606fe6c7 합성 트리 PostgreSQL 17.12에서 707개 통과. /docs·/openapi.json·/redoc 공개 여부는 R01 결정 대기.",
+      "evidence_refs": [
+        "product/lesson-registration-next/backend/app/services/external.py",
+        "product/lesson-registration-next/backend/app/services/change_work.py",
+        "product/lesson-registration-next/backend/tests/r03/test_adapter_failures.py",
+        "product/lesson-registration-next/backend/tests/r03/test_security_sweep.py"
+      ]
+    },
+    {
       "id": "REAL-EXECUTION-RUNTIME",
       "verdict": "unknown",
       "observation": "CREATE/UPDATE의 확인 필드→applied 변환, I01의 역변환과 파일 근거, Reference 지원 매핑과 실제 DELETE 실행 허용 근거 미확정. S04 미완료 작업 목록의 R05 구현과 어댑터 측 종료 claim 차단, 실제 R05 브라우저, 기본 런타임 배선과 공용 CI의 PostgreSQL 17 어댑터 검증 미완료. W03 삭제 로그인 개입은 테스트 대역으로 확인."
@@ -213,5 +224,5 @@
     }
   ],
   "verdict": "inconclusive",
-  "suite_summary": "534 passed, 1 adapter-dependent module skipped, 1 warning (Starlette TestClient/httpx deprecation)"
+  "suite_summary": "543 passed, 1 adapter-dependent module skipped, 1 warning (Starlette TestClient/httpx deprecation)"
 }
