@@ -276,3 +276,19 @@ def test_same_claim_concurrently_reaches_platform_once():
     assert len(world.effects) == 1 and len(world.platforms[PID].listings) == 1
     assert sorted(r.effect.value for r in results) == ["confirmed"] + ["not_reached"] * 7
     assert {r.reason_code for r in results if r.effect is EffectState.NOT_REACHED} == {"claim_already_attempted"}
+
+
+def test_claim_verifier_refuses_a_claim_that_already_has_an_end(factory, account):
+    """A claim closed by S04 takeover (END UNKNOWN) can never start an effect afterwards (R03 request)."""
+    with factory() as uow:
+        req = uow.operations.append(NewOperation(account, 3, OperationType.REQUEST, "W03_ACCEPT", (), {}))
+        claim = uow.operations.append(NewOperation(account, 3, OperationType.TASK, "CREATE_EXTERNAL", (req,), {
+            "execution_claim": True, "goal_index": 0, "scope_key": "fake:end", "platforms_version": 1}))
+        uow.operations.append(NewOperation(account, 3, OperationType.END, None, (claim,),
+                                           {"outcome": "UNKNOWN", "errors": [{"code": "EXTERNAL_EFFECT_UNKNOWN"}]}))
+        assert uow.commit() is CommitOutcome.COMMITTED
+    world = FakePlatformWorld(FakePlatform(PID, login={account: "ok"}))
+    cmd = WriteCommand(claim, req, account, CreateTarget(PID, uuid.uuid4()), Purpose.CREATE, 1, inputs=[plan()])
+    attempt = MockExternalCommands(world, operations_claim_verifier(factory)).execute(cmd, {})
+    assert attempt.effect is EffectState.NOT_REACHED and attempt.reason_code == "claim_unverified"
+    assert world.effects == []

@@ -181,3 +181,24 @@ class PostgresOperations(_Base):
             "SELECT * FROM operations WHERE type = 'TASK' "
             "AND action IN ('CREATE_EXTERNAL', 'UPDATE_EXTERNAL', 'DELETE_EXTERNAL') "
             "AND data->'execution_claim' = 'true'::jsonb AND data->>'scope_key' = %s ORDER BY id", (scope_key,))]
+
+
+# ---------------------------------------------------------------- S04 inventory (R03 Services.unresolved_work)
+_WORK_ACTIONS = ("W02", "W03", "I01")
+
+
+def list_unresolved_work(conn: psycopg.Connection) -> list[tuple[int, int]]:
+    """(account_id, work_id) for every W02/W03/I01 REQUEST whose representative TASK (EXTERNAL_WORK) has no END.
+
+    Mirrors R03 work_status.accepted/terminal. Deliberately broad: R03 validates each candidate (accepted
+    RESPONSE, task shape) and reports anomalies, so a malformed history is surfaced rather than hidden here.
+    The END lookup uses uq_operations_end_task.
+    """
+    with mapped_errors(), conn.cursor() as cur:
+        cur.execute(
+            "SELECT DISTINCT r.account_id, r.id FROM operations r "
+            "JOIN operations t ON t.type = 'TASK' AND t.action = 'EXTERNAL_WORK' AND t.record_refs[1] = r.id "
+            "WHERE r.type = 'REQUEST' AND r.action = ANY(%s) AND r.account_id IS NOT NULL "
+            "AND NOT EXISTS (SELECT 1 FROM operations e WHERE e.type = 'END' AND e.record_refs[1] = t.id) "
+            "ORDER BY r.id", (list(_WORK_ACTIONS),))
+        return [(int(a), int(w)) for a, w in cur.fetchall()]

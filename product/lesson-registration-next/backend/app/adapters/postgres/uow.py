@@ -16,7 +16,8 @@ from uuid import UUID
 import psycopg
 
 from app.adapters.postgres.errors import mapped_errors
-from app.adapters.postgres.repositories import PostgresAccounts, PostgresLessons, PostgresOperations, PostgresPlatforms
+from app.adapters.postgres.repositories import (PostgresAccounts, PostgresLessons, PostgresOperations, PostgresPlatforms,
+                                                list_unresolved_work)
 from app.adapters.postgres.settings import PostgresSettings
 from app.ports.outcome import CommitOutcome
 from app.ports.repositories import RepositoryUnavailable
@@ -100,3 +101,11 @@ class PostgresUnitOfWorkFactory:
 
     def __call__(self) -> PostgresUnitOfWork:
         return PostgresUnitOfWork(self.settings)
+
+
+def unresolved_work_inventory(factory: PostgresUnitOfWorkFactory):
+    """R03 Services.unresolved_work: () -> Iterable[(account_id, work_id)], read-only, one short transaction."""
+    def inventory() -> list[tuple[int, int]]:
+        with factory() as uow:
+            return list_unresolved_work(uow._conn)
+    return inventory

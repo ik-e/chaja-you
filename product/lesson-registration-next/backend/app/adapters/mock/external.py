@@ -14,7 +14,8 @@ from datetime import UTC, datetime, timedelta
 
 from app.ports.external import (AccessObservation, AttemptEvidence, EffectState, FieldState, ObservationEvidence,
                                 ObservationScope, ObservationStatus, ObservedField, Tri, ViewerGrant, WriteCommand)
-from app.ports.types import CreateTarget, ExternalDetail, JsonObject, LinkedDetail, PlatformList, Purpose, Target
+from app.ports.types import (CreateTarget, ExternalDetail, JsonObject, LinkedDetail, OperationType, PlatformList, Purpose,
+                             Target)
 
 # Status fields of the OpenAPI ObservationBody (W02 list items); content fields (e.g. "title") are detail-only.
 STATUS_FIELDS = ("registration_status", "exposure_status", "review", "student_requests")
@@ -73,12 +74,16 @@ _PURPOSE_ACTION = {Purpose.CREATE: "CREATE_EXTERNAL", Purpose.UPDATE: "UPDATE_EX
 
 
 def operations_claim_verifier(uow_factory) -> Callable[[WriteCommand], bool]:
-    """Verify the committed claim row (V12 operations) before any effect: owner, claim flag, action for purpose."""
+    """Verify the committed claim row (V12 operations) before any effect: owner, claim flag, action for purpose,
+    and no END yet. A claim already closed (e.g. taken over as UNKNOWN by S04 recovery) is refused, so a late
+    worker can never start an effect on it (R03 request 2026-12-21)."""
     def verify(command: WriteCommand) -> bool:
         with uow_factory() as uow:
             row = uow.operations.get(command.claim_record_id)
-        return (row is not None and row.type.value == "TASK" and row.account_id == command.account_id
-                and row.data.get("execution_claim") is True and row.action == _PURPOSE_ACTION.get(command.purpose))
+            if not (row is not None and row.type is OperationType.TASK and row.account_id == command.account_id
+                    and row.data.get("execution_claim") is True and row.action == _PURPOSE_ACTION.get(command.purpose)):
+                return False
+            return not uow.operations.find_by_first_ref(command.claim_record_id, OperationType.END)
     return verify
 
 

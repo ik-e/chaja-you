@@ -185,3 +185,46 @@ def test_find_requests_and_list_for_account(factory, account):
         assert [r.id for r in page1 + list(page2)][-2:] == [a, b]
         assert [r.id for r in ops.list_for_account(account, action="L01_CREATE")] == [b]
         assert uow.commit() is CommitOutcome.COMMITTED
+
+
+# ---------------------------------------------------------------- S04 inventory (R03 Services.unresolved_work)
+def _work(uow, account, action, operation, *, accepted=True, end=False):
+    """Records shaped as R03 writes an accepted work (work_status.accepted)."""
+    from app.services.work_status import RECORD_VERSION
+    ops = uow.operations
+    req = ops.append(NewOperation(account, RECORD_VERSION, OperationType.REQUEST, action, (),
+                                  {"operation": operation, "targets": [{"platform_id": 1}]}))
+    if not accepted:
+        return req
+    ops.append(NewOperation(account, RECORD_VERSION, OperationType.RESPONSE, None, (req,),
+                            {"http_status": 202, "result": {"accepted": True, "work_id": req}}))
+    task = ops.append(NewOperation(account, RECORD_VERSION, OperationType.TASK, "EXTERNAL_WORK", (req,),
+                                   {"operation": operation, "work_id": req}))
+    if end:
+        ops.append(NewOperation(account, RECORD_VERSION, OperationType.END, None, (task,), {"outcome": "SUCCESS"}))
+    return req
+
+
+def test_unresolved_work_inventory_matches_r03_accepted(factory, account, raw):
+    from app.adapters.postgres import unresolved_work_inventory
+    from app.services.work_status import accepted
+
+    other = raw.execute("INSERT INTO accounts(version, google_sub) VALUES (1, %s) RETURNING id",
+                        (f"o-{uuid.uuid4().hex[:8]}",)).fetchone()[0]
+    with factory() as uow:
+        open_w03 = _work(uow, account, "W03", "UPDATE")
+        open_w02 = _work(uow, other, "W02", "READ")
+        open_i01 = _work(uow, account, "I01", "IMPORT")
+        done = _work(uow, account, "W03", "CREATE", end=True)
+        not_accepted = _work(uow, account, "W03", "DELETE", accepted=False)
+        unrelated = uow.operations.append(NewOperation(account, 3, OperationType.REQUEST, "L01_CREATE", (), {}))
+        assert uow.commit() is CommitOutcome.COMMITTED
+    found = list(unresolved_work_inventory(factory)())
+    mine = {w for _, w in found}
+    assert {open_w03, open_w02, open_i01} <= mine and not ({done, not_accepted, unrelated} & mine)
+    assert (other, open_w02) in found and (account, open_w03) in found
+    with factory() as uow:                                  # each candidate is a valid accepted work for R03
+        for acc, work in found:
+            if work in (open_w03, open_w02, open_i01):
+                request, representative = accepted(uow, acc, work)
+                assert request.id == work and representative.action == "EXTERNAL_WORK"
