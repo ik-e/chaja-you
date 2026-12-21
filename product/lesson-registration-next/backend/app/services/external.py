@@ -1,4 +1,5 @@
 """D8 access policy and D7 verification over the R05 observation ports."""
+import logging
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
@@ -13,9 +14,17 @@ from app.ports.external import (
 from app.ports.types import ExternalDetail, JsonObject, LinkedDetail, PlatformList, Purpose, Target
 from app.schemas.contract import CONTRACT, ContractViolation
 from app.services.container import Services
+from app.services.errors import ServiceError
 from app.services.incident import IncidentClass, notify
 from app.services.operations.safety import UnsafePayload, assert_safe_payload, is_safe_business_url
 from app.services.reference.service import ReferenceSnapshot
+
+logger = logging.getLogger(__name__)
+
+
+def adapter_failure(exc: Exception) -> None:
+    """Any adapter exception is an unknown outcome; only its type is logged (messages may hold secrets)."""
+    logger.warning("External adapter call failed (%s)", type(exc).__name__)
 
 FIELDS = ("registration_status", "exposure_status", "review", "student_requests")
 _COMPLETED = {ObservationStatus.CONFIRMED, ObservationStatus.NOT_FOUND}
@@ -229,13 +238,17 @@ def await_login(services: Services, account_id: int, work_id: int, target: Targe
                     return AccessDecision.INTERACTION_REQUIRED
                 return decision
             lease.cancelled.wait(max(0, min(1.0, expires - monotonic())))
-    except (ConnectionError, TimeoutError, ValueError):
+    except ServiceError:
+        raise
+    except Exception as exc:
+        adapter_failure(exc)
         return AccessDecision.INTERACTION_REQUIRED
     finally:
         services.live_work.publish(work_id, None)
         try:
             viewer.revoke(account_id, work_id)
-        except (ConnectionError, TimeoutError):
+        except Exception as exc:
+            adapter_failure(exc)
             notify(services, IncidentClass.VIEWER_RELEASE_UNKNOWN, work_id=work_id)
     return AccessDecision.INTERACTION_REQUIRED
 
@@ -265,8 +278,10 @@ def observe_read(services: Services, account_id: int, work_id: int, target: Plat
             evidence = commands.observe(account_id, target, scope, snapshot.reference, work_id)
             if services.clock() < deadline:
                 return verify_read(target, scope, evidence, links)
-    except (TimeoutError, ConnectionError):
-        pass
+    except ServiceError:
+        raise
+    except Exception as exc:
+        adapter_failure(exc)
     return ReadObservation(ObservationStatus.UNKNOWN)
 
 
@@ -283,7 +298,10 @@ def observe_import_detail(services: Services, account_id: int, work_id: int, tar
             return ()
         observed = services.external_commands.observe(account_id, target, ObservationScope.DETAIL, snapshot.reference,
                                                       work_id)
-    except (ConnectionError, TimeoutError):
+    except ServiceError:
+        raise
+    except Exception as exc:
+        adapter_failure(exc)
         return ()
     if (services.clock() >= deadline or observed.target != target or observed.scope is not ObservationScope.DETAIL
             or observed.status is not ObservationStatus.CONFIRMED

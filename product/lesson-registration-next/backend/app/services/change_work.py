@@ -11,7 +11,9 @@ from app.ports.uow import UnitOfWork
 from app.schemas.contract import CONTRACT, ContractViolation
 from app.services.container import Services
 from app.services.errors import Conflict, MutationUnknown, NotFound, ServiceError, ServiceUnavailable, Unprocessable
-from app.services.external import AccessDecision, access_decision, await_login, element_is_safe, verify_effect
+from app.services.external import (
+    AccessDecision, access_decision, adapter_failure, await_login, element_is_safe, verify_effect,
+)
 from app.services.incident import IncidentClass, notify
 from app.services.identity.service import IdentityService
 from app.services.import_work import ImportWork, eligible_import_targets
@@ -435,7 +437,10 @@ class ChangeWorkService:
                                  if row.id == basis["pins"]["reference_row_id"]), None))
                         decision = await_login(self._s, account_id, request.id, target, purpose,
                                                viewer_target, deadline)
-                except (ConnectionError, TimeoutError):
+                except ServiceError:
+                    raise
+                except Exception as exc:
+                    adapter_failure(exc)
                     decision = AccessDecision.UNKNOWN
 
             claim = None
@@ -455,7 +460,8 @@ class ChangeWorkService:
                         if effect is EffectState.CONFIRMED and plan is not None:
                             result_url = attempt.url
                             confirmation = title_confirmation(plan, attempt)
-                    except (ConnectionError, TimeoutError):
+                    except Exception as exc:  # after the claim, any failure leaves the effect unknown
+                        adapter_failure(exc)
                         effect = EffectState.UNKNOWN
             try:
                 self._record_effect(request, goal, basis, index, task, claim, effect, decision,

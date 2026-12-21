@@ -4,6 +4,7 @@ from app.ports.types import OperationRow
 from app.ports.uow import UnitOfWork
 from app.services.container import Services
 from app.services.errors import ServiceError
+from app.services.external import adapter_failure
 from app.services.incident import IncidentClass, notify
 from app.services.operations.outcomes import Outcome
 from app.services.operations.writer import OperationWriter
@@ -16,7 +17,8 @@ def release_work_resources(services: Services, request: OperationRow) -> None:
         return
     try:
         released = profiles.release_work_resources(request.id)
-    except (ConnectionError, TimeoutError):
+    except Exception as exc:
+        adapter_failure(exc)
         released = Tri.UNKNOWN
     if released is Tri.YES:
         return
