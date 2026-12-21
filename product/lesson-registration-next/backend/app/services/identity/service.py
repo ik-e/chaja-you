@@ -15,6 +15,7 @@ from app.services.container import Services
 from app.services.errors import AccountRetired, AuthRequired, MutationUnknown, ServiceError, ServiceUnavailable
 from app.services.identity.session import SessionClaims, SessionCodec
 from app.services.operations.outcomes import Outcome
+from app.services.operations.conflicts import ensure_no_active_effect
 from app.services.operations.writer import OperationWriter
 from app.services.transaction import Lock, run_read, run_transaction
 
@@ -152,6 +153,7 @@ class IdentityService:
 
         def work(uow: UnitOfWork) -> bool:
             account = self._active(uow, account_id)
+            ensure_no_active_effect(uow, account_id)
             lesson_ids = sorted(str(lesson.id) for lesson in uow.lessons.list_active(account_id))
             writer = OperationWriter(uow.operations)
             req = writer.request(account_id, "A03", {"request_id": request_id})
@@ -176,7 +178,15 @@ class IdentityService:
 
     # ---------- A04 ----------
     def record_logout(self, account_id: int, request_id: str) -> None:
-        """Best effort: logout never depends on storage (AUTH-DETAILED Q03)."""
+        """Best effort: revoke account viewers and record logout even if one dependency fails."""
+        self._s.live_work.cancel_interactions(account_id)
+        viewer = self._s.external_viewer
+        if viewer is not None:
+            try:
+                viewer.revoke(account_id)
+            except Exception as exc:
+                logger.warning("logout viewer release unconfirmed: %s", type(exc).__name__)
+
         def work(uow: UnitOfWork) -> None:
             writer = OperationWriter(uow.operations)
             req = writer.request(account_id, "A04", {"request_id": request_id})

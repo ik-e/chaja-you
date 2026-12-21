@@ -1,0 +1,517 @@
+"""W03 and I01 durable admission, with safe termination when execution prerequisites are absent."""
+import logging
+from datetime import datetime
+from uuid import UUID
+
+from app.ports.external import EffectState, WriteCommand
+from app.ports.repositories import RepositoryRejected
+from app.ports.types import CreateTarget, JsonObject, LinkedDetail, OperationRow, OperationType, Purpose
+from app.ports.uow import UnitOfWork
+from app.services.container import Services
+from app.services.errors import Conflict, MutationUnknown, NotFound, ServiceError, ServiceUnavailable, Unprocessable
+from app.services.external import AccessDecision, access_decision, element_is_safe, verify_effect
+from app.services.identity.service import IdentityService
+from app.services.lesson.materials import MaterialError, remove_applied_link
+from app.services.operations.digest import canonical_digest
+from app.services.operations.outcomes import Outcome, aggregate, write_goal_outcome
+from app.services.operations.safety import is_safe_business_url
+from app.services.operations.writer import RECORD_VERSION, OperationWriter
+from app.services.read_work import work_rows
+from app.services.reference.service import NoEvidenceSupport, group_platforms
+from app.services.transaction import Lock, run_read, run_transaction
+from app.services.work_runtime import WORK_DEADLINE
+from app.services.work_status import accepted, terminal
+
+logger = logging.getLogger(__name__)
+
+
+def _digest(value) -> str:
+    return "sha256:" + canonical_digest(value)
+
+
+def _selection(targets: list[JsonObject]) -> set[tuple[int, str | None, str | None]]:
+    return {(item["platform_id"], item.get("lesson_id"), item.get("url")) for item in targets}
+
+
+def _destination(target: JsonObject) -> tuple[int, str | None]:
+    return target["platform_id"], target.get("lesson_id")
+
+
+def _existing(uow: UnitOfWork, account_id: int, action: str, source: JsonObject,
+              targets: list[JsonObject]) -> int | None:
+    matches = uow.operations.find_requests(account_id, action, source)
+    submitted = _selection(targets)
+    found = []
+    for request in matches:
+        if action == "W03":
+            prior = {(p, lesson, None) for p, lesson, _ in _selection(request.data["targets"])}
+        else:
+            prior = _selection(request.data["targets"])
+        if submitted == prior:
+            found.append(request.id)
+        elif action == "W03":
+            raise Conflict("이미 다른 대상으로 실행을 승인했습니다. 다시 준비해 주세요.")
+    if len(found) > 1:
+        raise ServiceUnavailable()
+    if found:
+        accepted(uow, account_id, found[0])
+        return found[0]
+    return None
+
+
+def _store(uow: UnitOfWork, account_id: int, action: str, request_id: str, operation: str,
+           source: JsonObject, goals: list[JsonObject], source_id: int) -> int:
+    writer = OperationWriter(uow.operations)
+    work = writer.request(account_id, action, {"request_id": request_id, "operation": operation, "targets": goals,
+                                               **source})
+    writer.response(work, {"http_status": 202, "result": {"work_id": work, "accepted": True}}, (source_id,))
+    writer.task(account_id, "EXTERNAL_WORK", (work,), {"operation": operation, "work_id": work})
+    return work
+
+
+def _preparation(uow: UnitOfWork, account_id: int, preparation_id: int) -> JsonObject:
+    response = uow.operations.get(preparation_id)
+    if response is None or response.account_id != account_id or response.type is not OperationType.RESPONSE:
+        raise NotFound()
+    source = uow.operations.get(response.record_refs[0]) if response.record_refs else None
+    if (source is None or source.account_id != account_id or source.action != "W01"
+            or source.type is not OperationType.REQUEST or source.version != RECORD_VERSION
+            or response.version != RECORD_VERSION or response.data.get("http_status") != 200):
+        raise NotFound()
+    return response.data["result"]
+
+
+def _group_links(lesson, anchors, platform_id):
+    return [a for a in lesson.applied or [] if anchors.get(a["platform_id"]) == platform_id]
+
+
+def _goal_conflict(uow, account_id: int, goals: list[JsonObject]) -> None:
+    destinations = {_destination(i) for i in goals if i.get("lesson_id")}
+    urls = {(i["platform_id"], i["url"]) for i in goals if i.get("url")}
+    for active_action in ("W03", "I01"):
+        for request in uow.operations.find_requests(account_id, active_action, {}):
+            _, representative = accepted(uow, account_id, request.id)
+            if terminal(uow, request, representative) is not None:
+                continue
+            for item in request.data["targets"]:
+                if ((item.get("lesson_id") and _destination(item) in destinations)
+                        or (item.get("url") and (item["platform_id"], item["url"]) in urls)):
+                    raise Conflict("같은 외부 대상 또는 레슨 연결의 작업이 진행 중입니다.")
+
+
+class ChangeWorkService:
+    def __init__(self, services: Services, external_enabled: bool):
+        self._s = services
+        self._factory = services.uow_factory
+        self._enabled = external_enabled
+
+    def accept_execution(self, account_id: int, request_id: str, preparation_id: int,
+                         targets: list[tuple[UUID, int]]) -> tuple[int, bool]:
+        chosen = [{"lesson_id": str(lesson), "platform_id": platform} for lesson, platform in targets]
+        if len(_selection(chosen)) != len(chosen):
+            raise Unprocessable("실행 대상이 중복됩니다.")
+        source = {"preparation_id": preparation_id}
+
+        def store(uow: UnitOfWork) -> tuple[int, bool]:
+            IdentityService._active(uow, account_id)
+            basis = _preparation(uow, account_id, preparation_id)
+            prior = _existing(uow, account_id, "W03", source, chosen)
+            if prior:
+                return prior, False
+            if datetime.fromisoformat(basis["expires_at"]) <= self._s.clock():
+                raise Conflict("준비가 만료되었습니다. 다시 준비해 주세요.")
+            candidates = {_destination(item): item for index, item in enumerate(basis["targets"])
+                          if index in basis["executable"] and item["executable"] is True}
+            if any(_destination(item) not in candidates for item in chosen):
+                raise Unprocessable("승인할 수 있는 준비 대상을 선택해 주세요.")
+            operation = basis["operation"]
+            goals = [self._recheck_basis(uow, account_id, Purpose(operation), candidates[_destination(item)])
+                     for item in chosen]
+            _goal_conflict(uow, account_id, goals)
+            return _store(uow, account_id, "W03", request_id, operation, source, goals, preparation_id), True
+
+        return self._accept(store, account_id, "W03", source, chosen, request_id)
+
+    def _recheck_basis(self, uow: UnitOfWork, account_id: int, purpose: Purpose, basis: JsonObject) -> JsonObject:
+        stale = Conflict("준비 이후 레슨 또는 플랫폼 기준이 변경되었습니다. 다시 준비해 주세요.")
+        pins = basis["pins"]
+        lesson_id, platform_id = UUID(basis["lesson_id"]), basis["platform_id"]
+        lesson = uow.lessons.get(lesson_id, account_id)
+        if lesson is None or lesson.retired_at is not None or lesson.version != pins["lesson_version"]:
+            raise stale
+        groups = group_platforms(uow.platforms.list_all())
+        anchors = {row.id: group.anchor_id for group in groups for row in group.rows}
+        current = next((group.current for group in groups if group.anchor_id == platform_id), None)
+        if (current is None or current.id != pins["reference_row_id"]
+                or current.reference["version"] != pins["reference_version"]
+                or _digest(current.reference) != pins["reference_digest"]):
+            raise stale
+        applied = _group_links(lesson, anchors, platform_id)
+        goal = {"platform_id": platform_id, "lesson_id": str(lesson_id)}
+        if purpose is Purpose.CREATE:
+            if applied:
+                raise stale
+            target = CreateTarget(platform_id, lesson_id)
+        else:
+            url = basis.get("target_url")
+            if (len(applied) != 1 or not is_safe_business_url(url) or applied[0]["url"] != url
+                    or _digest(applied[0]) != pins.get("applied_digest")):
+                raise stale
+            goal["url"] = url
+            target = LinkedDetail(platform_id, lesson_id, url)
+
+        policy = self._s.support_policy or NoEvidenceSupport()
+        if policy.facts(platform_id, current, purpose, target).availability != "supported":
+            raise stale
+        if purpose is Purpose.DELETE:
+            effects = ["EXTERNAL_DELETE"]
+            if lesson.draft is None and lesson.latest is None and len(lesson.applied or []) == 1:
+                effects.append("LESSON_RETIRE")
+            if effects != basis["effects"]:
+                raise stale
+        elif (lesson.latest is None or _digest(lesson.latest) != pins.get("latest_digest")
+              or _digest(lesson.materials) != pins.get("materials_digest")
+              or not basis.get("plan_items")):
+            raise stale
+        return goal
+
+    def accept_import(self, account_id: int, request_id: str, source_work_id: int,
+                      targets: list[tuple[int, str, UUID | None]]) -> tuple[int, bool]:
+        chosen = [{"platform_id": platform, "url": url, "lesson_id": str(lesson) if lesson else None}
+                  for platform, url, lesson in targets]
+        external = {(i["platform_id"], i["url"]) for i in chosen}
+        existing = [_destination(i) for i in chosen if i["lesson_id"] is not None]
+        if (len(external) != len(chosen) or len(set(existing)) != len(existing)
+                or any(not is_safe_business_url(i["url"]) for i in chosen)):
+            raise Unprocessable("불러오기 대상이 중복되거나 주소가 안전하지 않습니다.")
+        source = {"source_work_id": source_work_id}
+
+        def store(uow: UnitOfWork) -> tuple[int, bool]:
+            IdentityService._active(uow, account_id)
+            read_request, representative = accepted(uow, account_id, source_work_id)
+            if read_request.action != "W02":
+                raise NotFound()
+            prior = _existing(uow, account_id, "I01", source, chosen)
+            if prior:
+                return prior, False
+            final = terminal(uow, read_request, representative)
+            if final is None:
+                raise Conflict("외부 조회가 끝난 다음 불러올 수 있습니다.")
+            allowed = {(scope["platform_id"], item["url"]) for scope in final["results"] for item in scope["items"]
+                       if "lesson_id" in item and item["lesson_id"] is None and not item.get("error")
+                       and all(value["state"] != "unknown" for value in item["observation"].values())}
+            if not external <= allowed:
+                raise Unprocessable("확인된 미연결 외부 등록물만 선택할 수 있습니다.")
+            groups = group_platforms(uow.platforms.list_all())
+            anchors = {row.id: group.anchor_id for group in groups for row in group.rows}
+            active = {str(lesson.id): lesson for lesson in uow.lessons.list_active(account_id)}
+            linked = {(anchors.get(item["platform_id"]), item["url"])
+                      for lesson in active.values() for item in lesson.applied or []}
+            if external & linked:
+                raise Conflict("이미 연결된 외부 등록물입니다.")
+            for platform_id, lesson_id in existing:
+                if lesson_id not in active:
+                    raise NotFound()
+                if _group_links(active[lesson_id], anchors, platform_id):
+                    raise Conflict("이 레슨에 같은 플랫폼 연결이 이미 있습니다.")
+            _goal_conflict(uow, account_id, chosen)
+            return _store(uow, account_id, "I01", request_id, "IMPORT", source, chosen, source_work_id), True
+
+        return self._accept(store, account_id, "I01", source, chosen, request_id)
+
+    def _accept(self, store, account_id: int, action: str, source: JsonObject,
+                chosen: list[JsonObject], request_id: str) -> tuple[int, bool]:
+        def reconcile(uow: UnitOfWork) -> tuple[int, bool] | None:
+            try:
+                recovered = _existing(uow, account_id, action, source, chosen)
+                if recovered is None:
+                    return None
+                stored = uow.operations.get(recovered)
+                return recovered, stored.data["request_id"] == request_id
+            except ServiceError:
+                raise MutationUnknown() from None
+
+        return run_transaction(self._factory, store, locks=[Lock.account(account_id)], reconcile=reconcile)
+
+    def run(self, account_id: int, work_id: int) -> None:
+        try:
+            request, representative = run_read(self._factory, lambda uow: accepted(uow, account_id, work_id))
+            deadline = request.created_at + WORK_DEADLINE
+            with self._s.live_work.claim(account_id, work_id, deadline) as owned:
+                if not owned:
+                    return
+                if (request.data["operation"] == "DELETE" and self._enabled
+                        and self._s.write_admission is not None and self._s.external_access is not None
+                        and self._s.external_commands is not None):
+                    self._delete(request, representative, deadline)
+                else:
+                    self.terminate_without_effect(account_id, work_id)
+        except ServiceError as exc:
+            logger.warning("Work %d left for recovery (%s)", work_id, type(exc).__name__)
+
+    def _delete(self, request: OperationRow, representative: OperationRow, deadline: datetime) -> None:
+        account_id = request.account_id
+        scope_lock = Lock.scope(f"work:{request.id}")
+        finished = run_read(self._factory, lambda uow: terminal(uow, request, representative))
+        if finished is not None:
+            return
+        basis = run_read(self._factory, lambda uow: _preparation(uow, account_id, request.data["preparation_id"]))
+        by_target = {_destination(t): t for t in basis["targets"]}
+        for index, goal in enumerate(request.data["targets"]):
+            self._delete_goal(request, index, goal, by_target[_destination(goal)], deadline, scope_lock)
+
+        def finish(uow: UnitOfWork) -> bool:
+            if terminal(uow, request, representative) is not None:
+                return True
+            tasks = work_rows(uow, request, OperationType.TASK, "EXTERNAL_GOAL")
+            if len(tasks) != len(request.data["targets"]):
+                raise ServiceUnavailable()
+            tasks.sort(key=lambda task: task.data["goal_index"])
+            ends = []
+            for task in tasks:
+                found = work_rows(uow, task, OperationType.END)
+                if len(found) != 1:
+                    raise ServiceUnavailable()
+                ends.append(found[0])
+            refs = [end.id for end in ends]
+            total = aggregate(Outcome(end.data["outcome"]) for end in ends)
+            errors = None if total is Outcome.SUCCESS else [
+                {"code": "EXECUTION_NOT_CONFIRMED", "message": "일부 외부 작업을 완료하지 못했습니다."}
+            ]
+            OperationWriter(uow.operations).end(representative.id, total, {
+                "operation": "DELETE", "goal_end_refs": refs, "aggregate_outcome": total.value,
+            }, errors, refs)
+            return True
+
+        def reconcile(uow: UnitOfWork) -> bool | None:
+            return True if terminal(uow, request, representative) is not None else None
+
+        run_transaction(self._factory, finish, locks=[scope_lock], reconcile=reconcile)
+
+    def _delete_goal(self, request: OperationRow, index: int, goal: JsonObject, basis: JsonObject,
+                     deadline: datetime, work_lock: Lock) -> None:
+        account_id = request.account_id
+        target = LinkedDetail(goal["platform_id"], UUID(goal["lesson_id"]), goal["url"])
+        scope = "external:" + canonical_digest({"platform_id": target.platform_id, "url": target.url})
+        locks = [Lock.account(account_id), work_lock, Lock.scope(scope)]
+        goal_data = {"goal_index": index, "operation": "DELETE", "target": goal,
+                     "reference_row_id": basis["pins"]["reference_row_id"],
+                     "reference_version": basis["pins"]["reference_version"]}
+
+        def evidence(uow: UnitOfWork):
+            tasks = [t for t in work_rows(uow, request, OperationType.TASK, "EXTERNAL_GOAL")
+                     if t.data.get("goal_index") == index]
+            claims = [t for t in work_rows(uow, request, OperationType.TASK, "DELETE_EXTERNAL")
+                      if t.data.get("goal_index") == index]
+            if len(tasks) > 1 or len(claims) > 1 or (claims and not tasks):
+                raise ServiceUnavailable()
+            if not tasks:
+                return None
+            task = tasks[0]
+            if task.data != goal_data:
+                raise ServiceUnavailable()
+            return task, claims[0] if claims else None
+
+        allow = False
+        probed = False
+        try:
+            if self._s.clock() < deadline and run_read(self._factory, lambda uow: evidence(uow) is None):
+                probed = True
+                facts = self._s.external_access.observe_access(account_id, target, Purpose.DELETE, request.id)
+                allow = access_decision(facts) is AccessDecision.AVAILABLE
+        except (ConnectionError, TimeoutError):
+            pass
+
+        appended_task = appended_claim = None
+
+        def admit(uow: UnitOfWork):
+            nonlocal appended_task, appended_claim
+            previous = evidence(uow)
+            if previous is not None:
+                # This invocation must not repeat a previously admitted effect.
+                task, _ = previous
+                if not work_rows(uow, task, OperationType.END):
+                    raise ServiceUnavailable()
+                return task.id, None, None, False
+            writer = OperationWriter(uow.operations)
+            task = appended_task = writer.task(account_id, "EXTERNAL_GOAL", (request.id,), goal_data)
+            if not allow or self._s.clock() >= deadline:
+                return task, None, None, True
+            IdentityService._active(uow, account_id)
+            try:
+                current_goal = self._recheck_basis(uow, account_id, Purpose.DELETE, basis)
+            except Conflict:
+                return task, None, None, True
+            if (current_goal != goal or not self._s.write_admission(uow, target, Purpose.DELETE)
+                    or self._active_scope(uow, scope)):
+                return task, None, None, True
+            claim = appended_claim = writer.task(account_id, "DELETE_EXTERNAL", (request.id, task, request.data["preparation_id"]), {
+                "goal_index": index, "scope_key": scope, "platforms_version": basis["pins"]["reference_version"],
+                "execution_claim": True, "goal_task_ref": task, "preparation_id": request.data["preparation_id"],
+            })
+            reference = next(row.reference for row in uow.platforms.list_all()
+                             if row.id == basis["pins"]["reference_row_id"])
+            return task, claim, reference, True
+
+        def reconcile(uow: UnitOfWork):
+            existing = evidence(uow)
+            if existing is None:
+                return None
+            task, claim = existing
+            if task.id != appended_task or (claim.id if claim else None) != appended_claim:
+                raise MutationUnknown()
+            if work_rows(uow, task, OperationType.END):
+                return task.id, None, None, False
+            reference = None
+            if claim is not None:
+                if (claim.record_refs != (request.id, task.id, request.data["preparation_id"])
+                        or claim.data.get("scope_key") != scope or claim.data.get("execution_claim") is not True):
+                    raise MutationUnknown()
+                reference = next((row.reference for row in uow.platforms.list_all()
+                                  if row.id == basis["pins"]["reference_row_id"]), None)
+                if reference is None or _digest(reference) != basis["pins"]["reference_digest"]:
+                    raise MutationUnknown()
+            return task.id, claim.id if claim else None, reference, True
+
+        try:
+            task, claim, reference, fresh = run_transaction(self._factory, admit, locks=locks, reconcile=reconcile)
+            if not fresh:
+                return
+            effect = EffectState.NOT_REACHED
+            if claim is not None and self._s.clock() < deadline:
+                command = WriteCommand(claim, request.id, account_id, target, Purpose.DELETE,
+                                       basis["pins"]["reference_version"], expected_effects=("EXTERNAL_DELETE",))
+                try:
+                    effect = verify_effect(command, self._s.external_commands.execute(command, reference))
+                except (ConnectionError, TimeoutError):
+                    effect = EffectState.UNKNOWN
+            self._record_delete(request, goal, basis, index, task, claim, effect, locks)
+        finally:
+            if probed:
+                self._release(request)
+
+    @staticmethod
+    def _active_scope(uow: UnitOfWork, scope: str) -> bool:
+        for claim in uow.operations.list_claims_by_scope(scope):
+            ends = work_rows(uow, claim, OperationType.END)
+            if not ends or len(ends) != 1 or ends[0].data.get("outcome") == Outcome.UNKNOWN.value:
+                return True
+        return False
+
+    def _record_delete(self, request: OperationRow, goal: JsonObject, basis: JsonObject, index: int, task: int,
+                       claim: int | None, effect: EffectState, locks: list[Lock]) -> None:
+        def saved(uow: UnitOfWork) -> bool | None:
+            goal_task = uow.operations.get(task)
+            ends = work_rows(uow, goal_task, OperationType.END)
+            if not ends:
+                return None
+            if len(ends) != 1 or ends[0].data["result"]["result"]["external_effect"] != effect.value:
+                raise MutationUnknown()
+            return True
+
+        def finish(uow: UnitOfWork, apply: bool) -> bool:
+            if saved(uow):
+                return True
+            writer = OperationWriter(uow.operations)
+            effect_error = {"code": "EXTERNAL_EFFECT_" + effect.value.upper(),
+                            "message": "외부 삭제 효과를 확인하지 못했습니다."}
+            if claim is not None:
+                claim_outcome = write_goal_outcome(effect.value, "not_required")
+                writer.end(claim, claim_outcome, {"external_effect": effect.value},
+                           None if claim_outcome is Outcome.SUCCESS else [effect_error])
+            applied, effects, error = "not_required", [], effect_error
+            if effect is EffectState.CONFIRMED:
+                effects = ["EXTERNAL_DELETE"]
+                if apply:
+                    lesson = uow.lessons.get(UUID(goal["lesson_id"]), request.account_id)
+                    if lesson is None:
+                        raise MaterialError("applied lesson missing")
+                    link_at = next((i for i, row in enumerate(lesson.applied or [])
+                                    if row["url"] == goal["url"] and _digest(row) == basis["pins"]["applied_digest"]), None)
+                    if lesson.retired_at is not None or link_at is None:
+                        raise MaterialError("applied target changed")
+                    updated = remove_applied_link(lesson, link_at, self._s.clock())
+                    if bool(updated.retired_at) != ("LESSON_RETIRE" in basis["effects"]):
+                        raise MaterialError("approved retirement scope changed")
+                    try:
+                        saved_row = uow.lessons.update(updated, lesson.version)
+                    except RepositoryRejected:
+                        raise MaterialError("applied update rejected") from None
+                    if saved_row is None:
+                        raise MaterialError("applied update rejected")
+                    if updated.retired_at is not None:
+                        effects.append("LESSON_RETIRE")
+                    applied, error = "confirmed", None
+                else:
+                    applied = "failed"
+                    error = {"code": "APPLIED_UPDATE_FAILED",
+                             "message": "외부 삭제는 확인했지만 서비스 저장본에 반영하지 못했습니다."}
+            wire = {**goal, "external_effect": effect.value, "applied_update": applied, "effects": effects}
+            if error:
+                wire["error"] = error
+            if not element_is_safe("WriteResult", wire):
+                raise ServiceUnavailable()
+            writer.end(task, write_goal_outcome(effect.value, applied),
+                       {"goal_index": index, "result": wire}, [error] if error else None,
+                       (claim,) if claim else ())
+            return True
+
+        try:
+            run_transaction(self._factory, lambda uow: finish(uow, True), locks=locks, reconcile=saved)
+        except MaterialError:
+            run_transaction(self._factory, lambda uow: finish(uow, False), locks=locks, reconcile=saved)
+
+    def _release(self, request: OperationRow) -> None:
+        try:
+            if self._s.external_profiles is not None:
+                release = self._s.external_profiles.release_work_resources(request.id)
+                if release.value != "yes":
+                    logger.warning("Work %d browser release unconfirmed", request.id)
+        except (ConnectionError, TimeoutError):
+            logger.warning("Work %d browser release unconfirmed", request.id)
+
+    def terminate_without_effect(self, account_id: int, work_id: int) -> None:
+        """Missing write/apply or reverse-mapping evidence: no command or domain mutation is attempted."""
+        def store(uow: UnitOfWork) -> None:
+            request, representative = accepted(uow, account_id, work_id)
+            if work_rows(uow, representative, OperationType.END):
+                return
+            if work_rows(uow, request, OperationType.TASK, "EXTERNAL_GOAL"):
+                raise ServiceUnavailable()
+            writer = OperationWriter(uow.operations)
+            operation = request.data["operation"]
+            if operation == "IMPORT":
+                error = {"code": "IMPORT_MAPPING_UNAVAILABLE", "message": "확인된 불러오기 매핑이 없습니다."}
+            elif self._enabled:
+                error = {"code": "EXECUTION_EVIDENCE_UNAVAILABLE", "message": "실행과 내부 반영 기준을 확인할 수 없습니다."}
+            else:
+                error = {"code": "EXTERNAL_EXECUTION_DISABLED", "message": "외부 실행이 비활성화되어 있습니다."}
+            refs = []
+            for index, target in enumerate(request.data["targets"]):
+                task = writer.task(account_id, "EXTERNAL_GOAL", (work_id,), {
+                    "goal_index": index, "operation": operation, "target": target,
+                })
+                wire = {**target, "error": error}
+                if operation == "IMPORT":
+                    schema = "ImportResult"
+                    wire["result"] = "not_reached"
+                else:
+                    schema = "WriteResult"
+                    wire.update(external_effect="not_reached", applied_update="not_required", effects=[])
+                if not element_is_safe(schema, wire):
+                    raise ServiceUnavailable()
+                refs.append(writer.end(task, Outcome.FAILED, {
+                    "goal_index": index, "result": wire,
+                }, [error]))
+            writer.end(representative.id, Outcome.FAILED, {
+                "operation": operation, "goal_end_refs": refs, "aggregate_outcome": Outcome.FAILED.value,
+            }, [error], refs)
+
+        def reconcile(uow: UnitOfWork) -> bool | None:
+            request, representative = accepted(uow, account_id, work_id)
+            return True if terminal(uow, request, representative) is not None else None
+
+        try:
+            run_transaction(self._factory, store, locks=[Lock.scope(f"work:{work_id}")], reconcile=reconcile)
+        except ServiceError as exc:
+            logger.warning("Work %d left for recovery (%s)", work_id, type(exc).__name__)

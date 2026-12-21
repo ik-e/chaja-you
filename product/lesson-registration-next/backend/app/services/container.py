@@ -4,10 +4,12 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
-from app.ports.external import ExternalAccessProbe, ExternalCommands, ProfileStore
+from app.ports.external import ExternalAccessProbe, ExternalCommands, ProfileStore, RemoteViewer
 from app.ports.google_proof import GoogleProofVerifier
 from app.ports.storage import ObjectStorage
-from app.ports.uow import UnitOfWorkFactory
+from app.ports.types import Purpose, Target
+from app.ports.uow import UnitOfWork, UnitOfWorkFactory
+from app.services.work_runtime import LiveWork
 
 
 def _utc_now() -> datetime:
@@ -25,3 +27,6 @@ class Services:
     external_access: ExternalAccessProbe | None = None
     external_commands: ExternalCommands | None = None
     external_profiles: ProfileStore | None = None
+    external_viewer: RemoteViewer | None = None
+    live_work: LiveWork = field(default_factory=LiveWork)
+    write_admission: Callable[[UnitOfWork, Target, Purpose], bool] | None = None

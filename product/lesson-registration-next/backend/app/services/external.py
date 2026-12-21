@@ -1,7 +1,10 @@
 """D8 access policy and D7 verification over the R05 observation ports."""
-from collections.abc import Callable, Iterable, Mapping
+import logging
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
+from time import monotonic
+from urllib.parse import urlsplit
 from enum import Enum
 
 from app.ports.external import (
@@ -13,6 +16,8 @@ from app.schemas.contract import CONTRACT, ContractViolation
 from app.services.container import Services
 from app.services.operations.safety import UnsafePayload, assert_safe_payload, is_safe_business_url
 from app.services.reference.service import ReferenceSnapshot
+
+logger = logging.getLogger(__name__)
 
 FIELDS = ("registration_status", "exposure_status", "review", "student_requests")
 _COMPLETED = {ObservationStatus.CONFIRMED, ObservationStatus.NOT_FOUND}
@@ -199,9 +204,50 @@ def verify_read(target: Target, scope: ObservationScope, evidence: ObservationEv
     return ReadObservation(status, tuple(items))
 
 
+def _await_login(services: Services, account_id: int, work_id: int, target: PlatformList | LinkedDetail,
+                 target_url: str | None, deadline: datetime) -> AccessDecision:
+    viewer = services.external_viewer
+    if viewer is None or not is_safe_business_url(target_url):
+        return AccessDecision.INTERACTION_REQUIRED
+    lease = services.live_work.current(account_id, work_id, services.clock())
+    if lease is None or lease.cancelled.is_set():
+        return AccessDecision.INTERACTION_REQUIRED
+
+    opened = False
+    try:
+        grant = viewer.open(account_id, work_id, target.platform_id, target_url, deadline)
+        opened = True
+        viewer_url = urlsplit(grant.viewer_url)
+        if (viewer_url.scheme != "https" or not viewer_url.hostname or viewer_url.username is not None
+                or any(char.isspace() for char in grant.viewer_url)
+                or grant.platform_id != target.platform_id or grant.target_url != target_url
+                or grant.expires_at.utcoffset() is None or not services.clock() < grant.expires_at <= deadline
+                or not services.live_work.publish(work_id, grant)):
+            return AccessDecision.INTERACTION_REQUIRED
+        expires = monotonic() + (grant.expires_at - services.clock()).total_seconds()
+        while not lease.cancelled.is_set() and monotonic() < expires and services.clock() < grant.expires_at:
+            observed = services.external_access.observe_access(account_id, target, Purpose.READ, work_id)
+            decision = access_decision(observed)
+            if decision is not AccessDecision.INTERACTION_REQUIRED:
+                if lease.cancelled.is_set() or monotonic() >= expires or services.clock() >= grant.expires_at:
+                    return AccessDecision.INTERACTION_REQUIRED
+                return decision
+            lease.cancelled.wait(max(0, min(1.0, expires - monotonic())))
+    except (ConnectionError, TimeoutError, ValueError):
+        return AccessDecision.INTERACTION_REQUIRED
+    finally:
+        services.live_work.publish(work_id, None)
+        if opened:
+            try:
+                viewer.revoke(account_id, work_id)
+            except (ConnectionError, TimeoutError):
+                logger.warning("Work %d viewer release unconfirmed", work_id)
+    return AccessDecision.INTERACTION_REQUIRED
+
+
 def observe_read(services: Services, account_id: int, work_id: int, target: PlatformList | LinkedDetail,
-                 snapshot: ReferenceSnapshot, links: Mapping[str, str | None], deadline: datetime,
-                 interaction: Callable[[], bool] | None = None) -> ReadObservation:
+                 snapshot: ReferenceSnapshot, links: Mapping[str, str | None], deadline: datetime
+                 ) -> ReadObservation:
     """D8 → D1 → D7. D1 receives only a verified access decision for this pinned scope."""
     probe, commands = services.external_access, services.external_commands
     if probe is None or commands is None or snapshot.platform_id != target.platform_id:
@@ -210,9 +256,9 @@ def observe_read(services: Services, account_id: int, work_id: int, target: Plat
         return ReadObservation(ObservationStatus.UNKNOWN)
     try:
         decision = access_decision(probe.observe_access(account_id, target, Purpose.READ, work_id))
-        if decision is AccessDecision.INTERACTION_REQUIRED and interaction is not None and interaction():
-            # The interaction completion signal is a hint. Ask the same isolated work context again.
-            decision = access_decision(probe.observe_access(account_id, target, Purpose.READ, work_id))
+        if decision is AccessDecision.INTERACTION_REQUIRED:
+            target_url = target.url if isinstance(target, LinkedDetail) else snapshot.homepage_url
+            decision = _await_login(services, account_id, work_id, target, target_url, deadline)
         if decision is not AccessDecision.AVAILABLE:
             return ReadObservation({
                 AccessDecision.INTERACTION_REQUIRED: ObservationStatus.AUTH_REQUIRED,

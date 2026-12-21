@@ -151,6 +151,7 @@ class PreparationService:
         if lesson.latest is None:
             return blocked("CONV_NO_LATEST", target_url, lesson_path="/latest")
         pins["latest_digest"] = _digest(lesson.latest)
+        pins["materials_digest"] = _digest(lesson.materials)
         try:
             result = self._converter.convert(ConversionRequest(
                 account_id=account_id, lesson_id=lesson_id, purpose=purpose, latest=lesson.latest,

@@ -6,7 +6,11 @@
 - Every pointer must resolve to an existing JSON object in the resulting row.
 """
 import re
+from dataclasses import replace
+from datetime import datetime
 from typing import Any
+
+from app.ports.types import LessonRow
 
 _INDEX = re.compile(r"^(0|[1-9][0-9]*)$")
 
@@ -75,3 +79,27 @@ def validate_material_targets(materials: list[dict[str, Any]], row: dict[str, An
         for target in material["targets"]:
             if not pointer_resolves(row, target):
                 raise MaterialError("material pointer does not resolve to an object")
+
+
+def remove_applied_link(row: LessonRow, index: int, now: datetime) -> LessonRow:
+    """Remove the verified applied index and shift pointers to later applied entries."""
+    if row.applied is None or not 0 <= index < len(row.applied):
+        raise MaterialError("applied index does not exist")
+    remaining = row.applied[:index] + row.applied[index + 1:]
+    materials = []
+    for material in row.materials:
+        targets = []
+        for target in material["targets"]:
+            match = re.match(r"^/applied/(0|[1-9][0-9]*)(/.*|$)", target)
+            if not match:
+                targets.append(target)
+                continue
+            position = int(match[1])
+            if position != index:
+                targets.append(f"/applied/{position - 1}{match[2]}" if position > index else target)
+        materials.append({"url": material["url"], "targets": targets})
+    updated = replace(row, applied=remaining or None, materials=materials)
+    if updated.draft is None and updated.latest is None and updated.applied is None:
+        updated = replace(updated, retired_at=now)
+    validate_material_targets(materials, {"applied": updated.applied, "latest": updated.latest, "draft": updated.draft})
+    return updated

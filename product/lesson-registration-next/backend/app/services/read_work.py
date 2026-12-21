@@ -1,6 +1,6 @@
 """W02 acceptance and execution. GET projections read Operations independently of this worker."""
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime
 from uuid import UUID
 
 from app.ports.types import JsonObject, LinkedDetail, OperationRow, OperationType, PlatformList, Purpose
@@ -15,9 +15,9 @@ from app.services.operations.safety import is_safe_business_url
 from app.services.operations.writer import RECORD_VERSION, OperationWriter
 from app.services.reference.service import ReferenceMissing, ReferenceService, group_platforms
 from app.services.transaction import Lock, run_read, run_transaction
+from app.services.work_runtime import WORK_DEADLINE
 
 logger = logging.getLogger(__name__)
-READ_DEADLINE = timedelta(minutes=2)
 
 
 def work_rows(uow: UnitOfWork, parent: OperationRow, kind: OperationType,
@@ -141,16 +141,19 @@ class ReadWorkService:
 
         request = run_read(self._factory, load)
         # Durable acceptance time bounds the worker's remaining time.
-        deadline = request.created_at + READ_DEADLINE
+        deadline = request.created_at + WORK_DEADLINE
         goals = request.data["targets"]
         locks = [Lock.scope(f"work:{work_id}")]
-        try:
-            for index, goal in enumerate(goals):
-                self._run_goal(request, index, goal, locks, deadline)
-            self._finish(request, locks)
-        finally:
-            if self._enabled and self._s.external_profiles is not None:
-                self._cleanup(request, locks)
+        with self._s.live_work.claim(account_id, work_id, deadline) as owned:
+            if not owned:
+                return
+            try:
+                for index, goal in enumerate(goals):
+                    self._run_goal(request, index, goal, locks, deadline)
+                self._finish(request, locks)
+            finally:
+                if self._enabled and self._s.external_profiles is not None:
+                    self._cleanup(request, locks)
 
     def _run_goal(self, request: OperationRow, index: int, goal: JsonObject, locks: list[Lock], deadline: datetime) -> None:
         target = _exact_target(goal)

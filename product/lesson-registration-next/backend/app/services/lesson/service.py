@@ -19,6 +19,7 @@ from app.services.lesson.materials import (
     MaterialError, merge_snapshot_materials, remove_snapshot_pointers, validate_material_targets,
 )
 from app.services.lesson.observations import lesson_observations
+from app.services.operations.conflicts import ensure_no_active_effect
 from app.services.operations.digest import canonical_digest
 from app.services.operations.writer import OperationWriter
 from app.services.transaction import Lock, run_read, run_transaction
@@ -135,6 +136,7 @@ class LessonService:
         def work(uow: UnitOfWork) -> bool:
             IdentityService._active(uow, account_id)
             row = self._owned_active(uow, account_id, lesson_id)
+            ensure_no_active_effect(uow, account_id, str(lesson_id))
             merged = _merged(row.materials, materials, snapshot)
             new = replace(row, materials=merged, **{snapshot: content})
             _validated(merged, _row_view(new))
@@ -157,6 +159,7 @@ class LessonService:
         def work(uow: UnitOfWork) -> bool:
             IdentityService._active(uow, account_id)
             row = self._owned_active(uow, account_id, lesson_id)
+            ensure_no_active_effect(uow, account_id, str(lesson_id))
             if uow.lessons.update(replace(row, retired_at=now), row.version) is None:
                 raise ServiceUnavailable()
             self._record(uow, account_id, "L06", request_id, lesson_id, 200,
@@ -170,6 +173,7 @@ class LessonService:
         def work(uow: UnitOfWork) -> bool:
             IdentityService._active(uow, account_id)
             row = self._owned_active(uow, account_id, lesson_id)
+            ensure_no_active_effect(uow, account_id, str(lesson_id))
             if row.draft is None:
                 mutation = "no_op"
             elif row.latest is None and not row.applied:

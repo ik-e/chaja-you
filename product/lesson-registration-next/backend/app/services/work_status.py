@@ -1,0 +1,152 @@
+"""W04 validates owned acceptance and terminal evidence without changing application state."""
+from app.ports.external import ObservationStatus
+from app.ports.types import JsonObject, OperationRow, OperationType
+from app.ports.uow import UnitOfWork
+from app.services.container import Services
+from app.services.errors import NotFound, ServiceUnavailable
+from app.services.external import aggregate_read, element_is_safe
+from app.services.operations.registry import EFFECT_TASK_ACTIONS
+from app.services.operations.outcomes import Outcome, aggregate, write_goal_outcome
+from app.services.operations.writer import RECORD_VERSION
+from app.services.read_work import work_rows
+from app.services.transaction import run_read
+from app.services.work_runtime import WORK_DEADLINE
+
+_ACTIONS = {"W02": {"READ"}, "W03": {"CREATE", "UPDATE", "DELETE"}, "I01": {"IMPORT"}}
+
+
+def accepted(uow: UnitOfWork, account_id: int, work_id: int) -> tuple[OperationRow, OperationRow]:
+    request = uow.operations.get(work_id)
+    if (request is None or request.account_id != account_id or request.type is not OperationType.REQUEST
+            or request.action not in _ACTIONS):
+        raise NotFound()
+    operation = request.data.get("operation")
+    if (request.version != RECORD_VERSION or operation not in _ACTIONS[request.action]
+            or not isinstance(request.data.get("targets"), list)):
+        raise ServiceUnavailable()
+    responses = work_rows(uow, request, OperationType.RESPONSE)
+    tasks = work_rows(uow, request, OperationType.TASK, "EXTERNAL_WORK")
+    if (len(responses) != 1 or responses[0].data.get("http_status") != 202
+            or responses[0].data.get("result") != {"accepted": True, "work_id": work_id}
+            or len(tasks) != 1 or tasks[0].data != {"operation": operation, "work_id": work_id}):
+        raise ServiceUnavailable()
+    return request, tasks[0]
+
+
+def _goal_result(operation: str, goal: JsonObject, entry: JsonObject) -> bool:
+    schema = "ReadResult" if operation == "READ" else "ImportResult" if operation == "IMPORT" else "WriteResult"
+    if not element_is_safe(schema, entry) or entry["platform_id"] != goal["platform_id"]:
+        return False
+    if operation == "IMPORT":
+        return (entry["url"] == goal["url"] and
+                (entry["lesson_id"] is not None if entry["result"] == "confirmed" and goal["lesson_id"] is None
+                 else entry["lesson_id"] == goal["lesson_id"]))
+    if entry.get("lesson_id") != goal.get("lesson_id"):
+        return False
+    if operation == "READ":
+        return not goal.get("url") or all(item["url"] == goal["url"] and item.get("lesson_id") == goal["lesson_id"]
+                                         for item in entry["items"])
+    return "url" not in entry or "url" not in goal or entry["url"] == goal["url"]
+
+
+def _goal_outcome(operation: str, data: JsonObject, wire: JsonObject) -> Outcome:
+    if operation == "READ":
+        status = ObservationStatus(data["read_status"])
+        if status in (ObservationStatus.CONFIRMED, ObservationStatus.NOT_FOUND):
+            return Outcome.SUCCESS
+        return (Outcome.UNKNOWN if status in (ObservationStatus.PARTIAL, ObservationStatus.UNKNOWN)
+                else Outcome.FAILED)
+    if operation == "IMPORT":
+        return {"confirmed": Outcome.SUCCESS, "unknown": Outcome.UNKNOWN, "failed": Outcome.FAILED,
+                "not_reached": Outcome.FAILED}[wire["result"]]
+    return write_goal_outcome(wire["external_effect"], wire["applied_update"])
+
+
+def terminal(uow: UnitOfWork, request: OperationRow, representative: OperationRow) -> JsonObject | None:
+    ends = work_rows(uow, representative, OperationType.END)
+    if not ends:
+        return None
+    if len(ends) != 1:
+        raise ServiceUnavailable()
+    end = ends[0]
+    targets = request.data["targets"]
+    operation = request.data["operation"]
+    tasks = work_rows(uow, request, OperationType.TASK, "EXTERNAL_GOAL")
+    try:
+        by_index = {task.data["goal_index"]: task for task in tasks if type(task.data["goal_index"]) is int}
+        if len(tasks) != len(targets) or set(by_index) != set(range(len(targets))):
+            raise ValueError
+        claims = [row for row in work_rows(uow, request, OperationType.TASK)
+                  if row.action in EFFECT_TASK_ACTIONS]
+        claim_by_index = {row.data["goal_index"]: row for row in claims}
+        if len(claim_by_index) != len(claims) or set(claim_by_index) - set(by_index):
+            raise ValueError
+        refs, results, outcomes, read_statuses = [], [], [], []
+        for index, goal in enumerate(targets):
+            task = by_index[index]
+            if task.data["target"] != goal or task.data["operation"] != operation:
+                raise ValueError
+            goal_end, = work_rows(uow, task, OperationType.END)
+            data = goal_end.data["result"]
+            wire = data["result"]
+            if data["goal_index"] != index or not _goal_result(operation, goal, wire):
+                raise ValueError
+            outcome = _goal_outcome(operation, data, wire)
+            if goal_end.data["outcome"] != outcome.value or (outcome is not Outcome.SUCCESS and not goal_end.data.get("errors")):
+                raise ValueError
+            if operation in ("CREATE", "UPDATE", "DELETE"):
+                claim = claim_by_index.get(index)
+                if claim is None:
+                    if wire["external_effect"] != "not_reached":
+                        raise ValueError
+                else:
+                    claim_end, = work_rows(uow, claim, OperationType.END)
+                    if (claim.action != operation + "_EXTERNAL" or claim.data.get("execution_claim") is not True
+                            or claim.data.get("goal_task_ref") != task.id or len(claim.record_refs) < 2
+                            or claim.record_refs[1] != task.id or goal_end.record_refs != (task.id, claim.id)
+                            or claim_end.data.get("result", {}).get("external_effect") != wire["external_effect"]):
+                        raise ValueError
+            elif claims:
+                raise ValueError
+            if operation == "READ":
+                read_statuses.append(ObservationStatus(data["read_status"]))
+            outcomes.append(outcome)
+            refs.append(goal_end.id)
+            results.append(wire)
+        total = aggregate(outcomes) if outcomes else Outcome.SUCCESS
+        result = end.data["result"]
+        if (result["goal_end_refs"] != refs or end.record_refs != (representative.id, *refs)
+                or result["operation"] != operation or result["aggregate_outcome"] != total.value
+                or end.data["outcome"] != total.value or (total is not Outcome.SUCCESS and not end.data.get("errors"))
+                or (operation == "READ" and result.get("read_status") != aggregate_read(read_statuses).value)):
+            raise ValueError
+        wire = {"operation": operation, "status": "ended", "results": results}
+        if not element_is_safe("Work", wire):
+            raise ValueError
+        return wire
+    except (TypeError, ValueError, KeyError, AttributeError):
+        raise ServiceUnavailable() from None
+
+
+def work_status(services: Services, account_id: int, work_id: int) -> JsonObject:
+    def read(uow: UnitOfWork) -> JsonObject:
+        request, representative = accepted(uow, account_id, work_id)
+        final = terminal(uow, request, representative)
+        if final is not None:
+            return final
+        now = services.clock()
+        lease = services.live_work.current(account_id, work_id, now)
+        tasks = work_rows(uow, request, OperationType.TASK, "EXTERNAL_GOAL")
+        if now >= request.created_at + WORK_DEADLINE or (tasks and lease is None):
+            raise ServiceUnavailable()
+        result = {"operation": request.data["operation"], "status": "running" if tasks else "accepted"}
+        if lease and lease.interaction:
+            if lease.interaction.expires_at <= now:
+                raise ServiceUnavailable()
+            result.update(status="interaction_required", interaction={
+                "platform_id": lease.interaction.platform_id, "url": lease.interaction.viewer_url,
+                "expires_at": lease.interaction.expires_at.isoformat(),
+            })
+        return result
+
+    return run_read(services.uow_factory, read)
