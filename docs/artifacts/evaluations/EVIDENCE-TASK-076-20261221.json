@@ -127,6 +127,16 @@
       ]
     },
     {
+      "id": "PR146-GOOGLE-LOCKED-DEPENDENCIES",
+      "verdict": "pass",
+      "observation": "PyJWT 2.15.1을 유지하고 crypto extra를 백엔드 락파일에 고정. 추가 패키지는 cryptography 51.0.1, cffi 2.1.1, pycparser 3.12. 기존 패키지 버전 변경 0건. R03 518개 통과. R03 c097452d와 PR #146 85e30fa0 합성 작업 트리에서 추가 의존성을 임시 옵션으로 주입하지 않고 uv sync --locked 후 Google 로컬 서명 검증 17개 통과, loopback PostgreSQL 14.24 어댑터 시험 포함 전체 600개 통과. 실제 Google 네트워크 호출과 PostgreSQL 17 CI는 이 시험 범위 밖.",
+      "evidence_refs": [
+        "product/lesson-registration-next/backend/pyproject.toml",
+        "product/lesson-registration-next/backend/uv.lock",
+        "https://github.com/ik-e/chaja-you/pull/146"
+      ]
+    },
+    {
       "id": "REAL-EXECUTION-RUNTIME",
       "verdict": "unknown",
       "observation": "CREATE/UPDATE의 확인 필드→applied 변환, I01의 역변환과 파일 근거, Reference 지원 매핑과 실제 DELETE 실행 허용 근거 미확정. S04 작업 재개와 다중 프로세스 소유권, 실제 R05 브라우저와 PostgreSQL 17 어댑터 통합 및 동시성 미검증. W03 삭제 로그인 개입은 테스트 대역으로 확인."
