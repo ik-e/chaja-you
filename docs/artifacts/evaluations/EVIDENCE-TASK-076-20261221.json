@@ -119,6 +119,14 @@
       ]
     },
     {
+      "id": "W03-SAME-LESSON-MULTIPLE-APPROVED-PLATFORMS",
+      "verdict": "pass",
+      "observation": "동일 승인으로 같은 레슨의 서로 다른 두 플랫폼을 변경하면 앞선 목표의 저장 때문에 두 번째가 미도달로 끝나는 CREATE·UPDATE·DELETE 결함을 재현 후 수정. 외부 실행 claim에 확인한 레슨 버전을 고정하고, 실제 반영 전후 버전을 claim END와 목표 END·applied 변경과 같은 트랜잭션에 저장. 뒤 목표는 같은 작업의 앞선 목표에서 연결되는 버전만 인정. 첫 목표 반영 COMMIT 답변 유실 후 재조회에서도 두 목표 정상 완료. 사용자 초안 변경 및 마지막 연결 삭제로 승인에 없던 레슨 폐기 영향 발생 시 두 번째 외부 명령 차단. 실제 R05 저장소 통합은 미검증.",
+      "evidence_refs": [
+        "product/lesson-registration-next/backend/tests/r03/test_work_multiple_targets.py"
+      ]
+    },
+    {
       "id": "REAL-EXECUTION-RUNTIME",
       "verdict": "unknown",
       "observation": "CREATE/UPDATE의 확인 필드→applied 변환, I01의 역변환과 파일 근거, Reference 지원 매핑과 실제 DELETE 실행 허용 근거 미확정. S04 작업 재개와 다중 프로세스 소유권, 실제 R05 브라우저와 PostgreSQL 17 어댑터 통합 및 동시성 미검증. W03 삭제 로그인 개입은 테스트 대역으로 확인."
@@ -130,5 +138,5 @@
     }
   ],
   "verdict": "inconclusive",
-  "suite_summary": "513 passed, 1 warning (Starlette TestClient/httpx deprecation)"
+  "suite_summary": "518 passed, 1 warning (Starlette TestClient/httpx deprecation)"
 }
