@@ -160,7 +160,7 @@ def test_app_startup_sweeps_and_keeps_sweeping_on_the_configured_interval(monkey
 
     def inventory():
         calls.append(services.clock())
-        if len(calls) >= 2:
+        if services.clock() >= NOW + WORK_DEADLINE:
             second_sweep.set()
         return [(account, expired), (account, later)]
 
@@ -182,3 +182,53 @@ def test_sweep_interval_must_be_positive():
     assert load_settings(ENV).work_recovery_sweep_seconds == 60
     with pytest.raises(ValueError):
         load_settings({**ENV, "WORK_RECOVERY_SWEEP_SECONDS": "0"})
+
+
+def test_one_work_raising_unexpectedly_does_not_skip_the_rest_of_the_sweep(monkeypatch):
+    import app.services.work_recovery as recovery
+
+    harness, owner, csrf, account, browser = setup()
+    services = harness.app.state.services
+    reader = ReadWorkService(services, True)
+    broken = reader.accept(account, "broken-observation", [(1, None)])
+    expired = reader.accept(account, "expired-observation", [(1, None)])
+    services.clock = lambda: NOW + WORK_DEADLINE
+    services.unresolved_work = lambda: [(account, broken), (account, expired)]
+    real = recovery.recover_expired_work
+
+    def flaky(services_, account_id, work_id):
+        if work_id == broken:
+            raise RuntimeError("unexpected")
+        return real(services_, account_id, work_id)
+
+    monkeypatch.setattr(recovery, "recover_expired_work", flaky)
+    assert sweep_unresolved_work(services) == [expired]
+
+
+def test_app_shutdown_does_not_wait_forever_for_a_stuck_sweep(monkeypatch):
+    from threading import Event
+    from time import monotonic, sleep
+
+    import app.services.work_recovery as recovery
+
+    harness, owner, csrf, account, browser = setup()
+    services = harness.app.state.services
+    monkeypatch.setattr(recovery, "SWEEPER_STOP_TIMEOUT_SECONDS", 0.2)
+    entered, release = Event(), Event()
+
+    def inventory():
+        if entered.is_set():
+            release.wait(10)
+        entered.set()
+        return []
+
+    services.unresolved_work = inventory
+    started = monotonic()
+    try:
+        with recovery.recovery_sweeper(services, 0.01):
+            assert entered.wait(1)
+            sleep(0.3)  # the periodic sweep is now stuck inside the inventory call
+    finally:
+        elapsed = monotonic() - started
+        release.set()
+    assert elapsed < 5

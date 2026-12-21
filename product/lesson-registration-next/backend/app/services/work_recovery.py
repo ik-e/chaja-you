@@ -28,6 +28,9 @@ _UNCONFIRMED = {"code": "EXTERNAL_EFFECT_UNKNOWN", "message": "외부 작업의 
 # effect starts. An unfinished claim is only taken over once an in-flight call has also had time to
 # settle; the takeover records UNKNOWN and never replays the command (S04).
 CLAIM_SETTLE_GRACE = timedelta(minutes=2)
+# Shutdown never blocks on a sweep stuck in storage; the daemon thread is abandoned and its
+# uncommitted transaction rolls back with the connection.
+SWEEPER_STOP_TIMEOUT_SECONDS = 10.0
 
 
 def sweep_unresolved_work(services: Services) -> list[int]:
@@ -46,7 +49,7 @@ def sweep_unresolved_work(services: Services) -> list[int]:
         try:
             if recover_expired_work(services, account_id, work_id):
                 closed.append(work_id)
-        except ServiceError as exc:
+        except Exception as exc:  # one work never blocks the rest of the sweep
             logger.warning("Work %d left for recovery (%s)", work_id, type(exc).__name__)
             notify(services, IncidentClass.WORK_RECORD_UNCONFIRMED, work_id=work_id)
     return closed
@@ -78,7 +81,9 @@ def recovery_sweeper(services: Services, interval_seconds: int):
         yield
     finally:
         stop.set()
-        thread.join()
+        thread.join(SWEEPER_STOP_TIMEOUT_SECONDS)
+        if thread.is_alive():
+            logger.warning("Work recovery sweep still running at shutdown")
 
 
 def recover_owned_work(services: Services, account_id: int, work_id: int) -> None:
