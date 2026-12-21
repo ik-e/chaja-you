@@ -4,11 +4,32 @@
 
 [정본](../../design/api/openapi-v17.5.json) · [적용 우선순위](../../design/api/IMPLEMENTATION-BASELINE.json)
 
-## 1. 공통 정보와 인증
+## 1. API 공통 명세
 
-HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, HttpOnly, SameSite=Lax. 쓰기 요청은 CSRF 쿠키/헤더 및 Origin 검증. 보호 요청마다 활성 계정 및 소유권 확인. 외부 인증은 원격 브라우저에서 사용자 직접 수행하며 서비스 인증과 분리한다. 운영 URL은 배포 테스트 이후 확정한다. 공통 JSON 응답은 code, message, data이며 로그인 redirect 및 파일 응답은 개별 계약을 따른다. 비밀값은 로그에 기록하지 않는다.
+### 1.1 기본 정보 및 통신 방식
 
-## 2. API 목록 및 요구사항
+- HTTPS 기반 REST API. 운영 URL은 배포 테스트 이후 확정한다.
+- 계약 버전: OpenAPI 17.5.0. 실제 구현 검증은 별도 수행한다.
+
+### 1.2 인증 및 권한
+
+Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음)를 발급한다. Secure, HttpOnly, SameSite=Lax를 적용한다. 쓰기 요청은 CSRF 쿠키/헤더 및 Origin을 검증한다. 보호 요청마다 활성 계정 및 소유권을 확인하며 입력 ID 자체는 권한 근거가 아니다. 외부 인증은 원격 브라우저에서 사용자가 직접 수행하며 서비스 인증과 분리한다. 개별 예외는 해당 API 명세를 따른다.
+
+### 1.3 공통 요청·응답 규칙
+
+일반 JSON 응답은 code(응답 코드), message(설명), data(결과)를 사용한다. 로그인 및 파일 이동 응답은 개별 계약을 따른다. 형식 오류와 의미 제약 위반, 인증 실패와 권한 실패를 구별한다. 비밀값은 로그에 기록하지 않는다.
+
+### 1.4 공통 실행 및 오류 대응 규칙
+
+업무 접수와 완료를 구별한다. 승인된 대상·값·효과 범위를 벗어나지 않으며 실행 전 승인 기준을 재검증한다. 결과가 불명확한 저장·외부 효과는 조회로 확인하고 자동 재실행하지 않는다. 계정/플랫폼 실행 격리, 세션 폐기 및 운영자 알림을 적용한다. 타임아웃 수치는 확정 계약과 구현 설정을 구별하며 임의로 정하지 않는다. 개별 중복 처리와 상태 조건은 해당 API 명세에 둔다.
+
+### 1.5 AI Tool 채택 여부
+
+AI 모델이 직접 호출하는 Tool은 채택하지 않는다. 코드가 AI 모듈을 호출하고 후보 결과를 검증하며, 외부 실행 및 저장 권한은 코드에 있다. AI 모듈 입출력 및 호출 흐름의 상세 설계는 AI 설계 문서에서 다룬다.
+
+## 2. API 목록
+
+### 2.1 계정 및 인증
 
 | ID | 메서드 | 경로 | 목적 |
 |---|---|---|---|
@@ -16,6 +37,12 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 | A02 | GET | `/account` | 계정 조회 |
 | A03 | DELETE | `/account` | 계정 폐기 |
 | A04 | DELETE | `/auth/session` | 로그아웃 |
+| A05 | PATCH | `/account/settings` | 설정 변경 |
+
+### 2.2 레슨 관리
+
+| ID | 메서드 | 경로 | 목적 |
+|---|---|---|---|
 | L01 | POST | `/lessons` | 레슨 생성 |
 | L02 | GET | `/lessons` | 레슨 목록 |
 | L03 | GET | `/lessons/{lesson_id}` | 레슨 상세 |
@@ -23,17 +50,31 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 | L04 | PUT | `/lessons/{lesson_id}/draft` | 초안 저장 |
 | L07 | DELETE | `/lessons/{lesson_id}/draft` | 초안 삭제 |
 | L05 | PUT | `/lessons/{lesson_id}/latest` | 최신본 확정 |
+
+### 2.3 플랫폼 조회
+
+| ID | 메서드 | 경로 | 목적 |
+|---|---|---|---|
 | P01 | GET | `/platforms` | 플랫폼 목록 |
+
+### 2.4 외부 업무 처리
+
+| ID | 메서드 | 경로 | 목적 |
+|---|---|---|---|
 | W01 | POST | `/preparations` | 업무 준비 |
 | W02 | POST | `/external-targets/observe` | 외부 대상 관측 |
 | W03 | POST | `/executions` | 업무 실행 수락 |
 | W04 | GET | `/works/{work_id}` | 업무 결과 조회 |
 | I01 | POST | `/imports` | 기존 등록 가져오기 |
-| A05 | PATCH | `/account/settings` | 설정 변경 |
+
+### 2.5 자료 관리
+
+| ID | 메서드 | 경로 | 목적 |
+|---|---|---|---|
 | F01 | POST | `/materials/uploads` | 자료 업로드 허가 |
 | F02 | GET | `/materials/{file_id}` | 자료 조회 |
 
-## 3. 엔드포인트별 상세 명세
+## 3. API 상세 명세
 
 작성 형식: [멘토 RESTful API Sample](https://app.notion.com/p/4389f0bdbadc8159ae1dcc5b964815ae). 실제 필드와 응답은 OpenAPI V17.5 기준이다.
 
@@ -1061,26 +1102,9 @@ Cache-Control: no-store
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
-## 4. 입력 검증 및 권한 규칙
+## 부록. API 입출력 공통 데이터 정의
 
-사용자 입력 ID는 권한 근거가 아니다. 서버가 인증 주체와 소유권을 검증한다. 승인된 대상·값·효과 범위를 벗어나지 않는다. 불명 효과는 재쓰기 금지. 파일 업로드 허가는 저장 완료가 아니며 소유권과 최종 객체 검증 후 참조한다.
-
-## 5. Tool 정의 및 호출 흐름
-
-| 모듈 | 호출자 | 입력 | 출력 | 실행 조건 |
-|---|---|---|---|---|
-| MA | P3 | 관측·기준·근거·범위 | 변경 후보·불확실성 | 코드로 의미 매핑 불가 |
-| A2 | D2 | meta, untrusted_sources, tasks | task_id별 결과 | 최신본 확정 후 코드 우선 변환, 미해결만 |
-| 예외 실행 후보 (W03 내부) | R05 관문 | 승인 범위·실패 근거·관측 | PlanProposal 또는 HOLD | 기존 기준 모두 실패, 쓰기 미전송 입증 |
-
-모델 직접 도구 호출 및 직접 DB 쓰기는 없다. 코드가 후보를 검증한다. S01 Reference 관측, S06 등록 정보 관측, S07 허용 세션 유지 중 S06/S07은 코드만 사용한다.
-
-## 6. 실행 규칙 및 오류 대응
-
-수락과 완료를 구별한다. 동일 수락 선택 재요청은 기존 업무 반환, 변경 선택 충돌. 불명 저장·효과는 조회로 확인하고 자동 재실행하지 않는다. 계정/플랫폼 실행 격리, 승인 범위 재검증, 세션 폐기 및 운영자 알림을 적용한다. 타임아웃 수치는 확정 계약과 구현 설정을 구별하며 임의로 정하지 않는다.
-
-
-## 부록. 공통 데이터 필드 사전
+API 요청·응답에서 직접 또는 간접 참조하는 데이터 구조만 수록한다. 저장 테이블과 내부 Reference 구조는 [DB 설계서](./데이터베이스_스키마_설계서.md)를 참조한다.
 
 ### DB_Lesson_Credential
 
@@ -1230,10 +1254,6 @@ Cache-Control: no-store
 
 구조: object; additionalProperties: false
 
-### DB_Lesson_Applied
-
-구조: array; items: {"type":"object","properties":{"platform_id":{"type":"integer","minimum":1,"maximum":9007199254740991},"url":{"type":"string","pattern":"^https?://[^\\s/?#@%{}\\\\]+([/?][^\\s#{}\\\\]*)?$"},"record_id":{"type":"integer","minimum":1,"maximum":9007199254740991},"content":{"$ref":"#/components/schemas/DB_Lesson_Content"}},"required":["platform_id","url","record_id","content"],"additionalProperties":false}; minItems: 1; uniqueItems: true
-
 ### DB_Lesson_Materials
 
 구조: array; uniqueItems: true; items: {"type":"object","properties":{"url":{"type":"string","pattern":"^https?://[^\\s/?#@%{}\\\\]+([/?#][^\\s{}\\\\]*)?$"},"targets":{"type":"array","uniqueItems":true,"items":{"$ref":"#/components/schemas/DB_Lesson_MaterialTarget"}}},"required":["url","targets"],"additionalProperties":false}
@@ -1251,119 +1271,9 @@ Cache-Control: no-store
 
 구조: string; pattern: "^/(draft\|latest\|applied/(0\|[1-9][0-9]*)/content)/(profile\|lesson)(/([^~/]\|~[01])*)*$"
 
-### DB_Content
-
-구조: DB_Lesson_Content; 정본 참조
-
-### DB_Applied
-
-구조: DB_Lesson_Applied; 정본 참조
-
-### DB_Materials
-
-구조: DB_Lesson_Materials; 정본 참조
-
-### DB_PlatformReference
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| version | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
-| pages | DB_ReferencePages | 필수 | — |
-| session_policy | DB_SessionPolicy | 선택 | — |
-
-구조: object; additionalProperties: false
-
-### DB_Reference_locator
-
-구조: 복합; oneOf: [{"type":"object","properties":{"fixed":{"type":"string","pattern":"^(css\|xpath\|text\|label\|placeholder\|role\|dialog)=.+$"}},"required":["fixed"],"additionalProperties":false},{"type":"object","properties":{"pattern":{"type":"string","pattern":"^(css\|xpath\|text\|label\|placeholder\|role\|dialog)=.+$"}},"required":["pattern"],"additionalProperties":false}]
-
-### DB_Reference_target
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| page_url | string | 선택 | pattern: "^https?://[^\\s]+$" |
-| locator | string | 필수 | pattern: "^(css\|xpath\|text\|label\|placeholder\|role\|dialog)=.+$" |
-| property | 복합 | 필수 | enum: ["text","value","checked","visible","enabled","exists","count","attribute"] |
-| attribute | string | 선택 | minLength: 1 |
-
-구조: object; additionalProperties: false; allOf: [{"if":{"properties":{"property":{"const":"attribute"}}},"then":{"required":["attribute"]},"else":{"not":{"required":["attribute"]}}}]
-
-### DB_Reference_expectation
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| target | DB_Reference_target | 필수 | — |
-| expected | string / number / boolean / null | 필수 | — |
-| op | 복합 | 선택 | enum: ["lt","gte"] |
-
-구조: object; additionalProperties: false; allOf: [{"if":{"properties":{"target":{"properties":{"property":{"enum":["checked","visible","enabled","exists"]}}}}},"then":{"properties":{"expected":{"type":"boolean"}}}},{"if":{"properties":{"target":{"properties":{"property":{"enum":["count"]}}}}},"then":{"properties":{"expected":{"type":"integer","minimum":0}}}},{"if":{"properties":{"target":{"properties":{"property":{"enum":["text"]}}}}},"then":{"properties":{"expected":{"type":"string"}}}},{"if":{"properties":{"target":{"properties":{"property":{"enum":["attribute"]}}}}},"then":{"properties":{"expected":{"type":["string","null"]}}}},{"if":{"required":["op"]},"then":{"properties":{"target":{"properties":{"property":{"const":"count"}}},"expected":{"type":"integer","minimum":0}}}}]
-
-### DB_Reference_choices
-
-구조: 복합; oneOf: [{"type":"object","properties":{"values":{"type":"array","items":{"type":"object","properties":{"label":{"type":"string","minLength":1},"value":{"type":["string","number","boolean"]}},"required":[],"additionalProperties":false,"anyOf":[{"required":["label"]},{"required":["value"]}]},"minItems":1,"uniqueItems":true}},"required":["values"],"additionalProperties":false},{"type":"object","properties":{"from":{"$ref":"#/components/schemas/DB_Reference_target"}},"required":["from"],"additionalProperties":false}]
-
-### DB_Reference_constraint
-
-구조: 복합; oneOf: [{"type":"object","properties":{"kind":{"const":"value_required"},"value":{"type":"boolean"},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false},{"type":"object","properties":{"kind":{"const":"string_length"},"value":{"type":"object","properties":{"min":{"type":"integer","minimum":0},"max":{"type":"integer","minimum":0},"exclude_html_tags":{"const":true}},"required":[],"additionalProperties":false,"anyOf":[{"required":["min"]},{"required":["max"]}]},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false},{"type":"object","properties":{"kind":{"const":"number_limits"},"value":{"type":"object","properties":{"min":{"type":"number"},"max":{"type":"number"},"unit":{"type":"string","minLength":1},"step":{"type":"number","exclusiveMinimum":0},"base":{"type":"number"}},"required":[],"additionalProperties":false,"anyOf":[{"required":["min"]},{"required":["max"]},{"required":["step"]}],"dependentRequired":{"base":["step"]}},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false},{"type":"object","properties":{"kind":{"const":"array_count"},"value":{"type":"object","properties":{"min":{"type":"integer","minimum":0},"max":{"type":"integer","minimum":0}},"required":[],"additionalProperties":false,"anyOf":[{"required":["min"]},{"required":["max"]}]},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false},{"type":"object","properties":{"kind":{"const":"value_choices"},"value":{"$ref":"#/components/schemas/DB_Reference_choices"},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false},{"type":"object","properties":{"kind":{"const":"string_format"},"value":{"type":"string","minLength":1},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false},{"type":"object","properties":{"kind":{"const":"string_allowed"},"value":{"type":"object","properties":{"scope":{"enum":["all_characters","punctuation"]},"values":{"type":"array","items":{"type":"string","minLength":1,"maxLength":1},"minItems":1,"uniqueItems":true}},"required":["scope","values"],"additionalProperties":false},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false},{"type":"object","properties":{"kind":{"const":"string_forbidden"},"value":{"type":"object","properties":{"match":{"enum":["contains","prefix"]},"values":{"type":"array","items":{"type":"string","minLength":1},"minItems":1,"uniqueItems":true}},"required":["match","values"],"additionalProperties":false},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false},{"type":"object","properties":{"kind":{"const":"file_formats"},"value":{"type":"array","items":{"type":"string","minLength":1},"minItems":1},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false},{"type":"object","properties":{"kind":{"const":"file_size"},"value":{"type":"object","properties":{"each_max":{"type":"number","exclusiveMinimum":0},"total_max":{"type":"number","exclusiveMinimum":0},"unit":{"enum":["B","KB","MB","GB","KiB","MiB","GiB"]}},"required":["unit"],"additionalProperties":false,"anyOf":[{"required":["each_max"]},{"required":["total_max"]}]},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false},{"type":"object","properties":{"kind":{"const":"file_dimensions"},"value":{"type":"object","properties":{"width":{"type":"object","properties":{"min":{"type":"integer","minimum":0},"max":{"type":"integer","minimum":0}},"required":[],"additionalProperties":false,"anyOf":[{"required":["min"]},{"required":["max"]}]},"height":{"type":"object","properties":{"min":{"type":"integer","minimum":0},"max":{"type":"integer","minimum":0}},"required":[],"additionalProperties":false,"anyOf":[{"required":["min"]},{"required":["max"]}]}},"required":[],"additionalProperties":false,"anyOf":[{"required":["width"]},{"required":["height"]}]},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false}]
-
-### DB_Reference_action
-
-구조: 복합; oneOf: [{"type":"object","properties":{"type":{"const":"INPUT"},"requires":{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},"to":{"type":"string","pattern":"^https?://[^\\s]+$"},"tab":{"const":"new"},"changes":{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_change"},"minItems":1},"effect":{"type":"object","properties":{"operation":{"enum":["CREATE","UPDATE","DELETE"]},"target":{"type":"string","minLength":1},"scope":{"type":"string","minLength":1}},"required":["operation","target"],"additionalProperties":false},"value_type":{"anyOf":[{"enum":["string","integer","number","boolean","file","object","string[]","integer[]","number[]","boolean[]","file[]","object[]"]},{"type":"null"}]},"constraints":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_constraint"},"minItems":0},{"type":"null"}]},"value":{"type":["string","number","boolean","null"]}},"required":["type","value_type","constraints"],"additionalProperties":false,"dependentRequired":{"tab":["to"]},"allOf":[{"if":{"required":["changes"],"properties":{"changes":{"contains":{"required":["op"],"properties":{"op":{"const":"delta"}}}}}},"then":{"not":{"anyOf":[{"required":["to"]},{"required":["tab"]}]}}}]},{"type":"object","properties":{"type":{"const":"READ"},"requires":{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},"property":{"enum":["text","value","checked","visible","enabled","exists","count","attribute"]},"attribute":{"type":"string","minLength":1}},"required":["type","property"],"additionalProperties":false,"allOf":[{"if":{"properties":{"property":{"const":"attribute"}}},"then":{"required":["attribute"]},"else":{"not":{"required":["attribute"]}}}]},{"type":"object","properties":{"type":{"const":"CLICK"},"requires":{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},"to":{"type":"string","pattern":"^https?://[^\\s]+$"},"tab":{"const":"new"},"changes":{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_change"},"minItems":1},"effect":{"type":"object","properties":{"operation":{"enum":["CREATE","UPDATE","DELETE"]},"target":{"type":"string","minLength":1},"scope":{"type":"string","minLength":1}},"required":["operation","target"],"additionalProperties":false}},"required":["type"],"additionalProperties":false,"dependentRequired":{"tab":["to"]},"allOf":[{"if":{"required":["changes"],"properties":{"changes":{"contains":{"required":["op"],"properties":{"op":{"const":"delta"}}}}}},"then":{"not":{"anyOf":[{"required":["to"]},{"required":["tab"]}]}}}]},{"type":"object","properties":{"type":{"const":"HOVER"},"requires":{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},"to":{"type":"string","pattern":"^https?://[^\\s]+$"},"tab":{"const":"new"},"changes":{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_change"},"minItems":1},"effect":{"type":"object","properties":{"operation":{"enum":["CREATE","UPDATE","DELETE"]},"target":{"type":"string","minLength":1},"scope":{"type":"string","minLength":1}},"required":["operation","target"],"additionalProperties":false}},"required":["type"],"additionalProperties":false,"dependentRequired":{"tab":["to"]},"allOf":[{"if":{"required":["changes"],"properties":{"changes":{"contains":{"required":["op"],"properties":{"op":{"const":"delta"}}}}}},"then":{"not":{"anyOf":[{"required":["to"]},{"required":["tab"]}]}}}]},{"type":"object","properties":{"type":{"const":"PRESS"},"requires":{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},"to":{"type":"string","pattern":"^https?://[^\\s]+$"},"tab":{"const":"new"},"changes":{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_change"},"minItems":1},"effect":{"type":"object","properties":{"operation":{"enum":["CREATE","UPDATE","DELETE"]},"target":{"type":"string","minLength":1},"scope":{"type":"string","minLength":1}},"required":["operation","target"],"additionalProperties":false},"key":{"type":"string","minLength":1}},"required":["type","key"],"additionalProperties":false,"dependentRequired":{"tab":["to"]},"allOf":[{"if":{"required":["changes"],"properties":{"changes":{"contains":{"required":["op"],"properties":{"op":{"const":"delta"}}}}}},"then":{"not":{"anyOf":[{"required":["to"]},{"required":["tab"]}]}}}]}]
-
-### DB_Reference_item
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| locator | DB_Reference_locator | 필수 | — |
-| requires | array | 선택 | items: {"$ref":"#/components/schemas/DB_Reference_expectation"}; minItems: 1 |
-| actions | array | 선택 | items: {"$ref":"#/components/schemas/DB_Reference_action"}; minItems: 1 |
-
-구조: object; additionalProperties: false
-
-### DB_Reference_page
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| page_url | string | 필수 | pattern: "^https?://[^\\s]+$" |
-| access | array | 선택 | items: {"type":"string","minLength":1}; minItems: 1; uniqueItems: true |
-| items | array | 필수 | items: {"$ref":"#/components/schemas/DB_Reference_item"} |
-
-구조: object; additionalProperties: false
-
-### DB_Reference_change
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| target | DB_Reference_target | 필수 | — |
-| expected | string / number / boolean / null | 필수 | — |
-| op | 복합 | 선택 | const: "delta" |
-
-구조: object; additionalProperties: false; allOf: [{"if":{"required":["op"]},"then":{"properties":{"target":{"properties":{"property":{"const":"count"}}},"expected":{"type":"integer","not":{"const":0}}}},"else":{"allOf":[{"if":{"properties":{"target":{"properties":{"property":{"enum":["checked","visible","enabled","exists"]}}}}},"then":{"properties":{"expected":{"type":"boolean"}}}},{"if":{"properties":{"target":{"properties":{"property":{"enum":["count"]}}}}},"then":{"properties":{"expected":{"type":"integer","minimum":0}}}},{"if":{"properties":{"target":{"properties":{"property":{"enum":["text"]}}}}},"then":{"properties":{"expected":{"type":"string"}}}},{"if":{"properties":{"target":{"properties":{"property":{"enum":["attribute"]}}}}},"then":{"properties":{"expected":{"type":["string","null"]}}}}]}}]
-
-### DB_ReferencePages
-
-구조: array; minItems: 1; items: {"$ref":"#/components/schemas/DB_Reference_page"}
-
-### ID
-
-구조: integer; minimum: 1; maximum: 9007199254740991
-
-### UUID
-
-구조: string; format: "uuid"
-
 ### Content
 
 구조: DB_Lesson_Content; 정본 참조
-
-### Material
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| url | string | 필수 | pattern: "^https?://[^\\s/?#@%{}\\\\]+([/?#][^\\s{}\\\\]*)?$" |
-| targets | array | 필수 | uniqueItems: true; items: {"$ref":"#/components/schemas/DB_Lesson_MaterialTarget"} |
-
-구조: object; additionalProperties: false
 
 ### Applied
 
@@ -1582,20 +1492,6 @@ Cache-Control: no-store
 | 필드 | 타입 | 필수 | 제약 |
 |---|---|---|---|
 | background_access | boolean | 필수 | — |
-
-구조: object; additionalProperties: false
-
-### DB_SessionPolicy
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| idle_timeout_seconds | integer / null | 필수 | minimum: 1; maximum: 9007199254740991 |
-| absolute_timeout_seconds | integer / null | 필수 | minimum: 1; maximum: 9007199254740991 |
-| maintenance_interval_seconds | integer / null | 필수 | minimum: 1; maximum: 9007199254740991 |
-| maintenance_action | string / null | 필수 | pattern: "\\S" |
-| auth_check | string / null | 필수 | pattern: "\\S" |
-| evidence | array | 필수 | items: {"type":"string","pattern":"\\S"} |
-| automation_permission | 복합 | 필수 | enum: ["allowed","denied","unknown"] |
 
 구조: object; additionalProperties: false
 
