@@ -10,6 +10,10 @@ Failure semantics (v0.2, agreed with R05):
   `RepositoryRejected`: a CHECK/trigger/constraint rule refused the statement (data is invalid; do not retry as is).
   `RepositoryUnavailable`: connection/infrastructure failure (transaction rolled back; safe to retry the whole UoW).
 - Only `UnitOfWork.commit()` can have an uncertain outcome (CommitOutcome.UNKNOWN).
+
+Timestamps (v0.2.1, R05 PostgreSQL 17 evidence): created_at/updated_at/retired_at are assigned by the database
+with clock_timestamp() (now() would precede rows created earlier in the same transaction and fail CHECKs).
+Caller-supplied created_at/updated_at are ignored; a non-null retired_at in an update means "retire now".
 """
 from collections.abc import Sequence
 from typing import Protocol, runtime_checkable

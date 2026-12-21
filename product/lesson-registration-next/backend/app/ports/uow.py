@@ -7,6 +7,14 @@ Rules (EXTERNAL-WORK-COMMON §8, FILE-01):
   A hash collision only causes extra waiting, never data corruption.
 - When several locks are needed, the caller takes them in LOCK_ORDER (account -> file -> scope);
   multiple files are locked in ascending file_id order.
+
+Reread after an UNKNOWN commit (v0.2.1, verified by R05 on PostgreSQL 17, 3 runs): a session taking the same
+advisory lock waits until the lost COMMIT finishes, then sees the committed row; a client killed before COMMIT
+rolls back. Hence "absent under the same lock = not committed", provided that:
+- every write to the same record takes the same lock key;
+- the transaction runs at READ COMMITTED (REPEATABLE READ snapshots before the lock wait and misreads);
+- lock acquisition has a lock_timeout; a timeout raises RepositoryUnavailable (never reported as absent);
+- writer sessions use idle_in_transaction_session_timeout so a hung client releases its locks (value: R01 infra).
 """
 from types import TracebackType
 from typing import Protocol, runtime_checkable

@@ -1,9 +1,21 @@
-# TASK-076 트랜잭션 정책 v0.1 (R03)
+# TASK-076 트랜잭션 정책 v0.2 (R03)
 
 - 작성: 2026-12-21, R03 — 묶는 범위는 R03 결정, 원자적 저장·잠금 구현은 R05 (ports v0.2 합의)
-- 코드: `backend/app/services/transaction.py` (`run_transaction`, `Lock`), 테스트 `backend/tests/r03/test_transaction.py`
+- 코드: `backend/app/services/transaction.py` (`run_transaction`, `run_read`, `Lock`), 테스트 `backend/tests/r03/test_transaction.py`
 - 근거: SERVICE-API-DETAILED, AUTH-DETAILED, EXTERNAL-WORK-COMMON, INTERNAL-CONTRACT-RESOLUTION §6–7, SEQUENCE-CONTRACT-CLOSURE, OPERATIONS-SEQUENCE-CONTRACT-V03, SESSION-LIFECYCLE, FILE-01
-- 상태: 정책 초안. 물리 DB 동시성 검증은 R05/R01 릴리스 게이트.
+- 상태: v0.2 — R05 PostgreSQL 17 실측(2026-12-21, 3회 반복) 반영. 실험 결과 문서·코드는 R05 PR.
+
+## v0.2 확정 사항 (R05 실측 근거)
+| 항목 | 결정 |
+|---|---|
+| 한 트랜잭션 묶음 | W03 goal END(→ applied `record_id`) + materials 갱신, A03 계정 + 레슨 300개 폐기 + REQUEST/RESPONSE + 정리 TASK 모두 단일 트랜잭션 가능 확인 |
+| 잠금 하 재조회 규칙 | **확정**: 같은 advisory lock으로 재조회 시 끊긴 COMMIT 완료까지 대기 후 정확히 조회됨. COMMIT 전 종료는 롤백 → "잠금 하 부재 = 저장 안 됨" |
+| 재조회 조건 | READ COMMITTED 고정(REPEATABLE READ는 대기 전 스냅샷으로 오판), `lock_timeout` 적용 → 시간 초과는 `RepositoryUnavailable` → R03는 `MUTATION_UNKNOWN`(부재로 보지 않음) |
+| 적용 범위 | 같은 레코드를 바꾸는 모든 쓰기가 같은 잠금 키를 쓸 때만. 잠금 없는 경로(A01)는 유니크 키 재조회 + 잠금 없는 부재는 `MUTATION_UNKNOWN` |
+| 멈춘 세션 | 쓰기 세션 `idle_in_transaction_session_timeout` — 값은 R01 인프라 협의 |
+| 시각 | `created_at`/`updated_at`/`retired_at`은 DB `clock_timestamp()`; 서비스 값 무시, `retired_at` 비null은 "지금 폐기" 신호 |
+| L6 applied 변경 (10단계 구현 규칙) | applied 항목 제거로 순서가 바뀌면 같은 UPDATE에서 materials `/applied/N` 포인터 재배치(미수정 시 `lessons_check2` 거부). 마지막 applied 제거 시 `[]`가 아닌 **NULL** |
+| applied-only 레슨의 마지막 applied 제거 | **같은 트랜잭션에서 레슨 논리 삭제**(EXTERNAL-WORK-COMMON 통합 보완: 외부 삭제 효과 확인 후에만, 다른 외부 대상 삭제 유발 없음, W01에서 레슨 삭제 영향 고지 및 승인 기준 결합, 실행 직전 재검증) |
 
 ## 공통 규칙
 1. 트랜잭션 안에서 외부 I/O(브라우저·S3·모델·Google) 금지. 외부 I/O 전후로 트랜잭션을 나눈다.
@@ -32,9 +44,9 @@
 | 대표 END | 모든 goal/claim END 확인 후 대표 END | account | END 첫 참조 유니크 |
 | S03 정리 | CLEANUP_RESOURCES TASK / END (외부 정리 I/O는 사이에, 트랜잭션 밖) | account (+file) | 첫 참조 + action |
 
-## R05 확인 요청
-- 위 범위에서 한 트랜잭션으로 처리하기 어려운 조합이 있는지(특히 W03 goal END + applied 갱신, A03 계정·레슨 일괄 폐기).
-- 같은 잠금으로 재조회할 때, 끊긴 COMMIT을 처리 중인 서버 세션이 advisory lock을 쥐고 있어서 재조회가 그 세션이 끝날 때까지 기다리는지 실측 확인. 확인되면 "잠금 하의 부재 = 저장 안 됨" 규칙을 확정한다.
+## R05 확인 요청 (v0.1) → 결과
+- 단일 트랜잭션 가능 여부 → 가능 (위 v0.2 표).
+- 잠금 하 재조회 대기 → 확인, 규칙 확정 (위 v0.2 표).
 
 ## 미정
 - 레코드 버전 값(현재 3) — R01 확인.
