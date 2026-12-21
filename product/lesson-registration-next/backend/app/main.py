@@ -1,7 +1,36 @@
-from fastapi import FastAPI
+"""Composition root."""
+import uuid
 
-app = FastAPI(title="Next environment probe")
+from fastapi import FastAPI, Request
 
-@app.get("/health")
-def health():
-    return {"status": "bootstrap", "external": "disabled"}
+from app.api.errors import install_error_handlers, internal_error_response
+from app.config import Settings, load_settings
+
+REQUEST_ID_HEADER = "X-Request-ID"
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or load_settings()
+    app = FastAPI(title="Chaja-you service API")
+    app.state.settings = settings
+    install_error_handlers(app)
+
+    @app.middleware("http")
+    async def request_id(request: Request, call_next):
+        rid = uuid.uuid4().hex
+        request.state.request_id = rid
+        try:
+            response = await call_next(request)
+        except Exception as exc:  # converted here so the 500 response still carries X-Request-ID
+            response = internal_error_response(exc)
+        response.headers[REQUEST_ID_HEADER] = rid
+        return response
+
+    @app.get("/health")
+    def health():
+        return {"status": "bootstrap", "external": "enabled" if settings.external_execution_enabled else "disabled"}
+
+    return app
+
+
+app = create_app()

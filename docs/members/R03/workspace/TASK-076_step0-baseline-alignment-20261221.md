@@ -92,6 +92,25 @@
 2. CI에 백엔드 테스트·OpenAPI 검증 편입 방식
 3. 테스트용 PostgreSQL 환경 (compose)
 
+### 5.1 협의 결과 (2026-12-21)
+
+**R05 (확정)**
+- ports: R03 초안 → R05 검토. R05는 초안 기준으로 fake 저장소·fake 외부 연동 작성.
+- 트랜잭션: 묶는 범위 R03, 실제 저장·잠금 R05.
+- 저장 결과 3값: `committed`(성공) / `not_committed`(저장 안 됨이 **입증된** 경우만, 예: 롤백 확인) / `unknown`(조금이라도 불확실). `unknown` 수신 시 서비스는 재실행하지 않고 재조회로 확정 후 진행.
+- D8: 판정 규칙(`available/interaction_required/denied/unknown`)은 서비스(R03), 브라우저 관측(로그인 가능 여부·현재 계정·권한)은 어댑터(R05)가 사실만 반환. 자격증명 미포함.
+- 테스트: `backend/tests/r03/`, `backend/tests/r05/`; DB 시험은 `database/tests/`(R05).
+- DB 스키마명: 현재 `chaja_db_review_v12`(고정 DDL). 백엔드는 `DB_SCHEMA` 설정으로 받아 하드코딩하지 않음. 이름 후보 `chajayou` — R05 제안 → R01 승인(기준 변경 통제).
+
+**R04 (확정)**
+- 프론트 계약: OpenAPI 17.5 그대로 (20개 API, envelope, `XSRF-TOKEN`/`X-CSRF-Token`).
+- 상태 표현: draft/latest/applied 3슬롯 분리(I01 applied-only 포함), accepted/running/interaction_required/ended 분리, W04 503 = 결과 불명·복구 대기, external_effect·applied_update 2축 분리(confirmed+failed/unknown, effect unknown은 재실행 차단·L03/W02 확인 안내).
+- W01 `changes.before`: 이전 값 불명 → **키 생략**, 실제 null → `"before": null`.
+
+**R04 (R03 제안, 회신 대기)**
+- UI 분기 오류 코드: BAD_REQUEST(400), AUTH_REQUIRED(401), CSRF_INVALID·ACCOUNT_RETIRED(403), NOT_FOUND(404), CONFLICT·PREPARATION_STALE(409), UNPROCESSABLE·FILE_INTEGRITY_FAILED(422), PAYLOAD_TOO_LARGE(413), UNSUPPORTED_MEDIA_TYPE(415), QUOTA_EXCEEDED(429), INTERNAL_ERROR(500), UNAVAILABLE·MUTATION_UNKNOWN·WORK_STATE_UNKNOWN(503); A01 `/login?error=` 값; 결과 내부 error TARGET_NOT_FOUND·OBSERVATION_UNKNOWN·EXTERNAL_AUTH_REQUIRED. W03/I01 분기는 enum 값 기준.
+- 로컬 프록시: `/api` 접두사, 15173 프록시가 `/api` 제거 후 18000 전달. 자료 고정 URL `…/api/materials/{file_id}` (FILE-01 "service origin" 해석 — R01 공유).
+
 ## 6. 환경 확인 사항
 
 - 작업 브랜치를 `TASK-076.json`의 `work_branch`(`r03/implementation-20261221`)에 맞춰 이름 변경함 (기존 로컬 `r03/development-20261221`, 원격 미게시).

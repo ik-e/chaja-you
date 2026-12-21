@@ -1,0 +1,58 @@
+"""Error envelope mapping. Codes from AUTH-DETAILED / SERVICE-API-DETAILED 공통; internal details never exposed."""
+import logging
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.api.envelope import error_body
+
+logger = logging.getLogger(__name__)
+
+# Fallback code/message per status when the framework (not a service) produces the error.
+_DEFAULTS: dict[int, tuple[str, str]] = {
+    400: ("BAD_REQUEST", "요청 형식이 올바르지 않습니다."),
+    401: ("AUTH_REQUIRED", "다시 로그인해 주세요."),
+    404: ("NOT_FOUND", "대상을 찾을 수 없습니다."),
+    405: ("METHOD_NOT_ALLOWED", "지원하지 않는 요청입니다."),
+    500: ("INTERNAL_ERROR", "일시적인 오류가 발생했습니다."),
+    503: ("UNAVAILABLE", "잠시 후 다시 시도해 주세요."),
+}
+
+
+class ApiError(Exception):
+    def __init__(self, status: int, code: str, message: str):
+        super().__init__(code)
+        self.status = status
+        self.code = code
+        self.message = message
+
+
+def _respond(status: int, code: str, message: str) -> JSONResponse:
+    return JSONResponse(status_code=status, content=error_body(code, message))
+
+
+def _default(status: int) -> JSONResponse:
+    code, message = _DEFAULTS.get(status, _DEFAULTS[500] if status >= 500 else _DEFAULTS[400])
+    return _respond(status, code, message)
+
+
+def install_error_handlers(app: FastAPI) -> None:
+    @app.exception_handler(ApiError)
+    async def _api_error(_: Request, exc: ApiError) -> JSONResponse:
+        return _respond(exc.status, exc.code, exc.message)
+
+    @app.exception_handler(RequestValidationError)
+    async def _validation(_: Request, __: RequestValidationError) -> JSONResponse:
+        return _default(400)
+
+    @app.exception_handler(StarletteHTTPException)
+    async def _http(_: Request, exc: StarletteHTTPException) -> JSONResponse:
+        return _default(exc.status_code)
+
+
+def internal_error_response(exc: Exception) -> JSONResponse:
+    """Unhandled exceptions: log type only (no message, may hold secrets) and return 500 envelope."""
+    logger.error("unhandled error: %s", type(exc).__name__)
+    return _default(500)
