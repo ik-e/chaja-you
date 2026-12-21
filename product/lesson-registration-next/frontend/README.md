@@ -1,2 +1,2 @@
 # Frontend
-R04 owns UI design, implementation and package environment. React/TypeScript/Vite candidate. Independent build with mock API pending.
+R04 owns UI design and implementation. HTML, CSS and vanilla JavaScript; no React, TypeScript or Vite requirement. Nginx serves static files. Additional libraries, package management and test tooling are owner decisions. Bootstrap is not UI acceptance.
