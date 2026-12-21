@@ -45,5 +45,13 @@ class Unprocessable(ServiceError):
         self.message = message
 
 
+class FileRejected(ServiceError):
+    """FILE-01 upload/attachment rejection with its contract status and code (413/415/422)."""
+
+    def __init__(self, status: int, code: str, message: str):
+        super().__init__(code)
+        self.status, self.code, self.message = status, code, message
+
+
 class ServiceInternalError(ServiceError):
     """R03 logic produced data a storage rule rejected (a bug, not user input). 500 INTERNAL_ERROR."""

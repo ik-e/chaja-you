@@ -1,0 +1,240 @@
+"""FILE-01: F01 upload grant, F02 authorized read, finalization inside L01/L04/L05 saves."""
+import base64
+import hashlib
+from uuid import UUID, uuid4
+
+import pytest
+
+from app.ports.outcome import CommitOutcome
+from app.ports.storage import ObjectStorage
+from app.ports.types import OperationType
+from tests.r03.fakes import FakeStorage
+from tests.r03.support import Harness, conforms, mutate
+
+BASE = "https://app.example/api"
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24
+JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 24
+
+
+def sha(data: bytes) -> str:
+    return base64.b64encode(hashlib.sha256(data).digest()).decode()
+
+
+@pytest.fixture
+def storage():
+    return FakeStorage()
+
+
+@pytest.fixture
+def h(storage):
+    return Harness(env={"MATERIALS_BASE_URL": BASE, "UPLOAD_MAX_BYTES": "1000"}, storage=storage)
+
+
+@pytest.fixture
+def user(h):
+    return h.sign_in()
+
+
+def grant(user, size=len(PNG), media_type="image/png", digest=None):
+    client, csrf, _ = user
+    return mutate(client, "POST", "/materials/uploads", csrf,
+                  json={"size_bytes": size, "media_type": media_type, "sha256": digest or sha(PNG)})
+
+
+def uploaded(h, user, storage, data=PNG, media_type="image/png"):
+    r = grant(user, len(data), media_type, sha(data))
+    assert r.status_code == 201, r.text
+    file_id = UUID(r.json()["data"]["file_id"])
+    storage.put_staging(user[2], file_id, data, media_type)
+    return r.json()["data"]["url"], file_id
+
+
+def create_with(user, url, snapshot="draft"):
+    client, csrf, _ = user
+    content = {"lesson": {"title": "t"}}
+    return mutate(client, "POST", "/lessons", csrf, json={
+        "snapshot_type": snapshot, "content": content, "materials": [{"url": url, "targets": [f"/{snapshot}/lesson"]}]})
+
+
+def test_fake_storage_satisfies_port(storage):
+    assert isinstance(storage, ObjectStorage)
+
+
+# ---------------- F01 ----------------
+
+def test_f01_issues_owner_scoped_grant_with_stable_url(h, user, storage):
+    r = grant(user)
+    assert r.status_code == 201
+    conforms("F01", r)
+    data = r.json()["data"]
+    assert data["url"] == f"{BASE}/materials/{data['file_id']}"
+    assert storage.grants == [(user[2], UUID(data["file_id"]), len(PNG), "image/png", sha(PNG), 300)]
+    assert h.db.state.operations[-1].action != "F01"  # telemetry only: no business record
+    assert not [o for o in h.db.state.operations if o.action in ("F01", "F02")]
+
+
+@pytest.mark.parametrize("kw,status,code", [
+    ({"media_type": "application/x-msdownload"}, 415, "UNSUPPORTED_MEDIA_TYPE"),
+    ({"size": 1001}, 413, "PAYLOAD_TOO_LARGE"),
+    ({"digest": "abc"}, 400, "BAD_REQUEST"),
+])
+def test_f01_rejections(h, user, kw, status, code):
+    r = grant(user, **kw)
+    assert (r.status_code, r.json()["code"]) == (status, code)
+    conforms("F01", r)
+
+
+def test_f01_requires_csrf(h, user):
+    client, _, _ = user
+    r = mutate(client, "POST", "/materials/uploads", None, json={"size_bytes": 1, "media_type": "image/png", "sha256": sha(PNG)})
+    assert r.status_code == 403
+
+
+def test_f01_storage_failure_is_503(h, user, storage):
+    storage.unavailable = True
+    assert grant(user).status_code == 503
+
+
+def test_f01_without_storage_is_503():
+    h = Harness(env={"MATERIALS_BASE_URL": BASE})
+    assert grant(h.sign_in()).status_code == 503
+
+
+# ---------------- finalization in saves ----------------
+
+def test_l01_finalizes_uploaded_material(h, user, storage):
+    url, file_id = uploaded(h, user, storage)
+    r = create_with(user, url)
+    assert r.status_code == 201
+    assert (user[2], file_id) in storage.final
+    lesson = h.db.state.lessons[UUID(r.json()["data"]["lesson_id"])]
+    assert lesson.materials == [{"url": url, "targets": ["/draft/lesson"]}]
+    assert h.db.lock_log[-1][:2] == [("account", user[2]), ("file", user[2], file_id)]
+
+
+def test_not_uploaded_material_is_conflict(h, user, storage):
+    r = grant(user)
+    r2 = create_with(user, r.json()["data"]["url"])
+    assert (r2.status_code, r2.json()["code"]) == (409, "CONFLICT")
+    assert h.db.state.lessons == {}
+
+
+@pytest.mark.parametrize("data,declared_type,declared_sha", [
+    (PNG, "image/png", sha(b"other")),        # checksum mismatch
+    (JPEG, "image/png", None),                # decoded type differs from declared
+    (PNG + b"x" * 2000, "image/png", None),   # beyond configured size limit
+])
+def test_integrity_failures_are_422(h, user, storage, data, declared_type, declared_sha):
+    r = grant(user)
+    file_id = UUID(r.json()["data"]["file_id"])
+    storage.put_staging(user[2], file_id, data, declared_type, declared_sha)
+    r2 = create_with(user, r.json()["data"]["url"])
+    assert (r2.status_code, r2.json()["code"]) == (422, "FILE_INTEGRITY_FAILED")
+    assert (user[2], file_id) not in storage.final and h.db.state.lessons == {}
+
+
+def test_existing_different_final_is_integrity_failure(h, user, storage):
+    url, file_id = uploaded(h, user, storage)
+    storage.promote_outcome = CommitOutcome.NOT_COMMITTED
+    assert create_with(user, url).json()["code"] == "FILE_INTEGRITY_FAILED"
+
+
+def test_unknown_promotion_is_mutation_unknown_and_saves_nothing(h, user, storage):
+    url, _ = uploaded(h, user, storage)
+    storage.promote_outcome = CommitOutcome.UNKNOWN
+    r = create_with(user, url)
+    assert (r.status_code, r.json()["code"]) == (503, "MUTATION_UNKNOWN")
+    assert h.db.state.lessons == {}
+
+
+def test_retry_reuses_existing_final(h, user, storage):
+    url, file_id = uploaded(h, user, storage)
+    storage.final[(user[2], file_id)] = storage.staging[(user[2], file_id)]
+    assert create_with(user, url).status_code == 201
+    assert storage.promotions == []
+
+
+def test_already_attached_material_is_not_refinalized(h, user, storage):
+    url, _ = uploaded(h, user, storage)
+    lid = create_with(user, url).json()["data"]["lesson_id"]
+    storage.promotions.clear()
+    client, csrf, _ = user
+    r = mutate(client, "PUT", f"/lessons/{lid}/latest", csrf,
+               json={"content": {"lesson": {"title": "x"}}, "materials": [{"url": url, "targets": ["/latest/lesson"]}]})
+    assert r.status_code == 200 and storage.promotions == []
+
+
+@pytest.mark.parametrize("suffix", ["not-a-uuid", "550E8400-E29B-41D4-A716-446655440000", "550e8400-e29b-41d4-a716-446655440000/x",
+                                    "550e8400-e29b-41d4-a716-446655440000?v=1"])
+def test_malformed_or_alias_internal_url_is_rejected(h, user, suffix):
+    r = create_with(user, f"{BASE}/materials/{suffix}")
+    assert (r.status_code, r.json()["code"]) == (422, "UNPROCESSABLE")
+
+
+def test_foreign_owned_file_is_not_attachable(h, user, storage):
+    other = h.sign_in(h.new_client(), sub="google-sub-2")
+    url, _ = uploaded(h, other, storage)
+    assert create_with(user, url).status_code == 409
+
+
+def test_external_url_needs_no_storage(h, user, storage):
+    assert create_with(user, "https://cdn.example/a.png").status_code == 201
+    assert storage.promotions == []
+
+
+# ---------------- F02 ----------------
+
+def test_f02_redirects_owner_to_short_lived_url(h, user, storage):
+    url, file_id = uploaded(h, user, storage)
+    create_with(user, url)
+    r = user[0].get(f"/materials/{file_id}")
+    assert r.status_code == 303
+    assert r.headers["location"].startswith("https://downloads.example/") and r.headers["cache-control"] == "no-store"
+
+
+def test_f02_unattached_upload_is_404(h, user, storage):
+    _, file_id = uploaded(h, user, storage)
+    r = user[0].get(f"/materials/{file_id}")
+    assert (r.status_code, r.json()["code"]) == (404, "NOT_FOUND")
+    conforms("F02", r)
+
+
+def test_f02_reference_only_in_retired_lesson_is_404(h, user, storage):
+    url, file_id = uploaded(h, user, storage)
+    lid = create_with(user, url).json()["data"]["lesson_id"]
+    client, csrf, _ = user
+    mutate(client, "DELETE", f"/lessons/{lid}", csrf)
+    assert client.get(f"/materials/{file_id}").status_code == 404
+
+
+def test_f02_other_account_is_404(h, user, storage):
+    url, file_id = uploaded(h, user, storage)
+    create_with(user, url)
+    other_client, _, _ = h.sign_in(h.new_client(), sub="google-sub-2")
+    assert other_client.get(f"/materials/{file_id}").status_code == 404
+
+
+def test_f02_missing_final_object_is_404(h, user, storage):
+    url, file_id = uploaded(h, user, storage)
+    create_with(user, url)
+    storage.final.clear()
+    assert user[0].get(f"/materials/{file_id}").status_code == 404
+
+
+def test_f02_storage_failure_is_503(h, user, storage):
+    url, file_id = uploaded(h, user, storage)
+    create_with(user, url)
+    storage.unavailable = True
+    assert user[0].get(f"/materials/{file_id}").status_code == 503
+
+
+def test_f02_does_not_log_signed_url_into_operations(h, user, storage):
+    url, file_id = uploaded(h, user, storage)
+    create_with(user, url)
+    user[0].get(f"/materials/{file_id}")
+    assert "downloads.example" not in repr(h.db.state.operations)
+    assert not [o for o in h.db.state.operations if o.type == OperationType.REQUEST and o.action == "F02"]
+
+
+def test_f02_requires_session(h):
+    assert h.client.get(f"/materials/{uuid4()}").status_code == 401

@@ -2,24 +2,29 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 
 from app.api.contract_body import LATEST_EMPTY, contract_body, latest_create_semantic, latest_save_semantic
 from app.api.envelope import success
 from app.api.identity import csrf_guard, current_auth
-from app.schemas.requests import L01Request, L04Request, L05Request
+from app.schemas.requests import F01Request, L01Request, L04Request, L05Request
 from app.services.errors import ServiceUnavailable
 from app.services.identity.service import AuthContext
+from app.services.lesson.files import FileService
 from app.services.lesson.service import LessonService
 
 router = APIRouter()
 
 
-def lessons(request: Request) -> LessonService:
+def files(request: Request) -> FileService:
     services = request.app.state.services
     if services is None:
         raise ServiceUnavailable()
-    return LessonService(services)
+    return FileService(services, request.app.state.settings)
+
+
+def lessons(request: Request, file_service: FileService = Depends(files)) -> LessonService:
+    return LessonService(request.app.state.services, file_service)
 
 
 def _materials(items) -> list[dict]:
@@ -67,6 +72,20 @@ def l06_retire(lesson_id: UUID, request: Request, ctx: AuthContext = Depends(csr
                svc: LessonService = Depends(lessons)):
     svc.retire(ctx.account.id, request.state.request_id, lesson_id)
     return success(None, "레슨이 삭제되었습니다.")
+
+
+@router.post("/materials/uploads")
+def f01_upload_grant(ctx: AuthContext = Depends(csrf_guard),
+                     body: F01Request = Depends(contract_body("F01", F01Request)),
+                     svc: FileService = Depends(files)):
+    data = svc.grant(ctx.account.id, body.size_bytes, body.media_type, body.sha256)
+    return JSONResponse(success(data, "업로드 권한이 발급되었습니다."), status_code=201)
+
+
+@router.get("/materials/{file_id}")
+def f02_read(file_id: UUID, ctx: AuthContext = Depends(current_auth), svc: FileService = Depends(files)):
+    return RedirectResponse(svc.read_url(ctx.account.id, file_id), status_code=303,
+                            headers={"Cache-Control": "no-store"})
 
 
 @router.delete("/lessons/{lesson_id}/draft")

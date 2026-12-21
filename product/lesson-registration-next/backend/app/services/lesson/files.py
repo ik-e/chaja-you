@@ -1,0 +1,140 @@
+"""FILE-01 lesson-owned file lifecycle: grant (F01), authorized read (F02), finalization during saves.
+
+Storage I/O never runs inside a DB transaction. Finalization (verify pinned staging bytes, conditional immutable
+promotion) happens before the save transaction; the save then commits the reference under account+file locks.
+Promotion is idempotent and finals are immutable, so the gap between promotion and attach is covered by the
+cleanup grace period (> grant lifetime) that S03 must honour while rechecking references under the file lock.
+Signed URLs are returned for immediate use only: never stored in Operations or logs.
+"""
+import base64
+import hashlib
+import logging
+import re
+from typing import Any
+from urllib.parse import urlsplit
+from uuid import UUID, uuid4
+
+from app.config import Settings
+from app.ports.outcome import CommitOutcome
+from app.services.container import Services
+from app.services.errors import Conflict, FileRejected, MutationUnknown, NotFound, ServiceUnavailable, Unprocessable
+from app.services.transaction import run_read
+
+logger = logging.getLogger(__name__)
+_UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+_INTEGRITY = "업로드한 파일을 확인할 수 없습니다. 다시 업로드해 주세요."
+
+
+def sniff_media_type(data: bytes) -> str | None:
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if data[:6] in (b"GIF87a", b"GIF89a"):
+        return "image/gif"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
+def _integrity() -> FileRejected:
+    return FileRejected(422, "FILE_INTEGRITY_FAILED", _INTEGRITY)
+
+
+class FileService:
+    def __init__(self, services: Services, settings: Settings):
+        self._s = services
+        self._settings = settings
+        base = settings.materials_base_url
+        self._base = base
+        self._canonical = re.compile(rf"^{re.escape(base)}/materials/({_UUID})$") if base else None
+        if base:
+            parts = urlsplit(base)
+            self._origin = (parts.scheme, parts.netloc.lower())
+            self._prefix = (parts.path.rstrip("/") + "/materials").lower()
+
+    # ---------- identity of internal URLs ----------
+    def stable_url(self, file_id: UUID) -> str:
+        if not self._base:
+            raise ServiceUnavailable()
+        return f"{self._base}/materials/{file_id}"
+
+    def internal_file_id(self, url: str) -> UUID | None:
+        """UUID for a canonical internal material URL, None for external URLs; aliases/malformed are rejected."""
+        if not self._canonical:
+            return None
+        match = self._canonical.match(url)
+        if match:
+            return UUID(match.group(1))
+        parts = urlsplit(url)
+        if (parts.scheme, parts.netloc.lower()) == self._origin and parts.path.lower().startswith(self._prefix):
+            raise Unprocessable("서비스 자료 주소 형식이 올바르지 않습니다.")
+        return None
+
+    def internal_ids(self, materials: list[dict[str, Any]]) -> list[UUID]:
+        return [fid for fid in (self.internal_file_id(m["url"]) for m in materials) if fid is not None]
+
+    # ---------- storage access ----------
+    def _storage(self):
+        if self._s.storage is None or not self._base:
+            raise ServiceUnavailable()
+        return self._s.storage
+
+    def _call(self, fn, *args):
+        try:
+            return fn(*args)
+        except Exception as exc:
+            logger.warning("object storage call failed: %s", type(exc).__name__)
+            raise ServiceUnavailable() from None
+
+    # ---------- F01 ----------
+    def grant(self, account_id: int, size_bytes: int, media_type: str, sha256: str) -> dict[str, Any]:
+        storage = self._storage()
+        if media_type not in self._settings.upload_allowed_types:
+            raise FileRejected(415, "UNSUPPORTED_MEDIA_TYPE", "지원하지 않는 파일 형식입니다.")
+        if size_bytes > self._settings.upload_max_bytes:
+            raise FileRejected(413, "PAYLOAD_TOO_LARGE", "파일이 허용 크기를 넘습니다.")
+        file_id = uuid4()
+        grant = self._call(storage.issue_upload_grant, account_id, file_id, size_bytes, media_type, sha256,
+                           self._settings.upload_grant_ttl_seconds)
+        return {"file_id": str(file_id), "url": self.stable_url(file_id),
+                "upload": {"url": grant.url, "fields": dict(grant.fields), "expires_at": grant.expires_at.isoformat()}}
+
+    # ---------- F02 ----------
+    def read_url(self, account_id: int, file_id: UUID) -> str:
+        storage = self._storage()
+        url = self.stable_url(file_id)
+
+        def referenced(uow) -> bool:
+            return any(m["url"] == url for lesson in uow.lessons.list_active(account_id) for m in lesson.materials)
+
+        if not run_read(self._s.uow_factory, referenced):
+            raise NotFound()
+        if self._call(storage.stat_final, account_id, file_id) is None:
+            raise NotFound()
+        return self._call(storage.issue_read_url, account_id, file_id, self._settings.read_url_ttl_seconds)
+
+    # ---------- finalization (L01/L04/L05 via L7) ----------
+    def finalize(self, account_id: int, file_id: UUID) -> None:
+        storage = self._storage()
+        if self._call(storage.stat_final, account_id, file_id) is not None:
+            return  # verified at promotion; retry or reuse
+        facts = self._call(storage.stat_staging, account_id, file_id)
+        if facts is None:
+            raise Conflict("업로드가 아직 완료되지 않았습니다. 업로드 후 다시 저장해 주세요.")
+        limit = self._settings.upload_max_bytes
+        if facts.size_bytes > limit:
+            raise _integrity()
+        data = self._call(storage.read_staging_bytes, account_id, file_id, facts.version_id, limit)
+        if len(data) != facts.size_bytes:
+            raise _integrity()
+        if base64.b64encode(hashlib.sha256(data).digest()).decode() != facts.sha256:
+            raise _integrity()
+        decoded = sniff_media_type(data)
+        if decoded is None or decoded != facts.media_type or decoded not in self._settings.upload_allowed_types:
+            raise _integrity()
+        result = self._call(storage.promote_final, account_id, file_id, facts.version_id)
+        if result.outcome is CommitOutcome.NOT_COMMITTED:
+            raise _integrity()
+        if result.outcome is CommitOutcome.UNKNOWN:
+            raise MutationUnknown()

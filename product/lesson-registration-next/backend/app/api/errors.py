@@ -8,7 +8,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.envelope import error_body
 from app.services.errors import (
-    AccountRetired, AuthRequired, Conflict, CsrfInvalid, MutationUnknown, NotFound, ServiceInternalError,
+    AccountRetired, AuthRequired, Conflict, CsrfInvalid, FileRejected, MutationUnknown, NotFound, ServiceInternalError,
     ServiceUnavailable, Unprocessable,
 )
 
@@ -78,6 +78,10 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(Unprocessable)
     async def _unprocessable(_: Request, exc: Unprocessable) -> JSONResponse:
         return _respond(422, "UNPROCESSABLE", exc.message)
+
+    @app.exception_handler(FileRejected)
+    async def _file(_: Request, exc: FileRejected) -> JSONResponse:
+        return _respond(exc.status, exc.code, exc.message)
 
     @app.exception_handler(MutationUnknown)
     async def _unknown(_: Request, __: MutationUnknown) -> JSONResponse:

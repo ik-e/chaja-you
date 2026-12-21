@@ -140,7 +140,7 @@ def test_l03_returns_all_snapshots_without_record_id(h, user):
     data = r.json()["data"]
     assert data["applied"] == [{"platform_id": 2, "url": "https://x.example/9", "content": LATEST}]
     assert (data["draft"], data["latest"], data["materials"], data["observations"]) == (None, LATEST, [], [])
-    assert "77" not in r.text
+    assert "record_id" not in r.text
 
 
 def test_l03_foreign_missing_or_retired_is_404(h, user):

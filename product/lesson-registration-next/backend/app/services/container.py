@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 from app.ports.google_proof import GoogleProofVerifier
+from app.ports.storage import ObjectStorage
 from app.ports.uow import UnitOfWorkFactory
 
 
@@ -16,3 +17,4 @@ class Services:
     uow_factory: UnitOfWorkFactory
     google_verifier: GoogleProofVerifier
     clock: Callable[[], datetime] = field(default=_utc_now)
+    storage: ObjectStorage | None = None

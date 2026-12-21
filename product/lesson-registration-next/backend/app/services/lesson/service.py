@@ -14,6 +14,7 @@ from app.ports.uow import UnitOfWork
 from app.services.container import Services
 from app.services.errors import Conflict, NotFound, ServiceUnavailable, Unprocessable
 from app.services.identity.service import IdentityService
+from app.services.lesson.files import FileService
 from app.services.lesson.materials import (
     MaterialError, merge_snapshot_materials, remove_snapshot_pointers, validate_material_targets,
 )
@@ -57,8 +58,22 @@ def _merged(existing: list[Json], requested: list[Json], snapshot: str) -> list[
 
 
 class LessonService:
-    def __init__(self, services: Services):
+    def __init__(self, services: Services, files: FileService):
         self._s = services
+        self._files = files
+
+    def _finalize_new(self, account_id: int, requested: list[Json], attached: set[str]) -> list[Lock]:
+        """FILE-01: verify/promote internal materials not yet attached (storage I/O, outside any transaction).
+        Returns the file locks the save transaction must hold (account -> file order applied by run_transaction)."""
+        locks = []
+        for material in requested:
+            file_id = self._files.internal_file_id(material["url"])
+            if file_id is None:
+                continue
+            if material["url"] not in attached:
+                self._files.finalize(account_id, file_id)
+            locks.append(Lock.file(account_id, file_id))
+        return locks
 
     # ---------- reads (L02/L03) ----------
     def list_lessons(self, account_id: int) -> list[Json]:
@@ -83,6 +98,7 @@ class LessonService:
         view = {"draft": content if snapshot == "draft" else None,
                 "latest": content if snapshot == "latest" else None, "applied": None}
         _validated(merged, view)
+        file_locks = self._finalize_new(account_id, materials, attached=set())
 
         def work(uow: UnitOfWork) -> UUID:
             IdentityService._active(uow, account_id)
@@ -97,13 +113,17 @@ class LessonService:
                 "content_digest": canonical_digest(content), "materials_digest": canonical_digest(merged)}})
             return lesson_id
 
-        return run_transaction(self._s.uow_factory, work, locks=[Lock.account(account_id)],
+        return run_transaction(self._s.uow_factory, work, locks=[Lock.account(account_id), *file_locks],
                                reconcile=lambda uow: lesson_id if uow.lessons.get(lesson_id, account_id) else None)
 
     # ---------- L04 / L05 ----------
     def save(self, account_id: int, request_id: str, lesson_id: UUID, snapshot: str, content: Json,
              materials: list[Json]) -> None:
         action = "L04" if snapshot == "draft" else "L05"
+        current = run_read(self._s.uow_factory, lambda uow: uow.lessons.get(lesson_id, account_id))
+        if current is None or current.retired_at is not None:
+            raise NotFound()
+        file_locks = self._finalize_new(account_id, materials, attached={m["url"] for m in current.materials})
 
         def work(uow: UnitOfWork) -> bool:
             IdentityService._active(uow, account_id)
@@ -121,7 +141,7 @@ class LessonService:
             self._record(uow, account_id, action, request_id, lesson_id, 200, result)
             return True
 
-        self._mutate(account_id, action, request_id, work)
+        self._mutate(account_id, action, request_id, work, extra_locks=file_locks)
 
     # ---------- L06 ----------
     def retire(self, account_id: int, request_id: str, lesson_id: UUID) -> None:
@@ -173,8 +193,8 @@ class LessonService:
         req = writer.request(account_id, action, {"request_id": request_id, "input": {"lesson_id": str(lesson_id)}})
         writer.response(req, {"http_status": status, "result": result})
 
-    def _mutate(self, account_id: int, action: str, request_id: str, work) -> None:
+    def _mutate(self, account_id: int, action: str, request_id: str, work, extra_locks: list[Lock] = ()) -> None:
         def reconcile(uow: UnitOfWork) -> bool | None:
             return True if uow.operations.find_requests(account_id, action, {"request_id": request_id}) else None
 
-        run_transaction(self._s.uow_factory, work, locks=[Lock.account(account_id)], reconcile=reconcile)
+        run_transaction(self._s.uow_factory, work, locks=[Lock.account(account_id), *extra_locks], reconcile=reconcile)

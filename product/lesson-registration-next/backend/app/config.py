@@ -21,6 +21,11 @@ class Settings:
     google_client_id: str | None = None
     consent_policy_version: str | None = None
     cookie_secure: bool = True
+    materials_base_url: str | None = None
+    upload_max_bytes: int = 10 * 1024 * 1024
+    upload_allowed_types: tuple[str, ...] = ("image/png", "image/jpeg", "image/gif", "image/webp")
+    upload_grant_ttl_seconds: int = 300
+    read_url_ttl_seconds: int = 60
 
     @property
     def identity_configured(self) -> bool:
@@ -56,12 +61,32 @@ def _optional(env: Mapping[str, str], name: str) -> str | None:
     return value
 
 
+_BASE_URL = re.compile(r"^https://[A-Za-z0-9.-]+(:\d{1,5})?(/[A-Za-z0-9._~-]+)*$")
+
+
+def _parse_positive(name: str, raw: str | None, default: int) -> int:
+    if raw is None:
+        return default
+    if not raw.isdigit() or int(raw) < 1:
+        raise ValueError(f"{name} must be a positive integer")
+    return int(raw)
+
+
 def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     env = os.environ if env is None else env
     secret = _optional(env, "SESSION_SECRET")
     if secret is not None and len(secret.encode("utf-8")) < 32:
         raise ValueError("SESSION_SECRET must be at least 32 bytes")
+    base_url = _optional(env, "MATERIALS_BASE_URL")
+    if base_url is not None and not _BASE_URL.match(base_url):
+        raise ValueError("MATERIALS_BASE_URL must be an https URL without trailing slash, query or fragment")
+    types = _optional(env, "UPLOAD_ALLOWED_TYPES")
     return Settings(
+        materials_base_url=base_url,
+        upload_max_bytes=_parse_positive("UPLOAD_MAX_BYTES", env.get("UPLOAD_MAX_BYTES"), 10 * 1024 * 1024),
+        upload_allowed_types=tuple(t.strip() for t in types.split(",")) if types else Settings.upload_allowed_types,
+        upload_grant_ttl_seconds=_parse_positive("UPLOAD_GRANT_TTL_SECONDS", env.get("UPLOAD_GRANT_TTL_SECONDS"), 300),
+        read_url_ttl_seconds=_parse_positive("READ_URL_TTL_SECONDS", env.get("READ_URL_TTL_SECONDS"), 60),
         external_execution_enabled=_parse_bool("EXTERNAL_EXECUTION_ENABLED", env.get("EXTERNAL_EXECUTION_ENABLED")),
         trusted_origins=_parse_origins(env.get("TRUSTED_ORIGINS")),
         session_secret=secret,
