@@ -1,0 +1,23 @@
+name: chajayou-next
+services:
+  backend:
+    build: ./backend
+    ports:
+      - '127.0.0.1:18000:8000'
+  frontend:
+    build: ./frontend
+    ports:
+      - '127.0.0.1:15173:80'
+  database:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: next_bootstrap
+      POSTGRES_USER: next_bootstrap
+      POSTGRES_PASSWORD: ${BOOTSTRAP_DB_PASSWORD:?set disposable local password}
+    volumes:
+      - ./database/schema:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL','pg_isready -U next_bootstrap -d next_bootstrap']
+      interval: 5s
+      timeout: 3s
+      retries: 12
