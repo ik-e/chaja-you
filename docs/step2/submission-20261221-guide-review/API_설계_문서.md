@@ -59,11 +59,11 @@ HTTPS, Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음). Secure, 
 
 | HTTP | 의미 | 응답 스키마 |
 |---|---|---|
-| 200 | Success | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"object","properties":{"settings":{"$ref":"#/components/schemas/AccountSettings"}},"required":["settings"],"additionalProperties":false}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 401 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 403 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 500 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 503 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
+| 200 | Success | object — settings |
+| 401 | Error | null |
+| 403 | Error | null |
+| 500 | Error | null |
+| 503 | Error | null |
 
 ### A03 · DELETE /account
 
@@ -71,12 +71,12 @@ Logical retirement; expire cookies; external posts unchanged.
 
 | HTTP | 의미 | 응답 스키마 |
 |---|---|---|
-| 200 | Success | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 401 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 403 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 409 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 500 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 503 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
+| 200 | Success | null |
+| 401 | Error | null |
+| 403 | Error | null |
+| 409 | Error | null |
+| 500 | Error | null |
+| 503 | Error | null |
 
 ### A04 · DELETE /auth/session
 
@@ -84,10 +84,10 @@ Same-origin expired/invalid session cleanup exception; expire cookies. Missing/e
 
 | HTTP | 의미 | 응답 스키마 |
 |---|---|---|
-| 200 | Success | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 403 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 500 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 503 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
+| 200 | Success | null |
+| 403 | Error | null |
+| 500 | Error | null |
+| 503 | Error | null |
 
 ### L01 · POST /lessons
 
@@ -104,14 +104,14 @@ Same-origin expired/invalid session cleanup exception; expire cookies. Missing/e
 
 | HTTP | 의미 | 응답 스키마 |
 |---|---|---|
-| 201 | Success | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"object","properties":{"lesson_id":{"type":"string","format":"uuid"}},"required":["lesson_id"],"additionalProperties":false}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 400 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 401 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 403 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 409 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 422 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 500 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 503 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
+| 201 | Success | object — lesson_id |
+| 400 | Error | null |
+| 401 | Error | null |
+| 403 | Error | null |
+| 409 | Error | null |
+| 422 | Error | null |
+| 500 | Error | null |
+| 503 | Error | null |
 
 ### L02 · GET /lessons
 
@@ -119,11 +119,11 @@ Same-origin expired/invalid session cleanup exception; expire cookies. Missing/e
 
 | HTTP | 의미 | 응답 스키마 |
 |---|---|---|
-| 200 | Success | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"array","items":{"$ref":"#/components/schemas/LessonSummary"},"minItems":0}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 401 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 403 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 500 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 503 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
+| 200 | Success | array — LessonSummary |
+| 401 | Error | null |
+| 403 | Error | null |
+| 500 | Error | null |
+| 503 | Error | null |
 
 ### L03 · GET /lessons/{lesson_id}
 
@@ -132,13 +132,13 @@ Same-origin expired/invalid session cleanup exception; expire cookies. Missing/e
 - path: lesson_id (필수), {"type":"string","format":"uuid"}
 | HTTP | 의미 | 응답 스키마 |
 |---|---|---|
-| 200 | Success | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"$ref":"#/components/schemas/Lesson"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 400 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 401 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 403 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 404 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 500 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 503 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
+| 200 | Success | Lesson |
+| 400 | Error | null |
+| 401 | Error | null |
+| 403 | Error | null |
+| 404 | Error | null |
+| 500 | Error | null |
+| 503 | Error | null |
 
 ### L06 · DELETE /lessons/{lesson_id}
 
@@ -147,14 +147,14 @@ Same-origin expired/invalid session cleanup exception; expire cookies. Missing/e
 - path: lesson_id (필수), {"type":"string","format":"uuid"}
 | HTTP | 의미 | 응답 스키마 |
 |---|---|---|
-| 200 | Success | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 400 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 401 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 403 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 404 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 409 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 500 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 503 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
+| 200 | Success | null |
+| 400 | Error | null |
+| 401 | Error | null |
+| 403 | Error | null |
+| 404 | Error | null |
+| 409 | Error | null |
+| 500 | Error | null |
+| 503 | Error | null |
 
 ### L04 · PUT /lessons/{lesson_id}/draft
 
@@ -171,15 +171,15 @@ Same-origin expired/invalid session cleanup exception; expire cookies. Missing/e
 
 | HTTP | 의미 | 응답 스키마 |
 |---|---|---|
-| 200 | Success | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 400 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 401 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 403 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 404 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 409 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 422 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 500 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 503 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
+| 200 | Success | null |
+| 400 | Error | null |
+| 401 | Error | null |
+| 403 | Error | null |
+| 404 | Error | null |
+| 409 | Error | null |
+| 422 | Error | null |
+| 500 | Error | null |
+| 503 | Error | null |
 
 ### L07 · DELETE /lessons/{lesson_id}/draft
 
@@ -188,14 +188,14 @@ Absent draft no-op; last snapshot conflict.
 - path: lesson_id (필수), {"type":"string","format":"uuid"}
 | HTTP | 의미 | 응답 스키마 |
 |---|---|---|
-| 200 | Success | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 400 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 401 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 403 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 404 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 409 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 500 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 503 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
+| 200 | Success | null |
+| 400 | Error | null |
+| 401 | Error | null |
+| 403 | Error | null |
+| 404 | Error | null |
+| 409 | Error | null |
+| 500 | Error | null |
+| 503 | Error | null |
 
 ### L05 · PUT /lessons/{lesson_id}/latest
 
@@ -211,15 +211,15 @@ Nonempty semantic latest; selected snapshot material pointers only. FILE-01: val
 
 | HTTP | 의미 | 응답 스키마 |
 |---|---|---|
-| 200 | Success | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 400 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 401 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 403 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 404 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 409 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 422 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 500 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 503 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
+| 200 | Success | null |
+| 400 | Error | null |
+| 401 | Error | null |
+| 403 | Error | null |
+| 404 | Error | null |
+| 409 | Error | null |
+| 422 | Error | null |
+| 500 | Error | null |
+| 503 | Error | null |
 
 ### P01 · GET /platforms
 
@@ -227,11 +227,11 @@ Nonempty semantic latest; selected snapshot material pointers only. FILE-01: val
 
 | HTTP | 의미 | 응답 스키마 |
 |---|---|---|
-| 200 | Success | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"array","items":{"$ref":"#/components/schemas/Platform"},"minItems":0}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 401 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 403 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 500 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 503 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
+| 200 | Success | array — Platform |
+| 401 | Error | null |
+| 403 | Error | null |
+| 500 | Error | null |
+| 503 | Error | null |
 
 ### W01 · POST /preparations
 
@@ -247,14 +247,14 @@ Preparation ID iff any executable; DELETE inputs empty; required missing or bloc
 
 | HTTP | 의미 | 응답 스키마 |
 |---|---|---|
-| 200 | Success | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"$ref":"#/components/schemas/Preparation"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 400 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 401 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 403 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 409 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 422 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 500 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 503 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
+| 200 | Success | Preparation |
+| 400 | Error | null |
+| 401 | Error | null |
+| 403 | Error | null |
+| 409 | Error | null |
+| 422 | Error | null |
+| 500 | Error | null |
+| 503 | Error | null |
 
 ### W02 · POST /external-targets/observe
 
@@ -269,14 +269,14 @@ Omitted lesson_id selects platform list; null forbidden. Overlapping scopes reta
 
 | HTTP | 의미 | 응답 스키마 |
 |---|---|---|
-| 202 | Success | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"object","properties":{"work_id":{"type":"integer","minimum":1,"maximum":9007199254740991}},"required":["work_id"],"additionalProperties":false}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 400 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 401 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 403 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 409 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 422 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 500 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 503 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
+| 202 | Success | object — work_id |
+| 400 | Error | null |
+| 401 | Error | null |
+| 403 | Error | null |
+| 409 | Error | null |
+| 422 | Error | null |
+| 500 | Error | null |
+| 503 | Error | null |
 
 ### W03 · POST /executions
 
@@ -292,15 +292,15 @@ Identical selection returns existing work; changed basis/selection conflict; no 
 
 | HTTP | 의미 | 응답 스키마 |
 |---|---|---|
-| 202 | Success | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"object","properties":{"work_id":{"type":"integer","minimum":1,"maximum":9007199254740991}},"required":["work_id"],"additionalProperties":false}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 400 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 401 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 403 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 404 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 409 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 422 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 500 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 503 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
+| 202 | Success | object — work_id |
+| 400 | Error | null |
+| 401 | Error | null |
+| 403 | Error | null |
+| 404 | Error | null |
+| 409 | Error | null |
+| 422 | Error | null |
+| 500 | Error | null |
+| 503 | Error | null |
 
 ### W04 · GET /works/{work_id}
 
@@ -309,13 +309,13 @@ Ended requires exact one-to-one match with accepted goal identities; missing, du
 - path: work_id (필수), {"type":"integer","minimum":1,"maximum":9007199254740991}
 | HTTP | 의미 | 응답 스키마 |
 |---|---|---|
-| 200 | Success | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"$ref":"#/components/schemas/Work"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 400 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 401 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 403 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 404 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 500 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 503 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
+| 200 | Success | Work |
+| 400 | Error | null |
+| 401 | Error | null |
+| 403 | Error | null |
+| 404 | Error | null |
+| 500 | Error | null |
+| 503 | Error | null |
 
 ### I01 · POST /imports
 
@@ -331,15 +331,15 @@ Confirmed unlinked READ selection only; duplicate platform/url or destination/pl
 
 | HTTP | 의미 | 응답 스키마 |
 |---|---|---|
-| 202 | Success | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"object","properties":{"work_id":{"type":"integer","minimum":1,"maximum":9007199254740991}},"required":["work_id"],"additionalProperties":false}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 400 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 401 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 403 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 404 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 409 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 422 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 500 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 503 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
+| 202 | Success | object — work_id |
+| 400 | Error | null |
+| 401 | Error | null |
+| 403 | Error | null |
+| 404 | Error | null |
+| 409 | Error | null |
+| 422 | Error | null |
+| 500 | Error | null |
+| 503 | Error | null |
 
 ### A05 · PATCH /account/settings
 
@@ -354,12 +354,12 @@ Update explicit background access consent; withdrawal fences background access a
 
 | HTTP | 의미 | 응답 스키마 |
 |---|---|---|
-| 200 | Success | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"object","properties":{"settings":{"$ref":"#/components/schemas/AccountSettings"}},"required":["settings"],"additionalProperties":false}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 400 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 401 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 403 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 500 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 503 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
+| 200 | Success | object — settings |
+| 400 | Error | null |
+| 401 | Error | null |
+| 403 | Error | null |
+| 500 | Error | null |
+| 503 | Error | null |
 
 ### F01 · POST /materials/uploads
 
@@ -376,15 +376,15 @@ Issue owner-scoped staging upload grant. Origin required. Does not confirm uploa
 
 | HTTP | 의미 | 응답 스키마 |
 |---|---|---|
-| 201 | Success | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"object","properties":{"file_id":{"type":"string","format":"uuid"},"url":{"type":"string","format":"uri","pattern":"^https://"},"upload":{"type":"object","properties":{"url":{"type":"string","format":"uri","pattern":"^https://"},"fields":{"type":"object","additionalProperties":{"type":"string"}},"expires_at":{"type":"string","format":"date-time"}},"required":["url","fields","expires_at"],"additionalProperties":false}},"required":["file_id","url","upload"],"additionalProperties":false}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 400 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 401 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 403 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 413 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 415 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 429 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 500 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 503 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
+| 201 | Success | object — file_id, url, upload |
+| 400 | Error | null |
+| 401 | Error | null |
+| 403 | Error | null |
+| 413 | Error | null |
+| 415 | Error | null |
+| 429 | Error | null |
+| 500 | Error | null |
+| 503 | Error | null |
 
 ### F02 · GET /materials/{file_id}
 
@@ -394,12 +394,27 @@ Only verified final object referenced by active owned lesson; no grant logging.
 | HTTP | 의미 | 응답 스키마 |
 |---|---|---|
 | 303 | Temporary authorized read redirect | {"Location":{"required":true,"schema":{"type":"string","format":"uri","pattern":"^https://"}},"Cache-Control":{"required":true,"schema":{"type":"string","const":"no-store"}}} |
-| 400 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 401 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 403 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 404 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 500 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
-| 503 | Error | {"application/json":{"schema":{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"data":{"type":"null"}},"required":["code","message","data"],"additionalProperties":false}}} |
+| 400 | Error | null |
+| 401 | Error | null |
+| 403 | Error | null |
+| 404 | Error | null |
+| 500 | Error | null |
+| 503 | Error | null |
+
+### 업무별 처리 및 결과 판정
+
+| API | 실행 조건 및 결과 |
+|---|---|
+| A01–A05 | Google 증명 검증, 활성 계정 확인, 탈퇴 시 외부 게시물 유지, 로그아웃은 뷰어 권한 폐기, 동의 철회는 신규 자동 접근 차단 및 프로필 폐기 |
+| L01–L05 | 소유권, 최신본 의미값, 자료 소유권·최종 객체 확인; 저장 후 상세 재조회 |
+| L06–L07 | 논리 삭제, 외부 게시물 유지; 초안만 존재하면 초안 삭제 409 |
+| P01 | 업무별 지원 여부, 불충분한 근거는 unverified |
+| W01 | 변환 및 필수 검사, 승인 가능한 대상만 preparation_id 발급 |
+| W02 | 소유 대상 읽기, 202는 접수, 이전 확인값 유지 |
+| W03 | 승인 기준 재검증, 동일 선택 기존 업무 반환, 변경 선택 충돌 |
+| W04 | 종료 목표와 결과 일대일 확인, 외부 효과와 내부 반영 구별, GET 자체는 복구하지 않음 |
+| I01 | 확인된 미연결 등록물만, 동일 정규화 선택 기존 접수 반환, 불명 접수 재실행 금지 |
+| F01–F02 | 업로드 허가는 완료 아님, 조회는 소유 활성 레슨의 검증된 최종 객체만 |
 
 ## 4. 입력 검증 및 권한 규칙
 
@@ -411,7 +426,7 @@ Only verified final object referenced by active owned lesson; no grant logging.
 |---|---|---|---|---|
 | MA | P3 | 관측·기준·근거·범위 | 변경 후보·불확실성 | 코드로 의미 매핑 불가 |
 | A2 | D2 | meta, untrusted_sources, tasks | task_id별 결과 | 최신본 확정 후 코드 우선 변환, 미해결만 |
-| 예외 후보 S04 | R05 관문 | 승인 범위·실패 근거·관측 | PlanProposal 또는 HOLD | 기존 기준 모두 실패, 쓰기 미전송 입증 |
+| 예외 실행 후보 (W03 내부) | R05 관문 | 승인 범위·실패 근거·관측 | PlanProposal 또는 HOLD | 기존 기준 모두 실패, 쓰기 미전송 입증 |
 
 모델 직접 도구 호출 및 직접 DB 쓰기는 없다. 코드가 후보를 검증한다. S01 Reference 관측, S06 등록 정보 관측, S07 허용 세션 유지 중 S06/S07은 코드만 사용한다.
 
@@ -419,4207 +434,523 @@ Only verified final object referenced by active owned lesson; no grant logging.
 
 수락과 완료를 구별한다. 동일 수락 선택 재요청은 기존 업무 반환, 변경 선택 충돌. 불명 저장·효과는 조회로 확인하고 자동 재실행하지 않는다. 계정/플랫폼 실행 격리, 승인 범위 재검증, 세션 폐기 및 운영자 알림을 적용한다. 타임아웃 수치는 확정 계약과 구현 설정을 구별하며 임의로 정하지 않는다.
 
-## 부록. 공통 스키마 사전
+
+## 부록. 공통 데이터 필드 사전
 
 ### DB_Lesson_Credential
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "type": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    },
-    "description": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    },
-    "start_month": {
-      "type": "string",
-      "pattern": "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$"
-    },
-    "end_month": {
-      "type": "string",
-      "pattern": "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$"
-    },
-    "ongoing": {
-      "type": "boolean"
-    }
-  },
-  "required": [
-    "type",
-    "description"
-  ],
-  "additionalProperties": false
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| type | string | 필수 | minLength: 1; pattern: "\\S" |
+| description | string | 필수 | minLength: 1; pattern: "\\S" |
+| start_month | string | 선택 | pattern: "^(?!0000)[0-9]{4}-(0[1-9]\|1[0-2])$" |
+| end_month | string | 선택 | pattern: "^(?!0000)[0-9]{4}-(0[1-9]\|1[0-2])$" |
+| ongoing | boolean | 선택 | — |
+
+구조: object; additionalProperties: false
 
 ### DB_Lesson_Contact
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "type": {
-      "type": "string",
-      "enum": [
-        "PHONE",
-        "FAX"
-      ]
-    },
-    "value": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    },
-    "public": {
-      "type": "boolean"
-    }
-  },
-  "required": [
-    "type",
-    "value"
-  ],
-  "additionalProperties": false
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| type | string | 필수 | enum: ["PHONE","FAX"] |
+| value | string | 필수 | minLength: 1; pattern: "\\S" |
+| public | boolean | 선택 | — |
+
+구조: object; additionalProperties: false
 
 ### DB_Lesson_Profile
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "description": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    },
-    "summary": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    },
-    "credentials": {
-      "type": "array",
-      "items": {
-        "$ref": "#/components/schemas/DB_Lesson_Credential"
-      }
-    },
-    "contacts": {
-      "type": "array",
-      "items": {
-        "$ref": "#/components/schemas/DB_Lesson_Contact"
-      },
-      "uniqueItems": true
-    },
-    "activity_name": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    },
-    "headline": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    }
-  },
-  "required": [],
-  "additionalProperties": false
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| description | string | 선택 | minLength: 1; pattern: "\\S" |
+| summary | string | 선택 | minLength: 1; pattern: "\\S" |
+| credentials | array | 선택 | items: {"$ref":"#/components/schemas/DB_Lesson_Credential"} |
+| contacts | array | 선택 | items: {"$ref":"#/components/schemas/DB_Lesson_Contact"}; uniqueItems: true |
+| activity_name | string | 선택 | minLength: 1; pattern: "\\S" |
+| headline | string | 선택 | minLength: 1; pattern: "\\S" |
+
+구조: object; additionalProperties: false
 
 ### DB_Lesson_Item
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "title": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    },
-    "description": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    }
-  },
-  "required": [],
-  "additionalProperties": false,
-  "minProperties": 1
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| title | string | 선택 | minLength: 1; pattern: "\\S" |
+| description | string | 선택 | minLength: 1; pattern: "\\S" |
+
+구조: object; additionalProperties: false; minProperties: 1
 
 ### DB_Lesson_Curriculum
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "items": {
-      "type": "array",
-      "items": {
-        "$ref": "#/components/schemas/DB_Lesson_Item"
-      }
-    },
-    "stages": {
-      "type": "array",
-      "items": {
-        "$ref": "#/components/schemas/DB_Lesson_CurriculumGroup"
-      }
-    },
-    "classes": {
-      "type": "array",
-      "items": {
-        "$ref": "#/components/schemas/DB_Lesson_CurriculumGroup"
-      }
-    }
-  },
-  "required": [],
-  "additionalProperties": false,
-  "minProperties": 1
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| items | array | 선택 | items: {"$ref":"#/components/schemas/DB_Lesson_Item"} |
+| stages | array | 선택 | items: {"$ref":"#/components/schemas/DB_Lesson_CurriculumGroup"} |
+| classes | array | 선택 | items: {"$ref":"#/components/schemas/DB_Lesson_CurriculumGroup"} |
+
+구조: object; additionalProperties: false; minProperties: 1
 
 ### DB_Lesson_Participants
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "description": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    },
-    "min": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 9007199254740991
-    },
-    "max": {
-      "anyOf": [
-        {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        {
-          "type": "null"
-        }
-      ]
-    }
-  },
-  "required": [],
-  "additionalProperties": false,
-  "minProperties": 1
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| description | string | 선택 | minLength: 1; pattern: "\\S" |
+| min | integer | 선택 | minimum: 1; maximum: 9007199254740991 |
+| max | 복합 | 선택 | anyOf: [{"type":"integer","minimum":1,"maximum":9007199254740991},{"type":"null"}] |
+
+구조: object; additionalProperties: false; minProperties: 1
 
 ### DB_Lesson_Location
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "mode": {
-      "type": "string",
-      "enum": [
-        "ONLINE",
-        "IN_PERSON"
-      ]
-    },
-    "venue_type": {
-      "type": "string",
-      "enum": [
-        "INSTRUCTOR_SITE",
-        "PARTICIPANT_SITE",
-        "OTHER_SITE"
-      ]
-    },
-    "region": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    },
-    "address": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    },
-    "negotiable": {
-      "type": "boolean"
-    },
-    "address_visibility": {
-      "type": "string",
-      "enum": [
-        "HIDDEN",
-        "REGION_ONLY",
-        "FULL_ADDRESS"
-      ]
-    },
-    "online_meeting_place": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S",
-      "description": "Explicit publicly shareable online meeting service or place; never private joining credentials."
-    }
-  },
-  "required": [],
-  "additionalProperties": false,
-  "minProperties": 1,
-  "allOf": [
-    {
-      "if": {
-        "required": [
-          "venue_type"
-        ]
-      },
-      "then": {
-        "required": [
-          "mode"
-        ],
-        "properties": {
-          "mode": {
-            "const": "IN_PERSON"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "required": [
-          "online_meeting_place"
-        ]
-      },
-      "then": {
-        "required": [
-          "mode"
-        ],
-        "properties": {
-          "mode": {
-            "const": "ONLINE"
-          }
-        }
-      }
-    }
-  ]
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| mode | string | 선택 | enum: ["ONLINE","IN_PERSON"] |
+| venue_type | string | 선택 | enum: ["INSTRUCTOR_SITE","PARTICIPANT_SITE","OTHER_SITE"] |
+| region | string | 선택 | minLength: 1; pattern: "\\S" |
+| address | string | 선택 | minLength: 1; pattern: "\\S" |
+| negotiable | boolean | 선택 | — |
+| address_visibility | string | 선택 | enum: ["HIDDEN","REGION_ONLY","FULL_ADDRESS"] |
+| online_meeting_place | string | 선택 | minLength: 1; pattern: "\\S" |
+
+구조: object; additionalProperties: false; minProperties: 1; allOf: [{"if":{"required":["venue_type"]},"then":{"required":["mode"],"properties":{"mode":{"const":"IN_PERSON"}}}},{"if":{"required":["online_meeting_place"]},"then":{"required":["mode"],"properties":{"mode":{"const":"ONLINE"}}}}]
 
 ### DB_Lesson_Slot
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "day": {
-      "type": "string",
-      "enum": [
-        "MON",
-        "TUE",
-        "WED",
-        "THU",
-        "FRI",
-        "SAT",
-        "SUN"
-      ]
-    },
-    "start": {
-      "type": "string",
-      "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
-    },
-    "end": {
-      "type": "string",
-      "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$"
-    }
-  },
-  "required": [
-    "day",
-    "start",
-    "end"
-  ],
-  "additionalProperties": false
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| day | string | 필수 | enum: ["MON","TUE","WED","THU","FRI","SAT","SUN"] |
+| start | string | 필수 | pattern: "^([01][0-9]\|2[0-3]):[0-5][0-9]$" |
+| end | string | 필수 | pattern: "^(([01][0-9]\|2[0-3]):[0-5][0-9]\|24:00)$" |
+
+구조: object; additionalProperties: false
 
 ### DB_Lesson_Schedule
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "location": {
-      "$ref": "#/components/schemas/DB_Lesson_Location"
-    },
-    "available_times": {
-      "type": "array",
-      "items": {
-        "$ref": "#/components/schemas/DB_Lesson_Slot"
-      },
-      "uniqueItems": true,
-      "description": "Recurring weekly teaching windows; not actual dated appointments."
-    }
-  },
-  "required": [],
-  "additionalProperties": false,
-  "minProperties": 1
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| location | DB_Lesson_Location | 선택 | — |
+| available_times | array | 선택 | items: {"$ref":"#/components/schemas/DB_Lesson_Slot"}; uniqueItems: true |
+
+구조: object; additionalProperties: false; minProperties: 1
 
 ### DB_Lesson_Pricing
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "minutes_per_class": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 9007199254740991
-    },
-    "class_count": {
-      "anyOf": [
-        {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "description": "Positive total count; null means explicitly undecided; omitted means not yet known."
-    },
-    "amount": {
-      "type": "integer",
-      "minimum": 0,
-      "maximum": 9007199254740991,
-      "description": "Confirmed integer KRW amount paired with price_time_unit."
-    },
-    "tax_included": {
-      "type": "boolean"
-    },
-    "price_time_unit": {
-      "type": "string",
-      "enum": [
-        "TOTAL",
-        "PER_CLASS",
-        "PER_HOUR"
-      ],
-      "description": "Whole selected offer / one class / 60 minutes."
-    },
-    "price_group_scope": {
-      "type": "string",
-      "enum": [
-        "PER_PERSON",
-        "PER_GROUP"
-      ]
-    },
-    "note": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    }
-  },
-  "required": [],
-  "additionalProperties": false,
-  "minProperties": 1,
-  "allOf": [
-    {
-      "if": {
-        "required": [
-          "amount"
-        ]
-      },
-      "then": {
-        "required": [
-          "price_time_unit"
-        ]
-      }
-    },
-    {
-      "if": {
-        "required": [
-          "price_time_unit"
-        ]
-      },
-      "then": {
-        "required": [
-          "amount"
-        ]
-      }
-    }
-  ]
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| minutes_per_class | integer | 선택 | minimum: 1; maximum: 9007199254740991 |
+| class_count | 복합 | 선택 | anyOf: [{"type":"integer","minimum":1,"maximum":9007199254740991},{"type":"null"}] |
+| amount | integer | 선택 | minimum: 0; maximum: 9007199254740991 |
+| tax_included | boolean | 선택 | — |
+| price_time_unit | string | 선택 | enum: ["TOTAL","PER_CLASS","PER_HOUR"] |
+| price_group_scope | string | 선택 | enum: ["PER_PERSON","PER_GROUP"] |
+| note | string | 선택 | minLength: 1; pattern: "\\S" |
+
+구조: object; additionalProperties: false; minProperties: 1; allOf: [{"if":{"required":["amount"]},"then":{"required":["price_time_unit"]}},{"if":{"required":["price_time_unit"]},"then":{"required":["amount"]}}]
 
 ### DB_Lesson_Package
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "title": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    },
-    "description": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    },
-    "curriculum": {
-      "$ref": "#/components/schemas/DB_Lesson_Curriculum"
-    },
-    "participants": {
-      "$ref": "#/components/schemas/DB_Lesson_Participants"
-    },
-    "schedule": {
-      "type": "array",
-      "items": {
-        "$ref": "#/components/schemas/DB_Lesson_Schedule"
-      }
-    },
-    "preparations": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "minLength": 1,
-        "pattern": "\\S"
-      },
-      "uniqueItems": true
-    },
-    "pricing": {
-      "$ref": "#/components/schemas/DB_Lesson_Pricing"
-    }
-  },
-  "required": [],
-  "additionalProperties": false,
-  "minProperties": 1
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| title | string | 선택 | minLength: 1; pattern: "\\S" |
+| description | string | 선택 | minLength: 1; pattern: "\\S" |
+| curriculum | DB_Lesson_Curriculum | 선택 | — |
+| participants | DB_Lesson_Participants | 선택 | — |
+| schedule | array | 선택 | items: {"$ref":"#/components/schemas/DB_Lesson_Schedule"} |
+| preparations | array | 선택 | items: {"type":"string","minLength":1,"pattern":"\\S"}; uniqueItems: true |
+| pricing | DB_Lesson_Pricing | 선택 | — |
+
+구조: object; additionalProperties: false; minProperties: 1
 
 ### DB_Lesson_Lesson
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "title": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    },
-    "description": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    },
-    "summary": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    },
-    "keywords": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "minLength": 1,
-        "pattern": "\\S"
-      },
-      "uniqueItems": true
-    },
-    "packages": {
-      "type": "array",
-      "items": {
-        "$ref": "#/components/schemas/DB_Lesson_Package"
-      }
-    },
-    "faq": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "question": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "answer": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          }
-        },
-        "required": [
-          "question",
-          "answer"
-        ],
-        "additionalProperties": false
-      }
-    },
-    "notice": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    }
-  },
-  "required": [],
-  "additionalProperties": false
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| title | string | 선택 | minLength: 1; pattern: "\\S" |
+| description | string | 선택 | minLength: 1; pattern: "\\S" |
+| summary | string | 선택 | minLength: 1; pattern: "\\S" |
+| keywords | array | 선택 | items: {"type":"string","minLength":1,"pattern":"\\S"}; uniqueItems: true |
+| packages | array | 선택 | items: {"$ref":"#/components/schemas/DB_Lesson_Package"} |
+| faq | array | 선택 | items: {"type":"object","properties":{"question":{"type":"string","minLength":1,"pattern":"\\S"},"answer":{"type":"string","minLength":1,"pattern":"\\S"}},"required":["question","answer"],"additionalProperties":false} |
+| notice | string | 선택 | minLength: 1; pattern: "\\S" |
+
+구조: object; additionalProperties: false
 
 ### DB_Lesson_Content
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "profile": {
-      "$ref": "#/components/schemas/DB_Lesson_Profile"
-    },
-    "lesson": {
-      "$ref": "#/components/schemas/DB_Lesson_Lesson"
-    }
-  },
-  "required": [],
-  "additionalProperties": false
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| profile | DB_Lesson_Profile | 선택 | — |
+| lesson | DB_Lesson_Lesson | 선택 | — |
+
+구조: object; additionalProperties: false
 
 ### DB_Lesson_Applied
 
-```json
-{
-  "type": "array",
-  "items": {
-    "type": "object",
-    "properties": {
-      "platform_id": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 9007199254740991
-      },
-      "url": {
-        "type": "string",
-        "pattern": "^https?://[^\\s/?#@%{}\\\\]+([/?][^\\s#{}\\\\]*)?$"
-      },
-      "record_id": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 9007199254740991
-      },
-      "content": {
-        "$ref": "#/components/schemas/DB_Lesson_Content"
-      }
-    },
-    "required": [
-      "platform_id",
-      "url",
-      "record_id",
-      "content"
-    ],
-    "additionalProperties": false
-  },
-  "minItems": 1,
-  "uniqueItems": true,
-  "description": "Unique platform_id + exact listing URL; semantic gate. record_id meaning pending API."
-}
-```
+구조: array; items: {"type":"object","properties":{"platform_id":{"type":"integer","minimum":1,"maximum":9007199254740991},"url":{"type":"string","pattern":"^https?://[^\\s/?#@%{}\\\\]+([/?][^\\s#{}\\\\]*)?$"},"record_id":{"type":"integer","minimum":1,"maximum":9007199254740991},"content":{"$ref":"#/components/schemas/DB_Lesson_Content"}},"required":["platform_id","url","record_id","content"],"additionalProperties":false}; minItems: 1; uniqueItems: true
 
 ### DB_Lesson_Materials
 
-```json
-{
-  "type": "array",
-  "uniqueItems": true,
-  "items": {
-    "type": "object",
-    "properties": {
-      "url": {
-        "type": "string",
-        "pattern": "^https?://[^\\s/?#@%{}\\\\]+([/?#][^\\s{}\\\\]*)?$"
-      },
-      "targets": {
-        "type": "array",
-        "uniqueItems": true,
-        "items": {
-          "$ref": "#/components/schemas/DB_Lesson_MaterialTarget"
-        }
-      }
-    },
-    "required": [
-      "url",
-      "targets"
-    ],
-    "additionalProperties": false
-  },
-  "description": "Owned or external URL, unique by URL; ownership verified independently; never delete external original. Resolve exact object pointers; rebase atomically on array changes."
-}
-```
+구조: array; uniqueItems: true; items: {"type":"object","properties":{"url":{"type":"string","pattern":"^https?://[^\\s/?#@%{}\\\\]+([/?#][^\\s{}\\\\]*)?$"},"targets":{"type":"array","uniqueItems":true,"items":{"$ref":"#/components/schemas/DB_Lesson_MaterialTarget"}}},"required":["url","targets"],"additionalProperties":false}
 
 ### DB_Lesson_CurriculumGroup
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "title": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    },
-    "item_indices": {
-      "type": "array",
-      "items": {
-        "type": "integer",
-        "minimum": 0,
-        "maximum": 9007199254740991
-      }
-    }
-  },
-  "required": [
-    "item_indices"
-  ],
-  "additionalProperties": false
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| title | string | 선택 | minLength: 1; pattern: "\\S" |
+| item_indices | array | 필수 | items: {"type":"integer","minimum":0,"maximum":9007199254740991} |
+
+구조: object; additionalProperties: false
 
 ### DB_Lesson_MaterialTarget
 
-```json
-{
-  "type": "string",
-  "pattern": "^/(draft|latest|applied/(0|[1-9][0-9]*)/content)/(profile|lesson)(/([^~/]|~[01])*)*$"
-}
-```
+구조: string; pattern: "^/(draft\|latest\|applied/(0\|[1-9][0-9]*)/content)/(profile\|lesson)(/([^~/]\|~[01])*)*$"
 
 ### DB_Content
 
-```json
-{
-  "$ref": "#/components/schemas/DB_Lesson_Content"
-}
-```
+구조: DB_Lesson_Content; 정본 참조
 
 ### DB_Applied
 
-```json
-{
-  "$ref": "#/components/schemas/DB_Lesson_Applied"
-}
-```
+구조: DB_Lesson_Applied; 정본 참조
 
 ### DB_Materials
 
-```json
-{
-  "$ref": "#/components/schemas/DB_Lesson_Materials"
-}
-```
+구조: DB_Lesson_Materials; 정본 참조
 
 ### DB_PlatformReference
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "version": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 9007199254740991
-    },
-    "pages": {
-      "$ref": "#/components/schemas/DB_ReferencePages"
-    },
-    "session_policy": {
-      "$ref": "#/components/schemas/DB_SessionPolicy"
-    }
-  },
-  "required": [
-    "version",
-    "pages"
-  ],
-  "additionalProperties": false
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| version | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
+| pages | DB_ReferencePages | 필수 | — |
+| session_policy | DB_SessionPolicy | 선택 | — |
+
+구조: object; additionalProperties: false
 
 ### DB_Reference_locator
 
-```json
-{
-  "oneOf": [
-    {
-      "type": "object",
-      "properties": {
-        "fixed": {
-          "type": "string",
-          "pattern": "^(css|xpath|text|label|placeholder|role|dialog)=.+$"
-        }
-      },
-      "required": [
-        "fixed"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "pattern": {
-          "type": "string",
-          "pattern": "^(css|xpath|text|label|placeholder|role|dialog)=.+$"
-        }
-      },
-      "required": [
-        "pattern"
-      ],
-      "additionalProperties": false
-    }
-  ]
-}
-```
+구조: 복합; oneOf: [{"type":"object","properties":{"fixed":{"type":"string","pattern":"^(css\|xpath\|text\|label\|placeholder\|role\|dialog)=.+$"}},"required":["fixed"],"additionalProperties":false},{"type":"object","properties":{"pattern":{"type":"string","pattern":"^(css\|xpath\|text\|label\|placeholder\|role\|dialog)=.+$"}},"required":["pattern"],"additionalProperties":false}]
 
 ### DB_Reference_target
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "page_url": {
-      "type": "string",
-      "pattern": "^https?://[^\\s]+$"
-    },
-    "locator": {
-      "type": "string",
-      "pattern": "^(css|xpath|text|label|placeholder|role|dialog)=.+$"
-    },
-    "property": {
-      "enum": [
-        "text",
-        "value",
-        "checked",
-        "visible",
-        "enabled",
-        "exists",
-        "count",
-        "attribute"
-      ]
-    },
-    "attribute": {
-      "type": "string",
-      "minLength": 1
-    }
-  },
-  "required": [
-    "locator",
-    "property"
-  ],
-  "additionalProperties": false,
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "property": {
-            "const": "attribute"
-          }
-        }
-      },
-      "then": {
-        "required": [
-          "attribute"
-        ]
-      },
-      "else": {
-        "not": {
-          "required": [
-            "attribute"
-          ]
-        }
-      }
-    }
-  ]
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| page_url | string | 선택 | pattern: "^https?://[^\\s]+$" |
+| locator | string | 필수 | pattern: "^(css\|xpath\|text\|label\|placeholder\|role\|dialog)=.+$" |
+| property | 복합 | 필수 | enum: ["text","value","checked","visible","enabled","exists","count","attribute"] |
+| attribute | string | 선택 | minLength: 1 |
+
+구조: object; additionalProperties: false; allOf: [{"if":{"properties":{"property":{"const":"attribute"}}},"then":{"required":["attribute"]},"else":{"not":{"required":["attribute"]}}}]
 
 ### DB_Reference_expectation
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "target": {
-      "$ref": "#/components/schemas/DB_Reference_target"
-    },
-    "expected": {
-      "type": [
-        "string",
-        "number",
-        "boolean",
-        "null"
-      ]
-    },
-    "op": {
-      "enum": [
-        "lt",
-        "gte"
-      ]
-    }
-  },
-  "required": [
-    "target",
-    "expected"
-  ],
-  "additionalProperties": false,
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "target": {
-            "properties": {
-              "property": {
-                "enum": [
-                  "checked",
-                  "visible",
-                  "enabled",
-                  "exists"
-                ]
-              }
-            }
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "expected": {
-            "type": "boolean"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "target": {
-            "properties": {
-              "property": {
-                "enum": [
-                  "count"
-                ]
-              }
-            }
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "expected": {
-            "type": "integer",
-            "minimum": 0
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "target": {
-            "properties": {
-              "property": {
-                "enum": [
-                  "text"
-                ]
-              }
-            }
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "expected": {
-            "type": "string"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "target": {
-            "properties": {
-              "property": {
-                "enum": [
-                  "attribute"
-                ]
-              }
-            }
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "expected": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "required": [
-          "op"
-        ]
-      },
-      "then": {
-        "properties": {
-          "target": {
-            "properties": {
-              "property": {
-                "const": "count"
-              }
-            }
-          },
-          "expected": {
-            "type": "integer",
-            "minimum": 0
-          }
-        }
-      }
-    }
-  ]
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| target | DB_Reference_target | 필수 | — |
+| expected | string / number / boolean / null | 필수 | — |
+| op | 복합 | 선택 | enum: ["lt","gte"] |
+
+구조: object; additionalProperties: false; allOf: [{"if":{"properties":{"target":{"properties":{"property":{"enum":["checked","visible","enabled","exists"]}}}}},"then":{"properties":{"expected":{"type":"boolean"}}}},{"if":{"properties":{"target":{"properties":{"property":{"enum":["count"]}}}}},"then":{"properties":{"expected":{"type":"integer","minimum":0}}}},{"if":{"properties":{"target":{"properties":{"property":{"enum":["text"]}}}}},"then":{"properties":{"expected":{"type":"string"}}}},{"if":{"properties":{"target":{"properties":{"property":{"enum":["attribute"]}}}}},"then":{"properties":{"expected":{"type":["string","null"]}}}},{"if":{"required":["op"]},"then":{"properties":{"target":{"properties":{"property":{"const":"count"}}},"expected":{"type":"integer","minimum":0}}}}]
 
 ### DB_Reference_choices
 
-```json
-{
-  "oneOf": [
-    {
-      "type": "object",
-      "properties": {
-        "values": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "label": {
-                "type": "string",
-                "minLength": 1
-              },
-              "value": {
-                "type": [
-                  "string",
-                  "number",
-                  "boolean"
-                ]
-              }
-            },
-            "required": [],
-            "additionalProperties": false,
-            "anyOf": [
-              {
-                "required": [
-                  "label"
-                ]
-              },
-              {
-                "required": [
-                  "value"
-                ]
-              }
-            ]
-          },
-          "minItems": 1,
-          "uniqueItems": true
-        }
-      },
-      "required": [
-        "values"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "from": {
-          "$ref": "#/components/schemas/DB_Reference_target"
-        }
-      },
-      "required": [
-        "from"
-      ],
-      "additionalProperties": false
-    }
-  ]
-}
-```
+구조: 복합; oneOf: [{"type":"object","properties":{"values":{"type":"array","items":{"type":"object","properties":{"label":{"type":"string","minLength":1},"value":{"type":["string","number","boolean"]}},"required":[],"additionalProperties":false,"anyOf":[{"required":["label"]},{"required":["value"]}]},"minItems":1,"uniqueItems":true}},"required":["values"],"additionalProperties":false},{"type":"object","properties":{"from":{"$ref":"#/components/schemas/DB_Reference_target"}},"required":["from"],"additionalProperties":false}]
 
 ### DB_Reference_constraint
 
-```json
-{
-  "oneOf": [
-    {
-      "type": "object",
-      "properties": {
-        "kind": {
-          "const": "value_required"
-        },
-        "value": {
-          "type": "boolean"
-        },
-        "when": {
-          "anyOf": [
-            {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/DB_Reference_expectation"
-              },
-              "minItems": 1
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "required": [
-        "kind",
-        "value"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "kind": {
-          "const": "string_length"
-        },
-        "value": {
-          "type": "object",
-          "properties": {
-            "min": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "max": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "exclude_html_tags": {
-              "const": true
-            }
-          },
-          "required": [],
-          "additionalProperties": false,
-          "anyOf": [
-            {
-              "required": [
-                "min"
-              ]
-            },
-            {
-              "required": [
-                "max"
-              ]
-            }
-          ]
-        },
-        "when": {
-          "anyOf": [
-            {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/DB_Reference_expectation"
-              },
-              "minItems": 1
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "required": [
-        "kind",
-        "value"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "kind": {
-          "const": "number_limits"
-        },
-        "value": {
-          "type": "object",
-          "properties": {
-            "min": {
-              "type": "number"
-            },
-            "max": {
-              "type": "number"
-            },
-            "unit": {
-              "type": "string",
-              "minLength": 1
-            },
-            "step": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            },
-            "base": {
-              "type": "number"
-            }
-          },
-          "required": [],
-          "additionalProperties": false,
-          "anyOf": [
-            {
-              "required": [
-                "min"
-              ]
-            },
-            {
-              "required": [
-                "max"
-              ]
-            },
-            {
-              "required": [
-                "step"
-              ]
-            }
-          ],
-          "dependentRequired": {
-            "base": [
-              "step"
-            ]
-          }
-        },
-        "when": {
-          "anyOf": [
-            {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/DB_Reference_expectation"
-              },
-              "minItems": 1
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "required": [
-        "kind",
-        "value"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "kind": {
-          "const": "array_count"
-        },
-        "value": {
-          "type": "object",
-          "properties": {
-            "min": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "max": {
-              "type": "integer",
-              "minimum": 0
-            }
-          },
-          "required": [],
-          "additionalProperties": false,
-          "anyOf": [
-            {
-              "required": [
-                "min"
-              ]
-            },
-            {
-              "required": [
-                "max"
-              ]
-            }
-          ]
-        },
-        "when": {
-          "anyOf": [
-            {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/DB_Reference_expectation"
-              },
-              "minItems": 1
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "required": [
-        "kind",
-        "value"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "kind": {
-          "const": "value_choices"
-        },
-        "value": {
-          "$ref": "#/components/schemas/DB_Reference_choices"
-        },
-        "when": {
-          "anyOf": [
-            {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/DB_Reference_expectation"
-              },
-              "minItems": 1
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "required": [
-        "kind",
-        "value"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "kind": {
-          "const": "string_format"
-        },
-        "value": {
-          "type": "string",
-          "minLength": 1
-        },
-        "when": {
-          "anyOf": [
-            {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/DB_Reference_expectation"
-              },
-              "minItems": 1
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "required": [
-        "kind",
-        "value"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "kind": {
-          "const": "string_allowed"
-        },
-        "value": {
-          "type": "object",
-          "properties": {
-            "scope": {
-              "enum": [
-                "all_characters",
-                "punctuation"
-              ]
-            },
-            "values": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 1
-              },
-              "minItems": 1,
-              "uniqueItems": true
-            }
-          },
-          "required": [
-            "scope",
-            "values"
-          ],
-          "additionalProperties": false
-        },
-        "when": {
-          "anyOf": [
-            {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/DB_Reference_expectation"
-              },
-              "minItems": 1
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "required": [
-        "kind",
-        "value"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "kind": {
-          "const": "string_forbidden"
-        },
-        "value": {
-          "type": "object",
-          "properties": {
-            "match": {
-              "enum": [
-                "contains",
-                "prefix"
-              ]
-            },
-            "values": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1
-              },
-              "minItems": 1,
-              "uniqueItems": true
-            }
-          },
-          "required": [
-            "match",
-            "values"
-          ],
-          "additionalProperties": false
-        },
-        "when": {
-          "anyOf": [
-            {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/DB_Reference_expectation"
-              },
-              "minItems": 1
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "required": [
-        "kind",
-        "value"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "kind": {
-          "const": "file_formats"
-        },
-        "value": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "minItems": 1
-        },
-        "when": {
-          "anyOf": [
-            {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/DB_Reference_expectation"
-              },
-              "minItems": 1
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "required": [
-        "kind",
-        "value"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "kind": {
-          "const": "file_size"
-        },
-        "value": {
-          "type": "object",
-          "properties": {
-            "each_max": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            },
-            "total_max": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            },
-            "unit": {
-              "enum": [
-                "B",
-                "KB",
-                "MB",
-                "GB",
-                "KiB",
-                "MiB",
-                "GiB"
-              ]
-            }
-          },
-          "required": [
-            "unit"
-          ],
-          "additionalProperties": false,
-          "anyOf": [
-            {
-              "required": [
-                "each_max"
-              ]
-            },
-            {
-              "required": [
-                "total_max"
-              ]
-            }
-          ]
-        },
-        "when": {
-          "anyOf": [
-            {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/DB_Reference_expectation"
-              },
-              "minItems": 1
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "required": [
-        "kind",
-        "value"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "kind": {
-          "const": "file_dimensions"
-        },
-        "value": {
-          "type": "object",
-          "properties": {
-            "width": {
-              "type": "object",
-              "properties": {
-                "min": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "max": {
-                  "type": "integer",
-                  "minimum": 0
-                }
-              },
-              "required": [],
-              "additionalProperties": false,
-              "anyOf": [
-                {
-                  "required": [
-                    "min"
-                  ]
-                },
-                {
-                  "required": [
-                    "max"
-                  ]
-                }
-              ]
-            },
-            "height": {
-              "type": "object",
-              "properties": {
-                "min": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "max": {
-                  "type": "integer",
-                  "minimum": 0
-                }
-              },
-              "required": [],
-              "additionalProperties": false,
-              "anyOf": [
-                {
-                  "required": [
-                    "min"
-                  ]
-                },
-                {
-                  "required": [
-                    "max"
-                  ]
-                }
-              ]
-            }
-          },
-          "required": [],
-          "additionalProperties": false,
-          "anyOf": [
-            {
-              "required": [
-                "width"
-              ]
-            },
-            {
-              "required": [
-                "height"
-              ]
-            }
-          ]
-        },
-        "when": {
-          "anyOf": [
-            {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/DB_Reference_expectation"
-              },
-              "minItems": 1
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "required": [
-        "kind",
-        "value"
-      ],
-      "additionalProperties": false
-    }
-  ]
-}
-```
+구조: 복합; oneOf: [{"type":"object","properties":{"kind":{"const":"value_required"},"value":{"type":"boolean"},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false},{"type":"object","properties":{"kind":{"const":"string_length"},"value":{"type":"object","properties":{"min":{"type":"integer","minimum":0},"max":{"type":"integer","minimum":0},"exclude_html_tags":{"const":true}},"required":[],"additionalProperties":false,"anyOf":[{"required":["min"]},{"required":["max"]}]},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false},{"type":"object","properties":{"kind":{"const":"number_limits"},"value":{"type":"object","properties":{"min":{"type":"number"},"max":{"type":"number"},"unit":{"type":"string","minLength":1},"step":{"type":"number","exclusiveMinimum":0},"base":{"type":"number"}},"required":[],"additionalProperties":false,"anyOf":[{"required":["min"]},{"required":["max"]},{"required":["step"]}],"dependentRequired":{"base":["step"]}},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false},{"type":"object","properties":{"kind":{"const":"array_count"},"value":{"type":"object","properties":{"min":{"type":"integer","minimum":0},"max":{"type":"integer","minimum":0}},"required":[],"additionalProperties":false,"anyOf":[{"required":["min"]},{"required":["max"]}]},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false},{"type":"object","properties":{"kind":{"const":"value_choices"},"value":{"$ref":"#/components/schemas/DB_Reference_choices"},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false},{"type":"object","properties":{"kind":{"const":"string_format"},"value":{"type":"string","minLength":1},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false},{"type":"object","properties":{"kind":{"const":"string_allowed"},"value":{"type":"object","properties":{"scope":{"enum":["all_characters","punctuation"]},"values":{"type":"array","items":{"type":"string","minLength":1,"maxLength":1},"minItems":1,"uniqueItems":true}},"required":["scope","values"],"additionalProperties":false},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false},{"type":"object","properties":{"kind":{"const":"string_forbidden"},"value":{"type":"object","properties":{"match":{"enum":["contains","prefix"]},"values":{"type":"array","items":{"type":"string","minLength":1},"minItems":1,"uniqueItems":true}},"required":["match","values"],"additionalProperties":false},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false},{"type":"object","properties":{"kind":{"const":"file_formats"},"value":{"type":"array","items":{"type":"string","minLength":1},"minItems":1},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false},{"type":"object","properties":{"kind":{"const":"file_size"},"value":{"type":"object","properties":{"each_max":{"type":"number","exclusiveMinimum":0},"total_max":{"type":"number","exclusiveMinimum":0},"unit":{"enum":["B","KB","MB","GB","KiB","MiB","GiB"]}},"required":["unit"],"additionalProperties":false,"anyOf":[{"required":["each_max"]},{"required":["total_max"]}]},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false},{"type":"object","properties":{"kind":{"const":"file_dimensions"},"value":{"type":"object","properties":{"width":{"type":"object","properties":{"min":{"type":"integer","minimum":0},"max":{"type":"integer","minimum":0}},"required":[],"additionalProperties":false,"anyOf":[{"required":["min"]},{"required":["max"]}]},"height":{"type":"object","properties":{"min":{"type":"integer","minimum":0},"max":{"type":"integer","minimum":0}},"required":[],"additionalProperties":false,"anyOf":[{"required":["min"]},{"required":["max"]}]}},"required":[],"additionalProperties":false,"anyOf":[{"required":["width"]},{"required":["height"]}]},"when":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},{"type":"null"}]}},"required":["kind","value"],"additionalProperties":false}]
 
 ### DB_Reference_action
 
-```json
-{
-  "oneOf": [
-    {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "INPUT"
-        },
-        "requires": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/DB_Reference_expectation"
-          },
-          "minItems": 1
-        },
-        "to": {
-          "type": "string",
-          "pattern": "^https?://[^\\s]+$"
-        },
-        "tab": {
-          "const": "new"
-        },
-        "changes": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/DB_Reference_change"
-          },
-          "minItems": 1
-        },
-        "effect": {
-          "type": "object",
-          "properties": {
-            "operation": {
-              "enum": [
-                "CREATE",
-                "UPDATE",
-                "DELETE"
-              ]
-            },
-            "target": {
-              "type": "string",
-              "minLength": 1
-            },
-            "scope": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          "required": [
-            "operation",
-            "target"
-          ],
-          "additionalProperties": false
-        },
-        "value_type": {
-          "anyOf": [
-            {
-              "enum": [
-                "string",
-                "integer",
-                "number",
-                "boolean",
-                "file",
-                "object",
-                "string[]",
-                "integer[]",
-                "number[]",
-                "boolean[]",
-                "file[]",
-                "object[]"
-              ]
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "constraints": {
-          "anyOf": [
-            {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/DB_Reference_constraint"
-              },
-              "minItems": 0
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "value": {
-          "type": [
-            "string",
-            "number",
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "required": [
-        "type",
-        "value_type",
-        "constraints"
-      ],
-      "additionalProperties": false,
-      "dependentRequired": {
-        "tab": [
-          "to"
-        ]
-      },
-      "allOf": [
-        {
-          "if": {
-            "required": [
-              "changes"
-            ],
-            "properties": {
-              "changes": {
-                "contains": {
-                  "required": [
-                    "op"
-                  ],
-                  "properties": {
-                    "op": {
-                      "const": "delta"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "then": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "to"
-                  ]
-                },
-                {
-                  "required": [
-                    "tab"
-                  ]
-                }
-              ]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "READ"
-        },
-        "requires": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/DB_Reference_expectation"
-          },
-          "minItems": 1
-        },
-        "property": {
-          "enum": [
-            "text",
-            "value",
-            "checked",
-            "visible",
-            "enabled",
-            "exists",
-            "count",
-            "attribute"
-          ]
-        },
-        "attribute": {
-          "type": "string",
-          "minLength": 1
-        }
-      },
-      "required": [
-        "type",
-        "property"
-      ],
-      "additionalProperties": false,
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "property": {
-                "const": "attribute"
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "attribute"
-            ]
-          },
-          "else": {
-            "not": {
-              "required": [
-                "attribute"
-              ]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "CLICK"
-        },
-        "requires": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/DB_Reference_expectation"
-          },
-          "minItems": 1
-        },
-        "to": {
-          "type": "string",
-          "pattern": "^https?://[^\\s]+$"
-        },
-        "tab": {
-          "const": "new"
-        },
-        "changes": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/DB_Reference_change"
-          },
-          "minItems": 1
-        },
-        "effect": {
-          "type": "object",
-          "properties": {
-            "operation": {
-              "enum": [
-                "CREATE",
-                "UPDATE",
-                "DELETE"
-              ]
-            },
-            "target": {
-              "type": "string",
-              "minLength": 1
-            },
-            "scope": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          "required": [
-            "operation",
-            "target"
-          ],
-          "additionalProperties": false
-        }
-      },
-      "required": [
-        "type"
-      ],
-      "additionalProperties": false,
-      "dependentRequired": {
-        "tab": [
-          "to"
-        ]
-      },
-      "allOf": [
-        {
-          "if": {
-            "required": [
-              "changes"
-            ],
-            "properties": {
-              "changes": {
-                "contains": {
-                  "required": [
-                    "op"
-                  ],
-                  "properties": {
-                    "op": {
-                      "const": "delta"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "then": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "to"
-                  ]
-                },
-                {
-                  "required": [
-                    "tab"
-                  ]
-                }
-              ]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "HOVER"
-        },
-        "requires": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/DB_Reference_expectation"
-          },
-          "minItems": 1
-        },
-        "to": {
-          "type": "string",
-          "pattern": "^https?://[^\\s]+$"
-        },
-        "tab": {
-          "const": "new"
-        },
-        "changes": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/DB_Reference_change"
-          },
-          "minItems": 1
-        },
-        "effect": {
-          "type": "object",
-          "properties": {
-            "operation": {
-              "enum": [
-                "CREATE",
-                "UPDATE",
-                "DELETE"
-              ]
-            },
-            "target": {
-              "type": "string",
-              "minLength": 1
-            },
-            "scope": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          "required": [
-            "operation",
-            "target"
-          ],
-          "additionalProperties": false
-        }
-      },
-      "required": [
-        "type"
-      ],
-      "additionalProperties": false,
-      "dependentRequired": {
-        "tab": [
-          "to"
-        ]
-      },
-      "allOf": [
-        {
-          "if": {
-            "required": [
-              "changes"
-            ],
-            "properties": {
-              "changes": {
-                "contains": {
-                  "required": [
-                    "op"
-                  ],
-                  "properties": {
-                    "op": {
-                      "const": "delta"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "then": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "to"
-                  ]
-                },
-                {
-                  "required": [
-                    "tab"
-                  ]
-                }
-              ]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "PRESS"
-        },
-        "requires": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/DB_Reference_expectation"
-          },
-          "minItems": 1
-        },
-        "to": {
-          "type": "string",
-          "pattern": "^https?://[^\\s]+$"
-        },
-        "tab": {
-          "const": "new"
-        },
-        "changes": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/DB_Reference_change"
-          },
-          "minItems": 1
-        },
-        "effect": {
-          "type": "object",
-          "properties": {
-            "operation": {
-              "enum": [
-                "CREATE",
-                "UPDATE",
-                "DELETE"
-              ]
-            },
-            "target": {
-              "type": "string",
-              "minLength": 1
-            },
-            "scope": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          "required": [
-            "operation",
-            "target"
-          ],
-          "additionalProperties": false
-        },
-        "key": {
-          "type": "string",
-          "minLength": 1
-        }
-      },
-      "required": [
-        "type",
-        "key"
-      ],
-      "additionalProperties": false,
-      "dependentRequired": {
-        "tab": [
-          "to"
-        ]
-      },
-      "allOf": [
-        {
-          "if": {
-            "required": [
-              "changes"
-            ],
-            "properties": {
-              "changes": {
-                "contains": {
-                  "required": [
-                    "op"
-                  ],
-                  "properties": {
-                    "op": {
-                      "const": "delta"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "then": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "to"
-                  ]
-                },
-                {
-                  "required": [
-                    "tab"
-                  ]
-                }
-              ]
-            }
-          }
-        }
-      ]
-    }
-  ]
-}
-```
+구조: 복합; oneOf: [{"type":"object","properties":{"type":{"const":"INPUT"},"requires":{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},"to":{"type":"string","pattern":"^https?://[^\\s]+$"},"tab":{"const":"new"},"changes":{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_change"},"minItems":1},"effect":{"type":"object","properties":{"operation":{"enum":["CREATE","UPDATE","DELETE"]},"target":{"type":"string","minLength":1},"scope":{"type":"string","minLength":1}},"required":["operation","target"],"additionalProperties":false},"value_type":{"anyOf":[{"enum":["string","integer","number","boolean","file","object","string[]","integer[]","number[]","boolean[]","file[]","object[]"]},{"type":"null"}]},"constraints":{"anyOf":[{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_constraint"},"minItems":0},{"type":"null"}]},"value":{"type":["string","number","boolean","null"]}},"required":["type","value_type","constraints"],"additionalProperties":false,"dependentRequired":{"tab":["to"]},"allOf":[{"if":{"required":["changes"],"properties":{"changes":{"contains":{"required":["op"],"properties":{"op":{"const":"delta"}}}}}},"then":{"not":{"anyOf":[{"required":["to"]},{"required":["tab"]}]}}}]},{"type":"object","properties":{"type":{"const":"READ"},"requires":{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},"property":{"enum":["text","value","checked","visible","enabled","exists","count","attribute"]},"attribute":{"type":"string","minLength":1}},"required":["type","property"],"additionalProperties":false,"allOf":[{"if":{"properties":{"property":{"const":"attribute"}}},"then":{"required":["attribute"]},"else":{"not":{"required":["attribute"]}}}]},{"type":"object","properties":{"type":{"const":"CLICK"},"requires":{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},"to":{"type":"string","pattern":"^https?://[^\\s]+$"},"tab":{"const":"new"},"changes":{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_change"},"minItems":1},"effect":{"type":"object","properties":{"operation":{"enum":["CREATE","UPDATE","DELETE"]},"target":{"type":"string","minLength":1},"scope":{"type":"string","minLength":1}},"required":["operation","target"],"additionalProperties":false}},"required":["type"],"additionalProperties":false,"dependentRequired":{"tab":["to"]},"allOf":[{"if":{"required":["changes"],"properties":{"changes":{"contains":{"required":["op"],"properties":{"op":{"const":"delta"}}}}}},"then":{"not":{"anyOf":[{"required":["to"]},{"required":["tab"]}]}}}]},{"type":"object","properties":{"type":{"const":"HOVER"},"requires":{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},"to":{"type":"string","pattern":"^https?://[^\\s]+$"},"tab":{"const":"new"},"changes":{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_change"},"minItems":1},"effect":{"type":"object","properties":{"operation":{"enum":["CREATE","UPDATE","DELETE"]},"target":{"type":"string","minLength":1},"scope":{"type":"string","minLength":1}},"required":["operation","target"],"additionalProperties":false}},"required":["type"],"additionalProperties":false,"dependentRequired":{"tab":["to"]},"allOf":[{"if":{"required":["changes"],"properties":{"changes":{"contains":{"required":["op"],"properties":{"op":{"const":"delta"}}}}}},"then":{"not":{"anyOf":[{"required":["to"]},{"required":["tab"]}]}}}]},{"type":"object","properties":{"type":{"const":"PRESS"},"requires":{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_expectation"},"minItems":1},"to":{"type":"string","pattern":"^https?://[^\\s]+$"},"tab":{"const":"new"},"changes":{"type":"array","items":{"$ref":"#/components/schemas/DB_Reference_change"},"minItems":1},"effect":{"type":"object","properties":{"operation":{"enum":["CREATE","UPDATE","DELETE"]},"target":{"type":"string","minLength":1},"scope":{"type":"string","minLength":1}},"required":["operation","target"],"additionalProperties":false},"key":{"type":"string","minLength":1}},"required":["type","key"],"additionalProperties":false,"dependentRequired":{"tab":["to"]},"allOf":[{"if":{"required":["changes"],"properties":{"changes":{"contains":{"required":["op"],"properties":{"op":{"const":"delta"}}}}}},"then":{"not":{"anyOf":[{"required":["to"]},{"required":["tab"]}]}}}]}]
 
 ### DB_Reference_item
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "locator": {
-      "$ref": "#/components/schemas/DB_Reference_locator"
-    },
-    "requires": {
-      "type": "array",
-      "items": {
-        "$ref": "#/components/schemas/DB_Reference_expectation"
-      },
-      "minItems": 1
-    },
-    "actions": {
-      "type": "array",
-      "items": {
-        "$ref": "#/components/schemas/DB_Reference_action"
-      },
-      "minItems": 1
-    }
-  },
-  "required": [
-    "locator"
-  ],
-  "additionalProperties": false
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| locator | DB_Reference_locator | 필수 | — |
+| requires | array | 선택 | items: {"$ref":"#/components/schemas/DB_Reference_expectation"}; minItems: 1 |
+| actions | array | 선택 | items: {"$ref":"#/components/schemas/DB_Reference_action"}; minItems: 1 |
+
+구조: object; additionalProperties: false
 
 ### DB_Reference_page
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "page_url": {
-      "type": "string",
-      "pattern": "^https?://[^\\s]+$"
-    },
-    "access": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "minLength": 1
-      },
-      "minItems": 1,
-      "uniqueItems": true
-    },
-    "items": {
-      "type": "array",
-      "items": {
-        "$ref": "#/components/schemas/DB_Reference_item"
-      }
-    }
-  },
-  "required": [
-    "page_url",
-    "items"
-  ],
-  "additionalProperties": false
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| page_url | string | 필수 | pattern: "^https?://[^\\s]+$" |
+| access | array | 선택 | items: {"type":"string","minLength":1}; minItems: 1; uniqueItems: true |
+| items | array | 필수 | items: {"$ref":"#/components/schemas/DB_Reference_item"} |
+
+구조: object; additionalProperties: false
 
 ### DB_Reference_change
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "target": {
-      "$ref": "#/components/schemas/DB_Reference_target"
-    },
-    "expected": {
-      "type": [
-        "string",
-        "number",
-        "boolean",
-        "null"
-      ]
-    },
-    "op": {
-      "const": "delta"
-    }
-  },
-  "required": [
-    "target",
-    "expected"
-  ],
-  "additionalProperties": false,
-  "allOf": [
-    {
-      "if": {
-        "required": [
-          "op"
-        ]
-      },
-      "then": {
-        "properties": {
-          "target": {
-            "properties": {
-              "property": {
-                "const": "count"
-              }
-            }
-          },
-          "expected": {
-            "type": "integer",
-            "not": {
-              "const": 0
-            }
-          }
-        }
-      },
-      "else": {
-        "allOf": [
-          {
-            "if": {
-              "properties": {
-                "target": {
-                  "properties": {
-                    "property": {
-                      "enum": [
-                        "checked",
-                        "visible",
-                        "enabled",
-                        "exists"
-                      ]
-                    }
-                  }
-                }
-              }
-            },
-            "then": {
-              "properties": {
-                "expected": {
-                  "type": "boolean"
-                }
-              }
-            }
-          },
-          {
-            "if": {
-              "properties": {
-                "target": {
-                  "properties": {
-                    "property": {
-                      "enum": [
-                        "count"
-                      ]
-                    }
-                  }
-                }
-              }
-            },
-            "then": {
-              "properties": {
-                "expected": {
-                  "type": "integer",
-                  "minimum": 0
-                }
-              }
-            }
-          },
-          {
-            "if": {
-              "properties": {
-                "target": {
-                  "properties": {
-                    "property": {
-                      "enum": [
-                        "text"
-                      ]
-                    }
-                  }
-                }
-              }
-            },
-            "then": {
-              "properties": {
-                "expected": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          {
-            "if": {
-              "properties": {
-                "target": {
-                  "properties": {
-                    "property": {
-                      "enum": [
-                        "attribute"
-                      ]
-                    }
-                  }
-                }
-              }
-            },
-            "then": {
-              "properties": {
-                "expected": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                }
-              }
-            }
-          }
-        ]
-      }
-    }
-  ]
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| target | DB_Reference_target | 필수 | — |
+| expected | string / number / boolean / null | 필수 | — |
+| op | 복합 | 선택 | const: "delta" |
+
+구조: object; additionalProperties: false; allOf: [{"if":{"required":["op"]},"then":{"properties":{"target":{"properties":{"property":{"const":"count"}}},"expected":{"type":"integer","not":{"const":0}}}},"else":{"allOf":[{"if":{"properties":{"target":{"properties":{"property":{"enum":["checked","visible","enabled","exists"]}}}}},"then":{"properties":{"expected":{"type":"boolean"}}}},{"if":{"properties":{"target":{"properties":{"property":{"enum":["count"]}}}}},"then":{"properties":{"expected":{"type":"integer","minimum":0}}}},{"if":{"properties":{"target":{"properties":{"property":{"enum":["text"]}}}}},"then":{"properties":{"expected":{"type":"string"}}}},{"if":{"properties":{"target":{"properties":{"property":{"enum":["attribute"]}}}}},"then":{"properties":{"expected":{"type":["string","null"]}}}}]}}]
 
 ### DB_ReferencePages
 
-```json
-{
-  "type": "array",
-  "minItems": 1,
-  "items": {
-    "$ref": "#/components/schemas/DB_Reference_page"
-  }
-}
-```
+구조: array; minItems: 1; items: {"$ref":"#/components/schemas/DB_Reference_page"}
 
 ### ID
 
-```json
-{
-  "type": "integer",
-  "minimum": 1,
-  "maximum": 9007199254740991
-}
-```
+구조: integer; minimum: 1; maximum: 9007199254740991
 
 ### UUID
 
-```json
-{
-  "type": "string",
-  "format": "uuid"
-}
-```
+구조: string; format: "uuid"
 
 ### Content
 
-```json
-{
-  "$ref": "#/components/schemas/DB_Lesson_Content"
-}
-```
+구조: DB_Lesson_Content; 정본 참조
 
 ### Material
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "url": {
-      "type": "string",
-      "pattern": "^https?://[^\\s/?#@%{}\\\\]+([/?#][^\\s{}\\\\]*)?$"
-    },
-    "targets": {
-      "type": "array",
-      "uniqueItems": true,
-      "items": {
-        "$ref": "#/components/schemas/DB_Lesson_MaterialTarget"
-      }
-    }
-  },
-  "required": [
-    "url",
-    "targets"
-  ],
-  "additionalProperties": false
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| url | string | 필수 | pattern: "^https?://[^\\s/?#@%{}\\\\]+([/?#][^\\s{}\\\\]*)?$" |
+| targets | array | 필수 | uniqueItems: true; items: {"$ref":"#/components/schemas/DB_Lesson_MaterialTarget"} |
+
+구조: object; additionalProperties: false
 
 ### Applied
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "platform_id": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 9007199254740991
-    },
-    "url": {
-      "type": "string",
-      "format": "uri",
-      "pattern": "^https?://"
-    },
-    "content": {
-      "$ref": "#/components/schemas/Content"
-    }
-  },
-  "required": [
-    "platform_id",
-    "url",
-    "content"
-  ],
-  "additionalProperties": false
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
+| url | string | 필수 | format: "uri"; pattern: "^https?://" |
+| content | Content | 필수 | — |
+
+구조: object; additionalProperties: false
 
 ### Target
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "lesson_id": {
-      "type": "string",
-      "format": "uuid"
-    },
-    "platform_id": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 9007199254740991
-    }
-  },
-  "required": [
-    "lesson_id",
-    "platform_id"
-  ],
-  "additionalProperties": false
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| lesson_id | string | 필수 | format: "uuid" |
+| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
+
+구조: object; additionalProperties: false
 
 ### Error
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "code": {
-      "type": "string"
-    },
-    "message": {
-      "type": "string"
-    }
-  },
-  "required": [
-    "code",
-    "message"
-  ],
-  "additionalProperties": false
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| code | string | 필수 | — |
+| message | string | 필수 | — |
+
+구조: object; additionalProperties: false
 
 ### Availability
 
-```json
-{
-  "type": "string",
-  "enum": [
-    "supported",
-    "unsupported",
-    "unverified"
-  ]
-}
-```
+구조: string; enum: ["supported","unsupported","unverified"]
 
 ### ObservationBody
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "registration_status": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "state": {
-              "const": "present"
-            },
-            "value": {
-              "type": "string"
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          "required": [
-            "state",
-            "value",
-            "observed_at"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "state": {
-              "type": "string",
-              "enum": [
-                "absent",
-                "not_applicable",
-                "unsupported",
-                "unknown"
-              ]
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          "required": [
-            "state"
-          ],
-          "additionalProperties": false
-        }
-      ]
-    },
-    "exposure_status": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "state": {
-              "const": "present"
-            },
-            "value": {
-              "type": "string"
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          "required": [
-            "state",
-            "value",
-            "observed_at"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "state": {
-              "type": "string",
-              "enum": [
-                "absent",
-                "not_applicable",
-                "unsupported",
-                "unknown"
-              ]
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          "required": [
-            "state"
-          ],
-          "additionalProperties": false
-        }
-      ]
-    },
-    "review": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "state": {
-              "const": "present"
-            },
-            "value": {
-              "type": "string"
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "changed": {
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "state",
-            "value",
-            "observed_at"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "state": {
-              "type": "string",
-              "enum": [
-                "absent",
-                "not_applicable",
-                "unsupported",
-                "unknown"
-              ]
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          "required": [
-            "state"
-          ],
-          "additionalProperties": false
-        }
-      ]
-    },
-    "student_requests": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "state": {
-              "const": "present"
-            },
-            "value": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "changed": {
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "state",
-            "value",
-            "observed_at"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "state": {
-              "type": "string",
-              "enum": [
-                "absent",
-                "not_applicable",
-                "unsupported",
-                "unknown"
-              ]
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          "required": [
-            "state"
-          ],
-          "additionalProperties": false
-        }
-      ]
-    },
-    "error": {
-      "$ref": "#/components/schemas/Error"
-    },
-    "attempted_at": {
-      "type": "string",
-      "format": "date-time"
-    }
-  },
-  "required": [
-    "registration_status",
-    "exposure_status",
-    "review",
-    "student_requests"
-  ],
-  "additionalProperties": false,
-  "dependentRequired": {
-    "error": [
-      "attempted_at"
-    ],
-    "attempted_at": [
-      "error"
-    ]
-  }
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| registration_status | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
+| exposure_status | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
+| review | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
+| student_requests | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"integer","minimum":0},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
+| error | Error | 선택 | — |
+| attempted_at | string | 선택 | format: "date-time" |
+
+구조: object; additionalProperties: false; dependentRequired: {"error":["attempted_at"],"attempted_at":["error"]}
 
 ### Observation
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "platform_id": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 9007199254740991
-    },
-    "url": {
-      "type": "string",
-      "format": "uri",
-      "pattern": "^https?://"
-    },
-    "registration_status": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "state": {
-              "const": "present"
-            },
-            "value": {
-              "type": "string"
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          "required": [
-            "state",
-            "value",
-            "observed_at"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "state": {
-              "type": "string",
-              "enum": [
-                "absent",
-                "not_applicable",
-                "unsupported",
-                "unknown"
-              ]
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          "required": [
-            "state"
-          ],
-          "additionalProperties": false
-        }
-      ]
-    },
-    "exposure_status": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "state": {
-              "const": "present"
-            },
-            "value": {
-              "type": "string"
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          "required": [
-            "state",
-            "value",
-            "observed_at"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "state": {
-              "type": "string",
-              "enum": [
-                "absent",
-                "not_applicable",
-                "unsupported",
-                "unknown"
-              ]
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          "required": [
-            "state"
-          ],
-          "additionalProperties": false
-        }
-      ]
-    },
-    "review": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "state": {
-              "const": "present"
-            },
-            "value": {
-              "type": "string"
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "changed": {
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "state",
-            "value",
-            "observed_at"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "state": {
-              "type": "string",
-              "enum": [
-                "absent",
-                "not_applicable",
-                "unsupported",
-                "unknown"
-              ]
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          "required": [
-            "state"
-          ],
-          "additionalProperties": false
-        }
-      ]
-    },
-    "student_requests": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "state": {
-              "const": "present"
-            },
-            "value": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "changed": {
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "state",
-            "value",
-            "observed_at"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "state": {
-              "type": "string",
-              "enum": [
-                "absent",
-                "not_applicable",
-                "unsupported",
-                "unknown"
-              ]
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          "required": [
-            "state"
-          ],
-          "additionalProperties": false
-        }
-      ]
-    },
-    "error": {
-      "$ref": "#/components/schemas/Error"
-    },
-    "attempted_at": {
-      "type": "string",
-      "format": "date-time"
-    }
-  },
-  "required": [
-    "platform_id",
-    "url",
-    "registration_status",
-    "exposure_status",
-    "review",
-    "student_requests"
-  ],
-  "additionalProperties": false,
-  "dependentRequired": {
-    "error": [
-      "attempted_at"
-    ],
-    "attempted_at": [
-      "error"
-    ]
-  }
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
+| url | string | 필수 | format: "uri"; pattern: "^https?://" |
+| registration_status | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
+| exposure_status | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
+| review | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
+| student_requests | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"integer","minimum":0},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
+| error | Error | 선택 | — |
+| attempted_at | string | 선택 | format: "date-time" |
+
+구조: object; additionalProperties: false; dependentRequired: {"error":["attempted_at"],"attempted_at":["error"]}
 
 ### ObservationSummary
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "platform_id": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 9007199254740991
-    },
-    "url": {
-      "type": "string",
-      "format": "uri",
-      "pattern": "^https?://"
-    },
-    "review": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "state": {
-              "const": "present"
-            },
-            "value": {
-              "type": "string"
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "changed": {
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "state",
-            "value",
-            "observed_at"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "state": {
-              "type": "string",
-              "enum": [
-                "absent",
-                "not_applicable",
-                "unsupported",
-                "unknown"
-              ]
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          "required": [
-            "state"
-          ],
-          "additionalProperties": false
-        }
-      ]
-    },
-    "student_requests": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "state": {
-              "const": "present"
-            },
-            "value": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "changed": {
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "state",
-            "value",
-            "observed_at"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "state": {
-              "type": "string",
-              "enum": [
-                "absent",
-                "not_applicable",
-                "unsupported",
-                "unknown"
-              ]
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          "required": [
-            "state"
-          ],
-          "additionalProperties": false
-        }
-      ]
-    },
-    "error": {
-      "$ref": "#/components/schemas/Error"
-    },
-    "attempted_at": {
-      "type": "string",
-      "format": "date-time"
-    }
-  },
-  "required": [
-    "platform_id",
-    "url",
-    "review",
-    "student_requests"
-  ],
-  "additionalProperties": false,
-  "dependentRequired": {
-    "error": [
-      "attempted_at"
-    ],
-    "attempted_at": [
-      "error"
-    ]
-  }
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
+| url | string | 필수 | format: "uri"; pattern: "^https?://" |
+| review | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
+| student_requests | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"integer","minimum":0},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
+| error | Error | 선택 | — |
+| attempted_at | string | 선택 | format: "date-time" |
+
+구조: object; additionalProperties: false; dependentRequired: {"error":["attempted_at"],"attempted_at":["error"]}
 
 ### Lesson
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "lesson_id": {
-      "type": "string",
-      "format": "uuid"
-    },
-    "draft": {
-      "anyOf": [
-        {
-          "$ref": "#/components/schemas/Content"
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "latest": {
-      "anyOf": [
-        {
-          "$ref": "#/components/schemas/Content"
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "applied": {
-      "anyOf": [
-        {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/Applied"
-          },
-          "minItems": 1
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "materials": {
-      "$ref": "#/components/schemas/DB_Lesson_Materials"
-    },
-    "observations": {
-      "type": "array",
-      "items": {
-        "$ref": "#/components/schemas/Observation"
-      },
-      "minItems": 0
-    }
-  },
-  "required": [
-    "lesson_id",
-    "draft",
-    "latest",
-    "applied",
-    "materials",
-    "observations"
-  ],
-  "additionalProperties": false
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| lesson_id | string | 필수 | format: "uuid" |
+| draft | 복합 | 필수 | anyOf: [{"$ref":"#/components/schemas/Content"},{"type":"null"}] |
+| latest | 복합 | 필수 | anyOf: [{"$ref":"#/components/schemas/Content"},{"type":"null"}] |
+| applied | 복합 | 필수 | anyOf: [{"type":"array","items":{"$ref":"#/components/schemas/Applied"},"minItems":1},{"type":"null"}] |
+| materials | DB_Lesson_Materials | 필수 | — |
+| observations | array | 필수 | items: {"$ref":"#/components/schemas/Observation"}; minItems: 0 |
+
+구조: object; additionalProperties: false
 
 ### LessonSummary
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "lesson_id": {
-      "type": "string",
-      "format": "uuid"
-    },
-    "title": {
-      "anyOf": [
-        {
-          "type": "string"
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "snapshots": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "enum": [
-          "draft",
-          "latest",
-          "applied"
-        ]
-      },
-      "minItems": 1,
-      "uniqueItems": true
-    },
-    "observations": {
-      "type": "array",
-      "items": {
-        "$ref": "#/components/schemas/ObservationSummary"
-      },
-      "minItems": 0
-    }
-  },
-  "required": [
-    "lesson_id",
-    "title",
-    "snapshots",
-    "observations"
-  ],
-  "additionalProperties": false
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| lesson_id | string | 필수 | format: "uuid" |
+| title | 복합 | 필수 | anyOf: [{"type":"string"},{"type":"null"}] |
+| snapshots | array | 필수 | items: {"type":"string","enum":["draft","latest","applied"]}; minItems: 1; uniqueItems: true |
+| observations | array | 필수 | items: {"$ref":"#/components/schemas/ObservationSummary"}; minItems: 0 |
+
+구조: object; additionalProperties: false
 
 ### Platform
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "platform_id": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 9007199254740991
-    },
-    "name": {
-      "type": "string"
-    },
-    "operations": {
-      "type": "object",
-      "properties": {
-        "CREATE": {
-          "$ref": "#/components/schemas/Availability"
-        },
-        "READ": {
-          "$ref": "#/components/schemas/Availability"
-        },
-        "UPDATE": {
-          "$ref": "#/components/schemas/Availability"
-        },
-        "DELETE": {
-          "$ref": "#/components/schemas/Availability"
-        },
-        "IMPORT": {
-          "$ref": "#/components/schemas/Availability"
-        }
-      },
-      "required": [
-        "CREATE",
-        "READ",
-        "UPDATE",
-        "DELETE",
-        "IMPORT"
-      ],
-      "additionalProperties": false
-    }
-  },
-  "required": [
-    "platform_id",
-    "name",
-    "operations"
-  ],
-  "additionalProperties": false
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
+| name | string | 필수 | — |
+| operations | object | 필수 | additionalProperties: false |
+
+구조: object; additionalProperties: false
 
 ### Save
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "content": {
-      "$ref": "#/components/schemas/Content"
-    },
-    "materials": {
-      "$ref": "#/components/schemas/DB_Lesson_Materials"
-    }
-  },
-  "required": [
-    "content",
-    "materials"
-  ],
-  "additionalProperties": false
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| content | Content | 필수 | — |
+| materials | DB_Lesson_Materials | 필수 | — |
+
+구조: object; additionalProperties: false
 
 ### Create
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "snapshot_type": {
-      "type": "string",
-      "enum": [
-        "draft",
-        "latest"
-      ]
-    },
-    "content": {
-      "$ref": "#/components/schemas/Content"
-    },
-    "materials": {
-      "$ref": "#/components/schemas/DB_Lesson_Materials"
-    }
-  },
-  "required": [
-    "snapshot_type",
-    "content",
-    "materials"
-  ],
-  "additionalProperties": false,
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "snapshot_type": {
-            "const": "latest"
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "content": {
-            "$ref": "#/components/schemas/LatestValue"
-          }
-        }
-      }
-    }
-  ]
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| snapshot_type | string | 필수 | enum: ["draft","latest"] |
+| content | Content | 필수 | — |
+| materials | DB_Lesson_Materials | 필수 | — |
+
+구조: object; additionalProperties: false; allOf: [{"if":{"properties":{"snapshot_type":{"const":"latest"}}},"then":{"properties":{"content":{"$ref":"#/components/schemas/LatestValue"}}}}]
 
 ### PreparationTarget
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "lesson_id": {
-      "type": "string",
-      "format": "uuid"
-    },
-    "platform_id": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 9007199254740991
-    },
-    "executable": {
-      "type": "boolean"
-    },
-    "inputs": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "field_id": {
-            "type": "string"
-          },
-          "label": {
-            "type": "string"
-          },
-          "value": {}
-        },
-        "required": [
-          "field_id",
-          "label",
-          "value"
-        ],
-        "additionalProperties": false
-      },
-      "minItems": 0
-    },
-    "missing": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "field_id": {
-            "type": "string"
-          },
-          "label": {
-            "type": "string"
-          },
-          "required": {
-            "type": "boolean"
-          },
-          "lesson_path": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "field_id",
-          "label",
-          "required"
-        ],
-        "additionalProperties": false
-      },
-      "minItems": 0
-    },
-    "errors": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "message": {
-            "type": "string"
-          },
-          "field_id": {
-            "type": "string"
-          },
-          "lesson_path": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "code",
-          "message"
-        ],
-        "additionalProperties": false
-      },
-      "minItems": 0
-    },
-    "effects": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "minItems": 0
-    },
-    "target_url": {
-      "type": "string",
-      "format": "uri",
-      "pattern": "^https?://",
-      "description": "Exact applied target for UPDATE/DELETE; forbidden for CREATE."
-    },
-    "changes": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "field_id": {
-            "type": "string"
-          },
-          "label": {
-            "type": "string"
-          },
-          "before": {},
-          "after": {}
-        },
-        "required": [
-          "field_id",
-          "label",
-          "after"
-        ],
-        "additionalProperties": false
-      },
-      "description": "Expected UPDATE differences; before omitted when unknown. Empty for CREATE/DELETE."
-    }
-  },
-  "required": [
-    "lesson_id",
-    "platform_id",
-    "executable",
-    "inputs",
-    "missing",
-    "errors",
-    "effects",
-    "changes"
-  ],
-  "additionalProperties": false,
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "executable": {
-            "const": true
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "effects": {
-            "minItems": 1
-          },
-          "missing": {
-            "not": {
-              "contains": {
-                "properties": {
-                  "required": {
-                    "const": true
-                  }
-                },
-                "required": [
-                  "required"
-                ]
-              }
-            }
-          },
-          "errors": {
-            "maxItems": 0
-          }
-        }
-      }
-    }
-  ]
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| lesson_id | string | 필수 | format: "uuid" |
+| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
+| executable | boolean | 필수 | — |
+| inputs | array | 필수 | items: {"type":"object","properties":{"field_id":{"type":"string"},"label":{"type":"string"},"value":{}},"required":["field_id","label","value"],"additionalProperties":false}; minItems: 0 |
+| missing | array | 필수 | items: {"type":"object","properties":{"field_id":{"type":"string"},"label":{"type":"string"},"required":{"type":"boolean"},"lesson_path":{"type":"string"}},"required":["field_id","label","required"],"additionalProperties":false}; minItems: 0 |
+| errors | array | 필수 | items: {"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"field_id":{"type":"string"},"lesson_path":{"type":"string"}},"required":["code","message"],"additionalProperties":false}; minItems: 0 |
+| effects | array | 필수 | items: {"type":"string"}; minItems: 0 |
+| target_url | string | 선택 | format: "uri"; pattern: "^https?://" |
+| changes | array | 필수 | items: {"type":"object","properties":{"field_id":{"type":"string"},"label":{"type":"string"},"before":{},"after":{}},"required":["field_id","label","after"],"additionalProperties":false} |
+
+구조: object; additionalProperties: false; allOf: [{"if":{"properties":{"executable":{"const":true}}},"then":{"properties":{"effects":{"minItems":1},"missing":{"not":{"contains":{"properties":{"required":{"const":true}},"required":["required"]}}},"errors":{"maxItems":0}}}}]
 
 ### Preparation
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "preparation_id": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 9007199254740991
-    },
-    "targets": {
-      "type": "array",
-      "items": {
-        "$ref": "#/components/schemas/PreparationTarget"
-      },
-      "minItems": 1
-    }
-  },
-  "required": [
-    "targets"
-  ],
-  "additionalProperties": false,
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "targets": {
-            "contains": {
-              "properties": {
-                "executable": {
-                  "const": true
-                }
-              },
-              "required": [
-                "executable"
-              ]
-            }
-          }
-        }
-      },
-      "then": {
-        "required": [
-          "preparation_id"
-        ]
-      },
-      "else": {
-        "not": {
-          "required": [
-            "preparation_id"
-          ]
-        }
-      }
-    }
-  ]
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| preparation_id | integer | 선택 | minimum: 1; maximum: 9007199254740991 |
+| targets | array | 필수 | items: {"$ref":"#/components/schemas/PreparationTarget"}; minItems: 1 |
+
+구조: object; additionalProperties: false; allOf: [{"if":{"properties":{"targets":{"contains":{"properties":{"executable":{"const":true}},"required":["executable"]}}}},"then":{"required":["preparation_id"]},"else":{"not":{"required":["preparation_id"]}}}]
 
 ### ReadItem
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "url": {
-      "type": "string",
-      "format": "uri",
-      "pattern": "^https?://"
-    },
-    "title": {
-      "anyOf": [
-        {
-          "type": "string"
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "lesson_id": {
-      "anyOf": [
-        {
-          "type": "string",
-          "format": "uuid"
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "observation": {
-      "$ref": "#/components/schemas/ObservationBody"
-    },
-    "error": {
-      "$ref": "#/components/schemas/Error"
-    }
-  },
-  "required": [
-    "url",
-    "title",
-    "observation"
-  ],
-  "additionalProperties": false,
-  "anyOf": [
-    {
-      "required": [
-        "lesson_id"
-      ]
-    },
-    {
-      "required": [
-        "error"
-      ]
-    }
-  ]
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| url | string | 필수 | format: "uri"; pattern: "^https?://" |
+| title | 복합 | 필수 | anyOf: [{"type":"string"},{"type":"null"}] |
+| lesson_id | 복합 | 선택 | anyOf: [{"type":"string","format":"uuid"},{"type":"null"}] |
+| observation | ObservationBody | 필수 | — |
+| error | Error | 선택 | — |
+
+구조: object; additionalProperties: false; anyOf: [{"required":["lesson_id"]},{"required":["error"]}]
 
 ### ReadResult
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "platform_id": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 9007199254740991
-    },
-    "lesson_id": {
-      "type": "string",
-      "format": "uuid"
-    },
-    "items": {
-      "type": "array",
-      "items": {
-        "$ref": "#/components/schemas/ReadItem"
-      },
-      "minItems": 0
-    },
-    "error": {
-      "$ref": "#/components/schemas/Error"
-    }
-  },
-  "required": [
-    "platform_id",
-    "items"
-  ],
-  "additionalProperties": false
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
+| lesson_id | string | 선택 | format: "uuid" |
+| items | array | 필수 | items: {"$ref":"#/components/schemas/ReadItem"}; minItems: 0 |
+| error | Error | 선택 | — |
+
+구조: object; additionalProperties: false
 
 ### WriteResult
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "lesson_id": {
-      "type": "string",
-      "format": "uuid"
-    },
-    "platform_id": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 9007199254740991
-    },
-    "url": {
-      "type": "string",
-      "format": "uri",
-      "pattern": "^https?://"
-    },
-    "external_effect": {
-      "type": "string",
-      "enum": [
-        "confirmed",
-        "failed",
-        "not_reached",
-        "unknown"
-      ]
-    },
-    "applied_update": {
-      "type": "string",
-      "enum": [
-        "confirmed",
-        "not_required",
-        "failed",
-        "unknown"
-      ]
-    },
-    "effects": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "minItems": 0
-    },
-    "error": {
-      "$ref": "#/components/schemas/Error"
-    }
-  },
-  "required": [
-    "lesson_id",
-    "platform_id",
-    "external_effect",
-    "applied_update",
-    "effects"
-  ],
-  "additionalProperties": false,
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "external_effect": {
-            "const": "confirmed"
-          }
-        }
-      },
-      "else": {
-        "properties": {
-          "applied_update": {
-            "const": "not_required"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "anyOf": [
-          {
-            "properties": {
-              "external_effect": {
-                "type": "string",
-                "enum": [
-                  "failed",
-                  "not_reached",
-                  "unknown"
-                ]
-              }
-            }
-          },
-          {
-            "properties": {
-              "applied_update": {
-                "type": "string",
-                "enum": [
-                  "failed",
-                  "unknown"
-                ]
-              }
-            }
-          }
-        ]
-      },
-      "then": {
-        "required": [
-          "error"
-        ]
-      }
-    }
-  ]
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| lesson_id | string | 필수 | format: "uuid" |
+| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
+| url | string | 선택 | format: "uri"; pattern: "^https?://" |
+| external_effect | string | 필수 | enum: ["confirmed","failed","not_reached","unknown"] |
+| applied_update | string | 필수 | enum: ["confirmed","not_required","failed","unknown"] |
+| effects | array | 필수 | items: {"type":"string"}; minItems: 0 |
+| error | Error | 선택 | — |
+
+구조: object; additionalProperties: false; allOf: [{"if":{"properties":{"external_effect":{"const":"confirmed"}}},"else":{"properties":{"applied_update":{"const":"not_required"}}}},{"if":{"anyOf":[{"properties":{"external_effect":{"type":"string","enum":["failed","not_reached","unknown"]}}},{"properties":{"applied_update":{"type":"string","enum":["failed","unknown"]}}}]},"then":{"required":["error"]}}]
 
 ### ImportResult
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "platform_id": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 9007199254740991
-    },
-    "url": {
-      "type": "string",
-      "format": "uri",
-      "pattern": "^https?://"
-    },
-    "lesson_id": {
-      "anyOf": [
-        {
-          "type": "string",
-          "format": "uuid"
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "result": {
-      "type": "string",
-      "enum": [
-        "confirmed",
-        "failed",
-        "not_reached",
-        "unknown"
-      ]
-    },
-    "error": {
-      "$ref": "#/components/schemas/Error"
-    }
-  },
-  "required": [
-    "platform_id",
-    "url",
-    "lesson_id",
-    "result"
-  ],
-  "additionalProperties": false,
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "result": {
-            "const": "confirmed"
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "lesson_id": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      },
-      "else": {
-        "required": [
-          "error"
-        ]
-      }
-    }
-  ]
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
+| url | string | 필수 | format: "uri"; pattern: "^https?://" |
+| lesson_id | 복합 | 필수 | anyOf: [{"type":"string","format":"uuid"},{"type":"null"}] |
+| result | string | 필수 | enum: ["confirmed","failed","not_reached","unknown"] |
+| error | Error | 선택 | — |
+
+구조: object; additionalProperties: false; allOf: [{"if":{"properties":{"result":{"const":"confirmed"}}},"then":{"properties":{"lesson_id":{"type":"string","format":"uuid"}}},"else":{"required":["error"]}}]
 
 ### Work
 
-```json
-{
-  "oneOf": [
-    {
-      "type": "object",
-      "properties": {
-        "operation": {
-          "type": "string",
-          "enum": [
-            "CREATE",
-            "READ",
-            "UPDATE",
-            "DELETE",
-            "IMPORT"
-          ]
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "accepted",
-            "running"
-          ]
-        }
-      },
-      "required": [
-        "operation",
-        "status"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "operation": {
-          "type": "string",
-          "enum": [
-            "CREATE",
-            "READ",
-            "UPDATE",
-            "DELETE",
-            "IMPORT"
-          ]
-        },
-        "status": {
-          "const": "interaction_required"
-        },
-        "interaction": {
-          "type": "object",
-          "properties": {
-            "platform_id": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 9007199254740991
-            },
-            "url": {
-              "type": "string",
-              "format": "uri",
-              "pattern": "^https?://"
-            },
-            "expires_at": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          "required": [
-            "platform_id",
-            "url",
-            "expires_at"
-          ],
-          "additionalProperties": false
-        }
-      },
-      "required": [
-        "operation",
-        "status",
-        "interaction"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "operation": {
-          "type": "string",
-          "enum": [
-            "CREATE",
-            "UPDATE",
-            "DELETE"
-          ]
-        },
-        "status": {
-          "const": "ended"
-        },
-        "results": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/WriteResult"
-          },
-          "minItems": 1
-        }
-      },
-      "required": [
-        "operation",
-        "status",
-        "results"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "operation": {
-          "const": "READ"
-        },
-        "status": {
-          "const": "ended"
-        },
-        "results": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/ReadResult"
-          },
-          "minItems": 1
-        }
-      },
-      "required": [
-        "operation",
-        "status",
-        "results"
-      ],
-      "additionalProperties": false
-    },
-    {
-      "type": "object",
-      "properties": {
-        "operation": {
-          "const": "IMPORT"
-        },
-        "status": {
-          "const": "ended"
-        },
-        "results": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/ImportResult"
-          },
-          "minItems": 1
-        }
-      },
-      "required": [
-        "operation",
-        "status",
-        "results"
-      ],
-      "additionalProperties": false
-    }
-  ]
-}
-```
+구조: 복합; oneOf: [{"type":"object","properties":{"operation":{"type":"string","enum":["CREATE","READ","UPDATE","DELETE","IMPORT"]},"status":{"type":"string","enum":["accepted","running"]}},"required":["operation","status"],"additionalProperties":false},{"type":"object","properties":{"operation":{"type":"string","enum":["CREATE","READ","UPDATE","DELETE","IMPORT"]},"status":{"const":"interaction_required"},"interaction":{"type":"object","properties":{"platform_id":{"type":"integer","minimum":1,"maximum":9007199254740991},"url":{"type":"string","format":"uri","pattern":"^https?://"},"expires_at":{"type":"string","format":"date-time"}},"required":["platform_id","url","expires_at"],"additionalProperties":false}},"required":["operation","status","interaction"],"additionalProperties":false},{"type":"object","properties":{"operation":{"type":"string","enum":["CREATE","UPDATE","DELETE"]},"status":{"const":"ended"},"results":{"type":"array","items":{"$ref":"#/components/schemas/WriteResult"},"minItems":1}},"required":["operation","status","results"],"additionalProperties":false},{"type":"object","properties":{"operation":{"const":"READ"},"status":{"const":"ended"},"results":{"type":"array","items":{"$ref":"#/components/schemas/ReadResult"},"minItems":1}},"required":["operation","status","results"],"additionalProperties":false},{"type":"object","properties":{"operation":{"const":"IMPORT"},"status":{"const":"ended"},"results":{"type":"array","items":{"$ref":"#/components/schemas/ImportResult"},"minItems":1}},"required":["operation","status","results"],"additionalProperties":false}]
 
 ### LatestValue
 
-```json
-{
-  "anyOf": [
-    {
-      "type": "string",
-      "pattern": "\\S"
-    },
-    {
-      "type": "number"
-    },
-    {
-      "type": "boolean"
-    },
-    {
-      "type": "array",
-      "contains": {
-        "$ref": "#/components/schemas/LatestValue"
-      }
-    },
-    {
-      "type": "object",
-      "not": {
-        "additionalProperties": {
-          "not": {
-            "$ref": "#/components/schemas/LatestValue"
-          }
-        }
-      }
-    }
-  ]
-}
-```
+구조: 복합; anyOf: [{"type":"string","pattern":"\\S"},{"type":"number"},{"type":"boolean"},{"type":"array","contains":{"$ref":"#/components/schemas/LatestValue"}},{"type":"object","not":{"additionalProperties":{"not":{"$ref":"#/components/schemas/LatestValue"}}}}]
 
 ### LatestSave
 
-```json
-{
-  "allOf": [
-    {
-      "$ref": "#/components/schemas/Save"
-    },
-    {
-      "properties": {
-        "content": {
-          "$ref": "#/components/schemas/LatestValue"
-        }
-      }
-    }
-  ]
-}
-```
+구조: 복합; allOf: [{"$ref":"#/components/schemas/Save"},{"properties":{"content":{"$ref":"#/components/schemas/LatestValue"}}}]
 
 ### AccountSettings
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "background_access": {
-      "type": "boolean"
-    }
-  },
-  "required": [
-    "background_access"
-  ],
-  "additionalProperties": false
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| background_access | boolean | 필수 | — |
+
+구조: object; additionalProperties: false
 
 ### DB_SessionPolicy
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "idle_timeout_seconds": {
-      "type": [
-        "integer",
-        "null"
-      ],
-      "minimum": 1,
-      "maximum": 9007199254740991
-    },
-    "absolute_timeout_seconds": {
-      "type": [
-        "integer",
-        "null"
-      ],
-      "minimum": 1,
-      "maximum": 9007199254740991
-    },
-    "maintenance_interval_seconds": {
-      "type": [
-        "integer",
-        "null"
-      ],
-      "minimum": 1,
-      "maximum": 9007199254740991
-    },
-    "maintenance_action": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "pattern": "\\S"
-    },
-    "auth_check": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "pattern": "\\S"
-    },
-    "evidence": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "pattern": "\\S"
-      }
-    },
-    "automation_permission": {
-      "enum": [
-        "allowed",
-        "denied",
-        "unknown"
-      ]
-    }
-  },
-  "required": [
-    "idle_timeout_seconds",
-    "absolute_timeout_seconds",
-    "maintenance_interval_seconds",
-    "maintenance_action",
-    "auth_check",
-    "evidence",
-    "automation_permission"
-  ],
-  "additionalProperties": false
-}
-```
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| idle_timeout_seconds | integer / null | 필수 | minimum: 1; maximum: 9007199254740991 |
+| absolute_timeout_seconds | integer / null | 필수 | minimum: 1; maximum: 9007199254740991 |
+| maintenance_interval_seconds | integer / null | 필수 | minimum: 1; maximum: 9007199254740991 |
+| maintenance_action | string / null | 필수 | pattern: "\\S" |
+| auth_check | string / null | 필수 | pattern: "\\S" |
+| evidence | array | 필수 | items: {"type":"string","pattern":"\\S"} |
+| automation_permission | 복합 | 필수 | enum: ["allowed","denied","unknown"] |
+
+구조: object; additionalProperties: false
 
