@@ -189,29 +189,68 @@ def test_execute_is_disabled_and_opens_no_browser(site, profile):
     assert opened == [] and site.unsafe_hits == []
 
 
-# ---------------------------------------------------------------- per-work browser profile (release gate)
-def test_login_lives_only_inside_its_work_profile(site, profile, tmp_path):
-    """A session stored in one work's profile is used within that work and disappears with it."""
+# ---------------------------------------------------------------- per-user platform profile (R01 2026-12-21)
+def test_users_login_is_kept_in_their_platform_profile(site, profile, tmp_path):
+    """The user's own login lives in their per-platform profile, is reused across works, and goes with purge."""
     from playwright.sync_api import sync_playwright
 
-    from app.adapters.browser import FileSystemProfileStore, work_profile_opener
+    from app.adapters.browser import FileSystemProfileStore, profile_opener
     from app.adapters.browser.session import CHROME_ARGS, network_lock_args
 
     store = FileSystemProfileStore(tmp_path)
     settings = BrowserSettings(channel=CHANNEL, navigation_timeout_ms=10_000)
-    with sync_playwright() as pw:   # stands in for the user logging in through the viewer during work 500
-        ctx = pw.chromium.launch_persistent_context(str(store.work_dir(500, ALICE, PID)), channel=CHANNEL, headless=True,
+    with sync_playwright() as pw:   # stands in for the user logging in through the remote viewer during work 500
+        ctx = pw.chromium.launch_persistent_context(str(store.profile_dir(ALICE, PID, creation_task_id=500)),
+                                                    channel=CHANNEL, headless=True,
                                                     args=[*CHROME_ARGS, *network_lock_args(profile.allowed_hosts)])
-        ctx.add_cookies([{"name": "sid", "value": "sid-alice", "url": site.origin,
-                          "expires": 4102444800}])
+        ctx.add_cookies([{"name": "sid", "value": "sid-alice", "url": site.origin, "expires": 4102444800}])
         ctx.close()
-    a = PlaywrightReadAdapter({PID: profile}, work_profile_opener(store, settings), settings)
-    assert a.observe_access(ALICE, PlatformList(PID), Purpose.READ, work_record_id=500).login_required is Tri.NO
-    assert a.observe_access(ALICE, PlatformList(PID), Purpose.READ, work_record_id=501).login_required is Tri.YES
-    assert a.observe_access(ALICE, PlatformList(PID), Purpose.READ).login_required is Tri.YES   # no work: throwaway
-    assert store.release_work_resources(500) is Tri.YES and store.list_work() == [501]
-    assert a.observe_access(ALICE, PlatformList(PID), Purpose.READ, work_record_id=500).login_required is Tri.YES
-    assert store.exists(ALICE, PID) is False and site.unsafe_hits == []
+    a = PlaywrightReadAdapter({PID: profile}, profile_opener(store, settings), settings,
+                              expected_handle=lambda acc, pid: "h_alice")
+    for work in (500, 501, None):                                     # any later work, or none, uses the same login
+        obs = a.observe_access(ALICE, PlatformList(PID), Purpose.READ, work_record_id=work)
+        assert (obs.login_required, obs.account_matches) == (Tri.NO, Tri.YES)
+    assert a.observe_access(BOB, PlatformList(PID), Purpose.READ, work_record_id=501).login_required is Tri.YES
+    assert store.list_retained() == [(ALICE, PID, 500), (BOB, PID, 501)]
+    assert store.release_work_resources(500) is Tri.YES and store.exists(ALICE, PID)
+    assert store.purge(ALICE, PID, creation_task_id=500) is Tri.YES                # e.g. consent withdrawn
+    assert a.observe_access(ALICE, PlatformList(PID), Purpose.READ).login_required is Tri.YES   # user is asked again
+    assert site.unsafe_hits == []
+
+
+def test_parallel_reads_of_one_profile_take_turns(site, profile, tmp_path):
+    import threading
+
+    from app.adapters.browser import FileSystemProfileStore, profile_opener
+
+    store = FileSystemProfileStore(tmp_path)
+    settings = BrowserSettings(channel=CHANNEL, navigation_timeout_ms=10_000)
+    inner = profile_opener(store, settings)
+    active, peak, guard = [0], [0], threading.Lock()
+
+    def counting_opener(pw, account, anchor, work, hosts):   # how many browsers hold this profile at once
+        context = inner(pw, account, anchor, work, hosts)
+        with guard:
+            active[0] += 1
+            peak[0] = max(peak[0], active[0])
+
+        def closed(_):
+            with guard:
+                active[0] -= 1
+        context.on("close", closed)
+        return context
+
+    a = PlaywrightReadAdapter({PID: profile}, counting_opener, settings)
+    results = []
+    threads = [threading.Thread(target=lambda: results.append(
+        a.observe(ALICE, PlatformList(PID), ObservationScope.LIST, {}))) for _ in range(3)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    # fresh profile, no login yet: every read completes and reports AUTH_REQUIRED (none crashes on a locked profile)
+    assert [r.status for r in results] == [ObservationStatus.AUTH_REQUIRED] * 3
+    assert peak[0] == 1                                       # never two browsers on one profile
 
 
 def test_network_lock_blocks_other_hosts_at_browser_level(site, profile):

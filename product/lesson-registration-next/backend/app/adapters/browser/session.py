@@ -5,9 +5,9 @@
   `channel="chrome"` (installed Google Chrome) remains available for local development.
 - Network lock: a PAC rule sends every connection whose host is not in the platform profile to a dead proxy,
   so Chrome itself (background services included, not only page requests) can reach allowed hosts only.
-- A browser profile lives only for one external work (FileSystemProfileStore.work_dir) and is removed with the
-  work; long-term retention stays disabled until the release gate passes. Cookies never cross the port.
-  Observations without a work id use a throwaway in-memory context. Tests can inject cookies instead.
+- One browser profile per user and platform (FileSystemProfileStore, R01 2026-12-21): the user's own login cookies
+  are used and refreshed by the browser; the service never logs in. Only one browser uses a profile at a time.
+  Cookies never cross the port. Tests can inject cookies into a throwaway context instead.
 """
 import base64
 import json
@@ -69,20 +69,24 @@ def ephemeral_opener(settings: BrowserSettings,
     return open_context
 
 
-def work_profile_opener(store: FileSystemProfileStore, settings: BrowserSettings) -> ContextOpener:
-    """Within one work, reuse that work's profile directory (e.g. a login done through the viewer for this work).
-    Without a work id, fall back to a throwaway in-memory context."""
-    throwaway = ephemeral_opener(settings)
-
+def profile_opener(store: FileSystemProfileStore, settings: BrowserSettings) -> ContextOpener:
+    """Open the user's profile for the platform, holding the profile lock until the browser closes.
+    A profile created during a work records that work as its generation (creation_task_id)."""
     def open_context(pw: Playwright, account_id: int, platform_anchor: int, work_record_id: int | None,
                      allowed_hosts: frozenset[str]) -> BrowserContext:
-        if work_record_id is None:
-            return throwaway(pw, account_id, platform_anchor, None, allowed_hosts)
-        directory = store.work_dir(work_record_id, account_id, platform_anchor)
-        return pw.chromium.launch_persistent_context(
-            str(directory), channel=settings.channel, executable_path=settings.executable_path,
-            headless=settings.headless, args=[*CHROME_ARGS, *network_lock_args(allowed_hosts, settings.upstream_proxy)],
-            locale=settings.locale, accept_downloads=False)
+        lock = store.using(account_id, platform_anchor)
+        lock.__enter__()
+        try:
+            directory = store.profile_dir(account_id, platform_anchor, creation_task_id=work_record_id)
+            context = pw.chromium.launch_persistent_context(
+                str(directory), channel=settings.channel, executable_path=settings.executable_path,
+                headless=settings.headless, args=[*CHROME_ARGS, *network_lock_args(allowed_hosts, settings.upstream_proxy)],
+                locale=settings.locale, accept_downloads=False)
+        except BaseException:
+            lock.__exit__(None, None, None)
+            raise
+        context.on("close", lambda _: lock.__exit__(None, None, None))
+        return context
     return open_context
 
 

@@ -1,43 +1,47 @@
-"""File-system ProfileStore for browser sessions (ports v0.2), respecting the release gate
-"retained profile and unattended access disabled until gates pass" (IMPLEMENTATION-BASELINE).
+"""File-system ProfileStore: one browser profile per user and platform (ports v0.2).
 
-Two areas under one private root:
-    work/w{work}/a{account}-p{anchor}/     browser profile for one external work only; removed by
-                                           release_work_resources(work) when that work ends
-    retained/a{account}-p{anchor}/         long-lived profile with generation.json {"creation_task_id": N}
-                                           (only when retention is enabled; disabled by default)
+R01 decision 2026-12-21: authentication is kept in the user's per-platform browser profile. The cookies the user
+provides (by logging in through the remote viewer) are used and refreshed by the browser itself; there is no
+separate cookie store and the service never logs in on its own. When a login is needed the adapter only reports
+it (AccessObservation.login_required) and R03 asks the user. This replaces the per-work temporary profiles that
+followed the IMPLEMENTATION-BASELINE release-gate wording ("retained profile ... disabled until gates pass").
 
-With retention disabled (default) nothing is ever retained: exists() is False, list_retained() is empty,
-retain() refuses, and purge() still removes anything found (defensive). Retention can only be enabled together
-with `encrypted_at_rest=True`, an infrastructure assertion that the root sits on encrypted storage (R01).
-Directories are 0700, names are built from integers only, and deletion never follows symlinks out of the root.
+Layout under one private root (directories 0700, names built from integers only):
+    profiles/a{account}-p{anchor}/              Chrome user-data directory for that user and platform
+    profiles/a{account}-p{anchor}.json          {"creation_task_id": N}  generation of the profile (N07)
+    profiles/a{account}-p{anchor}.lock          inter-process lock: one browser per profile at a time
+Deletion never follows symlinks out of the root.
 """
+import fcntl
 import json
 import os
 import shutil
 import threading
-from collections.abc import Sequence
+import time
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 
 from app.ports.external import Tri
-
-_GENERATION = "generation.json"
 
 
 class ProfileStoreError(Exception):
     pass
 
 
+class ProfileBusy(ProfileStoreError):
+    """Another browser is still using this profile after the wait limit."""
+
+
 class FileSystemProfileStore:
-    def __init__(self, root: Path, *, retention_enabled: bool = False, encrypted_at_rest: bool = False) -> None:
-        if retention_enabled and not encrypted_at_rest:
-            raise ProfileStoreError("profile retention requires encrypted-at-rest storage (release gate)")
+    def __init__(self, root: Path, *, lock_wait_s: float = 60.0) -> None:
         self._root = Path(root).resolve()
-        self._retention = retention_enabled
-        self._lock = threading.Lock()
-        for sub in ("work", "retained"):
-            (self._root / sub).mkdir(parents=True, exist_ok=True, mode=0o700)
-            os.chmod(self._root / sub, 0o700)
+        self._profiles = self._root / "profiles"
+        self._profiles.mkdir(parents=True, exist_ok=True, mode=0o700)
+        os.chmod(self._root, 0o700)
+        os.chmod(self._profiles, 0o700)
+        self._lock_wait_s = lock_wait_s
+        self._meta_lock = threading.Lock()
 
     # ------------------------------------------------------------ paths
     @staticmethod
@@ -45,21 +49,52 @@ class FileSystemProfileStore:
         return f"a{int(account_id)}-p{int(platform_anchor)}"
 
     def _inside(self, path: Path) -> Path:
-        resolved = path.resolve()
-        if self._root not in resolved.parents:
+        if self._profiles not in path.resolve().parents:
             raise ProfileStoreError("path escapes the profile root")
-        return resolved
-
-    def work_dir(self, work_record_id: int, account_id: int, platform_anchor: int) -> Path:
-        """Create (if needed) and return the profile directory for one work. Used by the browser opener."""
-        work = self._root / "work" / f"w{int(work_record_id)}"
-        path = self._inside(work / self._name(account_id, platform_anchor))
-        path.mkdir(parents=True, exist_ok=True, mode=0o700)
-        os.chmod(work, 0o700)
         return path
 
-    def _retained_dir(self, account_id: int, platform_anchor: int) -> Path:
-        return self._inside(self._root / "retained" / self._name(account_id, platform_anchor))
+    def _dir(self, account_id: int, platform_anchor: int) -> Path:
+        return self._inside(self._profiles / self._name(account_id, platform_anchor))
+
+    def _meta(self, account_id: int, platform_anchor: int) -> Path:
+        return self._inside(self._profiles / f"{self._name(account_id, platform_anchor)}.json")
+
+    def profile_dir(self, account_id: int, platform_anchor: int, creation_task_id: int | None = None) -> Path:
+        """Return the user's profile for this platform, creating it (with its generation) on first use."""
+        path = self._dir(account_id, platform_anchor)
+        with self._meta_lock:
+            if not path.is_dir():
+                path.mkdir(mode=0o700)
+                meta = self._meta(account_id, platform_anchor)
+                meta.write_text(json.dumps({"creation_task_id": creation_task_id}), encoding="utf-8")
+                os.chmod(meta, 0o600)
+        return path
+
+    @contextmanager
+    def using(self, account_id: int, platform_anchor: int) -> Iterator[None]:
+        """Exclusive use of one profile (Chrome cannot open a user-data directory twice), across processes."""
+        lock_path = self._inside(self._profiles / f"{self._name(account_id, platform_anchor)}.lock")
+        fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+        try:
+            deadline = time.monotonic() + self._lock_wait_s
+            while True:
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    if time.monotonic() >= deadline:
+                        raise ProfileBusy("profile is in use") from None
+                    time.sleep(0.05)
+            yield
+        finally:
+            os.close(fd)   # closing the descriptor releases the lock
+
+    def _generation(self, account_id: int, platform_anchor: int) -> int | None:
+        try:
+            value = json.loads(self._meta(account_id, platform_anchor).read_text(encoding="utf-8"))["creation_task_id"]
+            return None if value is None else int(value)
+        except (OSError, ValueError, KeyError, TypeError):
+            return None
 
     @staticmethod
     def _remove(path: Path) -> Tri:
@@ -69,73 +104,10 @@ class FileSystemProfileStore:
         if not path.exists():
             return Tri.YES
         try:
-            shutil.rmtree(path)
+            shutil.rmtree(path) if path.is_dir() else path.unlink()
         except OSError:
-            return Tri.UNKNOWN          # partially removed: caller retries cleanup later
+            return Tri.UNKNOWN      # partially removed: cleanup retries later
         return Tri.NO if path.exists() else Tri.YES
-
-    # ------------------------------------------------------------ retention (gated)
-    def retain(self, work_record_id: int, account_id: int, platform_anchor: int, creation_task_id: int) -> None:
-        """Keep a work's profile beyond the work. Refused while the release gate keeps retention disabled."""
-        if not self._retention:
-            raise ProfileStoreError("profile retention is disabled until release gates pass")
-        source = self.work_dir(work_record_id, account_id, platform_anchor)
-        target = self._retained_dir(account_id, platform_anchor)
-        with self._lock:
-            if target.exists():
-                self._remove(target)
-            shutil.move(str(source), str(target))
-            (target / _GENERATION).write_text(json.dumps({"creation_task_id": int(creation_task_id)}), encoding="utf-8")
-            os.chmod(target, 0o700)
-
-    def _generation(self, path: Path) -> int | None:
-        try:
-            return int(json.loads((path / _GENERATION).read_text(encoding="utf-8"))["creation_task_id"])
-        except (OSError, ValueError, KeyError, TypeError):
-            return None
-
-    # ------------------------------------------------------------ port
-    def exists(self, account_id: int, platform_anchor: int) -> bool:
-        return self._retention and self._retained_dir(account_id, platform_anchor).is_dir()
-
-    def purge(self, account_id: int, platform_anchor: int | None, creation_task_id: int | None) -> Tri:
-        results = []
-        with self._lock:
-            for path in sorted((self._root / "retained").iterdir()):
-                parsed = self._parse(path.name)
-                if parsed is None or parsed[0] != int(account_id):
-                    continue
-                if platform_anchor is not None and parsed[1] != int(platform_anchor):
-                    continue
-                if creation_task_id is not None and self._generation(path) != int(creation_task_id):
-                    continue                    # another generation (N07): keep it
-                results.append(self._remove(self._inside(path) if not path.is_symlink() else path))
-        if Tri.UNKNOWN in results:
-            return Tri.UNKNOWN
-        return Tri.NO if Tri.NO in results else Tri.YES
-
-    def release_work_resources(self, work_record_id: int) -> Tri:
-        path = self._root / "work" / f"w{int(work_record_id)}"
-        with self._lock:
-            return self._remove(path if path.is_symlink() else self._inside(path))
-
-    def list_retained(self, account_id: int | None = None) -> Sequence[tuple[int, int, int | None]]:
-        if not self._retention:
-            return []
-        out = []
-        for path in sorted((self._root / "retained").iterdir()):
-            parsed = self._parse(path.name)
-            if parsed and path.is_dir() and not path.is_symlink() and (account_id is None or parsed[0] == int(account_id)):
-                out.append((parsed[0], parsed[1], self._generation(path)))
-        return out
-
-    def list_work(self) -> Sequence[int]:
-        """Work ids that still hold browser resources (for cleanup of abandoned work)."""
-        ids = []
-        for path in (self._root / "work").iterdir():
-            if path.name.startswith("w") and path.name[1:].isdigit():
-                ids.append(int(path.name[1:]))
-        return sorted(ids)
 
     @staticmethod
     def _parse(name: str) -> tuple[int, int] | None:
@@ -143,3 +115,41 @@ class FileSystemProfileStore:
             return None
         account, _, anchor = name[1:].partition("-p")
         return (int(account), int(anchor)) if account.isdigit() and anchor.isdigit() else None
+
+    def _profile_keys(self) -> list[tuple[int, int]]:
+        keys = []
+        for path in sorted(self._profiles.iterdir()):
+            parsed = self._parse(path.name)
+            if parsed is not None:   # directory (or symlink planted in its place): extensions excluded by _parse
+                keys.append(parsed)
+        return keys
+
+    # ------------------------------------------------------------ port
+    def exists(self, account_id: int, platform_anchor: int) -> bool:
+        path = self._profiles / self._name(account_id, platform_anchor)
+        return path.is_dir() and not path.is_symlink()
+
+    def purge(self, account_id: int, platform_anchor: int | None, creation_task_id: int | None) -> Tri:
+        results = []
+        for account, anchor in self._profile_keys():
+            if account != int(account_id) or (platform_anchor is not None and anchor != int(platform_anchor)):
+                continue
+            if creation_task_id is not None and self._generation(account, anchor) != int(creation_task_id):
+                continue                                         # another generation (N07): keep it
+            with self.using(account, anchor):                    # never delete under a running browser
+                path = self._profiles / self._name(account, anchor)
+                outcome = self._remove(path if path.is_symlink() else self._inside(path))
+                if outcome is Tri.YES:
+                    self._remove(self._meta(account, anchor))
+                results.append(outcome)
+        if Tri.UNKNOWN in results:
+            return Tri.UNKNOWN
+        return Tri.NO if Tri.NO in results else Tri.YES
+
+    def release_work_resources(self, work_record_id: int) -> Tri:
+        """Profiles belong to the user, not to a work: nothing work-scoped is kept on disk."""
+        return Tri.YES
+
+    def list_retained(self, account_id: int | None = None) -> Sequence[tuple[int, int, int | None]]:
+        return [(a, p, self._generation(a, p)) for a, p in self._profile_keys()
+                if self.exists(a, p) and (account_id is None or a == int(account_id))]
