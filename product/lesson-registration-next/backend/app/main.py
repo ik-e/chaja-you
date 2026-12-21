@@ -1,5 +1,8 @@
 """Composition root."""
+import os
 import uuid
+from collections.abc import Mapping
+from pathlib import Path
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -57,4 +60,35 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     return app
 
 
-app = create_app()
+def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
+    """Compose configured R05 adapters only. No implicit mocks or external execution."""
+    env = os.environ if env is None else env
+    settings = load_settings(env)
+    if not env.get("DB_DSN") or not settings.identity_configured:
+        return create_app(settings)
+
+    from app.adapters.google import GoogleIdTokenVerifier
+    from app.adapters.postgres import PostgresSettings, PostgresUnitOfWorkFactory, unresolved_work_inventory
+
+    factory = PostgresUnitOfWorkFactory(PostgresSettings.from_env(env))
+    services = Services(uow_factory=factory, google_verifier=GoogleIdTokenVerifier((settings.google_client_id,)),
+                        unresolved_work=unresolved_work_inventory(factory))
+    if root := env.get("BROWSER_PROFILE_ROOT"):
+        from app.adapters.profile_store import FileSystemProfileStore
+
+        if not Path(root).is_absolute():
+            raise ValueError("BROWSER_PROFILE_ROOT must be an absolute, dedicated directory")
+        services.external_profiles = FileSystemProfileStore(Path(root))
+    if bucket := env.get("S3_BUCKET"):
+        import boto3
+        from botocore.config import Config
+        from app.adapters.s3 import S3ObjectStorage, S3Settings
+
+        if not settings.materials_base_url or not settings.upload_grant_budget_bytes:
+            raise ValueError("S3 requires MATERIALS_BASE_URL and UPLOAD_GRANT_BUDGET_BYTES")
+        client = boto3.client("s3", region_name=env.get("AWS_REGION"), config=Config(signature_version="s3v4"))
+        services.storage = S3ObjectStorage(client, S3Settings(bucket=bucket))
+    return create_app(settings, services)
+
+
+app = create_runtime_app()

@@ -106,3 +106,42 @@ def test_recovery_rereads_claim_that_commits_while_it_waits(factory, raw):
         assert not uow.operations.find_by_first_ref(goal, OperationType.END)
         assert not uow.operations.find_by_first_ref(claim, OperationType.END)
         assert not uow.operations.find_by_first_ref(representative, OperationType.END)
+
+
+def test_runtime_connects_identity_lessons_and_sweeper(pg_conninfo, tmp_path):
+    from fastapi.testclient import TestClient
+    from app.main import create_runtime_app
+    from tests.r03.support import ENV, mutate
+
+    app = create_runtime_app({**ENV, "DB_DSN": pg_conninfo, "BROWSER_PROFILE_ROOT": str(tmp_path)})
+    services = app.state.services
+    assert services.external_profiles is not None
+    assert callable(services.unresolved_work)
+    assert services.external_commands is None
+    services.google_verifier = FakeGoogle()
+    with TestClient(app, base_url="https://testserver", follow_redirects=False) as client:
+        assert client.get("/account").status_code == 401
+        client.cookies.set("g_csrf_token", "gtok", domain="testserver.local")
+        assert client.post("/auth/google", data={"credential": "proof", "g_csrf_token": "gtok"}).status_code == 303
+        assert client.get("/account").status_code == 200
+        response = mutate(client, "POST", "/lessons", client.cookies.get("XSRF-TOKEN"),
+                          json={"snapshot_type": "draft", "content": {"lesson": {"title": "integration"}},
+                                "materials": []})
+        assert response.status_code == 201
+        listing = client.get("/lessons")
+        assert listing.status_code == 200 and "integration" in listing.text
+        assert client.get("/platforms").status_code == 200
+
+
+def test_runtime_wires_s3_only_with_a_configured_budget(pg_conninfo, monkeypatch):
+    import boto3
+    from app.adapters.s3 import S3ObjectStorage
+    from app.main import create_runtime_app
+    from tests.r03.support import ENV
+
+    env = {**ENV, "DB_DSN": pg_conninfo, "S3_BUCKET": "fixture", "MATERIALS_BASE_URL": "https://app.invalid"}
+    monkeypatch.setattr(boto3, "client", lambda *args, **kwargs: object())
+    with pytest.raises(ValueError, match="UPLOAD_GRANT_BUDGET_BYTES"):
+        create_runtime_app(env)
+    app = create_runtime_app({**env, "UPLOAD_GRANT_BUDGET_BYTES": "1000"})
+    assert isinstance(app.state.services.storage, S3ObjectStorage)

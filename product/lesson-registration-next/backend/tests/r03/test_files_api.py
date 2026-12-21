@@ -3,7 +3,10 @@ import base64
 import hashlib
 from uuid import UUID, uuid4
 
+from io import BytesIO
+
 import pytest
+from PIL import Image
 
 from app.ports.outcome import CommitOutcome
 from app.ports.storage import ObjectStorage
@@ -12,8 +15,30 @@ from tests.r03.fakes import FakeStorage
 from tests.r03.support import Harness, conforms, mutate
 
 BASE = "https://app.example/api"
-PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24
-JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 24
+
+
+def image_bytes(fmt, size=(2, 2)):
+    output = BytesIO()
+    Image.new("RGB", size).save(output, format=fmt)
+    return output.getvalue()
+
+
+PNG = image_bytes("PNG")
+JPEG = image_bytes("JPEG")
+
+
+@pytest.mark.parametrize("fmt", ["PNG", "JPEG", "GIF", "WEBP"])
+def test_decodes_all_supported_formats(h, user, storage, fmt):
+    url, _ = uploaded(h, user, storage, image_bytes(fmt), "image/" + fmt.lower())
+    assert create_with(user, url).status_code == 201
+
+
+def test_pixel_limit_applies_before_promotion(storage):
+    h = Harness(env={"MATERIALS_BASE_URL": BASE, "UPLOAD_MAX_PIXELS": "3"}, storage=storage)
+    user = h.sign_in()
+    url, _ = uploaded(h, user, storage)
+    assert create_with(user, url).status_code == 422
+    assert not storage.final
 
 
 def sha(data: bytes) -> str:
@@ -120,6 +145,8 @@ def test_not_uploaded_material_is_conflict(h, user, storage):
 
 
 @pytest.mark.parametrize("data,declared_type,declared_sha", [
+    (JPEG[:-12], "image/jpeg", None),
+    (PNG[:8], "image/png", None),
     (PNG, "image/png", sha(b"other")),        # checksum mismatch
     (JPEG, "image/png", None),                # decoded type differs from declared
     (PNG + b"x" * 2000, "image/png", None),   # beyond configured size limit
@@ -238,3 +265,18 @@ def test_f02_does_not_log_signed_url_into_operations(h, user, storage):
 
 def test_f02_requires_session(h):
     assert h.client.get(f"/materials/{uuid4()}").status_code == 401
+
+
+def test_account_grant_budget_429_is_scoped_and_expires(storage):
+    from datetime import timedelta
+    h = Harness(env={"MATERIALS_BASE_URL": BASE, "UPLOAD_GRANT_BUDGET_BYTES": "100"}, storage=storage)
+    user = h.sign_in()
+    other = h.sign_in(h.new_client(), sub="other")
+    assert grant(user, 100).status_code == 201
+    rejected = grant(user, 1)
+    assert rejected.status_code == 429
+    conforms("F01", rejected)
+    assert len(storage.grants) == 1
+    assert grant(other, 100).status_code == 201
+    h.clock.now += timedelta(seconds=300)
+    assert grant(user, 100).status_code == 201

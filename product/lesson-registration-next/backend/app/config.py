@@ -22,6 +22,8 @@ class Settings:
     consent_policy_version: str | None = None
     cookie_secure: bool = True
     materials_base_url: str | None = None
+    upload_grant_budget_bytes: int | None = None
+    upload_max_pixels: int = 20_000_000
     upload_max_bytes: int = 10 * 1024 * 1024
     upload_allowed_types: tuple[str, ...] = ("image/png", "image/jpeg", "image/gif", "image/webp")
     upload_grant_ttl_seconds: int = 300
@@ -85,6 +87,9 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     types = _optional(env, "UPLOAD_ALLOWED_TYPES")
     return Settings(
         materials_base_url=base_url,
+        upload_grant_budget_bytes=(_parse_positive("UPLOAD_GRANT_BUDGET_BYTES", env["UPLOAD_GRANT_BUDGET_BYTES"], 1)
+                                   if "UPLOAD_GRANT_BUDGET_BYTES" in env else None),
+        upload_max_pixels=_parse_positive("UPLOAD_MAX_PIXELS", env.get("UPLOAD_MAX_PIXELS"), Settings.upload_max_pixels),
         upload_max_bytes=_parse_positive("UPLOAD_MAX_BYTES", env.get("UPLOAD_MAX_BYTES"), 10 * 1024 * 1024),
         upload_allowed_types=tuple(t.strip() for t in types.split(",")) if types else Settings.upload_allowed_types,
         upload_grant_ttl_seconds=_parse_positive("UPLOAD_GRANT_TTL_SECONDS", env.get("UPLOAD_GRANT_TTL_SECONDS"), 300),

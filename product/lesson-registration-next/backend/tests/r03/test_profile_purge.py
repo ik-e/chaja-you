@@ -170,3 +170,30 @@ def test_repeated_sweeps_report_the_same_stuck_profile_only_once():
         purge_obsolete_profiles(harness.app.state.services, reported=reported)
     assert [i.event_class for i in incidents].count(IncidentClass.PROFILE_PURGE_UNCONFIRMED) == 1
     assert len(attempts(harness)) == 4                     # every attempt is still recorded
+
+
+def test_obligation_lookup_failure_does_not_block_other_accounts(monkeypatch):
+    from app.services import profile_purge
+
+    profiles = Profiles()
+    h, c, csrf, first, incidents = signed_in(profiles)
+    _, other, token, second, _ = signed_in(sub="second", harness=h)
+    profiles.retained.update({(first, 7): 1, (second, 7): 1})
+    profiles.results = [Tri.UNKNOWN, Tri.UNKNOWN]
+    withdraw(c, csrf)
+    withdraw(other, token)
+    profiles.calls.clear()
+    original = profile_purge._obligations
+
+    def lookup(uow, account):
+        if account == first:
+            raise RuntimeError()
+        return original(uow, account)
+
+    monkeypatch.setattr(profile_purge, "_obligations", lookup)
+    purge_obsolete_profiles(h.app.state.services)
+    assert profiles.calls == [(second, 7, 1)]
+    assert profiles.retained == {(first, 7): 1}
+    monkeypatch.undo()
+    purge_obsolete_profiles(h.app.state.services)
+    assert not profiles.retained

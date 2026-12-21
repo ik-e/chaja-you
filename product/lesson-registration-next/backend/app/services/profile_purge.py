@@ -34,11 +34,23 @@ def purge_obsolete_profiles(services: Services, account_id: int | None = None, *
     try:
         retained = list(profiles.list_retained(account_id))
         accounts = sorted({account for account, _, _ in retained} | ({account_id} if account_id else set()))
-        for account in accounts:
-            _purge_account(services, account, [(a, p, g) for a, p, g in retained if a == account], reported)
     except Exception as exc:
         adapter_failure(exc)
         notify(services, IncidentClass.PROFILE_PURGE_UNCONFIRMED)
+        return
+    for account in accounts:
+        key = ("purge_account", account)
+        try:
+            _purge_account(services, account, [row for row in retained if row[0] == account], reported)
+        except Exception as exc:
+            adapter_failure(exc)
+            if reported is None or key not in reported:
+                notify(services, IncidentClass.PROFILE_PURGE_UNCONFIRMED)
+                if reported is not None:
+                    reported.add(key)
+        else:
+            if reported is not None:
+                reported.discard(key)
 
 
 def _obligations(uow: UnitOfWork, account_id: int) -> list[OperationRow]:
