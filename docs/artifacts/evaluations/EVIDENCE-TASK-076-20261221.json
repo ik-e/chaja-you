@@ -76,6 +76,14 @@
       ]
     },
     {
+      "id": "I01-VERIFIED-DETAIL-AND-ATOMIC-APPLIED",
+      "verdict": "pass",
+      "observation": "I01 소유 W02 목록에서 고른 정확 URL의 상세를 IMPORT 권한으로 재확인하고 출처 있는 제목만 R03 순수 변환 경계에 전달. 신규는 applied-only, 기존은 draft/latest와 자료를 보존. 반영과 대상 END의 record_id 연결을 같은 트랜잭션에서 저장하고 커밋 불명은 동일 잠금에서 재조회. 대상 불일치·검증되지 않은 변환값·Reference 변경은 미도달, 저장 거부는 성공 END와 레슨 변경을 함께 롤백한 후 실패 기록. 실제 채택 매핑 미주입 시 기존 미도달. 파일은 반영하지 않음.",
+      "evidence_refs": [
+        "product/lesson-registration-next/backend/tests/r03/test_import_execution.py"
+      ]
+    },
+    {
       "id": "REAL-EXECUTION-RUNTIME",
       "verdict": "unknown",
       "observation": "CREATE/UPDATE의 확인 필드→applied 변환, I01의 역변환과 파일 근거, Reference 지원 매핑과 실제 DELETE 실행 허용 근거 미확정. S04 작업 재개와 다중 프로세스 소유권, 실제 R05 브라우저와 PostgreSQL 17 어댑터 통합 및 동시성 미검증. W03 삭제 로그인 개입은 테스트 대역으로 확인."
@@ -87,5 +95,5 @@
     }
   ],
   "verdict": "inconclusive",
-  "suite_summary": "493 passed, 1 warning (Starlette TestClient/httpx deprecation)"
+  "suite_summary": "500 passed, 1 warning (Starlette TestClient/httpx deprecation)"
 }

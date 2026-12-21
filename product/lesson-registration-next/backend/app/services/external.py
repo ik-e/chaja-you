@@ -8,7 +8,7 @@ from enum import Enum
 
 from app.ports.external import (
     AccessObservation, AttemptEvidence, EffectState, FieldState, ObservationEvidence, ObservationScope,
-    ObservationStatus, Tri, WriteCommand,
+    ObservationStatus, ObservedField, Tri, WriteCommand,
 )
 from app.ports.types import ExternalDetail, JsonObject, LinkedDetail, PlatformList, Purpose, Target
 from app.schemas.contract import CONTRACT, ContractViolation
@@ -202,7 +202,7 @@ def verify_read(target: Target, scope: ObservationScope, evidence: ObservationEv
     return ReadObservation(status, tuple(items))
 
 
-def await_login(services: Services, account_id: int, work_id: int, target: PlatformList | LinkedDetail,
+def await_login(services: Services, account_id: int, work_id: int, target: PlatformList | LinkedDetail | ExternalDetail,
                 purpose: Purpose, target_url: str | None, deadline: datetime) -> AccessDecision:
     viewer = services.external_viewer
     if viewer is None or not is_safe_business_url(target_url):
@@ -268,3 +268,33 @@ def observe_read(services: Services, account_id: int, work_id: int, target: Plat
     except (TimeoutError, ConnectionError):
         pass
     return ReadObservation(ObservationStatus.UNKNOWN)
+
+
+def observe_import_detail(services: Services, account_id: int, work_id: int, target: ExternalDetail,
+                          snapshot: ReferenceSnapshot, deadline: datetime) -> tuple[ObservedField, ...]:
+    """Give the importer only exact, presently supported content fields with source evidence."""
+    if services.clock() >= deadline:
+        return ()
+    try:
+        access = access_decision(services.external_access.observe_access(account_id, target, Purpose.IMPORT, work_id))
+        if access is AccessDecision.INTERACTION_REQUIRED:
+            access = await_login(services, account_id, work_id, target, Purpose.IMPORT, target.url, deadline)
+        if access is not AccessDecision.AVAILABLE or services.clock() >= deadline:
+            return ()
+        observed = services.external_commands.observe(account_id, target, ObservationScope.DETAIL, snapshot.reference,
+                                                      work_id)
+    except (ConnectionError, TimeoutError):
+        return ()
+    if (services.clock() >= deadline or observed.target != target or observed.scope is not ObservationScope.DETAIL
+            or observed.status is not ObservationStatus.CONFIRMED
+            or observed.observed_at is None or observed.observed_at.utcoffset() is None):
+        return ()
+    titles = [field for field in observed.fields if field.field_id == "title"]
+    if len(titles) != 1:
+        return ()
+    title = titles[0]
+    if (title.state is not FieldState.PRESENT or not isinstance(title.evidence_ref, str)
+            or not title.evidence_ref.strip() or not isinstance(title.value, str) or not title.value.strip()
+            or not element_is_safe("Content", {"lesson": {"title": title.value}})):
+        return ()
+    return (title,)

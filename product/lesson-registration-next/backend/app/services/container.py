@@ -9,6 +9,7 @@ from app.ports.google_proof import GoogleProofVerifier
 from app.ports.storage import ObjectStorage
 from app.ports.types import Purpose, Target
 from app.ports.uow import UnitOfWork, UnitOfWorkFactory
+from app.services.import_projection import ImportProjector
 from app.services.incident import IncidentNotifier
 from app.services.work_runtime import LiveWork
 
@@ -31,4 +32,5 @@ class Services:
     external_viewer: RemoteViewer | None = None
     incident_notifier: IncidentNotifier | None = None
     live_work: LiveWork = field(default_factory=LiveWork)
+    import_projector: ImportProjector | None = None
     write_admission: Callable[[UnitOfWork, Target, Purpose], bool] | None = None

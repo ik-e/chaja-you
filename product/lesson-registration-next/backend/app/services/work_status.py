@@ -1,15 +1,15 @@
 """W04 validates owned acceptance and terminal evidence without changing application state."""
 from app.ports.external import ObservationStatus
 from app.ports.types import JsonObject, OperationRow, OperationType
-from app.ports.uow import UnitOfWork
+from app.ports.uow import UnitOfWork, UnitOfWorkFactory
 from app.services.container import Services
 from app.services.errors import NotFound, ServiceUnavailable
 from app.services.external import aggregate_read, element_is_safe
 from app.services.operations.registry import EFFECT_TASK_ACTIONS
 from app.services.operations.outcomes import Outcome, aggregate, write_goal_outcome
-from app.services.operations.writer import RECORD_VERSION
+from app.services.operations.writer import RECORD_VERSION, OperationWriter
 from app.services.read_work import work_rows
-from app.services.transaction import run_read
+from app.services.transaction import Lock, run_read, run_transaction
 from app.services.work_runtime import WORK_DEADLINE
 
 _ACTIONS = {"W02": {"READ"}, "W03": {"CREATE", "UPDATE", "DELETE"}, "I01": {"IMPORT"}}
@@ -176,3 +176,35 @@ def work_status(services: Services, account_id: int, work_id: int) -> JsonObject
         return result
 
     return run_read(services.uow_factory, read)
+
+
+def finish_goals(factory: UnitOfWorkFactory, request: OperationRow, representative: OperationRow,
+                 scope_lock: Lock) -> None:
+    """Commit the representative END after every change goal has its own durable END."""
+    def finish(uow: UnitOfWork) -> bool:
+        if terminal(uow, request, representative) is not None:
+            return True
+        tasks = _goal_tasks(uow, request)
+        if len(tasks) != len(request.data["targets"]):
+            raise ServiceUnavailable()
+        ends = []
+        for index in sorted(tasks):
+            task = tasks[index]
+            found = work_rows(uow, task, OperationType.END)
+            if len(found) != 1:
+                raise ServiceUnavailable()
+            ends.append(found[0])
+        refs = [end.id for end in ends]
+        total = aggregate(Outcome(end.data["outcome"]) for end in ends)
+        errors = None if total is Outcome.SUCCESS else [
+            {"code": "EXECUTION_NOT_CONFIRMED", "message": "일부 외부 작업을 완료하지 못했습니다."}
+        ]
+        OperationWriter(uow.operations).end(representative.id, total, {
+            "operation": request.data["operation"], "goal_end_refs": refs, "aggregate_outcome": total.value,
+        }, errors, refs)
+        return True
+
+    def reconcile(uow: UnitOfWork) -> bool | None:
+        return True if terminal(uow, request, representative) is not None else None
+
+    run_transaction(factory, finish, locks=[scope_lock], reconcile=reconcile)

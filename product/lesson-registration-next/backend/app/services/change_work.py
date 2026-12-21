@@ -12,9 +12,10 @@ from app.services.errors import Conflict, MutationUnknown, NotFound, ServiceErro
 from app.services.external import AccessDecision, access_decision, await_login, element_is_safe, verify_effect
 from app.services.incident import IncidentClass, notify
 from app.services.identity.service import IdentityService
+from app.services.import_work import ImportWork, eligible_import_targets
 from app.services.lesson.materials import MaterialError, remove_applied_link
 from app.services.operations.digest import canonical_digest
-from app.services.operations.outcomes import Outcome, aggregate, write_goal_outcome
+from app.services.operations.outcomes import Outcome, write_goal_outcome
 from app.services.operations.safety import is_safe_business_url
 from app.services.operations.writer import RECORD_VERSION, OperationWriter
 from app.services.read_work import work_rows
@@ -22,7 +23,7 @@ from app.services.reference.service import NoEvidenceSupport, group_platforms
 from app.services.transaction import Lock, run_read, run_transaction
 from app.services.work_resources import release_work_resources
 from app.services.work_runtime import WORK_DEADLINE
-from app.services.work_status import accepted, terminal
+from app.services.work_status import accepted, finish_goals, terminal
 
 logger = logging.getLogger(__name__)
 
@@ -199,10 +200,7 @@ class ChangeWorkService:
             final = terminal(uow, read_request, representative)
             if final is None:
                 raise Conflict("외부 조회가 끝난 다음 불러올 수 있습니다.")
-            allowed = {(scope["platform_id"], item["url"]) for scope in final["results"] for item in scope["items"]
-                       if "lesson_id" in item and item["lesson_id"] is None and not item.get("error")
-                       and all(value["state"] != "unknown" for value in item["observation"].values())}
-            if not external <= allowed:
+            if not external <= eligible_import_targets(final):
                 raise Unprocessable("확인된 미연결 외부 등록물만 선택할 수 있습니다.")
             groups = group_platforms(uow.platforms.list_all())
             anchors = {row.id: group.anchor_id for group in groups for row in group.rows}
@@ -249,6 +247,9 @@ class ChangeWorkService:
                         and self._s.write_admission is not None and self._s.external_access is not None
                         and self._s.external_commands is not None):
                     self._delete(request, representative, deadline)
+                elif (request.action == "I01" and self._enabled and self._s.import_projector is not None
+                      and self._s.external_access is not None and self._s.external_commands is not None):
+                    ImportWork(self._s).run(request, representative, deadline)
                 else:
                     self.terminate_without_effect(account_id, work_id)
         except ServiceError as exc:
@@ -266,33 +267,7 @@ class ChangeWorkService:
         for index, goal in enumerate(request.data["targets"]):
             self._delete_goal(request, index, goal, by_target[_destination(goal)], deadline, scope_lock)
 
-        def finish(uow: UnitOfWork) -> bool:
-            if terminal(uow, request, representative) is not None:
-                return True
-            tasks = work_rows(uow, request, OperationType.TASK, "EXTERNAL_GOAL")
-            if len(tasks) != len(request.data["targets"]):
-                raise ServiceUnavailable()
-            tasks.sort(key=lambda task: task.data["goal_index"])
-            ends = []
-            for task in tasks:
-                found = work_rows(uow, task, OperationType.END)
-                if len(found) != 1:
-                    raise ServiceUnavailable()
-                ends.append(found[0])
-            refs = [end.id for end in ends]
-            total = aggregate(Outcome(end.data["outcome"]) for end in ends)
-            errors = None if total is Outcome.SUCCESS else [
-                {"code": "EXECUTION_NOT_CONFIRMED", "message": "일부 외부 작업을 완료하지 못했습니다."}
-            ]
-            OperationWriter(uow.operations).end(representative.id, total, {
-                "operation": "DELETE", "goal_end_refs": refs, "aggregate_outcome": total.value,
-            }, errors, refs)
-            return True
-
-        def reconcile(uow: UnitOfWork) -> bool | None:
-            return True if terminal(uow, request, representative) is not None else None
-
-        run_transaction(self._factory, finish, locks=[scope_lock], reconcile=reconcile)
+        finish_goals(self._factory, request, representative, scope_lock)
 
     def _delete_goal(self, request: OperationRow, index: int, goal: JsonObject, basis: JsonObject,
                      deadline: datetime, work_lock: Lock) -> None:
