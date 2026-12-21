@@ -2,7 +2,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from app.ports.external import ExternalAccessProbe, ExternalCommands, ProfileStore, RemoteViewer
 from app.ports.google_proof import GoogleProofVerifier
@@ -12,6 +12,10 @@ from app.ports.uow import UnitOfWork, UnitOfWorkFactory
 from app.services.import_projection import ImportProjector
 from app.services.incident import IncidentNotifier
 from app.services.work_runtime import LiveWork
+
+
+if TYPE_CHECKING:
+    from app.services.write_projection import TitleWriteMapping
 
 
 def _utc_now() -> datetime:
@@ -33,4 +37,5 @@ class Services:
     incident_notifier: IncidentNotifier | None = None
     live_work: LiveWork = field(default_factory=LiveWork)
     import_projector: ImportProjector | None = None
+    write_title_mappings: tuple["TitleWriteMapping", ...] = ()
     write_admission: Callable[[UnitOfWork, Target, Purpose], bool] | None = None
