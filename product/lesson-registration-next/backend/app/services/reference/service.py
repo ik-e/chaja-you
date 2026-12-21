@@ -9,6 +9,7 @@
 P3/P4 (monitoring, guarded version insert) belong to S01/S02 and are implemented with them.
 """
 from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
@@ -70,23 +71,26 @@ def _version(row: PlatformRow) -> int | None:
     return version if isinstance(version, int) and not isinstance(version, bool) and version >= 1 else None
 
 
+def group_platforms(rows: Iterable[PlatformRow]) -> list[PlatformGroup]:
+    by_url: dict[str, list[PlatformRow]] = defaultdict(list)
+    for row in rows:
+        by_url[row.homepage_url].append(row)
+    groups = []
+    for url, members in by_url.items():
+        members.sort(key=lambda r: r.id)
+        versioned = [r for r in members if _version(r) is not None]
+        current = max(versioned, key=lambda r: (_version(r), r.id)) if versioned else None
+        groups.append(PlatformGroup(members[0].id, url, tuple(members), current))
+    return sorted(groups, key=lambda g: g.anchor_id)
+
+
 class ReferenceService:
     def __init__(self, uow_factory: UnitOfWorkFactory, support: SupportPolicy | None = None):
         self._factory = uow_factory
         self._support = support or NoEvidenceSupport()
 
     def groups(self) -> list[PlatformGroup]:
-        rows = run_read(self._factory, lambda uow: list(uow.platforms.list_all()))
-        by_url: dict[str, list[PlatformRow]] = defaultdict(list)
-        for row in rows:
-            by_url[row.homepage_url].append(row)
-        groups = []
-        for url, members in by_url.items():
-            members.sort(key=lambda r: r.id)
-            versioned = [r for r in members if _version(r) is not None]
-            current = max(versioned, key=lambda r: (_version(r), r.id)) if versioned else None
-            groups.append(PlatformGroup(members[0].id, url, tuple(members), current))
-        return sorted(groups, key=lambda g: g.anchor_id)
+        return run_read(self._factory, lambda uow: group_platforms(uow.platforms.list_all()))
 
     def _group(self, anchor_id: int) -> PlatformGroup:
         for group in self.groups():

@@ -3,7 +3,7 @@
 Every mutation runs under the account lock, rechecks the account is active, and commits with its Operations
 REQUEST/RESPONSE (mutation evidence = canonical digests, never raw content). Unknown commits are reread
 by lesson UUID (L01) or request_id (others).
-Observations (L02/L03) come from W02 READ records; none can exist before W02, so they are empty for now.
+Observations (L02/L03) come from owned, exact W02 READ goal END records.
 """
 from dataclasses import replace
 from typing import Any
@@ -18,6 +18,7 @@ from app.services.lesson.files import FileService
 from app.services.lesson.materials import (
     MaterialError, merge_snapshot_materials, remove_snapshot_pointers, validate_material_targets,
 )
+from app.services.lesson.observations import lesson_observations
 from app.services.operations.digest import canonical_digest
 from app.services.operations.writer import OperationWriter
 from app.services.transaction import Lock, run_read, run_transaction
@@ -77,19 +78,25 @@ class LessonService:
 
     # ---------- reads (L02/L03) ----------
     def list_lessons(self, account_id: int) -> list[Json]:
-        rows = run_read(self._s.uow_factory, lambda uow: list(uow.lessons.list_active(account_id)))
-        rows.sort(key=lambda r: (r.created_at, str(r.id)))
-        return [{"lesson_id": str(r.id), "title": _title(r), "snapshots": _snapshots(r), "observations": []}
-                for r in rows]
+        def read(uow: UnitOfWork) -> list[Json]:
+            rows = list(uow.lessons.list_active(account_id))
+            rows.sort(key=lambda r: (r.created_at, str(r.id)))
+            observations = lesson_observations(uow, account_id, rows, summary=True)
+            return [{"lesson_id": str(r.id), "title": _title(r), "snapshots": _snapshots(r),
+                     "observations": observations.get(r.id, [])} for r in rows]
+
+        return run_read(self._s.uow_factory, read)
 
     def get(self, account_id: int, lesson_id: UUID) -> Json:
-        row = run_read(self._s.uow_factory, lambda uow: uow.lessons.get(lesson_id, account_id))
-        if row is None or row.retired_at is not None:
-            raise NotFound()
-        applied = [{"platform_id": a["platform_id"], "url": a["url"], "content": a["content"]}
-                   for a in row.applied] if row.applied else None
-        return {"lesson_id": str(row.id), "draft": row.draft, "latest": row.latest, "applied": applied,
-                "materials": row.materials, "observations": []}
+        def read(uow: UnitOfWork) -> Json:
+            row = self._owned_active(uow, account_id, lesson_id)
+            applied = [{"platform_id": a["platform_id"], "url": a["url"], "content": a["content"]}
+                       for a in row.applied] if row.applied else None
+            observations = lesson_observations(uow, account_id, [row], summary=False)
+            return {"lesson_id": str(row.id), "draft": row.draft, "latest": row.latest, "applied": applied,
+                    "materials": row.materials, "observations": observations.get(row.id, [])}
+
+        return run_read(self._s.uow_factory, read)
 
     # ---------- L01 ----------
     def create(self, account_id: int, request_id: str, snapshot: str, content: Json, materials: list[Json]) -> UUID:

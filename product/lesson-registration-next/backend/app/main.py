@@ -3,7 +3,7 @@ import uuid
 
 from fastapi import FastAPI, Request
 
-from app.api import identity, lessons, platforms, preparations
+from app.api import identity, lessons, platforms, preparations, works
 from app.api.errors import install_error_handlers, internal_error_response
 from app.config import Settings, load_settings
 from app.services.container import Services
@@ -37,6 +37,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     app.include_router(lessons.router)
     app.include_router(platforms.router)
     app.include_router(preparations.router)
+    app.include_router(works.router)
     return app
 
 

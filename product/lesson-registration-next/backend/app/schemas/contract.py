@@ -113,6 +113,9 @@ class Contract:
         if locations:
             raise ContractViolation(locations)
 
+    def validate_component(self, name: str, instance: Any) -> None:
+        self._check(self._validator(f"#/components/schemas/{_escape(name)}"), instance)
+
     def validate_request(self, op_id: str, instance: Any) -> None:
         content = self._ops[op_id][2].get("requestBody", {}).get("content", {})
         if _JSON not in content:
