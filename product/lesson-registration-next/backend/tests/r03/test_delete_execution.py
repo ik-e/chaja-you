@@ -60,3 +60,49 @@ def test_delete_unknown_claim_or_effect_preserves_applied():
             result = client.get(response.headers["location"])
             conforms("W04", result)
             assert result.json()["data"]["results"][0]["external_effect"] == "unknown"
+
+
+def test_delete_retries_only_the_internal_transaction_when_commit_is_proven_lost():
+    harness, client, csrf, account, browser = setup()
+    harness.app.state.services.write_admission = lambda uow, target, purpose: True
+    lesson_id, body = prepped(harness, client, csrf, account)
+    calls = []
+
+    def execute(command, reference):
+        calls.append(command)
+        return AttemptEvidence(EffectState.CONFIRMED, command.claim_record_id, command.target.url,
+                               command.expected_effects)
+
+    browser.execute = execute
+    harness.db.commit_script = ["committed", "committed", "unknown_lost"]
+    first = mutate(client, "POST", "/executions", csrf, json=body)
+    result = client.get(first.headers["location"])
+    assert result.status_code == 200
+    conforms("W04", result)
+    wire, = result.json()["data"]["results"]
+    assert (wire["external_effect"], wire["applied_update"]) == ("confirmed", "confirmed")
+    assert harness.db.lessons.get(lesson_id, account).retired_at is not None
+    assert len(calls) == 1
+
+
+def test_delete_storage_outage_after_effect_keeps_pending_records_and_never_resends():
+    harness, client, csrf, account, browser = setup()
+    harness.app.state.services.write_admission = lambda uow, target, purpose: True
+    lesson_id, body = prepped(harness, client, csrf, account)
+    calls = []
+
+    def execute(command, reference):
+        calls.append(command)
+        harness.db.fail_from_enter = harness.db.enters + 1
+        return AttemptEvidence(EffectState.CONFIRMED, command.claim_record_id, command.target.url,
+                               command.expected_effects)
+
+    browser.execute = execute
+    accepted = mutate(client, "POST", "/executions", csrf, json=body)
+    assert accepted.status_code == 202
+    harness.db.fail_from_enter = None
+    assert client.get(accepted.headers["location"]).status_code == 503
+    assert harness.db.lessons.get(lesson_id, account).applied
+    again = mutate(client, "POST", "/executions", csrf, json=body)
+    assert again.json() == accepted.json()
+    assert len(calls) == 1

@@ -460,8 +460,15 @@ class ChangeWorkService:
                        (claim,) if claim else ())
             return True
 
+        def apply_confirmed(uow: UnitOfWork) -> bool:
+            return finish(uow, True)
+
         try:
-            run_transaction(self._factory, lambda uow: finish(uow, True), locks=locks, reconcile=saved)
+            try:
+                run_transaction(self._factory, apply_confirmed, locks=locks, reconcile=saved)
+            except ServiceUnavailable:
+                # The same-lock read proved the first commit absent. Retry only this internal transaction.
+                run_transaction(self._factory, apply_confirmed, locks=locks, reconcile=saved)
         except MaterialError:
             run_transaction(self._factory, lambda uow: finish(uow, False), locks=locks, reconcile=saved)
             notify(self._s, IncidentClass.APPLIED_UPDATE_FAILED, work_id=request.id, record_id=task)
