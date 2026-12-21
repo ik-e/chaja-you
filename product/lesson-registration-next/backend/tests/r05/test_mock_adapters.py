@@ -1,6 +1,8 @@
 """R05 mock adapters: port conformance and the behaviours R03 relies on (no network)."""
 import base64
 import hashlib
+import threading
+import time
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -95,7 +97,12 @@ def world_ok():
     return FakePlatformWorld(FakePlatform(PID, login={ACC: "ok"}))
 
 
-def create(claim=11, inputs=({"title": "기타 레슨"},)):
+def plan(field_id="title", value="기타 레슨"):
+    """Shape of an approved W03 plan item as R03 passes it in WriteCommand.inputs."""
+    return {"field_id": field_id, "value": value, "status": "READY", "value_type": "string"}
+
+
+def create(claim=11, inputs=(plan(),)):
     return WriteCommand(claim_record_id=claim, work_record_id=10, account_id=ACC, target=CreateTarget(PID, uuid.uuid4()),
                         purpose=Purpose.CREATE, reference_version=1, inputs=list(inputs), expected_effects=["listing_created"])
 
@@ -151,9 +158,9 @@ def test_update_delete_only_own_listing():
     ext = MockExternalCommands(world, lambda c: True)
     url = ext.execute(create(claim=31), {}).url
     lesson_id = uuid.uuid4()
-    upd = WriteCommand(32, 10, ACC, LinkedDetail(PID, lesson_id, url), Purpose.UPDATE, 1, inputs=[{"title": "새 제목"}])
+    upd = WriteCommand(32, 10, ACC, LinkedDetail(PID, lesson_id, url), Purpose.UPDATE, 1, inputs=[plan(value="새 제목")])
     assert ext.execute(upd, {}).effect is EffectState.CONFIRMED
-    assert world.platforms[PID].listings[url].content == {"title": "새 제목"}
+    assert world.platforms[PID].listings[url].content["title"] == "새 제목"
     foreign = WriteCommand(33, 10, ACC + 1, LinkedDetail(PID, lesson_id, url), Purpose.DELETE, 1)
     world.platforms[PID].login[ACC + 1] = "ok"
     assert ext.execute(foreign, {}).reason_code == "target_not_found" and url in world.platforms[PID].listings
@@ -200,3 +207,72 @@ def test_profile_purge_only_named_generation():
     assert not p.exists(ACC, 1) and p.list_retained(ACC) == [(ACC, 2, 200)]
     p.purge(ACC, None, None)
     assert p.list_retained() == []
+
+
+# ---------------------------------------------------------------- R03 consumption (PR #146 review, 2026-12-21)
+from app.ports.external import FieldState  # noqa: E402
+from app.services.external import verify_read  # noqa: E402
+from app.services.write_projection import title_confirmation  # noqa: E402
+
+
+def test_w02_list_items_carry_observation_accepted_by_r03():
+    world = world_ok()
+    ext = MockExternalCommands(world, lambda c: True)
+    first = ext.execute(create(claim=41), {}).url
+    second = ext.execute(create(claim=42, inputs=(plan(value="피아노 레슨"),)), {}).url
+    world.platforms[PID].listings[second].content["review"] = "4.9"
+    evidence = ext.observe(ACC, PlatformList(PID), ObservationScope.LIST, reference={})
+    read = verify_read(PlatformList(PID), ObservationScope.LIST, evidence, links={})
+    assert read.status is ObservationStatus.CONFIRMED and read.error is None
+    assert [i["url"] for i in read.items] == [first, second]               # nothing dropped
+    assert read.items[1]["observation"]["review"]["value"] == "4.9"
+    assert read.items[0]["observation"]["registration_status"]["state"] == "present"
+    assert read.items[0]["observation"]["review"]["state"] == "absent"
+
+
+def test_i01_detail_fields_have_id_state_value_evidence():
+    world = world_ok()
+    ext = MockExternalCommands(world, lambda c: True)
+    url = ext.execute(create(claim=51, inputs=(plan(value="드럼 레슨"),)), {}).url
+    lesson_id = uuid.uuid4()
+    evidence = ext.observe(ACC, LinkedDetail(PID, lesson_id, url), ObservationScope.DETAIL, reference={})
+    titles = [f for f in evidence.fields if f.field_id == "title"]
+    assert len(titles) == 1 and titles[0].state is FieldState.PRESENT and titles[0].value == "드럼 레슨"
+    assert titles[0].evidence_ref and all(f.evidence_ref for f in evidence.fields)
+    read = verify_read(LinkedDetail(PID, lesson_id, url), ObservationScope.DETAIL, evidence, links={})
+    assert read.status is ObservationStatus.CONFIRMED and read.items[0]["title"] == "드럼 레슨"
+
+
+def test_w03_attempt_observed_title_confirms_approved_plan():
+    world = world_ok()
+    approved = plan(value="첼로 레슨")
+    attempt = MockExternalCommands(world, lambda c: True).execute(create(claim=61, inputs=(approved,)), {})
+    assert attempt.effect is EffectState.CONFIRMED
+    assert title_confirmation(approved, attempt) == "confirmed"
+    assert title_confirmation(plan(value="다른 제목"), attempt) == "failed"
+
+
+def test_same_claim_concurrently_reaches_platform_once():
+    """Regression (PR #146 review): concurrent execute calls with one claim, through two adapter instances."""
+    world = world_ok()
+
+    def slow_verify(command):
+        time.sleep(0.05)                      # widen the window between check and use
+        return True
+
+    adapters = [MockExternalCommands(world, slow_verify), MockExternalCommands(world, slow_verify)]
+    gate = threading.Barrier(8)
+    results = []
+
+    def run(i):
+        gate.wait()
+        results.append(adapters[i % 2].execute(create(claim=71), {}))
+
+    threads = [threading.Thread(target=run, args=(i,)) for i in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert len(world.effects) == 1 and len(world.platforms[PID].listings) == 1
+    assert sorted(r.effect.value for r in results) == ["confirmed"] + ["not_reached"] * 7
+    assert {r.reason_code for r in results if r.effect is EffectState.NOT_REACHED} == {"claim_already_attempted"}
