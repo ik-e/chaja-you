@@ -32,10 +32,10 @@
 | 참조 | 적용 상태 |
 | --- | --- |
 | [서비스 가치·평가 V0.3.1](https://github.com/ik-e/chaja-you/blob/42c56c7d5496827255a506c631eb690194c8a4b9/docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/README.md) · [정형 평가 기준](https://github.com/ik-e/chaja-you/blob/42c56c7d5496827255a506c631eb690194c8a4b9/docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/service-criteria-v0.3.json) · [V0.3.1 검증 보완](https://github.com/ik-e/chaja-you/blob/42c56c7d5496827255a506c631eb690194c8a4b9/docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/19-SV-VERIFICATION-FOLLOWUP.md) | 평가 설계 기준; 실측·목표값·운영 활성화 별도 |
-| [통합 상세 설계 RB-03](https://github.com/ik-e/chaja-you/blob/a1272285c29429baedf79b68e34603fff342dfe8/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/TEAM-REVIEW-BASELINE-20261202-03.md) · [API V17.4.1 / DB V12 구현 기준](https://github.com/ik-e/chaja-you/blob/649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac/docs/members/R01/workspace/api-design-20261216/README.md) · [고정 설계 정본](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/README.md) | 이전 RB-03 비교·재사용 이력; 최신 API/DB 계약 우선 |
+| [통합 상세 설계 RB-03](https://github.com/ik-e/chaja-you/blob/a1272285c29429baedf79b68e34603fff342dfe8/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/TEAM-REVIEW-BASELINE-20261202-03.md) · [현행 구현 기준: OpenAPI 17.5 / DB V12 / FILE-01](https://github.com/ik-e/chaja-you/blob/e789bb97f5cab1ce01a2b43a9b99c3405515858c/docs/design/api/IMPLEMENTATION-BASELINE.json) · [PR #142 당시 API 17.4.1 / DB V12 근거](https://github.com/ik-e/chaja-you/blob/649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac/docs/members/R01/workspace/api-design-20261216/README.md) · [고정 설계 정본](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/README.md) | 구현 기준이 현행; RB-03과 PR #142 당시 산출물은 변경 이력 및 선택 참고 |
 
 실제 결과는 해당 TASK·실행/평가 원본에 기록한다. [CURRENT](CURRENT.md)에서 현행 적용 상태를 확인한다.
 
 ## 이전 제품 평가 (이력)
 
-[집중 앱 평가 프로젝션](https://github.com/ik-e/chaja-you/blob/649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac/EVAL.md) · [이전 평가 명세](docs/artifacts/specs/focus_apps.json). 현재 레슨 서비스의 시험 기준으로 자동 적용하지 않는다.
+[집중 앱 평가 프로젝션](https://github.com/ik-e/chaja-you/blob/e789bb97f5cab1ce01a2b43a9b99c3405515858c/EVAL.md) · [이전 평가 명세](docs/artifacts/specs/focus_apps.json). 현재 레슨 서비스의 시험 기준으로 자동 적용하지 않는다.

@@ -83,6 +83,20 @@ def resolve_registry():
     expected_url = f"https://github.com/ik-e/chaja-you/blob/{nav_common['commit']}/{nav_common['path']}"
     need(current["commit"] == cfg["baseline"]["common"] and current["url"] == expected_url,
          "CURRENT common baseline authority drift")
+    impl_path = cfg.get("implementation_baseline_ref")
+    if impl_path:
+        pins = [r for r in maps["state"]["detail_review"].get("related", [])
+                if r["path"] == impl_path]
+        need(len(pins) == 1 and impl_path in cfg["live_common"],
+             "implementation baseline missing from current pinned and live routes")
+        pin = pins[0]
+        need(safe_path(impl_path).is_file()
+             and git("rev-parse", f"{pin['commit']}:{impl_path}") == pin["blob"]
+             and git("hash-object", str(safe_path(impl_path))) == pin["blob"],
+             "implementation baseline pin drift")
+        cfg["_implementation_baseline_url"] = (
+            f"https://github.com/ik-e/chaja-you/blob/{pin['commit']}/{impl_path}"
+        )
     detail_pins = unique_map(placement["detail_pins"], "path")
     resolved = {}
     for source_id, spec in cfg["sources"].items():
@@ -231,7 +245,7 @@ def task_context(task_id, cfg, state, resolved, *, select=(), include_optional=F
          and set(application["source_ids"]) <= set(ids),
          f"missing/outside-task application evidence: {task_id}")
     old_baseline = (task.get("traceability") or {}).get("common_baseline_url")
-    current_baseline = state["common_design_baseline_ref"]["url"]
+    current_baseline = cfg.get("_implementation_baseline_url", state["common_design_baseline_ref"]["url"])
     if old_baseline is None:
         # New-phase tasks may not carry the legacy assignment pin. Their
         # selected baseline is the one explicitly recorded in CURRENT.

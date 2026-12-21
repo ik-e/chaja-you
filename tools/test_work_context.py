@@ -21,6 +21,17 @@ class WorkContextTests(unittest.TestCase):
                     self.assertTrue({"planning", "common", "scope", "policy", "copies"} <= ids)
                     self.assertTrue(any("HRESP-20261216-01" in p for p in ctx["live_required"]))
                     self.assertNotIn("assignment", ids)
+                elif self.cfg.get("implementation_baseline_ref"):
+                    self.assertEqual(ids, {"planning"})
+                    for path in (
+                        self.cfg["implementation_baseline_ref"],
+                        "docs/design/api/IMPLEMENTATION-WORK-ALLOCATION.md",
+                        "product/lesson-registration-next/README.md",
+                    ):
+                        self.assertIn(path, ctx["live_required"])
+                    self.assertFalse(any("HRESP-20261216-01" in path or
+                                         "product/lesson-registration/" in path
+                                         for path in ctx["live_required"]))
                 else:
                     self.assertTrue({"assignment", "evaluation"} <= ids)
                 self.assertEqual(ctx["selected_optional"], [])
@@ -52,7 +63,7 @@ class WorkContextTests(unittest.TestCase):
             required_ids.update(r["id"] for r in ctx["task_required"])
         reused_required = [source for source in required_ids & self.resolved.keys()
                            if self.resolved[source].get("role") == "REUSED_SOURCE"]
-        if self.cfg["phase_ref"].endswith("/PHASE-20261216-01.md"):
+        if self.cfg["phase_ref"].endswith("/PHASE-20261216-01.md") or self.cfg.get("implementation_baseline_ref"):
             self.assertFalse(reused_required)
         else:
             self.assertTrue(reused_required)
@@ -158,7 +169,8 @@ class WorkContextTests(unittest.TestCase):
             self.assertIn(ctx["application"]["assignment_baseline_role"],
                           ("historical_assignment", "current"))
             self.assertEqual(ctx["application"]["current_baseline"],
-                             self.state["common_design_baseline_ref"]["url"])
+                             self.cfg.get("_implementation_baseline_url",
+                                          self.state["common_design_baseline_ref"]["url"]))
             self.assertTrue(ctx["application"]["preserve"])
         cfg = copy.deepcopy(self.cfg)
         task = self.state["active_task_ids"][0]
@@ -199,7 +211,8 @@ class WorkContextTests(unittest.TestCase):
                             wc.task_context(task, self.cfg, self.state, self.resolved, select=[source])
                         continue
                 self.assertTrue(any(source in g["ids"] and g.get("required_when")
-                                    for g in default["optional_triggers"]))
+                                    for g in default["optional_triggers"]) or self.cfg.get("implementation_baseline_ref")
+                                and any(source in g["ids"] for g in default["optional_triggers"]))
                 selected = wc.task_context(task, self.cfg, self.state, self.resolved, select=[source])
                 self.assertEqual([r["id"] for r in selected["selected_optional"]], [source])
                 self.assertEqual(selected["selected_optional"][0]["read_scope"], "declared_sections")
