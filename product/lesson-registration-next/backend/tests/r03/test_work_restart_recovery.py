@@ -232,3 +232,16 @@ def test_app_shutdown_does_not_wait_forever_for_a_stuck_sweep(monkeypatch):
         elapsed = monotonic() - started
         release.set()
     assert elapsed < 5
+
+
+def test_repeated_sweeps_report_the_same_bad_work_only_once():
+    harness, owner, csrf, account, browser = setup()
+    services = harness.app.state.services
+    incidents = []
+    services.incident_notifier = incidents.append
+    services.unresolved_work = lambda: [(account + 1, 12345)]   # a record that never passes acceptance
+    reported = set()
+
+    for _ in range(3):
+        assert sweep_unresolved_work(services, reported) == []
+    assert [(i.event_class, i.work_id) for i in incidents] == [(IncidentClass.WORK_RECORD_UNCONFIRMED, 12345)]

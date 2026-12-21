@@ -25,8 +25,9 @@ _OUTCOMES = {Tri.YES: Outcome.SUCCESS, Tri.NO: Outcome.FAILED, Tri.UNKNOWN: Outc
 _UNCONFIRMED = {"code": "CLEANUP_UNCONFIRMED", "message": "보관된 브라우저 프로필 삭제를 확인하지 못했습니다."}
 
 
-def purge_obsolete_profiles(services: Services, account_id: int | None = None) -> None:
-    """Best effort; never raises. account_id limits the run to one account (immediately after A05/A03)."""
+def purge_obsolete_profiles(services: Services, account_id: int | None = None, *, reported: set | None = None) -> None:
+    """Best effort; never raises. account_id limits the run to one account (immediately after A05/A03).
+    `reported` (kept by the periodic sweeper) makes a profile that keeps failing alert once, not every tick."""
     profiles = services.external_profiles
     if profiles is None:
         return
@@ -34,7 +35,7 @@ def purge_obsolete_profiles(services: Services, account_id: int | None = None) -
         retained = list(profiles.list_retained(account_id))
         accounts = sorted({account for account, _, _ in retained} | ({account_id} if account_id else set()))
         for account in accounts:
-            _purge_account(services, account, [(a, p, g) for a, p, g in retained if a == account])
+            _purge_account(services, account, [(a, p, g) for a, p, g in retained if a == account], reported)
     except Exception as exc:
         adapter_failure(exc)
         notify(services, IncidentClass.PROFILE_PURGE_UNCONFIRMED)
@@ -56,7 +57,8 @@ def _applies(obligation: OperationRow, generation: int | None) -> bool:
     return obligation.data["reason"] == "account_retired" or generation is None or generation < obligation.id
 
 
-def _purge_account(services: Services, account_id: int, retained: list[tuple[int, int, int | None]]) -> None:
+def _purge_account(services: Services, account_id: int, retained: list[tuple[int, int, int | None]],
+                   reported: set | None) -> None:
     obligations = run_read(services.uow_factory, lambda uow: _obligations(uow, account_id))
     if not obligations:
         return
@@ -71,9 +73,15 @@ def _purge_account(services: Services, account_id: int, retained: list[tuple[int
             adapter_failure(exc)
             result = Tri.UNKNOWN
         record_id = _record_attempt(services, obligation, anchor, generation, result)
+        key = ("profile", account_id, anchor, generation)
         if result is not Tri.YES:
             remaining.append(generation)
-            notify(services, IncidentClass.PROFILE_PURGE_UNCONFIRMED, record_id=record_id)
+            if reported is None or key not in reported:
+                notify(services, IncidentClass.PROFILE_PURGE_UNCONFIRMED, record_id=record_id)
+                if reported is not None:
+                    reported.add(key)
+        elif reported is not None:
+            reported.discard(key)
     _close_withdrawals(services, account_id, obligations, remaining)
 
 

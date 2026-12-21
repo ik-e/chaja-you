@@ -34,8 +34,10 @@ CLAIM_SETTLE_GRACE = timedelta(minutes=2)
 SWEEPER_STOP_TIMEOUT_SECONDS = 10.0
 
 
-def sweep_unresolved_work(services: Services) -> list[int]:
-    """S04 startup / ownership-expiry trigger. Returns the work ids it closed."""
+def sweep_unresolved_work(services: Services, reported: set | None = None) -> list[int]:
+    """S04 startup / ownership-expiry trigger. Returns the work ids it closed.
+
+    `reported` is kept by the periodic sweeper so a work that keeps failing alerts once, not every tick."""
     inventory = services.unresolved_work
     if inventory is None:
         return []
@@ -52,7 +54,10 @@ def sweep_unresolved_work(services: Services) -> list[int]:
                 closed.append(work_id)
         except Exception as exc:  # one work never blocks the rest of the sweep
             logger.warning("Work %d left for recovery (%s)", work_id, type(exc).__name__)
-            notify(services, IncidentClass.WORK_RECORD_UNCONFIRMED, work_id=work_id)
+            if reported is None or ("work", work_id) not in reported:
+                notify(services, IncidentClass.WORK_RECORD_UNCONFIRMED, work_id=work_id)
+                if reported is not None:
+                    reported.add(("work", work_id))
     return closed
 
 
@@ -63,12 +68,14 @@ def recovery_sweeper(services: Services, interval_seconds: int):
         yield
         return
 
+    reported: set = set()
+
     def sweep() -> None:
         try:
-            sweep_unresolved_work(services)
+            sweep_unresolved_work(services, reported)
         except Exception:  # neither startup nor the sweeper may die on a single failure
             logger.exception("Work recovery sweep failed")
-        purge_obsolete_profiles(services)
+        purge_obsolete_profiles(services, reported=reported)
 
     sweep()
     stop = Event()

@@ -154,3 +154,19 @@ def test_recovery_sweeper_retries_pending_purges_at_startup():
     with TestClient(create_app(load_settings(ENV), harness.app.state.services)):
         pass
     assert profiles.retained == {}
+
+
+def test_repeated_sweeps_report_the_same_stuck_profile_only_once():
+    profiles = Profiles()
+    harness, client, csrf, account, incidents = signed_in(profiles)
+    profiles.retained[(account, 7)] = 1
+    profiles.results = [Tri.YES]
+    withdraw(client, csrf)
+    profiles.retained[(account, 9)] = 1
+    profiles.results = [Tri.NO, Tri.NO, Tri.NO]
+    reported = set()
+
+    for _ in range(3):
+        purge_obsolete_profiles(harness.app.state.services, reported=reported)
+    assert [i.event_class for i in incidents].count(IncidentClass.PROFILE_PURGE_UNCONFIRMED) == 1
+    assert len(attempts(harness)) == 4                     # every attempt is still recorded
