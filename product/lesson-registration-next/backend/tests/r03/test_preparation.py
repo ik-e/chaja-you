@@ -239,6 +239,17 @@ def test_default_converter_reports_rules_missing():
     assert target["errors"][0]["code"] == "CONV_RULES_MISSING"
 
 
+def test_engine_with_synthetic_rules_is_wired_by_homepage_url():
+    from app.services.preparation.engine import ConversionEngine, StaticRules, load_rule_set
+    rules = load_rule_set({"format": "r03-conversion-rules/v0", "platform_key": KMONG, "rules": [{
+        "field_id": "T", "field_name": "제목", "executor": "CODE", "lesson_paths": ["/lesson/title"],
+        "binding": {"page_url": f"{KMONG}/new", "locator": "#t"}, "transform": "copy"}]})
+    h = harness(ConversionEngine(StaticRules([rules])))
+    user = h.sign_in()
+    target = prepare(user, "CREATE", (seed_lesson(h, user[2]), 1)).json()["data"]["targets"][0]
+    assert target["executable"] is True and target["inputs"] == [{"field_id": "T", "label": "제목", "value": "파이썬 기초"}]
+
+
 def test_unsafe_value_makes_target_non_executable(h, user, converter):
     converter.result = ready([item("title", "https://user:pw@evil.example/x")])
     r = prepare(user, "CREATE", (seed_lesson(h, user[2]), 1))

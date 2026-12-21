@@ -20,7 +20,8 @@ from app.services.identity.service import IdentityService
 from app.services.operations.digest import canonical_digest
 from app.services.operations.safety import UnsafePayload, assert_safe_payload, is_safe_business_url
 from app.services.operations.writer import OperationWriter
-from app.services.preparation.conversion import ConversionRequest, ConversionResult, RulesMissingConverter
+from app.services.preparation.conversion import ConversionRequest, ConversionResult
+from app.services.preparation.engine import ConversionEngine, StaticRules
 from app.services.reference.service import ReferenceMissing, ReferenceService
 from app.services.transaction import Lock, run_read, run_transaction
 
@@ -66,7 +67,7 @@ class PreparationService:
     def __init__(self, services: Services, settings):
         self._s = services
         self._ttl = settings.preparation_ttl_seconds
-        self._converter = services.converter or RulesMissingConverter()
+        self._converter = services.converter or ConversionEngine(StaticRules([]))
         self._reference = ReferenceService(services.uow_factory, services.support_policy)
 
     # ---------- public ----------

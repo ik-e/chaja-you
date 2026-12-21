@@ -38,6 +38,7 @@ class ReferenceSnapshot:
     version: int
     digest: str
     reference: dict[str, Any]
+    homepage_url: str | None = None  # platform group key (rules blob lookup)
 
 
 @dataclass(frozen=True)
@@ -118,5 +119,6 @@ class ReferenceService:
             raise ReferenceMissing()
         row = group.current
         snap = ReferenceSnapshot(platform_id=group.anchor_id, row_id=row.id, version=_version(row),
-                                 digest=canonical_digest(row.reference), reference=row.reference)
+                                 digest=canonical_digest(row.reference), reference=row.reference,
+                                 homepage_url=group.homepage_url)
         return snap, self._facts(group, purpose, target)
