@@ -10,7 +10,7 @@ on:
       - 'product/lesson-registration-next/**'
       - '.github/workflows/lesson-product-next-check.yml'
 permissions:
-  contents: write
+  contents: read
 jobs:
   environment:
     runs-on: ubuntu-24.04
@@ -47,12 +47,6 @@ jobs:
           if test -f uv.lock; then uv sync --locked; else uv sync; fi
           uv run --locked python app.py
           test -f cdk.out/NextBootstrap.template.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: candidate-locks
-          path: |
-            product/lesson-registration-next/backend/uv.lock
-            product/lesson-registration-next/infra/uv.lock
       - name: DDL and Compose isolation
         run: |
           cmp database/schema/001-baseline.sql ../../docs/design/api/db-v12-schema-corrected.sql
@@ -69,14 +63,6 @@ jobs:
           curl --fail --retry 15 --retry-connrefused http://127.0.0.1:13000/api/health
           docker compose exec -T database psql -v ON_ERROR_STOP=1 -U next_bootstrap -d next_bootstrap -Atc "SELECT count(*) FROM information_schema.columns WHERE table_schema='chaja_db_review_v12'" | grep -x 33
           docker compose exec -T database psql -v ON_ERROR_STOP=1 -U next_bootstrap -d next_bootstrap -Atc "SELECT count(*) FROM information_schema.tables WHERE table_schema='chaja_db_review_v12' AND table_type='BASE TABLE'" | grep -x 4
-      - name: Persist generated locks on environment branch
-        if: github.event_name == 'push' && github.ref == 'refs/heads/r01/next-environment-20261221'
-        run: |
-          git add -f backend/uv.lock infra/uv.lock
-          if ! git diff --cached --quiet; then
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Persist verified environment dependency locks'
-            git push origin HEAD:refs/heads/r01/next-environment-20261221
-          fi
       - name: Cleanup
         if: always()
         run: |
