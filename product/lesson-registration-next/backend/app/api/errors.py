@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.envelope import error_body
+from app.services.errors import MutationUnknown, ServiceInternalError, ServiceUnavailable
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +51,18 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(StarletteHTTPException)
     async def _http(_: Request, exc: StarletteHTTPException) -> JSONResponse:
         return _default(exc.status_code)
+
+    @app.exception_handler(MutationUnknown)
+    async def _unknown(_: Request, __: MutationUnknown) -> JSONResponse:
+        return _respond(503, "MUTATION_UNKNOWN", "처리 결과를 확인하지 못했습니다. 다시 조회해 확인해 주세요.")
+
+    @app.exception_handler(ServiceUnavailable)
+    async def _unavailable(_: Request, __: ServiceUnavailable) -> JSONResponse:
+        return _default(503)
+
+    @app.exception_handler(ServiceInternalError)
+    async def _internal(_: Request, __: ServiceInternalError) -> JSONResponse:
+        return _default(500)
 
 
 def internal_error_response(exc: Exception) -> JSONResponse:
