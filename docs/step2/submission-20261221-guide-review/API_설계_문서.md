@@ -27,6 +27,20 @@ Google 인증 후 서비스 JWT 쿠키(24시간, 연장 없음)를 발급한다.
 
 AI 모델이 직접 호출하는 Tool은 채택하지 않는다. 코드가 AI 모듈을 호출하고 후보 결과를 검증하며, 외부 실행 및 저장 권한은 코드에 있다. AI 모듈 입출력 및 호출 흐름의 상세 설계는 AI 설계 문서에서 다룬다.
 
+
+### 1.6 공통 통신 구조
+
+**Error**
+
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| code | string | 필수 | — |
+| message | string | 필수 | — |
+
+구조: object; additionalProperties: false
+
+- AccountSettings: [DB AccountSettings](./데이터베이스_스키마_설계서.md#accountsettings)와 동일한 구조.
+
 ## 2. API 목록
 
 ### 2.1 계정 및 인증
@@ -121,6 +135,15 @@ Location: /
 
 - 별도 오류 응답 대신 지정 경로 이동
 
+#### 데이터 구조 및 참조
+
+
+**응답 헤더**
+
+- 303 Location: 필수; 이동 또는 생성된 자원 주소
+- 303 Set-Cookie: 계약 조건에 따름; 쿠키 설정 또는 만료
+
+
 ### A02 · GET /account
 
 **계정 조회** — 현재 활성 계정의 설정을 반환한다.
@@ -166,6 +189,11 @@ Location: /
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
+#### 데이터 구조 및 참조
+
+- AccountSettings: [공통 통신 구조](#16-공통-통신-구조) 참조.
+
+
 ### A03 · DELETE /account
 
 **계정 폐기** — 계정과 소유 레슨을 논리 폐기하고 프로필 폐기 의무를 기록한다. 외부 게시물은 유지한다.
@@ -208,6 +236,14 @@ Location: /
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
+#### 데이터 구조 및 참조
+
+
+**응답 헤더**
+
+- 200 Set-Cookie: 계약 조건에 따름; Expire session and CSRF cookies
+
+
 ### A04 · DELETE /auth/session
 
 **로그아웃** — 쿠키와 뷰어 권한을 정리한다. 만료·무효 세션은 신뢰 Origin에서 정리 가능하다. 이미 수락된 업무를 취소하지 않는다.
@@ -247,6 +283,14 @@ Location: /
 - HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
+
+#### 데이터 구조 및 참조
+
+
+**응답 헤더**
+
+- 200 Set-Cookie: 계약 조건에 따름; Expire session and CSRF cookies
+
 
 ### L01 · POST /lessons
 
@@ -310,6 +354,51 @@ Location: /
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
+#### 데이터 구조 및 참조
+
+
+##### Create
+
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| snapshot_type | string | 필수 | enum: ["draft","latest"] |
+| content | Content | 필수 | — |
+| materials | DB_Lesson_Materials | 필수 | — |
+
+구조: object; additionalProperties: false; allOf: [{"if":{"properties":{"snapshot_type":{"const":"latest"}}},"then":{"properties":{"content":{"$ref":"#/components/schemas/LatestValue"}}}}]
+
+
+##### Content
+
+구조: DB_Lesson_Content; 정본 참조
+
+- DB_Lesson_Content: [DB Lesson_Content](./데이터베이스_스키마_설계서.md#lesson_content) 참조.
+- DB_Lesson_Profile: [DB Lesson_Profile](./데이터베이스_스키마_설계서.md#lesson_profile) 참조.
+- DB_Lesson_Credential: [DB Lesson_Credential](./데이터베이스_스키마_설계서.md#lesson_credential) 참조.
+- DB_Lesson_Contact: [DB Lesson_Contact](./데이터베이스_스키마_설계서.md#lesson_contact) 참조.
+- DB_Lesson_Lesson: [DB Lesson_Lesson](./데이터베이스_스키마_설계서.md#lesson_lesson) 참조.
+- DB_Lesson_Package: [DB Lesson_Package](./데이터베이스_스키마_설계서.md#lesson_package) 참조.
+- DB_Lesson_Curriculum: [DB Lesson_Curriculum](./데이터베이스_스키마_설계서.md#lesson_curriculum) 참조.
+- DB_Lesson_Item: [DB Lesson_Item](./데이터베이스_스키마_설계서.md#lesson_item) 참조.
+- DB_Lesson_CurriculumGroup: [DB Lesson_CurriculumGroup](./데이터베이스_스키마_설계서.md#lesson_curriculumgroup) 참조.
+- DB_Lesson_Participants: [DB Lesson_Participants](./데이터베이스_스키마_설계서.md#lesson_participants) 참조.
+- DB_Lesson_Schedule: [DB Lesson_Schedule](./데이터베이스_스키마_설계서.md#lesson_schedule) 참조.
+- DB_Lesson_Location: [DB Lesson_Location](./데이터베이스_스키마_설계서.md#lesson_location) 참조.
+- DB_Lesson_Slot: [DB Lesson_Slot](./데이터베이스_스키마_설계서.md#lesson_slot) 참조.
+- DB_Lesson_Pricing: [DB Lesson_Pricing](./데이터베이스_스키마_설계서.md#lesson_pricing) 참조.
+- DB_Lesson_Materials: [DB Lesson_Materials](./데이터베이스_스키마_설계서.md#lesson_materials) 참조.
+- DB_Lesson_MaterialTarget: [DB Lesson_MaterialTarget](./데이터베이스_스키마_설계서.md#lesson_materialtarget) 참조.
+
+##### LatestValue
+
+구조: 복합; anyOf: [{"type":"string","pattern":"\\S"},{"type":"number"},{"type":"boolean"},{"type":"array","contains":{"$ref":"#/components/schemas/LatestValue"}},{"type":"object","not":{"additionalProperties":{"not":{"$ref":"#/components/schemas/LatestValue"}}}}]
+
+
+**응답 헤더**
+
+- 201 Location: 필수; 이동 또는 생성된 자원 주소
+
+
 ### L02 · GET /lessons
 
 **레슨 목록** — 소유 활성 레슨과 기존 관측 요약을 조회한다. 외부 재접속 없음.
@@ -351,6 +440,37 @@ Location: /
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
+#### 데이터 구조 및 참조
+
+
+##### LessonSummary
+
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| lesson_id | string | 필수 | format: "uuid" |
+| title | 복합 | 필수 | anyOf: [{"type":"string"},{"type":"null"}] |
+| snapshots | array | 필수 | items: {"type":"string","enum":["draft","latest","applied"]}; minItems: 1; uniqueItems: true |
+| observations | array | 필수 | items: {"$ref":"#/components/schemas/ObservationSummary"}; minItems: 0 |
+
+구조: object; additionalProperties: false
+
+
+##### ObservationSummary
+
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
+| url | string | 필수 | format: "uri"; pattern: "^https?://" |
+| review | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
+| student_requests | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"integer","minimum":0},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
+| error | Error | 선택 | — |
+| attempted_at | string | 선택 | format: "date-time" |
+
+구조: object; additionalProperties: false; dependentRequired: {"error":["attempted_at"],"attempted_at":["error"]}
+
+- Error: [공통 또는 최초 정의](#error) 참조.
+
+
 ### L03 · GET /lessons/{lesson_id}
 
 **레슨 상세** — 소유 레슨의 세 저장본, 자료, 관측 정보를 반환한다.
@@ -388,6 +508,69 @@ Location: /
 - HTTP Status: 404 — 조회 가능한 대상 없음
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
+
+#### 데이터 구조 및 참조
+
+
+##### Lesson
+
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| lesson_id | string | 필수 | format: "uuid" |
+| draft | 복합 | 필수 | anyOf: [{"$ref":"#/components/schemas/Content"},{"type":"null"}] |
+| latest | 복합 | 필수 | anyOf: [{"$ref":"#/components/schemas/Content"},{"type":"null"}] |
+| applied | 복합 | 필수 | anyOf: [{"type":"array","items":{"$ref":"#/components/schemas/Applied"},"minItems":1},{"type":"null"}] |
+| materials | DB_Lesson_Materials | 필수 | — |
+| observations | array | 필수 | items: {"$ref":"#/components/schemas/Observation"}; minItems: 0 |
+
+구조: object; additionalProperties: false
+
+- Content: [공통 또는 최초 정의](#content) 참조.
+- DB_Lesson_Content: [DB Lesson_Content](./데이터베이스_스키마_설계서.md#lesson_content) 참조.
+- DB_Lesson_Profile: [DB Lesson_Profile](./데이터베이스_스키마_설계서.md#lesson_profile) 참조.
+- DB_Lesson_Credential: [DB Lesson_Credential](./데이터베이스_스키마_설계서.md#lesson_credential) 참조.
+- DB_Lesson_Contact: [DB Lesson_Contact](./데이터베이스_스키마_설계서.md#lesson_contact) 참조.
+- DB_Lesson_Lesson: [DB Lesson_Lesson](./데이터베이스_스키마_설계서.md#lesson_lesson) 참조.
+- DB_Lesson_Package: [DB Lesson_Package](./데이터베이스_스키마_설계서.md#lesson_package) 참조.
+- DB_Lesson_Curriculum: [DB Lesson_Curriculum](./데이터베이스_스키마_설계서.md#lesson_curriculum) 참조.
+- DB_Lesson_Item: [DB Lesson_Item](./데이터베이스_스키마_설계서.md#lesson_item) 참조.
+- DB_Lesson_CurriculumGroup: [DB Lesson_CurriculumGroup](./데이터베이스_스키마_설계서.md#lesson_curriculumgroup) 참조.
+- DB_Lesson_Participants: [DB Lesson_Participants](./데이터베이스_스키마_설계서.md#lesson_participants) 참조.
+- DB_Lesson_Schedule: [DB Lesson_Schedule](./데이터베이스_스키마_설계서.md#lesson_schedule) 참조.
+- DB_Lesson_Location: [DB Lesson_Location](./데이터베이스_스키마_설계서.md#lesson_location) 참조.
+- DB_Lesson_Slot: [DB Lesson_Slot](./데이터베이스_스키마_설계서.md#lesson_slot) 참조.
+- DB_Lesson_Pricing: [DB Lesson_Pricing](./데이터베이스_스키마_설계서.md#lesson_pricing) 참조.
+
+##### Applied
+
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
+| url | string | 필수 | format: "uri"; pattern: "^https?://" |
+| content | Content | 필수 | — |
+
+구조: object; additionalProperties: false
+
+- DB_Lesson_Materials: [DB Lesson_Materials](./데이터베이스_스키마_설계서.md#lesson_materials) 참조.
+- DB_Lesson_MaterialTarget: [DB Lesson_MaterialTarget](./데이터베이스_스키마_설계서.md#lesson_materialtarget) 참조.
+
+##### Observation
+
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
+| url | string | 필수 | format: "uri"; pattern: "^https?://" |
+| registration_status | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
+| exposure_status | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
+| review | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
+| student_requests | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"integer","minimum":0},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
+| error | Error | 선택 | — |
+| attempted_at | string | 선택 | format: "date-time" |
+
+구조: object; additionalProperties: false; dependentRequired: {"error":["attempted_at"],"attempted_at":["error"]}
+
+- Error: [공통 또는 최초 정의](#error) 참조.
+
 
 ### L06 · DELETE /lessons/{lesson_id}
 
@@ -432,6 +615,10 @@ Location: /
 - HTTP Status: 409 — 현재 상태 또는 승인 기준 충돌
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
+
+#### 데이터 구조 및 참조
+
+
 
 ### L04 · PUT /lessons/{lesson_id}/draft
 
@@ -492,6 +679,37 @@ Location: /
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
+#### 데이터 구조 및 참조
+
+
+##### Save
+
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| content | Content | 필수 | — |
+| materials | DB_Lesson_Materials | 필수 | — |
+
+구조: object; additionalProperties: false
+
+- Content: [공통 또는 최초 정의](#content) 참조.
+- DB_Lesson_Content: [DB Lesson_Content](./데이터베이스_스키마_설계서.md#lesson_content) 참조.
+- DB_Lesson_Profile: [DB Lesson_Profile](./데이터베이스_스키마_설계서.md#lesson_profile) 참조.
+- DB_Lesson_Credential: [DB Lesson_Credential](./데이터베이스_스키마_설계서.md#lesson_credential) 참조.
+- DB_Lesson_Contact: [DB Lesson_Contact](./데이터베이스_스키마_설계서.md#lesson_contact) 참조.
+- DB_Lesson_Lesson: [DB Lesson_Lesson](./데이터베이스_스키마_설계서.md#lesson_lesson) 참조.
+- DB_Lesson_Package: [DB Lesson_Package](./데이터베이스_스키마_설계서.md#lesson_package) 참조.
+- DB_Lesson_Curriculum: [DB Lesson_Curriculum](./데이터베이스_스키마_설계서.md#lesson_curriculum) 참조.
+- DB_Lesson_Item: [DB Lesson_Item](./데이터베이스_스키마_설계서.md#lesson_item) 참조.
+- DB_Lesson_CurriculumGroup: [DB Lesson_CurriculumGroup](./데이터베이스_스키마_설계서.md#lesson_curriculumgroup) 참조.
+- DB_Lesson_Participants: [DB Lesson_Participants](./데이터베이스_스키마_설계서.md#lesson_participants) 참조.
+- DB_Lesson_Schedule: [DB Lesson_Schedule](./데이터베이스_스키마_설계서.md#lesson_schedule) 참조.
+- DB_Lesson_Location: [DB Lesson_Location](./데이터베이스_스키마_설계서.md#lesson_location) 참조.
+- DB_Lesson_Slot: [DB Lesson_Slot](./데이터베이스_스키마_설계서.md#lesson_slot) 참조.
+- DB_Lesson_Pricing: [DB Lesson_Pricing](./데이터베이스_스키마_설계서.md#lesson_pricing) 참조.
+- DB_Lesson_Materials: [DB Lesson_Materials](./데이터베이스_스키마_설계서.md#lesson_materials) 참조.
+- DB_Lesson_MaterialTarget: [DB Lesson_MaterialTarget](./데이터베이스_스키마_설계서.md#lesson_materialtarget) 참조.
+
+
 ### L07 · DELETE /lessons/{lesson_id}/draft
 
 **초안 삭제** — 초안이 없으면 정상 처리, 초안만 존재하면 409.
@@ -535,6 +753,10 @@ Location: /
 - HTTP Status: 409 — 현재 상태 또는 승인 기준 충돌
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
+
+#### 데이터 구조 및 참조
+
+
 
 ### L05 · PUT /lessons/{lesson_id}/latest
 
@@ -598,6 +820,34 @@ Location: /
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
+#### 데이터 구조 및 참조
+
+
+##### LatestSave
+
+구조: 복합; allOf: [{"$ref":"#/components/schemas/Save"},{"properties":{"content":{"$ref":"#/components/schemas/LatestValue"}}}]
+
+- Save: [공통 또는 최초 정의](#save) 참조.
+- Content: [공통 또는 최초 정의](#content) 참조.
+- DB_Lesson_Content: [DB Lesson_Content](./데이터베이스_스키마_설계서.md#lesson_content) 참조.
+- DB_Lesson_Profile: [DB Lesson_Profile](./데이터베이스_스키마_설계서.md#lesson_profile) 참조.
+- DB_Lesson_Credential: [DB Lesson_Credential](./데이터베이스_스키마_설계서.md#lesson_credential) 참조.
+- DB_Lesson_Contact: [DB Lesson_Contact](./데이터베이스_스키마_설계서.md#lesson_contact) 참조.
+- DB_Lesson_Lesson: [DB Lesson_Lesson](./데이터베이스_스키마_설계서.md#lesson_lesson) 참조.
+- DB_Lesson_Package: [DB Lesson_Package](./데이터베이스_스키마_설계서.md#lesson_package) 참조.
+- DB_Lesson_Curriculum: [DB Lesson_Curriculum](./데이터베이스_스키마_설계서.md#lesson_curriculum) 참조.
+- DB_Lesson_Item: [DB Lesson_Item](./데이터베이스_스키마_설계서.md#lesson_item) 참조.
+- DB_Lesson_CurriculumGroup: [DB Lesson_CurriculumGroup](./데이터베이스_스키마_설계서.md#lesson_curriculumgroup) 참조.
+- DB_Lesson_Participants: [DB Lesson_Participants](./데이터베이스_스키마_설계서.md#lesson_participants) 참조.
+- DB_Lesson_Schedule: [DB Lesson_Schedule](./데이터베이스_스키마_설계서.md#lesson_schedule) 참조.
+- DB_Lesson_Location: [DB Lesson_Location](./데이터베이스_스키마_설계서.md#lesson_location) 참조.
+- DB_Lesson_Slot: [DB Lesson_Slot](./데이터베이스_스키마_설계서.md#lesson_slot) 참조.
+- DB_Lesson_Pricing: [DB Lesson_Pricing](./데이터베이스_스키마_설계서.md#lesson_pricing) 참조.
+- DB_Lesson_Materials: [DB Lesson_Materials](./데이터베이스_스키마_설계서.md#lesson_materials) 참조.
+- DB_Lesson_MaterialTarget: [DB Lesson_MaterialTarget](./데이터베이스_스키마_설계서.md#lesson_materialtarget) 참조.
+- LatestValue: [공통 또는 최초 정의](#latestvalue) 참조.
+
+
 ### P01 · GET /platforms
 
 **플랫폼 목록** — 업무별 지원 여부를 반환한다. 근거 부족은 unverified.
@@ -638,6 +888,26 @@ Location: /
 - HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
+
+#### 데이터 구조 및 참조
+
+
+##### Platform
+
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
+| name | string | 필수 | — |
+| operations | object | 필수 | additionalProperties: false |
+
+구조: object; additionalProperties: false
+
+
+##### Availability
+
+구조: string; enum: ["supported","unsupported","unverified"]
+
+
 
 ### W01 · POST /preparations
 
@@ -692,6 +962,47 @@ Location: /
 - HTTP Status: 422 — 입력 의미 또는 제약 위반
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
+
+#### 데이터 구조 및 참조
+
+
+##### Preparation
+
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| preparation_id | integer | 선택 | minimum: 1; maximum: 9007199254740991 |
+| targets | array | 필수 | items: {"$ref":"#/components/schemas/PreparationTarget"}; minItems: 1 |
+
+구조: object; additionalProperties: false; allOf: [{"if":{"properties":{"targets":{"contains":{"properties":{"executable":{"const":true}},"required":["executable"]}}}},"then":{"required":["preparation_id"]},"else":{"not":{"required":["preparation_id"]}}}]
+
+
+##### PreparationTarget
+
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| lesson_id | string | 필수 | format: "uuid" |
+| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
+| executable | boolean | 필수 | — |
+| inputs | array | 필수 | items: {"type":"object","properties":{"field_id":{"type":"string"},"label":{"type":"string"},"value":{}},"required":["field_id","label","value"],"additionalProperties":false}; minItems: 0 |
+| missing | array | 필수 | items: {"type":"object","properties":{"field_id":{"type":"string"},"label":{"type":"string"},"required":{"type":"boolean"},"lesson_path":{"type":"string"}},"required":["field_id","label","required"],"additionalProperties":false}; minItems: 0 |
+| errors | array | 필수 | items: {"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"field_id":{"type":"string"},"lesson_path":{"type":"string"}},"required":["code","message"],"additionalProperties":false}; minItems: 0 |
+| effects | array | 필수 | items: {"type":"string"}; minItems: 0 |
+| target_url | string | 선택 | format: "uri"; pattern: "^https?://" |
+| changes | array | 필수 | items: {"type":"object","properties":{"field_id":{"type":"string"},"label":{"type":"string"},"before":{},"after":{}},"required":["field_id","label","after"],"additionalProperties":false} |
+
+구조: object; additionalProperties: false; allOf: [{"if":{"properties":{"executable":{"const":true}}},"then":{"properties":{"effects":{"minItems":1},"missing":{"not":{"contains":{"properties":{"required":{"const":true}},"required":["required"]}}},"errors":{"maxItems":0}}}}]
+
+
+##### Target
+
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| lesson_id | string | 필수 | format: "uuid" |
+| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
+
+구조: object; additionalProperties: false
+
+
 
 ### W02 · POST /external-targets/observe
 
@@ -754,6 +1065,14 @@ Location: /
 - HTTP Status: 422 — 입력 의미 또는 제약 위반
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
+
+#### 데이터 구조 및 참조
+
+
+**응답 헤더**
+
+- 202 Location: 필수; 이동 또는 생성된 자원 주소
+
 
 ### W03 · POST /executions
 
@@ -821,6 +1140,15 @@ Location: /
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
+#### 데이터 구조 및 참조
+
+- Target: [공통 또는 최초 정의](#target) 참조.
+
+**응답 헤더**
+
+- 202 Location: 필수; 이동 또는 생성된 자원 주소
+
+
 ### W04 · GET /works/{work_id}
 
 **업무 결과 조회** — 수락 목표와 종료 결과 일대일 검증. 외부 효과와 내부 반영을 구분한다. 조회 자체는 실행 또는 복구하지 않는다.
@@ -866,6 +1194,83 @@ Location: /
 - HTTP Status: 404 — 조회 가능한 대상 없음
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
+
+#### 데이터 구조 및 참조
+
+
+##### Work
+
+구조: 복합; oneOf: [{"type":"object","properties":{"operation":{"type":"string","enum":["CREATE","READ","UPDATE","DELETE","IMPORT"]},"status":{"type":"string","enum":["accepted","running"]}},"required":["operation","status"],"additionalProperties":false},{"type":"object","properties":{"operation":{"type":"string","enum":["CREATE","READ","UPDATE","DELETE","IMPORT"]},"status":{"const":"interaction_required"},"interaction":{"type":"object","properties":{"platform_id":{"type":"integer","minimum":1,"maximum":9007199254740991},"url":{"type":"string","format":"uri","pattern":"^https?://"},"expires_at":{"type":"string","format":"date-time"}},"required":["platform_id","url","expires_at"],"additionalProperties":false}},"required":["operation","status","interaction"],"additionalProperties":false},{"type":"object","properties":{"operation":{"type":"string","enum":["CREATE","UPDATE","DELETE"]},"status":{"const":"ended"},"results":{"type":"array","items":{"$ref":"#/components/schemas/WriteResult"},"minItems":1}},"required":["operation","status","results"],"additionalProperties":false},{"type":"object","properties":{"operation":{"const":"READ"},"status":{"const":"ended"},"results":{"type":"array","items":{"$ref":"#/components/schemas/ReadResult"},"minItems":1}},"required":["operation","status","results"],"additionalProperties":false},{"type":"object","properties":{"operation":{"const":"IMPORT"},"status":{"const":"ended"},"results":{"type":"array","items":{"$ref":"#/components/schemas/ImportResult"},"minItems":1}},"required":["operation","status","results"],"additionalProperties":false}]
+
+
+##### WriteResult
+
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| lesson_id | string | 필수 | format: "uuid" |
+| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
+| url | string | 선택 | format: "uri"; pattern: "^https?://" |
+| external_effect | string | 필수 | enum: ["confirmed","failed","not_reached","unknown"] |
+| applied_update | string | 필수 | enum: ["confirmed","not_required","failed","unknown"] |
+| effects | array | 필수 | items: {"type":"string"}; minItems: 0 |
+| error | Error | 선택 | — |
+
+구조: object; additionalProperties: false; allOf: [{"if":{"properties":{"external_effect":{"const":"confirmed"}}},"else":{"properties":{"applied_update":{"const":"not_required"}}}},{"if":{"anyOf":[{"properties":{"external_effect":{"type":"string","enum":["failed","not_reached","unknown"]}}},{"properties":{"applied_update":{"type":"string","enum":["failed","unknown"]}}}]},"then":{"required":["error"]}}]
+
+- Error: [공통 또는 최초 정의](#error) 참조.
+
+##### ReadResult
+
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
+| lesson_id | string | 선택 | format: "uuid" |
+| items | array | 필수 | items: {"$ref":"#/components/schemas/ReadItem"}; minItems: 0 |
+| error | Error | 선택 | — |
+
+구조: object; additionalProperties: false
+
+
+##### ReadItem
+
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| url | string | 필수 | format: "uri"; pattern: "^https?://" |
+| title | 복합 | 필수 | anyOf: [{"type":"string"},{"type":"null"}] |
+| lesson_id | 복합 | 선택 | anyOf: [{"type":"string","format":"uuid"},{"type":"null"}] |
+| observation | ObservationBody | 필수 | — |
+| error | Error | 선택 | — |
+
+구조: object; additionalProperties: false; anyOf: [{"required":["lesson_id"]},{"required":["error"]}]
+
+
+##### ObservationBody
+
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| registration_status | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
+| exposure_status | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
+| review | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
+| student_requests | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"integer","minimum":0},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
+| error | Error | 선택 | — |
+| attempted_at | string | 선택 | format: "date-time" |
+
+구조: object; additionalProperties: false; dependentRequired: {"error":["attempted_at"],"attempted_at":["error"]}
+
+
+##### ImportResult
+
+| 필드 | 타입 | 필수 | 제약 |
+|---|---|---|---|
+| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
+| url | string | 필수 | format: "uri"; pattern: "^https?://" |
+| lesson_id | 복합 | 필수 | anyOf: [{"type":"string","format":"uuid"},{"type":"null"}] |
+| result | string | 필수 | enum: ["confirmed","failed","not_reached","unknown"] |
+| error | Error | 선택 | — |
+
+구조: object; additionalProperties: false; allOf: [{"if":{"properties":{"result":{"const":"confirmed"}}},"then":{"properties":{"lesson_id":{"type":"string","format":"uuid"}}},"else":{"required":["error"]}}]
+
+
 
 ### I01 · POST /imports
 
@@ -934,6 +1339,14 @@ Location: /
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
+#### 데이터 구조 및 참조
+
+
+**응답 헤더**
+
+- 202 Location: 필수; 이동 또는 생성된 자원 주소
+
+
 ### A05 · PATCH /account/settings
 
 **설정 변경** — 동의와 근거를 원자적으로 저장한다. 철회 시 신규 자동 접근을 차단하고 폐기 의무를 기록한다.
@@ -991,6 +1404,11 @@ Location: /
 - HTTP Status: 403 — 권한 또는 요청 출처 검증 실패
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
+
+#### 데이터 구조 및 참조
+
+- AccountSettings: [공통 또는 최초 정의](#accountsettings) 참조.
+
 
 ### F01 · POST /materials/uploads
 
@@ -1065,6 +1483,10 @@ Location: /
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
+#### 데이터 구조 및 참조
+
+
+
 ### F02 · GET /materials/{file_id}
 
 **자료 조회** — 활성 소유 레슨에 연결된 검증된 최종 자료만 조회한다.
@@ -1102,396 +1524,11 @@ Cache-Control: no-store
 - HTTP Status: 500 — 서버 내부 오류
 - HTTP Status: 503 — 의존 서비스 사용 불가 또는 처리 결과 불명
 
-## 부록. API 입출력 공통 데이터 정의
+#### 데이터 구조 및 참조
 
-API 요청·응답에서 직접 또는 간접 참조하는 데이터 구조만 수록한다. 저장 테이블과 내부 Reference 구조는 [DB 설계서](./데이터베이스_스키마_설계서.md)를 참조한다.
 
-### DB_Lesson_Credential
+**응답 헤더**
 
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| type | string | 필수 | minLength: 1; pattern: "\\S" |
-| description | string | 필수 | minLength: 1; pattern: "\\S" |
-| start_month | string | 선택 | pattern: "^(?!0000)[0-9]{4}-(0[1-9]\|1[0-2])$" |
-| end_month | string | 선택 | pattern: "^(?!0000)[0-9]{4}-(0[1-9]\|1[0-2])$" |
-| ongoing | boolean | 선택 | — |
-
-구조: object; additionalProperties: false
-
-### DB_Lesson_Contact
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| type | string | 필수 | enum: ["PHONE","FAX"] |
-| value | string | 필수 | minLength: 1; pattern: "\\S" |
-| public | boolean | 선택 | — |
-
-구조: object; additionalProperties: false
-
-### DB_Lesson_Profile
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| description | string | 선택 | minLength: 1; pattern: "\\S" |
-| summary | string | 선택 | minLength: 1; pattern: "\\S" |
-| credentials | array | 선택 | items: {"$ref":"#/components/schemas/DB_Lesson_Credential"} |
-| contacts | array | 선택 | items: {"$ref":"#/components/schemas/DB_Lesson_Contact"}; uniqueItems: true |
-| activity_name | string | 선택 | minLength: 1; pattern: "\\S" |
-| headline | string | 선택 | minLength: 1; pattern: "\\S" |
-
-구조: object; additionalProperties: false
-
-### DB_Lesson_Item
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| title | string | 선택 | minLength: 1; pattern: "\\S" |
-| description | string | 선택 | minLength: 1; pattern: "\\S" |
-
-구조: object; additionalProperties: false; minProperties: 1
-
-### DB_Lesson_Curriculum
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| items | array | 선택 | items: {"$ref":"#/components/schemas/DB_Lesson_Item"} |
-| stages | array | 선택 | items: {"$ref":"#/components/schemas/DB_Lesson_CurriculumGroup"} |
-| classes | array | 선택 | items: {"$ref":"#/components/schemas/DB_Lesson_CurriculumGroup"} |
-
-구조: object; additionalProperties: false; minProperties: 1
-
-### DB_Lesson_Participants
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| description | string | 선택 | minLength: 1; pattern: "\\S" |
-| min | integer | 선택 | minimum: 1; maximum: 9007199254740991 |
-| max | 복합 | 선택 | anyOf: [{"type":"integer","minimum":1,"maximum":9007199254740991},{"type":"null"}] |
-
-구조: object; additionalProperties: false; minProperties: 1
-
-### DB_Lesson_Location
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| mode | string | 선택 | enum: ["ONLINE","IN_PERSON"] |
-| venue_type | string | 선택 | enum: ["INSTRUCTOR_SITE","PARTICIPANT_SITE","OTHER_SITE"] |
-| region | string | 선택 | minLength: 1; pattern: "\\S" |
-| address | string | 선택 | minLength: 1; pattern: "\\S" |
-| negotiable | boolean | 선택 | — |
-| address_visibility | string | 선택 | enum: ["HIDDEN","REGION_ONLY","FULL_ADDRESS"] |
-| online_meeting_place | string | 선택 | minLength: 1; pattern: "\\S" |
-
-구조: object; additionalProperties: false; minProperties: 1; allOf: [{"if":{"required":["venue_type"]},"then":{"required":["mode"],"properties":{"mode":{"const":"IN_PERSON"}}}},{"if":{"required":["online_meeting_place"]},"then":{"required":["mode"],"properties":{"mode":{"const":"ONLINE"}}}}]
-
-### DB_Lesson_Slot
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| day | string | 필수 | enum: ["MON","TUE","WED","THU","FRI","SAT","SUN"] |
-| start | string | 필수 | pattern: "^([01][0-9]\|2[0-3]):[0-5][0-9]$" |
-| end | string | 필수 | pattern: "^(([01][0-9]\|2[0-3]):[0-5][0-9]\|24:00)$" |
-
-구조: object; additionalProperties: false
-
-### DB_Lesson_Schedule
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| location | DB_Lesson_Location | 선택 | — |
-| available_times | array | 선택 | items: {"$ref":"#/components/schemas/DB_Lesson_Slot"}; uniqueItems: true |
-
-구조: object; additionalProperties: false; minProperties: 1
-
-### DB_Lesson_Pricing
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| minutes_per_class | integer | 선택 | minimum: 1; maximum: 9007199254740991 |
-| class_count | 복합 | 선택 | anyOf: [{"type":"integer","minimum":1,"maximum":9007199254740991},{"type":"null"}] |
-| amount | integer | 선택 | minimum: 0; maximum: 9007199254740991 |
-| tax_included | boolean | 선택 | — |
-| price_time_unit | string | 선택 | enum: ["TOTAL","PER_CLASS","PER_HOUR"] |
-| price_group_scope | string | 선택 | enum: ["PER_PERSON","PER_GROUP"] |
-| note | string | 선택 | minLength: 1; pattern: "\\S" |
-
-구조: object; additionalProperties: false; minProperties: 1; allOf: [{"if":{"required":["amount"]},"then":{"required":["price_time_unit"]}},{"if":{"required":["price_time_unit"]},"then":{"required":["amount"]}}]
-
-### DB_Lesson_Package
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| title | string | 선택 | minLength: 1; pattern: "\\S" |
-| description | string | 선택 | minLength: 1; pattern: "\\S" |
-| curriculum | DB_Lesson_Curriculum | 선택 | — |
-| participants | DB_Lesson_Participants | 선택 | — |
-| schedule | array | 선택 | items: {"$ref":"#/components/schemas/DB_Lesson_Schedule"} |
-| preparations | array | 선택 | items: {"type":"string","minLength":1,"pattern":"\\S"}; uniqueItems: true |
-| pricing | DB_Lesson_Pricing | 선택 | — |
-
-구조: object; additionalProperties: false; minProperties: 1
-
-### DB_Lesson_Lesson
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| title | string | 선택 | minLength: 1; pattern: "\\S" |
-| description | string | 선택 | minLength: 1; pattern: "\\S" |
-| summary | string | 선택 | minLength: 1; pattern: "\\S" |
-| keywords | array | 선택 | items: {"type":"string","minLength":1,"pattern":"\\S"}; uniqueItems: true |
-| packages | array | 선택 | items: {"$ref":"#/components/schemas/DB_Lesson_Package"} |
-| faq | array | 선택 | items: {"type":"object","properties":{"question":{"type":"string","minLength":1,"pattern":"\\S"},"answer":{"type":"string","minLength":1,"pattern":"\\S"}},"required":["question","answer"],"additionalProperties":false} |
-| notice | string | 선택 | minLength: 1; pattern: "\\S" |
-
-구조: object; additionalProperties: false
-
-### DB_Lesson_Content
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| profile | DB_Lesson_Profile | 선택 | — |
-| lesson | DB_Lesson_Lesson | 선택 | — |
-
-구조: object; additionalProperties: false
-
-### DB_Lesson_Materials
-
-구조: array; uniqueItems: true; items: {"type":"object","properties":{"url":{"type":"string","pattern":"^https?://[^\\s/?#@%{}\\\\]+([/?#][^\\s{}\\\\]*)?$"},"targets":{"type":"array","uniqueItems":true,"items":{"$ref":"#/components/schemas/DB_Lesson_MaterialTarget"}}},"required":["url","targets"],"additionalProperties":false}
-
-### DB_Lesson_CurriculumGroup
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| title | string | 선택 | minLength: 1; pattern: "\\S" |
-| item_indices | array | 필수 | items: {"type":"integer","minimum":0,"maximum":9007199254740991} |
-
-구조: object; additionalProperties: false
-
-### DB_Lesson_MaterialTarget
-
-구조: string; pattern: "^/(draft\|latest\|applied/(0\|[1-9][0-9]*)/content)/(profile\|lesson)(/([^~/]\|~[01])*)*$"
-
-### Content
-
-구조: DB_Lesson_Content; 정본 참조
-
-### Applied
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
-| url | string | 필수 | format: "uri"; pattern: "^https?://" |
-| content | Content | 필수 | — |
-
-구조: object; additionalProperties: false
-
-### Target
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| lesson_id | string | 필수 | format: "uuid" |
-| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
-
-구조: object; additionalProperties: false
-
-### Error
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| code | string | 필수 | — |
-| message | string | 필수 | — |
-
-구조: object; additionalProperties: false
-
-### Availability
-
-구조: string; enum: ["supported","unsupported","unverified"]
-
-### ObservationBody
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| registration_status | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
-| exposure_status | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
-| review | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
-| student_requests | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"integer","minimum":0},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
-| error | Error | 선택 | — |
-| attempted_at | string | 선택 | format: "date-time" |
-
-구조: object; additionalProperties: false; dependentRequired: {"error":["attempted_at"],"attempted_at":["error"]}
-
-### Observation
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
-| url | string | 필수 | format: "uri"; pattern: "^https?://" |
-| registration_status | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
-| exposure_status | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
-| review | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
-| student_requests | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"integer","minimum":0},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
-| error | Error | 선택 | — |
-| attempted_at | string | 선택 | format: "date-time" |
-
-구조: object; additionalProperties: false; dependentRequired: {"error":["attempted_at"],"attempted_at":["error"]}
-
-### ObservationSummary
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
-| url | string | 필수 | format: "uri"; pattern: "^https?://" |
-| review | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"string"},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
-| student_requests | 복합 | 필수 | oneOf: [{"type":"object","properties":{"state":{"const":"present"},"value":{"type":"integer","minimum":0},"observed_at":{"type":"string","format":"date-time"},"changed":{"type":"boolean"}},"required":["state","value","observed_at"],"additionalProperties":false},{"type":"object","properties":{"state":{"type":"string","enum":["absent","not_applicable","unsupported","unknown"]},"observed_at":{"type":"string","format":"date-time"}},"required":["state"],"additionalProperties":false}] |
-| error | Error | 선택 | — |
-| attempted_at | string | 선택 | format: "date-time" |
-
-구조: object; additionalProperties: false; dependentRequired: {"error":["attempted_at"],"attempted_at":["error"]}
-
-### Lesson
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| lesson_id | string | 필수 | format: "uuid" |
-| draft | 복합 | 필수 | anyOf: [{"$ref":"#/components/schemas/Content"},{"type":"null"}] |
-| latest | 복합 | 필수 | anyOf: [{"$ref":"#/components/schemas/Content"},{"type":"null"}] |
-| applied | 복합 | 필수 | anyOf: [{"type":"array","items":{"$ref":"#/components/schemas/Applied"},"minItems":1},{"type":"null"}] |
-| materials | DB_Lesson_Materials | 필수 | — |
-| observations | array | 필수 | items: {"$ref":"#/components/schemas/Observation"}; minItems: 0 |
-
-구조: object; additionalProperties: false
-
-### LessonSummary
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| lesson_id | string | 필수 | format: "uuid" |
-| title | 복합 | 필수 | anyOf: [{"type":"string"},{"type":"null"}] |
-| snapshots | array | 필수 | items: {"type":"string","enum":["draft","latest","applied"]}; minItems: 1; uniqueItems: true |
-| observations | array | 필수 | items: {"$ref":"#/components/schemas/ObservationSummary"}; minItems: 0 |
-
-구조: object; additionalProperties: false
-
-### Platform
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
-| name | string | 필수 | — |
-| operations | object | 필수 | additionalProperties: false |
-
-구조: object; additionalProperties: false
-
-### Save
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| content | Content | 필수 | — |
-| materials | DB_Lesson_Materials | 필수 | — |
-
-구조: object; additionalProperties: false
-
-### Create
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| snapshot_type | string | 필수 | enum: ["draft","latest"] |
-| content | Content | 필수 | — |
-| materials | DB_Lesson_Materials | 필수 | — |
-
-구조: object; additionalProperties: false; allOf: [{"if":{"properties":{"snapshot_type":{"const":"latest"}}},"then":{"properties":{"content":{"$ref":"#/components/schemas/LatestValue"}}}}]
-
-### PreparationTarget
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| lesson_id | string | 필수 | format: "uuid" |
-| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
-| executable | boolean | 필수 | — |
-| inputs | array | 필수 | items: {"type":"object","properties":{"field_id":{"type":"string"},"label":{"type":"string"},"value":{}},"required":["field_id","label","value"],"additionalProperties":false}; minItems: 0 |
-| missing | array | 필수 | items: {"type":"object","properties":{"field_id":{"type":"string"},"label":{"type":"string"},"required":{"type":"boolean"},"lesson_path":{"type":"string"}},"required":["field_id","label","required"],"additionalProperties":false}; minItems: 0 |
-| errors | array | 필수 | items: {"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"field_id":{"type":"string"},"lesson_path":{"type":"string"}},"required":["code","message"],"additionalProperties":false}; minItems: 0 |
-| effects | array | 필수 | items: {"type":"string"}; minItems: 0 |
-| target_url | string | 선택 | format: "uri"; pattern: "^https?://" |
-| changes | array | 필수 | items: {"type":"object","properties":{"field_id":{"type":"string"},"label":{"type":"string"},"before":{},"after":{}},"required":["field_id","label","after"],"additionalProperties":false} |
-
-구조: object; additionalProperties: false; allOf: [{"if":{"properties":{"executable":{"const":true}}},"then":{"properties":{"effects":{"minItems":1},"missing":{"not":{"contains":{"properties":{"required":{"const":true}},"required":["required"]}}},"errors":{"maxItems":0}}}}]
-
-### Preparation
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| preparation_id | integer | 선택 | minimum: 1; maximum: 9007199254740991 |
-| targets | array | 필수 | items: {"$ref":"#/components/schemas/PreparationTarget"}; minItems: 1 |
-
-구조: object; additionalProperties: false; allOf: [{"if":{"properties":{"targets":{"contains":{"properties":{"executable":{"const":true}},"required":["executable"]}}}},"then":{"required":["preparation_id"]},"else":{"not":{"required":["preparation_id"]}}}]
-
-### ReadItem
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| url | string | 필수 | format: "uri"; pattern: "^https?://" |
-| title | 복합 | 필수 | anyOf: [{"type":"string"},{"type":"null"}] |
-| lesson_id | 복합 | 선택 | anyOf: [{"type":"string","format":"uuid"},{"type":"null"}] |
-| observation | ObservationBody | 필수 | — |
-| error | Error | 선택 | — |
-
-구조: object; additionalProperties: false; anyOf: [{"required":["lesson_id"]},{"required":["error"]}]
-
-### ReadResult
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
-| lesson_id | string | 선택 | format: "uuid" |
-| items | array | 필수 | items: {"$ref":"#/components/schemas/ReadItem"}; minItems: 0 |
-| error | Error | 선택 | — |
-
-구조: object; additionalProperties: false
-
-### WriteResult
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| lesson_id | string | 필수 | format: "uuid" |
-| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
-| url | string | 선택 | format: "uri"; pattern: "^https?://" |
-| external_effect | string | 필수 | enum: ["confirmed","failed","not_reached","unknown"] |
-| applied_update | string | 필수 | enum: ["confirmed","not_required","failed","unknown"] |
-| effects | array | 필수 | items: {"type":"string"}; minItems: 0 |
-| error | Error | 선택 | — |
-
-구조: object; additionalProperties: false; allOf: [{"if":{"properties":{"external_effect":{"const":"confirmed"}}},"else":{"properties":{"applied_update":{"const":"not_required"}}}},{"if":{"anyOf":[{"properties":{"external_effect":{"type":"string","enum":["failed","not_reached","unknown"]}}},{"properties":{"applied_update":{"type":"string","enum":["failed","unknown"]}}}]},"then":{"required":["error"]}}]
-
-### ImportResult
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| platform_id | integer | 필수 | minimum: 1; maximum: 9007199254740991 |
-| url | string | 필수 | format: "uri"; pattern: "^https?://" |
-| lesson_id | 복합 | 필수 | anyOf: [{"type":"string","format":"uuid"},{"type":"null"}] |
-| result | string | 필수 | enum: ["confirmed","failed","not_reached","unknown"] |
-| error | Error | 선택 | — |
-
-구조: object; additionalProperties: false; allOf: [{"if":{"properties":{"result":{"const":"confirmed"}}},"then":{"properties":{"lesson_id":{"type":"string","format":"uuid"}}},"else":{"required":["error"]}}]
-
-### Work
-
-구조: 복합; oneOf: [{"type":"object","properties":{"operation":{"type":"string","enum":["CREATE","READ","UPDATE","DELETE","IMPORT"]},"status":{"type":"string","enum":["accepted","running"]}},"required":["operation","status"],"additionalProperties":false},{"type":"object","properties":{"operation":{"type":"string","enum":["CREATE","READ","UPDATE","DELETE","IMPORT"]},"status":{"const":"interaction_required"},"interaction":{"type":"object","properties":{"platform_id":{"type":"integer","minimum":1,"maximum":9007199254740991},"url":{"type":"string","format":"uri","pattern":"^https?://"},"expires_at":{"type":"string","format":"date-time"}},"required":["platform_id","url","expires_at"],"additionalProperties":false}},"required":["operation","status","interaction"],"additionalProperties":false},{"type":"object","properties":{"operation":{"type":"string","enum":["CREATE","UPDATE","DELETE"]},"status":{"const":"ended"},"results":{"type":"array","items":{"$ref":"#/components/schemas/WriteResult"},"minItems":1}},"required":["operation","status","results"],"additionalProperties":false},{"type":"object","properties":{"operation":{"const":"READ"},"status":{"const":"ended"},"results":{"type":"array","items":{"$ref":"#/components/schemas/ReadResult"},"minItems":1}},"required":["operation","status","results"],"additionalProperties":false},{"type":"object","properties":{"operation":{"const":"IMPORT"},"status":{"const":"ended"},"results":{"type":"array","items":{"$ref":"#/components/schemas/ImportResult"},"minItems":1}},"required":["operation","status","results"],"additionalProperties":false}]
-
-### LatestValue
-
-구조: 복합; anyOf: [{"type":"string","pattern":"\\S"},{"type":"number"},{"type":"boolean"},{"type":"array","contains":{"$ref":"#/components/schemas/LatestValue"}},{"type":"object","not":{"additionalProperties":{"not":{"$ref":"#/components/schemas/LatestValue"}}}}]
-
-### LatestSave
-
-구조: 복합; allOf: [{"$ref":"#/components/schemas/Save"},{"properties":{"content":{"$ref":"#/components/schemas/LatestValue"}}}]
-
-### AccountSettings
-
-| 필드 | 타입 | 필수 | 제약 |
-|---|---|---|---|
-| background_access | boolean | 필수 | — |
-
-구조: object; additionalProperties: false
+- 303 Location: 필수; 이동 또는 생성된 자원 주소
+- 303 Cache-Control: 필수; no-store
 
