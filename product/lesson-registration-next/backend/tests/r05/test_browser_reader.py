@@ -3,14 +3,30 @@
 Skipped when Playwright or Google Chrome is not available. Covers D8 access observation, D1 list/detail
 observation fed through R03 verify_read, the in-browser read-only guard, and disabled writes.
 """
-import shutil
+import os
 import uuid
 
 import pytest
 
 pytest.importorskip("playwright")
-if shutil.which("google-chrome") is None and shutil.which("google-chrome-stable") is None:
-    pytest.skip("Google Chrome is not installed", allow_module_level=True)
+
+# Browser under test: the production default (chromium-headless-shell) unless CHAJA_TEST_BROWSER_CHANNEL is set
+# (e.g. "chrome" on a machine with Google Chrome). Skipped when that browser is not installed.
+CHANNEL = os.environ.get("CHAJA_TEST_BROWSER_CHANNEL") or None
+
+
+def _browser_available() -> bool:
+    from playwright.sync_api import sync_playwright
+    try:
+        with sync_playwright() as pw:
+            pw.chromium.launch(channel=CHANNEL, headless=True).close()
+        return True
+    except Exception:
+        return False
+
+
+if not _browser_available():
+    pytest.skip(f"browser not installed (channel={CHANNEL or 'chromium-headless-shell'})", allow_module_level=True)
 
 from app.adapters.browser import (BrowserSettings, GuardLog, PlaywrightReadAdapter, ReadProfile,  # noqa: E402
                                   ephemeral_opener, install_read_only_guard)
@@ -43,7 +59,7 @@ def profile(site):
 
 @pytest.fixture
 def adapter(site, profile):
-    settings = BrowserSettings(navigation_timeout_ms=10_000)
+    settings = BrowserSettings(channel=CHANNEL, navigation_timeout_ms=10_000)
 
     def login_cookie(context, account_id, platform_id):
         if account_id in COOKIES:
@@ -122,7 +138,7 @@ def test_detail_url_outside_platform_is_never_opened(adapter):
 
 def test_unreachable_platform_is_unknown(profile):
     down = ReadProfile(**{**profile.__dict__, "origin": "http://127.0.0.1:9"})
-    settings = BrowserSettings(navigation_timeout_ms=3_000)
+    settings = BrowserSettings(channel=CHANNEL, navigation_timeout_ms=3_000)
     a = PlaywrightReadAdapter({PID: down}, ephemeral_opener(settings), settings)
     assert a.observe(ALICE, PlatformList(PID), ObservationScope.LIST, {}).reason_code == "platform_unreachable"
     assert a.observe_access(ALICE, PlatformList(PID), Purpose.READ).login_reachable is Tri.NO
@@ -136,7 +152,7 @@ def test_guard_blocks_writes_and_foreign_hosts_inside_the_browser(site, profile)
     log = GuardLog()
     before = list(site.unsafe_hits)
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel="chrome", headless=True,
+        browser = pw.chromium.launch(channel=CHANNEL, headless=True,
                                      args=[*CHROME_ARGS, *network_lock_args(profile.allowed_hosts)])
         context = browser.new_context()
         install_read_only_guard(context, profile.allowed_hosts, log)
@@ -182,9 +198,9 @@ def test_login_lives_only_inside_its_work_profile(site, profile, tmp_path):
     from app.adapters.browser.session import CHROME_ARGS, network_lock_args
 
     store = FileSystemProfileStore(tmp_path)
-    settings = BrowserSettings(navigation_timeout_ms=10_000)
+    settings = BrowserSettings(channel=CHANNEL, navigation_timeout_ms=10_000)
     with sync_playwright() as pw:   # stands in for the user logging in through the viewer during work 500
-        ctx = pw.chromium.launch_persistent_context(str(store.work_dir(500, ALICE, PID)), channel="chrome", headless=True,
+        ctx = pw.chromium.launch_persistent_context(str(store.work_dir(500, ALICE, PID)), channel=CHANNEL, headless=True,
                                                     args=[*CHROME_ARGS, *network_lock_args(profile.allowed_hosts)])
         ctx.add_cookies([{"name": "sid", "value": "sid-alice", "url": site.origin,
                           "expires": 4102444800}])
@@ -208,7 +224,7 @@ def test_network_lock_blocks_other_hosts_at_browser_level(site, profile):
 
     before = list(site.unsafe_hits)
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel="chrome", headless=True,
+        browser = pw.chromium.launch(channel=CHANNEL, headless=True,
                                      args=[*CHROME_ARGS, *network_lock_args(profile.allowed_hosts)])
         page = browser.new_page()
         assert page.goto(f"{site.origin}/login").status == 200                    # allowed host works

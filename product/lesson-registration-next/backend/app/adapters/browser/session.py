@@ -1,6 +1,8 @@
 """Browser launch and per-account contexts for the read-only adapter.
 
-- Uses the installed Google Chrome (`channel="chrome"`) or a given executable; no browser download at runtime.
+- Default browser: Playwright's Chromium Headless Shell (R01 2026-12-21: smallest footprint, no Chrome extras),
+  installed at image build time with `playwright install chromium-headless-shell`, never downloaded at runtime.
+  `channel="chrome"` (installed Google Chrome) remains available for local development.
 - Network lock: a PAC rule sends every connection whose host is not in the platform profile to a dead proxy,
   so Chrome itself (background services included, not only page requests) can reach allowed hosts only.
 - A browser profile lives only for one external work (FileSystemProfileStore.work_dir) and is removed with the
@@ -43,7 +45,7 @@ def network_lock_args(allowed_hosts: frozenset[str], upstream_proxy: str | None 
 
 @dataclass(frozen=True)
 class BrowserSettings:
-    channel: str | None = "chrome"
+    channel: str | None = None                 # None = chromium-headless-shell; "chrome" for local development
     executable_path: str | None = None
     headless: bool = True
     navigation_timeout_ms: int = 15_000
@@ -82,6 +84,16 @@ def work_profile_opener(store: FileSystemProfileStore, settings: BrowserSettings
             headless=settings.headless, args=[*CHROME_ARGS, *network_lock_args(allowed_hosts, settings.upstream_proxy)],
             locale=settings.locale, accept_downloads=False)
     return open_context
+
+
+def settings_from_env(environ) -> BrowserSettings:
+    """BROWSER_CHANNEL (empty = headless shell), BROWSER_EXECUTABLE, BROWSER_NAVIGATION_TIMEOUT_MS."""
+    timeout = environ.get("BROWSER_NAVIGATION_TIMEOUT_MS") or "15000"
+    if not timeout.isdigit() or int(timeout) <= 0:
+        raise ValueError("BROWSER_NAVIGATION_TIMEOUT_MS must be a positive integer")
+    return BrowserSettings(channel=environ.get("BROWSER_CHANNEL") or None,
+                           executable_path=environ.get("BROWSER_EXECUTABLE") or None,
+                           navigation_timeout_ms=int(timeout))
 
 
 @contextmanager
