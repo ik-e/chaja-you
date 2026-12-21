@@ -17,7 +17,9 @@ def test_protocol(tmp_path):
 def test_profile_per_user_and_platform_with_generation(tmp_path):
     store = FileSystemProfileStore(tmp_path)
     d = store.profile_dir(1, 3, creation_task_id=10)
-    assert d.is_dir() and oct(os.stat(d).st_mode & 0o777) == "0o700"
+    assert d.is_dir()
+    if os.name == "posix":                                              # Windows has no POSIX mode bits
+        assert oct(os.stat(d).st_mode & 0o777) == "0o700"
     assert store.profile_dir(1, 3, creation_task_id=99) == d          # same user+platform: same profile
     store.profile_dir(1, 4, creation_task_id=20)
     store.profile_dir(2, 3)
@@ -85,7 +87,10 @@ def test_deletion_never_follows_symlinks_out_of_root(tmp_path):
     outside.mkdir()
     (outside / "keep.txt").write_text("must survive")
     store = FileSystemProfileStore(tmp_path / "root")
-    os.symlink(outside, tmp_path / "root" / "profiles" / "a1-p3")
+    try:
+        os.symlink(outside, tmp_path / "root" / "profiles" / "a1-p3", target_is_directory=True)
+    except OSError:                                                     # Windows without symlink privilege
+        pytest.skip("creating symlinks is not permitted here")
     assert store.exists(1, 3) is False
     store.purge(1, None, None)
     assert (outside / "keep.txt").read_text() == "must survive"

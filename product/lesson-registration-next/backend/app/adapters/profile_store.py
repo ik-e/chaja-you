@@ -9,10 +9,9 @@ followed the IMPLEMENTATION-BASELINE release-gate wording ("retained profile ...
 Layout under one private root (directories 0700, names built from integers only):
     profiles/a{account}-p{anchor}/              Chrome user-data directory for that user and platform
     profiles/a{account}-p{anchor}.json          {"creation_task_id": N}  generation of the profile (N07)
-    profiles/a{account}-p{anchor}.lock          inter-process lock: one browser per profile at a time
-Deletion never follows symlinks out of the root.
+    profiles/a{account}-p{anchor}.lock          inter-process lock (flock on POSIX, msvcrt on Windows)
+Deletion never follows symlinks out of the root. POSIX permissions (0700/0600) apply where the OS supports them.
 """
-import fcntl
 import json
 import os
 import shutil
@@ -23,6 +22,34 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from app.ports.external import Tri
+
+
+try:                                    # POSIX
+    import fcntl
+
+    def _try_lock(fd: int) -> bool:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return True
+        except BlockingIOError:
+            return False
+
+    def _unlock(fd: int) -> None:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+except ImportError:                     # Windows (team development machines)
+    import msvcrt
+
+    def _try_lock(fd: int) -> bool:
+        os.lseek(fd, 0, os.SEEK_SET)
+        try:
+            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+            return True
+        except OSError:
+            return False
+
+    def _unlock(fd: int) -> None:
+        os.lseek(fd, 0, os.SEEK_SET)
+        msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
 
 
 class ProfileStoreError(Exception):
@@ -75,19 +102,19 @@ class FileSystemProfileStore:
         """Exclusive use of one profile (Chrome cannot open a user-data directory twice), across processes."""
         lock_path = self._inside(self._profiles / f"{self._name(account_id, platform_anchor)}.lock")
         fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+        locked = False
         try:
             deadline = time.monotonic() + self._lock_wait_s
-            while True:
-                try:
-                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                    break
-                except BlockingIOError:
-                    if time.monotonic() >= deadline:
-                        raise ProfileBusy("profile is in use") from None
-                    time.sleep(0.05)
+            while not _try_lock(fd):
+                if time.monotonic() >= deadline:
+                    raise ProfileBusy("profile is in use")
+                time.sleep(0.05)
+            locked = True
             yield
         finally:
-            os.close(fd)   # closing the descriptor releases the lock
+            if locked:
+                _unlock(fd)
+            os.close(fd)
 
     def _generation(self, account_id: int, platform_anchor: int) -> int | None:
         try:
