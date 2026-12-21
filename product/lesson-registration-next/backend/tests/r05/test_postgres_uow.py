@@ -152,3 +152,15 @@ def test_unreachable_database_is_unavailable():
 def test_settings_reject_unsafe_schema_name():
     with pytest.raises(ValueError):
         PostgresSettings(conninfo="", schema="chajayou; DROP")
+
+
+def test_settings_from_env_defaults_and_overrides():
+    base = PostgresSettings.from_env({"DB_DSN": "host=db dbname=x"})
+    assert (base.schema, base.idle_in_transaction_ms, base.statement_timeout_ms) == ("chajayou", 30_000, 30_000)
+    custom = PostgresSettings.from_env({"DB_DSN": "host=db", "DB_SCHEMA": "chajayou_stage",
+                                        "DB_IDLE_IN_TRANSACTION_TIMEOUT_MS": "10000", "DB_LOCK_TIMEOUT_MS": "2000"})
+    assert (custom.schema, custom.idle_in_transaction_ms, custom.lock_timeout_ms) == ("chajayou_stage", 10_000, 2_000)
+    assert "idle_in_transaction_session_timeout=10000" in custom.session_options()
+    for bad in ({}, {"DB_DSN": "x", "DB_LOCK_TIMEOUT_MS": "-1"}, {"DB_DSN": "x", "DB_SCHEMA": "Bad-Name"}):
+        with pytest.raises(ValueError):
+            PostgresSettings.from_env(bad)
