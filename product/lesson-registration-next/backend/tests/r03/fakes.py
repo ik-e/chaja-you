@@ -29,8 +29,13 @@ class InMemoryOperations:
     def get(self, operation_id: int) -> OperationRow | None:
         return next((r for r in self.rows if r.id == operation_id), None)
 
-    def find_by_first_ref(self, first_ref: int, type: OperationType):
-        return [r for r in self.rows if r.record_refs[:1] == (first_ref,) and r.type == type]
+    def find_by_first_ref(self, first_ref: int, type: OperationType, action: str | None = None):
+        return [r for r in self.rows if r.record_refs[:1] == (first_ref,) and r.type == type
+                and (action is None or r.action == action)]
+
+    def find_requests(self, account_id, action, match):
+        return [r for r in self.rows if r.type == OperationType.REQUEST and r.account_id == account_id
+                and r.action == action and all(r.data.get(k) == v for k, v in match.items())]
 
     def list_for_account(self, account_id, type=None, action=None, after_id=None, limit=100):
         rows = [r for r in self.rows if r.account_id == account_id and (type is None or r.type == type)

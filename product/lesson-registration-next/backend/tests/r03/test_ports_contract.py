@@ -75,6 +75,41 @@ def test_expected_protocols_exist(module, names):
         assert getattr(cls, "_is_runtime_protocol", False), f"{module}.{name} is not runtime_checkable"
 
 
+def test_rule_rejection_is_distinct_from_unavailability():
+    from app.ports.repositories import RepositoryRejected, RepositoryUnavailable
+
+    assert not issubclass(RepositoryRejected, RepositoryUnavailable)
+    assert not issubclass(RepositoryUnavailable, RepositoryRejected)
+
+
+def test_operations_can_be_reread_by_existing_fields_after_unknown_commit():
+    import inspect
+
+    from app.ports.repositories import OperationRepository
+
+    assert "find_requests" in dir(OperationRepository)
+    assert list(inspect.signature(OperationRepository.find_requests).parameters) == ["self", "account_id", "action", "match"]
+    assert "action" in inspect.signature(OperationRepository.find_by_first_ref).parameters
+
+
+def test_lock_order_is_fixed_account_file_scope():
+    from app.ports.uow import LOCK_ORDER
+
+    assert LOCK_ORDER == ("account", "file", "scope")
+
+
+def test_observation_states_are_enums():
+    from enum import Enum
+
+    from app.ports import external as x
+
+    assert issubclass(x.ObservationStatus, Enum) and issubclass(x.FieldState, Enum)
+    assert {s.value for s in x.ObservationStatus} == {"confirmed", "not_found", "partial", "blocked", "auth_required", "unknown"}
+    assert {s.value for s in x.FieldState} == {"present", "absent", "not_applicable", "unsupported", "unknown"}
+    assert x.ObservationEvidence.__dataclass_fields__["status"].type == "ObservationStatus" or \
+        x.ObservationEvidence.__dataclass_fields__["status"].type is x.ObservationStatus
+
+
 def test_google_proof_sub_present_only_when_valid():
     from app.ports.google_proof import GoogleProofResult, ProofStatus
 

@@ -39,8 +39,10 @@ class ObjectStorage(Protocol):
         """Pinned version only, bounded; for size/checksum/decoded-type validation."""
 
     def promote_final(self, account_id: int, file_id: UUID, staging_version_id: str) -> WriteResult[ObjectFacts]:
-        """Conditional create of the immutable final object; never overwrites an existing final.
-        Existing matching final -> COMMITTED with its facts (idempotent retry)."""
+        """Conditional copy (If-None-Match) to the immutable final object; never overwrites an existing final.
+        Existing final with same sha256 -> COMMITTED with its facts (idempotent retry);
+        existing final with different sha256 -> NOT_COMMITTED (caller treats as integrity conflict);
+        connection lost during copy -> UNKNOWN (retry is safe, it can never overwrite)."""
 
     def stat_final(self, account_id: int, file_id: UUID) -> ObjectFacts | None: ...
     def issue_read_url(self, account_id: int, file_id: UUID, ttl_seconds: int) -> str: ...

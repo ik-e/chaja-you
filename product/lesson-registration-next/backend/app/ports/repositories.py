@@ -2,7 +2,14 @@
 
 All methods run inside the UnitOfWork transaction that produced the repository.
 Mutations use optimistic `expected_version`; a version mismatch returns None/False, it does not raise.
-Infrastructure failures raise `RepositoryUnavailable`; the UoW commit outcome decides durability.
+Unique conflicts are returned as None/False (adapter uses INSERT ... ON CONFLICT DO NOTHING so the
+transaction stays usable).
+
+Failure semantics (v0.2, agreed with R05):
+- A failure on any statement before commit rolls back the whole transaction, so it has *no effect*.
+  `RepositoryRejected`: a CHECK/trigger/constraint rule refused the statement (data is invalid; do not retry as is).
+  `RepositoryUnavailable`: connection/infrastructure failure (transaction rolled back; safe to retry the whole UoW).
+- Only `UnitOfWork.commit()` can have an uncertain outcome (CommitOutcome.UNKNOWN).
 """
 from collections.abc import Sequence
 from typing import Protocol, runtime_checkable
@@ -12,7 +19,12 @@ from app.ports.types import AccountRow, JsonObject, LessonRow, NewOperation, Ope
 
 
 class RepositoryUnavailable(Exception):
-    """Storage could not be reached or the statement outcome is unknown. No secret detail in message."""
+    """Connection/infrastructure failure before commit; the transaction is rolled back. No secret detail."""
+
+
+class RepositoryRejected(Exception):
+    """A database rule (CHECK, trigger, constraint other than handled unique conflicts) refused the statement.
+    The transaction is rolled back; nothing was stored. No secret detail or row values in message."""
 
 
 @runtime_checkable
@@ -53,7 +65,12 @@ class OperationRepository(Protocol):
     def append(self, op: NewOperation) -> int | None:
         """Append only. Returns id; None when a unique guard rejects it (END per TASK, RESPONSE per REQUEST, claim per goal)."""
     def get(self, operation_id: int) -> OperationRow | None: ...
-    def find_by_first_ref(self, first_ref: int, type: OperationType) -> Sequence[OperationRow]: ...
+    def find_by_first_ref(self, first_ref: int, type: OperationType, action: str | None = None) -> Sequence[OperationRow]:
+        """record_refs[1] = first_ref (and action when given). Rereads RESPONSE/END/TASK after an unknown commit."""
+    def find_requests(self, account_id: int | None, action: str, match: JsonObject) -> Sequence[OperationRow]:
+        """REQUEST rows of owner+action whose data contains `match` (jsonb @>). Rereads a REQUEST after an
+        unknown commit using existing fields only (request_id; S01 run_id; S06 local_date/platform) —
+        Operations V03 forbids a new idempotency key."""
     def list_for_account(self, account_id: int, type: OperationType | None = None, action: str | None = None,
                          after_id: int | None = None, limit: int = 100) -> Sequence[OperationRow]: ...
     def list_claims_by_scope(self, scope_key: str) -> Sequence[OperationRow]: ...

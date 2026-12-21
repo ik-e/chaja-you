@@ -30,10 +30,34 @@ class AccessObservation:
     reason_code: str | None = None
 
 
+class FieldState(Enum):
+    PRESENT = "present"
+    ABSENT = "absent"
+    NOT_APPLICABLE = "not_applicable"
+    UNSUPPORTED = "unsupported"
+    UNKNOWN = "unknown"
+
+
+class ObservationStatus(Enum):
+    CONFIRMED = "confirmed"
+    NOT_FOUND = "not_found"
+    PARTIAL = "partial"
+    BLOCKED = "blocked"
+    AUTH_REQUIRED = "auth_required"
+    UNKNOWN = "unknown"
+
+
+class ObservationScope(Enum):
+    LIST = "list"
+    DETAIL = "detail"
+    PREVIEW = "preview"
+    RESULT = "result"
+
+
 @dataclass(frozen=True)
 class ObservedField:
     field_id: str
-    state: str                # present | absent | not_applicable | unsupported | unknown
+    state: FieldState
     value: object | None = None
     evidence_ref: str | None = None
 
@@ -42,8 +66,8 @@ class ObservedField:
 class ObservationEvidence:
     """D1 result: what was seen, scoped to target/observation_scope."""
     target: Target
-    scope: str                # list | detail | preview | result
-    status: str               # confirmed | not_found | partial | blocked | auth_required | unknown
+    scope: ObservationScope
+    status: ObservationStatus
     items: Sequence[JsonObject] = ()
     fields: Sequence[ObservedField] = ()
     observed_at: datetime | None = None
@@ -90,7 +114,7 @@ class ExternalAccessProbe(Protocol):
 
 @runtime_checkable
 class ExternalCommands(Protocol):
-    def observe(self, account_id: int, target: Target, scope: str, reference: JsonObject,
+    def observe(self, account_id: int, target: Target, scope: ObservationScope, reference: JsonObject,
                 work_record_id: int | None = None) -> ObservationEvidence:
         """Read-only (D1)."""
 

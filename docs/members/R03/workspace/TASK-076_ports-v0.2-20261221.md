@@ -1,9 +1,9 @@
-# TASK-076 ports 초안 v0.1 (R03 → R05 검토용)
+# TASK-076 ports v0.2 (R05 검토 반영)
 
 - 작성: 2026-12-21, R03
 - 코드: `product/lesson-registration-next/backend/app/ports/`
 - 테스트: `backend/tests/r03/test_ports_contract.py`
-- 상태: 초안. R05 검토 후 v0.2에서 확정. 구현·실행 근거 아님.
+- 상태: v0.2 확정(R05 검토 반영). 구현·실행 근거 아님.
 
 ## 공통 규칙
 - ports는 표준 라이브러리 + `app.ports`만 import (테스트로 강제). FastAPI·psycopg·boto3·Playwright는 어댑터에만.
@@ -34,6 +34,19 @@
 4. `ObjectStorage.promote_final` 멱등성(기존 동일 final → COMMITTED + facts) 구현 가능 여부.
 5. `external.py`의 `ObservationEvidence.status`·`ObservedField.state`를 문자열 대신 Enum으로 고정할지.
 6. 스키마명은 `DB_SCHEMA` 설정으로 주입(어댑터 생성자 인자).
+
+## v0.2 반영 (R05 검토 2026-12-21, PostgreSQL 17 실측 근거)
+
+| 항목 | 결정 |
+|---|---|
+| 중복 처리 | 어댑터는 `INSERT ... ON CONFLICT DO NOTHING` → None/False 반환, 트랜잭션 계속 사용 가능 |
+| 예외 분리 | `RepositoryRejected`(CHECK·트리거 등 규칙 거부, 저장 안 됨 확실) / `RepositoryUnavailable`(연결·장애만). 커밋 전 문장 실패는 전체 롤백 → 효과 없음. 불확실은 `commit()`의 UNKNOWN뿐 |
+| COMMIT 불명 | 연결 끊김 → UNKNOWN, 서버가 롤백 명시 → NOT_COMMITTED |
+| unknown 후 재조회 | **새 키 추가 안 함**(Operations V03 "no new idempotency key"). 기존 필드로 재조회: REQUEST는 `find_requests(account_id, action, match)`(jsonb `@>`; API는 `request_id`, S01 `run_id`, S06 `local_date`/platform), TASK는 `find_by_first_ref(first_ref, TASK, action)`(+goal_index), RESPONSE/END는 첫 참조 유니크, 레슨은 사전 UUID, 계정은 `google_sub` |
+| 잠금 | `pg_advisory_xact_lock(hashtextextended('chajayou:account:{id}' / 'chajayou:file:{account_id}:{file_id}' / 'chajayou:scope:{scope_key}'))`. 순서 `LOCK_ORDER = account → file → scope`, 다중 파일은 file_id 오름차순 |
+| S3 승격 | CopyObject `If-None-Match`; 기존 final 동일 sha256 → COMMITTED, 다르면 NOT_COMMITTED(무결성 충돌), 복사 중 끊김 → UNKNOWN(재시도해도 덮어쓰기 없음) |
+| 관측 상태 | `ObservationStatus`, `FieldState`, `ObservationScope` Enum으로 고정 |
+| 의존성 | R03가 추가: `psycopg[binary]==3.3.10`, `boto3==1.45.5` (uv.lock 갱신) |
 
 ## 미정 (v0.2 이후)
 - W04 live controller 소유권 조회 포트(새 테이블 없이) — R03 내부 설계 후 필요 시 추가.

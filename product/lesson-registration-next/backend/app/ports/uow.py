@@ -2,8 +2,11 @@
 
 Rules (EXTERNAL-WORK-COMMON §8, FILE-01):
 - Never hold a UoW open across external I/O (browser, S3, model, Google).
-- Locks are transaction-scoped and released at commit/rollback.
-- Multiple locks are taken in a stable order by the caller.
+- Locks are transaction-scoped and released at commit/rollback (adapter: pg_advisory_xact_lock on
+  hashtextextended('chajayou:account:{id}' | 'chajayou:file:{account_id}:{file_id}' | 'chajayou:scope:{scope_key}')).
+  A hash collision only causes extra waiting, never data corruption.
+- When several locks are needed, the caller takes them in LOCK_ORDER (account -> file -> scope);
+  multiple files are locked in ascending file_id order.
 """
 from types import TracebackType
 from typing import Protocol, runtime_checkable
@@ -11,6 +14,8 @@ from uuid import UUID
 
 from app.ports.outcome import CommitOutcome
 from app.ports.repositories import AccountRepository, LessonRepository, OperationRepository, PlatformRepository
+
+LOCK_ORDER = ("account", "file", "scope")
 
 
 @runtime_checkable
