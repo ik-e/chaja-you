@@ -14,8 +14,10 @@ TITLE = LATEST["lesson"]["title"]
 OLD = {"lesson": {"title": "old"}, "profile": {"description": "Existing", "credentials": []}}
 
 
-def write_fixture(operation, *, mapping=True, extra_inputs=False, latest_file=False):
+def write_fixture(operation, *, mapping=True, extra_inputs=False, latest_file=False, consent=True):
     harness, client, csrf, account, browser = setup()
+    if consent:   # the registration consent checkbox (A05) was ticked
+        assert mutate(client, "PATCH", "/account/settings", csrf, json={"background_access": True}).status_code == 200
     services = harness.app.state.services
     approved = {**item("title", TITLE), "binding": {"field": "fixture_title"}}
     items = [approved, item("other", "not mapped")] if extra_inputs else [approved]

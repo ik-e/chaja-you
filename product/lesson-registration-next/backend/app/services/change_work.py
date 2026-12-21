@@ -33,6 +33,10 @@ from app.services.write_projection import approved_title_input, title_confirmati
 
 logger = logging.getLogger(__name__)
 
+# One guidance for both blocks the user can fix: a required input is missing or consent is not given.
+REQUIRED_INPUT_OR_CONSENT = "필수 입력 또는 동의가 필요합니다. 다시 확인해 보시기 바랍니다."
+_CONSENT_REQUIRED = {"code": "CONSENT_REQUIRED", "message": REQUIRED_INPUT_OR_CONSENT}
+
 
 class _KnownEffectRecordUnavailable(ServiceUnavailable):
     """Do not replace a known external outcome with a synthesized recovery result."""
@@ -136,7 +140,7 @@ class ChangeWorkService:
             candidates = {_destination(item): item for index, item in enumerate(basis["targets"])
                           if index in basis["executable"] and item["executable"] is True}
             if any(_destination(item) not in candidates for item in chosen):
-                raise Unprocessable("승인할 수 있는 준비 대상을 선택해 주세요.")
+                raise Unprocessable(REQUIRED_INPUT_OR_CONSENT)
             operation = basis["operation"]
             goals = [self._recheck_basis(uow, account_id, Purpose(operation), candidates[_destination(item)])
                      for item in chosen]
@@ -326,12 +330,20 @@ class ChangeWorkService:
                 raise ServiceUnavailable()
             return task, claims[0] if claims else None
 
+        blocked: list[dict] = []
+
         def executable_version(uow: UnitOfWork) -> int | None:
             if self._s.clock() >= deadline:
                 return None
             account = uow.accounts.get(account_id)
             if account is None or account.retired_at is not None:
                 return None
+            # Registration stores the user's platform login on the server: re-check consent before login
+            # and again inside the claim transaction, so a withdrawal in between is honoured.
+            if purpose in (Purpose.CREATE, Purpose.UPDATE) and account.settings.get("background_access") is not True:
+                blocked[:] = [_CONSENT_REQUIRED]
+                return None
+            blocked.clear()
             version = version_after_applied_goals(uow, request, index, goal["lesson_id"], basis["pins"]["lesson_version"])
             if version is None:
                 return None
@@ -465,7 +477,8 @@ class ChangeWorkService:
                         effect = EffectState.UNKNOWN
             try:
                 self._record_effect(request, goal, basis, index, task, claim, effect, decision,
-                                    locks, result_url, confirmation, plan, claim_version)
+                                    locks, result_url, confirmation, plan, claim_version,
+                                    blocked[0] if blocked and claim is None else None)
             except ServiceError as exc:
                 if claim is not None and effect is not EffectState.UNKNOWN:
                     raise _KnownEffectRecordUnavailable() from exc
@@ -500,7 +513,7 @@ class ChangeWorkService:
     def _record_effect(self, request: OperationRow, goal: JsonObject, basis: JsonObject, index: int, task: int,
                        claim: int | None, effect: EffectState, access: AccessDecision, locks: list[Lock],
                        result_url: str | None, confirmation: str, plan: JsonObject | None,
-                       claim_version: int | None) -> None:
+                       claim_version: int | None, blocked_error: JsonObject | None = None) -> None:
         purpose = Purpose(request.data["operation"])
         effect_name = f"EXTERNAL_{purpose.value}"
 
@@ -517,7 +530,9 @@ class ChangeWorkService:
             if saved(uow):
                 return True
             writer = OperationWriter(uow.operations)
-            if effect is EffectState.NOT_REACHED and access is AccessDecision.INTERACTION_REQUIRED:
+            if effect is EffectState.NOT_REACHED and blocked_error is not None:
+                effect_error = blocked_error
+            elif effect is EffectState.NOT_REACHED and access is AccessDecision.INTERACTION_REQUIRED:
                 effect_error = {"code": "EXTERNAL_AUTH_REQUIRED", "message": "외부 플랫폼 로그인이 완료되지 않았습니다."}
             else:
                 effect_error = {

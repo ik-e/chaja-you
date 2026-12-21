@@ -16,6 +16,7 @@ TITLE = LATEST["lesson"]["title"]
 
 def batch(operation, *, latest=LATEST):
     harness, client, csrf, account, browser = setup()
+    assert mutate(client, "PATCH", "/account/settings", csrf, json={"background_access": True}).status_code == 200
     harness.db.platforms.seed("Second", "https://second.invalid", {"version": 1})
     services = harness.app.state.services
     services.write_admission = lambda uow, target, purpose: True
