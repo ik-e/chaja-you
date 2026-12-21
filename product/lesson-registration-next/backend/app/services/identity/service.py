@@ -13,6 +13,7 @@ from app.ports.types import AccountRow
 from app.ports.uow import UnitOfWork
 from app.services.container import Services
 from app.services.errors import AccountRetired, AuthRequired, MutationUnknown, ServiceError, ServiceUnavailable
+from app.services.incident import IncidentClass, notify
 from app.services.identity.session import SessionClaims, SessionCodec
 from app.services.operations.outcomes import Outcome
 from app.services.operations.conflicts import ensure_no_active_effect
@@ -175,17 +176,12 @@ class IdentityService:
             return True if account is not None and account.retired_at is not None else None
 
         run_transaction(self._s.uow_factory, work, locks=[Lock.account(account_id)], reconcile=reconcile)
+        self._close_viewers(account_id)
 
     # ---------- A04 ----------
     def record_logout(self, account_id: int, request_id: str) -> None:
         """Best effort: revoke account viewers and record logout even if one dependency fails."""
-        self._s.live_work.cancel_interactions(account_id)
-        viewer = self._s.external_viewer
-        if viewer is not None:
-            try:
-                viewer.revoke(account_id)
-            except Exception as exc:
-                logger.warning("logout viewer release unconfirmed: %s", type(exc).__name__)
+        self._close_viewers(account_id)
 
         def work(uow: UnitOfWork) -> None:
             writer = OperationWriter(uow.operations)
@@ -196,6 +192,15 @@ class IdentityService:
             run_transaction(self._s.uow_factory, work)
         except Exception as exc:
             logger.warning("logout record not stored: %s", type(exc).__name__)
+
+    def _close_viewers(self, account_id: int) -> None:
+        self._s.live_work.cancel_interactions(account_id)
+        viewer = self._s.external_viewer
+        if viewer is not None:
+            try:
+                viewer.revoke(account_id)
+            except Exception:
+                notify(self._s, IncidentClass.VIEWER_RELEASE_UNKNOWN)
 
     # ---------- helpers ----------
     @staticmethod

@@ -9,6 +9,7 @@ from app.ports.uow import UnitOfWork
 from app.services.container import Services
 from app.services.errors import AccountRetired, MutationUnknown, ServiceError, ServiceUnavailable, Unprocessable
 from app.services.external import ReadObservation, aggregate_read, element_is_safe, observe_read
+from app.services.incident import IncidentClass, notify
 from app.services.identity.service import IdentityService
 from app.services.operations.outcomes import Outcome, aggregate
 from app.services.operations.safety import is_safe_business_url
@@ -129,6 +130,7 @@ class ReadWorkService:
         except ServiceError as exc:
             # The response has already been sent. Recovery owns incomplete accepted work.
             logger.warning("READ work %d left for recovery (%s)", work_id, type(exc).__name__)
+            notify(self._s, IncidentClass.WORK_RECORD_UNCONFIRMED, work_id=work_id)
 
     def _run(self, account_id: int, work_id: int) -> None:
         def load(uow: UnitOfWork) -> OperationRow:
@@ -280,3 +282,4 @@ class ReadWorkService:
                        [{"code": "CLEANUP_UNCONFIRMED", "message": "조회 자원 반환을 확인하지 못했습니다."}])
 
         run_transaction(self._factory, store, locks=locks)
+        notify(self._s, IncidentClass.BROWSER_RELEASE_UNKNOWN, work_id=request.id)

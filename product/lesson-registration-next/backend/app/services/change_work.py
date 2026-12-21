@@ -10,6 +10,7 @@ from app.ports.uow import UnitOfWork
 from app.services.container import Services
 from app.services.errors import Conflict, MutationUnknown, NotFound, ServiceError, ServiceUnavailable, Unprocessable
 from app.services.external import AccessDecision, access_decision, element_is_safe, verify_effect
+from app.services.incident import IncidentClass, notify
 from app.services.identity.service import IdentityService
 from app.services.lesson.materials import MaterialError, remove_applied_link
 from app.services.operations.digest import canonical_digest
@@ -248,6 +249,7 @@ class ChangeWorkService:
                     self.terminate_without_effect(account_id, work_id)
         except ServiceError as exc:
             logger.warning("Work %d left for recovery (%s)", work_id, type(exc).__name__)
+            notify(self._s, IncidentClass.WORK_RECORD_UNCONFIRMED, work_id=work_id)
 
     def _delete(self, request: OperationRow, representative: OperationRow, deadline: datetime) -> None:
         account_id = request.account_id
@@ -386,6 +388,8 @@ class ChangeWorkService:
                 except (ConnectionError, TimeoutError):
                     effect = EffectState.UNKNOWN
             self._record_delete(request, goal, basis, index, task, claim, effect, locks)
+            if effect is EffectState.UNKNOWN:
+                notify(self._s, IncidentClass.EXTERNAL_EFFECT_UNKNOWN, work_id=request.id, record_id=claim)
         finally:
             if probed:
                 self._release(request)
@@ -460,15 +464,16 @@ class ChangeWorkService:
             run_transaction(self._factory, lambda uow: finish(uow, True), locks=locks, reconcile=saved)
         except MaterialError:
             run_transaction(self._factory, lambda uow: finish(uow, False), locks=locks, reconcile=saved)
+            notify(self._s, IncidentClass.APPLIED_UPDATE_FAILED, work_id=request.id, record_id=task)
 
     def _release(self, request: OperationRow) -> None:
         try:
             if self._s.external_profiles is not None:
                 release = self._s.external_profiles.release_work_resources(request.id)
                 if release.value != "yes":
-                    logger.warning("Work %d browser release unconfirmed", request.id)
+                    notify(self._s, IncidentClass.BROWSER_RELEASE_UNKNOWN, work_id=request.id)
         except (ConnectionError, TimeoutError):
-            logger.warning("Work %d browser release unconfirmed", request.id)
+            notify(self._s, IncidentClass.BROWSER_RELEASE_UNKNOWN, work_id=request.id)
 
     def terminate_without_effect(self, account_id: int, work_id: int) -> None:
         """Missing write/apply or reverse-mapping evidence: no command or domain mutation is attempted."""
@@ -515,3 +520,4 @@ class ChangeWorkService:
             run_transaction(self._factory, store, locks=[Lock.scope(f"work:{work_id}")], reconcile=reconcile)
         except ServiceError as exc:
             logger.warning("Work %d left for recovery (%s)", work_id, type(exc).__name__)
+            notify(self._s, IncidentClass.WORK_RECORD_UNCONFIRMED, work_id=work_id)

@@ -9,6 +9,7 @@ from app.ports.google_proof import GoogleProofVerifier
 from app.ports.storage import ObjectStorage
 from app.ports.types import Purpose, Target
 from app.ports.uow import UnitOfWork, UnitOfWorkFactory
+from app.services.incident import IncidentNotifier
 from app.services.work_runtime import LiveWork
 
 
@@ -28,5 +29,6 @@ class Services:
     external_commands: ExternalCommands | None = None
     external_profiles: ProfileStore | None = None
     external_viewer: RemoteViewer | None = None
+    incident_notifier: IncidentNotifier | None = None
     live_work: LiveWork = field(default_factory=LiveWork)
     write_admission: Callable[[UnitOfWork, Target, Purpose], bool] | None = None

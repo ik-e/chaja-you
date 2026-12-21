@@ -1,5 +1,4 @@
 """D8 access policy and D7 verification over the R05 observation ports."""
-import logging
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
@@ -14,10 +13,9 @@ from app.ports.external import (
 from app.ports.types import ExternalDetail, JsonObject, LinkedDetail, PlatformList, Purpose, Target
 from app.schemas.contract import CONTRACT, ContractViolation
 from app.services.container import Services
+from app.services.incident import IncidentClass, notify
 from app.services.operations.safety import UnsafePayload, assert_safe_payload, is_safe_business_url
 from app.services.reference.service import ReferenceSnapshot
-
-logger = logging.getLogger(__name__)
 
 FIELDS = ("registration_status", "exposure_status", "review", "student_requests")
 _COMPLETED = {ObservationStatus.CONFIRMED, ObservationStatus.NOT_FOUND}
@@ -241,7 +239,7 @@ def _await_login(services: Services, account_id: int, work_id: int, target: Plat
             try:
                 viewer.revoke(account_id, work_id)
             except (ConnectionError, TimeoutError):
-                logger.warning("Work %d viewer release unconfirmed", work_id)
+                notify(services, IncidentClass.VIEWER_RELEASE_UNKNOWN, work_id=work_id)
     return AccessDecision.INTERACTION_REQUIRED
 
 
