@@ -1,0 +1,227 @@
+"""Read-only browser adapter: D8 access observation and D1 list/detail observation with Playwright.
+
+Safety (enforced in the browser, not by convention):
+- every request that is not GET/HEAD is aborted before it leaves the browser;
+- every request to a host outside the platform profile is aborted;
+- the adapter never clicks, types or submits; it only navigates to profile URLs or the exact target URL.
+`execute` (D4-D6) is deliberately disabled here and returns NOT_REACHED until real external writes are approved.
+Only observed facts cross the port: no cookies, credentials, HTML or screenshots.
+"""
+import hashlib
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import TYPE_CHECKING
+from urllib.parse import urljoin, urlsplit
+
+from playwright.sync_api import BrowserContext, Error as PlaywrightError, Page, Route
+
+from app.adapters.browser.profile import STATUS_FIELDS, ReadProfile
+from app.adapters.browser.session import BrowserSettings, ContextOpener, browser_context
+from app.adapters.profile_store import ProfileStoreError
+from app.ports.external import (AccessObservation, AttemptEvidence, EffectState, FieldState, ObservationEvidence,
+                                ObservationScope, ObservationStatus, ObservedField, Tri, WriteCommand)
+from app.ports.types import ExternalDetail, JsonObject, LinkedDetail, PlatformList, Purpose, Target
+
+if TYPE_CHECKING:
+    from app.adapters.browser.viewer import PlaywrightRemoteViewer
+
+READ_METHODS = frozenset({"GET", "HEAD"})
+
+
+@dataclass
+class GuardLog:
+    """What the read-only guard refused during one observation (counts only, no URLs or bodies)."""
+    blocked_methods: int = 0
+    blocked_hosts: int = 0
+
+
+def install_read_only_guard(context: BrowserContext, allowed_hosts: frozenset[str], log: GuardLog) -> None:
+    def guard(route: Route) -> None:
+        request = route.request
+        if request.method.upper() not in READ_METHODS:
+            log.blocked_methods += 1
+            route.abort("blockedbyclient")
+            return
+        host = urlsplit(request.url).hostname
+        if request.url.startswith(("data:", "blob:")) or host in allowed_hosts:
+            route.continue_()
+            return
+        log.blocked_hosts += 1
+        route.abort("blockedbyclient")
+    context.route("**/*", guard)
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+def _evidence_ref(platform_id: int, url: str, field_id: str, value: object, observed_at: datetime) -> str:
+    digest = hashlib.sha256(f"{platform_id}|{url}|{field_id}|{value}|{observed_at.isoformat()}".encode()).hexdigest()
+    return f"browser:{platform_id}:{digest[:24]}"
+
+
+def _text(scope, selector: str) -> str | None:
+    node = scope.query_selector(selector)
+    if node is None:
+        return None
+    text = " ".join(node.inner_text().split())
+    return text or None
+
+
+@dataclass
+class PlaywrightReadAdapter:
+    """Implements ExternalAccessProbe and ExternalCommands (observe only) for platforms with a ReadProfile."""
+    profiles: Mapping[int, ReadProfile]
+    opener: ContextOpener
+    settings: BrowserSettings = field(default_factory=BrowserSettings)
+    expected_handle: Callable[[int, int], str | None] = lambda account_id, platform_id: None
+    last_guard: GuardLog = field(default_factory=GuardLog)
+    live: "PlaywrightRemoteViewer | None" = None      # open login sessions, if the remote viewer is composed
+
+    # ------------------------------------------------------------ plumbing
+    def _open(self, account_id: int, profile: ReadProfile, work_record_id: int | None):
+        self.last_guard = GuardLog()
+        ctx_manager = browser_context(self.opener, account_id, profile.anchor, work_record_id, self.settings,
+                                      profile.allowed_hosts)
+        context = ctx_manager.__enter__()
+        install_read_only_guard(context, profile.allowed_hosts, self.last_guard)
+        return ctx_manager, context
+
+    @staticmethod
+    def _goto(page: Page, url: str) -> int | None:
+        response = page.goto(url, wait_until="domcontentloaded")
+        return None if response is None else response.status
+
+    @staticmethod
+    def _needs_login(page: Page, profile: ReadProfile) -> bool:
+        return page.query_selector(profile.login_form_selector) is not None
+
+    # ------------------------------------------------------------ D8
+    def _read_access(self, page: Page, profile: ReadProfile, account_id: int) -> AccessObservation:
+        self._goto(page, profile.url(profile.account_path))
+        observed_at = _now()
+        if self._needs_login(page, profile):
+            return AccessObservation(Tri.YES, Tri.YES, Tri.UNKNOWN, Tri.UNKNOWN, observed_at, "login_required")
+        marker = page.query_selector(profile.logged_in_selector)
+        if marker is None:
+            return AccessObservation(Tri.UNKNOWN, Tri.YES, Tri.UNKNOWN, Tri.UNKNOWN, observed_at, "login_state_unclear")
+        matches = Tri.UNKNOWN
+        expected = self.expected_handle(account_id, profile.platform_id)
+        if expected is not None and profile.account_handle_attr:
+            matches = Tri.YES if marker.get_attribute(profile.account_handle_attr) == expected else Tri.NO
+        permission = Tri.YES
+        if profile.forbidden_selector and page.query_selector(profile.forbidden_selector) is not None:
+            permission = Tri.NO
+        reason = "account_mismatch" if matches is Tri.NO else ("permission_denied" if permission is Tri.NO else None)
+        return AccessObservation(Tri.NO, Tri.YES, matches, permission, observed_at, reason)
+
+    def observe_access(self, account_id: int, target: Target, purpose: Purpose,
+                       work_record_id: int | None = None) -> AccessObservation:
+        profile = self.profiles.get(target.platform_id)
+        if profile is None:
+            return AccessObservation(Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, _now(), "platform_not_supported")
+        if self.live is not None:             # the user is logging in: that browser holds the profile, look inside it
+            seen = self.live.observe_login(account_id, target.platform_id, work_record_id,
+                                           lambda page: self._read_access(page, profile, account_id))
+            if seen is not None:
+                return seen
+        try:
+            manager, context = self._open(account_id, profile, work_record_id)
+        except ProfileStoreError:
+            return AccessObservation(Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, _now(), "profile_busy")
+        try:
+            return self._read_access(context.new_page(), profile, account_id)
+        except PlaywrightError:
+            return AccessObservation(Tri.UNKNOWN, Tri.NO, Tri.UNKNOWN, Tri.UNKNOWN, _now(), "platform_unreachable")
+        finally:
+            manager.__exit__(None, None, None)
+
+    # ------------------------------------------------------------ D1
+    def observe(self, account_id: int, target: Target, scope: ObservationScope, reference: JsonObject,
+                work_record_id: int | None = None) -> ObservationEvidence:
+        def result(status: ObservationStatus, observed_at: datetime | None = None, reason: str | None = None, **kw):
+            return ObservationEvidence(target, scope, status, observed_at=observed_at or _now(), reason_code=reason, **kw)
+
+        profile = self.profiles.get(target.platform_id)
+        if profile is None:
+            return result(ObservationStatus.UNKNOWN, reason="platform_not_supported")
+        if isinstance(target, (LinkedDetail, ExternalDetail)) and not profile.owns_url(target.url):
+            return result(ObservationStatus.UNKNOWN, reason="url_outside_platform")
+        try:
+            manager, context = self._open(account_id, profile, work_record_id)
+        except ProfileStoreError:
+            return result(ObservationStatus.UNKNOWN, reason="profile_busy")
+        try:
+            page = context.new_page()
+            if isinstance(target, PlatformList) and scope is ObservationScope.LIST:
+                self._goto(page, profile.url(profile.list_path))
+                observed_at = _now()
+                if self._needs_login(page, profile):
+                    return result(ObservationStatus.AUTH_REQUIRED, observed_at)
+                return result(ObservationStatus.CONFIRMED, observed_at, items=self._list_items(page, profile, observed_at))
+            if isinstance(target, (LinkedDetail, ExternalDetail)) and scope is ObservationScope.DETAIL:
+                status = self._goto(page, target.url)
+                observed_at = _now()
+                if self._needs_login(page, profile):
+                    return result(ObservationStatus.AUTH_REQUIRED, observed_at)
+                if status == 404 or not self._owned_by_viewer(page, profile, account_id):
+                    return result(ObservationStatus.NOT_FOUND, observed_at)
+                if status is None or status >= 400:
+                    return result(ObservationStatus.UNKNOWN, observed_at, reason="http_error")
+                title = _text(page, profile.detail_fields["title"]) if "title" in profile.detail_fields else None
+                return result(ObservationStatus.CONFIRMED, observed_at, items=[{"url": target.url, "title": title}],
+                              fields=self._detail_fields(page, profile, target.url, observed_at))
+            return result(ObservationStatus.UNKNOWN, reason="unsupported_target")
+        except PlaywrightError:
+            return result(ObservationStatus.UNKNOWN, reason="platform_unreachable")
+        finally:
+            manager.__exit__(None, None, None)
+
+    def _owned_by_viewer(self, page: Page, profile: ReadProfile, account_id: int) -> bool:
+        if profile.owner_selector is None:
+            return True
+        owner = page.query_selector(profile.owner_selector)
+        viewer = page.query_selector(profile.logged_in_selector)
+        attr = profile.account_handle_attr
+        if owner is None or viewer is None or attr is None:
+            return False
+        return owner.get_attribute(attr) is not None and owner.get_attribute(attr) == viewer.get_attribute(attr)
+
+    def _list_items(self, page: Page, profile: ReadProfile, observed_at: datetime) -> list[JsonObject]:
+        at = observed_at.isoformat()
+        items: list[JsonObject] = []
+        for node in page.query_selector_all(profile.list_item_selector):
+            link = node.query_selector(profile.item_link_selector)
+            href = None if link is None else link.get_attribute("href")
+            if not href:
+                continue
+            url = urljoin(page.url, href)
+            body: JsonObject = {}
+            for key in STATUS_FIELDS:
+                selector = profile.status_selectors.get(key)
+                if selector is None:
+                    body[key] = {"state": "unsupported", "observed_at": at}
+                    continue
+                value = _text(node, selector)
+                body[key] = ({"state": "present", "value": value, "observed_at": at} if value is not None
+                             else {"state": "absent", "observed_at": at})
+            items.append({"url": url, "title": _text(node, profile.item_title_selector), "observation": body})
+        return items
+
+    def _detail_fields(self, page: Page, profile: ReadProfile, url: str, observed_at: datetime) -> list[ObservedField]:
+        out: list[ObservedField] = []
+        selectors = {**profile.detail_fields, **profile.status_selectors}
+        for field_id, selector in sorted(selectors.items()):
+            value = _text(page, selector)
+            state = FieldState.PRESENT if value is not None else FieldState.ABSENT
+            out.append(ObservedField(field_id, state, value, _evidence_ref(profile.platform_id, url, field_id, value, observed_at)))
+        for key in STATUS_FIELDS:
+            if key not in selectors:
+                out.append(ObservedField(key, FieldState.UNSUPPORTED, None, None))
+        return out
+
+    # ------------------------------------------------------------ D4-D6 (disabled)
+    def execute(self, command: WriteCommand, reference: JsonObject) -> AttemptEvidence:
+        """No browser is opened: external writes are not authorised yet (TASK-078, R01 2026-12-21)."""
+        return AttemptEvidence(EffectState.NOT_REACHED, command.claim_record_id, reason_code="browser_write_disabled")
