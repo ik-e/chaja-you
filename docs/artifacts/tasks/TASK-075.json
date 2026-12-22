@@ -2,14 +2,14 @@
   "schema_version": 1,
   "id": "TASK-075",
   "kind": "task",
-  "status": "할 일",
+  "status": "진행 중",
   "owner": "R01",
   "suggested_owner": null,
   "due": null,
   "depends_on": [],
   "submission_ids": [],
   "required_for_submission": false,
-  "updated_at": "2026-12-21",
+  "updated_at": "2026-12-22",
   "title": "통합·인프라·시스템 검증",
   "question": "통합 실행, 배포 준비, 부하·장애 주입 검증 및 문서 관리을 어떻게 구현하고 검증하는가?",
   "goal": "통합 실행, 배포 준비, 부하·장애 주입 검증 및 문서 관리",
@@ -43,7 +43,97 @@
       "path": "docs/design/api/IMPLEMENTATION-WORK-ALLOCATION.md"
     }
   ],
-  "result": null,
+  "result": {
+    "summary": "V07 오프라인 부트스트랩/통합 CI를 복구했고 현재 backend·frontend·DDL·Compose·CDK synth 검증이 통과했다. 공개 URL 사용자 여정과 제품 AWS 배포는 별도 게이트로 남아 TASK-075는 진행 중이다.",
+    "claims": [
+      {
+        "id": "TASK-075-V07-LOCAL",
+        "evidence_ids": [
+          "INFRA",
+          "BACKEND",
+          "CI",
+          "DDL",
+          "COMPOSE"
+        ],
+        "status": "검증됨",
+        "text": "Cell01Data bootstrap/configured HTTPS CORS와 GitHub OIDC create/import/invalid input을 오프라인 synth 및 테스트로 확인했고, Linux CI에서 전체 Compose 기동과 DB schema 확인까지 통과했다."
+      }
+    ],
+    "evidence": [
+      {
+        "path": "product/lesson-registration-next/infra/test_cell_data.py",
+        "id": "INFRA",
+        "label": "CDK data/bootstrap assertions"
+      },
+      {
+        "path": "product/lesson-registration-next/backend/tests/test_bootstrap.py",
+        "id": "BACKEND",
+        "label": "648 passed, 1 skipped"
+      },
+      {
+        "path": ".github/workflows/lesson-product-next-check.yml",
+        "id": "CI",
+        "label": "Hosted Linux CI run 50988700296; workflow source"
+      },
+      {
+        "path": "product/lesson-registration-next/database/schema/001-baseline.sql",
+        "id": "DDL",
+        "label": "Matches corrected DB V12"
+      },
+      {
+        "path": "product/lesson-registration-next/compose.yaml",
+        "id": "COMPOSE",
+        "label": "Compose integration and schema boot verified in CI"
+      },
+      {
+        "path": "product/lesson-registration-next/infra/DEPLOYMENT-BASELINE-V07-LOCAL-RESULTS.md",
+        "id": "REPORT",
+        "label": "Scope, evidence and open gates"
+      }
+    ],
+    "verification": [
+      {
+        "verdict": "pass",
+        "criterion": "Offline CDK/bootstrap/OIDC boundaries",
+        "evidence_ids": [
+          "INFRA",
+          "CI"
+        ]
+      },
+      {
+        "verdict": "pass",
+        "criterion": "Backend/frontend/DDL/Compose integration",
+        "evidence_ids": [
+          "BACKEND",
+          "CI",
+          "DDL",
+          "COMPOSE"
+        ]
+      },
+      {
+        "verdict": "inconclusive",
+        "criterion": "Public URL Google login to lesson/viewer/mock flow",
+        "evidence_ids": [
+          "REPORT"
+        ]
+      },
+      {
+        "verdict": "inconclusive",
+        "criterion": "Product AWS provisioning and production readiness",
+        "evidence_ids": [
+          "REPORT"
+        ]
+      }
+    ],
+    "uncertainties": [
+      "No public candidate URL exists; public user flow and live cross-account Viewer/replay/reconciliation tests remain unverified.",
+      "No production image digest, synthesized deploy-role policy, host secret broker or independent alert destination has been verified.",
+      "Full V07 recurring cost and allocated institution budget are unknown."
+    ],
+    "decision_requests": [
+      "Before V07 Cell provisioning, approve a concrete AWS resource scope and cost ceiling; confirm public URL/Google OAuth callback settings and alert recipient."
+    ]
+  },
   "traceability": {
     "intent_refs": [],
     "design_refs": [],
@@ -65,7 +155,7 @@
   "intent_ref": "docs/design/api/IMPLEMENTATION-WORK-ALLOCATION.md",
   "registration_authority_ref": "docs/design/api/IMPLEMENTATION-WORK-ALLOCATION.md",
   "assignment_mode": "assigned",
-  "assignment_status": "R01 배정 2026-12-21 · 수신/착수 미확인",
+  "assignment_status": "R01 로컬 구현·통합 착수 2026-12-22 · 공개 URL 및 AWS 제품 실행 별도 승인",
   "work_branch": "r01/implementation-20261221",
   "workspace_path": "product/lesson-registration-next/",
   "owned_paths": [

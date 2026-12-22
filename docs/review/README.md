@@ -13,11 +13,31 @@
 
 ## 작업 결과
 
-### TASK-075 · 할 일
+### TASK-075 · 진행 중
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-075.json)
 
-결과 미기록.
+V07 오프라인 부트스트랩/통합 CI를 복구했고 현재 backend·frontend·DDL·Compose·CDK synth 검증이 통과했다. 공개 URL 사용자 여정과 제품 AWS 배포는 별도 게이트로 남아 TASK-075는 진행 중이다.
+
+검증과 근거
+
+- Offline CDK/bootstrap/OIDC boundaries · pass
+- Backend/frontend/DDL/Compose integration · pass
+- Public URL Google login to lesson/viewer/mock flow · inconclusive
+- Product AWS provisioning and production readiness · inconclusive
+- [CDK data/bootstrap assertions](../../product/lesson-registration-next/infra/test_cell_data.py)
+- [648 passed, 1 skipped](../../product/lesson-registration-next/backend/tests/test_bootstrap.py)
+- [Hosted Linux CI run 50988700296; workflow source](../../.github/workflows/lesson-product-next-check.yml)
+- [Matches corrected DB V12](../../product/lesson-registration-next/database/schema/001-baseline.sql)
+- [Compose integration and schema boot verified in CI](../../product/lesson-registration-next/compose.yaml)
+- [Scope, evidence and open gates](../../product/lesson-registration-next/infra/DEPLOYMENT-BASELINE-V07-LOCAL-RESULTS.md)
+
+남은 불확실성과 결정 요청
+
+- No public candidate URL exists; public user flow and live cross-account Viewer/replay/reconciliation tests remain unverified.
+- No production image digest, synthesized deploy-role policy, host secret broker or independent alert destination has been verified.
+- Full V07 recurring cost and allocated institution budget are unknown.
+- Before V07 Cell provisioning, approve a concrete AWS resource scope and cost ceiling; confirm public URL/Google OAuth callback settings and alert recipient.
 
 ### TASK-076 · 진행 중
 

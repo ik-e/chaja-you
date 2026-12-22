@@ -1,0 +1,40 @@
+# TASK-075 / V07 local completion results
+
+Checked: 2026-12-22 UTC  
+Branch: `r01/implementation-20261221`  
+Implementation commit: `cf7a50a7fbf5d329bdb7dacac600b5f547dee719`  
+CI run: [lesson-product-next-check #50988700296](https://github.com/ik-e/chaja-you/actions/runs/50988700296)
+
+## Completed in this pass
+
+- Repaired the workflow's stale `NextBootstrap.template.json` assertion. The current CDK entry point synthesizes `Cell01Data.template.json`.
+- Added offline CI checks for bootstrap with no CORS, a configured exact HTTPS CORS origin, OIDC provider create/import, and invalid origin/mode/provider-ARN inputs.
+- Tightened imported GitHub OIDC provider ARN validation to an exact supported partition, 12-digit account, and GitHub token issuer path. Reject a provider ARN unless explicit import mode is selected.
+- Integrated the current owner modules through CDK synthesis and the product CI environment. No R03/R04/R05 owned code was changed.
+
+## Verification
+
+| Check | Result | Evidence |
+|---|---|---|
+| Infra offline unit tests | PASS, 12 tests | `infra/test_cell_data.py`, `infra/test_release_identity.py`; includes bootstrap CORS, exact origin, private RDS/S3 properties, OIDC boundary and malformed ARN cases. |
+| CDK synthesis matrix | PASS | `Cell01Data` bootstrap omitted CORS; configured template contained only the exact HTTPS origin and POST; OIDC create produced one provider/role; import produced a role and no provider; missing/malformed mode/ARN and HTTP origin failed. |
+| Backend regression | PASS, 648 passed / 1 skipped | CI run above. Local Windows run produced the same counts; one Starlette/httpx deprecation warning. |
+| Frontend static checks | PASS | `node --check src/main.js`, stylesheet and script entry checks in CI. |
+| DDL consistency | PASS | `database/schema/001-baseline.sql` matches `docs/design/api/db-v12-schema-corrected.sql`. |
+| Compose configuration isolation | PASS | Compose config parsed and service build/bind paths remained inside `product/lesson-registration-next`. |
+| Container and schema integration | PASS | Ubuntu hosted runner built and started Compose services, checked API/static/Prometheus/Grafana health, and confirmed 33 columns across 4 baseline tables; cleanup passed. |
+| Previous Caddy/CloudFront PoC | Reused | See `CADDY-PREFLIGHT-RESULTS.md`; this work did not repeat ACME, AWS, or WSS feasibility tests. |
+
+The local Windows Docker client has no running Docker daemon, so container boot was verified on the hosted Linux CI runner instead. The local Compose configuration check passed.
+
+## Not completed / activation gates
+
+- No public candidate URL is deployed. The composed CI endpoint is local to an ephemeral runner; it does not prove Google login → app session → attachment save/read → Viewer reconnect → mock registration result across a public URL.
+- No cross-account Viewer test against a deployed candidate, expiry/replay check through the live viewer, or durable mock write-counter reconciliation was run in this pass. Existing unit coverage remains its own evidence and is not promoted to public-flow evidence.
+- No production runtime/CDK deployment, ECR image publication/digest, host secret retrieval, least-privilege IAM simulation against synthesized deploy stacks, EC2 boot/replacement, independent alert delivery, renewal, restore/rollback, or load/cost test was executed.
+- The V07 handoff explicitly gates paid AWS provisioning on a separately approved scope and cost. The prior Caddy PoC authorization covered a short-lived test and does not cover the V07 Cell. The V07 `$59.86/month` compute/RDS/IP subtotal is not a complete bill estimate; storage, CloudFront, S3/ECR, monitoring, model use, tax, and account budget remain open.
+- Real external platform writes, retained activation, and unattended operation remain outside this work.
+
+## Verdict
+
+The **offline R01 bootstrap and integration CI gates are complete and green** on commit `cf7a50a7fbf5d329bdb7dacac600b5f547dee719`. TASK-075 remains in progress. Product production activation is **not ready** because public candidate validation, exact deployable IAM/runtime artifacts, operating cost/alert decisions, and approved paid AWS provisioning are still outstanding.
