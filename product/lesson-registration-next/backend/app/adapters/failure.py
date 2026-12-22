@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from typing import Any
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import unquote, urlsplit, urlunsplit
 
 from app.adapters.codes import ExecutorAction
 
@@ -47,8 +47,14 @@ class StepMismatch(str, Enum):
 
 @dataclass(frozen=True)
 class FailureLimits:
-    max_elements: int = DEFAULT_MAX_ELEMENTS
+    max_elements: int = DEFAULT_MAX_ELEMENTS              # 1..DEFAULT_MAX_ELEMENTS (the agreed ceiling)
     max_text_length: int | None = DEFAULT_MAX_TEXT_LENGTH
+
+    def __post_init__(self) -> None:
+        if type(self.max_elements) is not int or not 1 <= self.max_elements <= DEFAULT_MAX_ELEMENTS:
+            raise ValueError(f"max_elements must be an integer from 1 to {DEFAULT_MAX_ELEMENTS}")
+        if self.max_text_length is not None and (type(self.max_text_length) is not int or self.max_text_length < 1):
+            raise ValueError("max_text_length must be a positive integer or None")
 
 
 @dataclass(frozen=True)
@@ -72,12 +78,12 @@ class FailureElement:
 class AttemptFailure:
     """Draft AttemptEvidence.failure. reference_version and send state come from WriteCommand / AttemptEvidence."""
     step_index: int
-    page_url: str                      # without user info, query, fragment
+    page_url: str                      # without user info, query, fragment; personal data in the path masked
     failed_locator: str
     action_type: ExecutorAction
     observed: StepMismatch
     match_count: int
-    scope_locator: str | None          # the form/dialog/main the elements were taken from; None = whole page
+    scope_locator: str | None          # the form/dialog/main the elements were taken from; None = unknown, no elements
     elements: Sequence[FailureElement]
     elements_total: int                # elements in scope before the max_elements cut
     observed_at: datetime
@@ -92,7 +98,7 @@ _FILLABLE = {"textbox", "combobox", "searchbox", "spinbutton", "listbox"}
 
 _COLLECT_JS = r"""
 (root) => {
-  const scope = root || document.body;
+  const scope = root;
   const SEL = 'input,select,textarea,button,a[href],[role=button],[role=link],[role=checkbox],[role=radio],' +
               '[role=combobox],[role=tab],[role=menuitem],[role=switch],[role=textbox],[contenteditable=""],' +
               '[contenteditable=true]';
@@ -123,15 +129,18 @@ _COLLECT_JS = r"""
     return el.getAttribute('title') || '';
   };
   const unique = (sel) => { try { return document.querySelectorAll(sel).length === 1; } catch (e) { return false; } };
-  const cssPath = (el) => {
-    if (el.id && unique('#' + CSS.escape(el.id))) return '#' + CSS.escape(el.id);
+  const cssPath = (el, used) => {                       // `used`: raw attribute values the locator reveals
+    if (el.id && unique('#' + CSS.escape(el.id))) { used.push(el.id); return '#' + CSS.escape(el.id); }
     const tid = el.getAttribute('data-testid');
-    if (tid && unique('[data-testid="' + CSS.escape(tid) + '"]')) return '[data-testid="' + CSS.escape(tid) + '"]';
+    if (tid && unique('[data-testid="' + CSS.escape(tid) + '"]')) { used.push(tid); return '[data-testid="' + CSS.escape(tid) + '"]'; }
     const name = el.getAttribute('name'), t = el.tagName.toLowerCase();
-    if (name && unique(t + '[name="' + CSS.escape(name) + '"]')) return t + '[name="' + CSS.escape(name) + '"]';
+    if (name && unique(t + '[name="' + CSS.escape(name) + '"]')) { used.push(name); return t + '[name="' + CSS.escape(name) + '"]'; }
+    return position(el, used);
+  };
+  const position = (el, used) => {                      // used = null: positions only, no attribute values
     const parts = [];
     for (let n = el; n && n.nodeType === 1 && n !== document.documentElement; n = n.parentElement) {
-      if (n.id && unique('#' + CSS.escape(n.id))) { parts.unshift('#' + CSS.escape(n.id)); break; }
+      if (used && n.id && unique('#' + CSS.escape(n.id))) { used.push(n.id); parts.unshift('#' + CSS.escape(n.id)); break; }
       let i = 1; for (let s = n.previousElementSibling; s; s = s.previousElementSibling)
         if (s.tagName === n.tagName) i++;
       parts.unshift(n.tagName.toLowerCase() + ':nth-of-type(' + i + ')');
@@ -151,7 +160,7 @@ _COLLECT_JS = r"""
     else if (t === 'input' || t === 'textarea') filled = el.value !== '';
     else if (t === 'select') filled = el.selectedIndex > 0;
     else if (el.isContentEditable) filled = text(el) !== '';
-    const attrs = {};
+    const attrs = {}, used = [], locator = cssPath(el, used);
     for (const a of ['id', 'name', 'type', 'data-testid']) if (el.getAttribute(a)) attrs[a] = el.getAttribute(a);
     items.push({
       tag: t, role: el.getAttribute('role') || implicitRole(el),
@@ -159,7 +168,7 @@ _COLLECT_JS = r"""
                   : (el.isContentEditable ? 'contenteditable' : null),
       label: labelOf(el), placeholder: el.getAttribute('placeholder'),
       hint: byIds(el.getAttribute('aria-describedby')), attrs, visible, enabled, filled,
-      locator: 'css=' + cssPath(el),
+      locator: 'css=' + locator, used, position: 'css=' + position(el, null),
     });
   }
   return items;
@@ -170,8 +179,8 @@ _SCOPE_JS = r"""
 (el) => {
   const box = el ? el.closest('form,dialog,[role=dialog],main') : null;
   if (!box) return null;
-  if (box.id) return '#' + CSS.escape(box.id);
-  return box.tagName.toLowerCase() + (box.getAttribute('role') ? '[role="' + box.getAttribute('role') + '"]' : '');
+  const plain = box.tagName.toLowerCase() + (box.getAttribute('role') ? '[role="' + box.getAttribute('role') + '"]' : '');
+  return [box.id ? '#' + CSS.escape(box.id) : plain, box.id, plain];
 }
 """
 
@@ -190,11 +199,18 @@ def _page_locator(page: Any, locator: str) -> Any:
     raise ValueError(f"unsupported locator kind: {kind}")
 
 
-def sanitize_url(url: str) -> str:
+def _sensitive(value: str, secrets: Iterable[str]) -> bool:
+    return bool(value) and mask_text(value, secrets, None) != (" ".join(value.split()) or None)
+
+
+def sanitize_url(url: str, secrets: Iterable[str] = ()) -> str:
+    """Origin and path only. A path segment holding personal data (also percent-encoded) becomes MASK."""
+    secrets = list(secrets)
     parts = urlsplit(url)
     host = parts.hostname or ""
     netloc = host + (f":{parts.port}" if parts.port else "")
-    return urlunsplit((parts.scheme, netloc, parts.path, "", ""))
+    path = "/".join(MASK if _sensitive(unquote(segment), secrets) else segment for segment in parts.path.split("/"))
+    return urlunsplit((parts.scheme, netloc, path, "", ""))
 
 
 def mask_text(value: str | None, secrets: Iterable[str], max_length: int | None) -> str | None:
@@ -223,7 +239,8 @@ def collect_failure(page: Any, *, step_index: int, failed_locator: str, action_t
     """Read the page and describe why the failed step does not match it. None when the step does match.
 
     anchor_locator: the last Reference step that did match (usually the previous step); its form/container is the
-    scope, as in R03 2.1 step 1. Without one, the whole page is the scope.
+    scope, as in R03 2.1 step 1. If that scope cannot be determined (no such step, not found, ambiguous, outside
+    any container) no elements are collected: the rest of the page is not ours to report (R03 review 2026-12-22).
     """
     secrets = list(secret_values)
     target = _page_locator(page, failed_locator)
@@ -239,29 +256,33 @@ def collect_failure(page: Any, *, step_index: int, failed_locator: str, action_t
     else:
         return None
 
-    root, scope = None, None
+    root, scope, raw = None, None, []
     if anchor_locator:
         anchor = _page_locator(page, anchor_locator)
         if anchor.count() == 1:
             handle = anchor.element_handle()
-            scope = handle.evaluate(_SCOPE_JS)
-            if scope:
+            found = handle.evaluate(_SCOPE_JS)
+            if found:
+                named, box_id, plain = found
+                scope = plain if _sensitive(box_id, secrets) else named
                 root = handle.evaluate_handle("(el) => el.closest('form,dialog,[role=dialog],main')")
-    raw = page.evaluate(_COLLECT_JS, root)
+                raw = page.evaluate(_COLLECT_JS, root)
 
     ranked = sorted(enumerate(raw), key=lambda pair: (not _fits(action_type, pair[1]["role"]), pair[0]))
     kept = sorted(ranked[:limits.max_elements], key=lambda pair: pair[0])
     n = limits.max_text_length
     elements = tuple(
         FailureElement(
-            order=order, locator=item["locator"], tag=item["tag"], role=item["role"], input_type=item["input_type"],
+            order=order,
+            locator=item["position"] if any(_sensitive(v, secrets) for v in item["used"]) else item["locator"], tag=item["tag"], role=item["role"], input_type=item["input_type"],
             label=mask_text(item["label"], secrets, n), placeholder=mask_text(item["placeholder"], secrets, n),
             hint=mask_text(item["hint"], secrets, n),
             stable_attrs={k: mask_text(v, secrets, n) or "" for k, v in item["attrs"].items() if k in _STABLE_ATTRS},
             visible=item["visible"], enabled=item["enabled"], filled=item["filled"])
         for order, item in kept)
     return AttemptFailure(
-        step_index=step_index, page_url=sanitize_url(page.url), failed_locator=failed_locator,
+        step_index=step_index, page_url=sanitize_url(page.url, secrets),
+        failed_locator=mask_text(failed_locator, secrets, None) or MASK,
         action_type=action_type, observed=observed, match_count=count,
         scope_locator=f"css={scope}" if scope else None, elements=elements, elements_total=len(raw),
         observed_at=observed_at, evidence_refs=tuple(evidence_refs), limits=limits)

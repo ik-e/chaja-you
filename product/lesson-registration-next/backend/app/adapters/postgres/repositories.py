@@ -133,10 +133,14 @@ class PostgresPlatforms(_Base):
 
     def insert_reference_version(self, anchor_id: int, homepage_url: str, name: str, reference: JsonObject) -> PlatformRow | None:
         # anchor_id is accepted per the port; grouping is by exact homepage_url (V12 unique index).
+        # is_supported is copied from the highest version row (R03 decision 2026-12-18): saving a new Reference
+        # must not change whether the platform is supported. A platform without earlier rows starts unsupported.
         return _platform(self._one(
-            "INSERT INTO platforms (version, name, homepage_url, reference, created_at, updated_at) "
-            "SELECT 1, %s, %s, %s, t, t FROM (SELECT clock_timestamp() AS t) AS now "
-            "ON CONFLICT DO NOTHING RETURNING *", (name, homepage_url, Jsonb(reference))))
+            "INSERT INTO platforms (version, name, is_supported, homepage_url, reference, created_at, updated_at) "
+            "SELECT 1, %s, COALESCE((SELECT p.is_supported FROM platforms p WHERE p.homepage_url = %s "
+            "ORDER BY (p.reference->>'version')::numeric DESC NULLS LAST, p.id DESC LIMIT 1), false), %s, %s, t, t "
+            "FROM (SELECT clock_timestamp() AS t) AS now "
+            "ON CONFLICT DO NOTHING RETURNING *", (name, homepage_url, homepage_url, Jsonb(reference))))
 
 
 # ---------------------------------------------------------------- operations

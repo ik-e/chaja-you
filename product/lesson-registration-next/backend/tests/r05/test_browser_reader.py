@@ -254,21 +254,32 @@ def test_parallel_reads_of_one_profile_take_turns(site, profile, tmp_path):
 
 
 def test_network_lock_blocks_other_hosts_at_browser_level(site, profile):
-    """Without the page guard: Chrome routes any non-profile host to the dead proxy and fails locally.
-    (Chrome always exempts loopback from proxy rules; loopback is covered by the page guard test above.)"""
+    """Without the page guard: a non-profile host is never reached. Proven at the receiving server, not by the
+    browser's error text, which differs between Chrome versions and machines (R03 review 2026-12-22).
+    away.invalid is mapped to the local site, so a request that got out would arrive there."""
     from playwright.sync_api import Error as PlaywrightError
     from playwright.sync_api import sync_playwright
 
     from app.adapters.browser.session import CHROME_ARGS, network_lock_args
 
-    before = list(site.unsafe_hits)
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel=CHANNEL, headless=True,
-                                     args=[*CHROME_ARGS, *network_lock_args(profile.allowed_hosts)])
-        page = browser.new_page()
-        assert page.goto(f"{site.origin}/login").status == 200                    # allowed host works
-        with pytest.raises(PlaywrightError) as err:
-            page.goto("http://example.com/", timeout=5_000)                     # any non-profile host
-        assert "ERR_PROXY_CONNECTION_FAILED" in str(err.value)                  # stopped by the lock, locally
-        browser.close()
-    assert site.unsafe_hits == before
+    away = f"http://away.invalid:{site.port}/pixel.png"
+    mapped = "--host-resolver-rules=MAP away.invalid 127.0.0.1"
+
+    def visit(*lock):
+        before = len(site.unsafe_hits)
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(channel=CHANNEL, headless=True, args=[*CHROME_ARGS, mapped, *lock])
+            page = browser.new_page()
+            assert page.goto(f"{site.origin}/login").status == 200                # the profile host works
+            try:
+                page.goto(away, timeout=5_000)
+                loaded = True
+            except PlaywrightError:
+                loaded = False
+            browser.close()
+        return loaded, len(site.unsafe_hits) - before
+
+    assert visit(*network_lock_args(profile.allowed_hosts)) == (False, 0)
+    loaded, arrived = visit()                                                     # control: without the lock it arrives
+    assert loaded and arrived >= 1
+    del site.unsafe_hits[-arrived:]

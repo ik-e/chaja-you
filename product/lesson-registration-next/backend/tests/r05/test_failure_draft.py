@@ -100,6 +100,46 @@ def test_nothing_personal_or_secret_leaks(page):
     assert all(e.stable_attrs.get("type") != "hidden" for e in f.elements)
 
 
+PII_PAGE = f"""<!doctype html><html><body><main><form id="user-{PHONE}">
+  <input id="mail-{EMAIL}" name="who"><input name="{TITLE}">
+  <button type="button" id="ok-{PHONE}">저장</button></form></main><p id="outside">x</p></body></html>"""
+
+
+def test_locators_scope_and_url_path_carry_no_personal_data(page):
+    """R03 review 2026-12-22: ids, names and URL paths can hold personal data too."""
+    blank = page.context.browser.new_page()
+    where = f"https://seller.example.invalid/users/{EMAIL.replace('@', '%40')}/{PHONE}/lessons"
+    blank.route("**/*", lambda route: route.fulfill(status=200, content_type="text/html; charset=utf-8", body=PII_PAGE))
+    blank.goto(where)
+    f = collect_failure(blank, step_index=1, failed_locator=f"text={TITLE} 저장", action_type=ExecutorAction.CLICK,
+                        anchor_locator="css=[name=who]", observed_at=NOW, secret_values=[TITLE])
+    dump = repr(f)
+    for secret in (EMAIL, EMAIL.replace("@", "%40"), PHONE, TITLE):
+        assert secret not in dump
+    assert f.page_url == f"https://seller.example.invalid/users/{MASK}/{MASK}/lessons"
+    assert len(f.elements) == 3
+    for e in f.elements:                                             # still usable: one element each
+        assert blank.locator(e.locator).count() == 1, e.locator
+    blank.close()
+
+
+@pytest.mark.parametrize("anchor", [None, "css=#missing", "css=.dup", "css=nav a"])
+def test_unknown_scope_collects_no_elements(page, anchor):
+    """No previous step, not found, ambiguous, or outside any form: never fall back to the whole page."""
+    f = collect_failure(page, step_index=0, failed_locator="css=#save", action_type=ExecutorAction.CLICK,
+                        anchor_locator=anchor, observed_at=NOW)
+    assert f.observed is StepMismatch.NOT_FOUND
+    assert (f.scope_locator, f.elements, f.elements_total) == (None, (), 0)
+
+
+@pytest.mark.parametrize("bad", [dict(max_elements=0), dict(max_elements=-1), dict(max_elements=31), dict(max_elements=True),
+                                 dict(max_elements=2.5), dict(max_text_length=0), dict(max_text_length=-5),
+                                 dict(max_text_length=True)])
+def test_limits_are_validated(bad):
+    with pytest.raises(ValueError):
+        FailureLimits(**bad)
+
+
 def test_text_cap_is_a_setting_and_off_by_default(page):
     assert any(e.label == "저장하기" for e in _collect(page).elements)
     capped = _collect(page, limits=FailureLimits(max_text_length=2))

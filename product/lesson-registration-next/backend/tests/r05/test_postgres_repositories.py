@@ -139,6 +139,31 @@ def test_platform_reference_generation_is_unique(factory):
         assert uow.commit() is CommitOutcome.COMMITTED
 
 
+def test_new_reference_version_keeps_the_support_decision(factory, raw):
+    """R03 decision 2026-12-18: copied from the highest version row; only R01/operators change it."""
+    home = f"https://p{uuid.uuid4().hex[:6]}.example"
+
+    def ref(version):
+        return {"version": version, "pages": [{"page_url": f"{home}/new", "items": []}]}
+
+    def add(version):
+        with factory() as uow:
+            row = uow.platforms.insert_reference_version(0, home, "P", ref(version))
+            assert uow.commit() is CommitOutcome.COMMITTED
+        return row
+    first = add(1)
+    assert first.is_supported is False                                  # a new platform starts unsupported
+    raw.execute("UPDATE platforms SET is_supported = true WHERE id = %s", (first.id,))
+    tenth = add(10)
+    assert tenth.is_supported is True
+    raw.execute("UPDATE platforms SET is_supported = false WHERE id = %s", (tenth.id,))
+    assert add(11).is_supported is False                                # from 10, not from 1
+    other = f"https://q{uuid.uuid4().hex[:6]}.example"
+    with factory() as uow:                                              # another platform's value is never used
+        assert uow.platforms.insert_reference_version(0, other, "Q", {**ref(1), "pages": [
+            {"page_url": f"{other}/new", "items": []}]}).is_supported is False
+
+
 # ---------------------------------------------------------------- operations
 def claim(account, request_id, goal=0, scope="kmong:acct:1"):
     return NewOperation(account_id=account, version=3, type=OperationType.TASK, action="CREATE_EXTERNAL",
