@@ -110,12 +110,14 @@ def test_transform_failure_is_format_conflict():
     assert only(r)["status"] == "CONFLICT" and r.unresolved[0]["reason_code"] == "FORMAT_INVALID"
 
 
+# Constraints use the contract shape DB_Reference_constraint (OpenAPI v17.5): {"kind", "value", "when"?},
+# so a rule can carry a Reference constraint verbatim.
 @pytest.mark.parametrize("constraint,code", [
-    ({"kind": "string_length", "max": 3}, "LENGTH_EXCEEDED"),
-    ({"kind": "string_length", "min": 50}, "LENGTH_TOO_SHORT"),
-    ({"kind": "value_choices", "choices": ["A", "B"]}, "VALUE_NOT_ALLOWED"),
-    ({"kind": "string_forbidden", "terms": ["파이썬"]}, "FORBIDDEN_TEXT"),
-    ({"kind": "string_format", "pattern": "^[a-z]+$"}, "FORMAT_INVALID"),
+    ({"kind": "string_length", "value": {"max": 3}}, "LENGTH_EXCEEDED"),
+    ({"kind": "string_length", "value": {"min": 50}}, "LENGTH_TOO_SHORT"),
+    ({"kind": "value_choices", "value": {"values": [{"label": "A"}, {"label": "B"}]}}, "VALUE_NOT_ALLOWED"),
+    ({"kind": "string_forbidden", "value": {"match": "contains", "values": ["기초"]}}, "FORBIDDEN_TEXT"),
+    ({"kind": "string_forbidden", "value": {"match": "prefix", "values": ["파이"]}}, "FORBIDDEN_TEXT"),
 ])
 def test_constraint_violations_are_user_conflicts(constraint, code):
     r = engine(rule(constraints=[constraint])).convert(request())
@@ -124,25 +126,63 @@ def test_constraint_violations_are_user_conflicts(constraint, code):
     assert r.unresolved[0]["reason_code"] == code and r.unresolved[0]["owner"] == "USER"
 
 
-def test_number_and_count_constraints():
-    latest = {"lesson": {"price": 70000, "keywords": ["a", "b", "c"]}}
-    r1 = engine(rule(lesson_paths=["/lesson/price"], transform="integer", value_type="integer",
-                     constraints=[{"kind": "number_limits", "min": 1000, "max": 50000}])).convert(request(latest=latest))
-    r2 = engine(rule(lesson_paths=["/lesson/keywords"], value_type="array",
-                     constraints=[{"kind": "array_count", "max": 2}])).convert(request(latest=latest))
-    assert r1.unresolved[0]["reason_code"] == "NUMBER_OUT_OF_RANGE" and r2.unresolved[0]["reason_code"] == "COUNT_EXCEEDED"
+@pytest.mark.parametrize("constraint", [
+    {"kind": "string_length", "value": {"min": 1, "max": 100, "exclude_html_tags": True}},
+    {"kind": "value_required", "value": True},
+    {"kind": "value_choices", "value": {"values": [{"label": "파이썬 기초"}, {"label": "B"}]}},
+    {"kind": "value_choices", "value": {"values": [{"label": "기초반", "value": "파이썬 기초"}]}},
+    {"kind": "string_forbidden", "value": {"match": "prefix", "values": ["기초"]}},   # contained, not a prefix
+])
+def test_passing_constraints_are_recorded(constraint):
+    item = only(engine(rule(constraints=[constraint])).convert(request()))
+    assert item["status"] == "READY" and item["constraint_results"] == [{"kind": constraint["kind"], "result": "PASS"}]
 
 
-def test_passing_constraints_are_recorded():
-    item = only(engine(rule(constraints=[{"kind": "string_length", "min": 1, "max": 100}])).convert(request()))
-    assert item["status"] == "READY" and item["constraint_results"] == [{"kind": "string_length", "result": "PASS"}]
+@pytest.mark.parametrize("value,limits,ok", [
+    (70000, {"min": 1000, "max": 50000}, False),
+    (15000, {"min": 0, "step": 1000, "unit": "KRW"}, True),      # step counted from min (뮬 수강료)
+    (15500, {"min": 0, "step": 1000, "unit": "KRW"}, False),
+    (2500, {"step": 1000, "base": 500}, True),
+])
+def test_number_limits(value, limits, ok):
+    latest = {"lesson": {"price": value}}
+    r = engine(rule(lesson_paths=["/lesson/price"], transform="integer", value_type="integer",
+                    constraints=[{"kind": "number_limits", "value": limits}])).convert(request(latest=latest))
+    assert only(r)["status"] == ("READY" if ok else "CONFLICT")
+    assert ok or r.unresolved[0]["reason_code"] == "NUMBER_OUT_OF_RANGE"
 
 
-def test_unknown_constraint_kind_is_system_unknown():
-    r = engine(rule(constraints=[{"kind": "file_dimensions"}])).convert(request())
-    assert only(r)["constraint_results"] == [{"kind": "file_dimensions", "result": "UNKNOWN"}]
+def test_array_count():
+    latest = {"lesson": {"keywords": ["a", "b", "c"]}}
+    r = engine(rule(lesson_paths=["/lesson/keywords"], value_type="array",
+                    constraints=[{"kind": "array_count", "value": {"max": 2}}])).convert(request(latest=latest))
+    assert r.unresolved[0]["reason_code"] == "COUNT_EXCEEDED"
+
+
+@pytest.mark.parametrize("constraint", [
+    {"kind": "file_dimensions", "value": {"width": {"max": 100}}},                  # not evaluated by the engine
+    {"kind": "string_format", "value": "email"},                                    # format semantics not agreed
+    {"kind": "number_limits", "value": {"step": 1000}},                             # step without base or min
+    {"kind": "value_choices", "value": {"from": {"locator": "css=#a", "property": "text"}}},  # read at runtime
+    {"kind": "string_length", "value": {"max": 100},
+     "when": [{"target": {"locator": "css=#a", "property": "checked"}, "expected": True}]},  # page-conditional
+])
+def test_constraints_the_engine_cannot_decide_are_system_unknown(constraint):
+    r = engine(rule(constraints=[constraint])).convert(request())
+    assert only(r)["constraint_results"] == [{"kind": constraint["kind"], "result": "UNKNOWN"}]
     assert r.unresolved[0]["reason_code"] == "CONSTRAINT_UNKNOWN" and r.unresolved[0]["owner"] == "R03"
     assert r.readiness == "PREVIEW_ONLY"
+
+
+@pytest.mark.parametrize("constraint", [
+    {"kind": "string_length", "max": 3},                         # former flat shape: limits silently ignored
+    {"kind": "string_forbidden", "terms": ["파이썬"]},
+    {"kind": "string_length", "value": {}},                      # contract requires min or max
+    {"kind": "no_such_kind", "value": True},
+])
+def test_rule_constraints_must_match_the_contract_shape(constraint):
+    with pytest.raises(RuleFormatError):
+        load_rule_set(blob(rule(constraints=[constraint])))
 
 
 # ---------------- value safety (V-09, V-10, E22) ----------------
@@ -325,7 +365,7 @@ def test_a2_valid_span_records_exact_source_and_checks_constraints():
     assert only(r)["value"] == "파이썬" and only(r)["status"] == "NEEDS_CONFIRM"
     assert only(r)["sources"] == [{"pointer": "/latest/lesson/title", "quote": "파이썬"}]
     limited = span_rule()
-    limited["constraints"] = [{"kind": "string_length", "max": 2}]
+    limited["constraints"] = [{"kind": "string_length", "value": {"max": 2}}]
     r = engine(limited, ai=ai).convert(request())
     assert only(r)["status"] == "CONFLICT" and r.unresolved[0]["reason_code"] == "LENGTH_EXCEEDED"
 

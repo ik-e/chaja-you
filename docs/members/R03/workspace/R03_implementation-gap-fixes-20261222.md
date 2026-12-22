@@ -72,3 +72,21 @@
 - backend 의존성에 WebSocket 라이브러리가 없어 원격 로그인 화면(WSS)이 실제 서버에서 연결되지 않음 → `websockets==17.4` 추가(R03 의존성 담당). 건너뛰던 실제 WebSocket 시험 2건 통과.
 - 변환 엔진의 제약 모양이 계약(`kind` + `value`)과 다름. 계약 모양 제약은 `string_length`·`number_limits`·`string_forbidden`이 검사 없이 통과될 수 있음 → 후속 수정 예정(R03).
 - PostgreSQL 17 기준 확인은 CI로 대체(로컬은 14).
+
+## 6. 변환 엔진 제약을 계약 모양으로 정렬 (2026-12-22)
+
+R05 6개 플랫폼 레퍼런스 대조에서, 변환 엔진(`preparation/engine.py`)이 제약을 평탄한 모양(`{"kind", "min", ...}`)으로 읽고 계약 `DB_Reference_constraint`(`{"kind", "value", "when"?}`)와 달라 `string_length`·`number_limits`·`string_forbidden`이 검사 없이 통과될 수 있음을 확인했다.
+
+| 변경 | 내용 |
+|---|---|
+| 규칙 적재 | 각 제약을 OpenAPI `DB_Reference_constraint`로 검사. 평탄한 모양·필수 값 누락·모르는 종류는 `RuleFormatError` |
+| `value_required` | `true`이고 값이 비면 `MISSING_FACT` |
+| `string_length` | `value.min`/`max`. `exclude_html_tags`는 기존 HTML 제거 후 길이로 충족 |
+| `number_limits` | `min`/`max`, `step`은 `base`(없으면 `min`) 기준. 기준이 없으면 UNKNOWN |
+| `value_choices` | `values[]`의 `label` 또는 `value`와 일치. 실행 중 읽는 `from`은 UNKNOWN |
+| `string_forbidden` | `match` `contains`/`prefix` 구분 |
+| UNKNOWN(차단) | `when` 조건부 제약, 파일 제약, `string_format`(의미 미합의), `string_allowed`·`file_*` 등 엔진이 판정하지 않는 종류 |
+
+- 시험: 엔진 87 passed, backend 전체 1011 passed, 38 skipped(PostgreSQL 미설정)
+- 6개 시드의 실제 제약 65개를 그대로 규칙으로 적재 가능, 엔진 판정 확인(파일 제약 1개만 UNKNOWN)
+- 미정: `string_format` 값의 의미(형식 이름인지 패턴인지)는 계약에 정의가 없어 UNKNOWN으로 둠

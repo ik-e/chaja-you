@@ -17,6 +17,7 @@ from jsonschema import Draft202012Validator
 
 from app.ai.runtime import Invocation
 from app.ports.types import Purpose
+from app.schemas.contract import CONTRACT, ContractViolation
 from app.services.operations.digest import canonical_digest
 from app.services.preparation.conversion import ConversionRequest, ConversionResult
 
@@ -111,6 +112,11 @@ def load_rule_set(raw: Json, transforms: dict[str, Callable] = DEFAULT_TRANSFORM
             raise RuleFormatError("CODE rule needs a registered transform")
         if r["executor"] == "AI" and not r.get("ai_task"):
             raise RuleFormatError("AI rule needs ai_task")
+        for constraint in r.get("constraints", []):
+            try:   # the contract shape lets a rule carry a Reference constraint verbatim
+                CONTRACT.validate_component("DB_Reference_constraint", constraint)
+            except ContractViolation as exc:
+                raise RuleFormatError("constraint does not match DB_Reference_constraint") from exc
         rules.append(Rule(field_id=r["field_id"], field_name=r["field_name"], executor=r["executor"],
                           lesson_paths=tuple(r["lesson_paths"]), binding=r["binding"], required=r.get("required", True),
                           value_type=r.get("value_type", "string"), constraints=tuple(r.get("constraints", [])),
@@ -396,26 +402,43 @@ class ConversionEngine:
 
     @staticmethod
     def _constraint(c: Json, value: Any) -> tuple[str, str | None]:
-        kind = c["kind"]
+        """One DB_Reference_constraint (OpenAPI v17.5) against a prepared value. UNKNOWN when the engine cannot decide:
+        page-conditional (`when`), runtime-read choices (`from`), file kinds, or semantics not agreed (string_format)."""
+        kind, spec = c["kind"], c["value"]
+        if c.get("when"):
+            return "UNKNOWN", None
         is_num = isinstance(value, (int, float)) and not isinstance(value, bool)
+        if kind == "value_required":
+            if spec is not True:
+                return "PASS", None
+            empty = value is None or (isinstance(value, (str, list)) and not (value.strip() if isinstance(value, str) else value))
+            return ("FAIL", "MISSING_FACT") if empty else ("PASS", None)
         if kind == "string_length" and isinstance(value, str):
-            if "min" in c and len(value) < c["min"]:
+            # HTML tags are already removed by _check_value, so exclude_html_tags needs no extra step.
+            if "min" in spec and len(value) < spec["min"]:
                 return "FAIL", "LENGTH_TOO_SHORT"
-            if "max" in c and len(value) > c["max"]:
+            if "max" in spec and len(value) > spec["max"]:
                 return "FAIL", "LENGTH_EXCEEDED"
             return "PASS", None
         if kind == "number_limits" and is_num:
-            if ("min" in c and value < c["min"]) or ("max" in c and value > c["max"]):
+            if ("min" in spec and value < spec["min"]) or ("max" in spec and value > spec["max"]):
                 return "FAIL", "NUMBER_OUT_OF_RANGE"
+            if "step" in spec:
+                base = spec.get("base", spec.get("min"))
+                if base is None:
+                    return "UNKNOWN", None
+                steps = (value - base) / spec["step"]
+                if abs(steps - round(steps)) > 1e-9:
+                    return "FAIL", "NUMBER_OUT_OF_RANGE"
             return "PASS", None
-        if kind == "value_choices" and "choices" in c:
-            return ("PASS", None) if value in c["choices"] else ("FAIL", "VALUE_NOT_ALLOWED")
         if kind == "array_count" and isinstance(value, list):
-            if ("max" in c and len(value) > c["max"]) or ("min" in c and len(value) < c["min"]):
+            if ("max" in spec and len(value) > spec["max"]) or ("min" in spec and len(value) < spec["min"]):
                 return "FAIL", "COUNT_EXCEEDED"
             return "PASS", None
+        if kind == "value_choices" and "values" in spec:
+            allowed = [e[k] for e in spec["values"] for k in ("label", "value") if k in e]
+            return ("PASS", None) if value in allowed else ("FAIL", "VALUE_NOT_ALLOWED")
         if kind == "string_forbidden" and isinstance(value, str):
-            return ("FAIL", "FORBIDDEN_TEXT") if any(t in value for t in c.get("terms", [])) else ("PASS", None)
-        if kind == "string_format" and isinstance(value, str) and "pattern" in c:
-            return ("PASS", None) if re.search(c["pattern"], value) else ("FAIL", "FORMAT_INVALID")
+            hit = (value.startswith if spec["match"] == "prefix" else value.__contains__)
+            return ("FAIL", "FORBIDDEN_TEXT") if any(hit(t) for t in spec["values"]) else ("PASS", None)
         return "UNKNOWN", None
