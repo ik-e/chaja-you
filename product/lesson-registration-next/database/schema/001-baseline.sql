@@ -1,7 +1,7 @@
 -- V12 settings amendment; fresh review DDL candidate only; operations inherited as provisional pending API. No production migration. PostgreSQL execution status recorded separately in core validation evidence.
 BEGIN;
-CREATE SCHEMA chaja_db_review_v12;
-SET LOCAL search_path = chaja_db_review_v12, pg_catalog;
+CREATE SCHEMA chajayou;
+SET LOCAL search_path = chajayou, pg_catalog;
 CREATE FUNCTION valid_refs(v bigint[]) RETURNS boolean LANGUAGE sql IMMUTABLE STRICT AS $$
  SELECT cardinality(v)=0 OR (array_ndims(v)=1 AND array_lower(v,1)=1
  AND NOT EXISTS(SELECT 1 FROM unnest(v) AS u(x) WHERE x IS NULL OR x<1 OR x>9007199254740991)
@@ -156,7 +156,7 @@ CREATE INDEX ix_external_claim_scope ON operations ((data->>'scope_key'))
  WHERE type='TASK' AND action IN ('CREATE_EXTERNAL','UPDATE_EXTERNAL','DELETE_EXTERNAL') AND data->'execution_claim'='true'::jsonb;
 CREATE INDEX ix_operations_account_id ON operations(account_id,id);
 CREATE INDEX ix_lessons_owner ON lessons(account_id) WHERE retired_at IS NULL;
-CREATE FUNCTION guard_operation_insert() RETURNS trigger LANGUAGE plpgsql SET search_path=chaja_db_review_v12,pg_catalog AS $$
+CREATE FUNCTION guard_operation_insert() RETURNS trigger LANGUAGE plpgsql SET search_path=chajayou,pg_catalog AS $$
 DECLARE k bigint; mate operations%ROWTYPE;
 BEGIN
  FOREACH k IN ARRAY NEW.record_refs LOOP

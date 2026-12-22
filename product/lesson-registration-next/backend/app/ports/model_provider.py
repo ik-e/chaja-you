@@ -28,8 +28,8 @@ class ModelRequest:
 class ModelResult:
     status: ModelStatus
     output: JsonObject | None = None
-    input_tokens: int = 0
-    output_tokens: int = 0
+    input_tokens: int | None = None     # None = provider did not report usage (unknown, not zero)
+    output_tokens: int | None = None
 
 
 @runtime_checkable
