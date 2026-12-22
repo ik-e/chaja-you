@@ -56,7 +56,7 @@
     }
   ],
   "result": {
-    "summary": "C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 authenticated metrics/private Prometheus scrape, and the first C4 OpenAI Responses provider adapter/config composition are implemented. The latest full regression with PostgreSQL 17 and CHAJA_DB_REQUIRED=1 is 1107 passed, 1 skipped (Windows symlink permission), 2 warnings in 182.17s; 1108 tests are collected. Focused API error, AI adapter/runtime, W03 UNKNOWN and cleanup/attach fence regressions pass. No paid provider request was made. A2 runtime/profile is now composed into D2 only when both explicit token limits are configured; W01 still fails closed without admitted executable conversion rules. All seven team Reference candidates include Taling, which is not among the six current runtime seed files. S01/S02/S06/S07 and live platform behavior remain incomplete.",
+    "summary": "C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 authenticated metrics/private Prometheus scrape, and the first C4 OpenAI Responses provider adapter/config composition are implemented. The latest full regression with PostgreSQL 17 and CHAJA_DB_REQUIRED=1 is 1109 passed, 1 skipped (Windows symlink permission), 2 warnings in 166.98s; 1110 tests are collected with PostgreSQL 17 required. Focused API error, AI adapter/runtime, W03 UNKNOWN and cleanup/attach fence regressions pass. No paid provider request was made. A2 runtime/profile is now composed into D2 only when both explicit token limits are configured; W01 still fails closed without admitted executable conversion rules. All seven team Reference candidates include Taling, which is not among the six current runtime seed files. S01/S02/S06/S07 and live platform behavior remain incomplete.",
     "claims": [
       {
         "id": "TASK-075-RUNTIME-BROWSER-COMPOSITION",
@@ -273,6 +273,11 @@
         "id": "A2_LIMIT_CONFIG_TEST",
         "path": "product/lesson-registration-next/backend/tests/r03/test_config.py",
         "label": "A2 profile token limits are paired, positive, and optional"
+      },
+      {
+        "id": "FULL_BACKEND_A2_POSTGRES",
+        "path": "product/lesson-registration-next/backend/tests/r05/conftest.py",
+        "label": "pytest -q -rs with CHAJA_DB_REQUIRED=1 and Docker PostgreSQL 17: 1109 passed, 1 Windows symlink permission skip, 2 warnings, 166.98s"
       }
     ],
     "verification": [
@@ -409,6 +414,13 @@
         "evidence_ids": [
           "A2_COMPOSITION_TEST",
           "A2_LIMIT_CONFIG_TEST"
+        ]
+      },
+      {
+        "criterion": "Full backend regression with PostgreSQL 17 required after A2 composition",
+        "verdict": "pass",
+        "evidence_ids": [
+          "FULL_BACKEND_A2_POSTGRES"
         ]
       }
     ],
