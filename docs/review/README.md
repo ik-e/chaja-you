@@ -87,12 +87,12 @@ C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 aut
 
 - PostgreSQL 17 adapter and full backend tests passed against local Compose. One Windows symlink test was skipped. C3 cleanup was exercised with local fakes and S3 Stubber inventory only; real S3 deletion policy/version behavior and multi-process PostgreSQL file-gate races remain unverified.
 - ModelProvider has no selected live wire/profile and conversion candidate rules remain review-only with no adopted executable bindings; production W01 conversion still fails closed.
-- S01/S06/S07 system schedulers are not composed. S01 depends on model/profile and Reference promotion rules; S06/S07 require approved timing and Reference session_policy evidence.
+- S01/S07 runtime schedulers are not composed. S01 depends on Reference observation/promotion rules; S07 depends on durable same-generation authentication evidence and admitted Reference session_policy. S06 daily 04:00 Asia/Seoul scheduler and linked-read orchestration are implemented; current platform runtime remains gated because seed policy/support evidence is absent.
 - The new Reference-bound browser composition was tested against local stand-in pages and mocks. Real platform login/session persistence and S3/AWS were not run.
 - External write adapter remains disabled by current execution gate; mock tests do not establish real registration, update or delete behavior.
 - OpenAI API provider family is selected and model choice is deferred to cost/performance evaluation. Before a live benchmark, a spend ceiling and test-data scope are still needed; no paid provider request was made. A2 profile limits and usage reconciliation remain to be configured from the evaluation contract.
 - Use the seven existing team Reference candidates as implementation candidates (kmong, taling, soomgo, prompie, mule, hiphopplaya, hiphople). Six current runtime seed files exist; Taling still needs compatible Reference integration. Supported status and executable CRUD/readback/reverse mappings remain unverified until post-implementation observation and evidence admission.
-- S01 daily 00:00 is in the logical contract; use Asia/Seoul. S06 has a daily cadence but no time or runtime scheduler; use proposed 04:00 Asia/Seoul. S07 is allowed only for consenting accounts and only within per-platform Reference session_policy; all six current seed values are null.
+- S01 daily 00:00 Asia/Seoul is in the logical contract. S06 daily 04:00 Asia/Seoul scheduling and linked-read orchestration are implemented. S07 is allowed only for consenting accounts and only within per-platform Reference session_policy; all six current runtime seed values are null. Runtime S01/S07 and admitted real-platform execution remain incomplete.
 
 ### TASK-076 · 진행 중
 
