@@ -24,6 +24,7 @@ C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 aut
 - Backend browser/viewer runtime composition · pass
 - Normal and failure local mock user flow · pass
 - Full backend regression · pass
+- C1 focused API error/unknown/recovery branch regression (A03, L06/L07, W02/W03/I01) · pass
 - PostgreSQL 17 adapter integration with required DSN · pass
 - PostgreSQL 17 runtime, live provider/platform, S01/S06/S07 and production external write · inconclusive
 - Interactive loopback F01 grant→upload→L01 attach→F02 read flow · pass
@@ -75,6 +76,7 @@ C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 aut
 - [Operations V02 registry contract test excludes S07; ProfileStore port has no maintenance operation, so no runtime request/executor was invented](../../product/lesson-registration-next/backend/tests/r03/test_operations_policy.py)
 - [S06 scheduled linked listing TDD: daily Asia/Seoul tick, profile generation/consent/Reference support gates, unknown inventory and idempotent scheduled admission; paired with test_scheduled_read.py occurrence, retry reconciliation and worker recheck cases](../../product/lesson-registration-next/backend/tests/r03/test_scheduled_listing.py)
 - [pytest -q -rs with CHAJA_DB_REQUIRED=1 and Docker PostgreSQL 17 after S06 orchestration: 1146 passed, 1 Windows symlink permission skip, 2 warnings, 167.82s](../../product/lesson-registration-next/backend/tests/r05/conftest.py)
+- [Focused C1 regression for A03 and L06/L07 commit/staging outcomes plus W02/W03/I01 work, interaction, recovery and projection paths: 161 passed, 1 warning in 7.07s; contract fakes only](../../product/lesson-registration-next/backend/tests/r03/test_identity_api.py)
 
 남은 불확실성과 결정 요청
 

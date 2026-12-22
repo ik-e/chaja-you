@@ -303,6 +303,11 @@
         "id": "FULL_BACKEND_S06_POSTGRES",
         "path": "product/lesson-registration-next/backend/tests/r05/conftest.py",
         "label": "pytest -q -rs with CHAJA_DB_REQUIRED=1 and Docker PostgreSQL 17 after S06 orchestration: 1146 passed, 1 Windows symlink permission skip, 2 warnings, 167.82s"
+      },
+      {
+        "id": "C1_API_BRANCH_FOCUSED",
+        "path": "product/lesson-registration-next/backend/tests/r03/test_identity_api.py",
+        "label": "Focused C1 regression for A03 and L06/L07 commit/staging outcomes plus W02/W03/I01 work, interaction, recovery and projection paths: 161 passed, 1 warning in 7.07s; contract fakes only"
       }
     ],
     "verification": [
@@ -326,6 +331,13 @@
         "verdict": "pass",
         "evidence_ids": [
           "FULL_BACKEND_S06_POSTGRES"
+        ]
+      },
+      {
+        "criterion": "C1 focused API error/unknown/recovery branch regression (A03, L06/L07, W02/W03/I01)",
+        "verdict": "pass",
+        "evidence_ids": [
+          "C1_API_BRANCH_FOCUSED"
         ]
       },
       {
@@ -848,7 +860,7 @@
         {
           "id": "A03",
           "design_branches": "lesson/record staging failure and rollback; committed retirement; conflict/unknown commit",
-          "tests": "tests/r03/test_identity_api.py: test_a03_retires_account_lessons_and_background_access_atomically, test_a03_stage_failure_rolls_back_account_lessons_and_operations, commit_outcomes, requires_csrf",
+          "tests": "tests/r03/test_identity_api.py: test_a03_retires_account_lessons_and_background_access_atomically, test_a03_stage_failure_rolls_back_account_lessons_and_operations, test_a03_commit_outcomes, test_a03_requires_csrf",
           "verdict": "covered_local_fakes",
           "gap": "PostgreSQL 17 transaction and restart behavior remain unverified"
         },
@@ -904,7 +916,7 @@
         {
           "id": "L06",
           "design_branches": "retire owned lesson; missing/foreign/conflict/unavailable and active work gate",
-          "tests": "tests/r03/test_lesson_api.py: test_l06_retires_and_preserves_snapshots, test_l06_commit_outcomes_preserve_or_retire_lesson_atomically; tests/r03/test_delete_execution.py",
+          "tests": "tests/r03/test_lesson_api.py: test_l06_retires_and_preserves_snapshots, test_l06_commit_outcomes_preserve_or_retire_lesson_atomically; tests/r03/test_delete_execution.py for active external work and unresolved effect gates",
           "verdict": "covered_local_fakes",
           "gap": "PostgreSQL runtime and outage behavior remain unverified"
         },
@@ -925,14 +937,14 @@
         {
           "id": "W01",
           "design_branches": "lesson/target/support valid or blocked; conversion ready/missing/failed/unsafe; durable basis committed or unknown; no executable target",
-          "tests": "tests/r03/test_preparation.py: ready, missing facts, failed/crashed converter, rules missing, unsafe value, foreign/unknown target, mixed targets, commit outcomes",
+          "tests": "tests/r03/test_preparation.py: ready, missing facts, failed/crashed converter, rules missing, unsafe value, foreign/unknown target, mixed targets, commit outcomes; tests/test_backend_runtime_composition.py: conditional A2 profile/provider composition",
           "verdict": "covered_local_fakes",
-          "gap": "OpenAI Responses provider adapter and conditional provider-port composition are tested; A2 profile/runtime consumer and adopted executable platform conversion rules remain absent"
+          "gap": "OpenAI Responses adapter and conditional A2 runtime/profile composition are locally tested; adopted executable per-platform conversion rules remain absent, so W01 remains fail-closed for all current seed platforms"
         },
         {
           "id": "W02",
           "design_branches": "acceptance commit/lost; target blocked; access available/interaction/denied/unknown; read confirmed/partial/auth-required; task/representative END recovery",
-          "tests": "tests/r03/test_external_read.py; tests/r03/test_work_interaction.py; tests/r03/test_work_recovery.py; tests/r05/test_remote_viewer.py",
+          "tests": "tests/r03/test_external_read.py: D8 identity/permission, W02 aggregation, durable acceptance/lost acceptance, disabled read, auth-required, unsafe listing identity and L02/L03 projection; tests/r03/test_work_interaction.py; tests/r03/test_work_recovery.py; tests/r05/test_remote_viewer.py",
           "verdict": "partial_local",
           "gap": "real platform login/read and full branch-by-branch API test mapping not verified; dev mock only returns fake observations"
         },
@@ -1053,8 +1065,8 @@
               "S01",
               "S02"
             ],
-            "current_status": "AI-RUNTIME-CONTRACTS and GUARDRAILS define logical requests, error/usage boundaries, no retries/tools and measured-usage semantics, but physical provider wire/schema, selected provider/profile and numeric profile limits remain unresolved; runtime has no selected live provider.",
-            "resolution": "Use the pinned logical contracts first. R01/product owner selects provider/profile and resolves limits; R03/R05 resolve the shared logical-to-wire adapter details. Record an exact provider/schema fixture before implementing the live adapter."
+            "current_status": "The user selected ChatGPT/OpenAI as provider and deferred the exact model/profile until cost and performance testing. The Responses adapter and conditional runtime/profile composition are implemented. Numeric profile limits, production usage reconciliation and a cost/performance result remain unresolved; no paid live provider call has been made.",
+            "resolution": "Keep the OpenAI adapter behind explicit configuration and contract fakes. Measure candidate model cost/performance before choosing the exact model/profile and numeric limits; preserve usage-unknown handling and do not infer provider billing reconciliation from local tests."
           },
           {
             "id": "DEC-PLATFORM-SCOPE",
@@ -1068,8 +1080,8 @@
               "S06",
               "S07"
             ],
-            "current_status": "Baseline pins the 199 conversion-rule/51 binding and executor-assignment files as review-only candidates, requiring V12 and admitted-Reference reconciliation. Runtime Reference admission is separate; support is currently unverified and production writes remain NOT_REACHED.",
-            "resolution": "R03/R05 reconcile each candidate against current V12 and admitted platform Reference/evidence; R01/product owner fixes the supported set and resolves scope gaps. Each platform needs a versioned mapping/readback fixture before implementation can be called complete."
+            "current_status": "The user directed the team to use the existing seven platform Reference candidates as the first implementation input, then verify and observe them after implementation. This identifies candidate scope, not supported status or runtime admission. The 199 conversion rules/51 bindings and executor assignments remain review-only until reconciled with V12 and each admitted Reference; current runtime support stays unverified and production writes remain NOT_REACHED.",
+            "resolution": "Use the existing seven References as candidate fixtures for implementation and deterministic tests. R03/R05 evidence review after implementation must establish per-platform access/read semantics and supported status; reconcile conversion/reverse mappings and CRUD/readback rules against V12 before enabling each platform."
           },
           {
             "id": "DEC-SYSTEM-POLICY",
@@ -1081,8 +1093,8 @@
               "S06",
               "S07"
             ],
-            "current_status": "S01 and S06 timezone/cadence are proposed rather than approved; S07 exact permitted action/auth-check pointers and session limits are Reference-dependent, and unknown policy disables maintenance. S05 bounded metrics semantics exist; deployment thresholds/retention remain operational choices.",
-            "resolution": "Use SESSION-LIFECYCLE, SESSION-MONITORING-POLICY, SYSTEM-SEQUENCES and OBSERVABILITY as logical authority. R01/product owner confirms schedules and consent policy; R03/R05 identify platform policy pointers/evidence. Do not activate S07 for unknown policy; unresolved input blocks that feature's completion."
+            "current_status": "The user directed periodic work to follow an existing implementation where available and otherwise use the proposed cadence; S01 follows the logical daily 00:00 Asia/Seoul schedule and S06 is implemented at 04:00 Asia/Seoul. The user permits automatic session maintenance only for users who consented. Per-platform session policy/action/auth-check evidence is still required, and unknown policy disables maintenance. S05 bounded metrics semantics exist; deployment thresholds/retention remain operational choices.",
+            "resolution": "Use SESSION-LIFECYCLE, SESSION-MONITORING-POLICY, SYSTEM-SEQUENCES and OBSERVABILITY as logical authority. Apply the stated schedule and consent boundary. Require current per-platform policy/evidence for every background action; never activate S07 for unknown policy. Keep S01/S02 platform observation and incident behavior gated on admitted scope/evidence."
           }
         ],
         "implementation_closeout_plan": [
