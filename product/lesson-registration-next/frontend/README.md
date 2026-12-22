@@ -2,19 +2,20 @@
 
 프레임워크와 패키지 없이 표준 HTML, CSS, ES Modules로 만든다. 설계 기준은 R04 workspace의 `TASK-077 UIUX 구현 및 독립검증 계획안 v0.7`, API는 OpenAPI 17.5다.
 
-## 지금 있는 것 (I0~I2)
+## 지금 있는 것 (I0~I3)
 
 | 위치 | 내용 |
 | :--- | :--- |
 | `index.html` → `src/main.js` | 로그인 여부와 레슨 수로 첫 화면을 정하고 주소(`#/...`)에 맞는 화면을 연다 |
 | `login/index.html` → `src/login.js` | 로그인(SCR-070). A01이 `/login?error=`로 돌려보내므로 다른 문서로 둔다 |
-| `src/ui/pages/` | 온보딩(SCR-000), 계정(SCR-060), 레슨 목록·편집(SCR-010), 연결 실패. `pending.js`는 플랫폼(I3)과 대행 업무(I4)가 들어오면 지운다 |
+| `src/ui/pages/` | 온보딩(SCR-000), 계정(SCR-060), 레슨 목록·편집(SCR-010), 플랫폼(SCR-030), 연결 실패. `pending.js`는 대행 업무(I4)가 들어오면 지운다 |
 | `src/ui/lesson/` | 레슨 입력(`editor.js`, `fields.js`), 저장·삭제 흐름(`edit-view.js`), 사진·자료(`materials.js`), 가이드·자료 서랍(`side.js`, SCR-015·016) |
-| `src/ui/overlays/` | 보관 동의·철회(SCR-061), 탈퇴 확인(SCR-063), 저장 충돌(SCR-013), 삭제·불러오기(SCR-014), 처리 여부 확인(SCR-029, `unknown.js`) |
+| `src/ui/platform/` | 등록물 카드(`listings.js`), 조회 결과 고르기와 불러온 결과(`results.js`), 기다리는 카드(`waiting.js`) |
+| `src/ui/overlays/` | 보관 동의·철회(SCR-061), 탈퇴 확인(SCR-063), 저장 충돌(SCR-013), 삭제·불러오기(SCR-014), 처리 여부 확인(SCR-029, `unknown.js`), 불러오기 확인(SCR-031, `import.js`) |
 | `src/ui/` | 화면 틀, 단계 카드, 좌우 패널, 가이드 문구, 모달, 알림, 강조색 판, 버튼, 진행 막대 |
-| `src/core/` | DOM을 쓰지 않는 모듈. API 호출, 첫 화면 판단, 화면 주소, 로그인 안내 문구, 강조색 계산, 브라우저 저장, 레슨 입력 변환·검사(`lesson-schema.js`), 작성 진행, 저장 판단과 입력 복원(`draft-recovery.js`), 파일 올리기 |
+| `src/core/` | DOM을 쓰지 않는 모듈. API 호출, 첫 화면 판단, 화면 주소, 로그인 안내 문구, 강조색 계산, 브라우저 저장, 레슨 입력 변환·검사(`lesson-schema.js`), 작성 진행, 저장 판단과 입력 복원(`draft-recovery.js`), 파일 올리기, 관측 4필드(`observation.js`), 등록물 묶기(`platform-list.js`), 불러오기 조건(`import-validator.js`), 업무 상태 확인(`work-state.js`), 진행 중인 조회 기억(`lookups.js`) |
 | `src/styles/` | 토큰, 공통 부품, 화면 틀, 화면별 모양. 색상값은 `tokens.css`에만 둔다 |
-| `tests/support/mock-server.mjs` | OpenAPI 17.5로 요청과 응답을 검사하는 모의 서버. 장애 주입 지원. 레슨·파일 처리는 `mock-lessons.mjs`, 예시 레슨은 `sample-lessons.mjs` |
+| `tests/support/mock-server.mjs` | OpenAPI 17.5로 요청과 응답을 검사하는 모의 서버. 장애 주입 지원. 레슨·파일 처리는 `mock-lessons.mjs`, 조회·불러오기는 `mock-works.mjs`, 예시 레슨은 `sample-lessons.mjs` |
 | `tests/gallery/` | 공통 부품 견본 화면 |
 
 ## 실행
@@ -35,6 +36,9 @@ node --test "tests/**/*.test.mjs"         # 단위, 통합, 브라우저 시험
 - 화면 안의 호출은 `main.js`의 `api`를 쓴다. 로그인 만료(401)와 폐기된 계정(403)은 여기서 로그인 화면으로 보낸다.
 - 레슨 저장은 `L03`을 다시 읽어 비교한 뒤에만 보낸다(D-4: 화면 비교). 다시 읽기와 저장 사이의 짧은 틈에 생긴 변경은 화면만으로 막을 수 없다.
 - 저장하지 않은 입력은 `tabStore`의 `cju.edit`에 한 건만 남고, 저장·버리기·로그아웃 때 지운다. 올리던 파일은 남지 않는다.
+- 불러오기(`I01`)의 응답을 못 받으면 새로 보내지 않는다. 사용자가 확인을 누르면 **같은 요청**으로 기존 업무 번호를 찾는다. 조회(`W02`)도 스스로 다시 보내지 않는다.
+- 플랫폼 로그인 주소는 화면(DOM)과 저장소에 남기지 않는다. 지금은 새 창으로 열며, 창 안에서 여는 SCR-024는 I4에서 바꿔 끼운다.
+- `cju.lookups`에는 진행 중인 조회와 불러오기의 번호와 대상만 두고, 결과를 확인하면 지운다.
 - 레슨 자료의 바깥 주소는 스스로 불러오지 않는다. 업로드 허가 주소와 값은 화면이나 기록에 남기지 않는다.
 - 개인 정보나 업무 번호를 탭에 기억할 때는 `tabStore`만 쓴다. 로그아웃과 탈퇴 때 모두 지운다.
 

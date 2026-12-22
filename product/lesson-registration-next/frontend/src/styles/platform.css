@@ -1,0 +1,34 @@
+/* 플랫폼 SCR-030, SCR-031 */
+.ui-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.platform-list, .platform-stage, .pick-area, .report { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.platform-list .list-item { text-decoration: none; }
+.platform-stage:empty { display: none; }
+.platform-stage { gap: 14px; }
+.alert-more { display: block; }
+.listing__head h2 { min-width: 0; }
+.facts { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px var(--sp-12); margin: 0; font-size: var(--fs-14); }
+.facts dt { color: var(--c-sub); }
+.facts dd { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-8); margin: 0; }
+.facts a { color: var(--c-ink); text-underline-offset: 3px; }
+.waiting .progress { margin-top: var(--sp-8); }
+
+.pick { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
+.pick th, .pick td { padding: 10px 8px; border-bottom: 1px dashed var(--c-dash); text-align: left; vertical-align: middle; }
+.pick thead th { color: var(--c-sub); font-size: var(--fs-13); font-weight: 700; }
+.pick td:nth-child(2) strong, .pick td:nth-child(2) .ui-btn, .pick td:nth-child(2) .ui-sub { display: flex; justify-content: flex-start; width: fit-content; }
+.pick th:nth-child(3) { width: 130px; }
+.pick th:nth-child(4) { width: 42%; }
+.pick .pick__box { width: 44px; }
+.pick__box label { display: grid; place-items: center; width: var(--h-ctl); height: var(--h-ctl); margin-left: -8px; cursor: pointer; }
+.pick__box input { width: 20px; height: 20px; margin: 0; accent-color: var(--c-cta-primary); }
+.compare--two :is(th, td) { width: 50%; }
+
+@media (max-width: 859.98px) {
+  .app[data-view="list"]:has(.platform-list) .app-foot { display: none; } /* 어느 플랫폼인지 보이지 않는 채로 조회하지 않게 한다 */
+  .facts { grid-template-columns: 84px minmax(0, 1fr); }
+  .pick thead { display: none; }
+  .pick, .pick tbody { display: block; }
+  .pick tr { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--sp-8) 0; padding: 12px 0; border-bottom: 1px dashed var(--c-dash); }
+  .pick td { grid-column: 2; padding: 0; border: 0; }
+  .pick .pick__box { grid-column: 1; grid-row: 1; width: auto; }
+}

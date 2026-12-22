@@ -40,7 +40,7 @@ appSuite('I2 레슨: 사진과 자료', (t, { page, count, lowContrast, text, un
     for (const size of [[1440, 900], [360, 740]]) {
       await open({ size }); await choose('사진.png'); await done(); await press('사진.png 미리보기'); const side = size[0] > 1000 ? '.panel--right' : 'dialog.sheet'; await seen(`${side} .side-view img`); await until('그림', () => page.run(() => document.querySelector('.side-view img').naturalWidth === 1)); assert.match(await text(side), /자료 미리보기[\s\S]*사진\.png[\s\S]*저장 전[\s\S]*레슨 전체/); assert.deepEqual(await lowContrast(), []);
       assert.equal(await page.run((s) => [...document.querySelectorAll(`${s} .ui-btn--primary`)].filter((e) => e.checkVisibility()).length, side), 1);
-      await press('위치로 이동', side); await until('초점', async () => (await page.run(() => document.activeElement.closest('[data-field]')?.dataset.field)) === 'lesson.title'); await press('사진.png 미리보기'); await press('연결 해제', side); await until('빠짐', async () => (await count('.file-row')) === 0); assert.equal(await count('.side-tabs'), 0);
+      await press('위치로 이동', side); await until('초점', async () => (await page.run(() => document.activeElement.closest('[data-field]')?.dataset.field)) === 'lesson.title'); await press('사진.png 미리보기'); await seen(`${side} .side-view`); await press('연결 해제', side); await until('빠짐', async () => (await count('.file-row')) === 0); assert.equal(await count('.side-tabs'), 0);
     }
     assert.deepEqual(page.errors, []);
   });
@@ -53,6 +53,6 @@ appSuite('I2 레슨: 사진과 자료', (t, { page, count, lowContrast, text, un
     await press('상품 1 삭제'); await press('상품 삭제', 'dialog'); await until('알림', async () => /레슨 전체로 옮겼습니다/.test(await text('.toast'))); await press('저장'); await until('저장', async () => t.server.state.lessons[0].latest.lesson.packages.length === 1); assert.deepEqual(t.server.state.lessons[0].materials.map((m) => m.targets), [['/latest/lesson'], ['/latest/lesson/packages/0']]); clean();
   });
   test('파일을 올리는 중에 나가면 임시저장을 권하지 않고 묻는다', async () => {
-    await open(); t.server.state.storage = 'hold'; await choose('사진.png'); await until('막힘', blocked); await press('플랫폼', '.app-bar'); await seen('dialog'); assert.doesNotMatch(await text('dialog'), /임시저장하고/); await press('버리고 나가기', 'dialog'); await until('이동', async () => /준비하고 있습니다/.test(await text('.app-main'))); await until('전송', async () => Boolean(t.server.state.release)); t.server.state.release(); await type('body', '').catch(() => {}); assert.deepEqual(page.errors.filter((e) => !/Failed to load/.test(e)), []);
+    await open(); t.server.state.storage = 'hold'; await choose('사진.png'); await until('막힘', blocked); await press('플랫폼', '.app-bar'); await seen('dialog'); assert.doesNotMatch(await text('dialog'), /임시저장하고/); await press('버리고 나가기', 'dialog'); await until('이동', async () => /아직 이 플랫폼을 조회하지|저장된 정보|직접 고치거나/.test(await text('.app-main'))); await until('전송', async () => Boolean(t.server.state.release)); t.server.state.release(); await type('body', '').catch(() => {}); assert.deepEqual(page.errors.filter((e) => !/Failed to load/.test(e)), []);
   });
 });

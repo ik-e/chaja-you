@@ -7,7 +7,8 @@ import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { operations, validate } from './contract.mjs';
 import { lessonHandlers, storageRequest } from './mock-lessons.mjs';
-import { PLATFORM_NAMES, SAMPLE_FILE, sampleLessons } from './sample-lessons.mjs';
+import { freshWorks, workHandlers } from './mock-works.mjs';
+import { PLATFORM_NAMES, SAMPLE_FILE, SUPPORTED, sampleLessons, sampleListings } from './sample-lessons.mjs';
 
 const FRONTEND = fileURLToPath(new URL('../../', import.meta.url));
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -42,7 +43,7 @@ function baseHandlers(state) {
     A03: () => { state.retired = true; return { message: '계정이 폐기되었습니다.', data: null, cookies: CLEAR }; },
     A04: () => ({ message: '로그아웃되었습니다.', data: null, cookies: CLEAR }),
     A05: ({ body }) => { state.settings = { ...body }; return { message: '설정이 변경되었습니다.', data: { settings: { ...state.settings } } }; },
-    ...lessonHandlers(state, MockError),
+    ...lessonHandlers(state, MockError), ...workHandlers(state, MockError),
     P01: () => ({ message: '조회했습니다.', data: state.platforms }),
   };
 }
@@ -50,7 +51,7 @@ function baseHandlers(state) {
 export async function startMockServer({ port = 0 } = {}) {
   const calls = []; const faults = []; const contractErrors = []; const sessions = new Map();
   const state = {
-    settings: { background_access: false }, lessons: [], files: new Map(), working: new Set(), storage: 'ok', retired: false, gis: 'mock',
+    settings: { background_access: false }, lessons: [], files: new Map(), working: new Set(), storage: 'ok', retired: false, gis: 'mock', works: freshWorks(),
     platforms: PLATFORM_NAMES.map((name, i) => ({ platform_id: i + 1, name, operations: { CREATE: 'unverified', READ: 'unverified', UPDATE: 'unverified', DELETE: 'unsupported', IMPORT: 'unverified' } })),
     login() { const pair = { session: randomUUID(), csrf: randomUUID() }; sessions.set(pair.session, pair.csrf); return pair; },
   };
@@ -117,7 +118,7 @@ export async function startMockServer({ port = 0 } = {}) {
       const errors = validate(spec.content['application/json'].schema, payload);
       if (errors.length) throw new Error(`${route.id} 응답이 계약과 다름: ${errors.join(' / ')}`);
       if (fault) return strike();
-      return send(res, Number(status), payload, result.cookies ? { 'Set-Cookie': result.cookies } : {});
+      return send(res, Number(status), payload, { ...result.headers, ...(result.cookies ? { 'Set-Cookie': result.cookies } : {}) });
     } catch (error) {
       if (error instanceof MockError) return sendError(res, error.code, error.text);
       contractErrors.push(error.message); return sendError(res, 'INTERNAL_ERROR');
@@ -139,5 +140,6 @@ export async function startMockServer({ port = 0 } = {}) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const server = await startMockServer({ port: Number(process.env.PORT ?? 15174) });
   server.state.lessons = sampleLessons(); server.state.files.set(...SAMPLE_FILE);
+  server.state.works.listings = sampleListings(); for (const p of server.state.platforms) p.operations = { ...SUPPORTED };
   console.log(`제품 화면: ${server.origin}/\n견본 화면: ${server.origin}/tests/gallery/`);
 }

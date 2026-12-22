@@ -1,8 +1,8 @@
 import { createApiClient } from './core/api-client.js';
 import { forgetEdit, readEdit } from './core/draft-recovery.js';
 import { loadEntry } from './core/entry.js';
-import { RETIRE_CHECK, WORK_FROM, tabStore } from './core/prefs.js';
-import { lessonIdOf, parseRoute } from './core/routes.js';
+import { RETIRE_CHECK, WORK_FROM, WORK_START, tabStore } from './core/prefs.js';
+import { lessonIdOf, parseRoute, platformIdOf } from './core/routes.js';
 import { mountAccent } from './ui/accent-picker.js';
 import { button } from './ui/button.js';
 import { el } from './ui/dom.js';
@@ -10,6 +10,7 @@ import { editHash, lessonsPage } from './ui/pages/lessons.js';
 import { failedPage, waitingPage } from './ui/pages/notice.js';
 import { onboardingPage } from './ui/pages/onboarding.js';
 import { pendingPage } from './ui/pages/pending.js';
+import { platformsPage } from './ui/pages/platforms.js';
 import { settingsPage } from './ui/pages/settings.js';
 import { createToaster } from './ui/toast.js';
 
@@ -50,15 +51,20 @@ function pageFor(route, entry) {
   if (entry.kind === 'failed') return failedPage(entry.failure, () => render());
   if (entry.kind === 'guest') return onboardingPage('guest');
   if (route === 'settings') return settingsPage({ api, settings: entry.settings, toast, onLogout: logout, onRetired: retired });
-  if (route === 'platforms') return pendingPage('platforms');
+  if (route === 'platforms' || route === 'platform') return platformsPage({ api, store: tabStore, platformId: platformIdOf(location.hash), lessons: entry.lessons, failed: entry.kind === 'lessons-failed', onRetry: () => render(), startWork });
   if (route === 'entry' && entry.kind === 'first') return onboardingPage('first');
   if (route === 'home') return onboardingPage(entry.kind === 'first' ? 'first' : 'member');
-  if (route === 'work') { const id = tabStore.getItem(WORK_FROM); return pendingPage('work', { back: id ? `#/lessons/${id}` : '#/lessons' }); }
+  if (route === 'work') return pendingPage('work', { back: workBack() });
   // 첫 화면을 정하다 실패했으면 다시 조회할 때도 처음부터 정한다. 레슨이 없는 사람은 온보딩을 봐야 한다.
   const onRetry = () => { if (route === 'entry') history.replaceState(null, '', './'); render(); };
   return lessonsPage({ api, store: tabStore, toast, route: route === 'entry' ? 'lessons' : route, lessonId: lessonIdOf(location.hash), lessons: entry.lessons, failed: entry.kind === 'lessons-failed', go, onRetry });
 }
-function go(hash, from) { if (from) tabStore.remember(WORK_FROM, from); location.hash = hash; }
+function go(hash, from) { if (from) { tabStore.forget(WORK_START); tabStore.remember(WORK_FROM, from); } location.hash = hash; }
+function startWork(start) { tabStore.forget(WORK_FROM); tabStore.remember(WORK_START, JSON.stringify(start)); location.hash = '#/work'; }
+function workBack() {
+  const lesson = tabStore.getItem(WORK_FROM); const start = JSON.parse(tabStore.getItem(WORK_START) ?? 'null');
+  return start ? { href: `#/platforms/${start.platform_id}`, label: '플랫폼으로 돌아가기' } : { href: lesson ? `#/lessons/${lesson}` : '#/lessons', label: '레슨 내용 고치기' };
+}
 /** 저장하지 않은 입력이 있으면 주소를 되돌리고 먼저 묻는다. 뒤로 가기로 왔는지는 알 수 없어 새 기록으로 되돌린다. */
 function moved(e) {
   const why = current?.guard?.(); if (!why) { render({ moved: true }); return; }
@@ -69,7 +75,7 @@ function moved(e) {
 async function render({ moved = false } = {}) {
   turn += 1; const mine = turn;
   const route = parseRoute(location.hash);
-  const entry = await loadEntry(client, { lessons: ['entry', 'home', 'lessons', 'lesson', 'lesson-new'].includes(route) });
+  const entry = await loadEntry(client, { lessons: ['entry', 'home', 'lessons', 'lesson', 'lesson-new', 'platforms', 'platform'].includes(route) });
   if (mine !== turn) return; // 기다리는 사이 다른 화면으로 옮겼다.
   if (entry.kind === 'retired') { leave(REFUSED.ACCOUNT_RETIRED); return; }
   // 처음 온 사람에게는 온보딩을, 쓰던 중에 만료된 사람과 로그인이 필요한 주소에는 로그인을 보인다.

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe } from 'node:test';
 import { chromePath, openBrowser, sleep } from './browser.mjs';
 import { startMockServer } from './mock-server.mjs';
+import { freshWorks } from './mock-works.mjs';
 import { SAMPLE_FILE, lesson } from './sample-lessons.mjs';
 
 export const gallerySuite = (name, define) => browserSuite(name, '/tests/gallery/', define);
@@ -44,7 +45,7 @@ function helpers(t) {
   /** 쿠키와 서버 상태를 처음으로 되돌리고 연다. */
   const start = async (hash = '', { login = true, lessons = 0, size = [1440, 900], saved = false } = {}) => {
     const { state, calls } = t.server; state.retired = false; state.settings = { background_access: saved }; state.gis = 'mock'; calls.length = 0;
-    state.files.clear(); state.files.set(...SAMPLE_FILE); state.working.clear(); state.storage = 'ok';
+    state.files.clear(); state.files.set(...SAMPLE_FILE); state.working.clear(); state.storage = 'ok'; state.works = freshWorks();
     // lessons는 레슨 수 또는 레슨 목록(sample-lessons.mjs)
     state.lessons = Array.isArray(lessons) ? lessons : Array.from({ length: lessons }, (_, i) => lesson(i + 1, { latest: { lesson: { title: '예시 레슨' } } }));
     await page.calm(true); await page.size(...size); await page.run(() => { try { sessionStorage.clear(); } catch { /* about:blank */ } }); await page.go('about:blank'); await page.send('Network.clearBrowserCookies'); await page.send('Storage.clearDataForOrigin', { origin: t.server.origin, storageTypes: 'local_storage' });
