@@ -46,7 +46,20 @@ AWS CloudFront 배포 생성 Console은 현재 계정에서 Free 정액 플랜 `
 | AWS 정책 시뮬레이션 | `aws iam simulate-principal-policy --profile iam-review --policy-source-arn <현재 caller ARN> --action-names s3:CreateBucket s3:PutBucketPublicAccessBlock s3:PutBucketPolicy s3:PutObject s3:DeleteBucket cloudfront:CreateDistribution cloudfront:CreateOriginAccessControl cloudfront:GetDistribution cloudfront:DeleteDistribution` | 모든 요청 action이 `allowed`로 평가됨. 이는 IAM simulator 결과이며 실제 create/delete 호출은 하지 않았다. 조직 SCP·외부 정책 조건과 리소스별 요청 조건을 포함한 실제 실행 성공을 보증하지 않음 |
 | Google Cloud CLI | `Get-Command gcloud`; 공식 winget package 확인 및 `winget install --id Google.CloudSDK --exact --source winget --scope user ...` | 시작 시 gcloud가 없었음. winget에는 Google LLC 공식 Cloud SDK 패키지(596.0.1, Google download URL)가 있으나 사용자 범위 installer가 없어 실패. 기본 범위 설치는 관리자 권한 요청 단계에 멈췄고 사용자에게 UAC 창이 보이지 않아 중단함. gcloud 인증/프로젝트/API 상태는 조회하지 않음 |
 
-따라서 AWS 쪽 PoC 필수 권한은 정책 시뮬레이션상 허용이고 기존 CloudFront는 0개로 확인했지만, 생성은 하지 않았다. Google OAuth Console은 gcloud가 설치·인증되지 않아 CLI 검증 및 설정 변경을 못 했다. 다음 CLI 단계는 관리자 권한으로 Google Cloud CLI를 설치하거나, Google 공식 portable archive를 사용자 쓰기 가능한 위치에 준비한 후 사용자가 `gcloud auth login`을 완료하고 `gcloud config set project chaja-you-sso-preflight`로 프로젝트를 고르는 것이다. 로그인 전에는 Google API 변경을 시도하지 않는다.
+해당 시점의 점검에서 AWS PoC 필수 권한은 정책 시뮬레이션상 허용이고 기존 CloudFront는 0개였지만, AWS 리소스는 생성하지 않았다. Google Cloud CLI는 아래 후속 준비 단계에서 사용자 권한으로 설치·인증했다. Google Auth Platform Web client 및 authorized origin 설정은 변경하지 않았다.
+
+### Google CLI 준비 후 추가 검증 (2026-12-22)
+
+사용자가 CLI 로그인에 명시 동의한 뒤 Google Cloud CLI 596.0.1 공식 Windows archive를 Google 배포 host에서 내려받아 사용자 프로필 아래 `Google\CloudCLI`에 설치했다. 관리자 권한은 사용하지 않았다. 다운로드 archive 크기 107,482,583 bytes. `gcloud auth login` 성공 후 인증 계정은 활성 상태이며 기본 프로젝트를 `chaja-you-sso-preflight`로 설정했다. 계정 이메일은 기록하지 않는다.
+
+| 명령 | 결과 | 해석 |
+|---|---|---|
+| `gcloud projects describe chaja-you-sso-preflight --format='yaml(projectId,name,lifecycleState)'` | 프로젝트 ACTIVE | 현재 인증 계정으로 프로젝트 조회 가능 |
+| `gcloud services list --enabled --project=chaja-you-sso-preflight --format='value(config.name)'` 후 OAuth/identity/IAP/IAM 키워드 필터 | 일치하는 API 이름 없음 | OAuth consent/client 상태를 판정하지 않음 |
+| `gcloud iam oauth-clients list --location=global --project=chaja-you-sso-preflight --format='json(name,displayName,clientType,disabled)'` | `[]` | 이 IAM OAuth Clients API에는 client가 없음. GIS용 Google Auth Platform Web OAuth client inventory와 동일하다고 간주하지 않음 |
+| `gcloud iam oauth-clients create --help` | client type은 `confidential-client`, `public-client`; redirect URI/scopes 옵션 | GIS Web client의 Authorized JavaScript origins 필드를 설정하는 인터페이스가 아님. 이 명령으로 Web client를 만들지 않음 |
+
+Google Auth Platform의 소비자용 Web OAuth client와 Authorized JavaScript origins는 [GIS Web client 공식 설정 문서](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid) 흐름과 Google Auth Platform Console에서 확인할 대상이다. `gcloud iam oauth-clients`는 [IAM OAuth Clients 관리 명령](https://docs.cloud.google.com/sdk/gcloud/reference/iam/oauth-clients)이며 위 help 결과상 GIS Web origin 설정 용도와 맞지 않는다. 실제 CloudFront hostname이 아직 없으므로 해당 origin/domain은 입력하지 않았다. 실제 Web client 생성이나 OAuth 설정 수정은 하지 않았다.
 
 ### 기존 인증 계약
 
