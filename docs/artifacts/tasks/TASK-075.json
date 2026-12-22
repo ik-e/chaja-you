@@ -44,7 +44,7 @@
     }
   ],
   "result": {
-    "summary": "V07 offline work includes CellIngress, CellRuntime/Caddy, narrowed SSM-agent/secret/ECR and deploy identity policies, one host-status alarm, and a Seoul cost worksheet. Commit dde20403 passed hosted CI 51012573169 with 21 infrastructure tests, 5 secret-loader tests, backend 648 passed/1 skipped, frontend, Compose and DDL checks. AWS simulation/integration, product image contracts, alert delivery and full account cost remain open.",
+    "summary": "V07 오프라인 인프라 후보와 release-control state machine을 구현했다. Hosted CI 51012573169 기반 21 infra checks와 secret-loader 5 tests에 이어 fake-runtime release-control 10 tests가 로컬 통과했다. 실제 Docker/SSM adapter와 fixed deploy document, AWS simulation/integration, 제품 계약, alert delivery, full account cost는 남아 있다.",
     "claims": [
       {
         "id": "TASK-075-V07-LOCAL",
@@ -78,7 +78,7 @@
           "REPORT"
         ],
         "status": "부분 검증",
-        "text": "CloudFront/S3/OAC 14개 dynamic route, EC2 Caddy boot, exact-parameter secret read, fixed-document read, ECR repository pull and one external-topic host alarm are offline candidates. 21 infrastructure tests and 5 secret-loader tests pass locally and latest hosted CI 51012573169 passes. Runtime SSM agent permissions no longer attach AmazonSSMManagedInstanceCore; ecr:GetAuthorizationToken remains Resource='*'. AWS integration/simulation and the fixed SSM deploy document/CD remain incomplete."
+        "text": "CloudFront/S3/OAC 14개 dynamic route, EC2 Caddy boot, exact-parameter secret read, fixed-document read and ECR repository pull, plus one host alarm are offline candidates. The generic release state machine passes 10 fake-runtime tests for immutable manifests, locking, journaling, drain fencing, rollback and unknown effects; it is not a Docker/SSM deploy adapter. Existing 21 infrastructure tests and 5 secret-loader tests passed on CI 51012573169. AWS simulation/integration and deploy document/CD remain incomplete."
       }
     ],
     "evidence": [
@@ -146,6 +146,16 @@
         "url": "https://github.com/ik-e/chaja-you/actions/runs/51012573169",
         "id": "CI_IAM_MONITORING",
         "label": "Hosted Linux PASS: 21 infra tests, narrow IAM/alarm synthesis, backend and Compose/schema"
+      },
+      {
+        "path": "product/lesson-registration-next/infra/runtime/release_control.py",
+        "id": "RELEASE_CONTROL",
+        "label": "Offline fail-closed release state machine"
+      },
+      {
+        "path": "product/lesson-registration-next/infra/runtime/test_release_control.py",
+        "id": "RELEASE_CONTROL_TESTS",
+        "label": "10 fake-runtime release/rollback tests passed locally"
       }
     ],
     "verification": [
@@ -207,6 +217,14 @@
         "evidence_ids": [
           "REPORT"
         ]
+      },
+      {
+        "verdict": "pass",
+        "criterion": "Offline release state machine under fake runtime",
+        "evidence_ids": [
+          "RELEASE_CONTROL",
+          "RELEASE_CONTROL_TESTS"
+        ]
       }
     ],
     "uncertainties": [
@@ -215,7 +233,8 @@
       "The latest IAM/host-alarm change passed hosted CI 51012573169 and doc-only run 51013748718. AWS IAM simulation and approved change set are not run. The fixed SSM deploy document/CD remains absent pending app image and release/rollback contract.",
       "CellRuntime does not install API/Viewer product images. Caddy boot, EC2 TLS/WSS, renewal, SNS subscription and independent alert receipt remain unverified.",
       "The Seoul worksheet reproduces the $59.86/month EC2/RDS/in-use IPv4 subtotal; full recurring costs, actual account charges/credits, alert and model usage and institution budget remain unknown.",
-      "Frontend entry point remains an environment bootstrap placeholder; TASK-077/R04 and TASK-078/R05 remain marked not started, so end-to-end UI/storage/Viewer integration cannot be claimed."
+      "Frontend entry point remains an environment bootstrap placeholder; TASK-077/R04 and TASK-078/R05 remain marked not started, so end-to-end UI/storage/Viewer integration cannot be claimed.",
+      "The release coordinator has no production Docker/systemd RuntimePort implementation or fixed SSM document; its fake-runtime tests do not verify product drain/readiness semantics."
     ],
     "decision_requests": [
       "Before V07 Cell provisioning, approve a concrete AWS resource scope and cost ceiling; confirm public URL/Google OAuth callback settings and alert recipient."

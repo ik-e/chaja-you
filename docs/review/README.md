@@ -17,7 +17,7 @@
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-075.json)
 
-V07 offline work includes CellIngress, CellRuntime/Caddy, narrowed SSM-agent/secret/ECR and deploy identity policies, one host-status alarm, and a Seoul cost worksheet. Commit dde20403 passed hosted CI 51012573169 with 21 infrastructure tests, 5 secret-loader tests, backend 648 passed/1 skipped, frontend, Compose and DDL checks. AWS simulation/integration, product image contracts, alert delivery and full account cost remain open.
+V07 오프라인 인프라 후보와 release-control state machine을 구현했다. Hosted CI 51012573169 기반 21 infra checks와 secret-loader 5 tests에 이어 fake-runtime release-control 10 tests가 로컬 통과했다. 실제 Docker/SSM adapter와 fixed deploy document, AWS simulation/integration, 제품 계약, alert delivery, full account cost는 남아 있다.
 
 검증과 근거
 
@@ -28,6 +28,7 @@ V07 offline work includes CellIngress, CellRuntime/Caddy, narrowed SSM-agent/sec
 - AWS IAM simulation, host SSM operation and alert receipt · inconclusive
 - Public URL Google login to lesson/viewer/mock flow · inconclusive
 - Product AWS provisioning and production readiness · inconclusive
+- Offline release state machine under fake runtime · pass
 - [CDK data/bootstrap assertions](../../product/lesson-registration-next/infra/test_cell_data.py)
 - [648 passed, 1 skipped](../../product/lesson-registration-next/backend/tests/test_bootstrap.py)
 - [Hosted Linux CI run 50998754600; workflow source](../../.github/workflows/lesson-product-next-check.yml)
@@ -39,6 +40,8 @@ V07 offline work includes CellIngress, CellRuntime/Caddy, narrowed SSM-agent/sec
 - [Offline EC2/EIP/Caddy host candidate](../../product/lesson-registration-next/infra/cell_runtime.py)
 - [Runtime and ingress boundary assertions; 21 infra tests across candidate modules](../../product/lesson-registration-next/infra/test_cell_runtime.py)
 - [Seoul baseline subtotal and excluded costs, no billing approval](../../product/lesson-registration-next/infra/DEPLOYMENT-COST-WORKSHEET.md)
+- [Offline fail-closed release state machine](../../product/lesson-registration-next/infra/runtime/release_control.py)
+- [10 fake-runtime release/rollback tests passed locally](../../product/lesson-registration-next/infra/runtime/test_release_control.py)
 - [Hosted Linux candidate CI PASS: ingress/runtime synth, backend, frontend, Compose and schema](https://github.com/ik-e/chaja-you/actions/runs/51007007596)
 - [Hosted Linux PASS: 21 infra tests, narrow IAM/alarm synthesis, backend and Compose/schema](https://github.com/ik-e/chaja-you/actions/runs/51012573169)
 
@@ -50,6 +53,7 @@ V07 offline work includes CellIngress, CellRuntime/Caddy, narrowed SSM-agent/sec
 - CellRuntime does not install API/Viewer product images. Caddy boot, EC2 TLS/WSS, renewal, SNS subscription and independent alert receipt remain unverified.
 - The Seoul worksheet reproduces the $59.86/month EC2/RDS/in-use IPv4 subtotal; full recurring costs, actual account charges/credits, alert and model usage and institution budget remain unknown.
 - Frontend entry point remains an environment bootstrap placeholder; TASK-077/R04 and TASK-078/R05 remain marked not started, so end-to-end UI/storage/Viewer integration cannot be claimed.
+- The release coordinator has no production Docker/systemd RuntimePort implementation or fixed SSM document; its fake-runtime tests do not verify product drain/readiness semantics.
 - Before V07 Cell provisioning, approve a concrete AWS resource scope and cost ceiling; confirm public URL/Google OAuth callback settings and alert recipient.
 
 ### TASK-076 · 진행 중

@@ -12,6 +12,7 @@ This file records R01-owned deployment infrastructure candidates. Synthesis and 
 - The secret-read policy assumes the AWS-managed Parameter Store encryption key. A customer-managed KMS key is not supported by this candidate until a key-ARN-scoped `kms:Decrypt` statement and encryption-context test are added.
 - `CellRuntime` creates one standard 60-second EC2 `StatusCheckFailed` CloudWatch alarm, breaching after two periods including missing data, with an externally supplied SNS topic ARN. Topic subscription, independent health probe, delivery receipt, Seoul alarm/SNS quote, and outage recovery behavior remain unverified.
 - `CellRuntime` is not an approved or proven launch template. Its AMI package assumptions, generated user data on the chosen AL2023 AMI, ECR login/pull, ACME issue/renewal, SSM retrieval, prefix-list ID and Caddy startup require a sandbox integration run. The product API container and health readiness are not installed by this stack.
+- `runtime/release_control.py` is an offline host-release state machine exercised with a fake runtime. It validates exact cell/repository/digest manifests, serializes concurrent operations with a host lease, persists a non-secret journal, fences admission on unresolved drain/effects, and can roll back a known readiness failure. Its 10 unit tests do not implement the Docker/systemd adapter or fixed SSM document; neither image readiness nor task draining is connected to product behavior. Treat it as a testable contract scaffold, not deployable CD.
 
 ## Secret and configuration boundary
 
