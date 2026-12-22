@@ -30,6 +30,15 @@ def test_metrics_endpoint_is_disabled_without_token():
     assert h.client.get("/_internal/metrics", headers={"Authorization": "Bearer " + "x" * 40}).status_code == 404
 
 
+def test_metrics_bearer_can_be_loaded_from_a_file(tmp_path):
+    token = "file-metrics-token-" + "x" * 32
+    path = tmp_path / "metrics-token"
+    path.write_text(token + "\n", encoding="utf-8")
+    h = Harness(env={"METRICS_BEARER_TOKEN_FILE": str(path)})
+    response = h.client.get("/_internal/metrics", headers={"Authorization": f"Bearer {token}"})
+    assert response.status_code == 200
+
+
 def test_metrics_recording_failure_does_not_change_business_response(monkeypatch):
     from app.observability.metrics import HTTP_METRICS
 

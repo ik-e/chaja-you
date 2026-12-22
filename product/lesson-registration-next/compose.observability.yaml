@@ -1,0 +1,10 @@
+services:
+  backend:
+    environment:
+      METRICS_BEARER_TOKEN_FILE: /run/secrets/backend_metrics_token
+    volumes:
+      - ./monitoring/secrets/backend_metrics_token:/run/secrets/backend_metrics_token:ro
+  prometheus:
+    volumes:
+      - ./monitoring/prometheus/prometheus.metrics.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/secrets/backend_metrics_token:/run/secrets/backend_metrics_token:ro

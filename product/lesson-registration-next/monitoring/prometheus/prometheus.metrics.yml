@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']
+  - job_name: backend
+    metrics_path: /_internal/metrics
+    authorization:
+      type: Bearer
+      credentials_file: /run/secrets/backend_metrics_token
+    static_configs:
+      - targets: ['backend:8000']

@@ -92,6 +92,17 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         raise ValueError("MATERIALS_BASE_URL must be an https URL without trailing slash, query or fragment")
     types = _optional(env, "UPLOAD_ALLOWED_TYPES")
     metrics_token = _optional(env, "METRICS_BEARER_TOKEN")
+    metrics_token_file = _optional(env, "METRICS_BEARER_TOKEN_FILE")
+    if metrics_token is not None and metrics_token_file is not None:
+        raise ValueError("configure only one metrics bearer token source")
+    if metrics_token_file is not None:
+        try:
+            from pathlib import Path
+            metrics_token = Path(metrics_token_file).read_text(encoding="utf-8").strip()
+        except (OSError, UnicodeError):
+            raise ValueError("METRICS_BEARER_TOKEN_FILE cannot be read") from None
+        if not metrics_token:
+            raise ValueError("METRICS_BEARER_TOKEN_FILE must not be empty")
     if metrics_token is not None and len(metrics_token.encode("utf-8")) < 32:
         raise ValueError("METRICS_BEARER_TOKEN must be at least 32 bytes")
     return Settings(

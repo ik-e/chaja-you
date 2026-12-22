@@ -7,7 +7,9 @@ R03: API, schemas, services, ports and AI runtime. R05: database, storage, proof
 
 `FILE_CLEANUP_GRACE_SECONDS` defaults to 3600 and must exceed `UPLOAD_GRANT_TTL_SECONDS`. The S03 sweeper applies it to staging and unreferenced final objects. Referenced or unresolved files stay fenced; interrupted and unknown deletes retry from their durable Operations task.
 
-The hidden `/_internal/metrics` endpoint is disabled unless `METRICS_BEARER_TOKEN` is configured with at least 32 bytes. It exposes bounded HTTP route-template/method/status counters and latency histograms only; do not put request IDs, account IDs, URLs, or free-form errors in labels. Prometheus scrape credentials and private network routing still need to be supplied by the deployment environment.
+The hidden `/_internal/metrics` endpoint is disabled unless `METRICS_BEARER_TOKEN` or `METRICS_BEARER_TOKEN_FILE` supplies at least 32 bytes. It exposes bounded HTTP route-template/method/status counters and latency histograms only; do not put request IDs, account IDs, URLs, or free-form errors in labels. Production scrape credentials and private network routing remain deployment responsibilities.
+
+For the optional local Compose scrape, create an ignored random token with `uv run --no-project python tools/create_local_metrics_secret.py` from `product/lesson-registration-next`, then use `docker compose -f compose.yaml -f compose.observability.yaml up -d backend prometheus`. Both containers read the same local-only secret file; the default Compose setup remains unchanged.
 
 The Reference-bound browser reader is composed when `BROWSER_PROFILE_ROOT` is set to an absolute, dedicated directory. It uses the newest compatible Reference rows already stored in PostgreSQL; seed data is not loaded automatically. `REMOTE_VIEWER_BASE_URL` is optional, must be HTTPS and must exactly match an origin in `TRUSTED_ORIGINS`. The login viewer additionally requires at least one compatible Reference and configured service identity. The viewer routes use the service session cookie and trusted Origin check.
 

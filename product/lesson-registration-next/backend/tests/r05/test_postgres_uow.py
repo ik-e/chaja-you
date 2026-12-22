@@ -121,6 +121,32 @@ def test_reread_waits_for_in_flight_commit_then_sees_it(factory, account, raw):
     assert seen["waited"] > 1.5 and seen["found"] is True
 
 
+def test_file_gate_waits_across_postgres_connections_until_cleanup_commit(factory, account):
+    """The S03 owner/file gate serializes independent workers through the durable cleanup commit."""
+    file_id = uuid.uuid4()
+    seen = {}
+
+    def cleanup_worker():
+        with factory() as uow:
+            uow.lock_account(account)
+            uow.lock_owner_file(account, file_id)
+            uow._conn.execute("INSERT INTO lab.slow_on_commit VALUES (1)")
+            seen["writer"] = uow.commit()
+
+    worker = threading.Thread(target=cleanup_worker)
+    worker.start()
+    time.sleep(0.5)
+    slow = PostgresUnitOfWorkFactory(PostgresSettings(conninfo=factory.settings.conninfo, lock_timeout_ms=10_000))
+    started = time.monotonic()
+    with slow() as uow:
+        uow.lock_account(account)
+        uow.lock_owner_file(account, file_id)
+        seen["waited"] = time.monotonic() - started
+    worker.join()
+    assert seen["writer"] is CommitOutcome.COMMITTED
+    assert seen["waited"] > 1.5
+
+
 def test_lock_timeout_raises_unavailable_not_absent(factory, account):
     holder = factory().__enter__()
     try:

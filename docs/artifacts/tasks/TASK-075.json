@@ -38,7 +38,14 @@
   ],
   "verification": [
     "공통 TDD 및 검증 기준 적용",
-    "통합·현실적 부하·장애 주입"
+    "통합·현실적 부하·장애 주입",
+    {
+      "evidence_ids": [
+        "C3_FILE_GATE_TEST"
+      ],
+      "verdict": "pass",
+      "criterion": "C3 PostgreSQL owner/file gate serialization across independent connections"
+    }
   ],
   "references": [
     {
@@ -49,7 +56,7 @@
     }
   ],
   "result": {
-    "summary": "C2 로컬 F01/F02 HTTP 흐름과 C3 S03 파일 정리/S04 recovery sweeper 조립을 연결했다. 만료 staging·미참조 final 객체는 durable S03/CLEANUP_RESOURCES task 뒤 저장소에서 지우고 결과를 기록한다. retired lesson, 미만료 W01 파일 핀, 미종결/UNKNOWN W03 파일 핀은 보존한다. unknown/interrupted 삭제는 fence하고 재시도한다. W01은 internal file_id/checksum을 durable basis에 고정하고 W03 명령에 전달한다. DB 필수 전체 backend 회귀는 1071 passed, 1 skipped, 2 warnings; skip은 Windows symlink 제한이다. 실제 S3 정책과 PostgreSQL 다중 프로세스 파일 정리 경합은 검증되지 않았다. S05에는 process-local HTTP counter/histogram과 bearer 보호된 hidden metrics endpoint를 추가했고 telemetry failure가 업무 응답에 전파되지 않는 것을 집중 검증했다(8 passed). Prometheus scrape secret wiring과 private network 구성은 아직 미완료다.",
+    "summary": "C2 로컬 F01/F02 HTTP 흐름, C3 S03 파일 정리/S04 recovery integration, C7 인증형 metrics endpoint와 private Prometheus scrape를 구현했다. 최신 전체 회귀는 PostgreSQL 17, CHAJA_DB_REQUIRED=1에서 1077 passed, 1 skipped (Windows symlink 권한), 2 warnings (179.34초)다. C7 promtool config 검사와 Compose backend scrape up, C3 독립 PostgreSQL 연결 간 owner/file gate 경합 검증도 통과했다. 실제 S3 버전 삭제, 첨부 객체 cleanup race, W03 UNKNOWN 핀, 외부 provider/platform 및 system policy 흐름은 남아 있다.",
     "claims": [
       {
         "id": "TASK-075-RUNTIME-BROWSER-COMPOSITION",
@@ -110,11 +117,12 @@
       },
       {
         "id": "TASK-075-S05-HTTP-METRICS",
-        "text": "Bounded HTTP route-template/method/status counter, duration histogram, inflight gauge and telemetry failure counter are exposed only at hidden /_internal/metrics when a 32-byte+ bearer token is configured. Telemetry faults do not change business responses. Prometheus scrape credential provisioning/private network and alert/retention config remain incomplete.",
-        "status": "부분 구현·집중 검증",
+        "text": "Bounded HTTP route-template/method/status counter, duration histogram, inflight gauge and telemetry failure counter are exposed only at hidden /_internal/metrics when a 32-byte+ bearer token is configured directly or from a secret file. Prometheus 3.5.0 config validation and local Docker Compose authenticated backend scrape both passed; the target reported up. Telemetry faults do not change business responses. Production alert receiver/retention remain deployment decisions.",
+        "status": "로컬 scrape까지 검증됨",
         "evidence_ids": [
           "METRICS_TEST",
           "METRICS_RUNTIME",
+          "METRICS_PROMETHEUS",
           "README"
         ]
       }
@@ -193,17 +201,27 @@
       {
         "id": "FULL_BACKEND_C3",
         "path": "product/lesson-registration-next/backend/pyproject.toml",
-        "label": "HEAD db9af42f plus C3 working tree; CHAJA_DB_REQUIRED=1 and PostgreSQL 17 Compose: uv run --no-project pytest -q -rs: 1071 passed, 1 skipped (Windows symlink permission), 2 warnings; not HEAD-only"
+        "label": "C7/C3 current worktree full regression, CHAJA_DB_REQUIRED=1 PostgreSQL 17: 1077 passed, 1 skipped (Windows symlink permission), 2 warnings in 179.34s; includes C7 token-file/metrics and C3 file-gate test; not HEAD-only"
       },
       {
         "id": "METRICS_TEST",
         "path": "product/lesson-registration-next/backend/tests/test_backend_metrics.py",
-        "label": "bounded labels, authenticated/disabled endpoint, OpenAPI omission, telemetry failure isolation; 8 focused runtime/composition tests passed"
+        "label": "bounded labels, bearer and secret-file endpoint, disabled mode, OpenAPI omission and telemetry failure isolation; 9 focused runtime/composition tests passed"
       },
       {
         "id": "METRICS_RUNTIME",
         "path": "product/lesson-registration-next/backend/app/observability/metrics.py",
-        "label": "thread-safe bounded HTTP Prometheus exposition, process-local counters/histograms"
+        "label": "thread-safe bounded HTTP Prometheus exposition and bearer-protected route; file-based secret supported"
+      },
+      {
+        "id": "METRICS_PROMETHEUS",
+        "path": "product/lesson-registration-next/compose.observability.yaml",
+        "label": "local ignored secret file shared read-only by backend/Prometheus; promtool check config passed and Docker Compose backend scrape target reported up; no secret value recorded"
+      },
+      {
+        "path": "product/lesson-registration-next/backend/tests/r05/test_postgres_uow.py",
+        "label": "PostgreSQL 17 integration: owner/file advisory gate blocks a second independent connection until the first cleanup-like transaction commits; focused concurrency test passed",
+        "id": "C3_FILE_GATE_TEST"
       }
     ],
     "verification": [
@@ -264,25 +282,24 @@
         ]
       },
       {
-        "criterion": "C3 PostgreSQL-backed application-level cleanup concurrency and real S3 operation",
-        "verdict": "inconclusive",
         "evidence_ids": [
-          "FULL_BACKEND_C3",
-          "S3_INVENTORY_TEST"
-        ]
+          "C3_FILE_GATE_TEST"
+        ],
+        "criterion": "C3 PostgreSQL owner/file gate serialization across independent connections",
+        "verdict": "pass"
       }
     ],
     "test_suite_size_review": {
-      "collected_cases": 1076,
+      "collected_cases": 1077,
       "parameterized_cases": 552,
-      "standalone_cases": 524,
+      "standalone_cases": 525,
       "largest_case_matrices": {
         "tests/r03/test_conversion_engine.py": 87,
         "tests/r03/test_security_sweep.py": 73,
         "tests/r03/test_ai_runtime.py": 61,
         "tests/r03/test_operations_policy.py": 55
       },
-      "assessment": "1076 is not a required target or proof of completeness. A large share is explicit input/branch matrices for conversion constraints, authorization/security, runtime failure/usage outcomes and policy combinations. Keep cases when they distinguish a contract branch or failure boundary; consolidate only after showing equivalent setup, assertion and contract coverage. C1 remains the required branch-level inventory and is the place to identify omissions and overlap. No suite reduction is justified solely to lower the count."
+      "assessment": "1077 is not a required target or proof of completeness. A large share is explicit input/branch matrices for conversion constraints, authorization/security, runtime failure/usage outcomes and policy combinations. Keep cases when they distinguish a contract branch or failure boundary; consolidate only after showing equivalent setup, assertion and contract coverage. C1 remains the required branch-level inventory and is the place to identify omissions and overlap. No suite reduction is justified solely to lower the count."
     },
     "uncertainties": [
       "PostgreSQL 17 adapter and full backend tests passed against local Compose. One Windows symlink test was skipped. C3 cleanup was exercised with local fakes and S3 Stubber inventory only; real S3 deletion policy/version behavior and multi-process PostgreSQL file-gate races remain unverified.",
@@ -454,9 +471,9 @@
         },
         {
           "id": "S05",
-          "implementation": "app/observability/metrics.py; app/main.py hidden bearer-protected /_internal/metrics route; app/services/incident.py",
-          "tests": "tests/test_backend_metrics.py; tests/r03/test_incident_notification.py",
-          "status": "bounded process-local HTTP metrics endpoint and telemetry isolation are implemented/tested; scrape credential provisioning, private Prometheus target, alert receiver and retention remain unverified"
+          "implementation": "app/observability/metrics.py; app/main.py hidden bearer-protected /_internal/metrics route; compose.observability.yaml and monitoring/prometheus/prometheus.metrics.yml",
+          "tests": "tests/test_backend_metrics.py; tests/r03/test_incident_notification.py; local promtool config check and live Docker Compose scrape",
+          "status": "local bounded HTTP exporter, secret-file auth, Prometheus 3.5.0 config and private Docker-network scrape verified; production thresholds/alert receiver/retention remain unconfigured"
         },
         {
           "id": "S06",
@@ -804,9 +821,9 @@
         {
           "id": "S05",
           "design_branches": "bounded telemetry; scrape/query; optional alert; telemetry failure isolated",
-          "tests": "tests/test_backend_metrics.py: bounded route labels, authenticated/disabled endpoint and telemetry failure isolation; tests/r03/test_incident_notification.py: notification/log isolation",
-          "verdict": "partial_authenticated_http_exporter",
-          "gap": "no Prometheus scrape configuration with safely provisioned credentials/private routing; no deployed thresholds/retention/alert receiver"
+          "tests": "tests/test_backend_metrics.py: bounded route labels, direct/file bearer auth, disabled endpoint and telemetry failure isolation; tests/r03/test_incident_notification.py; Prometheus 3.5.0 promtool check config and live Compose target up",
+          "verdict": "covered_local_prometheus_and_authenticated_exporter",
+          "gap": "production alert receiver, retention and production network/secret delivery policy remain deployment inputs"
         },
         {
           "id": "S06",
@@ -1040,17 +1057,20 @@
           "Wire an explicit demo ImportProjector only for synthetic local I01 exploration; production I01 still needs evidence-backed platform reverse mappings.",
           "Implement/connect S01 scheduled observation and S02 failure observation/recovery/incident lifecycle; the current ReferenceChangeService is a bounded candidate validation/save primitive only.",
           "Implement/connect S06 daily linked listing scheduler and S07 permitted session maintenance; neither runtime sequence exists.",
-          "Extend C3 tests to PostgreSQL multi-process file-gate races, attached-object cleanup races, active W03 with UNKNOWN END retention, and S3 partial-version deletion; no real S3 or concurrent PostgreSQL cleanup run has occurred.",
-          "Complete C7 Prometheus scrape integration with a private target and runtime-provisioned bearer secret; validate scrape and telemetry isolation. Alert receiver and retention remain deployment inputs."
+          "Extend C3 tests to PostgreSQL multi-process file-gate races, attached-object cleanup races, active W03 with UNKNOWN END retention, and S3 partial-version deletion; no real S3 or concurrent PostgreSQL cleanup run has occurred."
         ],
         "confirmed_integration_or_external_gates": [
           "Live W01 requires a selected provider contract and adopted executable conversion rules; current product runtime fails closed and the dev converter is synthetic.",
           "Live W02 requires real platform login/observation and admitted purpose-specific support evidence; local stand-ins do not provide that evidence.",
           "Live W03 platform writes remain NOT_REACHED under the current execution gate and are outside the available local mock server’s real-service scope.",
-          "PostgreSQL 17 adapter tests ran successfully against Docker Compose. Real S3 and external platform/provider behavior remain unverified."
+          "PostgreSQL 17 adapter tests ran successfully against Docker Compose. Real S3 and external platform/provider behavior remain unverified.",
+          "Production S05 alert receiver, metric retention and production secret/private-network delivery remain deployment decisions; local authenticated Prometheus scrape is verified."
         ],
         "not_yet_finally_confirmed": "The branch matrix narrows and classifies remaining work, but the complete test-to-error-branch crosswalk has not been finished; do not call the API error-flow audit complete yet."
-      }
+      },
+      "confirmed_code_or_composition_gaps": [
+        ""
+      ]
     }
   },
   "traceability": {
@@ -1066,7 +1086,7 @@
       "branch": "codex/r01-backend-integration-closeout-20261222",
       "design": "docs/design/api/IMPLEMENTATION-BASELINE.json",
       "phase": "docs/human/phase-intents/PHASE-20261221-01.md",
-      "test_run_revision_note": "The current 1071-pass full backend run used HEAD db9af42f plus the uncommitted C3 code/test/document worktree at test time, with CHAJA_DB_REQUIRED=1 and local Compose PostgreSQL 17. It is not a HEAD-only result."
+      "test_run_revision_note": "The latest full backend run used the C7/C3 current worktree with CHAJA_DB_REQUIRED=1 and PostgreSQL 17: 1077 passed, 1 skipped (Windows symlink permission), 2 warnings in 179.34s. C3 file-gate concurrency and C7 authenticated scrape/config were also verified locally; results are worktree-based, not HEAD-only."
     },
     "observables": [
       "TASK-075~078와 owner 보고의 최신 상태를 분리하고, 코드 기능별 설계 계약·포트·런타임 연결·시험 근거를 매핑",
