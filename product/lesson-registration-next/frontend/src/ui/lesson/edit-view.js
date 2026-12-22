@@ -14,10 +14,11 @@ const tidy = (view) => { const { content, links } = readForm(toForm(view.content
 const refused = (r) => (['CONFLICT', 'UNPROCESSABLE', 'NOT_FOUND', 'FILE_INTEGRITY_FAILED', 'PAYLOAD_TOO_LARGE', 'UNSUPPORTED_MEDIA_TYPE'].includes(r.code) ? `${r.message} 입력한 내용은 그대로 있습니다.` : r.code === 'CSRF_INVALID' ? '요청을 확인할 수 없어 저장하지 않았습니다. 새로고침하면 입력한 내용을 이어서 쓸 수 있습니다.' : null);
 
 /**
+ * fix: 준비 검사에서 보완하러 왔을 때의 { path }(입력칸) 또는 { files: true }(사진 구역)
  * 레슨 하나의 편집과 저장. base는 마지막으로 읽은 서버의 모습이고 저장 직전에 다시 읽어 비교한다(D-4: 화면 비교).
  * 다시 읽기와 저장 사이의 짧은 틈은 화면만으로 막을 수 없다.
  */
-export function createEditView({ api, store, toast, names, lesson, restored, side, onProgress, onTitle, onSaved, onDeleted, onNext }) {
+export function createEditView({ api, store, toast, names, lesson, restored, side, fix = null, onProgress, onTitle, onSaved, onDeleted, onNext }) {
   let base = restored ? restored.base : lesson; let source = restored?.source ?? { kind: lesson ? 'latest' : 'new' }; let draftKnown = restored?.draftKnown ?? false;
   let form; let links; let editor = null; let start = EMPTY; let busy = false; let unknownCreate = null; let released = false;
   const title = el('h1'); const chips = el('div', { class: 'ui-row' }); const alertBox = el('div', { class: 'ui-slot' }); const banner = el('div', { class: 'ui-slot' }); const body = el('div', { class: 'ui-slot' }); const why = el('span', { class: 'ui-sub foot-note', id: 'save-why' });
@@ -45,7 +46,7 @@ export function createEditView({ api, store, toast, names, lesson, restored, sid
     footEnd.replaceChildren(...(editor ? [why, ...saves] : [])); if (!editor) { banner.replaceChildren(); return; }
     const now = current(); const blocked = editor.materials.blocked(); why.textContent = blocked ?? '';
     for (const b of saves) b.disabled = busy || Boolean(blocked);
-    nextButton.textContent = needsSave(now) || now.errors.size > 0 ? '저장하고 올릴 곳 고르기' : '올릴 곳 고르기'; side.syncAction(nextButton);
+    nextButton.textContent = `${needsSave(now) || now.errors.size > 0 ? '저장하고 ' : ''}${fix ? '다시 준비' : '올릴 곳 고르기'}`; side.syncAction(nextButton);
     const other = base?.draft && source.kind !== 'draft'; if (!other) banner.replaceChildren(); else if (!banner.firstChild) banner.append(el('div', { class: 'ui-alert ui-alert--warn' }, el('span', {}, '임시저장본이 따로 있습니다. 불러오지 않고 임시저장하면 이전 임시저장본이 바뀝니다.'), el('div', { class: 'ui-row' }, button('임시저장본 불러오기', { grade: 'tertiary', onClick: () => load({ kind: 'draft' }) }), button('임시저장본 삭제', { grade: 'danger-entry', onClick: () => askDeleteDraft(deleteDraft) }))));
     onProgress(editor.progress());
   }
@@ -161,6 +162,8 @@ export function createEditView({ api, store, toast, names, lesson, restored, sid
   return {
     main: [el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true' }, 'write'), el('div', { class: 'ui-row page-head__line' }, title, el('span', { class: 'ui-push' }), loadButton), el('p', {}, '플랫폼에 올린 내용은 여기서 저장해도 바뀌지 않습니다. 플랫폼 반영은 준비 검사와 승인을 거칩니다.')), chips, alertBox, banner, body],
     footStart: [remove], footEnd: [footEnd], next: () => nextButton.click(),
+    /** 화면이 붙은 뒤 보완할 곳을 연다. 가리키는 칸이 없으면 레슨만 보인다. */
+    showFix() { if (!fix || !editor) return; const field = fix.path && fieldForPointer(fix.path); if (fix.files) editor.openFiles(); else if (field) editor.focusField(field); },
     goTo: (m) => editor.focusField(fieldForPointer(m.targets[0])), unlink: (m) => { editor.materials.unlink(m); side.clear(m); },
     /** null: 떠나도 됨, busy: 저장 중, unsaved: 먼저 물어야 함 */
     guard: () => (busy ? 'busy' : unsaved() || editor?.materials.blocked() && !released ? 'unsaved' : null),

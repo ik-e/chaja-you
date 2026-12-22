@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { stepStates } from '../../src/core/work-steps.js';
+import { createDesk } from '../../src/core/work-desk.js';
+import { parseRoute, workIdOf } from '../../src/core/routes.js';
+import { lesson, short, uuid } from '../support/sample-lessons.mjs';
+
+function memory() { const m = new Map(); return { map: m, getItem: (k) => m.get(k) ?? null, remember: (k, v) => m.set(k, v), forget: (k) => m.delete(k) }; }
+const pick = { lesson_id: uuid(1), platform_id: 2 }; const row = lesson(1, { latest: short('가') });
+const prepared = (desk, more) => desk.prepared({ operation: 'CREATE', picks: [pick], lessons: [row], preparation: { preparation_id: 7, targets: [{ ...pick, secret: '승인할 값' }] }, ...more });
+
+test('업무 화면의 주소를 읽는다', () => { assert.equal(parseRoute('#/work/review'), 'review'); assert.equal(parseRoute('#/works/12'), 'works'); assert.equal(workIdOf('#/works/12'), 12); for (const h of ['#/works/0', '#/works/x', '#/works/12/a', '#/works/99999999999999999999']) { assert.equal(workIdOf(h), null); assert.equal(parseRoute(h), 'entry'); } });
+test('레슨에서 다시 오면 고른 곳을 유지하고, 다른 레슨이면 새로 시작한다', () => {
+  const desk = createDesk(memory()); desk.fromLesson(uuid(1)); assert.deepEqual(desk.session, { from: { lesson_id: uuid(1) }, operation: null, lessons: [uuid(1)], picks: [] });
+  desk.change({ operation: 'CREATE', picks: [pick] }); desk.fromLesson(uuid(1)); assert.deepEqual(desk.session.picks, [pick]); desk.fromLesson(uuid(2)); assert.deepEqual(desk.session.picks, []); assert.deepEqual(desk.session.lessons, [uuid(2)]);
+});
+test('플랫폼에서 오면 업무와 대상이 정해져 있다', () => {
+  const desk = createDesk(memory()); desk.fromPlatform({ operation: 'UPDATE', platform_id: 1, lesson_id: uuid(1) }); assert.deepEqual(desk.session, { from: { platform_id: 1 }, operation: 'UPDATE', lessons: [uuid(1)], picks: [{ lesson_id: uuid(1), platform_id: 1 }] }); desk.fromPlatform({ operation: 'CREATE', platform_id: 1, lesson_id: null }); assert.deepEqual([desk.session.lessons, desk.session.picks], [[], []]);
+});
+test('같은 내용과 선택이면 준비를 다시 쓰고, 하나라도 바뀌면 버린다 (S38)', () => {
+  const desk = createDesk(memory()); desk.fromLesson(uuid(1)); desk.change({ operation: 'CREATE', picks: [pick] }); prepared(desk); const same = { operation: 'CREATE', picks: [pick], lessons: [row] };
+  assert.equal(desk.reusable(same), true); assert.equal(desk.reusable({ ...same, picks: [pick, { ...pick, platform_id: 3 }] }), false); assert.equal(desk.reusable({ ...same, operation: 'UPDATE' }), false); assert.equal(desk.reusable({ ...same, lessons: [{ ...row, latest: short('나') }] }), false);
+  desk.lessonSaved({ ...row, draft: short('임시') }); assert.ok(desk.prep); desk.lessonSaved({ ...row, latest: short('나') }); assert.equal(desk.prep, null);
+});
+test('탭에는 번호와 고른 대상만 남고 내용은 남지 않는다. 새로고침하면 준비 내용은 없다', () => {
+  const store = memory(); const desk = createDesk(store); desk.fromLesson(uuid(1)); desk.change({ operation: 'CREATE', picks: [pick] }); prepared(desk); assert.doesNotMatch(JSON.stringify([...store.map]), /승인할 값|가/);
+  const again = createDesk(store); assert.deepEqual(again.session.picks, [pick]); assert.equal(again.prep, null); assert.equal(again.lostPrep, true);
+});
+test('승인 요청은 보내기 전에 적어 두고, 접수되면 업무로 바꾼다', () => {
+  const store = memory(); const desk = createDesk(store); desk.fromLesson(uuid(1)); desk.change({ operation: 'CREATE', picks: [pick] }); prepared(desk); desk.submitting([pick]); assert.deepEqual(createDesk(store).session.submit, { preparation_id: 7, targets: [pick] });
+  desk.fromLesson(uuid(9)); desk.fromPlatform({ operation: 'CREATE', platform_id: 1, lesson_id: null }); assert.ok(desk.session.submit, '접수 여부를 모르는 동안에는 새 업무로 덮어쓰지 않는다');
+  desk.accepted(100, 'req'); assert.equal(desk.session.work, 100); assert.equal(desk.session.submit, undefined); assert.deepEqual(createDesk(store).works, [{ id: 100, operation: 'CREATE', targets: [pick], from: { lesson_id: uuid(1) } }]); assert.deepEqual(desk.approved(100).targets.map((t) => t.secret), ['승인할 값']); assert.equal(createDesk(store).approved(100), null);
+  desk.seen(100); assert.deepEqual(desk.works, []); assert.equal(store.map.size, 0); assert.equal(desk.session.work, 100, '이 화면에서는 뒤로 가도 승인한 내용을 볼 수 있다'); desk.fromLesson(uuid(1)); assert.equal(desk.session.work, undefined); assert.deepEqual(desk.session.picks, []);
+});
+test('거절된 승인은 준비까지 버린다. 업무가 여럿이면 따로 기억한다', () => {
+  const desk = createDesk(memory()); desk.fromLesson(uuid(1)); desk.change({ operation: 'CREATE', picks: [pick] }); prepared(desk); desk.submitting([pick]); desk.refused(); assert.equal(desk.session.submit, undefined); assert.equal(desk.prep.stale, true); assert.equal(desk.reusable({ operation: 'CREATE', picks: [pick], lessons: [row] }), false);
+  prepared(desk); desk.submitting([pick]); desk.accepted(1); desk.fromLesson(uuid(2)); desk.change({ operation: 'CREATE', picks: [pick] }); prepared(desk); desk.submitting([pick]); desk.accepted(2); assert.deepEqual(desk.works.map((w) => w.id), [1, 2]); desk.seen(1); assert.deepEqual(desk.works.map((w) => w.id), [2]); assert.equal(desk.session.work, 2);
+});
+test('깨진 값은 버리고 시작한다', () => { for (const bad of ['{', '3', '{"lessons":1}', '{"from":{},"operation":"READ","lessons":[],"picks":[]}']) { const store = memory(); store.remember('cju.work', bad); store.remember('cju.works', bad); const desk = createDesk(store); assert.equal(desk.session, null); assert.deepEqual(desk.works, []); } });
+
+const states = (o) => stepStates(o).map((s) => s.state).join(' ');
+test('단계 이동 규칙: 승인 전에는 앞뒤로, 승인 뒤에는 보기만, 끝나야 결과가 열린다', () => {
+  assert.equal(states({ stage: 'write', view: 'write' }), 'now locked locked locked'); assert.equal(states({ stage: 'write', view: 'write', readable: true }), 'now open locked locked'); assert.equal(states({ stage: 'approve', view: 'approve' }), 'done now locked locked');
+  assert.equal(states({ stage: 'login', view: 'login', readable: true }), 'done done now locked'); assert.equal(states({ stage: 'login', view: 'approve', readable: true }), 'done now running locked'); assert.equal(states({ stage: 'login', view: 'write', readable: false }), 'now locked running locked');
+  assert.equal(states({ stage: 'result', view: 'result', readable: true }), 'done done done now'); assert.equal(states({ stage: 'result', view: 'approve', readable: true }), 'done now done done'); assert.equal(states({ stage: 'result', view: 'login', readable: false }), 'done locked now done');
+});
+test('잠긴 단계는 언제 열리는지, 새로고침 뒤에는 왜 못 보는지 적는다 (S40, S42)', () => {
+  const note = (o, i) => stepStates(o)[i].note; assert.match(note({ stage: 'write', view: 'write' }, 1), /고르면 열림/); assert.match(note({ stage: 'write', view: 'write' }, 2), /승인하면 열림/); assert.match(note({ stage: 'login', view: 'login' }, 3), /끝나면 열림/); assert.match(note({ stage: 'login', view: 'login', readable: false }, 1), /새로고침/); assert.match(note({ stage: 'write', view: 'write', lost: true }, 1), /새로고침/);
+  assert.equal(stepStates({ stage: 'login', view: 'login', notes: { login: '탈잉 로그인 대기' } })[2].note, '탈잉 로그인 대기'); assert.equal(stepStates({ stage: 'login', view: 'login' })[2].percent, null, '진행률을 추정하지 않는다');
+});

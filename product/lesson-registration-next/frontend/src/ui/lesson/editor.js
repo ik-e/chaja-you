@@ -117,6 +117,7 @@ export function createEditor({ form, links, api, toast, onChange, onPreview }) {
   return {
     elements: [card, ...parts.map((p) => p.element)], materials,
     read: () => readForm(form, links), progress: () => countProgress(form, links.length), focusField: fields.focus,
+    openFiles() { const { element } = parts[3]; element.open = true; const head = element.querySelector('summary'); head.focus(); head.scrollIntoView({ block: 'center' }); },
     /** 모든 오류를 보이고 화면에서 가장 위에 있는 칸으로 옮긴다. */
     showErrors(errors) { fields.showAll(errors); const first = parts.flatMap((p) => [...p.element.querySelectorAll('[data-field]')]).find((n) => errors.has(n.dataset.field)); if (first) fields.focus(first.dataset.field); },
   };

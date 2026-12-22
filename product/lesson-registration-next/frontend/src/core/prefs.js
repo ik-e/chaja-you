@@ -16,7 +16,3 @@ export const prefs = createStore('localStorage');
 export const tabStore = createStore('sessionStorage');
 /** 탈퇴 결과를 몰라 다시 로그인으로 확인하는 중이라는 표시. Google에 다녀와야 해서 메모리에 둘 수 없다. */
 export const RETIRE_CHECK = 'cju.retire-check';
-/** 대행 업무로 넘기는 값. 어느 레슨에서 왔는지만 둔다. */
-export const WORK_FROM = 'cju.work.lesson';
-/** 플랫폼 화면에서 넘기는 값. { operation, platform_id, lesson_id }의 JSON이며 WORK_FROM과 함께 있지 않다. */
-export const WORK_START = 'cju.work.start';

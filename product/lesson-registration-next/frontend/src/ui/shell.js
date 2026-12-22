@@ -3,12 +3,17 @@ import { disclosure, el } from './dom.js';
 
 const MENU = [['lessons', '레슨', '#/lessons'], ['platforms', '플랫폼', '#/platforms'], ['account', '계정', '#/settings']];
 
+/** 결과를 아직 확인하지 않은 대행 업무. 화면을 옮겨도 남아야 해서 화면마다 다시 넘기지 않는다. */
+let works = [];
+function drawWorks(link) { const next = works.find((w) => location.hash !== `#/works/${w.id}`) ?? works[0]; link.hidden = !next; if (next) { link.href = `#/works/${next.id}`; link.textContent = `진행 중 업무 ${works.length}`; } return link; }
+export function showWorks(list) { works = list; document.querySelectorAll('.app-works').forEach(drawWorks); }
+
 /** 상단바. end를 주면 로그인 전 모양이고, home을 주면 로고만 남는다. */
 export function createBar({ current = null, steps = null, guide = null, middle = null, end = null, home = null, back = null } = {}) {
   const skip = el('a', { class: 'skip-link', href: '#main', on: { click: (e) => { e.preventDefault(); document.getElementById('main').focus(); } } }, '본문으로 바로 가기'); // 해시는 화면 주소로 쓴다.
   const logo = el('a', { class: 'logo', href: home ?? '#/' }, 'chajayou', el('span', {}, 'Lesson'));
   if (end || home) return el('header', { class: 'app-bar' }, skip, logo, middle, end);
-  const nav = el('nav', { class: 'app-nav', 'aria-label': '메뉴' }, MENU.map(([id, name, href]) => el('a', { href, class: `app-nav__${id}`, 'aria-current': id === current ? 'page' : null }, name)));
+  const nav = el('nav', { class: 'app-nav', 'aria-label': '메뉴' }, MENU.map(([id, name, href]) => el('a', { href, class: `app-nav__${id}`, 'aria-current': id === current ? 'page' : null }, name)), drawWorks(el('a', { class: 'app-works' })));
   const menu = el('button', { type: 'button', class: 'app-menu', 'aria-label': '메뉴' }, el('span', { 'aria-hidden': 'true' }, '☰'));
   disclosure(menu, nav);
   return el('header', { class: `app-bar ${back ? 'app-bar--back' : ''}` }, skip, back && el('a', { class: 'app-back', href: back.href, 'aria-label': back.label }, el('span', { 'aria-hidden': 'true' }, '←')), logo, nav, steps?.miniElement, guide, menu);

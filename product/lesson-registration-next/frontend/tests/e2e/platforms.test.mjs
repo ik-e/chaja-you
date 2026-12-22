@@ -44,10 +44,10 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
     await open(); works().missing.add(urlAt(1, 1)); await press('등록물 조회'); await main(/방금 조회한/); assert.match(await page.run(() => [...document.querySelectorAll('.pick tbody tr')].at(-1).innerText), /힙합 기초 크몽판[\s\S]*플랫폼에 없음[\s\S]*찾을 수 없습니다/); await main(/일부를 확인하지 못했습니다/);
     works().missing.clear(); works().listings[1] = []; t.server.state.lessons = []; await press('다시 조회'); await main(/조회를 시작하지 못했습니다[\s\S]*레슨 연결을 찾을 수 없습니다/); await press('다시 조회'); await main(/이 플랫폼에서 등록물을 찾지 못했습니다/); assert.equal(await count('.pick'), 0); assert.equal(await primaries(), 1); page.errors.length = 0; clean();
   });
-  test('로그인이 필요하면 남은 시간과 로그인 열기를 보이고, 주소는 화면과 저장소에 남기지 않는다', async () => {
+  test('로그인이 필요하면 남은 시간과 로그인 창을 열며, 닫으면 주소가 화면과 저장소에 남지 않는다', async () => {
     await open(); works().hold = 'login'; await press('등록물 조회'); await main(/크몽 로그인이 필요합니다/); await main(/남은 시간 1분 \d+초/); assert.match(await text('.listing'), /심사중/);
-    await page.run(() => { window.opened = []; window.open = (...a) => { window.opened.push(a); return null; }; }); await press('크몽 로그인 열기 ↗'); const [[url, target, features]] = await page.run(() => window.opened); assert.match(url, /\/viewer\/mock-grant$/); assert.equal(target, '_blank'); assert.match(features, /noopener/);
-    assert.equal(await page.run(() => document.documentElement.outerHTML.includes('mock-grant') || JSON.stringify({ ...sessionStorage, ...localStorage }).includes('mock-grant')), false); assert.equal(await primaries(), 1); assert.deepEqual(await lowContrast(), []);
+    const left = () => page.run(() => document.documentElement.outerHTML.includes('mock-grant') || JSON.stringify({ ...sessionStorage, ...localStorage }).includes('mock-grant')); assert.equal(await left(), false); await press('크몽 로그인 열기'); await seen('.modal--login iframe'); assert.match(await text('dialog'), /크몽 로그인[\s\S]*등록이나 수정이 승인되지는 않습니다/); assert.doesNotMatch(await page.run(() => JSON.stringify({ ...sessionStorage, ...localStorage })), /mock-grant/);
+    await press('닫기', '.modal__foot'); await until('주소 지우기', async () => (await left()) === false); assert.equal(await primaries(), 1); assert.deepEqual(await lowContrast(), []);
     works().hold = null; await press('지금 상태 확인'); await main(/방금 조회한 결과/); assert.equal(called('W02'), 1); clean();
   });
   test('다른 화면에 다녀오거나 새로고침해도 같은 조회를 이어서 본다', async () => {
@@ -64,8 +64,8 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
     await open('#/platforms/1', { ready: { ...SUPPORTED, IMPORT: 'unsupported' } }); await press('등록물 조회'); await main(/방금 조회한/); assert.match(await text('.pick'), /가져오기를 지원하지 않습니다/); assert.equal(await page.run(() => [...document.querySelectorAll('.pick input')].every((x) => x.disabled)), true); clean();
   });
   test('수정·삭제·등록은 고른 값만 넘기고 플랫폼으로 돌아올 수 있다', async () => {
-    const from = () => page.run(() => JSON.parse(sessionStorage.getItem('cju.work.start')));
-    for (const [label, inside, value] of [['수정', '.listing', { operation: 'UPDATE', platform_id: 1, lesson_id: uuid(1) }], ['외부 등록물 삭제', '.listing', { operation: 'DELETE', platform_id: 1, lesson_id: uuid(1) }], ['레슨 등록', '.app-foot', { operation: 'CREATE', platform_id: 1, lesson_id: null }]]) { await open(); await press(label, inside); await until('이동', async () => (await at()).endsWith('#/work')); assert.deepEqual(await from(), value); await press('플랫폼으로 돌아가기'); await until('복귀', async () => (await at()).endsWith('#/platforms/1')); }
+    const from = () => page.run(() => { const { operation, picks, from: { platform_id } } = JSON.parse(sessionStorage.getItem('cju.work')); return { operation, platform_id, lesson_id: picks[0]?.lesson_id ?? null }; });
+    for (const [label, inside, value] of [['수정', '.listing', { operation: 'UPDATE', platform_id: 1, lesson_id: uuid(1) }], ['외부 등록물 삭제', '.listing', { operation: 'DELETE', platform_id: 1, lesson_id: uuid(1) }], ['레슨 등록', '.app-foot', { operation: 'CREATE', platform_id: 1, lesson_id: null }]]) { await open(); await press(label, inside); await until('이동', async () => (await at()).endsWith('#/work')); await seen('.work-facts'); assert.deepEqual(await from(), value); await press('플랫폼으로 돌아가기'); await until('복귀', async () => (await at()).endsWith('#/platforms/1')); }
     assert.equal(['W01', 'W03'].map(called).reduce((a, b) => a + b), 0); clean();
   });
   test('목록·플랫폼·레슨을 읽지 못하면 비었다고 하지 않는다', async () => {

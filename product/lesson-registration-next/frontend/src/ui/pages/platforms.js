@@ -5,9 +5,10 @@ import { clock } from '../../core/observation.js';
 import { groupListings, lastChecked, platformLine } from '../../core/platform-list.js';
 import { watchWork } from '../../core/work-state.js';
 import { button, linkButton, setButtonBusy } from '../button.js';
-import { el, externalUrl } from '../dom.js';
+import { el } from '../dom.js';
 import { guideContent } from '../guide.js';
 import { askImport } from '../overlays/import.js';
+import { createLogin } from '../overlays/login.js';
 import { askUnknown } from '../overlays/unknown.js';
 import { createPanel } from '../panels.js';
 import { NO_TITLE, listingCard } from '../platform/listings.js';
@@ -22,8 +23,8 @@ const REFUSED = ['CONFLICT', 'UNPROCESSABLE', 'NOT_FOUND'];
 const pageTitle = (name) => `${name} · 차자유 레슨`;
 const header = (name) => el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true' }, 'platform'), name);
 
-/** SCR-030. platformId가 없으면 목록 주소다. 넓은 화면에서는 첫 플랫폼을 함께 보이고, 좁은 화면에서는 목록만 보인다. */
-export async function platformsPage({ api, store, platformId, lessons, failed = false, onRetry, startWork }) {
+/** SCR-030. platformId가 없으면 목록 주소다. 넓은 화면에서는 첫 플랫폼을 함께 보이고, 좁은 화면에서는 목록만 보인다. lookNow면 열자마자 조회한다. */
+export async function platformsPage({ api, store, platformId, lessons, failed = false, lookNow = false, onRetry, startWork }) {
   const trouble = (text, more = {}) => ({ ...createShell({ current: 'platforms', main: [header(el('h1', {}, '플랫폼')), el('div', { class: 'ui-alert ui-alert--error', role: 'alert' }, el('span', {}, text), more.retry !== false && button('다시 조회', { grade: 'tertiary', onClick: onRetry }))], ...more }), title: pageTitle('플랫폼') });
   if (failed) return trouble('레슨 목록을 불러오지 못했습니다. 저장한 레슨과 연결은 그대로 있습니다.');
   /** 연결은 L03에만 있으므로 반영본이 있는 레슨만 읽는다. */
@@ -91,24 +92,24 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
   }
   /** 접수된 업무를 끝까지 지켜본다. 화면을 떠나면 확인만 멈추고 업무는 서버에서 계속된다. */
   function follow(lookup, message = null) {
-    watch?.stop(); const reading = lookup.op === 'READ'; const what = reading ? '조회' : '불러오기'; const waiting = createWaiting(what); let shown = null; let url = null;
+    watch?.stop(); const reading = lookup.op === 'READ'; const what = reading ? '조회' : '불러오기'; const waiting = createWaiting(what); let shown = null;
     const doing = reading ? '등록물을 조회하고 있습니다.' : '선택한 등록물을 가져오고 있습니다.';
     const check = button('지금 상태 확인', { grade: 'secondary', onClick: async () => { setButtonBusy(check, true); await watch.check(); setButtonBusy(check, false); } });
-    // 로그인 주소는 한 번만 쓰는 값이라 화면(DOM)과 저장소에 남기지 않는다. 창 안에서 여는 화면(SCR-024)은 I4에서 바꿔 끼운다.
-    const login = button(`${name} 로그인 열기 ↗`, { grade: 'primary', onClick: () => { const safe = externalUrl(url); if (safe) window.open(safe, '_blank', 'noopener'); } });
+    const login = createLogin({ note: '로그인해도 등록이나 수정이 승인되지는 않습니다.', onCheck: () => watch?.check() });
     const show = (key, text, buttons, bar) => { waiting.show(...bar); if (shown === key) return; shown = key; draw({ text, content: [waiting.element], buttons, guideId: reading ? 'platforms' : 'results' }); };
     show('running', doing, [check], [null]);
     const job = watchWork({ call: api.call, workId: lookup.id, onChange({ phase, paused, interaction, work }) {
+      if (phase !== 'lost') login.sync(phase === 'login' ? interaction : null, name); // 한 번 확인하지 못했다고 입력하던 로그인 창을 닫지 않는다.
       if (phase === 'ended' || phase === 'gone') { waiting.stop(); watch = null; }
       if (phase === 'ended') { if (reading) showResults(lookup.id, work.results, message); else showImported(lookup, work.results); return; }
       if (phase === 'gone') { showFailure(`${what} 기록을 찾을 수 없습니다. 다시 조회해 주세요.`); return; }
       const stopped = paused ? ' 자동 확인을 멈췄습니다. 지금 상태 확인을 눌러 주세요.' : '';
       if (LIVE[phase]) show('running', doing, [check], [null]);
-      else if (phase === 'login') { url = interaction.url; show('login', `${name} 로그인이 필요합니다.`, [check, login], [interaction.expires_at]); }
+      else if (phase === 'login') show('login', `${name} 로그인이 필요합니다.`, [check, login.button(name)], [interaction.expires_at]);
       else if (phase === 'settling') show(`settling${paused}`, `결과를 정리하고 있습니다.${stopped}`, [check], [null, { moving: !paused }]);
       else show(`lost${paused}`, `지금 상태를 확인하지 못했습니다. ${what}는 계속되고 있을 수 있습니다.${stopped}`, [check], [null, { moving: !paused }]);
     } });
-    watch = { check: job.check, stop() { job.stop(); waiting.stop(); } };
+    watch = { check: job.check, stop() { job.stop(); waiting.stop(); login.close(); } };
   }
 
   // ---------- 조회 결과와 불러오기 ----------
@@ -161,6 +162,6 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
   }
 
   const shell = createShell({ current: 'platforms', left, right, main: [header([heading, lead]), stage, cards], footStart: [footNote], footEnd: [footEnd], view: platformId === null ? 'list' : 'main', back: platformId === null ? null : back });
-  drawCards(); const kept = lookups.get(id); if (!kept) showSaved(); else if (kept.op === 'IMPORT' && kept.id === null) showUnknown(kept, { ask: false }); else follow(kept);
+  drawCards(); const kept = lookups.get(id); if (!kept) { showSaved(); if (lookNow && !locked) look(footEnd.querySelector('.ui-btn--primary')); } else if (kept.op === 'IMPORT' && kept.id === null) showUnknown(kept, { ask: false }); else follow(kept);
   return { element: shell.element, title: pageTitle(name), dispose() { gone = true; watch?.stop(); } };
 }

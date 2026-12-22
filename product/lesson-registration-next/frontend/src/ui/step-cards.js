@@ -8,7 +8,7 @@ export const STEPS = Object.freeze([
   { id: 'write', name: '레슨 작성' }, { id: 'approve', name: '확인하고 승인' },
   { id: 'login', name: '플랫폼 로그인' }, { id: 'result', name: '제출 결과' },
 ].map(Object.freeze));
-const STATES = { now: '지금 단계', done: '완료', running: '진행 중', locked: '아직 잠김' };
+const STATES = { now: '지금 단계', done: '완료', running: '진행 중', open: '열 수 있음', locked: '아직 잠김' };
 const FOLD_KEY = 'cju.steps.folded';
 
 const ACCENT = 'var(--c-cta-primary)';
@@ -60,13 +60,13 @@ export function createStepCards({ onOpen, onLocked }) {
   }
   fold(prefs.getItem(FOLD_KEY) === '1', { focus: false });
 
-  /** 네 단계의 { state: now|done|running|locked, note, percent }. 요소를 다시 만들지 않아 초점과 그림이 유지된다. */
+  /** 네 단계의 { state: now|done|running|open|locked, note, percent }. 요소를 다시 만들지 않아 초점과 그림이 유지된다. */
   function update(next) {
     if (next.length !== STEPS.length || next.some((s) => !(s.state in STATES))) throw new TypeError('단계 상태 네 개가 필요합니다.');
     next.forEach(({ state, note, percent }, i) => {
       const changed = states[i]?.state !== state; const mark = state === 'done' ? '✓' : String(i + 1); const card = cards[i];
       card.number.textContent = mark; card.state.textContent = STATES[state]; card.note.textContent = note; card.note.title = note;
-      card.bar.set(state === 'running' ? null : { done: 100, locked: 0 }[state] ?? percent ?? null);
+      card.bar.set(state === 'running' ? null : { done: 100, open: 0, locked: 0 }[state] ?? percent ?? null);
       minis[i].number.textContent = mark; minis[i].note.textContent = state === 'locked' ? note : STATES[state];
       for (const node of [card.element, minis[i].element, segments[i]]) for (const s of Object.keys(STATES)) node.classList.toggle(`is-${s}`, s === state);
       for (const node of [card.element, minis[i].element]) {

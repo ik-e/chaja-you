@@ -29,7 +29,7 @@ export function createPanel({ side, title, content, count = null, openAtFirst = 
   const action = sheetAction?.();
   action?.addEventListener('click', () => closeSheet(), { capture: true });
   const sheetFoot = el('footer', { class: 'sheet__foot' }, button('닫기', { grade: 'secondary', onClick: () => closeSheet() }), action);
-  sheet.addEventListener('close', restore);
+  sheet.addEventListener('close', () => { if (!sheet.open) restore(); }); // close는 늦게 오므로 그사이 다시 열린 판을 치우지 않는다.
   sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); });
 
   function render() {

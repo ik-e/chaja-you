@@ -69,6 +69,11 @@ export async function startMockServer({ port = 0 } = {}) {
     if (url.pathname === '/login') { res.writeHead(301, { Location: `/login/${url.search}` }).end(); return undefined; }
     if (url.pathname === '/login/') { res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store' }).end(dressLogin(await readFile(join(FRONTEND, 'login/index.html'), 'utf8'))); return undefined; }
     if (url.pathname === '/') { res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store' }).end((await readFile(join(FRONTEND, 'index.html'), 'utf8')).replace('</head>', '<script src="/tests/support/mock-storage.js"></script></head>')); return undefined; }
+    // 원격 로그인 화면(R05)의 대역. 실제 로그인 정보는 받지 않는다. '로그인 끝내기'를 누르면 기다리던 업무가 이어진다.
+    if (url.pathname.startsWith('/viewer/')) {
+      if (url.searchParams.has('done')) state.works.hold = null; const open = state.works.hold === 'login';
+      res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'self'" }).end(`<!doctype html><html lang="ko"><meta charset="utf-8"><title>모의 로그인</title><p>${open ? '모의 플랫폼 로그인 화면입니다. <a href="?done">로그인 끝내기</a>' : '로그인 화면이 끝났습니다. 작업 화면에서 진행 상태를 확인해 주세요.'}</p></html>`); return undefined;
+    }
     const path = normalize(decodeURIComponent(url.pathname)); const file = join(FRONTEND, path.endsWith(sep) ? `${path}index.html` : path);
     if (!file.startsWith(FRONTEND)) return sendError(res, 'NOT_FOUND');
     try { const data = await readFile(file); res.writeHead(200, { 'Content-Type': MIME[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' }).end(data); } catch { sendError(res, 'NOT_FOUND'); }
@@ -141,5 +146,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const server = await startMockServer({ port: Number(process.env.PORT ?? 15174) });
   server.state.lessons = sampleLessons(); server.state.files.set(...SAMPLE_FILE);
   server.state.works.listings = sampleListings(); for (const p of server.state.platforms) p.operations = { ...SUPPORTED };
+  // HOLD=login으로 켜면 조회와 등록이 모의 로그인을 기다린다.
+  server.state.works.hold = process.env.HOLD ?? null;
   console.log(`제품 화면: ${server.origin}/\n견본 화면: ${server.origin}/tests/gallery/`);
 }

@@ -17,3 +17,10 @@ export function createWaiting(label) {
     },
   };
 }
+/** 로그인 남은 시간 배지. 읽어 주는 영역 밖에 두어 1초마다 다시 읽지 않게 한다. */
+export function createCountdown() {
+  let timer = null; let until = null; const element = el('span', { class: 'ui-badge ui-badge--warn countdown', hidden: true });
+  const tick = () => { const s = secondsLeft(until); element.textContent = s > 0 ? `${durationText(s)} 남음` : '시간이 끝났을 수 있음'; };
+  const stop = () => { clearInterval(timer); timer = null; };
+  return { element, stop, show(expiresAt) { stop(); until = expiresAt; element.hidden = !until; if (until) { tick(); timer = setInterval(tick, 1000); } } };
+}

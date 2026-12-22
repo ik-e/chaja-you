@@ -9,7 +9,7 @@ export function viewOf(lesson, kind, index = null) {
   return { content, links };
 }
 // 서버는 JSON을 저장하면서 키 순서를 바꿀 수 있다. 배열 순서는 뜻이 있으므로 그대로 비교한다.
-const stable = (v) => (Array.isArray(v) ? v.map(stable) : v !== null && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, stable(v[k])])) : v);
+export const stable = (v) => (Array.isArray(v) ? v.map(stable) : v !== null && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, stable(v[k])])) : v);
 const print = ({ content, links }) => JSON.stringify([stable(content), links.map(({ url, targets }) => [url, [...targets].sort()]).sort(([a], [b]) => (a < b ? -1 : 1))]);
 export const sameView = (a, b) => (a === null || b === null ? a === b : print(a) === print(b));
 
