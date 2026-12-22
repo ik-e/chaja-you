@@ -17,18 +17,18 @@
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-075.json)
 
-V07 오프라인 부트스트랩/통합 CI를 복구하고 로컬 Caddy origin 경계 및 SSM 비밀값 로더 후보를 추가했다. Linux 호스팅 CI의 신규 Caddy 경로 검증은 커밋 후 실행 예정이다. 공개 URL 사용자 여정과 제품 AWS 배포는 별도 게이트로 남아 TASK-075는 진행 중이다.
+V07 오프라인 부트스트랩/통합 CI에 로컬 Caddy origin 경계 및 SSM 비밀값 로더 후보를 통합했고 Linux hosted CI 50998754600에서 Caddy 구문·403 차단·프록시·기존 Compose/DDL 확인을 통과했다. 공개 URL 사용자 여정과 제품 AWS 배포는 별도 게이트로 남아 TASK-075는 진행 중이다.
 
 검증과 근거
 
 - Offline CDK/bootstrap/OIDC boundaries · pass
 - Backend/frontend/DDL/Compose integration · pass
-- Local Caddy origin-secret and reverse-proxy boundary · inconclusive
+- Local Caddy origin-secret and reverse-proxy boundary · pass
 - Public URL Google login to lesson/viewer/mock flow · inconclusive
 - Product AWS provisioning and production readiness · inconclusive
 - [CDK data/bootstrap assertions](../../product/lesson-registration-next/infra/test_cell_data.py)
 - [648 passed, 1 skipped](../../product/lesson-registration-next/backend/tests/test_bootstrap.py)
-- [Hosted Linux CI run 50988700296; workflow source](../../.github/workflows/lesson-product-next-check.yml)
+- [Hosted Linux CI run 50998754600; workflow source](../../.github/workflows/lesson-product-next-check.yml)
 - [Matches corrected DB V12](../../product/lesson-registration-next/database/schema/001-baseline.sql)
 - [Compose integration and schema boot verified in CI](../../product/lesson-registration-next/compose.yaml)
 - [5 local tests passed for SSM invocation shape, validation, atomic restricted file and error redaction](../../product/lesson-registration-next/infra/runtime/test_load_origin_secret.py)

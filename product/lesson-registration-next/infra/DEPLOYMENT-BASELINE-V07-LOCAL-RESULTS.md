@@ -2,8 +2,8 @@
 
 Checked: 2026-12-22 UTC
 Branch: `r01/implementation-20261221`
-Implementation commit: pending
-CI runs: 50997211000 failed; corrected run pending
+Implementation commit: `c3a6e491` (Caddy runtime checks)
+CI run: [lesson-product-next-check #50998754600](https://github.com/ik-e/chaja-you/actions/runs/50998754600) — PASS
 
 ## Completed in this pass
 
@@ -25,7 +25,7 @@ CI runs: 50997211000 failed; corrected run pending
 | DDL consistency | PASS | `database/schema/001-baseline.sql` matches `docs/design/api/db-v12-schema-corrected.sql`. |
 | Compose configuration isolation | PASS | Compose config parsed and service build/bind paths remained inside `product/lesson-registration-next`. |
 | Container and schema integration | PASS | Ubuntu hosted runner built and started Compose services, checked API/static/Prometheus/Grafana health, and confirmed 33 columns across 4 baseline tables; cleanup passed. |
-| Caddy / origin secret offline checks | PARTIAL | 5 unit tests and Compose config pass locally. CI run 50997211000 found the upstream Caddy image's privileged-port file capability conflicted with `no-new-privileges`; a custom 8080-only image now removes that file capability. Hosted rerun pending. |
+| Caddy / origin secret offline checks | PASS (offline only) | 5 local unit tests passed. Hosted CI #50998754600 built the restricted 8080 image, validated production Caddy syntax, denied missing/wrong origin secret with 403, proxied valid API and frontend requests, and completed Compose/schema checks. The earlier runs found and fixed the upstream image file-capability conflict and an ineffective negative matcher. |
 | Previous Caddy/CloudFront PoC | Reused | See `CADDY-PREFLIGHT-RESULTS.md`; this work did not repeat ACME, AWS, or WSS feasibility tests. |
 
 The local Windows Docker client has no running Docker daemon, so container boot was verified on the hosted Linux CI runner instead. The local Compose configuration check passed.
@@ -42,4 +42,4 @@ The local Windows Docker client has no running Docker daemon, so container boot 
 
 ## Verdict
 
-The **offline R01 bootstrap, local Caddy boundary, and integration gates** are implemented; hosted CI for this new revision is pending. TASK-075 remains in progress. Product production activation is **not ready** because public candidate validation, exact deployable IAM/runtime artifacts, operating cost/alert decisions, and approved paid AWS provisioning are still outstanding.
+The **offline R01 bootstrap, local Caddy boundary, and integration gates** pass on the Caddy runtime revision `c3a6e491`. TASK-075 remains in progress. Product production activation is **not ready** because public candidate validation, exact deployable IAM/runtime artifacts, operating cost/alert decisions, and approved paid AWS provisioning are still outstanding.

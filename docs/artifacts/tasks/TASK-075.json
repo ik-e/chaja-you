@@ -44,7 +44,7 @@
     }
   ],
   "result": {
-    "summary": "V07 오프라인 부트스트랩/통합 CI를 복구하고 로컬 Caddy origin 경계 및 SSM 비밀값 로더 후보를 추가했다. Linux 호스팅 CI의 신규 Caddy 경로 검증은 커밋 후 실행 예정이다. 공개 URL 사용자 여정과 제품 AWS 배포는 별도 게이트로 남아 TASK-075는 진행 중이다.",
+    "summary": "V07 오프라인 부트스트랩/통합 CI에 로컬 Caddy origin 경계 및 SSM 비밀값 로더 후보를 통합했고 Linux hosted CI 50998754600에서 Caddy 구문·403 차단·프록시·기존 Compose/DDL 확인을 통과했다. 공개 URL 사용자 여정과 제품 AWS 배포는 별도 게이트로 남아 TASK-075는 진행 중이다.",
     "claims": [
       {
         "id": "TASK-075-V07-LOCAL",
@@ -65,8 +65,8 @@
           "CI",
           "REPORT"
         ],
-        "status": "부분 검증",
-        "text": "비밀값 SSM 조회/원자적 파일 기록 로더와 비특권 로컬 Caddy 경로를 추가했다. 5개 로더 테스트는 로컬 통과했고 Linux CI의 컨테이너 헤더 거부/프록시 검증은 아직 실행 전이다. EC2/IAM/TLS 운영은 미검증이다."
+        "status": "검증됨",
+        "text": "비밀값 SSM 조회/원자적 파일 기록 로더 5개 단위 테스트와 비특권 로컬 Caddy 경로의 missing/wrong secret 403, API/정적 프록시 및 production Caddy 설정 검사를 Linux CI 50998754600에서 통과했다. EC2/IAM/TLS 운영은 미검증이다."
       }
     ],
     "evidence": [
@@ -83,7 +83,7 @@
       {
         "path": ".github/workflows/lesson-product-next-check.yml",
         "id": "CI",
-        "label": "Hosted Linux CI run 50988700296; workflow source"
+        "label": "Hosted Linux CI run 50998754600; workflow source"
       },
       {
         "path": "product/lesson-registration-next/database/schema/001-baseline.sql",
@@ -126,7 +126,7 @@
         ]
       },
       {
-        "verdict": "inconclusive",
+        "verdict": "pass",
         "criterion": "Local Caddy origin-secret and reverse-proxy boundary",
         "evidence_ids": [
           "RUNTIME",
