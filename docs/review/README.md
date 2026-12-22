@@ -37,6 +37,7 @@ V07 오프라인 부트스트랩/통합 CI를 복구했고 현재 backend·front
 - No public candidate URL exists; public user flow and live cross-account Viewer/replay/reconciliation tests remain unverified.
 - No production image digest, synthesized deploy-role policy, host secret broker or independent alert destination has been verified.
 - Full V07 recurring cost and allocated institution budget are unknown.
+- Frontend entry point remains an environment bootstrap placeholder; TASK-077/R04 and TASK-078/R05 remain marked not started, so end-to-end UI/storage/Viewer integration cannot be claimed.
 - Before V07 Cell provisioning, approve a concrete AWS resource scope and cost ceiling; confirm public URL/Google OAuth callback settings and alert recipient.
 
 ### TASK-076 · 진행 중

@@ -30,6 +30,7 @@ The local Windows Docker client has no running Docker daemon, so container boot 
 ## Not completed / activation gates
 
 - No public candidate URL is deployed. The composed CI endpoint is local to an ephemeral runner; it does not prove Google login → app session → attachment save/read → Viewer reconnect → mock registration result across a public URL.
+- The current frontend entry point still renders `Environment bootstrap only`. TASK-077 (R04) and TASK-078 (R05) are still marked `할 일` in the current branch task records; TASK-076 (R03) is in progress. The backend suite passing does not imply the R04/R05 modules or this end-to-end flow are integrated.
 - No cross-account Viewer test against a deployed candidate, expiry/replay check through the live viewer, or durable mock write-counter reconciliation was run in this pass. Existing unit coverage remains its own evidence and is not promoted to public-flow evidence.
 - No production runtime/CDK deployment, ECR image publication/digest, host secret retrieval, least-privilege IAM simulation against synthesized deploy stacks, EC2 boot/replacement, independent alert delivery, renewal, restore/rollback, or load/cost test was executed.
 - The V07 handoff explicitly gates paid AWS provisioning on a separately approved scope and cost. The prior Caddy PoC authorization covered a short-lived test and does not cover the V07 Cell. The V07 `$59.86/month` compute/RDS/IP subtotal is not a complete bill estimate; storage, CloudFront, S3/ECR, monitoring, model use, tax, and account budget remain open.
