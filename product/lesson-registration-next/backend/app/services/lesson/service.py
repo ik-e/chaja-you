@@ -13,6 +13,7 @@ from app.ports.types import LessonRow
 from app.ports.uow import UnitOfWork
 from app.services.container import Services
 from app.services.errors import Conflict, NotFound, ServiceUnavailable, Unprocessable
+from app.services.file_cleanup import cleanup_fenced
 from app.services.identity.service import IdentityService
 from app.services.lesson.files import FileService
 from app.services.lesson.materials import (
@@ -77,6 +78,17 @@ class LessonService:
             locks.append(Lock.file(account_id, file_id))
         return locks
 
+    @staticmethod
+    def _guard_cleanup_fences(uow: UnitOfWork, account_id: int, file_locks: list[Lock]) -> None:
+        """Recheck S03's durable fence while holding the same owner/file locks as cleanup admission.
+
+        Storage promotion happens before this transaction. If S03 admitted deletion in the gap,
+        attaching that object here could commit a lesson reference just before the delete completes.
+        """
+        for lock in file_locks:
+            if lock.kind == "file" and cleanup_fenced(uow, account_id, lock.key[1]):
+                raise Conflict("자료 정리 중인 파일은 연결할 수 없습니다. 다시 업로드해 주세요.")
+
     # ---------- reads (L02/L03) ----------
     def list_lessons(self, account_id: int) -> list[Json]:
         def read(uow: UnitOfWork) -> list[Json]:
@@ -110,6 +122,7 @@ class LessonService:
 
         def work(uow: UnitOfWork) -> UUID:
             IdentityService._active(uow, account_id)
+            self._guard_cleanup_fences(uow, account_id, file_locks)
             row = LessonRow(id=lesson_id, version=1, account_id=account_id, draft=view["draft"], latest=view["latest"],
                             applied=None, materials=merged, created_at=now, updated_at=now, retired_at=None)
             if not uow.lessons.insert(row):
@@ -136,6 +149,7 @@ class LessonService:
         def work(uow: UnitOfWork) -> bool:
             IdentityService._active(uow, account_id)
             row = self._owned_active(uow, account_id, lesson_id)
+            self._guard_cleanup_fences(uow, account_id, file_locks)
             ensure_no_active_effect(uow, account_id, str(lesson_id))
             merged = _merged(row.materials, materials, snapshot)
             new = replace(row, materials=merged, **{snapshot: content})

@@ -5,7 +5,7 @@ import pytest
 
 from app.adapters.platform_seed import load_seeds
 from app.config import load_settings
-from app.main import compose_browser_services, create_app
+from app.main import compose_browser_services, compose_model_provider, create_app
 from app.services.container import Services
 from tests.r03.fakes import InMemoryDatabase
 from tests.r03.support import FakeGoogle, ORIGIN
@@ -88,3 +88,16 @@ def test_remote_viewer_origin_must_be_trusted(tmp_path: Path):
             "BROWSER_PROFILE_ROOT": str(tmp_path / "profiles"),
             "REMOTE_VIEWER_BASE_URL": ORIGIN,
         }, settings)
+
+
+def test_openai_provider_is_attached_only_when_secret_and_model_are_configured():
+    services = _services_with_seeded_references()
+    compose_model_provider(services, load_settings({"OPENAI_MODEL": "candidate-model"}))
+    assert services.model_provider is None
+
+    settings = load_settings({"OPENAI_API_KEY": "test-secret", "OPENAI_MODEL": "candidate-model"})
+    compose_model_provider(services, settings)
+    assert services.model_provider is not None
+    assert services.model_provider._model == "candidate-model"
+    assert "test-secret" not in repr(settings)
+    assert "test-secret" not in repr(services.model_provider)

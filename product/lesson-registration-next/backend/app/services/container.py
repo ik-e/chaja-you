@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any
 
 from app.ports.external import ExternalAccessProbe, ExternalCommands, ProfileStore, RemoteViewer
 from app.ports.google_proof import GoogleProofVerifier
+from app.ports.model_provider import ModelProvider
 from app.ports.storage import ObjectStorage
 from app.ports.types import Purpose, Target
 from app.ports.uow import UnitOfWork, UnitOfWorkFactory
@@ -27,6 +28,7 @@ def _utc_now() -> datetime:
 class Services:
     uow_factory: UnitOfWorkFactory
     google_verifier: GoogleProofVerifier
+    model_provider: ModelProvider | None = None
     clock: Callable[[], datetime] = field(default=_utc_now)
     storage: ObjectStorage | None = None
     converter: Any = None        # app.services.preparation.conversion.Converter; default fails closed

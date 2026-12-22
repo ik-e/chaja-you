@@ -17,7 +17,7 @@
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-075.json)
 
-C2 로컬 F01/F02 HTTP 흐름, C3 S03 파일 정리/S04 recovery integration, C7 인증형 metrics endpoint와 private Prometheus scrape를 구현했다. 최신 전체 회귀는 PostgreSQL 17, CHAJA_DB_REQUIRED=1에서 1077 passed, 1 skipped (Windows symlink 권한), 2 warnings (179.34초)다. C7 promtool config 검사와 Compose backend scrape up, C3 독립 PostgreSQL 연결 간 owner/file gate 경합 검증도 통과했다. 실제 S3 버전 삭제, 첨부 객체 cleanup race, W03 UNKNOWN 핀, 외부 provider/platform 및 system policy 흐름은 남아 있다.
+C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 authenticated metrics/private Prometheus scrape, and the first C4 OpenAI Responses provider adapter/config composition are implemented. The latest full regression with PostgreSQL 17 and CHAJA_DB_REQUIRED=1 is 1107 passed, 1 skipped (Windows symlink permission), 2 warnings in 182.17s; 1108 tests are collected. Focused API error, AI adapter/runtime, W03 UNKNOWN and cleanup/attach fence regressions pass. No paid provider request was made. W01 still fails closed without A2 profile/runtime integration and admitted executable conversion rules. All seven team Reference candidates include Taling, which is not among the six current runtime seed files. S01/S02/S06/S07 and live platform behavior remain incomplete.
 
 검증과 근거
 
@@ -29,6 +29,14 @@ C2 로컬 F01/F02 HTTP 흐름, C3 S03 파일 정리/S04 recovery integration, C7
 - Interactive loopback F01 grant→upload→L01 attach→F02 read flow · pass
 - S03 file cleanup and W01/W03 file pin focused regression · pass
 - C3 PostgreSQL owner/file gate serialization across independent connections · pass
+- OpenAI provider adapter, settings and conditional composition contract tests · pass
+- A03 stage rollback and L06/L07 commit outcome API branches · pass
+- OpenAI provider adapter, settings and conditional composition contract tests · pass
+- A03 stage rollback and L06/L07 commit outcome API branches · pass
+- S03 W03 UNKNOWN retention and lesson attachment cleanup fence · pass
+- OpenAI provider adapter, settings and conditional composition contract tests · pass
+- A03 stage rollback and L06/L07 commit outcome API branches · pass
+- S03 W03 UNKNOWN retention and lesson attachment cleanup fence · pass
 - [browser/profile/reference/runtime wiring and viewer routes](../../product/lesson-registration-next/backend/app/main.py)
 - [profile, viewer, origin, route and read-only composition tests](../../product/lesson-registration-next/backend/tests/test_backend_runtime_composition.py)
 - [isolated profile account-match policy](../../product/lesson-registration-next/backend/tests/r05/test_browser_reader.py)
@@ -43,11 +51,17 @@ C2 로컬 F01/F02 HTTP 흐름, C3 S03 파일 정리/S04 recovery integration, C7
 - [W01 durable internal file identity/checksum pin](../../product/lesson-registration-next/backend/tests/r03/test_preparation.py)
 - [W03 WriteCommand carries exact internal file identity/checksum](../../product/lesson-registration-next/backend/tests/r03/test_applied_write.py)
 - [S3 final inventory cutoff by object LastModified; focused adapter regression](../../product/lesson-registration-next/backend/tests/r05/test_s3_storage.py)
-- [C7/C3 current worktree full regression, CHAJA_DB_REQUIRED=1 PostgreSQL 17: 1077 passed, 1 skipped (Windows symlink permission), 2 warnings in 179.34s; includes C7 token-file/metrics and C3 file-gate test; not HEAD-only](../../product/lesson-registration-next/backend/pyproject.toml)
+- [C7/C3/C4 current worktree full regression, CHAJA_DB_REQUIRED=1 and Docker PostgreSQL 17: 1107 passed, 1 skipped (Windows symlink permission), 2 warnings in 182.17s; not HEAD-only](../../product/lesson-registration-next/backend/pyproject.toml)
 - [bounded labels, bearer and secret-file endpoint, disabled mode, OpenAPI omission and telemetry failure isolation; 9 focused runtime/composition tests passed](../../product/lesson-registration-next/backend/tests/test_backend_metrics.py)
 - [thread-safe bounded HTTP Prometheus exposition and bearer-protected route; file-based secret supported](../../product/lesson-registration-next/backend/app/observability/metrics.py)
 - [local ignored secret file shared read-only by backend/Prometheus; promtool check config passed and Docker Compose backend scrape target reported up; no secret value recorded](../../product/lesson-registration-next/compose.observability.yaml)
 - [PostgreSQL 17 integration: owner/file advisory gate blocks a second independent connection until the first cleanup-like transaction commits; focused concurrency test passed](../../product/lesson-registration-next/backend/tests/r05/test_postgres_uow.py)
+- [OpenAI Responses request construction, strict JSON, refusal, timeout/unavailable, malformed response, usage and AIRuntime boundary; no live provider request](../../product/lesson-registration-next/backend/tests/r03/test_openai_model_provider.py)
+- [API key file/env exclusivity, model selection without live credentials, and fail-fast config cases](../../product/lesson-registration-next/backend/tests/r03/test_config.py)
+- [A03 lesson-retirement and cleanup-obligation stage failures roll back account, lessons and Operations evidence](../../product/lesson-registration-next/backend/tests/r03/test_identity_api.py)
+- [L06 retirement and L07 draft deletion committed/not-committed/unknown-lost outcomes](../../product/lesson-registration-next/backend/tests/r03/test_lesson_api.py)
+- [S03 durable cleanup admission blocks later L01 create and L04 save from attaching the candidate final file](../../product/lesson-registration-next/backend/tests/test_backend_file_cleanup.py)
+- [W03 terminal external_effect=unknown continues to hold the exact internal final file](../../product/lesson-registration-next/backend/tests/test_backend_file_cleanup.py)
 
 남은 불확실성과 결정 요청
 
@@ -56,9 +70,9 @@ C2 로컬 F01/F02 HTTP 흐름, C3 S03 파일 정리/S04 recovery integration, C7
 - S01/S06/S07 system schedulers are not composed. S01 depends on model/profile and Reference promotion rules; S06/S07 require approved timing and Reference session_policy evidence.
 - The new Reference-bound browser composition was tested against local stand-in pages and mocks. Real platform login/session persistence and S3/AWS were not run.
 - External write adapter remains disabled by current execution gate; mock tests do not establish real registration, update or delete behavior.
-- Before live AI activation, select/confirm provider wire and MA/A2/S04 schemas, profiles, limits and usage reconciliation owner.
-- Before executable conversions, reconcile exact platform field rules and constraints with current Reference/V12 and admit only evidence-backed bindings.
-- Before S01/S06/S07 activation, confirm runtime schedule and platform policy inputs; keep unknown policy disabled.
+- OpenAI API provider family is selected and model choice is deferred to cost/performance evaluation. Before a live benchmark, a spend ceiling and test-data scope are still needed; no paid provider request was made. A2 profile limits and usage reconciliation remain to be configured from the evaluation contract.
+- Use the seven existing team Reference candidates as implementation candidates (kmong, taling, soomgo, prompie, mule, hiphopplaya, hiphople). Six current runtime seed files exist; Taling still needs compatible Reference integration. Supported status and executable CRUD/readback/reverse mappings remain unverified until post-implementation observation and evidence admission.
+- S01 daily 00:00 is in the logical contract; use Asia/Seoul. S06 has a daily cadence but no time or runtime scheduler; use proposed 04:00 Asia/Seoul. S07 is allowed only for consenting accounts and only within per-platform Reference session_policy; all six current seed values are null.
 
 ### TASK-076 · 진행 중
 

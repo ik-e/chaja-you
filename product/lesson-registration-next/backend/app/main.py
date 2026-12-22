@@ -153,6 +153,19 @@ def compose_browser_services(services: Services, env: Mapping[str, str], setting
     services.external_viewer = viewer
 
 
+def compose_model_provider(services: Services, settings: Settings) -> None:
+    """Attach the selected OpenAI transport when credentials and a model are configured.
+
+    Absence of credentials leaves the application on its existing fail-closed conversion path.
+    Agent profiles and executable platform rules remain separate prerequisites.
+    """
+    if settings.openai_api_key is None:
+        return
+    from app.adapters.openai_model import OpenAIResponsesProvider
+
+    services.model_provider = OpenAIResponsesProvider(settings.openai_api_key, settings.openai_model)
+
+
 def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
     """Compose configured R05 adapters only. No implicit mocks or external execution."""
     env = os.environ if env is None else env
@@ -166,6 +179,7 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
     factory = PostgresUnitOfWorkFactory(PostgresSettings.from_env(env))
     services = Services(uow_factory=factory, google_verifier=GoogleIdTokenVerifier((settings.google_client_id,)),
                         unresolved_work=unresolved_work_inventory(factory))
+    compose_model_provider(services, settings)
     compose_browser_services(services, env, settings)
     if bucket := env.get("S3_BUCKET"):
         import boto3

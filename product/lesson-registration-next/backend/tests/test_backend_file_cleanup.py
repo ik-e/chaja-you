@@ -1,9 +1,15 @@
 from datetime import timedelta
 from uuid import uuid4
 
+import pytest
+
 from app.ports.storage import ObjectFacts
 from app.ports.outcome import WriteResult
 from app.ports.types import LessonRow, OperationType
+from app.services import file_cleanup
+from app.services.errors import Conflict
+from app.services.lesson.files import FileService
+from app.services.lesson.service import LessonService
 from app.services.file_cleanup import sweep_file_objects
 from app.services.operations.writer import OperationWriter
 from tests.r03.fakes import FakeStorage
@@ -71,6 +77,71 @@ def test_s03_retains_final_pinned_by_unexpired_preparation():
         uow.commit()
     assert sweep_file_objects(h.app.state.services, 3600) == (0, 1)
     assert (account_id, file_id) in storage.final
+
+
+def test_s03_retains_final_pinned_by_w03_with_unknown_terminal_effect(monkeypatch):
+    storage = FakeStorage()
+    h = Harness(env={"MATERIALS_BASE_URL": BASE}, storage=storage)
+    _, _, account_id = h.sign_in()
+    storage, file_id = storage_with_old_final(account_id)
+    h.app.state.services.storage = storage
+
+    with h.db() as uow:
+        writer = OperationWriter(uow.operations)
+        work_id = writer.request(account_id, "W03", {
+            "request_id": "unknown-write", "operation": "CREATE", "targets": [{
+                "materials": [{"file_id": str(file_id), "sha256": "sha256-fixture"}]
+            }],
+        })
+        uow.commit()
+
+    monkeypatch.setattr(file_cleanup, "accepted", lambda uow, owner, ref: (uow.operations.get(ref), uow.operations.get(ref)))
+    monkeypatch.setattr(file_cleanup, "terminal", lambda uow, request, representative: {
+        "results": [{"external_effect": "unknown"}],
+    })
+    assert sweep_file_objects(h.app.state.services, 3600) == (0, 1)
+    assert (account_id, file_id) in storage.final
+
+
+@pytest.mark.parametrize("mutation", ["create", "save"])
+def test_s03_cleanup_fence_blocks_new_lesson_material_attachment(mutation):
+    class AttachDuringDelete(FakeStorage):
+        attach_blocked = False
+
+        def delete_final(self, account_id, file_id):
+            services = h.app.state.services
+            lessons = LessonService(services, FileService(services, h.app.state.settings))
+            materials = [{"url": f"{BASE}/materials/{file_id}", "targets": ["/draft/lesson"]}]
+            try:
+                if mutation == "create":
+                    lessons.create(account_id, "attach-create", "draft", {"lesson": {"title": "candidate"}}, materials)
+                else:
+                    lessons.save(account_id, "attach-save", lesson_id, "draft",
+                                  {"lesson": {"title": "candidate"}}, materials)
+            except Conflict:
+                self.attach_blocked = True
+            else:
+                self.attach_blocked = False
+            return super().delete_final(account_id, file_id)
+
+    storage = AttachDuringDelete()
+    h = Harness(env={"MATERIALS_BASE_URL": BASE}, storage=storage)
+    _, _, account_id = h.sign_in()
+    file_id = uuid4()
+    facts = ObjectFacts("final-v1", 7, "sha256-fixture", "image/png", NOW - timedelta(hours=2))
+    storage.final[(account_id, file_id)] = (b"fixture", facts)
+    if mutation == "save":
+        lesson_id = uuid4()
+        h.db.state.lessons[lesson_id] = LessonRow(
+            id=lesson_id, version=1, account_id=account_id, draft=None,
+            latest={"lesson": {"title": "existing"}}, applied=None, materials=[],
+            created_at=NOW - timedelta(days=1), updated_at=NOW - timedelta(days=1), retired_at=None,
+        )
+
+    assert sweep_file_objects(h.app.state.services, 3600) == (1, 0)
+    assert storage.attach_blocked is True
+    assert (account_id, file_id) not in storage.final
+    assert not any(str(file_id) in repr(row.materials) for row in h.db.state.lessons.values())
 
 
 def test_s03_unknown_delete_is_held_then_retried_idempotently():

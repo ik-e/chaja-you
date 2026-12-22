@@ -7,6 +7,7 @@ import os
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from pathlib import Path
 
 _ORIGIN = re.compile(r"^https?://[A-Za-z0-9.-]+(:\d{1,5})?$")
 
@@ -19,6 +20,8 @@ class Settings:
     session_issuer: str = "chajayou"
     session_audience: str = "chajayou-web"
     google_client_id: str | None = None
+    openai_api_key: str | None = field(default=None, repr=False)
+    openai_model: str | None = None
     metrics_bearer_token: str | None = field(default=None, repr=False)
     consent_policy_version: str | None = None
     cookie_secure: bool = True
@@ -97,7 +100,6 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         raise ValueError("configure only one metrics bearer token source")
     if metrics_token_file is not None:
         try:
-            from pathlib import Path
             metrics_token = Path(metrics_token_file).read_text(encoding="utf-8").strip()
         except (OSError, UnicodeError):
             raise ValueError("METRICS_BEARER_TOKEN_FILE cannot be read") from None
@@ -105,6 +107,20 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
             raise ValueError("METRICS_BEARER_TOKEN_FILE must not be empty")
     if metrics_token is not None and len(metrics_token.encode("utf-8")) < 32:
         raise ValueError("METRICS_BEARER_TOKEN must be at least 32 bytes")
+    openai_key = _optional(env, "OPENAI_API_KEY")
+    openai_key_file = _optional(env, "OPENAI_API_KEY_FILE")
+    if openai_key is not None and openai_key_file is not None:
+        raise ValueError("configure only one OpenAI API key source")
+    if openai_key_file is not None:
+        try:
+            openai_key = Path(openai_key_file).read_text(encoding="utf-8").strip()
+        except (OSError, UnicodeError):
+            raise ValueError("OPENAI_API_KEY_FILE cannot be read") from None
+        if not openai_key:
+            raise ValueError("OPENAI_API_KEY_FILE must not be empty")
+    openai_model = _optional(env, "OPENAI_MODEL")
+    if openai_key is not None and openai_model is None:
+        raise ValueError("OPENAI_MODEL is required when an OpenAI API key is configured")
     return Settings(
         materials_base_url=base_url,
         upload_grant_budget_bytes=(_parse_positive("UPLOAD_GRANT_BUDGET_BYTES", env["UPLOAD_GRANT_BUDGET_BYTES"], 1)
@@ -124,6 +140,8 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         session_issuer=_optional(env, "SESSION_ISSUER") or "chajayou",
         session_audience=_optional(env, "SESSION_AUDIENCE") or "chajayou-web",
         google_client_id=_optional(env, "GOOGLE_CLIENT_ID"),
+        openai_api_key=openai_key,
+        openai_model=openai_model,
         metrics_bearer_token=metrics_token,
         consent_policy_version=_optional(env, "CONSENT_POLICY_VERSION"),
         cookie_secure=_parse_bool("COOKIE_SECURE", env.get("COOKIE_SECURE"), default=True),

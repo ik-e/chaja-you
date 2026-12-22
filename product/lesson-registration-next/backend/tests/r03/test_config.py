@@ -31,3 +31,29 @@ def test_trusted_origins_default_empty():
 def test_invalid_trusted_origin_is_rejected(value):
     with pytest.raises(ValueError):
         load_settings({"TRUSTED_ORIGINS": value})
+
+
+def test_openai_model_can_be_selected_without_enabling_live_calls():
+    settings = load_settings({"OPENAI_MODEL": "candidate-model"})
+    assert settings.openai_model == "candidate-model"
+    assert settings.openai_api_key is None
+
+
+def test_openai_secret_and_model_are_required_together_for_live_calls():
+    with pytest.raises(ValueError):
+        load_settings({"OPENAI_API_KEY": "secret"})
+    with pytest.raises(ValueError):
+        load_settings({"OPENAI_API_KEY": "secret", "OPENAI_MODEL": " "})
+    assert load_settings({"OPENAI_API_KEY": "secret", "OPENAI_MODEL": "candidate"}).openai_api_key == "secret"
+
+
+def test_openai_secret_can_be_read_from_a_file(tmp_path):
+    key_file = tmp_path / "openai-key"
+    key_file.write_text("secret-from-file\n", encoding="utf-8")
+    settings = load_settings({"OPENAI_API_KEY_FILE": str(key_file), "OPENAI_MODEL": "candidate"})
+    assert settings.openai_api_key == "secret-from-file"
+
+
+def test_openai_secret_sources_are_exclusive():
+    with pytest.raises(ValueError):
+        load_settings({"OPENAI_API_KEY": "one", "OPENAI_API_KEY_FILE": "two", "OPENAI_MODEL": "candidate"})

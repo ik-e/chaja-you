@@ -56,7 +56,7 @@
     }
   ],
   "result": {
-    "summary": "C2 로컬 F01/F02 HTTP 흐름, C3 S03 파일 정리/S04 recovery integration, C7 인증형 metrics endpoint와 private Prometheus scrape를 구현했다. 최신 전체 회귀는 PostgreSQL 17, CHAJA_DB_REQUIRED=1에서 1077 passed, 1 skipped (Windows symlink 권한), 2 warnings (179.34초)다. C7 promtool config 검사와 Compose backend scrape up, C3 독립 PostgreSQL 연결 간 owner/file gate 경합 검증도 통과했다. 실제 S3 버전 삭제, 첨부 객체 cleanup race, W03 UNKNOWN 핀, 외부 provider/platform 및 system policy 흐름은 남아 있다.",
+    "summary": "C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 authenticated metrics/private Prometheus scrape, and the first C4 OpenAI Responses provider adapter/config composition are implemented. The latest full regression with PostgreSQL 17 and CHAJA_DB_REQUIRED=1 is 1107 passed, 1 skipped (Windows symlink permission), 2 warnings in 182.17s; 1108 tests are collected. Focused API error, AI adapter/runtime, W03 UNKNOWN and cleanup/attach fence regressions pass. No paid provider request was made. W01 still fails closed without A2 profile/runtime integration and admitted executable conversion rules. All seven team Reference candidates include Taling, which is not among the six current runtime seed files. S01/S02/S06/S07 and live platform behavior remain incomplete.",
     "claims": [
       {
         "id": "TASK-075-RUNTIME-BROWSER-COMPOSITION",
@@ -105,7 +105,7 @@
       },
       {
         "id": "TASK-075-S03-FILE-CLEANUP",
-        "text": "S03가 grant lifetime을 넘긴 staging과 미참조 final을 내구성 있는 CLEANUP_RESOURCES task로 정리한다. retired lesson 참조, 유효 W01 파일 핀 및 미종결/UNKNOWN W03 파일 핀은 보호하고, 삭제 결과를 기록하며 unknown 또는 미종결 task는 재시도한다. W01의 internal file identity/checksum은 durable basis에 고정되고 W03 WriteCommand에 전달된다. 실제 S3 정책/분산 동시성은 별도 검증 대상이다.",
+        "text": "S03가 grant lifetime을 넘긴 staging과 미참조 final을 내구성 있는 CLEANUP_RESOURCES task로 정리한다. retired lesson 참조, 유효 W01 파일 핀 및 미종결/UNKNOWN W03 파일 핀은 보호하고, 삭제 결과를 기록하며 unknown 또는 미종결 task는 재시도한다. W01의 internal file identity/checksum은 durable basis에 고정되고 W03 WriteCommand에 전달된다. create/save file-lock transaction rechecks durable S03 cleanup fences, and W03 UNKNOWN results retain file pins. Real S3 behavior and PostgreSQL-backed application attach/cleanup race remain unverified.",
         "status": "로컬 가짜/어댑터 검증됨",
         "evidence_ids": [
           "FILE_CLEANUP_TEST",
@@ -124,6 +124,15 @@
           "METRICS_RUNTIME",
           "METRICS_PROMETHEUS",
           "README"
+        ]
+      },
+      {
+        "id": "TASK-075-OPENAI-PROVIDER-ADAPTER",
+        "text": "The OpenAI Responses API provider boundary is runtime-composed only when API key and model are configured; it sends no tools or stored conversation and maps usage/error outcomes into ModelProvider. No live model call or billable benchmark was run. W01 remains fail-closed until A2 profiles and executable admitted platform mappings are connected.",
+        "status": "로컬 계약 시험 통과; W01 연결 미완료",
+        "evidence_ids": [
+          "OPENAI_PROVIDER_TEST",
+          "OPENAI_CONFIG_TEST"
         ]
       }
     ],
@@ -201,7 +210,7 @@
       {
         "id": "FULL_BACKEND_C3",
         "path": "product/lesson-registration-next/backend/pyproject.toml",
-        "label": "C7/C3 current worktree full regression, CHAJA_DB_REQUIRED=1 PostgreSQL 17: 1077 passed, 1 skipped (Windows symlink permission), 2 warnings in 179.34s; includes C7 token-file/metrics and C3 file-gate test; not HEAD-only"
+        "label": "C7/C3/C4 current worktree full regression, CHAJA_DB_REQUIRED=1 and Docker PostgreSQL 17: 1107 passed, 1 skipped (Windows symlink permission), 2 warnings in 182.17s; not HEAD-only"
       },
       {
         "id": "METRICS_TEST",
@@ -222,6 +231,36 @@
         "path": "product/lesson-registration-next/backend/tests/r05/test_postgres_uow.py",
         "label": "PostgreSQL 17 integration: owner/file advisory gate blocks a second independent connection until the first cleanup-like transaction commits; focused concurrency test passed",
         "id": "C3_FILE_GATE_TEST"
+      },
+      {
+        "id": "OPENAI_PROVIDER_TEST",
+        "path": "product/lesson-registration-next/backend/tests/r03/test_openai_model_provider.py",
+        "label": "OpenAI Responses request construction, strict JSON, refusal, timeout/unavailable, malformed response, usage and AIRuntime boundary; no live provider request"
+      },
+      {
+        "id": "OPENAI_CONFIG_TEST",
+        "path": "product/lesson-registration-next/backend/tests/r03/test_config.py",
+        "label": "API key file/env exclusivity, model selection without live credentials, and fail-fast config cases"
+      },
+      {
+        "id": "A03_STAGE_TEST",
+        "path": "product/lesson-registration-next/backend/tests/r03/test_identity_api.py",
+        "label": "A03 lesson-retirement and cleanup-obligation stage failures roll back account, lessons and Operations evidence"
+      },
+      {
+        "id": "LESSON_COMMIT_TEST",
+        "path": "product/lesson-registration-next/backend/tests/r03/test_lesson_api.py",
+        "label": "L06 retirement and L07 draft deletion committed/not-committed/unknown-lost outcomes"
+      },
+      {
+        "id": "C3_ATTACHMENT_RACE_TEST",
+        "path": "product/lesson-registration-next/backend/tests/test_backend_file_cleanup.py",
+        "label": "S03 durable cleanup admission blocks later L01 create and L04 save from attaching the candidate final file"
+      },
+      {
+        "id": "C3_UNKNOWN_W03_TEST",
+        "path": "product/lesson-registration-next/backend/tests/test_backend_file_cleanup.py",
+        "label": "W03 terminal external_effect=unknown continues to hold the exact internal final file"
       }
     ],
     "verification": [
@@ -287,19 +326,83 @@
         ],
         "criterion": "C3 PostgreSQL owner/file gate serialization across independent connections",
         "verdict": "pass"
+      },
+      {
+        "criterion": "OpenAI provider adapter, settings and conditional composition contract tests",
+        "verdict": "pass",
+        "evidence_ids": [
+          "OPENAI_PROVIDER_TEST",
+          "OPENAI_CONFIG_TEST"
+        ]
+      },
+      {
+        "criterion": "A03 stage rollback and L06/L07 commit outcome API branches",
+        "verdict": "pass",
+        "evidence_ids": [
+          "A03_STAGE_TEST",
+          "LESSON_COMMIT_TEST"
+        ]
+      },
+      {
+        "criterion": "OpenAI provider adapter, settings and conditional composition contract tests",
+        "verdict": "pass",
+        "evidence_ids": [
+          "OPENAI_PROVIDER_TEST",
+          "OPENAI_CONFIG_TEST"
+        ]
+      },
+      {
+        "criterion": "A03 stage rollback and L06/L07 commit outcome API branches",
+        "verdict": "pass",
+        "evidence_ids": [
+          "A03_STAGE_TEST",
+          "LESSON_COMMIT_TEST"
+        ]
+      },
+      {
+        "criterion": "S03 W03 UNKNOWN retention and lesson attachment cleanup fence",
+        "verdict": "pass",
+        "evidence_ids": [
+          "C3_ATTACHMENT_RACE_TEST",
+          "C3_UNKNOWN_W03_TEST"
+        ]
+      },
+      {
+        "criterion": "OpenAI provider adapter, settings and conditional composition contract tests",
+        "verdict": "pass",
+        "evidence_ids": [
+          "OPENAI_PROVIDER_TEST",
+          "OPENAI_CONFIG_TEST"
+        ]
+      },
+      {
+        "criterion": "A03 stage rollback and L06/L07 commit outcome API branches",
+        "verdict": "pass",
+        "evidence_ids": [
+          "A03_STAGE_TEST",
+          "LESSON_COMMIT_TEST"
+        ]
+      },
+      {
+        "criterion": "S03 W03 UNKNOWN retention and lesson attachment cleanup fence",
+        "verdict": "pass",
+        "evidence_ids": [
+          "C3_ATTACHMENT_RACE_TEST",
+          "C3_UNKNOWN_W03_TEST"
+        ]
       }
     ],
     "test_suite_size_review": {
-      "collected_cases": 1077,
-      "parameterized_cases": 552,
-      "standalone_cases": 525,
+      "collected_cases": 1108,
+      "parameterized_cases": 572,
+      "standalone_cases": 536,
       "largest_case_matrices": {
         "tests/r03/test_conversion_engine.py": 87,
         "tests/r03/test_security_sweep.py": 73,
         "tests/r03/test_ai_runtime.py": 61,
         "tests/r03/test_operations_policy.py": 55
       },
-      "assessment": "1077 is not a required target or proof of completeness. A large share is explicit input/branch matrices for conversion constraints, authorization/security, runtime failure/usage outcomes and policy combinations. Keep cases when they distinguish a contract branch or failure boundary; consolidate only after showing equivalent setup, assertion and contract coverage. C1 remains the required branch-level inventory and is the place to identify omissions and overlap. No suite reduction is justified solely to lower the count."
+      "assessment": "1108 is not a required target or proof of completeness. A large share is explicit input/branch matrices for conversion constraints, authorization/security, runtime failure/usage outcomes and policy combinations. Keep cases when they distinguish a contract branch or failure boundary; consolidate only after showing equivalent setup, assertion and contract coverage. C1 remains the required branch-level inventory and is the place to identify omissions and overlap. No suite reduction is justified solely to lower the count."
     },
     "uncertainties": [
       "PostgreSQL 17 adapter and full backend tests passed against local Compose. One Windows symlink test was skipped. C3 cleanup was exercised with local fakes and S3 Stubber inventory only; real S3 deletion policy/version behavior and multi-process PostgreSQL file-gate races remain unverified.",
@@ -309,9 +412,9 @@
       "External write adapter remains disabled by current execution gate; mock tests do not establish real registration, update or delete behavior."
     ],
     "decision_requests": [
-      "Before live AI activation, select/confirm provider wire and MA/A2/S04 schemas, profiles, limits and usage reconciliation owner.",
-      "Before executable conversions, reconcile exact platform field rules and constraints with current Reference/V12 and admit only evidence-backed bindings.",
-      "Before S01/S06/S07 activation, confirm runtime schedule and platform policy inputs; keep unknown policy disabled."
+      "OpenAI API provider family is selected and model choice is deferred to cost/performance evaluation. Before a live benchmark, a spend ceiling and test-data scope are still needed; no paid provider request was made. A2 profile limits and usage reconciliation remain to be configured from the evaluation contract.",
+      "Use the seven existing team Reference candidates as implementation candidates (kmong, taling, soomgo, prompie, mule, hiphopplaya, hiphople). Six current runtime seed files exist; Taling still needs compatible Reference integration. Supported status and executable CRUD/readback/reverse mappings remain unverified until post-implementation observation and evidence admission.",
+      "S01 daily 00:00 is in the logical contract; use Asia/Seoul. S06 has a daily cadence but no time or runtime scheduler; use proposed 04:00 Asia/Seoul. S07 is allowed only for consenting accounts and only within per-platform Reference session_policy; all six current seed values are null."
     ],
     "sequence_audit": {
       "status": "진행 중 · 설계 sequence/error 분기와 코드·런타임·시험의 전체 1:1 추적은 미완료",
@@ -667,9 +770,9 @@
         {
           "id": "A03",
           "design_branches": "lesson/record staging failure and rollback; committed retirement; conflict/unknown commit",
-          "tests": "tests/r03/test_identity_api.py: test_a03_retires_account_lessons_and_background_access_atomically, commit_outcomes, requires_csrf",
-          "verdict": "partial_local",
-          "gap": "separate lesson-stage and Operations-stage failures are not independently injected at API level; DB runtime unknown"
+          "tests": "tests/r03/test_identity_api.py: test_a03_retires_account_lessons_and_background_access_atomically, test_a03_stage_failure_rolls_back_account_lessons_and_operations, commit_outcomes, requires_csrf",
+          "verdict": "covered_local_fakes",
+          "gap": "PostgreSQL 17 transaction and restart behavior remain unverified"
         },
         {
           "id": "A04",
@@ -723,16 +826,16 @@
         {
           "id": "L06",
           "design_branches": "retire owned lesson; missing/foreign/conflict/unavailable and active work gate",
-          "tests": "tests/r03/test_lesson_api.py: test_l06_retires_and_preserves_snapshots; tests/r03/test_delete_execution.py",
-          "verdict": "partial_local",
-          "gap": "dedicated L06 commit/DB outage branch evidence not located in the L06 API test file"
+          "tests": "tests/r03/test_lesson_api.py: test_l06_retires_and_preserves_snapshots, test_l06_commit_outcomes_preserve_or_retire_lesson_atomically; tests/r03/test_delete_execution.py",
+          "verdict": "covered_local_fakes",
+          "gap": "PostgreSQL runtime and outage behavior remain unverified"
         },
         {
           "id": "L07",
           "design_branches": "delete draft; absent draft no-op; last snapshot conflict; missing/foreign/unavailable",
-          "tests": "tests/r03/test_lesson_api.py: test_l07_removes_draft_and_its_pointers, missing_draft_is_noop_success, only_draft_is_conflict",
-          "verdict": "partial_local",
-          "gap": "dedicated storage outage/commit unknown cases not located for L07"
+          "tests": "tests/r03/test_lesson_api.py: test_l07_removes_draft_and_its_pointers, test_l07_missing_draft_is_noop_success, test_l07_only_draft_is_conflict, test_l07_commit_outcomes_remove_draft_only_when_committed",
+          "verdict": "covered_local_fakes",
+          "gap": "PostgreSQL runtime and storage recovery behavior remain unverified"
         },
         {
           "id": "P01",
@@ -746,7 +849,7 @@
           "design_branches": "lesson/target/support valid or blocked; conversion ready/missing/failed/unsafe; durable basis committed or unknown; no executable target",
           "tests": "tests/r03/test_preparation.py: ready, missing facts, failed/crashed converter, rules missing, unsafe value, foreign/unknown target, mixed targets, commit outcomes",
           "verdict": "covered_local_fakes",
-          "gap": "production converter/provider/rules absent; synthetic converter only in dev mock"
+          "gap": "OpenAI Responses provider adapter and conditional provider-port composition are tested; A2 profile/runtime consumer and adopted executable platform conversion rules remain absent"
         },
         {
           "id": "W02",
@@ -795,7 +898,7 @@
           "design_branches": "exclusive scheduled run/overlap; scope complete/changed/incomplete/unchanged; model candidate/hold; guarded insert/unknown; publish notice",
           "tests": "tests/r03/test_reference_change.py tests primitive validation/save only; no scheduler end-to-end test",
           "verdict": "not_implemented_runtime_sequence",
-          "gap": "observer/scheduler/composition and schedule setting absent; runtime data/mapping evidence unresolved"
+          "gap": "S01 daily 00:00 is in the logical contract; runtime observer/scheduler/composition and platform observation evidence remain absent"
         },
         {
           "id": "S02",
@@ -807,9 +910,9 @@
         {
           "id": "S03",
           "design_branches": "deadline/termination/cleanup; revoke; release or purge confirmed/unknown; retry same resource; failure alert; FILE-01 expired staging/orphan final cleanup",
-          "tests": "tests/test_backend_file_cleanup.py: unreferenced final, retired reference, unexpired W01 pin, unknown retry, unfinished-task restart; tests/r03/test_work_restart_recovery.py; tests/r05/test_s3_storage.py: expired final inventory",
-          "verdict": "local_runtime_and_adapter_contract_paths_covered",
-          "gap": "PostgreSQL multi-process owner/file fencing and actual S3 version deletion outcome remain unverified"
+          "tests": "tests/test_backend_file_cleanup.py: expired final, retained/active pins, unknown retry/restart, UNKNOWN W03 hold, create/save attach race after durable cleanup admission; tests/r05/test_postgres_uow.py: independent connection file-gate serialization; tests/r05/test_s3_storage.py: partial delete errors",
+          "verdict": "local application fencing and PostgreSQL lock serialization covered",
+          "gap": "Real S3 version-delete behavior and a PostgreSQL-backed application attach/cleanup race remain unverified"
         },
         {
           "id": "S04",
@@ -830,14 +933,14 @@
           "design_branches": "daily tick; consent/policy/profile gate; occurrence existing/absent/unknown; accepted read; partial observation preserves prior facts",
           "tests": "observation projection can read S06 records; no daily scheduler/occurrence flow test",
           "verdict": "not_implemented_runtime_sequence",
-          "gap": "scheduler, dedup lock and unattended W02 linkage absent"
+          "gap": "Daily 04:00 Asia/Seoul proposed; scheduler, dedup lock and unattended W02 linkage remain absent"
         },
         {
           "id": "S07",
           "design_branches": "due profile; consent/generation/policy/lock; permitted maintenance vs skip; authentication confirmed/expired/unknown",
           "tests": "no S07 maintenance implementation/test found",
           "verdict": "not_implemented_runtime_sequence",
-          "gap": "policy evaluator and maintenance scheduler absent; unknown policy remains safely disabled"
+          "gap": "Consent-gated maintenance is authorized by product decision; all six seeded session_policy values are null, so platform policy evaluator/scheduler remain blocked until Reference observation"
         }
       ],
       "remaining_work_groups": {

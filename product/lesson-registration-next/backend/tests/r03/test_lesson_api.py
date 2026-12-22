@@ -234,6 +234,19 @@ def test_l06_retires_and_preserves_snapshots(h, user):
     assert mutate(client, "DELETE", f"/lessons/{lid}", csrf).status_code == 404
 
 
+@pytest.mark.parametrize("script,status", [(["unknown_applied"], 200), (["unknown_lost"], 503), (["not_committed"], 503)])
+def test_l06_commit_outcomes_preserve_or_retire_lesson_atomically(h, user, script, status):
+    client, csrf, _ = user
+    lid = lesson_id(create(h, user))
+    h.db.commit_script = script
+    response = mutate(client, "DELETE", f"/lessons/{lid}", csrf)
+    assert response.status_code == status
+    row = h.db.state.lessons[UUID(lid)]
+    assert (row.retired_at is not None) is (status == 200)
+    if status == 503:
+        assert response.json()["code"] == "UNAVAILABLE"
+
+
 # ---------------- L07 ----------------
 
 def test_l07_removes_draft_and_its_pointers(h, user):
@@ -263,3 +276,15 @@ def test_l07_only_draft_is_conflict(h, user):
     assert (r.status_code, r.json()["code"]) == (409, "CONFLICT")
     conforms("L07", r)
     assert h.db.state.lessons[UUID(lid)].draft == DRAFT
+
+
+@pytest.mark.parametrize("script,status", [(["unknown_applied"], 200), (["unknown_lost"], 503), (["not_committed"], 503)])
+def test_l07_commit_outcomes_remove_draft_only_when_committed(h, user, script, status):
+    client, csrf, _ = user
+    lid = lesson_id(create(h, user, "latest", LATEST))
+    mutate(client, "PUT", f"/lessons/{lid}/draft", csrf,
+           json={"content": DRAFT, "materials": []})
+    h.db.commit_script = script
+    response = mutate(client, "DELETE", f"/lessons/{lid}/draft", csrf)
+    assert response.status_code == status
+    assert (h.db.state.lessons[UUID(lid)].draft is None) is (status == 200)

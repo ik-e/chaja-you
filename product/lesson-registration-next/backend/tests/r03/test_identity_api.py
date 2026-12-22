@@ -394,6 +394,48 @@ def test_a03_commit_outcomes(client, db, script, status):
         assert r.headers.get_list("set-cookie") == []
 
 
+@pytest.mark.parametrize("stage", ["lesson_retirement", "cleanup_obligation"])
+def test_a03_stage_failure_rolls_back_account_lessons_and_operations(client, db, stage):
+    csrf = signed_in(client)
+    mutate(client, "PATCH", "/account/settings", csrf, json={"background_access": True})
+    account = db.accounts.get_by_google_sub("google-sub-1")
+    lesson_id = _seed_lesson(db, account.id)
+    original_factory = db
+
+    class FailingFactory:
+        def __call__(self):
+            uow = original_factory()
+            enter = uow.__enter__
+
+            def enter_with_fault():
+                entered = enter()
+                if stage == "lesson_retirement":
+                    entered.lessons.retire_all_for_account = lambda account_id: (_ for _ in ()).throw(
+                        RepositoryUnavailable())
+                else:
+                    append = entered.operations.append
+
+                    def fail_cleanup_task(record):
+                        if record.type is OperationType.TASK and record.action == "CLEANUP_RESOURCES":
+                            raise RepositoryUnavailable()
+                        return append(record)
+
+                    entered.operations.append = fail_cleanup_task
+                return entered
+
+            uow.__enter__ = enter_with_fault
+            return uow
+
+    client.app.state.services.uow_factory = FailingFactory()
+    response = mutate(client, "DELETE", "/account", csrf)
+    assert response.status_code == 503
+    assert response.headers.get_list("set-cookie") == []
+    assert db.accounts.get(account.id).retired_at is None
+    assert db.accounts.get(account.id).settings["background_access"] is True
+    assert db.state.lessons[lesson_id].retired_at is None
+    assert records(db, OperationType.REQUEST, "A03") == []
+
+
 def test_a03_requires_csrf(client, db):
     signed_in(client)
     r = mutate(client, "DELETE", "/account", None)
