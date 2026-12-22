@@ -163,10 +163,19 @@ class InMemoryPlatforms:
 
     def insert_reference_version(self, anchor_id, homepage_url, name, reference):
         version = reference.get("version")
-        if any(r.reference and r.reference.get("version") == version for r in self.list_group(homepage_url)):
+        group = self.list_group(homepage_url)
+        if any(r.reference and r.reference.get("version") == version for r in group):
             return None
+
+        # Match R05: reference.version DESC NULLS LAST, then id DESC.
+        def support_order(row):
+            ref_version = row.reference.get("version") if row.reference else None
+            return (ref_version is not None, ref_version if ref_version is not None else 0, row.id)
+
+        latest = max(group, key=support_order, default=None)
+        is_supported = latest.is_supported if latest is not None else False
         now = _now()
-        row = PlatformRow(id=max(self._s.platforms, default=0) + 1, version=1, name=name, is_supported=False,
+        row = PlatformRow(id=max(self._s.platforms, default=0) + 1, version=1, name=name, is_supported=is_supported,
                           homepage_url=homepage_url, reference=copy.deepcopy(reference), created_at=now, updated_at=now)
         self._s.platforms[row.id] = row
         return row

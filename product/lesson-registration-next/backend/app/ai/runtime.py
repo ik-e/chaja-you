@@ -64,6 +64,11 @@ def _estimate_tokens(payload: dict[str, Any]) -> int:
     return len(json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
 
 
+def _measured_tokens(value: Any) -> int | None:
+    """Only an explicit non-negative integer is measured usage; zero is valid."""
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
+
+
 class AIRuntime:
     def __init__(self, provider: ModelProvider, profiles: dict[str, AgentProfile], clock: Callable[[], datetime], *,
                  global_limit: int = 4, per_account_limit: int = 1, token_pool: int = 100_000):
@@ -104,10 +109,18 @@ class AIRuntime:
                 self.retained[invocation_id] = tokens
 
     def reconcile(self, invocation_id: str, used_tokens: int) -> None:
-        """Settle a retained reservation once actual usage is known (G08)."""
+        """Settle a retained reservation once actual total usage is known (G08)."""
+        measured = _measured_tokens(used_tokens)
+        if measured is None:
+            raise ValueError("used_tokens must be a non-negative integer")
         with self._lock:
-            tokens = self.retained.pop(invocation_id, 0)
+            tokens = self.retained.pop(invocation_id, None)
+            if tokens is None:
+                return
             self._reserved -= tokens
+        # The pool bounds in-flight/unknown reservations, not cumulative spend.
+        # Report actual reconciliation once, without prompts or provider content.
+        logger.info("ai usage reconciled id=%s total_tokens=%d", invocation_id, measured)
 
     # ---------- validation ----------
     def _valid(self, profile_ref: str, kind: str, schema: dict[str, Any], instance: Any) -> bool:
@@ -165,8 +178,10 @@ class AIRuntime:
                 return done("provider_failure", "provider_unreachable")
             except Exception:
                 return done("unknown", "provider_response_lost")
-            usage_known = True
-            usage = {"usage_input": model.input_tokens, "usage_output": model.output_tokens}
+            usage_input = _measured_tokens(model.input_tokens)
+            usage_output = _measured_tokens(model.output_tokens)
+            usage_known = usage_input is not None and usage_output is not None
+            usage = {"usage_input": usage_input, "usage_output": usage_output}
             if self._clock() > inv.deadline:                                                           # G06
                 return done("timeout", "late_response", **usage)
             if model.status is not ModelStatus.OK:

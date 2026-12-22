@@ -78,7 +78,9 @@ def _parse_login_form(request: Request, raw: bytes) -> dict[str, str] | None:
         return None
     form: dict[str, str] = {}
     for key, value in pairs:
-        if key in form or key not in _A01_FIELDS:
+        if key not in _A01_FIELDS:
+            continue  # Google GIS adds fields (clientId, select_by, ...) over time; ignore what we don't use.
+        if key in form:
             return None
         form[key] = value
     if not form.get("credential") or not form.get("g_csrf_token"):
