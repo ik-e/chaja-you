@@ -17,14 +17,15 @@
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-075.json)
 
-V07 offline work now includes CellIngress, CellRuntime/Caddy, a narrow SSM-agent/secret/ECR policy, one host-status alarm, and a Seoul cost worksheet. Latest local checks pass 21 infrastructure tests, 5 secret-loader tests, and 648 backend tests (1 skipped). The current IAM/alarm changes still need hosted CI; AWS simulation/integration, product image contracts, actual alert delivery and full account cost remain open.
+V07 offline work includes CellIngress, CellRuntime/Caddy, narrowed SSM-agent/secret/ECR and deploy identity policies, one host-status alarm, and a Seoul cost worksheet. Commit dde20403 passed hosted CI 51012573169 with 21 infrastructure tests, 5 secret-loader tests, backend 648 passed/1 skipped, frontend, Compose and DDL checks. AWS simulation/integration, product image contracts, alert delivery and full account cost remain open.
 
 검증과 근거
 
 - Offline CDK/bootstrap/OIDC boundaries · pass
 - Backend/frontend/DDL/Compose integration · pass
 - Local Caddy origin-secret and reverse-proxy boundary · pass
-- Offline CloudFront/OAC/EC2 runtime candidate boundaries · inconclusive
+- Offline CloudFront/OAC/EC2 runtime candidate boundaries · pass
+- AWS IAM simulation, host SSM operation and alert receipt · inconclusive
 - Public URL Google login to lesson/viewer/mock flow · inconclusive
 - Product AWS provisioning and production readiness · inconclusive
 - [CDK data/bootstrap assertions](../../product/lesson-registration-next/infra/test_cell_data.py)
@@ -39,6 +40,7 @@ V07 offline work now includes CellIngress, CellRuntime/Caddy, a narrow SSM-agent
 - [Runtime and ingress boundary assertions; 21 infra tests across candidate modules](../../product/lesson-registration-next/infra/test_cell_runtime.py)
 - [Seoul baseline subtotal and excluded costs, no billing approval](../../product/lesson-registration-next/infra/DEPLOYMENT-COST-WORKSHEET.md)
 - [Hosted Linux candidate CI PASS: ingress/runtime synth, backend, frontend, Compose and schema](https://github.com/ik-e/chaja-you/actions/runs/51007007596)
+- [Hosted Linux PASS: 21 infra tests, narrow IAM/alarm synthesis, backend and Compose/schema](https://github.com/ik-e/chaja-you/actions/runs/51012573169)
 
 남은 불확실성과 결정 요청
 

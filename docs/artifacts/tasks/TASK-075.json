@@ -44,7 +44,7 @@
     }
   ],
   "result": {
-    "summary": "V07 offline work now includes CellIngress, CellRuntime/Caddy, a narrow SSM-agent/secret/ECR policy, one host-status alarm, and a Seoul cost worksheet. Latest local checks pass 21 infrastructure tests, 5 secret-loader tests, and 648 backend tests (1 skipped). The current IAM/alarm changes still need hosted CI; AWS simulation/integration, product image contracts, actual alert delivery and full account cost remain open.",
+    "summary": "V07 offline work includes CellIngress, CellRuntime/Caddy, narrowed SSM-agent/secret/ECR and deploy identity policies, one host-status alarm, and a Seoul cost worksheet. Commit dde20403 passed hosted CI 51012573169 with 21 infrastructure tests, 5 secret-loader tests, backend 648 passed/1 skipped, frontend, Compose and DDL checks. AWS simulation/integration, product image contracts, alert delivery and full account cost remain open.",
     "claims": [
       {
         "id": "TASK-075-V07-LOCAL",
@@ -78,7 +78,7 @@
           "REPORT"
         ],
         "status": "부분 검증",
-        "text": "CloudFront/S3/OAC 14개 dynamic route, EC2 Caddy boot, exact-parameter secret read, fixed-document read, ECR repository pull and one external-topic host alarm are offline candidates. 21 infrastructure tests and 5 secret-loader tests pass locally. Runtime SSM agent permissions no longer attach AmazonSSMManagedInstanceCore; ecr:GetAuthorizationToken remains Resource='*'. AWS integration/simulation and the fixed SSM deploy document/CD remain incomplete."
+        "text": "CloudFront/S3/OAC 14개 dynamic route, EC2 Caddy boot, exact-parameter secret read, fixed-document read, ECR repository pull and one external-topic host alarm are offline candidates. 21 infrastructure tests and 5 secret-loader tests pass locally and latest hosted CI 51012573169 passes. Runtime SSM agent permissions no longer attach AmazonSSMManagedInstanceCore; ecr:GetAuthorizationToken remains Resource='*'. AWS integration/simulation and the fixed SSM deploy document/CD remain incomplete."
       }
     ],
     "evidence": [
@@ -141,6 +141,11 @@
         "url": "https://github.com/ik-e/chaja-you/actions/runs/51007007596",
         "id": "CI_CANDIDATE",
         "label": "Hosted Linux candidate CI PASS: ingress/runtime synth, backend, frontend, Compose and schema"
+      },
+      {
+        "url": "https://github.com/ik-e/chaja-you/actions/runs/51012573169",
+        "id": "CI_IAM_MONITORING",
+        "label": "Hosted Linux PASS: 21 infra tests, narrow IAM/alarm synthesis, backend and Compose/schema"
       }
     ],
     "verification": [
@@ -171,13 +176,22 @@
         ]
       },
       {
-        "verdict": "inconclusive",
+        "verdict": "pass",
         "criterion": "Offline CloudFront/OAC/EC2 runtime candidate boundaries",
         "evidence_ids": [
           "INGRESS",
           "RUNTIME_STACK",
           "RUNTIME_TESTS",
-          "CI_CANDIDATE"
+          "CI_IAM_MONITORING"
+        ]
+      },
+      {
+        "verdict": "inconclusive",
+        "criterion": "AWS IAM simulation, host SSM operation and alert receipt",
+        "evidence_ids": [
+          "RUNTIME_STACK",
+          "RUNTIME_TESTS",
+          "REPORT"
         ]
       },
       {
