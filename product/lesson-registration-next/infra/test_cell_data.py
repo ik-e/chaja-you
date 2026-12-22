@@ -33,3 +33,8 @@ class CellDataTests(unittest.TestCase):
     def test_reject_wildcard(self):
         with self.assertRaises(ValueError):
             CellDataStack(App(), "Bad", service_origin="https://*.example.invalid")
+
+    def test_reject_invalid_origins(self):
+        for origin in ("https://", "https://example.invalid?x=1", "https://user@example.invalid", "https://example.invalid#x", "https://example.invalid:bad", "https://example.invalid ", "http://example.invalid"):
+            with self.subTest(origin=origin), self.assertRaises(ValueError):
+                CellDataStack(App(), "Bad", service_origin=origin)
