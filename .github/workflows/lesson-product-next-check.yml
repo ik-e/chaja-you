@@ -120,8 +120,12 @@ jobs:
           curl --fail http://127.0.0.1:15173/src/style.css
           curl --fail --retry 15 --retry-connrefused http://127.0.0.1:19090/-/ready
           curl --fail --retry 15 --retry-connrefused http://127.0.0.1:13000/api/health
-          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/health)" = 403
-          test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'X-Chaja-Origin-Secret: wrong-value' http://127.0.0.1:18080/health)" = 403
+          unauthenticated_status=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/health)
+          echo "Caddy unauthenticated status: $unauthenticated_status"
+          test "$unauthenticated_status" = 403
+          wrong_secret_status=$(curl -sS -o /dev/null -w '%{http_code}' -H 'X-Chaja-Origin-Secret: wrong-value' http://127.0.0.1:18080/health)
+          echo "Caddy wrong-secret status: $wrong_secret_status"
+          test "$wrong_secret_status" = 403
           curl --fail -H "X-Chaja-Origin-Secret: $LOCAL_ORIGIN_SECRET" http://127.0.0.1:18080/health | grep -F '"status":"bootstrap"'
           curl --fail -H "X-Chaja-Origin-Secret: $LOCAL_ORIGIN_SECRET" http://127.0.0.1:18080/src/main.js | grep -F 'Environment bootstrap only'
           docker compose exec -T database psql -v ON_ERROR_STOP=1 -U next_bootstrap -d next_bootstrap -Atc "SELECT count(*) FROM information_schema.columns WHERE table_schema='chaja_db_review_v12'" | grep -x 33
