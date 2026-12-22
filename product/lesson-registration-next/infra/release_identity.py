@@ -2,13 +2,17 @@
 from aws_cdk import Stack, RemovalPolicy
 from aws_cdk import aws_ecr as ecr, aws_iam as iam
 from constructs import Construct
+import re
 
 class ReleaseIdentityStack(Stack):
     def __init__(self, scope: Construct, construct_id: str, *, create_provider: bool = False, provider_arn: str | None = None, **kwargs):
         super().__init__(scope, construct_id, **kwargs)
         if create_provider == bool(provider_arn):
             raise ValueError("select exactly one OIDC provider mode")
-        if provider_arn and not provider_arn.endswith(":oidc-provider/token.actions.githubusercontent.com"):
+        if provider_arn and not re.fullmatch(
+            r"arn:(?:aws|aws-us-gov|aws-cn):iam::\d{12}:oidc-provider/token\.actions\.githubusercontent\.com",
+            provider_arn,
+        ):
             raise ValueError("GitHub OIDC provider ARN required")
         self.repository = ecr.Repository(self, "Images",
             image_tag_mutability=ecr.TagMutability.IMMUTABLE,

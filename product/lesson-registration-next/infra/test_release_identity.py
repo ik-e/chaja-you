@@ -33,3 +33,12 @@ class ReleaseIdentityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ReleaseIdentityStack(App(), "Both", create_provider=True,
                 provider_arn="arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com")
+
+    def test_import_rejects_malformed_provider_arn(self):
+        for arn in (
+            "not-an-arn:oidc-provider/token.actions.githubusercontent.com",
+            "arn:aws:iam::123:oidc-provider/token.actions.githubusercontent.com",
+            "arn:aws:iam::123456789012:oidc-provider/attacker.example.com",
+        ):
+            with self.subTest(arn=arn), self.assertRaises(ValueError):
+                ReleaseIdentityStack(App(), "InvalidImport", provider_arn=arn)

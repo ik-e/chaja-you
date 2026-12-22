@@ -41,12 +41,68 @@ jobs:
           test -f src/style.css
           test ! -f package.json
           grep -F './src/main.js' index.html
-      - name: CDK offline synthesis
+      - name: CDK offline bootstrap and identity synthesis
         run: |
           cd infra
           if test -f uv.lock; then uv sync --locked; else uv sync; fi
+          uv run --locked python -m unittest -v test_cell_data test_release_identity
+          rm -rf cdk.out
           uv run --locked python app.py
-          test -f cdk.out/NextBootstrap.template.json
+          test -f cdk.out/Cell01Data.template.json
+          python - <<'PY'
+          import json
+          template = json.load(open("cdk.out/Cell01Data.template.json"))
+          buckets = [r["Properties"] for r in template["Resources"].values() if r["Type"] == "AWS::S3::Bucket"]
+          assert len(buckets) == 1 and "CorsConfiguration" not in buckets[0]
+          PY
+          rm -rf cdk.out
+          env SERVICE_ORIGIN=https://service.example.com uv run --locked python app.py
+          python - <<'PY'
+          import json
+          template = json.load(open("cdk.out/Cell01Data.template.json"))
+          buckets = [r["Properties"] for r in template["Resources"].values() if r["Type"] == "AWS::S3::Bucket"]
+          assert len(buckets) == 1
+          rules = buckets[0]["CorsConfiguration"]["CorsRules"]
+          assert len(rules) == 1
+          assert rules[0]["AllowedOrigins"] == ["https://service.example.com"]
+          assert rules[0]["AllowedMethods"] == ["POST"]
+          PY
+          rm -rf cdk.out
+          env SERVICE_ORIGIN=https://service.example.com OIDC_MODE=create uv run --locked python app.py
+          python - <<'PY'
+          import json
+          template = json.load(open("cdk.out/ReleaseIdentity.template.json"))
+          assert sum(r["Type"] == "AWS::IAM::OIDCProvider" for r in template["Resources"].values()) == 1
+          assert sum(r["Type"] == "AWS::IAM::Role" for r in template["Resources"].values()) == 1
+          PY
+          rm -rf cdk.out
+          env SERVICE_ORIGIN=https://service.example.com OIDC_MODE=import OIDC_PROVIDER_ARN=arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com uv run --locked python app.py
+          python - <<'PY'
+          import json
+          template = json.load(open("cdk.out/ReleaseIdentity.template.json"))
+          assert sum(r["Type"] == "AWS::IAM::OIDCProvider" for r in template["Resources"].values()) == 0
+          assert sum(r["Type"] == "AWS::IAM::Role" for r in template["Resources"].values()) == 1
+          PY
+          if env SERVICE_ORIGIN=https://service.example.com OIDC_MODE=import uv run --locked python app.py; then
+            echo "import mode without provider ARN unexpectedly succeeded" >&2
+            exit 1
+          fi
+          if env SERVICE_ORIGIN=https://service.example.com OIDC_PROVIDER_ARN=arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com uv run --locked python app.py; then
+            echo "provider ARN without explicit import mode unexpectedly succeeded" >&2
+            exit 1
+          fi
+          if env SERVICE_ORIGIN=https://service.example.com OIDC_MODE=create OIDC_PROVIDER_ARN=arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com uv run --locked python app.py; then
+            echo "create mode with provider ARN unexpectedly succeeded" >&2
+            exit 1
+          fi
+          if env SERVICE_ORIGIN=https://service.example.com OIDC_MODE=invalid uv run --locked python app.py; then
+            echo "invalid OIDC mode unexpectedly succeeded" >&2
+            exit 1
+          fi
+          if env SERVICE_ORIGIN=http://service.example.com uv run --locked python app.py; then
+            echo "non-HTTPS service origin unexpectedly succeeded" >&2
+            exit 1
+          fi
       - name: DDL and Compose isolation
         run: |
           cmp database/schema/001-baseline.sql ../../docs/design/api/db-v12-schema-corrected.sql
