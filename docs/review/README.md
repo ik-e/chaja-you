@@ -17,7 +17,7 @@
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-075.json)
 
-C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 authenticated metrics/private Prometheus scrape, and the first C4 OpenAI Responses provider adapter/config composition are implemented. The latest full regression with PostgreSQL 17 and CHAJA_DB_REQUIRED=1 is 1109 passed, 1 skipped (Windows symlink permission), 2 warnings in 166.98s; 1110 tests are collected with PostgreSQL 17 required. Focused API error, AI adapter/runtime, W03 UNKNOWN and cleanup/attach fence regressions pass. No paid provider request was made. A2 runtime/profile is now composed into D2 only when both explicit token limits are configured; W01 still fails closed without admitted executable conversion rules. All seven team Reference candidates include Taling, which is not among the six current runtime seed files. S01/S02/S06/S07 and live platform behavior remain incomplete.
+C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 authenticated metrics/private Prometheus scrape, and the first C4 OpenAI Responses provider adapter/config composition are implemented. The latest full regression with PostgreSQL 17 and CHAJA_DB_REQUIRED=1 is The latest full regression with PostgreSQL 17 and CHAJA_DB_REQUIRED=1 is 1129 passed, 1 skipped (Windows symlink permission), 2 warnings in 179.25s. The S07 pure eligibility gate adds 20 passing cases; scheduler and executor are still not composed. Focused API error, AI adapter/runtime, W03 UNKNOWN and cleanup/attach fence regressions pass. No paid provider request was made. A2 runtime/profile is now composed into D2 only when both explicit token limits are configured; W01 still fails closed without admitted executable conversion rules. All seven team Reference candidates include Taling, which is not among the six current runtime seed files. S01/S02/S06/S07 runtime execution and live platform behavior remain incomplete; S07 eligibility is now a tested pure policy gate.
 
 검증과 근거
 
@@ -39,6 +39,8 @@ C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 aut
 - S03 W03 UNKNOWN retention and lesson attachment cleanup fence · pass
 - Explicit A2 profile/runtime composition with D2 consumer · pass
 - Full backend regression with PostgreSQL 17 required after A2 composition · pass
+- S07 consent/profile/Reference policy eligibility gate · pass
+- Full backend regression with PostgreSQL 17 after S07 eligibility gate · pass
 - [browser/profile/reference/runtime wiring and viewer routes](../../product/lesson-registration-next/backend/app/main.py)
 - [profile, viewer, origin, route and read-only composition tests](../../product/lesson-registration-next/backend/tests/test_backend_runtime_composition.py)
 - [isolated profile account-match policy](../../product/lesson-registration-next/backend/tests/r05/test_browser_reader.py)
@@ -67,6 +69,8 @@ C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 aut
 - [A2 strict profile and D2 converter composition requires explicit positive token limits](../../product/lesson-registration-next/backend/tests/test_backend_runtime_composition.py)
 - [A2 profile token limits are paired, positive, and optional](../../product/lesson-registration-next/backend/tests/r03/test_config.py)
 - [pytest -q -rs with CHAJA_DB_REQUIRED=1 and Docker PostgreSQL 17: 1109 passed, 1 Windows symlink permission skip, 2 warnings, 166.98s](../../product/lesson-registration-next/backend/tests/r05/conftest.py)
+- [20 TDD cases cover consent, profile existence/generation, exact Reference policy/evidence/action allowlist and due-time gates](../../product/lesson-registration-next/backend/tests/r03/test_session_maintenance.py)
+- [pytest -q -rs with CHAJA_DB_REQUIRED=1 and Docker PostgreSQL 17 after S07 gate: 1129 passed, 1 Windows symlink permission skip, 2 warnings, 179.25s](../../product/lesson-registration-next/backend/tests/r05/conftest.py)
 
 남은 불확실성과 결정 요청
 
