@@ -165,6 +165,26 @@ def test_known_usage_is_distinct_from_unknown(clock):
     assert r.usage_input is None and r.usage_output is None
 
 
+@pytest.mark.parametrize("usage", [(None, None), (10, None), (None, 5)])
+def test_g08_unreported_usage_in_response_retains_reservation(clock, usage):
+    rt = runtime(FakeProvider(ModelResult(ModelStatus.OK, {"results": []}, *usage)), clock, token_pool=4000)
+    r = rt.invoke(inv(clock))
+    assert r.status == "ok" and (r.usage_input, r.usage_output) == usage
+    assert rt.retained == {"inv-1": 3600}
+    assert rt.invoke(inv(clock, invocation_id="inv-2")).status == "capacity_exceeded"
+
+
+def test_g08_reported_zero_usage_is_known(clock):
+    rt = runtime(FakeProvider(ModelResult(ModelStatus.UNAVAILABLE, None, 0, 0)), clock, token_pool=4000)
+    r = rt.invoke(inv(clock))
+    assert (r.usage_input, r.usage_output) == (0, 0) and rt.retained == {}
+
+
+def test_g08_provider_result_defaults_to_unknown_usage():
+    assert ModelResult(ModelStatus.REFUSED).input_tokens is None
+    assert ModelResult(ModelStatus.REFUSED).output_tokens is None
+
+
 def test_logs_carry_no_content(clock, caplog):
     import logging
     caplog.set_level(logging.INFO)

@@ -165,7 +165,7 @@ class AIRuntime:
                 return done("provider_failure", "provider_unreachable")
             except Exception:
                 return done("unknown", "provider_response_lost")
-            usage_known = True
+            usage_known = model.input_tokens is not None and model.output_tokens is not None
             usage = {"usage_input": model.input_tokens, "usage_output": model.output_tokens}
             if self._clock() > inv.deadline:                                                           # G06
                 return done("timeout", "late_response", **usage)
