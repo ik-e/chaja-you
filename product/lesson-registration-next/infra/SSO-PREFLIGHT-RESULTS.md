@@ -29,6 +29,14 @@ Google 공식 문서는 `cloudfront.net`의 기본 hostname에 대한 OAuth Auth
 
 Console 조회는 로그인된 브라우저의 현재 선택 프로젝트만 대상으로 했다. OAuth client를 만들거나 설정을 바꾸지 않았고, 도메인을 등록/검증하지 않았으며, Google login도 수행하지 않았다. 현재 선택 프로젝트와 제품의 정식 OAuth 프로젝트 간 연결이 확인되지 않아 “Google Console에서 기존 client가 없다”고 일반화하지 않는다.
 
+### 사용자 후속 설정 및 추가 관측 (2026-12-22)
+
+사용자가 PoC 전용 Google Cloud project를 만들고 OAuth 동의 화면 준비를 완료했다고 보고했다. 열린 Console의 IAM 설정 화면에서 선택된 project ID는 `chaja-you-sso-preflight`로 확인했다. 프로젝트 번호 및 계정 식별자는 기록하지 않는다. 다만 현재 화면이 IAM 설정 화면이었으므로 OAuth 동의 화면 저장 상태, publishing status, test users, OAuth client 목록은 이번 추가 확인으로 검증되지 않았다. 별도 test Web OAuth client는 아직 확인/생성하지 않았고 Google 설정을 변경하지 않았다.
+
+AWS CloudFront 배포 생성 Console은 현재 계정에서 Free 정액 플랜 `$0/month` 카드를 표시했다. 플랜 선택 버튼 입력이 반영되어 다음 단계로 진행되는 것을 확인하지 못했고, Distribution은 생성하지 않았다. AWS CLI `sts get-caller-identity --profile iam-review`는 성공했으나 식별자는 공개하지 않는다. 이어 실행한 `aws cloudfront list-distributions --profile iam-review --region us-east-1 --no-cli-pager --output json`은 exit code 0이지만 stdout이 비어 있어 distribution 개수나 hostname을 판정하는 증거로 사용할 수 없다. 따라서 기존 AWS-02의 UNKNOWN 상태를 유지한다.
+
+이 환경에서 실행된 `py -3.12`에는 `boto3` 모듈이 없어 Python SDK 재조회는 수행하지 못했다. AWS 자원 생성/변경/삭제, Free 플랜 구독/연결, Google OAuth 설정 변경, Google login은 아직 수행하지 않았다.
+
 ### 기존 인증 계약
 
 `app/ports/google_proof.py`는 verifier가 Google ID token signature, audience, issuer, expiry를 확인하고 VALID일 때만 `sub`를 반환한다고 계약한다. `IdentityService.login()`은 해당 verifier를 `GOOGLE_CLIENT_ID`에 묶어 실행한 뒤 내부 계정 매핑과 자체 세션을 발급한다. `SessionCodec`은 서비스 issuer/audience 및 expiry를 확인한다. 현재 실제 verifier adapter와 GIS frontend는 이 branch 및 조회한 main에 없다. 따라서 URL origin 호환성을 실제 기존 SSO 구현으로 증명할 수 없다.
