@@ -40,4 +40,7 @@
 
 ## 실행 게이트 및 순서
 G0 로컬 compose/PG/모의 플랫폼, 실제 외부 쓰기 비활성. G1 CDK synth 및 정책 테스트(A/B config, private DB, no public admin, retain data, no static keys). G2 로컬 통합: W04 grant replay/cross-owner/Origin, A05 revoke race, S06 dedup, S07 expiry, effect 전후 fault, purge failure, resource exhaustion. G3 AWS 임시 환경은 별도 승인 후 HTTPS/WSS/SSO, egress, S3, 비용 검증. G4 배포/복구/해제 시험 및 실제 부하 측정. G5 다중 Cell 모의 전파/배정/순차 업데이트/독립 관측; 실제 다중 Cell 증설 별도 승인. G6 실제 외부 로그인/쓰기 및 retained/unattended 활성화는 기존 release gates 및 별도 승인 후.
-모든 시험은 입력/전후 상태/부작용/근거 기록. 실패/unknown은 합격 아님. 현재 G0~G6 실행하지 않음. 전체 모듈 I/O 및 FILE-01 원문 대조, CI/문서 registry 검증 남음. RPO/RTO, retention, alert threshold, capacity, 원본 TLS/SSO, 실제 egress enforcement 미확정. 실제 배포 금지.
+모든 시험은 입력/전후 상태/부작용/근거 기록. 실패/unknown은 합격 아님. G1 데이터 Stack 부분 synth/4 tests PASS (PREFLIGHT-RESULTS.md); G3 SSO 부분 PASS. 전체 게이트는 미완료. 전체 모듈 I/O 및 FILE-01 원문 대조, CI/문서 registry 검증 남음. RPO/RTO, retention, alert threshold, capacity, 원본 TLS/SSO, 실제 egress enforcement 미확정. 실제 배포 금지.
+
+## 2026-12-22 SSO PoC 판정 동기화
+SSO-PREFLIGHT-RESULTS.md 후속 실행 기록 기준: A안 기술 PASS, 운영 준비 PARTIAL. PAYG CloudFront 기본 HTTPS + private S3/OAC, WAF/정액제 없이 OAuth origin/domain 저장, Search Console HTML 소유권 확인, 실제 GIS ID token signature/aud/iss/exp 브라우저 검증 성공. A안을 기본 설계로 유지하고 B안은 대안. 제품 backend/session, production brand/publishing, origin TLS 및 Viewer WSS는 통합/공개 전 별도 게이트. 실제 민감 로그인/외부 쓰기 승인 아님. 비용 $0.0013 추정은 무료량 가정이며 청구 미확인. 임시 자원 정리는 로컬 Codex 담당으로 완료 증거 대기; 이 작업은 해당 결과 파일이나 AWS 자원을 수정하지 않는다.
