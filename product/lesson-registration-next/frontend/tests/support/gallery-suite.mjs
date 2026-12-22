@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
 import { after, before, describe } from 'node:test';
 import { chromePath, openBrowser, sleep } from './browser.mjs';
 import { startMockServer } from './mock-server.mjs';
+import { SAMPLE_FILE, lesson } from './sample-lessons.mjs';
 
 export const gallerySuite = (name, define) => browserSuite(name, '/tests/gallery/', define);
 export const appSuite = (name, define) => browserSuite(name, '/', define);
@@ -44,12 +44,16 @@ function helpers(t) {
   /** 쿠키와 서버 상태를 처음으로 되돌리고 연다. */
   const start = async (hash = '', { login = true, lessons = 0, size = [1440, 900], saved = false } = {}) => {
     const { state, calls } = t.server; state.retired = false; state.settings = { background_access: saved }; state.gis = 'mock'; calls.length = 0;
-    state.lessons = Array.from({ length: lessons }, () => ({ lesson_id: randomUUID(), title: '예시 레슨', snapshots: ['latest'], observations: [] }));
-    await page.calm(true); await page.size(...size); await page.go('about:blank'); await page.send('Network.clearBrowserCookies');
+    state.files.clear(); state.files.set(...SAMPLE_FILE); state.working.clear(); state.storage = 'ok';
+    // lessons는 레슨 수 또는 레슨 목록(sample-lessons.mjs)
+    state.lessons = Array.isArray(lessons) ? lessons : Array.from({ length: lessons }, (_, i) => lesson(i + 1, { latest: { lesson: { title: '예시 레슨' } } }));
+    await page.calm(true); await page.size(...size); await page.run(() => { try { sessionStorage.clear(); } catch { /* about:blank */ } }); await page.go('about:blank'); await page.send('Network.clearBrowserCookies'); await page.send('Storage.clearDataForOrigin', { origin: t.server.origin, storageTypes: 'local_storage' });
     if (login) { const { session, csrf } = state.login(); for (const [name, value] of [['session', session], ['XSRF-TOKEN', csrf]]) await page.send('Network.setCookie', { name, value, url: t.server.origin }); }
     await page.go(`${t.server.origin}/${hash}`); page.errors.length = 0; calls.length = 0;
   };
+  /** 입력칸을 비우고 실제 자판 입력으로 적은 뒤 칸을 벗어난다. */
+  const type = async (selector, value) => { await page.click(selector); await page.run((s) => { const e = document.querySelector(s); if (e.select) e.select(); }, selector); if (value) await page.send('Input.insertText', { text: value }); else await page.run((s) => { const e = document.querySelector(s); e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); }, selector); await page.run(() => document.activeElement.blur()); };
   const called = (id) => t.server.calls.filter((c) => c.id === id).length;
 
-  return { page, open, count, focused, lowContrast, text, until, seen, at, start, called };
+  return { page, open, count, focused, lowContrast, text, until, seen, at, start, called, type };
 }

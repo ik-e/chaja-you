@@ -6,6 +6,7 @@ function createStore(kind) {
     setItem(key, value) { const store = open(); if (!store) throw new Error('저장소를 쓸 수 없음'); store.setItem(key, value); },
     /** 실패해도 화면 동작을 막지 않는 저장. 접힘 상태처럼 잃어도 되는 값에만 쓴다. */
     remember(key, value) { try { this.setItem(key, value); } catch { /* 다음 방문에 기본 상태로 열린다 */ } },
+    forget(key) { try { open()?.removeItem(key); } catch { /* 위와 같다 */ } },
     clear() { try { open()?.clear(); } catch { /* 저장소가 막혔으면 남은 값도 없다 */ } },
   };
 }
@@ -15,3 +16,5 @@ export const prefs = createStore('localStorage');
 export const tabStore = createStore('sessionStorage');
 /** 탈퇴 결과를 몰라 다시 로그인으로 확인하는 중이라는 표시. Google에 다녀와야 해서 메모리에 둘 수 없다. */
 export const RETIRE_CHECK = 'cju.retire-check';
+/** 대행 업무로 넘기는 값. 어느 레슨에서 왔는지만 둔다. */
+export const WORK_FROM = 'cju.work.lesson';

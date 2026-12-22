@@ -1,0 +1,170 @@
+import { forgetEdit, keepEdit, linksFor, sameView, saveDecision, viewOf, withSaved } from '../../core/draft-recovery.js';
+import { platformName } from '../../core/lesson-list.js';
+import { blankForm, fieldForPointer, hasLatestValue, readForm, toForm } from '../../core/lesson-schema.js';
+import { button, setButtonBusy } from '../button.js';
+import { el } from '../dom.js';
+import { optionList } from '../option-list.js';
+import { askConflict, askDeleteDraft, askDeleteLesson, askLeave, askOverwrite, askSource, askWhichLesson } from '../overlays/lesson.js';
+import { askUnknown } from '../overlays/unknown.js';
+import { createEditor } from './editor.js';
+
+const EMPTY = { content: {}, links: [] };
+const KINDS = { latest: '최신본', draft: '임시저장본' };
+const tidy = (view) => { const { content, links } = readForm(toForm(view.content), view.links); return { content, links }; };
+const refused = (r) => (['CONFLICT', 'UNPROCESSABLE', 'NOT_FOUND', 'FILE_INTEGRITY_FAILED', 'PAYLOAD_TOO_LARGE', 'UNSUPPORTED_MEDIA_TYPE'].includes(r.code) ? `${r.message} 입력한 내용은 그대로 있습니다.` : r.code === 'CSRF_INVALID' ? '요청을 확인할 수 없어 저장하지 않았습니다. 새로고침하면 입력한 내용을 이어서 쓸 수 있습니다.' : null);
+
+/**
+ * 레슨 하나의 편집과 저장. base는 마지막으로 읽은 서버의 모습이고 저장 직전에 다시 읽어 비교한다(D-4: 화면 비교).
+ * 다시 읽기와 저장 사이의 짧은 틈은 화면만으로 막을 수 없다.
+ */
+export function createEditView({ api, store, toast, names, lesson, restored, side, onProgress, onTitle, onSaved, onDeleted, onNext }) {
+  let base = restored ? restored.base : lesson; let source = restored?.source ?? { kind: lesson ? 'latest' : 'new' }; let draftKnown = restored?.draftKnown ?? false;
+  let form; let links; let editor = null; let start = EMPTY; let busy = false; let unknownCreate = null; let released = false;
+  const title = el('h1'); const chips = el('div', { class: 'ui-row' }); const alertBox = el('div', { class: 'ui-slot' }); const banner = el('div', { class: 'ui-slot' }); const body = el('div', { class: 'ui-slot' }); const why = el('span', { class: 'ui-sub foot-note', id: 'save-why' });
+  const loadButton = button('다른 내용 불러오기 ▾', { grade: 'tertiary', onClick: chooseSource });
+  const remove = button('레슨 삭제', { grade: 'danger-entry', onClick: () => deleteLesson() }); const draftButton = button('임시저장', { grade: 'tertiary', onClick: () => save('draft', draftButton) }); const saveButton = button('저장', { grade: 'secondary', onClick: () => save('latest', saveButton) }); const nextButton = button('저장하고 올릴 곳 고르기', { grade: 'primary', onClick: next });
+  const saves = [draftButton, saveButton, nextButton]; saves.forEach((b) => b.setAttribute('aria-describedby', why.id)); const footEnd = el('div', { class: 'ui-slot' });
+
+  // ---------- 화면 ----------
+  function say(tone, text, action) {
+    if (!text) { alertBox.replaceChildren(); return; }
+    const node = el('div', { class: `ui-alert ui-alert--${tone}`, role: 'alert', tabindex: -1 }, el('span', {}, text), action); alertBox.replaceChildren(node); node.focus({ preventScroll: true }); node.scrollIntoView({ block: 'center' });
+  }
+  const sourceName = (s) => (s.kind === 'applied' ? `${appliedName(s.index)} 반영본` : KINDS[s.kind] ?? '새 내용');
+  /** 같은 플랫폼에 등록물이 여러 개면 주소까지 보여 정확히 고르게 한다. */
+  function appliedName(i) { const a = base.applied[i]; const name = platformName(names, a.platform_id); return base.applied.filter((x) => x.platform_id === a.platform_id).length > 1 ? `${name}(${a.url})` : name; }
+  const platforms = () => [...new Set((base?.applied ?? []).map((a) => platformName(names, a.platform_id)))].join(' · ');
+  const current = () => editor.read();
+  const needsSave = (now) => { const latest = base && viewOf(base, 'latest'); return !latest || !sameView(now, tidy(latest)); };
+  const unsaved = () => { if (!editor || released) return false; const now = current(); return now.errors.size > 0 || !sameView(now, start); };
+  const nameNow = () => (editor ? form.lesson.title : '') || [base?.latest, base?.draft, ...(base?.applied ?? []).map((a) => a.content)].map((c) => c?.lesson?.title).find(Boolean) || (base ? '(제목 없는 레슨)' : '새 레슨');
+
+  function refresh() {
+    title.textContent = nameNow(); onTitle(title.textContent); loadButton.hidden = !editor || !base; remove.hidden = !base;
+    chips.replaceChildren(...[editor && ['accent', `편집 중: ${sourceName(source)}`], base?.draft && ['outline', '임시저장본 있음'], base?.applied && ['outline', `반영본: ${platforms()}`]].filter(Boolean).map(([tone, text]) => el('span', { class: `ui-badge ui-badge--${tone}` }, text)));
+    footEnd.replaceChildren(...(editor ? [why, ...saves] : [])); if (!editor) { banner.replaceChildren(); return; }
+    const now = current(); const blocked = editor.materials.blocked(); why.textContent = blocked ?? '';
+    for (const b of saves) b.disabled = busy || Boolean(blocked);
+    nextButton.textContent = needsSave(now) || now.errors.size > 0 ? '저장하고 올릴 곳 고르기' : '올릴 곳 고르기'; side.syncAction(nextButton);
+    const other = base?.draft && source.kind !== 'draft'; if (!other) banner.replaceChildren(); else if (!banner.firstChild) banner.append(el('div', { class: 'ui-alert ui-alert--warn' }, el('span', {}, '임시저장본이 따로 있습니다. 불러오지 않고 임시저장하면 이전 임시저장본이 바뀝니다.'), el('div', { class: 'ui-row' }, button('임시저장본 불러오기', { grade: 'tertiary', onClick: () => load({ kind: 'draft' }) }), button('임시저장본 삭제', { grade: 'danger-entry', onClick: () => askDeleteDraft(deleteDraft) }))));
+    onProgress(editor.progress());
+  }
+  function changed() {
+    if (!editor) return; refresh();
+    if (unsaved()) keepEdit(store, { lessonId: base?.lesson_id ?? null, source, draftKnown, base, form, links }); else forgetEdit(store);
+  }
+  function open(view, { form: kept, links: keptLinks } = {}) {
+    editor?.materials.dispose(); start = view === EMPTY ? EMPTY : tidy(view); form = kept ?? (view === EMPTY ? blankForm() : toForm(view.content)); links = keptLinks ?? structuredClone(view.links); editor = null;
+    editor = createEditor({ form, links, api, toast, onChange: changed, onPreview: side.preview }); side.clear(); body.replaceChildren(...editor.elements); refresh();
+  }
+  const viewFor = (s) => (s.kind === 'new' ? EMPTY : viewOf(base, s.kind, s.index) ?? EMPTY);
+  /** 최신본이 없으면 다른 저장본을 대신 열지 않고 고르게 한다. */
+  function openChoice() {
+    editor?.materials.dispose(); editor = null; const options = sources(); const name = (v) => `${sourceName(JSON.parse(v))} 불러오기`;
+    const pick = button(name(options[0].value), { grade: 'primary', onClick: () => load(JSON.parse(list.value)) }); const list = optionList({ label: '불러올 저장본', options, value: options[0].value, onPick: (v) => { pick.textContent = name(v); } });
+    body.replaceChildren(el('div', { class: 'ui-alert ui-alert--warn' }, el('span', {}, '아직 최신본이 없습니다. 아래 내용을 불러와 이어서 작성하세요.')), list.element, el('div', { class: 'choice-actions' }, pick, button('빈 칸에 새로 작성', { grade: 'secondary', onClick: () => { source = { kind: 'new' }; open(EMPTY); editor.focusField('lesson.title'); } })), el('p', { class: 'ui-sub' }, '다른 저장본을 자동으로 보여 주지 않습니다.')); refresh();
+  }
+  function sources() {
+    const here = (s) => Boolean(editor) && s.kind === source.kind && s.index === source.index; const row = (s, note) => ({ value: JSON.stringify(s), title: sourceName(s), note: here(s) ? '지금 편집 중' : note });
+    return [base.latest && row({ kind: 'latest' }, '플랫폼에 올릴 때 쓰는 내용'), base.draft && row({ kind: 'draft' }, '최신본과 따로 보관된 내용'), ...(base.applied ?? []).map((_, index) => row({ kind: 'applied', index }, '이 플랫폼에 마지막으로 반영한 내용. 제목만 들어 있을 수 있습니다.'))].filter(Boolean);
+  }
+  function chooseSource() { const options = sources(); askSource({ options, value: (options.find((o) => o.note !== '지금 편집 중') ?? options[0]).value, onPick: (v) => load(JSON.parse(v)) }); }
+  function load(next, { sure = false } = {}) {
+    if (!sure && (unsaved() || editor?.materials.blocked())) { askLeave({ verb: '불러오기', onDiscard: () => load(next, { sure: true }), onSave: next.kind === 'draft' || editor.materials.blocked() ? null : async () => { if (await save('draft', draftButton)) load(next, { sure: true }); } }); return; }
+    source = next; draftKnown = next.kind === 'draft'; forgetEdit(store); say(); banner.replaceChildren(); open(viewFor(next)); toast.show(`${sourceName(next)}을 불러왔습니다.`); title.focus({ preventScroll: true });
+  }
+
+  // ---------- 저장 ----------
+  function lock(on, by) { busy = on; if (by) setButtonBusy(by, on); for (const b of [loadButton, remove]) b.disabled = on; if (editor) refresh(); }
+  function done(kind, sent, { quiet = false } = {}) {
+    base = withSaved(base, kind, sent); source = { kind }; if (kind === 'draft') draftKnown = true; start = tidy(sent); const moved = editor.materials.markSaved(sent.links); say(); banner.replaceChildren(); changed(); side.clear(); onSaved(base);
+    if (!quiet) toast.show(kind === 'draft' ? '임시저장했습니다.' : '차자유에 저장했습니다. 플랫폼에는 아직 반영되지 않았습니다.', 'ok'); if (moved > 0) toast.show(`내용이 없는 곳에 연결한 자료 ${moved}개는 레슨 전체에 연결했습니다.`, 'warn'); return true;
+  }
+  /** 저장이 확인된 때만 true. ack: 비교나 덮어쓰기를 이미 확인함 */
+  async function save(kind, by, { ack = false } = {}) {
+    if (busy || editor.materials.blocked()) return false; say();
+    const { content, links: sentLinks, errors } = current(); const sent = { content, links: sentLinks };
+    if (errors.size > 0) { say('error', `고칠 칸이 ${errors.size}개 있어 저장하지 않았습니다.`); editor.showErrors(errors); return false; }
+    // 서버는 완전히 빈 내용을 저장본이 없는 것으로 본다.
+    if (kind === 'latest' ? !hasLatestValue(content) : Object.keys(content).length === 0) { say('error', '적은 내용이 없습니다. 한 칸 이상 적으면 저장할 수 있습니다.'); return false; }
+    if (unknownCreate) { askCreated(); return false; }
+    lock(true, by);
+    try { return await (base ? update(kind, by, sent, ack) : create(kind, by, sent)); } finally { lock(false, by); }
+  }
+  function failed(r, retry) { const text = refused(r); say('error', text ?? '저장하지 못했습니다. 입력한 내용은 그대로 있습니다.', !text && button('다시 시도', { grade: 'tertiary', onClick: retry })); return false; }
+  async function update(kind, by, sent, ack) {
+    const read = await api.call('L03', { params: { lesson_id: base.lesson_id } });
+    if (!read.ok) { if (read.code === 'NOT_FOUND') say('error', '이 레슨은 다른 곳에서 삭제되어 저장할 수 없습니다. 입력한 내용은 화면에 그대로 있습니다.'); else say('error', '서버에 저장된 내용을 확인하지 못해 저장하지 않았습니다. 입력한 내용은 그대로 있습니다.', button('다시 시도', { grade: 'tertiary', onClick: () => save(kind, by, { ack }) })); return false; }
+    const now = read.data; const again = () => save(kind, by, { ack: true });
+    const step = saveDecision({ kind, base, now, mine: sent, draftKnown: draftKnown || ack });
+    if (step === 'saved') { base = now; return done(kind, sent); }
+    if (step === 'conflict') return ask((settle) => askConflict({ mine: sent, theirs: viewOf(now, kind), onMine: () => { base = now; draftKnown ||= kind === 'draft'; settle(again); }, onTheirs: () => { base = now; settle(() => { load({ kind }, { sure: true }); return false; }); } }));
+    if (step === 'overwrite') return ask((settle) => askOverwrite(() => settle(again)));
+    base = now; const r = await api.call(kind === 'draft' ? 'L04' : 'L05', { params: { lesson_id: base.lesson_id }, body: { content: sent.content, materials: linksFor(sent.links, kind) } });
+    if (r.ok) return done(kind, sent); if (r.effect === 'none') return failed(r, again);
+    sayUnknown(() => checkSaved(kind, sent, r)); checkSaved(kind, sent, r); return false;
+  }
+  /** 창에서 고른 뒤 이어 간다. 고르지 않고 닫으면 저장하지 않은 것이다. */
+  function ask(openWith) { return new Promise((resolve) => { let go = () => false; const modal = openWith((f) => { go = f; }); modal.element.addEventListener('close', () => { setTimeout(async () => { lock(false); resolve(await go()); }); }); }); }
+  const sayUnknown = (onClick) => say('error', '저장됐는지 확인하지 못했습니다. 입력한 내용은 그대로 있습니다. 현재 상태를 확인해 주세요.', button('현재 상태 확인', { grade: 'tertiary', onClick }));
+  const checkFailed = (modal) => modal.setBusy(false, '현재 상태도 확인하지 못했습니다. 잠시 후 다시 확인해 주세요.', { error: true });
+  function checkSaved(kind, sent, response) {
+    askUnknown({ response, onCheck: async (modal) => {
+      modal.setBusy(true, '서버에 저장된 내용을 확인하고 있습니다.'); const read = await api.call('L03', { params: { lesson_id: base.lesson_id } });
+      if (!read.ok) { checkFailed(modal); return; } modal.setBusy(false); modal.close('done'); const theirs = viewOf(read.data, kind);
+      if (sameView(theirs, sent)) { base = read.data; done(kind, sent); } else if (sameView(theirs, viewOf(base, kind))) say('error', '저장되지 않은 것을 확인했습니다. 입력한 내용은 그대로 있습니다. 다시 저장해 주세요.');
+      else say('error', '서버의 내용이 다른 내용으로 바뀌어 있습니다. 다시 저장하면 두 내용을 비교해 고를 수 있습니다.');
+    } });
+  }
+  async function create(kind, by, sent) {
+    // 응답을 못 받으면 이 목록과 비교해 새로 생긴 레슨을 찾는다. 그래서 목록을 못 읽으면 보내지 않는다.
+    const list = await api.call('L02'); if (!list.ok) return failed(list, () => save(kind, by));
+    const r = await api.call('L01', { body: { snapshot_type: kind, content: sent.content, materials: linksFor(sent.links, kind) } });
+    if (r.ok) return adopt(blank(r.data.lesson_id), kind, sent); if (r.effect === 'none') return failed(r, () => save(kind, by));
+    unknownCreate = { before: new Set(list.data.map((l) => l.lesson_id)), kind, sent, response: r }; sayUnknown(askCreated); askCreated(); return false;
+  }
+  const blank = (id) => ({ lesson_id: id, draft: null, latest: null, applied: null, materials: [], observations: [] });
+  function adopt(lessonNow, kind, sent) { unknownCreate = null; base = lessonNow; return done(kind, sent); }
+  function askCreated() {
+    const { before, kind, sent, response } = unknownCreate;
+    askUnknown({ response, onCheck: async (modal) => {
+      modal.setBusy(true, '새로 생긴 레슨이 있는지 확인하고 있습니다.'); const list = await api.call('L02'); const fresh = list.ok ? list.data.filter((l) => !before.has(l.lesson_id)) : []; const reads = await Promise.all(fresh.map((l) => api.call('L03', { params: { lesson_id: l.lesson_id } })));
+      if (!list.ok || reads.some((x) => !x.ok)) { checkFailed(modal); return; } modal.setBusy(false); modal.close('done');
+      if (reads.length === 0) { unknownCreate = null; say('error', '새로 생긴 레슨이 없습니다. 저장되지 않은 것으로 보입니다. 입력한 내용은 그대로 있습니다. 다시 저장해 주세요.'); return; }
+      if (reads.length === 1 && sameView(viewOf(reads[0].data, kind), sent)) { adopt(reads[0].data, kind, sent); return; }
+      askWhichLesson({ options: fresh.map((l) => ({ value: l.lesson_id, title: l.title ?? '(제목 없는 레슨)', note: `…${l.lesson_id.slice(-6)}` })), onNone: () => { unknownCreate = null; say('error', '저장되지 않은 것으로 보고 입력한 내용을 그대로 두었습니다. 다시 저장해 주세요.'); },
+        onPick: (id) => { const got = reads.find((x) => x.data.lesson_id === id).data; if (sameView(viewOf(got, kind), sent)) { adopt(got, kind, sent); return; } unknownCreate = null; base = got; source = { kind: 'new' }; draftKnown = false; say('warn', '고른 레슨에 이어서 편집합니다. 저장하면 서버의 내용과 비교합니다.'); start = EMPTY; changed(); onSaved(base); } });
+    } });
+  }
+  async function next() { if (busy) return; if (needsSave(current()) || current().errors.size > 0 ? await save('latest', nextButton) : true) { released = true; forgetEdit(store); onNext(base.lesson_id); } }
+
+  // ---------- 삭제 ----------
+  function deleteLesson(reason) {
+    askDeleteLesson({ title: nameNow(), platforms: platforms(), reason, kinds: [base.latest && '최신본', base.draft && '임시저장본', base.applied && '반영본'].filter(Boolean), onConfirm: async (modal) => {
+      modal.setBusy(true, '삭제하고 있습니다.'); const r = await api.call('L06', { params: { lesson_id: base.lesson_id } });
+      if (!r.ok && r.effect === 'none' && r.code !== 'NOT_FOUND') { modal.setBusy(false, r.code === 'CONFLICT' ? r.message : '삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.', { error: true }); return; }
+      modal.setBusy(false); modal.close('done'); if (r.ok || r.code === 'NOT_FOUND') { finishDelete(); return; }
+      askUnknown({ response: r, onCheck: async (m) => { m.setBusy(true, '레슨이 남아 있는지 확인하고 있습니다.'); const read = await api.call('L03', { params: { lesson_id: base.lesson_id } }); if (!read.ok && read.code !== 'NOT_FOUND') { checkFailed(m); return; } m.setBusy(false); m.close('done'); if (read.ok) say('error', '삭제되지 않은 것을 확인했습니다. 필요하면 다시 삭제해 주세요.'); else finishDelete(); } });
+    } });
+  }
+  function finishDelete() { released = true; forgetEdit(store); toast.show('레슨을 삭제했습니다.', 'ok'); onDeleted(); }
+  async function deleteDraft(modal) {
+    modal.setBusy(true, '삭제하고 있습니다.'); const r = await api.call('L07', { params: { lesson_id: base.lesson_id } });
+    if (!r.ok && r.effect === 'none') { const only = r.code === 'CONFLICT' && !base.latest && !base.applied; modal.setBusy(false, only ? '' : r.code === 'CONFLICT' ? r.message : '삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.', { error: true }); if (only) { modal.close('done'); deleteLesson('이 레슨에는 임시저장본만 있습니다. 임시저장본을 지우려면 레슨 전체를 삭제해야 합니다.'); } return; }
+    modal.setBusy(false); modal.close('done'); if (r.ok) { draftGone(); return; }
+    askUnknown({ response: r, onCheck: async (m) => { m.setBusy(true, '임시저장본이 남아 있는지 확인하고 있습니다.'); const read = await api.call('L03', { params: { lesson_id: base.lesson_id } }); if (!read.ok) { checkFailed(m); return; } m.setBusy(false); m.close('done'); if (read.data.draft) say('error', '삭제되지 않은 것을 확인했습니다. 필요하면 다시 삭제해 주세요.'); else draftGone(); } });
+  }
+  function draftGone() { base = { ...base, draft: null, materials: base.materials.map((m) => ({ ...m, targets: m.targets.filter((t) => !t.startsWith('/draft/')) })) }; draftKnown = false; toast.show('임시저장본을 삭제했습니다.', 'ok'); changed(); onSaved(base); }
+
+  title.tabIndex = -1;
+  if (restored) { open(viewFor(source), { form: restored.form, links: restored.links.map((m) => ({ ...m, fresh: !base?.materials.some((x) => x.url === m.url) })) }); alertBox.replaceChildren(el('div', { class: 'ui-alert ui-alert--warn', role: 'status' }, el('span', {}, '저장하지 않은 입력을 되살렸습니다. 올리던 파일이 있었다면 다시 선택해 주세요.'), button('버리기', { grade: 'tertiary', onClick: () => { forgetEdit(store); if (lesson) { base = lesson; source = { kind: 'latest' }; draftKnown = false; } say(); banner.replaceChildren(); if (base && !base.latest) openChoice(); else open(viewFor(source)); } }))); } else if (lesson && !lesson.latest) openChoice(); else open(viewFor(source));
+  return {
+    main: [el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true' }, 'write'), el('div', { class: 'ui-row page-head__line' }, title, el('span', { class: 'ui-push' }), loadButton), el('p', {}, '플랫폼에 올린 내용은 여기서 저장해도 바뀌지 않습니다. 플랫폼 반영은 준비 검사와 승인을 거칩니다.')), chips, alertBox, banner, body],
+    footStart: [remove], footEnd: [footEnd], next: () => nextButton.click(),
+    goTo: (m) => editor.focusField(fieldForPointer(m.targets[0])), unlink: (m) => { editor.materials.unlink(m); side.clear(m); },
+    /** null: 떠나도 됨, busy: 저장 중, unsaved: 먼저 물어야 함 */
+    guard: () => (busy ? 'busy' : unsaved() || editor?.materials.blocked() && !released ? 'unsaved' : null),
+    leave(go) { const out = () => { released = true; forgetEdit(store); go(); }; askLeave({ onDiscard: out, onSave: editor.materials.blocked() ? null : async () => { if (await save('draft', draftButton)) out(); } }); },
+    dispose: () => editor?.materials.dispose(),
+  };
+}

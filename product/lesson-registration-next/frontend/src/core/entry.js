@@ -10,6 +10,6 @@ export async function loadEntry(api, { lessons }) {
   if (!lessons) return { kind: 'member', settings };
   const list = await api.call('L02');
   if (!list.ok) return { kind: refusal(list) ?? 'lessons-failed', settings, failure: list };
-  return { kind: list.data.length > 0 ? 'lessons' : 'first', settings };
+  return { kind: list.data.length > 0 ? 'lessons' : 'first', settings, lessons: list.data };
 }
 const refusal = (r) => ({ AUTH_REQUIRED: 'guest', ACCOUNT_RETIRED: 'retired' })[r.code];

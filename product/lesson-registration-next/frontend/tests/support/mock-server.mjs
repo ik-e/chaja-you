@@ -6,6 +6,8 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { operations, validate } from './contract.mjs';
+import { lessonHandlers, storageRequest } from './mock-lessons.mjs';
+import { PLATFORM_NAMES, SAMPLE_FILE, sampleLessons } from './sample-lessons.mjs';
 
 const FRONTEND = fileURLToPath(new URL('../../', import.meta.url));
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -13,6 +15,7 @@ const ERRORS = {
   BAD_REQUEST: [400, '요청 형식이 올바르지 않습니다.'], AUTH_REQUIRED: [401, '다시 로그인해 주세요.'], ACCOUNT_RETIRED: [403, '폐기된 계정입니다.'],
   CSRF_INVALID: [403, '요청을 확인할 수 없습니다. 페이지를 새로고침해 주세요.'], NOT_FOUND: [404, '대상을 찾을 수 없습니다.'],
   CONFLICT: [409, '다른 작업이 진행 중입니다.'], UNPROCESSABLE: [422, '값이 조건에 맞지 않습니다.'], INTERNAL_ERROR: [500, '일시적인 오류가 발생했습니다.'],
+  PAYLOAD_TOO_LARGE: [413, '파일이 허용 크기를 넘습니다.'], UNSUPPORTED_MEDIA_TYPE: [415, '지원하지 않는 파일 형식입니다.'], UPLOAD_QUOTA_EXCEEDED: [429, '업로드 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.'],
   UNAVAILABLE: [503, '잠시 후 다시 시도해 주세요.'], MUTATION_UNKNOWN: [503, '처리 결과를 확인하지 못했습니다. 다시 조회해 확인해 주세요.'],
 };
 export class MockError extends Error { constructor(code, message) { super(code); this.code = code; this.text = message; } }
@@ -39,7 +42,7 @@ function baseHandlers(state) {
     A03: () => { state.retired = true; return { message: '계정이 폐기되었습니다.', data: null, cookies: CLEAR }; },
     A04: () => ({ message: '로그아웃되었습니다.', data: null, cookies: CLEAR }),
     A05: ({ body }) => { state.settings = { ...body }; return { message: '설정이 변경되었습니다.', data: { settings: { ...state.settings } } }; },
-    L02: () => ({ message: '조회했습니다.', data: state.lessons }),
+    ...lessonHandlers(state, MockError),
     P01: () => ({ message: '조회했습니다.', data: state.platforms }),
   };
 }
@@ -47,8 +50,8 @@ function baseHandlers(state) {
 export async function startMockServer({ port = 0 } = {}) {
   const calls = []; const faults = []; const contractErrors = []; const sessions = new Map();
   const state = {
-    settings: { background_access: false }, lessons: [], retired: false, gis: 'mock',
-    platforms: [{ platform_id: 1, name: '크몽', operations: { CREATE: 'unverified', READ: 'unverified', UPDATE: 'unverified', DELETE: 'unsupported', IMPORT: 'unverified' } }],
+    settings: { background_access: false }, lessons: [], files: new Map(), working: new Set(), storage: 'ok', retired: false, gis: 'mock',
+    platforms: PLATFORM_NAMES.map((name, i) => ({ platform_id: i + 1, name, operations: { CREATE: 'unverified', READ: 'unverified', UPDATE: 'unverified', DELETE: 'unsupported', IMPORT: 'unverified' } })),
     login() { const pair = { session: randomUUID(), csrf: randomUUID() }; sessions.set(pair.session, pair.csrf); return pair; },
   };
   const handlers = baseHandlers(state);
@@ -64,6 +67,7 @@ export async function startMockServer({ port = 0 } = {}) {
   async function serveFile(url, res) {
     if (url.pathname === '/login') { res.writeHead(301, { Location: `/login/${url.search}` }).end(); return undefined; }
     if (url.pathname === '/login/') { res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store' }).end(dressLogin(await readFile(join(FRONTEND, 'login/index.html'), 'utf8'))); return undefined; }
+    if (url.pathname === '/') { res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store' }).end((await readFile(join(FRONTEND, 'index.html'), 'utf8')).replace('</head>', '<script src="/tests/support/mock-storage.js"></script></head>')); return undefined; }
     const path = normalize(decodeURIComponent(url.pathname)); const file = join(FRONTEND, path.endsWith(sep) ? `${path}index.html` : path);
     if (!file.startsWith(FRONTEND)) return sendError(res, 'NOT_FOUND');
     try { const data = await readFile(file); res.writeHead(200, { 'Content-Type': MIME[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' }).end(data); } catch { sendError(res, 'NOT_FOUND'); }
@@ -82,6 +86,7 @@ export async function startMockServer({ port = 0 } = {}) {
   const server = http.createServer(async (req, res) => {
     res.setHeader('Connection', 'close'); // Chrome은 재사용한 연결이 끊기면 스스로 다시 보내므로 장애 주입이 흔들린다.
     const url = new URL(req.url, origin);
+    if (url.pathname.startsWith('/__storage/')) return storageRequest(state, req, url, res);
     const route = routes.find((r) => r.method === req.method && r.regex.test(url.pathname));
     if (!route) return req.method === 'GET' ? serveFile(url, res) : sendError(res, 'NOT_FOUND');
     const text = await bodyOf(req); const call = { id: route.id, headers: req.headers, body: text }; calls.push(call);
@@ -133,5 +138,6 @@ export async function startMockServer({ port = 0 } = {}) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const server = await startMockServer({ port: Number(process.env.PORT ?? 15174) });
+  server.state.lessons = sampleLessons(); server.state.files.set(...SAMPLE_FILE);
   console.log(`제품 화면: ${server.origin}/\n견본 화면: ${server.origin}/tests/gallery/`);
 }

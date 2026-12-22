@@ -21,8 +21,9 @@ export function createPanel({ side, title, content, count = null, openAtFirst = 
 
   const shutButton = iconButton(spec.shut, `${title} 접기`, { class: 'panel__toggle', 'aria-expanded': 'true', on: { click: () => (sheet.open ? closeSheet() : set(false)) } });
   const openButton = iconButton(spec.open, `${title} 펼치기`, { 'aria-expanded': 'false', on: { click: () => (media.matches ? set(true) : openSheet()) } });
-  const body = el('div', { class: 'panel__body' }, el('div', { class: 'panel__head' }, el('h2', {}, title), shutButton), content);
-  const rail = el('div', { class: 'panel__rail' }, openButton, el('span', { class: 'panel__name', 'aria-hidden': 'true' }, title), count !== null && el('span', { class: 'panel__count' }, String(count)));
+  const heading = el('h2', {}, title); const counter = count !== null && el('span', { class: 'panel__count' }, String(count));
+  const body = el('div', { class: 'panel__body' }, el('div', { class: 'panel__head' }, heading, shutButton), content);
+  const rail = el('div', { class: 'panel__rail' }, openButton, el('span', { class: 'panel__name', 'aria-hidden': 'true' }, title), counter);
   const element = el('aside', { class: `panel panel--${side}`, 'aria-label': title }, rail, body);
   const sheet = el('dialog', { class: 'sheet', 'aria-label': title });
   const action = sheetAction?.();
@@ -49,5 +50,12 @@ export function createPanel({ side, title, content, count = null, openAtFirst = 
   }
   media.addEventListener('change', () => { closeSheet(); render(); });
   render();
-  return { element, title, openSheet };
+  return {
+    element, title, body, openSheet, closeSheet,
+    /** 접혀 있으면 편다. 좁은 화면에서는 겹쳐 연다. 초점은 부른 쪽이 정한다. */
+    reveal() { if (!media.matches) openSheet(); else if (!open) { open = true; render(); } },
+    /** 같은 자리에 다른 내용을 보일 때 제목을 바꾼다. withAction이 거짓이면 모바일 판에서 본문의 주 버튼을 숨긴다. */
+    retitle(text, { withAction = true } = {}) { heading.textContent = text; if (action) action.hidden = !withAction; },
+    setCount(n) { counter.textContent = String(n); },
+  };
 }

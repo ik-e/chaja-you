@@ -2,6 +2,17 @@ import { el } from './dom.js';
 
 // SCR-016 화면별 고정 문구. 승인 효과, 되돌릴 수 없음, 오류는 여기에만 두지 않는다.
 const GUIDES = {
+  lessons: {
+    now: ['레슨을 고르거나 새 레슨을 작성합니다.'],
+    tips: ['확인 필요를 누르면 새 소식이나 조회 실패가 있는 레슨만 봅니다.'],
+    notes: ['목록의 플랫폼 소식은 마지막으로 조회한 값입니다. 목록을 연다고 플랫폼에 다시 접속하지 않습니다.'],
+  },
+  lesson: {
+    now: ['네 구역의 입력 항목을 채웁니다.', '파일이 모두 올라가면 저장하고 올릴 곳 고르기를 누릅니다.'],
+    tips: ['금액과 금액 기준은 함께 적으면 준비 검사에서 덜 걸립니다.', '한 줄 요약에는 대상과 목표를 넣어 보세요.', '총 횟수가 정해지지 않았으면 미정을 고르세요. 입력한 것으로 셉니다.', '첫 사진은 얼굴이나 수업 공간이 보이는 것이 좋습니다.'],
+    notes: ['저장은 차자유에만 합니다. 플랫폼에는 아무것도 보내지 않습니다.', '막대가 100%가 아니어도 저장할 수 있습니다.', '플랫폼마다 꼭 필요한 항목은 2단계에서 알려 드립니다.', '사진·자료를 연결한 레슨은 아직 자동으로 올릴 수 없습니다. 2단계에서 직접 등록용 작성안을 드립니다.', '연락처는 공개를 선택한 것만 보입니다.'],
+    stuck: [['임시저장과 저장은 무엇이 다른가요?', '임시저장본은 쓰던 내용을 따로 보관합니다. 플랫폼에 올릴 때는 저장한 최신본만 씁니다.'], ['막대가 줄었어요', '상품을 추가하면 채울 항목이 늘어나 비율이 내려갑니다.']],
+  },
   settings: {
     now: ['로그인 정보 보관 여부를 확인합니다.'],
     tips: ['공용 PC에서는 작업이 끝나면 로그아웃하세요.', '상태를 매일 자동으로 확인하려면 보관을 켜세요.'],
@@ -11,6 +22,7 @@ const GUIDES = {
 const box = (title, list, items, now = false) => el('section', { class: `guide-box ${now ? 'guide-box--now' : ''}` }, el('h3', {}, title), el(list, {}, items.map((x) => el('li', {}, x))));
 
 export function guideContent(id) {
-  const { now, tips, notes } = GUIDES[id];
-  return [box('지금 할 일', 'ol', now, true), box('추천', 'ul', tips), box('알아 두세요', 'ul', notes)];
+  const { now, tips, notes, stuck } = GUIDES[id];
+  return [box('지금 할 일', 'ol', now, true), box('추천', 'ul', tips), box('알아 두세요', 'ul', notes),
+    stuck && el('section', { class: 'guide-box' }, el('h3', {}, '막혔을 때'), stuck.map(([ask, answer]) => el('details', {}, el('summary', {}, ask), el('p', {}, answer))))].filter(Boolean);
 }
