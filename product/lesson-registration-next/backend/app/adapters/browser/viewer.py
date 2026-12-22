@@ -229,7 +229,7 @@ class LoginSession:
                 _install_host_guard(context, self._hosts)
                 context.on("page", self._adopt)
                 page = context.new_page()
-                page.goto(self.profile.url(self.profile.account_path), wait_until="domcontentloaded")
+                page.goto(self.profile.login_start, wait_until="domcontentloaded")
                 self._input_open.set()
                 self._ready.set_result(None)
                 while not self._stop.is_set() and time.monotonic() < self._deadline:
@@ -293,7 +293,7 @@ class LoginSession:
 
     def _step(self, context: BrowserContext) -> None:
         if not self._pages:                                 # the user closed every window: start over
-            context.new_page().goto(self.profile.url(self.profile.account_path), wait_until="domcontentloaded")
+            context.new_page().goto(self.profile.login_start, wait_until="domcontentloaded")
         while not self._probes.empty():
             read, future = self._probes.get_nowait()
             try:
@@ -344,6 +344,7 @@ class LoginSession:
         if self._judged and not self._changed:
             return False
         if (any(p.query_selector(self.profile.login_form_selector) is not None for p in self._pages)
+                or self.profile.logged_in_selector is None
                 or not any(p.query_selector(self.profile.logged_in_selector) is not None for p in self._pages)):
             return False
         self._changed, self._judged = True, False           # ask D8 soon, also when no navigation happened

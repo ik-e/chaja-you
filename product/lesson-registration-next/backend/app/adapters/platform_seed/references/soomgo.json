@@ -191,12 +191,27 @@
      },
      {
       "locator": {
-       "fixed": "text=학력"
+       "fixed": "text=\"학력\""
       },
       "actions": [
        {
         "type": "CLICK",
         "to": "https://soomgo.com/profile/education"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=[role=\"dialog\"]:has(input[name=\"nickName\"]) button:text-is(\"저장\")"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "effect": {
+         "operation": "UPDATE",
+         "target": "고수 프로필",
+         "scope": "프로필 전체 항목이 함께 전송됨"
+        }
        }
       ]
      },
@@ -224,6 +239,55 @@
    {
     "page_url": "https://soomgo.com/profile/services",
     "items": [
+     {
+      "locator": {
+       "fixed": "css=main ul > li:has(button + button)"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "count"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "xpath=//main//li[.//p[normalize-space(.)=\"{serviceName}\"]]//button[1]"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "role=button[name=\"저장하기\"]",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "xpath=//main//li[.//p[normalize-space(.)=\"{serviceName}\"]]//button[2]"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "text=서비스를 삭제할까요?",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
      {
       "locator": {
        "fixed": "role=button[name=\"서비스 추가\"]"

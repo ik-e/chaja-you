@@ -67,7 +67,7 @@ def test_each_locator_is_written_once_per_page_and_variables_are_patterns():
 
 def test_steps_that_change_the_platform_say_so():
     """The executor may only pass an approved effect; a submit step without one would look harmless."""
-    submit = re.compile(r"등록하기|제출하기|임시 저장하기|저장하기|글 등록|cmd_reg|bt-save|save-lesson|-submit|dialog=confirm")
+    submit = re.compile(r"등록하기|제출하기|임시 저장하기|저장하기|글 등록|cmd_reg|bt-save|save-lesson|-submit|dialog=confirm|submit_button$|save-btn")
     opens_a_page = {"text=서비스 등록하기"}
     for key, seed in SEEDS.items():
         effects = {a["effect"]["operation"] for _, item in items(seed) for a in item.get("actions") or [] if "effect" in a}
@@ -83,7 +83,8 @@ def test_no_personal_data_or_real_listing_numbers():
     assert not re.search(r"[\w.]+@[\w-]+\.\w", text) and not re.search(r"01[016789]-?\d{3,4}-?\d{4}", text)
     numbers = set(re.findall(r"\d{5,}", text))
     # category numbers, length limits, a site's own example number, the date of the evidence record
-    assert numbers == {"27718911", "150702", "10000", "11000", "021231234", "20261222"}
+    assert numbers == {"27718911", "150702", "10000", "11000", "021231234", "20261222",
+                       "20000", "99900000"}
 
 
 # ---------------------------------------------------------------- loading into the database
