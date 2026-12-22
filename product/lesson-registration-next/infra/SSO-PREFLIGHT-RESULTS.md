@@ -135,3 +135,20 @@ AWS 공식 가격 페이지가 현재 CloudFront Free plan을 `$0/month`, 월 1M
 ## 금지 범위 준수
 
 AWS에서는 STS 및 CloudFront list만 읽었다. Google Console은 조회만 했다. AWS 리소스 생성/변경/삭제, Google OAuth 설정 변경, token 발급, Google login, 외부 플랫폼 접속/쓰기, main 병합, 팀원 코드 수정은 수행하지 않았다.
+
+### 실행 PoC 후속 기록 (2026-12-22)
+
+이 기록은 위 계획 시점 이후 사용자가 승인한 변경 범위(정액제·WAF 제외, 종량제 CloudFront, S3 + OAC + CloudFront, 24시간/1,000 요청/100MB)를 실행한 결과다. 이전의 “AWS 변경 금지” 및 Free 정액제 전제는 이 후속 범위에 적용하지 않는다.
+
+| ID | 실제 실행/관측 | 결과 | 판정 |
+|---|---|---|---|
+| AWS-POC-01 | `aws cloudfront create-distribution` 및 S3 API로 ap-northeast-2 private S3, CloudFront OAC, 단일 PAYG 배포 생성. S3 Block Public Access 4개 설정 true, SSE-S3 기본 암호화, 버킷 읽기는 해당 배포 OAC에만 허용 | 완료. WAF 미연결, flat-rate plan 미선택 | PASS |
+| AWS-POC-02 | 실제 `https://<임시 CloudFront hostname>/`, `/privacy.html`, `/terms.html` GET 및 응답 본문 제목 확인 | 각 200, 응답 크기 485/461/429 bytes. HTTPS 기본 인증서 및 S3 OAC 읽기 성공 | PASS |
+| AWS-POC-03 | `aws cloudfront get-distribution-config`에서 `WebACLId` 빈 값, 배포 설정 확인. S3 public access block 조회 | Web ACL 없음. S3 public ACL/policy 모두 차단 | PASS |
+| COST-01 | 24시간, 최대 1,000 HTTPS 요청, 100MB CloudFront egress 가정. PAYG CloudFront 무료 사용량 1TB 및 10M request/month 이내. S3 보수 상한 1GB를 24h 보관, 4 PUT + 1,000 GET 가정 | CloudFront `$0`; S3 약 `$0.00083` 저장 + `$0.00042` 요청 = 약 `$0.0013` (세금/환율/계정별 크레딧 및 이미 소비한 월간 무료량 제외). 따라서 가정 내 예상은 `$1` 이하 | PASS (estimate) |
+| COST-02 | 현재 IAM 세션으로 AWS credits/Cost Explorer 조회 권한 확인 | 크레딧 잔액과 계정의 기존 월간 무료량 소비량은 읽을 수 없음 | UNKNOWN |
+| GCP-POC-01 | 프로젝트 OAuth 클라이언트 생성 화면에서 Web application 선택지를 확인하고, JavaScript origin 입력칸까지 열어 준비 | 별도 클라이언트 생성/저장은 하지 않음. 도메인 필드의 저장 허용 여부 및 Search Console 소유권은 미확인 | BLOCKED |
+
+PAYG 비용 비교는 [AWS CloudFront PAYG 가격 및 무료량](https://aws.amazon.com/cloudfront/faqs/)과 [S3 가격](https://aws.amazon.com/s3/pricing/) 기준이다. CloudFront의 S3 origin→CloudFront 데이터 전송은 AWS origin에 대해 무료다. 이 계산은 계정의 월간 무료량을 다른 사용량이 이미 소진했을 때의 보수 추정으로, 실제 청구액이나 hard cap을 보장하지 않는다. IAM 정책상 Billing/Cost Explorer 크레딧 확인은 명시 거부되어 계정의 교육기관 할당 예산 잔액을 대조하지 못했다.
+
+요청 상한을 지키기 위해 실제 HTTPS 검증은 3개 GET만 사용했고 총 응답 본문은 1,375 bytes였다. 이 시점까지 CloudFront는 `Deployed` 상태였으며 임시 자원 정리는 뒤이어 수행해야 한다. SSO A안 최종 판정은 Google OAuth authorized-domain 등록과 Search Console 소유권 성공 여부가 확인되지 않아 여전히 UNKNOWN이다. 이 단계에서는 Google 로그인, 토큰 발급/검증을 하지 않았다.
