@@ -1,12 +1,17 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { after, before, describe } from 'node:test';
-import { chromePath, openBrowser } from './browser.mjs';
+import { chromePath, openBrowser, sleep } from './browser.mjs';
 import { startMockServer } from './mock-server.mjs';
 
+export const gallerySuite = (name, define) => browserSuite(name, '/tests/gallery/', define);
+export const appSuite = (name, define) => browserSuite(name, '/', define);
+
 // Chrome이 없으면 통과로 치지 않고 건너뜀(NOT_RUN)으로 남긴다.
-export function gallerySuite(name, define) {
+function browserSuite(name, path, define) {
   describe(name, { skip: chromePath ? false : 'Chrome 없음: NOT_RUN' }, () => {
     const t = {};
-    before(async () => { t.server = await startMockServer(); t.page = await openBrowser(); t.url = `${t.server.origin}/tests/gallery/`; });
+    before(async () => { t.server = await startMockServer(); t.page = await openBrowser(); t.url = `${t.server.origin}${path}`; });
     after(async () => { await t.page?.close(); await t.server?.close(); });
     define(t, helpers(t));
   });
@@ -32,5 +37,19 @@ function helpers(t) {
     return bad;
   });
 
-  return { page, open, count, focused, lowContrast };
+  const text = (s) => page.run((q) => [...document.querySelectorAll(q)].filter((e) => e.checkVisibility()).map((e) => e.innerText.trim()).join('\n'), s);
+  const until = async (what, check) => { for (let i = 0; i < 60; i += 1) { if (await check().catch(() => false)) return; await sleep(50); } assert.fail(`3초 안에 되지 않음: ${what}`); };
+  const seen = (s) => until(s, async () => (await count(s)) > 0);
+  const at = () => page.run(() => location.pathname + location.search + location.hash);
+  /** 쿠키와 서버 상태를 처음으로 되돌리고 연다. */
+  const start = async (hash = '', { login = true, lessons = 0, size = [1440, 900], saved = false } = {}) => {
+    const { state, calls } = t.server; state.retired = false; state.settings = { background_access: saved }; state.gis = 'mock'; calls.length = 0;
+    state.lessons = Array.from({ length: lessons }, () => ({ lesson_id: randomUUID(), title: '예시 레슨', snapshots: ['latest'], observations: [] }));
+    await page.calm(true); await page.size(...size); await page.go('about:blank'); await page.send('Network.clearBrowserCookies');
+    if (login) { const { session, csrf } = state.login(); for (const [name, value] of [['session', session], ['XSRF-TOKEN', csrf]]) await page.send('Network.setCookie', { name, value, url: t.server.origin }); }
+    await page.go(`${t.server.origin}/${hash}`); page.errors.length = 0; calls.length = 0;
+  };
+  const called = (id) => t.server.calls.filter((c) => c.id === id).length;
+
+  return { page, open, count, focused, lowContrast, text, until, seen, at, start, called };
 }

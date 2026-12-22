@@ -22,7 +22,8 @@ export function openModal({ title, body, actions, size = 'sm', focusCancel = fal
     el('footer', { class: 'modal__foot' }, nodes.filter((n) => n.start).map((n) => n.node), el('span', { class: 'ui-push' }), nodes.filter((n) => !n.start).map((n) => n.node)));
 
   function close(result) { if (!busy && dialog.open) { dialog.returnValue = result; dialog.close(); } }
-  function setBusy(next, text = '') {
+  function setBusy(next, text = '', { error = false } = {}) {
+    status.classList.toggle('is-error', error);
     if (busy === next) { status.textContent = text; return; }
     busy = next; status.textContent = text; dialog.setAttribute('aria-busy', String(busy)); dialog.setAttribute('closedby', busy ? 'none' : 'closerequest');
     if (busy) {

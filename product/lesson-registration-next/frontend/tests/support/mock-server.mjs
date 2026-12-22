@@ -47,7 +47,7 @@ function baseHandlers(state) {
 export async function startMockServer({ port = 0 } = {}) {
   const calls = []; const faults = []; const contractErrors = []; const sessions = new Map();
   const state = {
-    settings: { background_access: false }, lessons: [], retired: false,
+    settings: { background_access: false }, lessons: [], retired: false, gis: 'mock',
     platforms: [{ platform_id: 1, name: '크몽', operations: { CREATE: 'unverified', READ: 'unverified', UPDATE: 'unverified', DELETE: 'unsupported', IMPORT: 'unverified' } }],
     login() { const pair = { session: randomUUID(), csrf: randomUUID() }; sessions.set(pair.session, pair.csrf); return pair; },
   };
@@ -57,7 +57,13 @@ export async function startMockServer({ port = 0 } = {}) {
   const send = (res, status, payload, headers = {}) => { res.writeHead(status, { 'Content-Type': 'application/json', 'X-Request-ID': randomUUID().replaceAll('-', ''), ...headers }).end(JSON.stringify(payload)); };
   const sendError = (res, code, message) => { const [status, text] = ERRORS[code]; send(res, status, { code, message: message ?? text, data: null }); };
 
+  // Google 버튼은 외부에서 받아 오므로 모의 버튼으로 바꿔 넣는다. gis: mock | unset(클라이언트 ID 없음) | real(대역 없음)
+  const dressLogin = (html) => (state.gis === 'unset' ? html : html.replace('name="google-client-id" content=""', 'name="google-client-id" content="mock-client"')
+    .replace('</head>', state.gis === 'mock' ? '<script src="/tests/support/mock-gis.js"></script></head>' : '</head>'));
+
   async function serveFile(url, res) {
+    if (url.pathname === '/login') { res.writeHead(301, { Location: `/login/${url.search}` }).end(); return undefined; }
+    if (url.pathname === '/login/') { res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store' }).end(dressLogin(await readFile(join(FRONTEND, 'login/index.html'), 'utf8'))); return undefined; }
     const path = normalize(decodeURIComponent(url.pathname)); const file = join(FRONTEND, path.endsWith(sep) ? `${path}index.html` : path);
     if (!file.startsWith(FRONTEND)) return sendError(res, 'NOT_FOUND');
     try { const data = await readFile(file); res.writeHead(200, { 'Content-Type': MIME[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' }).end(data); } catch { sendError(res, 'NOT_FOUND'); }
@@ -74,6 +80,7 @@ export async function startMockServer({ port = 0 } = {}) {
   }
 
   const server = http.createServer(async (req, res) => {
+    res.setHeader('Connection', 'close'); // Chrome은 재사용한 연결이 끊기면 스스로 다시 보내므로 장애 주입이 흔들린다.
     const url = new URL(req.url, origin);
     const route = routes.find((r) => r.method === req.method && r.regex.test(url.pathname));
     if (!route) return req.method === 'GET' ? serveFile(url, res) : sendError(res, 'NOT_FOUND');
@@ -126,5 +133,5 @@ export async function startMockServer({ port = 0 } = {}) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const server = await startMockServer({ port: Number(process.env.PORT ?? 15174) });
-  console.log(`견본 화면: ${server.origin}/tests/gallery/`);
+  console.log(`제품 화면: ${server.origin}/\n견본 화면: ${server.origin}/tests/gallery/`);
 }

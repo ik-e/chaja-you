@@ -3,13 +3,13 @@ import test from 'node:test';
 import { sleep } from '../support/browser.mjs';
 import { gallerySuite } from '../support/gallery-suite.mjs';
 
-gallerySuite('I0 공통 화면: layout', (t, { page, open, count, focused, lowContrast }) => {
+gallerySuite('I0 공통 화면: layout', (t, { page, open, count, focused, lowContrast, until }) => {
   test('S52 패널과 단계 카드를 키보드로 접고 펴도 입력과 스크롤이 남고, 새로고침 뒤에도 기억한다', async () => {
     await open(1440, 600); await page.run(() => { document.querySelector('#title').value = '바꾼 제목'; window.scrollTo(0, 120); });
     for (const [side, w] of [['left', 300], ['right', 320]]) {
       const width = () => page.run((s) => Math.round(document.querySelector(`.panel--${s}`).getBoundingClientRect().width), side);
-      assert.equal(await width(), w); await page.run((s) => document.querySelector(`.panel--${s} .panel__toggle`).focus({ preventScroll: true }), side); await page.key('Enter'); await sleep(300);
-      assert.equal(await width(), 44); assert.match(await focused(), /펼치기$/); assert.equal(await page.run((s) => document.activeElement.getAttribute('aria-expanded') === 'false' && !!document.activeElement.closest(`.panel--${s}`), side), true);
+      assert.equal(await width(), w); await page.run((s) => document.querySelector(`.panel--${s} .panel__toggle`).focus({ preventScroll: true }), side); await page.key('Enter');
+      await until(`${side} 44px`, async () => (await width()) === 44); assert.match(await focused(), /펼치기$/); assert.equal(await page.run((s) => document.activeElement.getAttribute('aria-expanded') === 'false' && !!document.activeElement.closest(`.panel--${s}`), side), true);
     }
     assert.deepEqual(await page.run(() => [document.querySelector('#title').value, window.scrollY]), ['바꾼 제목', 120]);
     const visited = []; await page.run(() => { document.activeElement.blur(); }); for (let i = 0; i < 60; i += 1) { await page.key('Tab'); visited.push(await page.run(() => !!document.activeElement.closest('.panel__body'))); }
@@ -41,9 +41,9 @@ gallerySuite('I0 공통 화면: layout', (t, { page, open, count, focused, lowCo
     await page.click('.sheet__foot .ui-btn--secondary'); assert.equal(await count('dialog.sheet'), 0);
     await page.click('.app-menu'); assert.deepEqual(await page.run(() => [...document.querySelectorAll('.app-nav a')].filter((e) => e.checkVisibility()).map((e) => e.textContent)), ['레슨', '플랫폼', '계정']);
   });
-  test('글자 대비 4.5:1 이상, 외부 주소 검사, 제품 시작 화면, 오류 0건', async () => {
+  test('글자 대비 4.5:1 이상, 외부 주소 검사, 오류 0건', async () => {
     for (const w of [1440, 360]) { await open(w, 900); assert.deepEqual(await lowContrast(), [], `${w}px`); }
     assert.deepEqual(await page.run(() => ['https://kmong.com/a', 'http://a.kr/', 'javascript:alert(1)', ' data:text/html,x', '/a', null].map((u) => window.gallery.externalUrl(u))), ['https://kmong.com/a', 'http://a.kr/', null, null, null, null]);
-    await page.go(`${t.server.origin}/`); assert.ok(await count('.fab')); assert.deepEqual(await lowContrast(), []); assert.deepEqual(page.errors, []);
+    assert.deepEqual(page.errors, []);
   });
 });

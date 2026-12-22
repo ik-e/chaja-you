@@ -27,7 +27,7 @@ export const stepPicture = (index) => el('span', { class: 'step-card__picture', 
   svg('svg', { viewBox: '0 0 96 60', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, ...PICTURES[index]()));
 
 // 그림은 단계가 바뀌거나 가리킬 때 한 번만 움직인다. 같은 클래스를 다시 붙이려면 배치를 한 번 읽어야 처음부터 재생된다.
-function play(card) { card.classList.remove('is-playing'); card.getBoundingClientRect(); card.classList.add('is-playing'); }
+export function playStep(card) { card.classList.remove('is-playing'); card.getBoundingClientRect(); card.classList.add('is-playing'); }
 
 export function createStepCards({ onOpen, onLocked }) {
   let states = [];
@@ -36,7 +36,7 @@ export function createStepCards({ onOpen, onLocked }) {
   const cards = STEPS.map((step, i) => {
     const number = el('span', { class: 'step-card__number' }); const state = el('span', { class: 'step-card__state' }); const note = el('span', { class: 'step-card__note' });
     const bar = progressBar({ label: `${step.name} 진행`, value: 0, unit: '%' });
-    const element = el('button', { type: 'button', class: 'step-card', on: { click: () => choose(i), pointerenter: () => play(element) } },
+    const element = el('button', { type: 'button', class: 'step-card', on: { click: () => choose(i), pointerenter: () => playStep(element) } },
       stepPicture(i), el('span', { class: 'step-card__top' }, number, state), el('strong', { class: 'step-card__name' }, step.name), note);
     return { element, number, state, note, bar };
   });
@@ -73,7 +73,7 @@ export function createStepCards({ onOpen, onLocked }) {
         if (state === 'now' || state === 'running') node.setAttribute('aria-current', 'step'); else node.removeAttribute('aria-current');
         if (state === 'locked') node.setAttribute('aria-disabled', 'true'); else node.removeAttribute('aria-disabled');
       }
-      if (changed && (state === 'now' || state === 'running')) play(card.element);
+      if (changed && (state === 'now' || state === 'running')) playStep(card.element);
     });
     states = next;
     const at = Math.max(0, next.findIndex((s) => s.state === 'now' || s.state === 'running'));
