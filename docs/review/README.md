@@ -17,7 +17,7 @@
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-075.json)
 
-C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 authenticated metrics/private Prometheus scrape, the C4 OpenAI Responses provider adapter/config composition, and S06 scheduled linked listing orchestration are implemented. The latest full regression with PostgreSQL 17 and CHAJA_DB_REQUIRED=1 is 1146 passed, 1 skipped (Windows symlink permission), 2 warnings in 167.82s. S06 adds daily 04:00 Asia/Seoul scheduling, per-account/date/platform occurrence deduplication, consent and current Reference-policy checks, durable W02-style read work, and existing-profile-only browser access; current seed Reference policies are null, so local runtime safely has no admitted platform run. S07 remains a tested pure eligibility gate without a durable runtime action or session-maintenance adapter. Focused API error, AI adapter/runtime, W03 UNKNOWN and cleanup/attach fence regressions pass. No paid provider request or actual platform call was made. A2 runtime/profile is composed into D2 only when both explicit token limits are configured; W01 still fails closed without admitted executable conversion rules. All seven team Reference candidates include Taling, which is not among the six current runtime seed files. S01/S02/S07 runtime execution and live platform behavior remain incomplete.
+C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 authenticated metrics/private Prometheus scrape, the C4 OpenAI Responses provider adapter/config composition, S06 scheduled linked listing orchestration, and an explicit synthetic I01 import projector for the loopback-only demo are implemented. The latest full regression with PostgreSQL 17 and CHAJA_DB_REQUIRED=1 is 1146 passed, 1 skipped (Windows symlink permission), 2 warnings in 167.82s; focused I01 demo/import/user-flow regressions pass 18 tests. S06 adds daily 04:00 Asia/Seoul scheduling, per-account/date/platform occurrence deduplication, consent and current Reference-policy checks, durable W02-style read work, and existing-profile-only browser access; current seed Reference policies are null, so local runtime safely has no admitted platform run. S07 remains a tested pure eligibility gate without a durable runtime action or session-maintenance adapter. No paid provider request or actual platform call was made. A2 runtime/profile is composed into D2 only when both explicit token limits are configured; W01 still fails closed without admitted executable conversion rules. The demo import projector only maps evidence-backed title for its synthetic fixture and is not production reverse-mapping evidence. All seven team Reference candidates include Taling, which is not among the six current runtime seed files. S01/S02/S07 runtime execution and live platform behavior remain incomplete.
 
 검증과 근거
 
@@ -25,6 +25,7 @@ C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 aut
 - Normal and failure local mock user flow · pass
 - Full backend regression · pass
 - C1 focused API error/unknown/recovery branch regression (A03, L06/L07, W02/W03/I01) · pass
+- Loopback synthetic I01 ImportProjector and neighboring user/import flow · pass
 - PostgreSQL 17 adapter integration with required DSN · pass
 - PostgreSQL 17 runtime, live provider/platform, S01/S06/S07 and production external write · inconclusive
 - Interactive loopback F01 grant→upload→L01 attach→F02 read flow · pass
@@ -77,6 +78,7 @@ C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 aut
 - [S06 scheduled linked listing TDD: daily Asia/Seoul tick, profile generation/consent/Reference support gates, unknown inventory and idempotent scheduled admission; paired with test_scheduled_read.py occurrence, retry reconciliation and worker recheck cases](../../product/lesson-registration-next/backend/tests/r03/test_scheduled_listing.py)
 - [pytest -q -rs with CHAJA_DB_REQUIRED=1 and Docker PostgreSQL 17 after S06 orchestration: 1146 passed, 1 Windows symlink permission skip, 2 warnings, 167.82s](../../product/lesson-registration-next/backend/tests/r05/conftest.py)
 - [Focused C1 regression for A03 and L06/L07 commit/staging outcomes plus W02/W03/I01 work, interaction, recovery and projection paths: 161 passed, 1 warning in 7.07s; contract fakes only](../../product/lesson-registration-next/backend/tests/r03/test_identity_api.py)
+- [TDD for a loopback-demo-only, evidence-backed title ImportProjector; rejects missing/unknown evidence, wrong platform/generation, forged digest and unsafe identity; focused demo/import/user-flow suite: 18 passed, 1 warning in 2.42s](../../product/lesson-registration-next/backend/tests/test_backend_dev_mock_import.py)
 
 남은 불확실성과 결정 요청
 

@@ -22,7 +22,13 @@ from app.adapters.mock import (
 from app.adapters.mock.in_memory import InMemoryDatabase
 from app.config import load_settings
 from app.main import create_app
+from app.ports.external import FieldState, ObservedField
+from app.ports.types import ExternalDetail
 from app.ports.storage import UploadGrant
+from app.services.import_projection import ImportProjection
+from app.services.operations.digest import canonical_digest
+from app.services.operations.safety import is_safe_business_url
+from app.services.reference.service import ReferenceSnapshot
 from app.services.container import Services
 from app.services.identity.service import AuthContext
 from app.services.preparation.conversion import ConversionResult
@@ -69,6 +75,28 @@ class DemoConverter:
         }], [], {"rules_blob": "sha256:local-demo-rules"})
 
 
+class DemoImportProjector:
+    """Synthetic I01 mapping for the local fake platform only; never production policy."""
+
+    _homepage = "https://fake-platform.invalid"
+
+    def __call__(self, target: ExternalDetail, fields: tuple[ObservedField, ...],
+                 snapshot: ReferenceSnapshot) -> ImportProjection | None:
+        if (target.platform_id != 1 or snapshot.platform_id != 1 or snapshot.version != 1
+                or snapshot.homepage_url != self._homepage
+                or snapshot.reference != {"version": 1, "pages": []}
+                or canonical_digest(snapshot.reference) != snapshot.digest
+                or not is_safe_business_url(target.url)
+                or target.url.split("/", 3)[:3] != ["https:", "", "fake-platform.invalid"]):
+            return None
+        titles = [field for field in fields if field.field_id == "title"]
+        if (len(titles) != 1 or titles[0].state is not FieldState.PRESENT
+                or not isinstance(titles[0].value, str) or not titles[0].value.strip()
+                or not isinstance(titles[0].evidence_ref, str) or not titles[0].evidence_ref.strip()):
+            return None
+        return ImportProjection({"lesson": {"title": titles[0].value.strip()}})
+
+
 def build_app():
     env = {
         "SESSION_SECRET": secrets.token_urlsafe(48),
@@ -96,6 +124,7 @@ def build_app():
         support_policy=DemoSupport(),
         external_access=MockAccessProbe(world),
         external_commands=MockExternalCommands(world, operations_claim_verifier(db)),
+        import_projector=DemoImportProjector(),
         write_text_mappings=(LessonTextMapping(1, 1, "sha256:local-demo-rules", "title"),),
         write_admission=lambda uow, target, purpose: True,
     )
