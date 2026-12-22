@@ -2,13 +2,20 @@
 from aws_cdk import Stack, RemovalPolicy, Duration
 from aws_cdk import aws_ec2 as ec2, aws_rds as rds, aws_s3 as s3
 from constructs import Construct
+from urllib.parse import urlsplit
+import re
 
 
 class CellDataStack(Stack):
     def __init__(self, scope: Construct, construct_id: str, *, service_origin: str, **kwargs):
         super().__init__(scope, construct_id, **kwargs)
-        if not service_origin.startswith("https://") or "*" in service_origin or "/" in service_origin[8:]:
+        if not re.fullmatch(r"https://[A-Za-z0-9.-]+(?::[0-9]+)?", service_origin):
             raise ValueError("exact HTTPS service origin required")
+        origin = urlsplit(service_origin)
+        if not origin.hostname or not all(re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?", label) for label in origin.hostname.split(".")):
+            raise ValueError("valid DNS hostname required")
+        if origin.port is not None and not 1 <= origin.port <= 65535:
+            raise ValueError("valid port required")
         self.vpc = ec2.Vpc(self, "Vpc", max_azs=2, nat_gateways=0,
             subnet_configuration=[
                 ec2.SubnetConfiguration(name="Public", subnet_type=ec2.SubnetType.PUBLIC, cidr_mask=24),
