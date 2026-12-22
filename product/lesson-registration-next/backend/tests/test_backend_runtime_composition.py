@@ -1,0 +1,90 @@
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from app.adapters.platform_seed import load_seeds
+from app.config import load_settings
+from app.main import compose_browser_services, create_app
+from app.services.container import Services
+from tests.r03.fakes import InMemoryDatabase
+from tests.r03.support import FakeGoogle, ORIGIN
+
+
+def _services_with_seeded_references() -> Services:
+    database = InMemoryDatabase()
+    for seed in load_seeds():
+        database.platforms.seed(seed.name, seed.homepage_url, seed.reference)
+    return Services(uow_factory=database, google_verifier=FakeGoogle())
+
+
+def test_runtime_composes_reference_bound_read_only_browser_and_viewer(tmp_path: Path):
+    settings = load_settings({**{
+        "TRUSTED_ORIGINS": ORIGIN,
+        "SESSION_SECRET": "s" * 48,
+        "GOOGLE_CLIENT_ID": "client-123.apps.googleusercontent.com",
+    }})
+    services = _services_with_seeded_references()
+
+    compose_browser_services(services, {
+        "BROWSER_PROFILE_ROOT": str(tmp_path / "profiles"),
+        "REMOTE_VIEWER_BASE_URL": ORIGIN,
+    }, settings)
+
+    assert services.external_profiles is not None
+    assert services.external_access is not None
+    assert services.external_access.profiles
+    assert services.external_commands is services.external_access
+    assert services.support_policy is None
+    assert services.external_viewer is not None
+    assert services.external_access.live is services.external_viewer
+    assert services.external_commands.execute(
+        SimpleNamespace(claim_record_id=7), {}
+    ).effect.value == "not_reached"
+
+    app = create_app(settings, services)
+    paths = {route.path for route in app.router.routes if hasattr(route, "path")}
+    assert "/viewer/{session_id}" in paths
+    assert "/viewer/{session_id}/stream" in paths
+
+    from fastapi.testclient import TestClient
+
+    assert TestClient(app, base_url=ORIGIN).get("/viewer/missing").status_code == 404
+
+
+def test_remote_viewer_requires_persistent_profile_root():
+    settings = load_settings({"TRUSTED_ORIGINS": ORIGIN})
+    services = _services_with_seeded_references()
+
+    with pytest.raises(ValueError, match="BROWSER_PROFILE_ROOT"):
+        compose_browser_services(services, {"REMOTE_VIEWER_BASE_URL": ORIGIN}, settings)
+
+
+def test_remote_viewer_requires_a_reference_compatible_profile(tmp_path: Path):
+    settings = load_settings({
+        "TRUSTED_ORIGINS": ORIGIN,
+        "SESSION_SECRET": "s" * 48,
+        "GOOGLE_CLIENT_ID": "client-123.apps.googleusercontent.com",
+    })
+    services = Services(uow_factory=InMemoryDatabase(), google_verifier=FakeGoogle())
+
+    with pytest.raises(ValueError, match="compatible Reference"):
+        compose_browser_services(services, {
+            "BROWSER_PROFILE_ROOT": str(tmp_path / "profiles"),
+            "REMOTE_VIEWER_BASE_URL": ORIGIN,
+        }, settings)
+
+
+def test_remote_viewer_origin_must_be_trusted(tmp_path: Path):
+    settings = load_settings({
+        "TRUSTED_ORIGINS": "https://other.example",
+        "SESSION_SECRET": "s" * 48,
+        "GOOGLE_CLIENT_ID": "client-123.apps.googleusercontent.com",
+    })
+    services = _services_with_seeded_references()
+
+    with pytest.raises(ValueError, match="TRUSTED_ORIGINS"):
+        compose_browser_services(services, {
+            "BROWSER_PROFILE_ROOT": str(tmp_path / "profiles"),
+            "REMOTE_VIEWER_BASE_URL": ORIGIN,
+        }, settings)

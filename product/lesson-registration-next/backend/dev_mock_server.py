@@ -1,0 +1,106 @@
+"""Loopback-only interactive backend demo. All state and external effects are in memory."""
+from __future__ import annotations
+
+import uvicorn
+import secrets
+from fastapi.responses import HTMLResponse
+
+from app.adapters.mock import (
+    FakePlatform,
+    FakePlatformWorld,
+    MockAccessProbe,
+    MockExternalCommands,
+    MockGoogleProofVerifier,
+    MockObjectStorage,
+    operations_claim_verifier,
+)
+from app.config import load_settings
+from app.main import create_app
+from app.services.container import Services
+from app.services.preparation.conversion import ConversionResult
+from app.services.reference.service import SupportFacts, SupportPolicy
+from app.services.write_projection import LessonTextMapping
+from tests.r03.fakes import InMemoryDatabase
+
+CLIENT_ID = "local-mock-client"
+CSRF = "local-demo-csrf"
+PORT = 18001
+
+
+class DemoSupport(SupportPolicy):
+    """Synthetic support evidence for the fake platform only."""
+
+    def facts(self, anchor, row, purpose, target=None):
+        return SupportFacts("supported", "local_fake_platform")
+
+
+class DemoConverter:
+    """Copies the lesson title into a fake platform field; this is not a real platform rule."""
+
+    def convert(self, request):
+        lesson = request.latest.get("lesson", request.latest)
+        title = lesson.get("title") if isinstance(lesson, dict) else None
+        if not isinstance(title, str) or not title.strip():
+            return ConversionResult("NEEDS_USER", "NOT_READY", [], [{
+                "target": "title", "field_name": "제목", "owner": "USER", "reason_code": "MISSING_FACT",
+            }], {"rules_blob": "sha256:local-demo-rules"})
+        return ConversionResult("COMPLETED", "READY_FOR_APPROVAL", [{
+            "field_id": "title", "field_name": "제목", "value": title,
+            "value_type": "string", "status": "READY", "produced_by": "CODE",
+            "sources": [{"pointer": "/latest/lesson/title"}],
+            "constraint_results": [], "binding": {"field": "demo_title"},
+            "requires": [], "when_runtime_checks": [], "applied_diff": "NOT_APPLICABLE",
+        }], [], {"rules_blob": "sha256:local-demo-rules"})
+
+
+def build_app():
+    env = {
+        "SESSION_SECRET": secrets.token_urlsafe(48),
+        "GOOGLE_CLIENT_ID": CLIENT_ID,
+        "CONSENT_POLICY_VERSION": "local-mock-v1",
+        "TRUSTED_ORIGINS": f"http://127.0.0.1:{PORT}",
+        "COOKIE_SECURE": "false",
+        "EXTERNAL_EXECUTION_ENABLED": "true",
+    }
+    settings = load_settings(env)
+    db = InMemoryDatabase()
+    db.platforms.seed("Local fake platform", "https://fake-platform.invalid",
+                      {"version": 1, "pages": []}, is_supported=True)
+    world = FakePlatformWorld(FakePlatform(1, login={1: "ok"}))
+    google = MockGoogleProofVerifier(CLIENT_ID)
+    services = Services(
+        uow_factory=db,
+        google_verifier=google,
+        storage=MockObjectStorage(),
+        converter=DemoConverter(),
+        support_policy=DemoSupport(),
+        external_access=MockAccessProbe(world),
+        external_commands=MockExternalCommands(world, operations_claim_verifier(db)),
+        write_text_mappings=(LessonTextMapping(1, 1, "sha256:local-demo-rules", "title"),),
+        write_admission=lambda uow, target, purpose: True,
+    )
+    app = create_app(settings, services)
+    credential = MockGoogleProofVerifier.mint("local-demo-user", CLIENT_ID)
+
+    @app.get("/__dev", response_class=HTMLResponse, include_in_schema=False)
+    def demo_login():
+        response = HTMLResponse(f"""<!doctype html><meta charset="utf-8"><title>Local backend demo</title>
+<h1>로컬 백엔드 모의 실험</h1>
+<p>Google, PostgreSQL, S3, AI, 실제 플랫폼에 연결하지 않습니다. 저장 내용과 가짜 플랫폼 효과는 서버를 종료하면 사라집니다.</p>
+<form method="post" action="/auth/google">
+<input type="hidden" name="credential" value="{credential}">
+<input type="hidden" name="g_csrf_token" value="{CSRF}">
+<button>모의 계정으로 로그인</button></form>
+<p><a href="/docs">API 실험 화면 열기</a></p>""")
+        response.set_cookie("g_csrf_token", CSRF, httponly=False, samesite="lax")
+        return response
+
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def home():
+        return HTMLResponse("<h1>로컬 백엔드 모의 서버</h1><a href='/docs'>API 실험 화면</a>")
+
+    return app
+
+
+if __name__ == "__main__":
+    uvicorn.run(build_app(), host="127.0.0.1", port=PORT, log_level="info")

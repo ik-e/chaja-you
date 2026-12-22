@@ -13,11 +13,37 @@
 
 ## 작업 결과
 
-### TASK-075 · 할 일
+### TASK-075 · 진행 중
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-075.json)
 
-결과 미기록.
+최신 main 기준 backend integration branch에서 Reference 기반 read-only browser와 authenticated remote viewer를 runtime에 연결하고, 기존의 account_matches 판정을 격리 프로필 로그인 정책에 맞췄다. 정상 로그인→레슨 생성→준비→모의 쓰기→결과 확인과 변환 타임아웃/외부 효과 불명 오류를 단일 API 흐름으로 검증했다. 전체 백엔드 1022 passed, 38 skipped. TASK-075는 전체 설계 흐름 완료 전이라 진행 중이다.
+
+검증과 근거
+
+- Backend browser/viewer runtime composition · pass
+- Normal and failure local mock user flow · pass
+- Full backend regression · pass
+- PostgreSQL 17 runtime, live provider/platform, S01/S06/S07 and production external write · inconclusive
+- [browser/profile/reference/runtime wiring and viewer routes](../../product/lesson-registration-next/backend/app/main.py)
+- [profile, viewer, origin, route and read-only composition tests](../../product/lesson-registration-next/backend/tests/test_backend_runtime_composition.py)
+- [isolated profile account-match policy](../../product/lesson-registration-next/backend/tests/r05/test_browser_reader.py)
+- [six local stand-in platform login observations](../../product/lesson-registration-next/backend/tests/r05/test_platform_seed_browser.py)
+- [normal and failure API user flows using mock conversion/external effects](../../product/lesson-registration-next/backend/tests/test_backend_user_flow.py)
+- [uv run pytest tests -q: 1022 passed, 38 skipped, 2 warnings](../../product/lesson-registration-next/backend/pyproject.toml)
+- [runtime env and fail-closed behavior](../../product/lesson-registration-next/backend/README.md)
+- [PostgreSQL tests require CHAJA_DB_TEST_DSN; local Docker daemon unavailable](../../product/lesson-registration-next/backend/tests/r05/conftest.py)
+
+남은 불확실성과 결정 요청
+
+- No PostgreSQL test DSN or Docker daemon was available; 38 test cases were skipped. PostgreSQL 17 runtime integration was not exercised in this branch run.
+- ModelProvider has no selected live wire/profile and conversion candidate rules remain review-only with no adopted executable bindings; production W01 conversion still fails closed.
+- S01/S06/S07 system schedulers are not composed. S01 depends on model/profile and Reference promotion rules; S06/S07 require approved timing and Reference session_policy evidence.
+- The new Reference-bound browser composition was tested against local stand-in pages and mocks. Real platform login/session persistence and S3/AWS were not run.
+- External write adapter remains disabled by current execution gate; mock tests do not establish real registration, update or delete behavior.
+- Before live AI activation, select/confirm provider wire and MA/A2/S04 schemas, profiles, limits and usage reconciliation owner.
+- Before executable conversions, reconcile exact platform field rules and constraints with current Reference/V12 and admit only evidence-backed bindings.
+- Before S01/S06/S07 activation, confirm runtime schedule and platform policy inputs; keep unknown policy disabled.
 
 ### TASK-076 · 진행 중
 

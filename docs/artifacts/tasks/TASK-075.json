@@ -2,14 +2,14 @@
   "schema_version": 1,
   "id": "TASK-075",
   "kind": "task",
-  "status": "할 일",
+  "status": "진행 중",
   "owner": "R01",
   "suggested_owner": null,
   "due": null,
   "depends_on": [],
   "submission_ids": [],
   "required_for_submission": false,
-  "updated_at": "2026-12-21",
+  "updated_at": "2026-12-22",
   "title": "통합·인프라·시스템 검증",
   "question": "통합 실행, 배포 준비, 부하·장애 주입 검증 및 문서 관리을 어떻게 구현하고 검증하는가?",
   "goal": "통합 실행, 배포 준비, 부하·장애 주입 검증 및 문서 관리",
@@ -19,17 +19,22 @@
     "product/lesson-registration-next/README.md"
   ],
   "scope": [
-    "통합 실행, 배포 준비, 부하·장애 주입 검증 및 문서 관리",
-    "실제 외부 쓰기 및 배포 별도 승인"
+    "최신 통합 main의 백엔드 구현을 채택 설계와 대조하고 런타임 조립, 사용자 흐름, 시스템 흐름 및 오류 분기를 완성·검증",
+    "R01 통합 경로와 공통 검증 우선; 설계에 없는 플랫폼 규칙·제공자 동작은 추정하지 않고 계약 가능한 구성과 fail-closed 검증으로 처리",
+    "실제 외부 플랫폼 쓰기 및 AWS 배포는 별도 승인 범위로 유지"
   ],
   "outputs": [
     "구현 코드",
     "담당자 구현 계획 및 검증 근거"
   ],
   "acceptance": [
-    "확정 계약 및 담당 경계 준수",
-    "관련 품질 기준과 정상·예외 검증 근거",
-    "재현 가능한 인계 및 미확인 사항 명시"
+    "계약 기준 범위는 OpenAPI 20개 operation, FILE-01 F01/F02, SYSTEM-SEQUENCES S01~S07이며 기능·코드 줄 단위의 중복 목록을 완료 조건으로 만들지 않는다.",
+    "각 정상 sequence와 설계상 alt/else/opt 및 의미 있는 timeout·unknown·recovery 분기를 코드 위치, 런타임 연결, 시험 근거에 대응한다.",
+    "각 설계 분기의 백엔드 코드·런타임 연결·정상/오류 경로를 구현하고 시험한다. 외부 증거·권한이 필요한 실제 호출은 모의 어댑터로 코드 경로를 검증하고 실제 외부 효과와 별도로 기록한다. 명세·정책 입력이 없어 구현을 확정할 수 없는 분기는 미완료 결정으로 남기며 완료로 세지 않는다.",
+    "각 구현 increment는 분기 기대 결과와 부작용 경계를 정하는 시험을 먼저 작성하고, 코드 공백이면 의도한 이유로 실패하는지 확인한 뒤 최소 구현·집중 회귀·리팩터링 순으로 진행한다.",
+    "코드 보완 항목은 해당 분기 회귀시험 및 전체 백엔드 시험으로 닫고, DB/browser/service fault-injection 미실행은 pass로 계산하지 않는다.",
+    "백엔드 코드 구현·모의 경로 검증과 실제 서비스 운영 준비를 별도 판정한다. 외부 실행 승인은 요구하지 않지만, 미선택 provider·플랫폼 Reference 근거·정책 입력이 필요한 분기는 구현 완료로 승격하지 않으며 남은 결정으로 명시한다.",
+    "재현 가능한 인계에 기준 커밋, 실행 명령·환경, pass/fail/skip, 외부 미실행 및 미확인 근거를 연결한다."
   ],
   "verification": [
     "공통 TDD 및 검증 기준 적용",
@@ -43,7 +48,297 @@
       "path": "docs/design/api/IMPLEMENTATION-WORK-ALLOCATION.md"
     }
   ],
-  "result": null,
+  "result": {
+    "summary": "최신 main 기준 backend integration branch에서 Reference 기반 read-only browser와 authenticated remote viewer를 runtime에 연결하고, 기존의 account_matches 판정을 격리 프로필 로그인 정책에 맞췄다. 정상 로그인→레슨 생성→준비→모의 쓰기→결과 확인과 변환 타임아웃/외부 효과 불명 오류를 단일 API 흐름으로 검증했다. Docker Compose PostgreSQL 17을 127.0.0.1:15432에만 노출해 전체 백엔드 1059 passed, 1 skipped를 확인했다. skip은 로컬 Windows의 symlink 생성 제한이다. 테스트 수 자체는 완료 기준이 아니며, 설계 분기·고유 동작 근거와 중복 여부를 기준으로 유지/정리한다. TASK-075는 전체 설계 흐름 완료 전이라 진행 중이다.",
+    "claims": [
+      {
+        "id": "TASK-075-RUNTIME-BROWSER-COMPOSITION",
+        "text": "Reference 호환 프로필이 있는 경우 사용자별 프로필 저장소, 읽기 전용 외부 접근/관측 adapter, 선택적 same-origin viewer와 HTTP/WebSocket 경로를 앱에 연결하고 설정 오류를 fail-fast 처리한다. 외부 쓰기는 계속 NOT_REACHED이며 기본 지원 판정은 unverified다.",
+        "status": "검증됨",
+        "evidence_ids": ["RUNTIME", "COMPOSITION_TEST", "README"]
+      },
+      {
+        "id": "TASK-075-ISOLATED-ACCOUNT-MATCH",
+        "text": "외부 계정 정보를 저장하지 않는 경우 본인 계정·플랫폼 격리 프로필에서 로그인 표식이 확인되면 일치로 판정하고, 명시 저장된 handle이 있는 경우에는 불일치를 계속 검출한다.",
+        "status": "검증됨",
+        "evidence_ids": ["ACCOUNT_MATCH_TEST", "SEED_BROWSER_TEST"]
+      },
+      {
+        "id": "TASK-075-MOCK-USER-FLOW",
+        "text": "로그인부터 레슨 생성, 변환 준비, 모의 외부 효과, 결과 조회·applied 반영까지 연결하고 변환 실패 및 외부 효과 불명에서 재시도/반영을 차단한다.",
+        "status": "검증됨",
+        "evidence_ids": ["USER_FLOW_TEST"]
+      },
+      {
+        "id": "TASK-075-BACKEND-REGRESSION",
+        "text": "HEAD 5dd9c8a37e92eca9a3cd93e472304c94a8bfddd7 기반의 테스트 시점 로컬 작업 트리(미커밋 backend/runtime/test/Compose 변경 포함)에서 CHAJA_DB_REQUIRED=1 및 Docker Compose PostgreSQL 17 연결로 전체 backend 회귀 1059 passed, 1 skipped를 기록했다. skip은 tests/r05/test_profile_store.py의 Windows symlink 생성 제한이며 DB 미연결 skip은 없다. 이 결과는 해당 작업 트리 시험이지 HEAD 단독 결과가 아니다.",
+        "status": "검증됨",
+        "evidence_ids": ["BACKEND_SUITE", "ENV_LIMIT"]
+      },
+      {
+        "id": "TASK-075-LOCAL-MOCK-HTTP-SMOKE",
+        "text": "Loopback 모의 Uvicorn 서버에서 HTTP로 synthetic login, consent, lesson creation, demo-only W01 conversion, fake W03 effect 및 W04 result 조회가 confirmed/applied confirmed까지 동작했다. 이 실행은 in-memory fake만 사용하며 실제 서비스 증거가 아니다.",
+        "status": "검증됨",
+        "evidence_ids": ["LOCAL_MOCK_SERVER", "LOCAL_HTTP_SMOKE"]
+      }
+    ],
+    "evidence": [
+      {"id": "RUNTIME", "path": "product/lesson-registration-next/backend/app/main.py", "label": "browser/profile/reference/runtime wiring and viewer routes"},
+      {"id": "COMPOSITION_TEST", "path": "product/lesson-registration-next/backend/tests/test_backend_runtime_composition.py", "label": "profile, viewer, origin, route and read-only composition tests"},
+      {"id": "ACCOUNT_MATCH_TEST", "path": "product/lesson-registration-next/backend/tests/r05/test_browser_reader.py", "label": "isolated profile account-match policy"},
+      {"id": "SEED_BROWSER_TEST", "path": "product/lesson-registration-next/backend/tests/r05/test_platform_seed_browser.py", "label": "six local stand-in platform login observations"},
+      {"id": "USER_FLOW_TEST", "path": "product/lesson-registration-next/backend/tests/test_backend_user_flow.py", "label": "normal and failure API user flows using mock conversion/external effects"},
+      {"id": "BACKEND_SUITE", "path": "product/lesson-registration-next/backend/pyproject.toml", "label": "Test-time dirty worktree based on HEAD 5dd9c8a37e92eca9a3cd93e472304c94a8bfddd7; CHAJA_DB_REQUIRED=1 and local PostgreSQL 17: uv run --no-project pytest -q -rs: 1059 passed, 1 skipped (Windows symlink permission), 2 warnings; not a HEAD-only run"},
+      {"id": "README", "path": "product/lesson-registration-next/backend/README.md", "label": "runtime env and fail-closed behavior"},
+      {"id": "ENV_LIMIT", "path": "product/lesson-registration-next/backend/tests/r05/conftest.py", "label": "CHAJA_DB_REQUIRED=1 confirmed database tests ran against the local PostgreSQL 17 Compose service; remaining skip is Windows symlink permission in test_profile_store.py"},
+      {"id": "LOCAL_MOCK_SERVER", "path": "product/lesson-registration-next/backend/dev_mock_server.py", "label": "explicit loopback-only in-memory demo composition"},
+      {"id": "LOCAL_HTTP_SMOKE", "path": "product/lesson-registration-next/backend/dev_mock_server.py", "label": "manual HTTP smoke: login, consent, lesson, preparation, mock execution and result"}
+    ],
+    "verification": [
+      {"criterion": "Backend browser/viewer runtime composition", "verdict": "pass", "evidence_ids": ["RUNTIME", "COMPOSITION_TEST"]},
+      {"criterion": "Normal and failure local mock user flow", "verdict": "pass", "evidence_ids": ["USER_FLOW_TEST"]},
+      {"criterion": "Interactive loopback Uvicorn mock HTTP flow", "verdict": "pass", "evidence_ids": ["LOCAL_MOCK_SERVER", "LOCAL_HTTP_SMOKE"]},
+      {"criterion": "Full backend regression", "verdict": "pass", "evidence_ids": ["BACKEND_SUITE"]},
+      {"criterion": "PostgreSQL 17 adapter integration with required DSN", "verdict": "pass", "evidence_ids": ["BACKEND_SUITE", "ENV_LIMIT"]},
+      {"criterion": "PostgreSQL 17 runtime, live provider/platform, S01/S06/S07 and production external write", "verdict": "inconclusive", "evidence_ids": ["ENV_LIMIT", "README"]}
+    ],
+    "test_suite_size_review": {
+      "collected_cases": 1060,
+      "parameterized_cases": 552,
+      "standalone_cases": 508,
+      "largest_case_matrices": {
+        "tests/r03/test_conversion_engine.py": 87,
+        "tests/r03/test_security_sweep.py": 73,
+        "tests/r03/test_ai_runtime.py": 61,
+        "tests/r03/test_operations_policy.py": 55
+      },
+      "assessment": "1060 is not a required target or proof of completeness. A large share is explicit input/branch matrices for conversion constraints, authorization/security, runtime failure/usage outcomes and policy combinations. Keep cases when they distinguish a contract branch or failure boundary; consolidate only after showing equivalent setup, assertion and contract coverage. C1 remains the required branch-level inventory and is the place to identify omissions and overlap. No suite reduction is justified solely to lower the count."
+    },
+    "uncertainties": [
+      "PostgreSQL 17 adapter integration passed using the local Compose service. One test remains skipped because this Windows environment denies symlink creation; S3 and real browser/platform services were not exercised.",
+      "ModelProvider has no selected live wire/profile and conversion candidate rules remain review-only with no adopted executable bindings; production W01 conversion still fails closed.",
+      "S01/S06/S07 system schedulers are not composed. S01 depends on model/profile and Reference promotion rules; S06/S07 require approved timing and Reference session_policy evidence.",
+      "The new Reference-bound browser composition was tested against local stand-in pages and mocks. Real platform login/session persistence and S3/AWS were not run.",
+      "External write adapter remains disabled by current execution gate; mock tests do not establish real registration, update or delete behavior."
+    ],
+    "decision_requests": [
+      "Before live AI activation, select/confirm provider wire and MA/A2/S04 schemas, profiles, limits and usage reconciliation owner.",
+      "Before executable conversions, reconcile exact platform field rules and constraints with current Reference/V12 and admit only evidence-backed bindings.",
+      "Before S01/S06/S07 activation, confirm runtime schedule and platform policy inputs; keep unknown policy disabled."
+    ],
+    "sequence_audit": {
+      "status": "진행 중 · 설계 sequence/error 분기와 코드·런타임·시험의 전체 1:1 추적은 미완료",
+      "design_inputs": [
+        "docs/design/api/openapi-v17.5.json",
+        "docs/design/api/FILE-TRANSFER-CONTRACT-V01.md",
+        "docs/members/R01/workspace/api-design-20261216/SERVICE-API-SEQUENCES-20261220.md",
+        "docs/members/R01/workspace/api-design-20261216/SEQUENCE-CONTRACT-CLOSURE-20261220.md",
+        "docs/members/R01/workspace/api-design-20261216/EXTERNAL-WORK-COMMON-CONTRACT-20261220.md",
+        "docs/members/R01/workspace/api-design-20261216/OPERATIONS-SEQUENCE-CONTRACT-V03.md",
+        "docs/members/R01/workspace/api-design-20261216/SYSTEM-SEQUENCES-20261220.md"
+      ],
+      "inventory": [
+        {"id":"A01","implementation":"app/api/identity.py; app/services/identity/service.py","tests":"tests/r03/test_identity_api.py","status":"local route and fake-DB branches covered; provider/network/runtime verification remains unknown"},
+        {"id":"A02","implementation":"app/api/identity.py; app/services/identity/service.py","tests":"tests/r03/test_identity_api.py","status":"local route and ownership/unavailable branches covered; PostgreSQL runtime remains unknown"},
+        {"id":"A03","implementation":"app/api/identity.py; app/services/identity/service.py","tests":"tests/r03/test_identity_api.py; tests/r03/test_profile_purge.py","status":"transaction and purge paths locally covered; PostgreSQL commit/unknown runtime remains unknown"},
+        {"id":"A04","implementation":"app/api/identity.py; app/services/identity/service.py","tests":"tests/r03/test_identity_api.py; tests/r03/test_incident_notification.py","status":"local session/CSRF paths covered; viewer-stop integration added only in current branch mocks"},
+        {"id":"A05","implementation":"app/api/identity.py; app/services/identity/service.py","tests":"tests/r03/test_identity_api.py; tests/r03/test_registration_consent.py; tests/r03/test_profile_purge.py","status":"local atomic consent and purge-obligation paths covered; durable PostgreSQL runtime remains unknown"},
+        {"id":"L01","implementation":"app/api/lessons.py; app/services/lesson/service.py; app/services/lesson/materials.py","tests":"tests/r03/test_lesson_api.py; tests/r03/test_files_api.py","status":"local validation, ownership, commit and FILE finalization paths covered; actual PostgreSQL/S3 remains unknown"},
+        {"id":"L02","implementation":"app/api/lessons.py; app/services/lesson/service.py; app/services/lesson/observations.py","tests":"tests/r03/test_lesson_api.py; tests/r03/test_external_read.py","status":"local owned-list and observation projection paths covered; sequence branch-by-branch trace remains incomplete"},
+        {"id":"L03","implementation":"app/api/lessons.py; app/services/lesson/service.py; app/services/lesson/observations.py","tests":"tests/r03/test_lesson_api.py; tests/r03/test_external_read.py","status":"local owner/missing and observation projection paths covered; sequence branch-by-branch trace remains incomplete"},
+        {"id":"L04","implementation":"app/api/lessons.py; app/services/lesson/service.py; app/services/lesson/materials.py","tests":"tests/r03/test_lesson_api.py; tests/r03/test_files_api.py","status":"local validation, ownership and commit outcomes covered; actual PostgreSQL/S3 remains unknown"},
+        {"id":"L05","implementation":"app/api/lessons.py; app/services/lesson/service.py; app/services/lesson/materials.py","tests":"tests/r03/test_lesson_api.py; tests/r03/test_files_api.py","status":"local meaningful-latest, ownership, commit and file paths covered; actual PostgreSQL/S3 remains unknown"},
+        {"id":"L06","implementation":"app/api/lessons.py; app/services/lesson/service.py","tests":"tests/r03/test_lesson_api.py; tests/r03/test_delete_execution.py","status":"local retirement and active-effect conflicts covered; PostgreSQL concurrency/runtime remains unknown"},
+        {"id":"L07","implementation":"app/api/lessons.py; app/services/lesson/service.py","tests":"tests/r03/test_lesson_api.py","status":"local absent-draft no-op and last-snapshot conflict covered; PostgreSQL runtime remains unknown"},
+        {"id":"P01","implementation":"app/api/platforms.py; app/services/reference/service.py","tests":"tests/r03/test_reference.py","status":"local anchor/support and storage-error paths covered; absent evidence intentionally projects unverified"},
+        {"id":"W01","implementation":"app/api/preparations.py; app/services/preparation/service.py; app/services/preparation/conversion.py; app/services/preparation/engine.py","tests":"tests/r03/test_preparation.py; tests/r03/test_conversion_engine.py","status":"local fail-closed and mock conversion paths exist; runtime converter is unset and candidate bindings remain review-only, so live conversion is unavailable"},
+        {"id":"W02","implementation":"app/api/works.py; app/services/read_work.py; app/services/external.py; app/adapters/browser/reader.py","tests":"tests/r03/test_external_read.py; tests/r05/test_browser_reader.py; tests/r05/test_remote_viewer.py","status":"local browser stand-ins and current runtime read composition covered; actual platform login/read and evidence admission remain unknown"},
+        {"id":"W03","implementation":"app/api/works.py; app/services/change_work.py; app/services/work_runtime.py; app/services/work_recovery.py","tests":"tests/r03/test_work_control.py; tests/r03/test_applied_write.py; tests/r03/test_delete_execution.py; tests/test_backend_user_flow.py","status":"approval/claim/unknown-effect mock paths covered; runtime command adapter is read-only and production write remains NOT_REACHED"},
+        {"id":"W04","implementation":"app/api/works.py; app/services/work_status.py","tests":"tests/r03/test_work_control.py; tests/r03/test_work_interaction.py; tests/test_backend_user_flow.py","status":"local durable/live-state projection paths covered; GET intentionally does not resume/recover work; PostgreSQL runtime remains unknown"},
+        {"id":"I01","implementation":"app/api/works.py; app/services/import_work.py; app/services/import_projection.py","tests":"tests/r03/test_import_execution.py; tests/r03/test_work_control.py","status":"product tests cover injected deterministic projector paths; running dev mock has no import_projector and cannot complete normal I01; no adopted platform reverse mappings, so production import remains blocked"},
+        {"id":"F01","implementation":"app/api/lessons.py; app/services/lesson/files.py; app/adapters/s3/storage.py","tests":"tests/r03/test_files_api.py; tests/r05/test_s3_storage.py","status":"product tests cover mock-S3 grant/error paths; running dev mock lacks MATERIALS_BASE_URL/upload config and currently returns unavailable; actual S3 policy/version-copy behavior remains unknown"},
+        {"id":"F02","implementation":"app/api/lessons.py; app/services/lesson/files.py; app/adapters/s3/storage.py","tests":"tests/r03/test_files_api.py; tests/r05/test_s3_storage.py","status":"product tests cover mock-S3 owner/attachment/storage-error paths; running dev mock lacks material URL and has no local upload helper; actual S3 remains unknown"},
+        {"id":"S01","implementation":"no scheduler/observer composition found; ReferenceChangeService is an isolated P3/P4 boundary","tests":"no end-to-end S01 scheduler test found","status":"not implemented as a runtime sequence; requires observation/coverage, mapping verification and schedule/config decisions"},
+        {"id":"S02","implementation":"app/services/reference/change.py only validates/saves supplied observations; no failure observer or incident closure flow","tests":"no end-to-end S02 recovery test found","status":"partial boundary only; reproduction, guarded restore, incident lifecycle and notification integration are not connected"},
+        {"id":"S03","implementation":"app/services/profile_purge.py; app/services/work_resources.py; app/services/work_recovery.py; storage inventory/delete ports and adapters","tests":"tests/r03/test_profile_purge.py; tests/r03/test_delete_execution.py; tests/r05/test_remote_viewer.py; tests/r05/test_s3_storage.py","status":"profile purge and work resource release exist; confirmed code gap: no storage cleanup coordinator consumes list_expired_staging/list_final/delete_* to sweep expired staging and safe unreferenced finals; PostgreSQL-backed file-reference fencing also unverified"},
+        {"id":"S04","implementation":"app/services/work_recovery.py; app/main.py lifespan sweeper; PostgreSQL unresolved inventory","tests":"tests/r03/test_work_recovery.py; tests/r03/test_work_restart_recovery.py","status":"recovery path and startup/periodic composition exist in code; production PostgreSQL recovery and fault-injection remain unverified"},
+        {"id":"S05","implementation":"app/services/incident.py notification boundary and structured logs; no Prometheus/Grafana exporter composition found","tests":"tests/r03/test_incident_notification.py","status":"notification/logging boundary partial; deployed telemetry, thresholds, retention and alert delivery are not configured/verified"},
+        {"id":"S06","implementation":"lesson observation projection recognizes S06 records; no daily scheduler/occurrence admission flow found","tests":"no end-to-end S06 scheduler test found","status":"not implemented as a runtime sequence; consent/profile/policy-gated daily work is absent"},
+        {"id":"S07","implementation":"no permitted session-maintenance scheduler or policy evaluator found","tests":"no end-to-end S07 maintenance test found","status":"not implemented; unknown session policy correctly blocks unattended maintenance"}
+      ],
+      "coverage_limit": "Literal alt/else/opt/loop branch points are enumerated below, but test-to-branch coverage has not yet been verified exhaustively; the next audit pass must link each branch to a passing test or a precise implementation gap. Existing local suite is not production integration evidence.",
+      "diagram_branch_inventory": {
+        "counting": "alt and else counts are literal branches in adopted Mermaid sequence diagrams; opt and loop are recorded separately. FILE-01 F01/F02 are contract flows without dedicated Mermaid diagrams.",
+        "api_diagrams": 18,
+        "api_operations_including_file_addendum": 20,
+        "system_diagrams": 7,
+        "branches": {
+          "A01":{"alt":3,"else":3,"opt":1,"loop":0},"A02":{"alt":1,"else":1,"opt":0,"loop":0},"A03":{"alt":3,"else":3,"opt":0,"loop":0},"A04":{"alt":1,"else":1,"opt":0,"loop":0},"A05":{"alt":1,"else":1,"opt":1,"loop":0},
+          "L01":{"alt":1,"else":1,"opt":0,"loop":0},"L02":{"alt":2,"else":2,"opt":0,"loop":0},"L03":{"alt":2,"else":2,"opt":0,"loop":0},"L04":{"alt":1,"else":1,"opt":0,"loop":0},"L05":{"alt":1,"else":1,"opt":0,"loop":0},"L06":{"alt":1,"else":1,"opt":0,"loop":0},"L07":{"alt":1,"else":1,"opt":0,"loop":0},"P01":{"alt":1,"else":1,"opt":0,"loop":0},
+          "W01":{"alt":5,"else":6,"opt":0,"loop":1},"W02":{"alt":6,"else":5,"opt":1,"loop":1},"W03":{"alt":10,"else":11,"opt":2,"loop":1},"W04":{"alt":2,"else":6,"opt":0,"loop":0},"I01":{"alt":10,"else":10,"opt":1,"loop":1},
+          "S01":{"alt":2,"else":2,"opt":2,"loop":1},"S02":{"alt":2,"else":3,"opt":0,"loop":0},"S03":{"alt":0,"else":0,"opt":1,"loop":0},"S04":{"alt":1,"else":1,"opt":1,"loop":1},"S05":{"alt":0,"else":0,"opt":1,"loop":0},"S06":{"alt":1,"else":1,"opt":1,"loop":0},"S07":{"alt":1,"else":1,"opt":0,"loop":0}
+        },
+        "file_addendum_errors": "F01/F02 common 400/401/403/404/409/413/415/422/429/503/500 and storage/DB unknown, ownership, checksum, unsafe URL, replay, race and cleanup branches are defined in FILE-01; local mock-S3 tests exist, actual S3 remains unverified.",
+        "current_conclusion": "All adopted API/system sequence diagrams are enumerated and literal branch points counted. Public APIs have local code/test evidence, but test-to-branch coverage has not yet been verified exhaustively; do not mark all sequence branches passed."
+      },
+      "branch_crosswalk": [
+        {"id":"A01","design_branches":"form/CSRF invalid; proof keys/proof invalid or unavailable; account active/retired/unknown; commit outcomes","tests":"tests/r03/test_identity_api.py: test_a01_login_csrf_mismatch, malformed_form, proof_failures, retired_account, commit_outcomes, database_down","verdict":"covered_local_fakes","gap":"Google key fetch and PostgreSQL 17 behavior not exercised"},
+        {"id":"A02","design_branches":"active account; missing/tampered/expired session; retired account; DB unavailable","tests":"tests/r03/test_identity_api.py: test_a02_returns_settings, without_session, tampered_session, expired_session, retired_account, database_down","verdict":"covered_local_fakes","gap":"PostgreSQL 17 behavior not exercised"},
+        {"id":"A03","design_branches":"lesson/record staging failure and rollback; committed retirement; conflict/unknown commit","tests":"tests/r03/test_identity_api.py: test_a03_retires_account_lessons_and_background_access_atomically, commit_outcomes, requires_csrf","verdict":"partial_local","gap":"separate lesson-stage and Operations-stage failures are not independently injected at API level; DB runtime unknown"},
+        {"id":"A04","design_branches":"valid CSRF or allowed expired-session cleanup; wrong CSRF/untrusted origin; viewer close and cleanup","tests":"tests/r03/test_identity_api.py: test_a04_logout_clears_cookies_and_records, wrong_csrf, missing_session, untrusted_origin, recording_fails; tests/r03/test_incident_notification.py","verdict":"covered_local_fakes","gap":"real browser/viewer disconnect over production runtime not exercised"},
+        {"id":"A05","design_branches":"atomic setting/consent commit; withdrawal/purge obligation; invalid request/session/CSRF; unknown commit","tests":"tests/r03/test_identity_api.py: test_a05_grants_background_access_with_consent_evidence, same_value, withdrawal, csrf_and_origin, body_contract, commit_outcomes, unknown_commit; tests/r03/test_profile_purge.py","verdict":"covered_local_fakes","gap":"PostgreSQL durability/restart behavior unknown"},
+        {"id":"L01","design_branches":"valid scoped save; invalid content/material pointer; ownership/conflict; commit outcomes; file finalization","tests":"tests/r03/test_lesson_api.py: test_l01_creates_draft_lesson, latest_requires_meaningful_value, structurally_invalid_content, material_pointer cases, commit_outcomes; tests/r03/test_files_api.py","verdict":"covered_local_fakes","gap":"actual PostgreSQL and S3 promotion/attach race not exercised"},
+        {"id":"L02","design_branches":"owned lesson rows plus confirmed/failed observation read; inaccessible owner/read error","tests":"tests/r03/test_lesson_api.py list tests; tests/r03/test_external_read.py: test_l02_l03_use_owned_exact_read_end_values_and_preserve_them_on_failure","verdict":"covered_local_fakes","gap":"branch crosswalk is local only; PostgreSQL behavior unknown"},
+        {"id":"L03","design_branches":"owned detail and observations; missing/foreign/retired; Operations observation failure","tests":"tests/r03/test_lesson_api.py detail tests; tests/r03/test_external_read.py: test_l02_l03_use_owned_exact_read_end_values_and_preserve_them_on_failure","verdict":"covered_local_fakes","gap":"PostgreSQL behavior unknown"},
+        {"id":"L04","design_branches":"scoped draft save; invalid/foreign/conflict; commit outcomes; file finalization","tests":"tests/r03/test_lesson_api.py: test_l04_replaces_draft_and_only_draft_pointers, foreign_lesson, commit_outcomes; tests/r03/test_files_api.py","verdict":"covered_local_fakes","gap":"actual PostgreSQL and S3 race/recovery unknown"},
+        {"id":"L05","design_branches":"meaningful latest save; invalid latest/pointer/ownership; commit outcomes; file finalization","tests":"tests/r03/test_lesson_api.py: test_l05_requires_meaningful_latest, rejects_pointer_into_draft, commit_outcomes; tests/r03/test_files_api.py","verdict":"covered_local_fakes","gap":"actual PostgreSQL and S3 race/recovery unknown"},
+        {"id":"L06","design_branches":"retire owned lesson; missing/foreign/conflict/unavailable and active work gate","tests":"tests/r03/test_lesson_api.py: test_l06_retires_and_preserves_snapshots; tests/r03/test_delete_execution.py","verdict":"partial_local","gap":"dedicated L06 commit/DB outage branch evidence not located in the L06 API test file"},
+        {"id":"L07","design_branches":"delete draft; absent draft no-op; last snapshot conflict; missing/foreign/unavailable","tests":"tests/r03/test_lesson_api.py: test_l07_removes_draft_and_its_pointers, missing_draft_is_noop_success, only_draft_is_conflict","verdict":"partial_local","gap":"dedicated storage outage/commit unknown cases not located for L07"},
+        {"id":"P01","design_branches":"read confirmed; DB/storage unavailable; missing reference/support evidence","tests":"tests/r03/test_reference.py: anchor/group/support tests, test_list_storage_failure_is_unavailable, test_p01_http_storage_failure_is_503","verdict":"covered_local_fakes","gap":"support intentionally remains unverified without admitted evidence; PostgreSQL runtime unknown"},
+        {"id":"W01","design_branches":"lesson/target/support valid or blocked; conversion ready/missing/failed/unsafe; durable basis committed or unknown; no executable target","tests":"tests/r03/test_preparation.py: ready, missing facts, failed/crashed converter, rules missing, unsafe value, foreign/unknown target, mixed targets, commit outcomes","verdict":"covered_local_fakes","gap":"production converter/provider/rules absent; synthetic converter only in dev mock"},
+        {"id":"W02","design_branches":"acceptance commit/lost; target blocked; access available/interaction/denied/unknown; read confirmed/partial/auth-required; task/representative END recovery","tests":"tests/r03/test_external_read.py; tests/r03/test_work_interaction.py; tests/r03/test_work_recovery.py; tests/r05/test_remote_viewer.py","verdict":"partial_local","gap":"real platform login/read and full branch-by-branch API test mapping not verified; dev mock only returns fake observations"},
+        {"id":"W03","design_branches":"idempotent/rejected basis; acceptance/goal/claim commit; interaction; access gate; one-time effect; verified/failed/unknown; applied and END reconciliation; no replay","tests":"tests/r03/test_work_concurrency.py; test_work_interaction.py; test_applied_write.py; test_delete_execution.py; test_work_recovery.py; test_work_restart_recovery.py; test_adapter_failures.py; tests/test_backend_user_flow.py","verdict":"partial_local","gap":"large sequence has no completed one-to-one branch assertion map; real external write is disabled/NOT_REACHED"},
+        {"id":"W04","design_branches":"valid terminal result; incomplete/mismatched END; accepted/running/interaction state; lost ownership; missing/DB failure; GET no recovery side effect","tests":"tests/r03/test_work_control.py: test_w04_projects_end_and_is_read_only_and_owner_scoped, inconsistent_goal_end_is_503, lost_worker_does_not_turn_started_goal_back_into_accepted; tests/r03/test_work_concurrency.py","verdict":"covered_local_fakes","gap":"PostgreSQL/runtime recovery source not exercised"},
+        {"id":"I01","design_branches":"duplicate/owner/prior acceptance; source evidence and destination gates; supported/read/login; reverse mapping; atomic lesson/applied/END; recovery","tests":"tests/r03/test_import_execution.py; tests/r03/test_work_control.py; tests/r03/test_work_interaction.py; tests/r03/test_work_recovery.py","verdict":"partial_local","gap":"normal mapping is only injected in tests; production and dev mock have no adopted ImportProjector/reverse mapping"},
+        {"id":"F01","design_branches":"valid grant; invalid size/type/checksum/request; quota; auth/CSRF; storage unavailable","tests":"tests/r03/test_files_api.py: test_f01_issues_owner_scoped_grant, rejections, requires_csrf, storage_failure, without_storage, grant_budget","verdict":"covered_product_fake_tests","gap":"interactive dev mock has no MATERIALS_BASE_URL/upload config; no local direct-upload helper; actual S3 unknown"},
+        {"id":"F02","design_branches":"active owner attached verified final -> redirect; missing/foreign/unattached/retired/storage error; auth","tests":"tests/r03/test_files_api.py: test_f02_redirects_owner, unattached, retired, other_account, missing_final_object, storage_failure, requires_session","verdict":"covered_product_fake_tests","gap":"interactive dev mock has no MATERIALS_BASE_URL/upload config or final-object helper; actual S3 unknown"},
+        {"id":"S01","design_branches":"exclusive scheduled run/overlap; scope complete/changed/incomplete/unchanged; model candidate/hold; guarded insert/unknown; publish notice","tests":"tests/r03/test_reference_change.py tests primitive validation/save only; no scheduler end-to-end test","verdict":"not_implemented_runtime_sequence","gap":"observer/scheduler/composition and schedule setting absent; runtime data/mapping evidence unresolved"},
+        {"id":"S02","design_branches":"historical/current failure; reproduce; previous usable restore; both unusable incident+alert; unknown hold; later closure","tests":"tests/r03/test_reference_change.py tests candidate/save primitive only; no S02 end-to-end test","verdict":"not_implemented_runtime_sequence","gap":"failure feedback, observer, guarded restore orchestration and incident close flow not connected"},
+        {"id":"S03","design_branches":"deadline/termination/cleanup; revoke; release or purge confirmed/unknown; retry same resource; failure alert; FILE-01 expired staging/orphan final cleanup","tests":"tests/r03/test_profile_purge.py; tests/r03/test_delete_execution.py; tests/r03/test_adapter_failures.py; tests/r05/test_remote_viewer.py; tests/r05/test_s3_storage.py","verdict":"partial_local_with_code_gap","gap":"no service sweeper consumes storage cleanup inventory/delete ports; PostgreSQL-backed reference fencing and full process/viewer/file cleanup fault-injection not exercised"},
+        {"id":"S04","design_branches":"exclusive recovery; inventory read unknown; existing END/missing END; authorized read; reconcile; representative END complete or retain obligation","tests":"tests/r03/test_work_recovery.py; tests/r03/test_work_restart_recovery.py","verdict":"covered_local_fakes","gap":"startup sweeper is composed in app; PostgreSQL 17 runtime/restart integration skipped on this host"},
+        {"id":"S05","design_branches":"bounded telemetry; scrape/query; optional alert; telemetry failure isolated","tests":"tests/r03/test_incident_notification.py covers notification delivery/log isolation only","verdict":"partial_boundary_only","gap":"no Prometheus/Grafana exporter or deployed thresholds/retention/alert receiver composition"},
+        {"id":"S06","design_branches":"daily tick; consent/policy/profile gate; occurrence existing/absent/unknown; accepted read; partial observation preserves prior facts","tests":"observation projection can read S06 records; no daily scheduler/occurrence flow test","verdict":"not_implemented_runtime_sequence","gap":"scheduler, dedup lock and unattended W02 linkage absent"},
+        {"id":"S07","design_branches":"due profile; consent/generation/policy/lock; permitted maintenance vs skip; authentication confirmed/expired/unknown","tests":"no S07 maintenance implementation/test found","verdict":"not_implemented_runtime_sequence","gap":"policy evaluator and maintenance scheduler absent; unknown policy remains safely disabled"}
+      ],
+      "remaining_work_groups": {
+        "tdd_execution_rule": {
+          "applies_to": "C2-C8 implementation increments; C0 resolves prerequisites, C1 is the branch/evidence inventory and C9 is final integrated verification",
+          "sequence": [
+            "Before changing behavior, select one design branch and write or sharpen the test that specifies its expected status, response, state transition and side-effect boundary.",
+            "For a code gap, run the focused test and confirm it fails for the intended reason before implementation.",
+            "Implement the smallest code change that satisfies the branch contract; keep unknown and blocked cases fail-closed.",
+            "Run focused branch tests, inspect state/effects and failure behavior, then refactor while keeping tests green.",
+            "After the increment, run the relevant neighboring regressions; at C9 run the full backend suite and classify every skip."
+          ],
+          "non_executable_or_blocked_branch": "Use contract-faithful fakes to test the backend behavior without a live service. If an authoritative provider/platform/policy rule is missing, do not guess; record the exact decision and dependent branch, continue independent work, and keep the affected feature incomplete until that input is resolved."
+        },
+        "implementation_input_register": [
+          {
+            "id": "DEC-R01-BACKEND-CLOSEOUT-SCOPE",
+            "input": "R01 integration branch implements the remaining backend code needed to close TASK-075 scope across existing backend directories under the user's explicit closeout direction; TASK-076/TASK-078 owner records and status remain untouched.",
+            "affects": ["C1-C7", "R03/R05-owned backend paths"],
+            "current_status": "resolved by the user's direct instruction in this conversation; no concurrent owner edits are present in this isolated worktree",
+            "resolution": "R01 may implement the closeout changes in this branch, coordinate changed shared interfaces against accepted contracts, and preserve the separate R03/R05 TASK records."
+          },
+          {
+            "id": "DEC-AI-PROVIDER",
+            "input": "Selected model provider and request/response contract, model/profile limits, timeout/error mapping, usage-known/unknown semantics and reconciliation policy.",
+            "affects": ["G01-G08", "W01", "S01", "S02"],
+            "current_status": "unresolved in TASK-075; current runtime has no selected live provider",
+            "resolution": "Use an accepted provider contract if one exists; otherwise obtain the product/authorized owner's selection and fill the contract with R03/R05 adapter evidence."
+          },
+          {
+            "id": "DEC-PLATFORM-SCOPE",
+            "input": "Agreed supported platform set and, per platform, admitted Reference version, login/access evidence, read semantics, create/update/delete field rules, post-write verification and reverse mappings.",
+            "affects": ["P01", "W02", "W03", "I01", "S01", "S06", "S07"],
+            "current_status": "unresolved per platform; current support projection is unverified and production writes remain NOT_REACHED",
+            "resolution": "Derive facts from current accepted References and observed evidence; request a product/authorized-owner decision for unsupported gaps. No inferred mappings count as implementation."
+          },
+          {
+            "id": "DEC-SYSTEM-POLICY",
+            "input": "S01/S02 observation and recovery cadence, S06 linked-listing schedule, S07 permitted session maintenance, consent and per-platform session policy, plus S05 application-visible alert/telemetry policy.",
+            "affects": ["S01", "S02", "S05", "S06", "S07"],
+            "current_status": "scheduler/policy inputs are not fully selected in the current runtime",
+            "resolution": "Implement orchestration around explicit configuration and contracts; get policy choices from the authorized owner before declaring dependent behavior complete."
+          }
+        ],
+        "implementation_closeout_plan": [
+          {
+            "step": "C0 — Resolve implementation inputs and decisions",
+            "work": "Inspect accepted API/system/Reference contracts and current code first. Reconcile the implementation baseline's relevant AI runtime contracts and review-only conversion/executor candidates against DB V12 and admitted References before asking for new inputs. Create a decision/input register only for facts accepted sources do not define. Confirm provider/model wire, limits and usage reconciliation; executable per-platform conversion and reverse mappings; platform access/support evidence and CRUD field/verification rules; S01/S02/S06/S07 cadence, consent and session policy; and S05 application alert/telemetry choices. Record source, exact decision, authorized decision owner, dependent branches, affected interface/path owners and the test that will prove it. For R03/R05-owned paths, record current branch occupancy and coordinate shared interfaces directly before edits; keep their TASK state untouched. Resolve product/policy choices before dependent behavior; continue independent implementation while decisions are pending; do not infer or fabricate answers.",
+            "exit": "Every unresolved input is named, assigned to a decision owner and linked to affected branches; available authoritative inputs are consumed; cross-owner paths have a non-conflicting implementation/coordination plan; no dependent feature is represented as complete before its missing input is resolved."
+          },
+          {
+            "step": "C1 — Sequence branch crosswalk closure",
+            "depends_on": ["C0"],
+            "work": "Expand every sequence row into each literal alt/else/opt condition (and each FILE-01 error condition), then record its specific code path, runtime wiring, prerequisite decision from C0, and passing test name or concrete code gap. Close remaining A03 staging-failure, L06/L07 commit/unavailable, and W02/W03/I01 assertions. Map test functions and parameterized case groups to a distinct contract branch or named additional risk; inspect individual parameter outcomes where they may differ. Identify exact duplicate assertions and merge/remove only when the same setup, observable and failure boundary remain covered. Keep contract-fake, local-service and real-service evidence separate.",
+            "exit": "Every literal design branch has its own implementation owner, dependencies, status and evidence/gap entry; test functions/parameter groups have a stated coverage purpose, with no hidden branch or unexplained duplicate."
+          },
+          {
+            "step": "C2 — Complete FILE-01 F01/F02 lifecycle and local upload path",
+            "depends_on": ["C0", "C1"],
+            "work": "TDD: add HTTP tests first for grant, local-only upload, L01 attachment and F02 read redirect, including invalid size/type/checksum, quota, auth/CSRF, foreign/unattached/retired file and storage failure. Wire the mock/dev URL, upload budget and final-object helper to the existing storage port; move dev-only composition and reusable in-memory adapter out of the test import path. This creates the staging/final/read lifecycle used by cleanup.",
+            "exit": "F01 grant→synthetic upload→lesson attachment→F02 read redirect and every designed error branch pass; server remains loopback-only and all effects are synthetic."
+          },
+          {
+            "step": "C3 — Implement S03 file cleanup and complete S04 recovery integration",
+            "depends_on": ["C2"],
+            "work": "TDD: first add focused failing tests for expired-staging/final-object eligibility, retained lesson snapshots, active preparation/work pins, owner/file locking, unknown references and storage/DB outcomes. Then add the storage cleanup coordinator, wire it into S03 recovery sweep, and reconcile unknown deletes without removing protected objects.",
+            "exit": "S03 cleanup and S04 recovery are runtime-composed and focused tests cover protected objects, active work, concurrency, DB/storage failure, unknown outcomes and idempotent recovery; no unverified final object or external effect is replayed."
+          },
+          {
+            "step": "C4 — Complete AI provider and conversion implementation",
+            "depends_on": ["C0", "C1"],
+            "work": "After C0 resolves the provider contract, TDD the selected provider adapter, request/response validation, deadlines and failure mapping, usage reservation/reconciliation including unknown usage, and runtime composition. Reconcile existing review-only conversion/executor candidates against DB V12 and admitted References, then implement executable versioned bindings for every agreed platform rule. Use deterministic contract fakes for success, malformed response, timeout, partial usage and unknown outcome. Do not call a billable live provider in tests.",
+            "exit": "Every agreed provider and conversion behavior is runtime-wired and tested against its selected contract; no demo rule enters production composition; missing provider choice, wire details or conversion rules remain blockers."
+          },
+          {
+            "step": "C5 — Complete platform access, read and import implementation",
+            "depends_on": ["C0", "C1"],
+            "work": "After C0 admits the supported set and per-platform access/read/reverse-mapping rules, TDD login/access observation, W02 reads, and I01 reverse mappings with atomic lesson/applied/END projection. Use contract-faithful deterministic fakes for denied/expired/unknown access, partial reads, foreign ownership, duplicate import and recovery. This lane may proceed in parallel with C4 because read/import contracts do not depend on AI conversion. Do not claim real support without admitted per-platform evidence.",
+            "exit": "Every agreed platform access/read/import branch is runtime-wired and tested with admitted mappings and adapter contracts; unsupported/unmapped platforms are not presented as complete; unresolved platform decisions block completion."
+          },
+          {
+            "step": "C6 — Complete W03 write execution and result reconciliation",
+            "depends_on": ["C0", "C1", "C4", "C5"],
+            "work": "With executable W01 conversion and platform-specific access/read/mapping adapters available, TDD W03 register/update/delete claim, one-time effect, readback verification, applied projection and END reconciliation. Cover pre-effect rejection, after-effect response loss, failed/mismatched verification, commit unknown, duplicate/replay, interaction required and restart recovery using contract fakes. Keep real external effects behind the existing separate authorization gate.",
+            "exit": "Every agreed W03 operation and uncertain-effect/recovery branch is runtime-wired and passes contract tests; no replay occurs after an unknown effect; real external execution remains separately gated."
+          },
+          {
+            "step": "C7 — Implement S05 observability boundary",
+            "depends_on": ["C0", "C1"],
+            "work": "This lane is independent of provider/platform execution and may run in parallel with C2-C6. TDD bounded metric labels, exporter/scrape wiring, telemetry failure isolation and configuration validation. Use local Prometheus/Compose for the scrape check; only add alert receiver/retention behavior after policy inputs are resolved, and record deployment-specific portions separately.",
+            "exit": "The app metrics boundary and local scrape path are implemented and tested; telemetry failure does not alter business outcomes; any deployment-only alert decision is explicit and does not hide a missing application-code path."
+          },
+          {
+            "step": "C8 — Implement dependent S01/S02/S06/S07 system orchestration",
+            "depends_on": ["C0", "C2", "C3", "C4", "C5", "C7"],
+            "work": "After AI/conversion and platform read/access lanes are ready, TDD S01/S02 observation, guarded Reference change/recovery and incident closure; S06 daily linked listing with deduplication and accepted-read projection; and S07 permitted session maintenance. Include overlap, incomplete/changed scope, unknown storage/model/observation, consent/policy/profile gates, retries and recovery. Reuse C3 S03/S04 lifecycle components. Do not mark a scheduler implemented when its required policy input remains unresolved.",
+            "exit": "S01/S02/S06/S07 are connected to the completed provider, Reference, platform and storage components and pass normal/error/overlap/unknown/recovery tests; no system sequence is represented as complete by a disabled-only branch."
+          },
+          {
+            "step": "C9 — Integrated verification and final classification",
+            "depends_on": ["C2", "C3", "C4", "C5", "C6", "C7", "C8"],
+            "work": "Start the existing local Docker Desktop environment and use product/lesson-registration-next/compose.yaml (PostgreSQL 17) on 127.0.0.1:15432 with disposable local credentials. Run focused regressions and the complete backend suite with CHAJA_DB_REQUIRED=1; run browser/storage tests against local contract fixtures and configured local services where available. Validate the S05 metrics endpoint/exporter and local Prometheus scrape/config path; classify alert receiver/retention policy separately when it requires deployment decisions. Execute realistic synthetic user journeys and fault injection before acceptance/effect and after effect before response, plus DB/storage/network failure, restart/recovery, duplicate/replay, security/isolation and no-blind-replay checks. Measure representative local latency/throughput/resource use and backend user steps/wait; state workload, environment and limits. Report provider/third-party cost only from authoritative prices/usage contracts, otherwise mark it unknown. Reconcile every branch, classify each skip and report local implementation completion separately from real-service/deployment readiness.",
+            "exit": "Every backend branch in the agreed supported scope is implemented, runtime-wired and passing against accepted contracts; all code gaps and C0 decisions are closed; no branch is counted complete solely as a safe hold. Required PostgreSQL, flow, failure, recovery and security tests pass; every skip is classified; representative synthetic workload and user-step/wait observations are recorded; cost is evidence-backed or explicitly unknown; document links/projections validate; separately gated external/production readiness has its own verdict."
+          }
+        ],
+        "completion_standard": {
+          "granularity": "API/system sequence branch level; no line-by-line code inventory",
+          "scope": "20 OpenAPI operations + FILE-01 F01/F02 + S01-S07",
+          "required_status_per_branch": ["implemented_wired_tested", "implementation_gap", "awaiting_decision_or_evidence_not_complete", "not_required_by_current_design"],
+          "local_backend_done_when": "Every literal design branch has implemented backend code, runtime composition and passing contract-faithful tests; safe hold alone does not satisfy completion. No unexplained design branch, unresolved code_gap or missing decision input remains; full backend regression passes; every skipped check is classified and excluded from pass counts. Actual external operation and deployment readiness are separate.",
+          "operational_readiness_is_separate": true
+        },
+        "confirmed_code_or_composition_gaps": [
+          "Complete the branch-by-branch crosswalk from each designed API error branch to an existing passing test or a specific missing test/implementation.",
+          "Add the missing MATERIALS_BASE_URL/upload settings and a mock upload path to the dev server if F01/F02 interactive normal flows are required there; product F01/F02 mock tests exist, but actual S3 is unverified.",
+          "Wire an explicit demo ImportProjector only for synthetic local I01 exploration; production I01 still needs evidence-backed platform reverse mappings.",
+          "Implement/connect S01 scheduled observation and S02 failure observation/recovery/incident lifecycle; the current ReferenceChangeService is a bounded candidate validation/save primitive only.",
+          "Implement/connect S06 daily linked listing scheduler and S07 permitted session maintenance; neither runtime sequence exists.",
+          "Implement an S03 file cleanup coordinator over storage inventory/delete ports, with owner/file locks, retained snapshot/preparation/active-work checks, unknown-reference hold, and cleanup outcome evidence; S3/mock storage methods exist but no consumer was found.",
+          "Complete S05 deployment telemetry/exporter/alert configuration; current code supplies only a notification boundary and safe local logs."
+        ],
+        "confirmed_integration_or_external_gates": [
+          "Live W01 requires a selected provider contract and adopted executable conversion rules; current product runtime fails closed and the dev converter is synthetic.",
+          "Live W02 requires real platform login/observation and admitted purpose-specific support evidence; local stand-ins do not provide that evidence.",
+          "Live W03 platform writes remain NOT_REACHED under the current execution gate and are outside the available local mock server’s real-service scope.",
+          "PostgreSQL 17 adapter tests ran successfully against Docker Compose. Real S3 and external platform/provider behavior remain unverified."
+        ],
+        "not_yet_finally_confirmed": "The branch matrix narrows and classifies remaining work, but the complete test-to-error-branch crosswalk has not been finished; do not call the API error-flow audit complete yet."
+      }
+    }
+  },
   "traceability": {
     "intent_refs": [],
     "design_refs": [],
@@ -51,29 +346,54 @@
     "evaluation_refs": []
   },
   "validation_plan": {
-    "question": "담당 구현이 확정 계약과 품질 기준을 충족하는가?",
+    "question": "최신 main의 백엔드가 채택된 OpenAPI, DB, FILE, Operations 및 시스템 시퀀스 전체를 구현·런타임 조립하고 정상·오류·복구 경로까지 시험했는가?",
+    "baseline": {
+      "code_commit": "5dd9c8a37e92eca9a3cd93e472304c94a8bfddd7",
+      "branch": "codex/r01-backend-integration-closeout-20261222",
+      "design": "docs/design/api/IMPLEMENTATION-BASELINE.json",
+      "phase": "docs/human/phase-intents/PHASE-20261221-01.md",
+      "test_run_revision_note": "The 1059-pass full backend run used HEAD above plus the uncommitted backend/runtime/test/Compose worktree at test time. Later edits in this branch changed planning/documentation only; do not attribute this test result to HEAD alone."
+    },
     "observables": [
-      "입출력",
-      "전후 상태",
-      "부작용",
-      "검증 근거"
+      "TASK-075~078와 owner 보고의 최신 상태를 분리하고, 코드 기능별 설계 계약·포트·런타임 연결·시험 근거를 매핑",
+      "설계된 공개 API와 S01~S07 시스템 흐름의 구현 위치, 앱 조립, DB·브라우저·모델·스토리지 포트 연결 여부",
+      "정상 사용자 경로: 인증·레슨/파일·플랫폼 조회·준비/변환·읽기/가져오기·승인 후 모의 실행·결과 조회",
+      "오류 경로: 입력/인증/Reference 미확인, 모델 및 스토리지/DB/브라우저 실패, commit unknown, 외부 효과 unknown, 재시작·중복·재시도",
+      "provider/platform/schedule 정책 입력, 권위 있는 출처·결정자·영향 분기·해결 상태",
+      "시험별 설계 분기/추가 위험 목적과 중복 판단 근거",
+      "합성 사용자 여정의 fault injection, 보안·격리, 지연/처리량/자원 관측 및 환경 한계",
+      "실행 커밋, 명령, 시험 환경, 통과·실패·건너뜀과 미확인 원인"
     ],
-    "success_condition": "관련 기준 충족 및 재현 가능한 증거",
-    "unknown_condition": "미확인 계약·실행·검증"
+    "planned_steps": [
+      "C0 입력·결정 확정: accepted API/system/Reference 및 AI contracts와 baseline의 conversion/executor 후보를 우선 대조한다. 아직 정의되지 않은 provider wire/usage, 지원 플랫폼과 per-platform Reference/CRUD/readback/reverse mapping, S01/S02/S06/S07 cadence·consent/session policy만 권위 있는 결정으로 보완하고 출처·결정자·분기를 기록한다. 다른 단계와 독립인 구현은 병행한다.",
+      "C1 분기·시험 추적: 20 API + FILE-01 F01/F02 + S01-S07의 각 literal branch를 코드·런타임·결정·시험에 연결하고, 남은 gap을 특정한다. 각 시험은 contract branch 또는 별도의 위험을 증명해야 하며 중복은 coverage 보존을 확인한 경우에만 정리한다.",
+      "C2 파일 기반 흐름: C0/C1 뒤 F01/F02 grant→synthetic upload→lesson attach→read를 완성한다. 이는 S03 staging/final cleanup의 전제다.",
+      "C3 정리·복구: C2 파일 상태 위에 S03 cleanup을 붙이고 S04 recovery를 app 수명주기와 연결한다.",
+      "C4 AI/변환: C0의 provider 결정 뒤 W01 request/result/usage와 executable conversion을 구현한다. W03의 선행 조건이다.",
+      "C5 플랫폼 읽기·가져오기: C0의 Reference/지원/필드 결정으로 login/access, W02 read, I01 reverse mapping/atomic projection을 구현한다. C4와 독립 진행 가능하다.",
+      "C6 외부 작업: C4 변환과 C5 platform adapter를 연결해 W03 register/update/delete, readback, applied/END reconciliation을 구현한다. 실 외부 효과는 별도 승인 전 발생시키지 않는다.",
+      "C7 관측성: C2-C6과 독립적으로 S05 metrics/exporter/local Prometheus scrape 및 telemetry isolation을 구현한다. 배포 alert receiver/retention은 별도 결정과 연결한다.",
+      "C8 시스템 조정: 선행 provider/platform/file/metrics 흐름 뒤 S01/S02 Reference observation/change/recovery, S06 scheduled linked listing, S07 permitted session maintenance를 연결한다. 정책을 추측하지 않는다.",
+      "C9 통합 검증: Compose PostgreSQL 17(127.0.0.1:15432), contract fakes 및 가능한 local services에서 전체 backend와 필수 DB tests를 실행한다. realistic synthetic user journey에 effect 전/후 장애, DB/storage/network, 재시작·중복·복구·보안 격리 fault injection을 적용하고 latency/throughput/resource/user-step 관측 및 한계를 기록한다.",
+      "최종 판정: 모든 in-scope branch가 구현·런타임 연결·시험 통과해야 한다. 미해결 C0 결정, 코드 gap, branch 없는 증거 또는 미분류 skip이 있으면 완료가 아니다. real provider/platform operation과 AWS deployment는 별도 운영 준비·승인 판정으로 분리한다."
+    ],
+    "success_condition": "OpenAPI 20개 operation, FILE-01 F01/F02, S01-S07의 모든 범위 내 분기가 구현·런타임 연결되고 채택 계약 기준 시험을 통과한다. C0 결정이 해결되고 코드 공백이 없으며, 전체 백엔드와 필수 PostgreSQL 시험이 통과하고, skip은 분류해 통과 수에서 제외하며, 합성 fault-injection·보안·성능 관측 결과를 기록한다. 안전 보류 시험만으로 구현 완료를 인정하지 않는다. 실제 외부 서비스 실행과 AWS 배포는 별도 판정한다.",
+    "unknown_condition": "Provider/model contract and usage policy; supported platform set, Reference/access evidence, CRUD/readback/reverse mappings; and schedule/consent/session policy remain blockers until resolved by an authorized source. They are not pass or completion. Actual provider/platform effects and AWS deployment remain unrun absent their separate authorization; local contract-fake success must not be represented as operational verification."
   },
   "phase_intent_ref": "docs/human/phase-intents/PHASE-20261221-01.md",
   "intent_ref": "docs/design/api/IMPLEMENTATION-WORK-ALLOCATION.md",
   "registration_authority_ref": "docs/design/api/IMPLEMENTATION-WORK-ALLOCATION.md",
   "assignment_mode": "assigned",
-  "assignment_status": "R01 배정 2026-12-21 · 수신/착수 미확인",
-  "work_branch": "r01/implementation-20261221",
+  "assignment_status": "R01 직접 착수 2026-12-22 · 최신 main 기준 통합 branch에서 로컬 backend 구현/검증 중",
+  "work_branch": "codex/r01-backend-integration-closeout-20261222",
   "workspace_path": "product/lesson-registration-next/",
   "owned_paths": [
     "product/lesson-registration-next/infra/",
     "product/lesson-registration-next/monitoring/",
     "product/lesson-registration-next/tests/",
-    "product/lesson-registration-next/compose.yaml"
+    "product/lesson-registration-next/compose.yaml",
+    "product/lesson-registration-next/backend/"
   ],
-  "priority_note": "병렬 구현; 영향 인터페이스 직접 합의",
+  "priority_note": "R01 backend closeout branch per explicit user direction; preserve R03/R05 task records and directly coordinate shared interfaces",
   "prior_task_refs": []
 }

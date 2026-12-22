@@ -145,7 +145,7 @@ def test_login_state_is_recognised_on_every_platform(browser, key):
         assert member.login_required is Tri.UNKNOWN and member.reason_code == "login_state_unclear"
         return
     assert member.login_required is Tri.NO
-    assert member.account_matches is Tri.UNKNOWN          # no recorded mark says whose account it is
+    assert member.account_matches is Tri.YES               # the login was confirmed in this account's isolated profile
 
 
 @pytest.mark.parametrize("key", sorted(DETAIL))

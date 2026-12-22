@@ -123,8 +123,11 @@ class PlaywrightReadAdapter:
         marker = page.query_selector(profile.logged_in_selector) if profile.logged_in_selector else None
         if marker is None:
             return AccessObservation(Tri.UNKNOWN, Tri.YES, Tri.UNKNOWN, Tri.UNKNOWN, observed_at, "login_state_unclear")
-        matches = Tri.UNKNOWN
         expected = self.expected_handle(account_id, profile.platform_id)
+        # A profile is isolated by our service account and platform. If this user has just confirmed
+        # a login there, that is the account match under the adopted policy; no external handle is stored.
+        # When a handle is explicitly available, still compare it to catch a known mismatch.
+        matches = Tri.YES if expected is None else Tri.UNKNOWN
         if expected is not None and profile.account_handle_attr:
             matches = Tri.YES if marker.get_attribute(profile.account_handle_attr) == expected else Tri.NO
         permission = Tri.YES

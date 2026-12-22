@@ -1,2 +1,14 @@
 # Backend
-R03: API, schemas, services, ports, AI, composition and shared package lock. R05: adapters. FastAPI/Uvicorn, Python 3.12 candidate, uv. Owner plans determine lower structure. Independent mock boot and adapter tests pending.
+R03: API, schemas, services, ports and AI runtime. R05: database, storage, proof and browser adapters. R01: system integration and verification. FastAPI/Uvicorn, Python 3.12, uv.
+
+## Runtime composition
+
+`app.main:create_runtime_app` composes PostgreSQL and Google proof verification when `DB_DSN`, `SESSION_SECRET` and `GOOGLE_CLIENT_ID` are configured. `S3_BUCKET` additionally requires `MATERIALS_BASE_URL` and `UPLOAD_GRANT_BUDGET_BYTES`.
+
+The Reference-bound browser reader is composed when `BROWSER_PROFILE_ROOT` is set to an absolute, dedicated directory. It uses the newest compatible Reference rows already stored in PostgreSQL; seed data is not loaded automatically. `REMOTE_VIEWER_BASE_URL` is optional, must be HTTPS and must exactly match an origin in `TRUSTED_ORIGINS`. The login viewer additionally requires at least one compatible Reference and configured service identity. The viewer routes use the service session cookie and trusted Origin check.
+
+The browser adapter can observe access and read listings/details. Its write method always returns `not_reached`; setting `EXTERNAL_EXECUTION_ENABLED` does not enable platform writes. The default platform support projection remains `unverified` until purpose-specific evidence is connected. No model provider or conversion rules are selected by runtime composition, so preparation fails closed when executable rules are absent.
+
+## Local interactive mock
+
+To explore API flows without PostgreSQL, Google, S3, a model provider, or a real platform, run `uv run --no-project python dev_mock_server.py` from this directory and open `http://127.0.0.1:18001/__dev`. The page signs in a synthetic account; `/docs` provides the API explorer. The fake platform and its supported conversion are explicitly demo-only, all state is in memory, and stopping the process discards it. This mock does not establish real platform support, production conversion behavior, or external-service integration.

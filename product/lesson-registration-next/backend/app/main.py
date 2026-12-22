@@ -57,7 +57,72 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     app.include_router(platforms.router)
     app.include_router(preparations.router)
     app.include_router(works.router)
+    if services is not None:
+        from app.adapters.browser.viewer import PlaywrightRemoteViewer
+        from app.adapters.browser.viewer_http import viewer_routes
+        from app.services.identity.service import IdentityService
+
+        viewer = services.external_viewer
+        if isinstance(viewer, PlaywrightRemoteViewer):
+            def authenticate_viewer(token: str | None) -> int | None:
+                if not token:
+                    return None
+                try:
+                    return IdentityService(services, settings).authenticate(token).account.id
+                except Exception:
+                    return None
+
+            app.router.routes.extend(viewer_routes(viewer, authenticate_viewer, settings.trusted_origins))
     return app
+
+
+def compose_browser_services(services: Services, env: Mapping[str, str], settings: Settings) -> None:
+    """Compose the Reference-bound read adapter and optional, same-origin login viewer.
+
+    This only enables read observations. PlaywrightReadAdapter.execute remains NOT_REACHED and the default
+    support projection remains unverified until platform evidence and the separate write gate are configured.
+    """
+    root = env.get("BROWSER_PROFILE_ROOT")
+    viewer_base = env.get("REMOTE_VIEWER_BASE_URL")
+    if viewer_base and not root:
+        raise ValueError("REMOTE_VIEWER_BASE_URL requires BROWSER_PROFILE_ROOT")
+    if not root:
+        return
+
+    from app.adapters.browser.reference_profile import read_profiles
+    from app.adapters.browser.reader import PlaywrightReadAdapter
+    from app.adapters.browser.session import profile_opener, settings_from_env
+    from app.adapters.browser.viewer import PlaywrightRemoteViewer, ViewerSettings
+    from app.adapters.platform_seed import load_read_roles
+    from app.adapters.profile_store import FileSystemProfileStore
+
+    root_path = Path(root)
+    if not root_path.is_absolute():
+        raise ValueError("BROWSER_PROFILE_ROOT must be an absolute, dedicated directory")
+
+    browser_settings = settings_from_env(env)
+    store = FileSystemProfileStore(root_path)
+    with services.uow_factory() as uow:
+        profiles = read_profiles(uow.platforms.list_all(), load_read_roles())
+    services.external_profiles = store
+    if not profiles:
+        if viewer_base:
+            raise ValueError("REMOTE_VIEWER_BASE_URL requires at least one compatible Reference")
+        return
+    opener = profile_opener(store, browser_settings)
+
+    viewer = None
+    if viewer_base:
+        if not settings.identity_configured:
+            raise ValueError("REMOTE_VIEWER_BASE_URL requires configured service identity")
+        if viewer_base.rstrip("/") not in settings.trusted_origins:
+            raise ValueError("REMOTE_VIEWER_BASE_URL must match an entry in TRUSTED_ORIGINS")
+        viewer = PlaywrightRemoteViewer(profiles, opener, ViewerSettings(base_url=viewer_base), browser_settings)
+
+    reader = PlaywrightReadAdapter(profiles, opener, browser_settings, live=viewer)
+    services.external_access = reader
+    services.external_commands = reader
+    services.external_viewer = viewer
 
 
 def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
@@ -73,12 +138,7 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
     factory = PostgresUnitOfWorkFactory(PostgresSettings.from_env(env))
     services = Services(uow_factory=factory, google_verifier=GoogleIdTokenVerifier((settings.google_client_id,)),
                         unresolved_work=unresolved_work_inventory(factory))
-    if root := env.get("BROWSER_PROFILE_ROOT"):
-        from app.adapters.profile_store import FileSystemProfileStore
-
-        if not Path(root).is_absolute():
-            raise ValueError("BROWSER_PROFILE_ROOT must be an absolute, dedicated directory")
-        services.external_profiles = FileSystemProfileStore(Path(root))
+    compose_browser_services(services, env, settings)
     if bucket := env.get("S3_BUCKET"):
         import boto3
         from botocore.config import Config

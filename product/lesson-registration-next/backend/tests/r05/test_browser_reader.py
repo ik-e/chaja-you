@@ -80,6 +80,13 @@ def test_access_logged_in_and_matching(adapter):
     assert obs.observed_at.utcoffset() is not None and obs.reason_code is None
 
 
+def test_confirmed_login_in_isolated_profile_matches_owner_without_storing_platform_handle(adapter):
+    isolated = PlaywrightReadAdapter(adapter.profiles, adapter.opener, adapter.settings)
+    obs = isolated.observe_access(ALICE, PlatformList(PID), Purpose.READ)
+    assert obs.login_required is Tri.NO
+    assert obs.account_matches is Tri.YES
+
+
 def test_access_login_required(adapter):
     obs = adapter.observe_access(NOBODY, PlatformList(PID), Purpose.READ)
     assert obs.login_required is Tri.YES and obs.reason_code == "login_required"
