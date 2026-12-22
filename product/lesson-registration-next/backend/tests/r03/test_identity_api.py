@@ -137,17 +137,32 @@ def test_a01_login_csrf_mismatch(client, cookie, form):
     assert "session=" not in " ".join(r.headers.get_list("set-cookie"))
 
 
-@pytest.mark.parametrize("body", [{"g_csrf_token": "gtok"}, {"credential": "p", "g_csrf_token": "gtok", "x": "1"}])
+@pytest.mark.parametrize("body", [{"g_csrf_token": "gtok"}, {"credential": "p"}, {"credential": "", "g_csrf_token": "gtok"}])
 def test_a01_malformed_form(client, body):
     client.cookies.set("g_csrf_token", "gtok", domain="testserver.local")
     r = client.post("/auth/google", data=body)
     assert r.status_code == 303 and r.headers["location"] == "/login?error=BAD_REQUEST"
 
 
-def test_a01_duplicate_form_field_is_bad_request(client):
+def test_a01_accepts_real_google_form_fields(client, google):
+    r = login(client, extra={"clientId": "cid", "client_id": "cid", "select_by": "btn"})
+    assert r.status_code == 303 and r.headers["location"] == "/"
+    assert google.calls == [("proof-jwt", ENV["GOOGLE_CLIENT_ID"])]
+
+
+def test_a01_ignores_unknown_form_fields(client):
     client.cookies.set("g_csrf_token", "gtok", domain="testserver.local")
-    r = client.post("/auth/google", content=b"credential=a&credential=b&g_csrf_token=gtok",
+    r = client.post("/auth/google", content=b"credential=p&g_csrf_token=gtok&future=1&future=2",
                     headers={"Content-Type": "application/x-www-form-urlencoded"})
+    assert r.status_code == 303 and r.headers["location"] == "/"
+
+
+@pytest.mark.parametrize("raw", [b"credential=a&credential=b&g_csrf_token=gtok",
+                                 b"credential=a&g_csrf_token=gtok&g_csrf_token=gtok",
+                                 b"credential=a&g_csrf_token=gtok&client_id=x&client_id=y"])
+def test_a01_duplicate_form_field_is_bad_request(client, raw):
+    client.cookies.set("g_csrf_token", "gtok", domain="testserver.local")
+    r = client.post("/auth/google", content=raw, headers={"Content-Type": "application/x-www-form-urlencoded"})
     assert r.headers["location"] == "/login?error=BAD_REQUEST"
 
 
