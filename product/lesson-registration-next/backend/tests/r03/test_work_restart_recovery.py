@@ -82,9 +82,9 @@ def test_sweep_recovers_only_expired_unresolved_work_from_the_inventory(monkeypa
     harness, owner, csrf, account, browser = setup()
     services = harness.app.state.services
     reader = ReadWorkService(services, True)
-    monkeypatch.setattr("tests.r03.fakes._now", lambda: NOW - WORK_DEADLINE)
+    monkeypatch.setattr("app.adapters.mock.in_memory._now", lambda: NOW - WORK_DEADLINE)
     expired = reader.accept(account, "expired-observation", [(1, None)])
-    monkeypatch.setattr("tests.r03.fakes._now", lambda: NOW)
+    monkeypatch.setattr("app.adapters.mock.in_memory._now", lambda: NOW)
     fresh = reader.accept(account, "fresh-observation", [(1, None)])
     services.unresolved_work = lambda: [(account, expired), (account, fresh)]
 
@@ -151,9 +151,9 @@ def test_app_startup_sweeps_and_keeps_sweeping_on_the_configured_interval(monkey
     harness, owner, csrf, account, browser = setup()
     services = harness.app.state.services
     reader = ReadWorkService(services, True)
-    monkeypatch.setattr("tests.r03.fakes._now", lambda: NOW - WORK_DEADLINE)
+    monkeypatch.setattr("app.adapters.mock.in_memory._now", lambda: NOW - WORK_DEADLINE)
     expired = reader.accept(account, "expired-at-startup", [(1, None)])
-    monkeypatch.setattr("tests.r03.fakes._now", lambda: NOW)
+    monkeypatch.setattr("app.adapters.mock.in_memory._now", lambda: NOW)
     later = reader.accept(account, "expires-while-running", [(1, None)])
     calls = []
     second_sweep = Event()

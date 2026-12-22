@@ -17,26 +17,37 @@
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-075.json)
 
-최신 main 기준 backend integration branch에서 Reference 기반 read-only browser와 authenticated remote viewer를 runtime에 연결하고, 기존의 account_matches 판정을 격리 프로필 로그인 정책에 맞췄다. 정상 로그인→레슨 생성→준비→모의 쓰기→결과 확인과 변환 타임아웃/외부 효과 불명 오류를 단일 API 흐름으로 검증했다. 전체 백엔드 1022 passed, 38 skipped. TASK-075는 전체 설계 흐름 완료 전이라 진행 중이다.
+C2 로컬 F01/F02 HTTP 흐름과 C3 S03 파일 정리/S04 recovery sweeper 조립을 연결했다. 만료 staging·미참조 final 객체는 durable S03/CLEANUP_RESOURCES task 뒤 저장소에서 지우고 결과를 기록한다. retired lesson, 미만료 W01 파일 핀, 미종결/UNKNOWN W03 파일 핀은 보존한다. unknown/interrupted 삭제는 fence하고 재시도한다. W01은 internal file_id/checksum을 durable basis에 고정하고 W03 명령에 전달한다. DB 필수 전체 backend 회귀는 1071 passed, 1 skipped, 2 warnings; skip은 Windows symlink 제한이다. 실제 S3 정책과 PostgreSQL 다중 프로세스 파일 정리 경합은 검증되지 않았다.
 
 검증과 근거
 
 - Backend browser/viewer runtime composition · pass
 - Normal and failure local mock user flow · pass
 - Full backend regression · pass
+- PostgreSQL 17 adapter integration with required DSN · pass
 - PostgreSQL 17 runtime, live provider/platform, S01/S06/S07 and production external write · inconclusive
+- Interactive loopback F01 grant→upload→L01 attach→F02 read flow · pass
+- S03 file cleanup and W01/W03 file pin focused regression · pass
+- C3 PostgreSQL-backed application-level cleanup concurrency and real S3 operation · inconclusive
 - [browser/profile/reference/runtime wiring and viewer routes](../../product/lesson-registration-next/backend/app/main.py)
 - [profile, viewer, origin, route and read-only composition tests](../../product/lesson-registration-next/backend/tests/test_backend_runtime_composition.py)
 - [isolated profile account-match policy](../../product/lesson-registration-next/backend/tests/r05/test_browser_reader.py)
 - [six local stand-in platform login observations](../../product/lesson-registration-next/backend/tests/r05/test_platform_seed_browser.py)
 - [normal and failure API user flows using mock conversion/external effects](../../product/lesson-registration-next/backend/tests/test_backend_user_flow.py)
-- [uv run pytest tests -q: 1022 passed, 38 skipped, 2 warnings](../../product/lesson-registration-next/backend/pyproject.toml)
-- [runtime env and fail-closed behavior](../../product/lesson-registration-next/backend/README.md)
-- [PostgreSQL tests require CHAJA_DB_TEST_DSN; local Docker daemon unavailable](../../product/lesson-registration-next/backend/tests/r05/conftest.py)
+- [Pre-C3 historical full suite: HEAD 5dd9c8a37e92eca9a3cd93e472304c94a8bfddd7 plus then-uncommitted code; 1059 passed, 1 skipped; superseded for current branch by FULL_BACKEND_C3](../../product/lesson-registration-next/backend/pyproject.toml)
+- [runtime, loopback upload, FILE_CLEANUP_GRACE_SECONDS and S03 retry behavior](../../product/lesson-registration-next/backend/README.md)
+- [Full C3 run required PostgreSQL 17 and confirmed DB tests ran; only skip was Windows symlink creation in test_profile_store.py](../../product/lesson-registration-next/backend/tests/r05/conftest.py)
+- [local F01 grant/upload/attach/F02 HTTP and auth/CSRF/content/size failure flow](../../product/lesson-registration-next/backend/tests/test_backend_dev_mock_files.py)
+- [loopback-only synthetic runtime and direct upload endpoint](../../product/lesson-registration-next/backend/devtools/mock_server.py)
+- [S03 unreferenced final delete, retired reference hold, active preparation hold, unknown retry and interrupted task recovery](../../product/lesson-registration-next/backend/tests/test_backend_file_cleanup.py)
+- [W01 durable internal file identity/checksum pin](../../product/lesson-registration-next/backend/tests/r03/test_preparation.py)
+- [W03 WriteCommand carries exact internal file identity/checksum](../../product/lesson-registration-next/backend/tests/r03/test_applied_write.py)
+- [S3 final inventory cutoff by object LastModified; focused adapter regression](../../product/lesson-registration-next/backend/tests/r05/test_s3_storage.py)
+- [HEAD db9af42f plus C3 working tree; CHAJA_DB_REQUIRED=1 and PostgreSQL 17 Compose: uv run --no-project pytest -q -rs: 1071 passed, 1 skipped (Windows symlink permission), 2 warnings; not HEAD-only](../../product/lesson-registration-next/backend/pyproject.toml)
 
 남은 불확실성과 결정 요청
 
-- No PostgreSQL test DSN or Docker daemon was available; 38 test cases were skipped. PostgreSQL 17 runtime integration was not exercised in this branch run.
+- PostgreSQL 17 adapter and full backend tests passed against local Compose. One Windows symlink test was skipped. C3 cleanup was exercised with local fakes and S3 Stubber inventory only; real S3 deletion policy/version behavior and multi-process PostgreSQL file-gate races remain unverified.
 - ModelProvider has no selected live wire/profile and conversion candidate rules remain review-only with no adopted executable bindings; production W01 conversion still fails closed.
 - S01/S06/S07 system schedulers are not composed. S01 depends on model/profile and Reference promotion rules; S06/S07 require approved timing and Reference session_policy evidence.
 - The new Reference-bound browser composition was tested against local stand-in pages and mocks. Real platform login/session persistence and S3/AWS were not run.

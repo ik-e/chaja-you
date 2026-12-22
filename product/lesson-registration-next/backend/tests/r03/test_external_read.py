@@ -17,7 +17,7 @@ URL = "https://platform.invalid/lessons/1"
 
 @pytest.fixture(autouse=True)
 def database_clock(monkeypatch):
-    monkeypatch.setattr("tests.r03.fakes._now", lambda: NOW)
+    monkeypatch.setattr("app.adapters.mock.in_memory._now", lambda: NOW)
 
 
 
@@ -44,10 +44,10 @@ class Browser:
         return ObservationEvidence(target, scope, ObservationStatus.CONFIRMED, items=self.items, observed_at=NOW)
 
 
-def setup(browser=None, enabled=True):
+def setup(browser=None, enabled=True, env=None, **services):
     browser = browser or Browser()
-    harness = Harness(env={"EXTERNAL_EXECUTION_ENABLED": str(enabled).lower()},
-                      external_access=browser, external_commands=browser, support_policy=ReadSupport())
+    harness = Harness(env={"EXTERNAL_EXECUTION_ENABLED": str(enabled).lower(), **(env or {})},
+                      external_access=browser, external_commands=browser, support_policy=ReadSupport(), **services)
     client, csrf, account = harness.sign_in()
     harness.db.platforms.seed("Test", "https://platform.invalid", {"version": 1})
     return harness, client, csrf, account, browser

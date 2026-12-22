@@ -27,9 +27,14 @@ class Settings:
     upload_max_bytes: int = 10 * 1024 * 1024
     upload_allowed_types: tuple[str, ...] = ("image/png", "image/jpeg", "image/gif", "image/webp")
     upload_grant_ttl_seconds: int = 300
+    file_cleanup_grace_seconds: int = 3600
     read_url_ttl_seconds: int = 60
     preparation_ttl_seconds: int = 1800
     work_recovery_sweep_seconds: int = 60
+
+    def __post_init__(self) -> None:
+        if self.file_cleanup_grace_seconds <= self.upload_grant_ttl_seconds:
+            raise ValueError("FILE_CLEANUP_GRACE_SECONDS must exceed UPLOAD_GRANT_TTL_SECONDS")
 
     @property
     def identity_configured(self) -> bool:
@@ -93,6 +98,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         upload_max_bytes=_parse_positive("UPLOAD_MAX_BYTES", env.get("UPLOAD_MAX_BYTES"), 10 * 1024 * 1024),
         upload_allowed_types=tuple(t.strip() for t in types.split(",")) if types else Settings.upload_allowed_types,
         upload_grant_ttl_seconds=_parse_positive("UPLOAD_GRANT_TTL_SECONDS", env.get("UPLOAD_GRANT_TTL_SECONDS"), 300),
+        file_cleanup_grace_seconds=_parse_positive("FILE_CLEANUP_GRACE_SECONDS", env.get("FILE_CLEANUP_GRACE_SECONDS"), 3600),
         read_url_ttl_seconds=_parse_positive("READ_URL_TTL_SECONDS", env.get("READ_URL_TTL_SECONDS"), 60),
         preparation_ttl_seconds=_parse_positive("PREPARATION_TTL_SECONDS", env.get("PREPARATION_TTL_SECONDS"), 1800),
         work_recovery_sweep_seconds=_parse_positive(

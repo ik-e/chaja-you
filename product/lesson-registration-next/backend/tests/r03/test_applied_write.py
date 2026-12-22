@@ -3,19 +3,25 @@ from dataclasses import replace
 import pytest
 
 from app.ports.external import AttemptEvidence, EffectState, FieldState, ObservedField
+from app.ports.storage import ObjectFacts
 from app.ports.types import CreateTarget, LinkedDetail, OperationType, Purpose
 from app.services.write_projection import LessonTextMapping
 from tests.r03.support import conforms, mutate
+from tests.r03.support import NOW
 from tests.r03.test_external_read import URL, database_clock, setup
 from tests.r03.test_preparation import FakeConverter, LATEST, item, linked, prepare, ready, seed_lesson
+from tests.r03.fakes import FakeStorage
 
 
 TITLE = LATEST["lesson"]["title"]
 OLD = {"lesson": {"title": "old"}, "profile": {"description": "Existing", "credentials": []}}
 
 
-def write_fixture(operation, *, mapping=True, extra_inputs=False, latest_file=False, consent=True, details=False):
-    harness, client, csrf, account, browser = setup()
+def write_fixture(operation, *, mapping=True, extra_inputs=False, latest_file=False, consent=True, details=False,
+                  internal_material=False):
+    storage = FakeStorage() if internal_material else None
+    harness = setup(env={"MATERIALS_BASE_URL": "https://materials.test"}, storage=storage) if internal_material else setup()
+    harness, client, csrf, account, browser = harness
     if consent:   # the registration consent checkbox (A05) was ticked
         assert mutate(client, "PATCH", "/account/settings", csrf, json={"background_access": True}).status_code == 200
     services = harness.app.state.services
@@ -34,6 +40,14 @@ def write_fixture(operation, *, mapping=True, extra_inputs=False, latest_file=Fa
     prior_applied = [old_link] if operation == "UPDATE" else None
     lesson_id = seed_lesson(harness, account, latest=({"lesson": {"title": TITLE, "description": "Details"}} if details else LATEST), draft={"lesson": {"title": "Draft"}},
                             applied=prior_applied)
+    if internal_material:
+        from uuid import uuid4
+        file_id, digest = uuid4(), "sha256-file-pin"
+        storage.final[(account, file_id)] = (b"fixture", ObjectFacts("final-v1", 7, digest, "image/png", NOW))
+        row = harness.db.lessons.get(lesson_id, account)
+        harness.db.lessons.update(replace(row, materials=[
+            {"url": f"https://materials.test/materials/{file_id}", "targets": ["/latest/lesson"]}
+        ]), row.version)
     if latest_file:
         row = harness.db.lessons.get(lesson_id, account)
         harness.db.lessons.update(replace(row, materials=[
@@ -44,6 +58,29 @@ def write_fixture(operation, *, mapping=True, extra_inputs=False, latest_file=Fa
     assert prep.status_code == 200
     body["preparation_id"] = prep.json()["data"]["preparation_id"]
     return harness, client, csrf, account, browser, lesson_id, body
+
+
+def test_w03_passes_durable_internal_file_identity_and_checksum_to_adapter():
+    harness, client, csrf, account, browser, lesson_id, _ = write_fixture("CREATE", internal_material=True)
+    lesson = harness.db.lessons.get(lesson_id, account)
+    from uuid import UUID
+    file_id = UUID(lesson.materials[0]["url"].rsplit("/", 1)[1])
+    prep = prepare((client, csrf, account), "CREATE", (lesson_id, 1))
+    body = {"preparation_id": prep.json()["data"]["preparation_id"],
+            "targets": [{"lesson_id": str(lesson_id), "platform_id": 1}]}
+    captured = []
+
+    def execute(command, reference):
+        captured.append(command)
+        assert command.materials == ({"file_id": str(file_id), "sha256": "sha256-file-pin"},)
+        return AttemptEvidence(EffectState.CONFIRMED, command.claim_record_id, URL, command.expected_effects,
+                               (ObservedField("title", FieldState.PRESENT, TITLE, "fixture:title"),))
+
+    browser.execute = execute
+    response = mutate(client, "POST", "/executions", csrf, json=body)
+    assert response.status_code == 202
+    result = client.get(response.headers["location"])
+    assert len(captured) == 1, result.text
 
 
 @pytest.mark.parametrize("operation", ("CREATE", "UPDATE"))

@@ -196,3 +196,13 @@ def test_delete_partial_errors_are_unknown(storage, s3):
 def test_delete_listing_failure_is_not_committed(storage, s3):
     s3[1].add_client_error("list_object_versions", service_error_code="AccessDenied", http_status_code=403)
     assert storage.delete_final(ACC, FID).outcome is CommitOutcome.NOT_COMMITTED
+
+
+def test_expired_final_inventory_filters_by_last_modified(storage, s3):
+    old, new = WHEN - timedelta(days=2), WHEN
+    s3[1].add_response("list_objects_v2", {"Contents": [
+        {"Key": FINAL, "LastModified": old},
+        {"Key": f"final/{ACC}/{uuid.uuid4()}", "LastModified": new},
+        {"Key": "final/not-a-number/x", "LastModified": old},
+    ]}, {"Bucket": BUCKET, "Prefix": f"final/{ACC}/"})
+    assert storage.list_expired_final(ACC, WHEN - timedelta(days=1)) == [(ACC, FID)]

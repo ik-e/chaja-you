@@ -88,6 +88,10 @@ class FakeStorage:
     def list_final(self, account_id=None):
         return list(self.final)
 
+    def list_expired_final(self, account_id, older_than):
+        return [key for key, (_, facts) in self.final.items()
+                if (account_id is None or key[0] == account_id) and facts.created_at < older_than]
+
     def delete_staging(self, account_id, file_id):
         from app.ports.outcome import WriteResult
         self.staging.pop((account_id, file_id), None)

@@ -83,7 +83,7 @@ def test_i01_leaves_the_lesson_unchanged_when_verified_content_cannot_be_applied
     harness, client, csrf, account, browser, source = listed_import()
     calls = []
     if case == "rejected_write":
-        monkeypatch.setattr("tests.r03.fakes.InMemoryLessons.insert", lambda self, row: False)
+        monkeypatch.setattr("app.adapters.mock.in_memory.InMemoryLessons.insert", lambda self, row: False)
 
     def observe(owner, target, scope, reference, work):
         actual = ExternalDetail(1, URL + "/different") if case == "wrong_target" else target

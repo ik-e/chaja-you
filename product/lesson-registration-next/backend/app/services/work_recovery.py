@@ -10,6 +10,7 @@ from app.ports.uow import UnitOfWork
 from app.services.container import Services
 from app.services.errors import ServiceError, ServiceUnavailable
 from app.services.external import aggregate_read
+from app.services.file_cleanup import sweep_file_objects
 from app.services.incident import IncidentClass, notify
 from app.services.operations.outcomes import Outcome, aggregate
 from app.services.operations.writer import DuplicateRecord, OperationWriter
@@ -62,9 +63,9 @@ def sweep_unresolved_work(services: Services, reported: set | None = None) -> li
 
 
 @contextmanager
-def recovery_sweeper(services: Services, interval_seconds: int):
+def recovery_sweeper(services: Services, interval_seconds: int, file_cleanup_grace_seconds: int = 3600):
     """Sweep once at startup, then every interval until the app stops: S04 ownership expiry and S03 purge retry."""
-    if services.unresolved_work is None and services.external_profiles is None:
+    if services.unresolved_work is None and services.external_profiles is None and services.storage is None:
         yield
         return
 
@@ -76,6 +77,7 @@ def recovery_sweeper(services: Services, interval_seconds: int):
         except Exception:  # neither startup nor the sweeper may die on a single failure
             logger.exception("Work recovery sweep failed")
         purge_obsolete_profiles(services, reported=reported)
+        sweep_file_objects(services, file_cleanup_grace_seconds)
 
     sweep()
     stop = Event()

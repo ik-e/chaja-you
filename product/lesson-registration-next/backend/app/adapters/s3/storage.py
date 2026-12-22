@@ -196,6 +196,12 @@ class S3ObjectStorage:
         prefix = self._cfg.final_prefix if account_id is None else f"{self._cfg.final_prefix}{int(account_id)}/"
         return [p for p in (self._parse(self._cfg.final_prefix, o["Key"]) for o in self._list(prefix)) if p]
 
+    def list_expired_final(self, account_id: int | None, older_than: datetime) -> Sequence[tuple[int, UUID]]:
+        prefix = self._cfg.final_prefix if account_id is None else f"{self._cfg.final_prefix}{int(account_id)}/"
+        return [parsed for obj in self._list(prefix)
+                if obj["LastModified"] < older_than
+                if (parsed := self._parse(self._cfg.final_prefix, obj["Key"])) is not None]
+
     def _delete_all_versions(self, key: str) -> WriteResult[None]:
         try:
             targets: list[dict] = []

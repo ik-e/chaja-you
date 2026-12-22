@@ -26,12 +26,15 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
         if current is None:
             yield
             return
-        with recovery_sweeper(current, settings.work_recovery_sweep_seconds):
+        current.materials_base_url = settings.materials_base_url
+        with recovery_sweeper(current, settings.work_recovery_sweep_seconds, settings.file_cleanup_grace_seconds):
             yield
 
     app = FastAPI(title="Chaja-you service API", lifespan=lifespan)
     app.state.settings = settings
     app.state.services = services
+    if services is not None:
+        services.materials_base_url = settings.materials_base_url
     install_error_handlers(app)
 
     @app.middleware("http")

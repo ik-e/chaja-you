@@ -132,6 +132,32 @@ def test_create_records_basis_with_pins_and_expiry(h, user):
     assert basis["expires_at"] > NOW.isoformat()
 
 
+def test_preparation_pins_internal_file_id_and_checksum_in_durable_basis():
+    from datetime import timedelta
+
+    from app.ports.storage import ObjectFacts
+    from tests.r03.fakes import FakeStorage
+
+    storage = FakeStorage()
+    h = Harness(env={"MATERIALS_BASE_URL": "https://materials.test"}, storage=storage,
+                converter=FakeConverter(ready([item("title", "파이썬 기초")])), support_policy=Supported())
+    client, csrf, account = h.sign_in()
+    h.db.platforms.seed("크몽", KMONG, {"version": 1, "pages": [{"page_url": f"{KMONG}/new", "items": []}]})
+    file_id, digest = uuid4(), "sha256-base64-fixture"
+    created = NOW - timedelta(hours=2)
+    storage.final[(account, file_id)] = (b"owned-file", ObjectFacts("final-v1", 10, digest, "image/png", created))
+    lesson_id = seed_lesson(h, account)
+    row = h.db.lessons.get(lesson_id, account)
+    h.db.lessons.update(replace(row, materials=[{
+        "url": f"https://materials.test/materials/{file_id}", "targets": ["/latest/lesson"]}], version=2), 1)
+
+    response = prepare((client, csrf, account), "CREATE", (lesson_id, 1))
+    assert response.status_code == 200
+    basis = response_row(h).data["result"]["targets"][0]
+    assert basis["material_files"] == [{"file_id": str(file_id), "sha256": digest,
+                                         "url": f"https://materials.test/materials/{file_id}"}]
+
+
 def test_create_without_latest_needs_latest(h, user, converter):
     lid = seed_lesson(h, user[2], latest=None, draft=LATEST)
     target = prepare(user, "CREATE", (lid, 1)).json()["data"]["targets"][0]

@@ -15,8 +15,10 @@ from uuid import UUID
 from app.ports.types import LessonRow, OperationType, Purpose
 from app.ports.uow import UnitOfWork
 from app.services.container import Services
-from app.services.errors import NotFound
+from app.services.errors import Conflict, NotFound
+from app.services.file_cleanup import cleanup_fenced
 from app.services.identity.service import IdentityService
+from app.services.lesson.files import FileService
 from app.services.operations.digest import canonical_digest
 from app.services.operations.safety import UnsafePayload, assert_safe_payload, is_safe_business_url
 from app.services.operations.writer import OperationWriter
@@ -67,6 +69,7 @@ class PreparationService:
     def __init__(self, services: Services, settings):
         self._s = services
         self._ttl = settings.preparation_ttl_seconds
+        self._files = FileService(services, settings)
         self._converter = services.converter or ConversionEngine(StaticRules([]))
         self._reference = ReferenceService(services.uow_factory, services.support_policy)
 
@@ -82,6 +85,22 @@ class PreparationService:
 
         def work(uow: UnitOfWork) -> int:
             IdentityService._active(uow, account_id)
+            for outcome in outcomes:
+                basis_target = outcome.basis
+                if not basis_target.get("executable"):
+                    continue
+                lesson_id = UUID(basis_target["lesson_id"])
+                row = uow.lessons.get(lesson_id, account_id)
+                if row is None or row.retired_at is not None:
+                    raise Conflict("레슨 상태가 변경되었습니다. 다시 준비해 주세요.")
+                expected = basis_target.get("pins", {}).get("lesson_version")
+                material_digest = basis_target.get("pins", {}).get("materials_digest")
+                if expected is not None and (row.version != expected
+                                              or (material_digest is not None and _digest(row.materials) != material_digest)):
+                    raise Conflict("레슨 자료가 변경되었습니다. 다시 준비해 주세요.")
+                for material in basis_target.get("material_files", []):
+                    if cleanup_fenced(uow, account_id, UUID(material["file_id"])):
+                        raise Conflict("자료 정리 중인 파일은 실행 준비에 사용할 수 없습니다.")
             writer = OperationWriter(uow.operations)
             req = writer.request(account_id, "W01", {"request_id": request_id, "input": {
                 "operation": operation,
@@ -95,7 +114,10 @@ class PreparationService:
             responses = uow.operations.find_by_first_ref(requests[0].id, OperationType.RESPONSE)
             return responses[0].id if responses else None
 
-        response_id = run_transaction(self._s.uow_factory, work, locks=[Lock.account(account_id)], reconcile=reconcile)
+        file_locks = [Lock.file(account_id, UUID(material["file_id"]))
+                      for outcome in outcomes for material in outcome.basis.get("material_files", [])]
+        response_id = run_transaction(self._s.uow_factory, work,
+                                      locks=[Lock.account(account_id), *file_locks], reconcile=reconcile)
         data: Json = {"targets": [o.public for o in outcomes]}
         if executable:
             data["preparation_id"] = response_id
@@ -152,6 +174,13 @@ class PreparationService:
             return blocked("CONV_NO_LATEST", target_url, lesson_path="/latest")
         pins["latest_digest"] = _digest(lesson.latest)
         pins["materials_digest"] = _digest(lesson.materials)
+        material_files = []
+        for file_id in self._files.internal_ids(lesson.materials):
+            facts = self._files._call(self._files._storage().stat_final, account_id, file_id)
+            if facts is None:
+                return blocked("FILE_UNAVAILABLE")
+            material_files.append({"file_id": str(file_id), "sha256": facts.sha256,
+                                   "url": self._files.stable_url(file_id)})
         try:
             result = self._converter.convert(ConversionRequest(
                 account_id=account_id, lesson_id=lesson_id, purpose=purpose, latest=lesson.latest,
@@ -159,7 +188,7 @@ class PreparationService:
         except Exception as exc:
             logger.warning("conversion failed: %s", type(exc).__name__)
             return blocked("CONVERSION_FAILED", target_url)
-        return self._project(base, purpose, result, target_url, pins, blocked)
+        return self._project(base, purpose, result, target_url, pins, blocked, material_files)
 
     def _delete(self, base: Json, lesson: LessonRow, target_url: str, pins: Json, blocked) -> _Outcome:
         effects = [_EFFECTS[Purpose.DELETE]]
@@ -171,7 +200,7 @@ class PreparationService:
                                      "plan_items": [], "changes": [], "effects": effects}, blocked, target_url)
 
     def _project(self, base: Json, purpose: Purpose, result: ConversionResult, target_url: str | None, pins: Json,
-                 blocked) -> _Outcome:
+                 blocked, material_files: list[Json]) -> _Outcome:
         errors, missing = [], []
         if result.error:
             errors.append(_error(str(result.error.get("code", "CONVERSION_FAILED"))))
@@ -213,6 +242,7 @@ class PreparationService:
                  "changes": changes, "effects": effects}
         if target_url:
             basis["target_url"] = target_url
+        basis["material_files"] = material_files
         return self._finish(public, basis, blocked, target_url)
 
     @staticmethod

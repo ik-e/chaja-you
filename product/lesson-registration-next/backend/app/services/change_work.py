@@ -12,6 +12,7 @@ from app.ports.uow import UnitOfWork
 from app.schemas.contract import CONTRACT, ContractViolation
 from app.services.container import Services
 from app.services.errors import Conflict, MutationUnknown, NotFound, ServiceError, ServiceUnavailable, Unprocessable
+from app.services.file_cleanup import cleanup_fenced
 from app.services.external import (
     AccessDecision, access_decision, adapter_failure, await_login, element_is_safe, verify_effect,
 )
@@ -183,6 +184,19 @@ class ChangeWorkService:
         policy = self._s.support_policy or NoEvidenceSupport()
         if policy.facts(platform_id, current, purpose, target).availability != "supported":
             raise stale
+        material_files = basis.get("material_files", [])
+        if not isinstance(material_files, list):
+            raise ServiceUnavailable()
+        for material in material_files:
+            try:
+                file_id = UUID(material["file_id"])
+            except (KeyError, TypeError, ValueError):
+                raise ServiceUnavailable() from None
+            if cleanup_fenced(uow, account_id, file_id):
+                raise Conflict("자료 정리 중인 파일은 실행할 수 없습니다. 다시 준비해 주세요.")
+        if material_files:
+            goal["materials"] = [{"file_id": material["file_id"], "sha256": material["sha256"]}
+                                  for material in material_files]
         if purpose is Purpose.DELETE:
             effects = ["EXTERNAL_DELETE"]
             if lesson.draft is None and lesson.latest is None and len(lesson.applied or []) == 1:
@@ -251,6 +265,10 @@ class ChangeWorkService:
         locks = [Lock.account(account_id)]
         if action == "W03":
             locks.append(Lock.scope(f"preparation:{source['preparation_id']}"))
+            basis = run_read(self._factory, lambda uow: _preparation(uow, account_id, source["preparation_id"]))
+            locks.extend(Lock.file(account_id, UUID(material["file_id"]))
+                         for target in basis.get("targets", [])
+                         for material in target.get("material_files", []))
         return run_transaction(self._factory, store, locks=locks, reconcile=reconcile)
 
     def run(self, account_id: int, work_id: int) -> None:
@@ -358,8 +376,12 @@ class ChangeWorkService:
             if purpose is not Purpose.DELETE:
                 lesson = uow.lessons.get(lesson_id, account_id)
                 if (plan is None or plan != approved_text_plan(basis, self._s.write_text_mappings)
-                        or lesson is None or any(pointer.startswith("/latest/") for material in lesson.materials
-                                                 for pointer in material["targets"])):
+                        or lesson is None or any(
+                            pointer.startswith("/latest/") and material["url"] not in {
+                                file.get("url") for file in basis.get("material_files", [])
+                            }
+                            for material in lesson.materials for pointer in material["targets"]
+                        )):
                     return None
             return version
 
@@ -466,6 +488,7 @@ class ChangeWorkService:
                 if claim is not None and self._s.clock() < deadline:
                     command = WriteCommand(claim, request.id, account_id, target, purpose,
                                            basis["pins"]["reference_version"], inputs=deepcopy(plan.inputs) if plan else (),
+                                           materials=tuple(deepcopy(goal.get("materials", []))),
                                            expected_effects=(effect_name,))
                     try:
                         attempt = self._s.external_commands.execute(command, reference)

@@ -5,6 +5,8 @@ R03: API, schemas, services, ports and AI runtime. R05: database, storage, proof
 
 `app.main:create_runtime_app` composes PostgreSQL and Google proof verification when `DB_DSN`, `SESSION_SECRET` and `GOOGLE_CLIENT_ID` are configured. `S3_BUCKET` additionally requires `MATERIALS_BASE_URL` and `UPLOAD_GRANT_BUDGET_BYTES`.
 
+`FILE_CLEANUP_GRACE_SECONDS` defaults to 3600 and must exceed `UPLOAD_GRANT_TTL_SECONDS`. The S03 sweeper applies it to staging and unreferenced final objects. Referenced or unresolved files stay fenced; interrupted and unknown deletes retry from their durable Operations task.
+
 The Reference-bound browser reader is composed when `BROWSER_PROFILE_ROOT` is set to an absolute, dedicated directory. It uses the newest compatible Reference rows already stored in PostgreSQL; seed data is not loaded automatically. `REMOTE_VIEWER_BASE_URL` is optional, must be HTTPS and must exactly match an origin in `TRUSTED_ORIGINS`. The login viewer additionally requires at least one compatible Reference and configured service identity. The viewer routes use the service session cookie and trusted Origin check.
 
 The browser adapter can observe access and read listings/details. Its write method always returns `not_reached`; setting `EXTERNAL_EXECUTION_ENABLED` does not enable platform writes. The default platform support projection remains `unverified` until purpose-specific evidence is connected. No model provider or conversion rules are selected by runtime composition, so preparation fails closed when executable rules are absent.

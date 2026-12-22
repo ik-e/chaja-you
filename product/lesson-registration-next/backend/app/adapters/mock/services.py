@@ -152,6 +152,10 @@ class MockObjectStorage:
     def list_final(self, account_id: int | None = None) -> Sequence[tuple[int, UUID]]:
         return [k for k in self.final if account_id is None or k[0] == account_id]
 
+    def list_expired_final(self, account_id: int | None, older_than: datetime) -> Sequence[tuple[int, UUID]]:
+        return [k for k, obj in self.final.items()
+                if (account_id is None or k[0] == account_id) and obj.facts.created_at < older_than]
+
     def delete_staging(self, account_id: int, file_id: UUID) -> WriteResult[None]:
         self.staging.pop((account_id, file_id), None)
         return WriteResult.committed(None)

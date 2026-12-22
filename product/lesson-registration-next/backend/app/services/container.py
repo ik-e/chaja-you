@@ -44,3 +44,4 @@ class Services:
     unresolved_work: Callable[[], Iterable[tuple[int, int]]] | None = None
     grant_budget: GrantBudget = field(default_factory=GrantBudget)
     write_admission: Callable[[UnitOfWork, Target, Purpose], bool] | None = None
+    materials_base_url: str | None = None
