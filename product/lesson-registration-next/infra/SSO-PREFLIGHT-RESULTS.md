@@ -151,4 +151,4 @@ AWS에서는 STS 및 CloudFront list만 읽었다. Google Console은 조회만 �
 
 PAYG 비용 비교는 [AWS CloudFront PAYG 가격 및 무료량](https://aws.amazon.com/cloudfront/faqs/)과 [S3 가격](https://aws.amazon.com/s3/pricing/) 기준이다. CloudFront의 S3 origin→CloudFront 데이터 전송은 AWS origin에 대해 무료다. 이 계산은 계정의 월간 무료량을 다른 사용량이 이미 소진했을 때의 보수 추정으로, 실제 청구액이나 hard cap을 보장하지 않는다. IAM 정책상 Billing/Cost Explorer 크레딧 확인은 명시 거부되어 계정의 교육기관 할당 예산 잔액을 대조하지 못했다.
 
-요청 상한을 지키기 위해 실제 HTTPS 검증은 3개 GET만 사용했고 총 응답 본문은 1,375 bytes였다. 이 시점까지 CloudFront는 `Deployed` 상태였으며 임시 자원 정리는 뒤이어 수행해야 한다. SSO A안 최종 판정은 Google OAuth authorized-domain 등록과 Search Console 소유권 성공 여부가 확인되지 않아 여전히 UNKNOWN이다. 이 단계에서는 Google 로그인, 토큰 발급/검증을 하지 않았다.
+요청 상한을 지키기 위해 실제 HTTPS 검증은 3개 GET만 사용했고 총 응답 본문은 1,375 bytes였다. 검증 후 CloudFront 배포를 비활성화하고 배포 완료를 기다린 뒤 삭제했다. 그다음 OAC와 S3 버킷을 제거했다. `get-distribution`에서 `NoSuchDistribution`, S3 `head-bucket`에서 404, CloudFront distribution/OAC 목록이 모두 비어 있음을 확인했다. Google OAuth authorized-domain 등록과 Search Console 소유권 성공 여부는 확인되지 않아 SSO A안 최종 판정은 여전히 UNKNOWN이다. 이 단계에서는 Google 로그인, 토큰 발급/검증을 하지 않았다.
