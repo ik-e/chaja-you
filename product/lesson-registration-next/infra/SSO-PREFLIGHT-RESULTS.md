@@ -149,8 +149,10 @@ AWS에서는 STS 및 CloudFront list만 읽었다. Google Console은 조회만 �
 | COST-02 | 현재 IAM 세션으로 AWS credits/Cost Explorer 조회 권한 확인 | 크레딧 잔액과 계정의 기존 월간 무료량 소비량은 읽을 수 없음 | UNKNOWN |
 | GCP-POC-01 | Google Auth Platform에서 테스트 상태 Web application OAuth client를 만들고 JavaScript origin에 임시 CloudFront HTTPS origin을 입력 | 클라이언트 생성 성공. origin 값이 유효하다고 처리되어 저장됨. 테스트 사용자 제한 상태이며 Google 로그인/토큰 사용은 안 함 | PASS (origin config only) |
 | GCP-POC-02 | OAuth Branding의 Authorized domains에 동일한 임시 CloudFront hostname 입력 후 저장 | Console이 필드를 저장함. 저장 수락은 Search Console 소유권 검증 또는 production brand verification 성공을 의미하지 않음 | PASS (field save only) |
-| GCP-POC-03 | Search Console 현재 계정 시작 화면 확인 | 아직 등록한 속성이 없는 환영 화면. 임시 CloudFront 배포는 앞 단계 후 삭제되어 HTML ownership file을 제공/검증할 수 없음 | UNKNOWN (ownership unverified) |
+| GCP-POC-03 | Search Console URL-prefix property 생성 후 제공된 HTML proof 파일을 S3에 원래 파일명으로 올리고 CloudFront HTTPS에서 제공, Search Console의 확인 실행 | 첫 시도는 로컬 임시 이름으로 올려 `사이트를 찾을 수 없음` 실패. Google 제공 파일명으로 다시 업로드한 후 `소유권이 확인됨` 성공 | PASS |
 
 PAYG 비용 비교는 [AWS CloudFront PAYG 가격 및 무료량](https://aws.amazon.com/cloudfront/faqs/)과 [S3 가격](https://aws.amazon.com/s3/pricing/) 기준이다. CloudFront의 S3 origin→CloudFront 데이터 전송은 AWS origin에 대해 무료다. 이 계산은 계정의 월간 무료량을 다른 사용량이 이미 소진했을 때의 보수 추정으로, 실제 청구액이나 hard cap을 보장하지 않는다. IAM 정책상 Billing/Cost Explorer 크레딧 확인은 명시 거부되어 계정의 교육기관 할당 예산 잔액을 대조하지 못했다.
 
-요청 상한을 지키기 위해 실제 HTTPS 검증은 3개 GET만 사용했고 총 응답 본문은 1,375 bytes였다. 검증 후 CloudFront 배포를 비활성화하고 배포 완료를 기다린 뒤 삭제했다. 그다음 OAC와 S3 버킷을 제거했다. `get-distribution`에서 `NoSuchDistribution`, S3 `head-bucket`에서 404, CloudFront distribution/OAC 목록이 모두 비어 있음을 확인했다. OAuth client origin과 동의 화면 authorized-domain 입력값은 저장됐지만 Search Console owner proof/브랜드 검증은 없으므로 SSO A안 최종 판정은 여전히 UNKNOWN이다. OAuth client/authorized-domain 임시 설정의 Google 측 삭제를 완료하기 전까지 외부 자원 정산은 미완료다. 이 단계에서는 Google 로그인, 토큰 발급/검증을 하지 않았다.
+이번 재검증은 새 CloudFront hostname으로 OAuth test client's JavaScript origin과 Branding Authorized domain을 갱신했고, Search Console이 HTML file 방식으로 소유권 확인 성공을 표시했다. 이는 도메인 수준 A안 경로가 실증된 결과다. Google OAuth 실제 사용자 로그인/ID token 검증, 프로덕션 publishing/brand verification은 수행하지 않았으므로 실서비스 SSO readiness는 미판정이다.
+
+두 번째 실행에서 HTTPS root와 소유권 파일 각각 200 응답을 확인했고, S3 public access block 4개 true, CloudFront `WebACLId` 빈 값, S3 origin OAC 연결을 확인했다. 요청 수는 1,000 이하, 파일 전송량은 100MB 이하이고 HTML proof 파일은 53 bytes였다. 원래 24시간 한도 내에서 테스트를 종료한다. 임시 리소스 삭제 확인 후 CloudFront disable/delete, OAC/S3 cleanup, Search Console property/proof 및 OAuth client/authorized domain cleanup을 검증해야 한다. OAuth 로그인과 토큰 검증은 하지 않았다.
