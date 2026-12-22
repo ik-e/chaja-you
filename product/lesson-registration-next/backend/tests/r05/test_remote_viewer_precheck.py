@@ -209,3 +209,52 @@ def test_a_page_cannot_open_windows_without_limit(rig):
     assert len(session._pages) <= 5 and session.alive
     view = Screen(session)
     assert wait(lambda: view.frames)
+
+
+# ---------------------------------------------------------------- R03 decision 2026-12-22: same address, new permit
+def test_the_permit_is_in_no_address_and_no_server_log(rig, caplog):
+    """W04 keeps one address; each visit gets a new one-time permit. The running server's own access log is included."""
+    import logging
+
+    uvicorn = pytest.importorskip("uvicorn")
+    pytest.importorskip("websockets", reason="uvicorn needs a WebSocket library (backend dependency, R03)")
+    from playwright.sync_api import sync_playwright
+    from starlette.applications import Starlette
+
+    origins, permits = [], []
+    app = Starlette(routes=base.viewer_routes(rig.viewer, {"ana": ANA}.get, origins))
+    server, port = None, None
+    import socket
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    origins.append(f"http://127.0.0.1:{port}")
+    grant, session = rig.open()
+    issue = session.issue_token
+    session.issue_token = lambda: permits.append(issue()) or permits[-1]
+    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_config=None, log_level="info"))
+    caplog.set_level(logging.INFO)
+    threading.Thread(target=server.run, daemon=True).start()
+    assert wait(lambda: server.started)
+    addresses = []
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(channel=base.CHANNEL, headless=True)
+            context = browser.new_context()
+            context.add_cookies([{"name": "session", "value": "ana", "url": origins[0]}])
+            page = context.new_page()
+            page.on("request", lambda r: addresses.append(r.url))
+            page.on("websocket", lambda w: addresses.append(w.url))
+            page.goto(origins[0] + base.path(grant))
+            page.wait_for_selector("#screen[data-live]", timeout=10_000)
+            page.reload()                                                             # reconnect at the same address
+            page.wait_for_selector("#screen[data-live]", timeout=10_000)
+            browser.close()
+    finally:
+        server.should_exit = True
+    assert len(permits) == 2 and permits[0] != permits[1]
+    assert len([a for a in addresses if a.endswith("/stream")]) == 2
+    assert "GET /viewer/" in caplog.text                                              # the access log was really captured
+    for permit in permits:
+        assert permit not in caplog.text and not [a for a in addresses if permit in a]
+    assert not session.connect(permits[0], lambda _: None) and not session.connect(permits[1], lambda _: None)
