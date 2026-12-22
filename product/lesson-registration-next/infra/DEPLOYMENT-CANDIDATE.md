@@ -21,7 +21,7 @@ The static bucket and CloudFront distribution are separate from the materials bu
 
 ## Remaining gates
 
-- Validate the EC2 runtime candidate's actual boot path and replace the broad managed SSM instance policy with the exact reviewed action set; integrate the API/Viewer runtime only after owners provide pinned product images and health contracts.
+- Validate the current narrow SSM agent policy in an approved sandbox, including the fixed-document agent flow and exact-parameter read. Integrate the API/Viewer runtime only after owners provide pinned product images and health contracts.
 - Finish a deployable CloudFormation execution-role policy from every synthesized stack, the fixed-version SSM document, a release manifest/digest verifier, drain/readiness/rollback behavior, and negative policy tests. The current deployment role does not yet grant infrastructure mutation.
 - Check that GitHub Environment branch restrictions, required reviewers, OIDC trust and repository/environment variables match the candidate roles. These settings are outside the repository and have not been inspected.
 - Build owner-provided R05 remote-browser/profile/viewer runtime into the isolated host network boundary; R01 owns the infrastructure boundary, not the browser adapter implementation.
