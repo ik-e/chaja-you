@@ -5,13 +5,13 @@
   "origin": "R01 사용자 지시에 따른 AI 진행 보고",
   "work": [
     {
-      "next": "이번 CellIngress/CellRuntime offline 후보를 branch CI에서 확인하고 exact SSM host policy, scoped deploy document/CD, monitoring/cost worksheet를 이어서 구현한다. AWS product resource approval 전에는 offline work만 진행; 공개 candidate URL 확보 후 owner 모듈 통합과 실제 user flow/복구 검증을 별도 게이트로 수행.",
+      "next": "latest exact SSM host policy와 single host-status alarm을 branch CI에서 확인한다. Product release manifest/image/rollback contract를 R03/R04/R05 owner evidence가 제공하기 전에는 fixed deploy document/CD를 추정하지 않는다. AWS product resource approval 전에는 offline work만 진행; public candidate URL 이후 owner 모듈 통합과 user-flow/recovery 검증을 별도 게이트로 수행.",
       "blockers": [
         "V07 public candidate URL user-flow verification requires product environment; provisioning paid AWS resources is separately gated.",
         "Full recurring cost and institution budget, Google callback/public hostname and alert destination remain unconfirmed.",
         "Current frontend entry point is a bootstrap placeholder; R04/R05 modules are not yet marked started/ready for end-to-end integration."
       ],
-        "summary": "V07 기존 handoff는 bootstrap/OIDC/Caddy Linux CI에서 통과. 추가 offline CloudFront/S3/OAC 및 EC2/EIP/Caddy candidate를 작성해 infra boundary 20개와 secret loader 5개, backend 648개(1 skip), Compose, frontend static checks를 통과했고 hosted CI 51007007596도 성공했다. AWS sandbox integration, exact SSM IAM, product image, monitoring/cost/alert decision은 열려 있고 TASK-075는 진행 중.",
+        "summary": "V07 offline CellIngress/CellRuntime 후보에 exact SSM agent/secret/ECR actions와 one host-status alarm을 추가했다. 최신 local infra tests 21, secret loader 5, backend 648 passed/1 skipped. Prior hosted run 51007007596 covered 20 infra assertions; current policy/alarm change awaits CI. Cost worksheet captures $59.86 compute/DB/IP subtotal, not a full bill. AWS integration, product image/release contract, alert receipt and account budget remain open; TASK-075 continues.",
       "task_id": "TASK-075",
       "status": "working",
       "evidence_refs": [
@@ -21,6 +21,7 @@
           "product/lesson-registration-next/infra/test_cell_ingress.py",
           "product/lesson-registration-next/infra/test_cell_runtime.py",
           "product/lesson-registration-next/infra/DEPLOYMENT-CANDIDATE.md",
+          "product/lesson-registration-next/infra/DEPLOYMENT-COST-WORKSHEET.md",
           "https://github.com/ik-e/chaja-you/actions/runs/51007007596",
         "https://github.com/ik-e/chaja-you/actions/runs/50998754600",
         "https://github.com/ik-e/chaja-you/actions/runs/50988700296"

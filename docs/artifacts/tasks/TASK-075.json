@@ -44,7 +44,7 @@
     }
   ],
   "result": {
-    "summary": "V07 오프라인 부트스트랩/통합 CI와 로컬 Caddy origin 경계 검증을 유지하면서 CellIngress(CloudFront/S3/OAC) 및 CellRuntime(EC2/EIP/Caddy 부팅) 합성 후보를 추가했다. 현 로컬에서 인프라 20개, secret loader 5개, backend 648개 통과, 1개 skip이다. 새 ingress/runtime 변경의 hosted CI 및 AWS sandbox 근거는 아직 없으며, IAM/제품 이미지/공개 URL·비용 게이트가 남아 TASK-075는 진행 중이다.",
+    "summary": "V07 offline work now includes CellIngress, CellRuntime/Caddy, a narrow SSM-agent/secret/ECR policy, one host-status alarm, and a Seoul cost worksheet. Latest local checks pass 21 infrastructure tests, 5 secret-loader tests, and 648 backend tests (1 skipped). The current IAM/alarm changes still need hosted CI; AWS simulation/integration, product image contracts, actual alert delivery and full account cost remain open.",
     "claims": [
       {
         "id": "TASK-075-V07-LOCAL",
@@ -74,10 +74,11 @@
           "INGRESS",
           "RUNTIME_STACK",
           "RUNTIME_TESTS",
+          "COST",
           "REPORT"
         ],
         "status": "부분 검증",
-        "text": "CloudFront/S3/OAC 14개 dynamic route 및 EC2 Caddy boot 후보를 오프라인 합성했다. 20개 CDK 경계 시험과 5개 secret-loader 단위시험, hosted run 51007007596이 통과했다. AWS integration은 미실행이며 runtime role의 AmazonSSMManagedInstanceCore, exact CF execution/SSM deploy policy, product API/Viewer integration은 미완료다."
+        "text": "CloudFront/S3/OAC 14개 dynamic route, EC2 Caddy boot, exact-parameter secret read, fixed-document read, ECR repository pull and one external-topic host alarm are offline candidates. 21 infrastructure tests and 5 secret-loader tests pass locally. Runtime SSM agent permissions no longer attach AmazonSSMManagedInstanceCore; ecr:GetAuthorizationToken remains Resource='*'. AWS integration/simulation and the fixed SSM deploy document/CD remain incomplete."
       }
     ],
     "evidence": [
@@ -129,7 +130,12 @@
       {
         "path": "product/lesson-registration-next/infra/test_cell_runtime.py",
         "id": "RUNTIME_TESTS",
-        "label": "Runtime and ingress boundary assertions; 20 infra tests across candidate modules"
+        "label": "Runtime and ingress boundary assertions; 21 infra tests across candidate modules"
+      },
+      {
+        "path": "product/lesson-registration-next/infra/DEPLOYMENT-COST-WORKSHEET.md",
+        "id": "COST",
+        "label": "Seoul baseline subtotal and excluded costs, no billing approval"
       },
       {
         "url": "https://github.com/ik-e/chaja-you/actions/runs/51007007596",
@@ -192,9 +198,9 @@
     "uncertainties": [
       "No public candidate URL exists; public user flow and live cross-account Viewer/replay/reconciliation tests remain unverified.",
       "No production image digest, synthesized deploy-role policy, host secret broker or independent alert destination has been verified.",
-      "The new ingress/runtime synth candidate has no hosted CI or sandbox change-set evidence. Runtime IAM still attaches AmazonSSMManagedInstanceCore and does not install API/Viewer product images.",
-      "No exact-resource SSM IAM policy or install/provisioning path is attached to the candidate Caddy secret loader; Caddy boot, EC2 TLS/WSS, renewal and alert delivery remain unverified.",
-      "Full V07 recurring cost and allocated institution budget are unknown.",
+      "The latest IAM/host-alarm change has local test evidence only until hosted CI completes. AWS IAM simulation and approved change set are not run. The fixed SSM deploy document/CD remains absent pending app image and release/rollback contract.",
+      "CellRuntime does not install API/Viewer product images. Caddy boot, EC2 TLS/WSS, renewal, SNS subscription and independent alert receipt remain unverified.",
+      "The Seoul worksheet reproduces the $59.86/month EC2/RDS/in-use IPv4 subtotal; full recurring costs, actual account charges/credits, alert and model usage and institution budget remain unknown.",
       "Frontend entry point remains an environment bootstrap placeholder; TASK-077/R04 and TASK-078/R05 remain marked not started, so end-to-end UI/storage/Viewer integration cannot be claimed."
     ],
     "decision_requests": [

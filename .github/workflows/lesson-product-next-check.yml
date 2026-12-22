@@ -137,8 +137,14 @@ jobs:
           assert host["MetadataOptions"]["HttpPutResponseHopLimit"] == 1
           assert host["BlockDeviceMappings"][0]["Ebs"]["Encrypted"] is True
           assert sum(r["Type"] == "AWS::EC2::EIP" for r in resources) == 1
+          assert sum(r["Type"] == "AWS::CloudWatch::Alarm" for r in resources) == 1
           assert "CaddyImageDigestUri" in json.dumps(host["UserData"])
           assert "ORIGIN_SECRET=" not in json.dumps(host["UserData"])
+          policy_text = json.dumps([r for r in resources if r["Type"] == "AWS::IAM::Policy"])
+          assert "AmazonSSMManagedInstanceCore" not in policy_text
+          assert "ssm:PutInventory" not in policy_text and "ssm:StartSession" not in policy_text
+          assert "ssmmessages:OpenControlChannel" in policy_text
+          assert "ssm:UpdateInstanceInformation" in policy_text
           sg = next(r["Properties"] for r in resources if r["Type"] == "AWS::EC2::SecurityGroup")
           assert len(sg["SecurityGroupIngress"]) == 2
           assert any(x.get("SourcePrefixListId") and x["FromPort"] == 443 for x in sg["SecurityGroupIngress"])

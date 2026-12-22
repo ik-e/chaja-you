@@ -17,7 +17,7 @@
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-075.json)
 
-V07 오프라인 부트스트랩/통합 CI와 로컬 Caddy origin 경계 검증을 유지하면서 CellIngress(CloudFront/S3/OAC) 및 CellRuntime(EC2/EIP/Caddy 부팅) 합성 후보를 추가했다. 현 로컬에서 인프라 20개, secret loader 5개, backend 648개 통과, 1개 skip이다. 새 ingress/runtime 변경의 hosted CI 및 AWS sandbox 근거는 아직 없으며, IAM/제품 이미지/공개 URL·비용 게이트가 남아 TASK-075는 진행 중이다.
+V07 offline work now includes CellIngress, CellRuntime/Caddy, a narrow SSM-agent/secret/ECR policy, one host-status alarm, and a Seoul cost worksheet. Latest local checks pass 21 infrastructure tests, 5 secret-loader tests, and 648 backend tests (1 skipped). The current IAM/alarm changes still need hosted CI; AWS simulation/integration, product image contracts, actual alert delivery and full account cost remain open.
 
 검증과 근거
 
@@ -36,16 +36,17 @@ V07 오프라인 부트스트랩/통합 CI와 로컬 Caddy origin 경계 검증�
 - [Scope, evidence and open gates](../../product/lesson-registration-next/infra/DEPLOYMENT-BASELINE-V07-LOCAL-RESULTS.md)
 - [Offline CloudFront private S3/OAC route candidate](../../product/lesson-registration-next/infra/cell_ingress.py)
 - [Offline EC2/EIP/Caddy host candidate](../../product/lesson-registration-next/infra/cell_runtime.py)
-- [Runtime and ingress boundary assertions; 20 infra tests across candidate modules](../../product/lesson-registration-next/infra/test_cell_runtime.py)
+- [Runtime and ingress boundary assertions; 21 infra tests across candidate modules](../../product/lesson-registration-next/infra/test_cell_runtime.py)
+- [Seoul baseline subtotal and excluded costs, no billing approval](../../product/lesson-registration-next/infra/DEPLOYMENT-COST-WORKSHEET.md)
 - [Hosted Linux candidate CI PASS: ingress/runtime synth, backend, frontend, Compose and schema](https://github.com/ik-e/chaja-you/actions/runs/51007007596)
 
 남은 불확실성과 결정 요청
 
 - No public candidate URL exists; public user flow and live cross-account Viewer/replay/reconciliation tests remain unverified.
 - No production image digest, synthesized deploy-role policy, host secret broker or independent alert destination has been verified.
-- The new ingress/runtime synth candidate has no hosted CI or sandbox change-set evidence. Runtime IAM still attaches AmazonSSMManagedInstanceCore and does not install API/Viewer product images.
-- No exact-resource SSM IAM policy or install/provisioning path is attached to the candidate Caddy secret loader; Caddy boot, EC2 TLS/WSS, renewal and alert delivery remain unverified.
-- Full V07 recurring cost and allocated institution budget are unknown.
+- The latest IAM/host-alarm change has local test evidence only until hosted CI completes. AWS IAM simulation and approved change set are not run. The fixed SSM deploy document/CD remains absent pending app image and release/rollback contract.
+- CellRuntime does not install API/Viewer product images. Caddy boot, EC2 TLS/WSS, renewal, SNS subscription and independent alert receipt remain unverified.
+- The Seoul worksheet reproduces the $59.86/month EC2/RDS/in-use IPv4 subtotal; full recurring costs, actual account charges/credits, alert and model usage and institution budget remain unknown.
 - Frontend entry point remains an environment bootstrap placeholder; TASK-077/R04 and TASK-078/R05 remain marked not started, so end-to-end UI/storage/Viewer integration cannot be claimed.
 - Before V07 Cell provisioning, approve a concrete AWS resource scope and cost ceiling; confirm public URL/Google OAuth callback settings and alert recipient.
 

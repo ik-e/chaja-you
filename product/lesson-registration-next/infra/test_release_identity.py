@@ -46,11 +46,13 @@ class ReleaseIdentityTests(unittest.TestCase):
         self.assertIn("ecr:PutImage", publisher_actions)
         self.assertFalse(any(action.startswith("ssm:") for action in publisher_actions))
         deploy_statements = statements_for("repo:ik-e/chaja-you:environment:production")
-        send = next(s for s in deploy_statements if s["Action"] == "ssm:SendCommand")
-        send_json = json.dumps(send)
-        self.assertIn("document/ChajaYou-Cell01-Deploy", send_json)
-        self.assertIn("instance/*", send_json)
-        self.assertEqual(send["Condition"]["StringEquals"]["ssm:resourceTag/Cell"], "cell-01")
+        sends = [s for s in deploy_statements if s["Action"] == "ssm:SendCommand"]
+        document_send = next(s for s in sends if "document/ChajaYou-Cell01-Deploy" in json.dumps(s["Resource"]))
+        instance_send = next(s for s in sends if "instance/*" in json.dumps(s["Resource"]))
+        self.assertNotIn("Condition", document_send)
+        self.assertEqual(instance_send["Condition"]["StringEquals"]["ssm:resourceTag/Cell"], "cell-01")
+        self.assertNotIn("document/", json.dumps(instance_send["Resource"]))
+        self.assertNotIn("instance/", json.dumps(document_send["Resource"]))
         all_actions = [action for statement in deploy_statements
             for action in (statement["Action"] if isinstance(statement["Action"], list) else [statement["Action"]])]
         self.assertNotIn("ecr:PutImage", all_actions)

@@ -37,6 +37,15 @@ class CellRuntimeTests(unittest.TestCase):
         statements = [s for p in policies for s in p["Statement"]]
         secret = next(s for s in statements if "ssm:GetParameter" in s["Action"])
         self.assertIn("${Name}", str(secret["Resource"]))
+        fixed_document = next(s for s in statements if "ssm:GetDocument" in s["Action"])
+        self.assertIn("document/ChajaYou-Cell01-Deploy", str(fixed_document["Resource"]))
+        self.assertFalse(any(s.get("Action") == "ssm:SendCommand" for s in statements))
+        granted_actions = {a for s in statements for a in
+            (s["Action"] if isinstance(s["Action"], list) else [s["Action"]])}
+        self.assertTrue({"ssm:UpdateInstanceInformation", "ssmmessages:CreateControlChannel",
+            "ssmmessages:OpenControlChannel"}.issubset(granted_actions))
+        self.assertFalse(any(a in granted_actions for a in ("ssm:PutInventory", "ssm:PutComplianceItems",
+            "ssm:StartSession", "ssmmessages:OpenDataChannel", "ec2messages:GetMessages")))
         image_read = next(s for s in statements if "ecr:BatchGetImage" in s["Action"])
         self.assertIn("CaddyRepositoryArn", str(image_read["Resource"]))
         self.assertEqual(next(s for s in statements if "ecr:GetAuthorizationToken" in s["Action"])["Resource"], "*")
@@ -49,6 +58,16 @@ class CellRuntimeTests(unittest.TestCase):
         self.assertIn("http://169.254.169.254/latest/api/token", user_data)
         self.assertNotIn("ORIGIN_SECRET=", user_data)
         self.assertNotIn("docker.sock", user_data)
+
+    def test_host_status_alarm_requires_two_failed_minutes_and_external_topic(self):
+        alarm = self.resources("AWS::CloudWatch::Alarm")[0]["Properties"]
+        self.assertEqual(alarm["Namespace"], "AWS/EC2")
+        self.assertEqual(alarm["MetricName"], "StatusCheckFailed")
+        self.assertEqual(alarm["Period"], 60)
+        self.assertEqual(alarm["EvaluationPeriods"], 2)
+        self.assertEqual(alarm["DatapointsToAlarm"], 2)
+        self.assertEqual(alarm["TreatMissingData"], "breaching")
+        self.assertIn("AlertTopicArn", str(alarm["AlarmActions"]))
 
 
 if __name__ == "__main__":

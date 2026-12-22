@@ -48,8 +48,9 @@ class ReleaseIdentityStack(Stack):
             resource_name="ChajaYou-Cell01-Deploy")
         instance_arn = self.format_arn(service="ec2", resource="instance", resource_name="*")
         deploy_role.add_to_policy(iam.PolicyStatement(
-            actions=["ssm:SendCommand"],
-            resources=[document_arn, instance_arn],
+            actions=["ssm:SendCommand"], resources=[document_arn]))
+        deploy_role.add_to_policy(iam.PolicyStatement(
+            actions=["ssm:SendCommand"], resources=[instance_arn],
             conditions={"StringEquals": {"ssm:resourceTag/Cell": "cell-01"}}))
         deploy_role.add_to_policy(iam.PolicyStatement(
             actions=["ssm:GetCommandInvocation", "ssm:ListCommandInvocations",

@@ -7,6 +7,7 @@ from pathlib import Path
 
 from aws_cdk import CfnOutput, CfnParameter, Fn, Stack, Tags
 from aws_cdk import aws_ec2 as ec2
+from aws_cdk import aws_cloudwatch as cloudwatch
 from aws_cdk import aws_iam as iam
 from constructs import Construct
 
@@ -35,6 +36,8 @@ class CellRuntimeStack(Stack):
             allowed_pattern=r"^arn:aws:ecr:[a-z0-9-]+:[0-9]{12}:repository/[a-z0-9._/-]+$")
         secret_name = CfnParameter(self, "OriginSecretParameterName", type="String",
             allowed_pattern=r"^/[A-Za-z0-9_.\-/]{1,254}$", no_echo=True)
+        alert_topic_arn = CfnParameter(self, "AlertTopicArn", type="String",
+            allowed_pattern=r"^arn:aws:sns:[a-z0-9-]+:[0-9]{12}:[A-Za-z0-9_-]{1,256}$")
 
         runtime_sg = ec2.CfnSecurityGroup(self, "RuntimeSecurityGroup",
             group_description="Cell01: HTTPS only from CloudFront; HTTP for ACME validation",
@@ -53,7 +56,16 @@ class CellRuntimeStack(Stack):
             ])
 
         role = iam.Role(self, "RuntimeRole", assumed_by=iam.ServicePrincipal("ec2.amazonaws.com"))
-        role.add_managed_policy(iam.ManagedPolicy.from_aws_managed_policy_name("AmazonSSMManagedInstanceCore"))
+        # Minimal intended SSM channel for Run Command. EC2/SSM command control
+        # channel actions require Resource="*" in the service authorization model.
+        role.add_to_policy(iam.PolicyStatement(actions=["ssm:UpdateInstanceInformation"], resources=["*"]))
+        deploy_document_arn = self.format_arn(service="ssm", resource="document",
+            resource_name="ChajaYou-Cell01-Deploy")
+        role.add_to_policy(iam.PolicyStatement(actions=["ssm:GetDocument", "ssm:DescribeDocument"],
+            resources=[deploy_document_arn]))
+        role.add_to_policy(iam.PolicyStatement(actions=[
+            "ssmmessages:CreateControlChannel", "ssmmessages:OpenControlChannel"
+        ], resources=["*"]))
         role.add_to_policy(iam.PolicyStatement(actions=["ssm:GetParameter"], resources=[
             Fn.sub("arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${Name}",
                    {"Name": secret_name.value_as_string})]))
@@ -101,6 +113,14 @@ class CellRuntimeStack(Stack):
                     volume_size=30, volume_type="gp3", encrypted=True, delete_on_termination=True))])
         Tags.of(instance).add("Cell", "cell-01")
         Tags.of(instance).add("Name", "chaja-you-cell01-runtime")
+        host_status_alarm = cloudwatch.CfnAlarm(self, "HostStatusAlarm",
+            alarm_description="Cell01 EC2 status-check failure or missing status heartbeat",
+            namespace="AWS/EC2", metric_name="StatusCheckFailed",
+            dimensions=[cloudwatch.CfnAlarm.DimensionProperty(name="InstanceId", value=instance.ref)],
+            statistic="Maximum", period=60, evaluation_periods=2, datapoints_to_alarm=2,
+            comparison_operator="GreaterThanOrEqualToThreshold", threshold=1,
+            treat_missing_data="breaching", alarm_actions=[alert_topic_arn.value_as_string])
+        host_status_alarm.node.add_dependency(instance)
         eip = ec2.CfnEIP(self, "RuntimeEip", domain="vpc", instance_id=instance.ref)
         CfnOutput(self, "RuntimeInstanceId", value=instance.ref)
         CfnOutput(self, "RuntimePublicIp", value=eip.attr_public_ip)
