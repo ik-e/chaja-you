@@ -52,7 +52,7 @@ def load_read_roles() -> dict[str, JsonObject]:
 def seed_platform(factory: Callable[[], UnitOfWork], seed: PlatformSeed, *, check_only: bool = False) -> str:
     """inserted | unchanged | kept_existing | would_insert | not_committed | unknown (run again: it is safe)."""
     with factory() as uow:
-        uow.lock_scope(f"platform:{seed.homepage_url}")
+        uow.lock_scope("reference:" + seed.homepage_url)      # same key as R03 when it saves a new generation
         group = uow.platforms.list_group(seed.homepage_url)
         existing = [row for row in group if row.reference is not None]
         if existing:

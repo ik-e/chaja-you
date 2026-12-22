@@ -150,6 +150,29 @@ def test_two_loads_at_the_same_time_add_one_generation(empty):
     assert sorted(results) == ["inserted", "unchanged"]
 
 
+def test_loading_waits_for_a_generation_being_saved(empty):
+    """R03 saves generations under the scope lock "reference:<homepage_url>"."""
+    seed, done = SEEDS["prompie"], threading.Event()
+    results = []
+    with empty() as uow:
+        uow.lock_scope("reference:" + seed.homepage_url)
+        thread = threading.Thread(target=lambda: (results.append(seed_platform(empty, seed)), done.set()))
+        thread.start()
+        assert not done.wait(0.4)
+        uow.platforms.insert_reference_version(0, seed.homepage_url, "프람피", {**seed.reference, "version": 2})
+        uow.commit()
+    thread.join()
+    assert results == ["kept_existing"]
+
+
+def test_references_pass_the_service_safety_rules():
+    """R03 checks a stored Reference with these before comparing it or saving the next generation."""
+    from app.services.operations.safety import assert_safe_payload, is_safe_business_url
+    for seed in SEEDS.values():
+        assert_safe_payload(seed.reference)
+        assert [p["page_url"] for p in seed.reference["pages"] if not is_safe_business_url(p["page_url"])] == []
+
+
 def test_command_line(empty, pg_conninfo, monkeypatch, capsys):
     monkeypatch.setenv("DB_DSN", pg_conninfo)
     assert main(["--check"]) == 0 and capsys.readouterr().out.count("would_insert") == 6
