@@ -15,7 +15,7 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
-from app.ai.runtime import Invocation, InvocationResult
+from app.ai.runtime import Invocation
 from app.ports.types import Purpose
 from app.services.operations.digest import canonical_digest
 from app.services.preparation.conversion import ConversionRequest, ConversionResult
@@ -263,8 +263,17 @@ class ConversionEngine:
     def _run_ai(self, items: list[_Item], request: ConversionRequest) -> None:
         sources, tasks, pending = [], [], []
         for item in items:
+            task_type = item.rule.ai_task["type"]
+            # INDEX_CLASSIFY indices identify credential rows, not option positions.
+            # The v0 rule input has no credential-row mapping; do not infer one.
+            if task_type == "INDEX_CLASSIFY":
+                item.block("HOLD", "HOLD_RULE", owner="R03")
+                continue
+            if task_type == "CHOICE_SELECT" and not item.rule.ai_task.get("options"):
+                item.block("NEEDS_INPUT", "CONSTRAINT_UNKNOWN", owner="R03")
+                continue
             texts = [(p, _resolve(request.latest, p)) for p in item.rule.lesson_paths]
-            texts = [(p, t) for p, t in texts if isinstance(t, str)]
+            texts = [(p, t) for p, t in texts if isinstance(t, str) and t.strip()]
             if not texts:
                 item.block("NEEDS_INPUT", "MISSING_FACT")
                 continue
@@ -286,55 +295,76 @@ class ConversionEngine:
                 account_id=request.account_id, payload={"meta": {"purpose": request.purpose.value},
                                                         "untrusted_sources": sources, "tasks": tasks},
                 deadline=self._clock() + timedelta(seconds=self._ai_deadline), prerequisite_ok=True))
-        answers = self._answers(result, tasks)
-        if answers is None:                 # unavailable, or E25 format error: only AI items fall back (CP-04)
+        answers = self._validated_answers(tasks, result.result) if result is not None and result.status == "ok" else None
+        if answers is None:
             for item in pending:
                 item.block("NEEDS_INPUT", "AI_UNAVAILABLE")
             return
         texts = {s["id"]: s for s in sources}
         for item, task in zip(pending, tasks):
-            value = self._grounded(task, answers.get(task["task_id"]), texts)
-            if value is _MISSING:
+            grounded = self._grounded(task, answers[task["task_id"]], texts)
+            if grounded is None:
                 item.block("NEEDS_INPUT", "UNGROUNDED_VALUE")
                 continue
+            value, evidence = grounded
+            if item.rule.value_type != "string":
+                item.block("CONFLICT", "FORMAT_INVALID")
+                continue
+            # Evidence itself must not carry private values or instruction-like text.
+            if any(_EMAIL.search(s["quote"]) or _PHONE.search(s["quote"]) for s in evidence):
+                item.block("NEEDS_INPUT", "PRIVATE_INFO_BLOCKED")
+                continue
+            if any(_INSTRUCTION.search(s["quote"]) for s in evidence):
+                item.block("NEEDS_INPUT", "INSTRUCTION_LIKE_TEXT")
+                continue
             item.value, item.produced_by = value, "AI"
-            item.sources = [{"pointer": texts[ref]["pointer"]} for ref in task["source_refs"]]
+            item.status = "NEEDS_CONFIRM"
+            item.sources = evidence
             if request.purpose is Purpose.UPDATE:
                 item.applied_diff = "UNKNOWN"
 
     @staticmethod
-    def _answers(result: InvocationResult | None, tasks: list[dict]) -> dict[str, dict] | None:
-        """R04 TASK-073 v0.8 §5.3 step 1: each result is an object for a requested task_id, at most once (E25)."""
-        if result is None or result.status != "ok":
+    def _validated_answers(tasks: list[Json], payload: Any) -> dict[str, Json] | None:
+        """E25: accept exactly one closed-shape response per requested task."""
+        if not isinstance(payload, dict) or set(payload) != {"results"} or not isinstance(payload["results"], list):
             return None
-        results = (result.result or {}).get("results")
-        if not isinstance(results, list):
-            return None
-        requested = {t["task_id"] for t in tasks}
-        answers: dict[str, dict] = {}
-        for answer in results:
-            if not isinstance(answer, dict) or answer.get("task_id") not in requested or answer["task_id"] in answers:
+        expected = {t["task_id"]: t["type"] for t in tasks}
+        fields = {"CHOICE_SELECT": {"selected_label", "evidence_quote"},
+                  "SPAN_QUOTE": {"source_pointer", "quote_span"}}
+        answers = {}
+        for answer in payload["results"]:
+            if not isinstance(answer, dict):
                 return None
-            answers[answer["task_id"]] = answer
-        return answers
+            task_id = answer.get("task_id")
+            if not isinstance(task_id, str) or task_id not in expected or task_id in answers:
+                return None
+            required = fields.get(expected[task_id])
+            if required is None or set(answer) != required | {"task_id"}:
+                return None
+            if any(answer[key] is not None and not isinstance(answer[key], str) for key in required):
+                return None
+            answers[task_id] = answer
+        return answers if set(answers) == set(expected) else None
 
     @staticmethod
-    def _grounded(task: Json, answer: Json | None, texts: dict[str, Json]) -> Any:
-        """Code validation of an AI candidate: must stay inside options, index range or a quoted source span."""
-        if not answer:
-            return _MISSING
-        options = task.get("options", [])
+    def _grounded(task: Json, answer: Json, texts: dict[str, Json]) -> tuple[str, list[Json]] | None:
+        """V-01/V-07: verify the exact quote against only this task's supplied sources."""
+        allowed = [texts[ref] for ref in task["source_refs"]]
         if task["type"] == "CHOICE_SELECT":
-            label = answer.get("selected_label")
-            return label if isinstance(label, str) and label in options else _MISSING
-        if task["type"] == "INDEX_CLASSIFY":
-            index = answer.get("index")
-            ok = isinstance(index, int) and not isinstance(index, bool) and 0 <= index < len(options)
-            return options[index] if ok else _MISSING
-        span = answer.get("quote_span")
-        if isinstance(span, str) and span and any(span in texts[r]["text"] for r in task["source_refs"]):
-            return span
-        return _MISSING
+            label, quote = answer["selected_label"], answer["evidence_quote"]
+            if not isinstance(label, str) or not label.strip() or label not in task.get("options", []):
+                return None
+            value = label
+        elif task["type"] == "SPAN_QUOTE":
+            quote, pointer = answer["quote_span"], answer["source_pointer"]
+            allowed = [source for source in allowed if source["pointer"] == pointer]
+            value = quote
+        else:
+            return None
+        if not isinstance(quote, str) or not quote.strip():
+            return None
+        evidence = [{"pointer": source["pointer"], "quote": quote} for source in allowed if quote in source["text"]]
+        return (value, evidence) if evidence else None
 
     # ---------- value checks (V-09 private info, V-10 HTML, E22 instruction-like, constraints) ----------
     def _check_value(self, item: _Item) -> None:

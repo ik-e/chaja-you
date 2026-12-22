@@ -40,3 +40,16 @@
 | `ModelResult` 기본값 변경 | 포트 인터페이스 변경. 사용량을 안 넣고 만든 결과(예: PR #146 모의 Provider의 비정상 응답)는 이제 "불명"이라 예약이 보존됨. 측정값이 있으면 넣어야 함 | R05 |
 | G08 정산 경로 | `reconcile()`을 호출하는 곳이 없음. 불명 사용량 예약을 언제·누가 정산할지 미정 | R01/R05 |
 | A2 결과 누락 | 요청한 task_id의 결과가 빠진 경우는 기존대로 해당 항목만 `UNGROUNDED_VALUE`. E25 적용 여부는 설계서에 명시 없음 | R04 |
+
+## 4. r03/implementation-20261221 통합 (2026-12-22)
+
+같은 날 `r03/implementation-20261221`(`8b09f7b4`)에 G08·A2 수정이 따로 있어 PR #149와 충돌했다. 브랜치 `r03/integrate-implementation-20261222`에서 두 쪽을 합쳤다.
+
+| 파일 | 해결 | 결과 |
+|---|---|---|
+| `app/ai/runtime.py` | implementation 쪽 채택 (`_measured_tokens`, `reconcile` 입력 검사·로그) | PR #149의 포트 기본값 `None`은 충돌 없이 유지. `None`은 `_measured_tokens`에서 불명으로 처리됨 |
+| `app/services/preparation/engine.py` | implementation 쪽 채택 (`_validated_answers`) | PR #149의 중복·미요청·비객체 검사를 포함하고, 결과 누락·필드 모양·근거 검사까지 E25로 처리 |
+| 테스트 | 두 쪽 모두 유지 | PR #149 신규 시험도 그대로 통과 |
+
+- 시험: backend 전체 **761 passed, 1 skipped**
+- 결과 누락을 E25로 볼지는 R04 확인 대기. R04가 "누락은 해당 항목만 차단"으로 답하면 `_validated_answers`의 마지막 검사(`set(answers) == set(expected)`)만 바꾼다.
