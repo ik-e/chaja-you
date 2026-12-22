@@ -56,7 +56,7 @@
     }
   ],
   "result": {
-    "summary": "C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 authenticated metrics/private Prometheus scrape, and the first C4 OpenAI Responses provider adapter/config composition are implemented. The latest full regression with PostgreSQL 17 and CHAJA_DB_REQUIRED=1 is The latest full regression with PostgreSQL 17 and CHAJA_DB_REQUIRED=1 is 1129 passed, 1 skipped (Windows symlink permission), 2 warnings in 179.25s. The S07 pure eligibility gate adds 20 passing cases; scheduler and executor are still not composed. Focused API error, AI adapter/runtime, W03 UNKNOWN and cleanup/attach fence regressions pass. No paid provider request was made. A2 runtime/profile is now composed into D2 only when both explicit token limits are configured; W01 still fails closed without admitted executable conversion rules. All seven team Reference candidates include Taling, which is not among the six current runtime seed files. S01/S02/S06/S07 runtime execution and live platform behavior remain incomplete; S07 eligibility is now a tested pure policy gate.",
+    "summary": "C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 authenticated metrics/private Prometheus scrape, and the first C4 OpenAI Responses provider adapter/config composition are implemented. The latest full regression with PostgreSQL 17 and CHAJA_DB_REQUIRED=1 is 1129 passed, 1 skipped (Windows symlink permission), 2 warnings in 179.25s. The S07 pure eligibility gate adds 20 passing cases; scheduler and executor are still not composed. Focused API error, AI adapter/runtime, W03 UNKNOWN and cleanup/attach fence regressions pass. No paid provider request was made. A2 runtime/profile is now composed into D2 only when both explicit token limits are configured; W01 still fails closed without admitted executable conversion rules. All seven team Reference candidates include Taling, which is not among the six current runtime seed files. S01/S02/S06/S07 runtime execution and live platform behavior remain incomplete; S07 eligibility is now a tested pure policy gate.",
     "claims": [
       {
         "id": "TASK-075-RUNTIME-BROWSER-COMPOSITION",
@@ -288,6 +288,11 @@
         "id": "FULL_BACKEND_S07_POSTGRES",
         "path": "product/lesson-registration-next/backend/tests/r05/conftest.py",
         "label": "pytest -q -rs with CHAJA_DB_REQUIRED=1 and Docker PostgreSQL 17 after S07 gate: 1129 passed, 1 Windows symlink permission skip, 2 warnings, 179.25s"
+      },
+      {
+        "id": "S07_RUNTIME_PORT_GAP",
+        "path": "product/lesson-registration-next/backend/tests/r03/test_operations_policy.py",
+        "label": "Operations V02 registry contract test excludes S07; ProfileStore port has no maintenance operation, so no runtime request/executor was invented"
       }
     ],
     "verification": [
@@ -445,6 +450,13 @@
         "verdict": "pass",
         "evidence_ids": [
           "FULL_BACKEND_S07_POSTGRES"
+        ]
+      },
+      {
+        "criterion": "S07 runtime action/port contract availability",
+        "verdict": "inconclusive",
+        "evidence_ids": [
+          "S07_RUNTIME_PORT_GAP"
         ]
       }
     ],
@@ -642,9 +654,9 @@
         },
         {
           "id": "S07",
-          "implementation": "no permitted session-maintenance scheduler or policy evaluator found",
-          "tests": "no end-to-end S07 maintenance test found",
-          "status": "not implemented; unknown session policy correctly blocks unattended maintenance"
+          "implementation": "pure S07 consent/profile/generation/Reference policy/time eligibility gate added at services/session_maintenance.py; no scheduler or session executor composed",
+          "tests": "tests/r03/test_session_maintenance.py: 20 policy gate cases",
+          "status": "partial policy gate; runtime execution remains blocked on an admitted action/port and observed Reference policy"
         }
       ],
       "coverage_limit": "Literal alt/else/opt/loop branch points are enumerated below, but test-to-branch coverage has not yet been verified exhaustively; the next audit pass must link each branch to a passing test or a precise implementation gap. Existing local suite is not production integration evidence.",
