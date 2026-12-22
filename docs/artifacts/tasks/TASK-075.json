@@ -234,22 +234,22 @@
             "id": "DEC-AI-PROVIDER",
             "input": "Selected model provider and request/response contract, model/profile limits, timeout/error mapping, usage-known/unknown semantics and reconciliation policy.",
             "affects": ["G01-G08", "W01", "S01", "S02"],
-            "current_status": "unresolved in TASK-075; current runtime has no selected live provider",
-            "resolution": "Use an accepted provider contract if one exists; otherwise obtain the product/authorized owner's selection and fill the contract with R03/R05 adapter evidence."
+            "current_status": "AI-RUNTIME-CONTRACTS and GUARDRAILS define logical requests, error/usage boundaries, no retries/tools and measured-usage semantics, but physical provider wire/schema, selected provider/profile and numeric profile limits remain unresolved; runtime has no selected live provider.",
+            "resolution": "Use the pinned logical contracts first. R01/product owner selects provider/profile and resolves limits; R03/R05 resolve the shared logical-to-wire adapter details. Record an exact provider/schema fixture before implementing the live adapter."
           },
           {
             "id": "DEC-PLATFORM-SCOPE",
             "input": "Agreed supported platform set and, per platform, admitted Reference version, login/access evidence, read semantics, create/update/delete field rules, post-write verification and reverse mappings.",
             "affects": ["P01", "W02", "W03", "I01", "S01", "S06", "S07"],
-            "current_status": "unresolved per platform; current support projection is unverified and production writes remain NOT_REACHED",
-            "resolution": "Derive facts from current accepted References and observed evidence; request a product/authorized-owner decision for unsupported gaps. No inferred mappings count as implementation."
+            "current_status": "Baseline pins the 199 conversion-rule/51 binding and executor-assignment files as review-only candidates, requiring V12 and admitted-Reference reconciliation. Runtime Reference admission is separate; support is currently unverified and production writes remain NOT_REACHED.",
+            "resolution": "R03/R05 reconcile each candidate against current V12 and admitted platform Reference/evidence; R01/product owner fixes the supported set and resolves scope gaps. Each platform needs a versioned mapping/readback fixture before implementation can be called complete."
           },
           {
             "id": "DEC-SYSTEM-POLICY",
             "input": "S01/S02 observation and recovery cadence, S06 linked-listing schedule, S07 permitted session maintenance, consent and per-platform session policy, plus S05 application-visible alert/telemetry policy.",
             "affects": ["S01", "S02", "S05", "S06", "S07"],
-            "current_status": "scheduler/policy inputs are not fully selected in the current runtime",
-            "resolution": "Implement orchestration around explicit configuration and contracts; get policy choices from the authorized owner before declaring dependent behavior complete."
+            "current_status": "S01 and S06 timezone/cadence are proposed rather than approved; S07 exact permitted action/auth-check pointers and session limits are Reference-dependent, and unknown policy disables maintenance. S05 bounded metrics semantics exist; deployment thresholds/retention remain operational choices.",
+            "resolution": "Use SESSION-LIFECYCLE, SESSION-MONITORING-POLICY, SYSTEM-SEQUENCES and OBSERVABILITY as logical authority. R01/product owner confirms schedules and consent policy; R03/R05 identify platform policy pointers/evidence. Do not activate S07 for unknown policy; unresolved input blocks that feature's completion."
           }
         ],
         "implementation_closeout_plan": [
@@ -261,54 +261,62 @@
           {
             "step": "C1 — Sequence branch crosswalk closure",
             "depends_on": ["C0"],
-            "work": "Expand every sequence row into each literal alt/else/opt condition (and each FILE-01 error condition), then record its specific code path, runtime wiring, prerequisite decision from C0, and passing test name or concrete code gap. Close remaining A03 staging-failure, L06/L07 commit/unavailable, and W02/W03/I01 assertions. Map test functions and parameterized case groups to a distinct contract branch or named additional risk; inspect individual parameter outcomes where they may differ. Identify exact duplicate assertions and merge/remove only when the same setup, observable and failure boundary remain covered. Keep contract-fake, local-service and real-service evidence separate.",
-            "exit": "Every literal design branch has its own implementation owner, dependencies, status and evidence/gap entry; test functions/parameter groups have a stated coverage purpose, with no hidden branch or unexplained duplicate."
+            "work": "Expand every sequence row into each literal alt/else/opt condition (and each FILE-01 error condition). Before an implementation lane starts, finish that lane's branch map with code location, runtime wiring, C0 prerequisite and passing test/gap. Continue the global crosswalk incrementally as lanes proceed; close A03 staging-failure, L06/L07 commit/unavailable, and W02/W03/I01 assertions. Map test functions/parameter groups to contract branches or named risks; inspect individual parameter outcomes where distinct; merge/remove duplicates only if coverage remains equivalent. Keep contract-fake, local-service and real-service evidence separate.",
+            "exit": "Every started implementation lane has a complete branch map before its behavior changes, and all remaining branches have an owner/dependency/status entry; C9 closes the global crosswalk with no hidden branch or unexplained duplicate."
           },
           {
             "step": "C2 — Complete FILE-01 F01/F02 lifecycle and local upload path",
             "depends_on": ["C0", "C1"],
+            "branch_scope": ["F01", "F02", "L01 material attachment"],
             "work": "TDD: add HTTP tests first for grant, local-only upload, L01 attachment and F02 read redirect, including invalid size/type/checksum, quota, auth/CSRF, foreign/unattached/retired file and storage failure. Wire the mock/dev URL, upload budget and final-object helper to the existing storage port; move dev-only composition and reusable in-memory adapter out of the test import path. This creates the staging/final/read lifecycle used by cleanup.",
             "exit": "F01 grant→synthetic upload→lesson attachment→F02 read redirect and every designed error branch pass; server remains loopback-only and all effects are synthetic."
           },
           {
             "step": "C3 — Implement S03 file cleanup and complete S04 recovery integration",
             "depends_on": ["C2"],
+            "branch_scope": ["S03", "S04"],
             "work": "TDD: first add focused failing tests for expired-staging/final-object eligibility, retained lesson snapshots, active preparation/work pins, owner/file locking, unknown references and storage/DB outcomes. Then add the storage cleanup coordinator, wire it into S03 recovery sweep, and reconcile unknown deletes without removing protected objects.",
             "exit": "S03 cleanup and S04 recovery are runtime-composed and focused tests cover protected objects, active work, concurrency, DB/storage failure, unknown outcomes and idempotent recovery; no unverified final object or external effect is replayed."
           },
           {
             "step": "C4 — Complete AI provider and conversion implementation",
             "depends_on": ["C0", "C1"],
+            "branch_scope": ["G01-G08", "W01"],
             "work": "After C0 resolves the provider contract, TDD the selected provider adapter, request/response validation, deadlines and failure mapping, usage reservation/reconciliation including unknown usage, and runtime composition. Reconcile existing review-only conversion/executor candidates against DB V12 and admitted References, then implement executable versioned bindings for every agreed platform rule. Use deterministic contract fakes for success, malformed response, timeout, partial usage and unknown outcome. Do not call a billable live provider in tests.",
             "exit": "Every agreed provider and conversion behavior is runtime-wired and tested against its selected contract; no demo rule enters production composition; missing provider choice, wire details or conversion rules remain blockers."
           },
           {
             "step": "C5 — Complete platform access, read and import implementation",
             "depends_on": ["C0", "C1"],
+            "branch_scope": ["P01", "W02", "I01"],
             "work": "After C0 admits the supported set and per-platform access/read/reverse-mapping rules, TDD login/access observation, W02 reads, and I01 reverse mappings with atomic lesson/applied/END projection. Use contract-faithful deterministic fakes for denied/expired/unknown access, partial reads, foreign ownership, duplicate import and recovery. This lane may proceed in parallel with C4 because read/import contracts do not depend on AI conversion. Do not claim real support without admitted per-platform evidence.",
             "exit": "Every agreed platform access/read/import branch is runtime-wired and tested with admitted mappings and adapter contracts; unsupported/unmapped platforms are not presented as complete; unresolved platform decisions block completion."
           },
           {
             "step": "C6 — Complete W03 write execution and result reconciliation",
             "depends_on": ["C0", "C1", "C4", "C5"],
+            "branch_scope": ["W03"],
             "work": "With executable W01 conversion and platform-specific access/read/mapping adapters available, TDD W03 register/update/delete claim, one-time effect, readback verification, applied projection and END reconciliation. Cover pre-effect rejection, after-effect response loss, failed/mismatched verification, commit unknown, duplicate/replay, interaction required and restart recovery using contract fakes. Keep real external effects behind the existing separate authorization gate.",
             "exit": "Every agreed W03 operation and uncertain-effect/recovery branch is runtime-wired and passes contract tests; no replay occurs after an unknown effect; real external execution remains separately gated."
           },
           {
             "step": "C7 — Implement S05 observability boundary",
             "depends_on": ["C0", "C1"],
+            "branch_scope": ["S05"],
             "work": "This lane is independent of provider/platform execution and may run in parallel with C2-C6. TDD bounded metric labels, exporter/scrape wiring, telemetry failure isolation and configuration validation. Use local Prometheus/Compose for the scrape check; only add alert receiver/retention behavior after policy inputs are resolved, and record deployment-specific portions separately.",
             "exit": "The app metrics boundary and local scrape path are implemented and tested; telemetry failure does not alter business outcomes; any deployment-only alert decision is explicit and does not hide a missing application-code path."
           },
           {
             "step": "C8 — Implement dependent S01/S02/S06/S07 system orchestration",
             "depends_on": ["C0", "C2", "C3", "C4", "C5", "C7"],
+            "branch_scope": ["S01", "S02", "S06", "S07"],
             "work": "After AI/conversion and platform read/access lanes are ready, TDD S01/S02 observation, guarded Reference change/recovery and incident closure; S06 daily linked listing with deduplication and accepted-read projection; and S07 permitted session maintenance. Include overlap, incomplete/changed scope, unknown storage/model/observation, consent/policy/profile gates, retries and recovery. Reuse C3 S03/S04 lifecycle components. Do not mark a scheduler implemented when its required policy input remains unresolved.",
             "exit": "S01/S02/S06/S07 are connected to the completed provider, Reference, platform and storage components and pass normal/error/overlap/unknown/recovery tests; no system sequence is represented as complete by a disabled-only branch."
           },
           {
             "step": "C9 — Integrated verification and final classification",
             "depends_on": ["C2", "C3", "C4", "C5", "C6", "C7", "C8"],
+            "branch_scope": ["A01-A05", "L01-L07", "P01", "W01-W04", "I01", "F01-F02", "S01-S07"],
             "work": "Start the existing local Docker Desktop environment and use product/lesson-registration-next/compose.yaml (PostgreSQL 17) on 127.0.0.1:15432 with disposable local credentials. Run focused regressions and the complete backend suite with CHAJA_DB_REQUIRED=1; run browser/storage tests against local contract fixtures and configured local services where available. Validate the S05 metrics endpoint/exporter and local Prometheus scrape/config path; classify alert receiver/retention policy separately when it requires deployment decisions. Execute realistic synthetic user journeys and fault injection before acceptance/effect and after effect before response, plus DB/storage/network failure, restart/recovery, duplicate/replay, security/isolation and no-blind-replay checks. Measure representative local latency/throughput/resource use and backend user steps/wait; state workload, environment and limits. Report provider/third-party cost only from authoritative prices/usage contracts, otherwise mark it unknown. Reconcile every branch, classify each skip and report local implementation completion separately from real-service/deployment readiness.",
             "exit": "Every backend branch in the agreed supported scope is implemented, runtime-wired and passing against accepted contracts; all code gaps and C0 decisions are closed; no branch is counted complete solely as a safe hold. Required PostgreSQL, flow, failure, recovery and security tests pass; every skip is classified; representative synthetic workload and user-step/wait observations are recorded; cost is evidence-backed or explicitly unknown; document links/projections validate; separately gated external/production readiness has its own verdict."
           }

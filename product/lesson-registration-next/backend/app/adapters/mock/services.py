@@ -96,6 +96,14 @@ class MockObjectStorage:
         self.staging.setdefault((account_id, file_id), []).append(_Obj(data, facts))
         return True
 
+    def accept_granted_upload(self, account_id: int, file_id: UUID, data: bytes, media_type: str) -> bool:
+        """Receive bytes for the local demo's direct-upload URL using the exact issued grant constraints."""
+        grant = self.grants.get((account_id, file_id))
+        if grant is None:
+            return False
+        _, expected_type, expected_sha, _ = grant
+        return self.upload(account_id, file_id, data, media_type, expected_sha)
+
     def issue_upload_grant(self, account_id: int, file_id: UUID, size_bytes: int, media_type: str,
                            sha256: str, ttl_seconds: int) -> UploadGrant:
         expires = datetime.now(UTC) + timedelta(seconds=ttl_seconds)
