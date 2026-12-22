@@ -282,7 +282,7 @@
       {
         "id": "S07_POLICY_GATE_TEST",
         "path": "product/lesson-registration-next/backend/tests/r03/test_session_maintenance.py",
-        "label": "20 TDD cases cover consent, profile existence/generation, exact Reference policy/evidence/action allowlist and due-time gates"
+        "label": "31 TDD cases cover consent, profile/auth generation, RFC 6901 Reference action/auth-check pointers, same-origin READ semantics, exact login-marker binding, policy evidence, idle/absolute expiry, interval and timestamp gates"
       },
       {
         "id": "FULL_BACKEND_S07_POSTGRES",
@@ -292,7 +292,7 @@
       {
         "id": "S07_RUNTIME_PORT_GAP",
         "path": "product/lesson-registration-next/backend/tests/r03/test_operations_policy.py",
-        "label": "Operations V02 registry contract test excludes S07; ProfileStore port has no maintenance operation, so no runtime request/executor was invented"
+        "label": "Operations V02 test excludes S07 from REQUEST actions; the lifecycle contract instead requires RECORD_AUTH_EVIDENCE TASK/END linked to the profile creation generation, which current runtime does not compose"
       },
       {
         "id": "S06_SCHEDULED_READ_TESTS",
@@ -308,6 +308,11 @@
         "id": "C1_API_BRANCH_FOCUSED",
         "path": "product/lesson-registration-next/backend/tests/r03/test_identity_api.py",
         "label": "Focused C1 regression for A03 and L06/L07 commit/staging outcomes plus W02/W03/I01 work, interaction, recovery and projection paths: 161 passed, 1 warning in 7.07s; contract fakes only"
+      },
+      {
+        "id": "S07_HARDENED_GATE_NEIGHBOR_REGRESSION",
+        "path": "product/lesson-registration-next/backend/tests/r03/test_session_maintenance.py",
+        "label": "S07 N04/N05 gate and neighboring S06, Operations policy, profile and browser regressions: 126 passed, 1 symlink permission skip, 1 warning in 25.49s"
       },
       {
         "id": "I01_DEMO_IMPORT_PROJECTOR",
@@ -343,6 +348,13 @@
         "verdict": "pass",
         "evidence_ids": [
           "C1_API_BRANCH_FOCUSED"
+        ]
+      },
+      {
+        "criterion": "S07 N04/N05 strict eligibility and neighboring S06/profile/browser regression",
+        "verdict": "pass",
+        "evidence_ids": [
+          "S07_HARDENED_GATE_NEIGHBOR_REGRESSION"
         ]
       },
       {
@@ -1040,9 +1052,9 @@
         {
           "id": "S07",
           "design_branches": "due profile; consent/generation/policy/lock; permitted maintenance vs skip; authentication confirmed/expired/unknown",
-          "tests": "product/lesson-registration-next/backend/tests/r03/test_session_maintenance.py: 20 cases for consent, profile generation, Reference policy/evidence/actions, due interval and timestamp basis",
+          "tests": "product/lesson-registration-next/backend/tests/r03/test_session_maintenance.py: 31 cases for consent, profile/auth generation, exact same-origin READ action/auth-check pointers bound to the login marker, policy evidence, known idle/absolute limits, interval and expiry boundaries",
           "verdict": "partial_policy_gate_only",
-          "gap": "Pure eligibility policy gate exists; no consent/profile/Reference enumerator, durable S07 Operations run/lock, scheduler, or maintenance executor is composed. Seed policy remains null and no platform action is admitted."
+          "gap": "N04/N05 pure gate is hardened, but no durable same-generation auth-start/verified-activity record exists, profile-generation creation is not composed through CREATE_AUTH_PROFILE, foreground W02 profile retention is not split from consented retention, and no Reference-pointer browser action, durable S07 TASK/END lock or scheduler is composed. Seed policy remains null and no platform action is admitted."
         }
       ],
       "remaining_work_groups": {
@@ -1261,7 +1273,8 @@
           "Complete the branch-by-branch crosswalk from each designed API error branch to an existing passing test or a specific missing test/implementation.",
           "Production I01 still needs evidence-backed platform reverse mappings; the loopback-only demo projector is synthetic and cannot establish support.",
           "Implement/connect S01 scheduled observation and S02 failure observation/recovery/incident lifecycle; the current ReferenceChangeService is a bounded candidate validation/save primitive only.",
-          "Implement/connect S01/S02 orchestration and S07 permitted session maintenance; S06 orchestration exists, but platform policy/support evidence is absent and runtime platform behavior is not verified.",
+          "Implement/connect S01/S02 orchestration and S07 session lifecycle/maintenance runtime. S06 orchestration exists, but platform policy/support evidence is absent and runtime platform behavior is not verified.",
+          "Separate foreground temporary browser contexts from consented retained profiles and durably record profile generation plus same-generation authentication start/verified activity before S07 runtime can run.",
           "Extend C3 tests to PostgreSQL multi-process file-gate races, attached-object cleanup races, active W03 with UNKNOWN END retention, and S3 partial-version deletion; no real S3 or concurrent PostgreSQL cleanup run has occurred."
         ],
         "confirmed_integration_or_external_gates": [

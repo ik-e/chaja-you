@@ -25,6 +25,7 @@ C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 aut
 - Normal and failure local mock user flow · pass
 - Full backend regression · pass
 - C1 focused API error/unknown/recovery branch regression (A03, L06/L07, W02/W03/I01) · pass
+- S07 N04/N05 strict eligibility and neighboring S06/profile/browser regression · pass
 - Loopback synthetic I01 ImportProjector and neighboring user/import flow · pass
 - PostgreSQL 17 adapter integration with required DSN · pass
 - PostgreSQL 17 runtime, live provider/platform, S01/S06/S07 and production external write · inconclusive
@@ -72,12 +73,13 @@ C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 aut
 - [A2 strict profile and D2 converter composition requires explicit positive token limits](../../product/lesson-registration-next/backend/tests/test_backend_runtime_composition.py)
 - [A2 profile token limits are paired, positive, and optional](../../product/lesson-registration-next/backend/tests/r03/test_config.py)
 - [pytest -q -rs with CHAJA_DB_REQUIRED=1 and Docker PostgreSQL 17: 1109 passed, 1 Windows symlink permission skip, 2 warnings, 166.98s](../../product/lesson-registration-next/backend/tests/r05/conftest.py)
-- [20 TDD cases cover consent, profile existence/generation, exact Reference policy/evidence/action allowlist and due-time gates](../../product/lesson-registration-next/backend/tests/r03/test_session_maintenance.py)
+- [31 TDD cases cover consent, profile/auth generation, RFC 6901 Reference action/auth-check pointers, same-origin READ semantics, exact login-marker binding, policy evidence, idle/absolute expiry, interval and timestamp gates](../../product/lesson-registration-next/backend/tests/r03/test_session_maintenance.py)
 - [pytest -q -rs with CHAJA_DB_REQUIRED=1 and Docker PostgreSQL 17 after S07 gate: 1129 passed, 1 Windows symlink permission skip, 2 warnings, 179.25s](../../product/lesson-registration-next/backend/tests/r05/conftest.py)
-- [Operations V02 registry contract test excludes S07; ProfileStore port has no maintenance operation, so no runtime request/executor was invented](../../product/lesson-registration-next/backend/tests/r03/test_operations_policy.py)
+- [Operations V02 test excludes S07 from REQUEST actions; the lifecycle contract instead requires RECORD_AUTH_EVIDENCE TASK/END linked to the profile creation generation, which current runtime does not compose](../../product/lesson-registration-next/backend/tests/r03/test_operations_policy.py)
 - [S06 scheduled linked listing TDD: daily Asia/Seoul tick, profile generation/consent/Reference support gates, unknown inventory and idempotent scheduled admission; paired with test_scheduled_read.py occurrence, retry reconciliation and worker recheck cases](../../product/lesson-registration-next/backend/tests/r03/test_scheduled_listing.py)
 - [pytest -q -rs with CHAJA_DB_REQUIRED=1 and Docker PostgreSQL 17 after S06 orchestration: 1146 passed, 1 Windows symlink permission skip, 2 warnings, 167.82s](../../product/lesson-registration-next/backend/tests/r05/conftest.py)
 - [Focused C1 regression for A03 and L06/L07 commit/staging outcomes plus W02/W03/I01 work, interaction, recovery and projection paths: 161 passed, 1 warning in 7.07s; contract fakes only](../../product/lesson-registration-next/backend/tests/r03/test_identity_api.py)
+- [S07 N04/N05 gate and neighboring S06, Operations policy, profile and browser regressions: 126 passed, 1 symlink permission skip, 1 warning in 25.49s](../../product/lesson-registration-next/backend/tests/r03/test_session_maintenance.py)
 - [TDD for a loopback-demo-only, evidence-backed title ImportProjector; rejects missing/unknown evidence, wrong platform/generation, forged digest and unsafe identity; focused demo/import/user-flow suite: 18 passed, 1 warning in 2.42s](../../product/lesson-registration-next/backend/tests/test_backend_dev_mock_import.py)
 
 남은 불확실성과 결정 요청
