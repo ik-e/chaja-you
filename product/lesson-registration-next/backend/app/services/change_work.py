@@ -1,6 +1,7 @@
 """W03 and I01 durable admission, with safe termination when execution prerequisites are absent."""
 import logging
 from dataclasses import replace
+from copy import deepcopy
 from datetime import datetime
 from uuid import UUID
 
@@ -11,7 +12,9 @@ from app.ports.uow import UnitOfWork
 from app.schemas.contract import CONTRACT, ContractViolation
 from app.services.container import Services
 from app.services.errors import Conflict, MutationUnknown, NotFound, ServiceError, ServiceUnavailable, Unprocessable
-from app.services.external import AccessDecision, access_decision, await_login, element_is_safe, verify_effect
+from app.services.external import (
+    AccessDecision, access_decision, adapter_failure, await_login, element_is_safe, verify_effect,
+)
 from app.services.incident import IncidentClass, notify
 from app.services.identity.service import IdentityService
 from app.services.import_work import ImportWork, eligible_import_targets
@@ -23,12 +26,21 @@ from app.services.operations.writer import RECORD_VERSION, OperationWriter
 from app.services.read_work import work_rows
 from app.services.reference.service import NoEvidenceSupport, group_platforms
 from app.services.transaction import Lock, run_read, run_transaction
+from app.services.work_recovery import recover_expired_work, recover_owned_work
 from app.services.work_resources import release_work_resources
-from app.services.work_runtime import WORK_DEADLINE
+from app.services.work_runtime import WORK_DEADLINE, WorkAlreadyStarted
 from app.services.work_status import accepted, finish_goals, terminal, version_after_applied_goals
-from app.services.write_projection import approved_title_input, title_confirmation
+from app.services.write_projection import TextPlan, approved_text_plan, text_confirmation
 
 logger = logging.getLogger(__name__)
+
+# One guidance for both blocks the user can fix: a required input is missing or consent is not given.
+REQUIRED_INPUT_OR_CONSENT = "필수 입력 또는 동의가 필요합니다. 다시 확인해 보시기 바랍니다."
+_CONSENT_REQUIRED = {"code": "CONSENT_REQUIRED", "message": REQUIRED_INPUT_OR_CONSENT}
+
+
+class _KnownEffectRecordUnavailable(ServiceUnavailable):
+    """Do not replace a known external outcome with a synthesized recovery result."""
 
 
 def _digest(value) -> str:
@@ -129,7 +141,7 @@ class ChangeWorkService:
             candidates = {_destination(item): item for index, item in enumerate(basis["targets"])
                           if index in basis["executable"] and item["executable"] is True}
             if any(_destination(item) not in candidates for item in chosen):
-                raise Unprocessable("승인할 수 있는 준비 대상을 선택해 주세요.")
+                raise Unprocessable(REQUIRED_INPUT_OR_CONSENT)
             operation = basis["operation"]
             goals = [self._recheck_basis(uow, account_id, Purpose(operation), candidates[_destination(item)])
                      for item in chosen]
@@ -245,19 +257,29 @@ class ChangeWorkService:
         try:
             request, representative = run_read(self._factory, lambda uow: accepted(uow, account_id, work_id))
             deadline = request.created_at + WORK_DEADLINE
+            if self._s.clock() >= deadline:
+                recover_expired_work(self._s, account_id, work_id)
+                return
             with self._s.live_work.claim(account_id, work_id, deadline) as owned:
                 if not owned:
                     return
-                if (request.action == "W03" and self._enabled
-                        and (request.data["operation"] == "DELETE" or self._s.write_title_mappings)
-                        and self._s.write_admission is not None and self._s.external_access is not None
-                        and self._s.external_commands is not None):
-                    self._execute(request, representative, deadline)
-                elif (request.action == "I01" and self._enabled and self._s.import_projector is not None
-                      and self._s.external_access is not None and self._s.external_commands is not None):
-                    ImportWork(self._s).run(request, representative, deadline)
-                else:
-                    self.terminate_without_effect(account_id, work_id)
+                try:
+                    if (request.action == "W03" and self._enabled
+                            and (request.data["operation"] == "DELETE" or self._s.write_text_mappings)
+                            and self._s.write_admission is not None and self._s.external_access is not None
+                            and self._s.external_commands is not None):
+                        self._execute(request, representative, deadline)
+                    elif (request.action == "I01" and self._enabled and self._s.import_projector is not None
+                          and self._s.external_access is not None and self._s.external_commands is not None):
+                        ImportWork(self._s).run(request, representative, deadline)
+                    else:
+                        self.terminate_without_effect(account_id, work_id)
+                except WorkAlreadyStarted:
+                    return
+                except _KnownEffectRecordUnavailable:
+                    raise
+                except ServiceError:
+                    recover_owned_work(self._s, account_id, work_id)
         except ServiceError as exc:
             logger.warning("Work %d left for recovery (%s)", work_id, type(exc).__name__)
             notify(self._s, IncidentClass.WORK_RECORD_UNCONFIRMED, work_id=work_id)
@@ -289,7 +311,7 @@ class ChangeWorkService:
             target = LinkedDetail(platform_id, lesson_id, goal["url"])
             identity = {"platform_id": platform_id, "url": target.url}
         scope = "external:" + canonical_digest(identity)
-        plan = approved_title_input(basis, self._s.write_title_mappings) if purpose is not Purpose.DELETE else None
+        plan = approved_text_plan(basis, self._s.write_text_mappings) if purpose is not Purpose.DELETE else None
         locks = [Lock.account(account_id), work_lock, Lock.scope(scope)]
         goal_data = {"goal_index": index, "operation": purpose.value, "target": goal,
                      "reference_row_id": basis["pins"]["reference_row_id"],
@@ -309,12 +331,20 @@ class ChangeWorkService:
                 raise ServiceUnavailable()
             return task, claims[0] if claims else None
 
+        blocked: list[dict] = []
+
         def executable_version(uow: UnitOfWork) -> int | None:
             if self._s.clock() >= deadline:
                 return None
             account = uow.accounts.get(account_id)
             if account is None or account.retired_at is not None:
                 return None
+            # Registration stores the user's platform login on the server: re-check consent before login
+            # and again inside the claim transaction, so a withdrawal in between is honoured.
+            if purpose in (Purpose.CREATE, Purpose.UPDATE) and account.settings.get("background_access") is not True:
+                blocked[:] = [_CONSENT_REQUIRED]
+                return None
+            blocked.clear()
             version = version_after_applied_goals(uow, request, index, goal["lesson_id"], basis["pins"]["lesson_version"])
             if version is None:
                 return None
@@ -327,7 +357,7 @@ class ChangeWorkService:
                 return None
             if purpose is not Purpose.DELETE:
                 lesson = uow.lessons.get(lesson_id, account_id)
-                if (plan is None or plan != approved_title_input(basis, self._s.write_title_mappings)
+                if (plan is None or plan != approved_text_plan(basis, self._s.write_text_mappings)
                         or lesson is None or any(pointer.startswith("/latest/") for material in lesson.materials
                                                  for pointer in material["targets"])):
                     return None
@@ -341,7 +371,7 @@ class ChangeWorkService:
             if previous is not None:
                 task, _ = previous
                 if not work_rows(uow, task, OperationType.END):
-                    raise ServiceUnavailable()
+                    raise WorkAlreadyStarted()
                 return 0
             appended_task = OperationWriter(uow.operations).task(
                 account_id, "EXTERNAL_GOAL", (request.id,), goal_data)
@@ -420,7 +450,10 @@ class ChangeWorkService:
                                  if row.id == basis["pins"]["reference_row_id"]), None))
                         decision = await_login(self._s, account_id, request.id, target, purpose,
                                                viewer_target, deadline)
-                except (ConnectionError, TimeoutError):
+                except ServiceError:
+                    raise
+                except Exception as exc:
+                    adapter_failure(exc)
                     decision = AccessDecision.UNKNOWN
 
             claim = None
@@ -432,18 +465,25 @@ class ChangeWorkService:
                 claim, reference, claim_version = run_transaction(self._factory, admit, locks=locks, reconcile=reconcile_claim)
                 if claim is not None and self._s.clock() < deadline:
                     command = WriteCommand(claim, request.id, account_id, target, purpose,
-                                           basis["pins"]["reference_version"], inputs=(plan,) if plan else (),
+                                           basis["pins"]["reference_version"], inputs=deepcopy(plan.inputs) if plan else (),
                                            expected_effects=(effect_name,))
                     try:
                         attempt = self._s.external_commands.execute(command, reference)
                         effect = verify_effect(command, attempt)
                         if effect is EffectState.CONFIRMED and plan is not None:
                             result_url = attempt.url
-                            confirmation = title_confirmation(plan, attempt)
-                    except (ConnectionError, TimeoutError):
+                            confirmation = text_confirmation(plan, attempt)
+                    except Exception as exc:  # after the claim, any failure leaves the effect unknown
+                        adapter_failure(exc)
                         effect = EffectState.UNKNOWN
-            self._record_effect(request, goal, basis, index, task, claim, effect, decision,
-                                locks, result_url, confirmation, plan, claim_version)
+            try:
+                self._record_effect(request, goal, basis, index, task, claim, effect, decision,
+                                    locks, result_url, confirmation, plan, claim_version,
+                                    blocked[0] if blocked and claim is None else None)
+            except ServiceError as exc:
+                if claim is not None and effect is not EffectState.UNKNOWN:
+                    raise _KnownEffectRecordUnavailable() from exc
+                raise
             if effect is EffectState.UNKNOWN:
                 notify(self._s, IncidentClass.EXTERNAL_EFFECT_UNKNOWN, work_id=request.id, record_id=claim)
         finally:
@@ -473,8 +513,8 @@ class ChangeWorkService:
 
     def _record_effect(self, request: OperationRow, goal: JsonObject, basis: JsonObject, index: int, task: int,
                        claim: int | None, effect: EffectState, access: AccessDecision, locks: list[Lock],
-                       result_url: str | None, confirmation: str, plan: JsonObject | None,
-                       claim_version: int | None) -> None:
+                       result_url: str | None, confirmation: str, plan: TextPlan | None,
+                       claim_version: int | None, blocked_error: JsonObject | None = None) -> None:
         purpose = Purpose(request.data["operation"])
         effect_name = f"EXTERNAL_{purpose.value}"
 
@@ -491,7 +531,9 @@ class ChangeWorkService:
             if saved(uow):
                 return True
             writer = OperationWriter(uow.operations)
-            if effect is EffectState.NOT_REACHED and access is AccessDecision.INTERACTION_REQUIRED:
+            if effect is EffectState.NOT_REACHED and blocked_error is not None:
+                effect_error = blocked_error
+            elif effect is EffectState.NOT_REACHED and access is AccessDecision.INTERACTION_REQUIRED:
                 effect_error = {"code": "EXTERNAL_AUTH_REQUIRED", "message": "외부 플랫폼 로그인이 완료되지 않았습니다."}
             else:
                 effect_error = {
@@ -544,7 +586,7 @@ class ChangeWorkService:
                                 (claim,) if claim else ())
             if applied == "confirmed":
                 if updated is None:
-                    updated = self._apply_title(uow, lesson, goal, basis, purpose, result_url, plan["value"], end_id)
+                    updated = self._apply_text(uow, lesson, goal, basis, purpose, result_url, plan.values, end_id)
                 try:
                     saved_row = uow.lessons.update(updated, lesson.version)
                 except RepositoryRejected:
@@ -573,8 +615,8 @@ class ChangeWorkService:
             notify(self._s, IncidentClass.APPLIED_UPDATE_FAILED, work_id=request.id, record_id=task)
 
     @staticmethod
-    def _apply_title(uow: UnitOfWork, lesson: LessonRow, goal: JsonObject, basis: JsonObject, purpose: Purpose,
-                     url: str, title: str, end_id: int) -> LessonRow:
+    def _apply_text(uow: UnitOfWork, lesson: LessonRow, goal: JsonObject, basis: JsonObject, purpose: Purpose,
+                     url: str, values: dict[str, str], end_id: int) -> LessonRow:
         if not is_safe_business_url(url):
             raise MaterialError("approved write URL is invalid")
         platform_id = goal["platform_id"]
@@ -590,7 +632,7 @@ class ChangeWorkService:
                 if any(row["platform_id"] in anchor_ids and row["url"] == url for row in other.applied or []):
                     raise MaterialError("external listing already linked")
             applied.append({"platform_id": platform_id, "url": url, "record_id": end_id,
-                            "content": {"lesson": {"title": title}}})
+                            "content": {"lesson": values}})
         else:
             position = next((i for i, row in enumerate(applied) if row["platform_id"] in anchor_ids
                              and row["url"] == url and _digest(row) == basis["pins"]["applied_digest"]), None)
@@ -601,7 +643,7 @@ class ChangeWorkService:
             existing_lesson = content.get("lesson", {})
             if not isinstance(existing_lesson, dict):
                 raise MaterialError("applied content is invalid")
-            updated_content = {**content, "lesson": {**existing_lesson, "title": title}}
+            updated_content = {**content, "lesson": {**existing_lesson, **values}}
             try:
                 CONTRACT.validate_component("Content", updated_content)
             except ContractViolation:
@@ -652,8 +694,4 @@ class ChangeWorkService:
             request, representative = accepted(uow, account_id, work_id)
             return True if terminal(uow, request, representative) is not None else None
 
-        try:
-            run_transaction(self._factory, store, locks=[Lock.scope(f"work:{work_id}")], reconcile=reconcile)
-        except ServiceError as exc:
-            logger.warning("Work %d left for recovery (%s)", work_id, type(exc).__name__)
-            notify(self._s, IncidentClass.WORK_RECORD_UNCONFIRMED, work_id=work_id)
+        run_transaction(self._factory, store, locks=[Lock.scope(f"work:{work_id}")], reconcile=reconcile)

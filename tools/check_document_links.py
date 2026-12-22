@@ -35,7 +35,7 @@ def check(data):
             except (OSError, ValueError, subprocess.CalledProcessError) as exc:
                 errors.append(f"{path}: unresolved {p}: {exc}")
     expected = {p.relative_to(ROOT).as_posix() for p in GUIDE.glob("*.md") if p.name != "README.md"}
-    expected.update(["CURRENT.md","PROJECT.md","EVAL.md","docs/artifacts/tasks/README.md","docs/submissions/README.md"])
+    expected.update(["CURRENT.md","PROJECT.md","EVAL.md","docs/artifacts/tasks/README.md","docs/submissions/README.md","docs/review/README.md"])
     if seen != expected:
         errors.append(f"Unregistered or removed documents: {sorted(seen ^ expected)}")
     return errors

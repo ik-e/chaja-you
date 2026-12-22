@@ -46,7 +46,7 @@ class Unprocessable(ServiceError):
 
 
 class FileRejected(ServiceError):
-    """FILE-01 upload/attachment rejection with its contract status and code (413/415/422)."""
+    """FILE-01 upload/attachment rejection with its contract status and code (413/415/422/429)."""
 
     def __init__(self, status: int, code: str, message: str):
         super().__init__(code)

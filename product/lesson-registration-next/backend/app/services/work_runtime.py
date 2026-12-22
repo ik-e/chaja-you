@@ -5,8 +5,13 @@ from datetime import datetime, timedelta
 from threading import Event, Lock
 
 from app.ports.external import ViewerGrant
+from app.services.errors import ServiceUnavailable
 
 WORK_DEADLINE = timedelta(minutes=2)
+
+
+class WorkAlreadyStarted(ServiceUnavailable):
+    """The work has an unfinished durable goal this dispatch did not create."""
 
 
 @dataclass

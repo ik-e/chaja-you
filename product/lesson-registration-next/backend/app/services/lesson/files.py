@@ -8,11 +8,15 @@ Signed URLs are returned for immediate use only: never stored in Operations or l
 """
 import base64
 import hashlib
+from datetime import timedelta
+from io import BytesIO
 import logging
 import re
 from typing import Any
 from urllib.parse import urlsplit
 from uuid import UUID, uuid4
+
+from PIL import Image, ImageSequence
 
 from app.config import Settings
 from app.ports.outcome import CommitOutcome
@@ -25,16 +29,24 @@ _UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 _INTEGRITY = "업로드한 파일을 확인할 수 없습니다. 다시 업로드해 주세요."
 
 
-def sniff_media_type(data: bytes) -> str | None:
-    if data.startswith(b"\x89PNG\r\n\x1a\n"):
-        return "image/png"
-    if data.startswith(b"\xff\xd8\xff"):
-        return "image/jpeg"
-    if data[:6] in (b"GIF87a", b"GIF89a"):
-        return "image/gif"
-    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
-        return "image/webp"
-    return None
+def decoded_media_type(data: bytes, pixel_limit: int) -> str | None:
+    formats = {"PNG": "image/png", "JPEG": "image/jpeg", "GIF": "image/gif", "WEBP": "image/webp"}
+    try:
+        with Image.open(BytesIO(data), formats=tuple(formats)) as image:
+            if image.width * image.height > pixel_limit:
+                return None
+            media_type = formats[image.format]
+            image.verify()
+        # verify() alone does not decode pixels. Reopen and bound total work across frames.
+        with Image.open(BytesIO(data), formats=tuple(formats)) as image:
+            for frame in ImageSequence.Iterator(image):
+                pixel_limit -= frame.width * frame.height
+                if pixel_limit < 0:
+                    return None
+                frame.load()
+        return media_type
+    except (OSError, SyntaxError, ValueError, EOFError, Image.DecompressionBombError):
+        return None
 
 
 def _integrity() -> FileRejected:
@@ -94,6 +106,13 @@ class FileService:
             raise FileRejected(415, "UNSUPPORTED_MEDIA_TYPE", "지원하지 않는 파일 형식입니다.")
         if size_bytes > self._settings.upload_max_bytes:
             raise FileRejected(413, "PAYLOAD_TOO_LARGE", "파일이 허용 크기를 넘습니다.")
+        limit = self._settings.upload_grant_budget_bytes
+        if limit is not None:
+            now = self._s.clock()
+            expires = now + timedelta(seconds=self._settings.upload_grant_ttl_seconds)
+            # An ambiguous storage failure may have issued a grant. Keep its reservation until expiry.
+            if not self._s.grant_budget.reserve(account_id, size_bytes, limit, now, expires):
+                raise FileRejected(429, "UPLOAD_QUOTA_EXCEEDED", "업로드 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.")
         file_id = uuid4()
         grant = self._call(storage.issue_upload_grant, account_id, file_id, size_bytes, media_type, sha256,
                            self._settings.upload_grant_ttl_seconds)
@@ -130,7 +149,7 @@ class FileService:
             raise _integrity()
         if base64.b64encode(hashlib.sha256(data).digest()).decode() != facts.sha256:
             raise _integrity()
-        decoded = sniff_media_type(data)
+        decoded = decoded_media_type(data, self._settings.upload_max_pixels)
         if decoded is None or decoded != facts.media_type or decoded not in self._settings.upload_allowed_types:
             raise _integrity()
         result = self._call(storage.promote_final, account_id, file_id, facts.version_id)

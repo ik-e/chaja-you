@@ -28,6 +28,7 @@ class IncidentClass(Enum):
     WORK_RECORD_UNCONFIRMED = "work_record_unconfirmed"
     BROWSER_RELEASE_UNKNOWN = "browser_release_unknown"
     VIEWER_RELEASE_UNKNOWN = "viewer_release_unknown"
+    PROFILE_PURGE_UNCONFIRMED = "profile_purge_unconfirmed"
 
 
 @dataclass(frozen=True)

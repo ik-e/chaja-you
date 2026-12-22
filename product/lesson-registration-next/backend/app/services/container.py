@@ -1,5 +1,5 @@
 """Port implementations handed to the app (R05 adapters in production, fakes in tests)."""
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
@@ -9,13 +9,14 @@ from app.ports.google_proof import GoogleProofVerifier
 from app.ports.storage import ObjectStorage
 from app.ports.types import Purpose, Target
 from app.ports.uow import UnitOfWork, UnitOfWorkFactory
+from app.services.grant_budget import GrantBudget
 from app.services.import_projection import ImportProjector
 from app.services.incident import IncidentNotifier
 from app.services.work_runtime import LiveWork
 
 
 if TYPE_CHECKING:
-    from app.services.write_projection import TitleWriteMapping
+    from app.services.write_projection import LessonTextMapping
 
 
 def _utc_now() -> datetime:
@@ -37,5 +38,9 @@ class Services:
     incident_notifier: IncidentNotifier | None = None
     live_work: LiveWork = field(default_factory=LiveWork)
     import_projector: ImportProjector | None = None
-    write_title_mappings: tuple["TitleWriteMapping", ...] = ()
+    write_text_mappings: tuple["LessonTextMapping", ...] = ()
+    # S04 inventory of accepted works without a representative END, as (account_id, work_id).
+    # Not part of the agreed repository ports; None until an adapter provides it (sweep is then a no-op).
+    unresolved_work: Callable[[], Iterable[tuple[int, int]]] | None = None
+    grant_budget: GrantBudget = field(default_factory=GrantBudget)
     write_admission: Callable[[UnitOfWork, Target, Purpose], bool] | None = None

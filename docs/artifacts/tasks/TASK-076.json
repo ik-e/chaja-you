@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "TASK-076",
   "kind": "task",
-  "status": "할 일",
+  "status": "진행 중",
   "owner": "R03",
   "suggested_owner": null,
   "due": null,
@@ -43,7 +43,98 @@
       "path": "docs/design/api/IMPLEMENTATION-WORK-ALLOCATION.md"
     }
   ],
-  "result": null,
+  "result": {
+    "summary": "프로필 삭제 장애를 계정별로 분리하고 이미지 디코딩, F01 계정별 발급량 제한, R05 어댑터 구성, W03 다중 텍스트 입력 확인을 구현했다.",
+    "claims": [
+      {
+        "id": "TASK-076-LOCAL",
+        "text": "로컬 테스트에서 계정별 삭제 장애 격리, 손상 이미지 거부, 초과 발급 거부, 다중 텍스트 관측 결과 대조 및 PostgreSQL API 연결을 확인했다.",
+        "status": "검증됨",
+        "evidence_ids": [
+          "S03",
+          "FILE",
+          "W03",
+          "PG"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "id": "S03",
+        "path": "product/lesson-registration-next/backend/tests/r03/test_profile_purge.py",
+        "label": "계정별 프로필 정리"
+      },
+      {
+        "id": "FILE",
+        "path": "product/lesson-registration-next/backend/tests/r03/test_files_api.py",
+        "label": "파일 무결성 및 발급량"
+      },
+      {
+        "id": "W03",
+        "path": "product/lesson-registration-next/backend/tests/r03/test_applied_write.py",
+        "label": "다중 텍스트 입력과 결과 대조"
+      },
+      {
+        "id": "PG",
+        "path": "product/lesson-registration-next/backend/tests/r03/test_work_expiry_postgres.py",
+        "label": "PostgreSQL 복구 및 앱 구성"
+      },
+      {
+        "id": "REPORT",
+        "path": "docs/members/R03/workspace/TASK-076_handoff-20261221.md",
+        "label": "검증 환경과 미확인 사항"
+      }
+    ],
+    "verification": [
+      {
+        "criterion": "계정별 프로필 정리",
+        "verdict": "pass",
+        "evidence_ids": [
+          "S03",
+          "REPORT"
+        ]
+      },
+      {
+        "criterion": "파일 무결성 및 발급량",
+        "verdict": "pass",
+        "evidence_ids": [
+          "FILE",
+          "REPORT"
+        ]
+      },
+      {
+        "criterion": "다중 텍스트 입력과 결과 대조",
+        "verdict": "pass",
+        "evidence_ids": [
+          "W03",
+          "REPORT"
+        ]
+      },
+      {
+        "criterion": "PostgreSQL 복구 및 앱 구성",
+        "verdict": "pass",
+        "evidence_ids": [
+          "PG",
+          "REPORT"
+        ]
+      },
+      {
+        "criterion": "실서비스 및 프론트 통합",
+        "verdict": "inconclusive",
+        "evidence_ids": [
+          "REPORT"
+        ]
+      }
+    ],
+    "uncertainties": [
+      "R05 #146은 임시 결합 검증이며 R03 브랜치에 병합되지 않았다.",
+      "실제 플랫폼별 매핑·파일 전송, 프론트 연동, 실모델·실서비스·배포 미검증.",
+      "발급량은 단일 프로세스 기준이며 영구 저장량이나 다중 서버 합산 한도가 아니다."
+    ],
+    "decision_requests": [
+      "R01과 운영 발급량 및 저장량 산정 기준, 지원 업무별 매핑을 확정해야 한다."
+    ]
+  },
   "traceability": {
     "intent_refs": [],
     "design_refs": [],
@@ -65,7 +156,7 @@
   "intent_ref": "docs/design/api/IMPLEMENTATION-WORK-ALLOCATION.md",
   "registration_authority_ref": "docs/design/api/IMPLEMENTATION-WORK-ALLOCATION.md",
   "assignment_mode": "assigned",
-  "assignment_status": "R01 배정 2026-12-21 · 수신/착수 미확인",
+  "assignment_status": "R01 배정 2026-12-21 · R03 구현 착수 및 로컬 검증 진행 중",
   "work_branch": "r03/implementation-20261221",
   "workspace_path": "product/lesson-registration-next/",
   "owned_paths": [

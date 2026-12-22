@@ -4,7 +4,7 @@ import pytest
 
 from app.ports.external import AttemptEvidence, EffectState, FieldState, ObservedField
 from app.ports.types import CreateTarget, LinkedDetail, OperationType, Purpose
-from app.services.write_projection import TitleWriteMapping
+from app.services.write_projection import LessonTextMapping
 from tests.r03.support import conforms, mutate
 from tests.r03.test_external_read import URL, database_clock, setup
 from tests.r03.test_preparation import FakeConverter, LATEST, item, linked, prepare, ready, seed_lesson
@@ -14,18 +14,25 @@ TITLE = LATEST["lesson"]["title"]
 OLD = {"lesson": {"title": "old"}, "profile": {"description": "Existing", "credentials": []}}
 
 
-def write_fixture(operation, *, mapping=True, extra_inputs=False, latest_file=False):
+def write_fixture(operation, *, mapping=True, extra_inputs=False, latest_file=False, consent=True, details=False):
     harness, client, csrf, account, browser = setup()
+    if consent:   # the registration consent checkbox (A05) was ticked
+        assert mutate(client, "PATCH", "/account/settings", csrf, json={"background_access": True}).status_code == 200
     services = harness.app.state.services
     approved = {**item("title", TITLE), "binding": {"field": "fixture_title"}}
     items = [approved, item("other", "not mapped")] if extra_inputs else [approved]
+    if details:
+        items.append({**item("intro", "Details"), "binding": {"field": "fixture_intro"},
+                      "sources": [{"pointer": "/latest/lesson/description"}]})
     services.converter = FakeConverter(ready(items))
     services.write_admission = lambda uow, target, purpose: True
     if mapping:
-        services.write_title_mappings = (TitleWriteMapping(1, 1, "sha256:rules", "title"),)
+        services.write_text_mappings = (LessonTextMapping(1, 1, "sha256:rules", "title"),)
+    if details:
+        services.write_text_mappings += (LessonTextMapping(1, 1, "sha256:rules", "intro", "description"),)
     old_link = linked(url=URL, content=OLD)
     prior_applied = [old_link] if operation == "UPDATE" else None
-    lesson_id = seed_lesson(harness, account, latest=LATEST, draft={"lesson": {"title": "Draft"}},
+    lesson_id = seed_lesson(harness, account, latest=({"lesson": {"title": TITLE, "description": "Details"}} if details else LATEST), draft={"lesson": {"title": "Draft"}},
                             applied=prior_applied)
     if latest_file:
         row = harness.db.lessons.get(lesson_id, account)
@@ -137,3 +144,32 @@ def test_converter_cannot_replace_server_approval_pins():
     pins = preparation.data["result"]["targets"][0]["pins"]
     assert pins["lesson_version"] == 1 and pins["reference_row_id"] == 1
     assert pins["rules_blob"] == "sha256:rules"
+
+
+@pytest.mark.parametrize("operation", ["CREATE", "UPDATE"])
+@pytest.mark.parametrize("readback", ["Details", "different", None])
+def test_multiple_fields_require_complete_matching_readback(operation, readback):
+    h, client, csrf, account, browser, lesson_id, body = write_fixture(operation, details=True)
+    before = h.db.lessons.get(lesson_id, account)
+    sent = []
+
+    def execute(command, reference):
+        sent.extend(i["field_id"] for i in command.inputs)
+        fields = [ObservedField("title", FieldState.PRESENT, TITLE, "fixture:title")]
+        if readback:
+            fields.append(ObservedField("intro", FieldState.PRESENT, readback, "fixture:intro"))
+        return AttemptEvidence(EffectState.CONFIRMED, command.claim_record_id, URL, command.expected_effects, tuple(fields))
+
+    browser.execute = execute
+    response = mutate(client, "POST", "/executions", csrf, json=body)
+    result = client.get(response.headers["location"])
+    conforms("W04", result)
+    assert sent == ["title", "intro"]
+    row = h.db.lessons.get(lesson_id, account)
+    wire, = result.json()["data"]["results"]
+    if readback == "Details":
+        assert wire["applied_update"] == "confirmed"
+        assert row.applied[0]["content"]["lesson"] == {"title": TITLE, "description": "Details"}
+    else:
+        assert wire["applied_update"] == ("failed" if readback else "unknown")
+        assert row == before

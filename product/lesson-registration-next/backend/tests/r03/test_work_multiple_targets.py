@@ -5,7 +5,7 @@ import pytest
 
 from app.ports.external import AttemptEvidence, EffectState, FieldState, ObservedField, Tri
 from app.ports.types import OperationType
-from app.services.write_projection import TitleWriteMapping
+from app.services.write_projection import LessonTextMapping
 from tests.r03.support import conforms, mutate
 from tests.r03.test_external_read import URL, database_clock, setup
 from tests.r03.test_preparation import FakeConverter, LATEST, item, linked, prepare, ready, seed_lesson
@@ -16,10 +16,11 @@ TITLE = LATEST["lesson"]["title"]
 
 def batch(operation, *, latest=LATEST):
     harness, client, csrf, account, browser = setup()
+    assert mutate(client, "PATCH", "/account/settings", csrf, json={"background_access": True}).status_code == 200
     harness.db.platforms.seed("Second", "https://second.invalid", {"version": 1})
     services = harness.app.state.services
     services.write_admission = lambda uow, target, purpose: True
-    services.write_title_mappings = tuple(TitleWriteMapping(i, 1, "sha256:rules", "title") for i in (1, 2))
+    services.write_text_mappings = tuple(LessonTextMapping(i, 1, "sha256:rules", "title") for i in (1, 2))
     services.converter = FakeConverter(ready([{**item("title", TITLE), "binding": {"field": "fixture_title"}}]))
     applied = None if operation == "CREATE" else [
         linked(URL), linked(SECOND_URL, platform_id=2),

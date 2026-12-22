@@ -17,7 +17,7 @@ from app.services.operations.writer import RECORD_VERSION, OperationWriter
 from app.services.reference.service import ReferenceMissing, ReferenceService, group_platforms
 from app.services.transaction import Lock, run_read, run_transaction
 from app.services.work_resources import release_work_resources
-from app.services.work_runtime import WORK_DEADLINE
+from app.services.work_runtime import WORK_DEADLINE, WorkAlreadyStarted
 
 logger = logging.getLogger(__name__)
 
@@ -134,6 +134,8 @@ class ReadWorkService:
             notify(self._s, IncidentClass.WORK_RECORD_UNCONFIRMED, work_id=work_id)
 
     def _run(self, account_id: int, work_id: int) -> None:
+        from app.services.work_recovery import recover_expired_work, recover_owned_work
+
         def load(uow: UnitOfWork) -> OperationRow:
             request = uow.operations.get(work_id)
             if (request is None or request.account_id != account_id or request.type is not OperationType.REQUEST
@@ -145,6 +147,9 @@ class ReadWorkService:
         request = run_read(self._factory, load)
         # Durable acceptance time bounds the worker's remaining time.
         deadline = request.created_at + WORK_DEADLINE
+        if self._s.clock() >= deadline:
+            recover_expired_work(self._s, account_id, work_id)
+            return
         goals = request.data["targets"]
         locks = [Lock.scope(f"work:{work_id}")]
         with self._s.live_work.claim(account_id, work_id, deadline) as owned:
@@ -154,6 +159,10 @@ class ReadWorkService:
                 for index, goal in enumerate(goals):
                     self._run_goal(request, index, goal, locks, deadline)
                 self._finish(request, locks)
+            except WorkAlreadyStarted:
+                return
+            except ServiceError:
+                recover_owned_work(self._s, account_id, work_id)
             finally:
                 if self._enabled and self._s.external_profiles is not None:
                     release_work_resources(self._s, request)
@@ -191,7 +200,10 @@ class ReadWorkService:
             return matching[0] if matching else None
 
         def start(uow: UnitOfWork) -> int:
-            if existing(uow) is not None:
+            prior = existing(uow)
+            if prior is not None:
+                if not work_rows(uow, prior, OperationType.END):
+                    raise WorkAlreadyStarted()
                 return 0
             return OperationWriter(uow.operations).task(request.account_id, "EXTERNAL_GOAL", (request.id,), task_data)
 
