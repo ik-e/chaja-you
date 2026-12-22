@@ -1,24 +1,25 @@
 [Unit]
 Description=Chaja-you Caddy origin
-After=network-online.target chaja-origin-secret.service
-Wants=network-online.target
+After=network-online.target docker.service chaja-origin-secret.service
+Wants=network-online.target docker.service
 Requires=chaja-origin-secret.service
 StartLimitIntervalSec=600
 StartLimitBurst=3
 
 [Service]
 Type=simple
-User=caddy
-Group=caddy
+User=root
+Group=root
 EnvironmentFile=/etc/chaja-you/caddy-site.env
 EnvironmentFile=/run/chaja-caddy/origin-secret.env
 ExecStartPre=/usr/bin/test -s /run/chaja-caddy/origin-secret.env
-ExecStart=/usr/bin/caddy run --config /etc/chaja-you/Caddyfile --adapter caddyfile
-ExecReload=/usr/bin/caddy reload --config /etc/chaja-you/Caddyfile --adapter caddyfile
+ExecStartPre=-/usr/bin/docker rm -f chaja-caddy
+ExecStart=/usr/bin/docker run --rm --name chaja-caddy --network host --read-only --user 10001:10001 --cap-drop ALL --cap-add NET_BIND_SERVICE --security-opt no-new-privileges --pids-limit 128 --memory 256m --cpus 1 --tmpfs /tmp:rw,noexec,nosuid,size=16m --env ORIGIN_HOST=${ORIGIN_HOST} --env-file /run/chaja-caddy/origin-secret.env --volume /etc/chaja-you/Caddyfile:/etc/caddy/Caddyfile:ro --volume /var/lib/caddy:/data:rw --volume /var/lib/caddy-config:/config:rw ${CADDY_IMAGE}
+ExecReload=/usr/bin/docker kill --signal=SIGUSR1 chaja-caddy
+ExecStop=-/usr/bin/docker stop --time 20 chaja-caddy
 Restart=on-failure
 RestartSec=30
-AmbientCapabilities=CAP_NET_BIND_SERVICE
-CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectHome=true
@@ -26,7 +27,7 @@ ProtectSystem=strict
 ProtectProc=invisible
 StateDirectory=caddy
 StateDirectoryMode=0700
-ReadWritePaths=/var/lib/caddy
+ReadWritePaths=/var/lib/caddy /var/lib/caddy-config
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 UMask=0077
 

@@ -28,12 +28,40 @@ class ReleaseIdentityStack(Stack):
             assumed_by=iam.OpenIdConnectPrincipal(self.provider,
                 conditions={"StringEquals": {
                     "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-                    "token.actions.githubusercontent.com:sub": "repo:ik-e/chaja-you:environment:image-publish"}}))
+                    "token.actions.githubusercontent.com:sub": "repo:ik-e/chaja-you:environment:image-publish"}}),
+            description="Publish immutable Cell images; no infrastructure or runtime deployment access.")
         self.publisher.add_to_policy(iam.PolicyStatement(
             actions=["ecr:GetAuthorizationToken"], resources=["*"]))
         self.publisher.add_to_policy(iam.PolicyStatement(
             actions=["ecr:BatchCheckLayerAvailability", "ecr:InitiateLayerUpload",
                 "ecr:UploadLayerPart", "ecr:CompleteLayerUpload", "ecr:PutImage"],
             resources=[self.repository.repository_arn]))
+        # Production deployment is a separate OIDC environment and cannot
+        # publish images, pass roles, modify infrastructure, or read secrets.
+        deploy_role = iam.Role(self, "CellAppDeploy",
+            assumed_by=iam.OpenIdConnectPrincipal(self.provider,
+                conditions={"StringEquals": {
+                    "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+                    "token.actions.githubusercontent.com:sub": "repo:ik-e/chaja-you:environment:production"}}),
+            description="Deploy only to tagged Cell01 through its fixed SSM document.")
+        document_arn = self.format_arn(service="ssm", resource="document",
+            resource_name="ChajaYou-Cell01-Deploy")
+        instance_arn = self.format_arn(service="ec2", resource="instance", resource_name="*")
+        deploy_role.add_to_policy(iam.PolicyStatement(
+            actions=["ssm:SendCommand"],
+            resources=[document_arn, instance_arn],
+            conditions={"StringEquals": {"ssm:resourceTag/Cell": "cell-01"}}))
+        deploy_role.add_to_policy(iam.PolicyStatement(
+            actions=["ssm:GetCommandInvocation", "ssm:ListCommandInvocations",
+                "ssm:DescribeInstanceInformation"],
+            resources=["*"]))
+        stack_arn = self.format_arn(service="cloudformation", resource="stack",
+            resource_name="Cell01Runtime/*")
+        deploy_role.add_to_policy(iam.PolicyStatement(
+            actions=["cloudformation:DescribeStacks"], resources=[stack_arn]))
+        # DescribeInstances is a read-only API without resource-level scoping.
+        deploy_role.add_to_policy(iam.PolicyStatement(
+            actions=["ec2:DescribeInstances"], resources=["*"]))
+        self.app_deployer = deploy_role
         # Environment branch restrictions and approval must be verified separately.
-        # No deploy, PassRole, SSM, secret read, or image deletion grant.
+        # The publisher role has no deploy, PassRole, SSM, secret-read, or delete grant.

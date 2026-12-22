@@ -2,6 +2,8 @@
 import os
 from aws_cdk import App
 from cell_data import CellDataStack
+from cell_ingress import CellIngressStack
+from cell_runtime import CellRuntimeStack
 from release_identity import ReleaseIdentityStack
 
 app = App(outdir="cdk.out")
@@ -17,4 +19,8 @@ elif mode == "import":
     ReleaseIdentityStack(app, "ReleaseIdentity", provider_arn=provider_arn)
 elif mode is not None:
     raise ValueError("OIDC_MODE must be create or import")
+if os.environ.get("SYNTH_INGRESS") == "1":
+    CellIngressStack(app, "Cell01Ingress")
+if os.environ.get("SYNTH_RUNTIME") == "1":
+    CellRuntimeStack(app, "Cell01Runtime")
 app.synth()

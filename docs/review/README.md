@@ -17,13 +17,14 @@
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-075.json)
 
-V07 오프라인 부트스트랩/통합 CI에 로컬 Caddy origin 경계 및 SSM 비밀값 로더 후보를 통합했고 Linux hosted CI 50998754600에서 Caddy 구문·403 차단·프록시·기존 Compose/DDL 확인을 통과했다. 공개 URL 사용자 여정과 제품 AWS 배포는 별도 게이트로 남아 TASK-075는 진행 중이다.
+V07 오프라인 부트스트랩/통합 CI와 로컬 Caddy origin 경계 검증을 유지하면서 CellIngress(CloudFront/S3/OAC) 및 CellRuntime(EC2/EIP/Caddy 부팅) 합성 후보를 추가했다. 현 로컬에서 인프라 20개, secret loader 5개, backend 648개 통과, 1개 skip이다. 새 ingress/runtime 변경의 hosted CI 및 AWS sandbox 근거는 아직 없으며, IAM/제품 이미지/공개 URL·비용 게이트가 남아 TASK-075는 진행 중이다.
 
 검증과 근거
 
 - Offline CDK/bootstrap/OIDC boundaries · pass
 - Backend/frontend/DDL/Compose integration · pass
 - Local Caddy origin-secret and reverse-proxy boundary · pass
+- Offline CloudFront/OAC/EC2 runtime candidate boundaries · inconclusive
 - Public URL Google login to lesson/viewer/mock flow · inconclusive
 - Product AWS provisioning and production readiness · inconclusive
 - [CDK data/bootstrap assertions](../../product/lesson-registration-next/infra/test_cell_data.py)
@@ -33,11 +34,15 @@ V07 오프라인 부트스트랩/통합 CI에 로컬 Caddy origin 경계 및 SSM
 - [Compose integration and schema boot verified in CI](../../product/lesson-registration-next/compose.yaml)
 - [5 local tests passed for SSM invocation shape, validation, atomic restricted file and error redaction](../../product/lesson-registration-next/infra/runtime/test_load_origin_secret.py)
 - [Scope, evidence and open gates](../../product/lesson-registration-next/infra/DEPLOYMENT-BASELINE-V07-LOCAL-RESULTS.md)
+- [Offline CloudFront private S3/OAC route candidate](../../product/lesson-registration-next/infra/cell_ingress.py)
+- [Offline EC2/EIP/Caddy host candidate](../../product/lesson-registration-next/infra/cell_runtime.py)
+- [Runtime and ingress boundary assertions; 20 infra tests across candidate modules](../../product/lesson-registration-next/infra/test_cell_runtime.py)
 
 남은 불확실성과 결정 요청
 
 - No public candidate URL exists; public user flow and live cross-account Viewer/replay/reconciliation tests remain unverified.
 - No production image digest, synthesized deploy-role policy, host secret broker or independent alert destination has been verified.
+- The new ingress/runtime synth candidate has no hosted CI or sandbox change-set evidence. Runtime IAM still attaches AmazonSSMManagedInstanceCore and does not install API/Viewer product images.
 - No exact-resource SSM IAM policy or install/provisioning path is attached to the candidate Caddy secret loader; Caddy boot, EC2 TLS/WSS, renewal and alert delivery remain unverified.
 - Full V07 recurring cost and allocated institution budget are unknown.
 - Frontend entry point remains an environment bootstrap placeholder; TASK-077/R04 and TASK-078/R05 remain marked not started, so end-to-end UI/storage/Viewer integration cannot be claimed.

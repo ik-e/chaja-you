@@ -42,11 +42,11 @@ jobs:
           test -f src/style.css
           test ! -f package.json
           grep -F './src/main.js' index.html
-      - name: CDK offline bootstrap and identity synthesis
+      - name: CDK offline bootstrap, identity, ingress, and runtime synthesis
         run: |
           cd infra
           if test -f uv.lock; then uv sync --locked; else uv sync; fi
-          uv run --locked python -m unittest -v test_cell_data test_release_identity
+          uv run --locked python -m unittest -v test_cell_data test_cell_ingress test_cell_runtime test_release_identity
           uv run --locked python -m unittest discover -s runtime -p 'test_*.py' -v
           rm -rf cdk.out
           uv run --locked python app.py
@@ -75,7 +75,7 @@ jobs:
           import json
           template = json.load(open("cdk.out/ReleaseIdentity.template.json"))
           assert sum(r["Type"] == "AWS::IAM::OIDCProvider" for r in template["Resources"].values()) == 1
-          assert sum(r["Type"] == "AWS::IAM::Role" for r in template["Resources"].values()) == 1
+          assert sum(r["Type"] == "AWS::IAM::Role" for r in template["Resources"].values()) == 2
           PY
           rm -rf cdk.out
           env SERVICE_ORIGIN=https://service.example.com OIDC_MODE=import OIDC_PROVIDER_ARN=arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com uv run --locked python app.py
@@ -83,7 +83,7 @@ jobs:
           import json
           template = json.load(open("cdk.out/ReleaseIdentity.template.json"))
           assert sum(r["Type"] == "AWS::IAM::OIDCProvider" for r in template["Resources"].values()) == 0
-          assert sum(r["Type"] == "AWS::IAM::Role" for r in template["Resources"].values()) == 1
+          assert sum(r["Type"] == "AWS::IAM::Role" for r in template["Resources"].values()) == 2
           PY
           if env SERVICE_ORIGIN=https://service.example.com OIDC_MODE=import uv run --locked python app.py; then
             echo "import mode without provider ARN unexpectedly succeeded" >&2
@@ -105,6 +105,45 @@ jobs:
             echo "non-HTTPS service origin unexpectedly succeeded" >&2
             exit 1
           fi
+          rm -rf cdk.out
+          env SYNTH_INGRESS=1 uv run --locked python app.py
+          python - <<'PY'
+          import json
+          template = json.load(open("cdk.out/Cell01Ingress.template.json"))
+          resources = list(template["Resources"].values())
+          distributions = [r["Properties"]["DistributionConfig"] for r in resources if r["Type"] == "AWS::CloudFront::Distribution"]
+          assert len(distributions) == 1
+          dist = distributions[0]
+          assert dist["DefaultCacheBehavior"]["TargetOriginId"] == "private-static-assets"
+          assert dist["DefaultCacheBehavior"]["ViewerProtocolPolicy"] == "redirect-to-https"
+          assert len(dist["CacheBehaviors"]) == 14
+          assert all(b["ViewerProtocolPolicy"] == "https-only" and b["CachePolicyId"] == "4135ea2d-6df8-44a3-9df3-4b5a84be39ad" for b in dist["CacheBehaviors"])
+          assert any(r["Type"] == "AWS::CloudFront::OriginAccessControl" for r in resources)
+          assert any(r["Type"] == "AWS::S3::BucketPolicy" for r in resources)
+          assert template["Parameters"]["OriginHeaderSecret"]["NoEcho"] is True
+          assert "X-Chaja-Origin-Secret" in json.dumps(dist["Origins"])
+          assert "disposable-ci-only" not in json.dumps(template)
+          PY
+          rm -rf cdk.out
+          env SYNTH_RUNTIME=1 uv run --locked python app.py
+          python - <<'PY'
+          import json
+          template = json.load(open("cdk.out/Cell01Runtime.template.json"))
+          resources = list(template["Resources"].values())
+          hosts = [r["Properties"] for r in resources if r["Type"] == "AWS::EC2::Instance"]
+          assert len(hosts) == 1
+          host = hosts[0]
+          assert host["MetadataOptions"]["HttpTokens"] == "required"
+          assert host["MetadataOptions"]["HttpPutResponseHopLimit"] == 1
+          assert host["BlockDeviceMappings"][0]["Ebs"]["Encrypted"] is True
+          assert sum(r["Type"] == "AWS::EC2::EIP" for r in resources) == 1
+          assert "CaddyImageDigestUri" in json.dumps(host["UserData"])
+          assert "ORIGIN_SECRET=" not in json.dumps(host["UserData"])
+          sg = next(r["Properties"] for r in resources if r["Type"] == "AWS::EC2::SecurityGroup")
+          assert len(sg["SecurityGroupIngress"]) == 2
+          assert any(x.get("SourcePrefixListId") and x["FromPort"] == 443 for x in sg["SecurityGroupIngress"])
+          assert any(x.get("CidrIp") == "0.0.0.0/0" and x["FromPort"] == 80 for x in sg["SecurityGroupIngress"])
+          PY
       - name: DDL and Compose isolation
         run: |
           cmp database/schema/001-baseline.sql ../../docs/design/api/db-v12-schema-corrected.sql

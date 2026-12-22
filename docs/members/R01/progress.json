@@ -5,19 +5,22 @@
   "origin": "R01 사용자 지시에 따른 AI 진행 보고",
   "work": [
     {
-      "next": "AWS 제품 리소스 승인을 받기 전까지 offline contract/test gaps만 진행. 공개 candidate URL 확보 후 Google login→lesson/file→Viewer→mock result, cross-account/replay, durable reconciliation과 IAM/monitoring/cost/restore gates를 수행.",
+      "next": "이번 CellIngress/CellRuntime offline 후보를 branch CI에서 확인하고 exact SSM host policy, scoped deploy document/CD, monitoring/cost worksheet를 이어서 구현한다. AWS product resource approval 전에는 offline work만 진행; 공개 candidate URL 확보 후 owner 모듈 통합과 실제 user flow/복구 검증을 별도 게이트로 수행.",
       "blockers": [
         "V07 public candidate URL user-flow verification requires product environment; provisioning paid AWS resources is separately gated.",
         "Full recurring cost and institution budget, Google callback/public hostname and alert destination remain unconfirmed.",
         "Current frontend entry point is a bootstrap placeholder; R04/R05 modules are not yet marked started/ready for end-to-end integration."
       ],
-      "summary": "V07 local handoff: bootstrap/OIDC CI, infra 12개, secret loader 5개 테스트, Caddy production config 및 local header/proxy 경계를 통과했다. 신규 hosted Linux CI 50998754600 전체 성공. 공개 URL 사용자 흐름과 제품 AWS 배포는 미실행이며 TASK-075는 진행 중.",
+        "summary": "V07 기존 handoff는 bootstrap/OIDC/Caddy Linux CI 50998754600에서 통과. 추가 offline CloudFront/S3/OAC 및 EC2/EIP/Caddy candidate를 작성했고 infra boundary 20개와 secret loader 5개 테스트, backend 648개(1 skip), Compose config·frontend static checks 통과. 신규 후보는 local only; hosted CI/AWS sandbox와 exact SSM IAM, product image, monitoring/cost/alert decision은 열려 있고 TASK-075는 진행 중.",
       "task_id": "TASK-075",
       "status": "working",
       "evidence_refs": [
         "product/lesson-registration-next/infra/DEPLOYMENT-BASELINE-V07-LOCAL-RESULTS.md",
         "docs/artifacts/tasks/TASK-075.json",
         "product/lesson-registration-next/infra/runtime/test_load_origin_secret.py",
+          "product/lesson-registration-next/infra/test_cell_ingress.py",
+          "product/lesson-registration-next/infra/test_cell_runtime.py",
+          "product/lesson-registration-next/infra/DEPLOYMENT-CANDIDATE.md",
         "https://github.com/ik-e/chaja-you/actions/runs/50998754600",
         "https://github.com/ik-e/chaja-you/actions/runs/50988700296"
       ]
