@@ -1262,6 +1262,70 @@
             "exit": "Every backend branch in the agreed supported scope is implemented, runtime-wired and passing against accepted contracts; all code gaps and C0 decisions are closed; no branch is counted complete solely as a safe hold. Required PostgreSQL, flow, failure, recovery and security tests pass; every skip is classified; representative synthetic workload and user-step/wait observations are recorded; cost is evidence-backed or explicitly unknown; document links/projections validate; separately gated external/production readiness has its own verdict."
           }
         ],
+        "implementation_execution_backlog": [
+          {
+            "id": "B0_API_BRANCH_CROSSWALK",
+            "depends_on": [],
+            "scope": "20 OpenAPI operations, FILE-01 F01/F02, S01-S07",
+            "paths": ["docs/artifacts/tasks/TASK-075.json", "product/lesson-registration-next/backend/app/api", "product/lesson-registration-next/backend/tests/r03"],
+            "tests_first": "For each literal normal/error/else/unknown/recovery branch, link the exact implementation function and an existing passing test; add a focused contract test only when no test proves the branch.",
+            "exit": "Every branch is classified as implemented/wired/tested, code gap, awaiting evidence/decision, or not required; no blanket status or unlinked branch remains."
+          },
+          {
+            "id": "B1_W01_EXECUTABLE_CONVERSION",
+            "depends_on": ["B0_API_BRANCH_CROSSWALK"],
+            "paths": ["product/lesson-registration-next/backend/app/services/preparation/conversion.py", "product/lesson-registration-next/backend/app/services/preparation/engine.py", "product/lesson-registration-next/backend/app/main.py", "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/conversion-rules.json", "docs/members/R04/workspace/2026-12-17_R04_TASK-073_변환규칙별_실행주체_v0.4.json"],
+            "tests_first": "Add mapping-loader/registry tests for platform, V12 path/type, Reference field/locator, rule digest/version, executor class and fail-closed cases; extend conversion/preparation tests for normal values, bounds, malformed model output, timeout, partial/unknown usage and stale pins.",
+            "work": "Classify all 199 candidate rules against DB V12 and the seven candidate References. Implement executable code/user/AI-assist bindings where the source semantics and field mapping are supported; preserve explicit hold reasons for unresolved rules. Wire the registry into W01. Keep OpenAI model choice deferred and use deterministic provider fakes; do not make paid test calls.",
+            "exit": "Every candidate rule has an explicit executable or held disposition with evidence; all executable rules are version-pinned, runtime-wired and tested; unmapped rules cannot produce READY."
+          },
+          {
+            "id": "B2_C5_PLATFORM_READ_AND_I01_IMPORT",
+            "depends_on": ["B0_API_BRANCH_CROSSWALK"],
+            "paths": ["product/lesson-registration-next/backend/app/services/import_projection.py", "product/lesson-registration-next/backend/app/services/import_work.py", "product/lesson-registration-next/backend/app/services/read_work.py", "product/lesson-registration-next/backend/app/adapters/platform_seed/references", "product/lesson-registration-next/backend/tests/r03/test_import_execution.py", "product/lesson-registration-next/backend/tests/r03/test_work_control.py"],
+            "tests_first": "Add per-platform exact verified-field mapping tests plus denied/expired/unknown access, partial read, wrong generation/reference, foreign ownership, duplicate import, atomic lesson/applied/END and restart-reconciliation cases.",
+            "work": "Implement production reverse mappings from verified Reference fields and connect the projector to I01. Reconcile all seven candidate platforms; integrate Taling's compatible Reference fixture through the owning adapter path. Keep platform support unverified until post-implementation observation.",
+            "exit": "Every agreed platform has executable read/import mappings or an exact held-field result; no demo-only projector is used in normal I01 composition; all writes are atomic and recovery-safe."
+          },
+          {
+            "id": "B3_C6_W03_EXECUTION_AND_RECONCILIATION",
+            "depends_on": ["B0_API_BRANCH_CROSSWALK", "B1_W01_EXECUTABLE_CONVERSION", "B2_C5_PLATFORM_READ_AND_I01_IMPORT"],
+            "paths": ["product/lesson-registration-next/backend/app/services/change_work.py", "product/lesson-registration-next/backend/app/services/write_projection.py", "product/lesson-registration-next/backend/tests/r03/test_applied_write.py", "product/lesson-registration-next/backend/tests/r03/test_delete_execution.py", "product/lesson-registration-next/backend/tests/r03/test_work_restart_recovery.py"],
+            "tests_first": "Cover CREATE/UPDATE/DELETE claim, one effect, exact readback, applied/END atomicity, pre-effect rejection, effect-then-response-loss, mismatch, commit unknown, duplicate/replay and restart recovery with contract fakes.",
+            "work": "Complete the R03 W03 orchestration over ExternalCommands and deterministic mocks. Keep the browser write adapter disabled and real external effects NOT_REACHED unless separately authorized; do not turn authorization gating into a completion claim for real platform operations.",
+            "exit": "All local W03 branches are wired and pass contract tests; UNKNOWN never triggers blind replay; real external writes remain explicitly separate."
+          },
+          {
+            "id": "B4_S01_S02_REFERENCE_OBSERVATION_AND_RECOVERY",
+            "depends_on": ["B0_API_BRANCH_CROSSWALK"],
+            "paths": ["product/lesson-registration-next/backend/app/services/reference/change.py", "product/lesson-registration-next/backend/app/services/reference/service.py", "product/lesson-registration-next/backend/app/services/incident.py", "product/lesson-registration-next/backend/app/main.py", "product/lesson-registration-next/backend/tests/r03/test_reference_change.py"],
+            "tests_first": "Add scheduled overlap, complete/partial/unknown scope, unchanged/changed observations, guarded insert, commit-unknown reconciliation, historical/current failure, previous-version restore, incident open/notice/hold and later close tests.",
+            "work": "Compose S01 at 00:00 Asia/Seoul and S02 failure recovery using read-only observers and existing Operations/incident primitives. Recheck group lock and maximum version before insert; partial coverage must never become NO_CHANGE. Coordinate any R05-owned observation adapter interface before changing it.",
+            "exit": "S01/S02 work is durable, idempotent and locally contract-tested for every branch; unknown observations/commits hold safely; no platform is marked supported from missing evidence."
+          },
+          {
+            "id": "B5_S07_SESSION_LIFECYCLE_RUNTIME",
+            "depends_on": ["B0_API_BRANCH_CROSSWALK"],
+            "paths": ["product/lesson-registration-next/backend/app/services/session_maintenance.py", "product/lesson-registration-next/backend/app/adapters/profile_store.py", "product/lesson-registration-next/backend/app/services/operations", "product/lesson-registration-next/backend/app/main.py", "product/lesson-registration-next/backend/tests/r03/test_session_maintenance.py"],
+            "tests_first": "Add profile-generation creation, same-generation auth-start/verified-activity, consent withdraw race, temporary-versus-retained profile, exact Reference action dispatch, TASK/END idempotency, expiry and scheduler tests.",
+            "work": "Connect durable auth evidence and profile lifecycle to the hardened eligibility gate; schedule only for consented accounts and admitted Reference policies. Coordinate profile-store/adapter interface changes with its owner. Preserve fail-closed behavior for unknown policy or evidence.",
+            "exit": "S07 action and durable records are runtime-wired for eligible fixtures; all unknown, expired, withdrawn, stale-generation and unsupported-policy branches hold; production platform execution remains evidence-gated."
+          },
+          {
+            "id": "B6_C3_DATABASE_CLEANUP_RACE",
+            "depends_on": ["B0_API_BRANCH_CROSSWALK"],
+            "paths": ["product/lesson-registration-next/backend/tests/test_backend_file_cleanup.py", "product/lesson-registration-next/backend/tests/r05/test_postgres_uow.py"],
+            "tests_first": "Add a PostgreSQL-backed application-level race between lesson attachment and cleanup admission, using independent connections/processes and checking the final object and Operations outcome.",
+            "exit": "The database-backed application race proves that an attached object is never deleted and both operations reconcile idempotently; retain existing fake attachment-fence, W03 UNKNOWN and S3 Stubber tests. Real S3 behavior remains separately unverified."
+          },
+          {
+            "id": "B7_C9_FINAL_INTEGRATION",
+            "depends_on": ["B1_W01_EXECUTABLE_CONVERSION", "B2_C5_PLATFORM_READ_AND_I01_IMPORT", "B3_C6_W03_EXECUTION_AND_RECONCILIATION", "B4_S01_S02_REFERENCE_OBSERVATION_AND_RECOVERY", "B5_S07_SESSION_LIFECYCLE_RUNTIME", "B6_C3_DATABASE_CLEANUP_RACE"],
+            "paths": ["product/lesson-registration-next/backend/tests", "docs/artifacts/tasks/TASK-075.json"],
+            "tests_first": "Run focused regressions after each package, then full PostgreSQL 17 backend suite with CHAJA_DB_REQUIRED=1; run synthetic user journeys and fault injection across acceptance/effect/response, storage/network failure, restart, duplicate/replay and security boundaries.",
+            "exit": "All in-scope branches have implementation/runtime/test evidence; skips and external-evidence gates are classified; local performance/user-step observations and limits are recorded; document links validate."
+          }
+        ],
         "completion_standard": {
           "granularity": "API/system sequence branch level; no line-by-line code inventory",
           "scope": "20 OpenAPI operations + FILE-01 F01/F02 + S01-S07",
