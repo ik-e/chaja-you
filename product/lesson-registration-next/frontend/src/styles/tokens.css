@@ -1,0 +1,67 @@
+/* 차자유 TASK-077 디자인 토큰 (계획안 v0.7의 10장)
+   출처: 확정 시안 impl-screens-20261203 (v0.8, 2026-12-04)
+   [시안] 시안 값 그대로 · [조정] 명도 대비 4.5:1을 맞추려고 바꾼 값 · [추가] 시안에 없어 제안하는 값
+   [강조] 기본값은 파랑. 강조색 버튼은 이 표시가 있는 값만 바꾼다 */
+:root {
+  /* 강조색 묶음 [강조] */
+  --c-accent: #2457D6;              /* 로고, 선택 테두리 */
+  --c-cta-primary: #2457D6;         /* 주 버튼, 세컨더리 테두리, 막대 */
+  --c-cta-primary-hover: #1E49B4;
+  --c-accent-ink: #2457D6;          /* 강조 글자, 링크 */
+  --c-pink: #F0F3FC;                /* 지금 단계, 선택한 목록, 동의 구역 배경 */
+  --c-pink-2: #E0E7F9;              /* 초점 바깥 링, 진행 중 배지 */
+  --c-dash: #D4DAE9;                /* 표 점선 */
+  --c-script: #5B81E0; --c-thread: #87A3E8;   /* 장식 전용. 본문 글자에 쓰지 않는다 */
+  --c-spool-1: #2252C9; --c-spool-2: #3E6BDB; /* 온보딩 실타래 */
+  --sh-cta: 0 14px 30px rgba(36,87,214,.28);  /* 온보딩 주 버튼 */
+  --sh-now: 0 8px 22px rgba(36,87,214,.12);   /* 온보딩 지금 단계 */
+  /* 글자 */
+  --c-ink: #151515;                 /* [시안] */
+  --c-ink-2: #333333;               /* [시안] 메뉴 */
+  --c-sub: #5D5D5D;                 /* [시안] 설명 */
+  --c-muted: #6B6B6B;               /* [조정] 시안 #999 · #888 · #8A8A8A · #777 */
+  /* 면과 선 */
+  --c-bg: #FFFFFF;                  /* [시안] */
+  --c-surface: #FFFFFF;             /* [시안] */
+  --c-surface-2: #F6F6F6;           /* [시안] 구역 제목 띠 */
+  --c-line: #ECECEC;                /* [시안] 카드·구분선 */
+  --c-line-strong: #DCDCDC;         /* [시안] 입력칸 테두리 */
+  --c-line-ink: #222222;            /* [시안] 추가 버튼의 점선 */
+  --c-on-fill: #FFFFFF;             /* [시안] 채운 버튼 위 글자 */
+  --c-backdrop: rgba(0, 0, 0, .5);  /* [추가] 모달·겹친 패널 뒤 */
+  --c-surface-3: #EFF1F3;           /* [추가] 서드 버튼 면 */
+  /* 상태: 강조색을 바꿔도 변하지 않는다 */
+  --c-error: #E5322D;    --c-error-ink: #B8201C;   /* [시안] 오류 테두리 / 오류 글자 */
+  --c-ok: #16773F;       --c-ok-bg: #E7F6EC;       /* [시안] 확인됨 */
+  --c-warn: #8A6200;     --c-warn-bg: #FFF3CD;     /* [시안] 확인 필요 */
+  --c-idle: #666666;     --c-idle-bg: #F1F1F1;     /* [조정] 글자색만 #777에서 변경 */
+  --c-verdict-ok: #1E2A2A;                          /* [시안] 성공 결과 카드 */
+  --c-verdict-unknown: #F6B500; --c-verdict-unknown-ink: #231A00; /* [시안] 불명 결과 카드 */
+  --c-danger: #8F1714;   --c-danger-bg: #FBEDEC;   /* [추가] 삭제·탈퇴·철회 */
+  /* 글자 크기 */
+  --fs-12: 12px; --fs-13: 13px; --fs-14: 14px; --fs-15: 15px;
+  --fs-16: 16px; --fs-18: 18px; --fs-22: 22px; --fs-28: 28px;
+  --fs-brand: 40px;                 /* 로그인 화면의 서비스 이름에만 사용 */
+  /* 온보딩·단계어 전용 */
+  --fs-eyebrow: 34px; --fs-hero: 72px; --fs-hero-sm: 44px;   /* [시안] 34·72, [추가] 모바일 44 */
+  --fs-script: 44px; --fs-script-lg: 56px;                   /* [시안] */
+  --font-script: "Snell Roundhand", "Segoe Script", "Brush Script MT", "Apple Chancery", cursive; /* [시안] */
+  --lh-body: 1.6; --lh-title: 1.3;
+  --font: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  /* 간격 · 모서리 · 높이 */
+  --sp-4: 4px; --sp-8: 8px; --sp-12: 12px; --sp-16: 16px; --sp-24: 24px; --sp-32: 32px;
+  --r-10: 10px; --r-12: 12px; --r-14: 14px; --r-18: 18px; --r-pill: 999px;
+  --h-ctl: 44px; --h-ctl-3: 36px; --h-ctl-sm: 32px; --h-bar: 60px; --h-foot: 56px;
+  /* 폭 */
+  --w-page: 1360px; --w-read: 960px; --w-side: 300px; --w-drawer: 320px; --w-rail: 44px;
+  --w-modal-sm: 480px; --w-modal-md: 640px; --w-modal-lg: 880px;
+  /* 그림자 · 움직임 */
+  --sh-modal: 0 24px 60px rgba(0, 0, 0, .22);
+  --sh-pop: 0 18px 40px rgba(0, 0, 0, .2);          /* [추가] 색 판, 겹쳐 열린 패널 */
+  --sh-fab: 0 8px 22px rgba(0, 0, 0, .18);          /* [추가] 떠 있는 버튼 */
+  --t-fast: .2s; --t-panel: .22s; --ease: cubic-bezier(.2, .8, .2, 1);
+}
+:focus-visible { outline: 2px solid var(--c-accent-ink); outline-offset: 2px; box-shadow: 0 0 0 5px var(--c-pink-2); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
