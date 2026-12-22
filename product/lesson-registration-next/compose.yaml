@@ -9,7 +9,9 @@ services:
     ports:
       - '127.0.0.1:15173:80'
   caddy:
-    image: caddy:2.10.2-alpine
+    build:
+      context: .
+      dockerfile: infra/runtime/Dockerfile.caddy
     user: '10001:10001'
     read_only: true
     cap_drop: ['ALL']

@@ -3,7 +3,7 @@
 Checked: 2026-12-22 UTC
 Branch: `r01/implementation-20261221`
 Implementation commit: pending
-CI run: pending
+CI runs: 50997211000 failed; corrected run pending
 
 ## Completed in this pass
 
@@ -25,7 +25,7 @@ CI run: pending
 | DDL consistency | PASS | `database/schema/001-baseline.sql` matches `docs/design/api/db-v12-schema-corrected.sql`. |
 | Compose configuration isolation | PASS | Compose config parsed and service build/bind paths remained inside `product/lesson-registration-next`. |
 | Container and schema integration | PASS | Ubuntu hosted runner built and started Compose services, checked API/static/Prometheus/Grafana health, and confirmed 33 columns across 4 baseline tables; cleanup passed. |
-| Caddy / origin secret offline checks | PASS locally; hosted CI pending | 5 unit tests cover `GetParameter` invocation shape, invalid name/value, atomic mode-restricted output and redacted failure. CI validates production Caddy config and local proxy/secret rejection. |
+| Caddy / origin secret offline checks | PARTIAL | 5 unit tests and Compose config pass locally. CI run 50997211000 found the upstream Caddy image's privileged-port file capability conflicted with `no-new-privileges`; a custom 8080-only image now removes that file capability. Hosted rerun pending. |
 | Previous Caddy/CloudFront PoC | Reused | See `CADDY-PREFLIGHT-RESULTS.md`; this work did not repeat ACME, AWS, or WSS feasibility tests. |
 
 The local Windows Docker client has no running Docker daemon, so container boot was verified on the hosted Linux CI runner instead. The local Compose configuration check passed.
