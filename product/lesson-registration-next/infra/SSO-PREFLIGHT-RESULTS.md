@@ -61,6 +61,12 @@ AWS CloudFront 배포 생성 Console은 현재 계정에서 Free 정액 플랜 `
 
 Google Auth Platform의 소비자용 Web OAuth client와 Authorized JavaScript origins는 [GIS Web client 공식 설정 문서](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid) 흐름과 Google Auth Platform Console에서 확인할 대상이다. `gcloud iam oauth-clients`는 [IAM OAuth Clients 관리 명령](https://docs.cloud.google.com/sdk/gcloud/reference/iam/oauth-clients)이며 위 help 결과상 GIS Web origin 설정 용도와 맞지 않는다. 실제 CloudFront hostname이 아직 없으므로 해당 origin/domain은 입력하지 않았다. 실제 Web client 생성이나 OAuth 설정 수정은 하지 않았다.
 
+### Free 플랜 연결 요구사항 추가 확인 (2026-12-22)
+
+`aws pricing-plan-manager list-subscriptions --profile iam-review --output json`은 빈 구독 목록을 반환했고, `aws wafv2 list-web-acls --profile iam-review --scope CLOUDFRONT --region us-east-1`도 빈 목록을 반환했다. 정책 시뮬레이터는 `wafv2:CreateWebACL`, `wafv2:AssociateWebACL`, `wafv2:GetWebACL` 및 CloudFront 배포 작업을 `allowed`로 평가했다.
+
+AWS PricingPlanManager CLI 문서의 `create-subscription` 입력 조건은 CloudFront 플랜에 정확히 CloudFront distribution 하나와 WAF Web ACL 하나가 필요하다고 명시한다([CLI reference](https://docs.aws.amazon.com/cli/latest/reference/pricing-plan-manager/create-subscription.html), [flat-rate plan guide](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html)). 기존 PoC 범위는 WAF를 생성하지 않는 것으로 정했으므로, Free 플랜 연결을 위해 새 Web ACL을 추가할지는 사용자 판단을 요청했다. ACL 생성, 구독, 자원 생성은 아직 실행하지 않았다.
+
 ### 기존 인증 계약
 
 `app/ports/google_proof.py`는 verifier가 Google ID token signature, audience, issuer, expiry를 확인하고 VALID일 때만 `sub`를 반환한다고 계약한다. `IdentityService.login()`은 해당 verifier를 `GOOGLE_CLIENT_ID`에 묶어 실행한 뒤 내부 계정 매핑과 자체 세션을 발급한다. `SessionCodec`은 서비스 issuer/audience 및 expiry를 확인한다. 현재 실제 verifier adapter와 GIS frontend는 이 branch 및 조회한 main에 없다. 따라서 URL origin 호환성을 실제 기존 SSO 구현으로 증명할 수 없다.
