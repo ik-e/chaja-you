@@ -46,7 +46,7 @@ V07 offline work includes CellIngress, CellRuntime/Caddy, narrowed SSM-agent/sec
 
 - No public candidate URL exists; public user flow and live cross-account Viewer/replay/reconciliation tests remain unverified.
 - No production image digest, synthesized deploy-role policy, host secret broker or independent alert destination has been verified.
-- The latest IAM/host-alarm change has local test evidence only until hosted CI completes. AWS IAM simulation and approved change set are not run. The fixed SSM deploy document/CD remains absent pending app image and release/rollback contract.
+- The latest IAM/host-alarm change passed hosted CI 51012573169 and doc-only run 51013748718. AWS IAM simulation and approved change set are not run. The fixed SSM deploy document/CD remains absent pending app image and release/rollback contract.
 - CellRuntime does not install API/Viewer product images. Caddy boot, EC2 TLS/WSS, renewal, SNS subscription and independent alert receipt remain unverified.
 - The Seoul worksheet reproduces the $59.86/month EC2/RDS/in-use IPv4 subtotal; full recurring costs, actual account charges/credits, alert and model usage and institution budget remain unknown.
 - Frontend entry point remains an environment bootstrap placeholder; TASK-077/R04 and TASK-078/R05 remain marked not started, so end-to-end UI/storage/Viewer integration cannot be claimed.
