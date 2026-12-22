@@ -1,0 +1,84 @@
+# TASK-075 AWS CloudFront 기본 도메인 Google SSO 사전 검증
+
+조회일: 2026-12-22 UTC
+작업 브랜치 시작 HEAD: `2d06552913131138ed1497b050585dbd685ceed3`
+조회한 `origin/main`: `20fa422970d09ca40ee773d2ce573ba8ac91a376`
+
+## 판정
+
+**A안: UNKNOWN — 공식 정책상 시도할 수 있는 소유권 검증 경로는 확인했지만 실제 hostname에서 Google OAuth 등록·검증·로그인을 확인하지 못했다.**
+
+CloudFront 기본 hostname은 `https://<distribution>.cloudfront.net` 형식이고 AWS 기본 CloudFront 인증서로 HTTPS를 제공할 수 있다. Public Suffix List에는 `cloudfront.net`이 private suffix로 등록되어 있다. 따라서 예시 hostname의 Google 검증 대상 “top private domain”은 `cloudfront.net` 자체라기보다 배포별 `<distribution>.cloudfront.net`이 될 것으로 해석된다. Google Search Console은 DNS 제어가 없는 경우에도 URL-prefix property에 HTML 파일 또는 태그로 사이트 소유권을 확인할 수 있다. 이 조합은 A안이 기술적으로 성립할 수 있는 경로를 제공한다.
+
+Google 공식 문서는 `cloudfront.net`의 기본 hostname에 대한 OAuth Authorized domains UI 승인이나 실제 브랜드 검증 성공을 보장하지 않는다. 현재 AWS 조회에서 사용할 distribution hostname을 얻지 못했고 Google Cloud Console에서 서비스 소유 프로젝트·OAuth client도 확인되지 않아, Google의 도메인 승인과 production 사용을 확정할 수 없다. 그러므로 PASS나 FAIL로 올리지 않는다.
+
+## 증거
+
+| ID | 질문 / 명령 또는 관측 | 근거 | 상태 | 영향 및 다음 조치 |
+|---|---|---|---|---|
+| SYNC-01 | `git fetch origin --prune`; `git switch r01/implementation-20261221`; `git pull --ff-only`; `git status --short` | 원격 브랜치가 로컬보다 1 commit 앞서 있어 fast-forward 완료. 시작 HEAD `2d065529`; main `20fa4229` | PASS | main은 병합하지 않음 |
+| AWS-01 | `aws sts get-caller-identity --profile iam-review`; `aws configure get region --profile iam-review` | STS 읽기 성공, IAM user 세션, 기본 리전 `ap-northeast-2`. principal/account 식별자는 커밋에 기록하지 않음 | PASS | 인증 세션이 만료되면 AWS CLI 재인증 필요 |
+| AWS-02 | `aws cloudfront list-distributions --profile iam-review --region us-east-1 --no-cli-pager --query 'DistributionList.Quantity' --output text` 및 동일 명령의 JSON 출력 | query 결과 `None`, JSON 출력은 빈 값. 확인 가능한 배포 hostname을 받지 못함 | UNKNOWN | 0개라고 단정하지 않음. 적절한 권한과 정상 응답을 확인해 실제 distribution hostname을 얻어야 함 |
+| GCP-01 | Google Cloud Console의 OAuth credentials 및 Google Auth Platform overview를 읽기 전용 확인 | 현재 선택된 Console 프로젝트에는 OAuth 플랫폼 “아직 구성되지 않음”, OAuth 2.0 client 목록은 비어 있음. 이 프로젝트가 chaja-you의 정식 SSO 프로젝트인지 연결 근거가 없어 프로젝트 ID/개인정보는 기록하지 않음 | UNKNOWN | 현재 보이는 프로젝트 상태는 사용 대상 프로젝트 상태를 증명하지 않음. 올바른 프로젝트 선택/접근 확인 필요 |
+| GCP-02 | Google GIS client setup, OAuth brand verification, Search Console ownership 공식 문서 검토 | Web OAuth client는 HTTPS JS origin에 scheme+FQDN을 등록하며 path는 포함하지 않음. OAuth의 관련 domain은 top private domain이어야 하고 Search Console owner 확인 필요. HTML file/tag 방식은 URL-prefix property에서 가능 | PASS (정책 해석) | 실제 OAuth authorized-domain 필드가 해당 CloudFront hostname을 받아들이는지 및 브랜드 검증 결과는 아직 PoC 필요 |
+| GCP-03 | Google production OAuth 정책 검토 | `openid`, `email`, `profile` 기본 정보만 쓰는 Sign in with Google이라도 production에서 브랜드 표시를 위해 brand verification 제출이 요구됨. Production home page는 공개 접근 가능하고 앱 설명 및 개인정보 처리방침 링크를 포함하며 검증된 소유 도메인에 있어야 함 | PASS (정책) | test login 성공만으로 production 승인으로 간주할 수 없음. Workspace 내부 전용 예외는 제품 이용 범위와 조직 소유 조건이 확인되지 않아 적용하지 않음 |
+| AUTH-01 | backend/frontend 파일과 테스트 확인 | contract port는 Google ID token adapter가 signature/audience/issuer/expiry를 확인한다고 명시. 테스트는 FakeGoogle 사용. `app/main.py`는 `app.adapters.google.GoogleIdTokenVerifier`를 import하지만 현재 branch/main tree에 구현 파일이 없음. frontend는 `Environment probe` 화면이며 GIS script/client 설정이 없음 | FAIL (구현 근거 부재) | 현재 checkout에는 실제 end-to-end SSO를 실행할 수 있는 구현이 없다. 배포 hostname PoC 전에 verifier 및 GIS frontend 연결이 필요하다. 이것은 CloudFront 도메인 자체 불가 판정은 아님 |
+| AWS-TLS-01 | CloudFront 기본 도메인/HTTPS 공식 문서 검토 | 기본 hostname은 distribution 생성 시 AWS가 배정. 기본 `*.cloudfront.net` certificate를 선택해 viewer HTTPS에 사용할 수 있음 | PASS (문서) | 실제 distribution 설정과 policy는 없음. AWS 자원은 생성/변경하지 않음 |
+
+### Console 범위
+
+Console 조회는 로그인된 브라우저의 현재 선택 프로젝트만 대상으로 했다. OAuth client를 만들거나 설정을 바꾸지 않았고, 도메인을 등록/검증하지 않았으며, Google login도 수행하지 않았다. 현재 선택 프로젝트와 제품의 정식 OAuth 프로젝트 간 연결이 확인되지 않아 “Google Console에서 기존 client가 없다”고 일반화하지 않는다.
+
+### 기존 인증 계약
+
+`app/ports/google_proof.py`는 verifier가 Google ID token signature, audience, issuer, expiry를 확인하고 VALID일 때만 `sub`를 반환한다고 계약한다. `IdentityService.login()`은 해당 verifier를 `GOOGLE_CLIENT_ID`에 묶어 실행한 뒤 내부 계정 매핑과 자체 세션을 발급한다. `SessionCodec`은 서비스 issuer/audience 및 expiry를 확인한다. 현재 실제 verifier adapter와 GIS frontend는 이 branch 및 조회한 main에 없다. 따라서 URL origin 호환성을 실제 기존 SSO 구현으로 증명할 수 없다.
+
+## 공식 문서 근거
+
+- [Google GIS client ID와 Authorized JavaScript origins](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid): Web client 설정에 HTTPS scheme와 FQDN만 사용. Client ID는 GIS와 backend ID token 검증에 필요.
+- [Google OAuth brand verification](https://developers.google.com/identity/verification/authentication-verification): consent screen 및 client에 연결된 domain의 top private domain을 Search Console에서 검증해야 함.
+- [Google OAuth production policy](https://developers.google.com/identity/verification/authentication-policy-compliance): authentication-only Sign in with Google도 production brand verification 제출 필요. production home page는 공개되어야 하고 verified owned domain에 있어야 함.
+- [Google Search Console site ownership](https://support.google.com/webmasters/answer/9008080?hl=en): HTML file/tag 방식은 URL-prefix property에서 가능하며 비로그인 공개 경로에 verification proof를 제공해야 함.
+- [Public Suffix List](https://publicsuffix.org/list/public_suffix_list.dat): 최신 파일 version `2026-12-18_13-31-53_UTC`; Amazon CloudFront private domains 구역에 `cloudfront.net` 항목이 있음. 이에 따라 distribution별 hostname을 top private domain 후보로 해석했으나 Google Cloud Console 실승인을 대체하지 않음.
+- [AWS CloudFront URL](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/LinkFormat.html), [기본 certificate와 distribution settings](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesGeneral.html), [viewer HTTPS](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-viewers-to-cloudfront.html): 배정 hostname과 기본 `*.cloudfront.net` certificate 기반 HTTPS 설명.
+- [AWS CloudFront pricing](https://aws.amazon.com/cloudfront/pricing/), [AWS S3 pricing](https://aws.amazon.com/s3/pricing/): Free plan published allowances 및 S3 가격 구성요소. 계정의 plan 적용 여부는 확인하지 않음.
+
+## A안 최소 PoC 계획
+
+아래 PoC는 **실행하지 않았다.** SSO-PREFLIGHT-HANDOFF의 AWS/Google 설정 변경 금지에 따라 별도 승인 전에는 생성·등록·로그인하지 않는다.
+
+| 단계 | 실행 내용 / 합격 기준 |
+|---|---|
+| 준비 | 사용자 또는 owner가 정식 Google Cloud project와 Console/Search Console 권한(프로젝트 연결 계정의 Search Console owner)을 지정. 기존 production OAuth client는 사용/변경하지 않고 별도 test project 또는 test Web client 사용 계획을 승인 |
+| 최소 AWS 리소스 | private S3 bucket + CloudFront OAC + 단일 standard distribution만 계획. EC2/RDS, 사용자 데이터, 외부 플랫폼은 불필요. 공개 정적 homepage, privacy page, 짧은 테스트 GIS 페이지 및 Google Search Console verification 파일만 제공. Distribution의 기본 hostname 및 AWS 기본 HTTPS certificate 사용 |
+| 소유권/도메인 | 생성된 실제 `https://<distribution>.cloudfront.net/`을 URL-prefix property로 Search Console에 추가하고 HTML file 또는 meta-tag ownership proof를 배포. 해당 hostname이 Google OAuth Authorized domains 입력 및 Brand verification domain review에서 받아들여지고 Search Console owner로 인정되는지 확인 |
+| GIS/Web client | 별도 test Web client의 Authorized JavaScript origin에 `https://<distribution>.cloudfront.net`을 정확히 추가(경로 없음). GIS client ID를 페이지에 주입. callback/CSRF 및 기존 contract를 연결 |
+| token 검증 | 실제 backend verifier가 구현된 후 Google이 서명한 ID token을 메모리 내에서 기존 verifier로 검증. 정당 token의 `aud/iss/exp/signature` 통과와 잘못된 audience/만료/서명 거부 확인. token/credential은 로그·파일·커밋에 저장하지 않음 |
+| test/production 구분 | test user 로그인 성공은 A안 기술 PoC의 부분 성공으로만 판정. Production은 Google brand verification, public homepage/privacy, target audience/publishing status, approved origin과 실제 project ownership가 별도 확인되어야 함 |
+| 삭제 및 검증 | test distribution disable 후 배포 완료 대기 후 삭제, OAC 및 bucket 정리, versioned bucket의 모든 object versions/delete markers 제거, Search Console test property/verification proof 제거(필요 시), OAuth test client/project 정리. AWS/GCP 잔여 리소스·비용을 read-only로 재조회 |
+
+비용 참고: AWS의 현재 공식 CloudFront flat-rate 표는 Free plan `$0/month`, 최대 월 1M requests, 100GB data transfer, 5GB S3 Standard storage credit을 표기한다. 이 계정에서 Free plan 사용 가능/적용 상태를 확인하지 않았으므로 이를 확정 견적 또는 계정 비용 상한으로 보지 않는다. 조건을 충족해 선택할 수 있다면 1 distribution, 요청 1,000회 이하, data transfer 100MB 이하, 정적 객체 1GB 이하로 PoC를 제한해 Free allowance 안에 두는 계획이 가능하다. 해당 plan을 쓸 수 없으면 정확한 AWS Pricing Calculator 견적과 예산 상한을 승인 전에 작성한다. PoC 생성·도메인 설정·OAuth client 설정·사용자 로그인 전 별도 승인 필요.
+
+### 확인한 코드 blob
+
+| 파일 | blob SHA-1 |
+|---|---|
+| `infra/SSO-PREFLIGHT-HANDOFF.md` | `2683af5e44c038ab9c74ecf767c601bb2ca0b83b` |
+| `backend/app/ports/google_proof.py` | `5778419dd6f82649f6ab43565a9033b026bb79dc` |
+| `backend/app/services/identity/service.py` | `54611dffe3d604e4343a947a9e1cd678f9fb906b` |
+| `backend/app/services/identity/session.py` | `f4588c586df3d99cd416002fef827b598dabf5ae` |
+| `backend/app/main.py` | `bcf24e380f86fb1da4976d23d8a9aec1b409a528` |
+| `frontend/src/main.js` | `1296e01772a349bd8c0c7ff448a8e3f743178675` |
+
+## 결정이 필요한 사항
+
+| 항목 | 필요한 입력 |
+|---|---|
+| Google project | 정식 SSO용 Google Cloud project의 Console 접근 경로와 해당 프로젝트를 관리하는 owner 지정. 현재 Console에서 본 미구성 프로젝트가 정식 project인지 확인 |
+| A안 PoC | 별도 test OAuth client/project와 CloudFront/S3 최소 PoC 생성·설정 변경을 다음 단계에서 승인할지 결정 |
+| A/B 선택 기준 | A hostname에서 Search Console ownership 또는 Google Authorized domain/brand review가 실패하면 B 소유 도메인을 사용할지 결정. 성공 전 A를 운영 주소로 확정하지 않음 |
+| 인증 구현 | 현재 빠진 Google verifier adapter 및 GIS frontend 작업이 완료된 뒤 PoC할지, 작업 owner와 기존 계약 검증 계획 지정 |
+
+## 금지 범위 준수
+
+AWS에서는 STS 및 CloudFront list만 읽었다. Google Console은 조회만 했다. AWS 리소스 생성/변경/삭제, Google OAuth 설정 변경, token 발급, Google login, 외부 플랫폼 접속/쓰기, main 병합, 팀원 코드 수정은 수행하지 않았다.
