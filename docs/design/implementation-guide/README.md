@@ -4,7 +4,12 @@
 사람용 문서는 자유롭게 작성하며 생성기 사용을 강제하지 않는다.
 
 - [시스템 아키텍처](01-ARCHITECTURE.md)
+- [데이터베이스](02-DATABASE.md)
 - [API 명세](03-API.md)
+- [모듈 인터페이스](04-MODULE-INTERFACES.md)
+- [시스템 처리 흐름](05-SYSTEM-SEQUENCES.md)
+- [AI 활용 및 런타임](06-AI-RUNTIME.md)
+- [검증 기준](07-VERIFICATION.md)
 - [문서 의존 관계](document-links.json)
 
 문서 또는 원본 변경 시 연결된 문서의 영향과 의미를 검토하고 필요한 내용을 수정한다.

@@ -1,0 +1,97 @@
+"""Typed request models. Bodies are validated against OpenAPI 17.5 first (app.api.contract_body);
+these models only give services typed access. Top-level field parity is enforced by tests.
+Lesson Content stays a JSON object here; its full shape is governed by the contract schema.
+"""
+from typing import Any, Literal
+from uuid import UUID
+
+from pydantic import StrictBool
+
+from app.schemas.base import StrictModel
+
+JsonObject = dict[str, Any]
+
+
+class A01Form(StrictModel):
+    credential: str
+    g_csrf_token: str
+    client_id: str | None = None
+
+
+class A05Request(StrictModel):
+    background_access: StrictBool
+
+
+class MaterialIn(StrictModel):
+    url: str
+    targets: list[str]
+
+
+class L01Request(StrictModel):
+    snapshot_type: Literal["draft", "latest"]
+    content: JsonObject
+    materials: list[MaterialIn]
+
+
+class L04Request(StrictModel):
+    content: JsonObject
+    materials: list[MaterialIn]
+
+
+class L05Request(L04Request):
+    pass
+
+
+class TargetIn(StrictModel):
+    lesson_id: UUID
+    platform_id: int
+
+
+class W01Request(StrictModel):
+    operation: Literal["CREATE", "UPDATE", "DELETE"]
+    targets: list[TargetIn]
+
+
+class W02Target(StrictModel):
+    platform_id: int
+    lesson_id: UUID | None = None  # absent = platform listing; explicit null is rejected by the contract
+
+
+class W02Request(StrictModel):
+    targets: list[W02Target]
+
+
+class W03Request(StrictModel):
+    preparation_id: int
+    targets: list[TargetIn]
+
+
+class I01Target(StrictModel):
+    platform_id: int
+    url: str
+    lesson_id: UUID | None  # required; null = new applied-only lesson
+
+
+class I01Request(StrictModel):
+    work_id: int
+    targets: list[I01Target]
+
+
+class F01Request(StrictModel):
+    size_bytes: int
+    media_type: str
+    sha256: str
+
+
+REQUEST_MODELS: dict[str, type[StrictModel]] = {
+    "A01": A01Form,
+    "A05": A05Request,
+    "L01": L01Request,
+    "L04": L04Request,
+    "L05": L05Request,
+    "W01": W01Request,
+    "W02": W02Request,
+    "W03": W03Request,
+    "I01": I01Request,
+    "F01": F01Request,
+}
