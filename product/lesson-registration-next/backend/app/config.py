@@ -19,6 +19,7 @@ class Settings:
     session_issuer: str = "chajayou"
     session_audience: str = "chajayou-web"
     google_client_id: str | None = None
+    metrics_bearer_token: str | None = field(default=None, repr=False)
     consent_policy_version: str | None = None
     cookie_secure: bool = True
     materials_base_url: str | None = None
@@ -90,6 +91,9 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     if base_url is not None and not _BASE_URL.match(base_url):
         raise ValueError("MATERIALS_BASE_URL must be an https URL without trailing slash, query or fragment")
     types = _optional(env, "UPLOAD_ALLOWED_TYPES")
+    metrics_token = _optional(env, "METRICS_BEARER_TOKEN")
+    if metrics_token is not None and len(metrics_token.encode("utf-8")) < 32:
+        raise ValueError("METRICS_BEARER_TOKEN must be at least 32 bytes")
     return Settings(
         materials_base_url=base_url,
         upload_grant_budget_bytes=(_parse_positive("UPLOAD_GRANT_BUDGET_BYTES", env["UPLOAD_GRANT_BUDGET_BYTES"], 1)
@@ -109,6 +113,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         session_issuer=_optional(env, "SESSION_ISSUER") or "chajayou",
         session_audience=_optional(env, "SESSION_AUDIENCE") or "chajayou-web",
         google_client_id=_optional(env, "GOOGLE_CLIENT_ID"),
+        metrics_bearer_token=metrics_token,
         consent_policy_version=_optional(env, "CONSENT_POLICY_VERSION"),
         cookie_secure=_parse_bool("COOKIE_SECURE", env.get("COOKIE_SECURE"), default=True),
     )

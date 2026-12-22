@@ -17,7 +17,7 @@
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-075.json)
 
-C2 로컬 F01/F02 HTTP 흐름과 C3 S03 파일 정리/S04 recovery sweeper 조립을 연결했다. 만료 staging·미참조 final 객체는 durable S03/CLEANUP_RESOURCES task 뒤 저장소에서 지우고 결과를 기록한다. retired lesson, 미만료 W01 파일 핀, 미종결/UNKNOWN W03 파일 핀은 보존한다. unknown/interrupted 삭제는 fence하고 재시도한다. W01은 internal file_id/checksum을 durable basis에 고정하고 W03 명령에 전달한다. DB 필수 전체 backend 회귀는 1071 passed, 1 skipped, 2 warnings; skip은 Windows symlink 제한이다. 실제 S3 정책과 PostgreSQL 다중 프로세스 파일 정리 경합은 검증되지 않았다.
+C2 로컬 F01/F02 HTTP 흐름과 C3 S03 파일 정리/S04 recovery sweeper 조립을 연결했다. 만료 staging·미참조 final 객체는 durable S03/CLEANUP_RESOURCES task 뒤 저장소에서 지우고 결과를 기록한다. retired lesson, 미만료 W01 파일 핀, 미종결/UNKNOWN W03 파일 핀은 보존한다. unknown/interrupted 삭제는 fence하고 재시도한다. W01은 internal file_id/checksum을 durable basis에 고정하고 W03 명령에 전달한다. DB 필수 전체 backend 회귀는 1071 passed, 1 skipped, 2 warnings; skip은 Windows symlink 제한이다. 실제 S3 정책과 PostgreSQL 다중 프로세스 파일 정리 경합은 검증되지 않았다. S05에는 process-local HTTP counter/histogram과 bearer 보호된 hidden metrics endpoint를 추가했고 telemetry failure가 업무 응답에 전파되지 않는 것을 집중 검증했다(8 passed). Prometheus scrape secret wiring과 private network 구성은 아직 미완료다.
 
 검증과 근거
 
@@ -44,6 +44,8 @@ C2 로컬 F01/F02 HTTP 흐름과 C3 S03 파일 정리/S04 recovery sweeper 조�
 - [W03 WriteCommand carries exact internal file identity/checksum](../../product/lesson-registration-next/backend/tests/r03/test_applied_write.py)
 - [S3 final inventory cutoff by object LastModified; focused adapter regression](../../product/lesson-registration-next/backend/tests/r05/test_s3_storage.py)
 - [HEAD db9af42f plus C3 working tree; CHAJA_DB_REQUIRED=1 and PostgreSQL 17 Compose: uv run --no-project pytest -q -rs: 1071 passed, 1 skipped (Windows symlink permission), 2 warnings; not HEAD-only](../../product/lesson-registration-next/backend/pyproject.toml)
+- [bounded labels, authenticated/disabled endpoint, OpenAPI omission, telemetry failure isolation; 8 focused runtime/composition tests passed](../../product/lesson-registration-next/backend/tests/test_backend_metrics.py)
+- [thread-safe bounded HTTP Prometheus exposition, process-local counters/histograms](../../product/lesson-registration-next/backend/app/observability/metrics.py)
 
 남은 불확실성과 결정 요청
 

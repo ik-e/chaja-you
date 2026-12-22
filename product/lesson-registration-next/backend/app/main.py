@@ -1,15 +1,18 @@
 """Composition root."""
 import os
 import uuid
+import hmac
 from collections.abc import Mapping
 from pathlib import Path
 from contextlib import asynccontextmanager
+from time import monotonic
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 
 from app.api import identity, lessons, platforms, preparations, works
 from app.api.errors import install_error_handlers, internal_error_response
 from app.config import Settings, load_settings
+from app.observability.metrics import HTTP_METRICS
 from app.services.container import Services
 from app.services.incident import request_trace_id
 from app.services.work_recovery import recovery_sweeper
@@ -42,14 +45,36 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
         rid = uuid.uuid4().hex
         request.state.request_id = rid
         scope = request_trace_id.set(rid)
+        started = monotonic()
+        status_code = 500
+        try:
+            HTTP_METRICS.start()
+        except Exception:
+            HTTP_METRICS.failure()  # telemetry must never change a business response
         try:
             response = await call_next(request)
+            status_code = response.status_code
         except Exception as exc:  # converted here so the 500 response still carries X-Request-ID
             response = internal_error_response(exc)
         finally:
+            try:
+                route = getattr(request.scope.get("route"), "path", "unmatched")
+                HTTP_METRICS.finish(route or "unmatched", request.method, status_code, monotonic() - started)
+            except Exception:
+                HTTP_METRICS.failure()
             request_trace_id.reset(scope)
         response.headers[REQUEST_ID_HEADER] = rid
         return response
+
+    @app.get("/_internal/metrics", include_in_schema=False)
+    def metrics(request: Request):
+        expected = settings.metrics_bearer_token
+        if expected is None:
+            raise HTTPException(status_code=404)
+        supplied = request.headers.get("authorization", "")
+        if not hmac.compare_digest(supplied, f"Bearer {expected}"):
+            raise HTTPException(status_code=404)
+        return Response(HTTP_METRICS.exposition(), media_type="text/plain; version=0.0.4; charset=utf-8")
 
     @app.get("/health")
     def health():
