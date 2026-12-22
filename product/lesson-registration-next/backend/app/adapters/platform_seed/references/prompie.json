@@ -10,7 +10,24 @@
    },
    {
     "page_url": "https://prompie.com/partners/profile/me/",
-    "items": []
+    "items": [
+     {
+      "locator": {
+       "fixed": "css=a[href*=\"/partners/profile/detail/\"]"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "attribute",
+        "attribute": "href"
+       },
+       {
+        "type": "CLICK",
+        "to": "https://prompie.com/partners/profile/detail/{id}/"
+       }
+      ]
+     }
+    ]
    },
    {
     "page_url": "https://prompie.com/partners/profile/me/basic/",
@@ -244,17 +261,6 @@
      },
      {
       "locator": {
-       "pattern": "text={serviceName} 커리큘럼 추가하기"
-      },
-      "actions": [
-       {
-        "type": "CLICK",
-        "to": "https://prompie.com/partners/profile/me/service-intro/{service_code}/lesson/add/"
-       }
-      ]
-     },
-     {
-      "locator": {
        "fixed": "text=수정하기"
       },
       "actions": [
@@ -280,6 +286,32 @@
           "expected": true
          }
         ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#serviceLessonDetail a[href$=\"/lesson/add/\"]"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "to": "https://prompie.com/partners/profile/me/service-intro/{service_code}/lesson/add/"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#serviceLessonDetail button.save-btn"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "effect": {
+         "operation": "UPDATE",
+         "target": "레슨 분야 소개",
+         "scope": "선택한 레슨 분야 1개"
+        }
        }
       ]
      }
@@ -535,6 +567,40 @@
          "operation": "DELETE",
          "target": "커리큘럼",
          "scope": "제목이 표시된 커리큘럼 1건"
+        }
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#partnerPriceNoteInput"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 500
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#partnerPriceNoteSubmit"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "effect": {
+         "operation": "UPDATE",
+         "target": "레슨 비용 참고 사항",
+         "scope": "프로필 공통 1건"
         }
        }
       ]
@@ -838,6 +904,48 @@
       "actions": [
        {
         "type": "CLICK"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=input.step-title-input"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 50
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=textarea.step-text-input"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 1000
+          }
+         }
+        ]
        }
       ]
      },
