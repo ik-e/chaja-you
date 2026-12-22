@@ -43,8 +43,11 @@ Cell별 Prometheus/구조화 로그/로컬 규칙, 중앙 Grafana 및 집계, Al
 | V06 | 순차 업데이트/rollback/drain | 실패 확산 방지, 호환성, 업무 안전 | 미실행 |
 | V07 | 자원 해제 | 데이터 보존 및 잔여 자원 확인 | 미실행 |
 | V08 | 중앙/Cell 관측 장애 | 독립 관측, 알림 및 복구 | 미실행 |
-| V09 | A/B 도메인 | HTTPS/WSS 원본 보호, Google production 정책 | 미실행 |
+| V09 | A/B 도메인 | HTTPS/WSS 원본 보호, Google production 정책 | 기술 SSO PASS; 원본 TLS/WSS 및 운영 정책 미검증 |
 | V10 | CDK synth 및 IAM/네트워크 | 최소 권한, 의존성, 삭제 보호 | 미실행 |
 | V11 | 부하/비용 | 실측 기반 용량 및 $150 목표 비교 | 미실행 |
 
 미결: 실제 ingress TLS/SSO, egress enforcement, 다중 Cell directory/전파 내구성, 알림 채널 및 독립 감시, 백업 RPO/RTO, 용량/비용. 기존 API/DDL 변경은 별도 결정 필요. 실제 AWS 생성/외부 로그인/쓰기 금지. 문서 registry 및 CI 검증 후 정본 편입.
+
+## 2026-12-22 SSO PoC 판정 동기화
+SSO-PREFLIGHT-RESULTS.md 후속 실행 기록 기준: A안 기술 PASS, 운영 준비 PARTIAL. PAYG CloudFront 기본 HTTPS + private S3/OAC, WAF/정액제 없이 OAuth origin/domain 저장, Search Console HTML 소유권 확인, 실제 GIS ID token signature/aud/iss/exp 브라우저 검증 성공. A안을 기본 설계로 유지하고 B안은 대안. 제품 backend/session, production brand/publishing, origin TLS 및 Viewer WSS는 통합/공개 전 별도 게이트. 실제 민감 로그인/외부 쓰기 승인 아님. 비용 $0.0013 추정은 무료량 가정이며 청구 미확인. 임시 자원 정리는 로컬 Codex 담당으로 완료 증거 대기; 이 작업은 해당 결과 파일이나 AWS 자원을 수정하지 않는다.
