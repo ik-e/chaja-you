@@ -37,6 +37,17 @@ AWS CloudFront 배포 생성 Console은 현재 계정에서 Free 정액 플랜 `
 
 이 환경에서 실행된 `py -3.12`에는 `boto3` 모듈이 없어 Python SDK 재조회는 수행하지 못했다. AWS 자원 생성/변경/삭제, Free 플랜 구독/연결, Google OAuth 설정 변경, Google login은 아직 수행하지 않았다.
 
+### CLI 가능 범위 추가 점검 (2026-12-22)
+
+| 확인 | 명령 / 관측 | 결과 및 한계 |
+|---|---|---|
+| AWS 인증 | `aws sts get-caller-identity --profile iam-review --output json` | STS 인증 성공. 사용자/계정 식별자는 저장하지 않음 |
+| CloudFront 현재 자원 | `aws cloudfront list-distributions --profile iam-review --region us-east-1 --no-cli-pager --output json --debug` | API HTTP 200, `<Quantity>0</Quantity>`, `IsTruncated=false`. 기존 CloudFront distribution 0개를 확인 |
+| AWS 정책 시뮬레이션 | `aws iam simulate-principal-policy --profile iam-review --policy-source-arn <현재 caller ARN> --action-names s3:CreateBucket s3:PutBucketPublicAccessBlock s3:PutBucketPolicy s3:PutObject s3:DeleteBucket cloudfront:CreateDistribution cloudfront:CreateOriginAccessControl cloudfront:GetDistribution cloudfront:DeleteDistribution` | 모든 요청 action이 `allowed`로 평가됨. 이는 IAM simulator 결과이며 실제 create/delete 호출은 하지 않았다. 조직 SCP·외부 정책 조건과 리소스별 요청 조건을 포함한 실제 실행 성공을 보증하지 않음 |
+| Google Cloud CLI | `Get-Command gcloud`; 공식 winget package 확인 및 `winget install --id Google.CloudSDK --exact --source winget --scope user ...` | 시작 시 gcloud가 없었음. winget에는 Google LLC 공식 Cloud SDK 패키지(596.0.1, Google download URL)가 있으나 사용자 범위 installer가 없어 실패. 기본 범위 설치는 관리자 권한 요청 단계에 멈췄고 사용자에게 UAC 창이 보이지 않아 중단함. gcloud 인증/프로젝트/API 상태는 조회하지 않음 |
+
+따라서 AWS 쪽 PoC 필수 권한은 정책 시뮬레이션상 허용이고 기존 CloudFront는 0개로 확인했지만, 생성은 하지 않았다. Google OAuth Console은 gcloud가 설치·인증되지 않아 CLI 검증 및 설정 변경을 못 했다. 다음 CLI 단계는 관리자 권한으로 Google Cloud CLI를 설치하거나, Google 공식 portable archive를 사용자 쓰기 가능한 위치에 준비한 후 사용자가 `gcloud auth login`을 완료하고 `gcloud config set project chaja-you-sso-preflight`로 프로젝트를 고르는 것이다. 로그인 전에는 Google API 변경을 시도하지 않는다.
+
 ### 기존 인증 계약
 
 `app/ports/google_proof.py`는 verifier가 Google ID token signature, audience, issuer, expiry를 확인하고 VALID일 때만 `sub`를 반환한다고 계약한다. `IdentityService.login()`은 해당 verifier를 `GOOGLE_CLIENT_ID`에 묶어 실행한 뒤 내부 계정 매핑과 자체 세션을 발급한다. `SessionCodec`은 서비스 issuer/audience 및 expiry를 확인한다. 현재 실제 verifier adapter와 GIS frontend는 이 branch 및 조회한 main에 없다. 따라서 URL origin 호환성을 실제 기존 SSO 구현으로 증명할 수 없다.
