@@ -44,7 +44,7 @@
     }
   ],
   "result": {
-    "summary": "V07 오프라인 부트스트랩/통합 CI를 복구했고 현재 backend·frontend·DDL·Compose·CDK synth 검증이 통과했다. 공개 URL 사용자 여정과 제품 AWS 배포는 별도 게이트로 남아 TASK-075는 진행 중이다.",
+    "summary": "V07 오프라인 부트스트랩/통합 CI를 복구하고 로컬 Caddy origin 경계 및 SSM 비밀값 로더 후보를 추가했다. Linux 호스팅 CI의 신규 Caddy 경로 검증은 커밋 후 실행 예정이다. 공개 URL 사용자 여정과 제품 AWS 배포는 별도 게이트로 남아 TASK-075는 진행 중이다.",
     "claims": [
       {
         "id": "TASK-075-V07-LOCAL",
@@ -57,6 +57,16 @@
         ],
         "status": "검증됨",
         "text": "Cell01Data bootstrap/configured HTTPS CORS와 GitHub OIDC create/import/invalid input을 오프라인 synth 및 테스트로 확인했고, Linux CI에서 전체 Compose 기동과 DB schema 확인까지 통과했다."
+      },
+      {
+        "id": "TASK-075-V07-CADDY-OFFLINE",
+        "evidence_ids": [
+          "RUNTIME",
+          "CI",
+          "REPORT"
+        ],
+        "status": "부분 검증",
+        "text": "비밀값 SSM 조회/원자적 파일 기록 로더와 비특권 로컬 Caddy 경로를 추가했다. 5개 로더 테스트는 로컬 통과했고 Linux CI의 컨테이너 헤더 거부/프록시 검증은 아직 실행 전이다. EC2/IAM/TLS 운영은 미검증이다."
       }
     ],
     "evidence": [
@@ -86,6 +96,11 @@
         "label": "Compose integration and schema boot verified in CI"
       },
       {
+        "path": "product/lesson-registration-next/infra/runtime/test_load_origin_secret.py",
+        "id": "RUNTIME",
+        "label": "5 local tests passed for SSM invocation shape, validation, atomic restricted file and error redaction"
+      },
+      {
         "path": "product/lesson-registration-next/infra/DEPLOYMENT-BASELINE-V07-LOCAL-RESULTS.md",
         "id": "REPORT",
         "label": "Scope, evidence and open gates"
@@ -112,6 +127,14 @@
       },
       {
         "verdict": "inconclusive",
+        "criterion": "Local Caddy origin-secret and reverse-proxy boundary",
+        "evidence_ids": [
+          "RUNTIME",
+          "CI"
+        ]
+      },
+      {
+        "verdict": "inconclusive",
         "criterion": "Public URL Google login to lesson/viewer/mock flow",
         "evidence_ids": [
           "REPORT"
@@ -128,6 +151,7 @@
     "uncertainties": [
       "No public candidate URL exists; public user flow and live cross-account Viewer/replay/reconciliation tests remain unverified.",
       "No production image digest, synthesized deploy-role policy, host secret broker or independent alert destination has been verified.",
+      "No exact-resource SSM IAM policy or install/provisioning path is attached to the candidate Caddy secret loader; Caddy boot, EC2 TLS/WSS, renewal and alert delivery remain unverified.",
       "Full V07 recurring cost and allocated institution budget are unknown.",
       "Frontend entry point remains an environment bootstrap placeholder; TASK-077/R04 and TASK-078/R05 remain marked not started, so end-to-end UI/storage/Viewer integration cannot be claimed."
     ],

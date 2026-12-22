@@ -20,6 +20,7 @@ jobs:
         working-directory: product/lesson-registration-next
     env:
       BOOTSTRAP_DB_PASSWORD: disposable-ci-only
+      LOCAL_ORIGIN_SECRET: disposable-ci-only
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -46,6 +47,7 @@ jobs:
           cd infra
           if test -f uv.lock; then uv sync --locked; else uv sync; fi
           uv run --locked python -m unittest -v test_cell_data test_release_identity
+          uv run --locked python -m unittest discover -s runtime -p 'test_*.py' -v
           rm -rf cdk.out
           uv run --locked python app.py
           test -f cdk.out/Cell01Data.template.json
@@ -111,12 +113,17 @@ jobs:
       - name: Boot containers and check schema
         run: |
           docker compose up -d --build --wait
+          docker compose run --rm --no-deps -e ORIGIN_HOST=origin-check.example.com -e ORIGIN_SECRET="$LOCAL_ORIGIN_SECRET" --entrypoint caddy caddy validate --config /etc/caddy/Caddyfile.production --adapter caddyfile
           curl --fail --retry 15 --retry-connrefused http://127.0.0.1:18000/health
           curl --fail http://127.0.0.1:15173/
           curl --fail http://127.0.0.1:15173/src/main.js
           curl --fail http://127.0.0.1:15173/src/style.css
           curl --fail --retry 15 --retry-connrefused http://127.0.0.1:19090/-/ready
           curl --fail --retry 15 --retry-connrefused http://127.0.0.1:13000/api/health
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/health)" = 403
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'X-Chaja-Origin-Secret: wrong-value' http://127.0.0.1:18080/health)" = 403
+          curl --fail -H "X-Chaja-Origin-Secret: $LOCAL_ORIGIN_SECRET" http://127.0.0.1:18080/health | grep -F '"status":"bootstrap"'
+          curl --fail -H "X-Chaja-Origin-Secret: $LOCAL_ORIGIN_SECRET" http://127.0.0.1:18080/src/main.js | grep -F 'Environment bootstrap only'
           docker compose exec -T database psql -v ON_ERROR_STOP=1 -U next_bootstrap -d next_bootstrap -Atc "SELECT count(*) FROM information_schema.columns WHERE table_schema='chaja_db_review_v12'" | grep -x 33
           docker compose exec -T database psql -v ON_ERROR_STOP=1 -U next_bootstrap -d next_bootstrap -Atc "SELECT count(*) FROM information_schema.tables WHERE table_schema='chaja_db_review_v12' AND table_type='BASE TABLE'" | grep -x 4
       - name: Cleanup
