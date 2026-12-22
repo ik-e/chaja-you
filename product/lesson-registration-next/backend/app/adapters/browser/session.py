@@ -49,6 +49,7 @@ class BrowserSettings:
     executable_path: str | None = None
     headless: bool = True
     navigation_timeout_ms: int = 15_000
+    settle_timeout_ms: int = 8_000             # how long a page may take to draw what the profile looks for
     locale: str = "ko-KR"
     upstream_proxy: str | None = None          # host:port of the deployment's egress proxy, if any (R01)
 

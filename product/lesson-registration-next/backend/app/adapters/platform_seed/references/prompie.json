@@ -1,0 +1,1064 @@
+{
+ "name": "프람피",
+ "homepage_url": "https://prompie.com",
+ "reference": {
+  "version": 1,
+  "pages": [
+   {
+    "page_url": "https://prompie.com/",
+    "items": []
+   },
+   {
+    "page_url": "https://prompie.com/partners/profile/me/",
+    "items": []
+   },
+   {
+    "page_url": "https://prompie.com/partners/profile/me/basic/",
+    "items": []
+   },
+   {
+    "page_url": "https://prompie.com/partners/profile/me/basic/title/",
+    "items": [
+     {
+      "locator": {
+       "fixed": "css=[name=\"title\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 30
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "page_url": "https://prompie.com/partners/profile/me/basic/name/",
+    "items": []
+   },
+   {
+    "page_url": "https://prompie.com/partners/profile/me/basic/address/",
+    "items": []
+   },
+   {
+    "page_url": "https://prompie.com/partners/profile/me/basic/price/",
+    "items": []
+   },
+   {
+    "page_url": "https://prompie.com/partners/profile/me/basic/age/",
+    "items": []
+   },
+   {
+    "page_url": "https://prompie.com/partners/profile/me/basic/picture/",
+    "items": []
+   },
+   {
+    "page_url": "https://prompie.com/partners/profile/me/location/",
+    "items": [
+     {
+      "locator": {
+       "fixed": "css=input[name=\"travel_option\"][value=\"location_client\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "boolean",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=input[name=\"travel_option\"][value=\"location_partner\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "boolean",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=input[name=\"travel_option\"][value=\"location_online\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "boolean",
+        "constraints": null
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "page_url": "https://prompie.com/partners/profile/me/description/",
+    "items": [
+     {
+      "locator": {
+       "fixed": "css=#id_text"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "string_length",
+          "value": {
+           "min": 50,
+           "max": 10000
+          }
+         },
+         {
+          "kind": "value_required",
+          "value": true
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "page_url": "https://prompie.com/partners/profile/me/career/",
+    "items": []
+   },
+   {
+    "page_url": "https://prompie.com/partners/profile/me/services/",
+    "items": [
+     {
+      "locator": {
+       "fixed": "css=select.service-select"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_choices",
+          "value": {
+           "values": [
+            {
+             "label": "외국어"
+            },
+            {
+             "label": "스포츠·댄스"
+            },
+            {
+             "label": "음악"
+            },
+            {
+             "label": "예술·요리"
+            },
+            {
+             "label": "실무교육"
+            },
+            {
+             "label": "교과목"
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=.current-service"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "count"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "css=input[type=\"checkbox\"][data-code=\"{service_code}\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "boolean",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "text=저장하기"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "effect": {
+         "operation": "UPDATE",
+         "target": "제공 레슨 분야",
+         "scope": "선택한 분야 전체 1~10개"
+        }
+       }
+      ]
+     }
+    ],
+    "access": [
+     "LOGIN",
+     "EXPERT"
+    ]
+   },
+   {
+    "page_url": "https://prompie.com/partners/profile/me/service-intro/?service_code={service_code}",
+    "items": [
+     {
+      "locator": {
+       "fixed": "css=textarea[name=\"text\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "string_length",
+          "value": {
+           "min": 50,
+           "max": 10000
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "text={serviceName} 커리큘럼 추가하기"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "to": "https://prompie.com/partners/profile/me/service-intro/{service_code}/lesson/add/"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "text=수정하기"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "to": "https://prompie.com/partners/profile/me/lesson/{lessonId}/"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "text=삭제하기"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "dialog=confirm:[{lessonTitle}] 레슨을 삭제 하시겠습니까?",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "access": [
+     "LOGIN",
+     "EXPERT"
+    ]
+   },
+   {
+    "page_url": "https://prompie.com/partners/profile/me/lesson-price/",
+    "items": [
+     {
+      "locator": {
+       "fixed": "css=a.curriculum-add"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "css=input.curriculum-title",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=input.curriculum-title"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 10
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=select.price-time"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_choices",
+          "value": {
+           "values": [
+            {
+             "label": "15분"
+            },
+            {
+             "label": "30분"
+            },
+            {
+             "label": "45분"
+            },
+            {
+             "label": "60분"
+            },
+            {
+             "label": "90분"
+            },
+            {
+             "label": "120분"
+            },
+            {
+             "label": "150분"
+            },
+            {
+             "label": "180분"
+            },
+            {
+             "label": "240분"
+            },
+            {
+             "label": "300분"
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=input.price-price"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 10
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=.curriculum-submit"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "css=.swal2-confirm",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ],
+        "effect": {
+         "operation": "CREATE",
+         "target": "커리큘럼",
+         "scope": "제목·시간·금액만 있는 커리큘럼 1건"
+        }
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=.price-modify"
+      },
+      "actions": [
+       {
+        "type": "CLICK"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=.price-add"
+      },
+      "actions": [
+       {
+        "type": "CLICK"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=.price-submit"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "css=.swal2-confirm",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ],
+        "effect": {
+         "operation": "UPDATE",
+         "target": "커리큘럼 가격",
+         "scope": "가격 행"
+        }
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=.swal2-confirm"
+      },
+      "actions": [
+       {
+        "type": "CLICK"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=.price-delete"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "effect": {
+         "operation": "DELETE",
+         "target": "커리큘럼 가격",
+         "scope": "가격 행 1건"
+        }
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "css=.delete-btn[data-lesson-title=\"{lessonTitle}\"]"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "attribute",
+        "attribute": "data-lesson-key"
+       },
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "dialog=confirm:[{lessonTitle}] 레슨을 삭제 하시겠습니까?",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "dialog=confirm:[{lessonTitle}] 레슨을 삭제 하시겠습니까?"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "effect": {
+         "operation": "DELETE",
+         "target": "커리큘럼",
+         "scope": "제목이 표시된 커리큘럼 1건"
+        }
+       }
+      ]
+     }
+    ],
+    "access": [
+     "LOGIN",
+     "EXPERT"
+    ]
+   },
+   {
+    "page_url": "https://prompie.com/partners/profile/me/faq/",
+    "items": []
+   },
+   {
+    "page_url": "https://prompie.com/partners/profile/me/portfolio/",
+    "items": []
+   },
+   {
+    "page_url": "https://prompie.com/partners/profile/me/link-review/",
+    "items": []
+   },
+   {
+    "page_url": "https://prompie.com/partners/profile/detail/{id}/",
+    "items": []
+   },
+   {
+    "page_url": "https://prompie.com/partners/profile/me/service-intro/{service_code}/lesson/add/",
+    "items": [
+     {
+      "locator": {
+       "fixed": "css=input[name=\"title\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 20
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=input[name=\"purpose\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 20
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=input[name=\"level\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 20
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=input[name=\"location\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 20
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=input[name=\"period\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 20
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=input[type=radio][name=\"type\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "value_choices",
+          "value": {
+           "values": [
+            {
+             "label": "개인레슨",
+             "value": "private"
+            },
+            {
+             "label": "소그룹(2~4명)",
+             "value": "small_group"
+            },
+            {
+             "label": "대그룹(5명이상)",
+             "value": "big_group"
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=textarea[name=\"description\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 10000
+          }
+         },
+         {
+          "kind": "value_required",
+          "value": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=select.price-time-input"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_choices",
+          "value": {
+           "values": [
+            {
+             "label": "15분"
+            },
+            {
+             "label": "30분"
+            },
+            {
+             "label": "45분"
+            },
+            {
+             "label": "60분"
+            },
+            {
+             "label": "90분"
+            },
+            {
+             "label": "120분"
+            },
+            {
+             "label": "150분"
+            },
+            {
+             "label": "180분"
+            },
+            {
+             "label": "240분"
+            },
+            {
+             "label": "300분"
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=input.price-price-input"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 10
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=a.add-price"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "css=input.price-price-input",
+           "property": "count"
+          },
+          "expected": 1,
+          "op": "delta"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=a.delete-price"
+      },
+      "actions": [
+       {
+        "type": "CLICK"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=a.add-step"
+      },
+      "actions": [
+       {
+        "type": "CLICK"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=a.delete-step"
+      },
+      "actions": [
+       {
+        "type": "CLICK"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#save-lesson"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "to": "https://prompie.com/partners/profile/me/service-intro/?service_code={service_code}",
+        "effect": {
+         "operation": "CREATE",
+         "target": "커리큘럼",
+         "scope": "선택한 레슨 분야의 커리큘럼 1건"
+        }
+       }
+      ]
+     }
+    ],
+    "access": [
+     "LOGIN",
+     "EXPERT"
+    ]
+   },
+   {
+    "page_url": "https://prompie.com/accounts/login/",
+    "items": [
+     {
+      "locator": {
+       "fixed": "css=#id_login"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "exists"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "page_url": "https://prompie.com/partners/profile/me/lesson/{lessonId}/",
+    "items": [
+     {
+      "locator": {
+       "fixed": "css=#id_title"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#id_purpose"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#id_level"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#id_location"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#id_period"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#id_type_0"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "boolean",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#id_type_1"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "boolean",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#id_type_2"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "boolean",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#id_description"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 11000
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#save-lesson"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "to": "https://prompie.com/partners/profile/me/service-intro/?service_code={service_code}",
+        "effect": {
+         "operation": "UPDATE",
+         "target": "커리큘럼",
+         "scope": "lessonId 1건"
+        }
+       }
+      ]
+     }
+    ],
+    "access": [
+     "LOGIN",
+     "EXPERT"
+    ]
+   }
+  ],
+  "session_policy": {
+   "idle_timeout_seconds": null,
+   "absolute_timeout_seconds": null,
+   "maintenance_interval_seconds": null,
+   "maintenance_action": null,
+   "auth_check": "css=#id_login",
+   "evidence": [
+    "R05-REFERENCE-SEED-20261222#prompie"
+   ],
+   "automation_permission": "unknown"
+  }
+ }
+}

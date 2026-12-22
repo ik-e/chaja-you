@@ -8,6 +8,7 @@ Safety (enforced in the browser, not by convention):
 Only observed facts cross the port: no cookies, credentials, HTML or screenshots.
 """
 import hashlib
+import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -27,6 +28,7 @@ if TYPE_CHECKING:
     from app.adapters.browser.viewer import PlaywrightRemoteViewer
 
 READ_METHODS = frozenset({"GET", "HEAD"})
+GONE = frozenset({404, 410})          # mule answers 410 for a removed listing, the others 404
 
 
 @dataclass
@@ -93,6 +95,19 @@ class PlaywrightReadAdapter:
         response = page.goto(url, wait_until="domcontentloaded")
         return None if response is None else response.status
 
+    def _settle(self, page: Page, *selectors: str | None, until: Callable[[], bool] = lambda: False) -> None:
+        """Wait until one of the selectors is there. Several platforms draw the page, or go to their login page,
+        only after the document has loaded; looking right away would miss both. Running out of time is not an
+        error here: the caller then finds nothing and reports it as unclear."""
+        end = time.monotonic() + self.settings.settle_timeout_ms / 1000
+        while time.monotonic() < end:
+            try:
+                if until() or any(s and page.query_selector(s) is not None for s in selectors):
+                    return
+            except PlaywrightError:             # the page is just being replaced
+                pass
+            page.wait_for_timeout(50)
+
     @staticmethod
     def _needs_login(page: Page, profile: ReadProfile) -> bool:
         return page.query_selector(profile.login_form_selector) is not None
@@ -100,6 +115,7 @@ class PlaywrightReadAdapter:
     # ------------------------------------------------------------ D8
     def _read_access(self, page: Page, profile: ReadProfile, account_id: int) -> AccessObservation:
         self._goto(page, profile.url(profile.account_path))
+        self._settle(page, profile.login_form_selector, profile.logged_in_selector)
         observed_at = _now()
         if self._needs_login(page, profile):
             return AccessObservation(Tri.YES, Tri.YES, Tri.UNKNOWN, Tri.UNKNOWN, observed_at, "login_required")
@@ -154,7 +170,7 @@ class PlaywrightReadAdapter:
             return result(ObservationStatus.UNKNOWN, reason="profile_busy")
         try:
             page = context.new_page()
-            if isinstance(target, PlatformList) and scope is ObservationScope.LIST:
+            if isinstance(target, PlatformList) and scope is ObservationScope.LIST and profile.list_path is not None:
                 self._goto(page, profile.url(profile.list_path))
                 observed_at = _now()
                 if self._needs_login(page, profile):
@@ -162,10 +178,20 @@ class PlaywrightReadAdapter:
                 return result(ObservationStatus.CONFIRMED, observed_at, items=self._list_items(page, profile, observed_at))
             if isinstance(target, (LinkedDetail, ExternalDetail)) and scope is ObservationScope.DETAIL:
                 status = self._goto(page, target.url)
+                title_at = profile.detail_fields.get("title")
+
+                def gone() -> bool:
+                    return status in GONE or (profile.gone_url is not None and page.url == profile.gone_url != target.url)
+                if title_at is not None:
+                    self._settle(page, profile.login_form_selector, title_at, until=gone)
                 observed_at = _now()
+                if gone():                          # before the login check: some sites offer a login on every page
+                    return result(ObservationStatus.NOT_FOUND, observed_at)
                 if self._needs_login(page, profile):
                     return result(ObservationStatus.AUTH_REQUIRED, observed_at)
-                if status == 404 or not self._owned_by_viewer(page, profile, account_id):
+                if status is not None and status < 400 and title_at is not None and page.query_selector(title_at) is None:
+                    return result(ObservationStatus.UNKNOWN, observed_at, reason="structure_changed")
+                if not self._owned_by_viewer(page, profile, account_id):
                     return result(ObservationStatus.NOT_FOUND, observed_at)
                 if status is None or status >= 400:
                     return result(ObservationStatus.UNKNOWN, observed_at, reason="http_error")

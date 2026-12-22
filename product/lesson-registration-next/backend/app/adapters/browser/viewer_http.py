@@ -8,7 +8,9 @@ Server -> client: JPEG frames (binary). Client -> server: one JSON input event p
 
 The id alone gives nothing (another account gets the same 404 as for a missing id). The permit travels in the
 WebSocket subprotocol, never in a URL, works once, and a reload of the page issues a new one while the login is
-still being waited for. Nothing the user types or sees is logged.
+still being waited for (R03 2026-12-22: that new permit is the contract's "fresh grant"; W04 keeps one address).
+Nothing the user types or sees is logged. Do not run the server with log level debug: the WebSocket library then
+logs request headers, which include the permit and the service session cookie. The default (info) does not.
 """
 import asyncio
 import json
