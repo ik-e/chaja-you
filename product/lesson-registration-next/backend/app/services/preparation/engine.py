@@ -15,7 +15,7 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
-from app.ai.runtime import Invocation
+from app.ai.runtime import Invocation, InvocationResult
 from app.ports.types import Purpose
 from app.services.operations.digest import canonical_digest
 from app.services.preparation.conversion import ConversionRequest, ConversionResult
@@ -286,11 +286,11 @@ class ConversionEngine:
                 account_id=request.account_id, payload={"meta": {"purpose": request.purpose.value},
                                                         "untrusted_sources": sources, "tasks": tasks},
                 deadline=self._clock() + timedelta(seconds=self._ai_deadline), prerequisite_ok=True))
-        if result is None or result.status != "ok":
+        answers = self._answers(result, tasks)
+        if answers is None:                 # unavailable, or E25 format error: only AI items fall back (CP-04)
             for item in pending:
                 item.block("NEEDS_INPUT", "AI_UNAVAILABLE")
             return
-        answers = {a.get("task_id"): a for a in (result.result or {}).get("results", []) if isinstance(a, dict)}
         texts = {s["id"]: s for s in sources}
         for item, task in zip(pending, tasks):
             value = self._grounded(task, answers.get(task["task_id"]), texts)
@@ -301,6 +301,22 @@ class ConversionEngine:
             item.sources = [{"pointer": texts[ref]["pointer"]} for ref in task["source_refs"]]
             if request.purpose is Purpose.UPDATE:
                 item.applied_diff = "UNKNOWN"
+
+    @staticmethod
+    def _answers(result: InvocationResult | None, tasks: list[dict]) -> dict[str, dict] | None:
+        """R04 TASK-073 v0.8 §5.3 step 1: each result is an object for a requested task_id, at most once (E25)."""
+        if result is None or result.status != "ok":
+            return None
+        results = (result.result or {}).get("results")
+        if not isinstance(results, list):
+            return None
+        requested = {t["task_id"] for t in tasks}
+        answers: dict[str, dict] = {}
+        for answer in results:
+            if not isinstance(answer, dict) or answer.get("task_id") not in requested or answer["task_id"] in answers:
+                return None
+            answers[answer["task_id"]] = answer
+        return answers
 
     @staticmethod
     def _grounded(task: Json, answer: Json | None, texts: dict[str, Json]) -> Any:
