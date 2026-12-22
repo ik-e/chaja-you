@@ -76,7 +76,7 @@ export function createEditor({ form, links, api, toast, onChange, onPreview }) {
     const at = `packages.${i}`; const f = (key, label, more) => ({ path: `${at}.${key}`, label, of: p, key, ...more });
     const undecided = fields.check({ label: '미정', of: p, key: 'undecided', onPick: () => redraw(1, 'packages.', p.undecided ? `${at}.title` : `${at}.count`) }); const noMax = fields.check({ label: '제한 없음', of: p, key: 'noMax', onPick: () => redraw(1, 'packages.', p.noMax ? `${at}.min` : `${at}.max`) });
     const isNew = JSON.stringify(p) === JSON.stringify(blankPackage());
-    return el('section', { class: 'ui-card ed-pack', 'aria-label': `상품 ${i + 1}` }, el('div', { class: 'ui-row' }, el('h3', {}, `상품 ${i + 1}`), el('span', { class: 'ui-push' }), (form.packages.length > 1 || !isNew) && remove(`상품 ${i + 1} 삭제`, () => askRemove(p, i), '상품 삭제')),
+    return el('section', { class: 'ui-card ed-pack', 'aria-label': `상품 ${i + 1}` }, el('div', { class: 'ui-row' }, el('h3', {}, `상품 ${i + 1}`), el('span', { class: 'ui-push' }), (form.packages.length > 1 || !isNew) && remove(`상품 ${i + 1} 삭제`, () => askRemove(p, i), '상품 삭제')), ...fold(p, i, [
       grid(2, fields.text(f('title', '상품 이름', { placeholder: '예: 1:1 기초반' })), fields.text(f('count', '총 횟수', { tidy: 'number', unit: '회', disabled: p.undecided, placeholder: p.undecided ? '미정' : null, after: undecided }))),
       grid(3, fields.text(f('amount', '금액', { tidy: 'number', unit: '원' })), fields.choice(f('unit', '금액 기준', { options: UNITS })), fields.text(f('minutes', '회당 시간', { tidy: 'number', unit: '분' }))),
       block('수강 인원', el('div', { class: 'ed-people' }, fields.text(f('min', '최소 인원', { tidy: 'number', unit: '명', hideLabel: true })), el('span', { 'aria-hidden': 'true' }, '~'), fields.text(f('max', '최대 인원', { tidy: 'number', unit: '명', hideLabel: true, disabled: p.noMax, placeholder: p.noMax ? '제한 없음' : null })), noMax)),
@@ -84,7 +84,13 @@ export function createEditor({ form, links, api, toast, onChange, onPreview }) {
       el('details', { class: 'ed-more', open: more.has(p), on: { toggle: (e) => { if (e.target.open) more.add(p); else more.delete(p); } } }, el('summary', {}, '더 적기(선택, 막대에 포함하지 않음)', el('span', { class: 'ui-sub' }, ' 상품 설명 · 커리큘럼 · 수강 대상 · 준비물 · 1인/그룹 가격 · 세금 · 가격 설명 · 주소')),
         el('div', { class: 'ed-section__body' }, fields.text(f('description', '상품 설명', { lines: 3 })), ...curriculum(p, at), fields.text(f('audience', '수강 대상', { placeholder: '예: 처음 배우는 분' })), fields.chips({ path: `${at}.preparations`, label: '준비물', of: p, list: 'preparations', name: '준비물', max: 100 }),
           grid(3, fields.choice(f('scope', '가격 단위', { options: SCOPES })), fields.choice(f('tax', '세금', { options: [[true, '포함'], [false, '별도']], empty: undefined })), fields.text(f('note', '가격 설명', { placeholder: '예: 재료비 별도' }))),
-          p.places.map((l, n) => l.mode !== 'ONLINE' && grid(2, fields.text({ path: `${at}.places.${n}.address`, label: p.places.length > 1 ? `주소 ${n + 1}` : '주소', of: l, key: 'address', note: '공개 범위는 주소 공개에서 고릅니다.' }), fields.choice({ path: `${at}.places.${n}.negotiable`, label: '장소 협의', of: l, key: 'negotiable', options: [[true, '협의 가능'], [false, '협의 안 함']], empty: undefined }))))));
+          p.places.map((l, n) => l.mode !== 'ONLINE' && grid(2, fields.text({ path: `${at}.places.${n}.address`, label: p.places.length > 1 ? `주소 ${n + 1}` : '주소', of: l, key: 'address', note: '공개 범위는 주소 공개에서 고릅니다.' }), fields.choice({ path: `${at}.places.${n}.negotiable`, label: '장소 협의', of: l, key: 'negotiable', options: [[true, '협의 가능'], [false, '협의 안 함']], empty: undefined })))))]));
+  }
+  /** 상품이 여럿이면 첫 상품만 펴 화면이 길어지지 않게 한다(RULE-ZON-07). 접힌 상품도 오류나 새로 더한 칸으로 옮길 때는 fields.focus가 편다. */
+  const folds = new WeakMap();
+  function fold(p, i, children) {
+    const parts = children.flat(); if (form.packages.length < 2) return parts;
+    return [el('details', { class: 'ed-more', open: folds.get(p) ?? i === 0, on: { toggle: (e) => { if (e.target === e.currentTarget) folds.set(p, e.target.open); } } }, el('summary', {}, `상품 ${i + 1} 입력 내용`, el('span', { class: 'ui-sub' }, ` ${p.title || '이름 없음'}`)), el('div', { class: 'ed-section__body' }, ...parts))];
   }
   const more = new Set();
   function askRemove(p, i) {

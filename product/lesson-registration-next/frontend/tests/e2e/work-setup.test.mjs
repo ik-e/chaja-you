@@ -60,7 +60,7 @@ workSuite('I4 대행 업무: 올릴 곳 고르기와 승인', (t, { page, count,
   });
   test('승인이 거절되면 이전 승인을 버리고 다시 준비만 할 수 있다', async () => {
     await open(); await prepare('탈잉'); row(1).latest = short('다른 창에서 바꿈'); await approve('탈잉 1곳에 등록 승인'); await main(/준비 이후 레슨 또는 플랫폼 기준이 변경되었습니다/); assert.deepEqual(await primary(), [['다시 준비', false]]); assert.equal(await page.run(() => [...document.querySelectorAll('.app-main input')].every((x) => x.disabled)), true); page.errors.length = 0;
-    await press('다시 준비', '.app-foot'); await main(/다른 창에서 바꿈/); assert.equal(called('W01'), 2); assert.equal(called('W03'), 1); assert.deepEqual(await primary(), [['탈잉 1곳에 등록 승인', true]]); clean();
+    await press('다시 준비', '.app-foot'); await until('새 준비', async () => (await primary())[0]?.[0] === '탈잉 1곳에 등록 승인'); await main(/다른 창에서 바꿈/); assert.equal(called('W01'), 2); assert.equal(called('W03'), 1); assert.deepEqual(await primary(), [['탈잉 1곳에 등록 승인', true]]); clean();
   });
   test('승인을 보내지 못한 것이 확인되면 같은 준비로 다시 승인할 수 있다', async () => { await open(); works().hold = 'running'; await prepare('탈잉'); t.server.fail('W03', 'before', 'UNAVAILABLE'); await approve('탈잉 1곳에 등록 승인'); await main(/승인을 보내지 못했습니다/); page.errors.length = 0; await press('탈잉 1곳에 등록 승인', '.app-foot'); await heading(/플랫폼 로그인/); assert.equal(works().rows.size, 1); clean(); });
   test('승인 응답이 없으면 스스로 다시 보내지 않고, 확인을 누르면 같은 요청으로 업무를 찾는다 (S31)', async () => {

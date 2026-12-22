@@ -70,7 +70,7 @@ appSuite('I2 레슨: 저장과 삭제', (t, { page, count, focused, text, until,
   });
   test('레슨 삭제: 취소가 처음 초점, 성공하면 목록으로', async () => {
     await edit(1, null); await press('레슨 삭제'); await dialog(/이 레슨을 차자유에서 삭제할까요[\s\S]*크몽 · 탈잉[\s\S]*지워지지 않습니다/); assert.equal(await focused(), '취소'); await page.key('Enter'); assert.equal(called('L06'), 0);
-    t.server.fail('L06', 'before', 'CONFLICT'); await press('레슨 삭제'); await press('레슨 삭제', 'dialog'); await until('이유', async () => !/^$|삭제하고 있습니다/.test(await text('dialog .modal__status'))); assert.ok(row(1)); await press('레슨 삭제', 'dialog'); await until('목록', async () => (await at()).endsWith('#/lessons')); await seen('.lesson-list'); assert.equal(await count('.list-item'), 4); assert.equal(row(1), undefined); clean();
+    t.server.fail('L06', 'before', 'CONFLICT'); await press('레슨 삭제'); await press('레슨 삭제', 'dialog'); await until('이유', async () => !/^$|삭제하고 있습니다/.test(await text('dialog .modal__status'))); assert.ok(row(1)); await press('레슨 삭제', 'dialog'); await until('목록', async () => (await at()).endsWith('#/lessons')); await until('목록에서 빠짐', async () => (await count('.list-item')) === 4); assert.equal(row(1), undefined); clean();
   });
   test('삭제 여부를 모르면 확인한 뒤에만 완료로 쓴다', async () => {
     for (const when of ['after', 'before']) { await edit(1, null); t.server.fail('L06', when, 'drop'); await press('레슨 삭제'); await press('레슨 삭제', 'dialog'); await dialog(/처리됐는지/); assert.equal(await count('.toast'), 0); await press('현재 상태 확인', 'dialog'); if (when === 'after') await until('목록', async () => (await at()).endsWith('#/lessons')); else await alert(/삭제되지 않은 것을 확인했습니다/); assert.equal(called('L06'), 1); }

@@ -2,7 +2,7 @@
 
 프레임워크와 패키지 없이 표준 HTML, CSS, ES Modules로 만든다. 설계 기준은 R04 workspace의 `TASK-077 UIUX 구현 및 독립검증 계획안 v0.7`, API는 OpenAPI 17.5다.
 
-## 지금 있는 것 (I0~I4)
+## 지금 있는 것 (I0~I5)
 
 | 위치 | 내용 |
 | :--- | :--- |
@@ -17,6 +17,8 @@
 | `src/core/` | DOM을 쓰지 않는 모듈. API 호출, 첫 화면 판단, 화면 주소, 로그인 안내 문구, 강조색 계산, 브라우저 저장, 레슨 입력 변환·검사(`lesson-schema.js`), 작성 진행, 저장 판단과 입력 복원(`draft-recovery.js`), 파일 올리기, 관측 4필드(`observation.js`), 등록물 묶기(`platform-list.js`), 불러오기 조건(`import-validator.js`), 업무 상태 확인(`work-state.js`), 진행 중인 조회 기억(`lookups.js`), 올릴 곳 조건(`work-targets.js`), 준비 결과 읽기(`preparation.js`), 결과 판정(`work-results.js`), 단계 이동 규칙(`work-steps.js`), 고르고 승인하는 동안의 기억(`work-desk.js`) |
 | `src/styles/` | 토큰, 공통 부품, 화면 틀, 화면별 모양. 색상값은 `tokens.css`에만 둔다 |
 | `tests/support/mock-server.mjs` | OpenAPI 17.5로 요청과 응답을 검사하는 모의 서버. 장애 주입 지원. 레슨·파일 처리는 `mock-lessons.mjs`, 조회·불러오기·승인 실행은 `mock-works.mjs`, 준비 검사는 `mock-preparations.mjs`, 예시 레슨은 `sample-lessons.mjs` |
+| `tests/e2e/gates.test.mjs` | 전 화면 실측. 버튼 위계와 간격, 대비, 이름, 넘침, 화면 길이, 키보드 초점, XSS, 조작 수. 훑는 화면은 `tests/support/scenes.mjs`, 재는 법은 `audit.mjs`. 화면을 더하면 `scenes.mjs`에도 넣는다 |
+| `tests/live/` | 실제 백엔드와 PostgreSQL에 붙이는 연동 시험. Google, 파일 저장소, 플랫폼은 대역이다 |
 | `tests/gallery/` | 공통 부품 견본 화면 |
 
 ## 실행
@@ -29,6 +31,17 @@ node --test "tests/**/*.test.mjs"         # 단위, 통합, 브라우저 시험
 
 - Node 22 이상이 필요하다. 브라우저 시험은 설치된 Chrome을 쓰며 위치가 다르면 `CHROME_PATH`로 알려 준다. Chrome이 없으면 건너뜀으로 표시되고, 이는 통과가 아니라 **실행하지 않음**이다.
 - 모의 서버는 실제 플랫폼이나 Google에 연결하지 않는다. 로그인 버튼도 대역(`tests/support/mock-gis.js`)이다. 시험과 견본 화면은 Docker 이미지에 들어가지 않는다.
+
+### 실제 서버 연동 시험
+
+`LIVE_PYTHON`(백엔드 의존성이 있는 Python)과 `LIVE_DSN`(V12 스키마 `database/schema/001-baseline.sql`을 적용한 **시험 전용 빈 DB**)을 모두 줄 때만 실행한다. 없으면 건너뛰며, 이는 **실행하지 않음**이다. `openssl`과 Chrome도 필요하다.
+
+```bash
+LIVE_PYTHON=/경로/venv/bin/python LIVE_DSN="host=127.0.0.1 port=55439 user=cju dbname=cju" node --test tests/live/live.test.mjs
+```
+
+- `gateway.mjs`가 화면과 API를 HTTPS 한 주소로 묶는다. 인증서는 실행할 때 만들고 끝나면 지운다.
+- `backend.py`는 제목만 옮기는 시험용 변환과 플랫폼 세 곳의 대역을 넣는다. 통과해도 실제 변환 규칙, 실제 로그인 화면, 실제 플랫폼이 확인된 것은 아니다.
 
 ## 지킬 것
 
@@ -43,6 +56,7 @@ node --test "tests/**/*.test.mjs"         # 단위, 통합, 브라우저 시험
 - 승인(`W03`)은 보내기 전에 `cju.work`에 무엇을 보내는지 적는다. 응답을 못 받으면 사용자가 확인을 누를 때 **같은 요청**으로 업무 번호를 찾는다. 이미 반영됐거나 반영 여부를 모르는 대상은 다시 준비하지 않는다.
 - `cju.work`와 `cju.works`에는 번호와 고른 대상만 둔다. 준비한 입력값은 메모리에만 있어 새로고침하면 다시 준비한다. 결과를 보면 지운다.
 - `cju.lookups`에는 진행 중인 조회와 불러오기의 번호와 대상만 두고, 결과를 확인하면 지운다.
+- 상품이 둘 이상이면 첫 상품만 펴 둔다(화면 길이 3배 이내). 접힌 칸으로 옮길 때는 `fields.focus`가 편다.
 - 레슨 자료의 바깥 주소는 스스로 불러오지 않는다. 업로드 허가 주소와 값은 화면이나 기록에 남기지 않는다.
 - 개인 정보나 업무 번호를 탭에 기억할 때는 `tabStore`만 쓴다. 로그아웃과 탈퇴 때 모두 지운다.
 

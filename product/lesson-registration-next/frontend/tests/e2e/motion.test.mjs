@@ -19,6 +19,6 @@ gallerySuite('I0 공통 화면: motion', (t, { page, open, count, focused, lowCo
     await open(); await page.run(() => window.gallery.steps('login')); const loops = (await running()).filter(([, loop]) => loop); assert.ok(loops.length >= 2); assert.ok(loops.every(([c]) => /progress/.test(c)), JSON.stringify(loops));
     await sleep(4200); assert.ok((await running()).every(([, loop]) => loop), '그림은 한 번만 움직인다');
     await page.calm(true); await page.go(t.url); await page.run(() => window.gallery.steps('login')); await page.click('[aria-label="레슨 목록 접기"]'); assert.deepEqual(await running(), []);
-    assert.equal(await page.run(() => { const b = document.querySelector('.step-card.is-running + .progress'); return b.firstElementChild.getBoundingClientRect().width / b.getBoundingClientRect().width; }), 1); assert.equal(await count('.step-card.is-running .step-card__state'), 1);
+    assert.equal(await page.run(() => { const b = document.querySelector('.step-card.is-running + .progress'); return b.firstElementChild.getBoundingClientRect().width / b.getBoundingClientRect().width; }), 1); assert.match(await page.run(() => getComputedStyle(document.querySelector('.step-card.is-running + .progress > i')).backgroundImage), /repeating-linear-gradient/, '꽉 찬 단색은 완료로 읽힌다'); assert.equal(await count('.step-card.is-running .step-card__state'), 1);
   });
 });
