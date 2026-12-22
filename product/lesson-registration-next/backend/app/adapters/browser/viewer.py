@@ -6,7 +6,9 @@ pass it a URL, script, CDP command, file or clipboard. The service never fills i
 
 - The browser reaches the platform's hosts (and configured login hosts) only: page guard + browser-wide lock.
 - Finishing the login is only a hint: D8 decides (`observe_login`), inside this same browser because it holds the
-  profile. Once D8 sees a login, user input is closed before automation continues.
+  profile. Once D8 sees a login, user input is closed before automation continues. As soon as a window looks logged
+  in, clicks and typing wait for D8, so this screen is for logging in only.
+- Input belongs to the current connection: events and a held mouse button of a lost connection are dropped.
 - A session ends at expiry, on revoke (work done, logout, retirement) or on failure, and always closes the browser
   and frees the profile. Frames, input and secrets are never logged or stored.
 
@@ -59,6 +61,7 @@ class ViewerSettings:
     jpeg_quality: int = 60
     max_sessions: int = 4               # one browser each; the deployment limit is still to be measured
     max_pending_input: int = 256
+    max_windows: int = 5                # login popups; a page cannot open browser windows without limit
     start_timeout_s: float = 30.0
     stop_timeout_s: float = 10.0
     recheck_s: float = 5.0              # D8 without a page change; a change is checked after min_recheck_s
@@ -118,13 +121,15 @@ class LoginSession:
         self._opener, self._browser, self._settings = opener, browser, settings
         self._deadline = time.monotonic() + (expires_at - datetime.now(UTC)).total_seconds()
         self._hosts = profile.allowed_hosts | settings.login_hosts.get(profile.platform_id, frozenset())
-        self._input: queue.Queue[tuple] = queue.Queue(settings.max_pending_input)
+        self._input: queue.Queue[tuple[Callable, tuple]] = queue.Queue(settings.max_pending_input)
+        self._held: tuple[Callable, Page] | None = None     # connection and window of a mouse button that is down
         self._probes: queue.Queue[tuple[Callable[[Page], AccessObservation], Future]] = queue.Queue()
         self._stop, self._input_open = threading.Event(), threading.Event()
         self._ready: Future[None] = Future()
         self._pages: list[Page] = []
         self._probing = False
         self._changed, self._last_probe, self._last_seen = True, 0.0, None
+        self._judged = False                                # D8 saw the current logged-in look and said "not finished"
         self._guard = threading.Lock()
         self._token: str | None = None
         self._listener: Callable[[bytes | None], None] | None = None
@@ -139,6 +144,8 @@ class LoginSession:
         except Exception as exc:
             self.stop(wait=False)
             raise ViewerUnavailable(type(exc).__name__) from None
+        if not self.alive:                                  # revoked meanwhile: no grant for a closed screen
+            raise ViewerUnavailable("ended")
 
     @property
     def alive(self) -> bool:
@@ -156,6 +163,12 @@ class LoginSession:
             self._thread.join(self._settings.stop_timeout_s)
             if self._thread.is_alive():
                 raise ViewerUnavailable("browser did not close in time")
+
+    def close_soon(self) -> None:
+        """Stop and give a browser that is already closing a moment to finish."""
+        self.stop(wait=False)
+        if self._thread.ident is not None:
+            self._thread.join(min(1.0, self._settings.stop_timeout_s))
 
     def issue_token(self) -> str:
         """A new connection permit; the previous unused one stops working."""
@@ -191,7 +204,7 @@ class LoginSession:
         if not current or not self.alive or not self._input_open.is_set():
             return
         try:
-            self._input.put_nowait(command)
+            self._input.put_nowait((listener, command))
         except queue.Full:
             raise InvalidInput("too many events") from None
 
@@ -239,12 +252,18 @@ class LoginSession:
         """Show the newest window (a login popup) and return to the previous one when it closes."""
         if self._probing:
             return
-        page.set_viewport_size({"width": self._settings.width, "height": self._settings.height})
-        page.on("filechooser", lambda _: None)             # intercepted and ignored: no file transfer
-        page.on("framenavigated", lambda frame: self._navigated(page, frame))
-        page.on("close", self._dropped)
-        self._pages.append(page)
-        self._cast(page)
+        try:
+            if len(self._pages) >= self._settings.max_windows:
+                page.close()
+                return
+            page.on("filechooser", lambda _: None)         # intercepted and ignored: no file transfer
+            page.on("framenavigated", lambda frame: self._navigated(page, frame))
+            page.on("close", self._dropped)
+            self._pages.append(page)
+            page.set_viewport_size({"width": self._settings.width, "height": self._settings.height})
+            self._cast(page)
+        except PlaywrightError:                             # the window is already gone again
+            self._dropped(page)
 
     def _navigated(self, page: Page, frame) -> None:
         if frame == page.main_frame:
@@ -282,8 +301,9 @@ class LoginSession:
             except PlaywrightError:
                 future.set_result(self._waiting())
         page = self._pages[-1] if self._pages else None
+        self._let_go()
         try:
-            command = self._input.get_nowait()
+            sender, command = self._input.get_nowait()
         except queue.Empty:
             if page is not None:
                 try:
@@ -291,12 +311,43 @@ class LoginSession:
                 except PlaywrightError:
                     pass                                    # the window closed meanwhile
             return
-        if page is None or not self._input_open.is_set():
+        if page is None or not self._input_open.is_set() or not self._is_current(sender):
             return
         try:
+            if command[0] in ("text", "key") or command[:2] == ("mouse", "down"):
+                if self._looks_logged_in():
+                    return
             self._apply(page, command)
+            if command[0] == "mouse" and command[1] != "move":
+                self._held = (sender, page) if command[1] == "down" else None
         except PlaywrightError:
             pass
+
+    def _is_current(self, listener: Callable) -> bool:
+        with self._guard:
+            return self._listener is listener
+
+    def _let_go(self) -> None:
+        """Release a button whose connection is gone, away from where it was pressed so that it is not a click."""
+        if self._held is None or self._is_current(self._held[0]):
+            return
+        (_, page), self._held = self._held, None
+        try:
+            page.mouse.move(0, 0)
+            page.mouse.up()
+        except PlaywrightError:
+            pass                                            # the window closed meanwhile
+
+    def _looks_logged_in(self) -> bool:
+        """A window looks logged in and D8 has not judged that yet: clicks and typing wait for its answer.
+        If D8 says the login is not finished (e.g. one more step), they work again until something changes."""
+        if self._judged and not self._changed:
+            return False
+        if (any(p.query_selector(self.profile.login_form_selector) is not None for p in self._pages)
+                or not any(p.query_selector(self.profile.logged_in_selector) is not None for p in self._pages)):
+            return False
+        self._changed, self._judged = True, False           # ask D8 soon, also when no navigation happened
+        return True
 
     @staticmethod
     def _apply(page: Page, command: tuple) -> None:
@@ -338,6 +389,7 @@ class LoginSession:
         finally:
             self._probing = False
         if seen.login_required is not Tri.NO:
+            self._judged = True
             return self._waiting()
         self._input_open.clear()                            # the user's turn is over before automation continues
         while not self._input.empty():
@@ -368,14 +420,18 @@ class PlaywrightRemoteViewer:
         session = LoginSession(account_id, work_record_id, profile, expires_at, self._opener, self._browser, self.settings)
         with self._guard:
             self._sessions = {k: s for k, s in self._sessions.items() if not s.finished}
+            if (account_id, work_record_id) in self._sessions:      # opened at the same moment by another caller
+                raise ViewerUnavailable("already_open")
             if len(self._sessions) >= self.settings.max_sessions:
                 raise ViewerUnavailable("no_capacity")
             self._sessions[account_id, work_record_id] = session
         try:
             session.start()
         except BaseException:
-            with self._guard:
-                self._sessions.pop((account_id, work_record_id), None)
+            session.close_soon()
+            with self._guard:                               # a browser that is still coming up stays on the books
+                if session.finished and self._sessions.get((account_id, work_record_id)) is session:
+                    del self._sessions[account_id, work_record_id]
             raise
         return ViewerGrant(f"{self.settings.base_url}/viewer/{session.session_id}", platform_id, target_url, expires_at)
 
@@ -405,7 +461,11 @@ class PlaywrightRemoteViewer:
             session = self._sessions.get((account_id, work_record_id)) if work_record_id is not None else None
         if session is None or session.profile.platform_id != platform_id:
             return None
-        return session.observe(read)
+        seen = session.observe(read)
+        if seen is None:        # over but not revoked yet (crash, expiry): end the wait, do not start other browsers
+            unknown = Tri.UNKNOWN
+            return AccessObservation(unknown, unknown, unknown, unknown, datetime.now(UTC), "login_state_unclear")
+        return seen
 
     def find(self, account_id: int, session_id: str) -> LoginSession | None:
         """The caller's own live session. Another account's id looks exactly like a missing one."""
