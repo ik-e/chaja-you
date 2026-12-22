@@ -47,6 +47,21 @@ Console 조회는 로그인된 브라우저의 현재 선택 프로젝트만 대
 
 아래 PoC는 **실행하지 않았다.** SSO-PREFLIGHT-HANDOFF의 AWS/Google 설정 변경 금지에 따라 별도 승인 전에는 생성·등록·로그인하지 않는다.
 
+### 제안 실행 범위
+
+| 환경 | 임시 자원/변경 | 수량 및 상한 |
+|---|---|---|
+| AWS | private S3 Standard bucket; public access block; 한 개 OAC; 한 개 CloudFront standard distribution; bucket policy가 해당 OAC의 읽기만 허용; CloudFront default hostname/default certificate | 각각 1개. VPC/EC2/RDS/ALB/EIP/Route 53/ACM/WAF는 생성하지 않음 |
+| 정적 파일 | 공개 `index.html`, `privacy.html`, `terms.html`와 Search Console verification HTML file | 4개 이하, 합계 1GB 이하. 실사용자/서비스 데이터는 넣지 않음 |
+| Google | 사용자가 지정한 test Google Cloud project에 test-only Web OAuth client 1개; Authorized domain 1개; JS origin 1개; Search Console URL-prefix property 1개와 ownership proof | 기존 production client/settings는 그대로 둠. project가 지정되지 않으면 시작하지 않음 |
+| 사용량 | 요청 최대 1,000회, CloudFront egress 최대 100MB, object 저장 최대 1GB; 관측 시간 최대 24시간 | 한도를 넘기기 전에 중단하고 사용량/요금 재확인 |
+
+AWS 공식 가격 페이지가 현재 CloudFront Free plan을 `$0/month`, 월 1M requests/100GB transfer/5GB S3 Standard credit으로 게시한다. 이 계정의 plan 적용 여부는 확인하지 못했다. Free plan을 사용할 수 있고 선택한 것이 확인되지 않으면 AWS 변경을 진행하지 않는다. S3 API 요청 비용 등 잔여 charge를 포함한 Pricing Calculator 견적이 `$1`을 넘으면 시작 전 재승인 요청한다. `$1`은 견적 중단 기준이며 실시간 hard spending cap은 아니다.
+
+1단계는 **domain-only**다: AWS hostname을 준비하고, Search Console HTML file ownership과 OAuth Authorized domain / HTTPS JS origin 입력 가능 여부까지만 확인한다. 이 단계에서는 Google 사용자 로그인을 실행하지 않고 identity token을 전송하지 않는다. 어느 입력 단계에서든 `cloudfront.net` 도메인 또는 검증이 거부되면 설정을 더 바꾸지 말고 FAIL 근거를 기록한다.
+
+2단계 login test는 별도 후속 게이트다. 현재 backend verifier adapter가 없어 이 코드 상태로는 “기존 verifier로 실제 token 검증” 완료 기준을 충족할 수 없다. Adapter 및 GIS frontend 구현이 검증된 뒤, 사용자가 test account와 token 처리 destination에 동의하고 별도 승인한 경우에만 실행한다. Production client에는 변경을 가하지 않는다.
+
 | 단계 | 실행 내용 / 합격 기준 |
 |---|---|
 | 준비 | 사용자 또는 owner가 정식 Google Cloud project와 Console/Search Console 권한(프로젝트 연결 계정의 Search Console owner)을 지정. 기존 production OAuth client는 사용/변경하지 않고 별도 test project 또는 test Web client 사용 계획을 승인 |
