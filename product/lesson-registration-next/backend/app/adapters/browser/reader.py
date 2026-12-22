@@ -8,6 +8,7 @@ Safety (enforced in the browser, not by convention):
 Only observed facts cross the port: no cookies, credentials, HTML or screenshots.
 """
 import hashlib
+import re
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
@@ -119,7 +120,7 @@ class PlaywrightReadAdapter:
         observed_at = _now()
         if self._needs_login(page, profile):
             return AccessObservation(Tri.YES, Tri.YES, Tri.UNKNOWN, Tri.UNKNOWN, observed_at, "login_required")
-        marker = page.query_selector(profile.logged_in_selector)
+        marker = page.query_selector(profile.logged_in_selector) if profile.logged_in_selector else None
         if marker is None:
             return AccessObservation(Tri.UNKNOWN, Tri.YES, Tri.UNKNOWN, Tri.UNKNOWN, observed_at, "login_state_unclear")
         matches = Tri.UNKNOWN
@@ -172,10 +173,21 @@ class PlaywrightReadAdapter:
             page = context.new_page()
             if isinstance(target, PlatformList) and scope is ObservationScope.LIST and profile.list_path is not None:
                 self._goto(page, profile.url(profile.list_path))
+
+                def complete() -> bool:
+                    return self._list_total(page, profile) == len(page.query_selector_all(profile.list_item_selector))
+                if profile.list_total_selector is not None:
+                    self._settle(page, profile.login_form_selector, until=complete)
                 observed_at = _now()
                 if self._needs_login(page, profile):
                     return result(ObservationStatus.AUTH_REQUIRED, observed_at)
-                return result(ObservationStatus.CONFIRMED, observed_at, items=self._list_items(page, profile, observed_at))
+                items = self._list_items(page, profile, observed_at)
+                if profile.list_total_selector is not None and self._list_total(page, profile) != len(items):
+                    # not all of them are on this page, or not all could be read: never "the user has only these"
+                    if not items:
+                        return result(ObservationStatus.UNKNOWN, observed_at, reason="structure_changed")
+                    return result(ObservationStatus.PARTIAL, observed_at, items=items)
+                return result(ObservationStatus.CONFIRMED, observed_at, items=items)
             if isinstance(target, (LinkedDetail, ExternalDetail)) and scope is ObservationScope.DETAIL:
                 status = self._goto(page, target.url)
                 title_at = profile.detail_fields.get("title")
@@ -208,24 +220,37 @@ class PlaywrightReadAdapter:
         if profile.owner_selector is None:
             return True
         owner = page.query_selector(profile.owner_selector)
-        viewer = page.query_selector(profile.logged_in_selector)
+        viewer = page.query_selector(profile.logged_in_selector) if profile.logged_in_selector else None
         attr = profile.account_handle_attr
         if owner is None or viewer is None or attr is None:
             return False
         return owner.get_attribute(attr) is not None and owner.get_attribute(attr) == viewer.get_attribute(attr)
 
+    @staticmethod
+    def _list_total(page: Page, profile: ReadProfile) -> int | None:
+        digits = re.search(r"\d+", (_text(page, profile.list_total_selector) or "").replace(",", ""))
+        return int(digits.group()) if digits else None
+
+    @staticmethod
+    def _item_url(page: Page, node, profile: ReadProfile) -> str | None:
+        if profile.item_number_selector and profile.item_url_template:
+            number = re.fullmatch(r"#?(\d+)", _text(node, profile.item_number_selector) or "")
+            return re.sub(r"\{\w+\}", number.group(1), profile.item_url_template) if number else None
+        link = node.query_selector(profile.item_link_selector)
+        href = None if link is None else link.get_attribute("href")
+        return urljoin(page.url, href) if href else None
+
     def _list_items(self, page: Page, profile: ReadProfile, observed_at: datetime) -> list[JsonObject]:
         at = observed_at.isoformat()
         items: list[JsonObject] = []
+        statuses = profile.status_selectors if profile.list_status_selectors is None else profile.list_status_selectors
         for node in page.query_selector_all(profile.list_item_selector):
-            link = node.query_selector(profile.item_link_selector)
-            href = None if link is None else link.get_attribute("href")
-            if not href:
+            url = self._item_url(page, node, profile)
+            if url is None:
                 continue
-            url = urljoin(page.url, href)
             body: JsonObject = {}
             for key in STATUS_FIELDS:
-                selector = profile.status_selectors.get(key)
+                selector = statuses.get(key)
                 if selector is None:
                     body[key] = {"state": "unsupported", "observed_at": at}
                     continue

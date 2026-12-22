@@ -62,11 +62,31 @@
      },
      {
       "locator": {
+       "fixed": "css=.profile-box.l-login"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "exists"
+       }
+      ]
+     },
+     {
+      "locator": {
        "fixed": "css=#bt-write"
       },
       "actions": [
        {
         "type": "CLICK",
+        "requires": [
+         {
+          "target": {
+           "locator": "css=.profile-box.l-login",
+           "property": "exists"
+          },
+          "expected": false
+         }
+        ],
         "to": "https://www.mule.co.kr/bbs/info/lesson?v=w"
        }
       ]
@@ -194,17 +214,6 @@
         "type": "INPUT",
         "value_type": "string",
         "constraints": null
-       }
-      ]
-     },
-     {
-      "locator": {
-       "fixed": "css=.profile-box.l-login .profile-img[alt=\"로그인\"]"
-      },
-      "actions": [
-       {
-        "type": "READ",
-        "property": "exists"
        }
       ]
      },
@@ -520,7 +529,7 @@
    "absolute_timeout_seconds": null,
    "maintenance_interval_seconds": null,
    "maintenance_action": null,
-   "auth_check": "css=.profile-box.l-login .profile-img[alt=\"로그인\"]",
+   "auth_check": "css=.profile-box.l-login",
    "evidence": [
     "R05-REFERENCE-SEED-20261222#mule"
    ],

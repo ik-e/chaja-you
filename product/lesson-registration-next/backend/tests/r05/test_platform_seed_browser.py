@@ -35,18 +35,28 @@ GUEST_PAGES = {
                "/login": (200, later("document.body.innerHTML = '<input type=email><input type=password>'"))},
     "prompie": {"/partners/profile/me/lesson-price/": (302, "/accounts/login/?next=/partners/profile/me/lesson-price/"),
                 "/accounts/login/": (200, '<input id="id_login" name="login">')},
-    "mule": {"/bbs/info/lesson": (500, '<div class="profile-box l-login"><img class="profile-img" alt="로그인"></div>')},
-    "hiphopplaya": {"/g2/bbs/write.php": (200, later("location.replace('/g2/bbs/login.php?url=x')")),
-                    "/g2/bbs/login.php": (200, '<form><input name="mb_id"><input name="mb_password" type="password"></form>')},
-    "hiphople": {"/index.php": (403, '<form class="app-login"><input name="user_id"></form>')},
+    "mule": {"/bbs/info/lesson": (200, '<div class="profile-box l-login"></div><p>공개 목록</p>')},
+    "hiphopplaya": {"/g2/bbs/board.php": (200, '<div id="top_login"><i class="fa fa-power-off"></i></div>')},
+    "hiphople": {"/market/category/27718911": (200, '<a class="app-header__signup">가입</a><form class="app-login"></form>')},
 }
+
+
+def kmong_row(number, title):
+    return ('<div class="w-full"><div class="py-6"><span class="font-bold">승인 전</span><span>#%d</span>'
+            '<nav aria-label="카테고리"></nav><h3>%s</h3><button>편집하기</button></div></div>' % (number, title))
+
+
+KMONG_FILTER = '<nav aria-label="내 서비스 상태별 필터"><a href="?statusType=ALL">전체<span>%d</span></a></nav>'
+KMONG_LIST = ('<aside><a href="/@nick">내 프로필</a></aside><main>' + KMONG_FILTER % 2 + kmong_row(101, "보컬 레슨")
+              + kmong_row(102, "랩 레슨") + "</main>")
 MEMBER_PAGES = {
-    "kmong": {"/my-gigs": (200, '<header><a href="/seller"><img alt="avatar"></a></header>')},
+    "kmong": {"/my-gigs": (200, later("document.body.innerHTML = " + json.dumps(KMONG_LIST)))},
     "soomgo": {"/profile/services": (200, later("document.body.innerHTML = '<button>서비스 추가</button>'"))},
     "prompie": {"/partners/profile/me/lesson-price/": (200, '<a class="curriculum-add">+</a>')},
-    "mule": {"/bbs/info/lesson": (200, '<input id="input-title">')},
-    "hiphopplaya": {"/g2/bbs/write.php": (200, '<input name="wr_subject">')},
-    "hiphople": {"/index.php": (200, '<button type="submit" id="cmd_reg">등록</button>')},
+    "mule": {"/bbs/info/lesson": (200, "<p>공개 목록</p>")},
+    "hiphopplaya": {"/g2/bbs/board.php": (200, '<div id="top_login"><i class="fa fa-user"></i></div>')},
+    # the login form stays on the page after logging in, as on the real site
+    "hiphople": {"/market/category/27718911": (200, '<a href="/index.php?mid=market&act=dispMemberLogout"></a><form class="app-login"></form>')},
 }
 DETAIL = {
     "kmong": ("/gig/77", '<h1>보컬 레슨</h1><section data-testid="GigTextHTML">설명</section>'),
@@ -131,6 +141,9 @@ def test_login_state_is_recognised_on_every_platform(browser, key):
         guest = adapter.observe_access(GUEST, PlatformList(PID), Purpose.READ)
         member = adapter.observe_access(MEMBER, PlatformList(PID), Purpose.READ)
     assert (guest.login_required, guest.login_reachable, guest.reason_code) == (Tri.YES, Tri.YES, "login_required")
+    if key == "mule":                                     # how a logged-in Mule page looks is not recorded yet
+        assert member.login_required is Tri.UNKNOWN and member.reason_code == "login_state_unclear"
+        return
     assert member.login_required is Tri.NO
     assert member.account_matches is Tri.UNKNOWN          # no recorded mark says whose account it is
 
@@ -160,13 +173,56 @@ def test_own_listings_are_not_guessed_from_a_public_board(browser):
     assert seen.status is ObservationStatus.UNKNOWN and seen.reason_code == "unsupported_target" and not seen.items
 
 
+def test_kmong_own_list_is_complete_or_says_so(browser):
+    with Stand("kmong") as stand:
+        adapter, pages = stand.adapter(), MEMBER_PAGES["kmong"]
+        real = pages["/my-gigs"]
+
+        def read(body=None):
+            pages["/my-gigs"] = real if body is None else (200, body)
+            try:
+                return adapter.observe(MEMBER, PlatformList(PID), ObservationScope.LIST, {})
+            finally:
+                pages["/my-gigs"] = real
+        seen = read()
+        assert seen.status is ObservationStatus.CONFIRMED
+        assert [(i["url"], i["title"]) for i in seen.items] == [(f"{stand.origin}/gig/101", "보컬 레슨"), (f"{stand.origin}/gig/102", "랩 레슨")]
+        assert seen.items[0]["observation"]["registration_status"]["value"] == "승인 전"
+        more = read("<main>" + KMONG_FILTER % 5 + kmong_row(101, "보컬 레슨") + "</main>")
+        assert more.status is ObservationStatus.PARTIAL and len(more.items) == 1
+        assert read("<main>" + KMONG_FILTER % 0 + "</main>").status is ObservationStatus.CONFIRMED
+        changed = read("<main>새 화면</main>")              # never "the user has no listings"
+        assert changed.status is ObservationStatus.UNKNOWN and changed.reason_code == "structure_changed"
+        assert adapter.observe(GUEST, PlatformList(PID), ObservationScope.LIST, {}).status is ObservationStatus.AUTH_REQUIRED
+
+
+def test_a_list_field_outside_the_row_is_refused():
+    """A title found elsewhere on the page would be given to every listing."""
+    seed = SEEDS["kmong"]
+    roles = json.loads(json.dumps(ROLES[seed.homepage_url]))
+    roles["list"]["title"] = roles["list"]["total"]
+    with pytest.raises(ReferenceMismatch):
+        read_profile(PID, seed.homepage_url, seed.reference, roles)
+
+
+def test_login_is_never_checked_on_the_address_mule_treats_as_an_attack():
+    """Opening the write page without a login shows "불법적인 접근(해킹시도) 발견" (seen 2026-12-22)."""
+    seed = SEEDS["mule"]
+    profile = read_profile(PID, seed.homepage_url, seed.reference, ROLES[seed.homepage_url])
+    assert "v=w" not in profile.url(profile.account_path) and "v=w" not in profile.login_start
+    write = [a for p in seed.reference["pages"] for i in p["items"] for a in i.get("actions") or [] if a.get("to", "").endswith("v=w")]
+    assert write and all(a.get("requires") for a in write)
+
+
 # ---------------------------------------------------------------- Reference -> profile
 @pytest.mark.parametrize("key", KEYS)
 def test_a_changed_reference_is_refused_instead_of_read_with_old_locations(key):
     seed = SEEDS[key]
     roles = ROLES[seed.homepage_url]
     assert read_profile(PID, seed.homepage_url, seed.reference, roles).allowed_hosts >= {urlsplit(seed.homepage_url).hostname}
-    used = [roles["login_form"], roles["logged_in"], *roles["detail"].values()]
+    listing = roles.get("list", {})
+    used = [w for w in (roles["login_form"], roles.get("logged_in"), *roles["detail"].values(),
+                        *(listing.get(k) for k in ("item", "title", "number", "total", "registration_status"))) if w]
     for page_url, locator in used:
         changed = json.loads(json.dumps(seed.reference))
         page = next(p for p in changed["pages"] if p["page_url"] == page_url)

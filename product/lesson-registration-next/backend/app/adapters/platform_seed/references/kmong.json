@@ -132,7 +132,51 @@
      },
      {
       "locator": {
-       "fixed": "text=편집하기"
+       "fixed": "css=main .py-6:has(nav[aria-label=\"카테고리\"])"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "count"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=main .py-6:has(nav[aria-label=\"카테고리\"]) h3"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "text"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=main .py-6:has(nav[aria-label=\"카테고리\"]) span.font-bold"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "text"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=main .py-6:has(nav[aria-label=\"카테고리\"]) span:text-matches(\"^#[0-9]+$\")"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "text"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=main .py-6:has(nav[aria-label=\"카테고리\"]) button:text-is(\"편집하기\")"
       },
       "actions": [
        {
@@ -143,7 +187,60 @@
      },
      {
       "locator": {
-       "fixed": "text=최근 임시저장 내역을 불러와 이어서 작성해 보세요"
+       "fixed": "css=main .py-6:has(nav[aria-label=\"카테고리\"]) button[aria-label=\"더보기\"]"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "text=삭제",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=nav[aria-label=\"내 서비스 상태별 필터\"] a[href=\"?statusType=ALL\"]"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "text"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=aside a[href^=\"/@\"]"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "attribute",
+        "attribute": "href"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=[data-testid=\"authenticate-section\"] [data-testid=\"avatar\"]"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "exists"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=a[href*=\"/my-gigs/edit/\"]"
       },
       "actions": [
        {
@@ -506,6 +603,661 @@
           "expected": true
          }
         ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#DESCRIPTION .tiptap[contenteditable=\"true\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "min": 100,
+           "max": 20000,
+           "exclude_html_tags": true
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#DESCRIPTION_PROGRESS .tiptap[contenteditable=\"true\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "min": 50,
+           "max": 20000,
+           "exclude_html_tags": true
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#DESCRIPTION_PREPARATION .tiptap[contenteditable=\"true\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "min": 50,
+           "max": 20000,
+           "exclude_html_tags": true
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#METADATA input[role=\"combobox\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "value_choices",
+          "value": {
+           "values": [
+            {
+             "label": "개인레슨"
+            },
+            {
+             "label": "그룹교육"
+            },
+            {
+             "label": "기업강의"
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#MAIN_GALLERY input[type=\"file\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "file[]",
+        "constraints": [
+         {
+          "kind": "array_count",
+          "value": {
+           "min": 1,
+           "max": 4
+          }
+         },
+         {
+          "kind": "file_formats",
+          "value": [
+           "image/png",
+           "image/jpeg"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#IMAGE_GALLERY input[type=\"file\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "file[]",
+        "constraints": [
+         {
+          "kind": "array_count",
+          "value": {
+           "min": 0,
+           "max": 9
+          }
+         },
+         {
+          "kind": "file_formats",
+          "value": [
+           "image/png",
+           "image/jpeg",
+           "image/gif"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#VIDEO_GALLERY input[type=\"file\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "file[]",
+        "constraints": [
+         {
+          "kind": "array_count",
+          "value": {
+           "min": 0,
+           "max": 6
+          }
+         },
+         {
+          "kind": "file_formats",
+          "value": [
+           "video/mp4"
+          ]
+         },
+         {
+          "kind": "file_size",
+          "value": {
+           "total_max": 500,
+           "unit": "MB"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#GIG_PLACE input[type=\"radio\"][value=\"online\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "boolean",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#GIG_PLACE input[type=\"radio\"][value=\"offline\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "boolean",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "css=textarea[name=\"PACKAGE_OPTION_GROUP.valueData.packages.0.values.{grade}.packageValue\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "min": 1,
+           "max": 20
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "css=textarea[name=\"PACKAGE_OPTION_GROUP.valueData.packages.1.values.{grade}.packageValue\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "min": 1,
+           "max": 60
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "xpath=(//*[@id=\"PACKAGE_OPTION_GROUP\"]//div[label[starts-with(normalize-space(.),\"금액(VAT 포함)\")]]//input)[{grade}]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "integer",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "number_limits",
+          "value": {
+           "min": 5000,
+           "max": 99900000,
+           "unit": "KRW",
+           "step": 1000
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "xpath=(//*[@id=\"PACKAGE_OPTION_GROUP\"]//div[label[starts-with(normalize-space(.),\"작업 기간\")]]//input)[{grade}]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "integer",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "number_limits",
+          "value": {
+           "min": 1,
+           "max": 90,
+           "unit": "days"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "xpath=(//*[@id=\"PACKAGE_OPTION_GROUP\"]//div[label[starts-with(normalize-space(.),\"수정 횟수\")]]//input)[{grade}]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "integer",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "number_limits",
+          "value": {
+           "min": 0,
+           "max": 15,
+           "unit": "times"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "xpath=(//*[@id=\"PACKAGE_OPTION_GROUP\"]//div[label[starts-with(normalize-space(.),\"1회당 레슨시간\")]]//input)[{grade}]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "integer",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "number_limits",
+          "value": {
+           "min": 30,
+           "max": 540,
+           "unit": "minutes",
+           "step": 15
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "xpath=(//*[@id=\"PACKAGE_OPTION_GROUP\"]//div[label[starts-with(normalize-space(.),\"레슨 횟수\")]]//input)[{grade}]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "integer",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "number_limits",
+          "value": {
+           "min": 1,
+           "max": 50,
+           "unit": "times"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=section#core > button[aria-expanded=\"false\"]"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "css=section#core > button[aria-expanded=\"true\"]",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=section#additional > button[aria-expanded=\"false\"]"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "css=section#additional > button[aria-expanded=\"true\"]",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#FAQ button:has-text(\"추가\")"
+      },
+      "actions": [
+       {
+        "type": "CLICK"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#GIG_INSTRUCTION button:has-text(\"추가\")"
+      },
+      "actions": [
+       {
+        "type": "CLICK"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#SUMMARY_RECOMMEND button:has-text(\"추가\")"
+      },
+      "actions": [
+       {
+        "type": "CLICK"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#SUMMARY_ACQUIRE button:has-text(\"추가\")"
+      },
+      "actions": [
+       {
+        "type": "CLICK"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#SUMMARY_READY button:has-text(\"추가\")"
+      },
+      "actions": [
+       {
+        "type": "CLICK"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#CURRICULUM button:has-text(\"추가\")"
+      },
+      "actions": [
+       {
+        "type": "CLICK"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#TIMETABLE button:has-text(\"추가\")"
+      },
+      "actions": [
+       {
+        "type": "CLICK"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#FAQ input[type=\"text\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string[]",
+        "constraints": [
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 255
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#GIG_INSTRUCTION input[type=\"text\"][maxlength=\"255\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string[]",
+        "constraints": [
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 255
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "css=#mandatory-field-{index}"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "boolean",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#SUMMARY_RECOMMEND input[type=\"text\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string[]",
+        "constraints": [
+         {
+          "kind": "array_count",
+          "value": {
+           "max": 4
+          }
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "min": 1,
+           "max": 50
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#SUMMARY_ACQUIRE input[type=\"text\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string[]",
+        "constraints": [
+         {
+          "kind": "array_count",
+          "value": {
+           "max": 4
+          }
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "min": 1,
+           "max": 50
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#SUMMARY_READY input[type=\"text\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string[]",
+        "constraints": [
+         {
+          "kind": "array_count",
+          "value": {
+           "max": 4
+          }
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "min": 1,
+           "max": 50
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#CURRICULUM input[type=\"file\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "file[]",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#TIMETABLE input[role=\"combobox\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string[]",
+        "constraints": null
        }
       ]
      },

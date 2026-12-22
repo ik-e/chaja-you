@@ -4,8 +4,8 @@ The Reference is the only source of locations. The roles (platform_seed/read_rol
 locators is the login form, the logged-in mark, the title and so on. A role whose page or locator is not in the
 given Reference raises ReferenceMismatch, so a changed Reference can never be read with old locations.
 
-The list of the user's own listings is only seen after logging in and has not been recorded for any platform yet;
-profiles without it answer list observations with UNKNOWN instead of reading a public board as if it were theirs.
+The list of the user's own listings is recorded for Kmong only. The other profiles answer list observations with
+UNKNOWN instead of reading a public board as if it were theirs.
 """
 import logging
 from collections.abc import Iterable, Mapping
@@ -46,18 +46,36 @@ def read_profile(platform_id: int, homepage_url: str, reference: JsonObject, rol
             raise ReferenceMismatch(f"role '{role}' is not in this Reference")
         return to_selector(where[1])
 
-    for role in ("account_url", "gone_url"):
+    def inside(role: str, item: str, where: object) -> str:
+        """Locators of one row are stored in full; the adapter needs the part below the row."""
+        full = locate(role, where)
+        if not full.startswith(item + " "):
+            raise ReferenceMismatch(f"role '{role}' is not inside the list row")
+        return "css=" + full[len(item) + 1:]
+
+    for role in ("account_url", "gone_url", "login_url"):
         if roles.get(role) is not None and roles[role] not in pages:
             raise ReferenceMismatch(f"role '{role}' is not in this Reference")
     if locate("login_form", roles.get("login_form")) != to_selector((reference.get("session_policy") or {}).get("auth_check") or ""):
         raise ReferenceMismatch("role 'login_form' differs from session_policy.auth_check")
+    listing, own = roles.get("list"), {}
+    if listing:
+        if not {listing["url"], listing["item_url"]} <= pages:
+            raise ReferenceMismatch("role 'list' is not in this Reference")
+        item = locate("list item", listing["item"])
+        own = {"list_path": listing["url"], "list_item_selector": item, "item_url_template": listing["item_url"],
+               "item_title_selector": inside("list title", item, listing["title"]),
+               "item_number_selector": inside("list number", item, listing["number"]),
+               "list_total_selector": locate("list total", listing["total"]),
+               "list_status_selectors": {"registration_status": inside("list status", item, listing["registration_status"])}}
     parts = urlsplit(homepage_url)
     return ReadProfile(
         platform_id=platform_id, origin=f"{parts.scheme}://{parts.netloc}", account_path=roles["account_url"],
         login_form_selector=locate("login_form", roles["login_form"]),
-        logged_in_selector=locate("logged_in", roles["logged_in"]),
+        logged_in_selector=locate("logged_in", roles["logged_in"]) if roles.get("logged_in") else None,
+        account_handle_attr=roles.get("account_mark"), login_path=roles.get("login_url"),
         detail_fields={field: locate(field, where) for field, where in roles.get("detail", {}).items()},
-        gone_url=roles.get("gone_url"), extra_hosts=tuple(roles.get("extra_hosts", ())))
+        gone_url=roles.get("gone_url"), extra_hosts=tuple(roles.get("extra_hosts", ())), **own)
 
 
 def read_profiles(rows: Iterable[PlatformRow], roles: Mapping[str, Mapping[str, object]]) -> dict[int, ReadProfile]:
