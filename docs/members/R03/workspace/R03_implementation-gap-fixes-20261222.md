@@ -53,3 +53,22 @@
 
 - 시험: backend 전체 **761 passed, 1 skipped**
 - 결과 누락을 E25로 볼지는 R04 확인 대기. R04가 "누락은 해당 항목만 차단"으로 답하면 `_validated_answers`의 마지막 검사(`set(answers) == set(expected)`)만 바꾼다.
+
+## 5. R05 PR #146·#152 통합 시험 (2026-12-22)
+
+기준 `main` `09d80713`(PR #146 저장소·어댑터, PR #152 6개 플랫폼 초기 레퍼런스 포함). 로컬 PostgreSQL 14.24 임시 서버(`CHAJA_DB_TEST_DSN`), Playwright `chromium-headless-shell`.
+
+| 시험 | 결과 |
+|---|---|
+| backend 전체 (DB·브라우저 없음) | 899 passed, 119 skipped |
+| backend 전체 (PostgreSQL 켬) | 936 passed, 82 skipped (브라우저 미설치 81, 심볼릭 링크 1) |
+| `tests/r05` (브라우저 설치) | 232 passed, 36 skipped (DSN 미설정 33, 심볼릭 링크 1, WebSocket 라이브러리 없음 2) |
+| 적재 도구 `--check` → 적재 → `--check` → 적재 | `would_insert` 6 → `inserted` 6 → `unchanged` 6 → `unchanged` 6 |
+| R03 `ReferenceService` 조회 | `list_platforms` 6개, `snapshot` 6개 모두 version 1·올바른 `homepage_url`, 지원 상태 `unverified / support_evidence_missing`(`is_supported=false` 유지) |
+| OpenAPI `DB_PlatformReference`·`DB_ReferencePages` | 6개 모두 통과 |
+| **`websockets==17.4` 추가 후 전체 (PostgreSQL·브라우저 켬)** | **1032 passed, 1 skipped** (심볼릭 링크 1) |
+
+발견 및 조치:
+- backend 의존성에 WebSocket 라이브러리가 없어 원격 로그인 화면(WSS)이 실제 서버에서 연결되지 않음 → `websockets==17.4` 추가(R03 의존성 담당). 건너뛰던 실제 WebSocket 시험 2건 통과.
+- 변환 엔진의 제약 모양이 계약(`kind` + `value`)과 다름. 계약 모양 제약은 `string_length`·`number_limits`·`string_forbidden`이 검사 없이 통과될 수 있음 → 후속 수정 예정(R03).
+- PostgreSQL 17 기준 확인은 CI로 대체(로컬은 14).
