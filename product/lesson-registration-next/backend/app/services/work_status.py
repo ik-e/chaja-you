@@ -12,7 +12,7 @@ from app.services.read_work import work_rows
 from app.services.transaction import Lock, run_read, run_transaction
 from app.services.work_runtime import WORK_DEADLINE
 
-_ACTIONS = {"W02": {"READ"}, "W03": {"CREATE", "UPDATE", "DELETE"}, "I01": {"IMPORT"}}
+_ACTIONS = {"W02": {"READ"}, "S06": {"READ"}, "W03": {"CREATE", "UPDATE", "DELETE"}, "I01": {"IMPORT"}}
 
 
 def accepted(uow: UnitOfWork, account_id: int, work_id: int) -> tuple[OperationRow, OperationRow]:

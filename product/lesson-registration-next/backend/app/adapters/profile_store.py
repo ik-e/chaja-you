@@ -60,6 +60,10 @@ class ProfileBusy(ProfileStoreError):
     """Another browser is still using this profile after the wait limit."""
 
 
+class ProfileMissing(ProfileStoreError):
+    """An existing-profile-only caller must not create or recreate a profile."""
+
+
 class FileSystemProfileStore:
     def __init__(self, root: Path, *, lock_wait_s: float = 60.0) -> None:
         self._root = Path(root).resolve()
@@ -96,6 +100,17 @@ class FileSystemProfileStore:
                 meta.write_text(json.dumps({"creation_task_id": creation_task_id}), encoding="utf-8")
                 os.chmod(meta, 0o600)
         return path
+
+    def profile_dir_existing(self, account_id: int, platform_anchor: int) -> Path:
+        """Return an already retained, generation-tagged profile without creating anything."""
+        path = self._dir(account_id, platform_anchor)
+        meta = self._meta(account_id, platform_anchor)
+        with self._meta_lock:
+            if path.is_symlink() or not path.is_dir() or meta.is_symlink() or not meta.is_file():
+                raise ProfileMissing()
+            if self._generation(account_id, platform_anchor) is None:
+                raise ProfileMissing()
+            return path
 
     @contextmanager
     def using(self, account_id: int, platform_anchor: int) -> Iterator[None]:

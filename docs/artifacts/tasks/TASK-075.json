@@ -56,7 +56,7 @@
     }
   ],
   "result": {
-    "summary": "C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 authenticated metrics/private Prometheus scrape, and the first C4 OpenAI Responses provider adapter/config composition are implemented. The latest full regression with PostgreSQL 17 and CHAJA_DB_REQUIRED=1 is 1129 passed, 1 skipped (Windows symlink permission), 2 warnings in 179.25s. The S07 pure eligibility gate adds 20 passing cases; scheduler and executor are still not composed. Focused API error, AI adapter/runtime, W03 UNKNOWN and cleanup/attach fence regressions pass. No paid provider request was made. A2 runtime/profile is now composed into D2 only when both explicit token limits are configured; W01 still fails closed without admitted executable conversion rules. All seven team Reference candidates include Taling, which is not among the six current runtime seed files. S01/S02/S06/S07 runtime execution and live platform behavior remain incomplete; S07 eligibility is now a tested pure policy gate.",
+    "summary": "C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 authenticated metrics/private Prometheus scrape, the C4 OpenAI Responses provider adapter/config composition, and S06 scheduled linked listing orchestration are implemented. The latest full regression with PostgreSQL 17 and CHAJA_DB_REQUIRED=1 is 1146 passed, 1 skipped (Windows symlink permission), 2 warnings in 167.82s. S06 adds daily 04:00 Asia/Seoul scheduling, per-account/date/platform occurrence deduplication, consent and current Reference-policy checks, durable W02-style read work, and existing-profile-only browser access; current seed Reference policies are null, so local runtime safely has no admitted platform run. S07 remains a tested pure eligibility gate without a durable runtime action or session-maintenance adapter. Focused API error, AI adapter/runtime, W03 UNKNOWN and cleanup/attach fence regressions pass. No paid provider request or actual platform call was made. A2 runtime/profile is composed into D2 only when both explicit token limits are configured; W01 still fails closed without admitted executable conversion rules. All seven team Reference candidates include Taling, which is not among the six current runtime seed files. S01/S02/S07 runtime execution and live platform behavior remain incomplete.",
     "claims": [
       {
         "id": "TASK-075-RUNTIME-BROWSER-COMPOSITION",
@@ -293,6 +293,16 @@
         "id": "S07_RUNTIME_PORT_GAP",
         "path": "product/lesson-registration-next/backend/tests/r03/test_operations_policy.py",
         "label": "Operations V02 registry contract test excludes S07; ProfileStore port has no maintenance operation, so no runtime request/executor was invented"
+      },
+      {
+        "id": "S06_SCHEDULED_READ_TESTS",
+        "path": "product/lesson-registration-next/backend/tests/r03/test_scheduled_listing.py",
+        "label": "S06 scheduled linked listing TDD: daily Asia/Seoul tick, profile generation/consent/Reference support gates, unknown inventory and idempotent scheduled admission; paired with test_scheduled_read.py occurrence, retry reconciliation and worker recheck cases"
+      },
+      {
+        "id": "FULL_BACKEND_S06_POSTGRES",
+        "path": "product/lesson-registration-next/backend/tests/r05/conftest.py",
+        "label": "pytest -q -rs with CHAJA_DB_REQUIRED=1 and Docker PostgreSQL 17 after S06 orchestration: 1146 passed, 1 Windows symlink permission skip, 2 warnings, 167.82s"
       }
     ],
     "verification": [
@@ -315,14 +325,14 @@
         "criterion": "Full backend regression",
         "verdict": "pass",
         "evidence_ids": [
-          "FULL_BACKEND_C3"
+          "FULL_BACKEND_S06_POSTGRES"
         ]
       },
       {
         "criterion": "PostgreSQL 17 adapter integration with required DSN",
         "verdict": "pass",
         "evidence_ids": [
-          "FULL_BACKEND_C3",
+          "FULL_BACKEND_S06_POSTGRES",
           "ENV_LIMIT"
         ]
       },
@@ -648,9 +658,9 @@
         },
         {
           "id": "S06",
-          "implementation": "lesson observation projection recognizes S06 records; no daily scheduler/occurrence admission flow found",
-          "tests": "no end-to-end S06 scheduler test found",
-          "status": "not implemented as a runtime sequence; consent/profile/policy-gated daily work is absent"
+          "implementation": "app/services/scheduled_listing.py; app/services/read_work.py; app/main.py lifespan scheduler; existing-profile-only browser reader path; PostgreSQL S06 occurrence/work recovery action",
+          "tests": "tests/r03/test_scheduled_listing.py; tests/r03/test_scheduled_read.py; tests/r05/test_profile_store.py; tests/r05/test_browser_reader.py",
+          "status": "daily 04:00 Asia/Seoul orchestration, consent/profile-generation/Reference-policy/support gates, occurrence deduplication, durable read admission and existing-profile-only observation are locally implemented and tested; current seed Reference policies are null and actual platform execution remains unverified"
         },
         {
           "id": "S07",
@@ -999,9 +1009,9 @@
         {
           "id": "S06",
           "design_branches": "daily tick; consent/policy/profile gate; occurrence existing/absent/unknown; accepted read; partial observation preserves prior facts",
-          "tests": "observation projection can read S06 records; no daily scheduler/occurrence flow test",
-          "verdict": "not_implemented_runtime_sequence",
-          "gap": "Daily 04:00 Asia/Seoul proposed; scheduler, dedup lock and unattended W02 linkage remain absent"
+          "tests": "tests/r03/test_scheduled_listing.py: daily tick, consent/policy/generation/support admission and unknown inventory; tests/r03/test_scheduled_read.py: occurrence dedup/reconciliation, validation, admission and worker consent recheck; tests/r05/test_profile_store.py and tests/r05/test_browser_reader.py: existing-profile-only behavior",
+          "verdict": "implemented_and_locally_tested_with_platform_evidence_gate",
+          "gap": "Current seed References have null session_policy and support remains unverified, so no platform is admitted for runtime observation; actual platform behavior and S06 runtime against admitted evidence remain unverified"
         },
         {
           "id": "S07",
@@ -1227,7 +1237,7 @@
           "Complete the branch-by-branch crosswalk from each designed API error branch to an existing passing test or a specific missing test/implementation.",
           "Wire an explicit demo ImportProjector only for synthetic local I01 exploration; production I01 still needs evidence-backed platform reverse mappings.",
           "Implement/connect S01 scheduled observation and S02 failure observation/recovery/incident lifecycle; the current ReferenceChangeService is a bounded candidate validation/save primitive only.",
-          "Implement/connect S06 daily linked listing scheduler and S07 permitted session maintenance; neither runtime sequence exists.",
+          "Implement/connect S01/S02 orchestration and S07 permitted session maintenance; S06 orchestration exists, but platform policy/support evidence is absent and runtime platform behavior is not verified.",
           "Extend C3 tests to PostgreSQL multi-process file-gate races, attached-object cleanup races, active W03 with UNKNOWN END retention, and S3 partial-version deletion; no real S3 or concurrent PostgreSQL cleanup run has occurred."
         ],
         "confirmed_integration_or_external_gates": [

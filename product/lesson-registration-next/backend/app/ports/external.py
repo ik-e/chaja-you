@@ -110,6 +110,9 @@ class WriteCommand:
 class ExternalAccessProbe(Protocol):
     def observe_access(self, account_id: int, target: Target, purpose: Purpose,
                        work_record_id: int | None = None) -> AccessObservation: ...
+    def observe_access_existing(self, account_id: int, target: Target, purpose: Purpose,
+                                work_record_id: int | None = None) -> AccessObservation:
+        """S06 only: inspect an existing profile without reopening interactive login or creating a profile."""
 
 
 @runtime_checkable
@@ -117,6 +120,9 @@ class ExternalCommands(Protocol):
     def observe(self, account_id: int, target: Target, scope: ObservationScope, reference: JsonObject,
                 work_record_id: int | None = None) -> ObservationEvidence:
         """Read-only (D1)."""
+    def observe_existing(self, account_id: int, target: Target, scope: ObservationScope, reference: JsonObject,
+                         work_record_id: int | None = None) -> ObservationEvidence:
+        """S06 only: read through a retained profile without allowing profile recreation."""
 
     def execute(self, command: WriteCommand, reference: JsonObject) -> AttemptEvidence:
         """Effect-capable (D4/D5/D6). Must stop before effect if the claim/pins cannot be verified."""

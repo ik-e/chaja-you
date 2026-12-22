@@ -39,9 +39,15 @@ class Browser:
             return AccessObservation(Tri.YES, Tri.YES, Tri.UNKNOWN, Tri.UNKNOWN, NOW)
         return AccessObservation(Tri.NO, Tri.YES, Tri.YES, Tri.YES, NOW)
 
+    def observe_access_existing(self, account_id, target, purpose, work_record_id):
+        return self.observe_access(account_id, target, purpose, work_record_id)
+
     def observe(self, account_id, target, scope, reference, work_record_id):
         self.reads.append((account_id, target, scope, reference, work_record_id))
         return ObservationEvidence(target, scope, ObservationStatus.CONFIRMED, items=self.items, observed_at=NOW)
+
+    def observe_existing(self, account_id, target, scope, reference, work_record_id):
+        return self.observe(account_id, target, scope, reference, work_record_id)
 
 
 def setup(browser=None, enabled=True, env=None, **services):

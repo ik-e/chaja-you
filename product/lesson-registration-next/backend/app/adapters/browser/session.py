@@ -17,7 +17,7 @@ from dataclasses import dataclass
 
 from playwright.sync_api import BrowserContext, Playwright, sync_playwright
 
-from app.adapters.profile_store import FileSystemProfileStore
+from app.adapters.profile_store import FileSystemProfileStore, ProfileMissing
 
 CHROME_ARGS = (
     "--disable-background-networking", "--disable-component-update", "--disable-sync", "--no-first-run",
@@ -67,18 +67,20 @@ def ephemeral_opener(settings: BrowserSettings,
         if prepare is not None:
             prepare(context, account_id, platform_anchor)
         return context
+    open_context.open_existing = open_context
     return open_context
 
 
 def profile_opener(store: FileSystemProfileStore, settings: BrowserSettings) -> ContextOpener:
     """Open the user's profile for the platform, holding the profile lock until the browser closes.
     A profile created during a work records that work as its generation (creation_task_id)."""
-    def open_context(pw: Playwright, account_id: int, platform_anchor: int, work_record_id: int | None,
-                     allowed_hosts: frozenset[str]) -> BrowserContext:
+    def launch(pw: Playwright, account_id: int, platform_anchor: int, work_record_id: int | None,
+               allowed_hosts: frozenset[str], existing_only: bool) -> BrowserContext:
         lock = store.using(account_id, platform_anchor)
         lock.__enter__()
         try:
-            directory = store.profile_dir(account_id, platform_anchor, creation_task_id=work_record_id)
+            directory = (store.profile_dir_existing(account_id, platform_anchor) if existing_only
+                         else store.profile_dir(account_id, platform_anchor, creation_task_id=work_record_id))
             context = pw.chromium.launch_persistent_context(
                 str(directory), channel=settings.channel, executable_path=settings.executable_path,
                 headless=settings.headless, args=[*CHROME_ARGS, *network_lock_args(allowed_hosts, settings.upstream_proxy)],
@@ -88,6 +90,16 @@ def profile_opener(store: FileSystemProfileStore, settings: BrowserSettings) -> 
             raise
         context.on("close", lambda _: lock.__exit__(None, None, None))
         return context
+
+    def open_context(pw: Playwright, account_id: int, platform_anchor: int, work_record_id: int | None,
+                     allowed_hosts: frozenset[str]) -> BrowserContext:
+        return launch(pw, account_id, platform_anchor, work_record_id, allowed_hosts, False)
+
+    def open_existing(pw: Playwright, account_id: int, platform_anchor: int, work_record_id: int | None,
+                      allowed_hosts: frozenset[str]) -> BrowserContext:
+        return launch(pw, account_id, platform_anchor, work_record_id, allowed_hosts, True)
+
+    open_context.open_existing = open_existing
     return open_context
 
 
@@ -103,9 +115,16 @@ def settings_from_env(environ) -> BrowserSettings:
 
 @contextmanager
 def browser_context(opener: ContextOpener, account_id: int, platform_anchor: int, work_record_id: int | None,
-                    settings: BrowserSettings, allowed_hosts: frozenset[str]) -> Iterator[BrowserContext]:
+                    settings: BrowserSettings, allowed_hosts: frozenset[str], *,
+                    existing_only: bool = False) -> Iterator[BrowserContext]:
     with sync_playwright() as pw:
-        context = opener(pw, account_id, platform_anchor, work_record_id, allowed_hosts)
+        if existing_only:
+            open_existing = getattr(opener, "open_existing", None)
+            if not callable(open_existing):
+                raise ProfileMissing()
+            context = open_existing(pw, account_id, platform_anchor, work_record_id, allowed_hosts)
+        else:
+            context = opener(pw, account_id, platform_anchor, work_record_id, allowed_hosts)
         context.set_default_navigation_timeout(settings.navigation_timeout_ms)
         context.set_default_timeout(settings.navigation_timeout_ms)
         try:

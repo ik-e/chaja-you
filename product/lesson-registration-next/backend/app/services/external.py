@@ -254,7 +254,8 @@ def await_login(services: Services, account_id: int, work_id: int, target: Targe
 
 
 def observe_read(services: Services, account_id: int, work_id: int, target: PlatformList | LinkedDetail,
-                 snapshot: ReferenceSnapshot, links: Mapping[str, str | None], deadline: datetime
+                 snapshot: ReferenceSnapshot, links: Mapping[str, str | None], deadline: datetime,
+                 *, existing_profile_only: bool = False
                  ) -> ReadObservation:
     """D8 → D1 → D7. D1 receives only a verified access decision for this pinned scope."""
     probe, commands = services.external_access, services.external_commands
@@ -262,9 +263,17 @@ def observe_read(services: Services, account_id: int, work_id: int, target: Plat
         return ReadObservation(ObservationStatus.BLOCKED)
     if services.clock() >= deadline:
         return ReadObservation(ObservationStatus.UNKNOWN)
+    access_reader = (getattr(probe, "observe_access_existing", None) if existing_profile_only
+                     else probe.observe_access)
+    observation_reader = (getattr(commands, "observe_existing", None) if existing_profile_only
+                          else commands.observe)
+    if not callable(access_reader) or not callable(observation_reader):
+        return ReadObservation(ObservationStatus.BLOCKED)
     try:
-        decision = access_decision(probe.observe_access(account_id, target, Purpose.READ, work_id))
+        decision = access_decision(access_reader(account_id, target, Purpose.READ, work_id))
         if decision is AccessDecision.INTERACTION_REQUIRED:
+            if existing_profile_only:
+                return ReadObservation(ObservationStatus.AUTH_REQUIRED)
             target_url = target.url if isinstance(target, LinkedDetail) else snapshot.homepage_url
             decision = await_login(services, account_id, work_id, target, Purpose.READ, target_url, deadline)
         if decision is not AccessDecision.AVAILABLE:
@@ -275,7 +284,7 @@ def observe_read(services: Services, account_id: int, work_id: int, target: Plat
             }[decision])
         scope = ObservationScope.LIST if isinstance(target, PlatformList) else ObservationScope.DETAIL
         if services.clock() < deadline:
-            evidence = commands.observe(account_id, target, scope, snapshot.reference, work_id)
+            evidence = observation_reader(account_id, target, scope, snapshot.reference, work_id)
             if services.clock() < deadline:
                 return verify_read(target, scope, evidence, links)
     except ServiceError:

@@ -188,7 +188,7 @@ class PostgresOperations(_Base):
 
 
 # ---------------------------------------------------------------- S04 inventory (R03 Services.unresolved_work)
-_WORK_ACTIONS = ("W02", "W03", "I01")
+_WORK_ACTIONS = ("W02", "S06", "W03", "I01")
 
 
 def list_unresolved_work(conn: psycopg.Connection) -> list[tuple[int, int]]:

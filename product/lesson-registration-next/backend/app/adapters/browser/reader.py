@@ -20,7 +20,7 @@ from playwright.sync_api import BrowserContext, Error as PlaywrightError, Page, 
 
 from app.adapters.browser.profile import STATUS_FIELDS, ReadProfile
 from app.adapters.browser.session import BrowserSettings, ContextOpener, browser_context
-from app.adapters.profile_store import ProfileStoreError
+from app.adapters.profile_store import ProfileMissing, ProfileStoreError
 from app.ports.external import (AccessObservation, AttemptEvidence, EffectState, FieldState, ObservationEvidence,
                                 ObservationScope, ObservationStatus, ObservedField, Tri, WriteCommand)
 from app.ports.types import ExternalDetail, JsonObject, LinkedDetail, PlatformList, Purpose, Target
@@ -83,10 +83,10 @@ class PlaywrightReadAdapter:
     live: "PlaywrightRemoteViewer | None" = None      # open login sessions, if the remote viewer is composed
 
     # ------------------------------------------------------------ plumbing
-    def _open(self, account_id: int, profile: ReadProfile, work_record_id: int | None):
+    def _open(self, account_id: int, profile: ReadProfile, work_record_id: int | None, *, existing_only: bool = False):
         self.last_guard = GuardLog()
         ctx_manager = browser_context(self.opener, account_id, profile.anchor, work_record_id, self.settings,
-                                      profile.allowed_hosts)
+                                      profile.allowed_hosts, existing_only=existing_only)
         context = ctx_manager.__enter__()
         install_read_only_guard(context, profile.allowed_hosts, self.last_guard)
         return ctx_manager, context
@@ -138,16 +138,27 @@ class PlaywrightReadAdapter:
 
     def observe_access(self, account_id: int, target: Target, purpose: Purpose,
                        work_record_id: int | None = None) -> AccessObservation:
+        return self._observe_access(account_id, target, purpose, work_record_id, existing_only=False)
+
+    def observe_access_existing(self, account_id: int, target: Target, purpose: Purpose,
+                                work_record_id: int | None = None) -> AccessObservation:
+        """S06 access check: inspect a retained profile only; never create or open a login viewer."""
+        return self._observe_access(account_id, target, purpose, work_record_id, existing_only=True)
+
+    def _observe_access(self, account_id: int, target: Target, purpose: Purpose,
+                        work_record_id: int | None, *, existing_only: bool) -> AccessObservation:
         profile = self.profiles.get(target.platform_id)
         if profile is None:
             return AccessObservation(Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, _now(), "platform_not_supported")
-        if self.live is not None:             # the user is logging in: that browser holds the profile, look inside it
+        if self.live is not None and not existing_only:  # interactive login may already own the profile
             seen = self.live.observe_login(account_id, target.platform_id, work_record_id,
                                            lambda page: self._read_access(page, profile, account_id))
             if seen is not None:
                 return seen
         try:
-            manager, context = self._open(account_id, profile, work_record_id)
+            manager, context = self._open(account_id, profile, work_record_id, existing_only=existing_only)
+        except ProfileMissing:
+            return AccessObservation(Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, _now(), "profile_missing")
         except ProfileStoreError:
             return AccessObservation(Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, _now(), "profile_busy")
         try:
@@ -160,6 +171,15 @@ class PlaywrightReadAdapter:
     # ------------------------------------------------------------ D1
     def observe(self, account_id: int, target: Target, scope: ObservationScope, reference: JsonObject,
                 work_record_id: int | None = None) -> ObservationEvidence:
+        return self._observe(account_id, target, scope, reference, work_record_id, existing_only=False)
+
+    def observe_existing(self, account_id: int, target: Target, scope: ObservationScope, reference: JsonObject,
+                         work_record_id: int | None = None) -> ObservationEvidence:
+        """S06 listing/detail observation using a retained profile without automatic profile creation."""
+        return self._observe(account_id, target, scope, reference, work_record_id, existing_only=True)
+
+    def _observe(self, account_id: int, target: Target, scope: ObservationScope, reference: JsonObject,
+                 work_record_id: int | None, *, existing_only: bool) -> ObservationEvidence:
         def result(status: ObservationStatus, observed_at: datetime | None = None, reason: str | None = None, **kw):
             return ObservationEvidence(target, scope, status, observed_at=observed_at or _now(), reason_code=reason, **kw)
 
@@ -169,7 +189,9 @@ class PlaywrightReadAdapter:
         if isinstance(target, (LinkedDetail, ExternalDetail)) and not profile.owns_url(target.url):
             return result(ObservationStatus.UNKNOWN, reason="url_outside_platform")
         try:
-            manager, context = self._open(account_id, profile, work_record_id)
+            manager, context = self._open(account_id, profile, work_record_id, existing_only=existing_only)
+        except ProfileMissing:
+            return result(ObservationStatus.UNKNOWN, reason="profile_missing")
         except ProfileStoreError:
             return result(ObservationStatus.UNKNOWN, reason="profile_busy")
         try:

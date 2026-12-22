@@ -16,6 +16,7 @@ from app.ai.runtime import AIRuntime, AgentProfile
 from app.observability.metrics import HTTP_METRICS
 from app.services.container import Services
 from app.services.incident import request_trace_id
+from app.services.scheduled_listing import scheduled_listing_sweeper
 from app.services.work_recovery import recovery_sweeper
 
 REQUEST_ID_HEADER = "X-Request-ID"
@@ -31,7 +32,8 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
             yield
             return
         current.materials_base_url = settings.materials_base_url
-        with recovery_sweeper(current, settings.work_recovery_sweep_seconds, settings.file_cleanup_grace_seconds):
+        with (recovery_sweeper(current, settings.work_recovery_sweep_seconds, settings.file_cleanup_grace_seconds),
+              scheduled_listing_sweeper(current, settings.external_execution_enabled)):
             yield
 
     app = FastAPI(title="Chaja-you service API", lifespan=lifespan)

@@ -221,6 +221,9 @@ def test_users_login_is_kept_in_their_platform_profile(site, profile, tmp_path):
     assert store.list_retained() == [(ALICE, PID, 500), (BOB, PID, 501)]
     assert store.release_work_resources(500) is Tri.YES and store.exists(ALICE, PID)
     assert store.purge(ALICE, PID, creation_task_id=500) is Tri.YES                # e.g. consent withdrawn
+    existing_only = a.observe_access_existing(ALICE, PlatformList(PID), Purpose.READ, work_record_id=501)
+    assert existing_only.login_required is Tri.UNKNOWN and existing_only.reason_code == "profile_missing"
+    assert not store.exists(ALICE, PID)                                            # S06 never re-creates it
     assert a.observe_access(ALICE, PlatformList(PID), Purpose.READ).login_required is Tri.YES   # user is asked again
     assert site.unsafe_hits == []
 

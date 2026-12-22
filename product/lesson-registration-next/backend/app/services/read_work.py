@@ -1,5 +1,6 @@
 """W02 acceptance and execution. GET projections read Operations independently of this worker."""
 import logging
+from datetime import date
 from datetime import datetime
 from uuid import UUID
 
@@ -7,7 +8,7 @@ from app.ports.types import JsonObject, LinkedDetail, OperationRow, OperationTyp
 from app.ports.external import ObservationStatus
 from app.ports.uow import UnitOfWork
 from app.services.container import Services
-from app.services.errors import AccountRetired, MutationUnknown, ServiceError, ServiceUnavailable, Unprocessable
+from app.services.errors import AccountRetired, Conflict, MutationUnknown, ServiceError, ServiceUnavailable, Unprocessable
 from app.services.external import ReadObservation, aggregate_read, element_is_safe, observe_read
 from app.services.incident import IncidentClass, notify
 from app.services.identity.service import IdentityService
@@ -87,9 +88,12 @@ def _representative(uow: UnitOfWork, request: OperationRow) -> OperationRow:
 
 
 class ReadWorkService:
-    def __init__(self, services: Services, external_enabled: bool):
+    def __init__(self, services: Services, external_enabled: bool, action: str = "W02"):
+        if action not in {"W02", "S06"}:
+            raise ValueError("read worker supports only W02 and S06")
         self._s = services
         self._enabled = external_enabled
+        self._action = action
         self._factory = services.uow_factory
 
     def accept(self, account_id: int, request_id: str, targets: list[tuple[int, UUID | None]]) -> int:
@@ -124,6 +128,68 @@ class ReadWorkService:
 
         return run_transaction(self._factory, store, locks=[Lock.account(account_id)], reconcile=reconcile)
 
+    def accept_scheduled(self, account_id: int, local_date: str, platform_id: int,
+                         targets: list[tuple[int, UUID | None]]) -> tuple[int, bool]:
+        """Accept one S06 occurrence for an account/platform/Korea-local day.
+
+        The lock and unique logical key use fields already present in Operations V03.
+        An existing occurrence is never dispatched a second time.
+        """
+        if self._action != "S06":
+            raise ValueError("scheduled acceptance requires an S06 worker")
+        try:
+            parsed_date = date.fromisoformat(local_date)
+        except (TypeError, ValueError):
+            raise Unprocessable("정기 조회 날짜가 올바르지 않습니다.") from None
+        if parsed_date.isoformat() != local_date or type(platform_id) is not int or platform_id < 1:
+            raise Unprocessable("정기 조회 대상이 올바르지 않습니다.")
+        if not targets or any(type(target_platform) is not int or target_platform != platform_id
+                              for target_platform, _ in targets):
+            raise Unprocessable("정기 조회 대상이 올바르지 않습니다.")
+        occurrence = {"local_date": local_date, "platform": platform_id}
+
+        def existing(uow: UnitOfWork):
+            rows = uow.operations.find_requests(account_id, "S06", occurrence)
+            if not rows:
+                return None
+            if len(rows) != 1:
+                raise MutationUnknown()
+            request = rows[0]
+            if (request.version != RECORD_VERSION or request.data.get("operation") != "READ"
+                    or request.data.get("local_date") != local_date or request.data.get("platform") != platform_id):
+                raise MutationUnknown()
+            _representative(uow, request)
+            return request.id
+
+        def store(uow: UnitOfWork) -> tuple[int, bool]:
+            account = IdentityService._active(uow, account_id)
+            previous = existing(uow)
+            if previous is not None:
+                return previous, False
+            if account.settings.get("background_access") is not True:
+                raise Conflict("background observation consent is not active")
+            group = next((item for item in group_platforms(uow.platforms.list_all())
+                          if item.anchor_id == platform_id), None)
+            policy = None if group is None or group.current is None else (group.current.reference or {}).get("session_policy")
+            if (not isinstance(policy, dict) or policy.get("automation_permission") != "allowed"
+                    or not isinstance(policy.get("evidence"), list) or not policy["evidence"]
+                    or any(not isinstance(ref, str) or not ref.strip() for ref in policy["evidence"])):
+                raise Conflict("background observation policy is not admitted")
+            goals = _goals(uow, account_id, targets)
+            writer = OperationWriter(uow.operations)
+            work = writer.request(account_id, "S06", {**occurrence, "targets": goals, "operation": "READ"})
+            writer.response(work, {"http_status": 202, "result": {"work_id": work, "accepted": True}})
+            writer.task(account_id, "EXTERNAL_WORK", (work,), {"operation": "READ", "work_id": work})
+            return work, True
+
+        def reconcile(uow: UnitOfWork) -> tuple[int, bool] | None:
+            previous = existing(uow)
+            return None if previous is None else (previous, False)
+
+        return run_transaction(self._factory, store,
+                               locks=[Lock.account(account_id), Lock.scope(f"S06:{account_id}:{local_date}:{platform_id}")],
+                               reconcile=reconcile)
+
     def run(self, account_id: int, work_id: int) -> None:
         """One dispatch per accepted request. Each goal starts only after its durable TASK."""
         try:
@@ -139,7 +205,7 @@ class ReadWorkService:
         def load(uow: UnitOfWork) -> OperationRow:
             request = uow.operations.get(work_id)
             if (request is None or request.account_id != account_id or request.type is not OperationType.REQUEST
-                    or request.version != RECORD_VERSION or request.action != "W02"):
+                    or request.version != RECORD_VERSION or request.action != self._action):
                 raise ServiceUnavailable()
             _representative(uow, request)
             return request
@@ -171,16 +237,31 @@ class ReadWorkService:
         target = _exact_target(goal)
 
         def context(uow: UnitOfWork):
-            IdentityService._active(uow, request.account_id)
+            account = IdentityService._active(uow, request.account_id)
             lessons = uow.lessons.list_active(request.account_id)
-            anchors = {r.id: g.anchor_id for g in group_platforms(uow.platforms.list_all()) for r in g.rows}
-            return _links(lessons, anchors, goal["platform_id"])
+            groups = group_platforms(uow.platforms.list_all())
+            anchors = {r.id: g.anchor_id for g in groups for r in g.rows}
+            allowed = True
+            if self._action == "S06":
+                group = next((g for g in groups if g.anchor_id == goal["platform_id"]), None)
+                policy = None if group is None or group.current is None else (group.current.reference or {}).get(
+                    "session_policy")
+                allowed = (account.settings.get("background_access") is True and isinstance(policy, dict)
+                           and policy.get("automation_permission") == "allowed"
+                           and isinstance(policy.get("evidence"), list) and bool(policy["evidence"])
+                           and all(isinstance(ref, str) and ref.strip() for ref in policy["evidence"]))
+            return _links(lessons, anchors, goal["platform_id"]), allowed
 
         snapshot = None
         if self._enabled and target is not None:
             try:
-                links = run_read(self._factory, context)
-                if not isinstance(target, LinkedDetail) or links.get(target.url) == str(target.lesson_id):
+                links, background_allowed = run_read(self._factory, context)
+                if self._action == "S06" and (self._s.external_profiles is None
+                                                or self._s.external_profiles.exists(
+                                                    request.account_id, goal["platform_id"]) is not True):
+                    background_allowed = False
+                if background_allowed and (not isinstance(target, LinkedDetail)
+                                           or links.get(target.url) == str(target.lesson_id)):
                     reference = ReferenceService(self._factory, self._s.support_policy)
                     candidate, support = reference.snapshot(goal["platform_id"], Purpose.READ, target)
                     if support.availability == "supported":
@@ -216,7 +297,8 @@ class ReadWorkService:
             return
         observation = ReadObservation(ObservationStatus.BLOCKED)
         if snapshot is not None:
-            observation = observe_read(self._s, request.account_id, request.id, target, snapshot, links, deadline)
+            observation = observe_read(self._s, request.account_id, request.id, target, snapshot, links, deadline,
+                                      existing_profile_only=self._action == "S06")
         wire = {key: goal[key] for key in ("platform_id", "lesson_id") if key in goal}
         wire["items"] = list(observation.items)
         if not element_is_safe("ReadResult", wire):

@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from app.adapters.profile_store import FileSystemProfileStore, ProfileBusy
+from app.adapters.profile_store import FileSystemProfileStore, ProfileBusy, ProfileMissing
 from app.ports.external import ProfileStore, Tri
 
 
@@ -26,6 +26,17 @@ def test_profile_per_user_and_platform_with_generation(tmp_path):
     assert store.exists(1, 3) and not store.exists(5, 3)
     assert store.list_retained() == [(1, 3, 10), (1, 4, 20), (2, 3, None)]   # generation fixed at creation
     assert store.list_retained(2) == [(2, 3, None)]
+
+
+def test_existing_profile_lookup_never_creates_a_missing_generation(tmp_path):
+    store = FileSystemProfileStore(tmp_path)
+    with pytest.raises(ProfileMissing):
+        store.profile_dir_existing(7, 9)
+    assert not store.exists(7, 9)
+    assert store.list_retained() == []
+
+    path = store.profile_dir(7, 9, creation_task_id=12)
+    assert store.profile_dir_existing(7, 9) == path
 
 
 def test_work_end_keeps_the_users_profile(tmp_path):

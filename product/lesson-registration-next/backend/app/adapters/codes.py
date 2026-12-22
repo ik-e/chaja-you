@@ -52,6 +52,7 @@ class ReasonCode(str, Enum):
     PLATFORM_UNREACHABLE = "platform_unreachable"
     PLATFORM_NOT_SUPPORTED = "platform_not_supported"
     PROFILE_BUSY = "profile_busy"
+    PROFILE_MISSING = "profile_missing"  # existing-profile-only S06 access/observation
 
 
 ATTEMPT_REASONS = {

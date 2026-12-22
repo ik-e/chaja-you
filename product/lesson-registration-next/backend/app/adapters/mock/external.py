@@ -134,6 +134,10 @@ class MockAccessProbe:
             return AccessObservation(Tri.NO, Tri.YES, Tri.YES, Tri.NO, _now(), "permission_denied")
         return AccessObservation(Tri.YES, Tri.YES, Tri.UNKNOWN, Tri.UNKNOWN, _now(), "login_required")
 
+    def observe_access_existing(self, account_id: int, target: Target, purpose: Purpose,
+                                work_record_id: int | None = None) -> AccessObservation:
+        return self.observe_access(account_id, target, purpose, work_record_id)
+
 
 class MockExternalCommands:
     def __init__(self, world: FakePlatformWorld, claim_verifier: Callable[[WriteCommand], bool]) -> None:
@@ -162,6 +166,10 @@ class MockExternalCommands:
                                            items=[{"url": item.url, "title": item.content.get("title")}],
                                            fields=observed_fields(item), observed_at=now)
         return ObservationEvidence(target, scope, ObservationStatus.UNKNOWN, observed_at=now, reason_code="unsupported_target")
+
+    def observe_existing(self, account_id: int, target: Target, scope: ObservationScope, reference: JsonObject,
+                         work_record_id: int | None = None) -> ObservationEvidence:
+        return self.observe(account_id, target, scope, reference, work_record_id)
 
     # ------------------------------------------------------------ D4/D5/D6 effect-capable
     def execute(self, command: WriteCommand, reference: JsonObject) -> AttemptEvidence:
