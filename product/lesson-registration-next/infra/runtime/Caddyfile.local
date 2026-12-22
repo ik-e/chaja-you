@@ -3,17 +3,20 @@
 }
 
 :8080 {
-	@untrusted not header X-Chaja-Origin-Secret {$LOCAL_ORIGIN_SECRET}
-	respond @untrusted 403
-
-	@api path /health /ready /auth/* /account /account/* /lessons /lessons/* /platforms /preparations /external-targets/* /executions /works/* /imports /materials/* /viewer/*
+	@api {
+		path /health /ready /auth/* /account /account/* /lessons /lessons/* /platforms /preparations /external-targets/* /executions /works/* /imports /materials/* /viewer/*
+		header X-Chaja-Origin-Secret {$LOCAL_ORIGIN_SECRET}
+	}
 	handle @api {
 		reverse_proxy backend:8000 {
 			header_up -X-Chaja-Origin-Secret
 		}
 	}
 
-	handle {
+	@frontend header X-Chaja-Origin-Secret {$LOCAL_ORIGIN_SECRET}
+	handle @frontend {
 		reverse_proxy frontend:80
 	}
+
+	respond 403
 }

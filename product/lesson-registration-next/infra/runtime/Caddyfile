@@ -3,12 +3,13 @@
 }
 
 {$ORIGIN_HOST} {
-	@untrusted not header X-Chaja-Origin-Secret {$ORIGIN_SECRET}
-	respond @untrusted 403
+	@trusted header X-Chaja-Origin-Secret {$ORIGIN_SECRET}
 
-	handle {
+	handle @trusted {
 		reverse_proxy 127.0.0.1:8000 {
 			header_up -X-Chaja-Origin-Secret
 		}
 	}
+
+	respond 403
 }
