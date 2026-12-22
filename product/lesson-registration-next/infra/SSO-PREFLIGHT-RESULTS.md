@@ -156,4 +156,6 @@ PAYG 비용 비교는 [AWS CloudFront PAYG 가격 및 무료량](https://aws.ama
 
 이번 재검증은 새 CloudFront hostname으로 OAuth test client's JavaScript origin과 Branding Authorized domain을 갱신했고, Search Console이 HTML file 방식으로 소유권 확인 성공을 표시했다. 이어 GIS에서 실제 Google 계정 동의를 받아 ID token을 메모리에서 Google JWKS로 검증했다. 서명과 `aud`/`iss`/`exp` 확인에 성공했다. 이는 domain + Google credential 발급/검증 단계의 A안 경로를 실증한다. 단, 이 임시 검증은 브라우저 PoC이며 제품 backend 세션을 만들지 않는다. 제품 backend adapter와 세션 연동, 프로덕션 publishing/brand verification은 미검증이므로 실서비스 SSO readiness는 미판정이다.
 
-두 번째 실행에서 HTTPS root와 소유권 파일 각각 200 응답을 확인했고, S3 public access block 4개 true, CloudFront `WebACLId` 빈 값, S3 origin OAC 연결을 확인했다. 요청 수는 1,000 이하, 파일 전송량은 100MB 이하이고 HTML proof 파일은 53 bytes였다. PoC 기간은 24시간 이내다. 임시 리소스 삭제 확인 후 CloudFront disable/delete, OAC/S3 cleanup, Search Console property/proof 및 OAuth client/authorized domain cleanup을 검증해야 한다.
+두 번째 실행에서 HTTPS root와 소유권 파일 각각 200 응답을 확인했고, S3 public access block 4개 true, CloudFront `WebACLId` 빈 값, S3 origin OAC 연결을 확인했다. 요청 수는 1,000 이하, 파일 전송량은 100MB 이하이고 HTML proof 파일은 53 bytes였다. PoC 기간은 24시간 이내였다.
+
+PoC 종료 후 CloudFront 배포를 비활성화하고 삭제했다. AWS CLI 재조회에서 해당 배포와 OAC가 목록에 없고, S3 bucket `head-bucket`이 실패해 세 자원 모두 제거된 것을 확인했다. S3 임시 객체도 bucket 삭제와 함께 제거됐다. Google Cloud Console에서 OAuth 테스트 클라이언트를 삭제해 자격 증명을 폐기했고, Branding의 임시 승인 도메인을 제거한 뒤 저장했다. OAuth client 목록에는 클라이언트가 없고 승인된 도메인 목록은 비어 있다. Search Console 속성도 제거되어 속성 추가 시작 화면으로 돌아온 것을 확인했다. 따라서 이번 PoC의 AWS 및 Google 임시 자원 정리를 완료했다.
