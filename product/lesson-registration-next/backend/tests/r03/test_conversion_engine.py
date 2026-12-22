@@ -216,6 +216,21 @@ def test_ai_answer_outside_options_is_ungrounded():
     assert only(r)["status"] == "NEEDS_INPUT" and r.unresolved[0]["reason_code"] == "UNGROUNDED_VALUE"
 
 
+@pytest.mark.parametrize("results", [
+    [{"task_id": "F-A", "selected_label": "입문"}, {"task_id": "F-X", "selected_label": "입문"}],   # unrequested (CV-26)
+    [{"task_id": "F-A", "selected_label": "입문"}, {"task_id": "F-A", "selected_label": "중급"}],   # duplicate
+    [{"task_id": "F-A", "selected_label": "입문"}, "F-A"],                                            # not an object
+])
+def test_ai_result_not_one_to_one_with_tasks_is_format_error(results):
+    """R04 TASK-073 v0.8 §5.3 step 1 / E25: AI items fall back to NEEDS_INPUT · AI_UNAVAILABLE, code items kept."""
+    bad = InvocationResult("x", "ok", {"results": results}, 1, 1)
+    r = engine(ai_rule("F-A"), rule(), ai=FakeAI(bad)).convert(request())
+    items = {i["field_id"]: i for i in r.items}
+    assert items["F-A"]["status"] == "NEEDS_INPUT" and items["F-A"]["value"] is None
+    assert items["F-TITLE"]["status"] == "READY"
+    assert [u["reason_code"] for u in r.unresolved] == ["AI_UNAVAILABLE"]
+
+
 @pytest.mark.parametrize("ai", [FakeAI(InvocationResult("x", "timeout")), None])
 def test_ai_unavailable_keeps_code_items(ai):
     r = engine(ai_rule("F-A"), rule(), ai=ai).convert(request())

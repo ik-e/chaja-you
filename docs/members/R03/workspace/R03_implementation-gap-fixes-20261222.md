@@ -1,0 +1,55 @@
+# R03 구현 차이 반영 및 시험 기록 (2026-12-22)
+
+팀장 지침(12/22)에 따라 문서 작성·실사용 시험에서 발견한 설계↔구현 차이를 기존 합의 범위 안에서 반영했다. 신규 기능은 추가하지 않았다.
+
+- 기준: `main` `1c11af86`
+- 브랜치: `r03/a01-ignore-unknown-google-fields-20261222`
+- 환경: Windows 11, Python 3.12.7, uv 0.13.1, `product/lesson-registration-next/backend`에서 `uv run pytest -q`
+
+## 1. 반영 항목
+
+| ID | 발견 경로 | 근거(합의 문서) | 차이 | 반영 | 커밋 |
+|---|---|---|---|---|---|
+| FIX-A01 | R05 실제 구글 계정 로그인 시험 (12/22) | OpenAPI v17.5 A01, Google GIS 실제 전송 항목 | 구글이 `clientId`, `select_by`를 함께 보내 허용 목록 밖이라 전체 BAD_REQUEST | 모르는 항목 무시. 필수 항목·허용 항목 중복 거절·CSRF·토큰 검증 유지. OpenAPI `/auth/google` `additionalProperties: true`(두 사본 동일) | `8bb272cc` |
+| FIX-G08 | Step 3 설계서 §8.4, Step 4 인계서 §7 | `AI-RUNTIME-GUARDRAILS-V01`: "unknown distinct from zero", "retain conservative reservation for unknown usage until reconciliation" | `ModelResult` 토큰 기본값 0, 응답 수신만으로 사용량을 알려진 것으로 보고 예약 해제 | 토큰 기본값 `None`; 입력·출력 사용량이 모두 보고될 때만 예약 해제, 아니면 보존 | `1ef3c149` |
+| FIX-A2-1to1 | Step 3 설계서 §4.1·§8.4, Step 4 인계서 §7 | R04 TASK-073 v0.8 §5.3 1단계, E25, CV-26, CP-04 | 중복 task_id(마지막 값 채택)·미요청 task_id·객체 아닌 항목을 그대로 수용 | 형식 오류(E25)로 처리: AI 대상 항목만 `NEEDS_INPUT · AI_UNAVAILABLE`, 코드 항목 보존 | `a36e6755` |
+
+## 2. 시험 결과
+
+| 시험 | 기대 | 결과 |
+|---|---|---|
+| 신규 시험 선실패 확인 | 수정 전 실패 | A01 2건, G08 4건, A2 3건 FAIL 확인 |
+| A01: 실제 구글 5개 항목 | 303 → `/` | PASS |
+| A01: 모르는 항목 중복 | 무시, 로그인 성공 | PASS |
+| A01: `credential`/`g_csrf_token`/`client_id` 중복 | BAD_REQUEST | PASS (3건) |
+| A01: 필수 누락·빈 값 | BAD_REQUEST | PASS (3건) |
+| G08: 사용량 미보고 (없음/입력만/출력만) | 예약 보존, 다음 호출 용량 초과 | PASS (3건) |
+| G08: 0 보고 | 알려진 사용량, 예약 해제 | PASS |
+| G08: `ModelResult` 기본값 | `None` | PASS |
+| A2: 미요청·중복·비객체 결과 | AI 항목만 NEEDS_INPUT/AI_UNAVAILABLE | PASS (3건) |
+| backend 전체 (`main` + 3커밋) | 회귀 없음 | **661 passed, 1 skipped** |
+| PR #146(`3fd94125`) 시험 병합 후 전체 | 충돌·회귀 없음 | **779 passed, 91 skipped** (브라우저·PostgreSQL 시험은 이 환경에서 건너뜀) |
+
+실제 구글 계정 재확인은 R05가 수정본으로 수행 예정(NOT_RUN).
+
+## 3. 공유·결정이 필요한 사항 (미정, 추론해서 반영하지 않음)
+
+| 항목 | 내용 | 대상 |
+|---|---|---|
+| OpenAPI v17.5 변경 | `/auth/google` 추가 항목 허용. 공용 계약이므로 병합 전 확인 필요 | 팀장(R01) |
+| `ModelResult` 기본값 변경 | 포트 인터페이스 변경. 사용량을 안 넣고 만든 결과(예: PR #146 모의 Provider의 비정상 응답)는 이제 "불명"이라 예약이 보존됨. 측정값이 있으면 넣어야 함 | R05 |
+| G08 정산 경로 | `reconcile()`을 호출하는 곳이 없음. 불명 사용량 예약을 언제·누가 정산할지 미정 | R01/R05 |
+| A2 결과 누락 | 요청한 task_id의 결과가 빠진 경우는 기존대로 해당 항목만 `UNGROUNDED_VALUE`. E25 적용 여부는 설계서에 명시 없음 | R04 |
+
+## 4. r03/implementation-20261221 통합 (2026-12-22)
+
+같은 날 `r03/implementation-20261221`(`8b09f7b4`)에 G08·A2 수정이 따로 있어 PR #149와 충돌했다. 브랜치 `r03/integrate-implementation-20261222`에서 두 쪽을 합쳤다.
+
+| 파일 | 해결 | 결과 |
+|---|---|---|
+| `app/ai/runtime.py` | implementation 쪽 채택 (`_measured_tokens`, `reconcile` 입력 검사·로그) | PR #149의 포트 기본값 `None`은 충돌 없이 유지. `None`은 `_measured_tokens`에서 불명으로 처리됨 |
+| `app/services/preparation/engine.py` | implementation 쪽 채택 (`_validated_answers`) | PR #149의 중복·미요청·비객체 검사를 포함하고, 결과 누락·필드 모양·근거 검사까지 E25로 처리 |
+| 테스트 | 두 쪽 모두 유지 | PR #149 신규 시험도 그대로 통과 |
+
+- 시험: backend 전체 **761 passed, 1 skipped**
+- 결과 누락을 E25로 볼지는 R04 확인 대기. R04가 "누락은 해당 항목만 차단"으로 답하면 `_validated_answers`의 마지막 검사(`set(answers) == set(expected)`)만 바꾼다.
