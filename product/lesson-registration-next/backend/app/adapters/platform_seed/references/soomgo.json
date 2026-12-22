@@ -1,0 +1,443 @@
+{
+ "name": "숨고",
+ "homepage_url": "https://soomgo.com",
+ "reference": {
+  "version": 1,
+  "pages": [
+   {
+    "page_url": "https://soomgo.com/",
+    "items": []
+   },
+   {
+    "page_url": "https://soomgo.com/profile",
+    "items": [
+     {
+      "locator": {
+       "fixed": "css=input[name=\"nickName\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 30
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=textarea[name=\"introduce\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 80
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "placeholder=mywebsite.com"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "placeholder=facebook.com"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "placeholder=x.com"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "placeholder=instagram.com"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "placeholder=blog.naver.com"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "placeholder=story.kakao.com"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "placeholder=최소 30자 이상 입력해 주세요"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "string_length",
+          "value": {
+           "min": 30
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "text=내 소개 편집"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "css=input[name=\"nickName\"]",
+           "property": "exists"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "text=서비스 상세 설명"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "placeholder=최소 30자 이상 입력해 주세요",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "text=제공 서비스"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "to": "https://soomgo.com/profile/services"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "text=학력"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "to": "https://soomgo.com/profile/education"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "role=button[name=\"저장하기\"]"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "effect": {
+         "operation": "UPDATE",
+         "target": "고수 프로필",
+         "scope": "프로필 전체 항목이 함께 전송됨"
+        }
+       }
+      ]
+     }
+    ],
+    "access": [
+     "LOGIN",
+     "EXPERT"
+    ]
+   },
+   {
+    "page_url": "https://soomgo.com/profile/services",
+    "items": [
+     {
+      "locator": {
+       "fixed": "role=button[name=\"서비스 추가\"]"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "role=button[name=\"등록하기\"]",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "role=button[name=\"등록하기\"]"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "role=button[name=\"등록하기\"]",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "text=서비스가 추가됐어요.",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ],
+        "effect": {
+         "operation": "CREATE",
+         "target": "제공 서비스",
+         "scope": "선택한 서비스"
+        }
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "role=button[name=\"저장하기\"]"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "role=button[name=\"저장하기\"]",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "text=세부 항목을 수정했습니다",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ],
+        "effect": {
+         "operation": "UPDATE",
+         "target": "서비스별 질문지",
+         "scope": "열린 서비스 1건"
+        }
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "role=button[name=\"삭제\"]"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "text=서비스를 삭제할까요?",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "text=서비스가 삭제됐어요.",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ],
+        "effect": {
+         "operation": "DELETE",
+         "target": "제공 서비스",
+         "scope": "확인창에 표시된 서비스 1건"
+        }
+       }
+      ]
+     }
+    ],
+    "access": [
+     "LOGIN",
+     "EXPERT"
+    ]
+   },
+   {
+    "page_url": "https://soomgo.com/profile/users/{id}?from=my_info_preview",
+    "items": []
+   },
+   {
+    "page_url": "https://soomgo.com/mypage/market/my-products",
+    "items": []
+   },
+   {
+    "page_url": "https://soomgo.com/instant-match",
+    "items": []
+   },
+   {
+    "page_url": "https://soomgo.com/login",
+    "items": [
+     {
+      "locator": {
+       "fixed": "css=input[type=\"email\"]"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "exists"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "page_url": "https://soomgo.com/profile/education",
+    "items": [
+     {
+      "locator": {
+       "fixed": "css=input[name=\"school\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 50
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=input[name=\"major\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 20
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "access": [
+     "LOGIN",
+     "EXPERT"
+    ]
+   }
+  ],
+  "session_policy": {
+   "idle_timeout_seconds": null,
+   "absolute_timeout_seconds": null,
+   "maintenance_interval_seconds": null,
+   "maintenance_action": null,
+   "auth_check": "css=input[type=\"email\"]",
+   "evidence": [
+    "R05-REFERENCE-SEED-20261222#soomgo"
+   ],
+   "automation_permission": "unknown"
+  }
+ }
+}
