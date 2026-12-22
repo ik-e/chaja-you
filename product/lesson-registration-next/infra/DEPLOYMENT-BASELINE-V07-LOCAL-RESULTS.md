@@ -3,7 +3,7 @@
 Checked: 2026-12-22 UTC (offline runtime/ingress extension)
 Branch: `r01/implementation-20261221`
 Implementation baseline before this extension: `c3a6e491` (Caddy runtime checks)
-Hosted CI baseline: [lesson-product-next-check #50998754600](https://github.com/ik-e/chaja-you/actions/runs/50998754600) — PASS. The new ingress/runtime changes below have local evidence only until the current branch CI completes.
+Hosted CI: [lesson-product-next-check #51007007596](https://github.com/ik-e/chaja-you/actions/runs/51007007596) — PASS on commit `82813db6ad1864d83ea8eb9087644dc949756f50`. Earlier Caddy runtime baseline: [#50998754600](https://github.com/ik-e/chaja-you/actions/runs/50998754600) — PASS.
 
 ## Completed in this pass
 
@@ -22,14 +22,14 @@ Hosted CI baseline: [lesson-product-next-check #50998754600](https://github.com/
 | Check | Result | Evidence |
 |---|---|---|
 | Infra offline unit tests | PASS, 12 tests | `infra/test_cell_data.py`, `infra/test_release_identity.py`; includes bootstrap CORS, exact origin, private RDS/S3 properties, OIDC boundary and malformed ARN cases. |
-| New ingress/runtime/identity unit tests | PASS, 20 tests | Local `uv run --locked python -m unittest -v test_cell_data test_cell_ingress test_cell_runtime test_release_identity`; tests exact route/cache boundaries, OAC/private S3, IMDSv2, encrypted root disk, ingress and scoped host permissions. |
-| Optional ingress/runtime CDK synth | PASS | `SYNTH_RUNTIME=1 uv run --locked python app.py`; workflow also synthesizes ingress and checks distribution route count and runtime template boundaries. No AWS calls or resource changes. |
+| New ingress/runtime/identity unit tests | PASS, 20 tests | Local `uv run --locked python -m unittest -v test_cell_data test_cell_ingress test_cell_runtime test_release_identity`; tests exact route/cache boundaries, OAC/private S3, IMDSv2, encrypted root disk, ingress and scoped host permissions. Hosted run #51007007596 repeated this suite. |
+| Optional ingress/runtime CDK synth | PASS | `SYNTH_RUNTIME=1 uv run --locked python app.py`; hosted run #51007007596 synthesized ingress and runtime and checked distribution route count and runtime template boundaries. No AWS calls or resource changes. |
 | CDK synthesis matrix | PASS | `Cell01Data` bootstrap omitted CORS; configured template contained only the exact HTTPS origin and POST; OIDC create produced one provider/role; import produced a role and no provider; missing/malformed mode/ARN and HTTP origin failed. |
 | Backend regression | PASS, 648 passed / 1 skipped | CI run above. Local Windows run produced the same counts; one Starlette/httpx deprecation warning. |
 | Frontend static checks | PASS | `node --check src/main.js`, stylesheet and script entry checks in CI. |
 | DDL consistency | PASS | `database/schema/001-baseline.sql` matches `docs/design/api/db-v12-schema-corrected.sql`. |
 | Compose configuration isolation | PASS | Compose config parsed and service build/bind paths remained inside `product/lesson-registration-next`. |
-| Container and schema integration | PASS | Ubuntu hosted runner built and started Compose services, checked API/static/Prometheus/Grafana health, and confirmed 33 columns across 4 baseline tables; cleanup passed. |
+| Container and schema integration | PASS | Ubuntu hosted run #51007007596 built and started Compose services, checked API/static/Prometheus/Grafana health, and confirmed 33 columns across 4 baseline tables; cleanup passed. |
 | Caddy / origin secret offline checks | PASS (offline only) | 5 local unit tests passed. Hosted CI #50998754600 built the restricted 8080 image, validated production Caddy syntax, denied missing/wrong origin secret with 403, proxied valid API and frontend requests, and completed Compose/schema checks. The earlier runs found and fixed the upstream image file-capability conflict and an ineffective negative matcher. |
 | Compose config / whitespace | PASS | Local `docker compose config --format json` with disposable placeholders and `git diff --check`. Container boot cannot run locally without a Docker daemon. |
 | Previous Caddy/CloudFront PoC | Reused | See `CADDY-PREFLIGHT-RESULTS.md`; this work did not repeat ACME, AWS, or WSS feasibility tests. |
@@ -50,4 +50,4 @@ The local Windows Docker client has no running Docker daemon, so container boot 
 
 ## Verdict
 
-The existing **offline R01 bootstrap, local Caddy boundary, and product CI integration** pass on revision `c3a6e491`; the newly added ingress and EC2 runtime are **local candidate code with 20 unit tests passing**, pending hosted CI and sandbox integration. TASK-075 remains in progress. Product production activation is **not ready** because exact IAM, product image integration, public candidate validation, operating cost/alert decisions, and approved paid AWS provisioning are still outstanding.
+The **offline R01 bootstrap, local Caddy boundary, ingress/runtime synthesis candidate, and product CI integration** pass on commit `82813db6ad1864d83ea8eb9087644dc949756f50`, including hosted run #51007007596. AWS sandbox integration is still unrun. TASK-075 remains in progress. Product production activation is **not ready** because exact IAM, product image integration, public candidate validation, operating cost/alert decisions, and approved paid AWS provisioning are still outstanding.

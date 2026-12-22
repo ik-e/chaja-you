@@ -37,6 +37,7 @@ V07 오프라인 부트스트랩/통합 CI와 로컬 Caddy origin 경계 검증�
 - [Offline CloudFront private S3/OAC route candidate](../../product/lesson-registration-next/infra/cell_ingress.py)
 - [Offline EC2/EIP/Caddy host candidate](../../product/lesson-registration-next/infra/cell_runtime.py)
 - [Runtime and ingress boundary assertions; 20 infra tests across candidate modules](../../product/lesson-registration-next/infra/test_cell_runtime.py)
+- [Hosted Linux candidate CI PASS: ingress/runtime synth, backend, frontend, Compose and schema](https://github.com/ik-e/chaja-you/actions/runs/51007007596)
 
 남은 불확실성과 결정 요청
 

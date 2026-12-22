@@ -77,7 +77,7 @@
           "REPORT"
         ],
         "status": "부분 검증",
-        "text": "CloudFront/S3/OAC 14개 dynamic route 및 EC2 Caddy boot 후보를 오프라인 합성했다. 20개 CDK 경계 시험과 5개 secret-loader 단위시험 통과. Hosted CI와 AWS integration은 미실행이며 runtime role의 AmazonSSMManagedInstanceCore, exact CF execution/SSM deploy policy, product API/Viewer integration은 미완료다."
+        "text": "CloudFront/S3/OAC 14개 dynamic route 및 EC2 Caddy boot 후보를 오프라인 합성했다. 20개 CDK 경계 시험과 5개 secret-loader 단위시험, hosted run 51007007596이 통과했다. AWS integration은 미실행이며 runtime role의 AmazonSSMManagedInstanceCore, exact CF execution/SSM deploy policy, product API/Viewer integration은 미완료다."
       }
     ],
     "evidence": [
@@ -130,6 +130,11 @@
         "path": "product/lesson-registration-next/infra/test_cell_runtime.py",
         "id": "RUNTIME_TESTS",
         "label": "Runtime and ingress boundary assertions; 20 infra tests across candidate modules"
+      },
+      {
+        "url": "https://github.com/ik-e/chaja-you/actions/runs/51007007596",
+        "id": "CI_CANDIDATE",
+        "label": "Hosted Linux candidate CI PASS: ingress/runtime synth, backend, frontend, Compose and schema"
       }
     ],
     "verification": [
@@ -165,7 +170,8 @@
         "evidence_ids": [
           "INGRESS",
           "RUNTIME_STACK",
-          "RUNTIME_TESTS"
+          "RUNTIME_TESTS",
+          "CI_CANDIDATE"
         ]
       },
       {
