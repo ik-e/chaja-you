@@ -1,8 +1,8 @@
 # TASK-075 사전 조사·검증 결과
 
-조회 기준일: 2026-12-22 UTC  
-작업 브랜치: `r01/implementation-20261221`  
-작업 시작 HEAD: `247eab9197805c61743dbf4255fdf1230d0bce76`  
+조회 기준일: 2026-12-22 UTC
+작업 브랜치: `r01/implementation-20261221`
+작업 시작 HEAD: `247eab9197805c61743dbf4255fdf1230d0bce76`
 당시 `origin/main`: `20fa422970d09ca40ee773d2ce573ba8ac91a376` (작업 브랜치보다 4 commit 앞섬). 작업 브랜치는 원격 동기화 후 결과만 추가했다. main 및 팀원 브랜치를 병합하지 않았다.
 
 ## 요약
