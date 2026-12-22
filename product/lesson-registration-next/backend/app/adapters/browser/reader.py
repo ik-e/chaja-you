@@ -11,6 +11,7 @@ import hashlib
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 from urllib.parse import urljoin, urlsplit
 
 from playwright.sync_api import BrowserContext, Error as PlaywrightError, Page, Route
@@ -21,6 +22,9 @@ from app.adapters.profile_store import ProfileStoreError
 from app.ports.external import (AccessObservation, AttemptEvidence, EffectState, FieldState, ObservationEvidence,
                                 ObservationScope, ObservationStatus, ObservedField, Tri, WriteCommand)
 from app.ports.types import ExternalDetail, JsonObject, LinkedDetail, PlatformList, Purpose, Target
+
+if TYPE_CHECKING:
+    from app.adapters.browser.viewer import PlaywrightRemoteViewer
 
 READ_METHODS = frozenset({"GET", "HEAD"})
 
@@ -73,6 +77,7 @@ class PlaywrightReadAdapter:
     settings: BrowserSettings = field(default_factory=BrowserSettings)
     expected_handle: Callable[[int, int], str | None] = lambda account_id, platform_id: None
     last_guard: GuardLog = field(default_factory=GuardLog)
+    live: "PlaywrightRemoteViewer | None" = None      # open login sessions, if the remote viewer is composed
 
     # ------------------------------------------------------------ plumbing
     def _open(self, account_id: int, profile: ReadProfile, work_record_id: int | None):
@@ -93,33 +98,40 @@ class PlaywrightReadAdapter:
         return page.query_selector(profile.login_form_selector) is not None
 
     # ------------------------------------------------------------ D8
+    def _read_access(self, page: Page, profile: ReadProfile, account_id: int) -> AccessObservation:
+        self._goto(page, profile.url(profile.account_path))
+        observed_at = _now()
+        if self._needs_login(page, profile):
+            return AccessObservation(Tri.YES, Tri.YES, Tri.UNKNOWN, Tri.UNKNOWN, observed_at, "login_required")
+        marker = page.query_selector(profile.logged_in_selector)
+        if marker is None:
+            return AccessObservation(Tri.UNKNOWN, Tri.YES, Tri.UNKNOWN, Tri.UNKNOWN, observed_at, "login_state_unclear")
+        matches = Tri.UNKNOWN
+        expected = self.expected_handle(account_id, profile.platform_id)
+        if expected is not None and profile.account_handle_attr:
+            matches = Tri.YES if marker.get_attribute(profile.account_handle_attr) == expected else Tri.NO
+        permission = Tri.YES
+        if profile.forbidden_selector and page.query_selector(profile.forbidden_selector) is not None:
+            permission = Tri.NO
+        reason = "account_mismatch" if matches is Tri.NO else ("permission_denied" if permission is Tri.NO else None)
+        return AccessObservation(Tri.NO, Tri.YES, matches, permission, observed_at, reason)
+
     def observe_access(self, account_id: int, target: Target, purpose: Purpose,
                        work_record_id: int | None = None) -> AccessObservation:
         profile = self.profiles.get(target.platform_id)
         if profile is None:
             return AccessObservation(Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, _now(), "platform_not_supported")
+        if self.live is not None:             # the user is logging in: that browser holds the profile, look inside it
+            seen = self.live.observe_login(account_id, target.platform_id, work_record_id,
+                                           lambda page: self._read_access(page, profile, account_id))
+            if seen is not None:
+                return seen
         try:
             manager, context = self._open(account_id, profile, work_record_id)
         except ProfileStoreError:
             return AccessObservation(Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, _now(), "profile_busy")
         try:
-            page = context.new_page()
-            self._goto(page, profile.url(profile.account_path))
-            observed_at = _now()
-            if self._needs_login(page, profile):
-                return AccessObservation(Tri.YES, Tri.YES, Tri.UNKNOWN, Tri.UNKNOWN, observed_at, "login_required")
-            marker = page.query_selector(profile.logged_in_selector)
-            if marker is None:
-                return AccessObservation(Tri.UNKNOWN, Tri.YES, Tri.UNKNOWN, Tri.UNKNOWN, observed_at, "login_state_unclear")
-            matches = Tri.UNKNOWN
-            expected = self.expected_handle(account_id, profile.platform_id)
-            if expected is not None and profile.account_handle_attr:
-                matches = Tri.YES if marker.get_attribute(profile.account_handle_attr) == expected else Tri.NO
-            permission = Tri.YES
-            if profile.forbidden_selector and page.query_selector(profile.forbidden_selector) is not None:
-                permission = Tri.NO
-            reason = "account_mismatch" if matches is Tri.NO else ("permission_denied" if permission is Tri.NO else None)
-            return AccessObservation(Tri.NO, Tri.YES, matches, permission, observed_at, reason)
+            return self._read_access(context.new_page(), profile, account_id)
         except PlaywrightError:
             return AccessObservation(Tri.UNKNOWN, Tri.NO, Tri.UNKNOWN, Tri.UNKNOWN, _now(), "platform_unreachable")
         finally:
