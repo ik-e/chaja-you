@@ -6,7 +6,7 @@ from release_identity import ReleaseIdentityStack
 
 class ReleaseIdentityTests(unittest.TestCase):
     def test_release_boundary(self):
-        t = Template.from_stack(ReleaseIdentityStack(App(), "Release"))
+        t = Template.from_stack(ReleaseIdentityStack(App(), "Release", create_provider=True))
         t.resource_count_is("AWS::IAM::OIDCProvider", 1)
         t.resource_count_is("AWS::IAM::Role", 1)
         t.resource_count_is("AWS::IAM::AccessKey", 0)
@@ -19,4 +19,17 @@ class ReleaseIdentityTests(unittest.TestCase):
                 Match.object_like({"Action": "sts:AssumeRoleWithWebIdentity",
                     "Condition": {"StringEquals": {
                         "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-                        "token.actions.githubusercontent.com:sub": "repo:ik-e/chaja-you:environment:production"}}})])}})
+                        "token.actions.githubusercontent.com:sub": "repo:ik-e/chaja-you:environment:image-publish"}}})])}})
+
+    def test_import_existing_provider(self):
+        t = Template.from_stack(ReleaseIdentityStack(App(), "Imported",
+            provider_arn="arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"))
+        t.resource_count_is("AWS::IAM::OIDCProvider", 0)
+        t.resource_count_is("AWS::IAM::Role", 1)
+
+    def test_explicit_provider_mode_required(self):
+        with self.assertRaises(ValueError):
+            ReleaseIdentityStack(App(), "Missing")
+        with self.assertRaises(ValueError):
+            ReleaseIdentityStack(App(), "Both", create_provider=True,
+                provider_arn="arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com")
