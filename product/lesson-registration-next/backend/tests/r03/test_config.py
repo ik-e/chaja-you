@@ -57,3 +57,12 @@ def test_openai_secret_can_be_read_from_a_file(tmp_path):
 def test_openai_secret_sources_are_exclusive():
     with pytest.raises(ValueError):
         load_settings({"OPENAI_API_KEY": "one", "OPENAI_API_KEY_FILE": "two", "OPENAI_MODEL": "candidate"})
+
+
+def test_a2_profile_limits_must_be_paired_positive_values():
+    with pytest.raises(ValueError, match="both A2_MAX"):
+        load_settings({"A2_MAX_INPUT_TOKENS": "4096"})
+    with pytest.raises(ValueError):
+        load_settings({"A2_MAX_INPUT_TOKENS": "0", "A2_MAX_OUTPUT_TOKENS": "512"})
+    settings = load_settings({"A2_MAX_INPUT_TOKENS": "4096", "A2_MAX_OUTPUT_TOKENS": "1024"})
+    assert (settings.a2_max_input_tokens, settings.a2_max_output_tokens) == (4096, 1024)

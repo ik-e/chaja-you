@@ -15,7 +15,7 @@ The Reference-bound browser reader is composed when `BROWSER_PROFILE_ROOT` is se
 
 The browser adapter can observe access and read listings/details. Its write method always returns `not_reached`; setting `EXTERNAL_EXECUTION_ENABLED` does not enable platform writes. The default platform support projection remains `unverified` until purpose-specific evidence is connected.
 
-`OPENAI_MODEL` selects a configurable model. `OPENAI_API_KEY` or `OPENAI_API_KEY_FILE` attaches the OpenAI Responses API provider; the key sources are mutually exclusive and the model is required when a key is present. The provider sends no tools or stored conversation and does not log payloads. This only composes the provider port: no A2 profile or executable platform conversion rules are selected by runtime composition, so W01 still fails closed when those prerequisites are absent. Do not configure a live key until provider cost/data policy and model profile limits are approved.
+`OPENAI_MODEL` selects a configurable model. `OPENAI_API_KEY` or `OPENAI_API_KEY_FILE` attaches the OpenAI Responses API provider; the key sources are mutually exclusive and the model is required when a key is present. `A2_MAX_INPUT_TOKENS` and `A2_MAX_OUTPUT_TOKENS` must both be set to compose the strict A2 profile and connect it to D2; with either absent, the provider port may exist but AI invocation is not composed. No executable platform conversion rules are admitted yet, so W01 remains fail-closed. The provider sends no tools or stored conversation and does not log payloads. Do not configure a live key until provider cost/data policy and model profile limits are approved.
 
 ## Local interactive mock
 

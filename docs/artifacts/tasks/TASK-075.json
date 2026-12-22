@@ -56,7 +56,7 @@
     }
   ],
   "result": {
-    "summary": "C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 authenticated metrics/private Prometheus scrape, and the first C4 OpenAI Responses provider adapter/config composition are implemented. The latest full regression with PostgreSQL 17 and CHAJA_DB_REQUIRED=1 is 1107 passed, 1 skipped (Windows symlink permission), 2 warnings in 182.17s; 1108 tests are collected. Focused API error, AI adapter/runtime, W03 UNKNOWN and cleanup/attach fence regressions pass. No paid provider request was made. W01 still fails closed without A2 profile/runtime integration and admitted executable conversion rules. All seven team Reference candidates include Taling, which is not among the six current runtime seed files. S01/S02/S06/S07 and live platform behavior remain incomplete.",
+    "summary": "C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 authenticated metrics/private Prometheus scrape, and the first C4 OpenAI Responses provider adapter/config composition are implemented. The latest full regression with PostgreSQL 17 and CHAJA_DB_REQUIRED=1 is 1107 passed, 1 skipped (Windows symlink permission), 2 warnings in 182.17s; 1108 tests are collected. Focused API error, AI adapter/runtime, W03 UNKNOWN and cleanup/attach fence regressions pass. No paid provider request was made. A2 runtime/profile is now composed into D2 only when both explicit token limits are configured; W01 still fails closed without admitted executable conversion rules. All seven team Reference candidates include Taling, which is not among the six current runtime seed files. S01/S02/S06/S07 and live platform behavior remain incomplete.",
     "claims": [
       {
         "id": "TASK-075-RUNTIME-BROWSER-COMPOSITION",
@@ -128,11 +128,13 @@
       },
       {
         "id": "TASK-075-OPENAI-PROVIDER-ADAPTER",
-        "text": "The OpenAI Responses API provider boundary is runtime-composed only when API key and model are configured; it sends no tools or stored conversation and maps usage/error outcomes into ModelProvider. No live model call or billable benchmark was run. W01 remains fail-closed until A2 profiles and executable admitted platform mappings are connected.",
+        "text": "The OpenAI Responses provider and strict A2 profile/runtime are composed into D2 only when API key, model and both explicit token limits are configured. It sends no tools or stored conversation and maps usage/error outcomes into ModelProvider. No live model call or billable benchmark was run. W01 still fails closed until executable admitted platform mappings are connected.",
         "status": "로컬 계약 시험 통과; W01 연결 미완료",
         "evidence_ids": [
           "OPENAI_PROVIDER_TEST",
-          "OPENAI_CONFIG_TEST"
+          "OPENAI_CONFIG_TEST",
+          "A2_COMPOSITION_TEST",
+          "A2_LIMIT_CONFIG_TEST"
         ]
       }
     ],
@@ -261,6 +263,16 @@
         "id": "C3_UNKNOWN_W03_TEST",
         "path": "product/lesson-registration-next/backend/tests/test_backend_file_cleanup.py",
         "label": "W03 terminal external_effect=unknown continues to hold the exact internal final file"
+      },
+      {
+        "id": "A2_COMPOSITION_TEST",
+        "path": "product/lesson-registration-next/backend/tests/test_backend_runtime_composition.py",
+        "label": "A2 strict profile and D2 converter composition requires explicit positive token limits"
+      },
+      {
+        "id": "A2_LIMIT_CONFIG_TEST",
+        "path": "product/lesson-registration-next/backend/tests/r03/test_config.py",
+        "label": "A2 profile token limits are paired, positive, and optional"
       }
     ],
     "verification": [
@@ -389,6 +401,14 @@
         "evidence_ids": [
           "C3_ATTACHMENT_RACE_TEST",
           "C3_UNKNOWN_W03_TEST"
+        ]
+      },
+      {
+        "criterion": "Explicit A2 profile/runtime composition with D2 consumer",
+        "verdict": "pass",
+        "evidence_ids": [
+          "A2_COMPOSITION_TEST",
+          "A2_LIMIT_CONFIG_TEST"
         ]
       }
     ],

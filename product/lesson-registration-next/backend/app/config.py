@@ -22,6 +22,8 @@ class Settings:
     google_client_id: str | None = None
     openai_api_key: str | None = field(default=None, repr=False)
     openai_model: str | None = None
+    a2_max_input_tokens: int | None = None
+    a2_max_output_tokens: int | None = None
     metrics_bearer_token: str | None = field(default=None, repr=False)
     consent_policy_version: str | None = None
     cookie_secure: bool = True
@@ -121,6 +123,12 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     openai_model = _optional(env, "OPENAI_MODEL")
     if openai_key is not None and openai_model is None:
         raise ValueError("OPENAI_MODEL is required when an OpenAI API key is configured")
+    a2_input = _optional(env, "A2_MAX_INPUT_TOKENS")
+    a2_output = _optional(env, "A2_MAX_OUTPUT_TOKENS")
+    if (a2_input is None) != (a2_output is None):
+        raise ValueError("configure both A2_MAX_INPUT_TOKENS and A2_MAX_OUTPUT_TOKENS")
+    a2_limits = ((_parse_positive("A2_MAX_INPUT_TOKENS", a2_input, 1),
+                  _parse_positive("A2_MAX_OUTPUT_TOKENS", a2_output, 1)) if a2_input is not None else (None, None))
     return Settings(
         materials_base_url=base_url,
         upload_grant_budget_bytes=(_parse_positive("UPLOAD_GRANT_BUDGET_BYTES", env["UPLOAD_GRANT_BUDGET_BYTES"], 1)
@@ -142,6 +150,8 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         google_client_id=_optional(env, "GOOGLE_CLIENT_ID"),
         openai_api_key=openai_key,
         openai_model=openai_model,
+        a2_max_input_tokens=a2_limits[0],
+        a2_max_output_tokens=a2_limits[1],
         metrics_bearer_token=metrics_token,
         consent_policy_version=_optional(env, "CONSENT_POLICY_VERSION"),
         cookie_secure=_parse_bool("COOKIE_SECURE", env.get("COOKIE_SECURE"), default=True),

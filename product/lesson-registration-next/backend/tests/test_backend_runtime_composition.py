@@ -101,3 +101,22 @@ def test_openai_provider_is_attached_only_when_secret_and_model_are_configured()
     assert services.model_provider._model == "candidate-model"
     assert "test-secret" not in repr(settings)
     assert "test-secret" not in repr(services.model_provider)
+
+
+def test_a2_runtime_requires_explicit_profile_limits_and_composes_converter():
+    services = _services_with_seeded_references()
+    settings = load_settings({"OPENAI_API_KEY": "test-secret", "OPENAI_MODEL": "candidate-model"})
+    compose_model_provider(services, settings)
+    assert services.ai_runtime is None
+
+    settings = load_settings({"OPENAI_API_KEY": "test-secret", "OPENAI_MODEL": "candidate-model",
+                              "A2_MAX_INPUT_TOKENS": "4096", "A2_MAX_OUTPUT_TOKENS": "1024"})
+    compose_model_provider(services, settings)
+    assert services.ai_runtime is not None
+    assert services.converter is not None
+    assert services.converter.convert  # still has no admitted platform rules
+    profile = services.ai_runtime._profiles["a2-v0"]
+    assert (profile.agent, profile.callers, profile.max_input_tokens, profile.max_output_tokens) == (
+        "A2", frozenset({"preparation.D2"}), 4096, 1024)
+    assert profile.input_schema["properties"]["tasks"]["items"]["properties"]["type"]["enum"] == [
+        "CHOICE_SELECT", "SPAN_QUOTE"]

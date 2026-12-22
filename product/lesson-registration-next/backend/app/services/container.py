@@ -29,6 +29,7 @@ class Services:
     uow_factory: UnitOfWorkFactory
     google_verifier: GoogleProofVerifier
     model_provider: ModelProvider | None = None
+    ai_runtime: Any = None
     clock: Callable[[], datetime] = field(default=_utc_now)
     storage: ObjectStorage | None = None
     converter: Any = None        # app.services.preparation.conversion.Converter; default fails closed
