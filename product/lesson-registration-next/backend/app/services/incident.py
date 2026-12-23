@@ -30,6 +30,7 @@ class IncidentClass(Enum):
     VIEWER_RELEASE_UNKNOWN = "viewer_release_unknown"
     PROFILE_PURGE_UNCONFIRMED = "profile_purge_unconfirmed"
     FILE_CLEANUP_UNCONFIRMED = "file_cleanup_unconfirmed"
+    AI_USAGE_ESTIMATED = "ai_usage_estimated"
 
 
 @dataclass(frozen=True)

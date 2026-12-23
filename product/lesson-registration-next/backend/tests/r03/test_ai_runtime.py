@@ -1,4 +1,6 @@
 """AI runtime common gate (AI-RUNTIME-GUARDRAILS-V01 G01–G08 and its test table)."""
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -284,3 +286,121 @@ def test_g08_reconciliation_is_idempotent_and_scoped(clock, caplog):
     assert rt.invoke(inv(clock, invocation_id="inv-4")).status == "capacity_exceeded"
     rt.reconcile("inv-2", used_tokens=10)
     assert rt.retained == {"inv-3": 3600}
+
+
+# G08 settlement of unknown usage (R01 approval 2026-12-23, R05 ai-usage-20261223 README section 5).
+HOLD = timedelta(minutes=10)
+LOST = ModelResult(ModelStatus.UNAVAILABLE)
+
+
+def settling_runtime(clock, result=LOST, **kw):
+    alerts = []
+    provider = FakeProvider(result)
+    return runtime(provider, clock, on_estimated=lambda: alerts.append(clock.now), **kw), provider, alerts
+
+
+def recover(provider):
+    provider.result = ModelResult(ModelStatus.OK, {"results": []}, 1, 1)
+
+
+def test_g08_unknown_usage_is_kept_until_ten_minutes_then_estimated(clock, caplog):
+    caplog.set_level("INFO")
+    rt, provider, alerts = settling_runtime(clock, token_pool=3600)
+    rt.invoke(inv(clock))
+    recover(provider)
+    clock.now += HOLD - timedelta(seconds=1)
+    assert rt.invoke(inv(clock, invocation_id="inv-2")).status == "capacity_exceeded"
+    assert rt.retained == {"inv-1": 3600} and rt.estimated == {} and alerts == []
+    clock.now += timedelta(seconds=1)
+    assert rt.invoke(inv(clock, invocation_id="inv-3")).status == "ok"
+    assert rt.retained == {} and rt.estimated == {"inv-1": 3600} and len(alerts) == 1
+    assert "ai usage estimated count=1 total_tokens=3600" in caplog.text
+
+
+def test_g08_hold_starts_when_the_call_ends(clock):
+    provider = FakeProvider(LOST, advance=timedelta(seconds=20), clock=clock)
+    rt = runtime(provider, clock, token_pool=3600)
+    rt.invoke(inv(clock))
+    provider.advance = None
+    clock.now += HOLD - timedelta(seconds=1)
+    assert rt.invoke(inv(clock, invocation_id="inv-2")).status == "capacity_exceeded"
+
+
+def test_g08_estimate_happens_once(clock):
+    rt, provider, alerts = settling_runtime(clock)
+    rt.invoke(inv(clock))
+    recover(provider)
+    clock.now += HOLD
+    for n in range(3):
+        assert rt.invoke(inv(clock, invocation_id=f"later-{n}")).status == "ok"
+    assert len(alerts) == 1 and rt._reserved == 0
+
+
+def test_g08_measured_value_corrects_an_estimate_once_without_touching_the_pool(clock, caplog):
+    caplog.set_level("INFO")
+    rt, provider, _ = settling_runtime(clock)
+    rt.invoke(inv(clock))
+    recover(provider)
+    clock.now += HOLD
+    rt.invoke(inv(clock, invocation_id="inv-2"))
+    provider.result = LOST
+    rt.invoke(inv(clock, invocation_id="inv-3"))
+    assert rt._reserved == 3600
+    rt.reconcile("inv-1", used_tokens=100)
+    rt.reconcile("inv-1", used_tokens=200)
+    assert rt._reserved == 3600 and rt.retained == {"inv-3": 3600} and rt.estimated == {}
+    corrections = [r.getMessage() for r in caplog.records if "corrected" in r.getMessage()]
+    assert corrections == ["ai usage corrected id=inv-1 total_tokens=100 estimated_tokens=3600 difference=-3500"]
+
+
+def test_g08_reservation_settled_by_measurement_is_never_estimated(clock):
+    rt, provider, alerts = settling_runtime(clock)
+    rt.invoke(inv(clock))
+    rt.reconcile("inv-1", used_tokens=100)
+    recover(provider)
+    clock.now += HOLD
+    rt.invoke(inv(clock, invocation_id="inv-2"))
+    assert rt.estimated == {} and alerts == [] and rt._reserved == 0
+
+
+def test_g08_one_alert_for_many_overdue_reservations(clock, caplog):
+    caplog.set_level("INFO")
+    rt, provider, alerts = settling_runtime(clock)
+    for n in range(27):
+        assert rt.invoke(inv(clock, invocation_id=f"lost-{n}")).status == "provider_failure"
+    assert rt.invoke(inv(clock, invocation_id="blocked")).status == "capacity_exceeded"
+    recover(provider)
+    clock.now += HOLD
+    assert rt.invoke(inv(clock, invocation_id="after")).status == "ok"
+    assert len(alerts) == 1 and len(rt.estimated) == 27
+    assert "ai usage estimated count=27 total_tokens=97200" in caplog.text
+
+
+def test_g08_failed_alert_does_not_stop_the_call(clock, caplog):
+    def broken():
+        raise RuntimeError("secret detail")
+
+    provider = FakeProvider(LOST)
+    rt = runtime(provider, clock, token_pool=3600, on_estimated=broken)
+    rt.invoke(inv(clock))
+    recover(provider)
+    clock.now += HOLD
+    assert rt.invoke(inv(clock, invocation_id="inv-2")).status == "ok"
+    assert rt.estimated == {"inv-1": 3600} and "secret detail" not in caplog.text
+
+
+def test_g08_concurrent_calls_settle_once(clock):
+    rt, provider, alerts = settling_runtime(clock)
+    for n in range(20):
+        rt.invoke(inv(clock, invocation_id=f"lost-{n}"))
+    recover(provider)
+    clock.now += HOLD
+    together = threading.Barrier(4)
+
+    def call(n):
+        together.wait(5)
+        return rt.invoke(inv(clock, invocation_id=f"after-{n}", account_id=n)).status
+
+    with ThreadPoolExecutor(4) as pool:
+        assert list(pool.map(call, range(4))) == ["ok"] * 4
+    assert len(alerts) == 1 and len(rt.estimated) == 20 and rt._reserved == 0

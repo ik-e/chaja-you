@@ -1,12 +1,15 @@
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 from app.adapters.platform_seed import load_seeds
+from app.ai.runtime import Invocation
 from app.config import load_settings
 from app.main import compose_browser_services, compose_model_provider, create_app
 from app.services.container import Services
+from app.services.incident import Delivery, IncidentClass
 from tests.r03.fakes import InMemoryDatabase
 from tests.r03.support import FakeGoogle, ORIGIN
 
@@ -81,6 +84,28 @@ def test_openai_provider_is_attached_only_when_secret_and_model_are_configured()
     assert services.model_provider._model == "candidate-model"
     assert "test-secret" not in repr(settings)
     assert "test-secret" not in repr(services.model_provider)
+
+
+def test_composed_ai_runtime_uses_the_configured_pool_and_alerts_on_estimated_usage():
+    now, incidents = [datetime(2026, 12, 23, tzinfo=UTC)], []
+    services = _services_with_seeded_references()
+    services.clock = lambda: now[0]
+    services.incident_notifier = lambda incident: (incidents.append(incident), Delivery.CONFIRMED)[1]
+    compose_model_provider(services, load_settings({
+        "OPENAI_API_KEY": "test-secret", "OPENAI_MODEL": "candidate-model", "AI_TOKEN_POOL": "3600",
+        "A2_MAX_INPUT_TOKENS": "3000", "A2_MAX_OUTPUT_TOKENS": "600"}))
+    services.model_provider._transport = lambda *args: (429, None)
+
+    def call(name):
+        return services.ai_runtime.invoke(Invocation(
+            name, "preparation.D2", "A2", "a2-v0", 1,
+            {"meta": {"purpose": "CREATE"}, "untrusted_sources": [], "tasks": []},
+            now[0] + timedelta(seconds=30), True)).status
+
+    assert [call("i1"), call("i2")] == ["provider_failure", "capacity_exceeded"]
+    now[0] += timedelta(minutes=10)
+    assert call("i3") == "provider_failure"
+    assert [incident.event_class for incident in incidents] == [IncidentClass.AI_USAGE_ESTIMATED]
 
 
 def test_a2_runtime_requires_explicit_profile_limits_and_composes_converter():

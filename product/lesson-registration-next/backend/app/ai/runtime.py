@@ -3,7 +3,8 @@
 G01 caller/agent/profile allowlist · G02 domain prerequisite · G03 minimised, credential-free, schema-valid input ·
 G04 atomic admission and token reservation (no waiting) · G05 provider call with no tools, bounded output and the
 remaining deadline, no retries · G06 reject late, malformed, out-of-schema or sensitive output · G07 candidate only ·
-G08 release admission on termination; unknown usage keeps its reservation until reconciled.
+G08 release admission on termination; unknown usage keeps its reservation until it is measured or, 10 minutes later,
+estimated once at the reserved maximum. A later measured value corrects an estimate once.
 Logs carry invocation id, agent, status, duration and known usage only — never prompts, payloads or outputs.
 """
 import json
@@ -11,7 +12,7 @@ import logging
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from jsonschema import Draft202012Validator
@@ -20,6 +21,7 @@ from app.ports.model_provider import ModelProvider, ModelRequest, ModelStatus
 from app.services.operations.safety import UnsafePayload, assert_safe_payload
 
 logger = logging.getLogger(__name__)
+UNKNOWN_USAGE_HOLD = timedelta(minutes=10)
 
 _STATUS_MAP = {ModelStatus.REFUSED: "policy_denied", ModelStatus.TIMEOUT: "timeout",
                ModelStatus.UNAVAILABLE: "provider_failure", ModelStatus.INVALID_OUTPUT: "invalid_output"}
@@ -71,18 +73,23 @@ def _measured_tokens(value: Any) -> int | None:
 
 class AIRuntime:
     def __init__(self, provider: ModelProvider, profiles: dict[str, AgentProfile], clock: Callable[[], datetime], *,
-                 global_limit: int = 4, per_account_limit: int = 1, token_pool: int = 100_000):
+                 global_limit: int = 4, per_account_limit: int = 1, token_pool: int = 100_000,
+                 on_estimated: Callable[[], object] | None = None):
         self._provider = provider
         self._profiles = profiles
         self._clock = clock
         self._global_limit = global_limit
         self._per_account_limit = per_account_limit
         self._token_pool = token_pool
+        self._on_estimated = on_estimated
         self._lock = threading.Lock()
         self._in_flight = 0
         self._per_account: dict[int | None, int] = {}
         self._reserved = 0
-        self.retained: dict[str, int] = {}
+        # In memory only: a restart forgets both. Every key is a unique invocation id.
+        self.retained: dict[str, int] = {}  # usage unknown, still reserved
+        self._retained_at: dict[str, datetime] = {}
+        self.estimated: dict[str, int] = {}  # settled at the reserved maximum, not measured
         self._validators: dict[tuple[str, str], Draft202012Validator] = {}
 
     # ---------- admission (G04/G08) ----------
@@ -107,20 +114,50 @@ class AIRuntime:
                 self._reserved -= tokens
             else:
                 self.retained[invocation_id] = tokens
+                self._retained_at[invocation_id] = self._clock()
 
     def reconcile(self, invocation_id: str, used_tokens: int) -> None:
-        """Settle a retained reservation once actual total usage is known (G08)."""
+        """Record actual total usage once: settle a retained reservation, or correct an earlier estimate (G08)."""
         measured = _measured_tokens(used_tokens)
         if measured is None:
             raise ValueError("used_tokens must be a non-negative integer")
         with self._lock:
             tokens = self.retained.pop(invocation_id, None)
-            if tokens is None:
-                return
-            self._reserved -= tokens
+            estimate = None
+            if tokens is not None:
+                del self._retained_at[invocation_id]
+                self._reserved -= tokens
+            else:
+                estimate = self.estimated.pop(invocation_id, None)  # its reservation is already released
+                if estimate is None:
+                    return
+        if estimate is not None:
+            logger.info("ai usage corrected id=%s total_tokens=%d estimated_tokens=%d difference=%d",
+                        invocation_id, measured, estimate, measured - estimate)
+            return
         # The pool bounds in-flight/unknown reservations, not cumulative spend.
         # Report actual reconciliation once, without prompts or provider content.
         logger.info("ai usage reconciled id=%s total_tokens=%d", invocation_id, measured)
+
+    def _estimate_overdue(self) -> None:
+        """Settle usage that stayed unknown for the hold time at its reserved maximum, with one alert per sweep."""
+        with self._lock:
+            now = self._clock()
+            overdue = {key: self.retained.pop(key) for key, since in self._retained_at.items()
+                       if now - since >= UNKNOWN_USAGE_HOLD}
+            for key in overdue:
+                del self._retained_at[key]
+            total = sum(overdue.values())
+            self._reserved -= total
+            self.estimated.update(overdue)
+        if not overdue:
+            return
+        logger.warning("ai usage estimated count=%d total_tokens=%d", len(overdue), total)
+        if self._on_estimated is not None:
+            try:
+                self._on_estimated()
+            except Exception as exc:
+                logger.warning("ai usage alert failed: %s", type(exc).__name__)
 
     # ---------- validation ----------
     def _valid(self, profile_ref: str, kind: str, schema: dict[str, Any], instance: Any) -> bool:
@@ -159,6 +196,7 @@ class AIRuntime:
                 or _estimate_tokens(inv.payload) > profile.max_input_tokens):                          # G03
             return done("policy_denied", "input_rejected")
         reservation = profile.max_input_tokens + profile.max_output_tokens
+        self._estimate_overdue()
         remaining = (inv.deadline - self._clock()).total_seconds()
         if remaining <= 0:
             return done("timeout", "deadline_elapsed")

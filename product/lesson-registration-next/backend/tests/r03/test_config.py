@@ -73,3 +73,14 @@ def test_a2_profile_limits_must_be_paired_positive_values():
         load_settings({"A2_MAX_INPUT_TOKENS": "0", "A2_MAX_OUTPUT_TOKENS": "512"})
     settings = load_settings({"A2_MAX_INPUT_TOKENS": "4096", "A2_MAX_OUTPUT_TOKENS": "1024"})
     assert (settings.a2_max_input_tokens, settings.a2_max_output_tokens) == (4096, 1024)
+
+
+def test_ai_token_pool_is_configurable_and_fits_one_call():
+    assert load_settings({}).ai_token_pool == 100_000
+    assert load_settings({"AI_TOKEN_POOL": "450000"}).ai_token_pool == 450_000
+    with pytest.raises(ValueError, match="AI_TOKEN_POOL"):
+        load_settings({"AI_TOKEN_POOL": "0"})
+    limits = {"A2_MAX_INPUT_TOKENS": "3000", "A2_MAX_OUTPUT_TOKENS": "600"}
+    assert load_settings({**limits, "AI_TOKEN_POOL": "3600"}).ai_token_pool == 3600
+    with pytest.raises(ValueError, match="AI_TOKEN_POOL"):
+        load_settings({**limits, "AI_TOKEN_POOL": "3599"})
