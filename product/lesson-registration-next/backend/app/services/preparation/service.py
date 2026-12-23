@@ -33,7 +33,8 @@ Json = dict[str, Any]
 _MISSING_CODES = {"MISSING_FACT", "PRICE_BASIS_MISSING", "FILE_REQUIRED", "VALUE_CHOICES_MISSING",
                   "UNGROUNDED_VALUE", "AI_UNAVAILABLE", "PRIVATE_INFO_BLOCKED"}
 _INPUT_STATUSES = {"READY", "NEEDS_CONFIRM"}
-_PLAN_KEYS = ("field_id", "binding", "value", "value_type", "produced_by", "sources", "status", "when_runtime_checks")
+_PLAN_KEYS = ("field_id", "binding", "value", "value_type", "repeated", "produced_by", "sources", "status",
+              "when_runtime_checks")
 _EFFECTS = {Purpose.CREATE: "EXTERNAL_CREATE", Purpose.UPDATE: "EXTERNAL_UPDATE", Purpose.DELETE: "EXTERNAL_DELETE"}
 _MESSAGES = {
     "LESSON_NOT_FOUND": "레슨을 찾을 수 없습니다.",

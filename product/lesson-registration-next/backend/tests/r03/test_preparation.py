@@ -132,6 +132,20 @@ def test_create_records_basis_with_pins_and_expiry(h, user):
     assert basis["expires_at"] > NOW.isoformat()
 
 
+def test_repeated_conversion_values_are_preserved_in_inputs_and_pinned_plan(h, user, converter):
+    repeated = item("keywords", ["파이썬", "기초 레슨"])
+    repeated["repeated"] = True
+    converter.result = ready([repeated])
+    lid = seed_lesson(h, user[2])
+
+    target = prepare(user, "CREATE", (lid, 1)).json()["data"]["targets"][0]
+    plan_item = response_row(h).data["result"]["targets"][0]["plan_items"][0]
+
+    assert target["inputs"] == [{"field_id": "keywords", "label": "keywords 이름", "value": ["파이썬", "기초 레슨"]}]
+    assert plan_item["repeated"] is True
+    assert plan_item["value"] == ["파이썬", "기초 레슨"]
+
+
 def test_preparation_blocks_internal_files_until_platform_transfer_is_supported():
     from app.ports.storage import ObjectFacts
     from tests.r03.fakes import FakeStorage

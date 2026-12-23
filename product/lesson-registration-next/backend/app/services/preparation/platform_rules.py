@@ -16,6 +16,26 @@ _CANDIDATES = (
         "locator": "placeholder=제목을 입력해 주세요",
     },
     {
+        "platform_key": "https://kmong.com",
+        "field_id": "KMONG-P08.4-F01",
+        "field_name": "키워드",
+        "lesson_path": "/lesson/keywords",
+        "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+        "locator": "placeholder=키워드를 입력해 주세요",
+        "repeated": True,
+    },
+    {
+        "platform_key": "https://kmong.com",
+        "field_id": "KMONG-P08.5-F04",
+        "field_name": "커리큘럼",
+        "lesson_path": "/lesson/packages",
+        "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+        "locator": 'css=[name="CURRICULUM.valueData.curriculums.{index}.description"]',
+        "locator_kind": "pattern",
+        "repeated": True,
+        "transform": "package_curriculum",
+    },
+    {
         "platform_key": "https://www.mule.co.kr",
         "field_id": "MULE-P04-F10",
         "field_name": "제목",
@@ -133,7 +153,7 @@ def candidate_rule_sets() -> tuple[RuleSet, ...]:
                 "binding": {
                     "page_url": candidate["page_url"],
                     "locator": candidate["locator"],
-                    "locator_kind": "fixed",
+                    "locator_kind": candidate.get("locator_kind", "fixed"),
                     "review_status": "candidate_requires_reference_validation",
                 },
                 "required": True,
@@ -141,6 +161,7 @@ def candidate_rule_sets() -> tuple[RuleSet, ...]:
                 "constraints": [],
                 "transform": candidate.get("transform", "copy"),
                 "ai_task": candidate.get("ai_task"),
+                "repeated": candidate.get("repeated", False),
             })
     for platform_key, field_id, field_name, value_type, page_url, locator in _USER_INPUTS:
         grouped.setdefault(platform_key, []).append({

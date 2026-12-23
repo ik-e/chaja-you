@@ -42,6 +42,7 @@ _RULES_SCHEMA = Draft202012Validator({
                 "binding": {"anyOf": [{"type": "null"}, {"type": "object", "required": ["page_url", "locator"]}]},
                 "required": {"type": "boolean"},
                 "value_type": {"enum": ["string", "integer", "number", "boolean", "array"]},
+                "repeated": {"type": "boolean"},
                 "constraints": {"type": "array", "items": {"type": "object", "required": ["kind"]}},
                 "transform": {"type": ["string", "null"]},
                 "ai_task": {"anyOf": [{"type": "null"}, {"type": "object", "required": ["type"], "properties": {
@@ -77,7 +78,43 @@ def _integer(values: list[Any]) -> int:
     return int(value)
 
 
-DEFAULT_TRANSFORMS: dict[str, Callable[[list[Any]], Any]] = {"copy": _copy, "join_lines": _join_lines, "integer": _integer}
+def _package_curriculum(values: list[Any]) -> list[str]:
+    packages = values[0]
+    if not isinstance(packages, list) or not all(isinstance(package, dict) for package in packages):
+        raise TransformError("package_curriculum needs a package list")
+    result = []
+    for package in packages:
+        curriculum = package.get("curriculum", {})
+        if not isinstance(curriculum, dict):
+            raise TransformError("package curriculum must be an object")
+        items = curriculum.get("items", [])
+        groups = [*curriculum.get("stages", []), *curriculum.get("classes", [])]
+        if not isinstance(items, list) or not isinstance(groups, list):
+            raise TransformError("curriculum entries must be arrays")
+        for index, item in enumerate(items):
+            if not isinstance(item, dict):
+                raise TransformError("curriculum item must be an object")
+            group_titles = []
+            for group in groups:
+                if not isinstance(group, dict) or not isinstance(group.get("item_indices", []), list):
+                    raise TransformError("curriculum group must have item indices")
+                if index in group.get("item_indices", []) and isinstance(group.get("title"), str):
+                    group_titles.append(group["title"])
+            parts = [*group_titles, item.get("title"), item.get("description")]
+            text = " · ".join(part.strip() for part in parts if isinstance(part, str) and part.strip())
+            if text:
+                result.append(text)
+        if not items:
+            result.extend(group["title"].strip() for group in groups
+                          if isinstance(group, dict) and isinstance(group.get("title"), str)
+                          and group["title"].strip())
+    return result
+
+
+DEFAULT_TRANSFORMS: dict[str, Callable[[list[Any]], Any]] = {
+    "copy": _copy, "join_lines": _join_lines, "integer": _integer,
+    "package_curriculum": _package_curriculum,
+}
 
 
 @dataclass(frozen=True)
@@ -92,6 +129,7 @@ class Rule:
     constraints: tuple[Json, ...] = ()
     transform: str | None = None
     ai_task: Json | None = None
+    repeated: bool = False
 
 
 @dataclass(frozen=True)
@@ -121,7 +159,7 @@ def load_rule_set(raw: Json, transforms: dict[str, Callable] = DEFAULT_TRANSFORM
         rules.append(Rule(field_id=r["field_id"], field_name=r["field_name"], executor=r["executor"],
                           lesson_paths=tuple(r["lesson_paths"]), binding=r["binding"], required=r.get("required", True),
                           value_type=r.get("value_type", "string"), constraints=tuple(r.get("constraints", [])),
-                          transform=r.get("transform"), ai_task=r.get("ai_task")))
+                          transform=r.get("transform"), ai_task=r.get("ai_task"), repeated=r.get("repeated", False)))
     return RuleSet(raw["platform_key"], "sha256:" + canonical_digest(raw), tuple(rules))
 
 
@@ -180,6 +218,8 @@ class _Item:
                 "value": self.value, "value_type": r.value_type, "status": self.status, "produced_by": self.produced_by,
                 "sources": self.sources, "constraint_results": self.constraint_results, "binding": r.binding,
                 "requires": [], "when_runtime_checks": [], "applied_diff": self.applied_diff}
+        if r.repeated:
+            data["repeated"] = True
         if self.reason_codes:
             data["reason_codes"] = self.reason_codes
         if self.applied_value is not _MISSING:
@@ -241,7 +281,10 @@ class ConversionEngine:
                     rule = replace(rule, constraints=tuple(constraints), ai_task=ai_task)
                     item = _Item(rule)
                     if isinstance(rule.binding, dict):
-                        mapped.add((rule.binding["page_url"], rule.binding["locator"]))
+                        locator_kind = rule.binding.get("locator_kind", "fixed")
+                        if locator_kind not in {"fixed", "pattern"}:
+                            locator_kind = "fixed"  # legacy candidate bindings used selector syntax here
+                        mapped.add((rule.binding["page_url"], locator_kind, rule.binding["locator"]))
             items.append(item)
 
         # Every INPUT action on a candidate form must have an explicit mapping. Otherwise a title-only
@@ -255,24 +298,29 @@ class ConversionEngine:
             if page_url not in form_pages or not isinstance(page.get("items"), list):
                 continue
             for reference_item in page["items"]:
-                locator = (reference_item.get("locator", {}).get("fixed")
-                           if isinstance(reference_item, dict) and isinstance(reference_item.get("locator"), dict)
-                           else None)
-                if not isinstance(locator, str):
+                locator_spec = (reference_item.get("locator")
+                                if isinstance(reference_item, dict)
+                                and isinstance(reference_item.get("locator"), dict) else {})
+                locators = [(kind, locator_spec[kind]) for kind in ("fixed", "pattern")
+                            if isinstance(locator_spec.get(kind), str)]
+                if not locators:
                     continue
                 for action in reference_item.get("actions", []):
-                    key = (page_url, locator)
-                    if (not isinstance(action, dict) or action.get("type") != "INPUT"
-                            or key in mapped or key in unmapped_seen):
+                    if not isinstance(action, dict) or action.get("type") != "INPUT":
                         continue
-                    fingerprint = hashlib.sha256(f"{page_url}\0{locator}".encode("utf-8")).hexdigest()[:12]
-                    missing = _Item(Rule(
-                        field_id=f"UNMAPPED_INPUT:{fingerprint}", field_name="플랫폼 입력 필드",
-                        executor="CODE", lesson_paths=(), binding=None,
-                    ))
-                    missing.block("HOLD", "HOLD_RULE", owner="R03")
-                    items.append(missing)
-                    unmapped_seen.add(key)
+                    for locator_kind, locator in locators:
+                        key = (page_url, locator_kind, locator)
+                        if key in mapped or key in unmapped_seen:
+                            continue
+                        fingerprint = hashlib.sha256(
+                            f"{page_url}\0{locator_kind}\0{locator}".encode("utf-8")).hexdigest()[:12]
+                        missing = _Item(Rule(
+                            field_id=f"UNMAPPED_INPUT:{fingerprint}", field_name="플랫폼 입력 필드",
+                            executor="CODE", lesson_paths=(), binding=None,
+                        ))
+                        missing.block("HOLD", "HOLD_RULE", owner="R03")
+                        items.append(missing)
+                        unmapped_seen.add(key)
         ai_items = []
         for item in items:
             if item.status != "READY":
@@ -451,6 +499,46 @@ class ConversionEngine:
     # ---------- value checks (V-09 private info, V-10 HTML, E22 instruction-like, constraints) ----------
     def _check_value(self, item: _Item) -> None:
         value = item.value
+        if item.rule.repeated:
+            if not isinstance(value, list) or not value:
+                item.block("NEEDS_INPUT", "MISSING_FACT")
+                return
+            checked = []
+            for entry in value:
+                if not isinstance(entry, str):
+                    item.block("CONFLICT", "FORMAT_INVALID")
+                    return
+                checked.append(entry)
+            normalized = []
+            for entry in checked:
+                if _EMAIL.search(entry) or _PHONE.search(entry):
+                    item.value = None
+                    item.block("NEEDS_INPUT", "PRIVATE_INFO_BLOCKED")
+                    return
+                if _TAG.search(entry):
+                    entry = re.sub(r"\s+", " ", _TAG.sub("", entry)).strip()
+                    item.status = "NEEDS_CONFIRM"
+                    item.reason_codes.append("HTML_SANITIZED")
+                if _INSTRUCTION.search(entry):
+                    if item.produced_by == "AI":
+                        item.block("NEEDS_INPUT", "INSTRUCTION_LIKE_TEXT")
+                        return
+                    item.status = "NEEDS_CONFIRM"
+                    item.reason_codes.append("INSTRUCTION_LIKE_TEXT")
+                normalized.append(entry)
+            item.value = normalized
+            for constraint in item.rule.constraints:
+                checks = [self._constraint(constraint, entry) for entry in normalized]
+                result = ("FAIL" if any(outcome == "FAIL" for outcome, _ in checks)
+                          else "UNKNOWN" if any(outcome == "UNKNOWN" for outcome, _ in checks) else "PASS")
+                code = next((code for outcome, code in checks if outcome == "FAIL" and code), None)
+                item.constraint_results.append({"kind": constraint["kind"], "result": result})
+                if result == "FAIL":
+                    item.block("CONFLICT", code or "FORMAT_INVALID")
+                elif result == "UNKNOWN":
+                    item.unresolved.append({"target": item.rule.field_id, "field_name": item.rule.field_name,
+                                            "reason_code": "CONSTRAINT_UNKNOWN", "owner": "R03", "impact": "업무"})
+            return
         if isinstance(value, str):
             if _EMAIL.search(value) or _PHONE.search(value):
                 item.value = None
@@ -520,12 +608,15 @@ class ConversionEngine:
         return "UNKNOWN", None
 
 def _reference_input_action(reference: Any, binding: Json | None) -> Json | None:
-    """Resolve an exact candidate binding to one INPUT action in the pinned Reference."""
+    """Resolve a fixed or repeated-pattern candidate binding to one INPUT action."""
     if not isinstance(reference, dict) or not isinstance(binding, dict):
         return None
     page_url, locator = binding.get("page_url"), binding.get("locator")
     if not isinstance(page_url, str) or not isinstance(locator, str):
         return None
+    locator_kind = binding.get("locator_kind", "fixed")
+    if locator_kind not in {"fixed", "pattern"}:
+        locator_kind = "fixed"  # legacy candidate bindings used selector syntax here
     matches = []
     for page in reference.get("pages", []):
         if not isinstance(page, dict) or page.get("page_url") != page_url:
@@ -533,7 +624,7 @@ def _reference_input_action(reference: Any, binding: Json | None) -> Json | None
         for item in page.get("items", []):
             if not isinstance(item, dict) or not isinstance(item.get("locator"), dict):
                 continue
-            if item["locator"].get("fixed") != locator:
+            if item["locator"].get(locator_kind) != locator:
                 continue
             matches.extend(action for action in item.get("actions", [])
                            if isinstance(action, dict) and action.get("type") == "INPUT")

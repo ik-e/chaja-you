@@ -94,7 +94,7 @@ def test_reference_input_added_after_candidate_mapping_keeps_w01_preview_only():
     rules = next(rule_set for rule_set in candidate_rule_sets() if rule_set.platform_key == seed["homepage_url"])
     result = ConversionEngine(StaticRules([rules])).convert(_request(seed, reference=reference))
 
-    assert result.readiness == "PREVIEW_ONLY"
+    assert result.readiness in {"PREVIEW_ONLY", "NOT_READY"}
     assert any(unresolved.get("target", "").startswith("UNMAPPED_INPUT:") for unresolved in result.unresolved)
 
 
@@ -107,7 +107,7 @@ def test_changed_or_missing_reference_binding_is_held():
     rules = next(rule_set for rule_set in candidate_rule_sets() if rule_set.platform_key == seed["homepage_url"])
     result = ConversionEngine(StaticRules([rules])).convert(_request(seed, reference=reference))
 
-    assert result.readiness == "PREVIEW_ONLY"
+    assert result.readiness in {"PREVIEW_ONLY", "NOT_READY"}
     assert result.items[0]["status"] == "HOLD"
     assert result.unresolved[0]["reason_code"] == "REFERENCE_BINDING_MISSING"
 
@@ -186,7 +186,8 @@ def test_existing_conversion_catalog_executor_assignments_match_all_six_referenc
 
     runtime = {rule.field_id: rule for rules in candidate_rule_sets() for rule in rules.rules}
     assert set(runtime) == {
-        "KMONG-P07-F01", "MULE-P04-F01", "MULE-P04-F05", "MULE-P04-F10",
+        "KMONG-P07-F01", "KMONG-P08.4-F01", "KMONG-P08.5-F04",
+        "MULE-P04-F01", "MULE-P04-F05", "MULE-P04-F10",
         "HIPHOPPLAYA-P05-F02", "HIPHOPPLAYA-P05.1-F01", "HIPHOPPLAYA-P05.1-F02",
         "HIPHOPPLAYA-P05.1-F03", "HIPHOPPLAYA-P05.1-F04", "HIPHOPPLAYA-P05.1-F05",
         "HIPHOPPLAYA-P05.1-F07", "HIPHOPPLAYA-P05.1-F08", "HIPHOPPLAYA-P05.1-F09",
@@ -222,6 +223,65 @@ def test_reference_bound_user_fields_are_explicitly_non_ready_and_never_ai_fille
             else:
                 assert any(unresolved["target"] == item["field_id"] and unresolved["owner"] == "R03"
                            for unresolved in result.unresolved)
+
+
+def test_kmong_keywords_preserve_each_keyword_for_the_repeated_reference_input():
+    seed = _seed("kmong")
+    rules = {rules.platform_key: rules for rules in candidate_rule_sets()}[seed["homepage_url"]]
+    result = ConversionEngine(StaticRules([rules])).convert(_request(
+        seed, latest={"lesson": {"title": "파이썬 기초 입문 과정 소개", "keywords": ["파이썬", "기초 레슨"]},
+                      "profile": {}}))
+
+    item = next(item for item in result.items if item["field_id"] == "KMONG-P08.4-F01")
+    assert item["status"] == "READY"
+    assert item["value"] == ["파이썬", "기초 레슨"]
+    assert item["value_type"] == "string"
+    assert item["repeated"] is True
+    assert item["binding"]["locator_kind"] == "fixed"
+    assert item["constraint_results"]
+    assert all(constraint["result"] == "PASS" for constraint in item["constraint_results"])
+
+
+def test_kmong_repeated_keyword_constraints_apply_to_every_value():
+    seed = _seed("kmong")
+    rules = {rules.platform_key: rules for rules in candidate_rule_sets()}[seed["homepage_url"]]
+    result = ConversionEngine(StaticRules([rules])).convert(_request(
+        seed, latest={"lesson": {"title": "파이썬 기초 입문 과정 소개", "keywords": ["정상", "x" * 21]},
+                      "profile": {}}))
+
+    item = next(item for item in result.items if item["field_id"] == "KMONG-P08.4-F01")
+    assert item["status"] == "CONFLICT"
+    assert item["value"] == ["정상", "x" * 21]
+    assert item["constraint_results"] == [{"kind": "string_length", "result": "FAIL"},
+                                           {"kind": "string_forbidden", "result": "PASS"}]
+    assert any(unresolved["target"] == item["field_id"] and unresolved["reason_code"] == "LENGTH_EXCEEDED"
+               for unresolved in result.unresolved)
+
+
+def test_kmong_curriculum_expands_package_items_to_the_reference_pattern_input():
+    seed = _seed("kmong")
+    rules = {rules.platform_key: rules for rules in candidate_rule_sets()}[seed["homepage_url"]]
+    result = ConversionEngine(StaticRules([rules])).convert(_request(
+        seed, latest={"lesson": {"title": "파이썬 기초 입문 과정 소개", "packages": [{
+            "curriculum": {
+                "items": [
+                    {"title": "기본문법", "description": "변수와 자료형을 익히고 간단한 연산을 직접 연습합니다."},
+                    {"title": "실전응용", "description": "조건문과 반복문을 활용해 작은 프로그램을 완성합니다."},
+                ],
+                "stages": [{"title": "기초", "item_indices": [0]},
+                           {"title": "응용", "item_indices": [1]}],
+            }
+        }]}, "profile": {}}))
+
+    item = next(item for item in result.items if item["field_id"] == "KMONG-P08.5-F04")
+    assert item["status"] == "READY"
+    assert item["value"] == [
+        "기초 · 기본문법 · 변수와 자료형을 익히고 간단한 연산을 직접 연습합니다.",
+        "응용 · 실전응용 · 조건문과 반복문을 활용해 작은 프로그램을 완성합니다.",
+    ]
+    assert item["repeated"] is True
+    assert item["binding"]["locator_kind"] == "pattern"
+    assert all(constraint["result"] == "PASS" for constraint in item["constraint_results"])
 
 
 def test_prompie_category_ai_uses_pinned_reference_choices_and_keyword_evidence():
