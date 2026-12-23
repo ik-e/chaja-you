@@ -12,7 +12,7 @@ export function scenes(t, k) {
     '레슨 편집': edit, '임시저장본만 있음': at(`#/lessons/${uuid(3)}`, '.choice-actions'), '삭제 확인': then(edit, press('레슨 삭제'), modal), 계정: at('#/settings', '.switch'), '보관 동의': then(at('#/settings', '.switch'), () => k.page.click('.switch'), modal), 탈퇴: then(at('#/settings', '.switch'), press('계정 탈퇴'), modal),
     '연결된 등록물': at('#/platforms/1', '.listing'), '조회 결과': then(at('#/platforms/1', '.listing'), press('등록물 조회'), () => k.main(/재즈 화성학/)),
     '조회 로그인 대기': then(at('#/platforms/1', '.listing'), () => { t.server.state.works.hold = 'login'; }, press('등록물 조회'), () => k.main(/로그인이 필요/)),
-    '올릴 곳 고르기': (size) => k.open(1, { size }), '확인하고 승인': review, '직접 등록용 작성안': then((size) => k.open(2, { size, ready: { ...SUPPORTED, CREATE: 'unverified' } }), press('직접 등록용 작성안', '.targets'), modal),
+    '등록할 플랫폼 고르기': (size) => k.open(1, { size }), '확인하고 승인': review, '직접 등록용 작성안': then((size) => k.open(2, { size, ready: { ...SUPPORTED, CREATE: 'unverified' } }), press('직접 등록용 작성안', '.targets'), modal),
     '자동 등록 불가': async (size) => { await k.open(2, { size, lessons: [lesson(2, { latest: FULL, materials: [{ url: materialAt(901), targets: ['/latest/lesson'] }] })] }); await k.prepare('탈잉'); },
     '로그인 대기': sent('login'), '로그인 창': then(sent('login'), press('탈잉 로그인 열기', '.app-foot'), modal), '승인 뒤 다시 보기': then(sent('login'), () => k.step('확인하고 승인'), () => k.heading(/승인한 내용/)),
     '실행 중': sent('running'), '결과(완료·불명)': sent(null, { 3: 'unknown' }), '결과(시작 못 함)': sent(null, { 2: 'late', 3: 'unrecorded' }),

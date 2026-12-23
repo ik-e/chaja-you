@@ -18,6 +18,7 @@ test('보완할 수 있는 것과 막힌 것을 나눈다. 필수가 아닌 빈 
   assert.equal(fix.state, 'fix'); assert.deepEqual(fix.problems, [{ text: '커리큘럼 입력이 필요합니다.', path: '/latest/lesson/packages/0/curriculum' }, { text: '가격이 너무 낮습니다.', path: '/latest/lesson/packages/0/pricing/amount' }]);
   const stuck = readPrepared(target({ executable: false, effects: [], missing: [{ field_id: 'c', label: '판매자 등급', required: true }] }), 'CREATE'); assert.equal(stuck.state, 'blocked'); assert.equal(stuck.manual, true);
   assert.equal(readPrepared(target({ executable: false, effects: [], errors: [{ code: 'ALREADY_LINKED', message: 'm' }] }), 'CREATE').manual, false); assert.equal(readPrepared(target({ executable: false, effects: [], errors: [{ code: 'SOMETHING_NEW', message: 'm' }] }), 'UPDATE').manual, false, '작성안은 등록일 때만 쓴다');
+  for (const op of ['CREATE', 'UPDATE']) assert.equal(readPrepared(target({ executable: false, effects: [], errors: [{ code: 'MATERIALS_NOT_SUPPORTED', message: 'm' }] }), op).manual, true, `사진 연결 레슨은 ${op}에서도 작성안을 안내한다`);
   const extra = readPrepared(target({ missing: [{ field_id: 'v', label: '영상', required: false }] }), 'CREATE'); assert.equal(extra.state, 'ready'); assert.deepEqual(extra.optional, ['영상']); assert.deepEqual(extra.problems, []);
 });
 test('서버가 실행 가능이라고 하지 않으면 이유가 없어도 승인할 수 없다', () => { const r = readPrepared(target({ executable: false, effects: [] }), 'CREATE'); assert.equal(r.state, 'blocked'); assert.equal(r.problems.length, 1); });

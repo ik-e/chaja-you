@@ -9,6 +9,8 @@ import { TIDY, chip, createFields } from './fields.js';
 import { createMaterials } from './materials.js';
 
 const SECTIONS = ['기본 소개', '상품 · 가격 · 일정', '강사 · 안내', '사진 · 자료'];
+// 크몽은 화면 안내와 JS, 프람피는 입력칸 제한, 이모지는 뮬 공지로 확인했다. 준비 검사가 문자까지 막아 주지는 않아 적을 때 알린다.
+const TITLE_NOTE = '크몽 제목은 10~30자이고, 특수문자는 : + - # / . ( )만 쓸 수 있습니다. 프람피 제목은 30자까지입니다. 이모지는 쓰지 않는 것이 좋습니다.';
 const CAREERS = ['공연', '수상', '학력', '수업', '자격', '기타'];
 
 /**
@@ -106,7 +108,7 @@ export function createEditor({ form, links, api, toast, onChange, onPreview }) {
   }
 
   const build = [
-    () => [grid(2, fields.text({ path: 'lesson.title', label: '레슨 제목', of: form.lesson, key: 'title', counted: true }), fields.text({ path: 'lesson.summary', label: '한 줄 요약', of: form.lesson, key: 'summary', counted: true })), fields.text({ path: 'lesson.description', label: '상세 소개', of: form.lesson, key: 'description', counted: true, lines: 4 }), fields.chips({ path: 'lesson.keywords', label: '검색 키워드', of: form.lesson, list: 'keywords', name: '키워드', max: 50 })],
+    () => [grid(2, fields.text({ path: 'lesson.title', label: '레슨 제목', of: form.lesson, key: 'title', counted: true, note: TITLE_NOTE }), fields.text({ path: 'lesson.summary', label: '한 줄 요약', of: form.lesson, key: 'summary', counted: true })), fields.text({ path: 'lesson.description', label: '상세 소개', of: form.lesson, key: 'description', counted: true, lines: 4 }), fields.chips({ path: 'lesson.keywords', label: '검색 키워드', of: form.lesson, list: 'keywords', name: '키워드', max: 50 })],
     () => [...form.packages.map(pack), el('div', {}, add('상품', () => { form.packages.push(blankPackage()); redraw(1, 'packages.', `packages.${form.packages.length - 1}.title`); materials.draw(); }))],
     () => [grid(2, fields.text({ path: 'profile.activity_name', label: '활동명', of: form.profile, key: 'activity_name' }), fields.text({ path: 'profile.headline', label: '한 줄 소개', of: form.profile, key: 'headline' })),
       block('경력', el('datalist', { id: 'career-types' }, CAREERS.map((c) => el('option', { value: c }))), ...lines({ section: 2, list: form.credentials, name: '경력', prefix: 'credentials.', at: '/profile/credentials', blank: blankCredential, first: 'type', read: (c, i, at) => {

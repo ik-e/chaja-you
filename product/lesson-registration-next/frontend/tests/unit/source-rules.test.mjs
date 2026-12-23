@@ -14,6 +14,7 @@ test('색상값은 tokens.css와 강조색 계산에만 있다', () => {
 test('화면 글자는 HTML로 해석되는 방법으로 넣지 않는다', () => {
   for (const f of files) assert.doesNotMatch(f.text, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function/, f.name);
 });
+test('팀이 바꾸기로 한 옛 용어를 쓰지 않는다', () => { for (const f of files) assert.doesNotMatch(f.text, /가져올 곳|올릴 곳|올릴 플랫폼|새 레슨으로'/, f.name); });
 test('CSS가 쓰는 변수는 모두 정의되어 있다', () => {
   const css = files.filter((f) => f.name.endsWith('.css')).map((f) => f.text).join('\n'); const js = files.filter((f) => f.name.endsWith('.js')).map((f) => f.text).join('\n');
   const defined = new Set([...css.matchAll(/(--[\w-]+)\s*:/g), ...js.matchAll(/setProperty\('(--[\w-]+)'/g)].map((m) => m[1]));

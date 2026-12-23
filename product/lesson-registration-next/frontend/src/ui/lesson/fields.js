@@ -30,12 +30,13 @@ export function createFields({ onChange }) {
 
   function text({ path, label, of, key, note, tidy, unit, counted = false, lines = 0, placeholder, hideLabel = false, after = null, disabled = false }) {
     const input = el(lines ? 'textarea' : 'input', { class: 'ui-input', id: nextId(), placeholder, rows: lines || null, autocomplete: 'off', disabled, inputmode: tidy === 'number' ? 'numeric' : null, 'aria-label': hideLabel ? label : null });
-    input.value = disabled ? '' : of[key]; const size = counted && el('span', { class: 'ui-field__note' });
+    input.value = disabled ? '' : of[key]; const hint = note && el('span', { class: 'ui-field__note', id: nextId() }, note); const size = counted && el('span', { class: 'ui-field__note' });
     const measure = () => { if (size) size.textContent = `${[...input.value].length}자`; }; measure();
     input.addEventListener('input', () => { of[key] = input.value; measure(); onChange(); });
     if (tidy) input.addEventListener('change', () => { input.value = TIDY[tidy](input.value); of[key] = input.value; onChange(); });
     const box = unit ? el('span', { class: 'ui-suffix' }, input, el('span', { 'aria-hidden': 'true' }, unit)) : input;
-    return register(path, el('div', { class: 'ui-field' }, !hideLabel && el('div', { class: 'ui-field__head' }, el('label', { class: 'ui-field__label', for: input.id }, label), size), after ? el('div', { class: 'ui-field__line' }, box, after) : box, note && el('span', { class: 'ui-field__note' }, note)), [input]);
+    const field = register(path, el('div', { class: 'ui-field' }, !hideLabel && el('div', { class: 'ui-field__head' }, el('label', { class: 'ui-field__label', for: input.id }, label), size), after ? el('div', { class: 'ui-field__line' }, box, after) : box, hint), [input]);
+    if (hint) input.setAttribute('aria-describedby', `${hint.id} ${input.getAttribute('aria-describedby')}`); return field;
   }
   /** 고르기 버튼. 고른 것을 다시 누르면 비운다. */
   function choice({ path, label, of, key, options, empty = '', onPick }) {

@@ -26,7 +26,7 @@ appSuite('I3 플랫폼: 불러오기', (t, { page, count, focused, text, until, 
     assert.deepEqual(row(2).latest, latest); assert.equal(row(2).applied[0].url, urlAt(1, 12)); clean();
   });
   test('이미 연결된 레슨은 고를 수 없고, 같은 레슨을 두 번 고르면 두 줄을 표시하고 막는다', async () => {
-    await open({ 1: uuid(2), 2: uuid(2) }); assert.deepEqual(await page.run(() => [...document.querySelectorAll('.pick tbody tr:first-child option')].map((o) => [o.textContent, o.disabled])), [['새 레슨으로', false], ['힙합 기초 1:1 레슨 (이미 연결됨)', true], ['재즈 피아노 입문에 연결', false], ['랩 메이킹 클래스에 연결', false], ['(제목 없는 레슨)에 연결', false], ['보컬 코칭 (이미 연결됨)', true]]);
+    await open({ 1: uuid(2), 2: uuid(2) }); assert.deepEqual(await page.run(() => [...document.querySelectorAll('.pick tbody tr:first-child option')].map((o) => [o.textContent, o.disabled])), [['새 레슨 작성', false], ['힙합 기초 1:1 레슨 (이미 연결됨)', true], ['재즈 피아노 입문에 연결', false], ['랩 메이킹 클래스에 연결', false], ['(제목 없는 레슨)에 연결', false], ['보컬 코칭 (이미 연결됨)', true]]);
     assert.equal(await count('.pick select[aria-invalid="true"]'), 2); assert.match(await text('.pick'), /같은 레슨을 두 번 골랐습니다/); assert.equal(await locked(), true); assert.deepEqual(await lowContrast(), []); await choose(2, uuid(3)); assert.equal(await count('.pick select[aria-invalid="true"]'), 0); assert.equal(await locked(), false);
     await page.click('.pick tbody tr:nth-child(1) input'); await page.click('.pick tbody tr:nth-child(2) input'); assert.equal(await locked(), true); await choose(1, uuid(4)); assert.equal(await page.run(() => document.querySelector('.pick tbody input').checked), true); clean();
   });

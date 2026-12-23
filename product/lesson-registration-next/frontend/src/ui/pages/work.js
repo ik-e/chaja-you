@@ -22,14 +22,14 @@ const REFUSED = ['CONFLICT', 'UNPROCESSABLE', 'NOT_FOUND'];
 const SWITCH = { UPDATE: '수정으로 바꾸기', CREATE: '등록으로 바꾸기' };
 const CHECK = '대상, 내용, 실행 효과를 확인했습니다';
 
-/** SCR-020의 ① 올릴 곳 고르기와 ② 확인하고 승인. review면 ②를 연다. */
+/** SCR-020의 ① 등록할 플랫폼 고르기와 ② 확인하고 승인. review면 ②를 연다. */
 export async function workPage({ api, desk, toast, review, settings, lessons, failed, go, onRetry }) {
   const steps = createStepCards({ onOpen: openStep, onLocked: (_, note) => toast.show(`아직 열 수 없습니다. ${note}`, 'warn') });
   const { session } = desk; const unsure = Boolean(session?.submit); let gone = false; let busy = false;
   const page = (frame, title, more) => ({ element: frame.element, title: `${title} · 차자유 레슨`, dispose() { gone = true; }, ...more });
   function openStep(id) { if (id === 'approve' && !review) go('#/work/review'); else if (id === 'write' && review) go('#/work'); else scrollTo({ top: 0 }); }
-  const plain = (content, end = []) => { const frame = createFrame({ steps }); steps.update(stepStates({ stage: 'write', view: 'write' })); frame.draw({ script: 'write', title: '올릴 곳 고르기', content, end, guide: 'work-write' }); return page(frame, '올릴 곳 고르기'); };
-  if (!session) return plain([el('p', { class: 'ui-card' }, '먼저 레슨을 골라 주세요. 레슨 화면에서 올릴 곳 고르기를 누르면 여기로 옵니다.')], [linkButton('레슨 목록 보기', { grade: 'primary', href: '#/lessons' })]);
+  const plain = (content, end = []) => { const frame = createFrame({ steps }); steps.update(stepStates({ stage: 'write', view: 'write' })); frame.draw({ script: 'write', title: '등록할 플랫폼 고르기', content, end, guide: 'work-write' }); return page(frame, '등록할 플랫폼 고르기'); };
+  if (!session) return plain([el('p', { class: 'ui-card' }, '먼저 레슨을 골라 주세요. 레슨 화면에서 등록할 플랫폼 고르기를 누르면 여기로 옵니다.')], [linkButton('레슨 목록 보기', { grade: 'primary', href: '#/lessons' })]);
   const trouble = (text) => plain([el('div', { class: 'ui-alert ui-alert--error', role: 'alert' }, el('span', {}, text), button('다시 조회', { grade: 'tertiary', onClick: onRetry }))]);
   if (failed) return trouble('레슨 목록을 불러오지 못했습니다. 저장한 레슨과 고른 내용은 그대로 있습니다.');
 
@@ -42,13 +42,13 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
   let chosen = reads.filter((r) => r.ok).map((r) => r.data); const state = { ...session, operation: session.operation ?? (chosen[0] ? startOperation(platforms, chosen[0]) : 'CREATE') };
   if (chosen.length < session.lessons.length && !unsure) state.lessons = chosen.map((l) => l.lesson_id);
   const back = () => ('platform_id' in session.from ? linkButton('플랫폼으로 돌아가기', { grade: 'secondary', href: `#/platforms/${session.from.platform_id}` }) : linkButton('레슨 내용 고치기', { grade: 'secondary', href: chosen[0] ? `#/lessons/${session.from.lesson_id}` : '#/lessons' }));
-  const manual = (lessonId, platformId) => openDraft({ name: nameOf(platformId), lesson: chosen.find((l) => l.lesson_id === lessonId), onPlatform: () => go(`#/platforms/${platformId}`) });
+  const manual = (lessonId, platformId) => openDraft({ linked: state.operation === 'UPDATE', name: nameOf(platformId), lesson: chosen.find((l) => l.lesson_id === lessonId), onPlatform: () => go(`#/platforms/${platformId}`) });
   const usable = () => desk.reusable({ operation: state.operation, picks: state.picks, lessons: chosen });
   if (unsure || review && usable()) return reviewPage();
   if (review) { review = false; history.replaceState(null, '', '#/work'); }
   return writePage();
 
-  // ---------- ① 올릴 곳 고르기 ----------
+  // ---------- ① 등록할 플랫폼 고르기 ----------
   function writePage() {
     const list = createList({ lessons, names, currentId: chosen[0]?.lesson_id, openAtFirst: false }); const frame = createFrame({ steps, left: list.panel }); let rows = []; let marks = [];
     const goButton = button('준비 검사', { grade: 'primary', onClick: () => (usable() ? go('#/work/review') : prepare()) }); const unit = () => (chosen.length > 1 ? '건' : '곳');
@@ -97,12 +97,12 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
     }
     const usableNow = (sent) => sent.operation === state.operation && sent.picks === state.picks && sent.lessons === chosen;
 
-    frame.draw({ script: 'write', title: '올릴 곳 고르기', lead: '저장된 최신본으로 진행합니다.', guide: 'work-write', start: [el('span', { class: 'ui-sub foot-note' }, '준비 검사는 플랫폼에 아무것도 보내지 않습니다')], end: [back(), goButton],
+    frame.draw({ script: 'write', title: '등록할 플랫폼 고르기', lead: '저장된 최신본으로 진행합니다.', guide: 'work-write', start: [el('span', { class: 'ui-sub foot-note' }, '준비 검사는 플랫폼에 아무것도 보내지 않습니다')], end: [back(), goButton],
       content: [el('section', { class: 'ui-card work-facts' }, el('span', {}, '할 일'), el('div', { class: 'ui-row', role: 'group', 'aria-label': '할 일' }, choices.map((c) => c.node)), el('span', {}, '레슨'), lessonRow), area] });
     if (chosen.length < session.lessons.length) frame.say('warn', '고른 레슨 가운데 찾을 수 없는 레슨을 뺐습니다. 다른 곳에서 삭제되었을 수 있습니다.');
     else if (desk.lostPrep) frame.say('warn', '새로고침해서 준비 결과를 다시 볼 수 없습니다. 준비 검사를 다시 해 주세요. 플랫폼에는 아무것도 보내지 않았습니다.');
     build(); const again = desk.auto; desk.auto = false;
-    return page(frame, '올릴 곳 고르기', { shown() { if (!again) return; if (state.picks.length > 0) prepare(); else frame.say('warn', '다시 준비할 수 있는 곳이 없습니다. 아래에서 이유를 확인해 주세요.'); } });
+    return page(frame, '등록할 플랫폼 고르기', { shown() { if (!again) return; if (state.picks.length > 0) prepare(); else frame.say('warn', '다시 준비할 수 있는 곳이 없습니다. 아래에서 이유를 확인해 주세요.'); } });
   }
 
   // ---------- ② 확인하고 승인 ----------

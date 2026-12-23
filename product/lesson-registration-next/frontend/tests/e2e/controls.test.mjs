@@ -16,7 +16,7 @@ gallerySuite('I0 공통 화면: controls', (t, { page, open, count, focused }) =
   test('S40 잠긴 단계는 마우스와 키보드 모두 이동 없이 이유를 알린다', async () => {
     await open(); await page.click('.step-card:nth-child(1)').catch(() => {}); await page.run(() => { window.gallery.log.length = 0; });
     await page.click('.steps li:nth-child(2) .step-card'); await page.run(() => document.querySelectorAll('.step-card')[2].focus()); await page.key('Enter'); await page.key('Space');
-    assert.deepEqual(await page.run(() => window.gallery.log), ['locked:approve', 'locked:login', 'locked:login']); assert.match(await page.run(() => document.querySelector('.toasts').textContent), /저장하고 올릴 곳을 고르면 열림/);
+    assert.deepEqual(await page.run(() => window.gallery.log), ['locked:approve', 'locked:login', 'locked:login']); assert.match(await page.run(() => document.querySelector('.toasts').textContent), /저장하고 등록할 플랫폼을 고르면 열림/);
     assert.deepEqual(await page.run(() => [...document.querySelectorAll('.step-card')].map((e) => [e.getAttribute('aria-current'), e.getAttribute('aria-disabled')])), [['step', null], [null, 'true'], [null, 'true'], [null, 'true']]);
     await page.click('.steps li:nth-child(1) .step-card'); assert.equal((await page.run(() => window.gallery.log)).at(-1), 'open:write');
   });

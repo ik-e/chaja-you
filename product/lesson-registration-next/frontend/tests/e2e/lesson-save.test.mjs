@@ -20,12 +20,12 @@ appSuite('I2 레슨: 저장과 삭제', (t, { page, count, focused, text, until,
     await type(TITLE, '새 레슨 2'); await press('저장'); await until('최신본', async () => t.server.state.lessons[1].latest?.lesson.title === '새 레슨 2'); assert.equal(called('L01'), 1); assert.equal(t.server.state.lessons.length, 2); clean();
   });
   test('빈 내용으로는 최신본도 임시저장본도 만들지 않는다', async () => {
-    await start('#/lessons/new', { lessons: 1 }); await seen('.ed-section'); for (const b of ['저장', '임시저장', '저장하고 올릴 곳 고르기']) { await press(b); await alert(/적은 내용이 없습니다/); } assert.equal(writes(), 0);
+    await start('#/lessons/new', { lessons: 1 }); await seen('.ed-section'); for (const b of ['저장', '임시저장', '저장하고 등록할 플랫폼 고르기']) { await press(b); await alert(/적은 내용이 없습니다/); } assert.equal(writes(), 0);
   });
-  test('올릴 곳 고르기: 저장이 확인된 뒤에만 옮기고, 바꾼 것이 없으면 저장하지 않는다', async () => {
-    await edit(); t.server.fail('L05', 'before', 'UNAVAILABLE'); await press('저장하고 올릴 곳 고르기'); await alert(/저장하지 못했습니다/); assert.ok((await at()).endsWith(uuid(2))); assert.equal(await value(), '내가 고친 제목');
-    await press('저장하고 올릴 곳 고르기'); await until('이동', async () => (await at()).endsWith('#/work')); assert.equal(row(2).latest.lesson.title, '내가 고친 제목'); await press('레슨 내용 고치기'); await seen('.ed-section'); assert.ok((await at()).endsWith(uuid(2)));
-    const before = writes(); await press('올릴 곳 고르기'); await until('이동', async () => (await at()).endsWith('#/work')); assert.equal(writes(), before); clean();
+  test('등록할 플랫폼 고르기: 저장이 확인된 뒤에만 옮기고, 바꾼 것이 없으면 저장하지 않는다', async () => {
+    await edit(); t.server.fail('L05', 'before', 'UNAVAILABLE'); await press('저장하고 등록할 플랫폼 고르기'); await alert(/저장하지 못했습니다/); assert.ok((await at()).endsWith(uuid(2))); assert.equal(await value(), '내가 고친 제목');
+    await press('저장하고 등록할 플랫폼 고르기'); await until('이동', async () => (await at()).endsWith('#/work')); assert.equal(row(2).latest.lesson.title, '내가 고친 제목'); await press('레슨 내용 고치기'); await seen('.ed-section'); assert.ok((await at()).endsWith(uuid(2)));
+    const before = writes(); await press('등록할 플랫폼 고르기'); await until('이동', async () => (await at()).endsWith('#/work')); assert.equal(writes(), before); clean();
   });
   test('S26 두 창에서 같은 레슨 저장: 비교 화면에서 고르기 전에는 쓰지 않는다. 계속·서버 내용·내 내용', async () => {
     const conflict = async () => { await edit(); row(2).latest = { lesson: { title: '다른 곳에서 고친 제목', summary: '재즈가 처음인 분' } }; await press('저장'); await dialog(/어떤 내용으로 저장할까요/); assert.equal(writes(), 0); };
@@ -34,12 +34,12 @@ appSuite('I2 레슨: 저장과 삭제', (t, { page, count, focused, text, until,
     await press('저장'); await dialog(/어떤 내용으로/); await press('서버 내용 불러오기', 'dialog'); await until('서버 내용', async () => (await value()) === '다른 곳에서 고친 제목'); assert.equal(writes(), 0);
     await conflict(); await press('내 내용으로 저장', 'dialog'); await saved(); assert.equal(row(2).latest.lesson.title, '내가 고친 제목'); assert.equal(called('L05'), 1); clean();
   });
-  test('S55 저장하고 올릴 곳 고르기: 실패·충돌·응답 없음이면 옮기지 않고 입력을 지킨다', async () => {
+  test('S55 저장하고 등록할 플랫폼 고르기: 실패·충돌·응답 없음이면 옮기지 않고 입력을 지킨다', async () => {
     const stays = async () => { assert.ok((await at()).endsWith(uuid(2))); assert.equal(await value(), '내가 고친 제목'); };
-    await edit(); t.server.fail('L05', 'before', 'UNPROCESSABLE'); await press('저장하고 올릴 곳 고르기'); await alert(/입력한 내용은 그대로 있습니다/); await stays();
-    await edit(); row(2).latest = { lesson: { title: '다른 제목' } }; await press('저장하고 올릴 곳 고르기'); await dialog(/어떤 내용으로/); await press('계속 편집', 'dialog'); await until('풀림', () => page.run(() => !document.querySelector('.app-foot .ui-btn--primary').disabled)); await stays();
-    await edit(); t.server.fail('L05', 'after', 'drop'); await press('저장하고 올릴 곳 고르기'); await dialog(/처리됐는지/); await stays();
-    await edit(); row(2).latest = { lesson: { title: '다른 제목' } }; await press('저장하고 올릴 곳 고르기'); await dialog(/어떤 내용으로/); await press('내 내용으로 저장', 'dialog'); await until('저장 뒤 이동', async () => (await at()).endsWith('#/work')); assert.equal(row(2).latest.lesson.title, '내가 고친 제목');
+    await edit(); t.server.fail('L05', 'before', 'UNPROCESSABLE'); await press('저장하고 등록할 플랫폼 고르기'); await alert(/입력한 내용은 그대로 있습니다/); await stays();
+    await edit(); row(2).latest = { lesson: { title: '다른 제목' } }; await press('저장하고 등록할 플랫폼 고르기'); await dialog(/어떤 내용으로/); await press('계속 편집', 'dialog'); await until('풀림', () => page.run(() => !document.querySelector('.app-foot .ui-btn--primary').disabled)); await stays();
+    await edit(); t.server.fail('L05', 'after', 'drop'); await press('저장하고 등록할 플랫폼 고르기'); await dialog(/처리됐는지/); await stays();
+    await edit(); row(2).latest = { lesson: { title: '다른 제목' } }; await press('저장하고 등록할 플랫폼 고르기'); await dialog(/어떤 내용으로/); await press('내 내용으로 저장', 'dialog'); await until('저장 뒤 이동', async () => (await at()).endsWith('#/work')); assert.equal(row(2).latest.lesson.title, '내가 고친 제목');
   });
   test('저장을 연달아 눌러도 한 번만 보낸다', async () => {
     await edit(); await page.run(() => { const b = document.querySelector('.app-foot .ui-btn--secondary'); b.click(); b.click(); b.click(); }); await saved(); assert.equal(writes(), 1);
@@ -60,7 +60,7 @@ appSuite('I2 레슨: 저장과 삭제', (t, { page, count, focused, text, until,
       await edit(); t.server.fail(op, when, kind); await press(button); await dialog(/처리됐는지 확인하지 못했습니다/); assert.equal(called(op), 1, `${op} ${when} ${kind}`); assert.equal(await count('.toast'), 0); await press('현재 상태 확인', 'dialog');
       if (when === 'after') await saved(); else { await alert(/저장되지 않은 것을 확인했습니다/); assert.equal(await value(), '내가 고친 제목'); } assert.equal(called(op), 1);
     }
-    await edit(); t.server.fail('L05', 'after', 'drop'); await press('저장하고 올릴 곳 고르기'); await dialog(/처리됐는지/); await press('닫기', 'dialog'); await alert(/저장됐는지 확인하지 못했습니다/); assert.ok((await at()).endsWith(uuid(2))); await press('현재 상태 확인'); await dialog(/처리됐는지/); await press('현재 상태 확인', 'dialog'); await saved();
+    await edit(); t.server.fail('L05', 'after', 'drop'); await press('저장하고 등록할 플랫폼 고르기'); await dialog(/처리됐는지/); await press('닫기', 'dialog'); await alert(/저장됐는지 확인하지 못했습니다/); assert.ok((await at()).endsWith(uuid(2))); await press('현재 상태 확인'); await dialog(/처리됐는지/); await press('현재 상태 확인', 'dialog'); await saved();
   });
   test('새 레슨의 응답을 모르면 새로 생긴 레슨을 찾고, 확인 전에는 다시 만들지 않는다', async () => {
     const make = async (when) => { await start('#/lessons/new', { lessons: 1 }); await seen('.ed-section'); await type(TITLE, '새 레슨'); t.server.fail('L01', when, 'drop'); await press('저장'); await dialog(/처리됐는지/); };

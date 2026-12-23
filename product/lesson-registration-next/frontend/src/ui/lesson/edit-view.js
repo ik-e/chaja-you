@@ -23,7 +23,7 @@ export function createEditView({ api, store, toast, names, lesson, restored, sid
   let form; let links; let editor = null; let start = EMPTY; let busy = false; let unknownCreate = null; let released = false;
   const title = el('h1'); const chips = el('div', { class: 'ui-row' }); const alertBox = el('div', { class: 'ui-slot' }); const banner = el('div', { class: 'ui-slot' }); const body = el('div', { class: 'ui-slot' }); const why = el('span', { class: 'ui-sub foot-note', id: 'save-why' });
   const loadButton = button('다른 내용 불러오기 ▾', { grade: 'tertiary', onClick: chooseSource });
-  const remove = button('레슨 삭제', { grade: 'danger-entry', onClick: () => deleteLesson() }); const draftButton = button('임시저장', { grade: 'tertiary', onClick: () => save('draft', draftButton) }); const saveButton = button('저장', { grade: 'secondary', onClick: () => save('latest', saveButton) }); const nextButton = button('저장하고 올릴 곳 고르기', { grade: 'primary', onClick: next });
+  const remove = button('레슨 삭제', { grade: 'danger-entry', onClick: () => deleteLesson() }); const draftButton = button('임시저장', { grade: 'tertiary', onClick: () => save('draft', draftButton) }); const saveButton = button('저장', { grade: 'secondary', onClick: () => save('latest', saveButton) }); const nextButton = button('저장하고 등록할 플랫폼 고르기', { grade: 'primary', onClick: next });
   const saves = [draftButton, saveButton, nextButton]; saves.forEach((b) => b.setAttribute('aria-describedby', why.id)); const footEnd = el('div', { class: 'ui-slot' });
 
   // ---------- 화면 ----------
@@ -46,7 +46,7 @@ export function createEditView({ api, store, toast, names, lesson, restored, sid
     footEnd.replaceChildren(...(editor ? [why, ...saves] : [])); if (!editor) { banner.replaceChildren(); return; }
     const now = current(); const blocked = editor.materials.blocked(); why.textContent = blocked ?? '';
     for (const b of saves) b.disabled = busy || Boolean(blocked);
-    nextButton.textContent = `${needsSave(now) || now.errors.size > 0 ? '저장하고 ' : ''}${fix ? '다시 준비' : '올릴 곳 고르기'}`; side.syncAction(nextButton);
+    nextButton.textContent = `${needsSave(now) || now.errors.size > 0 ? '저장하고 ' : ''}${fix ? '다시 준비' : '등록할 플랫폼 고르기'}`; side.syncAction(nextButton);
     const other = base?.draft && source.kind !== 'draft'; if (!other) banner.replaceChildren(); else if (!banner.firstChild) banner.append(el('div', { class: 'ui-alert ui-alert--warn' }, el('span', {}, '임시저장본이 따로 있습니다. 불러오지 않고 임시저장하면 이전 임시저장본이 바뀝니다.'), el('div', { class: 'ui-row' }, button('임시저장본 불러오기', { grade: 'tertiary', onClick: () => load({ kind: 'draft' }) }), button('임시저장본 삭제', { grade: 'danger-entry', onClick: () => askDeleteDraft(deleteDraft) }))));
     onProgress(editor.progress());
   }

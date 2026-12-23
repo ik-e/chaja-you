@@ -57,7 +57,7 @@ export async function lessonsPage({ api, store, desk, toast, route, lessonId, le
 
   now = read?.data ?? null; const fix = desk.fix?.lesson_id === lessonId && lessonId ? desk.fix : null;
   let view = null; let sheetButton = null; const page = { title: title('레슨') };
-  const side = createSide({ guide: 'lesson', onGo: (m) => view.goTo(m), onUnlink: (m) => view.unlink(m), sheetAction: () => { sheetButton = button('저장하고 올릴 곳 고르기', { grade: 'primary', onClick: () => view.next() }); return sheetButton; } });
+  const side = createSide({ guide: 'lesson', onGo: (m) => view.goTo(m), onUnlink: (m) => view.unlink(m), sheetAction: () => { sheetButton = button('저장하고 등록할 플랫폼 고르기', { grade: 'primary', onClick: () => view.next() }); return sheetButton; } });
   side.syncAction = (from) => { sheetButton.textContent = from.textContent; sheetButton.disabled = from.disabled; };
   view = createEditView({
     api, store, toast, names, lesson: now, restored: mine, side, fix, onProgress: progress, onTitle: (text) => { page.title = title(text); if (page.element?.isConnected) document.title = page.title; },

@@ -14,7 +14,7 @@ const log = [];
 window.gallery = { log, toast, externalUrl };
 
 const STATES = {
-  write: [{ state: 'now', note: '입력 18/22', percent: 82 }, { state: 'locked', note: '저장하고 올릴 곳을 고르면 열림' }, { state: 'locked', note: '승인하면 열림' }, { state: 'locked', note: '처리가 끝나면 열림' }],
+  write: [{ state: 'now', note: '입력 18/22', percent: 82 }, { state: 'locked', note: '저장하고 등록할 플랫폼을 고르면 열림' }, { state: 'locked', note: '승인하면 열림' }, { state: 'locked', note: '처리가 끝나면 열림' }],
   login: [{ state: 'done', note: '저장함' }, { state: 'done', note: '2곳 승인함' }, { state: 'running', note: '탈잉 로그인을 기다리는 중' }, { state: 'locked', note: '처리가 끝나면 열림' }],
 };
 const steps = createStepCards({ onOpen: (id) => { log.push(`open:${id}`); }, onLocked: (id, note) => { log.push(`locked:${id}`); toast.show(`아직 열 수 없습니다. ${note}`, 'warn'); } });
@@ -28,8 +28,8 @@ const left = createPanel({
     item('힙합 기초 1:1 레슨', '최신본 · 임시저장본', true), item('재즈 피아노 입문', '최신본'), item('랩 메이킹 클래스', '임시저장본만 있음'), item('(제목 없는 레슨)', '임시저장본만 있음'), item('보컬 코칭', '크몽 반영본만 있음')],
 });
 const right = createPanel({
-  side: 'right', title: '이 화면 가이드', sheetAction: () => button('저장하고 올릴 곳 고르기', { grade: 'primary', onClick: () => steps.update(STATES.login) }),
-  content: [el('section', { class: 'guide-box guide-box--now' }, el('h3', {}, '지금 할 일'), el('ol', {}, el('li', {}, '네 구역의 입력 항목을 채웁니다.'), el('li', {}, '저장하고 올릴 곳 고르기를 누릅니다.'))),
+  side: 'right', title: '이 화면 가이드', sheetAction: () => button('저장하고 등록할 플랫폼 고르기', { grade: 'primary', onClick: () => steps.update(STATES.login) }),
+  content: [el('section', { class: 'guide-box guide-box--now' }, el('h3', {}, '지금 할 일'), el('ol', {}, el('li', {}, '네 구역의 입력 항목을 채웁니다.'), el('li', {}, '저장하고 등록할 플랫폼 고르기를 누릅니다.'))),
     el('section', { class: 'guide-box' }, el('h3', {}, '알아 두세요'), el('ul', {}, el('li', {}, '저장은 차자유에만 합니다. 플랫폼에는 아무것도 보내지 않습니다.'))),
     el('section', { class: 'guide-box' }, el('h3', {}, '막혔을 때'), el('details', {}, el('summary', {}, '임시저장과 저장은 무엇이 다른가요?'), el('p', {}, '임시저장은 작성 중인 내용을, 저장은 올릴 때 쓸 최신본을 남깁니다.')))],
 });
@@ -61,7 +61,7 @@ const main = [
 const shell = createShell({
   current: 'lessons', steps, left, right, main,
   footStart: [button('레슨 삭제', { grade: 'danger-entry', id: 'ask-delete', onClick: askDelete })],
-  footEnd: [button('임시저장', { grade: 'tertiary', onClick: () => toast.show('임시저장했습니다(예시)', 'ok') }), button('저장', { grade: 'secondary', onClick: () => toast.show('저장했습니다(예시)', 'ok') }), button('저장하고 올릴 곳 고르기', { grade: 'primary', onClick: () => steps.update(STATES.login) })],
+  footEnd: [button('임시저장', { grade: 'tertiary', onClick: () => toast.show('임시저장했습니다(예시)', 'ok') }), button('저장', { grade: 'secondary', onClick: () => toast.show('저장했습니다(예시)', 'ok') }), button('저장하고 등록할 플랫폼 고르기', { grade: 'primary', onClick: () => steps.update(STATES.login) })],
 });
 document.getElementById('root').append(shell.element);
 window.gallery.shell = shell;

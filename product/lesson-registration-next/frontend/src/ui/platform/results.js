@@ -4,14 +4,14 @@ import { el } from '../dom.js';
 import { NO_TITLE, listingLink } from './listings.js';
 
 const NEW = '';
-/** 조회 결과에서 가져올 등록물과 가져올 곳을 고른다. onChange({ count, targets })의 targets는 보낼 수 있을 때만 있다. */
+/** 조회 결과에서 가져올 등록물과 연결할 곳을 고른다. onChange({ count, targets })의 targets는 보낼 수 있을 때만 있다. */
 export function createResults({ items, platformId, destinations, availability, nameOf, onChange }) {
   let onlyFree = false; const body = el('tbody'); const counter = el('span', { class: 'ui-sub', role: 'status' });
   const rows = items.map((item) => {
     const state = importState(item, availability); const name = nameOf(item) ?? NO_TITLE; const note = el('span', { class: 'ui-field__error' });
     const box = el('input', { type: 'checkbox', 'aria-label': `${name} 가져오기`, disabled: !state.can, on: { change: changed } });
-    const where = state.can && el('select', { class: 'ui-input', 'aria-label': `${name} 가져올 곳`, on: { change: () => { box.checked = true; changed(); } } }, el('option', { value: NEW }, '새 레슨으로'), destinations.map((d) => el('option', { value: d.lesson_id, disabled: Boolean(d.blocked) }, d.blocked ? `${d.title} (${d.blocked})` : `${d.title}에 연결`)));
-    const element = el('tr', {}, el('td', { class: 'pick__box' }, el('label', {}, box)), el('td', {}, el('strong', {}, name), listingLink(item.url)), el('td', { 'data-label': '연결 상태' }, el('span', { class: `ui-badge ui-badge--${state.tone}` }, state.label)), el('td', { 'data-label': '가져올 곳' }, where || el('span', { class: 'ui-sub' }, state.reason), note));
+    const where = state.can && el('select', { class: 'ui-input', 'aria-label': `${name} 연결할 곳`, on: { change: () => { box.checked = true; changed(); } } }, el('option', { value: NEW }, '새 레슨 작성'), destinations.map((d) => el('option', { value: d.lesson_id, disabled: Boolean(d.blocked) }, d.blocked ? `${d.title} (${d.blocked})` : `${d.title}에 연결`)));
+    const element = el('tr', {}, el('td', { class: 'pick__box' }, el('label', {}, box)), el('td', {}, el('strong', {}, name), listingLink(item.url)), el('td', { 'data-label': '연결 상태' }, el('span', { class: `ui-badge ui-badge--${state.tone}` }, state.label)), el('td', { 'data-label': '연결할 곳' }, where || el('span', { class: 'ui-sub' }, state.reason), note));
     return { item, state, box, where, note, element };
   });
   const free = rows.filter((r) => r.state.can); const unlinked = rows.filter((r) => r.item.lesson_id === null);
@@ -28,7 +28,7 @@ export function createResults({ items, platformId, destinations, availability, n
   draw(); changed();
   return {
     element: el('div', { class: 'pick-area' }, el('div', { class: 'ui-row' }, every, el('div', { class: 'ui-row', role: 'group', 'aria-label': '등록물 거르기' }, chips), el('span', { class: 'ui-push' }), counter),
-      el('table', { class: 'pick' }, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, el('span', { class: 'ui-hidden' }, '선택')), ['등록물', '연결 상태', '가져올 곳'].map((x) => el('th', { scope: 'col' }, x)))), body)),
+      el('table', { class: 'pick' }, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, el('span', { class: 'ui-hidden' }, '선택')), ['등록물', '연결 상태', '연결할 곳'].map((x) => el('th', { scope: 'col' }, x)))), body)),
     lock(on) { for (const r of free) { r.box.disabled = on; r.where.disabled = on; } every.disabled = on || free.length === 0; },
   };
 }

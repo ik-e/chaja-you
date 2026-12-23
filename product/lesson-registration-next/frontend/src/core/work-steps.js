@@ -14,6 +14,6 @@ export function stepStates({ stage, view, readable = false, lost = false, notes 
     if (i > at) return 'locked';
     return id === 'login' && at === 2 ? 'running' : 'done';
   };
-  const why = { approve: approved || lost ? LOST : '저장하고 올릴 곳을 고르면 열림', login: '승인하면 열림', result: '처리가 끝나면 열림' };
-  return ORDER.map((id, i) => { const s = state(id, i); return { state: s, note: s === 'locked' ? why[id] : notes[id] ?? { write: '올릴 곳 고르기', approve: approved ? '승인한 내용 보기' : '준비 결과 보기', login: at === 2 ? '차례대로 처리 중' : '처리 끝남', result: '결과 보기' }[id], percent: percents[id] ?? null }; });
+  const why = { approve: approved || lost ? LOST : '저장하고 등록할 플랫폼을 고르면 열림', login: '승인하면 열림', result: '처리가 끝나면 열림' };
+  return ORDER.map((id, i) => { const s = state(id, i); return { state: s, note: s === 'locked' ? why[id] : notes[id] ?? { write: '등록할 플랫폼 고르기', approve: approved ? '승인한 내용 보기' : '준비 결과 보기', login: at === 2 ? '차례대로 처리 중' : '처리 끝남', result: '결과 보기' }[id], percent: percents[id] ?? null }; });
 }

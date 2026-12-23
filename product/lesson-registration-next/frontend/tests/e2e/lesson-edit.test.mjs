@@ -19,6 +19,10 @@ appSuite('I2 레슨: 목록과 편집', (t, { page, count, focused, lowContrast,
     await page.click('.list-item'); await seen('.ed-section'); assert.equal(await count('.list-item'), 1); assert.equal(await text('.app-main h1'), '재즈 피아노 입문'); assert.equal(await count('.list-item[aria-current=page]'), 1);
     await type('[type=search]', '없는 제목'); assert.match(await text('.lesson-list'), /조건에 맞는 레슨이 없습니다/); await press('필터 초기화'); assert.equal(await count('.list-item'), 5); clean();
   });
+  test('제목 칸 아래에 플랫폼별 제목 규칙을 적고, 화면 낭독기도 읽게 잇는다', async () => {
+    await edit(); assert.match(await text('[data-field="lesson.title"]'), /크몽 제목은 10~30자이고, 특수문자는 : \+ - # \/ \. \( \)만[\s\S]*프람피 제목은 30자까지/);
+    assert.match(await page.run((s) => document.querySelector(s).getAttribute('aria-describedby').split(' ').map((id) => document.getElementById(id).textContent).join(''), field('lesson.title')), /크몽 제목은/); clean();
+  });
   test('최신본이 없으면 다른 저장본을 자동으로 열지 않는다', async () => {
     await edit(3); await seen('.option-list'); assert.equal(await count('.ed-section'), 0); assert.match(await text('.app-main'), /아직 최신본이 없습니다/); assert.equal(await text('.app-main .ui-btn--primary'), '임시저장본 불러오기');
     await press('임시저장본 불러오기'); await seen('.ed-section'); assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), '랩 메이킹 클래스'); assert.match(await text('.ui-badge--accent'), /편집 중: 임시저장본/);
@@ -52,7 +56,7 @@ appSuite('I2 레슨: 목록과 편집', (t, { page, count, focused, lowContrast,
     await press('＋ 시간 추가'); await type('[aria-label="시작 시간"]', '20:00'); await type('[aria-label="끝나는 시간"]', '22:00'); await press('추가', '.ed-time'); assert.equal(await count('.ui-chip'), 1); assert.notEqual(await text('[data-field="packages.0.places.0.times"] .ui-field__error'), ''); clean();
   });
   test('전체 항목이 있는 레슨을 열기만 하면 바뀐 것으로 보지 않고 값을 잃지 않는다', async () => {
-    await start(`#/lessons/${uuid(1)}`, { lessons: [lesson(1, { latest: FULL })] }); await seen('.ed-section'); assert.equal(await text('.app-foot .ui-btn--primary'), '올릴 곳 고르기'); await type(field('lesson.summary'), '새 요약'); assert.equal(await text('.app-foot .ui-btn--primary'), '저장하고 올릴 곳 고르기');
+    await start(`#/lessons/${uuid(1)}`, { lessons: [lesson(1, { latest: FULL })] }); await seen('.ed-section'); assert.equal(await text('.app-foot .ui-btn--primary'), '등록할 플랫폼 고르기'); await type(field('lesson.summary'), '새 요약'); assert.equal(await text('.app-foot .ui-btn--primary'), '저장하고 등록할 플랫폼 고르기');
     await press('저장'); await until('저장', async () => (await count('.toast')) > 0); assert.deepEqual(t.server.state.lessons[0].latest, { ...FULL, lesson: { ...FULL.lesson, summary: '새 요약' } }); clean();
   });
   test('나갈 때: 주소를 되돌리고 묻는다. 계속·버리기·임시저장', async () => {

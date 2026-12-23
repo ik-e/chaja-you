@@ -14,7 +14,7 @@ export function workSuite(name, define) {
     const works = () => t.server.state.works; const row = (n) => t.server.state.lessons.find((l) => l.lesson_id.endsWith(String(n))); const sent = (id) => t.server.calls.filter((c) => c.id === id).map((c) => JSON.parse(c.body)); const heading = (pattern) => shows('.page-head h1', pattern);
     const go = (hash) => page.run((h) => { location.hash = h; }, hash);
     const open = async (n = 1, { lessons = workLessons(), ready = SUPPORTED, ...more } = {}) => {
-      for (const p of t.server.state.platforms) p.operations = { ...ready }; await start('#/lessons', { lessons, ...more }); works().listings = sampleListings(); await go(`#/lessons/${lessons.find((l) => l.lesson_id.endsWith(String(n))).lesson_id}`); await tools.seen('.ed-section'); await press('올릴 곳 고르기', '.app-foot'); await heading(/올릴 곳 고르기/); await tools.seen('.targets');
+      for (const p of t.server.state.platforms) p.operations = { ...ready }; await start('#/lessons', { lessons, ...more }); works().listings = sampleListings(); await go(`#/lessons/${lessons.find((l) => l.lesson_id.endsWith(String(n))).lesson_id}`); await tools.seen('.ed-section'); await press('등록할 플랫폼 고르기', '.app-foot'); await heading(/등록할 플랫폼 고르기/); await tools.seen('.targets');
     };
     /** 플랫폼 줄의 체크칸을 실제로 누른다. */
     const pick = (label) => page.run((l) => { const e = [...document.querySelectorAll('.targets input')].find((x) => x.getAttribute('aria-label').includes(l)); if (e.disabled) throw new Error(`고를 수 없음: ${l}`); e.click(); }, label);

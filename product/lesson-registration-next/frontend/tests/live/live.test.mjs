@@ -26,7 +26,7 @@ describe('I5 실제 서버 연동', { skip: python && dsn && chromePath ? false 
   };
   const newLesson = async (title) => { await go('#/lessons/new'); await write('lesson.title', title); await press('저장'); await until('L01', async () => of('L01').at(-1)?.status === 201); await until('주소', () => page.run(() => /#\/lessons\/[0-9a-f-]{36}$/.test(location.hash))); };
   const consent = async () => { await go('#/settings'); await until('스위치', () => page.run(() => { const s = document.querySelector('.switch'); s.click(); return true; })); await press('동의하고 켜기'); await until('A05', async () => of('A05').at(-1)?.status === 200); await until('창 닫힘', () => page.run(() => !document.querySelector('dialog'))); };
-  const prepare = async (...names) => { await press('올릴 곳 고르기'); await shows(/플랫폼/); for (const n of names) await tick(`${n} 고르기`); await press(`${names.length}곳 준비 검사`); await until('W01', async () => of('W01').at(-1)?.status === 200); };
+  const prepare = async (...names) => { await press('등록할 플랫폼 고르기'); await shows(/플랫폼/); for (const n of names) await tick(`${n} 고르기`); await press(`${names.length}곳 준비 검사`); await until('W01', async () => of('W01').at(-1)?.status === 200); };
   const approve = async (label) => { await tick('대상, 내용, 실행 효과를 확인했습니다'); await press(label); };
 
   test('전체 흐름: 로그인, 작성, 등록, 결과, 조회, 불러오기, 로그아웃', async () => {
@@ -44,8 +44,8 @@ describe('I5 실제 서버 연동', { skip: python && dsn && chromePath ? false 
   test('사진: 허가, 저장소, 연결, 다시 읽기. 연결한 레슨은 등록되지 않는다', async () => {
     await signIn(); await newLesson('사진 레슨'); await page.run(async () => { const c = document.createElement('canvas'); c.width = 4; c.height = 4; c.getContext('2d').fillRect(0, 0, 4, 4); const blob = await new Promise((r) => { c.toBlob(r, 'image/png'); }); const d = new DataTransfer(); d.items.add(new File([blob], '사진.png', { type: 'image/png' })); const input = document.querySelector('input[type=file]'); input.files = d.files; input.dispatchEvent(new Event('change')); });
     await until('업로드', () => page.run(() => document.querySelector('.file-list').textContent.includes('업로드 완료'))); await press('저장'); await until('L05', async () => of('L05').at(-1)?.status === 200); assert.equal(JSON.parse(of('L05').at(-1).body).materials.length, 1);
-    await consent(); await page.run(() => history.back()); await prepare('크몽'); const [target] = JSON.parse(of('W01').at(-1).answer).data.targets; console.log(`# IF-UI-07 준비 응답: executable=${target.executable} errors=${JSON.stringify(target.errors)}`);
-    if (target.executable) { await approve('크몽 1곳에 등록 승인'); await heading(/제출 결과/); assert.equal(ended()[0].external_effect, 'not_reached'); await shows(/시작/); } else await shows(/직접 등록용 작성안/); assert.deepEqual((await live.set({})).effects.filter(([, url]) => /사진/.test(url)), []);
+    await consent(); await page.run(() => history.back()); await prepare('크몽'); const [target] = JSON.parse(of('W01').at(-1).answer).data.targets; assert.equal(target.executable, false); assert.deepEqual(target.errors.map((e) => e.code), ['MATERIALS_NOT_SUPPORTED']);
+    await shows(/자동 등록 불가/); await press('직접 등록용 작성안 열기'); await shows(/크몽 직접 등록용 작성안/); assert.equal(of('W03').length, 0); assert.deepEqual((await live.set({})).effects.filter(([, url]) => /사진/.test(url)), []);
   });
   test('플랫폼 로그인: 창을 열고, 로그인되면 스스로 닫히며 결과로 간다', async () => {
     await signIn('login_required'); await newLesson('로그인 레슨'); await consent(); await page.run(() => history.back()); await prepare('크몽'); await approve('크몽 1곳에 등록 승인'); await press('크몽 로그인 열기'); await until('로그인 화면', () => page.run(() => /모의 플랫폼 로그인/.test(document.querySelector('iframe').contentDocument.body.innerText)));
@@ -55,12 +55,12 @@ describe('I5 실제 서버 연동', { skip: python && dsn && chromePath ? false 
     await signIn(); await newLesson('장애 레슨'); await consent(); await page.run(() => history.back()); await prepare('크몽'); live.drop('W03'); await approve('크몽 1곳에 등록 승인'); await shows(/처리됐는지 확인하지 못했습니다/); assert.equal(of('W03').length, 1); await press('현재 상태 확인'); await heading(/제출 결과/); const [a, b] = of('W03').map((c) => JSON.parse(c.answer).data.work_id); assert.equal(a, b);
     await newLesson('불명 레슨'); await live.set({ fault: { 크몽: 'lose_response' } }); await prepare('크몽'); await approve('크몽 1곳에 등록 승인'); await heading(/제출 결과/); assert.equal(ended()[0].external_effect, 'unknown'); assert.equal(await page.run(() => [...document.querySelectorAll('button, a')].filter((e) => /다시 준비/.test(e.textContent)).length), 0);
   });
-  test('보관에 동의하지 않은 등록(D-1): 서버의 지금 결과를 그대로 보인다', async () => {
-    await signIn(); await newLesson('동의 없는 레슨'); await prepare('크몽'); await approve('크몽 1곳에 등록 승인'); await heading(/제출 결과/); const [r] = ended(); console.log(`# D-1 결과: ${r.external_effect} ${r.error?.code ?? ''}`); if (r.error) await shows(new RegExp(r.error.message.slice(0, 12))); assert.deepEqual(page.errors, []);
+  test('보관에 동의하지 않아도 등록된다(D-1)', async () => {
+    await signIn(); await newLesson('동의 없는 레슨'); await prepare('크몽'); await approve('크몽 1곳에 등록 승인'); await heading(/제출 결과/); const [r] = ended(); assert.deepEqual([r.external_effect, r.applied_update], ['confirmed', 'confirmed']); assert.deepEqual(page.errors, []);
   });
   test('빠진 값과 지원 확인 전: 서버의 lesson_path로 그 칸을 연다', async () => {
     await signIn(); await go('#/lessons/new'); await write('lesson.summary', '제목 없음'); await press('저장'); await until('L01', async () => of('L01').at(-1)?.status === 201); await until('주소', () => page.run(() => /#\/lessons\/[0-9a-f-]{36}$/.test(location.hash))); await prepare('크몽'); await press('보완하기'); await until('제목 칸', () => page.run(() => document.activeElement.closest('[data-field]')?.dataset.field === 'lesson.title'));
-    await live.set({ supported: false }); await go('#/platforms'); await go('#/lessons'); await sleep(300); await newLesson('지원 전'); await press('올릴 곳 고르기'); await shows(/지원 여부 확인 전/); assert.deepEqual(page.errors, []);
+    await live.set({ supported: false }); await go('#/platforms'); await go('#/lessons'); await sleep(300); await newLesson('지원 전'); await press('등록할 플랫폼 고르기'); await shows(/지원 여부 확인 전/); assert.deepEqual(page.errors, []);
   });
   test('탈퇴: 같은 사람이 다시 로그인하면 폐기된 계정으로 안내한다', async () => { await signIn(); await go('#/settings'); await press('계정 탈퇴'); await press('계정 탈퇴'); await until('A03', async () => of('A03').at(-1)?.status === 200); await until('로그인 화면', () => page.run(() => location.pathname === '/login/')); await press('Google로 로그인'); await until('폐기 안내', async () => /error=ACCOUNT_RETIRED/.test(await page.run(() => location.search))); });
   after(() => { keep(); console.log(`# 요청별 가장 긴 서버 처리 시간(ms): ${JSON.stringify(Object.fromEntries(slow))}`); });

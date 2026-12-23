@@ -24,7 +24,7 @@ test('조회 결과: 목록과 연결된 등록물을 합치고, 없음과 확�
   const failed = readView([{ platform_id: 1, items: [], error: ERROR }, detail(5, { error: ERROR })], 1); assert.equal(failed.failure, ERROR);
   const empty = readView([{ platform_id: 1, items: [] }], 1); assert.deepEqual([empty.items.length, empty.failure, empty.partial], [0, null, false]); assert.equal(readView([{ ...list, platform_id: 2 }], 1).items.length, 0);
 });
-test('가져올 곳: 이미 그 플랫폼에 연결된 레슨과 확인하지 못한 레슨은 고를 수 없다', () => {
+test('연결할 곳: 이미 그 플랫폼에 연결된 레슨과 확인하지 못한 레슨은 고를 수 없다', () => {
   const lessons = [[1, '힙합'], [2, '재즈'], [3, null], [5, '보컬']].map(([n, title]) => ({ lesson_id: uuid(n), title }));
   const rows = destinationsFor(lessons, { linked: new Set([uuid(1)]), unread: new Set([uuid(5)]) });
   assert.deepEqual(rows.map((r) => [r.title, r.blocked]), [['힙합', '이미 연결됨'], ['재즈', null], ['(제목 없는 레슨)', null], ['보컬', '연결 확인 못함']]);

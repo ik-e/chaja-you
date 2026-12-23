@@ -11,6 +11,8 @@ export function valueText(v) {
 export function effectText(effect, name) {
   return { EXTERNAL_CREATE: `${name}에 새 등록물을 만듭니다`, EXTERNAL_UPDATE: `${name} 등록물의 내용을 바꿉니다`, EXTERNAL_DELETE: `${name} 등록물을 삭제합니다`, LESSON_RETIRE: '이 레슨도 차자유에서 함께 삭제됩니다' }[effect] ?? `${name}에서 실행: ${effect}`;
 }
+/** 수정에서도 작성안을 보고 플랫폼에서 직접 고칠 수 있는 이유(IF-UI-07). */
+const FILES = 'MATERIALS_NOT_SUPPORTED';
 /** 다시 준비하거나 다른 업무로 풀 수 있는 이유. 직접 등록하라고 안내하면 중복 등록이 된다. */
 const NOT_MANUAL = ['ALREADY_LINKED', 'LESSON_NOT_FOUND', 'PLATFORM_NOT_FOUND', 'CONVERSION_FAILED'];
 
@@ -24,7 +26,7 @@ export function readPrepared(target, operation) {
   const ready = target.executable && problems.length === 0; if (!ready && problems.length === 0) problems.push({ text: '지금은 이 대상을 승인할 수 없습니다.', path: null });
   const state = ready ? 'ready' : problems.every((p) => p.path) ? 'fix' : 'blocked'; const changed = new Set(target.changes.map((c) => c.field_id));
   return {
-    ...target, state, problems, optional: target.missing.filter((m) => !m.required).map((m) => m.label), manual: state === 'blocked' && operation === 'CREATE' && !target.errors.some((e) => NOT_MANUAL.includes(e.code)),
+    ...target, state, problems, optional: target.missing.filter((m) => !m.required).map((m) => m.label), manual: state === 'blocked' && (operation === 'CREATE' ? !target.errors.some((e) => NOT_MANUAL.includes(e.code)) : target.errors.some((e) => e.code === FILES)),
     changes: target.changes.map((c) => ({ label: c.label, before: 'before' in c ? valueText(c.before) : '이전 값 확인 못함', after: valueText(c.after), known: 'before' in c && valueText(c.before) !== EMPTY })),
     values: target.inputs.filter((i) => !changed.has(i.field_id)).map((i) => [i.label, valueText(i.value)]),
   };
