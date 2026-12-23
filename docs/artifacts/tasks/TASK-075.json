@@ -355,6 +355,11 @@
         "label": "P01 branch mapping covers authenticated list, stable platform anchor, per-operation support evidence default/independence, missing generation/reference and storage unavailable; test_reference.py: 14 passed, 1 warning in 1.58s with local repository fakes."
       },
       {
+        "id": "C1_W01_PREPARATION_BRANCH_SLICE",
+        "path": "product/lesson-registration-next/backend/tests/r03/test_preparation.py",
+        "label": "W01 crosswalk maps request/target validation, latest/applied source, P2 support/reference gate, conversion success/missing/failure/crash/unsafe, delete without conversion, durable basis commit outcomes and mixed target projection; candidate Reference bindings and provider composition included. Focused preparation/candidate/composition suite: 34 passed, 1 warning in 3.05s. No live provider or platform call."
+      },
+      {
         "id": "FULL_BACKEND_C1_LESSON_API_POSTGRES",
         "path": "product/lesson-registration-next/backend/tests/r05/conftest.py",
         "label": "uv run pytest -q -rs from backend with CHAJA_DB_REQUIRED=1 and local Docker PostgreSQL 17 after L05/L07 API branch tests: 1172 passed, 1 Windows symlink permission skip, 2 warnings in 197.65s"
@@ -426,6 +431,13 @@
         "verdict": "pass",
         "evidence_ids": [
           "C1_P01_PLATFORM_LIST_BRANCH_SLICE"
+        ]
+      },
+      {
+        "criterion": "C1 W01 preparation, conversion and durable basis branch crosswalk slice",
+        "verdict": "pass",
+        "evidence_ids": [
+          "C1_W01_PREPARATION_BRANCH_SLICE"
         ]
       },
       {
@@ -1053,7 +1065,7 @@
         {
           "id": "W01",
           "design_branches": "lesson/target/support valid or blocked; conversion ready/missing/failed/unsafe; durable basis committed or unknown; no executable target",
-          "tests": "tests/r03/test_preparation.py: ready, missing facts, failed/crashed converter, rules missing, unsafe value, foreign/unknown target, mixed targets, commit outcomes; tests/test_backend_runtime_composition.py: conditional A2 profile/provider composition",
+          "tests": "code: app/api/preparations.py:w01_prepare; app/services/preparation/service.py:prepare, _prepare_one, _delete, _project; app/services/preparation/engine.py:convert. tests/r03/test_preparation.py:test_unverified_support_is_not_executable, test_create_ready_is_executable_with_preparation_id, test_create_records_basis_with_pins_and_expiry, test_create_without_latest_needs_latest, test_create_when_already_linked_is_blocked, test_update_uses_exact_applied_url_and_projects_changes, test_update_not_linked_is_blocked, test_update_with_two_links_in_group_is_integrity_violation, test_delete_needs_no_conversion, test_needs_user_projects_missing_fields, test_failed_conversion_reports_error, test_converter_crash_is_a_target_error_not_500, test_default_converter_reports_rules_missing, test_unsafe_value_makes_target_non_executable, test_foreign_lesson_and_unknown_platform_are_target_errors, test_mixed_targets_issue_one_preparation_id_for_executable_subset, test_commit_outcomes, test_requires_csrf; tests/test_backend_candidate_conversion.py and tests/test_backend_runtime_composition.py cover candidate Reference binding/completeness and conditional A2 composition",
           "verdict": "covered_local_fakes",
           "gap": "OpenAI Responses adapter and conditional A2 runtime/profile composition are locally tested; six candidate copy rules are Reference-checked, but remaining forms have unmapped INPUT actions and candidate rules remain held pending adoption/support evidence. All platform support remains unverified."
         },
