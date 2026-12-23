@@ -1,8 +1,11 @@
 """A01–A05 against OpenAPI 17.5, AUTH-DETAILED, SESSION-LIFECYCLE and Operations V03 (fakes for R05 ports)."""
 
+import asyncio
+import threading
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -485,3 +488,35 @@ def test_identity_routes_without_services_are_unavailable():
     )
     r = client.get("/account")
     assert (r.status_code, r.json()["code"]) == (503, "UNAVAILABLE")
+
+
+def test_a01_slow_google_check_does_not_stop_other_requests(client, google):
+    checking, other_answered = threading.Event(), threading.Event()
+    answered_during_check = []
+
+    def slow_verify(credential, audience, nonce=None):
+        checking.set()
+        answered_during_check.append(other_answered.wait(timeout=5))
+        return google.result
+
+    google.verify = slow_verify
+
+    async def scenario():
+        transport = httpx.ASGITransport(app=client.app)
+        async with httpx.AsyncClient(transport=transport, base_url=ORIGIN) as http:
+            pending = asyncio.create_task(
+                http.post(
+                    "/auth/google",
+                    data={"credential": "proof-jwt", "g_csrf_token": "gtok"},
+                    headers={"Cookie": "g_csrf_token=gtok"},
+                )
+            )
+            assert await asyncio.to_thread(checking.wait, 5)
+            other = await http.get("/account")
+            other_answered.set()
+            return await pending, other
+
+    signed_in, other = asyncio.run(scenario())
+    assert other.status_code == 401
+    assert answered_during_check == [True]
+    assert signed_in.status_code == 303 and signed_in.headers["location"] == "/"
