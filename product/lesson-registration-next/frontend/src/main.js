@@ -2,7 +2,6 @@ import { createApiClient, csrfToken } from './core/api-client.js';
 import { loadEntry } from './core/entry.js';
 import { tabStore } from './core/prefs.js';
 import { lessonIdOf, parseRoute, platformIdOf, workIdOf } from './core/routes.js';
-import { createVideoLibrary } from './core/video-library.js';
 import { createDesk } from './core/work-desk.js';
 import { mountAccent } from './ui/accent-picker.js';
 import { lessonsPage } from './ui/pages/lessons.js';
@@ -10,7 +9,6 @@ import { failedPage, waitingPage } from './ui/pages/notice.js';
 import { onboardingPage } from './ui/pages/onboarding.js';
 import { platformsPage } from './ui/pages/platforms.js';
 import { settingsPage } from './ui/pages/settings.js';
-import { videosPage } from './ui/pages/videos.js';
 import { workRunPage } from './ui/pages/work-run.js';
 import { workPage } from './ui/pages/work.js';
 import { showWorks } from './ui/shell.js';
@@ -20,7 +18,6 @@ const root = document.getElementById('root');
 const client = createApiClient();
 const toast = createToaster();
 const desk = createDesk(tabStore, showWorks);
-const videos = createVideoLibrary();
 let token = null; // 이 문서를 연 로그인. 로그인할 때마다 바뀌는 값이라 다른 탭에서 새로 로그인했는지 알 수 있다.
 let signedIn = false;
 let turn = 0;
@@ -29,7 +26,7 @@ let current = null;
 const show = (page) => { current?.dispose?.(); current = page; root.replaceChildren(page.element); document.title = page.title; };
 /** 로그인이 끝나면(로그아웃, 만료, 탈퇴) 사용자 상태를 모두 지운다. 메모리의 값은 다른 문서로 옮기면서 사라진다. 화면은 응답을 기다리지 않고 먼저 지운다. */
 function leave(query, text = '로그인 화면으로 옮기고 있습니다.') {
-  turn += 1; tabStore.clear(); videos.clear(); document.querySelectorAll('dialog').forEach((d) => d.remove()); show(waitingPage(text));
+  turn += 1; tabStore.clear(); document.querySelectorAll('dialog').forEach((d) => d.remove()); show(waitingPage(text));
   if (query) location.replace(new URL(`login/?${query}`, document.baseURI));
 }
 /** 다른 탭에서 새로 로그인하면 쿠키가 바뀐다. 이 문서의 내용이 다른 계정으로 저장되지 않게 상태를 지우고 처음부터 연다. */
@@ -56,7 +53,6 @@ function pageFor(route, entry) {
   if (entry.kind === 'failed') return failedPage(entry.failure, () => render());
   if (entry.kind === 'guest') return onboardingPage('guest');
   if (route === 'settings') return settingsPage({ api, settings: entry.settings, toast, onLogout: logout, onRetired: retired });
-  if (route === 'videos') return videosPage({ api, library: videos, toast, onRetry: () => render() });
   if (route === 'platforms' || route === 'platform') { const lookNow = desk.look !== null && desk.look === platformIdOf(location.hash); desk.look = null; return platformsPage({ lookNow, api, store: tabStore, platformId: platformIdOf(location.hash), lessons: entry.lessons, failed: entry.kind === 'lessons-failed', onRetry: () => render(), startWork, lookAt: (id) => { desk.look = id; go(`#/platforms/${id}`); } }); }
   if (route === 'entry' && entry.kind === 'first') return onboardingPage('first');
   if (route === 'home') return onboardingPage(entry.kind === 'first' ? 'first' : 'member');
@@ -105,7 +101,7 @@ showWorks(desk.works);
 addEventListener('hashchange', moved);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && switched()) startOver(); });
 // 저장하지 않은 입력은 어디에도 남기지 않으므로, 새로고침이나 탭 닫기로 잃기 전에 브라우저가 한 번 묻게 한다.
-addEventListener('beforeunload', (e) => { if (current?.guard?.() || !videos.empty) e.preventDefault(); });
+addEventListener('beforeunload', (e) => { if (current?.guard?.()) e.preventDefault(); });
 // 뒤로 가기로 되살아난 문서에는 로그아웃 전의 개인 화면이 남아 있을 수 있다.
 addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 render();

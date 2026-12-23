@@ -121,7 +121,7 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
 
     const cards = targets.map((t) => {
       const lesson = chosen.find((l) => l.lesson_id === t.lesson_id); const lessonFiles = t.manual && lesson && hasFiles(lesson);
-      const extra = t.manual && lesson?.latest && el('div', { class: 'ui-row' }, lessonFiles && button('레슨에서 사진 연결 확인', { grade: 'tertiary', onClick: () => fixAt(t, { files: true }) }), !(ready.length === 0 && t === firstManual && !firstFix) && button('직접 등록용 작성안', { grade: 'tertiary', onClick: () => manual(t.lesson_id, t.platform_id) }));
+      const extra = t.manual && lesson?.latest && el('div', { class: 'ui-row' }, lessonFiles && button('레슨에서 사진·자료 연결 확인', { grade: 'tertiary', onClick: () => fixAt(t, { files: true }) }), !(ready.length === 0 && t === firstManual && !firstFix) && button('직접 등록용 작성안', { grade: 'tertiary', onClick: () => manual(t.lesson_id, t.platform_id) }));
       return reviewCard(t, { name: nameOf(t.platform_id), title: many ? lessonTitle(t.lesson_id) : null, operation, extra, onFix: (path) => fixAt(t, { path }), onPick: (yes) => { if (yes) on.add(keyOf(t)); else on.delete(keyOf(t)); checkBox.checked = false; update(); } });
     });
     const consent = ready.length > 0 && !removing && !consented && el('section', { class: 'ui-card consent' }, el('div', { class: 'ui-row' }, el('h2', {}, '플랫폼 로그인 정보 보관'), el('span', { class: 'ui-badge ui-badge--outline' }, '선택')), el('p', {}, '보관하면 다음부터 로그인을 덜 하고, 등록물 상태를 매일 확인합니다. 동의하지 않아도 승인할 수 있습니다.'), el('label', { class: 'ui-check' }, keepBox, el('span', {}, '보관에 동의합니다')),

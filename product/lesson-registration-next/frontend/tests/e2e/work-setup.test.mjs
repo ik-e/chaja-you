@@ -56,7 +56,7 @@ workSuite('I4 대행 업무: 등록할 플랫폼 고르기와 승인', (t, { pag
   });
   test('사진·자료가 연결된 레슨은 승인 버튼 대신 이유와 직접 등록용 작성안을 보인다 (S56)', async () => {
     await open(2, { lessons: [lesson(2, { latest: FULL, materials: [{ url: materialAt(901), targets: ['/latest/lesson'] }] })] }); await prepare('탈잉'); await main(/자동 등록 불가[\s\S]*사진·자료가 연결된 레슨은 아직 플랫폼에 등록할 수 없습니다/); assert.deepEqual(await primary(), [['직접 등록용 작성안 열기', false]]); assert.equal(await count('.consent'), 0); assert.doesNotMatch(await text('.app-main'), new RegExp(CHECK));
-    await press('직접 등록용 작성안 열기', '.app-foot'); await shows('dialog', /탈잉 직접 등록용 작성안[\s\S]*사진·자료 1/); await press('닫기', 'dialog'); await press('레슨에서 사진 연결 확인'); await seen('.ed-section'); await until('자료 구역', () => page.run(() => Boolean(document.activeElement.closest('.ed-section')?.innerText.includes('사진')))); clean();
+    await press('직접 등록용 작성안 열기', '.app-foot'); await shows('dialog', /탈잉 직접 등록용 작성안[\s\S]*사진·자료 1/); await press('닫기', 'dialog'); await press('레슨에서 사진·자료 연결 확인'); await seen('.ed-section'); await until('자료 구역', () => page.run(() => Boolean(document.activeElement.closest('.ed-section')?.innerText.includes('사진')))); clean();
   });
   test('사진이 연결된 레슨의 수정도 작성안을 열고, 새로 등록하지 말라고 알린다 (IF-UI-07)', async () => {
     await open(1, { lessons: [lesson(1, { latest: FULL, applied: [applied(1, short('크몽판'))], materials: [{ url: materialAt(901), targets: ['/latest/lesson'] }] })] }); await press('수정으로 바꾸기'); await press('1곳 준비 검사', '.app-foot'); await heading(/확인하고 승인/); await main(/자동 수정 불가[\s\S]*직접 등록용 작성안을 이용해 주세요/); assert.deepEqual(await primary(), [['직접 등록용 작성안 열기', false]]);

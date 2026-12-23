@@ -2,6 +2,7 @@ import { materialUrl } from '../../core/api-client.js';
 import { describe, viewOf } from '../../core/draft-recovery.js';
 import { internalFileId } from '../../core/file-upload.js';
 import { effectText } from '../../core/preparation.js';
+import { youtubeUrl } from '../../core/youtube.js';
 import { button, linkButton } from '../button.js';
 import { el, externalUrl } from '../dom.js';
 import { openModal } from '../modal.js';
@@ -19,7 +20,7 @@ export function openDraft({ name, lesson, linked = false, onPlatform }) {
     try { await navigator.clipboard.writeText(text); modal.setBusy(false, '복사했습니다.'); } catch { getSelection().selectAllChildren(node); modal.setBusy(false, '복사하지 못했습니다. 선택된 글자를 직접 복사해 주세요.', { error: true }); }
   };
   list.append(el('tbody', {}, rows.map(([label, value]) => { const cell = el('td', {}, value); const b = button('복사', { grade: 'tertiary', onClick: () => copy(value, cell) }); b.setAttribute('aria-label', `${label} 복사`); return el('tr', {}, el('th', { scope: 'row' }, label), cell, el('td', {}, b)); }),
-    view.links.map((m, i) => { const id = internalFileId(m.url); const href = id ? materialUrl(id) : externalUrl(m.url); const link = href && linkButton('열기 ↗', { grade: 'tertiary', href }); if (link) { link.target = '_blank'; link.rel = 'noopener noreferrer'; link.setAttribute('aria-label', `사진·자료 ${i + 1} 열기`); } return el('tr', {}, el('th', { scope: 'row' }, `사진·자료 ${i + 1}`), el('td', {}, '새 탭에서 열어 내려받을 수 있습니다.'), el('td', {}, link)); })));
+    view.links.map((m, i) => { const id = internalFileId(m.url); const href = id ? materialUrl(id) : externalUrl(m.url); const link = href && linkButton('열기 ↗', { grade: 'tertiary', href }); if (link) { link.target = '_blank'; link.rel = 'noopener noreferrer'; link.setAttribute('aria-label', `사진·자료 ${i + 1} 열기`); } return el('tr', {}, el('th', { scope: 'row' }, `사진·자료 ${i + 1}`), el('td', {}, youtubeUrl(m.url) ? `유튜브 영상: ${m.url}` : '새 탭에서 열어 내려받을 수 있습니다.'), el('td', {}, link)); })));
   const modal = openModal({
     title: `${name} 직접 등록용 작성안`, size: 'lg', actions: [{ label: '닫기', grade: 'tertiary', start: true, cancel: true }, { label: '플랫폼 화면으로 이동', grade: 'secondary', onClick: (m) => { m.close('platform'); onPlatform(); } }, { label: '전체 복사', grade: 'primary', onClick: () => copy(rows.map(([label, value]) => `${label}: ${value}`).join('\n'), list) }],
     body: [el('div', { class: 'ui-alert' }, el('span', {}, `마지막으로 저장한 레슨입니다. ${name} 입력 규격에 맞춘 값은 아닙니다. 차자유는 직접 등록했는지 추측해서 완료로 표시하지 않습니다.`)), list, el('p', { class: 'ui-sub' }, linked ? '이미 올린 등록물을 플랫폼에서 열어 고쳐 주세요. 새로 등록하면 같은 레슨이 두 번 올라갑니다.' : '등록한 뒤 플랫폼 화면에서 조회하면 이 레슨에 연결할 수 있습니다.')],

@@ -22,6 +22,6 @@ test('레슨 목록이 필요 없는 화면은 L02를 부르지 않는다', asyn
   assert.equal(r.kind, 'member'); assert.deepEqual(r.settings, { background_access: false }); assert.deepEqual(a.calls, ['A02']);
 });
 test('화면 주소는 정해진 것만 받고 나머지는 첫 화면 판단으로 보낸다', () => {
-  assert.deepEqual(['', '#', '#/', '#/lessons', '#/lessons/new', '#/platforms', '#/platforms/2', '#/settings', '#/none', '#//evil.example', '#javascript:alert(1)', '#/constructor'].map(parseRoute),
-    ['entry', 'entry', 'home', 'lessons', 'lesson-new', 'platforms', 'platform', 'settings', 'entry', 'entry', 'entry', 'entry']);
+  assert.deepEqual(['', '#', '#/', '#/lessons', '#/lessons/new', '#/platforms', '#/platforms/2', '#/settings', '#/none', '#/videos', '#//evil.example', '#javascript:alert(1)', '#/constructor'].map(parseRoute),
+    ['entry', 'entry', 'home', 'lessons', 'lesson-new', 'platforms', 'platform', 'settings', 'entry', 'entry', 'entry', 'entry', 'entry']);
 });

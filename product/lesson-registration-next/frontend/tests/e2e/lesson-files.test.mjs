@@ -55,4 +55,18 @@ appSuite('I2 레슨: 사진과 자료', (t, { page, count, lowContrast, text, un
   test('파일을 올리는 중에 나가면 임시저장을 권하지 않고 묻는다', async () => {
     await open(); t.server.state.storage = 'hold'; await choose('사진.png'); await until('막힘', blocked); await press('플랫폼', '.app-bar'); await seen('dialog'); assert.doesNotMatch(await text('dialog'), /임시저장하고/); await press('버리고 나가기', 'dialog'); await until('이동', async () => /아직 이 플랫폼을 조회하지|저장된 정보|직접 고치거나/.test(await text('.app-main'))); await until('전송', async () => Boolean(t.server.state.release)); t.server.state.release(); await type('body', '').catch(() => {}); assert.deepEqual(page.errors.filter((e) => !/Failed to load/.test(e)), []);
   });
+  const video = (value) => type('#video-url', value); const names = () => page.run(() => [...document.querySelectorAll('.file-row strong')].map((e) => e.textContent));
+  test('유튜브 주소는 바깥 자료로 저장하고, 자동 등록이 막힌다고 넣기 전부터 알린다', async () => {
+    await open(); assert.match(await text('#video-url-note'), /자동으로 올릴 수 없어/); await video('https://youtu.be/abcdefghijk?si=x'); assert.equal(await blocked(), true); assert.match(await text('#save-why'), /유튜브 주소를 추가하거나 지우면/);
+    await press('영상 추가'); assert.equal(await blocked(), false); assert.deepEqual(await names(), ['유튜브 영상 abcdefghijk']); assert.match(await text('.file-row'), /저장 전/); assert.doesNotMatch(await text('.file-row'), /업로드/); assert.match(await text('.ed-block:has(.file-drop) > p'), /아직 자동으로 올릴 수 없습니다/); assert.equal(await page.run(() => document.activeElement.id), 'video-url');
+    await press('저장'); await until('저장', async () => row().materials.length === 1); assert.deepEqual(row().materials, [{ url: 'https://www.youtube.com/watch?v=abcdefghijk', targets: ['/latest/lesson'] }]); await until('저장됨', async () => /저장됨/.test(await text('.file-row'))); assert.equal(called('F01'), 0);
+    await page.go(`${t.server.origin}/?r#/lessons/${uuid(2)}`); await seen('.ed-section'); await page.run(() => { document.querySelectorAll('.ed-section')[3].open = true; }); assert.deepEqual(await names(), ['유튜브 영상 abcdefghijk']); assert.equal(await count('.file-row img'), 0);
+    await press('유튜브 영상 abcdefghijk 미리보기'); assert.match(await text('.panel--right'), /연결 없이 차자유에 남습니다/); assert.equal(await page.run(() => document.querySelector('.side-foot a').href), 'https://www.youtube.com/watch?v=abcdefghijk'); assert.deepEqual(await lowContrast(), []);
+    await press('연결 해제', '.panel--right'); await press('저장'); await until('해제', async () => row().materials.every((m) => m.targets.length === 0)); assert.deepEqual(page.errors, []); clean();
+  });
+  test('유튜브 영상이 아니거나 이미 넣은 주소는 이유를 알리고, 지우면 다시 저장할 수 있다', async () => {
+    await open({ size: [360, 740] }); for (const bad of ['https://example.com/x', 'javascript:alert(1)']) { await video(bad); await press('영상 추가'); assert.match(await text('#video-url-error'), /유튜브 영상 주소를/); assert.equal(await page.run(() => document.activeElement.id), 'video-url'); }
+    await video('youtube.com/shorts/abcdefghijk'); assert.equal(await text('#video-url-error'), ''); await press('영상 추가'); await video('https://youtu.be/abcdefghijk'); await press('영상 추가'); assert.match(await text('#video-url-error'), /이미 추가한/); assert.equal((await names()).length, 1); await video(''); assert.equal(await blocked(), false);
+    assert.equal(await page.run(() => document.documentElement.scrollWidth <= innerWidth), true); assert.equal(called('L05'), 0); clean();
+  });
 });

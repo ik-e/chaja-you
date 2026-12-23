@@ -1,7 +1,7 @@
 import { button } from './button.js';
 import { disclosure, el } from './dom.js';
 
-const MENU = [['lessons', '레슨', '#/lessons'], ['platforms', '플랫폼', '#/platforms'], ['videos', '소개 영상', '#/videos'], ['account', '계정', '#/settings']];
+const MENU = [['lessons', '레슨', '#/lessons'], ['platforms', '플랫폼', '#/platforms'], ['account', '계정', '#/settings']];
 
 /** 결과를 아직 확인하지 않은 대행 업무. 화면을 옮겨도 남아야 해서 화면마다 다시 넘기지 않는다. */
 let works = [];
