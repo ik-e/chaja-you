@@ -36,13 +36,14 @@ _PAGE = """<!doctype html>
 <meta name="viewport" content="width=device-width">
 <style nonce="__NONCE__">
 body{margin:0;background:#1d2126;color:#fff;font:15px/1.5 system-ui,sans-serif}
-#bar{padding:10px 16px}
-#screen{display:block;max-width:100%;margin:0 auto;background:#fff;outline:none}
+#bar{padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#screen-wrap{max-width:100%;overflow:auto}
+#screen{display:block;max-width:none;margin:0 auto;background:#fff;outline:none;touch-action:none}
 #typing{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0}
-#again{margin-left:12px}
+button{min-height:36px}
 </style></head><body>
-<div id="bar"><span id="state" role="status">화면을 불러오고 있습니다.</span><button id="again" hidden>다시 연결</button></div>
-<canvas id="screen" width="__WIDTH__" height="__HEIGHT__" tabindex="0" aria-label="플랫폼 로그인 화면"></canvas>
+<div id="bar"><span id="state" role="status">화면을 불러오고 있습니다.</span><button id="erase" type="button">한 글자 지우기</button><button id="again" hidden>다시 연결</button></div>
+<div id="screen-wrap"><canvas id="screen" width="__WIDTH__" height="__HEIGHT__" tabindex="0" aria-label="플랫폼 로그인 화면"></canvas></div>
 <textarea id="typing" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="입력"></textarea>
 <script nonce="__NONCE__">
 (() => {
@@ -50,6 +51,7 @@ body{margin:0;background:#1d2126;color:#fff;font:15px/1.5 system-ui,sans-serif}
   const $ = (id) => document.getElementById(id), screen = $('screen'), typing = $('typing'), pen = screen.getContext('2d');
   const say = (text, again) => { $('state').textContent = text; $('again').hidden = !again; };
   $('again').onclick = () => location.reload();
+  $('erase').onclick = () => { send({t: 'key', k: 'Backspace'}); typing.focus({preventScroll: true}); };
   const address = location.href.replace(/^http/, 'ws').replace(/[?#].*$/, '') + '/stream';
   const line = new WebSocket(address, [PROTOCOL, PERMIT]);
   line.binaryType = 'blob';
@@ -60,7 +62,7 @@ body{margin:0;background:#1d2126;color:#fff;font:15px/1.5 system-ui,sans-serif}
   };
   line.onclose = (e) => {
     delete screen.dataset.live;
-    if (e.code === __ENDED__) say('로그인 화면이 끝났습니다. 이 창을 닫고 작업 화면을 확인해 주세요.');
+    if (e.code === __ENDED__) say('로그인 화면이 종료되었습니다. 작업 화면으로 돌아가 로그인 결과를 확인해 주세요. 이 창은 닫아도 됩니다.');
     else if (e.code === __REPLACED__) say('다른 창에서 로그인 화면을 열었습니다.');
     else say('연결이 끊겼습니다.', true);
   };
@@ -68,11 +70,27 @@ body{margin:0;background:#1d2126;color:#fff;font:15px/1.5 system-ui,sans-serif}
   const at = (e) => { const r = screen.getBoundingClientRect(); const c = (v, m) => Math.min(m, Math.max(0, v));
     return {x: c((e.clientX - r.left) * screen.width / r.width, screen.width),
             y: c((e.clientY - r.top) * screen.height / r.height, screen.height)}; };
-  let moved = 0;
-  screen.onpointermove = (e) => { if (e.timeStamp - moved > 40) { moved = e.timeStamp; send({t: 'mouse', a: 'move', ...at(e)}); } };
-  screen.onpointerdown = (e) => { if (e.button) return; e.preventDefault(); screen.setPointerCapture(e.pointerId);
-    typing.focus({preventScroll: true}); send({t: 'mouse', a: 'down', ...at(e)}); };
-  screen.onpointerup = (e) => { if (!e.button) send({t: 'mouse', a: 'up', ...at(e)}); };
+  let moved = 0, touch = null;
+  screen.onpointermove = (e) => {
+    if (e.pointerType === 'touch') return;
+    if (e.timeStamp - moved > 40) { moved = e.timeStamp; send({t: 'mouse', a: 'move', ...at(e)}); }
+  };
+  screen.onpointerdown = (e) => {
+    if (e.button) return;
+    e.preventDefault(); screen.setPointerCapture(e.pointerId);
+    if (e.pointerType === 'touch') { touch = {id: e.pointerId, x: e.clientX, y: e.clientY, point: at(e)}; return; }
+    typing.focus({preventScroll: true}); send({t: 'mouse', a: 'down', ...at(e)});
+  };
+  screen.onpointerup = (e) => {
+    if (e.pointerType === 'touch' && touch?.id === e.pointerId) {
+      const distance = e.clientY - touch.y;
+      if (Math.abs(distance) > 12) send({t: 'wheel', ...touch.point, dy: Math.max(-2000, Math.min(2000, -distance * 2))});
+      else { send({t: 'mouse', a: 'down', ...touch.point}); send({t: 'mouse', a: 'up', ...touch.point}); typing.focus({preventScroll: true}); }
+      touch = null; return;
+    }
+    if (!e.button) send({t: 'mouse', a: 'up', ...at(e)});
+  };
+  screen.onpointercancel = () => { touch = null; };
   screen.onfocus = () => typing.focus({preventScroll: true});
   screen.addEventListener('wheel', (e) => { e.preventDefault();
     send({t: 'wheel', ...at(e), dy: Math.max(-2000, Math.min(2000, e.deltaY))}); }, {passive: false});
@@ -80,6 +98,11 @@ body{margin:0;background:#1d2126;color:#fff;font:15px/1.5 system-ui,sans-serif}
     for (let i = 0; i < v.length; i += 100) send({t: 'text', v: v.slice(i, i + 100)}); };
   typing.oninput = (e) => { if (!e.isComposing) flush(); };
   typing.addEventListener('compositionend', flush);
+  typing.addEventListener('beforeinput', (e) => {
+    if (e.inputType === 'deleteContentBackward' || e.inputType === 'deleteContentForward') {
+      e.preventDefault(); send({t: 'key', k: e.inputType === 'deleteContentBackward' ? 'Backspace' : 'Delete'});
+    }
+  });
   typing.onkeydown = (e) => { if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || !KEYS.has(e.key)) return;
     e.preventDefault(); send({t: 'key', k: e.key}); };
   typing.onpaste = (e) => e.preventDefault();

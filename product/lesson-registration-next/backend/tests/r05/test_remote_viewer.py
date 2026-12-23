@@ -411,7 +411,8 @@ def test_r03_login_wait_finishes_the_work_after_the_user_logs_in(tmp_path):
         assert rig.viewer._sessions == {} and url not in str(harness.db.state.operations)
 
 
-def test_real_client_browser_logs_in_on_the_page(tmp_path):
+@pytest.mark.parametrize("viewport_width", [1300, 390])
+def test_real_client_browser_logs_in_on_the_page(tmp_path, viewport_width):
     """The served page itself, in another browser, over a real WebSocket: click, type Korean, submit."""
     pytest.importorskip("websockets", reason="uvicorn needs a WebSocket library (backend dependency, R03)")
     with LoginSite() as site:
@@ -424,16 +425,20 @@ def test_real_client_browser_logs_in_on_the_page(tmp_path):
         try:
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(channel=CHANNEL, headless=True)
-                context = browser.new_context(viewport={"width": 1300, "height": 900})
+                context = browser.new_context(viewport={"width": viewport_width, "height": 900})
                 context.add_cookies([{"name": "session", "value": "ana", "url": origins[0]}])
                 page = context.new_page()
                 problems = []
                 page.on("console", lambda m: problems.append(m.text) if m.type == "error" else None)
                 page.goto(origins[0] + path(grant))
                 page.wait_for_selector("#screen[data-live]", timeout=10_000)
+                if viewport_width == 390:
+                    assert page.locator("#screen-wrap").evaluate("e => e.scrollWidth > e.clientWidth")
                 box = page.locator("#screen").bounding_box()
                 page.mouse.click(box["x"] + 200, box["y"] + 120)
-                page.keyboard.insert_text(USER)
+                page.keyboard.insert_text(USER + ("x" if viewport_width == 390 else ""))
+                if viewport_width == 390:
+                    page.get_by_role("button", name="한 글자 지우기").click()
                 page.keyboard.press("Tab")
                 page.keyboard.insert_text(PASSWORD)
                 page.wait_for_timeout(500)
@@ -442,7 +447,7 @@ def test_real_client_browser_logs_in_on_the_page(tmp_path):
                 page.keyboard.press("Enter")
                 assert wait(lambda: rig.access().login_required is Tri.NO)
                 rig.viewer.revoke(ANA, WORK)
-                page.get_by_text("로그인 화면이 끝났습니다").wait_for(timeout=5_000)
+                page.get_by_text("로그인 화면이 종료되었습니다").wait_for(timeout=5_000)
                 assert problems == []
                 browser.close()
         finally:
