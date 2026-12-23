@@ -13,3 +13,5 @@ V01 기준 부분 확인; V02 133개 목록 확보, 상세 검토 진행 중; V0
 V03-01 I01/W02 백엔드 대조, work-run.js 정적 검토. 다음: W01/W03 준비·승인, work-state/results/desk 및 시험.
 
 V02-08 work-state/results/desk full source, work.js targeted W01/W03 review. D16 candidate. Next: W03 backend admission, work-targets and UI review/results, then remaining files.
+
+V03-02 W03 admission static cross-check; V02-09 four work UI/core files. D17 candidate. Next: L03 projection and remaining core/UI files, then tests.

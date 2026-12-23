@@ -24,3 +24,5 @@ D14: 기존 요청 검색에 종료 상태 필터 없음. 동일 대상 재접�
 D15: W02 신규 요청 생성 확인. 외부 쓰기 없음; 비용/동시성 및 계약 위반 여부 추가 검증.
 
 - D16 work-desk.js seen(id) removes persisted session and works list but retains in-memory session, approved and records maps. Potential stale state/memory retention; intentional history access and navigation behavior require verification. P2 candidate.
+
+- D17 work-targets.js uses exact platform_id for links, backend groups reference rows by anchor. Verify L03 normalizes platform IDs; if normalized, close candidate.
