@@ -25,3 +25,5 @@ V02-12 seven remaining UI JS files full source. D19/D20 candidates. Next CSS/HTM
 V02-13 CSS eight files targeted rule review (not full source except style.css); D21 candidate. Next HTML/deployment/docs and test code; visual and accessibility runtime checks pending.
 
 V02-14 nine HTML/deployment/document files reviewed (four R04 docs targeted only). D22/D23 candidates. Next 57 test/support files. No execution yet.
+
+V02-15 unit test inventory: 18 files, 100 named tests; targeted extraction only. No new confirmed defects. Next integration/E2E/live/support/gallery inventory and full assertion review.

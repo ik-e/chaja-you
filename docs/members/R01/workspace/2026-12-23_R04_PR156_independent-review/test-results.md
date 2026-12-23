@@ -1,3 +1,6 @@
 # 독립 시험 기록
 
 NOT_RUN. R04 자체 보고 259개 및 백엔드 연동 8개 통과는 독립 실행 결과가 아님. 실제 외부 쓰기 미실행.
+
+### Unit test inventory (static, NOT_RUN)
+18 files, 100 named tests. Follow-up D01/D05/D07/D16/D18 coverage requires assertion-body inspection. No independent execution or pass count claimed.
