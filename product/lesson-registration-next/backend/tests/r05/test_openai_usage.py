@@ -25,7 +25,7 @@ def server():
     """Reads the request, then answers with the given bytes (nothing = hang up)."""
     opened = []
 
-    def start(answer):
+    def start(answer, received=None):
         listener = socket.create_server(("127.0.0.1", 0))
         opened.append(listener)
 
@@ -34,7 +34,9 @@ def server():
                 while True:
                     line, _ = listener.accept()
                     with line:
-                        line.recv(65536)
+                        data = line.recv(65536)
+                        if received is not None:
+                            received.append(data)
                         line.sendall(answer)
             except OSError:
                 pass
@@ -79,6 +81,17 @@ def test_nothing_sent_is_zero():
 @pytest.mark.parametrize("answer", [b"", reply("400 Bad"), reply("401 No"), reply("429 Busy"), reply("500 Broken")])
 def test_anything_that_may_have_arrived_stays_unknown(server, answer):
     assert usage(server(answer)) == (None, None)
+
+
+@pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+def test_a_moved_address_is_not_followed(server, status):
+    def moved(target):
+        return f"HTTP/1.1 {status} Moved\r\nLocation: {target}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".encode()
+
+    other = []
+    assert usage(server(moved(server(reply("200 OK"), other)))) == (None, None)
+    assert other == []  # no request, so no API key either
+    assert usage(server(moved(closed_port()))) == (None, None)  # the first server did get the call
 
 
 def run(url, calls):

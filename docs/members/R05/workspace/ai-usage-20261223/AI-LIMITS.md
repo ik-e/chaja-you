@@ -98,7 +98,7 @@
 
 ## 호출 전에 고칠 것
 1. **출력 형식의 `oneOf` (R01 `main.py`).** OpenAI의 엄격 모드 지원 목록에는 `anyOf`만 있고 `oneOf`는 없습니다([문서](https://developers.openai.com/api/docs/guides/structured-outputs.md)). OpenAI의 공식 파이썬 도구도 같은 이유로 `oneOf`를 `anyOf`로 바꿔 보냅니다([PR 1884](https://github.com/openai/openai-agents-python/pull/1884)). 그대로 보내면 400 오류가 나고, 사용량을 모르는 실패로 쌓일 가능성이 큽니다. 실제 호출로 확인하지는 않았습니다. 고치는 방법은 `main.py`의 `output_schema`에서 `"oneOf"`를 `"anyOf"`로 바꾸는 것입니다.
-2. **총 예약 한도를 설정값으로.** 지금은 바꾸려면 코드를 고쳐야 합니다.
+2. **총 예약 한도를 설정값으로.** 지금은 바꾸려면 코드를 고쳐야 합니다. R03이 설정값으로 분리하고 기본값은 100,000으로 둘 예정이라, 운영 값은 R01 결정 뒤 따로 넣어야 합니다.
 
 ## 실제 호출 시험 제안
 지금 작업의 실제 출력 토큰과 위 1번은 유료 호출로만 확인할 수 있습니다. 호출 13회, 최대 약 0.017달러이며 내용은 [LIVE-TEST-PLAN.md](LIVE-TEST-PLAN.md)에 있습니다.

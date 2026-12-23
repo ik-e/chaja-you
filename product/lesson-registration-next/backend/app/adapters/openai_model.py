@@ -12,7 +12,7 @@ import ssl
 from collections.abc import Callable, Mapping
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from app.ports.model_provider import ModelRequest, ModelResult, ModelStatus
 
@@ -23,6 +23,14 @@ class NotSent(ConnectionError):
     """No request left this machine: no address, nobody listening, or no trusted connection."""
 
 
+class _NoRedirect(HTTPRedirectHandler):
+    """Another address would get the API key, and its failure would look like a call that was never sent."""
+
+    def redirect_request(self, *args: Any) -> None:
+        return None
+
+
+_OPENER = build_opener(_NoRedirect)
 _NOT_SENT = (socket.gaierror, ConnectionRefusedError, ssl.SSLCertVerificationError)
 
 
@@ -30,7 +38,7 @@ def _http_transport(url: str, headers: Mapping[str, str], payload: dict[str, Any
     request = Request(url, data=json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8"),
                       headers=dict(headers), method="POST")
     try:
-        with urlopen(request, timeout=timeout) as response:
+        with _OPENER.open(request, timeout=timeout) as response:
             raw = response.read()
             return response.status, json.loads(raw)
     except HTTPError as exc:
