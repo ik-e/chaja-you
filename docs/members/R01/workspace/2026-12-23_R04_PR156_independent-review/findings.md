@@ -38,3 +38,5 @@ D17 follow-up: L03 no normalization; I01 anchor storage confirmed. Not a confirm
 
 - D22 Dockerfile FROM nginx:alpine floating base tag; reproducibility/supply-chain improvement candidate, check R01 image policy.
 - D23 handoff and progress documents retain earlier draft/test counts and unresolved D-1/IF-UI-07. Historical records not inherently defects; final handoff needs current status.
+
+D18 follow-up: lesson-files.test.mjs explicitly expects blank/deleted product material links to move to lesson root. Reclassify as policy-confirmation item, not accidental implementation defect. D01/D07/D12/D13 coverage gaps remain candidates pending full test bodies.

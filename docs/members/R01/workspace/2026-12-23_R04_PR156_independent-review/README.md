@@ -27,3 +27,5 @@ V02-13 CSS eight files targeted rule review (not full source except style.css); 
 V02-14 nine HTML/deployment/document files reviewed (four R04 docs targeted only). D22/D23 candidates. Next 57 test/support files. No execution yet.
 
 V02-15 unit test inventory: 18 files, 100 named tests; targeted extraction only. No new confirmed defects. Next integration/E2E/live/support/gallery inventory and full assertion review.
+
+V02-16 integration/E2E declaration inventory: 18 files, 13 integration + 146 E2E tests. D18 intentional behavior, policy confirmation pending. Next live/support/gallery 21 files.
