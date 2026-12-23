@@ -26,3 +26,5 @@ D15: W02 신규 요청 생성 확인. 외부 쓰기 없음; 비용/동시성 및
 - D16 work-desk.js seen(id) removes persisted session and works list but retains in-memory session, approved and records maps. Potential stale state/memory retention; intentional history access and navigation behavior require verification. P2 candidate.
 
 - D17 work-targets.js uses exact platform_id for links, backend groups reference rows by anchor. Verify L03 normalizes platform IDs; if normalized, close candidate.
+
+D17 follow-up: L03 no normalization; I01 anchor storage confirmed. Not a confirmed defect; verify other write paths and reference updates.
