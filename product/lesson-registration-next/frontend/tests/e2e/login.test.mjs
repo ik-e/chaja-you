@@ -24,7 +24,7 @@ appSuite('I1 로그인', (t, { page, count, focused, lowContrast, text, until, s
     await page.click('.login__google .ui-btn'); await until('다시 실패', async () => /불러오지 못했습니다/.test(await text('.login__google'))); await page.send('Network.setBlockedURLs', { urls: [] });
   });
   test('첫 화면으로 돌아가기, 정책 링크 없음, 플랫폼 로그인과 다름', async () => {
-    await login(); assert.match(await text('.login'), /크몽·탈잉·숨고 같은 플랫폼 로그인과는 다릅니다/); assert.doesNotMatch(await text('body'), /이용약관|처리방침/); await page.click('.login .ui-btn--secondary'); await seen('.ob'); assert.equal(await at(), '/');
+    await login(); assert.match(await text('.login'), /크몽·숨고·프람피 같은 플랫폼 로그인과는 다릅니다/); assert.doesNotMatch(await text('body'), /이용약관|처리방침/); await page.click('.login .ui-btn--secondary'); await seen('.ob'); assert.equal(await at(), '/');
   });
   test('다시 로그아웃: 실패하면 그대로 두고, 확인되면 로그아웃했다고 알린다', async () => {
     await login('?state=logout-unknown'); assert.match(await text('.ui-alert--error'), /로그아웃을 확인하지 못했습니다/); t.server.fail('A04', 'after', 'html');

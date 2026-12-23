@@ -32,6 +32,6 @@ const slot = el('div', { class: 'ui-slot' }, notice && noticeBox(notice));
 document.getElementById('root').replaceChildren(el('div', { class: 'app' }, createBar({ home: '../' }), el('main', { class: 'login', id: 'main', tabindex: -1 },
   el('span', { class: 'login__script', 'aria-hidden': 'true' }, 'hello'), el('h1', {}, '차자유'), el('p', { class: 'login__value' }, '레슨 정보는 한 번만 작성하고,', el('br'), '여러 플랫폼에서 관리하세요.'), slot,
   googleButton({ clientId: document.querySelector('meta[name="google-client-id"]').content, loginUri: `${location.origin}/auth/google` }), linkButton('첫 화면으로 돌아가기', { grade: 'secondary', href: '../' }),
-  el('p', { class: 'ui-sub' }, '차자유에 로그인합니다. 크몽·탈잉·숨고 같은 플랫폼 로그인과는 다릅니다.'),
+  el('p', { class: 'ui-sub' }, '차자유에 로그인합니다. 크몽·숨고·프람피 같은 플랫폼 로그인과는 다릅니다.'),
   notice?.code && el('details', { class: 'ui-details' }, el('summary', {}, '오류 상세 코드 보기'), el('p', {}, el('code', {}, notice.code))))));
 mountAccent();
