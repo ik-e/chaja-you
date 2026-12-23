@@ -15,7 +15,7 @@ from app.services.work_recovery import (
 )
 from app.services.work_runtime import WORK_DEADLINE, LiveWork
 from tests.r03.support import NOW, conforms
-from tests.r03.test_external_read import database_clock, setup  # noqa: F401 (autouse fixture)
+from tests.r03.test_external_read import setup
 from tests.r03.test_work_admission import prepped
 
 
@@ -98,13 +98,13 @@ def test_claim_held_by_a_live_local_worker_is_never_taken_over():
     assert not harness.db.operations.find_by_first_ref(claim.id, OperationType.END)
 
 
-def test_sweep_recovers_only_expired_unresolved_work_from_the_inventory(monkeypatch):
+def test_sweep_recovers_only_expired_unresolved_work_from_the_inventory():
     harness, owner, csrf, account, browser = setup()
     services = harness.app.state.services
     reader = ReadWorkService(services, True)
-    monkeypatch.setattr("tests.r03.fakes._now", lambda: NOW - WORK_DEADLINE)
+    harness.clock.now = NOW - WORK_DEADLINE
     expired = reader.accept(account, "expired-observation", [(1, None)])
-    monkeypatch.setattr("tests.r03.fakes._now", lambda: NOW)
+    harness.clock.now = NOW
     fresh = reader.accept(account, "fresh-observation", [(1, None)])
     services.unresolved_work = lambda: [(account, expired), (account, fresh)]
 
@@ -171,7 +171,7 @@ def test_late_original_worker_keeps_the_takeover_record_and_reports_instead_of_o
     assert IncidentClass.WORK_RECORD_UNCONFIRMED in [e.event_class for e in incidents]
 
 
-def test_app_startup_sweeps_and_keeps_sweeping_on_the_configured_interval(monkeypatch):
+def test_app_startup_sweeps_and_keeps_sweeping_on_the_configured_interval():
     from threading import Event
 
     from fastapi.testclient import TestClient
@@ -183,9 +183,9 @@ def test_app_startup_sweeps_and_keeps_sweeping_on_the_configured_interval(monkey
     harness, owner, csrf, account, browser = setup()
     services = harness.app.state.services
     reader = ReadWorkService(services, True)
-    monkeypatch.setattr("tests.r03.fakes._now", lambda: NOW - WORK_DEADLINE)
+    harness.clock.now = NOW - WORK_DEADLINE
     expired = reader.accept(account, "expired-at-startup", [(1, None)])
-    monkeypatch.setattr("tests.r03.fakes._now", lambda: NOW)
+    harness.clock.now = NOW
     later = reader.accept(account, "expires-while-running", [(1, None)])
     calls = []
     second_sweep = Event()

@@ -39,9 +39,9 @@ class Clock:
 
 class Harness:
     def __init__(self, env=None, **services):
-        self.db = InMemoryDatabase()
-        self.google = FakeGoogle()
         self.clock = Clock()
+        self.db = InMemoryDatabase(clock=self.clock)
+        self.google = FakeGoogle()
         self.app = create_app(
             load_settings({**ENV, **(env or {})}),
             Services(
