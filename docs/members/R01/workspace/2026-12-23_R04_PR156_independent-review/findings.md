@@ -15,3 +15,6 @@
 - D13 신규 레슨 중복 생성 가능성 — 추가 검증; 실행 재현 미실시
 
 모니터링 제외 판정 철회. D02 수동 재요청 존재 확인. D03 확정 판정 철회.
+
+- D14 I01 결과 불명 복구 시 CONFLICT/UNPROCESSABLE/NOT_FOUND를 미접수 증거로 취급. 완료 후 재요청 계약 대조 필요 (platforms.js showUnknown).
+- D15 W02 응답 유실 시 업무 ID 복구 없이 재조회 허용. 중복 조회/접수 계약 대조 필요 (look/showFailure).
