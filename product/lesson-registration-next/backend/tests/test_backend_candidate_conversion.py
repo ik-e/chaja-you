@@ -1,5 +1,6 @@
 """R01 integration tests for the first Reference-bound W01 candidate rules."""
 import json
+from collections import Counter
 from pathlib import Path
 from uuid import uuid4
 
@@ -45,7 +46,7 @@ def test_candidate_title_rules_are_bound_to_seed_input_and_reference_constraints
         assert mapped[0]["status"] == "READY"
         assert mapped[0]["constraint_results"]
         assert all(item["result"] == "PASS" for item in mapped[0]["constraint_results"])
-        assert result.readiness == "PREVIEW_ONLY"
+        assert result.readiness in {"PREVIEW_ONLY", "NOT_READY"}
         assert any(item["reason_code"] == "HOLD_RULE" for item in result.unresolved)
 
 
@@ -143,19 +144,84 @@ def test_existing_conversion_catalog_executor_assignments_match_all_six_referenc
     assert all(executor_by_id[field_id]["executor"] in {"CODE", "AI_ASSIST", "USER", "ACTION", "HOLD"}
                for field_id in catalog_by_id)
 
+    openapi = json.loads((ROOT / "app" / "schemas" / "openapi-v17.5.json").read_text(encoding="utf-8"))
+    components = openapi["components"]["schemas"]
+
+    def dereference(schema):
+        while "$ref" in schema:
+            schema = components[schema["$ref"].rsplit("/", 1)[-1]]
+        return schema
+
+    def v12_path_exists(path):
+        current = dereference(components["DB_Lesson_Content"])
+        for segment in path.split("."):
+            is_array = segment.endswith("[]")
+            key = segment[:-2] if is_array else segment
+            current = dereference(current)
+            if key not in current.get("properties", {}):
+                return False
+            current = current["properties"][key]
+            if is_array:
+                current = dereference(current)
+                if current.get("type") != "array":
+                    return False
+                current = current.get("items", {})
+        return True
+
+    assert all(v12_path_exists(path) for row in catalog_by_id.values() for path in row.get("lesson_paths", []))
+
     bound = [row for row in catalog_by_id.values() if (row.get("reference") or {}).get("binding")]
     assert len(bound) == 50
+    assert Counter(executor_by_id[row["field_id"]]["executor"] for row in bound) == {
+        "CODE": 27, "AI_ASSIST": 4, "USER": 17, "HOLD": 1, "ACTION": 1,
+    }
     for row in bound:
         binding = row["reference"]["binding"]
         seed = platform_keys[row["platform"]]
         location = binding["locator_kind"]
-        assert any(page["page_url"] == binding["page_url"] and any(
-            item.get("locator", {}).get(location) == binding["locator"] for item in page["items"])
-            for page in seed["reference"]["pages"]), row["field_id"]
+        actions = [action for page in seed["reference"]["pages"] if page["page_url"] == binding["page_url"]
+                   for item in page["items"] if item.get("locator", {}).get(location) == binding["locator"]
+                   for action in item.get("actions", []) if action.get("type") == "INPUT"]
+        assert len(actions) == 1, row["field_id"]
 
     runtime = {rule.field_id: rule for rules in candidate_rule_sets() for rule in rules.rules}
-    assert runtime["PROMPIE-P15-F01"].executor == "AI"
-    assert runtime["MULE-P04-F01"].executor == "AI"
+    assert set(runtime) == {
+        "KMONG-P07-F01", "MULE-P04-F01", "MULE-P04-F05", "MULE-P04-F10",
+        "HIPHOPPLAYA-P05-F02", "HIPHOPPLAYA-P05.1-F01", "HIPHOPPLAYA-P05.1-F02",
+        "HIPHOPPLAYA-P05.1-F03", "HIPHOPPLAYA-P05.1-F04", "HIPHOPPLAYA-P05.1-F05",
+        "HIPHOPPLAYA-P05.1-F07", "HIPHOPPLAYA-P05.1-F08", "HIPHOPPLAYA-P05.1-F09",
+        "HIPHOPPLAYA-P05.1-F10", "HIPHOPPLAYA-P05.1-F11", "SOOMGO-P06.1-F01",
+        "SOOMGO-P06.1-F02", "PROMPIE-P13-F01", "PROMPIE-P15-F01", "HIPHOPLE-P05-F01",
+        "HIPHOPLE-P05-F05", "HIPHOPLE-P05-F06",
+    }
+    assert all(runtime[field_id].executor == {"AI_ASSIST": "AI", "USER": "USER", "CODE": "CODE"}
+               [executor_by_id[field_id]["executor"]]
+               for field_id in runtime)
+
+
+def test_reference_bound_user_fields_are_explicitly_non_ready_and_never_ai_filled():
+    user_fields = {
+        "MULE-P04-F05", "HIPHOPPLAYA-P05.1-F01", "HIPHOPPLAYA-P05.1-F02",
+        "HIPHOPPLAYA-P05.1-F03", "HIPHOPPLAYA-P05.1-F04", "HIPHOPPLAYA-P05.1-F05",
+        "HIPHOPPLAYA-P05.1-F07", "HIPHOPPLAYA-P05.1-F08", "HIPHOPPLAYA-P05.1-F09",
+        "HIPHOPPLAYA-P05.1-F10", "HIPHOPPLAYA-P05.1-F11", "HIPHOPLE-P05-F05", "HIPHOPLE-P05-F06",
+    }
+    seeds = {name: _seed(name) for name in ("mule", "hiphopplaya", "hiphople")}
+    rules_by_key = {rules.platform_key: rules for rules in candidate_rule_sets()}
+
+    for seed in seeds.values():
+        result = ConversionEngine(StaticRules([rules_by_key[seed["homepage_url"]]])).convert(_request(
+            seed, latest={"lesson": {"title": "레슨", "description": "소개"}, "profile": {}}))
+        for item in result.items:
+            if item["field_id"] not in user_fields:
+                continue
+            assert item["status"] in {"NOT_CONVERTED", "HOLD"}
+            if item["status"] == "NOT_CONVERTED":
+                assert any(unresolved["target"] == item["field_id"] and unresolved["owner"] == "USER"
+                           for unresolved in result.unresolved)
+            else:
+                assert any(unresolved["target"] == item["field_id"] and unresolved["owner"] == "R03"
+                           for unresolved in result.unresolved)
 
 
 def test_prompie_category_ai_uses_pinned_reference_choices_and_keyword_evidence():

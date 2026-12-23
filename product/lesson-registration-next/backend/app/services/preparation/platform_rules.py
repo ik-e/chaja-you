@@ -87,6 +87,38 @@ _CANDIDATES = (
     },
 )
 
+# Reference-bound platform fields that R04 classified USER. They stay non-ready until the user supplies
+# the decision; no default value or AI guess is synthesized. Entries with Reference value_type=null remain
+# unmapped and are surfaced by ConversionEngine as a system HOLD until the source contract is clarified.
+_USER_INPUTS = (
+    ("https://www.mule.co.kr", "MULE-P04-F05", "전화번호", "string",
+     "https://www.mule.co.kr/bbs/info/lesson?v=w", "css=#input-sell-tel"),
+    ("https://hiphopplaya.com", "HIPHOPPLAYA-P05.1-F01", "설문조사", "boolean",
+     "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise", 'css=[name="do_poll"]'),
+    ("https://hiphopplaya.com", "HIPHOPPLAYA-P05.1-F02", "경고문구", "boolean",
+     "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise", 'css=[name="warning_checkbox"]'),
+    ("https://hiphopplaya.com", "HIPHOPPLAYA-P05.1-F03", "시리즈", "boolean",
+     "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise", 'css=[name="series_open"]'),
+    ("https://hiphopplaya.com", "HIPHOPPLAYA-P05.1-F04", "구독자 알림방지", "boolean",
+     "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise", 'css=[name="no_push"]'),
+    ("https://hiphopplaya.com", "HIPHOPPLAYA-P05.1-F05", "검색엔진 노출방지", "boolean",
+     "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise", 'css=[name="member_only"]'),
+    ("https://hiphopplaya.com", "HIPHOPPLAYA-P05.1-F07", "설문 질문", "string",
+     "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise", 'css=[name="wr_9"]'),
+    ("https://hiphopplaya.com", "HIPHOPPLAYA-P05.1-F08", "설문 기간", "number",
+     "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise", 'css=[name="PollTime"]'),
+    ("https://hiphopplaya.com", "HIPHOPPLAYA-P05.1-F09", "재투표 허용", "boolean",
+     "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise", 'css=[name="allowRePoll"]'),
+    ("https://hiphopplaya.com", "HIPHOPPLAYA-P05.1-F10", "복수 투표", "boolean",
+     "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise", 'css=[name="multiPoll"]'),
+    ("https://hiphopplaya.com", "HIPHOPPLAYA-P05.1-F11", "시리즈 제목", "string",
+     "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise", 'css=[name="wr_trackback"]'),
+    ("https://hiphople.com", "HIPHOPLE-P05-F05", "엮인글 허용", "boolean",
+     "https://hiphople.com/index.php?mid=market&act=dispBoardWrite", 'css=[name="allow_trackback"]'),
+    ("https://hiphople.com", "HIPHOPLE-P05-F06", "알림", "boolean",
+     "https://hiphople.com/index.php?mid=market&act=dispBoardWrite", 'css=[name="notify_message"]'),
+)
+
 
 def candidate_rule_sets() -> tuple[RuleSet, ...]:
     """Load exact scalar source candidates; unsupported form fields remain explicit Reference holds."""
@@ -105,10 +137,27 @@ def candidate_rule_sets() -> tuple[RuleSet, ...]:
                     "review_status": "candidate_requires_reference_validation",
                 },
                 "required": True,
-                "value_type": "string",
+                "value_type": candidate.get("value_type", "string"),
                 "constraints": [],
                 "transform": candidate.get("transform", "copy"),
                 "ai_task": candidate.get("ai_task"),
             })
+    for platform_key, field_id, field_name, value_type, page_url, locator in _USER_INPUTS:
+        grouped.setdefault(platform_key, []).append({
+            "field_id": field_id,
+            "field_name": field_name,
+            "executor": "USER",
+            "lesson_paths": [],
+            "binding": {
+                "page_url": page_url,
+                "locator": locator,
+                "locator_kind": "fixed",
+                "review_status": "candidate_requires_reference_validation",
+            },
+            "required": True,
+            "value_type": value_type,
+            "constraints": [],
+            "transform": None,
+        })
     return tuple(load_rule_set({"format": "r03-conversion-rules/v0", "platform_key": key, "rules": rules})
                  for key, rules in grouped.items())
