@@ -11,3 +11,5 @@ V01 기준 부분 확인; V02 133개 목록 확보, 상세 검토 진행 중; V0
 추가 검토: platforms.js 전체 원문, D14/D15 후보. 다음: I01/W02 최신 계약 대조 및 업무 준비/승인/실행 흐름.
 
 V03-01 I01/W02 백엔드 대조, work-run.js 정적 검토. 다음: W01/W03 준비·승인, work-state/results/desk 및 시험.
+
+V02-08 work-state/results/desk full source, work.js targeted W01/W03 review. D16 candidate. Next: W03 backend admission, work-targets and UI review/results, then remaining files.
