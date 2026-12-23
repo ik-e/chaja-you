@@ -350,6 +350,11 @@
         "label": "F01/F02 route/service crosswalk covers owner-scoped grant, invalid type/size/digest, CSRF, quota, storage faults, promotion integrity/unknown, attached-only read URL, ownership and retired/missing states; 39 passed, 1 warning in 3.35s with fake storage. Real S3 remains unverified."
       },
       {
+        "id": "C1_P01_PLATFORM_LIST_BRANCH_SLICE",
+        "path": "product/lesson-registration-next/backend/tests/r03/test_reference.py",
+        "label": "P01 branch mapping covers authenticated list, stable platform anchor, per-operation support evidence default/independence, missing generation/reference and storage unavailable; test_reference.py: 14 passed, 1 warning in 1.58s with local repository fakes."
+      },
+      {
         "id": "FULL_BACKEND_C1_LESSON_API_POSTGRES",
         "path": "product/lesson-registration-next/backend/tests/r05/conftest.py",
         "label": "uv run pytest -q -rs from backend with CHAJA_DB_REQUIRED=1 and local Docker PostgreSQL 17 after L05/L07 API branch tests: 1172 passed, 1 Windows symlink permission skip, 2 warnings in 197.65s"
@@ -414,6 +419,13 @@
         "verdict": "pass",
         "evidence_ids": [
           "C1_FILES_API_BRANCH_SLICE"
+        ]
+      },
+      {
+        "criterion": "C1 P01 platform list, support evidence and unavailable branch crosswalk slice",
+        "verdict": "pass",
+        "evidence_ids": [
+          "C1_P01_PLATFORM_LIST_BRANCH_SLICE"
         ]
       },
       {
@@ -1034,7 +1046,7 @@
         {
           "id": "P01",
           "design_branches": "read confirmed; DB/storage unavailable; missing reference/support evidence",
-          "tests": "tests/r03/test_reference.py: anchor/group/support tests, test_list_storage_failure_is_unavailable, test_p01_http_storage_failure_is_503",
+          "tests": "code: app/api/platforms.py:p01_platforms; app/services/reference/service.py:list_platforms and snapshot. tests/r03/test_reference.py:test_p01_http_requires_session_and_conforms, test_p01_http_storage_failure_is_503, test_list_defaults_every_operation_to_unverified, test_list_uses_support_policy_per_operation_independently, test_group_without_generation_is_unverified_even_with_policy, test_list_storage_failure_is_unavailable, test_snapshot_without_evidence_is_unverified, test_snapshot_requires_anchor_id, test_snapshot_without_reference_blocks_use",
           "verdict": "covered_local_fakes",
           "gap": "support intentionally remains unverified without admitted evidence; PostgreSQL runtime unknown"
         },
