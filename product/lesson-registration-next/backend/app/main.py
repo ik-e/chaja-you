@@ -157,11 +157,12 @@ def compose_browser_services(services: Services, env: Mapping[str, str], setting
 
 
 def compose_model_provider(services: Services, settings: Settings) -> None:
-    """Attach the selected OpenAI transport when credentials and a model are configured.
+    """Compose candidate deterministic conversion rules and optional OpenAI A2 support."""
+    from app.services.preparation.engine import ConversionEngine, StaticRules
+    from app.services.preparation.platform_rules import candidate_rule_sets
 
-    Absence of credentials leaves the application on its existing fail-closed conversion path.
-    Agent profiles and executable platform rules remain separate prerequisites.
-    """
+    rule_sets = list(candidate_rule_sets())
+    services.converter = ConversionEngine(StaticRules(rule_sets), ai_runtime=None, clock=services.clock)
     if settings.openai_api_key is None:
         return
     from app.adapters.openai_model import OpenAIResponsesProvider
@@ -203,8 +204,8 @@ def compose_model_provider(services: Services, settings: Settings) -> None:
                       "structured candidate values with exact source quotations. Do not add facts."),
         max_input_tokens=settings.a2_max_input_tokens, max_output_tokens=settings.a2_max_output_tokens)
     services.ai_runtime = AIRuntime(services.model_provider, {"a2-v0": profile}, services.clock)
-    from app.services.preparation.engine import ConversionEngine, StaticRules
-    services.converter = ConversionEngine(StaticRules([]), ai_runtime=services.ai_runtime, clock=services.clock)
+    services.converter = ConversionEngine(StaticRules(rule_sets),
+                                          ai_runtime=services.ai_runtime, clock=services.clock)
 
 
 def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:

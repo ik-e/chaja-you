@@ -6,10 +6,11 @@ and must be reconciled with V12 and the adopted Reference first. Without rules t
 (CONV_RULES_MISSING). Rules without a binding are HOLD (system gap). AI tasks are batched into at most one A2
 call per platform; AI answers are candidates checked by code (options / index range / quoted span).
 """
+import hashlib
 import re
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -205,7 +206,64 @@ class ConversionEngine:
         if rule_set is None:
             return failed("CONV_RULES_MISSING")
 
-        items = [_Item(rule) for rule in rule_set.rules]
+        items: list[_Item] = []
+        mapped: set[tuple[str, str]] = set()
+        form_pages = {rule.binding.get("page_url") for rule in rule_set.rules
+                      if isinstance(rule.binding, dict) and isinstance(rule.binding.get("page_url"), str)}
+        for rule in rule_set.rules:
+            is_reference_candidate = (isinstance(rule.binding, dict)
+                                      and rule.binding.get("review_status") == "candidate_requires_reference_validation")
+            action = (_reference_input_action(request.snapshot.reference, rule.binding)
+                      if is_reference_candidate else {"value_type": rule.value_type,
+                                                      "constraints": list(rule.constraints)})
+            item = _Item(rule)
+            if action is None:
+                item.block("HOLD", "REFERENCE_BINDING_MISSING", owner="R03")
+            elif action.get("value_type") != rule.value_type:
+                item.block("HOLD", "REFERENCE_CONTRACT_MISMATCH", owner="R03")
+            else:
+                constraints = action.get("constraints", [])
+                try:
+                    for constraint in constraints:
+                        CONTRACT.validate_component("DB_Reference_constraint", constraint)
+                except (ContractViolation, TypeError):
+                    item.block("HOLD", "REFERENCE_CONTRACT_MISMATCH", owner="R03")
+                else:
+                    rule = replace(rule, constraints=tuple(constraints))
+                    item = _Item(rule)
+                    if isinstance(rule.binding, dict):
+                        mapped.add((rule.binding["page_url"], rule.binding["locator"]))
+            items.append(item)
+
+        # Every INPUT action on a candidate form must have an explicit mapping. Otherwise a title-only
+        # or partial rule set could incorrectly become READY_FOR_APPROVAL for a real write.
+        reference = request.snapshot.reference if isinstance(request.snapshot.reference, dict) else {}
+        unmapped_seen: set[tuple[str, str]] = set()
+        for page in reference.get("pages", []):
+            if not isinstance(page, dict):
+                continue
+            page_url = page.get("page_url")
+            if page_url not in form_pages or not isinstance(page.get("items"), list):
+                continue
+            for reference_item in page["items"]:
+                locator = (reference_item.get("locator", {}).get("fixed")
+                           if isinstance(reference_item, dict) and isinstance(reference_item.get("locator"), dict)
+                           else None)
+                if not isinstance(locator, str):
+                    continue
+                for action in reference_item.get("actions", []):
+                    key = (page_url, locator)
+                    if (not isinstance(action, dict) or action.get("type") != "INPUT"
+                            or key in mapped or key in unmapped_seen):
+                        continue
+                    fingerprint = hashlib.sha256(f"{page_url}\0{locator}".encode("utf-8")).hexdigest()[:12]
+                    missing = _Item(Rule(
+                        field_id=f"UNMAPPED_INPUT:{fingerprint}", field_name="플랫폼 입력 필드",
+                        executor="CODE", lesson_paths=(), binding=None,
+                    ))
+                    missing.block("HOLD", "HOLD_RULE", owner="R03")
+                    items.append(missing)
+                    unmapped_seen.add(key)
         ai_items = []
         for item in items:
             if item.rule.binding is None:
@@ -230,6 +288,7 @@ class ConversionEngine:
         return ConversionResult(run_status, readiness, [i.to_json() for i in items], unresolved,
                                 {"rules_blob": rule_set.digest},
                                 resolved_target_url=request.target_url if request.purpose is Purpose.UPDATE else None)
+
 
     # ---------- executors ----------
     def _code_value(self, rule: Rule, content: Json | None) -> Any:
@@ -442,3 +501,23 @@ class ConversionEngine:
             hit = (value.startswith if spec["match"] == "prefix" else value.__contains__)
             return ("FAIL", "FORBIDDEN_TEXT") if any(hit(t) for t in spec["values"]) else ("PASS", None)
         return "UNKNOWN", None
+
+def _reference_input_action(reference: Any, binding: Json | None) -> Json | None:
+    """Resolve an exact candidate binding to one INPUT action in the pinned Reference."""
+    if not isinstance(reference, dict) or not isinstance(binding, dict):
+        return None
+    page_url, locator = binding.get("page_url"), binding.get("locator")
+    if not isinstance(page_url, str) or not isinstance(locator, str):
+        return None
+    matches = []
+    for page in reference.get("pages", []):
+        if not isinstance(page, dict) or page.get("page_url") != page_url:
+            continue
+        for item in page.get("items", []):
+            if not isinstance(item, dict) or not isinstance(item.get("locator"), dict):
+                continue
+            if item["locator"].get("fixed") != locator:
+                continue
+            matches.extend(action for action in item.get("actions", [])
+                           if isinstance(action, dict) and action.get("type") == "INPUT")
+    return matches[0] if len(matches) == 1 else None

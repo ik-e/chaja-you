@@ -9,7 +9,7 @@
   "depends_on": [],
   "submission_ids": [],
   "required_for_submission": false,
-  "updated_at": "2026-12-22",
+  "updated_at": "2026-12-23",
   "title": "통합·인프라·시스템 검증",
   "question": "통합 실행, 배포 준비, 부하·장애 주입 검증 및 문서 관리을 어떻게 구현하고 검증하는가?",
   "goal": "통합 실행, 배포 준비, 부하·장애 주입 검증 및 문서 관리",
@@ -56,7 +56,7 @@
     }
   ],
   "result": {
-    "summary": "C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 authenticated metrics/private Prometheus scrape, the C4 OpenAI Responses provider adapter/config composition, S06 scheduled linked listing orchestration, and an explicit synthetic I01 import projector for the loopback-only demo are implemented. The latest full regression with PostgreSQL 17 and CHAJA_DB_REQUIRED=1 is 1161 passed, 1 skipped (Windows symlink permission), 2 warnings in 173.98s; focused I01 demo/import/user-flow regressions pass 18 tests. S06 adds daily 04:00 Asia/Seoul scheduling, per-account/date/platform occurrence deduplication, consent and current Reference-policy checks, durable W02-style read work, and existing-profile-only browser access; current seed Reference policies are null, so local runtime safely has no admitted platform run. S07 remains a tested pure eligibility gate without a durable runtime action or session-maintenance adapter. No paid provider request or actual platform call was made. A2 runtime/profile is composed into D2 only when both explicit token limits are configured; W01 still fails closed without admitted executable conversion rules. The demo import projector only maps evidence-backed title for its synthetic fixture and is not production reverse-mapping evidence. All seven team Reference candidates include Taling, which is not among the six current runtime seed files. S01/S02/S07 runtime execution and live platform behavior remain incomplete.",
+    "summary": "C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 authenticated metrics/private Prometheus scrape, the C4 OpenAI Responses provider adapter/config composition, S06 scheduled linked listing orchestration, and an explicit synthetic I01 import projector for the loopback-only demo are implemented. The latest full regression with PostgreSQL 17 and CHAJA_DB_REQUIRED=1 is 1165 passed, 1 skipped (Windows symlink permission), 2 warnings in 180.55s. Three candidate title rules are runtime-composed for Kmong, Mule and HipHopPlaya; exact pinned-Reference input/constraint mismatches and unmapped form inputs hold the preparation as PREVIEW_ONLY; focused I01 demo/import/user-flow regressions pass 18 tests. S06 adds daily 04:00 Asia/Seoul scheduling, per-account/date/platform occurrence deduplication, consent and current Reference-policy checks, durable W02-style read work, and existing-profile-only browser access; current seed Reference policies are null, so local runtime safely has no admitted platform run. S07 remains a tested pure eligibility gate without a durable runtime action or session-maintenance adapter. No paid provider request or actual platform call was made. A2 runtime/profile is composed into D2 only when both explicit token limits are configured; W01 still fails closed without admitted executable conversion rules. The demo import projector only maps evidence-backed title for its synthetic fixture and is not production reverse-mapping evidence. All seven team Reference candidates include Taling, which is not among the six current runtime seed files. S01/S02/S07 runtime execution and live platform behavior remain incomplete.",
     "claims": [
       {
         "id": "TASK-075-RUNTIME-BROWSER-COMPOSITION",
@@ -129,7 +129,7 @@
       {
         "id": "TASK-075-OPENAI-PROVIDER-ADAPTER",
         "text": "The OpenAI Responses provider and strict A2 profile/runtime are composed into D2 only when API key, model and both explicit token limits are configured. It sends no tools or stored conversation and maps usage/error outcomes into ModelProvider. No live model call or billable benchmark was run. W01 still fails closed until executable admitted platform mappings are connected.",
-        "status": "로컬 계약 시험 통과; W01 연결 미완료",
+        "status": "OpenAI/A2 계약 시험 통과; three exact title candidates connected; full platform conversion remains incomplete",
         "evidence_ids": [
           "OPENAI_PROVIDER_TEST",
           "OPENAI_CONFIG_TEST",
@@ -317,7 +317,17 @@
       {
         "id": "FULL_BACKEND_S07_HARDENED_POSTGRES",
         "path": "product/lesson-registration-next/backend/pyproject.toml",
-        "label": "uv run pytest -q -rs from backend with CHAJA_DB_REQUIRED=1 and local Docker PostgreSQL 17: 1161 passed, 1 Windows symlink permission skip, 2 warnings in 173.98s"
+        "label": "uv run pytest -q -rs from backend with CHAJA_DB_REQUIRED=1 and local Docker PostgreSQL 17 after S07 gate hardening: 1161 passed, 1 Windows symlink permission skip, 2 warnings in 173.98s"
+      },
+      {
+        "id": "W01_REFERENCE_BOUND_TITLE_CANDIDATES",
+        "path": "product/lesson-registration-next/backend/tests/test_backend_candidate_conversion.py",
+        "label": "Three first-slice title candidate rules for Kmong/Mule/HipHopPlaya are composed; exact Reference INPUT binding/type/constraints are checked, unmapped form inputs hold approval, and changed locator fails closed; candidate converter/composition/preparation regression: 120 passed, 1 warning."
+      },
+      {
+        "id": "FULL_BACKEND_W01_TITLE_SLICE_POSTGRES",
+        "path": "product/lesson-registration-next/backend/tests/r05/conftest.py",
+        "label": "uv run pytest -q -rs from backend with CHAJA_DB_REQUIRED=1 and local Docker PostgreSQL 17 after W01 title slice: 1165 passed, 1 Windows symlink permission skip, 2 warnings in 180.55s"
       },
       {
         "id": "I01_DEMO_IMPORT_PROJECTOR",
@@ -345,7 +355,14 @@
         "criterion": "Full backend regression",
         "verdict": "pass",
         "evidence_ids": [
-          "FULL_BACKEND_S06_POSTGRES"
+          "FULL_BACKEND_W01_TITLE_SLICE_POSTGRES"
+        ]
+      },
+      {
+        "criterion": "W01 first Reference-bound title candidate slice and fail-closed form completeness",
+        "verdict": "pass",
+        "evidence_ids": [
+          "W01_REFERENCE_BOUND_TITLE_CANDIDATES"
         ]
       },
       {
@@ -373,7 +390,7 @@
         "criterion": "PostgreSQL 17 adapter integration with required DSN",
         "verdict": "pass",
         "evidence_ids": [
-          "FULL_BACKEND_S06_POSTGRES",
+          "FULL_BACKEND_W01_TITLE_SLICE_POSTGRES",
           "ENV_LIMIT"
         ]
       },
@@ -629,7 +646,7 @@
           "id": "W01",
           "implementation": "app/api/preparations.py; app/services/preparation/service.py; app/services/preparation/conversion.py; app/services/preparation/engine.py",
           "tests": "tests/r03/test_preparation.py; tests/r03/test_conversion_engine.py",
-          "status": "local fail-closed and mock conversion paths exist; runtime converter is unset and candidate bindings remain review-only, so live conversion is unavailable"
+          "status": "runtime converter is composed with three exact title candidates (Kmong/Mule/HipHopPlaya); Reference mismatch or any unmapped INPUT on those forms holds PREVIEW_ONLY. Full per-platform mappings are still absent and support remains unverified."
         },
         {
           "id": "W02",
@@ -968,7 +985,7 @@
           "design_branches": "lesson/target/support valid or blocked; conversion ready/missing/failed/unsafe; durable basis committed or unknown; no executable target",
           "tests": "tests/r03/test_preparation.py: ready, missing facts, failed/crashed converter, rules missing, unsafe value, foreign/unknown target, mixed targets, commit outcomes; tests/test_backend_runtime_composition.py: conditional A2 profile/provider composition",
           "verdict": "covered_local_fakes",
-          "gap": "OpenAI Responses adapter and conditional A2 runtime/profile composition are locally tested; adopted executable per-platform conversion rules remain absent, so W01 remains fail-closed for all current seed platforms"
+          "gap": "OpenAI Responses adapter and conditional A2 runtime/profile composition are locally tested; three candidate title rules are Reference-checked, but every platform form still has unmapped INPUT actions and all support remains unverified, so no target is READY_FOR_APPROVAL."
         },
         {
           "id": "W02",
