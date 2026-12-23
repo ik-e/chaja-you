@@ -58,7 +58,7 @@
     }
   ],
   "result": {
-    "summary": "V07 오프라인 인프라 후보와 release-control state machine 구현 및 기존 미완료 항목은 유지한다. R01 공통 품질 관리를 적용했고 R04 프론트 소스는 제외했다. 최신 main과 R01을 결합한 로컬 branch에서 Ruff lint 0건, format 195개 통과; backend 1,014 passed/38 skipped, DB DDL 24 passed, R03/R05 PostgreSQL 274 passed/1 skipped, infra 21 passed와 정적 도구 검증을 완료했다. Hosted quality run 51229011151 and product integration run 51227361263 passed; main requires the strict quality status check. SQLFluff suitability was reviewed and adoption deferred. Hosted quality run 51227904823 and product integration run 51227361263 passed. GitHub main now requires strict GitHub Actions check quality, enforced for admins. SQLFluff 4.6.1 parses PostgreSQL DDL but default lint reports many style diagnostics, so adoption is deferred and canonical DDL byte equality was preserved.",
+    "summary": "V07 오프라인 인프라 후보와 release-control state machine 구현 및 기존 미완료 항목은 유지한다. R01 공통 품질 관리를 적용했고 R04 프론트 소스는 제외했다. 최신 main과 R01을 결합한 로컬 branch에서 Ruff lint 0건, format 195개 통과; backend 1,014 passed/38 skipped, DB DDL 24 passed, R03/R05 PostgreSQL 274 passed/1 skipped, infra 21 passed와 정적 도구 검증을 완료했다. Hosted quality run 51229011151 and product integration run 51227361263 passed; main requires the strict quality status check. SQLFluff 4.6.1 is pinned with selected PostgreSQL rules; canonical DDL was formatted first and copied byte-identically to the product SQL. PostgreSQL 17.12 normalized catalog dumps matched before and after. Hosted PostgreSQL regression for this SQL change is pending. SQLFluff 4.6.1 and selected PostgreSQL rules are pinned in the shared quality tool lock; the quality workflow lints four active SQL files and checks canonical DDL equality. The final hosted PostgreSQL regression is pending.",
     "claims": [
       {
         "id": "TASK-075-V07-LOCAL",
@@ -108,7 +108,15 @@
           "QUALITY_BASELINE"
         ],
         "status": "검증 완료",
-        "text": "Hosted quality check passed at commit 718616219683a729ca74ed2902cf3f1803674e69; the product integration workflow passed at commit 569df3a34a021089d55406ecc03730cae9158c5d. GitHub main requires the strict quality check and enforces it for administrators. SQLFluff suitability was checked and deferred without modifying DDL."
+        "text": "Hosted quality and integration workflows passed before the SQL policy update; main has strict required check quality. SQLFluff 4.6.1 is now pinned with selected rules, the canonical DDL and product copy are byte-identical, and PostgreSQL 17.12 catalog outputs matched before and after formatting. Hosted PostgreSQL regression for the latest SQL update remains pending."
+      },
+      {
+        "id": "TASK-075-SQL-QUALITY",
+        "evidence_ids": [
+          "QUALITY_BASELINE"
+        ],
+        "status": "부분 검증",
+        "text": "SQLFluff 4.6.1 is configured with LT01, LT02, LT04, LT12 and CP01. Four active SQL files lint clean. The canonical DDL was formatted and copied to the product file; byte equality and a PostgreSQL 17.12 schema catalog comparison pass. The hosted integration test for this update is pending."
       }
     ],
     "evidence": [
@@ -283,8 +291,29 @@
         ]
       },
       {
+        "verdict": "pass",
+        "criterion": "SQLFluff selected-rule configuration, DDL canonical sync and PostgreSQL catalog equivalence",
+        "evidence_ids": [
+          "QUALITY_BASELINE"
+        ]
+      },
+      {
         "verdict": "inconclusive",
-        "criterion": "SQLFluff configuration adoption",
+        "criterion": "Hosted PostgreSQL DDL, constraints and adapter regression after SQL formatting",
+        "evidence_ids": [
+          "QUALITY_BASELINE"
+        ]
+      },
+      {
+        "verdict": "pass",
+        "criterion": "SQLFluff 4.6.1 selected rules, canonical-first formatting, exact product copy sync and PostgreSQL 17.12 catalog comparison",
+        "evidence_ids": [
+          "QUALITY_BASELINE"
+        ]
+      },
+      {
+        "verdict": "inconclusive",
+        "criterion": "Hosted PostgreSQL DDL, constraint and adapter regression for the latest SQL change",
         "evidence_ids": [
           "QUALITY_BASELINE"
         ]
@@ -350,6 +379,6 @@
     "Q06: 설정·포맷·정적 검사·실제 결함 수정의 변경 유형별 회귀 검증; 전체 회귀는 B7 통합과 결합",
     "Q07: CI 검사 실행 확인 후 GitHub branch protection/ruleset의 required status checks 확인",
     "Q08: 설정 파일을 규칙 정본으로 두고 문서는 실행법과 설정 링크만 유지",
-    "품질 검사 활성화: Ruff·ESLint·Prettier·Hadolint·actionlint는 blocking CI로 실행; main의 strict required check quality가 관리자에게도 적용됨. 전면 포맷 완료 후 현재 기준선은 위반 0건이며 R04 PR #156 프론트 코드는 제외. SQLFluff는 정본 DDL 일치 조건 때문에 명시적으로 보류."
+    "품질 검사 활성화: Ruff·SQLFluff·ESLint·Prettier·Hadolint·actionlint는 blocking CI로 실행; main의 strict required check quality가 관리자에게도 적용됨. R04 PR #156 프론트 소스는 제외. SQLFluff는 선택 규칙으로 정본만 포맷 후 제품 복사본과 일치시켰으며 PostgreSQL 17.12 카탈로그 비교에서 스키마 동등성을 확인하고 기존 DB·어댑터 회귀 검증을 CI에서 유지한다."
   ]
 }

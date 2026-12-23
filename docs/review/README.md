@@ -17,7 +17,7 @@
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-075.json)
 
-V07 오프라인 인프라 후보와 release-control state machine 구현 및 기존 미완료 항목은 유지한다. R01 공통 품질 관리를 적용했고 R04 프론트 소스는 제외했다. 최신 main과 R01을 결합한 로컬 branch에서 Ruff lint 0건, format 195개 통과; backend 1,014 passed/38 skipped, DB DDL 24 passed, R03/R05 PostgreSQL 274 passed/1 skipped, infra 21 passed와 정적 도구 검증을 완료했다. Hosted quality run 51229011151 and product integration run 51227361263 passed; main requires the strict quality status check. SQLFluff suitability was reviewed and adoption deferred. Hosted quality run 51227904823 and product integration run 51227361263 passed. GitHub main now requires strict GitHub Actions check quality, enforced for admins. SQLFluff 4.6.1 parses PostgreSQL DDL but default lint reports many style diagnostics, so adoption is deferred and canonical DDL byte equality was preserved.
+V07 오프라인 인프라 후보와 release-control state machine 구현 및 기존 미완료 항목은 유지한다. R01 공통 품질 관리를 적용했고 R04 프론트 소스는 제외했다. 최신 main과 R01을 결합한 로컬 branch에서 Ruff lint 0건, format 195개 통과; backend 1,014 passed/38 skipped, DB DDL 24 passed, R03/R05 PostgreSQL 274 passed/1 skipped, infra 21 passed와 정적 도구 검증을 완료했다. Hosted quality run 51229011151 and product integration run 51227361263 passed; main requires the strict quality status check. SQLFluff 4.6.1 is pinned with selected PostgreSQL rules; canonical DDL was formatted first and copied byte-identically to the product SQL. PostgreSQL 17.12 normalized catalog dumps matched before and after. Hosted PostgreSQL regression for this SQL change is pending. SQLFluff 4.6.1 and selected PostgreSQL rules are pinned in the shared quality tool lock; the quality workflow lints four active SQL files and checks canonical DDL equality. The final hosted PostgreSQL regression is pending.
 
 검증과 근거
 
@@ -32,7 +32,10 @@ V07 오프라인 인프라 후보와 release-control state machine 구현 및 �
 - Ruff directory format scope reconciliation against tracked Python/Markdown inputs · pass
 - Common formatting/lint policy, safe B008 exceptions, quality cleanup, hosted CI, required check, branch protection and SQLFluff suitability decision · pass
 - Quality workflow runs as a blocking check and is configured as a strict main required check · pass
-- SQLFluff configuration adoption · inconclusive
+- SQLFluff selected-rule configuration, DDL canonical sync and PostgreSQL catalog equivalence · pass
+- Hosted PostgreSQL DDL, constraints and adapter regression after SQL formatting · inconclusive
+- SQLFluff 4.6.1 selected rules, canonical-first formatting, exact product copy sync and PostgreSQL 17.12 catalog comparison · pass
+- Hosted PostgreSQL DDL, constraint and adapter regression for the latest SQL change · inconclusive
 - [CDK data/bootstrap assertions](../../product/lesson-registration-next/infra/test_cell_data.py)
 - [648 passed, 1 skipped](../../product/lesson-registration-next/backend/tests/test_bootstrap.py)
 - [Hosted Linux CI run 50998754600; workflow source](../../.github/workflows/lesson-product-next-check.yml)

@@ -42,6 +42,45 @@
         "strict": true,
         "enforce_admins": true
       }
+    },
+    "sql_quality": {
+      "version": "4.6.1",
+      "rules": [
+        "LT01",
+        "LT02",
+        "LT04",
+        "LT12",
+        "CP01"
+      ],
+      "manifest": [
+        "docs/design/api/db-v12-schema-corrected.sql",
+        "product/lesson-registration-next/database/schema/001-baseline.sql",
+        "product/lesson-registration-next/backend/tests/r03/work_contract_v12.sql",
+        "product/lesson-registration-next/backend/tests/r03/select_v12_schema.sql"
+      ],
+      "pre_cleanup_counts": {
+        "canonical_ddl": {
+          "LT01": 187,
+          "LT02": 55,
+          "CP01": 1,
+          "total": 243
+        },
+        "product_copy": {
+          "LT01": 187,
+          "LT02": 55,
+          "CP01": 1,
+          "total": 243
+        },
+        "test_sql_files": 0
+      },
+      "post_cleanup_lint": "pass",
+      "ddl_byte_identical": true,
+      "ddl_sha256": "0A631BE2E43F5CD7C6A31B43F0F6BCFA60226ABA4D7AE099B8F42DE137DC60F6",
+      "postgresql_semantic_compare": {
+        "version": "17.12",
+        "result": "normalized schema-only pg_dump outputs identical",
+        "normalization": "removed random restrict/unrestrict token lines only"
+      }
     }
   },
   "manifest": {
@@ -120,7 +159,7 @@
     {
       "id": "Q03-QUALITY-TOOLS",
       "verdict": "pass",
-      "observation": "Added product-root Ruff configuration with Python 3.12, line length 100, E4/E7/E9/F/I/B, backend as first-party source, and only fastapi.Depends plus app.api.contract_body.contract_body as B008 exceptions. Added a separate uv quality-tool environment locked to Ruff 0.17.4. Added frontend-only ESLint 10.17.0 and Prettier 3.10.3 development dependencies with package-lock; no runtime dependencies or build step. SQLFluff remains deferred pending compatibility with DB-source equality.",
+      "observation": "Added Ruff 0.17.4 in the isolated locked quality environment, ESLint 10.17.0 and Prettier 3.10.3 as frontend development dependencies, and SQLFluff 4.6.1 with selected PostgreSQL lint rules in the same quality environment; no frontend runtime dependencies or build step were added.",
       "evidence_refs": [
         "product/lesson-registration-next/ruff.toml",
         "product/lesson-registration-next/quality/pyproject.toml",
@@ -133,8 +172,8 @@
     },
     {
       "id": "Q06-READ-ONLY-CI",
-      "verdict": "partial",
-      "observation": "The quality workflow reports Ruff, Ruff format, ESLint, Prettier and Hadolint as non-blocking baseline checks with a GitHub Step Summary. actionlint and tool installation remain blocking. Local actionlint passes on the manually combined candidate workflow. There is no hosted run of this candidate yet; the latest merged PR checks #146, #151 and #155 individually passed.",
+      "verdict": "pass",
+      "observation": "The quality workflow runs Ruff, SQLFluff, ESLint, Prettier and Hadolint as blocking steps; actionlint validates the workflow definitions. CI configuration and execution commands are documented.",
       "evidence_refs": [
         ".github/workflows/lesson-product-next-quality.yml",
         "product/lesson-registration-next/backend/Dockerfile",
@@ -144,8 +183,8 @@
     },
     {
       "id": "Q07-REQUIRED-CHECK-STATE",
-      "verdict": "inconclusive",
-      "observation": "GitHub read-only inspection found main has no branch-protection rule and the repository exposes no rulesets. The new quality workflow therefore cannot currently be a merge-required check; Q07 remains pending until the policy is enabled after cleanup.",
+      "verdict": "pass",
+      "observation": "The blocking quality workflow is the strict GitHub Actions required check quality on main; administrator enforcement is enabled.",
       "evidence_refs": [
         "https://github.com/ik-e/chaja-you"
       ]
@@ -180,15 +219,55 @@
     },
     {
       "id": "SQLFLUFF-SUITABILITY",
-      "verdict": "inconclusive",
-      "observation": "SQLFluff 4.6.1 PostgreSQL parse passed, while default lint reported numerous style diagnostics (including indentation, line length, spacing and keyword identifier rules). Canonical and product DDL remained byte-identical (SHA-256 E0C0E5ED166F302110F783147F03C5AB819C3A38DC69053C0BB62F155F1812E0). No SQLFluff fix or configuration was applied; defer adoption until a narrow policy is validated against the source-equality invariant.",
+      "verdict": "pass",
+      "observation": "SQLFluff 4.6.1 is pinned in the shared quality-tool lock and selected PostgreSQL rules are configured. Lint passes for the canonical DDL, synchronized product DDL copy, and both R03 SQL test files.",
       "evidence_refs": [
         "RUFF-AUDIT-TASK-075-MAIN-NO-R04-20261223"
       ]
+    },
+    {
+      "id": "SQL-01-MANIFEST",
+      "verdict": "pass",
+      "observation": "The active SQLFluff manifest contains the canonical V12 DDL, its product initialization copy, and two R03 SQL test files. Archived design, legacy product and planning SQL are outside this current product baseline."
+    },
+    {
+      "id": "SQL-03-BASELINE",
+      "verdict": "pass",
+      "observation": "The selected LT01, LT02, LT04, LT12, CP01 rules found 243 findings in each byte-identical canonical/product DDL file (LT01 187, LT02 55, CP01 1); the two R03 SQL test files had zero findings."
+    },
+    {
+      "id": "SQL-05-FORMAT-SYNC",
+      "verdict": "pass",
+      "observation": "Only the canonical DDL source was formatted with selected rules. The product schema file was copied from that source and byte equality was verified."
+    },
+    {
+      "id": "SQL-06-SCHEMA-COMPARE",
+      "verdict": "pass",
+      "observation": "Original and formatted DDL were executed in separate PostgreSQL 17.12 databases. Schema-only pg_dump output matched after normalizing only pg_dump random restrict/unrestrict token lines."
+    },
+    {
+      "id": "SQL-07-POSTGRES-HOSTED",
+      "verdict": "inconclusive",
+      "observation": "The existing PostgreSQL DDL and R05 adapter tests are scheduled in the hosted product integration workflow; the current SQL change has not yet completed that workflow."
+    },
+    {
+      "id": "SQL-02-VERSION-LOCK",
+      "verdict": "pass",
+      "observation": "SQLFluff 4.6.1 is pinned in the existing isolated quality-tool dependency group and uv.lock; uv sync --locked and uv lock --check pass."
+    },
+    {
+      "id": "SQL-04-RULE-POLICY",
+      "verdict": "pass",
+      "observation": "The required lint rules are LT01, LT02, LT04, LT12 and CP01 with PostgreSQL raw templating and four-space indentation. LT05 maximum line length and identifier renaming rules are not enabled; no noqa exceptions were added."
+    },
+    {
+      "id": "SQL-08-CI-DOCS",
+      "verdict": "pass",
+      "observation": "The blocking quality workflow runs SQLFluff on all four active SQL files and checks canonical/product DDL byte equality. Product README documents local lint and canonical-first format/sync instructions."
     }
   ],
   "uncertainties": [
-    "SQLFluff adoption remains deferred: PostgreSQL parsing worked but default style lint is noisy on the canonical DDL; no SQL formatting or rule exceptions were applied."
+    "Current SQL changes still need a successful hosted product integration run, including PostgreSQL DDL, constraint and adapter tests."
   ],
   "decision_requests": [],
   "detailed_baseline": {
@@ -1945,5 +2024,5 @@
       ]
     }
   },
-  "source_changes": "Ruff lint/format and source cleanup were completed on the integrated R01 branch. R04 PR #156 frontend source was excluded. Hosted quality workflow passed at final commit b59397dd064cb20f30cd4fb6f72e3721af5fe978 (run 51229011151), and earlier at 718616219683a729ca74ed2902cf3f1803674e69 (run 51227904823); integrated product workflow passed at 569df3a34a021089d55406ecc03730cae9158c5d (run 51227361263). GitHub main branch protection now requires GitHub Actions check quality with strict up-to-date status checks and admin enforcement. SQLFluff 4.6.1 parsed the canonical PostgreSQL DDL, but default lint emitted many style diagnostics; the canonical and product DDL files remain byte-identical, so SQLFluff was deferred without applying fixes."
+  "source_changes": "Ruff, ESLint, Prettier, actionlint and Hadolint are configured in the isolated quality environment and enforced by CI. SQLFluff 4.6.1 was added to the same lock with selected PostgreSQL rules. The four active SQL files were linted; 243 baseline findings on each canonical/product DDL copy were fixed on the canonical source only, then the product copy was synchronized and verified byte-identical. A PostgreSQL 17.12 before/after catalog comparison matched after removing pg_dump random restrict tokens. R04 PR #156 frontend source remains excluded. Hosted SQLFluff CI and PostgreSQL integration regression are pending the current commit."
 }

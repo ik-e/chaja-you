@@ -4474,11 +4474,39 @@
   "date": "2026-12-23",
   "sqlfluff_suitability": {
     "version": "4.6.1",
-    "dialect": "postgres",
-    "parse": "pass",
-    "default_lint": "many existing style diagnostics; no fix applied",
-    "decision": "defer; validate narrow lint policy against DDL byte-equality check",
-    "canonical_and_product_ddl_sha256": "E0C0E5ED166F302110F783147F03C5AB819C3A38DC69053C0BB62F155F1812E0"
+    "rules": [
+      "LT01",
+      "LT02",
+      "LT04",
+      "LT12",
+      "CP01"
+    ],
+    "decision": "adopt selected rules; no max-line-length rule; do not use general sqlfluff format",
+    "manifest": [
+      "docs/design/api/db-v12-schema-corrected.sql",
+      "product/lesson-registration-next/database/schema/001-baseline.sql",
+      "product/lesson-registration-next/backend/tests/r03/work_contract_v12.sql",
+      "product/lesson-registration-next/backend/tests/r03/select_v12_schema.sql"
+    ],
+    "pre_cleanup_findings": {
+      "canonical_ddl": {
+        "LT01": 187,
+        "LT02": 55,
+        "CP01": 1,
+        "total": 243
+      },
+      "product_copy": {
+        "LT01": 187,
+        "LT02": 55,
+        "CP01": 1,
+        "total": 243
+      },
+      "test_sql_files": 0
+    },
+    "post_cleanup_lint": "pass",
+    "ddl_equal": true,
+    "ddl_sha256": "0A631BE2E43F5CD7C6A31B43F0F6BCFA60226ABA4D7AE099B8F42DE137DC60F6",
+    "postgresql_schema_catalog_comparison": "PostgreSQL 17.12 normalized schema-only dumps identical before and after formatting"
   },
   "hosted_checks": {
     "quality": {
