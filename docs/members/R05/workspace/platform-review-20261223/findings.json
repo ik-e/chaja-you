@@ -1,0 +1,811 @@
+{
+ "baseline_commit": "21f1079f",
+ "checked_on_kst": "2026-12-23",
+ "platforms": [
+  "kmong",
+  "mule"
+ ],
+ "external_write_count": 0,
+ "findings": [
+  {
+   "id": "KMONG-01",
+   "platform": "kmong",
+   "kind": "불일치",
+   "severity": "높음",
+   "json_path": "/reference/pages/0/items/0",
+   "page_url": "https://kmong.com/",
+   "locator": "css=header a > img[alt=avatar]",
+   "finding": "홈의 프로필 그림 위치가 실제 화면에 없음",
+   "observed": "0개. 새 위치 1개, 마우스를 올리면 /seller/dashboard 링크가 나타남",
+   "before": "css=header a > img[alt=avatar]",
+   "after": "css=header [data-testid=\"avatar\"]"
+  },
+  {
+   "id": "KMONG-02",
+   "platform": "kmong",
+   "kind": "누락",
+   "severity": "중간",
+   "json_path": "/reference/pages/7/items/0",
+   "page_url": "https://kmong.com/my-gigs/new",
+   "locator": "placeholder=제목을 입력해 주세요",
+   "finding": "제목에 쓸 수 있는 특수문자 제한이 없음",
+   "observed": "화면 안내: 특수문자는 : + - # / . ( ) 만 사용 가능",
+   "before": [
+    {
+     "kind": "value_required",
+     "value": true
+    },
+    {
+     "kind": "string_length",
+     "value": {
+      "min": 10,
+      "max": 30
+     }
+    }
+   ],
+   "after": [
+    {
+     "kind": "value_required",
+     "value": true
+    },
+    {
+     "kind": "string_length",
+     "value": {
+      "min": 10,
+      "max": 30
+     }
+    },
+    {
+     "kind": "string_allowed",
+     "value": {
+      "scope": "punctuation",
+      "values": [
+       ":",
+       "+",
+       "-",
+       "#",
+       "/",
+       ".",
+       "(",
+       ")"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "KMONG-03",
+   "platform": "kmong",
+   "kind": "불일치",
+   "severity": "높음",
+   "json_path": "/reference/pages/7/items/3",
+   "page_url": "https://kmong.com/my-gigs/new",
+   "locator": "text=3차 카테고리",
+   "finding": "3차 카테고리가 필수로 표시되는데 필수 조건이 없음",
+   "observed": "취미 레슨 > 보컬·랩 레슨을 고르면 \"3차 카테고리*\"가 나타나고 선택지는 보컬 레슨, 랩 레슨. 3차가 없는 분류의 동작은 미확인",
+   "before": null,
+   "after": [
+    {
+     "kind": "value_required",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "KMONG-04",
+   "platform": "kmong",
+   "kind": "누락",
+   "severity": "높음",
+   "json_path": "/reference/pages/8",
+   "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+   "locator": null,
+   "finding": "편집 화면에서 제목을 바꾸는 방법이 없음. 수정 업무로 제목을 바꿀 수 없음",
+   "observed": "제목 옆 \"편집\"을 누르면 창이 열리고 10~30자 입력칸, 취소, 변경하기가 있음. \"변경하기\"를 누르면 바로 저장되는지는 미확인이라 후보본에 그 버튼은 넣지 않음",
+   "before": null,
+   "after": [
+    "css=button:text-is(\"편집\")",
+    "css=[role=\"dialog\"] input[placeholder=\"제목을 입력해 주세요\"]"
+   ]
+  },
+  {
+   "id": "KMONG-05",
+   "platform": "kmong",
+   "kind": "누락",
+   "severity": "높음",
+   "json_path": "/reference/pages/8",
+   "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+   "locator": null,
+   "finding": "분류 변경 버튼이 없음. 이 경로는 초안 저장을 일으킴",
+   "observed": "누르면 \"다른 카테고리로 변경하시겠어요?\" 창에 아니요 / 저장 후 변경하기. 저장 후 변경하기는 누르지 않음",
+   "before": null,
+   "after": [
+    "css=button:text-is(\"변경하기\")",
+    "css=[role=\"dialog\"] button:text-is(\"저장 후 변경하기\")"
+   ]
+  },
+  {
+   "id": "KMONG-06",
+   "platform": "kmong",
+   "kind": "누락",
+   "severity": "중간",
+   "json_path": "/reference/pages/8/items/9",
+   "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+   "locator": "css=#DESCRIPTION .tiptap[contenteditable=\"true\"]",
+   "finding": "서비스 설명에 쓸 수 없는 문자 조건이 없음",
+   "observed": "화면 안내: 특수문자 < ` 는 사용할 수 없어요",
+   "before": [
+    {
+     "kind": "value_required",
+     "value": true
+    },
+    {
+     "kind": "string_length",
+     "value": {
+      "min": 100,
+      "max": 20000,
+      "exclude_html_tags": true
+     }
+    }
+   ],
+   "after": [
+    {
+     "kind": "value_required",
+     "value": true
+    },
+    {
+     "kind": "string_length",
+     "value": {
+      "min": 100,
+      "max": 20000,
+      "exclude_html_tags": true
+     }
+    },
+    {
+     "kind": "string_forbidden",
+     "value": {
+      "match": "contains",
+      "values": [
+       "<",
+       "`"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "KMONG-07",
+   "platform": "kmong",
+   "kind": "누락",
+   "severity": "중간",
+   "json_path": "/reference/pages/8/items/10",
+   "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+   "locator": "css=#DESCRIPTION_PROGRESS .tiptap[contenteditable=\"true\"]",
+   "finding": "제공 절차에 쓸 수 없는 문자 조건이 없음",
+   "observed": "화면 안내: 특수문자 < ` 는 사용할 수 없어요",
+   "before": [
+    {
+     "kind": "value_required",
+     "value": true
+    },
+    {
+     "kind": "string_length",
+     "value": {
+      "min": 50,
+      "max": 20000,
+      "exclude_html_tags": true
+     }
+    }
+   ],
+   "after": [
+    {
+     "kind": "value_required",
+     "value": true
+    },
+    {
+     "kind": "string_length",
+     "value": {
+      "min": 50,
+      "max": 20000,
+      "exclude_html_tags": true
+     }
+    },
+    {
+     "kind": "string_forbidden",
+     "value": {
+      "match": "contains",
+      "values": [
+       "<",
+       "`"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "KMONG-08",
+   "platform": "kmong",
+   "kind": "누락",
+   "severity": "중간",
+   "json_path": "/reference/pages/8/items/1",
+   "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+   "locator": "placeholder=키워드를 입력해 주세요",
+   "finding": "검색 키워드 최대 개수 5개가 데이터에 없음",
+   "observed": "화면 제목: 검색 키워드(0/5). 입력칸은 한 번에 1개라 자료형(string)은 맞고, 개수 제한은 배열 제약으로 담을 곳이 없어 후보본은 바꾸지 않음",
+   "before": null,
+   "after": null
+  },
+  {
+   "id": "KMONG-09",
+   "platform": "kmong",
+   "kind": "누락",
+   "severity": "중간",
+   "json_path": "/reference/pages/8/items/34",
+   "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+   "locator": "css=#FAQ input[type=\"text\"]",
+   "finding": "자주 묻는 질문의 최대 개수와 필수 조건이 없음",
+   "observed": "화면 제목: 자주 묻는 질문(0/50). 추가한 행의 질문*, 답변* 모두 필수",
+   "before": [
+    {
+     "kind": "string_length",
+     "value": {
+      "max": 255
+     }
+    }
+   ],
+   "after": [
+    {
+     "kind": "string_length",
+     "value": {
+      "max": 255
+     }
+    },
+    {
+     "kind": "array_count",
+     "value": {
+      "max": 50
+     }
+    },
+    {
+     "kind": "value_required",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "KMONG-10",
+   "platform": "kmong",
+   "kind": "누락",
+   "severity": "중간",
+   "json_path": "/reference/pages/8/items/14",
+   "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+   "locator": "css=#IMAGE_GALLERY input[type=\"file\"]",
+   "finding": "상세 이미지 크기 제한이 없음",
+   "observed": "화면 안내: 가로 652 이상 ~ 2000px 이하, 세로 3000px 이하",
+   "before": [
+    {
+     "kind": "array_count",
+     "value": {
+      "min": 0,
+      "max": 9
+     }
+    },
+    {
+     "kind": "file_formats",
+     "value": [
+      "image/png",
+      "image/jpeg",
+      "image/gif"
+     ]
+    }
+   ],
+   "after": [
+    {
+     "kind": "array_count",
+     "value": {
+      "min": 0,
+      "max": 9
+     }
+    },
+    {
+     "kind": "file_formats",
+     "value": [
+      "image/png",
+      "image/jpeg",
+      "image/gif"
+     ]
+    },
+    {
+     "kind": "file_dimensions",
+     "value": {
+      "width": {
+       "min": 652,
+       "max": 2000
+      },
+      "height": {
+       "max": 3000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KMONG-11",
+   "platform": "kmong",
+   "kind": "미확인",
+   "severity": "낮음",
+   "json_path": "/reference/pages/8/items/13",
+   "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+   "locator": "css=#MAIN_GALLERY input[type=\"file\"]",
+   "finding": "메인 이미지 크기 652x488px이 필수인지 권장인지 모름",
+   "observed": "화면에는 \"652x488px\"만 표시",
+   "before": null,
+   "after": null
+  },
+  {
+   "id": "KMONG-12",
+   "platform": "kmong",
+   "kind": "불일치",
+   "severity": "높음",
+   "json_path": "/reference/pages/8/items/6",
+   "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+   "locator": "text=가격 정보",
+   "finding": "\"가격 정보\" 문구가 화면에 2곳 있어 어느 것을 누를지 정해지지 않음",
+   "observed": "왼쪽 이동 메뉴와 구역 제목 2곳",
+   "before": "text=가격 정보",
+   "after": "css=nav button:text-is(\"가격 정보\")"
+  },
+  {
+   "id": "KMONG-13",
+   "platform": "kmong",
+   "kind": "불일치",
+   "severity": "높음",
+   "json_path": "/reference/pages/8/items/7",
+   "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+   "locator": "text=판매 핵심 정보",
+   "finding": "\"판매 핵심 정보\" 문구가 화면에 2곳 있어 어느 것을 누를지 정해지지 않음",
+   "observed": "왼쪽 이동 메뉴와 구역 제목 2곳",
+   "before": "text=판매 핵심 정보",
+   "after": "css=nav button:text-is(\"판매 핵심 정보\")"
+  },
+  {
+   "id": "KMONG-14",
+   "platform": "kmong",
+   "kind": "불일치",
+   "severity": "높음",
+   "json_path": "/reference/pages/8/items/24",
+   "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+   "locator": "xpath=(//*[@id=\"PACKAGE_OPTION_GROUP\"]//div[label[starts-with(normalize-space(.),\"레슨 횟수\")]]//input)[{grade}]",
+   "finding": "같은 {grade} 변수가 두 가지 뜻으로 쓰임. 0을 넣으면 가격·기간 5개 항목(items/20~24)을 찾지 못함",
+   "observed": "제목·설명 칸의 이름은 0,1,2이고 가격 등은 순번 1,2,3. 0을 넣었을 때 0개, +1을 붙이면 1개",
+   "before": "[{grade}]",
+   "after": "[{grade}+1]"
+  },
+  {
+   "id": "KMONG-15",
+   "platform": "kmong",
+   "kind": "누락",
+   "severity": "중간",
+   "json_path": "/reference/pages/8",
+   "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+   "locator": null,
+   "finding": "패키지별 \"준비물 제공 포함\", \"강의실 제공 포함\" 체크칸이 없음",
+   "observed": "등급 3개마다 하나씩, 모두 6개",
+   "before": null,
+   "after": "체크칸 2종 추가"
+  },
+  {
+   "id": "KMONG-16",
+   "platform": "kmong",
+   "kind": "누락",
+   "severity": "높음",
+   "json_path": "/reference/pages/8",
+   "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+   "locator": null,
+   "finding": "오프라인을 고르면 나타나는 지역·상세주소 입력칸이 통째로 없음. 대면 레슨을 등록할 수 없음",
+   "observed": "지역*(17개), 상세 지역(강남/서초를 고르면 필수, 8개), 상세주소*, \"상호 협의 가능\"을 켜면 상세주소가 잠기고 필수가 풀림",
+   "before": null,
+   "after": "지역 추가 버튼, 지역, 상세 지역, 상세주소, 상호 협의 가능 추가"
+  },
+  {
+   "id": "KMONG-17",
+   "platform": "kmong",
+   "kind": "불일치",
+   "severity": "중간",
+   "json_path": "/reference/pages/8/items/17",
+   "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+   "locator": "css=#GIG_PLACE input[type=\"radio\"][value=\"offline\"]",
+   "finding": "지역을 추가하면 온라인/오프라인 칸이 여러 줄이 되어 위치가 여러 개를 가리킴",
+   "observed": "\"추가\" 1회 뒤 각각 2개",
+   "before": "css=#GIG_PLACE input[type=\"radio\"][value=\"…\"]",
+   "after": "xpath=(//*[@id=\"GIG_PLACE\"]//input[@type=\"radio\" and @value=\"offline\"])[{index}]"
+  },
+  {
+   "id": "KMONG-18",
+   "platform": "kmong",
+   "kind": "누락",
+   "severity": "중간",
+   "json_path": "/reference/pages/8",
+   "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+   "locator": null,
+   "finding": "추가 가격(유료 옵션) 구역이 통째로 없음",
+   "observed": "버튼 7종. 빠른 작업·레슨 시간·레슨 횟수는 등급별 3줄, 나머지는 1줄. 줄마다 금액*과 수량*. 맞춤 옵션의 제목*(최대 20자)·설명*(최대 60자) 칸은 있으나 안정된 위치를 못 찾아 후보본에 넣지 않음. 금액 범위도 미확인",
+   "before": null,
+   "after": "기본 옵션 6종의 버튼·수량·금액 추가"
+  },
+  {
+   "id": "KMONG-19",
+   "platform": "kmong",
+   "kind": "누락",
+   "severity": "중간",
+   "json_path": "/reference/pages/8",
+   "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+   "locator": null,
+   "finding": "작업 전 요청사항의 답변유형 선택이 없음",
+   "observed": "답변유형*: 서술형, 파일첨부, 단일선택지, 다중선택지",
+   "before": null,
+   "after": "답변유형 추가"
+  },
+  {
+   "id": "KMONG-20",
+   "platform": "kmong",
+   "kind": "누락",
+   "severity": "낮음",
+   "json_path": "/reference/pages/8/items/40",
+   "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+   "locator": "css=#CURRICULUM input[type=\"file\"]",
+   "finding": "커리큘럼 이미지 형식 제한이 없음",
+   "observed": "png, jpeg. 회차당 1개",
+   "before": null,
+   "after": [
+    {
+     "kind": "file_formats",
+     "value": [
+      "image/png",
+      "image/jpeg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "KMONG-21",
+   "platform": "kmong",
+   "kind": "불일치",
+   "severity": "높음",
+   "json_path": "/reference/pages/8/items/41",
+   "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+   "locator": "css=#TIMETABLE input[role=\"combobox\"]",
+   "finding": "가능일 한 줄에 선택칸이 3개(요일, 시작, 끝)인데 하나의 위치로 묶여 있어 값을 어디에 넣을지 알 수 없음",
+   "observed": "요일 7개(월~일), 시간 48개(00:00~23:30, 30분 간격)",
+   "before": "css=#TIMETABLE input[role=\"combobox\"]",
+   "after": "요일·시작·끝 3개로 분리"
+  },
+  {
+   "id": "KMONG-22",
+   "platform": "kmong",
+   "kind": "미확인",
+   "severity": "중간",
+   "json_path": "/reference/pages/6/items/12",
+   "page_url": "https://kmong.com/my-gigs",
+   "locator": "text=삭제",
+   "finding": "삭제 메뉴와 확인창(네/아니오), 제출 취소하기는 실제 화면에서 확인하지 못함",
+   "observed": "되돌릴 수 없는 삭제에 가까운 단계라 열지 않음. 기존 문구 기록만 있음",
+   "before": null,
+   "after": null
+  },
+  {
+   "id": "KMONG-23",
+   "platform": "kmong",
+   "kind": "미확인",
+   "severity": "중간",
+   "json_path": "/reference/pages/8/items/8",
+   "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+   "locator": "text=임시 저장하기",
+   "finding": "임시 저장, 제출, 등록 첫 화면의 \"다음\"을 누른 뒤의 결과는 확인하지 못함",
+   "observed": "외부 데이터가 바뀌는 동작이라 사전 승인 필요",
+   "before": null,
+   "after": null
+  },
+  {
+   "id": "MULE-01",
+   "platform": "mule",
+   "kind": "누락",
+   "severity": "높음",
+   "json_path": "/reference/pages/1",
+   "page_url": "https://www.mule.co.kr/bbs/info/lesson",
+   "locator": null,
+   "finding": "로그인된 상태를 알 수 있는 표시가 없음",
+   "observed": "로그인 전 0개, 로그인 후 1개. 기존 css=.profile-box.l-login은 반대로 1개, 0개",
+   "before": null,
+   "after": "css=ul.header-icon li.l-logout"
+  },
+  {
+   "id": "MULE-02",
+   "platform": "mule",
+   "kind": "불일치",
+   "severity": "높음",
+   "json_path": "/reference/pages/4/items/6",
+   "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=v&idx={postId}",
+   "locator": "text=확인",
+   "finding": "삭제 확인은 화면 버튼이 아니라 브라우저 기본 확인창이라 이 위치로는 삭제할 수 없음",
+   "observed": "공개 스크립트의 doDeleteBbs: confirm(\"삭제시 포인트 …점과 추천당 …점이 차감됩니다. 삭제하시겠습니까?\"). 현재 설정은 100점, 추천당 50점. 삭제 전에 서버에 가능 여부를 먼저 묻고, 끝나면 \"삭제되었습니다.\" 알림 뒤 목록으로 이동",
+   "before": "text=확인",
+   "after": "dialog=confirm"
+  },
+  {
+   "id": "MULE-03",
+   "platform": "mule",
+   "kind": "누락",
+   "severity": "높음",
+   "json_path": "/reference/pages/4/items/4",
+   "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=v&idx={postId}",
+   "locator": "text=수정",
+   "finding": "\"수정\"을 누른 뒤 가는 주소와 수정 화면이 없음",
+   "observed": "공개 스크립트의 doEditBbs: 같은 게시판 주소에 idx와 v=w를 붙여 이동. 저장하면 \"수정되었습니다.\" 알림 뒤 상세로 이동. 내 글이 없어 실제 화면은 미확인",
+   "before": [
+    {
+     "type": "CLICK"
+    }
+   ],
+   "after": [
+    {
+     "type": "CLICK",
+     "to": "https://www.mule.co.kr/bbs/info/lesson?idx={postId}&v=w",
+     "requires": [
+      {
+       "target": {
+        "locator": "css=ul.header-icon li.l-logout",
+        "property": "exists"
+       },
+       "expected": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "MULE-04",
+   "platform": "mule",
+   "kind": "누락",
+   "severity": "높음",
+   "json_path": "/reference/pages/2/items/3",
+   "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+   "locator": "css=#input-title",
+   "finding": "제목 길이와 지워지는 문자 조건이 없음. 쓰면 오류 없이 제목이 달라진 채 등록됨",
+   "observed": "500자를 넘으면 앞 500자만 저장하고, 목록에 있는 문자(# @ ~ ; < > { } ★ ■ 등)는 저장 전에 조용히 지움. 그림 문자(이모지) 일부도 해당하나 후보본에는 한 글자 기호만 넣음. 현재 게시판 금지어 설정은 0개",
+   "before": [
+    {
+     "kind": "value_required",
+     "value": true
+    }
+   ],
+   "after": [
+    {
+     "kind": "value_required",
+     "value": true
+    },
+    {
+     "kind": "string_length",
+     "value": {
+      "max": 500
+     }
+    },
+    {
+     "kind": "string_forbidden",
+     "value": {
+      "match": "contains",
+      "values": [
+       "#",
+       ";",
+       "<",
+       ">",
+       "@",
+       "{",
+       "}",
+       "~",
+       "※",
+       "₩",
+       "▒",
+       "▓",
+       "■",
+       "□",
+       "▦",
+       "▩",
+       "▰",
+       "▶",
+       "◀",
+       "◆",
+       "◈",
+       "●",
+       "◐",
+       "◙",
+       "◢",
+       "◣",
+       "◼",
+       "★",
+       "☆",
+       "☎",
+       "☻",
+       "☾",
+       "♡",
+       "♥",
+       "♦",
+       "♬",
+       "⚈",
+       "✪",
+       "⦿",
+       "【",
+       "】"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "MULE-05",
+   "platform": "mule",
+   "kind": "누락",
+   "severity": "높음",
+   "json_path": "/reference/pages/2/items/11",
+   "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+   "locator": "css=[contenteditable=\"true\"][role=\"textbox\"]",
+   "finding": "본문이 필수인데 조건이 없음",
+   "observed": "비우면 \"내용을 입력해주세요.\" 외부 주소의 이미지가 있으면 저장 거부(뮬에 올린 이미지만 가능). 이미지 조건은 구조상 담을 제약 종류가 없음",
+   "before": null,
+   "after": [
+    {
+     "kind": "value_required",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "MULE-06",
+   "platform": "mule",
+   "kind": "누락",
+   "severity": "중간",
+   "json_path": "/reference/pages/2/items/2",
+   "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+   "locator": "css=#input-main-img",
+   "finding": "메인사진의 형식·용량 제한이 없음",
+   "observed": "gif 불가, png/jpg/webp/bmp/tiff/heic, 최대 30MB. 넣지 않으면 본문 첫 이미지가 메인으로 쓰임",
+   "before": null,
+   "after": [
+    {
+     "kind": "file_formats",
+     "value": [
+      "image/png",
+      "image/jpeg",
+      "image/webp",
+      "image/bmp",
+      "image/tiff",
+      "image/heic"
+     ]
+    },
+    {
+     "kind": "file_size",
+     "value": {
+      "each_max": 30,
+      "unit": "MB"
+     }
+    }
+   ]
+  },
+  {
+   "id": "MULE-07",
+   "platform": "mule",
+   "kind": "누락",
+   "severity": "높음",
+   "json_path": "/reference/pages/2/items/12",
+   "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+   "locator": "css=div.check-box",
+   "finding": "약관 동의가 필수라는 조건이 없음. 처음에는 꺼져 있고, 새 글은 동의하지 않으면 저장되지 않음",
+   "observed": "\"뮬 이용약관에 동의해주세요.\" 수정할 때는 필요 없음. 체크 상태를 읽을 화면 표시는 미확인",
+   "before": [
+    {
+     "type": "CLICK"
+    }
+   ],
+   "after": "설명만 추가(구조 변경 없음)"
+  },
+  {
+   "id": "MULE-08",
+   "platform": "mule",
+   "kind": "불일치",
+   "severity": "중간",
+   "json_path": "/reference/pages/2/items/1",
+   "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+   "locator": "css=#input-sell-tel",
+   "finding": "9~11자 제한은 안심번호를 쓸 때만 검사함",
+   "observed": "개인레슨 글쓰기에는 안심번호 항목이 없음. 0504로 시작하는 번호는 항상 거부. 전화번호는 필수가 아님",
+   "before": [
+    {
+     "kind": "string_length",
+     "value": {
+      "min": 9,
+      "max": 11
+     }
+    },
+    {
+     "kind": "string_forbidden",
+     "value": {
+      "match": "prefix",
+      "values": [
+       "0504"
+      ]
+     }
+    }
+   ],
+   "after": [
+    {
+     "kind": "string_forbidden",
+     "value": {
+      "match": "prefix",
+      "values": [
+       "0504"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "MULE-09",
+   "platform": "mule",
+   "kind": "누락",
+   "severity": "높음",
+   "json_path": "/reference/pages/2/items/4",
+   "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+   "locator": "css=#search-map-text",
+   "finding": "주소 검색칸은 \"주소검색\"을 눌러야 나타나는데 그 버튼이 없음",
+   "observed": "누르기 전 0개, 누른 뒤 1개",
+   "before": null,
+   "after": "css=.juso-btn a:text-is(\"주소검색\")"
+  },
+  {
+   "id": "MULE-10",
+   "platform": "mule",
+   "kind": "미확인",
+   "severity": "중간",
+   "json_path": "/reference/pages/2/items/13",
+   "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+   "locator": "css=#bt-save",
+   "finding": "저장 뒤의 실제 이동은 스크립트로만 확인",
+   "observed": "새 글은 프리미엄 안내 화면으로 이동(현재 설정 isPremium=true, 기존 데이터와 같음). 설정이 꺼지면 \"등록되었습니다.\" 알림 뒤 상세로 바로 이동하므로 두 경로를 모두 받아야 함",
+   "before": null,
+   "after": null
+  },
+  {
+   "id": "MULE-11",
+   "platform": "mule",
+   "kind": "누락",
+   "severity": "높음",
+   "json_path": "/reference/pages/-",
+   "page_url": "https://www.mule.co.kr/mymule/mybbs",
+   "locator": null,
+   "finding": "내가 올린 글 목록 화면이 없음. 등록·삭제 결과를 목록으로 확인할 수 없음",
+   "observed": "마이뮬 > 내글보기 > \"나의 글\"에서 \"조회하시려면, 클릭하세요\"를 눌러야 불러옴. 누르기 전에는 글이 있어도 (0)으로 보임. 열은 게시판/제목/조회/추천/댓글/등록일이고 모든 게시판의 글이 섞여 나옴. 이 계정에는 글이 없어 행 구조와 글 주소는 미확인",
+   "before": null,
+   "after": [
+    "css=.mymule-box:has(.my-title:text-matches(\"^나의 글\")) .more-btn",
+    "css=.mymule-box:has(.my-title:text-matches(\"^나의 글\")) .my-title",
+    "css=.mymule-box:has(.my-title:text-matches(\"^나의 글\")) table.small-table tr:has(td + td)"
+   ]
+  },
+  {
+   "id": "MULE-12",
+   "platform": "mule",
+   "kind": "누락",
+   "severity": "높음",
+   "json_path": "/https:~1~1www.mule.co.kr/logged_in",
+   "file": "read_roles.json",
+   "page_url": "https://www.mule.co.kr/bbs/info/lesson",
+   "locator": "css=ul.header-icon li.l-logout",
+   "finding": "read_roles에 로그인된 상태 표시(logged_in)가 없거나 빠져 있음",
+   "observed": "기준 커밋에서는 로그인 상태를 \"불명확\"으로 답함",
+   "before": null,
+   "after": [
+    "https://www.mule.co.kr/bbs/info/lesson",
+    "css=ul.header-icon li.l-logout"
+   ]
+  }
+ ]
+}

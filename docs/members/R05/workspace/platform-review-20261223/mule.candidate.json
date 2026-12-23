@@ -1,0 +1,718 @@
+{
+ "name": "뮬",
+ "homepage_url": "https://www.mule.co.kr",
+ "reference": {
+  "version": 1,
+  "pages": [
+   {
+    "page_url": "https://www.mule.co.kr/",
+    "items": []
+   },
+   {
+    "page_url": "https://www.mule.co.kr/bbs/info/lesson",
+    "items": [
+     {
+      "locator": {
+       "fixed": "css=.board-list-wrapper tr:not(.notice):has(td.title)"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "count"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=.board-list-wrapper tr:not(.notice):has(td.title) td.title a"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "attribute",
+        "attribute": "href"
+       },
+       {
+        "type": "CLICK",
+        "to": "https://www.mule.co.kr/bbs/info/lesson?v=v&idx={postId}"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=.board-list-wrapper tr:not(.notice):has(td.title) td.category"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "text"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=.board-list-wrapper tr:not(.notice):has(td.title) td.region"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "text"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=.profile-box.l-login"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "exists"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#bt-write"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "requires": [
+         {
+          "target": {
+           "locator": "css=.profile-box.l-login",
+           "property": "exists"
+          },
+          "expected": false
+         }
+        ],
+        "to": "https://www.mule.co.kr/bbs/info/lesson?v=w"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=ul.header-icon li.l-logout"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "exists"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+    "items": [
+     {
+      "locator": {
+       "fixed": "css=#input-category"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": null,
+        "constraints": [
+         {
+          "kind": "value_choices",
+          "value": {
+           "values": [
+            {
+             "label": "기타레슨"
+            },
+            {
+             "label": "베이스레슨"
+            },
+            {
+             "label": "드럼레슨"
+            },
+            {
+             "label": "이론/작편곡"
+            },
+            {
+             "label": "보컬레슨"
+            },
+            {
+             "label": "음향/믹싱/미디"
+            },
+            {
+             "label": "건반/피아노"
+            },
+            {
+             "label": "교환레슨"
+            },
+            {
+             "label": "그외"
+            }
+           ]
+          }
+         },
+         {
+          "kind": "value_required",
+          "value": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#input-sell-tel"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "string_forbidden",
+          "value": {
+           "match": "prefix",
+           "values": [
+            "0504"
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#input-main-img"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "file",
+        "constraints": [
+         {
+          "kind": "file_formats",
+          "value": [
+           "image/png",
+           "image/jpeg",
+           "image/webp",
+           "image/bmp",
+           "image/tiff",
+           "image/heic"
+          ]
+         },
+         {
+          "kind": "file_size",
+          "value": {
+           "each_max": 30,
+           "unit": "MB"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#input-title"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 500
+          }
+         },
+         {
+          "kind": "string_forbidden",
+          "value": {
+           "match": "contains",
+           "values": [
+            "#",
+            ";",
+            "<",
+            ">",
+            "@",
+            "{",
+            "}",
+            "~",
+            "※",
+            "₩",
+            "▒",
+            "▓",
+            "■",
+            "□",
+            "▦",
+            "▩",
+            "▰",
+            "▶",
+            "◀",
+            "◆",
+            "◈",
+            "●",
+            "◐",
+            "◙",
+            "◢",
+            "◣",
+            "◼",
+            "★",
+            "☆",
+            "☎",
+            "☻",
+            "☾",
+            "♡",
+            "♥",
+            "♦",
+            "♬",
+            "⚈",
+            "✪",
+            "⦿",
+            "【",
+            "】"
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#search-map-text"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": null
+       }
+      ],
+      "requires": [
+       {
+        "target": {
+         "locator": "css=#search-map-text",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "xpath=//select[option[normalize-space(.)=\"무관\"]]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_choices",
+          "value": {
+           "values": [
+            {
+             "label": "무관"
+            },
+            {
+             "label": "서울"
+            },
+            {
+             "label": "광주"
+            },
+            {
+             "label": "대구"
+            },
+            {
+             "label": "대전"
+            },
+            {
+             "label": "부산"
+            },
+            {
+             "label": "울산"
+            },
+            {
+             "label": "인천"
+            },
+            {
+             "label": "경기"
+            },
+            {
+             "label": "강원"
+            },
+            {
+             "label": "경남"
+            },
+            {
+             "label": "경북"
+            },
+            {
+             "label": "전남"
+            },
+            {
+             "label": "전북"
+            },
+            {
+             "label": "충남"
+            },
+            {
+             "label": "충북"
+            },
+            {
+             "label": "제주"
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "placeholder=등록시 지도에 표시됩니다."
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "value"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "placeholder=http://를 포함한 전체 경로를 입력하세요."
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "placeholder=예) 021231234"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=input[type=\"number\"][min=\"0\"][step=\"1000\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "integer",
+        "constraints": [
+         {
+          "kind": "number_limits",
+          "value": {
+           "min": 0,
+           "step": 1000,
+           "unit": "KRW"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "placeholder=https://soundcloud.com/xxx/xyz 형태의 전체 경로를 입력하세요."
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=[contenteditable=\"true\"][role=\"textbox\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=div.check-box"
+      },
+      "actions": [
+       {
+        "type": "CLICK"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#bt-save"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "to": "https://www.mule.co.kr/premium/lesson/{postId}",
+        "effect": {
+         "operation": "CREATE",
+         "target": "개인레슨 게시글",
+         "scope": "글 1건"
+        }
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=.juso-btn a:text-is(\"주소검색\")"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "css=#search-map-text",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "access": [
+     "LOGIN"
+    ]
+   },
+   {
+    "page_url": "https://www.mule.co.kr/premium/lesson/{postId}",
+    "items": [
+     {
+      "locator": {
+       "fixed": "text=유료서비스 이용안함"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "to": "https://www.mule.co.kr/bbs/info/lesson?v=v&idx={postId}"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "text=결제하기"
+      }
+     }
+    ]
+   },
+   {
+    "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=v&idx={postId}",
+    "items": [
+     {
+      "locator": {
+       "fixed": "css=.body-wrapper-board > h2"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "text"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#bbsContent"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "text"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=.category-box"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "text"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=.info-box a.userid-search"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "text"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "text=수정"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "to": "https://www.mule.co.kr/bbs/info/lesson?idx={postId}&v=w",
+        "requires": [
+         {
+          "target": {
+           "locator": "css=ul.header-icon li.l-logout",
+           "property": "exists"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "text=삭제"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "dialog=confirm",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "dialog=confirm"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "to": "https://www.mule.co.kr/bbs/info/lesson",
+        "effect": {
+         "operation": "DELETE",
+         "target": "개인레슨 게시글",
+         "scope": "글 1건, 포인트 차감 안내 있음"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "page_url": "https://www.mule.co.kr/mymule/mybbs",
+    "access": [
+     "LOGIN"
+    ],
+    "items": [
+     {
+      "locator": {
+       "fixed": "css=.mymule-box:has(.my-title:text-matches(\"^나의 글\")) .more-btn"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "css=.mymule-box:has(.my-title:text-matches(\"^나의 글\")) table.small-table",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=.mymule-box:has(.my-title:text-matches(\"^나의 글\")) .my-title"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "css=.mymule-box:has(.my-title:text-matches(\"^나의 글\")) table.small-table",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "READ",
+        "property": "text"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=.mymule-box:has(.my-title:text-matches(\"^나의 글\")) table.small-table tr:has(td + td)"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "css=.mymule-box:has(.my-title:text-matches(\"^나의 글\")) table.small-table",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "READ",
+        "property": "count"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "session_policy": {
+   "idle_timeout_seconds": null,
+   "absolute_timeout_seconds": null,
+   "maintenance_interval_seconds": null,
+   "maintenance_action": null,
+   "auth_check": "css=.profile-box.l-login",
+   "evidence": [
+    "R05-REFERENCE-SEED-20261222#mule"
+   ],
+   "automation_permission": "unknown"
+  }
+ }
+}
