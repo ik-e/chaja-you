@@ -133,6 +133,29 @@ def test_runtime_connects_identity_lessons_and_sweeper(pg_conninfo, tmp_path):
         assert client.get("/platforms").status_code == 200
 
 
+def test_p01_returns_all_six_postgres_seeded_platforms_as_unverified(pg_conninfo, tmp_path):
+    from fastapi.testclient import TestClient
+    from app.adapters.platform_seed import seed_all
+    from app.main import create_runtime_app
+    from tests.r03.support import ENV, FakeGoogle
+
+    app = create_runtime_app({**ENV, "DB_DSN": pg_conninfo, "BROWSER_PROFILE_ROOT": str(tmp_path)})
+    app.state.services.google_verifier = FakeGoogle()
+    seed_all(app.state.services.uow_factory)
+    with TestClient(app, base_url="https://testserver", follow_redirects=False) as client:
+        client.cookies.set("g_csrf_token", "gtok", domain="testserver.local")
+        signed_in = client.post("/auth/google", data={"credential": "proof", "g_csrf_token": "gtok"})
+        assert signed_in.status_code == 303
+        response = client.get("/platforms")
+
+    assert response.status_code == 200
+    rows = response.json()["data"]
+    assert len(rows) == 6
+    assert len({row["platform_id"] for row in rows}) == 6
+    assert all(set(row["operations"]) == {"CREATE", "READ", "UPDATE", "DELETE", "IMPORT"} for row in rows)
+    assert all(set(row["operations"].values()) == {"unverified"} for row in rows)
+
+
 def test_runtime_wires_s3_only_with_a_configured_budget(pg_conninfo, monkeypatch):
     import boto3
     from app.adapters.s3 import S3ObjectStorage

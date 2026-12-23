@@ -229,7 +229,16 @@ class ConversionEngine:
                 except (ContractViolation, TypeError):
                     item.block("HOLD", "REFERENCE_CONTRACT_MISMATCH", owner="R03")
                 else:
-                    rule = replace(rule, constraints=tuple(constraints))
+                    ai_task = dict(rule.ai_task) if isinstance(rule.ai_task, dict) else None
+                    if is_reference_candidate and ai_task is not None and ai_task.get("type") == "CHOICE_SELECT":
+                        # Choice labels are part of the pinned Reference generation, not static rule text.
+                        values = next((c.get("value", {}).get("values") for c in constraints
+                                       if c.get("kind") == "value_choices" and isinstance(c.get("value"), dict)), None)
+                        options = ([entry["label"] for entry in values
+                                    if isinstance(entry, dict) and isinstance(entry.get("label"), str)]
+                                   if isinstance(values, list) else [])
+                        ai_task["options"] = options
+                    rule = replace(rule, constraints=tuple(constraints), ai_task=ai_task)
                     item = _Item(rule)
                     if isinstance(rule.binding, dict):
                         mapped.add((rule.binding["page_url"], rule.binding["locator"]))
@@ -266,6 +275,8 @@ class ConversionEngine:
                     unmapped_seen.add(key)
         ai_items = []
         for item in items:
+            if item.status != "READY":
+                continue
             if item.rule.binding is None:
                 item.block("HOLD", "HOLD_RULE", owner="R03")
             elif item.rule.executor == "USER":
@@ -337,8 +348,14 @@ class ConversionEngine:
             if task_type == "CHOICE_SELECT" and not item.rule.ai_task.get("options"):
                 item.block("NEEDS_INPUT", "CONSTRAINT_UNKNOWN", owner="R03")
                 continue
-            texts = [(p, _resolve(request.latest, p)) for p in item.rule.lesson_paths]
-            texts = [(p, t) for p, t in texts if isinstance(t, str) and t.strip()]
+            texts = []
+            for pointer in item.rule.lesson_paths:
+                value = _resolve(request.latest, pointer)
+                if isinstance(value, str) and value.strip():
+                    texts.append((pointer, value))
+                elif isinstance(value, list):
+                    texts.extend((f"{pointer}/{index}", text) for index, text in enumerate(value)
+                                 if isinstance(text, str) and text.strip())
             if not texts:
                 item.block("NEEDS_INPUT", "MISSING_FACT")
                 continue

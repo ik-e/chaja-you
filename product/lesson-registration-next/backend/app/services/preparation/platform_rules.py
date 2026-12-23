@@ -56,6 +56,17 @@ _CANDIDATES = (
         "locator": "css=#id_text",
     },
     {
+        "platform_key": "https://prompie.com",
+        "field_id": "PROMPIE-P15-F01",
+        "field_name": "상위 카테고리",
+        "lesson_paths": ["/lesson/keywords", "/lesson/title", "/lesson/description"],
+        "page_url": "https://prompie.com/partners/profile/me/services/",
+        "locator": "css=select.service-select",
+        "executor": "AI",
+        "transform": None,
+        "ai_task": {"type": "CHOICE_SELECT"},
+    },
+    {
         "platform_key": "https://hiphople.com",
         "field_id": "HIPHOPLE-P05-F01",
         "field_name": "제목",
@@ -73,8 +84,9 @@ def candidate_rule_sets() -> tuple[RuleSet, ...]:
         grouped.setdefault(candidate["platform_key"], []).append({
                 "field_id": candidate["field_id"],
                 "field_name": candidate["field_name"],
-                "executor": "CODE",
-                "lesson_paths": [candidate["lesson_path"]],
+                "executor": candidate.get("executor", "CODE"),
+                "lesson_paths": candidate.get(
+                    "lesson_paths", [candidate["lesson_path"]] if "lesson_path" in candidate else []),
                 "binding": {
                     "page_url": candidate["page_url"],
                     "locator": candidate["locator"],
@@ -84,7 +96,8 @@ def candidate_rule_sets() -> tuple[RuleSet, ...]:
                 "required": True,
                 "value_type": "string",
                 "constraints": [],
-                "transform": "copy",
+                "transform": candidate.get("transform", "copy"),
+                "ai_task": candidate.get("ai_task"),
             })
     return tuple(load_rule_set({"format": "r03-conversion-rules/v0", "platform_key": key, "rules": rules})
                  for key, rules in grouped.items())

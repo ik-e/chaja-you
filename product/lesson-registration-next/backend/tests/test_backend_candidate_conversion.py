@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from uuid import uuid4
 
+from app.ai.runtime import InvocationResult
 from app.ports.types import Purpose
 from app.services.preparation.conversion import ConversionRequest
 from app.services.preparation.engine import ConversionEngine, StaticRules
@@ -11,6 +12,7 @@ from app.services.reference.service import ReferenceSnapshot, SupportFacts
 
 ROOT = Path(__file__).resolve().parents[1]
 SEEDS = ROOT / "app" / "adapters" / "platform_seed" / "references"
+REPO = ROOT.parents[2]
 
 
 def _seed(platform: str):
@@ -71,7 +73,12 @@ def test_candidate_profile_copy_rules_are_bound_and_use_explicit_profile_paths()
         assert all(mapped[field_id]["status"] == "READY"
                    and mapped[field_id]["value"] == value
                    for field_id, value in facts[name]["expected"].items())
-        assert result.readiness == ("READY_FOR_APPROVAL" if name == "prompie" else "PREVIEW_ONLY")
+        if name == "prompie":
+            category = next(item for item in result.items if item["field_id"] == "PROMPIE-P15-F01")
+            assert category["status"] == "NEEDS_INPUT"
+            assert result.readiness == "NOT_READY"
+        else:
+            assert result.readiness == "PREVIEW_ONLY"
 
 
 def test_reference_input_added_after_candidate_mapping_keeps_w01_preview_only():
@@ -118,4 +125,117 @@ def test_pinned_reference_constraint_change_is_applied_to_candidate():
     assert result.items[0]["status"] == "CONFLICT"
     assert result.items[0]["constraint_results"] == [{"kind": "string_length", "result": "FAIL"}]
     assert result.readiness == "NOT_READY"
+
+
+def test_existing_conversion_catalog_executor_assignments_match_all_six_references():
+    catalog_path = (REPO / "docs/artifacts/planning/lesson-registration-20261130/R01"
+                    / "design-integration-20261208/db-integration-20261212/db-review-v10/conversion-rules.json")
+    executor_path = (REPO / "docs/members/R04/workspace"
+                     / "2026-12-17_R04_TASK-073_변환규칙별_실행주체_v0.4.json")
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))["rules"]
+    executor_rows = json.loads(executor_path.read_text(encoding="utf-8"))["rules"]
+    executor_by_id = {row["field_id"]: row for row in executor_rows}
+    platform_keys = {name: _seed(name) for name in ("kmong", "mule", "hiphopplaya", "soomgo", "prompie", "hiphople")}
+    catalog_by_id = {row["field_id"]: row for row in catalog if row["platform"] in platform_keys}
+
+    assert len(catalog_by_id) == 169
+    assert set(catalog_by_id) == {row["field_id"] for row in executor_rows if row["platform"] in platform_keys}
+    assert all(executor_by_id[field_id]["executor"] in {"CODE", "AI_ASSIST", "USER", "ACTION", "HOLD"}
+               for field_id in catalog_by_id)
+
+    bound = [row for row in catalog_by_id.values() if (row.get("reference") or {}).get("binding")]
+    assert len(bound) == 50
+    for row in bound:
+        binding = row["reference"]["binding"]
+        seed = platform_keys[row["platform"]]
+        location = binding["locator_kind"]
+        assert any(page["page_url"] == binding["page_url"] and any(
+            item.get("locator", {}).get(location) == binding["locator"] for item in page["items"])
+            for page in seed["reference"]["pages"]), row["field_id"]
+
+    runtime = {rule.field_id: rule for rules in candidate_rule_sets() for rule in rules.rules}
+    assert runtime["PROMPIE-P15-F01"].executor == "AI"
+
+
+def test_prompie_category_ai_uses_pinned_reference_choices_and_keyword_evidence():
+    seed = _seed("prompie")
+    reference = json.loads(json.dumps(seed["reference"], ensure_ascii=False))
+    page = next(page for page in reference["pages"]
+                if page["page_url"] == "https://prompie.com/partners/profile/me/services/")
+    item = next(item for item in page["items"]
+                if item["locator"]["fixed"] == "css=select.service-select")
+    item["actions"][0]["constraints"][0]["value"]["values"].append({"label": "새 분류"})
+
+    class FakeAI:
+        def __init__(self):
+            self.calls = []
+
+        def invoke(self, invocation):
+            self.calls.append(invocation)
+            task = invocation.payload["tasks"][0]
+            return InvocationResult(invocation.invocation_id, "ok", {"results": [{
+                "task_id": task["task_id"], "selected_label": "새 분류", "evidence_quote": "재즈 피아노",
+            }]}, 20, 5)
+
+    ai = FakeAI()
+    rules = next(rule_set for rule_set in candidate_rule_sets() if rule_set.platform_key == seed["homepage_url"])
+    result = ConversionEngine(StaticRules([rules]), ai_runtime=ai).convert(_request(
+        seed, reference=reference,
+        latest={"lesson": {"keywords": ["재즈 피아노"], "title": "재즈 레슨", "description": "성인 대상"},
+                "profile": {}}))
+
+    assert len(ai.calls) == 1
+    assert ai.calls[0].payload["tasks"] == [{
+        "task_id": "PROMPIE-P15-F01", "type": "CHOICE_SELECT", "source_refs": ["s0", "s1", "s2"],
+        "options": ["외국어", "스포츠·댄스", "음악", "예술·요리", "실무교육", "교과목", "새 분류"],
+    }]
+    mapped = next(item for item in result.items if item["field_id"] == "PROMPIE-P15-F01")
+    assert mapped["value"] == "새 분류" and mapped["status"] == "NEEDS_CONFIRM"
+
+
+def test_prompie_category_ai_holds_when_pinned_reference_has_no_choices():
+    seed = _seed("prompie")
+    reference = json.loads(json.dumps(seed["reference"], ensure_ascii=False))
+    page = next(page for page in reference["pages"]
+                if page["page_url"] == "https://prompie.com/partners/profile/me/services/")
+    item = next(item for item in page["items"]
+                if item["locator"]["fixed"] == "css=select.service-select")
+    item["actions"][0]["constraints"] = []
+
+    class FakeAI:
+        def invoke(self, invocation):
+            raise AssertionError("AI must not run without Reference choices")
+
+    rules = next(rule_set for rule_set in candidate_rule_sets() if rule_set.platform_key == seed["homepage_url"])
+    result = ConversionEngine(StaticRules([rules]), ai_runtime=FakeAI()).convert(
+        _request(seed, reference=reference, latest={"lesson": {"title": "음악", "description": "피아노"}, "profile": {}}))
+
+    mapped = next(item for item in result.items if item["field_id"] == "PROMPIE-P15-F01")
+    assert mapped["status"] == "NEEDS_INPUT"
+    assert any(unresolved["reason_code"] == "CONSTRAINT_UNKNOWN" for unresolved in result.unresolved)
+
+
+def test_prompie_category_ai_does_not_run_after_reference_binding_drift():
+    seed = _seed("prompie")
+    reference = json.loads(json.dumps(seed["reference"], ensure_ascii=False))
+    page = next(page for page in reference["pages"]
+                if page["page_url"] == "https://prompie.com/partners/profile/me/services/")
+    item = next(item for item in page["items"]
+                if item["locator"]["fixed"] == "css=select.service-select")
+    item["locator"]["fixed"] = "css=#changed-category"
+
+    class FakeAI:
+        def invoke(self, invocation):
+            raise AssertionError("AI must not run after a Reference binding mismatch")
+
+    rules = next(rule_set for rule_set in candidate_rule_sets() if rule_set.platform_key == seed["homepage_url"])
+    result = ConversionEngine(StaticRules([rules]), ai_runtime=FakeAI()).convert(
+        _request(seed, reference=reference,
+                 latest={"lesson": {"keywords": ["피아노"], "title": "피아노", "description": "레슨"},
+                         "profile": {}}))
+
+    mapped = next(item for item in result.items if item["field_id"] == "PROMPIE-P15-F01")
+    assert mapped["status"] == "HOLD"
+    assert [unresolved["reason_code"] for unresolved in result.unresolved
+            if unresolved["target"] == "PROMPIE-P15-F01"] == ["REFERENCE_BINDING_MISSING"]
 
