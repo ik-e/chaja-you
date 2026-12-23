@@ -22,7 +22,7 @@ test('로그아웃과 탈퇴 상태: 확인하지 못한 것은 성공으로 쓰
   const unknown = loginNotice('?state=retire-unknown'); assert.match(unknown.title, /탈퇴됐는지 확인하지 못했습니다/); assert.match(unknown.text, /Google로 다시 로그인/); assert.equal(unknown.action, null);
   assert.match(loginNotice('?state=auth').title, /로그인이 필요합니다/);
 });
-test('탈퇴 확인 중에 다시 로그인하면 결과에 맞게 알린다', () => {
-  assert.match(loginNotice('?error=ACCOUNT_RETIRED', { retireCheck: true }).title, /탈퇴가 처리된 것을 확인했습니다/);
+test('탈퇴 확인 중에 거절되면 같은 계정인지 모르므로 결과를 단정하지 않는다', () => {
+  const n = loginNotice('?error=ACCOUNT_RETIRED', { retireCheck: true }); assert.equal(n.title, '탈퇴한 계정입니다.'); assert.match(n.text, /요청한 계정으로 로그인했다면.*다른 계정으로 로그인했다면.*아직 확인하지 못했습니다/); assert.doesNotMatch(`${n.title} ${n.text}`, /처리된 것을 확인했습니다/);
   for (const code of ['UNAVAILABLE', 'INVALID_GOOGLE_PROOF', 'nope']) assert.match(loginNotice(`?error=${code}`, { retireCheck: true }).text, /탈퇴 여부는 아직 확인하지 못했습니다/);
 });

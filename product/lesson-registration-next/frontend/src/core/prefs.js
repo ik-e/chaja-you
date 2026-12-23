@@ -12,7 +12,7 @@ function createStore(kind) {
 }
 /** 강조색, 접힘 상태처럼 이 브라우저의 취향만 둔다. 로그아웃해도 남는다. */
 export const prefs = createStore('localStorage');
-/** 이 탭에서만 쓰는 값. 로그아웃과 탈퇴 때 모두 지운다. */
+/** 이 탭에서만 쓰는 값. 로그아웃과 탈퇴 때 모두 지우고, 다시 로그인하면 session-owner.js가 같은 계정인지 확인한다. */
 export const tabStore = createStore('sessionStorage');
 /** 탈퇴 결과를 몰라 다시 로그인으로 확인하는 중이라는 표시. Google에 다녀와야 해서 메모리에 둘 수 없다. */
 export const RETIRE_CHECK = 'cju.retire-check';

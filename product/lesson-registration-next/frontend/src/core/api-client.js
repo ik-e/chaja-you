@@ -20,7 +20,7 @@ export const materialUrl = (fileId, baseUrl = '') => baseUrl + fillPath('/materi
 
 const isEnvelope = (v) => v !== null && typeof v === 'object' && typeof v.code === 'string' && typeof v.message === 'string' && 'data' in v;
 
-function csrfToken(cookies) {
+export function csrfToken(cookies) {
   const pair = cookies.split(/;\s*/).find((c) => c.startsWith('XSRF-TOKEN='));
   if (!pair) return null;
   const raw = pair.slice('XSRF-TOKEN='.length);

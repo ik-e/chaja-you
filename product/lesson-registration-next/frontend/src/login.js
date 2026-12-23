@@ -25,8 +25,10 @@ async function logout(trigger) {
   const box = noticeBox(loginNotice(location.search)); slot.replaceChildren(box); box.querySelector('strong').focus();
 }
 
-const notice = loginNotice(location.search, { retireCheck: tabStore.getItem(RETIRE_CHECK) !== null });
-if (notice?.code === 'ACCOUNT_RETIRED') tabStore.clear();
+const retireCheck = tabStore.getItem(RETIRE_CHECK) !== null;
+const notice = loginNotice(location.search, { retireCheck });
+// 탈퇴 확인 중이면 남은 것은 확인에 쓸 번호뿐이다. 거절된 것이 다른 계정일 수 있어 다시 확인할 수 있게 둔다.
+if (notice?.code === 'ACCOUNT_RETIRED' && !retireCheck) tabStore.clear();
 const slot = el('div', { class: 'ui-slot' }, notice && noticeBox(notice));
 
 document.getElementById('root').replaceChildren(el('div', { class: 'app' }, createBar({ home: '../' }), el('main', { class: 'login', id: 'main', tabindex: -1 },

@@ -21,8 +21,9 @@ export function loginNotice(search, { retireCheck = false } = {}) {
   if (!query.has('error')) return state ? { code: null, action: null, ...state } : null;
 
   const code = ERRORS.has(query.get('error')) ? query.get('error') : null;
-  let [title, text] = ERRORS.get(code) ?? ['로그인하지 못했습니다.', '다시 시도해 주세요.'];
-  if (retireCheck && code === 'ACCOUNT_RETIRED') title = '탈퇴가 처리된 것을 확인했습니다.';
+  const [title, reason] = ERRORS.get(code) ?? ['로그인하지 못했습니다.', '다시 시도해 주세요.']; let text = reason;
+  // A01은 어느 계정이 거절됐는지 알려 주지 않는다. 예전에 탈퇴한 다른 계정일 수 있어 결과를 단정하지 않는다.
+  if (retireCheck && code === 'ACCOUNT_RETIRED') text = '방금 탈퇴를 요청한 계정으로 로그인했다면 탈퇴가 처리된 것입니다. 다른 계정으로 로그인했다면 탈퇴 여부는 아직 확인하지 못했습니다.';
   else if (retireCheck) text += ' 탈퇴 여부는 아직 확인하지 못했습니다.';
   return { tone: 'error', title, text, code, action: null };
 }

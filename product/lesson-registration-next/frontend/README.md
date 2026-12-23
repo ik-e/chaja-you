@@ -14,7 +14,7 @@
 | `src/ui/work/` | 대행 업무 네 단계의 공통 틀(`frame.js`), 준비한 대상 카드(`review.js`), 결과 카드(`results.js`) |
 | `src/ui/overlays/` | 보관 동의·철회(SCR-061), 탈퇴 확인(SCR-063), 저장 충돌(SCR-013), 삭제·불러오기(SCR-014), 처리 여부 확인(SCR-029, `unknown.js`), 불러오기 확인(SCR-031, `import.js`), 플랫폼 로그인(SCR-024, `login.js`), 직접 등록용 작성안과 외부 삭제 승인(SCR-023·027, `work.js`) |
 | `src/ui/` | 화면 틀, 단계 카드, 좌우 패널, 가이드 문구, 모달, 알림, 강조색 판, 버튼, 진행 막대 |
-| `src/core/` | DOM을 쓰지 않는 모듈. API 호출, 첫 화면 판단, 화면 주소, 로그인 안내 문구, 강조색 계산, 브라우저 저장, 레슨 입력 변환·검사(`lesson-schema.js`), 작성 진행, 저장 판단과 입력 복원(`draft-recovery.js`), 파일 올리기, 관측 4필드(`observation.js`), 등록물 묶기(`platform-list.js`), 불러오기 조건(`import-validator.js`), 업무 상태 확인(`work-state.js`), 진행 중인 조회 기억(`lookups.js`), 등록할 플랫폼 조건(`work-targets.js`), 준비 결과 읽기(`preparation.js`), 결과 판정(`work-results.js`), 단계 이동 규칙(`work-steps.js`), 고르고 승인하는 동안의 기억(`work-desk.js`) |
+| `src/core/` | DOM을 쓰지 않는 모듈. API 호출, 첫 화면 판단, 화면 주소, 로그인 안내 문구, 강조색 계산, 브라우저 저장, 레슨 입력 변환·검사(`lesson-schema.js`), 작성 진행, 저장 판단과 입력 복원(`draft-recovery.js`), 파일 올리기, 관측 4필드(`observation.js`), 등록물 묶기(`platform-list.js`), 불러오기 조건(`import-validator.js`), 업무 상태 확인(`work-state.js`), 진행 중인 조회 기억(`lookups.js`), 등록할 플랫폼 조건(`work-targets.js`), 준비 결과 읽기(`preparation.js`), 결과 판정(`work-results.js`), 단계 이동 규칙(`work-steps.js`), 고르고 승인하는 동안의 기억(`work-desk.js`), 로그인한 계정마다 탭 저장값 격리(`session-owner.js`) |
 | `src/styles/` | 토큰, 공통 부품, 화면 틀, 화면별 모양. 색상값은 `tokens.css`에만 둔다 |
 | `tests/support/mock-server.mjs` | OpenAPI 17.5로 요청과 응답을 검사하는 모의 서버. 장애 주입 지원. 레슨·파일 처리는 `mock-lessons.mjs`, 조회·불러오기·승인 실행은 `mock-works.mjs`, 준비 검사는 `mock-preparations.mjs`, 예시 레슨은 `sample-lessons.mjs` |
 | `tests/e2e/gates.test.mjs` | 전 화면 실측. 버튼 위계와 간격, 대비, 이름, 넘침, 화면 길이, 키보드 초점, XSS, 조작 수. 훑는 화면은 `tests/support/scenes.mjs`, 재는 법은 `audit.mjs`. 화면을 더하면 `scenes.mjs`에도 넣는다 |
@@ -51,6 +51,9 @@ LIVE_PYTHON=/경로/venv/bin/python LIVE_DSN="host=127.0.0.1 port=55439 user=cju
 - 화면 안의 호출은 `main.js`의 `api`를 쓴다. 로그인 만료(401)와 폐기된 계정(403)은 여기서 로그인 화면으로 보낸다.
 - 레슨 저장은 `L03`을 다시 읽어 비교한 뒤에만 보낸다(D-4: 화면 비교). 다시 읽기와 저장 사이의 짧은 틈에 생긴 변경은 화면만으로 막을 수 없다.
 - 저장하지 않은 입력은 `tabStore`의 `cju.edit`에 한 건만 남고, 저장·버리기·로그아웃 때 지운다. 올리던 파일은 남지 않는다.
+- 다시 로그인하면 `session-owner.js`가 탭에 남은 값의 주인을 확인한 뒤에만 쓴다. A02가 계정을 구분할 값을 주지 않아, **앞 로그인에서 본 레슨 번호가 지금 목록에 하나라도 있을 때만** 같은 계정으로 본다. 확인되지 않으면 모두 지우므로, 레슨이 하나도 없던 사람은 같은 계정이어도 쓰던 입력을 잃는다. 탭에 새 값을 저장하면 `USER_KEYS`에도 넣는다(시험이 확인한다).
+- 다른 탭에서 새로 로그인해 `XSRF-TOKEN`이 바뀌면 요청을 보내지 않고 화면을 다시 열어 주인부터 확인한다.
+- 탈퇴 응답을 잃은 뒤에는 같은 계정임이 확인될 때만 결과를 알린다. A01의 `ACCOUNT_RETIRED`는 어느 계정이 거절됐는지 알 수 없어 조건을 붙여 안내한다.
 - 불러오기(`I01`)의 응답을 못 받으면 새로 보내지 않는다. 사용자가 확인을 누르면 **같은 요청**으로 기존 업무 번호를 찾는다. 조회(`W02`)도 스스로 다시 보내지 않는다.
 - 플랫폼 로그인 주소는 로그인 창(SCR-024)이 열려 있는 동안 그 안의 iframe에만 있다. 창을 닫으면 지우고 저장소에는 남기지 않는다.
 - 승인(`W03`)은 보내기 전에 `cju.work`에 무엇을 보내는지 적는다. 응답을 못 받으면 사용자가 확인을 누를 때 **같은 요청**으로 업무 번호를 찾는다. 이미 반영됐거나 반영 여부를 모르는 대상은 다시 준비하지 않는다.
