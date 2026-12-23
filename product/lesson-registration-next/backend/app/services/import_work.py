@@ -103,8 +103,9 @@ class ImportWork:
         if not fields:
             return None, None
         candidate = services.import_projector(target, fields, snapshot)
-        # Only the detail title currently crosses the verified content boundary.
-        if candidate is None or candidate.content != {"lesson": {"title": fields[0].value}}:
+        # Only explicitly verified Reference fields cross the lesson content boundary.
+        expected = {"lesson": {field.field_id: field.value for field in fields}}
+        if candidate is None or candidate.content != expected:
             return None, None
         return snapshot, candidate
 

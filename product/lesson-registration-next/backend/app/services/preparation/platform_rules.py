@@ -55,6 +55,14 @@ _CANDIDATES = (
         "page_url": "https://prompie.com/partners/profile/me/description/",
         "locator": "css=#id_text",
     },
+    {
+        "platform_key": "https://hiphople.com",
+        "field_id": "HIPHOPLE-P05-F01",
+        "field_name": "제목",
+        "lesson_path": "/lesson/title",
+        "page_url": "https://hiphople.com/index.php?mid=market&act=dispBoardWrite",
+        "locator": 'css=[name="title"]',
+    },
 )
 
 

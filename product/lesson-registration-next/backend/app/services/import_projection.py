@@ -17,8 +17,8 @@ class ImportProjection:
     content: JsonObject
 
 
-class VerifiedTitleImportProjector:
-    """Map the one currently admitted, Reference-bound import field into lesson content."""
+class VerifiedDetailImportProjector:
+    """Map verified title and description observations into the corresponding lesson fields."""
 
     def __call__(self, target: ExternalDetail, fields: tuple[ObservedField, ...],
                  snapshot: "ReferenceSnapshot") -> ImportProjection | None:
@@ -28,13 +28,17 @@ class VerifiedTitleImportProjector:
                 or canonical_digest(reference) != snapshot.digest or not is_safe_business_url(target.url)):
             return None
         titles = [field for field in fields if field.field_id == "title"]
-        if len(titles) != 1:
+        descriptions = [field for field in fields if field.field_id == "description"]
+        if len(titles) != 1 or len(descriptions) > 1:
             return None
-        title = titles[0]
-        if (title.state is not FieldState.PRESENT or not isinstance(title.value, str) or not title.value.strip()
-                or not isinstance(title.evidence_ref, str) or not title.evidence_ref.strip()):
+        lesson = {"title": titles[0].value}
+        if descriptions:
+            lesson["description"] = descriptions[0].value
+        content = {"lesson": lesson}
+        if any(field.state is not FieldState.PRESENT or not isinstance(field.value, str) or not field.value.strip()
+               or not isinstance(field.evidence_ref, str) or not field.evidence_ref.strip()
+               for field in (*titles, *descriptions)):
             return None
-        content = {"lesson": {"title": title.value}}
         try:
             CONTRACT.validate_component("Content", content)
             assert_safe_payload(content)

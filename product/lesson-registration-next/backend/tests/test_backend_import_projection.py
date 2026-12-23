@@ -2,7 +2,7 @@ from app.main import compose_import_projector
 from app.ports.external import FieldState, ObservedField
 from app.ports.types import ExternalDetail
 from app.services.container import Services
-from app.services.import_projection import VerifiedTitleImportProjector
+from app.services.import_projection import VerifiedDetailImportProjector
 from app.services.operations.digest import canonical_digest
 from app.services.reference.service import ReferenceSnapshot
 
@@ -13,20 +13,21 @@ def snapshot(platform_id=1):
                              "https://platform.invalid")
 
 
-def test_import_projector_maps_only_one_verified_title_field():
-    projector = VerifiedTitleImportProjector()
+def test_import_projector_maps_verified_title_and_description_fields():
+    projector = VerifiedDetailImportProjector()
 
     result = projector(ExternalDetail(1, "https://platform.invalid/listing/1"), (
         ObservedField("title", FieldState.PRESENT, "Verified title ", "evidence:title"),
-        ObservedField("description", FieldState.PRESENT, "Do not import", "evidence:description"),
+        ObservedField("description", FieldState.PRESENT, "Verified description", "evidence:description"),
+        ObservedField("internal_only", FieldState.PRESENT, "Do not import", "evidence:internal"),
     ), snapshot())
 
     assert result is not None
-    assert result.content == {"lesson": {"title": "Verified title "}}
+    assert result.content == {"lesson": {"title": "Verified title ", "description": "Verified description"}}
 
 
 def test_import_projector_holds_missing_duplicate_unverified_or_malformed_title():
-    projector = VerifiedTitleImportProjector()
+    projector = VerifiedDetailImportProjector()
     detail = ExternalDetail(1, "https://platform.invalid/listing/1")
     cases = [
         (),
@@ -36,13 +37,16 @@ def test_import_projector_holds_missing_duplicate_unverified_or_malformed_title(
         (ObservedField("title", FieldState.PRESENT, "Title", None),),
         (ObservedField("title", FieldState.PRESENT, "First", "evidence:1"),
          ObservedField("title", FieldState.PRESENT, "Second", "evidence:2")),
+        (ObservedField("title", FieldState.PRESENT, "Title", "evidence:title"),
+         ObservedField("description", FieldState.PRESENT, "First", "evidence:1"),
+         ObservedField("description", FieldState.PRESENT, "Second", "evidence:2")),
     ]
 
     assert all(projector(detail, fields, snapshot()) is None for fields in cases)
 
 
 def test_import_projector_requires_same_reference_platform_and_safe_detail_url():
-    projector = VerifiedTitleImportProjector()
+    projector = VerifiedDetailImportProjector()
     fields = (ObservedField("title", FieldState.PRESENT, "Verified", "evidence:title"),)
 
     assert projector(ExternalDetail(2, "https://platform.invalid/listing/1"), fields, snapshot()) is None
@@ -56,7 +60,7 @@ def test_runtime_composition_installs_default_import_projector_without_replacing
 
     compose_import_projector(services)
 
-    assert isinstance(services.import_projector, VerifiedTitleImportProjector)
+    assert isinstance(services.import_projector, VerifiedDetailImportProjector)
     def explicit(*_):
         return None
 

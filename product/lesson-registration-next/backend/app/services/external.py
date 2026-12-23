@@ -317,11 +317,20 @@ def observe_import_detail(services: Services, account_id: int, work_id: int, tar
             or observed.observed_at is None or observed.observed_at.utcoffset() is None):
         return ()
     titles = [field for field in observed.fields if field.field_id == "title"]
-    if len(titles) != 1:
+    descriptions = [field for field in observed.fields if field.field_id == "description"]
+    if len(titles) != 1 or len(descriptions) > 1:
         return ()
-    title = titles[0]
-    if (title.state is not FieldState.PRESENT or not isinstance(title.evidence_ref, str)
-            or not title.evidence_ref.strip() or not isinstance(title.value, str) or not title.value.strip()
-            or not element_is_safe("Content", {"lesson": {"title": title.value}})):
-        return ()
-    return (title,)
+    fields = [titles[0]]
+    if descriptions:
+        description = descriptions[0]
+        if description.state is FieldState.PRESENT:
+            fields.append(description)
+        elif description.state not in (FieldState.ABSENT, FieldState.UNSUPPORTED):
+            return ()
+    for field in fields:
+        content = {"lesson": {field.field_id: field.value}}
+        if (field.state is not FieldState.PRESENT or not isinstance(field.evidence_ref, str)
+                or not field.evidence_ref.strip() or not isinstance(field.value, str) or not field.value.strip()
+                or not element_is_safe("Content", content)):
+            return ()
+    return tuple(fields)

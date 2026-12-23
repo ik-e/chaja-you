@@ -31,7 +31,7 @@ def _request(seed, *, reference=None, latest=None):
 
 
 def test_candidate_title_rules_are_bound_to_seed_input_and_reference_constraints():
-    seeds = {name: _seed(name) for name in ("kmong", "mule", "hiphopplaya")}
+    seeds = {name: _seed(name) for name in ("kmong", "mule", "hiphopplaya", "hiphople")}
     by_key = {rules.platform_key: rules for rules in candidate_rule_sets()}
 
     for seed in seeds.values():
@@ -71,7 +71,7 @@ def test_candidate_profile_copy_rules_are_bound_and_use_explicit_profile_paths()
         assert all(mapped[field_id]["status"] == "READY"
                    and mapped[field_id]["value"] == value
                    for field_id, value in facts[name]["expected"].items())
-        assert result.readiness == "PREVIEW_ONLY"
+        assert result.readiness == ("READY_FOR_APPROVAL" if name == "prompie" else "PREVIEW_ONLY")
 
 
 def test_reference_input_added_after_candidate_mapping_keeps_w01_preview_only():

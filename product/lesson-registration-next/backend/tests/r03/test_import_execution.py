@@ -42,13 +42,14 @@ def test_i01_atomically_saves_only_the_applied_slot_from_verified_detail(existin
         assert harness.db.operations.find_by_first_ref(work, OperationType.TASK, "EXTERNAL_GOAL")
         return ObservationEvidence(target, scope, ObservationStatus.CONFIRMED, fields=(
             ObservedField("title", FieldState.PRESENT, "Verified detail", "fixture:title"),
+            ObservedField("description", FieldState.PRESENT, "Verified description", "fixture:description"),
             ObservedField("internal_only", FieldState.PRESENT, "unmapped", "fixture:unmapped"),
         ), observed_at=NOW)
 
     def project(target, fields, snapshot):
         assert target == ExternalDetail(1, URL) and snapshot.version == 1
         mapped.append(fields)
-        return ImportProjection({"lesson": {"title": fields[0].value}})
+        return ImportProjection({"lesson": {field.field_id: field.value for field in fields}})
 
     browser.observe_access = access
     browser.observe = observe
@@ -69,13 +70,13 @@ def test_i01_atomically_saves_only_the_applied_slot_from_verified_detail(existin
     assert str(row.id) == wire["lesson_id"]
     assert (row.draft, row.latest) == ((draft, latest) if existing else (None, None))
     link, = row.applied
-    assert link["content"] == {"lesson": {"title": "Verified detail"}}
+    assert link["content"] == {"lesson": {"title": "Verified detail", "description": "Verified description"}}
     end = harness.db.operations.get(link["record_id"])
     assert end.type is OperationType.END and end.data["result"]["result"] == wire
     repeated = mutate(client, "POST", "/imports", csrf, json=body)
     assert repeated.json() == first.json()
     assert len(mapped) == 1
-    assert [field.field_id for field in mapped[0]] == ["title"]
+    assert [field.field_id for field in mapped[0]] == ["title", "description"]
 
 
 @pytest.mark.parametrize("case", ("wrong_target", "invalid_content", "unverified_field", "stale_reference", "rejected_write"))

@@ -73,6 +73,23 @@ def test_code_rule_ready_and_pins_rules_digest():
     assert r.pins["rules_blob"].startswith("sha256:")
 
 
+def test_exact_reference_bound_candidate_is_not_held_by_candidate_label_alone():
+    reference = {"version": 1, "pages": [{"page_url": BIND["page_url"], "items": [{
+        "locator": {"fixed": BIND["locator"]},
+        "actions": [{"type": "INPUT", "value_type": "string", "constraints": []}],
+    }]}]}
+    snap = ReferenceSnapshot(platform_id=1, row_id=1, version=1, digest="d", reference=reference,
+                             homepage_url=HOME)
+    candidate = rule(binding={**BIND, "review_status": "candidate_requires_reference_validation"})
+    request_with_reference = ConversionRequest(account_id=7, lesson_id=uuid4(), purpose=Purpose.CREATE,
+        latest=LATEST, materials=[], snapshot=snap, support=SupportFacts("supported", None))
+
+    result = engine(candidate).convert(request_with_reference)
+
+    assert result.items[0]["status"] == "READY"
+    assert (result.readiness, result.unresolved) == ("READY_FOR_APPROVAL", [])
+
+
 # ---------------- item states ----------------
 
 def test_missing_required_fact_needs_user():

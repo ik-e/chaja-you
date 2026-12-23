@@ -237,11 +237,11 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
 
 
 def compose_import_projector(services: Services) -> None:
-    """Install verified generic mappings while preserving explicit adapter composition."""
+    """Install verified lesson detail mappings while preserving explicit adapter composition."""
     if services.import_projector is None:
-        from app.services.import_projection import VerifiedTitleImportProjector
+        from app.services.import_projection import VerifiedDetailImportProjector
 
-        services.import_projector = VerifiedTitleImportProjector()
+        services.import_projector = VerifiedDetailImportProjector()
 
 
 app = create_runtime_app()
