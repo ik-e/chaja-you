@@ -31,3 +31,5 @@ V02-15 unit test inventory: 18 files, 100 named tests; targeted extraction only.
 V02-16 integration/E2E declaration inventory: 18 files, 13 integration + 146 E2E tests. D18 intentional behavior, policy confirmation pending. Next live/support/gallery 21 files.
 
 V02-17 remaining 21 live/support/gallery files targeted review; all 133 PARTIAL, none NOT_RUN at file inventory level. D24 correlated mock oracle candidate. Next prioritize full assertion/contract review and independent execution.
+
+Static deep review batch 1: D05 confirmed classifier mismatch; D01/D07 account test body coverage gap. Full static review remains open. Next API error semantics and account identity contract.

@@ -10,3 +10,5 @@ NOT_RUN. R04 자체 보고 259개 및 백엔드 연동 8개 통과는 독립 실
 
 ### Live/support inventory (static, NOT_RUN)
 8 live named tests; real API and PostgreSQL, mocked Google/storage/platform/viewer. Skip if LIVE_PYTHON/LIVE_DSN/Chrome absent. 259 other named tests plus 8 live. No independent execution.
+
+Static assertion review: file-upload.test.mjs external URL negatives omit matching material path on foreign host; account.test.mjs retirement-unknown and expiry cases omit different-account sign-in. No execution.

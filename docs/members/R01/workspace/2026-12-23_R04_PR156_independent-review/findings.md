@@ -42,3 +42,7 @@ D17 follow-up: L03 no normalization; I01 anchor storage confirmed. Not a confirm
 D18 follow-up: lesson-files.test.mjs explicitly expects blank/deleted product material links to move to lesson root. Reclassify as policy-confirmation item, not accidental implementation defect. D01/D07/D12/D13 coverage gaps remain candidates pending full test bodies.
 
 - D24 mock-preparations.mjs imports production frontend draft-recovery.describe to derive mock W01 inputs/changes. Correlated oracle may mask formatting/field omission errors; independent backend contract fixtures needed. Test-quality candidate, not confirmed product defect.
+
+### Static adjudication batch 1
+D05 CONFIRMED_STATIC: internalFileId accepts arbitrary HTTP(S) host with materials/UUID path. Unit test only rejects unrelated external paths, not matching path on another host. Security impact conditional on server authorization; confirm canonical URL contract before fix.
+D01/D07: account.test.mjs expiry and retirement-unknown test bodies do not switch account identity. Coverage gap confirmed in those cases; product impact remains subject to cross-account verification.
