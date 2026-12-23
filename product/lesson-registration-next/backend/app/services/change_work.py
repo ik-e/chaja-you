@@ -36,7 +36,6 @@ logger = logging.getLogger(__name__)
 
 # One guidance for both blocks the user can fix: a required input is missing or consent is not given.
 REQUIRED_INPUT_OR_CONSENT = "필수 입력 또는 동의가 필요합니다. 다시 확인해 보시기 바랍니다."
-_CONSENT_REQUIRED = {"code": "CONSENT_REQUIRED", "message": REQUIRED_INPUT_OR_CONSENT}
 
 
 class _KnownEffectRecordUnavailable(ServiceUnavailable):
@@ -331,20 +330,14 @@ class ChangeWorkService:
                 raise ServiceUnavailable()
             return task, claims[0] if claims else None
 
-        blocked: list[dict] = []
-
         def executable_version(uow: UnitOfWork) -> int | None:
             if self._s.clock() >= deadline:
                 return None
             account = uow.accounts.get(account_id)
             if account is None or account.retired_at is not None:
                 return None
-            # Registration stores the user's platform login on the server: re-check consent before login
-            # and again inside the claim transaction, so a withdrawal in between is honoured.
-            if purpose in (Purpose.CREATE, Purpose.UPDATE) and account.settings.get("background_access") is not True:
-                blocked[:] = [_CONSENT_REQUIRED]
-                return None
-            blocked.clear()
+            # R01 D-1 (2026-12-22): retention consent is optional. Without it the browser uses a temporary profile
+            # (runtime_browser.consent_opener); consent does not gate CREATE/UPDATE.
             version = version_after_applied_goals(uow, request, index, goal["lesson_id"], basis["pins"]["lesson_version"])
             if version is None:
                 return None
@@ -478,8 +471,7 @@ class ChangeWorkService:
                         effect = EffectState.UNKNOWN
             try:
                 self._record_effect(request, goal, basis, index, task, claim, effect, decision,
-                                    locks, result_url, confirmation, plan, claim_version,
-                                    blocked[0] if blocked and claim is None else None)
+                                    locks, result_url, confirmation, plan, claim_version, None)
             except ServiceError as exc:
                 if claim is not None and effect is not EffectState.UNKNOWN:
                     raise _KnownEffectRecordUnavailable() from exc

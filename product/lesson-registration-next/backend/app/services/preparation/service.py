@@ -46,6 +46,7 @@ _MESSAGES = {
     "CONV_NO_LATEST": "최신본을 먼저 확정해 주세요.",
     "CONVERSION_FAILED": "등록 정보를 준비하지 못했습니다. 잠시 후 다시 시도해 주세요.",
     "UNSAFE_VALUE": "안전하게 보관할 수 없는 값이 있어 실행할 수 없습니다.",
+    "MATERIALS_NOT_SUPPORTED": "사진·자료가 연결된 레슨은 아직 플랫폼에 등록할 수 없습니다. 직접 등록용 작성안을 이용해 주세요.",
 }
 
 
@@ -150,6 +151,10 @@ class PreparationService:
             return self._delete(base, lesson, target_url, pins, blocked)
         if lesson.latest is None:
             return blocked("CONV_NO_LATEST", target_url, lesson_path="/latest")
+        # IF-UI-07: files are not transferred to platforms yet; W03 would stop at execution (change_work), so
+        # stop here before review, approval and login.
+        if any(pointer.startswith("/latest/") for material in lesson.materials for pointer in material["targets"]):
+            return blocked("MATERIALS_NOT_SUPPORTED", target_url)
         pins["latest_digest"] = _digest(lesson.latest)
         pins["materials_digest"] = _digest(lesson.materials)
         try:
