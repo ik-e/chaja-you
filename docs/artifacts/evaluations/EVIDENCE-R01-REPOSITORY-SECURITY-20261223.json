@@ -28,10 +28,10 @@
     ]
   },
   "validation": {
-    "workflow": "actionlint passed; PR security, quality, and validate checks passed.",
+    "workflow": "actionlint passed; on updated PR head security, quality, validate, scope, projections, and environment checks passed; bootstrap-and-boundary was skipped by its condition.",
     "latest_pr_run": {
-      "commit": "baf18d6fd56d1e8dc2f97657f51cf54e7caeacc9",
-      "security_run_id": 51264464347,
+      "commit": "7dbb2fdab26044d8b7c017649fb5fc00c8bf1f8e",
+      "security_run_id": 51272664062,
       "security_result": "success",
       "executed": [
         "changed-path prohibited-file check",
@@ -45,7 +45,7 @@
         "frontend dependency audit (frontend manifests unchanged in PR)",
         "Bandit and Trivy (deferred by agreed minimum scope)"
       ],
-      "product_check": "failure; two existing work-expiry tests, separate from this security change"
+      "product_check": "updated-head environment check passed: 927 passed, 120 skipped. The two work-expiry failures observed at the prior head did not reproduce; no product code or test was changed by this commit."
     },
     "path_checker": "Synthetic docs-only change passed; synthetic .env addition was blocked. A one-time git ls-files check against the checker's known prohibited filename/suffix patterns found only the two allowed .env.example files; the CI checker itself still examines changed paths only.",
     "screenshot_redaction": "All 162 R04 platform screenshots have top-right account/header identity areas masked. Thirty direct profile/menu screenshots have additional profile identity masks. Four profile-name references in the Soomgo screenshot report were replaced. Public listing/feed identity areas remain an explicit review limitation.",
@@ -61,8 +61,7 @@
       "Complete individual review of the 149 distinct Gitleaks fingerprints; take revocation/reissue action if any credential is confirmed, and record the outcome without reproducing secret values.",
       "Complete the review of public profile names/photos visible in retained screenshots; confirm retention/consent basis or mask/remove remaining identities.",
       "Recheck Pillow when the upstream advisory publishes a patched version and confirm no other active code path invokes ImageMath on untrusted images.",
-      "Resolve existing work-expiry failures independently before overall product validation is called green.",
-      "After these reviews and successful smoke checks, decide whether to require the security check in branch protection."
+      "After the remaining security triage and privacy review, decide whether to require the security check in branch protection."
     ]
   },
   "findings": [
