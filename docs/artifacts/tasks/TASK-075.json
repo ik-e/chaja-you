@@ -335,6 +335,11 @@
         "label": "Two PostgreSQL 17 application tests exercise both owner/file race orders: S03 cleanup admission rejects a concurrent L01 material attachment and records one successful CLEANUP_RESOURCES END; a prior committed attachment is observed and retained by S03. Focused tests: 2 passed."
       },
       {
+        "id": "C1_IDENTITY_API_BRANCH_SLICE",
+        "path": "product/lesson-registration-next/backend/tests/r03/test_identity_api.py",
+        "label": "A01-A05 identity API branch crosswalk names the route/service functions and matching valid, invalid, expired, retired, staging-failure, commit-unknown, withdrawal and cleanup tests. test_identity_api.py + test_profile_purge.py: 63 passed, 1 warning in 3.15s; local service fakes, not live Google or PostgreSQL."
+      },
+      {
         "id": "FULL_BACKEND_C3_APP_RACE_POSTGRES",
         "path": "product/lesson-registration-next/backend/tests/r05/conftest.py",
         "label": "uv run pytest -q -rs from backend with CHAJA_DB_REQUIRED=1 and local Docker PostgreSQL 17 after application-level cleanup race tests: 1168 passed, 1 Windows symlink permission skip, 2 warnings in 177.82s"
@@ -373,6 +378,13 @@
         "verdict": "pass",
         "evidence_ids": [
           "C3_APPLICATION_ATTACH_CLEANUP_RACE"
+        ]
+      },
+      {
+        "criterion": "C1 A01-A05 identity API local branch/test crosswalk slice",
+        "verdict": "pass",
+        "evidence_ids": [
+          "C1_IDENTITY_API_BRANCH_SLICE"
         ]
       },
       {
@@ -909,35 +921,35 @@
         {
           "id": "A01",
           "design_branches": "form/CSRF invalid; proof keys/proof invalid or unavailable; account active/retired/unknown; commit outcomes",
-          "tests": "tests/r03/test_identity_api.py: test_a01_login_csrf_mismatch, malformed_form, proof_failures, retired_account, commit_outcomes, database_down",
+          "tests": "code: app/api/identity.py:a01_login; app/services/identity/service.py:login. tests/r03/test_identity_api.py: test_a01_creates_account_and_issues_session_cookies (new/active committed), test_a01_existing_account_is_reused, test_a01_login_csrf_mismatch, test_a01_malformed_form, test_a01_proof_failures (invalid/unavailable proof), test_a01_retired_account_is_not_restored, test_a01_commit_outcomes (commit outcomes), test_a01_database_down_is_unavailable; test_a01_accepts_real_google_form_fields, test_a01_ignores_unknown_form_fields, test_a01_duplicate_form_field_is_bad_request",
           "verdict": "covered_local_fakes",
           "gap": "Google key fetch and PostgreSQL 17 behavior not exercised"
         },
         {
           "id": "A02",
           "design_branches": "active account; missing/tampered/expired session; retired account; DB unavailable",
-          "tests": "tests/r03/test_identity_api.py: test_a02_returns_settings, without_session, tampered_session, expired_session, retired_account, database_down",
+          "tests": "code: app/api/identity.py:a02_account/current_auth; app/services/identity/service.py:authenticate. tests/r03/test_identity_api.py: test_a02_returns_settings (active), test_a02_without_session_is_401, test_a02_tampered_session_is_401, test_a02_expired_session_is_401, test_a02_retired_account_is_403, test_a02_database_down_is_503",
           "verdict": "covered_local_fakes",
           "gap": "PostgreSQL 17 behavior not exercised"
         },
         {
           "id": "A03",
           "design_branches": "lesson/record staging failure and rollback; committed retirement; conflict/unknown commit",
-          "tests": "tests/r03/test_identity_api.py: test_a03_retires_account_lessons_and_background_access_atomically, test_a03_stage_failure_rolls_back_account_lessons_and_operations, test_a03_commit_outcomes, test_a03_requires_csrf",
+          "tests": "code: app/api/identity.py:a03_retire; app/services/identity/service.py:retire. tests/r03/test_identity_api.py: test_a03_retires_account_lessons_and_background_access_atomically (commit), test_a03_stage_failure_rolls_back_account_lessons_and_operations (each staged write failure), test_a03_commit_outcomes (conflict/unknown/commit outcomes), test_a03_then_a02_is_403, test_a03_requires_csrf",
           "verdict": "covered_local_fakes",
           "gap": "PostgreSQL 17 transaction and restart behavior remain unverified"
         },
         {
           "id": "A04",
           "design_branches": "valid CSRF or allowed expired-session cleanup; wrong CSRF/untrusted origin; viewer close and cleanup",
-          "tests": "tests/r03/test_identity_api.py: test_a04_logout_clears_cookies_and_records, wrong_csrf, missing_session, untrusted_origin, recording_fails; tests/r03/test_incident_notification.py",
+          "tests": "code: app/api/identity.py:a04_logout; app/services/identity/service.py:record_logout. tests/r03/test_identity_api.py: test_a04_logout_clears_cookies_and_records (valid), test_a04_valid_session_wrong_csrf_is_403_without_cookie_change, test_a04_missing_session_from_trusted_origin_still_clears, test_a04_untrusted_origin_is_403, test_a04_logout_succeeds_even_if_recording_fails",
           "verdict": "covered_local_fakes",
           "gap": "real browser/viewer disconnect over production runtime not exercised"
         },
         {
           "id": "A05",
           "design_branches": "atomic setting/consent commit; withdrawal/purge obligation; invalid request/session/CSRF; unknown commit",
-          "tests": "tests/r03/test_identity_api.py: test_a05_grants_background_access_with_consent_evidence, same_value, withdrawal, csrf_and_origin, body_contract, commit_outcomes, unknown_commit; tests/r03/test_profile_purge.py",
+          "tests": "code: app/api/identity.py:a05_settings; app/services/identity/service.py:update_settings; profile purge composition in app/main.py. tests/r03/test_identity_api.py: test_a05_grants_background_access_with_consent_evidence (grant), test_a05_same_value_creates_no_new_consent_generation, test_a05_withdrawal_records_purge_obligation, test_a05_requires_csrf_and_trusted_origin, test_a05_body_must_match_contract, test_a05_commit_outcomes, test_a05_unknown_commit_without_proof_is_mutation_unknown; tests/r03/test_profile_purge.py",
           "verdict": "covered_local_fakes",
           "gap": "PostgreSQL durability/restart behavior unknown"
         },

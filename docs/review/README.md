@@ -25,6 +25,7 @@ C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 aut
 - Normal and failure local mock user flow · pass
 - Full backend regression · pass
 - C3 PostgreSQL application-level attachment versus cleanup admission in both orderings · pass
+- C1 A01-A05 identity API local branch/test crosswalk slice · pass
 - W01 first Reference-bound title candidate slice and fail-closed form completeness · pass
 - C1 focused API error/unknown/recovery branch regression (A03, L06/L07, W02/W03/I01) · pass
 - S07 N04/N05 strict eligibility and neighboring S06/profile/browser regression · pass
@@ -86,6 +87,7 @@ C2 local F01/F02 HTTP flow, C3 S03 file cleanup/S04 recovery integration, C7 aut
 - [Six Reference-bound CODE copy candidates cover title fields for Kmong/Mule/HipHopPlaya and profile fields for Soomgo/Prompie; binding/type/constraints are checked, unmapped INPUT actions hold, and all candidate rules explicitly remain PREVIEW_ONLY even with full page coverage; focused converter/composition/preparation regression: 121 passed, 1 warning.](../../product/lesson-registration-next/backend/tests/test_backend_candidate_conversion.py)
 - [uv run pytest -q -rs from backend with CHAJA_DB_REQUIRED=1 and local Docker PostgreSQL 17 after W01 candidate slice: 1166 passed, 1 Windows symlink permission skip, 2 warnings in 179.41s](../../product/lesson-registration-next/backend/tests/r05/conftest.py)
 - [Two PostgreSQL 17 application tests exercise both owner/file race orders: S03 cleanup admission rejects a concurrent L01 material attachment and records one successful CLEANUP_RESOURCES END; a prior committed attachment is observed and retained by S03. Focused tests: 2 passed.](../../product/lesson-registration-next/backend/tests/r05/test_postgres_uow.py)
+- [A01-A05 identity API branch crosswalk names the route/service functions and matching valid, invalid, expired, retired, staging-failure, commit-unknown, withdrawal and cleanup tests. test_identity_api.py + test_profile_purge.py: 63 passed, 1 warning in 3.15s; local service fakes, not live Google or PostgreSQL.](../../product/lesson-registration-next/backend/tests/r03/test_identity_api.py)
 - [uv run pytest -q -rs from backend with CHAJA_DB_REQUIRED=1 and local Docker PostgreSQL 17 after application-level cleanup race tests: 1168 passed, 1 Windows symlink permission skip, 2 warnings in 177.82s](../../product/lesson-registration-next/backend/tests/r05/conftest.py)
 - [TDD for a loopback-demo-only, evidence-backed title ImportProjector; rejects missing/unknown evidence, wrong platform/generation, forged digest and unsafe identity; focused demo/import/user-flow suite: 18 passed, 1 warning in 2.42s](../../product/lesson-registration-next/backend/tests/test_backend_dev_mock_import.py)
 
