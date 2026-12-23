@@ -9,6 +9,7 @@ InMemoryDatabase + InMemoryUnitOfWork reproduce what R03 logic depends on:
 """
 
 import copy
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, datetime
 from uuid import UUID
@@ -32,7 +33,10 @@ def _now() -> datetime:
 
 
 class InMemoryOperations:
-    def __init__(self, rows: list[OperationRow] | None = None) -> None:
+    def __init__(
+        self, rows: list[OperationRow] | None = None, clock: Callable[[], datetime] | None = None
+    ) -> None:
+        self._clock = clock or _now
         self.rows: list[OperationRow] = [] if rows is None else rows
 
     def append(self, op: NewOperation) -> int | None:
@@ -64,7 +68,7 @@ class InMemoryOperations:
                 action=op.action,
                 record_refs=tuple(op.record_refs),
                 data=copy.deepcopy(op.data),
-                created_at=_now(),
+                created_at=self._clock(),
             )
         )
         return new_id
@@ -121,8 +125,9 @@ class _State:
 
 
 class InMemoryAccounts:
-    def __init__(self, state: _State) -> None:
+    def __init__(self, state: _State, clock: Callable[[], datetime] | None = None) -> None:
         self._s = state
+        self._clock = clock or _now
 
     def get(self, account_id):
         return self._s.accounts.get(account_id)
@@ -133,7 +138,7 @@ class InMemoryAccounts:
     def create(self, google_sub):
         if self.get_by_google_sub(google_sub):
             return None
-        now = _now()
+        now = self._clock()
         row = AccountRow(
             id=max(self._s.accounts, default=0) + 1,
             version=1,
@@ -150,7 +155,7 @@ class InMemoryAccounts:
         row = self._s.accounts.get(account_id)
         if row is None or row.version != expected_version:
             return None
-        row = replace(row, settings=dict(settings), version=row.version + 1, updated_at=_now())
+        row = replace(row, settings=dict(settings), version=row.version + 1, updated_at=self._clock())
         self._s.accounts[account_id] = row
         return row
 
@@ -158,15 +163,16 @@ class InMemoryAccounts:
         row = self._s.accounts.get(account_id)
         if row is None or row.version != expected_version or row.retired_at is not None:
             return None
-        now = _now()
+        now = self._clock()
         row = replace(row, retired_at=now, version=row.version + 1, updated_at=now)
         self._s.accounts[account_id] = row
         return row
 
 
 class InMemoryLessons:
-    def __init__(self, state: _State) -> None:
+    def __init__(self, state: _State, clock: Callable[[], datetime] | None = None) -> None:
         self._s = state
+        self._clock = clock or _now
 
     def get(self, lesson_id, account_id):
         row = self._s.lessons.get(lesson_id)
@@ -207,12 +213,12 @@ class InMemoryLessons:
             and row.applied is None
         ):
             raise RepositoryRejected("lessons check")
-        row = replace(row, version=expected_version + 1, updated_at=_now())
+        row = replace(row, version=expected_version + 1, updated_at=self._clock())
         self._s.lessons[row.id] = row
         return row
 
     def retire_all_for_account(self, account_id):
-        now, count = _now(), 0
+        now, count = self._clock(), 0
         for key, row in list(self._s.lessons.items()):
             if row.account_id == account_id and row.retired_at is None:
                 self._s.lessons[key] = replace(
@@ -230,8 +236,9 @@ class InMemoryLessons:
 
 
 class InMemoryPlatforms:
-    def __init__(self, state: _State) -> None:
+    def __init__(self, state: _State, clock: Callable[[], datetime] | None = None) -> None:
         self._s = state
+        self._clock = clock or _now
 
     def list_all(self):
         return sorted(self._s.platforms.values(), key=lambda r: r.id)
@@ -252,7 +259,7 @@ class InMemoryPlatforms:
 
         latest = max(group, key=support_order, default=None)
         is_supported = latest.is_supported if latest is not None else False
-        now = _now()
+        now = self._clock()
         row = PlatformRow(
             id=max(self._s.platforms, default=0) + 1,
             version=1,
@@ -267,7 +274,7 @@ class InMemoryPlatforms:
         return row
 
     def seed(self, name, homepage_url, reference=None, is_supported=False):
-        now = _now()
+        now = self._clock()
         row = PlatformRow(
             id=max(self._s.platforms, default=0) + 1,
             version=1,
@@ -285,7 +292,8 @@ class InMemoryPlatforms:
 class InMemoryDatabase:
     """Committed state plus fault-injection knobs."""
 
-    def __init__(self) -> None:
+    def __init__(self, clock: Callable[[], datetime] | None = None) -> None:
+        self.clock = clock or _now
         self.state = _State()
         self.commit_script: list[str] = []  # consumed per commit; default "committed"
         self.fail_on_enter: Exception | None = None
@@ -304,19 +312,19 @@ class InMemoryDatabase:
     # convenience for seeding committed data outside a transaction
     @property
     def platforms(self) -> InMemoryPlatforms:
-        return InMemoryPlatforms(self.state)
+        return InMemoryPlatforms(self.state, self.clock)
 
     @property
     def accounts(self) -> InMemoryAccounts:
-        return InMemoryAccounts(self.state)
+        return InMemoryAccounts(self.state, self.clock)
 
     @property
     def lessons(self) -> InMemoryLessons:
-        return InMemoryLessons(self.state)
+        return InMemoryLessons(self.state, self.clock)
 
     @property
     def operations(self) -> InMemoryOperations:
-        return InMemoryOperations(self.state.operations)
+        return InMemoryOperations(self.state.operations, self.clock)
 
 
 class InMemoryUnitOfWork:
@@ -332,10 +340,10 @@ class InMemoryUnitOfWork:
         if self._db.fail_from_enter is not None and self._db.enters >= self._db.fail_from_enter:
             raise RepositoryUnavailable()
         self._work = copy.deepcopy(self._db.state)
-        self.accounts = InMemoryAccounts(self._work)
-        self.lessons = InMemoryLessons(self._work)
-        self.platforms = InMemoryPlatforms(self._work)
-        self.operations = InMemoryOperations(self._work.operations)
+        self.accounts = InMemoryAccounts(self._work, self._db.clock)
+        self.lessons = InMemoryLessons(self._work, self._db.clock)
+        self.platforms = InMemoryPlatforms(self._work, self._db.clock)
+        self.operations = InMemoryOperations(self._work.operations, self._db.clock)
         self._db.lock_log.append(self._locks)
         return self
 
