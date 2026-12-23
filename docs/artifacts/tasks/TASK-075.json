@@ -2,14 +2,14 @@
   "schema_version": 1,
   "id": "TASK-075",
   "kind": "task",
-  "status": "할 일",
+  "status": "진행 중",
   "owner": "R01",
   "suggested_owner": null,
   "due": null,
   "depends_on": [],
   "submission_ids": [],
   "required_for_submission": false,
-  "updated_at": "2026-12-21",
+  "updated_at": "2026-12-22",
   "title": "통합·인프라·시스템 검증",
   "question": "통합 실행, 배포 준비, 부하·장애 주입 검증 및 문서 관리을 어떻게 구현하고 검증하는가?",
   "goal": "통합 실행, 배포 준비, 부하·장애 주입 검증 및 문서 관리",
@@ -43,7 +43,203 @@
       "path": "docs/design/api/IMPLEMENTATION-WORK-ALLOCATION.md"
     }
   ],
-  "result": null,
+  "result": {
+    "summary": "V07 오프라인 인프라 후보와 release-control state machine을 구현했다. Hosted CI 51012573169 기반 21 infra checks와 secret-loader 5 tests에 이어 fake-runtime release-control 10 tests가 로컬 통과했다. 실제 Docker/SSM adapter와 fixed deploy document, AWS simulation/integration, 제품 계약, alert delivery, full account cost는 남아 있다.",
+    "claims": [
+      {
+        "id": "TASK-075-V07-LOCAL",
+        "evidence_ids": [
+          "INFRA",
+          "BACKEND",
+          "CI",
+          "DDL",
+          "COMPOSE"
+        ],
+        "status": "검증됨",
+        "text": "Cell01Data bootstrap/configured HTTPS CORS와 GitHub OIDC create/import/invalid input을 오프라인 synth 및 테스트로 확인했고, Linux CI에서 전체 Compose 기동과 DB schema 확인까지 통과했다."
+      },
+      {
+        "id": "TASK-075-V07-CADDY-OFFLINE",
+        "evidence_ids": [
+          "RUNTIME",
+          "CI",
+          "REPORT"
+        ],
+        "status": "검증됨",
+        "text": "비밀값 SSM 조회/원자적 파일 기록 로더 5개 단위 테스트와 비특권 로컬 Caddy 경로의 missing/wrong secret 403, API/정적 프록시 및 production Caddy 설정 검사를 Linux CI 50998754600에서 통과했다. EC2/IAM/TLS 운영은 미검증이다."
+      },
+      {
+        "id": "TASK-075-V07-INGRESS-RUNTIME-CANDIDATE",
+        "evidence_ids": [
+          "INGRESS",
+          "RUNTIME_STACK",
+          "RUNTIME_TESTS",
+          "COST",
+          "REPORT"
+        ],
+        "status": "부분 검증",
+        "text": "CloudFront/S3/OAC 14개 dynamic route, EC2 Caddy boot, exact-parameter secret read, fixed-document read and ECR repository pull, plus one host alarm are offline candidates. The generic release state machine passes 10 fake-runtime tests for immutable manifests, locking, journaling, drain fencing, rollback and unknown effects; it is not a Docker/SSM deploy adapter. Existing 21 infrastructure tests and 5 secret-loader tests passed on CI 51012573169. AWS simulation/integration and deploy document/CD remain incomplete."
+      }
+    ],
+    "evidence": [
+      {
+        "path": "product/lesson-registration-next/infra/test_cell_data.py",
+        "id": "INFRA",
+        "label": "CDK data/bootstrap assertions"
+      },
+      {
+        "path": "product/lesson-registration-next/backend/tests/test_bootstrap.py",
+        "id": "BACKEND",
+        "label": "648 passed, 1 skipped"
+      },
+      {
+        "path": ".github/workflows/lesson-product-next-check.yml",
+        "id": "CI",
+        "label": "Hosted Linux CI run 50998754600; workflow source"
+      },
+      {
+        "path": "product/lesson-registration-next/database/schema/001-baseline.sql",
+        "id": "DDL",
+        "label": "Matches corrected DB V12"
+      },
+      {
+        "path": "product/lesson-registration-next/compose.yaml",
+        "id": "COMPOSE",
+        "label": "Compose integration and schema boot verified in CI"
+      },
+      {
+        "path": "product/lesson-registration-next/infra/runtime/test_load_origin_secret.py",
+        "id": "RUNTIME",
+        "label": "5 local tests passed for SSM invocation shape, validation, atomic restricted file and error redaction"
+      },
+      {
+        "path": "product/lesson-registration-next/infra/DEPLOYMENT-BASELINE-V07-LOCAL-RESULTS.md",
+        "id": "REPORT",
+        "label": "Scope, evidence and open gates"
+      },
+      {
+        "path": "product/lesson-registration-next/infra/cell_ingress.py",
+        "id": "INGRESS",
+        "label": "Offline CloudFront private S3/OAC route candidate"
+      },
+      {
+        "path": "product/lesson-registration-next/infra/cell_runtime.py",
+        "id": "RUNTIME_STACK",
+        "label": "Offline EC2/EIP/Caddy host candidate"
+      },
+      {
+        "path": "product/lesson-registration-next/infra/test_cell_runtime.py",
+        "id": "RUNTIME_TESTS",
+        "label": "Runtime and ingress boundary assertions; 21 infra tests across candidate modules"
+      },
+      {
+        "path": "product/lesson-registration-next/infra/DEPLOYMENT-COST-WORKSHEET.md",
+        "id": "COST",
+        "label": "Seoul baseline subtotal and excluded costs, no billing approval"
+      },
+      {
+        "url": "https://github.com/ik-e/chaja-you/actions/runs/51007007596",
+        "id": "CI_CANDIDATE",
+        "label": "Hosted Linux candidate CI PASS: ingress/runtime synth, backend, frontend, Compose and schema"
+      },
+      {
+        "url": "https://github.com/ik-e/chaja-you/actions/runs/51012573169",
+        "id": "CI_IAM_MONITORING",
+        "label": "Hosted Linux PASS: 21 infra tests, narrow IAM/alarm synthesis, backend and Compose/schema"
+      },
+      {
+        "path": "product/lesson-registration-next/infra/runtime/release_control.py",
+        "id": "RELEASE_CONTROL",
+        "label": "Offline fail-closed release state machine"
+      },
+      {
+        "path": "product/lesson-registration-next/infra/runtime/test_release_control.py",
+        "id": "RELEASE_CONTROL_TESTS",
+        "label": "10 fake-runtime release/rollback tests passed locally"
+      }
+    ],
+    "verification": [
+      {
+        "verdict": "pass",
+        "criterion": "Offline CDK/bootstrap/OIDC boundaries",
+        "evidence_ids": [
+          "INFRA",
+          "CI"
+        ]
+      },
+      {
+        "verdict": "pass",
+        "criterion": "Backend/frontend/DDL/Compose integration",
+        "evidence_ids": [
+          "BACKEND",
+          "CI",
+          "DDL",
+          "COMPOSE"
+        ]
+      },
+      {
+        "verdict": "pass",
+        "criterion": "Local Caddy origin-secret and reverse-proxy boundary",
+        "evidence_ids": [
+          "RUNTIME",
+          "CI"
+        ]
+      },
+      {
+        "verdict": "pass",
+        "criterion": "Offline CloudFront/OAC/EC2 runtime candidate boundaries",
+        "evidence_ids": [
+          "INGRESS",
+          "RUNTIME_STACK",
+          "RUNTIME_TESTS",
+          "CI_IAM_MONITORING"
+        ]
+      },
+      {
+        "verdict": "inconclusive",
+        "criterion": "AWS IAM simulation, host SSM operation and alert receipt",
+        "evidence_ids": [
+          "RUNTIME_STACK",
+          "RUNTIME_TESTS",
+          "REPORT"
+        ]
+      },
+      {
+        "verdict": "inconclusive",
+        "criterion": "Public URL Google login to lesson/viewer/mock flow",
+        "evidence_ids": [
+          "REPORT"
+        ]
+      },
+      {
+        "verdict": "inconclusive",
+        "criterion": "Product AWS provisioning and production readiness",
+        "evidence_ids": [
+          "REPORT"
+        ]
+      },
+      {
+        "verdict": "pass",
+        "criterion": "Offline release state machine under fake runtime",
+        "evidence_ids": [
+          "RELEASE_CONTROL",
+          "RELEASE_CONTROL_TESTS"
+        ]
+      }
+    ],
+    "uncertainties": [
+      "No public candidate URL exists; public user flow and live cross-account Viewer/replay/reconciliation tests remain unverified.",
+      "No production image digest, synthesized deploy-role policy, host secret broker or independent alert destination has been verified.",
+      "The latest IAM/host-alarm change passed hosted CI 51012573169 and doc-only run 51013748718. AWS IAM simulation and approved change set are not run. The fixed SSM deploy document/CD remains absent pending app image and release/rollback contract.",
+      "CellRuntime does not install API/Viewer product images. Caddy boot, EC2 TLS/WSS, renewal, SNS subscription and independent alert receipt remain unverified.",
+      "The Seoul worksheet reproduces the $59.86/month EC2/RDS/in-use IPv4 subtotal; full recurring costs, actual account charges/credits, alert and model usage and institution budget remain unknown.",
+      "Frontend entry point remains an environment bootstrap placeholder; TASK-077/R04 and TASK-078/R05 remain marked not started, so end-to-end UI/storage/Viewer integration cannot be claimed.",
+      "The release coordinator has no production Docker/systemd RuntimePort implementation or fixed SSM document; its fake-runtime tests do not verify product drain/readiness semantics."
+    ],
+    "decision_requests": [
+      "Before V07 Cell provisioning, approve a concrete AWS resource scope and cost ceiling; confirm public URL/Google OAuth callback settings and alert recipient."
+    ]
+  },
   "traceability": {
     "intent_refs": [],
     "design_refs": [],
@@ -65,7 +261,7 @@
   "intent_ref": "docs/design/api/IMPLEMENTATION-WORK-ALLOCATION.md",
   "registration_authority_ref": "docs/design/api/IMPLEMENTATION-WORK-ALLOCATION.md",
   "assignment_mode": "assigned",
-  "assignment_status": "R01 배정 2026-12-21 · 수신/착수 미확인",
+  "assignment_status": "R01 로컬 구현·통합 착수 2026-12-22 · 공개 URL 및 AWS 제품 실행 별도 승인",
   "work_branch": "r01/implementation-20261221",
   "workspace_path": "product/lesson-registration-next/",
   "owned_paths": [

@@ -22,6 +22,7 @@ jobs:
         working-directory: product/lesson-registration-next
     env:
       BOOTSTRAP_DB_PASSWORD: disposable-ci-only
+      LOCAL_ORIGIN_SECRET: disposable-ci-only
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -43,12 +44,114 @@ jobs:
           test -f src/style.css
           test ! -f package.json
           grep -F './src/main.js' index.html
-      - name: CDK offline synthesis
+      - name: CDK offline bootstrap, identity, ingress, and runtime synthesis
         run: |
           cd infra
           if test -f uv.lock; then uv sync --locked; else uv sync; fi
+          uv run --locked python -m unittest -v test_cell_data test_cell_ingress test_cell_runtime test_release_identity
+          uv run --locked python -m unittest discover -s runtime -p 'test_*.py' -v
+          rm -rf cdk.out
           uv run --locked python app.py
-          test -f cdk.out/NextBootstrap.template.json
+          test -f cdk.out/Cell01Data.template.json
+          python - <<'PY'
+          import json
+          template = json.load(open("cdk.out/Cell01Data.template.json"))
+          buckets = [r["Properties"] for r in template["Resources"].values() if r["Type"] == "AWS::S3::Bucket"]
+          assert len(buckets) == 1 and "CorsConfiguration" not in buckets[0]
+          PY
+          rm -rf cdk.out
+          env SERVICE_ORIGIN=https://service.example.com uv run --locked python app.py
+          python - <<'PY'
+          import json
+          template = json.load(open("cdk.out/Cell01Data.template.json"))
+          buckets = [r["Properties"] for r in template["Resources"].values() if r["Type"] == "AWS::S3::Bucket"]
+          assert len(buckets) == 1
+          rules = buckets[0]["CorsConfiguration"]["CorsRules"]
+          assert len(rules) == 1
+          assert rules[0]["AllowedOrigins"] == ["https://service.example.com"]
+          assert rules[0]["AllowedMethods"] == ["POST"]
+          PY
+          rm -rf cdk.out
+          env SERVICE_ORIGIN=https://service.example.com OIDC_MODE=create uv run --locked python app.py
+          python - <<'PY'
+          import json
+          template = json.load(open("cdk.out/ReleaseIdentity.template.json"))
+          assert sum(r["Type"] == "AWS::IAM::OIDCProvider" for r in template["Resources"].values()) == 1
+          assert sum(r["Type"] == "AWS::IAM::Role" for r in template["Resources"].values()) == 2
+          PY
+          rm -rf cdk.out
+          env SERVICE_ORIGIN=https://service.example.com OIDC_MODE=import OIDC_PROVIDER_ARN=arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com uv run --locked python app.py
+          python - <<'PY'
+          import json
+          template = json.load(open("cdk.out/ReleaseIdentity.template.json"))
+          assert sum(r["Type"] == "AWS::IAM::OIDCProvider" for r in template["Resources"].values()) == 0
+          assert sum(r["Type"] == "AWS::IAM::Role" for r in template["Resources"].values()) == 2
+          PY
+          if env SERVICE_ORIGIN=https://service.example.com OIDC_MODE=import uv run --locked python app.py; then
+            echo "import mode without provider ARN unexpectedly succeeded" >&2
+            exit 1
+          fi
+          if env SERVICE_ORIGIN=https://service.example.com OIDC_PROVIDER_ARN=arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com uv run --locked python app.py; then
+            echo "provider ARN without explicit import mode unexpectedly succeeded" >&2
+            exit 1
+          fi
+          if env SERVICE_ORIGIN=https://service.example.com OIDC_MODE=create OIDC_PROVIDER_ARN=arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com uv run --locked python app.py; then
+            echo "create mode with provider ARN unexpectedly succeeded" >&2
+            exit 1
+          fi
+          if env SERVICE_ORIGIN=https://service.example.com OIDC_MODE=invalid uv run --locked python app.py; then
+            echo "invalid OIDC mode unexpectedly succeeded" >&2
+            exit 1
+          fi
+          if env SERVICE_ORIGIN=http://service.example.com uv run --locked python app.py; then
+            echo "non-HTTPS service origin unexpectedly succeeded" >&2
+            exit 1
+          fi
+          rm -rf cdk.out
+          env SYNTH_INGRESS=1 uv run --locked python app.py
+          python - <<'PY'
+          import json
+          template = json.load(open("cdk.out/Cell01Ingress.template.json"))
+          resources = list(template["Resources"].values())
+          distributions = [r["Properties"]["DistributionConfig"] for r in resources if r["Type"] == "AWS::CloudFront::Distribution"]
+          assert len(distributions) == 1
+          dist = distributions[0]
+          assert dist["DefaultCacheBehavior"]["TargetOriginId"] == "private-static-assets"
+          assert dist["DefaultCacheBehavior"]["ViewerProtocolPolicy"] == "redirect-to-https"
+          assert len(dist["CacheBehaviors"]) == 14
+          assert all(b["ViewerProtocolPolicy"] == "https-only" and b["CachePolicyId"] == "4135ea2d-6df8-44a3-9df3-4b5a84be39ad" for b in dist["CacheBehaviors"])
+          assert any(r["Type"] == "AWS::CloudFront::OriginAccessControl" for r in resources)
+          assert any(r["Type"] == "AWS::S3::BucketPolicy" for r in resources)
+          assert template["Parameters"]["OriginHeaderSecret"]["NoEcho"] is True
+          assert "X-Chaja-Origin-Secret" in json.dumps(dist["Origins"])
+          assert "disposable-ci-only" not in json.dumps(template)
+          PY
+          rm -rf cdk.out
+          env SYNTH_RUNTIME=1 uv run --locked python app.py
+          python - <<'PY'
+          import json
+          template = json.load(open("cdk.out/Cell01Runtime.template.json"))
+          resources = list(template["Resources"].values())
+          hosts = [r["Properties"] for r in resources if r["Type"] == "AWS::EC2::Instance"]
+          assert len(hosts) == 1
+          host = hosts[0]
+          assert host["MetadataOptions"]["HttpTokens"] == "required"
+          assert host["MetadataOptions"]["HttpPutResponseHopLimit"] == 1
+          assert host["BlockDeviceMappings"][0]["Ebs"]["Encrypted"] is True
+          assert sum(r["Type"] == "AWS::EC2::EIP" for r in resources) == 1
+          assert sum(r["Type"] == "AWS::CloudWatch::Alarm" for r in resources) == 1
+          assert "CaddyImageDigestUri" in json.dumps(host["UserData"])
+          assert "ORIGIN_SECRET=" not in json.dumps(host["UserData"])
+          policy_text = json.dumps([r for r in resources if r["Type"] == "AWS::IAM::Policy"])
+          assert "AmazonSSMManagedInstanceCore" not in policy_text
+          assert "ssm:PutInventory" not in policy_text and "ssm:StartSession" not in policy_text
+          assert "ssmmessages:OpenControlChannel" in policy_text
+          assert "ssm:UpdateInstanceInformation" in policy_text
+          sg = next(r["Properties"] for r in resources if r["Type"] == "AWS::EC2::SecurityGroup")
+          assert len(sg["SecurityGroupIngress"]) == 2
+          assert any(x.get("SourcePrefixListId") and x["FromPort"] == 443 for x in sg["SecurityGroupIngress"])
+          assert any(x.get("CidrIp") == "0.0.0.0/0" and x["FromPort"] == 80 for x in sg["SecurityGroupIngress"])
+          PY
       - name: DDL and Compose isolation
         run: |
           cmp database/schema/001-baseline.sql ../../docs/design/api/db-v12-schema-corrected.sql
@@ -57,12 +160,21 @@ jobs:
       - name: Boot containers and check schema
         run: |
           docker compose up -d --build --wait
+          docker compose run --rm --no-deps -e ORIGIN_HOST=origin-check.example.com -e ORIGIN_SECRET="$LOCAL_ORIGIN_SECRET" --entrypoint caddy caddy validate --config /etc/caddy/Caddyfile.production --adapter caddyfile
           curl --fail --retry 15 --retry-connrefused http://127.0.0.1:18000/health
           curl --fail http://127.0.0.1:15173/
           curl --fail http://127.0.0.1:15173/src/main.js
           curl --fail http://127.0.0.1:15173/src/style.css
           curl --fail --retry 15 --retry-connrefused http://127.0.0.1:19090/-/ready
           curl --fail --retry 15 --retry-connrefused http://127.0.0.1:13000/api/health
+          unauthenticated_status=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/health)
+          echo "Caddy unauthenticated status: $unauthenticated_status"
+          test "$unauthenticated_status" = 403
+          wrong_secret_status=$(curl -sS -o /dev/null -w '%{http_code}' -H 'X-Chaja-Origin-Secret: wrong-value' http://127.0.0.1:18080/health)
+          echo "Caddy wrong-secret status: $wrong_secret_status"
+          test "$wrong_secret_status" = 403
+          curl --fail -H "X-Chaja-Origin-Secret: $LOCAL_ORIGIN_SECRET" http://127.0.0.1:18080/health | grep -F '"status":"bootstrap"'
+          curl --fail -H "X-Chaja-Origin-Secret: $LOCAL_ORIGIN_SECRET" http://127.0.0.1:18080/src/main.js | grep -F 'Environment bootstrap only'
           docker compose exec -T database psql -v ON_ERROR_STOP=1 -U next_bootstrap -d next_bootstrap -Atc "SELECT count(*) FROM information_schema.columns WHERE table_schema='chajayou'" | grep -x 33
           docker compose exec -T database psql -v ON_ERROR_STOP=1 -U next_bootstrap -d next_bootstrap -Atc "SELECT count(*) FROM information_schema.tables WHERE table_schema='chajayou' AND table_type='BASE TABLE'" | grep -x 4
       - name: R05 database constraint tests

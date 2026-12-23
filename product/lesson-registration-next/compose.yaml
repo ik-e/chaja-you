@@ -8,6 +8,35 @@ services:
     build: ./frontend
     ports:
       - '127.0.0.1:15173:80'
+  caddy:
+    build:
+      context: .
+      dockerfile: infra/runtime/Dockerfile.caddy
+    user: '10001:10001'
+    read_only: true
+    cap_drop: ['ALL']
+    security_opt: ['no-new-privileges:true']
+    environment:
+      LOCAL_ORIGIN_SECRET: ${LOCAL_ORIGIN_SECRET:?set disposable local origin secret}
+      XDG_CONFIG_HOME: /tmp/caddy-config
+      XDG_DATA_HOME: /tmp/caddy-data
+    volumes:
+      - ./infra/runtime/Caddyfile.local:/etc/caddy/Caddyfile:ro
+      - ./infra/runtime/Caddyfile:/etc/caddy/Caddyfile.production:ro
+    tmpfs:
+      - /tmp:uid=10001,gid=10001,mode=0700
+    ports:
+      - '127.0.0.1:18080:8080'
+    depends_on:
+      backend:
+        condition: service_started
+      frontend:
+        condition: service_started
+    healthcheck:
+      test: ['CMD', 'caddy', 'validate', '--config', '/etc/caddy/Caddyfile', '--adapter', 'caddyfile']
+      interval: 10s
+      timeout: 5s
+      retries: 6
   database:
     image: postgres:17
     environment:

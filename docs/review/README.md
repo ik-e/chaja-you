@@ -13,11 +13,48 @@
 
 ## 작업 결과
 
-### TASK-075 · 할 일
+### TASK-075 · 진행 중
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-075.json)
 
-결과 미기록.
+V07 오프라인 인프라 후보와 release-control state machine을 구현했다. Hosted CI 51012573169 기반 21 infra checks와 secret-loader 5 tests에 이어 fake-runtime release-control 10 tests가 로컬 통과했다. 실제 Docker/SSM adapter와 fixed deploy document, AWS simulation/integration, 제품 계약, alert delivery, full account cost는 남아 있다.
+
+검증과 근거
+
+- Offline CDK/bootstrap/OIDC boundaries · pass
+- Backend/frontend/DDL/Compose integration · pass
+- Local Caddy origin-secret and reverse-proxy boundary · pass
+- Offline CloudFront/OAC/EC2 runtime candidate boundaries · pass
+- AWS IAM simulation, host SSM operation and alert receipt · inconclusive
+- Public URL Google login to lesson/viewer/mock flow · inconclusive
+- Product AWS provisioning and production readiness · inconclusive
+- Offline release state machine under fake runtime · pass
+- [CDK data/bootstrap assertions](../../product/lesson-registration-next/infra/test_cell_data.py)
+- [648 passed, 1 skipped](../../product/lesson-registration-next/backend/tests/test_bootstrap.py)
+- [Hosted Linux CI run 50998754600; workflow source](../../.github/workflows/lesson-product-next-check.yml)
+- [Matches corrected DB V12](../../product/lesson-registration-next/database/schema/001-baseline.sql)
+- [Compose integration and schema boot verified in CI](../../product/lesson-registration-next/compose.yaml)
+- [5 local tests passed for SSM invocation shape, validation, atomic restricted file and error redaction](../../product/lesson-registration-next/infra/runtime/test_load_origin_secret.py)
+- [Scope, evidence and open gates](../../product/lesson-registration-next/infra/DEPLOYMENT-BASELINE-V07-LOCAL-RESULTS.md)
+- [Offline CloudFront private S3/OAC route candidate](../../product/lesson-registration-next/infra/cell_ingress.py)
+- [Offline EC2/EIP/Caddy host candidate](../../product/lesson-registration-next/infra/cell_runtime.py)
+- [Runtime and ingress boundary assertions; 21 infra tests across candidate modules](../../product/lesson-registration-next/infra/test_cell_runtime.py)
+- [Seoul baseline subtotal and excluded costs, no billing approval](../../product/lesson-registration-next/infra/DEPLOYMENT-COST-WORKSHEET.md)
+- [Offline fail-closed release state machine](../../product/lesson-registration-next/infra/runtime/release_control.py)
+- [10 fake-runtime release/rollback tests passed locally](../../product/lesson-registration-next/infra/runtime/test_release_control.py)
+- [Hosted Linux candidate CI PASS: ingress/runtime synth, backend, frontend, Compose and schema](https://github.com/ik-e/chaja-you/actions/runs/51007007596)
+- [Hosted Linux PASS: 21 infra tests, narrow IAM/alarm synthesis, backend and Compose/schema](https://github.com/ik-e/chaja-you/actions/runs/51012573169)
+
+남은 불확실성과 결정 요청
+
+- No public candidate URL exists; public user flow and live cross-account Viewer/replay/reconciliation tests remain unverified.
+- No production image digest, synthesized deploy-role policy, host secret broker or independent alert destination has been verified.
+- The latest IAM/host-alarm change passed hosted CI 51012573169 and doc-only run 51013748718. AWS IAM simulation and approved change set are not run. The fixed SSM deploy document/CD remains absent pending app image and release/rollback contract.
+- CellRuntime does not install API/Viewer product images. Caddy boot, EC2 TLS/WSS, renewal, SNS subscription and independent alert receipt remain unverified.
+- The Seoul worksheet reproduces the $59.86/month EC2/RDS/in-use IPv4 subtotal; full recurring costs, actual account charges/credits, alert and model usage and institution budget remain unknown.
+- Frontend entry point remains an environment bootstrap placeholder; TASK-077/R04 and TASK-078/R05 remain marked not started, so end-to-end UI/storage/Viewer integration cannot be claimed.
+- The release coordinator has no production Docker/systemd RuntimePort implementation or fixed SSM document; its fake-runtime tests do not verify product drain/readiness semantics.
+- Before V07 Cell provisioning, approve a concrete AWS resource scope and cost ceiling; confirm public URL/Google OAuth callback settings and alert recipient.
 
 ### TASK-076 · 진행 중
 

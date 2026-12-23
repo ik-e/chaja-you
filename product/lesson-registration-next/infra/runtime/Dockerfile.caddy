@@ -1,0 +1,8 @@
+FROM caddy:2.10.2-alpine
+
+# The official binary carries a file capability for privileged port binding.
+# This container only listens on 8080, so remove it before enabling
+# no-new-privileges and dropping every runtime capability.
+RUN apk add --no-cache libcap \
+    && setcap -r /usr/bin/caddy \
+    && apk del libcap
