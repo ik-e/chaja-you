@@ -17,7 +17,7 @@
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-075.json)
 
-V07 오프라인 인프라 후보와 release-control state machine을 구현했다. Hosted CI 51012573169 기반 21 infra checks와 secret-loader 5 tests에 이어 fake-runtime release-control 10 tests가 로컬 통과했다. 실제 Docker/SSM adapter와 fixed deploy document, AWS simulation/integration, 제품 계약, alert delivery, full account cost는 남아 있다.
+V07 오프라인 인프라 후보와 release-control state machine을 구현했다. Hosted CI 51012573169 기반 21 infra checks와 secret-loader 5 tests에 이어 fake-runtime release-control 10 tests가 로컬 통과했다. 실제 Docker/SSM adapter와 fixed deploy document, AWS simulation/integration, 제품 계약, alert delivery, full account cost는 남아 있다. R01 공통 품질 관리 계획을 기록했고, Git 추적 Python 및 Markdown 코드블록 범위, Ruff 기준선, B008 호출 유형별 정적 검토를 별도 근거에 기록했다. Ruff·ESLint·Prettier·actionlint·Hadolint 설정과 별도 읽기 전용 CI를 추가했다. 기존 위반은 CI에서 보고만 하도록 분리하고, CI 요약에 도구별 결과를 출력한다. 전체 포맷·자동 수정·CI 필수화는 통합 코드의 기준선 정리 후 진행하며, SQLFluff 적합성 및 branch protection은 미확인/미결정이다.
 
 검증과 근거
 
@@ -29,6 +29,8 @@ V07 오프라인 인프라 후보와 release-control state machine을 구현했�
 - Public URL Google login to lesson/viewer/mock flow · inconclusive
 - Product AWS provisioning and production readiness · inconclusive
 - Offline release state machine under fake runtime · pass
+- Ruff directory format scope reconciliation against tracked Python/Markdown inputs · pass
+- Common formatting/lint policy, safe B008 exceptions, quality fixes, CI required check and branch protection · inconclusive
 - [CDK data/bootstrap assertions](../../product/lesson-registration-next/infra/test_cell_data.py)
 - [648 passed, 1 skipped](../../product/lesson-registration-next/backend/tests/test_bootstrap.py)
 - [Hosted Linux CI run 50998754600; workflow source](../../.github/workflows/lesson-product-next-check.yml)
@@ -40,6 +42,7 @@ V07 오프라인 인프라 후보와 release-control state machine을 구현했�
 - [Offline EC2/EIP/Caddy host candidate](../../product/lesson-registration-next/infra/cell_runtime.py)
 - [Runtime and ingress boundary assertions; 21 infra tests across candidate modules](../../product/lesson-registration-next/infra/test_cell_runtime.py)
 - [Seoul baseline subtotal and excluded costs, no billing approval](../../product/lesson-registration-next/infra/DEPLOYMENT-COST-WORKSHEET.md)
+- [Tracked source manifest, Ruff scope reconciliation, baseline counts and B008 static review](../artifacts/evaluations/EVIDENCE-TASK-075-QUALITY-20261223.json)
 - [Offline fail-closed release state machine](../../product/lesson-registration-next/infra/runtime/release_control.py)
 - [10 fake-runtime release/rollback tests passed locally](../../product/lesson-registration-next/infra/runtime/test_release_control.py)
 - [Hosted Linux candidate CI PASS: ingress/runtime synth, backend, frontend, Compose and schema](https://github.com/ik-e/chaja-you/actions/runs/51007007596)

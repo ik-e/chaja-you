@@ -1,0 +1,1905 @@
+{
+  "schema_version": 1,
+  "id": "EVIDENCE-TASK-075-QUALITY-20261223",
+  "kind": "document",
+  "subtype": "task_verification",
+  "title": "TASK-075 코드 품질 검사 범위 및 Ruff 기준선",
+  "status": "recorded",
+  "owner": "R01",
+  "date": "2026-12-23",
+  "task_ref": "docs/artifacts/tasks/TASK-075.json",
+  "phase_ref": "docs/human/phase-intents/PHASE-20261221-01.md",
+  "branch": "r01/implementation-20261221",
+  "environment": {
+    "commit": "c6769e6975029b9f0907db92be8aa50b44e19f9c",
+    "runtime": "Windows PowerShell, uv, Ruff 0.17.4, Python target 3.12",
+    "scope_snapshot": "제품 소스 파일은 동일 commit/tree 상태에서 비교. TASK-075 계획 기록은 제품 소스에 영향을 주지 않음.",
+    "commands": [
+      "git ls-files product/lesson-registration-next/**/*.py",
+      "uv run --no-project --with ruff==0.17.4 ruff check <tracked-python-files> --target-version py312 --select E4,E7,E9,F,I,B --statistics",
+      "uv run --no-project --with ruff==0.17.4 ruff format <tracked-python-files> --target-version py312 --line-length 100 --check",
+      "uv run --no-project --with ruff==0.17.4 ruff format product/lesson-registration-next --target-version py312 --line-length 100 --check"
+    ],
+    "source_changes": "No application or test source was formatted or modified. Ruff configuration, an isolated quality-tool lock, frontend development-only tooling, and a separate non-required quality workflow were added after the pre-setting baseline."
+  },
+  "manifest": {
+    "tracked_product_files": 173,
+    "tracked_python": 121,
+    "tracked_markdown": 27,
+    "related_workflows": [
+      ".github/workflows/lesson-product-next-check.yml",
+      ".github/workflows/prototype-baseline-check.yml (shared Ruff/Python toolchain reference only)"
+    ],
+    "excluded": [
+      "Python files in local virtual environments",
+      "generated output and external dependency files"
+    ],
+    "integrated_candidate": {
+      "source_tree": "dbf9ce2b44f72029ca7961de05b54fbf8b4abf8f",
+      "tracked_product_files": 235,
+      "tracked_python": 168,
+      "tracked_markdown": 27,
+      "ruff_format_inputs": 195,
+      "excluded": "R04 PR #156 frontend source"
+    }
+  },
+  "verification": [
+    {
+      "id": "Q01-MANIFEST",
+      "verdict": "pass",
+      "observation": "The tracked product tree contains 121 Python files and 27 Markdown files. The direct product-specific workflow is lesson-product-next-check.yml; prototype-baseline-check.yml only provides the shared Python/Ruff toolchain reference.",
+      "evidence_refs": [
+        "product/lesson-registration-next/",
+        ".github/workflows/lesson-product-next-check.yml",
+        ".github/workflows/prototype-baseline-check.yml"
+      ]
+    },
+    {
+      "id": "Q02-RUFF-FORMAT-SCOPE",
+      "verdict": "pass",
+      "observation": "Ruff directory format discovery counts 148 files: 121 tracked Python files plus 27 tracked Markdown files. Ruff formats Python code blocks in Markdown; the 27 are documentation inputs, not missing or generated Python source. Explicit tracked-Python input reports 105 files needing format and 16 already formatted (86.8%). Directory input reports 105 needing format and 43 already formatted; 105/148 (70.9%) is a mixed Python/Markdown input ratio.",
+      "evidence_refs": [
+        "product/lesson-registration-next/",
+        "https://docs.astral.sh/ruff/formatter/#markdown-code-formatting"
+      ]
+    },
+    {
+      "id": "Q04-RUFF-LINT-BASELINE",
+      "verdict": "pass",
+      "observation": "Historical pre-configuration snapshot on the earlier R01 tree: Ruff 0.17.4 reported 165 diagnostics in 77 files; after the initial settings on that same earlier tree it reported 86 in 59 files. This historical comparison is not the integrated-source baseline. The newer, post-settings integrated candidate baseline excluding R04 is recorded under Q04-INTEGRATED-CANDIDATE-BASELINE-NO-R04.",
+      "evidence_refs": [
+        "product/lesson-registration-next/backend/",
+        "product/lesson-registration-next/infra/"
+      ]
+    },
+    {
+      "id": "Q04-C90-ADVISORY",
+      "verdict": "pass",
+      "observation": "A separate Ruff C90 advisory run reports 22 C901 complexity findings. C90 is recorded for review only and is not part of the required lint selection.",
+      "evidence_refs": [
+        "product/lesson-registration-next/"
+      ]
+    },
+    {
+      "id": "Q05-B008-REVIEW",
+      "verdict": "partial",
+      "observation": "The 58 B008 calls are 47 FastAPI Depends calls, 10 calls to app.api.contract_body.contract_body, and one len(PNG) call in a test helper. Depends is imported from fastapi and used for FastAPI dependencies. contract_body builds a dependency closure at route definition; the closure captures operation ID, model type, and an optional semantic tuple, while Request data enters when the dependency runs. PNG is immutable module-level bytes, so len(PNG) is evaluated once as intended. Ruff exceptions for fastapi.Depends and app.api.contract_body.contract_body are configured. len remains a real lint finding for later narrow treatment; no source was changed.",
+      "evidence_refs": [
+        "product/lesson-registration-next/backend/app/api/contract_body.py",
+        "product/lesson-registration-next/backend/app/api/identity.py",
+        "product/lesson-registration-next/backend/app/api/lessons.py",
+        "product/lesson-registration-next/backend/app/api/platforms.py",
+        "product/lesson-registration-next/backend/app/api/preparations.py",
+        "product/lesson-registration-next/backend/app/api/works.py",
+        "product/lesson-registration-next/backend/tests/r03/test_contract_body.py",
+        "product/lesson-registration-next/backend/tests/r03/test_files_api.py"
+      ]
+    },
+    {
+      "id": "Q03-QUALITY-TOOLS",
+      "verdict": "pass",
+      "observation": "Added product-root Ruff configuration with Python 3.12, line length 100, E4/E7/E9/F/I/B, backend as first-party source, and only fastapi.Depends plus app.api.contract_body.contract_body as B008 exceptions. Added a separate uv quality-tool environment locked to Ruff 0.17.4. Added frontend-only ESLint 10.17.0 and Prettier 3.10.3 development dependencies with package-lock; no runtime dependencies or build step. SQLFluff remains deferred pending compatibility with DB-source equality.",
+      "evidence_refs": [
+        "product/lesson-registration-next/ruff.toml",
+        "product/lesson-registration-next/quality/pyproject.toml",
+        "product/lesson-registration-next/quality/uv.lock",
+        "product/lesson-registration-next/.prettierrc.json",
+        "product/lesson-registration-next/frontend/package.json",
+        "product/lesson-registration-next/frontend/package-lock.json",
+        "product/lesson-registration-next/frontend/eslint.config.js"
+      ]
+    },
+    {
+      "id": "Q06-READ-ONLY-CI",
+      "verdict": "partial",
+      "observation": "The quality workflow reports Ruff, Ruff format, ESLint, Prettier and Hadolint as non-blocking baseline checks with a GitHub Step Summary. actionlint and tool installation remain blocking. Local actionlint passes on the manually combined candidate workflow. There is no hosted run of this candidate yet; the latest merged PR checks #146, #151 and #155 individually passed.",
+      "evidence_refs": [
+        ".github/workflows/lesson-product-next-quality.yml",
+        "product/lesson-registration-next/backend/Dockerfile",
+        "product/lesson-registration-next/frontend/index.html",
+        "product/lesson-registration-next/infra/runtime/Dockerfile.caddy"
+      ]
+    },
+    {
+      "id": "Q07-REQUIRED-CHECK-STATE",
+      "verdict": "inconclusive",
+      "observation": "GitHub read-only inspection found main has no branch-protection rule and the repository exposes no rulesets. The new quality workflow therefore cannot currently be a merge-required check; Q07 remains pending until the policy is enabled after cleanup.",
+      "evidence_refs": [
+        "https://github.com/ik-e/chaja-you"
+      ]
+    },
+    {
+      "id": "Q04-INTEGRATED-CANDIDATE-BASELINE-NO-R04",
+      "verdict": "pass",
+      "observation": "Captured the post-settings, pre-cleanup baseline on local integration candidate tree dbf9ce2b44f72029ca7961de05b54fbf8b4abf8f, combining latest origin/main 5dd9c8a37e92eca9a3cd93e472304c94a8bfddd7 with R01 implementation c6769e6975029b9f0907db92be8aa50b44e19f9c. R04 PR #156 frontend changes are excluded. Manifest: 235 tracked product files, 168 Python and 27 Markdown; Ruff format discovers 195 Python/Markdown inputs, 151 Python files need formatting and 44 inputs are already formatted. Ruff finds 124 diagnostics in 83 files: I001 74, F811 17, F401 19, B008 5, B017 3, E741 3, B023 1, B905 1, F841 1. Auto-fixability is 94 safe, 1 unsafe (B905), 29 without a fix. Lint areas: backend/app 34, backend/tests 72, infra 18. Format areas: backend/app 77, backend/tests 60, database 1, infra 13. ESLint passes; Prettier reports 8 files; actionlint passes on the manually combined workflow candidate; Hadolint reports DL3018 on Dockerfile.caddy. The candidate is local and uncommitted, and has no GitHub CI run.",
+      "evidence_refs": [
+        "docs/artifacts/evaluations/RUFF-AUDIT-TASK-075-MAIN-NO-R04-20261223.json",
+        ".github/workflows/lesson-product-next-quality.yml",
+        ".github/workflows/lesson-product-next-check.yml"
+      ]
+    }
+  ],
+  "uncertainties": [
+    "The remaining B008 len(PNG) call has no configured exception or code change.",
+    "Current formatting and lint violations remain; no source formatting or auto-fix was applied because B0-B6 feature work is still in progress.",
+    "GitHub main has no branch-protection rule or repository ruleset, so required-check enforcement still needs a later policy change.",
+    "The Hadolint DL3018 warning needs a verified Alpine package pin or a narrow, justified exception.",
+    "The candidate tree is uncommitted and its merged CI workflow has only passed actionlint; the full merged GitHub workflow has not run. R04 frontend PR #156 is deliberately excluded."
+  ],
+  "decision_requests": [],
+  "detailed_baseline": {
+    "pre_configuration": {
+      "diagnostics": 165,
+      "files": 77,
+      "by_rule": [
+        {
+          "code": "B008",
+          "count": 58
+        },
+        {
+          "code": "B017",
+          "count": 3
+        },
+        {
+          "code": "B023",
+          "count": 1
+        },
+        {
+          "code": "B905",
+          "count": 1
+        },
+        {
+          "code": "E741",
+          "count": 2
+        },
+        {
+          "code": "F401",
+          "count": 18
+        },
+        {
+          "code": "F811",
+          "count": 7
+        },
+        {
+          "code": "F841",
+          "count": 1
+        },
+        {
+          "code": "I001",
+          "count": 74
+        }
+      ],
+      "by_area": [
+        {
+          "area": "backend/app",
+          "diagnostics": 78,
+          "files": 23
+        },
+        {
+          "area": "backend/tests",
+          "diagnostics": 69,
+          "files": 41
+        },
+        {
+          "area": "infra",
+          "diagnostics": 18,
+          "files": 13
+        }
+      ],
+      "automatic_fix": {
+        "safe": 93,
+        "unsafe": 1,
+        "no_suggested_fix": 71
+      },
+      "per_file": [
+        {
+          "path": "product/lesson-registration-next/backend/app/api/errors.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/api/identity.py",
+          "diagnostics": 11,
+          "rules": [
+            {
+              "code": "B008",
+              "count": 10
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "diagnostics": 28,
+          "rules": [
+            {
+              "code": "B008",
+              "count": 27
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/api/platforms.py",
+          "diagnostics": 2,
+          "rules": [
+            {
+              "code": "B008",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/api/preparations.py",
+          "diagnostics": 4,
+          "rules": [
+            {
+              "code": "B008",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/api/works.py",
+          "diagnostics": 12,
+          "rules": [
+            {
+              "code": "B008",
+              "count": 12
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/main.py",
+          "diagnostics": 3,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/ports/repositories.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/ports/uow.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/change_work.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/container.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/external.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/grant_budget.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/identity/service.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/import_work.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/operations/writer.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/preparation/engine.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "B905",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/preparation/service.py",
+          "diagnostics": 2,
+          "rules": [
+            {
+              "code": "E741",
+              "count": 1
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/read_work.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/transaction.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/work_status.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/fakes.py",
+          "diagnostics": 2,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/probe_v12_concurrency.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/support.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_adapter_failures.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_ai_runtime.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_applied_write.py",
+          "diagnostics": 2,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_config.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_contract_body.py",
+          "diagnostics": 3,
+          "rules": [
+            {
+              "code": "B008",
+              "count": 2
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_contract_schema.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_conversion_engine.py",
+          "diagnostics": 3,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 2
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_delete_execution.py",
+          "diagnostics": 2,
+          "rules": [
+            {
+              "code": "B023",
+              "count": 1
+            },
+            {
+              "code": "F401",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_external_read.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_files_api.py",
+          "diagnostics": 2,
+          "rules": [
+            {
+              "code": "B008",
+              "count": 1
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_http_contract.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_identity_api.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_import_execution.py",
+          "diagnostics": 2,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_incident_notification.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_lesson_api.py",
+          "diagnostics": 2,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_lesson_materials.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_operations_policy.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_operations_writer.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_ports_contract.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_preparation.py",
+          "diagnostics": 5,
+          "rules": [
+            {
+              "code": "E741",
+              "count": 1
+            },
+            {
+              "code": "F401",
+              "count": 2
+            },
+            {
+              "code": "I001",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_profile_purge.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_reference.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_registration_consent.py",
+          "diagnostics": 4,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            },
+            {
+              "code": "F811",
+              "count": 2
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_request_models.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_security_sweep.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_session_codec.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_transaction.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_work_admission.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_work_concurrency.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_work_control.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_work_expiry_postgres.py",
+          "diagnostics": 7,
+          "rules": [
+            {
+              "code": "F811",
+              "count": 5
+            },
+            {
+              "code": "I001",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_work_expiry.py",
+          "diagnostics": 2,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_work_interaction.py",
+          "diagnostics": 2,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_work_multiple_targets.py",
+          "diagnostics": 2,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_work_recovery.py",
+          "diagnostics": 2,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_work_restart_recovery.py",
+          "diagnostics": 2,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/test_adapter_boundary.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/test_bootstrap.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/app.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/cell_data.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/cell_ingress.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/cell_runtime.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/release_identity.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/runtime/load_origin_secret.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/runtime/release_control.py",
+          "diagnostics": 3,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            },
+            {
+              "code": "F841",
+              "count": 1
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/runtime/test_load_origin_secret.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/runtime/test_release_control.py",
+          "diagnostics": 4,
+          "rules": [
+            {
+              "code": "B017",
+              "count": 3
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/test_cell_data.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/test_cell_ingress.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/test_cell_runtime.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/test_release_identity.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    "post_configuration": {
+      "diagnostics": 86,
+      "files": 59,
+      "by_rule": [
+        {
+          "code": "B008",
+          "count": 1
+        },
+        {
+          "code": "B017",
+          "count": 3
+        },
+        {
+          "code": "B023",
+          "count": 1
+        },
+        {
+          "code": "B905",
+          "count": 1
+        },
+        {
+          "code": "E741",
+          "count": 2
+        },
+        {
+          "code": "F401",
+          "count": 18
+        },
+        {
+          "code": "F811",
+          "count": 7
+        },
+        {
+          "code": "F841",
+          "count": 1
+        },
+        {
+          "code": "I001",
+          "count": 52
+        }
+      ],
+      "by_area": [
+        {
+          "area": "backend/app",
+          "diagnostics": 20,
+          "files": 18
+        },
+        {
+          "area": "backend/tests",
+          "diagnostics": 48,
+          "files": 28
+        },
+        {
+          "area": "infra",
+          "diagnostics": 18,
+          "files": 13
+        }
+      ],
+      "automatic_fix": {
+        "safe": 71,
+        "unsafe": 1,
+        "no_suggested_fix": 14
+      },
+      "per_file": [
+        {
+          "path": "product/lesson-registration-next/backend/app/api/errors.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/main.py",
+          "diagnostics": 3,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/ports/repositories.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/ports/uow.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/change_work.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/container.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/external.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/grant_budget.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/identity/service.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/import_work.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/operations/writer.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/preparation/engine.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "B905",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/preparation/service.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "E741",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/read_work.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/app/services/work_status.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/fakes.py",
+          "diagnostics": 2,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/probe_v12_concurrency.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_applied_write.py",
+          "diagnostics": 2,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_conversion_engine.py",
+          "diagnostics": 3,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 2
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_delete_execution.py",
+          "diagnostics": 2,
+          "rules": [
+            {
+              "code": "B023",
+              "count": 1
+            },
+            {
+              "code": "F401",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_external_read.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_files_api.py",
+          "diagnostics": 2,
+          "rules": [
+            {
+              "code": "B008",
+              "count": 1
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_import_execution.py",
+          "diagnostics": 2,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_incident_notification.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_lesson_api.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_lesson_materials.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_operations_policy.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_operations_writer.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_preparation.py",
+          "diagnostics": 3,
+          "rules": [
+            {
+              "code": "E741",
+              "count": 1
+            },
+            {
+              "code": "F401",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_reference.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_registration_consent.py",
+          "diagnostics": 3,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            },
+            {
+              "code": "F811",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_transaction.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_work_admission.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_work_concurrency.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_work_control.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_work_expiry_postgres.py",
+          "diagnostics": 7,
+          "rules": [
+            {
+              "code": "F811",
+              "count": 5
+            },
+            {
+              "code": "I001",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_work_expiry.py",
+          "diagnostics": 2,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_work_interaction.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_work_multiple_targets.py",
+          "diagnostics": 2,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_work_recovery.py",
+          "diagnostics": 2,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/r03/test_work_restart_recovery.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/test_adapter_boundary.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/backend/tests/test_bootstrap.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/app.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/cell_data.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/cell_ingress.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/cell_runtime.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/release_identity.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/runtime/load_origin_secret.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/runtime/release_control.py",
+          "diagnostics": 3,
+          "rules": [
+            {
+              "code": "F401",
+              "count": 1
+            },
+            {
+              "code": "F841",
+              "count": 1
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/runtime/test_load_origin_secret.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/runtime/test_release_control.py",
+          "diagnostics": 4,
+          "rules": [
+            {
+              "code": "B017",
+              "count": 3
+            },
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/test_cell_data.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/test_cell_ingress.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/test_cell_runtime.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "path": "product/lesson-registration-next/infra/test_release_identity.py",
+          "diagnostics": 1,
+          "rules": [
+            {
+              "code": "I001",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    "format": {
+      "tracked_python_files": 121,
+      "tracked_markdown_files": 27,
+      "python_files_needing_format": 105,
+      "python_format_ratio": 0.8678,
+      "markdown_codeblock_files_already_formatted": 27,
+      "discovered_inputs": 148,
+      "discovered_input_ratio": 0.7095,
+      "targets": [
+        "product/lesson-registration-next/backend/app/ai/runtime.py",
+        "product/lesson-registration-next/backend/app/api/contract_body.py",
+        "product/lesson-registration-next/backend/app/api/errors.py",
+        "product/lesson-registration-next/backend/app/api/identity.py",
+        "product/lesson-registration-next/backend/app/api/lessons.py",
+        "product/lesson-registration-next/backend/app/api/platforms.py",
+        "product/lesson-registration-next/backend/app/api/preparations.py",
+        "product/lesson-registration-next/backend/app/api/works.py",
+        "product/lesson-registration-next/backend/app/config.py",
+        "product/lesson-registration-next/backend/app/main.py",
+        "product/lesson-registration-next/backend/app/ports/external.py",
+        "product/lesson-registration-next/backend/app/ports/google_proof.py",
+        "product/lesson-registration-next/backend/app/ports/model_provider.py",
+        "product/lesson-registration-next/backend/app/ports/outcome.py",
+        "product/lesson-registration-next/backend/app/ports/repositories.py",
+        "product/lesson-registration-next/backend/app/ports/storage.py",
+        "product/lesson-registration-next/backend/app/ports/types.py",
+        "product/lesson-registration-next/backend/app/ports/uow.py",
+        "product/lesson-registration-next/backend/app/schemas/contract.py",
+        "product/lesson-registration-next/backend/app/schemas/requests.py",
+        "product/lesson-registration-next/backend/app/services/change_work.py",
+        "product/lesson-registration-next/backend/app/services/container.py",
+        "product/lesson-registration-next/backend/app/services/external.py",
+        "product/lesson-registration-next/backend/app/services/grant_budget.py",
+        "product/lesson-registration-next/backend/app/services/identity/service.py",
+        "product/lesson-registration-next/backend/app/services/identity/session.py",
+        "product/lesson-registration-next/backend/app/services/import_projection.py",
+        "product/lesson-registration-next/backend/app/services/import_work.py",
+        "product/lesson-registration-next/backend/app/services/incident.py",
+        "product/lesson-registration-next/backend/app/services/lesson/files.py",
+        "product/lesson-registration-next/backend/app/services/lesson/materials.py",
+        "product/lesson-registration-next/backend/app/services/lesson/observations.py",
+        "product/lesson-registration-next/backend/app/services/lesson/service.py",
+        "product/lesson-registration-next/backend/app/services/operations/conflicts.py",
+        "product/lesson-registration-next/backend/app/services/operations/digest.py",
+        "product/lesson-registration-next/backend/app/services/operations/outcomes.py",
+        "product/lesson-registration-next/backend/app/services/operations/registry.py",
+        "product/lesson-registration-next/backend/app/services/operations/safety.py",
+        "product/lesson-registration-next/backend/app/services/operations/writer.py",
+        "product/lesson-registration-next/backend/app/services/preparation/conversion.py",
+        "product/lesson-registration-next/backend/app/services/preparation/engine.py",
+        "product/lesson-registration-next/backend/app/services/preparation/service.py",
+        "product/lesson-registration-next/backend/app/services/profile_purge.py",
+        "product/lesson-registration-next/backend/app/services/read_work.py",
+        "product/lesson-registration-next/backend/app/services/reference/service.py",
+        "product/lesson-registration-next/backend/app/services/transaction.py",
+        "product/lesson-registration-next/backend/app/services/work_recovery.py",
+        "product/lesson-registration-next/backend/app/services/work_resources.py",
+        "product/lesson-registration-next/backend/app/services/work_runtime.py",
+        "product/lesson-registration-next/backend/app/services/work_status.py",
+        "product/lesson-registration-next/backend/app/services/write_projection.py",
+        "product/lesson-registration-next/backend/tests/r03/fakes.py",
+        "product/lesson-registration-next/backend/tests/r03/probe_v12_concurrency.py",
+        "product/lesson-registration-next/backend/tests/r03/support.py",
+        "product/lesson-registration-next/backend/tests/r03/test_adapter_failures.py",
+        "product/lesson-registration-next/backend/tests/r03/test_ai_runtime.py",
+        "product/lesson-registration-next/backend/tests/r03/test_applied_write.py",
+        "product/lesson-registration-next/backend/tests/r03/test_config.py",
+        "product/lesson-registration-next/backend/tests/r03/test_contract_body.py",
+        "product/lesson-registration-next/backend/tests/r03/test_contract_schema.py",
+        "product/lesson-registration-next/backend/tests/r03/test_conversion_engine.py",
+        "product/lesson-registration-next/backend/tests/r03/test_delete_execution.py",
+        "product/lesson-registration-next/backend/tests/r03/test_external_read.py",
+        "product/lesson-registration-next/backend/tests/r03/test_files_api.py",
+        "product/lesson-registration-next/backend/tests/r03/test_http_contract.py",
+        "product/lesson-registration-next/backend/tests/r03/test_identity_api.py",
+        "product/lesson-registration-next/backend/tests/r03/test_import_execution.py",
+        "product/lesson-registration-next/backend/tests/r03/test_incident_notification.py",
+        "product/lesson-registration-next/backend/tests/r03/test_lesson_api.py",
+        "product/lesson-registration-next/backend/tests/r03/test_lesson_materials.py",
+        "product/lesson-registration-next/backend/tests/r03/test_operations_policy.py",
+        "product/lesson-registration-next/backend/tests/r03/test_operations_writer.py",
+        "product/lesson-registration-next/backend/tests/r03/test_ports_contract.py",
+        "product/lesson-registration-next/backend/tests/r03/test_preparation.py",
+        "product/lesson-registration-next/backend/tests/r03/test_profile_purge.py",
+        "product/lesson-registration-next/backend/tests/r03/test_reference.py",
+        "product/lesson-registration-next/backend/tests/r03/test_registration_consent.py",
+        "product/lesson-registration-next/backend/tests/r03/test_request_models.py",
+        "product/lesson-registration-next/backend/tests/r03/test_security_sweep.py",
+        "product/lesson-registration-next/backend/tests/r03/test_session_codec.py",
+        "product/lesson-registration-next/backend/tests/r03/test_transaction.py",
+        "product/lesson-registration-next/backend/tests/r03/test_work_admission.py",
+        "product/lesson-registration-next/backend/tests/r03/test_work_concurrency.py",
+        "product/lesson-registration-next/backend/tests/r03/test_work_control.py",
+        "product/lesson-registration-next/backend/tests/r03/test_work_expiry.py",
+        "product/lesson-registration-next/backend/tests/r03/test_work_expiry_postgres.py",
+        "product/lesson-registration-next/backend/tests/r03/test_work_interaction.py",
+        "product/lesson-registration-next/backend/tests/r03/test_work_multiple_targets.py",
+        "product/lesson-registration-next/backend/tests/r03/test_work_recovery.py",
+        "product/lesson-registration-next/backend/tests/r03/test_work_restart_recovery.py",
+        "product/lesson-registration-next/backend/tests/test_adapter_boundary.py",
+        "product/lesson-registration-next/backend/tests/test_bootstrap.py",
+        "product/lesson-registration-next/infra/app.py",
+        "product/lesson-registration-next/infra/cell_data.py",
+        "product/lesson-registration-next/infra/cell_ingress.py",
+        "product/lesson-registration-next/infra/cell_runtime.py",
+        "product/lesson-registration-next/infra/release_identity.py",
+        "product/lesson-registration-next/infra/runtime/load_origin_secret.py",
+        "product/lesson-registration-next/infra/runtime/release_control.py",
+        "product/lesson-registration-next/infra/runtime/test_load_origin_secret.py",
+        "product/lesson-registration-next/infra/runtime/test_release_control.py",
+        "product/lesson-registration-next/infra/test_cell_data.py",
+        "product/lesson-registration-next/infra/test_cell_ingress.py",
+        "product/lesson-registration-next/infra/test_cell_runtime.py",
+        "product/lesson-registration-next/infra/test_release_identity.py"
+      ]
+    }
+  },
+  "source_changes": "No application or test source was formatted or modified. The post-settings baseline was rerun on a local integration candidate combining latest origin/main and the R01 implementation, excluding R04 PR #156. Settings and the separate reporting-only quality workflow are present in the candidate tree; no candidate commit or push was made."
+}

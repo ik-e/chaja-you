@@ -9,7 +9,7 @@
   "depends_on": [],
   "submission_ids": [],
   "required_for_submission": false,
-  "updated_at": "2026-12-22",
+  "updated_at": "2026-12-23",
   "title": "통합·인프라·시스템 검증",
   "question": "통합 실행, 배포 준비, 부하·장애 주입 검증 및 문서 관리을 어떻게 구현하고 검증하는가?",
   "goal": "통합 실행, 배포 준비, 부하·장애 주입 검증 및 문서 관리",
@@ -20,20 +20,45 @@
   ],
   "scope": [
     "통합 실행, 배포 준비, 부하·장애 주입 검증 및 문서 관리",
+    "R01 공통 품질 관리: Git 추적 제품 소스와 관련 CI 워크플로를 manifest로 확정; Ruff의 148개 포맷 입력은 추적 Python 121개와 Markdown 27개이며 Markdown에는 fenced Python 코드만 포맷 대상이 됨을 구분 기록",
+    "B008 호출별 검토를 Q03 정책 확정의 선행 입력으로 수행; 승인 예외와 실제 결함 수정을 별도 기록",
+    "도구 설정 전·후 기준선을 각각 저장하고, 도구 버전·상대 경로·실행 인자·커밋을 재현 가능하게 기록; Python만 보면 포맷 변경 대상 105/121이며 105/148은 Markdown 입력을 포함한 비율임을 구분",
+    "Ruff, ESLint, Prettier, actionlint, Hadolint 도입; SQLFluff는 DB 정본과 제품 SQL 일치 검사를 보존하는 적합성 검증 후 결정",
+    "C90 복잡도는 advisory 집계만 수행하고 기본 품질 gate에는 포함하지 않음",
+    "읽기 전용 CI 검사를 먼저 연결하고, Q07 필수화 전에 GitHub 병합 필수 검사 설정을 실제 확인",
+    "전체 코드 포맷은 B0~B6 완료 후 기능 변경과 분리; 결함 수정에는 변경별 회귀 검증 적용; 동일 파일 동시 수정 금지 유지",
+    "프론트엔드 개발 도구는 개발 의존성·CI에만 추가하고 런타임 의존성 및 빌드 단계는 추가하지 않음",
     "실제 외부 쓰기 및 배포 별도 승인"
   ],
   "outputs": [
     "구현 코드",
-    "담당자 구현 계획 및 검증 근거"
+    "담당자 구현 계획 및 검증 근거",
+    "Git 추적 검사 manifest 및 도구 설정 전·후 파일·규칙별 기준선",
+    "B008 호출 분류와 예외 근거, 결함 수정 및 회귀 검증 결과",
+    "읽기 전용 CI 결과와 GitHub 병합 필수 검사 설정 확인 결과",
+    "품질 정책 정본 및 실행 지침 연결"
   ],
   "acceptance": [
     "확정 계약 및 담당 경계 준수",
     "관련 품질 기준과 정상·예외 검증 근거",
-    "재현 가능한 인계 및 미확인 사항 명시"
+    "재현 가능한 인계 및 미확인 사항 명시",
+    "검사 manifest가 Git 추적 제품 소스 및 의도한 Markdown 코드 블록과 일치하고 생성 파일·외부 의존성 제외 사유를 기록",
+    "Ruff 디렉터리 포맷 수 148을 Python 121개와 Markdown 27개로 재현하고, 27개 파일 차이를 미추적 소스/생성물로 오분류하지 않음",
+    "B008 호출별 의미를 검증하고 예외와 결함 수정을 구분하며, 미확인 내용은 미확인으로 기록",
+    "정확한 도구 버전·실행 옵션·상대 경로·커밋으로 동일 기준선을 재현",
+    "코드/설계 계약 변경이 있는 수정은 유형별 회귀 검증을 통과하고 품질 기준 위반이 없거나 승인된 예외 근거가 있음",
+    "이후 위반을 CI에서 차단하며 병합 필수 검사 설정을 확인하거나 확인 불가 상태와 이유를 명시"
   ],
   "verification": [
     "공통 TDD 및 검증 기준 적용",
-    "통합·현실적 부하·장애 주입"
+    "통합·현실적 부하·장애 주입",
+    "Q01~Q02: 같은 커밋·소스 상태에서 추적 manifest, Ruff 디렉터리 탐색 결과, 파일별 차이 대조",
+    "Q03~Q05: B008 58개 호출 분류 후 정책 확정; 승인 예외와 실제 코드 변경을 별도 검증",
+    "Q04: 설정 적용 전·후 기준선 비교. source commit, 도구 버전, 명령, 작업 트리 변경 목록 보존",
+    "Q06: 설정·포맷·정적 검사·실제 결함 수정의 변경 유형별 회귀 검증; 전체 회귀는 B7 통합과 결합",
+    "Q07: CI 검사 실행 확인 후 GitHub branch protection/ruleset의 required status checks 확인",
+    "Q08: 설정 파일을 규칙 정본으로 두고 문서는 실행법과 설정 링크만 유지",
+    "기준선 정리 단계: Ruff·ESLint·Prettier·Hadolint 위반은 CI에서 report-only로 표시하고, actionlint 및 도구 설치 오류는 검사 실패로 유지; 전체 포맷/자동 수정은 B0~B6 및 관련 PR 통합 후 재기준선 기준으로 별도 변경"
   ],
   "references": [
     {
@@ -44,7 +69,7 @@
     }
   ],
   "result": {
-    "summary": "V07 오프라인 인프라 후보와 release-control state machine을 구현했다. Hosted CI 51012573169 기반 21 infra checks와 secret-loader 5 tests에 이어 fake-runtime release-control 10 tests가 로컬 통과했다. 실제 Docker/SSM adapter와 fixed deploy document, AWS simulation/integration, 제품 계약, alert delivery, full account cost는 남아 있다.",
+    "summary": "V07 오프라인 인프라 후보와 release-control state machine을 구현했다. Hosted CI 51012573169 기반 21 infra checks와 secret-loader 5 tests에 이어 fake-runtime release-control 10 tests가 로컬 통과했다. 실제 Docker/SSM adapter와 fixed deploy document, AWS simulation/integration, 제품 계약, alert delivery, full account cost는 남아 있다. R01 공통 품질 관리 계획을 기록했고, Git 추적 Python 및 Markdown 코드블록 범위, Ruff 기준선, B008 호출 유형별 정적 검토를 별도 근거에 기록했다. Ruff·ESLint·Prettier·actionlint·Hadolint 설정과 별도 읽기 전용 CI를 추가했다. R04 화면 코드는 제외하고 최신 main 및 R01 구현을 결합한 로컬 후보에서 기준선을 갱신했다: Ruff 124건/83개 파일, Python 포맷 151/168개, 안전 자동 수정 94건·위험 수정 1건·수정 제안 없음 29건. ESLint 통과, Prettier 8개 파일, actionlint 통과, Hadolint DL3018 1건이다. 코드 정리·회귀 검증 및 hosted CI 검증은 아직 남아 있으며 SQLFluff 적합성과 branch protection은 미확인/미결정이다.",
     "claims": [
       {
         "id": "TASK-075-V07-LOCAL",
@@ -79,6 +104,14 @@
         ],
         "status": "부분 검증",
         "text": "CloudFront/S3/OAC 14개 dynamic route, EC2 Caddy boot, exact-parameter secret read, fixed-document read and ECR repository pull, plus one host alarm are offline candidates. The generic release state machine passes 10 fake-runtime tests for immutable manifests, locking, journaling, drain fencing, rollback and unknown effects; it is not a Docker/SSM deploy adapter. Existing 21 infrastructure tests and 5 secret-loader tests passed on CI 51012573169. AWS simulation/integration and deploy document/CD remain incomplete."
+      },
+      {
+        "id": "TASK-075-QUALITY-SCOPE-BASELINE",
+        "evidence_ids": [
+          "QUALITY_BASELINE"
+        ],
+        "status": "부분 검증",
+        "text": "The post-settings, pre-cleanup baseline on a local candidate combining latest main and R01 implementation, excluding R04 PR #156, has 235 tracked product files (168 Python, 27 Markdown); Ruff reports 124 lint findings in 83 files and 151/168 Python files needing format. There are 94 safe fixes, one unsafe B905 fix, and 29 findings with no suggested fix. Detailed per-rule, per-area, per-file and manifest results are in RUFF-AUDIT-TASK-075-MAIN-NO-R04-20261223.json."
       }
     ],
     "evidence": [
@@ -146,6 +179,11 @@
         "url": "https://github.com/ik-e/chaja-you/actions/runs/51012573169",
         "id": "CI_IAM_MONITORING",
         "label": "Hosted Linux PASS: 21 infra tests, narrow IAM/alarm synthesis, backend and Compose/schema"
+      },
+      {
+        "path": "docs/artifacts/evaluations/EVIDENCE-TASK-075-QUALITY-20261223.json",
+        "id": "QUALITY_BASELINE",
+        "label": "Tracked source manifest, Ruff scope reconciliation, baseline counts and B008 static review"
       },
       {
         "path": "product/lesson-registration-next/infra/runtime/release_control.py",
@@ -225,6 +263,20 @@
           "RELEASE_CONTROL",
           "RELEASE_CONTROL_TESTS"
         ]
+      },
+      {
+        "verdict": "pass",
+        "criterion": "Ruff directory format scope reconciliation against tracked Python/Markdown inputs",
+        "evidence_ids": [
+          "QUALITY_BASELINE"
+        ]
+      },
+      {
+        "verdict": "inconclusive",
+        "criterion": "Common formatting/lint policy, safe B008 exceptions, quality fixes, CI required check and branch protection",
+        "evidence_ids": [
+          "QUALITY_BASELINE"
+        ]
       }
     ],
     "uncertainties": [
@@ -247,15 +299,18 @@
     "evaluation_refs": []
   },
   "validation_plan": {
-    "question": "담당 구현이 확정 계약과 품질 기준을 충족하는가?",
+    "question": "통합 기능이 지연되지 않도록 전체 제품 소스의 공통 포맷·린트 기준을 재현 가능하게 설정하고, 의미 보존과 병합 차단을 검증할 수 있는가?",
     "observables": [
-      "입출력",
-      "전후 상태",
-      "부작용",
-      "검증 근거"
+      "Git 추적 파일 및 관련 외부 CI 워크플로 manifest와 생성/외부 의존성 제외 근거",
+      "동일 commit 및 동일 제품 소스 상태에서 Ruff 입력 집합을 Python 파일과 Markdown 코드 블록 입력으로 분류",
+      "도구 설정 전후의 파일별·규칙별·소유 영역별 기준선과 도구 버전·실행 인자",
+      "B008 Depends/contract_body/len 호출별 의미, 공유성, 가변성, 생성 시점, 부작용",
+      "설정 변경·순수 포맷·실제 결함 수정별 CI 및 회귀 검증 결과",
+      "GitHub required status checks의 실제 브랜치 보호/ruleset 설정 상태",
+      "제품 런타임 의존성·배포 빌드 경로의 변경 여부"
     ],
-    "success_condition": "관련 기준 충족 및 재현 가능한 증거",
-    "unknown_condition": "미확인 계약·실행·검증"
+    "success_condition": "대상 manifest가 추적 제품 소스와 일치하고 차이가 설명됨; 도구와 규칙이 정확 버전으로 재현됨; 승인되지 않은 품질 위반이 없고 예외에 근거와 범위가 있음; 계약에 영향 가능한 변경이 검증됨; CI가 후속 위반을 차단하고 병합 필수 상태를 확인함",
+    "unknown_condition": "Ruff 입력 유형별 manifest, 호출 의미, 설정/회귀 결과, 또는 branch protection/ruleset을 확인하지 못하면 미확인으로 기록하고 관련 완료 조건을 통과 처리하지 않음"
   },
   "phase_intent_ref": "docs/human/phase-intents/PHASE-20261221-01.md",
   "intent_ref": "docs/design/api/IMPLEMENTATION-WORK-ALLOCATION.md",
@@ -271,5 +326,8 @@
     "product/lesson-registration-next/compose.yaml"
   ],
   "priority_note": "병렬 구현; 영향 인터페이스 직접 합의",
-  "prior_task_refs": []
+  "prior_task_refs": [],
+  "evidence_refs": [
+    "docs/artifacts/evaluations/RUFF-AUDIT-TASK-075-MAIN-NO-R04-20261223.json"
+  ]
 }
