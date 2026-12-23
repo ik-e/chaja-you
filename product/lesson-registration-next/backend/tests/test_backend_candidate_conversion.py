@@ -155,6 +155,7 @@ def test_existing_conversion_catalog_executor_assignments_match_all_six_referenc
 
     runtime = {rule.field_id: rule for rules in candidate_rule_sets() for rule in rules.rules}
     assert runtime["PROMPIE-P15-F01"].executor == "AI"
+    assert runtime["MULE-P04-F01"].executor == "AI"
 
 
 def test_prompie_category_ai_uses_pinned_reference_choices_and_keyword_evidence():
@@ -191,6 +192,64 @@ def test_prompie_category_ai_uses_pinned_reference_choices_and_keyword_evidence(
     }]
     mapped = next(item for item in result.items if item["field_id"] == "PROMPIE-P15-F01")
     assert mapped["value"] == "새 분류" and mapped["status"] == "NEEDS_CONFIRM"
+
+
+def test_mule_category_is_explicitly_held_when_reference_value_type_is_unknown():
+    seed = _seed("mule")
+
+    class NoCallAI:
+        def __init__(self):
+            self.calls = []
+
+        def invoke(self, invocation):
+            self.calls.append(invocation)
+            return None
+
+    ai = NoCallAI()
+    rules = next(rule_set for rule_set in candidate_rule_sets() if rule_set.platform_key == seed["homepage_url"])
+    result = ConversionEngine(StaticRules([rules]), ai_runtime=ai).convert(_request(
+        seed, latest={"lesson": {"keywords": ["재즈"], "title": "재즈 피아노", "description": "성인 레슨"},
+                      "profile": {}}))
+
+    category = next(item for item in result.items if item["field_id"] == "MULE-P04-F01")
+    assert category["status"] == "HOLD"
+    assert any(item["target"] == "MULE-P04-F01" and item["reason_code"] == "REFERENCE_CONTRACT_MISMATCH"
+               for item in result.unresolved)
+    assert ai.calls == []
+
+
+def test_mule_category_ai_uses_only_pinned_reference_choice_labels():
+    seed = _seed("mule")
+    reference = json.loads(json.dumps(seed["reference"], ensure_ascii=False))
+    page = next(page for page in reference["pages"]
+                if page["page_url"] == "https://www.mule.co.kr/bbs/info/lesson?v=w")
+    item = next(item for item in page["items"] if item["locator"].get("fixed") == "css=#input-category")
+    item["actions"][0]["value_type"] = "string"  # synthetic contract-complete fixture; never persisted to the seed
+
+    class FakeAI:
+        def __init__(self):
+            self.calls = []
+
+        def invoke(self, invocation):
+            self.calls.append(invocation)
+            task = invocation.payload["tasks"][0]
+            label = task["options"][0]
+            return InvocationResult(invocation.invocation_id, "ok", {"results": [{
+                "task_id": task["task_id"], "selected_label": label, "evidence_quote": "재즈 피아노",
+            }]}, 12, 4)
+
+    ai = FakeAI()
+    rules = next(rule_set for rule_set in candidate_rule_sets() if rule_set.platform_key == seed["homepage_url"])
+    result = ConversionEngine(StaticRules([rules]), ai_runtime=ai).convert(_request(
+        seed, reference=reference,
+        latest={"lesson": {"keywords": ["재즈"], "title": "재즈 피아노", "description": "성인 레슨"},
+                "profile": {}}))
+
+    category = next(item for item in result.items if item["field_id"] == "MULE-P04-F01")
+    assert category["value"] == "기타레슨"
+    assert category["status"] == "NEEDS_CONFIRM"
+    assert ai.calls[0].payload["tasks"][0]["options"]
+    assert category["sources"][0]["quote"] == "재즈 피아노"
 
 
 def test_prompie_category_ai_holds_when_pinned_reference_has_no_choices():

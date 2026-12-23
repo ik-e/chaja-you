@@ -24,6 +24,17 @@ _CANDIDATES = (
         "locator": "css=#input-title",
     },
     {
+        "platform_key": "https://www.mule.co.kr",
+        "field_id": "MULE-P04-F01",
+        "field_name": "레슨 분류",
+        "lesson_paths": ["/lesson/keywords", "/lesson/title", "/lesson/description"],
+        "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+        "locator": "css=#input-category",
+        "executor": "AI",
+        "transform": None,
+        "ai_task": {"type": "CHOICE_SELECT"},
+    },
+    {
         "platform_key": "https://hiphopplaya.com",
         "field_id": "HIPHOPPLAYA-P05-F02",
         "field_name": "제목",
