@@ -24,12 +24,13 @@
         "로그인된 고수 계정에서 제공 서비스 화면이 열린다.",
         "제공 서비스 목록, 서비스 추가 버튼, 추천 서비스 목록이 보인다.",
         "기준 데이터 read_roles의 account_url과 role=button[name=\"서비스 추가\"]는 현재 화면과 맞는다.",
-        "제공 서비스 행마다 버튼 두 개가 보인다."
+        "제공 서비스 행마다 버튼 두 개가 보인다.",
+        "프로필 화면에서 내 소개 편집, 제공 서비스, 학력, 서비스 상세 설명, 사진 및 동영상, 포트폴리오 항목을 읽기 전용으로 확인했다."
       ],
       "not_verified": [
         "행 버튼의 실제 기능과 XPath의 대상 행 식별 정확도",
         "서비스 추가 후 등록하기 버튼, 저장·삭제 확인창 및 결과 문구",
-        "profile 화면의 입력 필드와 선택자, 로그인 화면 필드, 서비스 세부 질문지"
+        "profile 편집창 내부 입력 필드와 선택자, 로그인 화면 필드, 서비스 세부 질문지"
       ],
       "candidate_change": "현재 확인된 account_url과 서비스 추가 버튼은 유지한다. 나머지 선택자·효과는 검증 상태를 확인 전으로 구분하고, 외부 저장 없는 화면 검토 뒤에만 갱신한다."
     },
@@ -39,29 +40,51 @@
         "로그인된 전문가 계정에서 레슨 비용 화면이 열린다.",
         "기본 정보·위치 및 이동·소개·이력·레슨 비용·제공 레슨 분야·레슨 소개 등 프로필 메뉴가 보인다.",
         "기존 커리큘럼에 회당 수업시간·회당 레슨비용이 표시되고 수정 버튼과 새 커리큘럼 추가 항목이 보인다.",
-        "기준 데이터 read_roles의 account_url은 현재 화면과 맞는다."
+        "기준 데이터 read_roles의 account_url은 현재 화면과 맞는다.",
+        "제공 레슨 분야 화면에서 카테고리 선택칸 select#category_2와 기존 서비스 표시 .current-service 1건을 확인했다.",
+        "카테고리 선택지는 외국어·스포츠/댄스·음악·예술/요리·실무교육·교과목으로 표시된다."
       ],
       "not_verified": [
         "css=a.curriculum-add 등 CSS 선택자의 실제 일치 여부",
         "새 커리큘럼의 시간 선택지·길이 제한·필수값·확인창",
         "가격 수정·추가·삭제와 저장 후 결과",
-        "다른 프로필 메뉴의 입력 필드와 선택자, 로그인 화면 필드"
+        "다른 프로필 메뉴의 입력 필드와 선택자, 로그인 화면 필드",
+        "카테고리 선택 후 세부 서비스 입력 구조와 저장 결과"
       ],
-      "candidate_change": "레슨 비용 화면 경로와 회당 시간·비용 구조는 유지한다. 기존 CSS 선택자와 제약은 화면에서 직접 확인한 사실로 승격하지 않고 확인 전으로 표시한다."
+      "candidate_change": "제공 레슨 분야의 css=select.service-select를 css=select[id^=\"category_\"]로 바꾼 별도 후보를 작성했다. 관찰 시 실제 ID는 category_2였다. 다른 선택자와 저장 결과는 미검증이다."
     },
-    "mismatch": [],
-    "interpretation": "이번 읽기 전용 점검에서 확정된 불일치는 없다. 화면의 문구나 구조가 보였다는 사실만으로 CSS 선택자·저장 결과가 동작한다고 판단하지 않는다.",
+    "mismatch": [
+      {
+        "platform": "프람피",
+        "page_url": "https://prompie.com/partners/profile/me/services/",
+        "json_path": "reference.pages[page_url=https://prompie.com/partners/profile/me/services/].items[locator.fixed=css=select.service-select].locator.fixed",
+        "existing": "css=select.service-select",
+        "observed": "기존 선택자 일치 0건; select#category_2 1건",
+        "proposal": "css=select[id^=\"category_\"]",
+        "candidate_file": "docs/members/R02/workspace/platform-seed-live-verification-20261223/prompie.candidate.json",
+        "evidence_id": "E4"
+      }
+    ],
+    "interpretation": "프람피 레슨 분야 카테고리 선택자 불일치 1건을 확인했다. 다른 CSS 선택자와 저장·삭제 결과는 화면 관찰만으로 검증 완료로 판단하지 않는다.",
+    "candidate_files": [
+      "docs/members/R02/workspace/platform-seed-live-verification-20261223/prompie.candidate.json",
+      "docs/members/R02/workspace/platform-seed-live-verification-20261223/soomgo.candidate.json",
+      "docs/members/R02/workspace/platform-seed-live-verification-20261223/taling.candidate.json",
+      "docs/artifacts/candidates/R02_TALING_PLATFORM_SEED_CANDIDATE_20261223.json"
+    ],
     "handoff": "R01/R05는 확인된 경로·문구만 현재 참고 데이터에 유지하고, 미검증 동작은 실행 지원 범위로 승격하지 않는다. 실제 변경 효과 확인은 별도 승인된 시험 자료로 수행한다."
   },
   "evidence": [
     {"id": "E1", "type": "live_ui_read_only", "checked_on_kst": "2026-12-23", "url": "https://soomgo.com/profile/services", "scope": "화면 구조·버튼 이름"},
     {"id": "E2", "type": "live_ui_read_only", "checked_on_kst": "2026-12-23", "url": "https://prompie.com/partners/profile/me/lesson-price/", "scope": "화면 구조·메뉴·표시 항목"},
-    {"id": "E3", "type": "repository_baseline", "commit": "21f1079f", "scope": "references/read_roles/evidence"}
+    {"id": "E3", "type": "repository_baseline", "commit": "21f1079f", "scope": "references/read_roles/evidence"},
+    {"id": "E4", "type": "live_dom_read_only", "checked_on_kst": "2026-12-23", "url": "https://prompie.com/partners/profile/me/services/", "scope": "select.service-select=0, select[id^=category_]=1, 실제 id=category_2"},
+    {"id": "E5", "type": "live_ui_read_only", "checked_on_kst": "2026-12-23", "url": "https://soomgo.com/profile", "scope": "프로필 관리 항목"}
   ],
   "validation": {
     "json_parse": "python3 json.tool로 확인",
     "external_write_count": 0,
-    "verified_page_count": 2,
+    "verified_page_count": 4,
     "verified_action_effect_count": 0
   }
 }
