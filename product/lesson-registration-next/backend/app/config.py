@@ -37,6 +37,7 @@ class Settings:
     read_url_ttl_seconds: int = 60
     preparation_ttl_seconds: int = 1800
     work_recovery_sweep_seconds: int = 60
+    remote_viewer_max_sessions: int = 1
 
     def __post_init__(self) -> None:
         if self.file_cleanup_grace_seconds <= self.upload_grant_ttl_seconds:
@@ -142,6 +143,8 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         preparation_ttl_seconds=_parse_positive("PREPARATION_TTL_SECONDS", env.get("PREPARATION_TTL_SECONDS"), 1800),
         work_recovery_sweep_seconds=_parse_positive(
             "WORK_RECOVERY_SWEEP_SECONDS", env.get("WORK_RECOVERY_SWEEP_SECONDS"), 60),
+        remote_viewer_max_sessions=_parse_positive(
+            "REMOTE_VIEWER_MAX_SESSIONS", env.get("REMOTE_VIEWER_MAX_SESSIONS"), 1),
         external_execution_enabled=_parse_bool("EXTERNAL_EXECUTION_ENABLED", env.get("EXTERNAL_EXECUTION_ENABLED")),
         trusted_origins=_parse_origins(env.get("TRUSTED_ORIGINS")),
         session_secret=secret,

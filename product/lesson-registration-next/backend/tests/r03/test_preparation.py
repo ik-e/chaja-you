@@ -132,9 +132,7 @@ def test_create_records_basis_with_pins_and_expiry(h, user):
     assert basis["expires_at"] > NOW.isoformat()
 
 
-def test_preparation_pins_internal_file_id_and_checksum_in_durable_basis():
-    from datetime import timedelta
-
+def test_preparation_blocks_internal_files_until_platform_transfer_is_supported():
     from app.ports.storage import ObjectFacts
     from tests.r03.fakes import FakeStorage
 
@@ -143,19 +141,18 @@ def test_preparation_pins_internal_file_id_and_checksum_in_durable_basis():
                 converter=FakeConverter(ready([item("title", "파이썬 기초")])), support_policy=Supported())
     client, csrf, account = h.sign_in()
     h.db.platforms.seed("크몽", KMONG, {"version": 1, "pages": [{"page_url": f"{KMONG}/new", "items": []}]})
-    file_id, digest = uuid4(), "sha256-base64-fixture"
-    created = NOW - timedelta(hours=2)
-    storage.final[(account, file_id)] = (b"owned-file", ObjectFacts("final-v1", 10, digest, "image/png", created))
+    file_id = uuid4()
+    storage.final[(account, file_id)] = (b"owned-file", ObjectFacts("final-v1", 10, "sha256-file", "image/png", NOW))
     lesson_id = seed_lesson(h, account)
     row = h.db.lessons.get(lesson_id, account)
     h.db.lessons.update(replace(row, materials=[{
         "url": f"https://materials.test/materials/{file_id}", "targets": ["/latest/lesson"]}], version=2), 1)
 
     response = prepare((client, csrf, account), "CREATE", (lesson_id, 1))
+    target = response.json()["data"]["targets"][0]
     assert response.status_code == 200
-    basis = response_row(h).data["result"]["targets"][0]
-    assert basis["material_files"] == [{"file_id": str(file_id), "sha256": digest,
-                                         "url": f"https://materials.test/materials/{file_id}"}]
+    assert target["executable"] is False
+    assert target["errors"][0]["code"] == "MATERIALS_NOT_SUPPORTED"
 
 
 def test_create_without_latest_needs_latest(h, user, converter):
@@ -164,6 +161,28 @@ def test_create_without_latest_needs_latest(h, user, converter):
     assert target["executable"] is False
     assert target["errors"][0]["code"] == "CONV_NO_LATEST" and target["errors"][0]["lesson_path"] == "/latest"
     assert converter.calls == []
+
+
+@pytest.mark.parametrize("operation", ("CREATE", "UPDATE"))
+def test_lesson_with_materials_on_latest_is_blocked_at_preparation(h, user, converter, operation):
+    """IF-UI-07: file transfer to platforms is not supported yet, so stop before review/approval/login."""
+    applied = [linked()] if operation == "UPDATE" else None
+    lid = seed_lesson(h, user[2], applied=applied)
+    row = h.db.state.lessons[lid]
+    h.db.state.lessons[lid] = replace(row, materials=[{"url": "https://materials.invalid/1", "targets": ["/latest/lesson"]}])
+    target = prepare(user, operation, (lid, 1)).json()["data"]["targets"][0]
+    assert target["executable"] is False
+    assert target["errors"][0]["code"] == "MATERIALS_NOT_SUPPORTED"
+    assert target["errors"][0]["message"] == "사진·자료가 연결된 레슨은 아직 플랫폼에 등록할 수 없습니다. 직접 등록용 작성안을 이용해 주세요."
+    assert converter.calls == []
+
+
+def test_materials_only_on_draft_do_not_block_preparation(h, user, converter):
+    lid = seed_lesson(h, user[2])
+    row = h.db.state.lessons[lid]
+    h.db.state.lessons[lid] = replace(row, materials=[{"url": "https://materials.invalid/1", "targets": ["/draft/lesson"]}])
+    target = prepare(user, "CREATE", (lid, 1)).json()["data"]["targets"][0]
+    assert not any(e["code"] == "MATERIALS_NOT_SUPPORTED" for e in target.get("errors", []))
 
 
 def test_create_when_already_linked_is_blocked(h, user):

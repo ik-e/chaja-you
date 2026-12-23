@@ -27,6 +27,13 @@ def test_trusted_origins_default_empty():
     assert load_settings({}).trusted_origins == ()
 
 
+def test_remote_viewer_session_limit_defaults_to_one_and_can_be_overridden():
+    assert load_settings({}).remote_viewer_max_sessions == 1
+    assert load_settings({"REMOTE_VIEWER_MAX_SESSIONS": "3"}).remote_viewer_max_sessions == 3
+    with pytest.raises(ValueError):
+        load_settings({"REMOTE_VIEWER_MAX_SESSIONS": "0"})
+
+
 @pytest.mark.parametrize("value", ["https://app.example/path", "ftp://x.example", "app.example", "https://a.example,"])
 def test_invalid_trusted_origin_is_rejected(value):
     with pytest.raises(ValueError):

@@ -2,6 +2,7 @@
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
+from pathlib import Path
 
 _SCHEMA = re.compile(r"^[a-z_][a-z0-9_]{0,62}$")
 
@@ -14,6 +15,8 @@ class PostgresSettings:
     idle_in_transaction_ms: int = 30_000  # releases locks of a hung client (R01: 30 s, per environment)
     statement_timeout_ms: int = 30_000
     connect_timeout_s: int = 5
+    sslmode: str | None = None
+    sslrootcert: str | None = None
 
     def __post_init__(self) -> None:
         if not _SCHEMA.fullmatch(self.schema):
@@ -21,13 +24,21 @@ class PostgresSettings:
         for name in ("lock_timeout_ms", "idle_in_transaction_ms", "statement_timeout_ms", "connect_timeout_s"):
             if getattr(self, name) <= 0:
                 raise ValueError(f"{name} must be positive")
+        if self.sslmode not in (None, "verify-full"):
+            raise ValueError("DB_SSLMODE must be verify-full when configured")
+        if (self.sslmode == "verify-full") != bool(self.sslrootcert):
+            raise ValueError("DB_SSLROOTCERT is required with DB_SSLMODE=verify-full")
+        if self.sslrootcert and not Path(self.sslrootcert).is_absolute():
+            raise ValueError("DB_SSLROOTCERT must be an absolute file path")
 
     @classmethod
     def from_env(cls, environ: Mapping[str, str]) -> "PostgresSettings":
         """Per-environment settings (R01 2026-12-21: 30 s defaults, changeable per environment).
 
         DB_DSN (required), DB_SCHEMA, DB_LOCK_TIMEOUT_MS, DB_IDLE_IN_TRANSACTION_TIMEOUT_MS,
-        DB_STATEMENT_TIMEOUT_MS, DB_CONNECT_TIMEOUT_S. Values are never logged.
+        DB_STATEMENT_TIMEOUT_MS, DB_CONNECT_TIMEOUT_S, DB_SSLMODE=verify-full and DB_SSLROOTCERT.
+        TLS is opt-in for local development; deployments with RDS must configure both TLS settings.
+        Values are never logged.
         """
         dsn = environ.get("DB_DSN")
         if not dsn:
@@ -45,7 +56,9 @@ class PostgresSettings:
                    lock_timeout_ms=number("DB_LOCK_TIMEOUT_MS", 5_000),
                    idle_in_transaction_ms=number("DB_IDLE_IN_TRANSACTION_TIMEOUT_MS", 30_000),
                    statement_timeout_ms=number("DB_STATEMENT_TIMEOUT_MS", 30_000),
-                   connect_timeout_s=number("DB_CONNECT_TIMEOUT_S", 5))
+                   connect_timeout_s=number("DB_CONNECT_TIMEOUT_S", 5),
+                   sslmode=environ.get("DB_SSLMODE") or None,
+                   sslrootcert=environ.get("DB_SSLROOTCERT") or None)
 
     def session_options(self) -> str:
         """libpq `options`: fixed per session so every transaction runs with the same guards."""

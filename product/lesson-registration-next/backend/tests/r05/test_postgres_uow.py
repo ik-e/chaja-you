@@ -269,3 +269,19 @@ def test_settings_from_env_defaults_and_overrides():
     for bad in ({}, {"DB_DSN": "x", "DB_LOCK_TIMEOUT_MS": "-1"}, {"DB_DSN": "x", "DB_SCHEMA": "Bad-Name"}):
         with pytest.raises(ValueError):
             PostgresSettings.from_env(bad)
+
+
+def test_settings_support_verify_full_with_an_absolute_rds_ca_path(tmp_path):
+    ca_path = str(tmp_path / "rds-ca.pem")
+    secure = PostgresSettings.from_env({"DB_DSN": "host=db", "DB_SSLMODE": "verify-full",
+                                        "DB_SSLROOTCERT": ca_path})
+    assert secure.sslmode == "verify-full"
+    assert secure.sslrootcert == ca_path
+    for invalid in (
+        {"DB_DSN": "host=db", "DB_SSLMODE": "require"},
+        {"DB_DSN": "host=db", "DB_SSLMODE": "verify-full"},
+        {"DB_DSN": "host=db", "DB_SSLROOTCERT": ca_path},
+        {"DB_DSN": "host=db", "DB_SSLMODE": "verify-full", "DB_SSLROOTCERT": "relative.pem"},
+    ):
+        with pytest.raises(ValueError):
+            PostgresSettings.from_env(invalid)

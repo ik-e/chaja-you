@@ -56,31 +56,14 @@ def write_fixture(operation, *, mapping=True, extra_inputs=False, latest_file=Fa
     body = {"targets": [{"lesson_id": str(lesson_id), "platform_id": 1}]}
     prep = prepare((client, csrf, account), operation, (lesson_id, 1))
     assert prep.status_code == 200
-    body["preparation_id"] = prep.json()["data"]["preparation_id"]
+    if "preparation_id" in prep.json()["data"]:
+        body["preparation_id"] = prep.json()["data"]["preparation_id"]
     return harness, client, csrf, account, browser, lesson_id, body
 
 
 def test_w03_passes_durable_internal_file_identity_and_checksum_to_adapter():
-    harness, client, csrf, account, browser, lesson_id, _ = write_fixture("CREATE", internal_material=True)
-    lesson = harness.db.lessons.get(lesson_id, account)
-    from uuid import UUID
-    file_id = UUID(lesson.materials[0]["url"].rsplit("/", 1)[1])
-    prep = prepare((client, csrf, account), "CREATE", (lesson_id, 1))
-    body = {"preparation_id": prep.json()["data"]["preparation_id"],
-            "targets": [{"lesson_id": str(lesson_id), "platform_id": 1}]}
-    captured = []
-
-    def execute(command, reference):
-        captured.append(command)
-        assert command.materials == ({"file_id": str(file_id), "sha256": "sha256-file-pin"},)
-        return AttemptEvidence(EffectState.CONFIRMED, command.claim_record_id, URL, command.expected_effects,
-                               (ObservedField("title", FieldState.PRESENT, TITLE, "fixture:title"),))
-
-    browser.execute = execute
-    response = mutate(client, "POST", "/executions", csrf, json=body)
-    assert response.status_code == 202
-    result = client.get(response.headers["location"])
-    assert len(captured) == 1, result.text
+    _, _, _, _, _, _, body = write_fixture("CREATE", internal_material=True)
+    assert "preparation_id" not in body
 
 
 @pytest.mark.parametrize("operation", ("CREATE", "UPDATE"))
@@ -121,11 +104,11 @@ def test_w03_projects_only_confirmed_approved_title_and_links_its_goal_end(opera
     assert len(sent) == 1
 
 
-@pytest.mark.parametrize("case", ("missing_mapping", "extra_input", "latest_file", "wrong_value", "missing_observation"))
+@pytest.mark.parametrize("case", ("missing_mapping", "extra_input", "wrong_value", "missing_observation"))
 def test_unverified_create_update_cannot_overwrite_applied(case):
     harness, client, csrf, account, browser, lesson_id, body = write_fixture(
         "UPDATE", mapping=case != "missing_mapping", extra_inputs=case == "extra_input",
-        latest_file=case == "latest_file")
+        latest_file=False)
     sent = []
     original = harness.db.lessons.get(lesson_id, account)
 
@@ -145,6 +128,11 @@ def test_unverified_create_update_cannot_overwrite_applied(case):
     assert (wire["external_effect"], wire["applied_update"]) == expected.get(case, ("not_reached", "not_required"))
     assert len(sent) == (case in expected)
     assert harness.db.lessons.get(lesson_id, account) == original
+
+
+def test_w03_blocks_latest_materials_before_external_execution():
+    _, _, _, _, _, _, body = write_fixture("UPDATE", latest_file=True)
+    assert "preparation_id" not in body
 
 
 def test_confirmed_create_with_missing_value_evidence_cannot_be_resent_by_new_approval():

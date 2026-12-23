@@ -11,10 +11,12 @@ from fastapi import FastAPI, HTTPException, Request, Response
 
 from app.api import identity, lessons, platforms, preparations, works
 from app.api.errors import install_error_handlers, internal_error_response
+from app.api.envelope import success
 from app.config import Settings, load_settings
 from app.ai.runtime import AIRuntime, AgentProfile
 from app.observability.metrics import HTTP_METRICS
 from app.services.container import Services
+from app.services.errors import ServiceUnavailable
 from app.services.incident import request_trace_id
 from app.services.scheduled_listing import scheduled_listing_sweeper
 from app.services.work_recovery import recovery_sweeper
@@ -28,17 +30,23 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         current = app.state.services
+        app.state.runtime_started = False
         if current is None:
             yield
             return
         current.materials_base_url = settings.materials_base_url
         with (recovery_sweeper(current, settings.work_recovery_sweep_seconds, settings.file_cleanup_grace_seconds),
               scheduled_listing_sweeper(current, settings.external_execution_enabled)):
-            yield
+            app.state.runtime_started = True
+            try:
+                yield
+            finally:
+                app.state.runtime_started = False
 
     app = FastAPI(title="Chaja-you service API", lifespan=lifespan)
     app.state.settings = settings
     app.state.services = services
+    app.state.runtime_started = False
     if services is not None:
         services.materials_base_url = settings.materials_base_url
     install_error_handlers(app)
@@ -83,6 +91,23 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     def health():
         return {"status": "bootstrap", "external": "enabled" if settings.external_execution_enabled else "disabled"}
 
+    @app.get("/ready")
+    def ready(request: Request):
+        current = request.app.state.services
+        if current is None or not request.app.state.runtime_started or not settings.identity_configured:
+            raise ServiceUnavailable()
+        if settings.external_execution_enabled and (
+                current.external_access is None or current.external_commands is None
+                or current.external_profiles is None
+                or not getattr(current, "browser_isolated", False)):
+            raise ServiceUnavailable()
+        try:
+            from app.services.transaction import run_read
+            run_read(current.uow_factory, lambda uow: uow.platforms.list_all())
+        except Exception:
+            raise ServiceUnavailable() from None
+        return success({"ready": True}, "서비스를 사용할 수 있습니다.")
+
     app.include_router(identity.router)
     app.include_router(lessons.router)
     app.include_router(platforms.router)
@@ -115,17 +140,24 @@ def compose_browser_services(services: Services, env: Mapping[str, str], setting
     """
     root = env.get("BROWSER_PROFILE_ROOT")
     viewer_base = env.get("REMOTE_VIEWER_BASE_URL")
-    if viewer_base and not root:
-        raise ValueError("REMOTE_VIEWER_BASE_URL requires BROWSER_PROFILE_ROOT")
+    if viewer_base:
+        raise ValueError("REMOTE_VIEWER_BASE_URL requires an isolated browser worker")
     if not root:
+        if settings.external_execution_enabled:
+            raise ValueError("EXTERNAL_EXECUTION_ENABLED requires an isolated browser worker")
         return
 
-    from app.adapters.browser.reference_profile import read_profiles
+    # Playwright is currently composed in this API process. Do not mistake a dedicated profile directory
+    # for process/container isolation; external browser work must stay off until the worker boundary exists.
+    if settings.external_execution_enabled:
+        raise ValueError("EXTERNAL_EXECUTION_ENABLED requires an isolated browser worker")
+
     from app.adapters.browser.reader import PlaywrightReadAdapter
-    from app.adapters.browser.session import profile_opener, settings_from_env
+    from app.adapters.browser.session import ephemeral_opener, profile_opener, settings_from_env
     from app.adapters.browser.viewer import PlaywrightRemoteViewer, ViewerSettings
     from app.adapters.platform_seed import load_read_roles
     from app.adapters.profile_store import FileSystemProfileStore
+    from app.runtime_browser import StoredReadProfiles, consent_opener
 
     root_path = Path(root)
     if not root_path.is_absolute():
@@ -133,14 +165,14 @@ def compose_browser_services(services: Services, env: Mapping[str, str], setting
 
     browser_settings = settings_from_env(env)
     store = FileSystemProfileStore(root_path)
-    with services.uow_factory() as uow:
-        profiles = read_profiles(uow.platforms.list_all(), load_read_roles())
+    profiles = StoredReadProfiles(services.uow_factory, load_read_roles())
     services.external_profiles = store
     if not profiles:
         if viewer_base:
             raise ValueError("REMOTE_VIEWER_BASE_URL requires at least one compatible Reference")
         return
-    opener = profile_opener(store, browser_settings)
+    opener = consent_opener(services.uow_factory, persistent=profile_opener(store, browser_settings),
+                            temporary=ephemeral_opener(browser_settings))
 
     viewer = None
     if viewer_base:
@@ -148,7 +180,9 @@ def compose_browser_services(services: Services, env: Mapping[str, str], setting
             raise ValueError("REMOTE_VIEWER_BASE_URL requires configured service identity")
         if viewer_base.rstrip("/") not in settings.trusted_origins:
             raise ValueError("REMOTE_VIEWER_BASE_URL must match an entry in TRUSTED_ORIGINS")
-        viewer = PlaywrightRemoteViewer(profiles, opener, ViewerSettings(base_url=viewer_base), browser_settings)
+        viewer = PlaywrightRemoteViewer(
+            profiles, opener,
+            ViewerSettings(base_url=viewer_base, max_sessions=settings.remote_viewer_max_sessions), browser_settings)
 
     reader = PlaywrightReadAdapter(profiles, opener, browser_settings, live=viewer)
     services.external_access = reader

@@ -33,8 +33,10 @@ class PostgresUnitOfWork:
 
     def __enter__(self) -> "PostgresUnitOfWork":
         try:
+            tls = ({"sslmode": self._settings.sslmode, "sslrootcert": self._settings.sslrootcert}
+                   if self._settings.sslmode else {})
             self._conn = psycopg.connect(self._settings.conninfo, options=self._settings.session_options(),
-                                         connect_timeout=self._settings.connect_timeout_s, autocommit=False)
+                                         connect_timeout=self._settings.connect_timeout_s, autocommit=False, **tls)
         except psycopg.Error:
             raise RepositoryUnavailable("cannot connect to database") from None
         self._conn.isolation_level = psycopg.IsolationLevel.READ_COMMITTED

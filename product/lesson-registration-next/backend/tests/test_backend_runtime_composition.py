@@ -18,49 +18,29 @@ def _services_with_seeded_references() -> Services:
     return Services(uow_factory=database, google_verifier=FakeGoogle())
 
 
-def test_runtime_composes_reference_bound_read_only_browser_and_viewer(tmp_path: Path):
-    settings = load_settings({**{
-        "TRUSTED_ORIGINS": ORIGIN,
-        "SESSION_SECRET": "s" * 48,
-        "GOOGLE_CLIENT_ID": "client-123.apps.googleusercontent.com",
-    }})
-    services = _services_with_seeded_references()
-
-    compose_browser_services(services, {
-        "BROWSER_PROFILE_ROOT": str(tmp_path / "profiles"),
-        "REMOTE_VIEWER_BASE_URL": ORIGIN,
-    }, settings)
-
-    assert services.external_profiles is not None
-    assert services.external_access is not None
-    assert services.external_access.profiles
-    assert services.external_commands is services.external_access
-    assert services.support_policy is None
-    assert services.external_viewer is not None
-    assert services.external_access.live is services.external_viewer
-    assert services.external_commands.execute(
-        SimpleNamespace(claim_record_id=7), {}
-    ).effect.value == "not_reached"
-
-    app = create_app(settings, services)
-    paths = {route.path for route in app.router.routes if hasattr(route, "path")}
-    assert "/viewer/{session_id}" in paths
-    assert "/viewer/{session_id}/stream" in paths
-
-    from fastapi.testclient import TestClient
-
-    assert TestClient(app, base_url=ORIGIN).get("/viewer/missing").status_code == 404
-
-
-def test_remote_viewer_requires_persistent_profile_root():
+def test_runtime_fails_closed_until_browser_worker_is_isolated(tmp_path: Path):
     settings = load_settings({"TRUSTED_ORIGINS": ORIGIN})
     services = _services_with_seeded_references()
 
-    with pytest.raises(ValueError, match="BROWSER_PROFILE_ROOT"):
+    for env in (
+        {"REMOTE_VIEWER_BASE_URL": ORIGIN},
+        {"BROWSER_PROFILE_ROOT": str(tmp_path / "profiles"), "REMOTE_VIEWER_BASE_URL": ORIGIN},
+        {"BROWSER_PROFILE_ROOT": str(tmp_path / "profiles"), "EXTERNAL_EXECUTION_ENABLED": "true"},
+    ):
+        active_settings = load_settings({**{"TRUSTED_ORIGINS": ORIGIN}, **env})
+        with pytest.raises(ValueError, match="isolated browser worker"):
+            compose_browser_services(services, env, active_settings)
+
+
+def test_remote_viewer_requires_isolated_worker_before_profile_configuration():
+    settings = load_settings({"TRUSTED_ORIGINS": ORIGIN})
+    services = _services_with_seeded_references()
+
+    with pytest.raises(ValueError, match="isolated browser worker"):
         compose_browser_services(services, {"REMOTE_VIEWER_BASE_URL": ORIGIN}, settings)
 
 
-def test_remote_viewer_requires_a_reference_compatible_profile(tmp_path: Path):
+def test_remote_viewer_does_not_start_in_api_process_even_without_compatible_reference(tmp_path: Path):
     settings = load_settings({
         "TRUSTED_ORIGINS": ORIGIN,
         "SESSION_SECRET": "s" * 48,
@@ -68,14 +48,14 @@ def test_remote_viewer_requires_a_reference_compatible_profile(tmp_path: Path):
     })
     services = Services(uow_factory=InMemoryDatabase(), google_verifier=FakeGoogle())
 
-    with pytest.raises(ValueError, match="compatible Reference"):
+    with pytest.raises(ValueError, match="isolated browser worker"):
         compose_browser_services(services, {
             "BROWSER_PROFILE_ROOT": str(tmp_path / "profiles"),
             "REMOTE_VIEWER_BASE_URL": ORIGIN,
         }, settings)
 
 
-def test_remote_viewer_origin_must_be_trusted(tmp_path: Path):
+def test_remote_viewer_does_not_start_in_api_process_even_with_untrusted_origin(tmp_path: Path):
     settings = load_settings({
         "TRUSTED_ORIGINS": "https://other.example",
         "SESSION_SECRET": "s" * 48,
@@ -83,7 +63,7 @@ def test_remote_viewer_origin_must_be_trusted(tmp_path: Path):
     })
     services = _services_with_seeded_references()
 
-    with pytest.raises(ValueError, match="TRUSTED_ORIGINS"):
+    with pytest.raises(ValueError, match="isolated browser worker"):
         compose_browser_services(services, {
             "BROWSER_PROFILE_ROOT": str(tmp_path / "profiles"),
             "REMOTE_VIEWER_BASE_URL": ORIGIN,

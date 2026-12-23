@@ -38,6 +38,8 @@ class Services:
     external_commands: ExternalCommands | None = None
     external_profiles: ProfileStore | None = None
     external_viewer: RemoteViewer | None = None
+    # True only for adapters reached through the separately sandboxed browser worker contract.
+    browser_isolated: bool = False
     incident_notifier: IncidentNotifier | None = None
     live_work: LiveWork = field(default_factory=LiveWork)
     import_projector: ImportProjector | None = None
