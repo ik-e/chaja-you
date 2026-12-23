@@ -19,3 +19,5 @@ V03-02 W03 admission static cross-check; V02-09 four work UI/core files. D17 can
 V03-03 L03/I01 ID comparison; V02-10 six common modules reviewed. Next: remaining schema/fields and UI components, CSS/HTML/tests.
 
 V02-11 lesson-schema, fields, option-list, overlays/work full source. D18 candidate. Next remaining UI modules and CSS/HTML; field-by-field OpenAPI comparison pending.
+
+V02-12 seven remaining UI JS files full source. D19/D20 candidates. Next CSS/HTML/deployment and test files. All JS files have at least partial review; full verification pending.

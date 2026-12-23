@@ -30,3 +30,6 @@ D15: W02 신규 요청 생성 확인. 외부 쓰기 없음; 비용/동시성 및
 D17 follow-up: L03 no normalization; I01 anchor storage confirmed. Not a confirmed defect; verify other write paths and reference updates.
 
 - D18 lesson-schema.js readForm settle(): material target on omitted empty row is moved to parent object rather than explicitly detached. Verify intended material-link semantics and user notice; candidate only.
+
+- D19 onboarding.js, panels.js, shell.js: observers/media listeners lack explicit disposal; related to D10, runtime accumulation unverified.
+- D20 guide.js: hard-coded 30-minute preparation validity; compare backend configuration and contract before verdict.
