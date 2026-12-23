@@ -27,12 +27,50 @@
       "synthetic tool fixture suite and common security adjudicator"
     ]
   },
+  "validation": {
+    "workflow": "actionlint passed; PR security, quality, and validate checks passed.",
+    "latest_pr_run": {
+      "commit": "baf18d6fd56d1e8dc2f97657f51cf54e7caeacc9",
+      "security_run_id": 51264464347,
+      "security_result": "success",
+      "executed": [
+        "changed-path prohibited-file check",
+        "Gitleaks PR commit scan",
+        "quality-tool dependency audit"
+      ],
+      "skipped": [
+        "Gitleaks full-history scan (manual workflow_dispatch only)",
+        "backend dependency audit (backend manifests unchanged in PR)",
+        "infrastructure dependency audit (infra manifests unchanged in PR)",
+        "frontend dependency audit (frontend manifests unchanged in PR)",
+        "Bandit and Trivy (deferred by agreed minimum scope)"
+      ],
+      "product_check": "failure; two existing work-expiry tests, separate from this security change"
+    },
+    "path_checker": "Synthetic docs-only change passed; synthetic .env addition was blocked. A one-time git ls-files check against the checker's known prohibited filename/suffix patterns found only the two allowed .env.example files; the CI checker itself still examines changed paths only.",
+    "screenshot_redaction": "All 162 R04 platform screenshots have top-right account/header identity areas masked. Thirty direct profile/menu screenshots have additional profile identity masks. Four profile-name references in the Soomgo screenshot report were replaced. Public listing/feed identity areas remain an explicit review limitation.",
+    "gitleaks": "Synthetic token was blocked and output redacted; invalid scanner invocation returned nonzero. One-time redacted full-history run at branch HEAD scanned 3,685 commits / 632,425,602 bytes in 16m19s and reported 560 events across 149 fingerprints in 58 files. Three checksum metadata candidates and several active-code/example false positives were confirmed; full per-fingerprint adjudication remains incomplete.",
+    "ruff": "Ruff check and format check passed for tools/check_security_paths.py.",
+    "git_diff_check": "passed"
+  },
+  "completion": {
+    "security_management_changes": "implemented_on_draft_pull_request",
+    "repository_security_baseline": "partial_review_required",
+    "required_ci_status": "not_enabled",
+    "remaining_conditions": [
+      "Complete individual review of the 149 distinct Gitleaks fingerprints; take revocation/reissue action if any credential is confirmed, and record the outcome without reproducing secret values.",
+      "Complete the review of public profile names/photos visible in retained screenshots; confirm retention/consent basis or mask/remove remaining identities.",
+      "Recheck Pillow when the upstream advisory publishes a patched version and confirm no other active code path invokes ImageMath on untrusted images.",
+      "Resolve existing work-expiry failures independently before overall product validation is called green.",
+      "After these reviews and successful smoke checks, decide whether to require the security check in branch protection."
+    ]
+  },
   "findings": [
     {
       "id": "SEC-BASELINE-01",
       "verdict": "review_required",
-      "observation": "A one-time Gitleaks 8.30.1 scan of all refs examined 3,679 commits and reported 560 matches across 58 unique files. The current tracked tree scan reported 147 matches across 27 files. Counts include generated graphify cache/temp artifacts and historical examples; these results are a baseline for triage, not 560 confirmed exposed credentials.",
-      "evidence": "Gitleaks full-history and current-tree scans; output was inspected in redacted form."
+      "observation": "A one-time Gitleaks 8.30.1 scan of all refs examined 3,685 commits and reported 560 match events across 58 files, representing 149 distinct fingerprints. The current tracked tree scan reported 147 matches across 27 files. Historical repeats are concentrated in generated graphify cache/index and temporary backup files; the path/count summary is not a credential-level clearance. Three checksum-shaped candidates were confirmed as SHA-256 metadata. Other code/example candidates reviewed so far are placeholders, enum/model values, or test inputs. Remaining distinct fingerprints have not all been individually adjudicated; no claim of zero exposed credentials is made.",
+      "evidence": "Redacted full-history Gitleaks JSON; candidate metadata was reviewed without printing or retaining secret values. 149 distinct fingerprints remain the unit for further classification."
     },
     {
       "id": "SEC-BASELINE-02",
@@ -43,13 +81,13 @@
     {
       "id": "SEC-BASELINE-03",
       "verdict": "review_required",
-      "observation": "Visual review of 336 tracked images found 171 prototype mock images with synthetic sample data and 162 workspace screenshots of public platform pages/account workflows. No obvious unblurred private email or authentication secret was observed in the reviewed contact sheets. Some public profile names/photos are visible; consent and retention basis are not established by this inspection. OCR was unavailable, so small text may have been missed.",
-      "evidence": "Contact sheets generated outside the repository and visually inspected; temporary sheets removed after review."
+      "observation": "Visual review covered 336 tracked images: 171 prototype mock images, 162 workspace screenshots of public platform pages/account workflows, 2 observation images, and 1 product image. The workspace documents a product-workflow research purpose and the Soomgo report says captures came from production pages, including a public profile. No per-profile consent, republication permission, or retention assessment was found. Account header identity regions were masked in all 162 platform screenshots; 30 direct profile/menu screenshots also received additional opaque masks over profile identity areas. Four matching display-name references were masked in the associated Soomgo screenshot report. Public user names/photos in some marketplace and forum listing areas may remain; OCR was unavailable, so small text was not machine-extracted. Screenshot PII disposition remains partial pending a final listing-area review.",
+      "evidence": "Contact sheets generated outside the repository and visually inspected. The generated temporary sheets were not removed; a cleanup attempt was blocked by tool policy. Representative redacted Soomgo and Prompie screenshots were visually checked."
     },
     {
       "id": "SEC-BASELINE-04",
       "verdict": "review_required",
-      "observation": "Active backend dependency audit found Pillow 13.0.0 / CVE-2026-137940, with an upstream fixed version 13.1.0. The inspected upload service uses Image and ImageSequence and accepts PNG/JPEG/GIF/WEBP, not the ImageMath path described by the advisory. Applicability appears limited, but the dependency finding remains for the backend owner to assess; no owner-area dependency was changed.",
+      "observation": "Active backend dependency audit found Pillow 13.0.0 / CVE-2026-137940. The current GitHub Advisory lists affected versions <=13.0.0 and no patched version. The inspected upload service calls Image.open with an explicit PNG/JPEG/GIF/WEBP format allowlist, then validates the decoded format; it does not import or call ImageMath, and TIFF is excluded. The advisory's crash path therefore does not appear reachable through this service. This is a code-path risk assessment, not a fixed-vulnerability claim; residual risk remains until an upstream patch and broader Pillow use review.",
       "evidence_refs": [
         "https://github.com/advisories/GHSA-rr9w-vmjp-9cg9",
         "product/lesson-registration-next/backend/app/services/lesson/files.py"
@@ -66,23 +104,5 @@
       "verdict": "pass",
       "observation": "GitHub Secret Scanning and push protection were enabled. Non-provider pattern scanning and Dependabot security updates were disabled at inspection time. The security workflow remains non-required; current required check is quality."
     }
-  ],
-  "validation": {
-    "workflow": "actionlint passed; PR security, quality, and validate checks passed.",
-    "path_checker": "Synthetic docs-only change passed; synthetic .env addition was blocked.",
-    "gitleaks": "Synthetic token was blocked and output redacted; invalid invocation returned nonzero.",
-    "ruff": "Ruff check and format check passed for tools/check_security_paths.py.",
-    "git_diff_check": "passed"
-  },
-  "completion": {
-    "security_management_changes": "implemented_on_draft_pull_request",
-    "repository_security_baseline": "partial_review_required",
-    "required_ci_status": "not_enabled",
-    "remaining_conditions": [
-      "Review public profile names/photos visible in retained screenshots and confirm retention/consent basis or remove/redact as appropriate.",
-      "Backend owner assesses Pillow advisory applicability and upgrade timing.",
-      "Resolve existing work-expiry failures independently before overall product validation is called green.",
-      "After these reviews and successful smoke checks, decide whether to require the security check in branch protection."
-    ]
-  }
+  ]
 }
