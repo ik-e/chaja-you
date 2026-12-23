@@ -133,6 +133,20 @@ def test_runtime_connects_identity_lessons_and_sweeper(pg_conninfo, tmp_path):
         assert client.get("/platforms").status_code == 200
 
 
+def test_runtime_wires_the_read_only_browser_only_when_external_execution_is_enabled(pg_conninfo, tmp_path):
+    from app.adapters.browser.reader import PlaywrightReadAdapter
+    from app.main import create_runtime_app
+    from tests.r03.support import ENV
+
+    env = {**ENV, "DB_DSN": pg_conninfo, "EXTERNAL_EXECUTION_ENABLED": "true"}
+    with pytest.raises(ValueError, match="BROWSER_PROFILE_ROOT"):
+        create_runtime_app(env)
+    services = create_runtime_app({**env, "BROWSER_PROFILE_ROOT": str(tmp_path)}).state.services
+    assert isinstance(services.external_access, PlaywrightReadAdapter)
+    assert services.external_commands is services.external_access   # observe only; writes stay disabled
+    assert services.external_viewer is None
+
+
 def test_runtime_wires_s3_only_with_a_configured_budget(pg_conninfo, monkeypatch):
     import boto3
     from app.adapters.s3 import S3ObjectStorage
