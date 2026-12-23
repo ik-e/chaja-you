@@ -6,6 +6,7 @@
   `background_access` consent; otherwise the browser uses a temporary profile that is discarded when it closes.
 - The adapter only observes. External writes stay disabled in the adapter itself (TASK-078).
 """
+
 from collections.abc import Callable, Iterator, Mapping
 
 from app.adapters.browser.profile import ReadProfile
@@ -22,7 +23,9 @@ class StoredReadProfiles(Mapping[int, ReadProfile]):
         self._roles = roles
 
     def _current(self) -> dict[int, ReadProfile]:
-        return run_read(self._factory, lambda uow: read_profiles(uow.platforms.list_all(), self._roles))
+        return run_read(
+            self._factory, lambda uow: read_profiles(uow.platforms.list_all(), self._roles)
+        )
 
     def __getitem__(self, platform_id: int) -> ReadProfile:
         return self._current()[platform_id]
@@ -34,15 +37,22 @@ class StoredReadProfiles(Mapping[int, ReadProfile]):
         return len(self._current())
 
 
-def consent_opener(factory: Callable[[], UnitOfWork], *, persistent: ContextOpener,
-                   temporary: ContextOpener) -> ContextOpener:
+def consent_opener(
+    factory: Callable[[], UnitOfWork], *, persistent: ContextOpener, temporary: ContextOpener
+) -> ContextOpener:
     """Choose the profile per open from the account's current consent; unknown or retired accounts never keep one."""
+
     def keeps_profile(uow: UnitOfWork, account_id: int) -> bool:
         account = uow.accounts.get(account_id)
-        return (account is not None and account.retired_at is None
-                and account.settings.get("background_access") is True)
+        return (
+            account is not None
+            and account.retired_at is None
+            and account.settings.get("background_access") is True
+        )
 
-    def open_context(pw, account_id: int, platform_anchor: int, work_record_id: int | None, allowed_hosts):
+    def open_context(
+        pw, account_id: int, platform_anchor: int, work_record_id: int | None, allowed_hosts
+    ):
         keep = run_read(factory, lambda uow: keeps_profile(uow, account_id))
         chosen = persistent if keep else temporary
         return chosen(pw, account_id, platform_anchor, work_record_id, allowed_hosts)

@@ -1,4 +1,5 @@
 """R03 Fake platform repository parity with the R05 V12 insert policy."""
+
 import unittest
 
 from app.ports.outcome import CommitOutcome
@@ -17,7 +18,9 @@ class TestFakeReferenceVersions(unittest.TestCase):
         return self.db.platforms.seed("Platform", homepage, reference, is_supported=supported)
 
     def insert(self, version, homepage=HOME, anchor_id=1):
-        return self.db.platforms.insert_reference_version(anchor_id, homepage, "New", {"version": version})
+        return self.db.platforms.insert_reference_version(
+            anchor_id, homepage, "New", {"version": version}
+        )
 
     def test_new_group_defaults_false(self):
         self.seed(7, True, OTHER)

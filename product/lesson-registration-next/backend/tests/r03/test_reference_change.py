@@ -1,6 +1,6 @@
 """Independent P3/P4 boundary tests. No browser, scheduler, model or production DB."""
+
 import json
-from copy import deepcopy
 from pathlib import Path
 
 import pytest
@@ -17,9 +17,21 @@ OTHER = HOME + "/other"
 
 
 def form(limit=20):
-    return {"page_url": PAGE, "items": [{"locator": {"fixed": "css=#title"},
-            "actions": [{"type": "INPUT", "value_type": "string",
-                         "constraints": [{"kind": "string_length", "value": {"max": limit}}]}]}]}
+    return {
+        "page_url": PAGE,
+        "items": [
+            {
+                "locator": {"fixed": "css=#title"},
+                "actions": [
+                    {
+                        "type": "INPUT",
+                        "value_type": "string",
+                        "constraints": [{"kind": "string_length", "value": {"max": limit}}],
+                    }
+                ],
+            }
+        ],
+    }
 
 
 def pages(limit=20):
@@ -27,8 +39,11 @@ def pages(limit=20):
 
 
 def obs(limit=20, *, status="complete", observed=None, evidence=None):
-    return Observation(status, pages(limit) if observed is None else observed,
-                       {PAGE: ("e-form",), OTHER: ("e-other",)} if evidence is None else evidence)
+    return Observation(
+        status,
+        pages(limit) if observed is None else observed,
+        {PAGE: ("e-form",), OTHER: ("e-other",)} if evidence is None else evidence,
+    )
 
 
 @pytest.fixture
@@ -40,7 +55,10 @@ def db():
 
 @pytest.fixture
 def schema():
-    path = Path(__file__).resolve().parents[5] / "docs/members/R01/workspace/api-design-20261216/db-v12-candidate/json-values.schema.json"
+    path = (
+        Path(__file__).resolve().parents[5]
+        / "docs/members/R01/workspace/api-design-20261216/db-v12-candidate/json-values.schema.json"
+    )
     return json.loads(path.read_text())
 
 
@@ -65,20 +83,25 @@ def test_complete_changed_creates_candidate_only(db, schema):
     assert len(db.platforms.list_all()) == 1
 
 
-@pytest.mark.parametrize("status,expected", [("partial", "PARTIAL"), ("unknown", "UNKNOWN"), ("failed", "FAILED")])
+@pytest.mark.parametrize(
+    "status,expected", [("partial", "PARTIAL"), ("unknown", "UNKNOWN"), ("failed", "FAILED")]
+)
 def test_noncomplete_not_no_change(db, schema, status, expected):
     r = service(db, schema).compare(basis(db), obs(status=status))
     assert r.status == expected and r.candidate is None
 
 
-@pytest.mark.parametrize("observation", [
-    obs(observed=[form()]),  # missing page
-    obs(observed=pages() + [{"page_url": HOME + "/new", "items": []}]),
-    obs(observed=[form(), form()]),
-    obs(observed=[{"page_url": PAGE, "items": "bad"}, {"page_url": OTHER, "items": []}]),
-    obs(evidence={PAGE: ("e-form",)}),
-    obs(evidence={PAGE: ("",), OTHER: ("e-other",)}),
-])
+@pytest.mark.parametrize(
+    "observation",
+    [
+        obs(observed=[form()]),  # missing page
+        obs(observed=pages() + [{"page_url": HOME + "/new", "items": []}]),
+        obs(observed=[form(), form()]),
+        obs(observed=[{"page_url": PAGE, "items": "bad"}, {"page_url": OTHER, "items": []}]),
+        obs(evidence={PAGE: ("e-form",)}),
+        obs(evidence={PAGE: ("",), OTHER: ("e-other",)}),
+    ],
+)
 def test_incomplete_ambiguous_or_invalid_candidate_holds(db, schema, observation):
     result = service(db, schema).compare(basis(db), observation)
     assert result.status == "HOLD" and result.candidate is None
@@ -97,7 +120,11 @@ def test_save_inserts_max_plus_one_and_preserves_old(db, schema):
     base = basis(db)
     db.platforms.seed("Other", "https://other.example", {"version": 99, "pages": pages()})
     current = service(db, schema).save(base, obs(30))
-    assert current.version == 2 and current.platform_id == 1 and current.reference["pages"] == pages(30)
+    assert (
+        current.version == 2
+        and current.platform_id == 1
+        and current.reference["pages"] == pages(30)
+    )
     rows = db.platforms.list_group(HOME)
     assert rows[0].reference == base.reference and rows[-1].is_supported is True
     assert db.lock_log[-2] == [("scope", "reference:" + HOME)]
@@ -145,11 +172,15 @@ def test_unknown_with_unavailable_reread_remains_unknown(db, schema):
 
 
 def test_reordered_pages_are_not_change(db, schema):
-    assert service(db, schema).compare(basis(db), obs(observed=list(reversed(pages())))).status == "NO_CHANGE"
+    assert (
+        service(db, schema).compare(basis(db), obs(observed=list(reversed(pages())))).status
+        == "NO_CHANGE"
+    )
 
 
 def test_forged_digest_or_version_cannot_be_used(db, schema):
     from dataclasses import replace
+
     base = basis(db)
     for forged in (replace(base, digest="forged"), replace(base, version=10)):
         assert service(db, schema).compare(forged, obs(30)).status == "HOLD"
@@ -158,6 +189,7 @@ def test_forged_digest_or_version_cannot_be_used(db, schema):
 def test_semantic_verifier_failure_fails_closed(db, schema):
     def broken(*_):
         raise RuntimeError("private error")
+
     s = service(db, schema, broken)
     assert s.compare(basis(db), obs(30)).status == "HOLD"
     with pytest.raises(Unprocessable):
@@ -172,6 +204,7 @@ def test_verifier_cannot_mutate_candidate_or_basis(db, schema):
         observation.pages.clear()
         candidate["pages"].clear()
         return True
+
     base = basis(db)
     snapshot = service(db, schema, mutate).save(base, obs(30))
     assert snapshot.reference["pages"] == pages(30) and base.reference["pages"] == pages()
@@ -186,9 +219,15 @@ def test_readback_failure_blocks_success_after_confirmed_commit(db, schema):
 
 
 def test_session_policy_is_not_modified_by_page_candidate(db, schema):
-    policy = {"idle_timeout_seconds": None, "absolute_timeout_seconds": None,
-              "maintenance_interval_seconds": None, "maintenance_action": None,
-              "auth_check": None, "evidence": [], "automation_permission": "unknown"}
+    policy = {
+        "idle_timeout_seconds": None,
+        "absolute_timeout_seconds": None,
+        "maintenance_interval_seconds": None,
+        "maintenance_action": None,
+        "auth_check": None,
+        "evidence": [],
+        "automation_permission": "unknown",
+    }
     db.platforms.seed("Platform", HOME, {"version": 2, "pages": pages(), "session_policy": policy})
     result = service(db, schema).save(basis(db), obs(30))
     assert result.version == 3 and result.reference["session_policy"] == policy

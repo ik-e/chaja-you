@@ -3,6 +3,7 @@
 No network and no real Google token: a test RSA key plays Google's signing key. Skipped while the backend
 environment lacks `cryptography` (PyJWT RS256 backend; dependency owned by R03).
 """
+
 import time
 
 import jwt
@@ -43,7 +44,13 @@ class Fetcher:
 
 def token(private=KEY_A[0], kid="a", **overrides):
     now = int(time.time())
-    claims = {"iss": "https://accounts.google.com", "aud": CLIENT, "sub": "1094567890", "iat": now, "exp": now + 600}
+    claims = {
+        "iss": "https://accounts.google.com",
+        "aud": CLIENT,
+        "sub": "1094567890",
+        "iat": now,
+        "exp": now + 600,
+    }
     claims.update(overrides)
     claims = {k: v for k, v in claims.items() if v is not None}
     return jwt.encode(claims, private, algorithm="RS256", headers={"kid": kid})
@@ -72,9 +79,17 @@ def test_both_google_issuer_forms_accepted(verifier):
     assert verifier.verify(token(iss="accounts.google.com"), CLIENT).status is ProofStatus.VALID
 
 
-@pytest.mark.parametrize("overrides", [
-    {"aud": "someone-else"}, {"iss": "https://evil.example"}, {"exp": int(time.time()) - 120},
-    {"sub": None}, {"exp": None}, {"sub": "has space"}])
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"aud": "someone-else"},
+        {"iss": "https://evil.example"},
+        {"exp": int(time.time()) - 120},
+        {"sub": None},
+        {"exp": None},
+        {"sub": "has space"},
+    ],
+)
 def test_claim_problems_are_invalid(verifier, overrides):
     assert verifier.verify(token(**overrides), CLIENT).status is ProofStatus.INVALID
 
@@ -89,8 +104,12 @@ def test_wrong_signing_key_is_invalid(verifier):
 
 def test_algorithm_confusion_rejected(verifier):
     now = int(time.time())
-    hs = jwt.encode({"iss": "accounts.google.com", "aud": CLIENT, "sub": "x", "iat": now, "exp": now + 60},
-                    "secret", algorithm="HS256", headers={"kid": "a"})
+    hs = jwt.encode(
+        {"iss": "accounts.google.com", "aud": CLIENT, "sub": "x", "iat": now, "exp": now + 60},
+        "secret",
+        algorithm="HS256",
+        headers={"kid": "a"},
+    )
     assert verifier.verify(hs, CLIENT).status is ProofStatus.INVALID
     assert verifier.verify("not-a-jwt", CLIENT).status is ProofStatus.INVALID
 
@@ -112,28 +131,29 @@ def test_key_rotation_refetches_once_for_unknown_kid(fetcher):
     clock = [1000.0]
     v = GoogleIdTokenVerifier((CLIENT,), fetcher, clock=lambda: clock[0], min_refetch_interval_s=60)
     assert v.verify(token(), CLIENT).status is ProofStatus.VALID
-    fetcher.keys.append(jwk(KEY_B[1], "b"))                       # Google publishes a new key
+    fetcher.keys.append(jwk(KEY_B[1], "b"))  # Google publishes a new key
     clock[0] += 61
     assert v.verify(token(private=KEY_B[0], kid="b"), CLIENT).status is ProofStatus.VALID
     assert fetcher.calls == 2
     assert v.verify(token(private=KEY_B[0], kid="zzz"), CLIENT).status is ProofStatus.INVALID
-    assert fetcher.calls == 2                                     # unknown kid refetch is rate-limited
+    assert fetcher.calls == 2  # unknown kid refetch is rate-limited
 
 
 def test_unavailable_only_without_usable_keys(fetcher):
     clock = [0.0]
     v = GoogleIdTokenVerifier((CLIENT,), fetcher, clock=lambda: clock[0])
     fetcher.fail = True
-    assert v.verify(token(), CLIENT).status is ProofStatus.UNAVAILABLE    # no cache yet
+    assert v.verify(token(), CLIENT).status is ProofStatus.UNAVAILABLE  # no cache yet
     fetcher.fail = False
     assert v.verify(token(), CLIENT).status is ProofStatus.VALID
     fetcher.fail = True
-    clock[0] += 10_000                                                    # cache expired, refetch fails
-    assert v.verify(token(), CLIENT).status is ProofStatus.VALID          # previous keys kept
+    clock[0] += 10_000  # cache expired, refetch fails
+    assert v.verify(token(), CLIENT).status is ProofStatus.VALID  # previous keys kept
 
 
 def test_refuses_to_start_without_crypto(monkeypatch, fetcher):
     import app.adapters.google.proof as proof
+
     monkeypatch.setattr(proof, "has_crypto", False)
     with pytest.raises(RuntimeError):
         proof.GoogleIdTokenVerifier((CLIENT,), fetcher)

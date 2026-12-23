@@ -1,4 +1,5 @@
 """S04 reconciliation for interrupted or expired accepted work."""
+
 import logging
 from contextlib import contextmanager
 from datetime import timedelta
@@ -21,8 +22,14 @@ from app.services.work_status import _effect_claims, _goal_tasks, accepted, term
 
 logger = logging.getLogger(__name__)
 
-_INTERRUPTED = {"code": "WORK_INTERRUPTED", "message": "작업이 중단되어 결과 기록을 완료하지 못했습니다."}
-_UNCONFIRMED = {"code": "EXTERNAL_EFFECT_UNKNOWN", "message": "외부 작업의 효과를 확인하지 못했습니다."}
+_INTERRUPTED = {
+    "code": "WORK_INTERRUPTED",
+    "message": "작업이 중단되어 결과 기록을 완료하지 못했습니다.",
+}
+_UNCONFIRMED = {
+    "code": "EXTERNAL_EFFECT_UNKNOWN",
+    "message": "외부 작업의 효과를 확인하지 못했습니다.",
+}
 
 
 # A worker re-checks WORK_DEADLINE right before an effect-capable call, so after the deadline no new
@@ -120,7 +127,9 @@ def recover_expired_work(services: Services, account_id: int, work_id: int) -> b
     return True
 
 
-def _reconcile(services: Services, account_id: int, work_id: int, *, expired: bool = False) -> tuple[int, ...] | None:
+def _reconcile(
+    services: Services, account_id: int, work_id: int, *, expired: bool = False
+) -> tuple[int, ...] | None:
     new_unknown_claims: list[int] = []
 
     def store(uow: UnitOfWork) -> tuple[int, ...] | None:
@@ -131,7 +140,9 @@ def _reconcile(services: Services, account_id: int, work_id: int, *, expired: bo
         claims = _effect_claims(uow, request, tasks)
         if expired:
             now, deadline = services.clock(), request.created_at + WORK_DEADLINE
-            unfinished = any(not work_rows(uow, tasks[index], OperationType.END) for index in claims)
+            unfinished = any(
+                not work_rows(uow, tasks[index], OperationType.END) for index in claims
+            )
             if now < deadline or (unfinished and now < deadline + CLAIM_SETTLE_GRACE):
                 return None
         writer = OperationWriter(uow.operations)
@@ -159,21 +170,33 @@ def _reconcile(services: Services, account_id: int, work_id: int, *, expired: bo
             if claim is not None:
                 new_unknown_claims.append(claim.id)
 
-        outcome = aggregate(Outcome(end.data["outcome"]) for end in ends) if ends else Outcome.SUCCESS
+        outcome = (
+            aggregate(Outcome(end.data["outcome"]) for end in ends) if ends else Outcome.SUCCESS
+        )
         refs = [end.id for end in ends]
         result = {"operation": operation, "goal_end_refs": refs, "aggregate_outcome": outcome.value}
         if operation == "READ":
             result["read_status"] = aggregate_read(
                 ObservationStatus(end.data["result"]["read_status"]) for end in ends
             ).value
-        writer.end(representative.id, outcome, result, None if outcome is Outcome.SUCCESS else [_INTERRUPTED], refs)
+        writer.end(
+            representative.id,
+            outcome,
+            result,
+            None if outcome is Outcome.SUCCESS else [_INTERRUPTED],
+            refs,
+        )
         # Validate the same result W04 will expose, before making any recovery records durable.
         terminal(uow, request, representative)
         return tuple(new_unknown_claims)
 
     def reread(uow: UnitOfWork) -> tuple[int, ...] | None:
         request, representative = accepted(uow, account_id, work_id)
-        return tuple(new_unknown_claims) if terminal(uow, request, representative) is not None else None
+        return (
+            tuple(new_unknown_claims)
+            if terminal(uow, request, representative) is not None
+            else None
+        )
 
     locks = [Lock.account(account_id), Lock.scope(f"work:{work_id}")]
     try:
@@ -182,8 +205,14 @@ def _reconcile(services: Services, account_id: int, work_id: int, *, expired: bo
         raise ServiceUnavailable() from None
 
 
-def _close_goal(writer: OperationWriter, request: OperationRow, index: int, target: JsonObject,
-                task: OperationRow | None, claim: OperationRow | None) -> int:
+def _close_goal(
+    writer: OperationWriter,
+    request: OperationRow,
+    index: int,
+    target: JsonObject,
+    task: OperationRow | None,
+    claim: OperationRow | None,
+) -> int:
     operation = request.data["operation"]
     data = {"goal_index": index}
     result = dict(target)
@@ -207,8 +236,14 @@ def _close_goal(writer: OperationWriter, request: OperationRow, index: int, targ
         result.update(external_effect=effect, applied_update="not_required", effects=[])
     result["error"] = error
     data["result"] = result
-    task_id = task.id if task is not None else writer.task(
-        request.account_id, "EXTERNAL_GOAL", (request.id,),
-        {"goal_index": index, "operation": operation, "target": target},
+    task_id = (
+        task.id
+        if task is not None
+        else writer.task(
+            request.account_id,
+            "EXTERNAL_GOAL",
+            (request.id,),
+            {"goal_index": index, "operation": operation, "target": target},
+        )
     )
     return writer.end(task_id, outcome, data, [error], (claim.id,) if claim is not None else ())

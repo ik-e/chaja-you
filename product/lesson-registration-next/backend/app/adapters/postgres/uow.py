@@ -10,14 +10,20 @@ One UnitOfWork = one connection = one READ COMMITTED transaction.
     NOT_COMMITTED  the server answered COMMIT with an error and the session is still alive -> it rolled back
     UNKNOWN        the connection broke (or anything else) during COMMIT -> the effect may or may not exist
 """
+
 from types import TracebackType
 from uuid import UUID
 
 import psycopg
 
 from app.adapters.postgres.errors import mapped_errors
-from app.adapters.postgres.repositories import (PostgresAccounts, PostgresLessons, PostgresOperations, PostgresPlatforms,
-                                                list_unresolved_work)
+from app.adapters.postgres.repositories import (
+    PostgresAccounts,
+    PostgresLessons,
+    PostgresOperations,
+    PostgresPlatforms,
+    list_unresolved_work,
+)
 from app.adapters.postgres.settings import PostgresSettings
 from app.ports.outcome import CommitOutcome
 from app.ports.repositories import RepositoryUnavailable
@@ -33,8 +39,12 @@ class PostgresUnitOfWork:
 
     def __enter__(self) -> "PostgresUnitOfWork":
         try:
-            self._conn = psycopg.connect(self._settings.conninfo, options=self._settings.session_options(),
-                                         connect_timeout=self._settings.connect_timeout_s, autocommit=False)
+            self._conn = psycopg.connect(
+                self._settings.conninfo,
+                options=self._settings.session_options(),
+                connect_timeout=self._settings.connect_timeout_s,
+                autocommit=False,
+            )
         except psycopg.Error:
             raise RepositoryUnavailable("cannot connect to database") from None
         self._conn.isolation_level = psycopg.IsolationLevel.READ_COMMITTED
@@ -44,8 +54,12 @@ class PostgresUnitOfWork:
         self.operations = PostgresOperations(self._conn)
         return self
 
-    def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-                 tb: TracebackType | None) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
         conn, self._conn = self._conn, None
         if conn is None:
             return
@@ -105,7 +119,9 @@ class PostgresUnitOfWorkFactory:
 
 def unresolved_work_inventory(factory: PostgresUnitOfWorkFactory):
     """R03 Services.unresolved_work: () -> Iterable[(account_id, work_id)], read-only, one short transaction."""
+
     def inventory() -> list[tuple[int, int]]:
         with factory() as uow:
             return list_unresolved_work(uow._conn)
+
     return inventory

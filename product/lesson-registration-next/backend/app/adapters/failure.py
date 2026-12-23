@@ -17,6 +17,7 @@ Masking: element values are never read (only whether a field is filled); hidden 
 input values, e-mail addresses and long digit runs in any text are replaced; URLs lose user info, query and
 fragment. The builder only reads the page: no click, no input, no navigation.
 """
+
 from __future__ import annotations
 
 import re
@@ -29,16 +30,19 @@ from urllib.parse import unquote, urlsplit, urlunsplit
 
 from app.adapters.codes import ExecutorAction
 
-DEFAULT_MAX_ELEMENTS = 30            # agreed R03/R05 2026-12-21
-DEFAULT_MAX_TEXT_LENGTH: int | None = None   # undecided by the team; None = no cutting
+DEFAULT_MAX_ELEMENTS = 30  # agreed R03/R05 2026-12-21
+DEFAULT_MAX_TEXT_LENGTH: int | None = None  # undecided by the team; None = no cutting
 
 MASK = "[masked]"
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
-_LONG_DIGITS = re.compile(r"\d[\d\s-]{7,}\d")          # 9+ characters of digits/spaces/dashes: phone, account no.
+_LONG_DIGITS = re.compile(
+    r"\d[\d\s-]{7,}\d"
+)  # 9+ characters of digits/spaces/dashes: phone, account no.
 
 
 class StepMismatch(str, Enum):
     """How the failed Reference step did not match the page (the I2 'observed' field, as a closed code)."""
+
     NOT_FOUND = "not_found"
     NOT_UNIQUE = "not_unique"
     NOT_VISIBLE = "not_visible"
@@ -47,45 +51,51 @@ class StepMismatch(str, Enum):
 
 @dataclass(frozen=True)
 class FailureLimits:
-    max_elements: int = DEFAULT_MAX_ELEMENTS              # 1..DEFAULT_MAX_ELEMENTS (the agreed ceiling)
+    max_elements: int = DEFAULT_MAX_ELEMENTS  # 1..DEFAULT_MAX_ELEMENTS (the agreed ceiling)
     max_text_length: int | None = DEFAULT_MAX_TEXT_LENGTH
 
     def __post_init__(self) -> None:
         if type(self.max_elements) is not int or not 1 <= self.max_elements <= DEFAULT_MAX_ELEMENTS:
             raise ValueError(f"max_elements must be an integer from 1 to {DEFAULT_MAX_ELEMENTS}")
-        if self.max_text_length is not None and (type(self.max_text_length) is not int or self.max_text_length < 1):
+        if self.max_text_length is not None and (
+            type(self.max_text_length) is not int or self.max_text_length < 1
+        ):
             raise ValueError("max_text_length must be a positive integer or None")
 
 
 @dataclass(frozen=True)
 class FailureElement:
     """One interactive element in the failed step's form/container (masked)."""
-    order: int                         # document order inside the scope: the relative position
-    locator: str                       # OpenAPI 17.5 locator (css=...) unique on the page when observed
+
+    order: int  # document order inside the scope: the relative position
+    locator: str  # OpenAPI 17.5 locator (css=...) unique on the page when observed
     tag: str
     role: str | None
-    input_type: str | None             # input type, "select", "textarea" or "contenteditable"
-    label: str | None                  # accessible name
+    input_type: str | None  # input type, "select", "textarea" or "contenteditable"
+    label: str | None  # accessible name
     placeholder: str | None
-    hint: str | None                   # aria-describedby text
-    stable_attrs: Mapping[str, str]    # id, name, type, data-testid only
+    hint: str | None  # aria-describedby text
+    stable_attrs: Mapping[str, str]  # id, name, type, data-testid only
     visible: bool
     enabled: bool
-    filled: bool                       # whether the field holds a value; the value itself is never read
+    filled: bool  # whether the field holds a value; the value itself is never read
 
 
 @dataclass(frozen=True)
 class AttemptFailure:
     """Draft AttemptEvidence.failure. reference_version and send state come from WriteCommand / AttemptEvidence."""
+
     step_index: int
-    page_url: str                      # without user info, query, fragment; personal data in the path masked
+    page_url: str  # without user info, query, fragment; personal data in the path masked
     failed_locator: str
     action_type: ExecutorAction
     observed: StepMismatch
     match_count: int
-    scope_locator: str | None          # the form/dialog/main the elements were taken from; None = unknown, no elements
+    scope_locator: (
+        str | None
+    )  # the form/dialog/main the elements were taken from; None = unknown, no elements
     elements: Sequence[FailureElement]
-    elements_total: int                # elements in scope before the max_elements cut
+    elements_total: int  # elements in scope before the max_elements cut
     observed_at: datetime
     evidence_refs: Sequence[str] = ()
     limits: FailureLimits = field(default_factory=FailureLimits)
@@ -209,7 +219,10 @@ def sanitize_url(url: str, secrets: Iterable[str] = ()) -> str:
     parts = urlsplit(url)
     host = parts.hostname or ""
     netloc = host + (f":{parts.port}" if parts.port else "")
-    path = "/".join(MASK if _sensitive(unquote(segment), secrets) else segment for segment in parts.path.split("/"))
+    path = "/".join(
+        MASK if _sensitive(unquote(segment), secrets) else segment
+        for segment in parts.path.split("/")
+    )
     return urlunsplit((parts.scheme, netloc, path, "", ""))
 
 
@@ -233,9 +246,18 @@ def _fits(action: ExecutorAction, role: str | None) -> bool:
     return True
 
 
-def collect_failure(page: Any, *, step_index: int, failed_locator: str, action_type: ExecutorAction,
-                    anchor_locator: str | None, observed_at: datetime, secret_values: Iterable[str] = (),
-                    limits: FailureLimits = FailureLimits(), evidence_refs: Sequence[str] = ()) -> AttemptFailure | None:
+def collect_failure(
+    page: Any,
+    *,
+    step_index: int,
+    failed_locator: str,
+    action_type: ExecutorAction,
+    anchor_locator: str | None,
+    observed_at: datetime,
+    secret_values: Iterable[str] = (),
+    limits: FailureLimits = FailureLimits(),
+    evidence_refs: Sequence[str] = (),
+) -> AttemptFailure | None:
     """Read the page and describe why the failed step does not match it. None when the step does match.
 
     anchor_locator: the last Reference step that did match (usually the previous step); its form/container is the
@@ -265,24 +287,50 @@ def collect_failure(page: Any, *, step_index: int, failed_locator: str, action_t
             if found:
                 named, box_id, plain = found
                 scope = plain if _sensitive(box_id, secrets) else named
-                root = handle.evaluate_handle("(el) => el.closest('form,dialog,[role=dialog],main')")
+                root = handle.evaluate_handle(
+                    "(el) => el.closest('form,dialog,[role=dialog],main')"
+                )
                 raw = page.evaluate(_COLLECT_JS, root)
 
-    ranked = sorted(enumerate(raw), key=lambda pair: (not _fits(action_type, pair[1]["role"]), pair[0]))
-    kept = sorted(ranked[:limits.max_elements], key=lambda pair: pair[0])
+    ranked = sorted(
+        enumerate(raw), key=lambda pair: (not _fits(action_type, pair[1]["role"]), pair[0])
+    )
+    kept = sorted(ranked[: limits.max_elements], key=lambda pair: pair[0])
     n = limits.max_text_length
     elements = tuple(
         FailureElement(
             order=order,
-            locator=item["position"] if any(_sensitive(v, secrets) for v in item["used"]) else item["locator"], tag=item["tag"], role=item["role"], input_type=item["input_type"],
-            label=mask_text(item["label"], secrets, n), placeholder=mask_text(item["placeholder"], secrets, n),
+            locator=item["position"]
+            if any(_sensitive(v, secrets) for v in item["used"])
+            else item["locator"],
+            tag=item["tag"],
+            role=item["role"],
+            input_type=item["input_type"],
+            label=mask_text(item["label"], secrets, n),
+            placeholder=mask_text(item["placeholder"], secrets, n),
             hint=mask_text(item["hint"], secrets, n),
-            stable_attrs={k: mask_text(v, secrets, n) or "" for k, v in item["attrs"].items() if k in _STABLE_ATTRS},
-            visible=item["visible"], enabled=item["enabled"], filled=item["filled"])
-        for order, item in kept)
+            stable_attrs={
+                k: mask_text(v, secrets, n) or ""
+                for k, v in item["attrs"].items()
+                if k in _STABLE_ATTRS
+            },
+            visible=item["visible"],
+            enabled=item["enabled"],
+            filled=item["filled"],
+        )
+        for order, item in kept
+    )
     return AttemptFailure(
-        step_index=step_index, page_url=sanitize_url(page.url, secrets),
+        step_index=step_index,
+        page_url=sanitize_url(page.url, secrets),
         failed_locator=mask_text(failed_locator, secrets, None) or MASK,
-        action_type=action_type, observed=observed, match_count=count,
-        scope_locator=f"css={scope}" if scope else None, elements=elements, elements_total=len(raw),
-        observed_at=observed_at, evidence_refs=tuple(evidence_refs), limits=limits)
+        action_type=action_type,
+        observed=observed,
+        match_count=count,
+        scope_locator=f"css={scope}" if scope else None,
+        elements=elements,
+        elements_total=len(raw),
+        observed_at=observed_at,
+        evidence_refs=tuple(evidence_refs),
+        limits=limits,
+    )

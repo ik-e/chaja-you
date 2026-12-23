@@ -12,6 +12,7 @@ Layout under one private root (directories 0700, names built from integers only)
     profiles/a{account}-p{anchor}.lock          inter-process lock (flock on POSIX, msvcrt on Windows)
 Deletion never follows symlinks out of the root. POSIX permissions (0700/0600) apply where the OS supports them.
 """
+
 import json
 import os
 import shutil
@@ -23,8 +24,7 @@ from pathlib import Path
 
 from app.ports.external import Tri
 
-
-try:                                    # POSIX
+try:  # POSIX
     import fcntl
 
     def _try_lock(fd: int) -> bool:
@@ -36,7 +36,7 @@ try:                                    # POSIX
 
     def _unlock(fd: int) -> None:
         fcntl.flock(fd, fcntl.LOCK_UN)
-except ImportError:                     # Windows (team development machines)
+except ImportError:  # Windows (team development machines)
     import msvcrt
 
     def _try_lock(fd: int) -> bool:
@@ -86,14 +86,18 @@ class FileSystemProfileStore:
     def _meta(self, account_id: int, platform_anchor: int) -> Path:
         return self._inside(self._profiles / f"{self._name(account_id, platform_anchor)}.json")
 
-    def profile_dir(self, account_id: int, platform_anchor: int, creation_task_id: int | None = None) -> Path:
+    def profile_dir(
+        self, account_id: int, platform_anchor: int, creation_task_id: int | None = None
+    ) -> Path:
         """Return the user's profile for this platform, creating it (with its generation) on first use."""
         path = self._dir(account_id, platform_anchor)
         with self._meta_lock:
             if not path.is_dir():
                 path.mkdir(mode=0o700)
                 meta = self._meta(account_id, platform_anchor)
-                meta.write_text(json.dumps({"creation_task_id": creation_task_id}), encoding="utf-8")
+                meta.write_text(
+                    json.dumps({"creation_task_id": creation_task_id}), encoding="utf-8"
+                )
                 os.chmod(meta, 0o600)
         return path
 
@@ -118,7 +122,9 @@ class FileSystemProfileStore:
 
     def _generation(self, account_id: int, platform_anchor: int) -> int | None:
         try:
-            value = json.loads(self._meta(account_id, platform_anchor).read_text(encoding="utf-8"))["creation_task_id"]
+            value = json.loads(self._meta(account_id, platform_anchor).read_text(encoding="utf-8"))[
+                "creation_task_id"
+            ]
             return None if value is None else int(value)
         except (OSError, ValueError, KeyError, TypeError):
             return None
@@ -133,7 +139,7 @@ class FileSystemProfileStore:
         try:
             shutil.rmtree(path) if path.is_dir() else path.unlink()
         except OSError:
-            return Tri.UNKNOWN      # partially removed: cleanup retries later
+            return Tri.UNKNOWN  # partially removed: cleanup retries later
         return Tri.NO if path.exists() else Tri.YES
 
     @staticmethod
@@ -147,7 +153,9 @@ class FileSystemProfileStore:
         keys = []
         for path in sorted(self._profiles.iterdir()):
             parsed = self._parse(path.name)
-            if parsed is not None:   # directory (or symlink planted in its place): extensions excluded by _parse
+            if (
+                parsed is not None
+            ):  # directory (or symlink planted in its place): extensions excluded by _parse
                 keys.append(parsed)
         return keys
 
@@ -156,14 +164,20 @@ class FileSystemProfileStore:
         path = self._profiles / self._name(account_id, platform_anchor)
         return path.is_dir() and not path.is_symlink()
 
-    def purge(self, account_id: int, platform_anchor: int | None, creation_task_id: int | None) -> Tri:
+    def purge(
+        self, account_id: int, platform_anchor: int | None, creation_task_id: int | None
+    ) -> Tri:
         results = []
         for account, anchor in self._profile_keys():
-            if account != int(account_id) or (platform_anchor is not None and anchor != int(platform_anchor)):
+            if account != int(account_id) or (
+                platform_anchor is not None and anchor != int(platform_anchor)
+            ):
                 continue
-            if creation_task_id is not None and self._generation(account, anchor) != int(creation_task_id):
-                continue                                         # another generation (N07): keep it
-            with self.using(account, anchor):                    # never delete under a running browser
+            if creation_task_id is not None and self._generation(account, anchor) != int(
+                creation_task_id
+            ):
+                continue  # another generation (N07): keep it
+            with self.using(account, anchor):  # never delete under a running browser
                 path = self._profiles / self._name(account, anchor)
                 outcome = self._remove(path if path.is_symlink() else self._inside(path))
                 if outcome is Tri.YES:
@@ -178,5 +192,8 @@ class FileSystemProfileStore:
         return Tri.YES
 
     def list_retained(self, account_id: int | None = None) -> Sequence[tuple[int, int, int | None]]:
-        return [(a, p, self._generation(a, p)) for a, p in self._profile_keys()
-                if self.exists(a, p) and (account_id is None or a == int(account_id))]
+        return [
+            (a, p, self._generation(a, p))
+            for a, p in self._profile_keys()
+            if self.exists(a, p) and (account_id is None or a == int(account_id))
+        ]

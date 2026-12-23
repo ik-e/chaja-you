@@ -9,7 +9,9 @@ def test_external_execution_disabled_by_default():
 
 def test_external_execution_enabled_only_by_explicit_true():
     assert load_settings({"EXTERNAL_EXECUTION_ENABLED": "true"}).external_execution_enabled is True
-    assert load_settings({"EXTERNAL_EXECUTION_ENABLED": "false"}).external_execution_enabled is False
+    assert (
+        load_settings({"EXTERNAL_EXECUTION_ENABLED": "false"}).external_execution_enabled is False
+    )
 
 
 @pytest.mark.parametrize("value", ["1", "yes", "TRUE ", "on", ""])
@@ -27,7 +29,9 @@ def test_trusted_origins_default_empty():
     assert load_settings({}).trusted_origins == ()
 
 
-@pytest.mark.parametrize("value", ["https://app.example/path", "ftp://x.example", "app.example", "https://a.example,"])
+@pytest.mark.parametrize(
+    "value", ["https://app.example/path", "ftp://x.example", "app.example", "https://a.example,"]
+)
 def test_invalid_trusted_origin_is_rejected(value):
     with pytest.raises(ValueError):
         load_settings({"TRUSTED_ORIGINS": value})

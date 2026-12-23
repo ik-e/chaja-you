@@ -16,6 +16,7 @@ Known limit: a platform login kept only in session cookies (no expiry) is gone o
 Chrome does not write them to the profile; the next observation then asks for a login again. Which platforms do
 this is unknown until real sites are approved.
 """
+
 from __future__ import annotations
 
 import base64
@@ -30,7 +31,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from urllib.parse import urlsplit
 
-from playwright.sync_api import BrowserContext, Error as PlaywrightError, Page, Route
+from playwright.sync_api import BrowserContext, Page, Route
+from playwright.sync_api import Error as PlaywrightError
 
 from app.adapters.browser.profile import ReadProfile
 from app.adapters.browser.session import BrowserSettings, ContextOpener, browser_context
@@ -39,8 +41,23 @@ from app.ports.external import AccessObservation, Tri, ViewerGrant
 logger = logging.getLogger(__name__)
 
 # Single keys the user may press besides plain text. No modifiers, so no browser or clipboard shortcuts.
-VIEWER_KEYS = frozenset({"Enter", "Tab", "Escape", "Backspace", "Delete", "Home", "End", "PageUp", "PageDown",
-                         "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"})
+VIEWER_KEYS = frozenset(
+    {
+        "Enter",
+        "Tab",
+        "Escape",
+        "Backspace",
+        "Delete",
+        "Home",
+        "End",
+        "PageUp",
+        "PageDown",
+        "ArrowUp",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowRight",
+    }
+)
 MAX_TEXT = 200
 MAX_WHEEL = 2_000
 
@@ -55,22 +72,31 @@ class ViewerUnavailable(Exception):
 
 @dataclass(frozen=True)
 class ViewerSettings:
-    base_url: str                       # same-origin https address of the service, e.g. "https://app.example"
+    base_url: str  # same-origin https address of the service, e.g. "https://app.example"
     width: int = 1280
     height: int = 800
     jpeg_quality: int = 60
-    max_sessions: int = 4               # one browser each; the deployment limit is still to be measured
+    max_sessions: int = 4  # one browser each; the deployment limit is still to be measured
     max_pending_input: int = 256
-    max_windows: int = 5                # login popups; a page cannot open browser windows without limit
+    max_windows: int = 5  # login popups; a page cannot open browser windows without limit
     start_timeout_s: float = 30.0
     stop_timeout_s: float = 10.0
-    recheck_s: float = 5.0              # D8 without a page change; a change is checked after min_recheck_s
+    recheck_s: float = 5.0  # D8 without a page change; a change is checked after min_recheck_s
     min_recheck_s: float = 1.0
-    login_hosts: Mapping[int, frozenset[str]] = field(default_factory=dict)   # platform_id -> e.g. a social login host
+    login_hosts: Mapping[int, frozenset[str]] = field(
+        default_factory=dict
+    )  # platform_id -> e.g. a social login host
 
     def __post_init__(self) -> None:
         parts = urlsplit(self.base_url)
-        if parts.scheme != "https" or not parts.hostname or parts.path or parts.query or parts.fragment or parts.username:
+        if (
+            parts.scheme != "https"
+            or not parts.hostname
+            or parts.path
+            or parts.query
+            or parts.fragment
+            or parts.username
+        ):
             raise ValueError("viewer base_url must be https://host[:port]")
 
 
@@ -82,14 +108,27 @@ def parse_input(event: object, width: int, height: int) -> tuple:
 
     def number(name: str, low: int, high: int) -> float:
         value = event.get(name)
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high:
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not low <= value <= high
+        ):
             raise InvalidInput(name)
         return float(value)
 
-    if kind == "mouse" and set(event) == {"t", "a", "x", "y"} and event["a"] in ("move", "down", "up"):
+    if (
+        kind == "mouse"
+        and set(event) == {"t", "a", "x", "y"}
+        and event["a"] in ("move", "down", "up")
+    ):
         return "mouse", event["a"], number("x", 0, width), number("y", 0, height)
     if kind == "wheel" and set(event) == {"t", "x", "y", "dy"}:
-        return "wheel", number("x", 0, width), number("y", 0, height), number("dy", -MAX_WHEEL, MAX_WHEEL)
+        return (
+            "wheel",
+            number("x", 0, width),
+            number("y", 0, height),
+            number("dy", -MAX_WHEEL, MAX_WHEEL),
+        )
     if kind == "text" and set(event) == {"t", "v"}:
         value = event["v"]
         if isinstance(value, str) and 0 < len(value) <= MAX_TEXT and value.isprintable():
@@ -104,37 +143,60 @@ def parse_input(event: object, width: int, height: int) -> tuple:
 
 def _install_host_guard(context: BrowserContext, allowed_hosts: frozenset[str]) -> None:
     """Platform and login hosts only. Unlike the read-only guard, POST passes: a login form needs it."""
+
     def guard(route: Route) -> None:
         url = route.request.url
         if url.startswith(("data:", "blob:")) or urlsplit(url).hostname in allowed_hosts:
             route.continue_()
         else:
             route.abort("blockedbyclient")
+
     context.route("**/*", guard)
 
 
 class LoginSession:
-    def __init__(self, account_id: int, work_id: int, profile: ReadProfile, expires_at: datetime, opener: ContextOpener,
-                 browser: BrowserSettings, settings: ViewerSettings) -> None:
-        self.account_id, self.work_id, self.profile, self.expires_at = account_id, work_id, profile, expires_at
+    def __init__(
+        self,
+        account_id: int,
+        work_id: int,
+        profile: ReadProfile,
+        expires_at: datetime,
+        opener: ContextOpener,
+        browser: BrowserSettings,
+        settings: ViewerSettings,
+    ) -> None:
+        self.account_id, self.work_id, self.profile, self.expires_at = (
+            account_id,
+            work_id,
+            profile,
+            expires_at,
+        )
         self.session_id = secrets.token_urlsafe(32)
         self._opener, self._browser, self._settings = opener, browser, settings
         self._deadline = time.monotonic() + (expires_at - datetime.now(UTC)).total_seconds()
-        self._hosts = profile.allowed_hosts | settings.login_hosts.get(profile.platform_id, frozenset())
+        self._hosts = profile.allowed_hosts | settings.login_hosts.get(
+            profile.platform_id, frozenset()
+        )
         self._input: queue.Queue[tuple[Callable, tuple]] = queue.Queue(settings.max_pending_input)
-        self._held: tuple[Callable, Page] | None = None     # connection and window of a mouse button that is down
-        self._probes: queue.Queue[tuple[Callable[[Page], AccessObservation], Future]] = queue.Queue()
+        self._held: tuple[Callable, Page] | None = (
+            None  # connection and window of a mouse button that is down
+        )
+        self._probes: queue.Queue[tuple[Callable[[Page], AccessObservation], Future]] = (
+            queue.Queue()
+        )
         self._stop, self._input_open = threading.Event(), threading.Event()
         self._ready: Future[None] = Future()
         self._pages: list[Page] = []
         self._probing = False
         self._changed, self._last_probe, self._last_seen = True, 0.0, None
-        self._judged = False                                # D8 saw the current logged-in look and said "not finished"
+        self._judged = False  # D8 saw the current logged-in look and said "not finished"
         self._guard = threading.Lock()
         self._token: str | None = None
         self._listener: Callable[[bytes | None], None] | None = None
         self._frame: bytes | None = None
-        self._thread = threading.Thread(target=self._run, name=f"login-viewer-{work_id}", daemon=True)
+        self._thread = threading.Thread(
+            target=self._run, name=f"login-viewer-{work_id}", daemon=True
+        )
 
     # ------------------------------------------------------------ called from other threads
     def start(self) -> None:
@@ -144,12 +206,16 @@ class LoginSession:
         except Exception as exc:
             self.stop(wait=False)
             raise ViewerUnavailable(type(exc).__name__) from None
-        if not self.alive:                                  # revoked meanwhile: no grant for a closed screen
+        if not self.alive:  # revoked meanwhile: no grant for a closed screen
             raise ViewerUnavailable("ended")
 
     @property
     def alive(self) -> bool:
-        return self._thread.is_alive() and not self._stop.is_set() and time.monotonic() < self._deadline
+        return (
+            self._thread.is_alive()
+            and not self._stop.is_set()
+            and time.monotonic() < self._deadline
+        )
 
     @property
     def finished(self) -> bool:
@@ -180,7 +246,11 @@ class LoginSession:
     def connect(self, token: str, listener: Callable[[bytes | None], None]) -> bool:
         """Use the permit once. The new connection replaces an older one (reconnect after a dropped line)."""
         with self._guard:
-            if not self.alive or self._token is None or not secrets.compare_digest(self._token.encode(), token.encode()):
+            if (
+                not self.alive
+                or self._token is None
+                or not secrets.compare_digest(self._token.encode(), token.encode())
+            ):
                 return False
             self._token = None
             previous, self._listener = self._listener, listener
@@ -224,8 +294,14 @@ class LoginSession:
     # ------------------------------------------------------------ browser thread
     def _run(self) -> None:
         try:
-            with browser_context(self._opener, self.account_id, self.profile.anchor, self.work_id, self._browser,
-                                 self._hosts) as context:
+            with browser_context(
+                self._opener,
+                self.account_id,
+                self.profile.anchor,
+                self.work_id,
+                self._browser,
+                self._hosts,
+            ) as context:
                 _install_host_guard(context, self._hosts)
                 context.on("page", self._adopt)
                 page = context.new_page()
@@ -234,7 +310,7 @@ class LoginSession:
                 self._ready.set_result(None)
                 while not self._stop.is_set() and time.monotonic() < self._deadline:
                     self._step(context)
-        except Exception as exc:              # type only: messages may contain page content
+        except Exception as exc:  # type only: messages may contain page content
             logger.warning("login viewer ended (%s)", type(exc).__name__)
             if not self._ready.done():
                 self._ready.set_exception(ViewerUnavailable(type(exc).__name__))
@@ -242,7 +318,12 @@ class LoginSession:
             self._input_open.clear()
             self._stop.set()
             with self._guard:
-                listener, self._listener, self._frame, self._token = self._listener, None, None, None
+                listener, self._listener, self._frame, self._token = (
+                    self._listener,
+                    None,
+                    None,
+                    None,
+                )
             if listener is not None:
                 listener(None)
             while not self._probes.empty():
@@ -256,13 +337,13 @@ class LoginSession:
             if len(self._pages) >= self._settings.max_windows:
                 page.close()
                 return
-            page.on("filechooser", lambda _: None)         # intercepted and ignored: no file transfer
+            page.on("filechooser", lambda _: None)  # intercepted and ignored: no file transfer
             page.on("framenavigated", lambda frame: self._navigated(page, frame))
             page.on("close", self._dropped)
             self._pages.append(page)
             page.set_viewport_size({"width": self._settings.width, "height": self._settings.height})
             self._cast(page)
-        except PlaywrightError:                             # the window is already gone again
+        except PlaywrightError:  # the window is already gone again
             self._dropped(page)
 
     def _navigated(self, page: Page, frame) -> None:
@@ -281,9 +362,17 @@ class LoginSession:
             cdp.send("Page.screencastFrameAck", {"sessionId": event["sessionId"]})
             if self._pages and self._pages[-1] is page:
                 self._publish(base64.b64decode(event["data"]))
+
         cdp.on("Page.screencastFrame", frame)
-        cdp.send("Page.startScreencast", {"format": "jpeg", "quality": self._settings.jpeg_quality,
-                                          "maxWidth": self._settings.width, "maxHeight": self._settings.height})
+        cdp.send(
+            "Page.startScreencast",
+            {
+                "format": "jpeg",
+                "quality": self._settings.jpeg_quality,
+                "maxWidth": self._settings.width,
+                "maxHeight": self._settings.height,
+            },
+        )
 
     def _publish(self, frame: bytes) -> None:
         with self._guard:
@@ -292,7 +381,7 @@ class LoginSession:
             listener(frame)
 
     def _step(self, context: BrowserContext) -> None:
-        if not self._pages:                                 # the user closed every window: start over
+        if not self._pages:  # the user closed every window: start over
             context.new_page().goto(self.profile.login_start, wait_until="domcontentloaded")
         while not self._probes.empty():
             read, future = self._probes.get_nowait()
@@ -307,9 +396,9 @@ class LoginSession:
         except queue.Empty:
             if page is not None:
                 try:
-                    page.wait_for_timeout(20)               # lets Playwright deliver frames and page events
+                    page.wait_for_timeout(20)  # lets Playwright deliver frames and page events
                 except PlaywrightError:
-                    pass                                    # the window closed meanwhile
+                    pass  # the window closed meanwhile
             return
         if page is None or not self._input_open.is_set() or not self._is_current(sender):
             return
@@ -336,18 +425,22 @@ class LoginSession:
             page.mouse.move(0, 0)
             page.mouse.up()
         except PlaywrightError:
-            pass                                            # the window closed meanwhile
+            pass  # the window closed meanwhile
 
     def _looks_logged_in(self) -> bool:
         """A window looks logged in and D8 has not judged that yet: clicks and typing wait for its answer.
         If D8 says the login is not finished (e.g. one more step), they work again until something changes."""
         if self._judged and not self._changed:
             return False
-        if (any(p.query_selector(self.profile.login_form_selector) is not None for p in self._pages)
-                or self.profile.logged_in_selector is None
-                or not any(p.query_selector(self.profile.logged_in_selector) is not None for p in self._pages)):
+        if (
+            any(p.query_selector(self.profile.login_form_selector) is not None for p in self._pages)
+            or self.profile.logged_in_selector is None
+            or not any(
+                p.query_selector(self.profile.logged_in_selector) is not None for p in self._pages
+            )
+        ):
             return False
-        self._changed, self._judged = True, False           # ask D8 soon, also when no navigation happened
+        self._changed, self._judged = True, False  # ask D8 soon, also when no navigation happened
         return True
 
     @staticmethod
@@ -368,9 +461,13 @@ class LoginSession:
             page.keyboard.press(command[1])
 
     def _waiting(self) -> AccessObservation:
-        return AccessObservation(Tri.YES, Tri.YES, Tri.UNKNOWN, Tri.UNKNOWN, datetime.now(UTC), "login_required")
+        return AccessObservation(
+            Tri.YES, Tri.YES, Tri.UNKNOWN, Tri.UNKNOWN, datetime.now(UTC), "login_required"
+        )
 
-    def _probe(self, context: BrowserContext, read: Callable[[Page], AccessObservation]) -> AccessObservation:
+    def _probe(
+        self, context: BrowserContext, read: Callable[[Page], AccessObservation]
+    ) -> AccessObservation:
         """Ask the platform only when something changed: R03 polls every second, the platform must not see that.
         Only a finished login ends the wait; anything unclear means the user is still logging in."""
         if self._last_seen is not None:
@@ -392,7 +489,7 @@ class LoginSession:
         if seen.login_required is not Tri.NO:
             self._judged = True
             return self._waiting()
-        self._input_open.clear()                            # the user's turn is over before automation continues
+        self._input_open.clear()  # the user's turn is over before automation continues
         while not self._input.empty():
             self._input.get_nowait()
         self._last_seen = seen
@@ -402,26 +499,48 @@ class LoginSession:
 class PlaywrightRemoteViewer:
     """RemoteViewer port plus what the transport (viewer_http) and the D8 adapter need."""
 
-    def __init__(self, profiles: Mapping[int, ReadProfile], opener: ContextOpener, settings: ViewerSettings,
-                 browser: BrowserSettings = BrowserSettings()) -> None:
+    def __init__(
+        self,
+        profiles: Mapping[int, ReadProfile],
+        opener: ContextOpener,
+        settings: ViewerSettings,
+        browser: BrowserSettings = BrowserSettings(),
+    ) -> None:
         self._profiles, self._opener, self.settings = profiles, opener, settings
         self._browser = browser
         self._guard = threading.Lock()
         self._sessions: dict[tuple[int, int], LoginSession] = {}
 
     # ------------------------------------------------------------ RemoteViewer
-    def open(self, account_id: int, work_record_id: int, platform_id: int, target_url: str,
-             expires_at: datetime) -> ViewerGrant:
+    def open(
+        self,
+        account_id: int,
+        work_record_id: int,
+        platform_id: int,
+        target_url: str,
+        expires_at: datetime,
+    ) -> ViewerGrant:
         profile = self._profiles.get(platform_id)
         if profile is None or not profile.owns_url(target_url):
             raise ViewerUnavailable("platform_not_supported")
         if expires_at.utcoffset() is None or expires_at <= datetime.now(UTC):
             raise ViewerUnavailable("expired")
         self.revoke(account_id, work_record_id)
-        session = LoginSession(account_id, work_record_id, profile, expires_at, self._opener, self._browser, self.settings)
+        session = LoginSession(
+            account_id,
+            work_record_id,
+            profile,
+            expires_at,
+            self._opener,
+            self._browser,
+            self.settings,
+        )
         with self._guard:
             self._sessions = {k: s for k, s in self._sessions.items() if not s.finished}
-            if (account_id, work_record_id) in self._sessions:      # opened at the same moment by another caller
+            if (
+                account_id,
+                work_record_id,
+            ) in self._sessions:  # opened at the same moment by another caller
                 raise ViewerUnavailable("already_open")
             if len(self._sessions) >= self.settings.max_sessions:
                 raise ViewerUnavailable("no_capacity")
@@ -430,17 +549,25 @@ class PlaywrightRemoteViewer:
             session.start()
         except BaseException:
             session.close_soon()
-            with self._guard:                               # a browser that is still coming up stays on the books
+            with self._guard:  # a browser that is still coming up stays on the books
                 if session.finished and self._sessions.get((account_id, work_record_id)) is session:
                     del self._sessions[account_id, work_record_id]
             raise
-        return ViewerGrant(f"{self.settings.base_url}/viewer/{session.session_id}", platform_id, target_url, expires_at)
+        return ViewerGrant(
+            f"{self.settings.base_url}/viewer/{session.session_id}",
+            platform_id,
+            target_url,
+            expires_at,
+        )
 
     def revoke(self, account_id: int, work_record_id: int | None = None) -> None:
         with self._guard:
-            chosen = [(key, s) for key, s in self._sessions.items()
-                      if key[0] == account_id and work_record_id in (None, key[1])]
-        for _, session in chosen:                           # cut every one first, then wait for each
+            chosen = [
+                (key, s)
+                for key, s in self._sessions.items()
+                if key[0] == account_id and work_record_id in (None, key[1])
+            ]
+        for _, session in chosen:  # cut every one first, then wait for each
             session.stop(wait=False)
         failed = False
         for key, session in chosen:
@@ -456,16 +583,29 @@ class PlaywrightRemoteViewer:
             raise ViewerUnavailable("browser did not close in time")
 
     # ------------------------------------------------------------ D8 and transport
-    def observe_login(self, account_id: int, platform_id: int, work_record_id: int | None,
-                      read: Callable[[Page], AccessObservation]) -> AccessObservation | None:
+    def observe_login(
+        self,
+        account_id: int,
+        platform_id: int,
+        work_record_id: int | None,
+        read: Callable[[Page], AccessObservation],
+    ) -> AccessObservation | None:
         with self._guard:
-            session = self._sessions.get((account_id, work_record_id)) if work_record_id is not None else None
+            session = (
+                self._sessions.get((account_id, work_record_id))
+                if work_record_id is not None
+                else None
+            )
         if session is None or session.profile.platform_id != platform_id:
             return None
         seen = session.observe(read)
-        if seen is None:        # over but not revoked yet (crash, expiry): end the wait, do not start other browsers
+        if (
+            seen is None
+        ):  # over but not revoked yet (crash, expiry): end the wait, do not start other browsers
             unknown = Tri.UNKNOWN
-            return AccessObservation(unknown, unknown, unknown, unknown, datetime.now(UTC), "login_state_unclear")
+            return AccessObservation(
+                unknown, unknown, unknown, unknown, datetime.now(UTC), "login_state_unclear"
+            )
         return seen
 
     def find(self, account_id: int, session_id: str) -> LoginSession | None:
@@ -473,7 +613,10 @@ class PlaywrightRemoteViewer:
         with self._guard:
             sessions = list(self._sessions.values())
         for session in sessions:
-            if (secrets.compare_digest(session.session_id.encode(), session_id.encode())
-                    and session.account_id == account_id and session.alive):
+            if (
+                secrets.compare_digest(session.session_id.encode(), session_id.encode())
+                and session.account_id == account_id
+                and session.alive
+            ):
                 return session
         return None

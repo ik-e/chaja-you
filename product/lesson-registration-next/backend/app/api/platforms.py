@@ -1,4 +1,5 @@
 """P01 HTTP layer (OpenAPI 17.5: session required)."""
+
 from fastapi import APIRouter, Depends, Request
 
 from app.api.envelope import success
@@ -18,5 +19,7 @@ def references(request: Request) -> ReferenceService:
 
 
 @router.get("/platforms")
-def p01_platforms(ctx: AuthContext = Depends(current_auth), svc: ReferenceService = Depends(references)):
+def p01_platforms(
+    ctx: AuthContext = Depends(current_auth), svc: ReferenceService = Depends(references)
+):
     return success(svc.list_platforms(), "조회되었습니다.")

@@ -6,6 +6,7 @@ remaining deadline, no retries · G06 reject late, malformed, out-of-schema or s
 G08 release admission on termination; unknown usage keeps its reservation until reconciled.
 Logs carry invocation id, agent, status, duration and known usage only — never prompts, payloads or outputs.
 """
+
 import json
 import logging
 import threading
@@ -21,14 +22,18 @@ from app.services.operations.safety import UnsafePayload, assert_safe_payload
 
 logger = logging.getLogger(__name__)
 
-_STATUS_MAP = {ModelStatus.REFUSED: "policy_denied", ModelStatus.TIMEOUT: "timeout",
-               ModelStatus.UNAVAILABLE: "provider_failure", ModelStatus.INVALID_OUTPUT: "invalid_output"}
+_STATUS_MAP = {
+    ModelStatus.REFUSED: "policy_denied",
+    ModelStatus.TIMEOUT: "timeout",
+    ModelStatus.UNAVAILABLE: "provider_failure",
+    ModelStatus.INVALID_OUTPUT: "invalid_output",
+}
 
 
 @dataclass(frozen=True)
 class AgentProfile:
-    agent: str                      # MA | A2 | S04
-    callers: frozenset[str]         # trusted runtime identities allowed to invoke
+    agent: str  # MA | A2 | S04
+    callers: frozenset[str]  # trusted runtime identities allowed to invoke
     input_schema: dict[str, Any]
     output_schema: dict[str, Any]
     instructions: str
@@ -39,20 +44,20 @@ class AgentProfile:
 @dataclass(frozen=True)
 class Invocation:
     invocation_id: str
-    caller: str                     # set by trusted code, never taken from a payload
+    caller: str  # set by trusted code, never taken from a payload
     agent: str
     profile_ref: str
     account_id: int | None
     payload: dict[str, Any]
     deadline: datetime
-    prerequisite_ok: bool           # G02: the domain caller proved its prerequisite and scope
+    prerequisite_ok: bool  # G02: the domain caller proved its prerequisite and scope
     correlation: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
 class InvocationResult:
     invocation_id: str
-    status: str                     # ok | capacity_exceeded | timeout | provider_failure | invalid_output | policy_denied | unknown
+    status: str  # ok | capacity_exceeded | timeout | provider_failure | invalid_output | policy_denied | unknown
     result: dict[str, Any] | None = None
     usage_input: int | None = None  # None = unknown (distinct from zero)
     usage_output: int | None = None
@@ -70,8 +75,16 @@ def _measured_tokens(value: Any) -> int | None:
 
 
 class AIRuntime:
-    def __init__(self, provider: ModelProvider, profiles: dict[str, AgentProfile], clock: Callable[[], datetime], *,
-                 global_limit: int = 4, per_account_limit: int = 1, token_pool: int = 100_000):
+    def __init__(
+        self,
+        provider: ModelProvider,
+        profiles: dict[str, AgentProfile],
+        clock: Callable[[], datetime],
+        *,
+        global_limit: int = 4,
+        per_account_limit: int = 1,
+        token_pool: int = 100_000,
+    ):
         self._provider = provider
         self._profiles = profiles
         self._clock = clock
@@ -99,7 +112,9 @@ class AIRuntime:
             self._reserved += tokens
             return True
 
-    def _release(self, account_id: int | None, tokens: int, invocation_id: str, usage_known: bool) -> None:
+    def _release(
+        self, account_id: int | None, tokens: int, invocation_id: str, usage_known: bool
+    ) -> None:
         with self._lock:
             self._in_flight -= 1
             self._per_account[account_id] -= 1
@@ -142,8 +157,15 @@ class AIRuntime:
         started = self._clock()
         result = self._invoke(inv)
         duration = (self._clock() - started).total_seconds()
-        logger.info("ai invocation id=%s agent=%s status=%s duration=%.3f input=%s output=%s",
-                    inv.invocation_id, inv.agent, result.status, duration, result.usage_input, result.usage_output)
+        logger.info(
+            "ai invocation id=%s agent=%s status=%s duration=%.3f input=%s output=%s",
+            inv.invocation_id,
+            inv.agent,
+            result.status,
+            duration,
+            result.usage_input,
+            result.usage_output,
+        )
         return result
 
     def _invoke(self, inv: Invocation) -> InvocationResult:
@@ -151,27 +173,38 @@ class AIRuntime:
             return InvocationResult(inv.invocation_id, status, reason_code=reason, **kw)
 
         profile = self._profiles.get(inv.profile_ref)
-        if profile is None or profile.agent != inv.agent or inv.caller not in profile.callers:      # G01
+        if (
+            profile is None or profile.agent != inv.agent or inv.caller not in profile.callers
+        ):  # G01
             return done("policy_denied", "caller_not_allowed")
-        if not inv.prerequisite_ok:                                                                    # G02
+        if not inv.prerequisite_ok:  # G02
             return done("policy_denied", "prerequisite_missing")
-        if (not self._safe(inv.payload) or not self._valid(inv.profile_ref, "in", profile.input_schema, inv.payload)
-                or _estimate_tokens(inv.payload) > profile.max_input_tokens):                          # G03
+        if (
+            not self._safe(inv.payload)
+            or not self._valid(inv.profile_ref, "in", profile.input_schema, inv.payload)
+            or _estimate_tokens(inv.payload) > profile.max_input_tokens
+        ):  # G03
             return done("policy_denied", "input_rejected")
         reservation = profile.max_input_tokens + profile.max_output_tokens
         remaining = (inv.deadline - self._clock()).total_seconds()
         if remaining <= 0:
             return done("timeout", "deadline_elapsed")
-        if not self._admit(inv.account_id, reservation):                                             # G04
+        if not self._admit(inv.account_id, reservation):  # G04
             return done("capacity_exceeded", "no_capacity")
 
         usage_known = False
         try:
-            try:                                                                                       # G05
-                model = self._provider.generate(ModelRequest(
-                    agent=inv.agent, instructions=profile.instructions, input=inv.payload,
-                    output_schema=profile.output_schema, max_output_tokens=profile.max_output_tokens,
-                    timeout_seconds=remaining))
+            try:  # G05
+                model = self._provider.generate(
+                    ModelRequest(
+                        agent=inv.agent,
+                        instructions=profile.instructions,
+                        input=inv.payload,
+                        output_schema=profile.output_schema,
+                        max_output_tokens=profile.max_output_tokens,
+                        timeout_seconds=remaining,
+                    )
+                )
             except TimeoutError:
                 return done("timeout", "provider_timeout")
             except ConnectionError:
@@ -182,14 +215,16 @@ class AIRuntime:
             usage_output = _measured_tokens(model.output_tokens)
             usage_known = usage_input is not None and usage_output is not None
             usage = {"usage_input": usage_input, "usage_output": usage_output}
-            if self._clock() > inv.deadline:                                                           # G06
+            if self._clock() > inv.deadline:  # G06
                 return done("timeout", "late_response", **usage)
             if model.status is not ModelStatus.OK:
                 return done(_STATUS_MAP.get(model.status, "unknown"), model.status.value, **usage)
-            if model.output is None or not self._valid(inv.profile_ref, "out", profile.output_schema, model.output):
+            if model.output is None or not self._valid(
+                inv.profile_ref, "out", profile.output_schema, model.output
+            ):
                 return done("invalid_output", "schema_invalid", **usage)
             if not self._safe(model.output):
                 return done("policy_denied", "sensitive_output", **usage)
-            return done("ok", None, result=model.output, **usage)                                     # G07
+            return done("ok", None, result=model.output, **usage)  # G07
         finally:
-            self._release(inv.account_id, reservation, inv.invocation_id, usage_known)                # G08
+            self._release(inv.account_id, reservation, inv.invocation_id, usage_known)  # G08

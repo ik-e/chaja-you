@@ -3,27 +3,46 @@
 Cookie `sid` selects the viewer. It records every non-GET request and every hit on /pixel so tests can prove
 that the read-only adapter never sent a write and never reached a foreign host.
 """
+
 import html
 import threading
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from http.cookies import SimpleCookie
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 SESSIONS = {"sid-alice": "h_alice", "sid-bob": "h_bob", "sid-carol": "h_carol"}
 SUSPENDED = {"h_carol"}
 ITEMS = {
-    1: {"owner": "h_alice", "title": "기타 입문 레슨", "reg": "registered", "exp": "visible", "review": "4.9"},
-    2: {"owner": "h_alice", "title": "보컬 트레이닝", "reg": "pending", "exp": "hidden", "review": None},
-    3: {"owner": "h_bob", "title": "드럼 레슨", "reg": "registered", "exp": "visible", "review": "5.0"},
+    1: {
+        "owner": "h_alice",
+        "title": "기타 입문 레슨",
+        "reg": "registered",
+        "exp": "visible",
+        "review": "4.9",
+    },
+    2: {
+        "owner": "h_alice",
+        "title": "보컬 트레이닝",
+        "reg": "pending",
+        "exp": "hidden",
+        "review": None,
+    },
+    3: {
+        "owner": "h_bob",
+        "title": "드럼 레슨",
+        "reg": "registered",
+        "exp": "visible",
+        "review": "5.0",
+    },
 }
 
 
 class FakeSite:
     def __init__(self) -> None:
-        self.unsafe_hits: list[str] = []      # non-GET requests and /pixel hits that reached the server
+        self.unsafe_hits: list[str] = []  # non-GET requests and /pixel hits that reached the server
         site = self
 
         class Handler(BaseHTTPRequestHandler):
-            def log_message(self, *args):     # keep test output clean
+            def log_message(self, *args):  # keep test output clean
                 pass
 
             def _viewer(self):
@@ -54,7 +73,9 @@ class FakeSite:
                     site.unsafe_hits.append("GET /pixel")
                     return self._send(200)
                 if self.path == "/login":
-                    return self._send(200, '<form id="login-form" method="post"><input name="id"></form>')
+                    return self._send(
+                        200, '<form id="login-form" method="post"><input name="id"></form>'
+                    )
                 if self.path in ("/me", "/my/items") and viewer is None:
                     return self._send(302, location="/login")
                 if self.path == "/me":
@@ -63,8 +84,11 @@ class FakeSite:
                     rows = "".join(
                         f'<li class="item"><a class="link" href="/items/{n}">{html.escape(i["title"])}</a>'
                         f'<span class="reg">{i["reg"]}</span><span class="exp">{i["exp"]}</span>'
-                        + (f'<span class="review">{i["review"]}</span>' if i["review"] else "") + "</li>"
-                        for n, i in ITEMS.items() if i["owner"] == viewer)
+                        + (f'<span class="review">{i["review"]}</span>' if i["review"] else "")
+                        + "</li>"
+                        for n, i in ITEMS.items()
+                        if i["owner"] == viewer
+                    )
                     return self._send(200, self._viewer_block(viewer) + f"<ul>{rows}</ul>")
                 if self.path.startswith("/items/"):
                     try:
@@ -72,10 +96,15 @@ class FakeSite:
                     except (ValueError, KeyError, IndexError):
                         return self._send(404, "not found")
                     head = self._viewer_block(viewer) if viewer else ""
-                    review = f'<span class="review">{item["review"]}</span>' if item["review"] else ""
-                    return self._send(200, head + f'<h1 class="title">{html.escape(item["title"])}</h1>'
-                                      f'<span class="owner" data-handle="{item["owner"]}"></span>'
-                                      f'<span class="reg">{item["reg"]}</span><span class="exp">{item["exp"]}</span>{review}')
+                    review = (
+                        f'<span class="review">{item["review"]}</span>' if item["review"] else ""
+                    )
+                    return self._send(
+                        200,
+                        head + f'<h1 class="title">{html.escape(item["title"])}</h1>'
+                        f'<span class="owner" data-handle="{item["owner"]}"></span>'
+                        f'<span class="reg">{item["reg"]}</span><span class="exp">{item["exp"]}</span>{review}',
+                    )
                 return self._send(404, "not found")
 
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)

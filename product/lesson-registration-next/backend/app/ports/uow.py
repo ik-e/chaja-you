@@ -16,12 +16,18 @@ rolls back. Hence "absent under the same lock = not committed", provided that:
 - lock acquisition has a lock_timeout; a timeout raises RepositoryUnavailable (never reported as absent);
 - writer sessions use idle_in_transaction_session_timeout so a hung client releases its locks (value: R01 infra).
 """
+
 from types import TracebackType
 from typing import Protocol, runtime_checkable
 from uuid import UUID
 
 from app.ports.outcome import CommitOutcome
-from app.ports.repositories import AccountRepository, LessonRepository, OperationRepository, PlatformRepository
+from app.ports.repositories import (
+    AccountRepository,
+    LessonRepository,
+    OperationRepository,
+    PlatformRepository,
+)
 
 LOCK_ORDER = ("account", "file", "scope")
 
@@ -34,8 +40,12 @@ class UnitOfWork(Protocol):
     operations: OperationRepository
 
     def __enter__(self) -> "UnitOfWork": ...
-    def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-                 tb: TracebackType | None) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
         """Rolls back if commit() was not called successfully."""
 
     def commit(self) -> CommitOutcome:

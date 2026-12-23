@@ -9,22 +9,41 @@ the executor narrows it). No modifier combinations (Ctrl/Alt/Meta), so no shortc
 ReasonCode: every reason_code an R05 adapter returns, grouped by where it appears. R03 enters exception
 diagnosis only for AttemptEvidence NOT_REACHED + STRUCTURE_CHANGED.
 """
+
 from enum import Enum
 
 
 class ExecutorAction(str, Enum):
-    INPUT = "INPUT"        # approved value into a field; value_type "file" covers uploads
-    READ = "READ"          # text/value/checked/visible/enabled/exists/count/attribute
+    INPUT = "INPUT"  # approved value into a field; value_type "file" covers uploads
+    READ = "READ"  # text/value/checked/visible/enabled/exists/count/attribute
     CLICK = "CLICK"
     HOVER = "HOVER"
-    PRESS = "PRESS"        # one key from PRESS_KEYS
+    PRESS = "PRESS"  # one key from PRESS_KEYS
 
 
-PRESS_KEYS = frozenset({"Enter", "Tab", "Escape", "Space", "Backspace", "Delete", "Home", "End",
-                        "PageUp", "PageDown", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"})
+PRESS_KEYS = frozenset(
+    {
+        "Enter",
+        "Tab",
+        "Escape",
+        "Space",
+        "Backspace",
+        "Delete",
+        "Home",
+        "End",
+        "PageUp",
+        "PageDown",
+        "ArrowUp",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowRight",
+    }
+)
 
 # Actions that may carry an external effect (Reference `effect`); READ and HOVER never may.
-EFFECT_CAPABLE_ACTIONS = frozenset({ExecutorAction.INPUT, ExecutorAction.CLICK, ExecutorAction.PRESS})
+EFFECT_CAPABLE_ACTIONS = frozenset(
+    {ExecutorAction.INPUT, ExecutorAction.CLICK, ExecutorAction.PRESS}
+)
 
 
 class ReasonCode(str, Enum):
@@ -33,7 +52,9 @@ class ReasonCode(str, Enum):
     CLAIM_ALREADY_ATTEMPTED = "claim_already_attempted"
     AUTH_REQUIRED = "auth_required"
     BROWSER_WRITE_DISABLED = "browser_write_disabled"
-    STRUCTURE_CHANGED = "structure_changed"        # Reference step did not match the page before any effect
+    STRUCTURE_CHANGED = (
+        "structure_changed"  # Reference step did not match the page before any effect
+    )
     # AttemptEvidence, FAILED (effect proven absent after an attempt)
     PLATFORM_REJECTED = "platform_rejected"
     TARGET_NOT_FOUND = "target_not_found"
@@ -55,9 +76,18 @@ class ReasonCode(str, Enum):
 
 
 ATTEMPT_REASONS = {
-    "not_reached": frozenset({ReasonCode.CLAIM_UNVERIFIED, ReasonCode.CLAIM_ALREADY_ATTEMPTED, ReasonCode.AUTH_REQUIRED,
-                              ReasonCode.BROWSER_WRITE_DISABLED, ReasonCode.STRUCTURE_CHANGED,
-                              ReasonCode.PLATFORM_UNREACHABLE, ReasonCode.PLATFORM_NOT_SUPPORTED, ReasonCode.PROFILE_BUSY}),
+    "not_reached": frozenset(
+        {
+            ReasonCode.CLAIM_UNVERIFIED,
+            ReasonCode.CLAIM_ALREADY_ATTEMPTED,
+            ReasonCode.AUTH_REQUIRED,
+            ReasonCode.BROWSER_WRITE_DISABLED,
+            ReasonCode.STRUCTURE_CHANGED,
+            ReasonCode.PLATFORM_UNREACHABLE,
+            ReasonCode.PLATFORM_NOT_SUPPORTED,
+            ReasonCode.PROFILE_BUSY,
+        }
+    ),
     "failed": frozenset({ReasonCode.PLATFORM_REJECTED, ReasonCode.TARGET_NOT_FOUND}),
     "unknown": frozenset({ReasonCode.RESPONSE_LOST}),
 }

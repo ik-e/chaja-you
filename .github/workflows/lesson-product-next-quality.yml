@@ -1,0 +1,87 @@
+name: lesson-product-next-quality
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'product/lesson-registration-next/**'
+      - '.github/workflows/lesson-product-next-quality.yml'
+      - '.github/workflows/lesson-product-next-check.yml'
+      - '.github/workflows/prototype-baseline-check.yml'
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.10.0'
+          python-version: '3.12'
+      - name: Install isolated Ruff tool environment
+        run: uv sync --project product/lesson-registration-next/quality --locked --group dev
+      - id: ruff-lint
+        name: Ruff lint
+        run: uv run --project product/lesson-registration-next/quality ruff check product/lesson-registration-next --statistics
+      - id: ruff-format
+        name: Ruff format check
+        run: uv run --project product/lesson-registration-next/quality ruff format product/lesson-registration-next --check
+      - id: sqlfluff
+        name: SQLFluff PostgreSQL lint and canonical DDL equality
+        run: |
+          uv run --project product/lesson-registration-next/quality sqlfluff lint \
+            --config product/lesson-registration-next/quality/.sqlfluff \
+            docs/design/api/db-v12-schema-corrected.sql \
+            product/lesson-registration-next/database/schema/001-baseline.sql \
+            product/lesson-registration-next/backend/tests/r03/work_contract_v12.sql \
+            product/lesson-registration-next/backend/tests/r03/select_v12_schema.sql
+          cmp docs/design/api/db-v12-schema-corrected.sql product/lesson-registration-next/database/schema/001-baseline.sql
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+          cache: npm
+          cache-dependency-path: product/lesson-registration-next/frontend/package-lock.json
+      - name: Install frontend quality tools
+        run: npm ci --prefix product/lesson-registration-next/frontend
+      - id: frontend-lint
+        name: ESLint
+        run: npm run --prefix product/lesson-registration-next/frontend lint
+      - id: frontend-format
+        name: Prettier
+        run: npm run --prefix product/lesson-registration-next/frontend format:check
+      - name: actionlint
+        uses: docker://rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+        with:
+          args: .github/workflows/lesson-product-next-check.yml .github/workflows/prototype-baseline-check.yml .github/workflows/lesson-product-next-quality.yml
+      - id: hadolint
+        name: Hadolint
+        run: |
+          docker run --rm -v "$PWD:/work:ro" -w /work hadolint/hadolint@sha256:fcfb13bca1f605f3eb57d6afe57feb3451d1d4cbdfee1d3bdeeb3e7275b0f569 hadolint \
+            product/lesson-registration-next/backend/Dockerfile \
+            product/lesson-registration-next/frontend/Dockerfile
+      - name: Summarize quality baseline
+        if: always()
+        env:
+          RUFF_LINT: ${{ steps.ruff-lint.outcome }}
+          RUFF_FORMAT: ${{ steps.ruff-format.outcome }}
+          SQLFLUFF: ${{ steps.sqlfluff.outcome }}
+          ESLINT: ${{ steps.frontend-lint.outcome }}
+          PRETTIER: ${{ steps.frontend-format.outcome }}
+          HADOLINT: ${{ steps.hadolint.outcome }}
+        run: |
+          {
+            echo '### Quality checks'
+            echo
+            echo '| Check | Result |'
+            echo '| --- | --- |'
+            echo "| Ruff lint | ${RUFF_LINT} |"
+            echo "| Ruff format | ${RUFF_FORMAT} |"
+            echo "| SQLFluff | ${SQLFLUFF} |"
+            echo "| ESLint | ${ESLINT} |"
+            echo "| Prettier | ${PRETTIER} |"
+            echo "| Hadolint | ${HADOLINT} |"
+            echo
+            echo 'All listed quality checks are required to pass. actionlint validates this workflow and the product workflows.'
+          } >> "$GITHUB_STEP_SUMMARY"

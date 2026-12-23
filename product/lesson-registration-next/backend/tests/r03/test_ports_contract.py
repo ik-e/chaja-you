@@ -1,4 +1,5 @@
 """Port contract rules shared with R05 adapters (TASK-076 ports draft v0.1)."""
+
 import ast
 import sys
 import typing
@@ -12,6 +13,7 @@ PORTS_DIR = Path(__file__).resolve().parents[2] / "app" / "ports"
 
 
 # --- 3-valued write outcome (R05 agreement 2026-12-21) ---
+
 
 def test_committed_result_carries_value():
     r = WriteResult.committed(7)
@@ -34,12 +36,16 @@ def test_unknown_is_not_treated_as_failure():
 
 # --- boundary: ports are pure interfaces ---
 
+
 def _imports(path: Path) -> set[str]:
     tree = ast.parse(path.read_text(encoding="utf-8"))
     names: set[str] = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
-            names.update(a.name.split(".")[0] if not a.name.startswith("app.") else a.name for a in node.names)
+            names.update(
+                a.name.split(".")[0] if not a.name.startswith("app.") else a.name
+                for a in node.names
+            )
         elif isinstance(node, ast.ImportFrom) and node.module:
             names.add(node.module if node.module.startswith("app.") else node.module.split(".")[0])
     return names
@@ -51,18 +57,30 @@ def test_ports_depend_only_on_stdlib_and_ports(path):
         if name.startswith("app."):
             assert name.startswith("app.ports"), f"{path.name} imports {name}"
         else:
-            assert name in sys.stdlib_module_names or name == "__future__", f"{path.name} imports {name}"
+            assert name in sys.stdlib_module_names or name == "__future__", (
+                f"{path.name} imports {name}"
+            )
 
 
 # --- protocol surface R05 implements ---
 
 EXPECTED = {
     "app.ports.uow": ["UnitOfWork", "UnitOfWorkFactory"],
-    "app.ports.repositories": ["AccountRepository", "LessonRepository", "PlatformRepository", "OperationRepository"],
+    "app.ports.repositories": [
+        "AccountRepository",
+        "LessonRepository",
+        "PlatformRepository",
+        "OperationRepository",
+    ],
     "app.ports.google_proof": ["GoogleProofVerifier"],
     "app.ports.storage": ["ObjectStorage"],
     "app.ports.model_provider": ["ModelProvider"],
-    "app.ports.external": ["ExternalAccessProbe", "ExternalCommands", "RemoteViewer", "ProfileStore"],
+    "app.ports.external": [
+        "ExternalAccessProbe",
+        "ExternalCommands",
+        "RemoteViewer",
+        "ProfileStore",
+    ],
 }
 
 
@@ -72,7 +90,9 @@ def test_expected_protocols_exist(module, names):
     for name in names:
         cls = getattr(mod, name)
         assert getattr(cls, "_is_protocol", False), f"{module}.{name} is not a Protocol"
-        assert getattr(cls, "_is_runtime_protocol", False), f"{module}.{name} is not runtime_checkable"
+        assert getattr(cls, "_is_runtime_protocol", False), (
+            f"{module}.{name} is not runtime_checkable"
+        )
 
 
 def test_rule_rejection_is_distinct_from_unavailability():
@@ -88,7 +108,12 @@ def test_operations_can_be_reread_by_existing_fields_after_unknown_commit():
     from app.ports.repositories import OperationRepository
 
     assert "find_requests" in dir(OperationRepository)
-    assert list(inspect.signature(OperationRepository.find_requests).parameters) == ["self", "account_id", "action", "match"]
+    assert list(inspect.signature(OperationRepository.find_requests).parameters) == [
+        "self",
+        "account_id",
+        "action",
+        "match",
+    ]
     assert "action" in inspect.signature(OperationRepository.find_by_first_ref).parameters
 
 
@@ -104,10 +129,25 @@ def test_observation_states_are_enums():
     from app.ports import external as x
 
     assert issubclass(x.ObservationStatus, Enum) and issubclass(x.FieldState, Enum)
-    assert {s.value for s in x.ObservationStatus} == {"confirmed", "not_found", "partial", "blocked", "auth_required", "unknown"}
-    assert {s.value for s in x.FieldState} == {"present", "absent", "not_applicable", "unsupported", "unknown"}
-    assert x.ObservationEvidence.__dataclass_fields__["status"].type == "ObservationStatus" or \
-        x.ObservationEvidence.__dataclass_fields__["status"].type is x.ObservationStatus
+    assert {s.value for s in x.ObservationStatus} == {
+        "confirmed",
+        "not_found",
+        "partial",
+        "blocked",
+        "auth_required",
+        "unknown",
+    }
+    assert {s.value for s in x.FieldState} == {
+        "present",
+        "absent",
+        "not_applicable",
+        "unsupported",
+        "unknown",
+    }
+    assert (
+        x.ObservationEvidence.__dataclass_fields__["status"].type == "ObservationStatus"
+        or x.ObservationEvidence.__dataclass_fields__["status"].type is x.ObservationStatus
+    )
 
 
 def test_google_proof_sub_present_only_when_valid():
