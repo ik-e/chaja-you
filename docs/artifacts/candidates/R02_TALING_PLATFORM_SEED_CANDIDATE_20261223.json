@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "CANDIDATE-20261223-R02-TALING-PLATFORM-SEED",
+  "kind": "candidate",
+  "title": "탈잉 강사 스튜디오 플랫폼 참고 데이터 후보",
+  "owner": "R02",
+  "date": "2026-12-23",
+  "status": "부분 관찰 후보; 실행 계약 아님",
+  "purpose": "로그인된 탈잉 강사 화면에서 직접 확인한 클래스 입력 구조를 R01의 후속 참고 자료 후보로 남긴다.",
+  "inputs": {
+    "baseline_commit": "21f1079f",
+    "existing_seed": "탈잉 참고 데이터 없음",
+    "method": "Chrome에서 로그인된 탈잉 스튜디오 화면 읽기 전용 관찰"
+  },
+  "outputs": {
+    "platform": "탈잉",
+    "account_url_candidate": "https://studio.taling.me/talent",
+    "page_candidates": [
+      {
+        "url_pattern": "https://studio.taling.me/talent",
+        "confirmed": ["클래스 목록에 운영 중, 임시 저장, 운영 중지 상태가 구분되어 표시됨"],
+        "unverified": ["목록 항목을 자동으로 식별할 안정적인 선택자", "각 상태의 서버 의미와 변경 규칙"]
+      },
+      {
+        "url_pattern": "https://studio.taling.me/talent/{class_id}",
+        "confirmed": ["기본 정보, 클래스 소개, 회차·커리큘럼, 인원·수강료, 기타 설정, 공지사항, 일정·장소, 리뷰 탭", "기본 정보에서 운영방식, 카테고리, 클래스명, 썸네일, 클래스 대상 항목"],
+        "observed_rules": ["클래스명: 10~30자 안내", "썸네일: 1~10장, 장당 10MB 이하, jpg/jpeg/png 안내", "썸네일 권장 크기: 1280×720", "클래스 소개: 필수 항목으로 표시"],
+        "unverified": ["입력 제한이 서버에서도 동일하게 적용되는지", "세부 탭의 필드·제약", "변경사항 저장·심사 제출 후 결과", "안정적인 필드 선택자"]
+      }
+    ],
+    "recommendation": "계정 화면과 기본 정보·소개 탭의 관찰 사실만 후보로 유지한다. 입력·저장·심사 제출을 실행하는 시드로는 사용하지 않는다. R01/R05가 선택자와 동작 효과를 별도로 확인한 뒤 채택 여부를 결정한다."
+  },
+  "evidence": [
+    {"type": "live_ui_read_only", "checked_on_kst": "2026-12-23", "url": "https://studio.taling.me/talent"},
+    {"type": "live_ui_read_only", "checked_on_kst": "2026-12-23", "url_pattern": "https://studio.taling.me/talent/{class_id}"}
+  ],
+  "validation": {
+    "json_parse": "python3 json.tool로 확인",
+    "external_write_count": 0,
+    "verified_action_effect_count": 0
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "id": "RESEARCH-20261223-R02-PLATFORM-SEED-LIVE-REVIEW",
+  "kind": "research",
+  "title": "숨고·프람피 플랫폼 참고 데이터의 로그인 화면 대조",
+  "owner": "R02",
+  "date": "2026-12-23",
+  "status": "읽기 전용 부분 검증; 입력·저장·삭제 결과 미검증",
+  "purpose": "R01 통합 구현에 쓰일 참고 데이터 중 실제 강사 화면에서 확인한 사실과 아직 확인하지 못한 동작을 분리한다.",
+  "inputs": {
+    "baseline_commit": "21f1079f",
+    "baseline_paths": [
+      "product/lesson-registration-next/backend/app/adapters/platform_seed/references/soomgo.json",
+      "product/lesson-registration-next/backend/app/adapters/platform_seed/references/prompie.json",
+      "product/lesson-registration-next/backend/app/adapters/platform_seed/read_roles.json",
+      "product/lesson-registration-next/backend/app/adapters/platform_seed/evidence.json"
+    ],
+    "observation_method": "사용자가 로그인한 Chrome의 강사 화면을 접근성 트리로 읽기 전용 확인; 외부 플랫폼의 저장·제출·삭제 없음"
+  },
+  "outputs": {
+    "soomgo": {
+      "observed_url": "https://soomgo.com/profile/services",
+      "confirmed": [
+        "로그인된 고수 계정에서 제공 서비스 화면이 열린다.",
+        "제공 서비스 목록, 서비스 추가 버튼, 추천 서비스 목록이 보인다.",
+        "기준 데이터 read_roles의 account_url과 role=button[name=\"서비스 추가\"]는 현재 화면과 맞는다.",
+        "제공 서비스 행마다 버튼 두 개가 보인다."
+      ],
+      "not_verified": [
+        "행 버튼의 실제 기능과 XPath의 대상 행 식별 정확도",
+        "서비스 추가 후 등록하기 버튼, 저장·삭제 확인창 및 결과 문구",
+        "profile 화면의 입력 필드와 선택자, 로그인 화면 필드, 서비스 세부 질문지"
+      ],
+      "candidate_change": "현재 확인된 account_url과 서비스 추가 버튼은 유지한다. 나머지 선택자·효과는 검증 상태를 확인 전으로 구분하고, 외부 저장 없는 화면 검토 뒤에만 갱신한다."
+    },
+    "prompie": {
+      "observed_url": "https://prompie.com/partners/profile/me/lesson-price/",
+      "confirmed": [
+        "로그인된 전문가 계정에서 레슨 비용 화면이 열린다.",
+        "기본 정보·위치 및 이동·소개·이력·레슨 비용·제공 레슨 분야·레슨 소개 등 프로필 메뉴가 보인다.",
+        "기존 커리큘럼에 회당 수업시간·회당 레슨비용이 표시되고 수정 버튼과 새 커리큘럼 추가 항목이 보인다.",
+        "기준 데이터 read_roles의 account_url은 현재 화면과 맞는다."
+      ],
+      "not_verified": [
+        "css=a.curriculum-add 등 CSS 선택자의 실제 일치 여부",
+        "새 커리큘럼의 시간 선택지·길이 제한·필수값·확인창",
+        "가격 수정·추가·삭제와 저장 후 결과",
+        "다른 프로필 메뉴의 입력 필드와 선택자, 로그인 화면 필드"
+      ],
+      "candidate_change": "레슨 비용 화면 경로와 회당 시간·비용 구조는 유지한다. 기존 CSS 선택자와 제약은 화면에서 직접 확인한 사실로 승격하지 않고 확인 전으로 표시한다."
+    },
+    "mismatch": [],
+    "interpretation": "이번 읽기 전용 점검에서 확정된 불일치는 없다. 화면의 문구나 구조가 보였다는 사실만으로 CSS 선택자·저장 결과가 동작한다고 판단하지 않는다.",
+    "handoff": "R01/R05는 확인된 경로·문구만 현재 참고 데이터에 유지하고, 미검증 동작은 실행 지원 범위로 승격하지 않는다. 실제 변경 효과 확인은 별도 승인된 시험 자료로 수행한다."
+  },
+  "evidence": [
+    {"id": "E1", "type": "live_ui_read_only", "checked_on_kst": "2026-12-23", "url": "https://soomgo.com/profile/services", "scope": "화면 구조·버튼 이름"},
+    {"id": "E2", "type": "live_ui_read_only", "checked_on_kst": "2026-12-23", "url": "https://prompie.com/partners/profile/me/lesson-price/", "scope": "화면 구조·메뉴·표시 항목"},
+    {"id": "E3", "type": "repository_baseline", "commit": "21f1079f", "scope": "references/read_roles/evidence"}
+  ],
+  "validation": {
+    "json_parse": "python3 json.tool로 확인",
+    "external_write_count": 0,
+    "verified_page_count": 2,
+    "verified_action_effect_count": 0
+  }
+}
