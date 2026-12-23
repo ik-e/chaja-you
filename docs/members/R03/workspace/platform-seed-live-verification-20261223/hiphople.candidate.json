@@ -1,0 +1,690 @@
+{
+  "name": "힙합LE",
+  "homepage_url": "https://hiphople.com",
+  "reference": {
+    "version": 1,
+    "pages": [
+      {
+        "page_url": "https://hiphople.com/",
+        "items": []
+      },
+      {
+        "page_url": "https://hiphople.com/market/category/27718911",
+        "items": [
+          {
+            "locator": {
+              "fixed": "css=#flagList .wz-item:not(.notice)"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "count"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#flagList .wz-item:not(.notice) a.ab-link"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "attribute",
+                "attribute": "href"
+              },
+              {
+                "type": "CLICK",
+                "to": "https://hiphople.com/market/{postId}"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#flagList .wz-item:not(.notice) .title"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "text"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#flagList .wz-item:not(.notice) .category"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "text"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=a.ab-btn-write"
+            },
+            "actions": [
+              {
+                "type": "CLICK",
+                "changes": [
+                  {
+                    "target": {
+                      "locator": "css=#cmd_reg",
+                      "property": "exists"
+                    },
+                    "expected": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=a.app-header__signup"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=a[href*=\"act=dispMemberLogout\"]"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=a.pagination-num[href*=\"page=\"]"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "attribute",
+                "attribute": "href"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "page_url": "https://hiphople.com/market/{postId}",
+        "items": [
+          {
+            "locator": {
+              "fixed": "css=.article-header .ah-title"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "text"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=.article-header .ah-category"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "text"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#flagArticle .rhymix_content"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "text"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=.article-extra-value table"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "text"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=.article-header .ahm-author a.author"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "text"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=a[href*=\"act=dispBoardWrite\"][href*=\"document_srl=\"]"
+            },
+            "actions": [
+              {
+                "type": "CLICK",
+                "to": "https://hiphople.com/index.php?mid=market&document_srl={postId}&act=dispBoardWrite"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=a[href*=\"act=dispBoardDelete\"][href*=\"document_srl=\"]"
+            },
+            "actions": [
+              {
+                "type": "CLICK",
+                "to": "https://hiphople.com/index.php?mid=market&document_srl={postId}&act=dispBoardDelete"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=.article-extra-value table td"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "text"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#flagList"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#flagArticle"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "page_url": "https://hiphople.com/index.php?mid=market&act=dispBoardWrite",
+        "items": [
+          {
+            "locator": {
+              "fixed": "css=[name=\"title\"]"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "string",
+                "constraints": [
+                  {
+                    "kind": "string_length",
+                    "value": {
+                      "min": 1,
+                      "max": 250
+                    }
+                  },
+                  {
+                    "kind": "value_required",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"Filedata\"]"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "file[]",
+                "constraints": null
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"tags\"]"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "string",
+                "constraints": null
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"allow_trackback\"]"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "boolean",
+                "constraints": null
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"notify_message\"]"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "boolean",
+                "constraints": null
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"status\"]"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": null,
+                "constraints": [
+                  {
+                    "kind": "value_choices",
+                    "value": {
+                      "values": [
+                        {
+                          "label": "PUBLIC"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"category_srl\"]"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": null,
+                "constraints": [
+                  {
+                    "kind": "value_choices",
+                    "value": {
+                      "values": [
+                        {
+                          "label": "분류 없음",
+                          "value": ""
+                        },
+                        {
+                          "label": "판매",
+                          "value": "27718909"
+                        },
+                        {
+                          "label": "구매",
+                          "value": "27718910"
+                        },
+                        {
+                          "label": "레슨",
+                          "value": "27718911"
+                        },
+                        {
+                          "label": "믹스마스터",
+                          "value": "27718912"
+                        },
+                        {
+                          "label": "영상",
+                          "value": "27718913"
+                        },
+                        {
+                          "label": "아트워크",
+                          "value": "27718918"
+                        },
+                        {
+                          "label": "디자인",
+                          "value": "27718919"
+                        },
+                        {
+                          "label": "장소",
+                          "value": "27718920"
+                        },
+                        {
+                          "label": "구인구직",
+                          "value": "27718925"
+                        },
+                        {
+                          "label": "기타",
+                          "value": "27718926"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "value_required",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"extra_vars1\"]"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "string",
+                "constraints": null
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=form#message_login_form"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=iframe.cke_wysiwyg_frame"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "string",
+                "constraints": [
+                  {
+                    "kind": "value_required",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#cmd_reg"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              },
+              {
+                "type": "CLICK",
+                "to": "https://hiphople.com/market/{postId}",
+                "effect": {
+                  "operation": "CREATE",
+                  "target": "개인 레슨 게시글",
+                  "scope": "거래·장터 글 1건"
+                }
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "text=임시 저장"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "text=불러오기"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=input[name=\"Filedata\"][data-auto-upload]"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "attribute",
+                "attribute": "data-auto-upload"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "text=하루 작성량(1개)초과입니다."
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          }
+        ],
+        "access": [
+          "LOGIN"
+        ]
+      },
+      {
+        "page_url": "https://hiphople.com/index.php?mid=market&document_srl={postId}&act=dispBoardDelete",
+        "items": [
+          {
+            "locator": {
+              "fixed": "css=button.ab-btn[type=submit]"
+            },
+            "actions": [
+              {
+                "type": "CLICK",
+                "to": "https://hiphople.com/market",
+                "effect": {
+                  "operation": "DELETE",
+                  "target": "개인 레슨 게시글",
+                  "scope": "postId 1건, 복구 불가"
+                }
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=button.ab-btn[type=button]"
+            },
+            "actions": [
+              {
+                "type": "CLICK"
+              }
+            ]
+          }
+        ],
+        "access": [
+          "LOGIN"
+        ]
+      },
+      {
+        "page_url": "https://hiphople.com/index.php?mid=main&act=dispMemberOwnDocument",
+        "items": [
+          {
+            "locator": {
+              "fixed": "css=.my_cnts ol.bd_lst"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=.my_cnts li.no_doc"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=form#message_login_form"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=.my_cnts ol.bd_lst > li"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "count"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=.my_cnts ol.bd_lst > li .rt_area a.hx, .my_cnts ol.bd_lst > li > a.hx"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "attribute",
+                "attribute": "href"
+              }
+            ]
+          }
+        ],
+        "access": [
+          "LOGIN"
+        ]
+      },
+      {
+        "page_url": "https://hiphople.com/market",
+        "items": []
+      },
+      {
+        "page_url": "https://hiphople.com/index.php?mid=market&document_srl={postId}&act=dispBoardWrite",
+        "access": [
+          "LOGIN"
+        ],
+        "items": [
+          {
+            "locator": {
+              "fixed": "css=[name=\"title\"]"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              },
+              {
+                "type": "INPUT",
+                "value_type": "string",
+                "constraints": null
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"category_srl\"]"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=iframe.cke_wysiwyg_frame"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#cmd_reg"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              },
+              {
+                "type": "CLICK",
+                "to": "https://hiphople.com/market/{postId}",
+                "effect": {
+                  "operation": "UPDATE",
+                  "target": "기존 거래·장터 레슨 게시글",
+                  "scope": "같은 게시글 1건의 제목 변경"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "session_policy": {
+      "idle_timeout_seconds": null,
+      "absolute_timeout_seconds": null,
+      "maintenance_interval_seconds": null,
+      "maintenance_action": null,
+      "auth_check": "css=a.app-header__signup",
+      "evidence": [
+        "R05-REFERENCE-SEED-20261222#hiphople"
+      ],
+      "automation_permission": "unknown"
+    }
+  }
+}

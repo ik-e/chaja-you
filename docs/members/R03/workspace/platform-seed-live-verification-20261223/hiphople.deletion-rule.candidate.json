@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "kind": "deletion_observation_candidate",
+  "platform": "hiphople",
+  "status": "review_only",
+  "baseline_revision": "21f1079f3530804a9bba94847d5a9239ddd36ae1",
+  "target": {
+    "url_template": "https://hiphople.com/market/{postId}",
+    "method": "GET",
+    "request_type": "document"
+  },
+  "observed": {
+    "browser": {
+      "status": 404,
+      "status_text": "Not Found",
+      "final_url_matches_request": true,
+      "alert_text": "대상을 찾을 수 없습니다.",
+      "after_dismissing_alert": {
+        "list_locator": "css=#flagList",
+        "list_exists": true,
+        "detail_locator": "css=#flagArticle",
+        "detail_exists": false
+      },
+      "evidence": [
+        "D3",
+        "D4"
+      ]
+    },
+    "public_http_probe": {
+      "deleted_target_status": 429,
+      "existing_control_status": 200,
+      "redirect_count": 0,
+      "evidence": [
+        "D5"
+      ]
+    },
+    "reader_runtime": {
+      "evidence_file": "hiphople.reader-live-observation.json",
+      "chrome": {
+        "target_http": 404,
+        "result": "NOT_FOUND",
+        "control_http": 200,
+        "control_result": "AUTH_REQUIRED",
+        "evidence": [
+          "D7"
+        ]
+      },
+      "chromium_headless_shell": {
+        "target_http": 403,
+        "result": "UNKNOWN",
+        "control_http": 403,
+        "control_result": "UNKNOWN",
+        "evidence": [
+          "D6"
+        ]
+      }
+    }
+  },
+  "rules": [
+    {
+      "if": {
+        "main_document_status": 404
+      },
+      "observation_status": "NOT_FOUND",
+      "delete_operation_confirmed_by_status_alone": false,
+      "evidence": [
+        "D4"
+      ],
+      "handling": "이전 동일 게시물의 존재와 사용자 삭제 이력 및 사후 목록 미노출을 대조하여 이 표본의 삭제 결과를 확인."
+    },
+    {
+      "if": {
+        "main_document_status": 410
+      },
+      "observation_status": "NOT_FOUND",
+      "evidence": [],
+      "handling": "기준 어댑터의 공통 처리. 이 플랫폼 표본에서는 미관측."
+    },
+    {
+      "if": {
+        "main_document_status": 403
+      },
+      "observation_status": "UNKNOWN",
+      "deletion_evidence": false,
+      "evidence": [
+        "D6"
+      ],
+      "handling": "이번 기본 모드의 반환값. 별도 로그인 상태가 확인되는 다른 403 상황까지 결과를 일반화하지 않는다."
+    },
+    {
+      "if": {
+        "main_document_status": 429
+      },
+      "observation_status": "UNKNOWN",
+      "deletion_evidence": false,
+      "evidence": [
+        "D5"
+      ],
+      "handling": "응답 제한으로 처리. 삭제 상태로 저장하지 않는다."
+    },
+    {
+      "if": {
+        "main_document_status": 200,
+        "detail_title_exists": false,
+        "market_list_exists": true
+      },
+      "observation_status": "UNKNOWN",
+      "deletion_evidence": false,
+      "evidence": [],
+      "handling": "HTML 구조만 일치하는 경우. 이번 삭제 표본의 브라우저 문서 상태는 404였으며 200 사례는 재현되지 않았다."
+    }
+  ],
+  "integration": {
+    "reader_source": "product/lesson-registration-next/backend/app/adapters/browser/reader.py",
+    "current_implementation": "_goto returns page.goto response.status; GONE={404,410}; detail gone() is evaluated before login and DOM checks",
+    "reader_change_for_confirmed_404_case": false,
+    "read_roles_gone_url": null,
+    "notes": "최종 주소가 그대로여서 gone_url에 목록 주소를 추가하지 않는다. 이 파일은 후보 검토용이며 platform seed 입력 형식은 변경하지 않는다."
+  },
+  "limitations": [
+    "브라우저 삭제 상세 1건의 GET 응답 관측",
+    "웹 안내·목록 DOM과 HTTP 코드는 역할을 구분",
+    "삭제는 사용자가 수행. 기준 어댑터를 실사이트에 직접 실행했으며 로컬 Chrome NOT_FOUND, 기본 headless shell UNKNOWN(HTTP 403)을 각각 확인. 배포 인프라와 인증 프로필에서는 미실행."
+  ],
+  "cancel_observation": {
+    "preceding_page": "https://hiphople.com/market/{postId}",
+    "confirmation_page": "https://hiphople.com/index.php?mid=market&document_srl={postId}&act=dispBoardDelete",
+    "locator": "css=button.ab-btn[type=button]",
+    "label": "취소",
+    "type": "button",
+    "behavior": "history.back",
+    "observed_return": "same_previous_detail_url",
+    "persistence": {
+      "fresh_detail": true,
+      "market_list": true,
+      "own_list": true
+    },
+    "evidence": [
+      "LC1",
+      "LC2"
+    ],
+    "scope": "상세에서 이동한 같은 탭 표본. 다른 브라우저 이력의 고정 목적지는 정의하지 않는다."
+  }
+}
