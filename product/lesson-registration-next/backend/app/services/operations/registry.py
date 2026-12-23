@@ -2,6 +2,7 @@
 
 Registry owns action names and recording policy; payload rules live in the writer (Operations V03).
 """
+
 from enum import Enum
 
 
@@ -16,22 +17,52 @@ class Policy(Enum):
 _R, _X = Policy.RECORD, Policy.EXCEPTION_ONLY
 
 REQUEST_POLICIES: dict[str, Policy] = {
-    "A01": _R, "A02": _X, "A03": _R, "A04": _R, "A05": _R,
-    "L01": _R, "L02": _X, "L03": _X, "L04": _R, "L05": _R, "L06": _R, "L07": _R,
-    "P01": _X, "W01": _R, "W02": _R, "W03": _R, "W04": _X, "I01": _R,
-    "S01": Policy.ACTUAL_RUN_ONLY, "S02": Policy.ACTUAL_RUN_ONLY,
-    "S03": Policy.INDEPENDENT_CLEANUP_ONLY, "S06": Policy.ACTUAL_RUN_ONLY,
-    "F01": Policy.TELEMETRY_ONLY, "F02": Policy.TELEMETRY_ONLY,
+    "A01": _R,
+    "A02": _X,
+    "A03": _R,
+    "A04": _R,
+    "A05": _R,
+    "L01": _R,
+    "L02": _X,
+    "L03": _X,
+    "L04": _R,
+    "L05": _R,
+    "L06": _R,
+    "L07": _R,
+    "P01": _X,
+    "W01": _R,
+    "W02": _R,
+    "W03": _R,
+    "W04": _X,
+    "I01": _R,
+    "S01": Policy.ACTUAL_RUN_ONLY,
+    "S02": Policy.ACTUAL_RUN_ONLY,
+    "S03": Policy.INDEPENDENT_CLEANUP_ONLY,
+    "S06": Policy.ACTUAL_RUN_ONLY,
+    "F01": Policy.TELEMETRY_ONLY,
+    "F02": Policy.TELEMETRY_ONLY,
 }
 
 SYSTEM_ACTIONS = frozenset({"S01", "S02", "S03", "S06"})
 API_ACTIONS = frozenset(set(REQUEST_POLICIES) - SYSTEM_ACTIONS)
 
-TASK_ACTIONS = frozenset({
-    "EXTERNAL_WORK", "EXTERNAL_GOAL", "CREATE_EXTERNAL", "UPDATE_EXTERNAL", "DELETE_EXTERNAL",
-    "OBSERVE_REFERENCE", "REFERENCE_RUN", "RESTORE_REFERENCE", "REFERENCE_INCIDENT",
-    "CLEANUP_RESOURCES", "RECORD_CONSENT", "CREATE_AUTH_PROFILE", "RECORD_AUTH_EVIDENCE",
-})
+TASK_ACTIONS = frozenset(
+    {
+        "EXTERNAL_WORK",
+        "EXTERNAL_GOAL",
+        "CREATE_EXTERNAL",
+        "UPDATE_EXTERNAL",
+        "DELETE_EXTERNAL",
+        "OBSERVE_REFERENCE",
+        "REFERENCE_RUN",
+        "RESTORE_REFERENCE",
+        "REFERENCE_INCIDENT",
+        "CLEANUP_RESOURCES",
+        "RECORD_CONSENT",
+        "CREATE_AUTH_PROFILE",
+        "RECORD_AUTH_EVIDENCE",
+    }
+)
 EFFECT_TASK_ACTIONS = frozenset({"CREATE_EXTERNAL", "UPDATE_EXTERNAL", "DELETE_EXTERNAL"})
 
 

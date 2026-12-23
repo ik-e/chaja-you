@@ -1,5 +1,7 @@
 """Offline synthesis only; explicit identity bootstrap, no AWS deployment."""
+
 import os
+
 from aws_cdk import App
 from cell_data import CellDataStack
 from cell_ingress import CellIngressStack

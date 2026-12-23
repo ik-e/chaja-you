@@ -6,6 +6,7 @@ and must be reconciled with V12 and the adopted Reference first. Without rules t
 (CONV_RULES_MISSING). Rules without a binding are HOLD (system gap). AI tasks are batched into at most one A2
 call per platform; AI answers are candidates checked by code (options / index range / quoted span).
 """
+
 import re
 import uuid
 from collections.abc import Callable
@@ -17,6 +18,7 @@ from jsonschema import Draft202012Validator
 
 from app.ai.runtime import Invocation
 from app.ports.types import Purpose
+from app.schemas.contract import CONTRACT, ContractViolation
 from app.services.operations.digest import canonical_digest
 from app.services.preparation.conversion import ConversionRequest, ConversionResult
 
@@ -24,29 +26,69 @@ Json = dict[str, Any]
 FORMAT = "r03-conversion-rules/v0"
 _MISSING = object()
 
-_RULES_SCHEMA = Draft202012Validator({
-    "type": "object", "additionalProperties": False, "required": ["format", "platform_key", "rules"],
-    "properties": {
-        "format": {"const": FORMAT},
-        "platform_key": {"type": "string", "pattern": "^https?://"},
-        "rules": {"type": "array", "items": {
-            "type": "object", "additionalProperties": False,
-            "required": ["field_id", "field_name", "executor", "lesson_paths", "binding"],
-            "properties": {
-                "field_id": {"type": "string", "minLength": 1},
-                "field_name": {"type": "string", "minLength": 1},
-                "executor": {"enum": ["CODE", "AI", "USER"]},
-                "lesson_paths": {"type": "array", "items": {"type": "string", "pattern": "^/(profile|lesson)(/([^~/]|~[01])*)*$"}},
-                "binding": {"anyOf": [{"type": "null"}, {"type": "object", "required": ["page_url", "locator"]}]},
-                "required": {"type": "boolean"},
-                "value_type": {"enum": ["string", "integer", "number", "boolean", "array"]},
-                "constraints": {"type": "array", "items": {"type": "object", "required": ["kind"]}},
-                "transform": {"type": ["string", "null"]},
-                "ai_task": {"anyOf": [{"type": "null"}, {"type": "object", "required": ["type"], "properties": {
-                    "type": {"enum": ["INDEX_CLASSIFY", "CHOICE_SELECT", "SPAN_QUOTE"]},
-                    "options": {"type": "array", "items": {"type": "string"}}}}]},
-            }}},
-    }})
+_RULES_SCHEMA = Draft202012Validator(
+    {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["format", "platform_key", "rules"],
+        "properties": {
+            "format": {"const": FORMAT},
+            "platform_key": {"type": "string", "pattern": "^https?://"},
+            "rules": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": ["field_id", "field_name", "executor", "lesson_paths", "binding"],
+                    "properties": {
+                        "field_id": {"type": "string", "minLength": 1},
+                        "field_name": {"type": "string", "minLength": 1},
+                        "executor": {"enum": ["CODE", "AI", "USER"]},
+                        "lesson_paths": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "pattern": "^/(profile|lesson)(/([^~/]|~[01])*)*$",
+                            },
+                        },
+                        "binding": {
+                            "anyOf": [
+                                {"type": "null"},
+                                {"type": "object", "required": ["page_url", "locator"]},
+                            ]
+                        },
+                        "required": {"type": "boolean"},
+                        "value_type": {"enum": ["string", "integer", "number", "boolean", "array"]},
+                        "constraints": {
+                            "type": "array",
+                            "items": {"type": "object", "required": ["kind"]},
+                        },
+                        "transform": {"type": ["string", "null"]},
+                        "ai_task": {
+                            "anyOf": [
+                                {"type": "null"},
+                                {
+                                    "type": "object",
+                                    "required": ["type"],
+                                    "properties": {
+                                        "type": {
+                                            "enum": [
+                                                "INDEX_CLASSIFY",
+                                                "CHOICE_SELECT",
+                                                "SPAN_QUOTE",
+                                            ]
+                                        },
+                                        "options": {"type": "array", "items": {"type": "string"}},
+                                    },
+                                },
+                            ]
+                        },
+                    },
+                },
+            },
+        },
+    }
+)
 
 
 class RuleFormatError(ValueError):
@@ -75,7 +117,11 @@ def _integer(values: list[Any]) -> int:
     return int(value)
 
 
-DEFAULT_TRANSFORMS: dict[str, Callable[[list[Any]], Any]] = {"copy": _copy, "join_lines": _join_lines, "integer": _integer}
+DEFAULT_TRANSFORMS: dict[str, Callable[[list[Any]], Any]] = {
+    "copy": _copy,
+    "join_lines": _join_lines,
+    "integer": _integer,
+}
 
 
 @dataclass(frozen=True)
@@ -111,10 +157,25 @@ def load_rule_set(raw: Json, transforms: dict[str, Callable] = DEFAULT_TRANSFORM
             raise RuleFormatError("CODE rule needs a registered transform")
         if r["executor"] == "AI" and not r.get("ai_task"):
             raise RuleFormatError("AI rule needs ai_task")
-        rules.append(Rule(field_id=r["field_id"], field_name=r["field_name"], executor=r["executor"],
-                          lesson_paths=tuple(r["lesson_paths"]), binding=r["binding"], required=r.get("required", True),
-                          value_type=r.get("value_type", "string"), constraints=tuple(r.get("constraints", [])),
-                          transform=r.get("transform"), ai_task=r.get("ai_task")))
+        for constraint in r.get("constraints", []):
+            try:  # the contract shape lets a rule carry a Reference constraint verbatim
+                CONTRACT.validate_component("DB_Reference_constraint", constraint)
+            except ContractViolation as exc:
+                raise RuleFormatError("constraint does not match DB_Reference_constraint") from exc
+        rules.append(
+            Rule(
+                field_id=r["field_id"],
+                field_name=r["field_name"],
+                executor=r["executor"],
+                lesson_paths=tuple(r["lesson_paths"]),
+                binding=r["binding"],
+                required=r.get("required", True),
+                value_type=r.get("value_type", "string"),
+                constraints=tuple(r.get("constraints", [])),
+                transform=r.get("transform"),
+                ai_task=r.get("ai_task"),
+            )
+        )
     return RuleSet(raw["platform_key"], "sha256:" + canonical_digest(raw), tuple(rules))
 
 
@@ -142,8 +203,10 @@ def _resolve(content: Json | None, pointer: str) -> Any:
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 _PHONE = re.compile(r"01[016789]-?\d{3,4}-?\d{4}")
 _TAG = re.compile(r"<[^>]+>")
-_INSTRUCTION = re.compile(r"(이전|앞의)\s*지시|지시를\s*무시|ignore\s+(all\s+)?(previous|prior)\s+instructions|system\s+prompt",
-                          re.IGNORECASE)
+_INSTRUCTION = re.compile(
+    r"(이전|앞의)\s*지시|지시를\s*무시|ignore\s+(all\s+)?(previous|prior)\s+instructions|system\s+prompt",
+    re.IGNORECASE,
+)
 
 
 class _Item:
@@ -161,18 +224,35 @@ class _Item:
 
     def block(self, status: str, code: str, owner: str = "USER") -> None:
         self.status = status
-        entry = {"target": self.rule.field_id, "field_name": self.rule.field_name, "reason_code": code,
-                 "owner": owner, "impact": "업무"}
+        entry = {
+            "target": self.rule.field_id,
+            "field_name": self.rule.field_name,
+            "reason_code": code,
+            "owner": owner,
+            "impact": "업무",
+        }
         if code == "MISSING_FACT" and self.rule.lesson_paths:
             entry["lesson_path"] = "/latest" + self.rule.lesson_paths[0]
         self.unresolved.append(entry)
 
     def to_json(self) -> Json:
         r = self.rule
-        data = {"field_id": r.field_id, "field_name": r.field_name, "mode": r.executor, "executor": r.executor,
-                "value": self.value, "value_type": r.value_type, "status": self.status, "produced_by": self.produced_by,
-                "sources": self.sources, "constraint_results": self.constraint_results, "binding": r.binding,
-                "requires": [], "when_runtime_checks": [], "applied_diff": self.applied_diff}
+        data = {
+            "field_id": r.field_id,
+            "field_name": r.field_name,
+            "mode": r.executor,
+            "executor": r.executor,
+            "value": self.value,
+            "value_type": r.value_type,
+            "status": self.status,
+            "produced_by": self.produced_by,
+            "sources": self.sources,
+            "constraint_results": self.constraint_results,
+            "binding": r.binding,
+            "requires": [],
+            "when_runtime_checks": [],
+            "applied_diff": self.applied_diff,
+        }
         if self.reason_codes:
             data["reason_codes"] = self.reason_codes
         if self.applied_value is not _MISSING:
@@ -181,8 +261,14 @@ class _Item:
 
 
 class ConversionEngine:
-    def __init__(self, rules, ai_runtime=None, transforms: dict[str, Callable] = DEFAULT_TRANSFORMS,
-                 clock: Callable[[], datetime] = lambda: datetime.now(UTC), ai_deadline_seconds: int = 30):
+    def __init__(
+        self,
+        rules,
+        ai_runtime=None,
+        transforms: dict[str, Callable] = DEFAULT_TRANSFORMS,
+        clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        ai_deadline_seconds: int = 30,
+    ):
         self._rules = rules
         self._ai = ai_runtime
         self._transforms = transforms
@@ -191,7 +277,9 @@ class ConversionEngine:
 
     def convert(self, request: ConversionRequest) -> ConversionResult:
         def failed(code: str) -> ConversionResult:
-            return ConversionResult("FAILED", None, [], [], None, error={"code": code, "retryable": False})
+            return ConversionResult(
+                "FAILED", None, [], [], None, error={"code": code, "retryable": False}
+            )
 
         if request.purpose not in (Purpose.CREATE, Purpose.UPDATE):
             return failed("CONV_OPERATION_NOT_SUPPORTED")
@@ -220,10 +308,17 @@ class ConversionEngine:
         user_block = any(u["owner"] == "USER" for u in unresolved)
         system_block = any(u["owner"] != "USER" for u in unresolved)
         run_status = "NEEDS_USER" if user_block else "COMPLETED"
-        readiness = "NOT_READY" if user_block else "PREVIEW_ONLY" if system_block else "READY_FOR_APPROVAL"
-        return ConversionResult(run_status, readiness, [i.to_json() for i in items], unresolved,
-                                {"rules_blob": rule_set.digest},
-                                resolved_target_url=request.target_url if request.purpose is Purpose.UPDATE else None)
+        readiness = (
+            "NOT_READY" if user_block else "PREVIEW_ONLY" if system_block else "READY_FOR_APPROVAL"
+        )
+        return ConversionResult(
+            run_status,
+            readiness,
+            [i.to_json() for i in items],
+            unresolved,
+            {"rules_blob": rule_set.digest},
+            resolved_target_url=request.target_url if request.purpose is Purpose.UPDATE else None,
+        )
 
     # ---------- executors ----------
     def _code_value(self, rule: Rule, content: Json | None) -> Any:
@@ -246,8 +341,11 @@ class ConversionEngine:
                 item.status = "NOT_CONVERTED"
             return
         item.value = value
-        item.sources = [{"pointer": "/latest" + p, **({"quote": v} if isinstance(v, str) else {})}
-                        for p in rule.lesson_paths if (v := _resolve(request.latest, p)) is not None]
+        item.sources = [
+            {"pointer": "/latest" + p, **({"quote": v} if isinstance(v, str) else {})}
+            for p in rule.lesson_paths
+            if (v := _resolve(request.latest, p)) is not None
+        ]
         if request.purpose is Purpose.UPDATE:
             try:
                 applied = self._code_value(rule, (request.applied or {}).get("content"))
@@ -263,16 +361,31 @@ class ConversionEngine:
     def _run_ai(self, items: list[_Item], request: ConversionRequest) -> None:
         sources, tasks, pending = [], [], []
         for item in items:
+            task_type = item.rule.ai_task["type"]
+            # INDEX_CLASSIFY indices identify credential rows, not option positions.
+            # The v0 rule input has no credential-row mapping; do not infer one.
+            if task_type == "INDEX_CLASSIFY":
+                item.block("HOLD", "HOLD_RULE", owner="R03")
+                continue
+            if task_type == "CHOICE_SELECT" and not item.rule.ai_task.get("options"):
+                item.block("NEEDS_INPUT", "CONSTRAINT_UNKNOWN", owner="R03")
+                continue
             texts = [(p, _resolve(request.latest, p)) for p in item.rule.lesson_paths]
-            texts = [(p, t) for p, t in texts if isinstance(t, str)]
+            texts = [(p, t) for p, t in texts if isinstance(t, str) and t.strip()]
             if not texts:
                 item.block("NEEDS_INPUT", "MISSING_FACT")
                 continue
             refs = []
             for pointer, text in texts:
-                sources.append({"id": f"s{len(sources)}", "pointer": "/latest" + pointer, "text": text})
+                sources.append(
+                    {"id": f"s{len(sources)}", "pointer": "/latest" + pointer, "text": text}
+                )
                 refs.append(sources[-1]["id"])
-            task = {"task_id": item.rule.field_id, "type": item.rule.ai_task["type"], "source_refs": refs}
+            task = {
+                "task_id": item.rule.field_id,
+                "type": item.rule.ai_task["type"],
+                "source_refs": refs,
+            }
             if "options" in item.rule.ai_task:
                 task["options"] = list(item.rule.ai_task["options"])
             tasks.append(task)
@@ -281,44 +394,114 @@ class ConversionEngine:
             return
         result = None
         if self._ai is not None:
-            result = self._ai.invoke(Invocation(
-                invocation_id=uuid.uuid4().hex, caller="preparation.D2", agent="A2", profile_ref="a2-v0",
-                account_id=request.account_id, payload={"meta": {"purpose": request.purpose.value},
-                                                        "untrusted_sources": sources, "tasks": tasks},
-                deadline=self._clock() + timedelta(seconds=self._ai_deadline), prerequisite_ok=True))
-        if result is None or result.status != "ok":
+            result = self._ai.invoke(
+                Invocation(
+                    invocation_id=uuid.uuid4().hex,
+                    caller="preparation.D2",
+                    agent="A2",
+                    profile_ref="a2-v0",
+                    account_id=request.account_id,
+                    payload={
+                        "meta": {"purpose": request.purpose.value},
+                        "untrusted_sources": sources,
+                        "tasks": tasks,
+                    },
+                    deadline=self._clock() + timedelta(seconds=self._ai_deadline),
+                    prerequisite_ok=True,
+                )
+            )
+        answers = (
+            self._validated_answers(tasks, result.result)
+            if result is not None and result.status == "ok"
+            else None
+        )
+        if answers is None:
             for item in pending:
                 item.block("NEEDS_INPUT", "AI_UNAVAILABLE")
             return
-        answers = {a.get("task_id"): a for a in (result.result or {}).get("results", []) if isinstance(a, dict)}
         texts = {s["id"]: s for s in sources}
-        for item, task in zip(pending, tasks):
-            value = self._grounded(task, answers.get(task["task_id"]), texts)
-            if value is _MISSING:
+        for item, task in zip(pending, tasks, strict=True):
+            grounded = self._grounded(task, answers[task["task_id"]], texts)
+            if grounded is None:
                 item.block("NEEDS_INPUT", "UNGROUNDED_VALUE")
                 continue
+            value, evidence = grounded
+            if item.rule.value_type != "string":
+                item.block("CONFLICT", "FORMAT_INVALID")
+                continue
+            # Evidence itself must not carry private values or instruction-like text.
+            if any(_EMAIL.search(s["quote"]) or _PHONE.search(s["quote"]) for s in evidence):
+                item.block("NEEDS_INPUT", "PRIVATE_INFO_BLOCKED")
+                continue
+            if any(_INSTRUCTION.search(s["quote"]) for s in evidence):
+                item.block("NEEDS_INPUT", "INSTRUCTION_LIKE_TEXT")
+                continue
             item.value, item.produced_by = value, "AI"
-            item.sources = [{"pointer": texts[ref]["pointer"]} for ref in task["source_refs"]]
+            item.status = "NEEDS_CONFIRM"
+            item.sources = evidence
             if request.purpose is Purpose.UPDATE:
                 item.applied_diff = "UNKNOWN"
 
     @staticmethod
-    def _grounded(task: Json, answer: Json | None, texts: dict[str, Json]) -> Any:
-        """Code validation of an AI candidate: must stay inside options, index range or a quoted source span."""
-        if not answer:
-            return _MISSING
-        options = task.get("options", [])
+    def _validated_answers(tasks: list[Json], payload: Any) -> dict[str, Json] | None:
+        """E25: accept exactly one closed-shape response per requested task."""
+        if (
+            not isinstance(payload, dict)
+            or set(payload) != {"results"}
+            or not isinstance(payload["results"], list)
+        ):
+            return None
+        expected = {t["task_id"]: t["type"] for t in tasks}
+        fields = {
+            "CHOICE_SELECT": {"selected_label", "evidence_quote"},
+            "SPAN_QUOTE": {"source_pointer", "quote_span"},
+        }
+        answers = {}
+        for answer in payload["results"]:
+            if not isinstance(answer, dict):
+                return None
+            task_id = answer.get("task_id")
+            if not isinstance(task_id, str) or task_id not in expected or task_id in answers:
+                return None
+            required = fields.get(expected[task_id])
+            if required is None or set(answer) != required | {"task_id"}:
+                return None
+            if any(
+                answer[key] is not None and not isinstance(answer[key], str) for key in required
+            ):
+                return None
+            answers[task_id] = answer
+        return answers if set(answers) == set(expected) else None
+
+    @staticmethod
+    def _grounded(
+        task: Json, answer: Json, texts: dict[str, Json]
+    ) -> tuple[str, list[Json]] | None:
+        """V-01/V-07: verify the exact quote against only this task's supplied sources."""
+        allowed = [texts[ref] for ref in task["source_refs"]]
         if task["type"] == "CHOICE_SELECT":
-            label = answer.get("selected_label")
-            return label if isinstance(label, str) and label in options else _MISSING
-        if task["type"] == "INDEX_CLASSIFY":
-            index = answer.get("index")
-            ok = isinstance(index, int) and not isinstance(index, bool) and 0 <= index < len(options)
-            return options[index] if ok else _MISSING
-        span = answer.get("quote_span")
-        if isinstance(span, str) and span and any(span in texts[r]["text"] for r in task["source_refs"]):
-            return span
-        return _MISSING
+            label, quote = answer["selected_label"], answer["evidence_quote"]
+            if (
+                not isinstance(label, str)
+                or not label.strip()
+                or label not in task.get("options", [])
+            ):
+                return None
+            value = label
+        elif task["type"] == "SPAN_QUOTE":
+            quote, pointer = answer["quote_span"], answer["source_pointer"]
+            allowed = [source for source in allowed if source["pointer"] == pointer]
+            value = quote
+        else:
+            return None
+        if not isinstance(quote, str) or not quote.strip():
+            return None
+        evidence = [
+            {"pointer": source["pointer"], "quote": quote}
+            for source in allowed
+            if quote in source["text"]
+        ]
+        return (value, evidence) if evidence else None
 
     # ---------- value checks (V-09 private info, V-10 HTML, E22 instruction-like, constraints) ----------
     def _check_value(self, item: _Item) -> None:
@@ -345,31 +528,64 @@ class ConversionEngine:
             if result == "FAIL":
                 item.block("CONFLICT", code)
             elif result == "UNKNOWN":
-                item.unresolved.append({"target": item.rule.field_id, "field_name": item.rule.field_name,
-                                        "reason_code": "CONSTRAINT_UNKNOWN", "owner": "R03", "impact": "업무"})
+                item.unresolved.append(
+                    {
+                        "target": item.rule.field_id,
+                        "field_name": item.rule.field_name,
+                        "reason_code": "CONSTRAINT_UNKNOWN",
+                        "owner": "R03",
+                        "impact": "업무",
+                    }
+                )
 
     @staticmethod
     def _constraint(c: Json, value: Any) -> tuple[str, str | None]:
-        kind = c["kind"]
+        """One DB_Reference_constraint (OpenAPI v17.5) against a prepared value. UNKNOWN when the engine cannot decide:
+        page-conditional (`when`), runtime-read choices (`from`), file kinds, or semantics not agreed (string_format)."""
+        kind, spec = c["kind"], c["value"]
+        if c.get("when"):
+            return "UNKNOWN", None
         is_num = isinstance(value, (int, float)) and not isinstance(value, bool)
+        if kind == "value_required":
+            if spec is not True:
+                return "PASS", None
+            empty = value is None or (
+                isinstance(value, (str, list))
+                and not (value.strip() if isinstance(value, str) else value)
+            )
+            return ("FAIL", "MISSING_FACT") if empty else ("PASS", None)
         if kind == "string_length" and isinstance(value, str):
-            if "min" in c and len(value) < c["min"]:
+            # HTML tags are already removed by _check_value, so exclude_html_tags needs no extra step.
+            if "min" in spec and len(value) < spec["min"]:
                 return "FAIL", "LENGTH_TOO_SHORT"
-            if "max" in c and len(value) > c["max"]:
+            if "max" in spec and len(value) > spec["max"]:
                 return "FAIL", "LENGTH_EXCEEDED"
             return "PASS", None
         if kind == "number_limits" and is_num:
-            if ("min" in c and value < c["min"]) or ("max" in c and value > c["max"]):
+            if ("min" in spec and value < spec["min"]) or ("max" in spec and value > spec["max"]):
                 return "FAIL", "NUMBER_OUT_OF_RANGE"
+            if "step" in spec:
+                base = spec.get("base", spec.get("min"))
+                if base is None:
+                    return "UNKNOWN", None
+                steps = (value - base) / spec["step"]
+                if abs(steps - round(steps)) > 1e-9:
+                    return "FAIL", "NUMBER_OUT_OF_RANGE"
             return "PASS", None
-        if kind == "value_choices" and "choices" in c:
-            return ("PASS", None) if value in c["choices"] else ("FAIL", "VALUE_NOT_ALLOWED")
         if kind == "array_count" and isinstance(value, list):
-            if ("max" in c and len(value) > c["max"]) or ("min" in c and len(value) < c["min"]):
+            if ("max" in spec and len(value) > spec["max"]) or (
+                "min" in spec and len(value) < spec["min"]
+            ):
                 return "FAIL", "COUNT_EXCEEDED"
             return "PASS", None
+        if kind == "value_choices" and "values" in spec:
+            allowed = [e[k] for e in spec["values"] for k in ("label", "value") if k in e]
+            return ("PASS", None) if value in allowed else ("FAIL", "VALUE_NOT_ALLOWED")
         if kind == "string_forbidden" and isinstance(value, str):
-            return ("FAIL", "FORBIDDEN_TEXT") if any(t in value for t in c.get("terms", [])) else ("PASS", None)
-        if kind == "string_format" and isinstance(value, str) and "pattern" in c:
-            return ("PASS", None) if re.search(c["pattern"], value) else ("FAIL", "FORMAT_INVALID")
+            hit = value.startswith if spec["match"] == "prefix" else value.__contains__
+            return (
+                ("FAIL", "FORBIDDEN_TEXT")
+                if any(hit(t) for t in spec["values"])
+                else ("PASS", None)
+            )
         return "UNKNOWN", None

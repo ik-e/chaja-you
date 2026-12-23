@@ -1,7 +1,7 @@
 """W01 preparation orchestration (SERVICE-API-DETAILED W01, SEQUENCE-CONTRACT-CLOSURE W01, Operations V03 basis,
 INTERNAL-CONTRACT-RESOLUTION R04 applied_diff projection). The D2 converter is a test double here."""
-from dataclasses import replace
-from uuid import UUID, uuid4
+
+from uuid import uuid4
 
 import pytest
 
@@ -21,18 +21,36 @@ class Supported(NoEvidenceSupport):
 
 
 def item(field_id, value, diff="NOT_APPLICABLE", applied_value=None, status="READY"):
-    data = {"field_id": field_id, "field_name": f"{field_id} 이름", "mode": "CODE", "executor": "CODE",
-            "value": value, "value_type": "string", "status": status, "produced_by": "CODE",
-            "sources": [{"pointer": "/latest/lesson/title"}], "constraint_results": [], "binding": None,
-            "requires": [], "when_runtime_checks": [], "applied_diff": diff}
+    data = {
+        "field_id": field_id,
+        "field_name": f"{field_id} 이름",
+        "mode": "CODE",
+        "executor": "CODE",
+        "value": value,
+        "value_type": "string",
+        "status": status,
+        "produced_by": "CODE",
+        "sources": [{"pointer": "/latest/lesson/title"}],
+        "constraint_results": [],
+        "binding": None,
+        "requires": [],
+        "when_runtime_checks": [],
+        "applied_diff": diff,
+    }
     if applied_value is not None:
         data["applied_value"] = applied_value
     return data
 
 
 def ready(items, **kw):
-    return ConversionResult(run_status="COMPLETED", readiness="READY_FOR_APPROVAL", items=items, unresolved=[],
-                            pins={"rules_blob": "sha256:rules"}, **kw)
+    return ConversionResult(
+        run_status="COMPLETED",
+        readiness="READY_FOR_APPROVAL",
+        items=items,
+        unresolved=[],
+        pins={"rules_blob": "sha256:rules"},
+        **kw,
+    )
 
 
 class FakeConverter:
@@ -54,7 +72,9 @@ def converter():
 
 def harness(converter, support=None):
     h = Harness(converter=converter, support_policy=support or Supported())
-    h.db.platforms.seed("크몽", KMONG, {"version": 1, "pages": [{"page_url": f"{KMONG}/new", "items": []}]})
+    h.db.platforms.seed(
+        "크몽", KMONG, {"version": 1, "pages": [{"page_url": f"{KMONG}/new", "items": []}]}
+    )
     return h
 
 
@@ -70,8 +90,18 @@ def user(h):
 
 def seed_lesson(h, account_id, latest=LATEST, draft=None, applied=None):
     lid = uuid4()
-    h.db.state.lessons[lid] = LessonRow(id=lid, version=1, account_id=account_id, draft=draft, latest=latest,
-                                        applied=applied, materials=[], created_at=NOW, updated_at=NOW, retired_at=None)
+    h.db.state.lessons[lid] = LessonRow(
+        id=lid,
+        version=1,
+        account_id=account_id,
+        draft=draft,
+        latest=latest,
+        applied=applied,
+        materials=[],
+        created_at=NOW,
+        updated_at=NOW,
+        retired_at=None,
+    )
     return lid
 
 
@@ -81,8 +111,19 @@ def linked(url=LISTING, platform_id=1, content=None):
 
 def prepare(user, operation, *targets):
     client, csrf, _ = user
-    return mutate(client, "POST", "/preparations", csrf, json={
-        "operation": operation, "targets": [{"lesson_id": str(l), "platform_id": p} for l, p in targets]})
+    return mutate(
+        client,
+        "POST",
+        "/preparations",
+        csrf,
+        json={
+            "operation": operation,
+            "targets": [
+                {"lesson_id": str(lesson_id), "platform_id": platform_id}
+                for lesson_id, platform_id in targets
+            ],
+        },
+    )
 
 
 def response_row(h):
@@ -90,6 +131,7 @@ def response_row(h):
 
 
 # ---------------- support gate ----------------
+
 
 def test_unverified_support_is_not_executable(converter):
     h = harness(converter, NoEvidenceSupport())
@@ -106,6 +148,7 @@ def test_unverified_support_is_not_executable(converter):
 
 # ---------------- CREATE ----------------
 
+
 def test_create_ready_is_executable_with_preparation_id(h, user, converter):
     lid = seed_lesson(h, user[2])
     r = prepare(user, "CREATE", (lid, 1))
@@ -113,7 +156,9 @@ def test_create_ready_is_executable_with_preparation_id(h, user, converter):
     data = r.json()["data"]
     target = data["targets"][0]
     assert target["executable"] is True and "target_url" not in target
-    assert target["inputs"] == [{"field_id": "title", "label": "title 이름", "value": "파이썬 기초"}]
+    assert target["inputs"] == [
+        {"field_id": "title", "label": "title 이름", "value": "파이썬 기초"}
+    ]
     assert target["changes"] == [] and target["effects"] == ["EXTERNAL_CREATE"]
     assert data["preparation_id"] == response_row(h).id
     assert converter.calls[0].purpose is Purpose.CREATE and converter.calls[0].latest == LATEST
@@ -126,9 +171,15 @@ def test_create_records_basis_with_pins_and_expiry(h, user):
     t = basis["targets"][0]
     assert basis["operation"] == "CREATE" and basis["executable"] == [0]
     assert t["pins"]["lesson_id"] == str(lid) and t["pins"]["reference_version"] == 1
-    assert t["pins"]["platform_id"] == 1 and t["pins"]["reference_row_id"] == 1 and t["pins"]["rules_blob"] == "sha256:rules"
+    assert (
+        t["pins"]["platform_id"] == 1
+        and t["pins"]["reference_row_id"] == 1
+        and t["pins"]["rules_blob"] == "sha256:rules"
+    )
     assert t["pins"]["latest_digest"] and t["pins"]["reference_digest"]
-    assert t["plan_items"][0]["field_id"] == "title" and t["plan_items"][0]["value"] == "파이썬 기초"
+    assert (
+        t["plan_items"][0]["field_id"] == "title" and t["plan_items"][0]["value"] == "파이썬 기초"
+    )
     assert basis["expires_at"] > NOW.isoformat()
 
 
@@ -136,7 +187,10 @@ def test_create_without_latest_needs_latest(h, user, converter):
     lid = seed_lesson(h, user[2], latest=None, draft=LATEST)
     target = prepare(user, "CREATE", (lid, 1)).json()["data"]["targets"][0]
     assert target["executable"] is False
-    assert target["errors"][0]["code"] == "CONV_NO_LATEST" and target["errors"][0]["lesson_path"] == "/latest"
+    assert (
+        target["errors"][0]["code"] == "CONV_NO_LATEST"
+        and target["errors"][0]["lesson_path"] == "/latest"
+    )
     assert converter.calls == []
 
 
@@ -148,13 +202,16 @@ def test_create_when_already_linked_is_blocked(h, user):
 
 # ---------------- UPDATE ----------------
 
+
 def test_update_uses_exact_applied_url_and_projects_changes(h, user, converter):
-    converter.result = ready([
-        item("title", "새 제목", "CHANGED", applied_value="옛 제목"),
-        item("price", 30000, "UNKNOWN"),
-        item("summary", "같음", "SAME"),
-        item("category", "IT", "NOT_APPLICABLE"),
-    ])
+    converter.result = ready(
+        [
+            item("title", "새 제목", "CHANGED", applied_value="옛 제목"),
+            item("price", 30000, "UNKNOWN"),
+            item("summary", "같음", "SAME"),
+            item("category", "IT", "NOT_APPLICABLE"),
+        ]
+    )
     lid = seed_lesson(h, user[2], applied=[linked()])
     r = prepare(user, "UPDATE", (lid, 1))
     conforms("W01", r)
@@ -175,13 +232,18 @@ def test_update_not_linked_is_blocked(h, user):
 
 
 def test_update_with_two_links_in_group_is_integrity_violation(h, user):
-    h.db.platforms.seed("크몽", KMONG, {"version": 2, "pages": [{"page_url": f"{KMONG}/v2", "items": []}]})  # row 2, same group
-    lid = seed_lesson(h, user[2], applied=[linked(), linked("https://kmong.com/gig/456", platform_id=2)])
+    h.db.platforms.seed(
+        "크몽", KMONG, {"version": 2, "pages": [{"page_url": f"{KMONG}/v2", "items": []}]}
+    )  # row 2, same group
+    lid = seed_lesson(
+        h, user[2], applied=[linked(), linked("https://kmong.com/gig/456", platform_id=2)]
+    )
     target = prepare(user, "UPDATE", (lid, 1)).json()["data"]["targets"][0]
     assert target["errors"][0]["code"] == "APPLIED_INTEGRITY_VIOLATION"
 
 
 # ---------------- DELETE ----------------
+
 
 def test_delete_needs_no_conversion(h, user, converter):
     lid = seed_lesson(h, user[2], applied=[linked()])
@@ -201,25 +263,59 @@ def test_delete_of_last_link_on_applied_only_lesson_discloses_retirement(h, user
 
 # ---------------- converter outcomes ----------------
 
+
 def test_needs_user_projects_missing_fields(h, user, converter):
     converter.result = ConversionResult(
-        run_status="NEEDS_USER", readiness="NOT_READY", items=[item("title", "x")], pins={},
-        unresolved=[{"target": "price", "field_name": "가격", "reason_code": "MISSING_FACT", "owner": "USER",
-                     "impact": "업무", "lesson_path": "/latest/lesson/packages"},
-                    {"target": "category", "field_name": "분류", "reason_code": "CONSTRAINT_UNKNOWN", "owner": "R03",
-                     "impact": "업무"}])
+        run_status="NEEDS_USER",
+        readiness="NOT_READY",
+        items=[item("title", "x")],
+        pins={},
+        unresolved=[
+            {
+                "target": "price",
+                "field_name": "가격",
+                "reason_code": "MISSING_FACT",
+                "owner": "USER",
+                "impact": "업무",
+                "lesson_path": "/latest/lesson/packages",
+            },
+            {
+                "target": "category",
+                "field_name": "분류",
+                "reason_code": "CONSTRAINT_UNKNOWN",
+                "owner": "R03",
+                "impact": "업무",
+            },
+        ],
+    )
     lid = seed_lesson(h, user[2])
     r = prepare(user, "CREATE", (lid, 1))
     conforms("W01", r)
     target = r.json()["data"]["targets"][0]
     assert target["executable"] is False
-    assert target["missing"] == [{"field_id": "price", "label": "가격", "required": True, "lesson_path": "/latest/lesson/packages"}]
-    assert target["errors"][0]["code"] == "CONSTRAINT_UNKNOWN" and target["errors"][0]["field_id"] == "category"
+    assert target["missing"] == [
+        {
+            "field_id": "price",
+            "label": "가격",
+            "required": True,
+            "lesson_path": "/latest/lesson/packages",
+        }
+    ]
+    assert (
+        target["errors"][0]["code"] == "CONSTRAINT_UNKNOWN"
+        and target["errors"][0]["field_id"] == "category"
+    )
 
 
 def test_failed_conversion_reports_error(h, user, converter):
-    converter.result = ConversionResult(run_status="FAILED", readiness=None, items=[], unresolved=[], pins=None,
-                                        error={"code": "CONV_RULES_MISSING", "retryable": False})
+    converter.result = ConversionResult(
+        run_status="FAILED",
+        readiness=None,
+        items=[],
+        unresolved=[],
+        pins=None,
+        error={"code": "CONV_RULES_MISSING", "retryable": False},
+    )
     target = prepare(user, "CREATE", (seed_lesson(h, user[2]), 1)).json()["data"]["targets"][0]
     assert target["executable"] is False and target["errors"][0]["code"] == "CONV_RULES_MISSING"
 
@@ -233,7 +329,9 @@ def test_converter_crash_is_a_target_error_not_500(h, user, converter):
 
 def test_default_converter_reports_rules_missing():
     h = Harness(support_policy=Supported())
-    h.db.platforms.seed("크몽", KMONG, {"version": 1, "pages": [{"page_url": f"{KMONG}/new", "items": []}]})
+    h.db.platforms.seed(
+        "크몽", KMONG, {"version": 1, "pages": [{"page_url": f"{KMONG}/new", "items": []}]}
+    )
     user = h.sign_in()
     target = prepare(user, "CREATE", (seed_lesson(h, user[2]), 1)).json()["data"]["targets"][0]
     assert target["errors"][0]["code"] == "CONV_RULES_MISSING"
@@ -241,13 +339,29 @@ def test_default_converter_reports_rules_missing():
 
 def test_engine_with_synthetic_rules_is_wired_by_homepage_url():
     from app.services.preparation.engine import ConversionEngine, StaticRules, load_rule_set
-    rules = load_rule_set({"format": "r03-conversion-rules/v0", "platform_key": KMONG, "rules": [{
-        "field_id": "T", "field_name": "제목", "executor": "CODE", "lesson_paths": ["/lesson/title"],
-        "binding": {"page_url": f"{KMONG}/new", "locator": "#t"}, "transform": "copy"}]})
+
+    rules = load_rule_set(
+        {
+            "format": "r03-conversion-rules/v0",
+            "platform_key": KMONG,
+            "rules": [
+                {
+                    "field_id": "T",
+                    "field_name": "제목",
+                    "executor": "CODE",
+                    "lesson_paths": ["/lesson/title"],
+                    "binding": {"page_url": f"{KMONG}/new", "locator": "#t"},
+                    "transform": "copy",
+                }
+            ],
+        }
+    )
     h = harness(ConversionEngine(StaticRules([rules])))
     user = h.sign_in()
     target = prepare(user, "CREATE", (seed_lesson(h, user[2]), 1)).json()["data"]["targets"][0]
-    assert target["executable"] is True and target["inputs"] == [{"field_id": "T", "label": "제목", "value": "파이썬 기초"}]
+    assert target["executable"] is True and target["inputs"] == [
+        {"field_id": "T", "label": "제목", "value": "파이썬 기초"}
+    ]
 
 
 def test_unsafe_value_makes_target_non_executable(h, user, converter):
@@ -259,6 +373,7 @@ def test_unsafe_value_makes_target_non_executable(h, user, converter):
 
 
 # ---------------- per-target errors and mixing ----------------
+
 
 def test_foreign_lesson_and_unknown_platform_are_target_errors(h, user):
     other = h.sign_in(h.new_client(), sub="google-sub-2")
@@ -275,12 +390,18 @@ def test_mixed_targets_issue_one_preparation_id_for_executable_subset(h, user):
     missing = seed_lesson(h, user[2], latest=None, draft=LATEST)
     data = prepare(user, "CREATE", (ok, 1), (missing, 1)).json()["data"]
     assert [t["executable"] for t in data["targets"]] == [True, False]
-    assert response_row(h).data["result"]["executable"] == [0] and data["preparation_id"] == response_row(h).id
+    assert (
+        response_row(h).data["result"]["executable"] == [0]
+        and data["preparation_id"] == response_row(h).id
+    )
 
 
 # ---------------- transactions, auth ----------------
 
-@pytest.mark.parametrize("script,status", [(["unknown_applied"], 200), (["unknown_lost"], 503), (["not_committed"], 503)])
+
+@pytest.mark.parametrize(
+    "script,status", [(["unknown_applied"], 200), (["unknown_lost"], 503), (["not_committed"], 503)]
+)
 def test_commit_outcomes(h, user, script, status):
     lid = seed_lesson(h, user[2])
     h.db.commit_script = script
@@ -292,6 +413,11 @@ def test_commit_outcomes(h, user, script, status):
 
 def test_requires_csrf(h, user):
     client, _, _ = user
-    r = mutate(client, "POST", "/preparations", None,
-               json={"operation": "CREATE", "targets": [{"lesson_id": str(uuid4()), "platform_id": 1}]})
+    r = mutate(
+        client,
+        "POST",
+        "/preparations",
+        None,
+        json={"operation": "CREATE", "targets": [{"lesson_id": str(uuid4()), "platform_id": 1}]},
+    )
     assert r.status_code == 403

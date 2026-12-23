@@ -1,4 +1,5 @@
 """Persist browser cleanup failures separately from work outcomes."""
+
 from app.ports.external import Tri
 from app.ports.types import OperationRow
 from app.ports.uow import UnitOfWork
@@ -25,13 +26,26 @@ def release_work_resources(services: Services, request: OperationRow) -> None:
 
     def store(uow: UnitOfWork) -> int:
         writer = OperationWriter(uow.operations)
-        task = writer.task(request.account_id, "CLEANUP_RESOURCES", (request.id,), {"work_id": request.id})
+        task = writer.task(
+            request.account_id, "CLEANUP_RESOURCES", (request.id,), {"work_id": request.id}
+        )
         outcome = Outcome.FAILED if released is Tri.NO else Outcome.UNKNOWN
-        return writer.end(task, outcome, {"released": released.value},
-                          [{"code": "CLEANUP_UNCONFIRMED", "message": "브라우저 자원 반환을 확인하지 못했습니다."}])
+        return writer.end(
+            task,
+            outcome,
+            {"released": released.value},
+            [
+                {
+                    "code": "CLEANUP_UNCONFIRMED",
+                    "message": "브라우저 자원 반환을 확인하지 못했습니다.",
+                }
+            ],
+        )
 
     try:
-        record_id = run_transaction(services.uow_factory, store, locks=[Lock.scope(f"work:{request.id}")])
+        record_id = run_transaction(
+            services.uow_factory, store, locks=[Lock.scope(f"work:{request.id}")]
+        )
     except ServiceError:
         record_id = None
     notify(services, IncidentClass.BROWSER_RELEASE_UNKNOWN, work_id=request.id, record_id=record_id)

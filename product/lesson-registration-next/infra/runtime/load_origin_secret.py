@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import argparse
 import os
-from pathlib import Path
 import re
 import secrets
 import subprocess
 import sys
+from pathlib import Path
 
 try:
     import grp
@@ -21,7 +21,9 @@ _ORIGIN_SECRET = re.compile(r"^[A-Za-z0-9_-]{43}$")
 
 def fetch_origin_secret(parameter_name: str, run=subprocess.run) -> str:
     segments = parameter_name.split("/")[1:] if parameter_name.startswith("/") else []
-    if not _PARAMETER_NAME.fullmatch(parameter_name) or any(part in ("", ".", "..") for part in segments):
+    if not _PARAMETER_NAME.fullmatch(parameter_name) or any(
+        part in ("", ".", "..") for part in segments
+    ):
         raise ValueError("invalid origin secret parameter name")
     result = run(
         [

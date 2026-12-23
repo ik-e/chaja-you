@@ -4,6 +4,7 @@
 - NOT_COMMITTED: absence of effect is *proven* (e.g. rollback confirmed, request rejected before send).
 - UNKNOWN: anything else. Callers must reread before any further mutation and never blindly retry.
 """
+
 from dataclasses import dataclass
 from enum import Enum
 from typing import Generic, TypeVar

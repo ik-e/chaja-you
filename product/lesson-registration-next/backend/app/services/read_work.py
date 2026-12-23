@@ -1,16 +1,30 @@
 """W02 acceptance and execution. GET projections read Operations independently of this worker."""
+
 import logging
 from datetime import datetime
 from uuid import UUID
 
-from app.ports.types import JsonObject, LinkedDetail, OperationRow, OperationType, PlatformList, Purpose
 from app.ports.external import ObservationStatus
+from app.ports.types import (
+    JsonObject,
+    LinkedDetail,
+    OperationRow,
+    OperationType,
+    PlatformList,
+    Purpose,
+)
 from app.ports.uow import UnitOfWork
 from app.services.container import Services
-from app.services.errors import AccountRetired, MutationUnknown, ServiceError, ServiceUnavailable, Unprocessable
+from app.services.errors import (
+    AccountRetired,
+    MutationUnknown,
+    ServiceError,
+    ServiceUnavailable,
+    Unprocessable,
+)
 from app.services.external import ReadObservation, aggregate_read, element_is_safe, observe_read
-from app.services.incident import IncidentClass, notify
 from app.services.identity.service import IdentityService
+from app.services.incident import IncidentClass, notify
 from app.services.operations.outcomes import Outcome, aggregate
 from app.services.operations.safety import is_safe_business_url
 from app.services.operations.writer import RECORD_VERSION, OperationWriter
@@ -22,8 +36,9 @@ from app.services.work_runtime import WORK_DEADLINE, WorkAlreadyStarted
 logger = logging.getLogger(__name__)
 
 
-def work_rows(uow: UnitOfWork, parent: OperationRow, kind: OperationType,
-              action: str | None = None) -> list[OperationRow]:
+def work_rows(
+    uow: UnitOfWork, parent: OperationRow, kind: OperationType, action: str | None = None
+) -> list[OperationRow]:
     rows = uow.operations.find_by_first_ref(parent.id, kind, action)
     if any(r.account_id != parent.account_id or r.version != parent.version for r in rows):
         raise ServiceUnavailable()
@@ -44,7 +59,9 @@ def _links(lessons, anchors, platform_id: int) -> dict[str, str | None]:
     return linked
 
 
-def _goals(uow: UnitOfWork, account_id: int, targets: list[tuple[int, UUID | None]]) -> list[JsonObject]:
+def _goals(
+    uow: UnitOfWork, account_id: int, targets: list[tuple[int, UUID | None]]
+) -> list[JsonObject]:
     groups = group_platforms(uow.platforms.list_all())
     anchors = {row.id: g.anchor_id for g in groups for row in g.rows}
     public_ids = {g.anchor_id for g in groups}
@@ -60,7 +77,11 @@ def _goals(uow: UnitOfWork, account_id: int, targets: list[tuple[int, UUID | Non
             lesson = uow.lessons.get(lesson_id, account_id)
             if lesson is None or lesson.retired_at is not None:
                 raise Unprocessable("조회할 레슨 연결을 찾을 수 없습니다.")
-            links = [a["url"] for a in lesson.applied or [] if anchors.get(a["platform_id"]) == platform_id]
+            links = [
+                a["url"]
+                for a in lesson.applied or []
+                if anchors.get(a["platform_id"]) == platform_id
+            ]
             if len(links) > 1 or (links and not is_safe_business_url(links[0])):
                 raise Unprocessable("정확한 외부 연결을 확인할 수 없습니다.")
             goal["lesson_id"] = str(lesson_id)
@@ -92,15 +113,22 @@ class ReadWorkService:
         self._enabled = external_enabled
         self._factory = services.uow_factory
 
-    def accept(self, account_id: int, request_id: str, targets: list[tuple[int, UUID | None]]) -> int:
+    def accept(
+        self, account_id: int, request_id: str, targets: list[tuple[int, UUID | None]]
+    ) -> int:
         def store(uow: UnitOfWork) -> int:
             IdentityService._active(uow, account_id)
             goals = _goals(uow, account_id, targets)
             writer = OperationWriter(uow.operations)
-            work = writer.request(account_id, "W02", {"request_id": request_id, "targets": goals,
-                                                     "operation": "READ"})
-            writer.response(work, {"http_status": 202, "result": {"work_id": work, "accepted": True}})
-            writer.task(account_id, "EXTERNAL_WORK", (work,), {"operation": "READ", "work_id": work})
+            work = writer.request(
+                account_id, "W02", {"request_id": request_id, "targets": goals, "operation": "READ"}
+            )
+            writer.response(
+                work, {"http_status": 202, "result": {"work_id": work, "accepted": True}}
+            )
+            writer.task(
+                account_id, "EXTERNAL_WORK", (work,), {"operation": "READ", "work_id": work}
+            )
             return work
 
         def reconcile(uow: UnitOfWork) -> int | None:
@@ -111,10 +139,12 @@ class ReadWorkService:
                 raise MutationUnknown()
             request = rows[0]
             responses = work_rows(uow, request, OperationType.RESPONSE)
-            if (request.version != RECORD_VERSION or len(responses) != 1
-                    or responses[0].data != {
-                        "http_status": 202, "result": {"work_id": request.id, "accepted": True}
-                    }):
+            if (
+                request.version != RECORD_VERSION
+                or len(responses) != 1
+                or responses[0].data
+                != {"http_status": 202, "result": {"work_id": request.id, "accepted": True}}
+            ):
                 raise MutationUnknown()
             try:
                 _representative(uow, request)
@@ -122,7 +152,9 @@ class ReadWorkService:
                 raise MutationUnknown() from None
             return request.id
 
-        return run_transaction(self._factory, store, locks=[Lock.account(account_id)], reconcile=reconcile)
+        return run_transaction(
+            self._factory, store, locks=[Lock.account(account_id)], reconcile=reconcile
+        )
 
     def run(self, account_id: int, work_id: int) -> None:
         """One dispatch per accepted request. Each goal starts only after its durable TASK."""
@@ -138,8 +170,13 @@ class ReadWorkService:
 
         def load(uow: UnitOfWork) -> OperationRow:
             request = uow.operations.get(work_id)
-            if (request is None or request.account_id != account_id or request.type is not OperationType.REQUEST
-                    or request.version != RECORD_VERSION or request.action != "W02"):
+            if (
+                request is None
+                or request.account_id != account_id
+                or request.type is not OperationType.REQUEST
+                or request.version != RECORD_VERSION
+                or request.action != "W02"
+            ):
                 raise ServiceUnavailable()
             _representative(uow, request)
             return request
@@ -167,22 +204,35 @@ class ReadWorkService:
                 if self._enabled and self._s.external_profiles is not None:
                     release_work_resources(self._s, request)
 
-    def _run_goal(self, request: OperationRow, index: int, goal: JsonObject, locks: list[Lock], deadline: datetime) -> None:
+    def _run_goal(
+        self,
+        request: OperationRow,
+        index: int,
+        goal: JsonObject,
+        locks: list[Lock],
+        deadline: datetime,
+    ) -> None:
         target = _exact_target(goal)
 
         def context(uow: UnitOfWork):
             IdentityService._active(uow, request.account_id)
             lessons = uow.lessons.list_active(request.account_id)
-            anchors = {r.id: g.anchor_id for g in group_platforms(uow.platforms.list_all()) for r in g.rows}
+            anchors = {
+                r.id: g.anchor_id for g in group_platforms(uow.platforms.list_all()) for r in g.rows
+            }
             return _links(lessons, anchors, goal["platform_id"])
 
         snapshot = None
         if self._enabled and target is not None:
             try:
                 links = run_read(self._factory, context)
-                if not isinstance(target, LinkedDetail) or links.get(target.url) == str(target.lesson_id):
+                if not isinstance(target, LinkedDetail) or links.get(target.url) == str(
+                    target.lesson_id
+                ):
                     reference = ReferenceService(self._factory, self._s.support_policy)
-                    candidate, support = reference.snapshot(goal["platform_id"], Purpose.READ, target)
+                    candidate, support = reference.snapshot(
+                        goal["platform_id"], Purpose.READ, target
+                    )
                     if support.availability == "supported":
                         snapshot = candidate
             except (AccountRetired, ReferenceMissing):
@@ -193,8 +243,11 @@ class ReadWorkService:
             task_data.update(reference_row_id=snapshot.row_id, reference_version=snapshot.version)
 
         def existing(uow: UnitOfWork) -> OperationRow | None:
-            matching = [row for row in work_rows(uow, request, OperationType.TASK, "EXTERNAL_GOAL")
-                        if row.data.get("goal_index") == index]
+            matching = [
+                row
+                for row in work_rows(uow, request, OperationType.TASK, "EXTERNAL_GOAL")
+                if row.data.get("goal_index") == index
+            ]
             if len(matching) > 1 or (matching and matching[0].data.get("target") != goal):
                 raise ServiceUnavailable()
             return matching[0] if matching else None
@@ -205,7 +258,9 @@ class ReadWorkService:
                 if not work_rows(uow, prior, OperationType.END):
                     raise WorkAlreadyStarted()
                 return 0
-            return OperationWriter(uow.operations).task(request.account_id, "EXTERNAL_GOAL", (request.id,), task_data)
+            return OperationWriter(uow.operations).task(
+                request.account_id, "EXTERNAL_GOAL", (request.id,), task_data
+            )
 
         def reconcile(uow: UnitOfWork) -> int | None:
             row = existing(uow)
@@ -216,7 +271,9 @@ class ReadWorkService:
             return
         observation = ReadObservation(ObservationStatus.BLOCKED)
         if snapshot is not None:
-            observation = observe_read(self._s, request.account_id, request.id, target, snapshot, links, deadline)
+            observation = observe_read(
+                self._s, request.account_id, request.id, target, snapshot, links, deadline
+            )
         wire = {key: goal[key] for key in ("platform_id", "lesson_id") if key in goal}
         wire["items"] = list(observation.items)
         if not element_is_safe("ReadResult", wire):
@@ -226,23 +283,40 @@ class ReadWorkService:
         if error:
             wire["error"] = error
         elif observation.status is ObservationStatus.NOT_FOUND:
-            wire["error"] = {"code": "TARGET_NOT_FOUND", "message": "외부 등록물이 존재하지 않습니다."}
+            wire["error"] = {
+                "code": "TARGET_NOT_FOUND",
+                "message": "외부 등록물이 존재하지 않습니다.",
+            }
         outcome = {
-            ObservationStatus.CONFIRMED: Outcome.SUCCESS, ObservationStatus.NOT_FOUND: Outcome.SUCCESS,
-            ObservationStatus.BLOCKED: Outcome.FAILED, ObservationStatus.AUTH_REQUIRED: Outcome.FAILED,
-            ObservationStatus.PARTIAL: Outcome.UNKNOWN, ObservationStatus.UNKNOWN: Outcome.UNKNOWN,
+            ObservationStatus.CONFIRMED: Outcome.SUCCESS,
+            ObservationStatus.NOT_FOUND: Outcome.SUCCESS,
+            ObservationStatus.BLOCKED: Outcome.FAILED,
+            ObservationStatus.AUTH_REQUIRED: Outcome.FAILED,
+            ObservationStatus.PARTIAL: Outcome.UNKNOWN,
+            ObservationStatus.UNKNOWN: Outcome.UNKNOWN,
         }[observation.status]
         data = {"goal_index": index, "read_status": observation.status.value, "result": wire}
         self._end(task_id, outcome, data, [error] if error else None, locks)
 
-    def _end(self, task_id: int, outcome: Outcome, result: JsonObject, errors: list | None,
-             locks: list[Lock], refs=()) -> None:
+    def _end(
+        self,
+        task_id: int,
+        outcome: Outcome,
+        result: JsonObject,
+        errors: list | None,
+        locks: list[Lock],
+        refs=(),
+    ) -> None:
         def reconcile(uow: UnitOfWork) -> int | None:
             task = uow.operations.get(task_id)
             ends = work_rows(uow, task, OperationType.END)
             if not ends:
                 return None
-            if len(ends) != 1 or ends[0].data.get("result") != result or ends[0].data.get("outcome") != outcome.value:
+            if (
+                len(ends) != 1
+                or ends[0].data.get("result") != result
+                or ends[0].data.get("outcome") != outcome.value
+            ):
                 raise MutationUnknown()
             return ends[0].id
 
@@ -271,10 +345,18 @@ class ReadWorkService:
             return _representative(uow, request), ends
 
         representative, ends = run_read(self._factory, read)
-        status = aggregate_read(ObservationStatus(end.data["result"]["read_status"]) for end in ends)
-        outcome = aggregate(Outcome(end.data["outcome"]) for end in ends) if ends else Outcome.SUCCESS
+        status = aggregate_read(
+            ObservationStatus(end.data["result"]["read_status"]) for end in ends
+        )
+        outcome = (
+            aggregate(Outcome(end.data["outcome"]) for end in ends) if ends else Outcome.SUCCESS
+        )
         refs = tuple(end.id for end in ends)
-        result = {"operation": "READ", "goal_end_refs": list(refs), "read_status": status.value,
-                  "aggregate_outcome": outcome.value}
+        result = {
+            "operation": "READ",
+            "goal_end_refs": list(refs),
+            "read_status": status.value,
+            "aggregate_outcome": outcome.value,
+        }
         errors = [ReadObservation(status).error] if outcome is not Outcome.SUCCESS else None
         self._end(representative.id, outcome, result, errors, locks, refs)

@@ -3,6 +3,7 @@
 Keys are owner-scoped and derived by the adapter from (account_id, file_id); clients never choose keys.
 Presigned URLs are returned for immediate use only and must never be persisted or logged.
 """
+
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
@@ -23,22 +24,33 @@ class UploadGrant:
 class ObjectFacts:
     version_id: str
     size_bytes: int
-    sha256: str        # base64, as in F01
-    media_type: str    # decoded/validated type for final, declared for staging
+    sha256: str  # base64, as in F01
+    media_type: str  # decoded/validated type for final, declared for staging
     created_at: datetime
 
 
 @runtime_checkable
 class ObjectStorage(Protocol):
-    def issue_upload_grant(self, account_id: int, file_id: UUID, size_bytes: int, media_type: str,
-                           sha256: str, ttl_seconds: int) -> UploadGrant:
+    def issue_upload_grant(
+        self,
+        account_id: int,
+        file_id: UUID,
+        size_bytes: int,
+        media_type: str,
+        sha256: str,
+        ttl_seconds: int,
+    ) -> UploadGrant:
         """Presigned POST for the exact staging key, checksum, type and size."""
 
     def stat_staging(self, account_id: int, file_id: UUID) -> ObjectFacts | None: ...
-    def read_staging_bytes(self, account_id: int, file_id: UUID, version_id: str, max_bytes: int) -> bytes:
+    def read_staging_bytes(
+        self, account_id: int, file_id: UUID, version_id: str, max_bytes: int
+    ) -> bytes:
         """Pinned version only, bounded; for size/checksum/decoded-type validation."""
 
-    def promote_final(self, account_id: int, file_id: UUID, staging_version_id: str) -> WriteResult[ObjectFacts]:
+    def promote_final(
+        self, account_id: int, file_id: UUID, staging_version_id: str
+    ) -> WriteResult[ObjectFacts]:
         """Conditional copy (If-None-Match) to the immutable final object; never overwrites an existing final.
         Existing final with same sha256 -> COMMITTED with its facts (idempotent retry);
         existing final with different sha256 -> NOT_COMMITTED (caller treats as integrity conflict);

@@ -5,6 +5,7 @@
 - New unlinked materials may be added; removing an independent unlinked material is out of current scope.
 - Every pointer must resolve to an existing JSON object in the resulting row.
 """
+
 import re
 from dataclasses import replace
 from datetime import datetime
@@ -47,13 +48,19 @@ def _prefix(snapshot: str) -> str:
     return f"/{snapshot}/"
 
 
-def remove_snapshot_pointers(materials: list[dict[str, Any]], snapshot: str) -> list[dict[str, Any]]:
+def remove_snapshot_pointers(
+    materials: list[dict[str, Any]], snapshot: str
+) -> list[dict[str, Any]]:
     prefix = _prefix(snapshot)
-    return [{"url": m["url"], "targets": [t for t in m["targets"] if not t.startswith(prefix)]} for m in materials]
+    return [
+        {"url": m["url"], "targets": [t for t in m["targets"] if not t.startswith(prefix)]}
+        for m in materials
+    ]
 
 
-def merge_snapshot_materials(existing: list[dict[str, Any]], requested: list[dict[str, Any]],
-                             snapshot: str) -> list[dict[str, Any]]:
+def merge_snapshot_materials(
+    existing: list[dict[str, Any]], requested: list[dict[str, Any]], snapshot: str
+) -> list[dict[str, Any]]:
     prefix = _prefix(snapshot)
     seen: set[str] = set()
     for material in requested:
@@ -85,7 +92,7 @@ def remove_applied_link(row: LessonRow, index: int, now: datetime) -> LessonRow:
     """Remove the verified applied index and shift pointers to later applied entries."""
     if row.applied is None or not 0 <= index < len(row.applied):
         raise MaterialError("applied index does not exist")
-    remaining = row.applied[:index] + row.applied[index + 1:]
+    remaining = row.applied[:index] + row.applied[index + 1 :]
     materials = []
     for material in row.materials:
         targets = []
@@ -101,5 +108,7 @@ def remove_applied_link(row: LessonRow, index: int, now: datetime) -> LessonRow:
     updated = replace(row, applied=remaining or None, materials=materials)
     if updated.draft is None and updated.latest is None and updated.applied is None:
         updated = replace(updated, retired_at=now)
-    validate_material_targets(materials, {"applied": updated.applied, "latest": updated.latest, "draft": updated.draft})
+    validate_material_targets(
+        materials, {"applied": updated.applied, "latest": updated.latest, "draft": updated.draft}
+    )
     return updated

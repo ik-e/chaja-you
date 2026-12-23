@@ -1,4 +1,5 @@
 """Model provider adapter (R05). Proposals only; guardrails, quotas and validation stay in app.ai (R03)."""
+
 from dataclasses import dataclass
 from enum import Enum
 from typing import Protocol, runtime_checkable
@@ -16,7 +17,7 @@ class ModelStatus(Enum):
 
 @dataclass(frozen=True)
 class ModelRequest:
-    agent: str                  # one of the three specialised agents (AI-RUNTIME-CONTRACTS-V01)
+    agent: str  # one of the three specialised agents (AI-RUNTIME-CONTRACTS-V01)
     instructions: str
     input: JsonObject
     output_schema: JsonObject
@@ -28,8 +29,8 @@ class ModelRequest:
 class ModelResult:
     status: ModelStatus
     output: JsonObject | None = None
-    input_tokens: int = 0
-    output_tokens: int = 0
+    input_tokens: int | None = None  # None = provider did not report usage (unknown, not zero)
+    output_tokens: int | None = None
 
 
 @runtime_checkable

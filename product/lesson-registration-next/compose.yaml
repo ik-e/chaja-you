@@ -33,7 +33,8 @@ services:
       frontend:
         condition: service_started
     healthcheck:
-      test: ['CMD', 'caddy', 'validate', '--config', '/etc/caddy/Caddyfile', '--adapter', 'caddyfile']
+      test:
+        ['CMD', 'caddy', 'validate', '--config', '/etc/caddy/Caddyfile', '--adapter', 'caddyfile']
       interval: 10s
       timeout: 5s
       retries: 6
@@ -46,7 +47,7 @@ services:
     volumes:
       - ./database/schema:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ['CMD-SHELL','pg_isready -U next_bootstrap -d next_bootstrap']
+      test: ['CMD-SHELL', 'pg_isready -U next_bootstrap -d next_bootstrap']
       interval: 5s
       timeout: 3s
       retries: 12

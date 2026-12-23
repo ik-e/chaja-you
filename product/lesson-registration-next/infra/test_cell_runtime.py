@@ -1,8 +1,7 @@
 import unittest
 
-from aws_cdk.assertions import Template
 from aws_cdk import App
-
+from aws_cdk.assertions import Template
 from cell_runtime import CellRuntimeStack
 
 
@@ -22,7 +21,9 @@ class CellRuntimeTests(unittest.TestCase):
         self.assertEqual(props["MetadataOptions"]["HttpPutResponseHopLimit"], 1)
         self.assertTrue(props["BlockDeviceMappings"][0]["Ebs"]["Encrypted"])
         self.assertEqual(props["BlockDeviceMappings"][0]["Ebs"]["DeleteOnTermination"], True)
-        self.assertFalse(any(r["Type"] == "AWS::EC2::Volume" for r in self.template["Resources"].values()))
+        self.assertFalse(
+            any(r["Type"] == "AWS::EC2::Volume" for r in self.template["Resources"].values())
+        )
 
     def test_only_cloudfront_https_and_world_acme_http_are_ingress(self):
         sg = self.resources("AWS::EC2::SecurityGroup")[0]["Properties"]
@@ -40,15 +41,36 @@ class CellRuntimeTests(unittest.TestCase):
         fixed_document = next(s for s in statements if "ssm:GetDocument" in s["Action"])
         self.assertIn("document/ChajaYou-Cell01-Deploy", str(fixed_document["Resource"]))
         self.assertFalse(any(s.get("Action") == "ssm:SendCommand" for s in statements))
-        granted_actions = {a for s in statements for a in
-            (s["Action"] if isinstance(s["Action"], list) else [s["Action"]])}
-        self.assertTrue({"ssm:UpdateInstanceInformation", "ssmmessages:CreateControlChannel",
-            "ssmmessages:OpenControlChannel"}.issubset(granted_actions))
-        self.assertFalse(any(a in granted_actions for a in ("ssm:PutInventory", "ssm:PutComplianceItems",
-            "ssm:StartSession", "ssmmessages:OpenDataChannel", "ec2messages:GetMessages")))
+        granted_actions = {
+            a
+            for s in statements
+            for a in (s["Action"] if isinstance(s["Action"], list) else [s["Action"]])
+        }
+        self.assertTrue(
+            {
+                "ssm:UpdateInstanceInformation",
+                "ssmmessages:CreateControlChannel",
+                "ssmmessages:OpenControlChannel",
+            }.issubset(granted_actions)
+        )
+        self.assertFalse(
+            any(
+                a in granted_actions
+                for a in (
+                    "ssm:PutInventory",
+                    "ssm:PutComplianceItems",
+                    "ssm:StartSession",
+                    "ssmmessages:OpenDataChannel",
+                    "ec2messages:GetMessages",
+                )
+            )
+        )
         image_read = next(s for s in statements if "ecr:BatchGetImage" in s["Action"])
         self.assertIn("CaddyRepositoryArn", str(image_read["Resource"]))
-        self.assertEqual(next(s for s in statements if "ecr:GetAuthorizationToken" in s["Action"])["Resource"], "*")
+        self.assertEqual(
+            next(s for s in statements if "ecr:GetAuthorizationToken" in s["Action"])["Resource"],
+            "*",
+        )
 
     def test_userdata_contains_no_origin_secret_and_pins_image_digest(self):
         host = self.resources("AWS::EC2::Instance")[0]["Properties"]

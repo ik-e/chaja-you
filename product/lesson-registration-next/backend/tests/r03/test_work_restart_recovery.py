@@ -1,4 +1,5 @@
 """S04 restart recovery: orphaned effect claims and the startup/ownership-expiry sweep."""
+
 from dataclasses import replace
 
 import pytest
@@ -7,8 +8,12 @@ from app.ports.types import OperationType
 from app.services.change_work import ChangeWorkService
 from app.services.incident import IncidentClass
 from app.services.read_work import ReadWorkService
-from app.services.work_recovery import CLAIM_SETTLE_GRACE, recover_expired_work, sweep_unresolved_work
-from app.services.work_runtime import LiveWork, WORK_DEADLINE
+from app.services.work_recovery import (
+    CLAIM_SETTLE_GRACE,
+    recover_expired_work,
+    sweep_unresolved_work,
+)
+from app.services.work_runtime import WORK_DEADLINE, LiveWork
 from tests.r03.support import NOW, conforms
 from tests.r03.test_external_read import database_clock, setup  # noqa: F401 (autouse fixture)
 from tests.r03.test_work_admission import prepped
@@ -26,8 +31,12 @@ def orphaned_claim():
     services.incident_notifier = incidents.append
     _, body = prepped(harness, owner, csrf, account)
     worker = ChangeWorkService(services, True)
-    work_id, _ = worker.accept_execution(account, "orphaned-execution", body["preparation_id"],
-                                        [(body["targets"][0]["lesson_id"], 1)])
+    work_id, _ = worker.accept_execution(
+        account,
+        "orphaned-execution",
+        body["preparation_id"],
+        [(body["targets"][0]["lesson_id"], 1)],
+    )
     commands = []
 
     def execute(command, reference):
@@ -37,14 +46,18 @@ def orphaned_claim():
     browser.execute = execute
     with pytest.raises(ProcessDied):
         worker.run(account, work_id)
-    claim, = harness.db.operations.find_by_first_ref(work_id, OperationType.TASK, "DELETE_EXTERNAL")
+    (claim,) = harness.db.operations.find_by_first_ref(
+        work_id, OperationType.TASK, "DELETE_EXTERNAL"
+    )
     assert not harness.db.operations.find_by_first_ref(claim.id, OperationType.END)
     return harness, owner, account, services, work_id, claim, commands, incidents
 
 
 def test_orphaned_claim_is_held_until_the_effect_settle_grace_has_passed():
     harness, owner, account, services, work_id, claim, commands, _ = orphaned_claim()
-    almost = replace(services, clock=lambda: NOW + WORK_DEADLINE + CLAIM_SETTLE_GRACE / 2, live_work=LiveWork())
+    almost = replace(
+        services, clock=lambda: NOW + WORK_DEADLINE + CLAIM_SETTLE_GRACE / 2, live_work=LiveWork()
+    )
 
     assert not recover_expired_work(almost, account, work_id)
     assert not harness.db.operations.find_by_first_ref(claim.id, OperationType.END)
@@ -54,17 +67,24 @@ def test_orphaned_claim_is_held_until_the_effect_settle_grace_has_passed():
 
 def test_orphaned_claim_closes_as_unknown_after_grace_without_replaying_the_command():
     harness, owner, account, services, work_id, claim, commands, incidents = orphaned_claim()
-    later = replace(services, clock=lambda: NOW + WORK_DEADLINE + CLAIM_SETTLE_GRACE, live_work=LiveWork())
+    later = replace(
+        services, clock=lambda: NOW + WORK_DEADLINE + CLAIM_SETTLE_GRACE, live_work=LiveWork()
+    )
 
     assert recover_expired_work(later, account, work_id)
-    end, = harness.db.operations.find_by_first_ref(claim.id, OperationType.END)
+    (end,) = harness.db.operations.find_by_first_ref(claim.id, OperationType.END)
     assert end.data["outcome"] == "UNKNOWN"
     result = owner.get(f"/works/{work_id}")
     conforms("W04", result)
-    wire, = result.json()["data"]["results"]
-    assert wire["external_effect"] == "unknown" and wire["error"]["code"] == "EXTERNAL_EFFECT_UNKNOWN"
+    (wire,) = result.json()["data"]["results"]
+    assert (
+        wire["external_effect"] == "unknown" and wire["error"]["code"] == "EXTERNAL_EFFECT_UNKNOWN"
+    )
     assert len(commands) == 1
-    assert [(e.event_class, e.record_id) for e in incidents][-1] == (IncidentClass.EXTERNAL_EFFECT_UNKNOWN, claim.id)
+    assert [(e.event_class, e.record_id) for e in incidents][-1] == (
+        IncidentClass.EXTERNAL_EFFECT_UNKNOWN,
+        claim.id,
+    )
     ChangeWorkService(later, True).run(account, work_id)
     assert len(commands) == 1
 
@@ -90,7 +110,10 @@ def test_sweep_recovers_only_expired_unresolved_work_from_the_inventory(monkeypa
 
     assert sweep_unresolved_work(services) == [expired]
     conforms("W04", owner.get(f"/works/{expired}"))
-    assert owner.get(f"/works/{expired}").json()["data"]["results"][0]["error"]["code"] == "WORK_INTERRUPTED"
+    assert (
+        owner.get(f"/works/{expired}").json()["data"]["results"][0]["error"]["code"]
+        == "WORK_INTERRUPTED"
+    )
     pending = owner.get(f"/works/{fresh}")
     conforms("W04", pending)
     assert pending.json()["data"]["status"] != "ended"
@@ -119,19 +142,28 @@ def test_late_original_worker_keeps_the_takeover_record_and_reports_instead_of_o
     services.incident_notifier = incidents.append
     _, body = prepped(harness, owner, csrf, account)
     worker = ChangeWorkService(services, True)
-    work_id, _ = worker.accept_execution(account, "late-execution", body["preparation_id"],
-                                        [(body["targets"][0]["lesson_id"], 1)])
-    later = replace(services, clock=lambda: NOW + WORK_DEADLINE + CLAIM_SETTLE_GRACE, live_work=LiveWork())
+    work_id, _ = worker.accept_execution(
+        account, "late-execution", body["preparation_id"], [(body["targets"][0]["lesson_id"], 1)]
+    )
+    later = replace(
+        services, clock=lambda: NOW + WORK_DEADLINE + CLAIM_SETTLE_GRACE, live_work=LiveWork()
+    )
 
     def execute(command, reference):
         assert recover_expired_work(later, account, work_id)
-        return AttemptEvidence(EffectState.CONFIRMED, command.claim_record_id, command.target.url,
-                               command.expected_effects)
+        return AttemptEvidence(
+            EffectState.CONFIRMED,
+            command.claim_record_id,
+            command.target.url,
+            command.expected_effects,
+        )
 
     browser.execute = execute
     worker.run(account, work_id)
-    claim, = harness.db.operations.find_by_first_ref(work_id, OperationType.TASK, "DELETE_EXTERNAL")
-    end, = harness.db.operations.find_by_first_ref(claim.id, OperationType.END)
+    (claim,) = harness.db.operations.find_by_first_ref(
+        work_id, OperationType.TASK, "DELETE_EXTERNAL"
+    )
+    (end,) = harness.db.operations.find_by_first_ref(claim.id, OperationType.END)
     assert end.data["outcome"] == "UNKNOWN"
     result = owner.get(f"/works/{work_id}")
     conforms("W04", result)
@@ -239,9 +271,13 @@ def test_repeated_sweeps_report_the_same_bad_work_only_once():
     services = harness.app.state.services
     incidents = []
     services.incident_notifier = incidents.append
-    services.unresolved_work = lambda: [(account + 1, 12345)]   # a record that never passes acceptance
+    services.unresolved_work = lambda: [
+        (account + 1, 12345)
+    ]  # a record that never passes acceptance
     reported = set()
 
     for _ in range(3):
         assert sweep_unresolved_work(services, reported) == []
-    assert [(i.event_class, i.work_id) for i in incidents] == [(IncidentClass.WORK_RECORD_UNCONFIRMED, 12345)]
+    assert [(i.event_class, i.work_id) for i in incidents] == [
+        (IncidentClass.WORK_RECORD_UNCONFIRMED, 12345)
+    ]

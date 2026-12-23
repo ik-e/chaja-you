@@ -50,6 +50,7 @@
 | g_csrf_token | string | Required | {} |
 | client_id | string | Optional | {} |
 
+- 추가 필드: 허용 (`additionalProperties: true`). Google이 함께 보내는 정의되지 않은 필드는 무시한다.
 - 예시: 정본에 명시된 예시 없음.
 
 

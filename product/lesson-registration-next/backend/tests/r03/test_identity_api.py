@@ -1,4 +1,5 @@
 """A01–A05 against OpenAPI 17.5, AUTH-DETAILED, SESSION-LIFECYCLE and Operations V03 (fakes for R05 ports)."""
+
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
@@ -60,8 +61,12 @@ def clock():
 
 @pytest.fixture
 def client(db, google, clock):
-    app = create_app(load_settings(ENV), Services(uow_factory=db, google_verifier=google, clock=clock))
-    return TestClient(app, base_url="https://testserver", raise_server_exceptions=False, follow_redirects=False)
+    app = create_app(
+        load_settings(ENV), Services(uow_factory=db, google_verifier=google, clock=clock)
+    )
+    return TestClient(
+        app, base_url="https://testserver", raise_server_exceptions=False, follow_redirects=False
+    )
 
 
 def login(client, sub_cookie="gtok", form_token="gtok", extra=None):
@@ -93,17 +98,27 @@ def cookie_attrs(r, name):
 
 
 def records(db, type=None, action=None):
-    return [r for r in db.state.operations if (type is None or r.type == type) and (action is None or r.action == action)]
+    return [
+        r
+        for r in db.state.operations
+        if (type is None or r.type == type) and (action is None or r.action == action)
+    ]
 
 
 # ---------------- A01 ----------------
+
 
 def test_a01_creates_account_and_issues_session_cookies(client, db, google):
     r = login(client)
     assert r.status_code == 303 and r.headers["location"] == "/"
     session, xsrf = cookie_attrs(r, "session").lower(), cookie_attrs(r, "XSRF-TOKEN").lower()
     for attrs in (session, xsrf):
-        assert "secure" in attrs and "samesite=lax" in attrs and "path=/" in attrs and "max-age=86400" in attrs
+        assert (
+            "secure" in attrs
+            and "samesite=lax" in attrs
+            and "path=/" in attrs
+            and "max-age=86400" in attrs
+        )
         assert "domain=" not in attrs
     assert "httponly" in session and "httponly" not in xsrf
     assert db.accounts.get_by_google_sub("google-sub-1") is not None
@@ -137,21 +152,52 @@ def test_a01_login_csrf_mismatch(client, cookie, form):
     assert "session=" not in " ".join(r.headers.get_list("set-cookie"))
 
 
-@pytest.mark.parametrize("body", [{"g_csrf_token": "gtok"}, {"credential": "p", "g_csrf_token": "gtok", "x": "1"}])
+@pytest.mark.parametrize(
+    "body",
+    [{"g_csrf_token": "gtok"}, {"credential": "p"}, {"credential": "", "g_csrf_token": "gtok"}],
+)
 def test_a01_malformed_form(client, body):
     client.cookies.set("g_csrf_token", "gtok", domain="testserver.local")
     r = client.post("/auth/google", data=body)
     assert r.status_code == 303 and r.headers["location"] == "/login?error=BAD_REQUEST"
 
 
-def test_a01_duplicate_form_field_is_bad_request(client):
+def test_a01_accepts_real_google_form_fields(client, google):
+    r = login(client, extra={"clientId": "cid", "client_id": "cid", "select_by": "btn"})
+    assert r.status_code == 303 and r.headers["location"] == "/"
+    assert google.calls == [("proof-jwt", ENV["GOOGLE_CLIENT_ID"])]
+
+
+def test_a01_ignores_unknown_form_fields(client):
     client.cookies.set("g_csrf_token", "gtok", domain="testserver.local")
-    r = client.post("/auth/google", content=b"credential=a&credential=b&g_csrf_token=gtok",
-                    headers={"Content-Type": "application/x-www-form-urlencoded"})
+    r = client.post(
+        "/auth/google",
+        content=b"credential=p&g_csrf_token=gtok&future=1&future=2",
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    assert r.status_code == 303 and r.headers["location"] == "/"
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b"credential=a&credential=b&g_csrf_token=gtok",
+        b"credential=a&g_csrf_token=gtok&g_csrf_token=gtok",
+        b"credential=a&g_csrf_token=gtok&client_id=x&client_id=y",
+    ],
+)
+def test_a01_duplicate_form_field_is_bad_request(client, raw):
+    client.cookies.set("g_csrf_token", "gtok", domain="testserver.local")
+    r = client.post(
+        "/auth/google", content=raw, headers={"Content-Type": "application/x-www-form-urlencoded"}
+    )
     assert r.headers["location"] == "/login?error=BAD_REQUEST"
 
 
-@pytest.mark.parametrize("status,code", [(ProofStatus.INVALID, "INVALID_GOOGLE_PROOF"), (ProofStatus.UNAVAILABLE, "UNAVAILABLE")])
+@pytest.mark.parametrize(
+    "status,code",
+    [(ProofStatus.INVALID, "INVALID_GOOGLE_PROOF"), (ProofStatus.UNAVAILABLE, "UNAVAILABLE")],
+)
 def test_a01_proof_failures(client, db, google, status, code):
     google.result = GoogleProofResult(status)
     r = login(client)
@@ -170,11 +216,14 @@ def test_a01_retired_account_is_not_restored(client, db):
     assert len(db.state.accounts) == 1 and db.accounts.get(account.id).retired_at is not None
 
 
-@pytest.mark.parametrize("script,location", [
-    (["not_committed"], "/login?error=UNAVAILABLE"),
-    (["unknown_lost"], "/login?error=UNAVAILABLE"),
-    (["unknown_applied"], "/"),
-])
+@pytest.mark.parametrize(
+    "script,location",
+    [
+        (["not_committed"], "/login?error=UNAVAILABLE"),
+        (["unknown_lost"], "/login?error=UNAVAILABLE"),
+        (["unknown_applied"], "/"),
+    ],
+)
 def test_a01_commit_outcomes(client, db, script, location):
     db.commit_script = script
     r = login(client)
@@ -188,6 +237,7 @@ def test_a01_database_down_is_unavailable(client, db):
 
 
 # ---------------- A02 ----------------
+
 
 def test_a02_returns_settings(client):
     signed_in(client)
@@ -204,7 +254,9 @@ def test_a02_without_session_is_401(client):
 
 def test_a02_tampered_session_is_401(client):
     signed_in(client)
-    client.cookies.set("session", client.cookies.get("session")[:-2] + "xx", domain="testserver.local")
+    client.cookies.set(
+        "session", client.cookies.get("session")[:-2] + "xx", domain="testserver.local"
+    )
     assert client.get("/account").status_code == 401
 
 
@@ -232,6 +284,7 @@ def test_a02_database_down_is_503(client, db):
 
 # ---------------- A05 ----------------
 
+
 def test_a05_grants_background_access_with_consent_evidence(client, db):
     csrf = signed_in(client)
     r = mutate(client, "PATCH", "/account/settings", csrf, json={"background_access": True})
@@ -240,7 +293,10 @@ def test_a05_grants_background_access_with_consent_evidence(client, db):
     assert db.accounts.get_by_google_sub("google-sub-1").settings == {"background_access": True}
     consent = records(db, OperationType.TASK, "RECORD_CONSENT")
     assert len(consent) == 1
-    assert consent[0].data["background_access"] is True and consent[0].data["policy_version"] == "bg-2026-12"
+    assert (
+        consent[0].data["background_access"] is True
+        and consent[0].data["policy_version"] == "bg-2026-12"
+    )
     end = db.operations.find_by_first_ref(consent[0].id, OperationType.END)
     assert end and end[0].data["outcome"] == "SUCCESS"
 
@@ -261,27 +317,37 @@ def test_a05_withdrawal_records_purge_obligation(client, db):
     assert db.accounts.get_by_google_sub("google-sub-1").settings == {"background_access": False}
 
 
-@pytest.mark.parametrize("csrf_mode,origin", [("missing", ORIGIN), ("wrong", ORIGIN), ("ok", "https://evil.example"), ("ok", None)])
+@pytest.mark.parametrize(
+    "csrf_mode,origin",
+    [("missing", ORIGIN), ("wrong", ORIGIN), ("ok", "https://evil.example"), ("ok", None)],
+)
 def test_a05_requires_csrf_and_trusted_origin(client, db, csrf_mode, origin):
     csrf = signed_in(client)
     token = {"missing": None, "wrong": "nope", "ok": csrf}[csrf_mode]
-    r = mutate(client, "PATCH", "/account/settings", token, origin=origin, json={"background_access": True})
+    r = mutate(
+        client, "PATCH", "/account/settings", token, origin=origin, json={"background_access": True}
+    )
     assert (r.status_code, r.json()["code"]) == (403, "CSRF_INVALID")
     assert db.accounts.get_by_google_sub("google-sub-1").settings == {"background_access": False}
 
 
-@pytest.mark.parametrize("body", [{}, {"background_access": "true"}, {"background_access": True, "x": 1}])
+@pytest.mark.parametrize(
+    "body", [{}, {"background_access": "true"}, {"background_access": True, "x": 1}]
+)
 def test_a05_body_must_match_contract(client, body):
     csrf = signed_in(client)
     r = mutate(client, "PATCH", "/account/settings", csrf, json=body)
     assert (r.status_code, r.json()["code"]) == (400, "BAD_REQUEST")
 
 
-@pytest.mark.parametrize("script,status,code", [
-    (["unknown_applied"], 200, "SUCCESS"),
-    (["unknown_lost"], 503, "UNAVAILABLE"),
-    (["not_committed"], 503, "UNAVAILABLE"),
-])
+@pytest.mark.parametrize(
+    "script,status,code",
+    [
+        (["unknown_applied"], 200, "SUCCESS"),
+        (["unknown_lost"], 503, "UNAVAILABLE"),
+        (["not_committed"], 503, "UNAVAILABLE"),
+    ],
+)
 def test_a05_commit_outcomes(client, db, script, status, code):
     csrf = signed_in(client)
     db.commit_script = script
@@ -300,10 +366,15 @@ def test_a05_unknown_commit_without_proof_is_mutation_unknown(client, db):
 
 # ---------------- A04 ----------------
 
+
 def test_a04_logout_clears_cookies_and_records(client, db):
     csrf = signed_in(client)
     r = mutate(client, "DELETE", "/auth/session", csrf)
-    assert r.status_code == 200 and r.json() == {"code": "SUCCESS", "message": r.json()["message"], "data": None}
+    assert r.status_code == 200 and r.json() == {
+        "code": "SUCCESS",
+        "message": r.json()["message"],
+        "data": None,
+    }
     conforms("A04", r)
     for name in ("session", "XSRF-TOKEN"):
         attrs = cookie_attrs(r, name).lower()
@@ -338,9 +409,20 @@ def test_a04_logout_succeeds_even_if_recording_fails(client, db):
 
 # ---------------- A03 ----------------
 
+
 def _seed_lesson(db, account_id):
-    lesson = LessonRow(id=uuid4(), version=1, account_id=account_id, draft={"lesson": {}}, latest=None, applied=None,
-                       materials=[], created_at=NOW, updated_at=NOW, retired_at=None)
+    lesson = LessonRow(
+        id=uuid4(),
+        version=1,
+        account_id=account_id,
+        draft={"lesson": {}},
+        latest=None,
+        applied=None,
+        materials=[],
+        created_at=NOW,
+        updated_at=NOW,
+        retired_at=None,
+    )
     db.state.lessons[lesson.id] = lesson
     return lesson.id
 
@@ -357,10 +439,16 @@ def test_a03_retires_account_lessons_and_background_access_atomically(client, db
     retired = db.accounts.get(account.id)
     assert retired.retired_at is not None and retired.settings == {"background_access": False}
     assert db.state.lessons[lesson_id].retired_at is not None
-    cleanup = [t for t in records(db, OperationType.TASK, "CLEANUP_RESOURCES") if t.data["reason"] == "account_retired"]
+    cleanup = [
+        t
+        for t in records(db, OperationType.TASK, "CLEANUP_RESOURCES")
+        if t.data["reason"] == "account_retired"
+    ]
     assert len(cleanup) == 1
     res = records(db, OperationType.RESPONSE)[-1]
-    assert res.data["result"]["retired"] is True and res.data["result"]["lesson_ids"] == [str(lesson_id)]
+    assert res.data["result"]["retired"] is True and res.data["result"]["lesson_ids"] == [
+        str(lesson_id)
+    ]
 
 
 def test_a03_then_a02_is_403(client):
@@ -369,7 +457,9 @@ def test_a03_then_a02_is_403(client):
     assert client.get("/account").status_code in (401, 403)
 
 
-@pytest.mark.parametrize("script,status", [(["unknown_applied"], 200), (["unknown_lost"], 503), (["not_committed"], 503)])
+@pytest.mark.parametrize(
+    "script,status", [(["unknown_applied"], 200), (["unknown_lost"], 503), (["not_committed"], 503)]
+)
 def test_a03_commit_outcomes(client, db, script, status):
     csrf = signed_in(client)
     db.commit_script = script
@@ -388,7 +478,10 @@ def test_a03_requires_csrf(client, db):
 
 # ---------------- wiring ----------------
 
+
 def test_identity_routes_without_services_are_unavailable():
-    client = TestClient(create_app(load_settings(ENV)), base_url="https://testserver", raise_server_exceptions=False)
+    client = TestClient(
+        create_app(load_settings(ENV)), base_url="https://testserver", raise_server_exceptions=False
+    )
     r = client.get("/account")
     assert (r.status_code, r.json()["code"]) == (503, "UNAVAILABLE")

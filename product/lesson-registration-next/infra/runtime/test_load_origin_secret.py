@@ -1,15 +1,14 @@
 import os
-from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from types import SimpleNamespace
-from unittest.mock import patch
 from contextlib import redirect_stderr
 from io import StringIO
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from load_origin_secret import fetch_origin_secret, main, write_origin_secret_env
-
 
 SECRET = "A" * 43
 
@@ -35,7 +34,9 @@ class OriginSecretTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             fetch_origin_secret("/chaja/../other", lambda *_a, **_k: None)
         with self.assertRaises(ValueError):
-            fetch_origin_secret("/chaja/cell01/origin", lambda *_a, **_k: SimpleNamespace(stdout="short\n"))
+            fetch_origin_secret(
+                "/chaja/cell01/origin", lambda *_a, **_k: SimpleNamespace(stdout="short\n")
+            )
 
     def test_secret_file_is_atomic_and_contains_only_environment_assignment(self):
         with tempfile.TemporaryDirectory() as root:
@@ -56,9 +57,11 @@ class OriginSecretTests(unittest.TestCase):
 
     def test_cli_failure_message_does_not_include_secret(self):
         output = StringIO()
-        with patch.dict(os.environ, {"ORIGIN_SECRET_PARAMETER_NAME": "/chaja/cell01/origin"}), \
-             patch("load_origin_secret.fetch_origin_secret", side_effect=RuntimeError(SECRET)), \
-             redirect_stderr(output):
+        with (
+            patch.dict(os.environ, {"ORIGIN_SECRET_PARAMETER_NAME": "/chaja/cell01/origin"}),
+            patch("load_origin_secret.fetch_origin_secret", side_effect=RuntimeError(SECRET)),
+            redirect_stderr(output),
+        ):
             self.assertEqual(main(["--output", "unused.env"]), 1)
         self.assertEqual(output.getvalue(), "Caddy origin secret refresh failed\n")
         self.assertNotIn(SECRET, output.getvalue())

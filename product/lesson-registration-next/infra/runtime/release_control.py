@@ -7,16 +7,14 @@ product image and readiness contracts are agreed.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, asdict
 import json
 import os
-from pathlib import Path
 import re
 import secrets
-import threading
 import time
+from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Protocol
-
 
 _RELEASE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$")
 _SHA256 = re.compile(r"^sha256:[a-f0-9]{64}$")
@@ -49,8 +47,11 @@ class ReleaseManifest:
     image_uri: str
 
     @classmethod
-    def parse(cls, raw: str, *, repository_uri: str, expected_cell: str = "cell-01") -> "ReleaseManifest":
+    def parse(
+        cls, raw: str, *, repository_uri: str, expected_cell: str = "cell-01"
+    ) -> "ReleaseManifest":
         try:
+
             def no_duplicate_keys(pairs):
                 result = {}
                 for key, item in pairs:
@@ -58,6 +59,7 @@ class ReleaseManifest:
                         raise ReleaseError("release manifest has duplicate keys")
                     result[key] = item
                 return result
+
             value = json.loads(raw, object_pairs_hook=no_duplicate_keys)
         except (TypeError, json.JSONDecodeError) as exc:
             raise ReleaseError("release manifest is not valid JSON") from exc
@@ -138,6 +140,7 @@ class HostLease:
         try:
             if os.name == "nt":
                 import msvcrt
+
                 self._stream.seek(0)
                 if self.path.stat().st_size == 0:
                     self._stream.write(b"0")
@@ -146,6 +149,7 @@ class HostLease:
                 msvcrt.locking(self._stream.fileno(), msvcrt.LK_NBLCK, 1)
             else:
                 import fcntl
+
                 fcntl.flock(self._stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except (OSError, BlockingIOError) as exc:
             self._stream.close()
@@ -157,10 +161,12 @@ class HostLease:
         if self._stream is not None:
             if os.name == "nt":
                 import msvcrt
+
                 self._stream.seek(0)
                 msvcrt.locking(self._stream.fileno(), msvcrt.LK_UNLCK, 1)
             else:
                 import fcntl
+
                 fcntl.flock(self._stream.fileno(), fcntl.LOCK_UN)
             self._stream.close()
             self._stream = None
@@ -182,8 +188,14 @@ class ReleaseCoordinator:
 
     _TERMINAL = {"complete", "rolled_back"}
 
-    def __init__(self, *, lease_path: Path, journal_path: Path, runtime: RuntimePort,
-                 drain_timeout_seconds: int = 600):
+    def __init__(
+        self,
+        *,
+        lease_path: Path,
+        journal_path: Path,
+        runtime: RuntimePort,
+        drain_timeout_seconds: int = 600,
+    ):
         if not 1 <= drain_timeout_seconds <= 600:
             raise ValueError("drain timeout must be within 1..600 seconds")
         self.lease_path = lease_path
@@ -191,19 +203,38 @@ class ReleaseCoordinator:
         self.runtime = runtime
         self.drain_timeout_seconds = drain_timeout_seconds
 
-    def _record(self, phase: str, manifest: ReleaseManifest, previous: str | None,
-                detail_code: str | None = None) -> None:
-        write_journal(self.journal_path, Journal(phase, manifest.release_id,
-            manifest.image_uri, previous, int(time.time()), detail_code))
+    def _record(
+        self,
+        phase: str,
+        manifest: ReleaseManifest,
+        previous: str | None,
+        detail_code: str | None = None,
+    ) -> None:
+        write_journal(
+            self.journal_path,
+            Journal(
+                phase,
+                manifest.release_id,
+                manifest.image_uri,
+                previous,
+                int(time.time()),
+                detail_code,
+            ),
+        )
 
     def deploy(self, manifest: ReleaseManifest) -> str:
         with HostLease(self.lease_path):
             prior_journal = read_journal(self.journal_path)
             if prior_journal is not None and prior_journal.phase not in self._TERMINAL:
-                raise UnresolvedRelease("previous release outcome is unresolved; inspect host and journal")
+                raise UnresolvedRelease(
+                    "previous release outcome is unresolved; inspect host and journal"
+                )
             previous = self.runtime.current_image()
-            if prior_journal is not None and prior_journal.release_id == manifest.release_id \
-                    and prior_journal.target_image != manifest.image_uri:
+            if (
+                prior_journal is not None
+                and prior_journal.release_id == manifest.release_id
+                and prior_journal.target_image != manifest.image_uri
+            ):
                 raise ReleaseError("release id was already used for a different image")
             if previous == manifest.image_uri:
                 return "already_active"
@@ -237,8 +268,10 @@ class ReleaseCoordinator:
                     if not self.runtime.ready(previous):
                         raise UnknownReleaseEffect("previous release readiness was not confirmed")
                     self.runtime.resume_admission()
-                except Exception as exc:
-                    self._record("rollback_unresolved", manifest, previous, "ROLLBACK_NOT_CONFIRMED")
+                except Exception:
+                    self._record(
+                        "rollback_unresolved", manifest, previous, "ROLLBACK_NOT_CONFIRMED"
+                    )
                     self.runtime.alert("RELEASE_ROLLBACK_UNRESOLVED")
                     return "rollback_unresolved"
                 self._record("rolled_back", manifest, previous, "CANDIDATE_NOT_READY")
