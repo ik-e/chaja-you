@@ -205,6 +205,60 @@ def _join_csv(values: list[Any]) -> str:
     return ",".join(value)
 
 
+def _public_phone(values: list[Any]) -> str:
+    """Select the one explicitly public PHONE contact from the saved profile."""
+    contacts = values[0] if values else None
+    if not isinstance(contacts, list):
+        raise UnresolvedMapping("profile contacts are unavailable")
+    phones = [
+        contact["value"]
+        for contact in contacts
+        if isinstance(contact, dict)
+        and contact.get("type") == "PHONE"
+        and contact.get("public") is True
+        and isinstance(contact.get("value"), str)
+        and contact["value"].strip()
+    ]
+    if len(phones) != 1:
+        raise UnresolvedMapping("exactly one public phone contact is required")
+    return phones[0]
+
+
+def _hiphopplaya_category(values: list[Any]) -> str:
+    return _unique_keyword_match(
+        values,
+        {
+            "음악홍보": (
+                "레슨",
+                "강의",
+                "피아노",
+                "기타",
+                "드럼",
+                "베이스",
+                "보컬",
+                "작곡",
+                "음악",
+            ),
+            "구인": ("강사 모집", "구인", "채용"),
+            "홍보": ("공연", "앨범", "행사"),
+        },
+    )
+
+
+def _hiphople_lesson_category(values: list[Any]) -> str:
+    if not any(
+        isinstance(entry, (str, list, dict)) and bool(entry) for entry in values
+    ):
+        raise UnresolvedMapping("lesson input is unavailable")
+    return "레슨"
+
+
+def _public_visibility(values: list[Any]) -> str:
+    if not any(isinstance(entry, str) and entry.strip() for entry in values):
+        raise UnresolvedMapping("lesson input is unavailable")
+    return "PUBLIC"
+
+
 def _normalized_text(values: list[Any]) -> str:
     """Join explicit string facts without inventing or expanding their meaning."""
     parts: list[str] = []
@@ -600,6 +654,10 @@ DEFAULT_TRANSFORMS: dict[str, Callable[[list[Any]], Any]] = {
     "integer": _integer,
     "package_curriculum": _package_curriculum,
     "join_csv": _join_csv,
+    "public_phone": _public_phone,
+    "hiphopplaya_category": _hiphopplaya_category,
+    "hiphople_lesson_category": _hiphople_lesson_category,
+    "public_visibility": _public_visibility,
     "mule_category": _mule_category,
     "prompie_category": _prompie_category,
     "prompie_purpose": _prompie_purpose,
@@ -865,7 +923,16 @@ class ConversionEngine:
             if action is None:
                 item.block("HOLD", "REFERENCE_BINDING_MISSING", owner="R03")
             elif action.get("value_type") != rule.value_type and not (
-                (rule.transform == "mule_category" or rule.executor == "USER")
+                (
+                    rule.transform
+                    in {
+                        "mule_category",
+                        "hiphopplaya_category",
+                        "hiphople_lesson_category",
+                        "public_visibility",
+                    }
+                    or rule.executor == "USER"
+                )
                 and action.get("value_type") is None
                 and any(
                     constraint.get("kind") == "value_choices"
@@ -1004,7 +1071,10 @@ class ConversionEngine:
             if item.rule.binding is None:
                 item.block("HOLD", "HOLD_RULE", owner="R03")
             elif item.rule.executor == "USER":
-                item.block("NOT_CONVERTED", "MISSING_FACT")
+                if item.rule.required:
+                    item.block("NOT_CONVERTED", "MISSING_FACT")
+                else:
+                    item.status = "NOT_CONVERTED"
             elif item.rule.executor == "CODE":
                 self._run_code(item, request)
             else:
@@ -1055,7 +1125,14 @@ class ConversionEngine:
 
     def _run_code(self, item: _Item, request: ConversionRequest) -> None:
         rule = item.rule
-        if rule.transform in {"mule_category", "prompie_category"}:
+        choice_transforms = {
+            "mule_category",
+            "prompie_category",
+            "hiphopplaya_category",
+            "hiphople_lesson_category",
+            "public_visibility",
+        }
+        if rule.transform in choice_transforms:
             choices = next(
                 (
                     constraint.get("value", {}).get("values")
@@ -1145,7 +1222,7 @@ class ConversionEngine:
             else:
                 item.status = "NOT_CONVERTED"
             return
-        if rule.transform in {"mule_category", "prompie_category"}:
+        if rule.transform in choice_transforms:
             labels = {
                 choice.get("label")
                 for choice in choices
@@ -1154,6 +1231,16 @@ class ConversionEngine:
             if value not in labels:
                 item.block("NEEDS_INPUT", "MAPPING_UNCONFIRMED")
                 return
+            selected = next(
+                (
+                    choice
+                    for choice in choices
+                    if isinstance(choice, dict) and choice.get("label") == value
+                ),
+                None,
+            )
+            if selected is not None and isinstance(selected.get("value"), str):
+                value = selected["value"]
         item.value = value
         if rule.transform == "kmong_package_setting" and (
             item.reference_value is not False
@@ -1411,7 +1498,9 @@ class ConversionEngine:
                     )
             return
         if isinstance(value, str):
-            if _EMAIL.search(value) or _PHONE.search(value):
+            if item.rule.transform != "public_phone" and (
+                _EMAIL.search(value) or _PHONE.search(value)
+            ):
                 item.value = None
                 item.block("NEEDS_INPUT", "PRIVATE_INFO_BLOCKED")
                 return

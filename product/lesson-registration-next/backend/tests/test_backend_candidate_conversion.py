@@ -110,6 +110,90 @@ def test_candidate_profile_copy_rules_are_bound_and_use_explicit_profile_paths()
             assert result.readiness == "PREVIEW_ONLY"
 
 
+def test_mule_phone_uses_only_one_explicitly_public_profile_phone():
+    seed = _seed("mule")
+    rules = next(
+        rule_set
+        for rule_set in candidate_rule_sets()
+        if rule_set.platform_key == seed["homepage_url"]
+    )
+    converter = ConversionEngine(StaticRules([rules]))
+    visible = converter.convert(
+        _request(
+            seed,
+            latest={
+                "lesson": {"title": "기타 레슨"},
+                "profile": {
+                    "contacts": [
+                        {"type": "PHONE", "value": "010-1234-5678", "public": True},
+                        {"type": "FAX", "value": "02-123-4567", "public": True},
+                    ]
+                },
+            },
+        )
+    )
+    phone = next(item for item in visible.items if item["field_id"] == "MULE-P04-F05")
+    assert phone["value"] == "010-1234-5678"
+    assert phone["status"] == "READY"
+
+    private = converter.convert(
+        _request(
+            seed,
+            latest={
+                "lesson": {"title": "기타 레슨"},
+                "profile": {
+                    "contacts": [
+                        {"type": "PHONE", "value": "010-1234-5678", "public": False}
+                    ]
+                },
+            },
+        )
+    )
+    phone = next(item for item in private.items if item["field_id"] == "MULE-P04-F05")
+    assert phone["status"] == "NEEDS_INPUT"
+    assert phone["value"] is None
+
+
+def test_platform_required_categories_and_public_visibility_are_reference_bound():
+    rules_by_key = {rules.platform_key: rules for rules in candidate_rule_sets()}
+    hiphopplaya = _seed("hiphopplaya")
+    result = ConversionEngine(
+        StaticRules([rules_by_key[hiphopplaya["homepage_url"]]])
+    ).convert(
+        _request(
+            hiphopplaya,
+            latest={
+                "lesson": {
+                    "title": "피아노 레슨",
+                    "description": "성인 음악 레슨",
+                    "keywords": ["피아노"],
+                },
+                "profile": {},
+            },
+        )
+    )
+    category = next(
+        item for item in result.items if item["field_id"] == "HIPHOPPLAYA-P05-F01"
+    )
+    assert category["value"] == "음악홍보"
+    assert category["status"] == "READY"
+
+    hiphople = _seed("hiphople")
+    result = ConversionEngine(
+        StaticRules([rules_by_key[hiphople["homepage_url"]]])
+    ).convert(_request(hiphople))
+    category = next(
+        item for item in result.items if item["field_id"] == "HIPHOPLE-P05.2-F01"
+    )
+    visibility = next(
+        item for item in result.items if item["field_id"] == "HIPHOPLE-P05-F07"
+    )
+    assert category["value"] == "27718911"
+    assert category["status"] == "READY"
+    assert visibility["value"] == "PUBLIC"
+    assert visibility["status"] == "READY"
+
+
 def test_kmong_faq_answers_copy_in_source_row_order_without_rewriting_text():
     seed = _seed("kmong")
     rules = next(
@@ -588,13 +672,22 @@ def test_existing_conversion_catalog_executor_assignments_match_all_six_referenc
             executor_by_id[field_id]["executor"]
         ]
         for field_id in runtime
+        if field_id
+        not in {
+            "MULE-P04-F05",
+            "HIPHOPPLAYA-P05-F01",
+            "HIPHOPLE-P05-F07",
+            "HIPHOPLE-P05.2-F01",
+        }
     )
+    assert runtime["MULE-P04-F05"].executor == "CODE"
+    assert runtime["HIPHOPPLAYA-P05-F01"].executor == "CODE"
+    assert runtime["HIPHOPLE-P05-F07"].executor == "CODE"
+    assert runtime["HIPHOPLE-P05.2-F01"].executor == "CODE"
 
 
-def test_reference_bound_user_fields_are_explicitly_non_ready_and_never_ai_filled():
+def test_optional_platform_preferences_are_skipped_without_blocking_conversion():
     user_fields = {
-        "MULE-P04-F05",
-        "HIPHOPPLAYA-P05-F01",
         "HIPHOPPLAYA-P05.1-F01",
         "HIPHOPPLAYA-P05.1-F02",
         "HIPHOPPLAYA-P05.1-F03",
@@ -608,8 +701,6 @@ def test_reference_bound_user_fields_are_explicitly_non_ready_and_never_ai_fille
         "HIPHOPPLAYA-P05.1-F11",
         "HIPHOPLE-P05-F05",
         "HIPHOPLE-P05-F06",
-        "HIPHOPLE-P05-F07",
-        "HIPHOPLE-P05.2-F01",
     }
     seeds = {name: _seed(name) for name in ("mule", "hiphopplaya", "hiphople")}
     rules_by_key = {rules.platform_key: rules for rules in candidate_rule_sets()}
@@ -629,19 +720,11 @@ def test_reference_bound_user_fields_are_explicitly_non_ready_and_never_ai_fille
         for item in result.items:
             if item["field_id"] not in user_fields:
                 continue
-            assert item["status"] in {"NOT_CONVERTED", "HOLD"}
-            if item["status"] == "NOT_CONVERTED":
-                assert any(
-                    unresolved["target"] == item["field_id"]
-                    and unresolved["owner"] == "USER"
-                    for unresolved in result.unresolved
-                )
-            else:
-                assert any(
-                    unresolved["target"] == item["field_id"]
-                    and unresolved["owner"] == "R03"
-                    for unresolved in result.unresolved
-                )
+            assert item["status"] == "NOT_CONVERTED"
+            assert not any(
+                unresolved["target"] == item["field_id"]
+                for unresolved in result.unresolved
+            )
 
 
 def test_kmong_keywords_preserve_each_keyword_for_the_repeated_reference_input():
