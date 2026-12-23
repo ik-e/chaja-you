@@ -20,7 +20,29 @@
       "uv run --no-project --with ruff==0.17.4 ruff format <tracked-python-files> --target-version py312 --line-length 100 --check",
       "uv run --no-project --with ruff==0.17.4 ruff format product/lesson-registration-next --target-version py312 --line-length 100 --check"
     ],
-    "source_changes": "Integrated latest origin/main and R01 quality cleanup in local branch; R04 frontend PR #156 was excluded. Ruff formatting and the reviewed lint fixes were applied; the R04 frontend index.html and src/style.css remain at origin/main. No push or hosted quality-workflow run was made."
+    "source_changes": "Integrated latest origin/main and R01 quality cleanup in local branch; R04 frontend PR #156 was excluded. Ruff formatting and the reviewed lint fixes were applied; the R04 frontend index.html and src/style.css remain at origin/main. No push or hosted quality-workflow run was made.",
+    "hosted_ci": {
+      "quality": {
+        "commit": "718616219683a729ca74ed2902cf3f1803674e69",
+        "run_id": 51227904823,
+        "conclusion": "success",
+        "check_name": "quality"
+      },
+      "product_integration": {
+        "commit": "569df3a34a021089d55406ecc03730cae9158c5d",
+        "run_id": 51227361263,
+        "conclusion": "success",
+        "check_name": "environment"
+      },
+      "branch_protection": {
+        "branch": "main",
+        "required_checks": [
+          "quality"
+        ],
+        "strict": true,
+        "enforce_admins": true
+      }
+    }
   },
   "manifest": {
     "tracked_product_files": 173,
@@ -145,12 +167,28 @@
       "evidence_refs": [
         "RUFF-AUDIT-TASK-075-MAIN-NO-R04-20261223"
       ]
+    },
+    {
+      "id": "Q07-HOSTED-CI",
+      "verdict": "pass",
+      "observation": "The strict quality workflow passed at 718616219683a729ca74ed2902cf3f1803674e69 (run 51227904823), and the product integration workflow passed at 569df3a34a021089d55406ecc03730cae9158c5d (run 51227361263). The integration failure on the preceding commit was fixed by replacing the obsolete no-package.json assertion with an empty runtime-dependencies check."
+    },
+    {
+      "id": "Q07-BRANCH-PROTECTION",
+      "verdict": "pass",
+      "observation": "GitHub main branch protection is enabled with strict required check quality (GitHub Actions app 15368) and enforce_admins=true. No review-count or owner requirement was added."
+    },
+    {
+      "id": "SQLFLUFF-SUITABILITY",
+      "verdict": "inconclusive",
+      "observation": "SQLFluff 4.6.1 PostgreSQL parse passed, while default lint reported numerous style diagnostics (including indentation, line length, spacing and keyword identifier rules). Canonical and product DDL remained byte-identical (SHA-256 E0C0E5ED166F302110F783147F03C5AB819C3A38DC69053C0BB62F155F1812E0). No SQLFluff fix or configuration was applied; defer adoption until a narrow policy is validated against the source-equality invariant.",
+      "evidence_refs": [
+        "RUFF-AUDIT-TASK-075-MAIN-NO-R04-20261223"
+      ]
     }
   ],
   "uncertainties": [
-    "The integrated quality workflow has not yet completed on hosted GitHub Actions.",
-    "GitHub required-check enforcement remains unconfigured and must be enabled after hosted results are confirmed.",
-    "SQLFluff remains deferred pending compatibility validation with the database source equality check."
+    "SQLFluff adoption remains deferred: PostgreSQL parsing worked but default style lint is noisy on the canonical DDL; no SQL formatting or rule exceptions were applied."
   ],
   "decision_requests": [],
   "detailed_baseline": {
@@ -1907,5 +1945,5 @@
       ]
     }
   },
-  "source_changes": "Integrated latest origin/main and R01 quality cleanup in local branch; R04 frontend PR #156 was excluded. Ruff formatting and the reviewed lint fixes were applied; the R04 frontend index.html and src/style.css remain at origin/main. No push or hosted quality-workflow run was made."
+  "source_changes": "Ruff lint/format and source cleanup were completed on the integrated R01 branch. R04 PR #156 frontend source was excluded. Hosted quality workflow passed at 718616219683a729ca74ed2902cf3f1803674e69 (run 51227904823); integrated product workflow passed at 569df3a34a021089d55406ecc03730cae9158c5d (run 51227361263). GitHub main branch protection now requires GitHub Actions check quality with strict up-to-date status checks and admin enforcement. SQLFluff 4.6.1 parsed the canonical PostgreSQL DDL, but default lint emitted many style diagnostics; the canonical and product DDL files remain byte-identical, so SQLFluff was deferred without applying fixes."
 }

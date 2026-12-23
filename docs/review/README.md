@@ -17,7 +17,7 @@
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-075.json)
 
-V07 오프라인 인프라 후보와 release-control state machine 구현 및 기존 미완료 항목은 유지한다. R01 공통 품질 관리를 적용했고 R04 프론트 소스는 제외했다. 최신 main과 R01을 결합한 로컬 branch에서 Ruff lint 0건, format 195개 통과; backend 1,014 passed/38 skipped, DB DDL 24 passed, R03/R05 PostgreSQL 274 passed/1 skipped, infra 21 passed와 정적 도구 검증을 완료했다. hosted 통합 CI, GitHub required check 설정, SQLFluff 적합성은 남았다.
+V07 오프라인 인프라 후보와 release-control state machine 구현 및 기존 미완료 항목은 유지한다. R01 공통 품질 관리를 적용했고 R04 프론트 소스는 제외했다. 최신 main과 R01을 결합한 로컬 branch에서 Ruff lint 0건, format 195개 통과; backend 1,014 passed/38 skipped, DB DDL 24 passed, R03/R05 PostgreSQL 274 passed/1 skipped, infra 21 passed와 정적 도구 검증을 완료했다. hosted 통합 CI, GitHub required check 설정, SQLFluff 적합성은 남았다. Hosted quality run 51227904823 and product integration run 51227361263 passed. GitHub main now requires strict GitHub Actions check quality, enforced for admins. SQLFluff 4.6.1 parses PostgreSQL DDL but default lint reports many style diagnostics, so adoption is deferred and canonical DDL byte equality was preserved.
 
 검증과 근거
 
