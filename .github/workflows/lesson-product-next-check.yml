@@ -31,18 +31,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Backend
-        run: |
-          cd backend
-          if test -f uv.lock; then uv sync --locked; else uv sync; fi
-          uv run --locked python -m pytest
       - name: Static frontend
         run: |
           cd frontend
           node --check src/main.js
           test -f src/style.css
-          test ! -f package.json
+          node --input-type=commonjs -e 'const fs = require("node:fs"); if (fs.existsSync("package.json")) { const p = JSON.parse(fs.readFileSync("package.json", "utf8")); for (const k of ["dependencies", "optionalDependencies", "peerDependencies"]) { if (Object.keys(p[k] || {}).length) throw new Error("Runtime frontend dependencies are not allowed: " + k); } }'
           grep -F './src/main.js' index.html
+      - name: Backend
+        run: |
+          cd backend
+          if test -f uv.lock; then uv sync --locked; else uv sync; fi
+          uv run --locked python -m pytest
       - name: CDK offline synthesis
         run: |
           cd infra
