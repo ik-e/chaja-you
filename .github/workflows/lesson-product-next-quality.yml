@@ -28,12 +28,10 @@ jobs:
       - name: Install isolated Ruff tool environment
         run: uv sync --project product/lesson-registration-next/quality --locked --group dev
       - id: ruff-lint
-        name: Ruff lint (report only until baseline cleanup)
-        continue-on-error: true
+        name: Ruff lint
         run: uv run --project product/lesson-registration-next/quality ruff check product/lesson-registration-next --statistics
       - id: ruff-format
-        name: Ruff format check (report only until baseline cleanup)
-        continue-on-error: true
+        name: Ruff format check
         run: uv run --project product/lesson-registration-next/quality ruff format product/lesson-registration-next --check
       - uses: actions/setup-node@v4
         with:
@@ -43,20 +41,17 @@ jobs:
       - name: Install frontend quality tools
         run: npm ci --prefix product/lesson-registration-next/frontend
       - id: frontend-lint
-        name: ESLint (report only until baseline cleanup)
-        continue-on-error: true
+        name: ESLint
         run: npm run --prefix product/lesson-registration-next/frontend lint
       - id: frontend-format
-        name: Prettier (report only until baseline cleanup)
-        continue-on-error: true
+        name: Prettier
         run: npm run --prefix product/lesson-registration-next/frontend format:check
       - name: actionlint
         uses: docker://rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
         with:
           args: .github/workflows/lesson-product-next-check.yml .github/workflows/prototype-baseline-check.yml .github/workflows/lesson-product-next-quality.yml
       - id: hadolint
-        name: Hadolint (report only until baseline cleanup)
-        continue-on-error: true
+        name: Hadolint
         run: |
           docker run --rm -v "$PWD:/work:ro" -w /work hadolint/hadolint@sha256:fcfb13bca1f605f3eb57d6afe57feb3451d1d4cbdfee1d3bdeeb3e7275b0f569 hadolint \
             product/lesson-registration-next/backend/Dockerfile \
@@ -72,7 +67,7 @@ jobs:
           HADOLINT: ${{ steps.hadolint.outcome }}
         run: |
           {
-            echo '### Quality checks (report only during baseline cleanup)'
+            echo '### Quality checks'
             echo
             echo '| Check | Result |'
             echo '| --- | --- |'
@@ -82,5 +77,5 @@ jobs:
             echo "| Prettier | ${PRETTIER} |"
             echo "| Hadolint | ${HADOLINT} |"
             echo
-            echo 'These checks are informational until the integrated-source baseline is cleaned and reviewed. actionlint remains a required workflow-integrity check.'
+            echo 'All listed quality checks are required to pass. actionlint validates this workflow and the product workflows.'
           } >> "$GITHUB_STEP_SUMMARY"
