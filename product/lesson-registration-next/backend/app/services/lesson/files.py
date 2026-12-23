@@ -6,12 +6,13 @@ Promotion is idempotent and finals are immutable, so the gap between promotion a
 cleanup grace period (> grant lifetime) that S03 must honour while rechecking references under the file lock.
 Signed URLs are returned for immediate use only: never stored in Operations or logs.
 """
+
 import base64
 import hashlib
-from datetime import timedelta
-from io import BytesIO
 import logging
 import re
+from datetime import timedelta
+from io import BytesIO
 from typing import Any
 from urllib.parse import urlsplit
 from uuid import UUID, uuid4
@@ -21,7 +22,14 @@ from PIL import Image, ImageSequence
 from app.config import Settings
 from app.ports.outcome import CommitOutcome
 from app.services.container import Services
-from app.services.errors import Conflict, FileRejected, MutationUnknown, NotFound, ServiceUnavailable, Unprocessable
+from app.services.errors import (
+    Conflict,
+    FileRejected,
+    MutationUnknown,
+    NotFound,
+    ServiceUnavailable,
+    Unprocessable,
+)
 from app.services.transaction import run_read
 
 logger = logging.getLogger(__name__)
@@ -79,12 +87,16 @@ class FileService:
         if match:
             return UUID(match.group(1))
         parts = urlsplit(url)
-        if (parts.scheme, parts.netloc.lower()) == self._origin and parts.path.lower().startswith(self._prefix):
+        if (parts.scheme, parts.netloc.lower()) == self._origin and parts.path.lower().startswith(
+            self._prefix
+        ):
             raise Unprocessable("서비스 자료 주소 형식이 올바르지 않습니다.")
         return None
 
     def internal_ids(self, materials: list[dict[str, Any]]) -> list[UUID]:
-        return [fid for fid in (self.internal_file_id(m["url"]) for m in materials) if fid is not None]
+        return [
+            fid for fid in (self.internal_file_id(m["url"]) for m in materials) if fid is not None
+        ]
 
     # ---------- storage access ----------
     def _storage(self):
@@ -100,7 +112,9 @@ class FileService:
             raise ServiceUnavailable() from None
 
     # ---------- F01 ----------
-    def grant(self, account_id: int, size_bytes: int, media_type: str, sha256: str) -> dict[str, Any]:
+    def grant(
+        self, account_id: int, size_bytes: int, media_type: str, sha256: str
+    ) -> dict[str, Any]:
         storage = self._storage()
         if media_type not in self._settings.upload_allowed_types:
             raise FileRejected(415, "UNSUPPORTED_MEDIA_TYPE", "지원하지 않는 파일 형식입니다.")
@@ -112,12 +126,30 @@ class FileService:
             expires = now + timedelta(seconds=self._settings.upload_grant_ttl_seconds)
             # An ambiguous storage failure may have issued a grant. Keep its reservation until expiry.
             if not self._s.grant_budget.reserve(account_id, size_bytes, limit, now, expires):
-                raise FileRejected(429, "UPLOAD_QUOTA_EXCEEDED", "업로드 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.")
+                raise FileRejected(
+                    429,
+                    "UPLOAD_QUOTA_EXCEEDED",
+                    "업로드 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.",
+                )
         file_id = uuid4()
-        grant = self._call(storage.issue_upload_grant, account_id, file_id, size_bytes, media_type, sha256,
-                           self._settings.upload_grant_ttl_seconds)
-        return {"file_id": str(file_id), "url": self.stable_url(file_id),
-                "upload": {"url": grant.url, "fields": dict(grant.fields), "expires_at": grant.expires_at.isoformat()}}
+        grant = self._call(
+            storage.issue_upload_grant,
+            account_id,
+            file_id,
+            size_bytes,
+            media_type,
+            sha256,
+            self._settings.upload_grant_ttl_seconds,
+        )
+        return {
+            "file_id": str(file_id),
+            "url": self.stable_url(file_id),
+            "upload": {
+                "url": grant.url,
+                "fields": dict(grant.fields),
+                "expires_at": grant.expires_at.isoformat(),
+            },
+        }
 
     # ---------- F02 ----------
     def read_url(self, account_id: int, file_id: UUID) -> str:
@@ -125,13 +157,19 @@ class FileService:
         url = self.stable_url(file_id)
 
         def referenced(uow) -> bool:
-            return any(m["url"] == url for lesson in uow.lessons.list_active(account_id) for m in lesson.materials)
+            return any(
+                m["url"] == url
+                for lesson in uow.lessons.list_active(account_id)
+                for m in lesson.materials
+            )
 
         if not run_read(self._s.uow_factory, referenced):
             raise NotFound()
         if self._call(storage.stat_final, account_id, file_id) is None:
             raise NotFound()
-        return self._call(storage.issue_read_url, account_id, file_id, self._settings.read_url_ttl_seconds)
+        return self._call(
+            storage.issue_read_url, account_id, file_id, self._settings.read_url_ttl_seconds
+        )
 
     # ---------- finalization (L01/L04/L05 via L7) ----------
     def finalize(self, account_id: int, file_id: UUID) -> None:
@@ -150,7 +188,11 @@ class FileService:
         if base64.b64encode(hashlib.sha256(data).digest()).decode() != facts.sha256:
             raise _integrity()
         decoded = decoded_media_type(data, self._settings.upload_max_pixels)
-        if decoded is None or decoded != facts.media_type or decoded not in self._settings.upload_allowed_types:
+        if (
+            decoded is None
+            or decoded != facts.media_type
+            or decoded not in self._settings.upload_allowed_types
+        ):
             raise _integrity()
         result = self._call(storage.promote_final, account_id, file_id, facts.version_id)
         if result.outcome is CommitOutcome.NOT_COMMITTED:

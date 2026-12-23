@@ -1,4 +1,5 @@
 """Error envelope mapping. Codes from AUTH-DETAILED / SERVICE-API-DETAILED 공통; internal details never exposed."""
+
 import logging
 
 from fastapi import FastAPI, Request
@@ -8,8 +9,16 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.envelope import error_body
 from app.services.errors import (
-    AccountRetired, AuthRequired, Conflict, CsrfInvalid, FileRejected, MutationUnknown, NotFound, ServiceInternalError,
-    ServiceUnavailable, Unprocessable,
+    AccountRetired,
+    AuthRequired,
+    Conflict,
+    CsrfInvalid,
+    FileRejected,
+    MutationUnknown,
+    NotFound,
+    ServiceInternalError,
+    ServiceUnavailable,
+    Unprocessable,
 )
 
 logger = logging.getLogger(__name__)
@@ -65,7 +74,9 @@ def install_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(CsrfInvalid)
     async def _csrf(_: Request, __: CsrfInvalid) -> JSONResponse:
-        return _respond(403, "CSRF_INVALID", "요청을 확인할 수 없습니다. 페이지를 새로고침해 주세요.")
+        return _respond(
+            403, "CSRF_INVALID", "요청을 확인할 수 없습니다. 페이지를 새로고침해 주세요."
+        )
 
     @app.exception_handler(NotFound)
     async def _not_found(_: Request, __: NotFound) -> JSONResponse:
@@ -85,7 +96,9 @@ def install_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(MutationUnknown)
     async def _unknown(_: Request, __: MutationUnknown) -> JSONResponse:
-        return _respond(503, "MUTATION_UNKNOWN", "처리 결과를 확인하지 못했습니다. 다시 조회해 확인해 주세요.")
+        return _respond(
+            503, "MUTATION_UNKNOWN", "처리 결과를 확인하지 못했습니다. 다시 조회해 확인해 주세요."
+        )
 
     @app.exception_handler(ServiceUnavailable)
     async def _unavailable(_: Request, __: ServiceUnavailable) -> JSONResponse:

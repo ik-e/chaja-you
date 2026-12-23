@@ -5,6 +5,7 @@ Before commit every failure rolls the whole transaction back, so it has no effec
 - connection / infrastructure / lock wait -> RepositoryUnavailable
 Messages never carry row values, SQL text or connection details (public repository, logs).
 """
+
 from collections.abc import Iterator
 from contextlib import contextmanager
 
@@ -31,7 +32,13 @@ def mapped_errors() -> Iterator[None]:
         raise RepositoryUnavailable("lock wait timed out") from None
     except psycopg.Error as exc:
         if _sqlstate_class(exc) in _REJECTED_CLASSES:
-            raise RepositoryRejected(f"database rule refused the statement ({exc.sqlstate})") from None
-        if isinstance(exc, (psycopg.OperationalError, psycopg.InterfaceError)) or _sqlstate_class(exc) in ("08", "53", "57", "58", "40"):
-            raise RepositoryUnavailable(f"database unavailable ({exc.sqlstate or 'connection'})") from None
+            raise RepositoryRejected(
+                f"database rule refused the statement ({exc.sqlstate})"
+            ) from None
+        if isinstance(exc, (psycopg.OperationalError, psycopg.InterfaceError)) or _sqlstate_class(
+            exc
+        ) in ("08", "53", "57", "58", "40"):
+            raise RepositoryUnavailable(
+                f"database unavailable ({exc.sqlstate or 'connection'})"
+            ) from None
         raise  # programming errors (bad SQL, wrong types) are bugs, not storage outcomes

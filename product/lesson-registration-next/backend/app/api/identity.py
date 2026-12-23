@@ -1,4 +1,5 @@
 """A01–A05 HTTP layer (OpenAPI 17.5). Auth gate and CSRF guard are reused by every protected route."""
+
 import hmac
 from urllib.parse import parse_qsl
 
@@ -43,15 +44,26 @@ def _trusted_origin(request: Request) -> bool:
 def csrf_guard(request: Request, ctx: AuthContext = Depends(current_auth)) -> AuthContext:
     if not _trusted_origin(request):
         raise CsrfInvalid()
-    if not csrf_matches(ctx.claims, request.cookies.get(CSRF_COOKIE), request.headers.get(CSRF_HEADER)):
+    if not csrf_matches(
+        ctx.claims, request.cookies.get(CSRF_COOKIE), request.headers.get(CSRF_HEADER)
+    ):
         raise CsrfInvalid()
     return ctx
 
 
 # ---------- cookies ----------
-def _set_cookie(response: Response, request: Request, name: str, value: str, max_age: int, httponly: bool) -> None:
-    response.set_cookie(name, value, max_age=max_age, path="/", secure=request.app.state.settings.cookie_secure,
-                        httponly=httponly, samesite="lax")
+def _set_cookie(
+    response: Response, request: Request, name: str, value: str, max_age: int, httponly: bool
+) -> None:
+    response.set_cookie(
+        name,
+        value,
+        max_age=max_age,
+        path="/",
+        secure=request.app.state.settings.cookie_secure,
+        httponly=httponly,
+        samesite="lax",
+    )
 
 
 def _issue_cookies(response: Response, request: Request, token: str, csrf: str) -> None:
@@ -65,12 +77,17 @@ def _clear_cookies(response: Response, request: Request) -> None:
 
 
 def _login_error(code: LoginError) -> RedirectResponse:
-    return RedirectResponse(f"/login?error={code.value}", status_code=303, headers={"Cache-Control": "no-store"})
+    return RedirectResponse(
+        f"/login?error={code.value}", status_code=303, headers={"Cache-Control": "no-store"}
+    )
 
 
 # ---------- A01 ----------
 def _parse_login_form(request: Request, raw: bytes) -> dict[str, str] | None:
-    if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/x-www-form-urlencoded":
+    if (
+        request.headers.get("content-type", "").split(";")[0].strip().lower()
+        != "application/x-www-form-urlencoded"
+    ):
         return None
     try:
         pairs = parse_qsl(raw.decode("utf-8"), keep_blank_values=True, strict_parsing=True)
@@ -94,7 +111,9 @@ async def a01_login(request: Request):
     if form is None:
         return _login_error(LoginError.BAD_REQUEST)
     cookie = request.cookies.get("g_csrf_token")
-    if not cookie or not hmac.compare_digest(cookie.encode("utf-8"), form["g_csrf_token"].encode("utf-8")):
+    if not cookie or not hmac.compare_digest(
+        cookie.encode("utf-8"), form["g_csrf_token"].encode("utf-8")
+    ):
         return _login_error(LoginError.LOGIN_CSRF_INVALID)
     try:
         svc = identity(request)
@@ -112,15 +131,20 @@ async def a01_login(request: Request):
 # ---------- A02 ----------
 @router.get("/account")
 def a02_account(ctx: AuthContext = Depends(current_auth)):
-    return success({"settings": {"background_access": bool(ctx.account.settings.get("background_access"))}},
-                   "인증되었습니다.")
+    return success(
+        {"settings": {"background_access": bool(ctx.account.settings.get("background_access"))}},
+        "인증되었습니다.",
+    )
 
 
 # ---------- A05 ----------
 @router.patch("/account/settings")
-def a05_settings(request: Request, ctx: AuthContext = Depends(csrf_guard),
-                 body: A05Request = Depends(contract_body("A05", A05Request)),
-                 svc: IdentityService = Depends(identity)):
+def a05_settings(
+    request: Request,
+    ctx: AuthContext = Depends(csrf_guard),
+    body: A05Request = Depends(contract_body("A05", A05Request)),
+    svc: IdentityService = Depends(identity),
+):
     value = svc.update_settings(ctx, request.state.request_id, body.background_access)
     return success({"settings": {"background_access": value}}, "설정이 변경되었습니다.")
 
@@ -130,9 +154,13 @@ def a05_settings(request: Request, ctx: AuthContext = Depends(csrf_guard),
 def a04_logout(request: Request, svc: IdentityService = Depends(identity)):
     if not _trusted_origin(request):
         raise CsrfInvalid()
-    claims = svc.codec.verify(request.cookies.get(SESSION_COOKIE) or "", request.app.state.services.clock())
+    claims = svc.codec.verify(
+        request.cookies.get(SESSION_COOKIE) or "", request.app.state.services.clock()
+    )
     if claims is not None:
-        if not csrf_matches(claims, request.cookies.get(CSRF_COOKIE), request.headers.get(CSRF_HEADER)):
+        if not csrf_matches(
+            claims, request.cookies.get(CSRF_COOKIE), request.headers.get(CSRF_HEADER)
+        ):
             raise CsrfInvalid()
         svc.record_logout(claims.account_id, request.state.request_id)
     response = JSONResponse(success(None, "로그아웃되었습니다."))
@@ -142,7 +170,11 @@ def a04_logout(request: Request, svc: IdentityService = Depends(identity)):
 
 # ---------- A03 ----------
 @router.delete("/account")
-def a03_retire(request: Request, ctx: AuthContext = Depends(csrf_guard), svc: IdentityService = Depends(identity)):
+def a03_retire(
+    request: Request,
+    ctx: AuthContext = Depends(csrf_guard),
+    svc: IdentityService = Depends(identity),
+):
     svc.retire(ctx, request.state.request_id)
     response = JSONResponse(success(None, "계정이 폐기되었습니다."))
     _clear_cookies(response, request)

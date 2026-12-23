@@ -3,6 +3,7 @@
 External I/O (Google proof) happens before any transaction. Each mutation and its Operations records commit
 together; unknown commits are reread by existing fields (request_id, google_sub) under the same locks.
 """
+
 import logging
 from dataclasses import dataclass
 from enum import Enum
@@ -12,11 +13,17 @@ from app.ports.google_proof import ProofStatus
 from app.ports.types import AccountRow
 from app.ports.uow import UnitOfWork
 from app.services.container import Services
-from app.services.errors import AccountRetired, AuthRequired, MutationUnknown, ServiceError, ServiceUnavailable
-from app.services.incident import IncidentClass, notify
+from app.services.errors import (
+    AccountRetired,
+    AuthRequired,
+    MutationUnknown,
+    ServiceError,
+    ServiceUnavailable,
+)
 from app.services.identity.session import SessionClaims, SessionCodec
-from app.services.operations.outcomes import Outcome
+from app.services.incident import IncidentClass, notify
 from app.services.operations.conflicts import ensure_no_active_effect
+from app.services.operations.outcomes import Outcome
 from app.services.operations.writer import OperationWriter
 from app.services.transaction import Lock, run_read, run_transaction
 
@@ -50,7 +57,9 @@ class IdentityService:
             raise ServiceUnavailable()
         self._s = services
         self._settings = settings
-        self.codec = SessionCodec(settings.session_secret, settings.session_issuer, settings.session_audience)
+        self.codec = SessionCodec(
+            settings.session_secret, settings.session_issuer, settings.session_audience
+        )
 
     # ---------- A01 ----------
     def login(self, request_id: str, credential: str) -> int:
@@ -80,13 +89,20 @@ class IdentityService:
             if account.retired_at is not None:
                 writer.response(req, {"http_status": 303, "error": {"code": "ACCOUNT_RETIRED"}})
                 return account.id, False
-            writer.response(req, {"http_status": 303,
-                                  "result": {"account_id": account.id, "created": created, "login": "issued"}})
+            writer.response(
+                req,
+                {
+                    "http_status": 303,
+                    "result": {"account_id": account.id, "created": created, "login": "issued"},
+                },
+            )
             return account.id, True
 
         def reconcile(uow: UnitOfWork) -> tuple[int, bool] | None:
             account = uow.accounts.get_by_google_sub(sub)
-            if account is None or not uow.operations.find_requests(account.id, "A01", {"request_id": request_id}):
+            if account is None or not uow.operations.find_requests(
+                account.id, "A01", {"request_id": request_id}
+            ):
                 return None
             return account.id, account.retired_at is None
 
@@ -120,24 +136,50 @@ class IdentityService:
         def work(uow: UnitOfWork) -> bool:
             account = self._active(uow, account_id)
             writer = OperationWriter(uow.operations)
-            req = writer.request(account_id, "A05", {"request_id": request_id,
-                                                     "input": {"background_access": background_access}})
+            req = writer.request(
+                account_id,
+                "A05",
+                {"request_id": request_id, "input": {"background_access": background_access}},
+            )
             if account.settings.get("background_access") != background_access:
                 if self._settings.consent_policy_version is None:
                     raise ServiceUnavailable()
-                updated = uow.accounts.update_settings(account_id, {"background_access": background_access}, account.version)
+                updated = uow.accounts.update_settings(
+                    account_id, {"background_access": background_access}, account.version
+                )
                 if updated is None:
                     raise ServiceUnavailable()
-                consent = writer.task(account_id, "RECORD_CONSENT", (req,), {
-                    "background_access": background_access,
-                    "policy_version": self._settings.consent_policy_version,
-                    "effective_at": now.isoformat(),
-                })
-                writer.end(consent, Outcome.SUCCESS, result={"background_access": background_access})
+                consent = writer.task(
+                    account_id,
+                    "RECORD_CONSENT",
+                    (req,),
+                    {
+                        "background_access": background_access,
+                        "policy_version": self._settings.consent_policy_version,
+                        "effective_at": now.isoformat(),
+                    },
+                )
+                writer.end(
+                    consent, Outcome.SUCCESS, result={"background_access": background_access}
+                )
                 if not background_access:
-                    writer.task(account_id, "CLEANUP_RESOURCES", (req,), {
-                        "account_id": account_id, "resource": "retained_profiles", "reason": "consent_withdrawn"})
-            writer.response(req, {"http_status": 200, "result": {"settings": {"background_access": background_access}}})
+                    writer.task(
+                        account_id,
+                        "CLEANUP_RESOURCES",
+                        (req,),
+                        {
+                            "account_id": account_id,
+                            "resource": "retained_profiles",
+                            "reason": "consent_withdrawn",
+                        },
+                    )
+            writer.response(
+                req,
+                {
+                    "http_status": 200,
+                    "result": {"settings": {"background_access": background_access}},
+                },
+            )
             return background_access
 
         def reconcile(uow: UnitOfWork) -> bool | None:
@@ -146,7 +188,9 @@ class IdentityService:
             account = uow.accounts.get(account_id)
             return None if account is None else bool(account.settings.get("background_access"))
 
-        stored = run_transaction(self._s.uow_factory, work, locks=[Lock.account(account_id)], reconcile=reconcile)
+        stored = run_transaction(
+            self._s.uow_factory, work, locks=[Lock.account(account_id)], reconcile=reconcile
+        )
         if stored is False:
             self._purge_profiles(account_id)
         return stored
@@ -162,23 +206,45 @@ class IdentityService:
             writer = OperationWriter(uow.operations)
             req = writer.request(account_id, "A03", {"request_id": request_id})
             if account.settings.get("background_access") is not False:
-                account = uow.accounts.update_settings(account_id, {"background_access": False}, account.version)
+                account = uow.accounts.update_settings(
+                    account_id, {"background_access": False}, account.version
+                )
                 if account is None:
                     raise ServiceUnavailable()
             if uow.accounts.retire(account_id, account.version) is None:
                 raise ServiceUnavailable()
             uow.lessons.retire_all_for_account(account_id)
-            cleanup = writer.task(account_id, "CLEANUP_RESOURCES", (req,), {
-                "account_id": account_id, "resource": "account_resources", "reason": "account_retired"})
-            writer.response(req, {"http_status": 200, "result": {
-                "retired": True, "lesson_ids": lesson_ids, "cleanup_task_ref": cleanup}}, extra_refs=(cleanup,))
+            cleanup = writer.task(
+                account_id,
+                "CLEANUP_RESOURCES",
+                (req,),
+                {
+                    "account_id": account_id,
+                    "resource": "account_resources",
+                    "reason": "account_retired",
+                },
+            )
+            writer.response(
+                req,
+                {
+                    "http_status": 200,
+                    "result": {
+                        "retired": True,
+                        "lesson_ids": lesson_ids,
+                        "cleanup_task_ref": cleanup,
+                    },
+                },
+                extra_refs=(cleanup,),
+            )
             return True
 
         def reconcile(uow: UnitOfWork) -> bool | None:
             account = uow.accounts.get(account_id)
             return True if account is not None and account.retired_at is not None else None
 
-        run_transaction(self._s.uow_factory, work, locks=[Lock.account(account_id)], reconcile=reconcile)
+        run_transaction(
+            self._s.uow_factory, work, locks=[Lock.account(account_id)], reconcile=reconcile
+        )
         self._close_viewers(account_id)
         self._purge_profiles(account_id)
 

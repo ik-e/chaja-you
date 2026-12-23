@@ -3,6 +3,7 @@
 `openapi-v17.5.json` next to this module is a byte-identical copy of docs/design/api/openapi-v17.5.json
 (enforced by tests). Validation errors expose locations only, never submitted values.
 """
+
 import json
 from pathlib import Path
 from typing import Any
@@ -109,7 +110,9 @@ class Contract:
 
     @staticmethod
     def _check(validator: Draft202012Validator, instance: Any) -> None:
-        locations = sorted({"/".join(str(p) for p in e.absolute_path) for e in validator.iter_errors(instance)})
+        locations = sorted(
+            {"/".join(str(p) for p in e.absolute_path) for e in validator.iter_errors(instance)}
+        )
         if locations:
             raise ContractViolation(locations)
 
@@ -120,13 +123,21 @@ class Contract:
         content = self._ops[op_id][2].get("requestBody", {}).get("content", {})
         if _JSON not in content:
             raise KeyError(f"{op_id} has no JSON request body")
-        self._check(self._validator(self._pointer(op_id, "requestBody", "content", _JSON, "schema")), instance)
+        self._check(
+            self._validator(self._pointer(op_id, "requestBody", "content", _JSON, "schema")),
+            instance,
+        )
 
     def validate_response(self, op_id: str, status: int, instance: Any) -> None:
         response = self._ops[op_id][2]["responses"].get(str(status))
         if response is None or _JSON not in response.get("content", {}):
             raise ContractViolation([f"<status {status} not declared with JSON body>"])
-        self._check(self._validator(self._pointer(op_id, "responses", str(status), "content", _JSON, "schema")), instance)
+        self._check(
+            self._validator(
+                self._pointer(op_id, "responses", str(status), "content", _JSON, "schema")
+            ),
+            instance,
+        )
 
 
 CONTRACT = Contract(json.loads(SPEC_PATH.read_text(encoding="utf-8")))

@@ -1,4 +1,5 @@
 """N1 notification boundary and local structured evidence of the delivery result."""
+
 import json
 import logging
 from contextvars import ContextVar
@@ -58,7 +59,11 @@ def _log_delivery(event: Incident, delivery: Delivery, started: int) -> None:
     }
     if delivery is not Delivery.CONFIRMED:
         payload["safe_error_code"] = "N1_DELIVERY_" + delivery.name
-    for key, value in (("request_id", event.request_id), ("work_ref", event.work_id), ("record_ref", event.record_id)):
+    for key, value in (
+        ("request_id", event.request_id),
+        ("work_ref", event.work_id),
+        ("record_ref", event.record_id),
+    ):
         if value is not None:
             payload[key] = value
     try:
@@ -68,8 +73,13 @@ def _log_delivery(event: Incident, delivery: Delivery, started: int) -> None:
         pass
 
 
-def notify(services: "Services", event_class: IncidentClass, *, work_id: int | None = None,
-           record_id: int | None = None) -> Delivery:
+def notify(
+    services: "Services",
+    event_class: IncidentClass,
+    *,
+    work_id: int | None = None,
+    record_id: int | None = None,
+) -> Delivery:
     if _notifying.get():
         return Delivery.UNKNOWN
     scope = _notifying.set(True)

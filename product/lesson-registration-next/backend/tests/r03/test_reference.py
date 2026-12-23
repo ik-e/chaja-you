@@ -1,11 +1,15 @@
 """Reference P1/P2/getSupport (INTERNAL-CONTRACT-RESOLUTION §1, §8; SEQUENCE-CONTRACT-CLOSURE P01/W01)."""
+
 import pytest
 
 from app.ports.types import Purpose
 from app.services.errors import NotFound, ServiceUnavailable
 from app.services.operations.digest import canonical_digest
 from app.services.reference.service import (
-    NoEvidenceSupport, ReferenceMissing, ReferenceService, SupportFacts,
+    NoEvidenceSupport,
+    ReferenceMissing,
+    ReferenceService,
+    SupportFacts,
 )
 from tests.r03.fakes import InMemoryDatabase, RepositoryUnavailable
 from tests.r03.support import Harness, conforms
@@ -21,10 +25,10 @@ def ref(version):
 @pytest.fixture
 def db():
     d = InMemoryDatabase()
-    d.platforms.seed("크몽", KMONG, None)          # id 1: null-reference anchor
-    d.platforms.seed("크몽", KMONG, ref(1))        # id 2
-    d.platforms.seed("탈잉", TALENT, ref(1))       # id 3
-    d.platforms.seed("크몽 v2", KMONG, ref(2))     # id 4: current generation
+    d.platforms.seed("크몽", KMONG, None)  # id 1: null-reference anchor
+    d.platforms.seed("크몽", KMONG, ref(1))  # id 2
+    d.platforms.seed("탈잉", TALENT, ref(1))  # id 3
+    d.platforms.seed("크몽 v2", KMONG, ref(2))  # id 4: current generation
     return d
 
 
@@ -36,6 +40,7 @@ class ReadOnly(NoEvidenceSupport):
 
 
 # ---------------- anchors / generations ----------------
+
 
 def test_anchor_is_minimum_row_id_including_null_reference(db):
     groups = ReferenceService(db).groups()
@@ -65,24 +70,44 @@ def test_historical_row_ids_resolve_to_anchor(db):
 
 # ---------------- P01 list ----------------
 
+
 def test_list_defaults_every_operation_to_unverified(db):
     platforms = ReferenceService(db).list_platforms()
     assert platforms == [
-        {"platform_id": 1, "name": "크몽 v2", "operations": dict.fromkeys(["CREATE", "READ", "UPDATE", "DELETE", "IMPORT"], "unverified")},
-        {"platform_id": 3, "name": "탈잉", "operations": dict.fromkeys(["CREATE", "READ", "UPDATE", "DELETE", "IMPORT"], "unverified")},
+        {
+            "platform_id": 1,
+            "name": "크몽 v2",
+            "operations": dict.fromkeys(
+                ["CREATE", "READ", "UPDATE", "DELETE", "IMPORT"], "unverified"
+            ),
+        },
+        {
+            "platform_id": 3,
+            "name": "탈잉",
+            "operations": dict.fromkeys(
+                ["CREATE", "READ", "UPDATE", "DELETE", "IMPORT"], "unverified"
+            ),
+        },
     ]
 
 
 def test_list_uses_support_policy_per_operation_independently(db):
     ops = ReferenceService(db, ReadOnly()).list_platforms()[0]["operations"]
-    assert ops == {"CREATE": "unverified", "READ": "supported", "UPDATE": "unverified", "DELETE": "unverified",
-                   "IMPORT": "unverified"}
+    assert ops == {
+        "CREATE": "unverified",
+        "READ": "supported",
+        "UPDATE": "unverified",
+        "DELETE": "unverified",
+        "IMPORT": "unverified",
+    }
 
 
 def test_group_without_generation_is_unverified_even_with_policy():
     d = InMemoryDatabase()
     d.platforms.seed("A", KMONG, None)
-    assert set(ReferenceService(d, ReadOnly()).list_platforms()[0]["operations"].values()) == {"unverified"}
+    assert set(ReferenceService(d, ReadOnly()).list_platforms()[0]["operations"].values()) == {
+        "unverified"
+    }
 
 
 def test_list_storage_failure_is_unavailable(db):
@@ -93,6 +118,7 @@ def test_list_storage_failure_is_unavailable(db):
 
 # ---------------- P2 snapshot + support ----------------
 
+
 def test_snapshot_pins_current_generation_with_digest_and_support(db):
     snap, support = ReferenceService(db, ReadOnly()).snapshot(1, Purpose.READ)
     assert (snap.platform_id, snap.row_id, snap.version) == (1, 4, 2)
@@ -102,12 +128,16 @@ def test_snapshot_pins_current_generation_with_digest_and_support(db):
 
 def test_snapshot_without_evidence_is_unverified(db):
     _, support = ReferenceService(db).snapshot(3, Purpose.CREATE)
-    assert support.availability == "unverified" and support.reason_code == "support_evidence_missing"
+    assert (
+        support.availability == "unverified" and support.reason_code == "support_evidence_missing"
+    )
 
 
 def test_snapshot_requires_anchor_id(db):
     with pytest.raises(NotFound):
-        ReferenceService(db).snapshot(4, Purpose.READ)   # generation row id is internal, not a public platform_id
+        ReferenceService(db).snapshot(
+            4, Purpose.READ
+        )  # generation row id is internal, not a public platform_id
 
 
 def test_snapshot_without_reference_blocks_use():
@@ -118,6 +148,7 @@ def test_snapshot_without_reference_blocks_use():
 
 
 # ---------------- P01 HTTP ----------------
+
 
 def test_p01_http_requires_session_and_conforms():
     h = Harness()

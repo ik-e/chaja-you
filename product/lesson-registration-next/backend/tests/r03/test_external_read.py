@@ -4,13 +4,21 @@ from uuid import uuid4
 import pytest
 
 from app.ports.external import (
-    AccessObservation, AttemptEvidence, EffectState, FieldState, ObservationEvidence, ObservationScope,
-    ObservationStatus, ObservedField, Tri, WriteCommand,
+    AccessObservation,
+    AttemptEvidence,
+    EffectState,
+    FieldState,
+    ObservationEvidence,
+    ObservationScope,
+    ObservationStatus,
+    ObservedField,
+    Tri,
+    WriteCommand,
 )
 from app.ports.types import LessonRow, LinkedDetail, OperationType, Purpose
 from app.services.external import AccessDecision, access_decision, aggregate_read, verify_effect
 from app.services.reference.service import SupportFacts, SupportPolicy
-from tests.r03.support import Harness, NOW, conforms, mutate
+from tests.r03.support import NOW, Harness, conforms, mutate
 
 URL = "https://platform.invalid/lessons/1"
 
@@ -18,7 +26,6 @@ URL = "https://platform.invalid/lessons/1"
 @pytest.fixture(autouse=True)
 def database_clock(monkeypatch):
     monkeypatch.setattr("tests.r03.fakes._now", lambda: NOW)
-
 
 
 class ReadSupport(SupportPolicy):
@@ -41,47 +48,62 @@ class Browser:
 
     def observe(self, account_id, target, scope, reference, work_record_id):
         self.reads.append((account_id, target, scope, reference, work_record_id))
-        return ObservationEvidence(target, scope, ObservationStatus.CONFIRMED, items=self.items, observed_at=NOW)
+        return ObservationEvidence(
+            target, scope, ObservationStatus.CONFIRMED, items=self.items, observed_at=NOW
+        )
 
 
 def setup(browser=None, enabled=True):
     browser = browser or Browser()
-    harness = Harness(env={"EXTERNAL_EXECUTION_ENABLED": str(enabled).lower()},
-                      external_access=browser, external_commands=browser, support_policy=ReadSupport())
+    harness = Harness(
+        env={"EXTERNAL_EXECUTION_ENABLED": str(enabled).lower()},
+        external_access=browser,
+        external_commands=browser,
+        support_policy=ReadSupport(),
+    )
     client, csrf, account = harness.sign_in()
     harness.db.platforms.seed("Test", "https://platform.invalid", {"version": 1})
     return harness, client, csrf, account, browser
 
 
 def accept(client, csrf, targets=None):
-    return mutate(client, "POST", "/external-targets/observe", csrf,
-                  json={"targets": targets if targets is not None else [{"platform_id": 1}]})
+    return mutate(
+        client,
+        "POST",
+        "/external-targets/observe",
+        csrf,
+        json={"targets": targets if targets is not None else [{"platform_id": 1}]},
+    )
 
 
 def records(harness, account, work_id):
     repo = harness.db.operations
-    representative, = repo.find_by_first_ref(work_id, OperationType.TASK, "EXTERNAL_WORK")
-    response, = repo.find_by_first_ref(work_id, OperationType.RESPONSE)
-    end, = repo.find_by_first_ref(representative.id, OperationType.END)
+    (representative,) = repo.find_by_first_ref(work_id, OperationType.TASK, "EXTERNAL_WORK")
+    (response,) = repo.find_by_first_ref(work_id, OperationType.RESPONSE)
+    (end,) = repo.find_by_first_ref(representative.id, OperationType.END)
     goals = repo.find_by_first_ref(work_id, OperationType.TASK, "EXTERNAL_GOAL")
     assert all(r.account_id == account for r in (representative, response, end, *goals))
     return end, [repo.find_by_first_ref(goal.id, OperationType.END)[0] for goal in goals]
 
 
-@pytest.mark.parametrize(("facts", "expected"), [
-    ((Tri.NO, Tri.UNKNOWN, Tri.YES, Tri.YES), AccessDecision.AVAILABLE),
-    ((Tri.YES, Tri.YES, Tri.UNKNOWN, Tri.UNKNOWN), AccessDecision.INTERACTION_REQUIRED),
-    ((Tri.YES, Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN), AccessDecision.UNKNOWN),
-    ((Tri.NO, Tri.YES, Tri.NO, Tri.YES), AccessDecision.DENIED),
-    ((Tri.UNKNOWN, Tri.YES, Tri.YES, Tri.YES), AccessDecision.UNKNOWN),
-])
+@pytest.mark.parametrize(
+    ("facts", "expected"),
+    [
+        ((Tri.NO, Tri.UNKNOWN, Tri.YES, Tri.YES), AccessDecision.AVAILABLE),
+        ((Tri.YES, Tri.YES, Tri.UNKNOWN, Tri.UNKNOWN), AccessDecision.INTERACTION_REQUIRED),
+        ((Tri.YES, Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN), AccessDecision.UNKNOWN),
+        ((Tri.NO, Tri.YES, Tri.NO, Tri.YES), AccessDecision.DENIED),
+        ((Tri.UNKNOWN, Tri.YES, Tri.YES, Tri.YES), AccessDecision.UNKNOWN),
+    ],
+)
 def test_d8_requires_verified_identity_and_permission(facts, expected):
     assert access_decision(AccessObservation(*facts, NOW)) is expected
 
 
 def test_d7_effect_needs_same_claim_and_exact_approved_scope():
-    command = WriteCommand(3, 2, 1, LinkedDetail(1, uuid4(), URL), Purpose.UPDATE, 1,
-                           expected_effects=("UPDATE",))
+    command = WriteCommand(
+        3, 2, 1, LinkedDetail(1, uuid4(), URL), Purpose.UPDATE, 1, expected_effects=("UPDATE",)
+    )
     attempt = AttemptEvidence(EffectState.CONFIRMED, 3, URL, ("UPDATE",))
     assert verify_effect(command, attempt) is EffectState.CONFIRMED
     assert verify_effect(command, replace(attempt, claim_record_id=4)) is EffectState.UNKNOWN
@@ -90,11 +112,18 @@ def test_d7_effect_needs_same_claim_and_exact_approved_scope():
     assert verify_effect(command, None) is EffectState.UNKNOWN
 
 
-@pytest.mark.parametrize(("states", "expected"), [
-    ([], "confirmed"), (["confirmed", "not_found"], "confirmed"),
-    (["blocked", "blocked"], "blocked"), (["unknown"], "unknown"), (["auth_required"], "auth_required"),
-    (["confirmed", "unknown"], "partial"), (["partial"], "partial"),
-])
+@pytest.mark.parametrize(
+    ("states", "expected"),
+    [
+        ([], "confirmed"),
+        (["confirmed", "not_found"], "confirmed"),
+        (["blocked", "blocked"], "blocked"),
+        (["unknown"], "unknown"),
+        (["auth_required"], "auth_required"),
+        (["confirmed", "unknown"], "partial"),
+        (["partial"], "partial"),
+    ],
+)
 def test_w02_aggregate(states, expected):
     assert aggregate_read(map(ObservationStatus, states)).value == expected
 
@@ -166,34 +195,64 @@ def test_w02_omits_unsafe_list_identity_and_marks_result_partial():
 def test_l02_l03_use_owned_exact_read_end_values_and_preserve_them_on_failure():
     harness, client, csrf, account, browser = setup()
     lesson_id = uuid4()
-    harness.db.lessons.insert(LessonRow(lesson_id, 1, account, None, None,
-                                       [{"platform_id": 1, "url": URL, "record_id": 1, "content": {"lesson": {"title": "Applied"}}}],
-                                       [], NOW, NOW, None))
+    harness.db.lessons.insert(
+        LessonRow(
+            lesson_id,
+            1,
+            account,
+            None,
+            None,
+            [
+                {
+                    "platform_id": 1,
+                    "url": URL,
+                    "record_id": 1,
+                    "content": {"lesson": {"title": "Applied"}},
+                }
+            ],
+            [],
+            NOW,
+            NOW,
+            None,
+        )
+    )
 
     def details(owner, target, scope, reference, work):
         assert target == LinkedDetail(1, lesson_id, URL)
         assert scope is ObservationScope.DETAIL
-        return ObservationEvidence(target, scope, ObservationStatus.CONFIRMED, fields=(
-            ObservedField("registration_status", FieldState.PRESENT, "active"),
-            ObservedField("exposure_status", FieldState.PRESENT, "visible"),
-            ObservedField("review", FieldState.PRESENT, review[0]),
-            ObservedField("student_requests", FieldState.PRESENT, 2),
-        ), observed_at=NOW)
+        return ObservationEvidence(
+            target,
+            scope,
+            ObservationStatus.CONFIRMED,
+            fields=(
+                ObservedField("registration_status", FieldState.PRESENT, "active"),
+                ObservedField("exposure_status", FieldState.PRESENT, "visible"),
+                ObservedField("review", FieldState.PRESENT, review[0]),
+                ObservedField("student_requests", FieldState.PRESENT, 2),
+            ),
+            observed_at=NOW,
+        )
 
     browser.observe = details
     review = ["pending"]
     assert client.get(f"/lessons/{lesson_id}").json()["data"]["observations"] == []
-    assert accept(client, csrf, [{"platform_id": 1, "lesson_id": str(lesson_id)}]).status_code == 202
+    assert (
+        accept(client, csrf, [{"platform_id": 1, "lesson_id": str(lesson_id)}]).status_code == 202
+    )
     review[0] = "approved"
-    assert accept(client, csrf, [{"platform_id": 1, "lesson_id": str(lesson_id)}]).status_code == 202
+    assert (
+        accept(client, csrf, [{"platform_id": 1, "lesson_id": str(lesson_id)}]).status_code == 202
+    )
     browser.login_required = True
-    assert accept(client, csrf, [{"platform_id": 1, "lesson_id": str(lesson_id)}]).status_code == 202
+    assert (
+        accept(client, csrf, [{"platform_id": 1, "lesson_id": str(lesson_id)}]).status_code == 202
+    )
     detail = client.get(f"/lessons/{lesson_id}")
     summary = client.get("/lessons")
     conforms("L03", detail)
     conforms("L02", summary)
-    full, = detail.json()["data"]["observations"]
-    short, = summary.json()["data"][0]["observations"]
+    (full,) = detail.json()["data"]["observations"]
+    (short,) = summary.json()["data"][0]["observations"]
     assert full["registration_status"]["value"] == "active"
     assert short["review"]["value"] == "approved"
     assert short["review"]["changed"] is True

@@ -1,9 +1,17 @@
 """I01 detail verification, deterministic projection and atomic applied-only persistence."""
+
 from dataclasses import replace
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from app.ports.types import ExternalDetail, JsonObject, LessonRow, OperationRow, OperationType, Purpose
+from app.ports.types import (
+    ExternalDetail,
+    JsonObject,
+    LessonRow,
+    OperationRow,
+    OperationType,
+    Purpose,
+)
 from app.ports.uow import UnitOfWork
 from app.services.container import Services
 from app.services.errors import MutationUnknown, ServiceInternalError, ServiceUnavailable
@@ -12,22 +20,32 @@ from app.services.import_projection import ImportProjection
 from app.services.operations.digest import canonical_digest
 from app.services.operations.outcomes import Outcome
 from app.services.operations.writer import OperationWriter
+from app.services.read_work import work_rows
 from app.services.reference.service import (
-    NoEvidenceSupport, ReferenceMissing, ReferenceService, ReferenceSnapshot, group_platforms,
+    NoEvidenceSupport,
+    ReferenceMissing,
+    ReferenceService,
+    ReferenceSnapshot,
+    group_platforms,
 )
 from app.services.transaction import Lock, run_read, run_transaction
 from app.services.work_resources import release_work_resources
 from app.services.work_runtime import WorkAlreadyStarted
 from app.services.work_status import finish_goals, terminal
-from app.services.read_work import work_rows
 
 
 def eligible_import_targets(work: JsonObject) -> set[tuple[int, str]]:
-    return {(scope["platform_id"], item["url"]) for scope in work["results"] for item in scope["items"]
-            if "lesson_id" in item and item["lesson_id"] is None and not item.get("error")
-            and scope.get("error", {}).get("code") != "TARGET_NOT_FOUND"
-            and "error" not in item["observation"]
-            and all(item["observation"][name]["state"] != "unknown" for name in FIELDS)}
+    return {
+        (scope["platform_id"], item["url"])
+        for scope in work["results"]
+        for item in scope["items"]
+        if "lesson_id" in item
+        and item["lesson_id"] is None
+        and not item.get("error")
+        and scope.get("error", {}).get("code") != "TARGET_NOT_FOUND"
+        and "error" not in item["observation"]
+        and all(item["observation"][name]["state"] != "unknown" for name in FIELDS)
+    }
 
 
 class ImportWork:
@@ -43,13 +61,17 @@ class ImportWork:
             self._run_goal(request, index, goal, deadline, lock)
         finish_goals(self._factory, request, representative, lock)
 
-    def _run_goal(self, request: OperationRow, index: int, goal: JsonObject,
-                  deadline: datetime, lock: Lock) -> None:
+    def _run_goal(
+        self, request: OperationRow, index: int, goal: JsonObject, deadline: datetime, lock: Lock
+    ) -> None:
         appended_task = None
 
         def existing(uow: UnitOfWork) -> OperationRow | None:
-            matches = [row for row in work_rows(uow, request, OperationType.TASK, "EXTERNAL_GOAL")
-                       if row.data.get("goal_index") == index]
+            matches = [
+                row
+                for row in work_rows(uow, request, OperationType.TASK, "EXTERNAL_GOAL")
+                if row.data.get("goal_index") == index
+            ]
             if len(matches) > 1 or (matches and matches[0].data.get("target") != goal):
                 raise ServiceUnavailable()
             return matches[0] if matches else None
@@ -62,8 +84,11 @@ class ImportWork:
                     raise WorkAlreadyStarted()
                 return 0
             appended_task = OperationWriter(uow.operations).task(
-                request.account_id, "EXTERNAL_GOAL", (request.id,),
-                {"goal_index": index, "operation": "IMPORT", "target": goal})
+                request.account_id,
+                "EXTERNAL_GOAL",
+                (request.id,),
+                {"goal_index": index, "operation": "IMPORT", "target": goal},
+            )
             return appended_task
 
         def reconcile(uow: UnitOfWork) -> int | None:
@@ -81,8 +106,9 @@ class ImportWork:
         snapshot, candidate = self._prepare(request, target, deadline)
         self._commit(request, task_id, index, goal, lock, snapshot, candidate, deadline)
 
-    def _prepare(self, request: OperationRow, target: ExternalDetail, deadline: datetime
-                 ) -> tuple[ReferenceSnapshot | None, ImportProjection | None]:
+    def _prepare(
+        self, request: OperationRow, target: ExternalDetail, deadline: datetime
+    ) -> tuple[ReferenceSnapshot | None, ImportProjection | None]:
         services = self._services
         if services.clock() >= deadline:
             return None, None
@@ -91,13 +117,16 @@ class ImportWork:
             return None, None
         try:
             snapshot, support = ReferenceService(self._factory, services.support_policy).snapshot(
-                target.platform_id, Purpose.IMPORT, target)
+                target.platform_id, Purpose.IMPORT, target
+            )
         except ReferenceMissing:
             return None, None
         if support.availability != "supported":
             return None, None
         try:
-            fields = observe_import_detail(services, request.account_id, request.id, target, snapshot, deadline)
+            fields = observe_import_detail(
+                services, request.account_id, request.id, target, snapshot, deadline
+            )
         finally:
             release_work_resources(services, request)
         if not fields:
@@ -108,8 +137,17 @@ class ImportWork:
             return None, None
         return snapshot, candidate
 
-    def _commit(self, request: OperationRow, task_id: int, index: int, goal: JsonObject, lock: Lock,
-                snapshot: ReferenceSnapshot | None, candidate: ImportProjection | None, deadline: datetime) -> None:
+    def _commit(
+        self,
+        request: OperationRow,
+        task_id: int,
+        index: int,
+        goal: JsonObject,
+        lock: Lock,
+        snapshot: ReferenceSnapshot | None,
+        candidate: ImportProjection | None,
+        deadline: datetime,
+    ) -> None:
         account_id = request.account_id
         requested_lesson_id = UUID(goal["lesson_id"]) if goal["lesson_id"] else None
         lesson_id = requested_lesson_id or uuid4()
@@ -137,9 +175,14 @@ class ImportWork:
                 wire["lesson_id"] = str(lesson_id)
             else:
                 wire["error"] = {
-                    "code": "IMPORT_EVIDENCE_UNAVAILABLE" if write else "IMPORT_APPLIED_SAVE_FAILED",
-                    "message": ("불러오기 자료나 대상 기준을 확인하지 못했습니다." if write
-                                else "확인된 외부 내용을 레슨에 저장하지 못했습니다."),
+                    "code": "IMPORT_EVIDENCE_UNAVAILABLE"
+                    if write
+                    else "IMPORT_APPLIED_SAVE_FAILED",
+                    "message": (
+                        "불러오기 자료나 대상 기준을 확인하지 못했습니다."
+                        if write
+                        else "확인된 외부 내용을 레슨에 저장하지 못했습니다."
+                    ),
                 }
                 errors = [wire["error"]]
 
@@ -147,32 +190,55 @@ class ImportWork:
                 raise ServiceInternalError()
             result = {"goal_index": index, "result": wire}
             if changes is not None:
-                result["basis"] = {"source_work_id": request.data["source_work_id"],
-                                   "reference_row_id": snapshot.row_id, "reference_digest": snapshot.digest,
-                                   "verified_fields": ["title"]}
+                result["basis"] = {
+                    "source_work_id": request.data["source_work_id"],
+                    "reference_row_id": snapshot.row_id,
+                    "reference_digest": snapshot.digest,
+                    "verified_fields": ["title"],
+                }
             end_id = OperationWriter(uow.operations).end(
-                task_id, Outcome.SUCCESS if changes is not None else Outcome.FAILED, result, errors)
+                task_id, Outcome.SUCCESS if changes is not None else Outcome.FAILED, result, errors
+            )
             if changes is not None:
                 row, now = changes
-                applied = {"platform_id": goal["platform_id"], "url": goal["url"], "record_id": end_id,
-                           "content": candidate.content}
+                applied = {
+                    "platform_id": goal["platform_id"],
+                    "url": goal["url"],
+                    "record_id": end_id,
+                    "content": candidate.content,
+                }
                 if row is None:
-                    updated = uow.lessons.insert(LessonRow(
-                        lesson_id, 1, account_id, None, None, [applied], [], now, now, None))
+                    updated = uow.lessons.insert(
+                        LessonRow(
+                            lesson_id, 1, account_id, None, None, [applied], [], now, now, None
+                        )
+                    )
                 else:
-                    updated = uow.lessons.update(replace(row, applied=[*(row.applied or []), applied]), row.version)
+                    updated = uow.lessons.update(
+                        replace(row, applied=[*(row.applied or []), applied]), row.version
+                    )
                 if not updated:
                     raise ServiceInternalError()
             return True
 
         locks = [Lock.account(account_id), lock]
         try:
-            run_transaction(self._factory, lambda uow: finish(uow, write=True), locks=locks, reconcile=saved)
+            run_transaction(
+                self._factory, lambda uow: finish(uow, write=True), locks=locks, reconcile=saved
+            )
         except ServiceInternalError:
-            run_transaction(self._factory, lambda uow: finish(uow, write=False), locks=locks, reconcile=saved)
+            run_transaction(
+                self._factory, lambda uow: finish(uow, write=False), locks=locks, reconcile=saved
+            )
 
-    def _destination(self, uow: UnitOfWork, account_id: int, goal: JsonObject, lesson_id: UUID | None,
-                     snapshot: ReferenceSnapshot) -> tuple[LessonRow | None, datetime] | None:
+    def _destination(
+        self,
+        uow: UnitOfWork,
+        account_id: int,
+        goal: JsonObject,
+        lesson_id: UUID | None,
+        snapshot: ReferenceSnapshot,
+    ) -> tuple[LessonRow | None, datetime] | None:
         account = uow.accounts.get(account_id)
         if account is None or account.retired_at is not None:
             return None
@@ -180,8 +246,11 @@ class ImportWork:
         platform_id = goal["platform_id"]
         group = next((row for row in groups if row.anchor_id == platform_id), None)
         current = group.current if group else None
-        if (current is None or current.id != snapshot.row_id
-                or canonical_digest(current.reference) != snapshot.digest):
+        if (
+            current is None
+            or current.id != snapshot.row_id
+            or canonical_digest(current.reference) != snapshot.digest
+        ):
             return None
         target = ExternalDetail(platform_id, goal["url"])
         policy = self._services.support_policy or NoEvidenceSupport()
@@ -190,7 +259,9 @@ class ImportWork:
         anchor_ids = {row.id for row in group.rows}
         for lesson in uow.lessons.list_active(account_id):
             for applied in lesson.applied or []:
-                if applied["platform_id"] in anchor_ids and (applied["url"] == target.url or lesson.id == lesson_id):
+                if applied["platform_id"] in anchor_ids and (
+                    applied["url"] == target.url or lesson.id == lesson_id
+                ):
                     return None
         row = uow.lessons.get(lesson_id, account_id) if lesson_id else None
         if lesson_id and (row is None or row.retired_at is not None):

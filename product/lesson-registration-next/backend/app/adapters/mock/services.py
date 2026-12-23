@@ -3,6 +3,7 @@
 These are deterministic stand-ins for local development and integration tests. They are never selected
 implicitly: composition (R03) must choose them explicitly, and real adapters replace them per environment.
 """
+
 import base64
 import hashlib
 import itertools
@@ -38,7 +39,11 @@ class MockGoogleProofVerifier:
         if not credential.startswith(MOCK_CREDENTIAL_PREFIX) or audience != self._audience:
             return GoogleProofResult(ProofStatus.INVALID)
         try:
-            sub, aud, token_nonce = base64.urlsafe_b64decode(credential[len(MOCK_CREDENTIAL_PREFIX):]).decode().split("|")
+            sub, aud, token_nonce = (
+                base64.urlsafe_b64decode(credential[len(MOCK_CREDENTIAL_PREFIX) :])
+                .decode()
+                .split("|")
+            )
         except (ValueError, UnicodeDecodeError):
             return GoogleProofResult(ProofStatus.INVALID)
         if aud != audience or not sub or (nonce is not None and token_nonce != nonce):
@@ -52,7 +57,7 @@ class MockModelProvider:
     def __init__(self, outputs: dict[str, JsonObject] | None = None) -> None:
         self.outputs = dict(outputs or {})
         self.next_status: ModelStatus | None = None
-        self.calls: list[str] = []          # agent names only
+        self.calls: list[str] = []  # agent names only
 
     def generate(self, request: ModelRequest) -> ModelResult:
         self.calls.append(request.agent)
@@ -62,8 +67,12 @@ class MockModelProvider:
         output = self.outputs.get(request.agent)
         if output is None:
             return ModelResult(ModelStatus.INVALID_OUTPUT)
-        return ModelResult(ModelStatus.OK, output=dict(output), input_tokens=len(str(request.input)) // 4,
-                           output_tokens=len(str(output)) // 4)
+        return ModelResult(
+            ModelStatus.OK,
+            output=dict(output),
+            input_tokens=len(str(request.input)) // 4,
+            output_tokens=len(str(output)) // 4,
+        )
 
 
 @dataclass
@@ -80,55 +89,98 @@ class MockObjectStorage:
         self.staging: dict[tuple[int, UUID], list[_Obj]] = {}
         self.final: dict[tuple[int, UUID], _Obj] = {}
         self.grants: dict[tuple[int, UUID], tuple[int, str, str, datetime]] = {}
-        self.fault: str | None = None        # next promote: 'lose_response' | 'down'
+        self.fault: str | None = None  # next promote: 'lose_response' | 'down'
         self._versions = itertools.count(1)
 
     # --- test helper standing in for the browser's direct POST to S3 ---
-    def upload(self, account_id: int, file_id: UUID, data: bytes, media_type: str, sha256: str) -> bool:
+    def upload(
+        self, account_id: int, file_id: UUID, data: bytes, media_type: str, sha256: str
+    ) -> bool:
         grant = self.grants.get((account_id, file_id))
         if grant is None:
             return False
         size, gtype, gsha, expires = grant
         actual = base64.b64encode(hashlib.sha256(data).digest()).decode()
-        if datetime.now(UTC) > expires or len(data) != size or media_type != gtype or sha256 != gsha or actual != gsha:
-            return False                     # the POST policy / checksum would refuse it
-        facts = ObjectFacts(f"v{next(self._versions)}", len(data), sha256, media_type, datetime.now(UTC))
+        if (
+            datetime.now(UTC) > expires
+            or len(data) != size
+            or media_type != gtype
+            or sha256 != gsha
+            or actual != gsha
+        ):
+            return False  # the POST policy / checksum would refuse it
+        facts = ObjectFacts(
+            f"v{next(self._versions)}", len(data), sha256, media_type, datetime.now(UTC)
+        )
         self.staging.setdefault((account_id, file_id), []).append(_Obj(data, facts))
         return True
 
-    def issue_upload_grant(self, account_id: int, file_id: UUID, size_bytes: int, media_type: str,
-                           sha256: str, ttl_seconds: int) -> UploadGrant:
+    def issue_upload_grant(
+        self,
+        account_id: int,
+        file_id: UUID,
+        size_bytes: int,
+        media_type: str,
+        sha256: str,
+        ttl_seconds: int,
+    ) -> UploadGrant:
         expires = datetime.now(UTC) + timedelta(seconds=ttl_seconds)
         self.grants[(account_id, file_id)] = (size_bytes, media_type, sha256, expires)
-        return UploadGrant(url="https://storage.invalid/upload", fields={"key": f"staging/{account_id}/{file_id}"},
-                           expires_at=expires)
+        return UploadGrant(
+            url="https://storage.invalid/upload",
+            fields={"key": f"staging/{account_id}/{file_id}"},
+            expires_at=expires,
+        )
 
     def stat_staging(self, account_id: int, file_id: UUID) -> ObjectFacts | None:
         versions = self.staging.get((account_id, file_id))
         return versions[-1].facts if versions else None
 
-    def read_staging_bytes(self, account_id: int, file_id: UUID, version_id: str, max_bytes: int) -> bytes:
+    def read_staging_bytes(
+        self, account_id: int, file_id: UUID, version_id: str, max_bytes: int
+    ) -> bytes:
         for obj in self.staging.get((account_id, file_id), []):
             if obj.facts.version_id == version_id:
                 return obj.data[: max_bytes + 1]
         raise KeyError("pinned staging version is gone")
 
-    def promote_final(self, account_id: int, file_id: UUID, staging_version_id: str) -> WriteResult[ObjectFacts]:
+    def promote_final(
+        self, account_id: int, file_id: UUID, staging_version_id: str
+    ) -> WriteResult[ObjectFacts]:
         if self.fault == "down":
             return WriteResult.unknown()
-        pinned = next((o for o in self.staging.get((account_id, file_id), []) if o.facts.version_id == staging_version_id), None)
+        pinned = next(
+            (
+                o
+                for o in self.staging.get((account_id, file_id), [])
+                if o.facts.version_id == staging_version_id
+            ),
+            None,
+        )
         existing = self.final.get((account_id, file_id))
         if existing is not None:
             if pinned is None:
                 return WriteResult.unknown()
-            return WriteResult.committed(existing.facts) if existing.facts.sha256 == pinned.facts.sha256 else WriteResult.not_committed()
+            return (
+                WriteResult.committed(existing.facts)
+                if existing.facts.sha256 == pinned.facts.sha256
+                else WriteResult.not_committed()
+            )
         if pinned is None:
             return WriteResult.not_committed()
-        self.final[(account_id, file_id)] = _Obj(pinned.data, ObjectFacts(
-            f"f{next(self._versions)}", pinned.facts.size_bytes, pinned.facts.sha256, pinned.facts.media_type, datetime.now(UTC)))
+        self.final[(account_id, file_id)] = _Obj(
+            pinned.data,
+            ObjectFacts(
+                f"f{next(self._versions)}",
+                pinned.facts.size_bytes,
+                pinned.facts.sha256,
+                pinned.facts.media_type,
+                datetime.now(UTC),
+            ),
+        )
         if self.fault == "lose_response":
             self.fault = None
-            return WriteResult.unknown()     # the copy happened, the answer was lost
+            return WriteResult.unknown()  # the copy happened, the answer was lost
         return WriteResult.committed(self.final[(account_id, file_id)].facts)
 
     def stat_final(self, account_id: int, file_id: UUID) -> ObjectFacts | None:

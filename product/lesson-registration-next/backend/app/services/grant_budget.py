@@ -1,6 +1,7 @@
 """Single-process, sliding F01 issuance budget. Does not measure stored objects."""
-from heapq import heappop, heappush
+
 from datetime import datetime
+from heapq import heappop, heappush
 from threading import Lock
 
 
@@ -10,7 +11,9 @@ class GrantBudget:
         self._entries: list[tuple[datetime, int, int]] = []
         self._used: dict[int, int] = {}
 
-    def reserve(self, account: int, size: int, limit: int, now: datetime, expires: datetime) -> bool:
+    def reserve(
+        self, account: int, size: int, limit: int, now: datetime, expires: datetime
+    ) -> bool:
         with self._lock:
             while self._entries and self._entries[0][0] <= now:
                 _, owner, amount = heappop(self._entries)

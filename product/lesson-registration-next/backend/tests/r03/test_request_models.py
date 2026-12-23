@@ -1,4 +1,5 @@
 """Typed request models must mirror OpenAPI 17.5 request bodies field-for-field."""
+
 import pytest
 
 from app.schemas.contract import CONTRACT

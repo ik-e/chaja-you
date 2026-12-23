@@ -1,4 +1,5 @@
 """END outcome rules (Operations V03 payload rules, EXTERNAL-WORK-COMMON §4)."""
+
 from collections.abc import Iterable
 from enum import Enum
 from typing import Any
@@ -26,7 +27,9 @@ def write_goal_outcome(external_effect: str, applied_update: str) -> Outcome:
     try:
         return _WRITE_COMBINATIONS[(external_effect, applied_update)]
     except KeyError:
-        raise ValueError(f"forbidden result combination: {external_effect}/{applied_update}") from None
+        raise ValueError(
+            f"forbidden result combination: {external_effect}/{applied_update}"
+        ) from None
 
 
 def aggregate(outcomes: Iterable[Outcome]) -> Outcome:
@@ -41,8 +44,11 @@ def aggregate(outcomes: Iterable[Outcome]) -> Outcome:
     return Outcome.SUCCESS
 
 
-def end_payload(outcome: Outcome, result: dict[str, Any] | None = None,
-                errors: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+def end_payload(
+    outcome: Outcome,
+    result: dict[str, Any] | None = None,
+    errors: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     """END data is exactly {outcome, result?, errors?}; non-success requires errors; result nonempty."""
     data: dict[str, Any] = {"outcome": outcome.value}
     if result is not None:
