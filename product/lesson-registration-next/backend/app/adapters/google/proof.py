@@ -11,6 +11,7 @@ Tokens, claims and keys are never logged or put in messages.
 Requires PyJWT with the `cryptography` backend (RS256). Without it the verifier refuses to start rather than
 silently accepting or rejecting every token.
 """
+
 import json
 import re
 import threading
@@ -27,23 +28,34 @@ GOOGLE_JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs"
 GOOGLE_ISSUERS = ("accounts.google.com", "https://accounts.google.com")
 _MAX_AGE = re.compile(r"max-age=(\d+)")
 
-KeyFetcher = Callable[[], tuple[dict, int]]   # -> (JWKS document, cache seconds)
+KeyFetcher = Callable[[], tuple[dict, int]]  # -> (JWKS document, cache seconds)
 
 
 def http_jwks_fetcher(url: str = GOOGLE_JWKS_URL, timeout_s: float = 3.0) -> KeyFetcher:
     """Fetch Google's JWKS over HTTPS. Network happens only when keys are needed (never at import)."""
+
     def fetch() -> tuple[dict, int]:
         with urllib.request.urlopen(url, timeout=timeout_s) as resp:  # noqa: S310 - fixed https URL
             match = _MAX_AGE.search(resp.headers.get("Cache-Control", ""))
             return json.loads(resp.read()), int(match.group(1)) if match else 300
+
     return fetch
 
 
 class GoogleIdTokenVerifier:
-    def __init__(self, client_ids: tuple[str, ...], fetch_keys: KeyFetcher | None = None, *,
-                 leeway_s: int = 30, min_refetch_interval_s: int = 60, clock: Callable[[], float] = time.time) -> None:
+    def __init__(
+        self,
+        client_ids: tuple[str, ...],
+        fetch_keys: KeyFetcher | None = None,
+        *,
+        leeway_s: int = 30,
+        min_refetch_interval_s: int = 60,
+        clock: Callable[[], float] = time.time,
+    ) -> None:
         if not has_crypto:
-            raise RuntimeError("RS256 verification needs PyJWT[crypto] (cryptography); refusing to start")
+            raise RuntimeError(
+                "RS256 verification needs PyJWT[crypto] (cryptography); refusing to start"
+            )
         if not client_ids:
             raise ValueError("at least one Google client ID is required")
         self._client_ids = tuple(client_ids)
@@ -66,8 +78,11 @@ class GoogleIdTokenVerifier:
                 self._last_fetch = now
                 try:
                     doc, max_age = self._fetch()
-                    keys = {k["kid"]: jwt.PyJWK(k, algorithm="RS256").key
-                            for k in doc.get("keys", []) if k.get("kty") == "RSA" and k.get("kid")}
+                    keys = {
+                        k["kid"]: jwt.PyJWK(k, algorithm="RS256").key
+                        for k in doc.get("keys", [])
+                        if k.get("kty") == "RSA" and k.get("kid")
+                    }
                     if keys:
                         self._keys, self._expires_at = keys, now + max(0, int(max_age))
                 except Exception:  # network, JSON or key-format failure: keep any previous keys
@@ -80,7 +95,7 @@ class GoogleIdTokenVerifier:
             return None, False
         key = self._keys.get(kid)
         if key is None:
-            self._refresh(force=True)   # rotation: a new kid may have appeared
+            self._refresh(force=True)  # rotation: a new kid may have appeared
             key = self._keys.get(kid)
         return key, True
 
@@ -100,13 +115,22 @@ class GoogleIdTokenVerifier:
         if key is None:
             return GoogleProofResult(ProofStatus.INVALID)
         try:
-            claims = jwt.decode(credential, key=key, algorithms=["RS256"], audience=audience, issuer=GOOGLE_ISSUERS,
-                                leeway=self._leeway, options={"require": ["exp", "iat", "iss", "aud", "sub"]})
+            claims = jwt.decode(
+                credential,
+                key=key,
+                algorithms=["RS256"],
+                audience=audience,
+                issuer=GOOGLE_ISSUERS,
+                leeway=self._leeway,
+                options={"require": ["exp", "iat", "iss", "aud", "sub"]},
+            )
         except jwt.PyJWTError:
             return GoogleProofResult(ProofStatus.INVALID)
         if nonce is not None and claims.get("nonce") != nonce:
             return GoogleProofResult(ProofStatus.INVALID)
         sub = claims.get("sub")
-        if not isinstance(sub, str) or not re.fullmatch(r"[!-~]{1,255}", sub):   # same shape as accounts.google_sub
+        if not isinstance(sub, str) or not re.fullmatch(
+            r"[!-~]{1,255}", sub
+        ):  # same shape as accounts.google_sub
             return GoogleProofResult(ProofStatus.INVALID)
         return GoogleProofResult(ProofStatus.VALID, sub=sub)

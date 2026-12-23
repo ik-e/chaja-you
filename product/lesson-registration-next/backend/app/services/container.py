@@ -1,4 +1,5 @@
 """Port implementations handed to the app (R05 adapters in production, fakes in tests)."""
+
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -14,7 +15,6 @@ from app.services.import_projection import ImportProjector
 from app.services.incident import IncidentNotifier
 from app.services.work_runtime import LiveWork
 
-
 if TYPE_CHECKING:
     from app.services.write_projection import LessonTextMapping
 
@@ -29,8 +29,8 @@ class Services:
     google_verifier: GoogleProofVerifier
     clock: Callable[[], datetime] = field(default=_utc_now)
     storage: ObjectStorage | None = None
-    converter: Any = None        # app.services.preparation.conversion.Converter; default fails closed
-    support_policy: Any = None   # app.services.reference.service.SupportPolicy; default unverified
+    converter: Any = None  # app.services.preparation.conversion.Converter; default fails closed
+    support_policy: Any = None  # app.services.reference.service.SupportPolicy; default unverified
     external_access: ExternalAccessProbe | None = None
     external_commands: ExternalCommands | None = None
     external_profiles: ProfileStore | None = None

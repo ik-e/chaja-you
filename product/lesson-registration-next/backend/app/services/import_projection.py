@@ -1,4 +1,5 @@
 """R03 deterministic mapping boundary. Production has no adopted I01 mapping yet."""
+
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
@@ -15,7 +16,11 @@ class ImportProjection:
 
 
 class ImportProjector(Protocol):
-    def __call__(self, target: ExternalDetail, fields: tuple[ObservedField, ...],
-                 snapshot: "ReferenceSnapshot") -> ImportProjection | None:
+    def __call__(
+        self,
+        target: ExternalDetail,
+        fields: tuple[ObservedField, ...],
+        snapshot: "ReferenceSnapshot",
+    ) -> ImportProjection | None:
         """Return validated candidate content, or None if mapping evidence is insufficient."""
         ...

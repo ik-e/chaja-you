@@ -37,14 +37,14 @@ BEGIN
  RETURN true;
 END $$;
 CREATE TABLE accounts (
- id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY CHECK(id BETWEEN 1 AND 9007199254740991),
- version integer NOT NULL CHECK(version>0),
- settings jsonb NOT NULL DEFAULT '{"background_access":false}'::jsonb CHECK(jsonb_typeof(settings)='object' AND settings ? 'background_access' AND jsonb_typeof(settings->'background_access')='boolean' AND settings - 'background_access' = '{}'::jsonb),
- google_sub text COLLATE "C" NOT NULL UNIQUE CHECK(length(google_sub) BETWEEN 1 AND 255 AND google_sub ~ '^[!-~]+$'),
- created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
- updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
- retired_at timestamptz,
- CHECK(updated_at>=created_at AND (retired_at IS NULL OR retired_at>=created_at))
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY CHECK (id BETWEEN 1 AND 9007199254740991),
+    version integer NOT NULL CHECK (version > 0),
+    settings jsonb NOT NULL DEFAULT '{"background_access":false}'::jsonb CHECK (jsonb_typeof(settings) = 'object' AND settings ? 'background_access' AND jsonb_typeof(settings -> 'background_access') = 'boolean' AND settings - 'background_access' = '{}'::jsonb),
+    google_sub text COLLATE "C" NOT NULL UNIQUE CHECK (length(google_sub) BETWEEN 1 AND 255 AND google_sub ~ '^[!-~]+$'),
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    retired_at timestamptz,
+    CHECK (updated_at >= created_at AND (retired_at IS NULL OR retired_at >= created_at))
 );
 CREATE FUNCTION valid_applied(v jsonb) RETURNS boolean LANGUAGE plpgsql IMMUTABLE STRICT AS $$
 DECLARE item jsonb; pid numeric; rid numeric; seen jsonb := '[]'::jsonb; k jsonb;
@@ -62,19 +62,19 @@ BEGIN
  RETURN true;
 END $$;
 CREATE TABLE lessons (
- id uuid PRIMARY KEY,
- version integer NOT NULL CHECK(version>0),
- account_id bigint NOT NULL REFERENCES accounts(id) ON DELETE RESTRICT,
- draft jsonb CHECK(draft IS NULL OR jsonb_typeof(draft)='object'),
- latest jsonb CHECK(latest IS NULL OR jsonb_typeof(latest)='object'),
- applied jsonb CHECK(applied IS NULL OR valid_applied(applied)),
- materials jsonb NOT NULL DEFAULT '[]'::jsonb,
- created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
- updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
- retired_at timestamptz,
- CHECK(updated_at>=created_at AND (retired_at IS NULL OR retired_at>=created_at)),
- CHECK(retired_at IS NOT NULL OR draft IS NOT NULL OR latest IS NOT NULL OR applied IS NOT NULL),
- CHECK(valid_material_targets(materials,jsonb_build_object('draft',draft,'latest',latest,'applied',applied)))
+    id uuid PRIMARY KEY,
+    version integer NOT NULL CHECK (version > 0),
+    account_id bigint NOT NULL REFERENCES accounts (id) ON DELETE RESTRICT,
+    draft jsonb CHECK (draft IS NULL OR jsonb_typeof(draft) = 'object'),
+    latest jsonb CHECK (latest IS NULL OR jsonb_typeof(latest) = 'object'),
+    applied jsonb CHECK (applied IS NULL OR valid_applied(applied)),
+    materials jsonb NOT NULL DEFAULT '[]'::jsonb,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    retired_at timestamptz,
+    CHECK (updated_at >= created_at AND (retired_at IS NULL OR retired_at >= created_at)),
+    CHECK (retired_at IS NOT NULL OR draft IS NOT NULL OR latest IS NOT NULL OR applied IS NOT NULL),
+    CHECK (valid_material_targets(materials, jsonb_build_object('draft', draft, 'latest', latest, 'applied', applied)))
 );
 CREATE FUNCTION valid_session_policy(v jsonb) RETURNS boolean LANGUAGE plpgsql IMMUTABLE STRICT AS $$
 DECLARE k text; n numeric;
@@ -109,54 +109,54 @@ BEGIN
  RETURN true;
 END $$;
 CREATE TABLE platforms (
- id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY CHECK(id BETWEEN 1 AND 9007199254740991),
- version integer NOT NULL CHECK(version>0),
- name text NOT NULL CHECK(name ~ '[^[:space:]]'),
- is_supported boolean NOT NULL DEFAULT false,
- homepage_url text NOT NULL CHECK(homepage_url ~ '^https?://[^[:space:]/?#@%{}]+([/?#][^[:space:]{}]*)?$' AND position(chr(92) in homepage_url)=0),
- reference jsonb CHECK(reference IS NULL OR valid_platform_reference(reference)),
- created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
- updated_at timestamptz NOT NULL DEFAULT clock_timestamp(), CHECK(updated_at>=created_at)
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY CHECK (id BETWEEN 1 AND 9007199254740991),
+    version integer NOT NULL CHECK (version > 0),
+    name text NOT NULL CHECK (name ~ '[^[:space:]]'),
+    is_supported boolean NOT NULL DEFAULT false,
+    homepage_url text NOT NULL CHECK (homepage_url ~ '^https?://[^[:space:]/?#@%{}]+([/?#][^[:space:]{}]*)?$' AND position(chr(92) IN homepage_url) = 0),
+    reference jsonb CHECK (reference IS NULL OR valid_platform_reference(reference)),
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    updated_at timestamptz NOT NULL DEFAULT clock_timestamp(), CHECK (updated_at >= created_at)
 );
 -- Candidate grouping by exact homepage_url; publication policy is external to this constraint.
-CREATE UNIQUE INDEX platforms_reference_generation_unique ON platforms (homepage_url, ((reference->>'version')::numeric)) WHERE reference IS NOT NULL;
+CREATE UNIQUE INDEX platforms_reference_generation_unique ON platforms (homepage_url, ((reference ->> 'version')::numeric)) WHERE reference IS NOT NULL;
 -- V09/V11/V12/V16: immutable event rows; exact registry/action contracts enforced by trusted writer.
 CREATE TABLE operations (
- id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY CHECK(id BETWEEN 1 AND 9007199254740991),
- account_id bigint REFERENCES accounts(id) ON DELETE RESTRICT,
- version integer NOT NULL CHECK(version>0),
- type text NOT NULL CHECK(type IN ('REQUEST','RESPONSE','TASK','END')),
- action text,
- record_refs bigint[] NOT NULL DEFAULT ARRAY[]::bigint[] CHECK(valid_refs(record_refs)),
- data jsonb NOT NULL DEFAULT '{}'::jsonb CHECK(jsonb_typeof(data)='object'),
- created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
- CHECK ((type IN ('REQUEST','TASK') AND action IS NOT NULL AND action ~ '^[A-Z][A-Z0-9_]*$') OR (type IN ('RESPONSE','END') AND action IS NULL)),
- CHECK (type NOT IN ('RESPONSE','END') OR cardinality(record_refs)>=1),
- CHECK (type<>'END' OR (
-  jsonb_typeof(data->'outcome')='string' AND data->>'outcome' IN ('SUCCESS','FAILED','UNKNOWN')
-  AND data - 'outcome' - 'result' - 'errors'='{}'::jsonb
-  AND (NOT data ? 'result' OR (jsonb_typeof(data->'result')='object' AND data->'result'<>'{}'::jsonb))
-  AND (NOT data ? 'errors' OR CASE WHEN jsonb_typeof(data->'errors')='array' THEN jsonb_array_length(data->'errors')>0 ELSE false END)
-  AND (data->>'outcome'='SUCCESS' OR data ? 'errors')
- ) IS TRUE),
- CHECK (NOT data ? 'execution_claim' OR (type='TASK' AND action IN ('CREATE_EXTERNAL','UPDATE_EXTERNAL','DELETE_EXTERNAL') AND jsonb_typeof(data->'execution_claim')='boolean') IS TRUE),
- CHECK (NOT (type='TASK' AND data->'execution_claim'='true'::jsonb) OR (
-  account_id IS NOT NULL AND cardinality(record_refs)>=1
-  AND CASE WHEN jsonb_typeof(data->'goal_index')='number' THEN (data->>'goal_index')::numeric>=0 AND trunc((data->>'goal_index')::numeric)=(data->>'goal_index')::numeric ELSE false END
-  AND jsonb_typeof(data->'scope_key')='string' AND length(data->>'scope_key')>0
-  AND CASE WHEN jsonb_typeof(data->'platforms_version')='number' THEN (data->>'platforms_version')::numeric>=1 AND trunc((data->>'platforms_version')::numeric)=(data->>'platforms_version')::numeric ELSE false END
- ) IS TRUE)
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY CHECK (id BETWEEN 1 AND 9007199254740991),
+    account_id bigint REFERENCES accounts (id) ON DELETE RESTRICT,
+    version integer NOT NULL CHECK (version > 0),
+    type text NOT NULL CHECK (type IN ('REQUEST', 'RESPONSE', 'TASK', 'END')),
+    action text,
+    record_refs bigint[] NOT NULL DEFAULT ARRAY[]::bigint[] CHECK (valid_refs(record_refs)),
+    data jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(data) = 'object'),
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    CHECK ((type IN ('REQUEST', 'TASK') AND action IS NOT NULL AND action ~ '^[A-Z][A-Z0-9_]*$') OR (type IN ('RESPONSE', 'END') AND action IS NULL)),
+    CHECK (type NOT IN ('RESPONSE', 'END') OR cardinality(record_refs) >= 1),
+    CHECK (type <> 'END' OR (
+        jsonb_typeof(data -> 'outcome') = 'string' AND data ->> 'outcome' IN ('SUCCESS', 'FAILED', 'UNKNOWN')
+        AND data - 'outcome' - 'result' - 'errors' = '{}'::jsonb
+        AND (NOT data ? 'result' OR (jsonb_typeof(data -> 'result') = 'object' AND data -> 'result' <> '{}'::jsonb))
+        AND (NOT data ? 'errors' OR CASE WHEN jsonb_typeof(data -> 'errors') = 'array' THEN jsonb_array_length(data -> 'errors') > 0 ELSE false END)
+        AND (data ->> 'outcome' = 'SUCCESS' OR data ? 'errors')
+    ) IS TRUE),
+    CHECK (NOT data ? 'execution_claim' OR (type = 'TASK' AND action IN ('CREATE_EXTERNAL', 'UPDATE_EXTERNAL', 'DELETE_EXTERNAL') AND jsonb_typeof(data -> 'execution_claim') = 'boolean') IS TRUE),
+    CHECK (NOT (type = 'TASK' AND data -> 'execution_claim' = 'true'::jsonb) OR (
+        account_id IS NOT NULL AND cardinality(record_refs) >= 1
+        AND CASE WHEN jsonb_typeof(data -> 'goal_index') = 'number' THEN (data ->> 'goal_index')::numeric >= 0 AND trunc((data ->> 'goal_index')::numeric) = (data ->> 'goal_index')::numeric ELSE false END
+        AND jsonb_typeof(data -> 'scope_key') = 'string' AND length(data ->> 'scope_key') > 0
+        AND CASE WHEN jsonb_typeof(data -> 'platforms_version') = 'number' THEN (data ->> 'platforms_version')::numeric >= 1 AND trunc((data ->> 'platforms_version')::numeric) = (data ->> 'platforms_version')::numeric ELSE false END
+    ) IS TRUE)
 );
-CREATE UNIQUE INDEX uq_operations_end_task ON operations ((record_refs[1])) WHERE type='END';
-CREATE UNIQUE INDEX uq_operations_response_request ON operations ((record_refs[1])) WHERE type='RESPONSE';
+CREATE UNIQUE INDEX uq_operations_end_task ON operations ((record_refs[1])) WHERE type = 'END';
+CREATE UNIQUE INDEX uq_operations_response_request ON operations ((record_refs[1])) WHERE type = 'RESPONSE';
 -- Partial SQL guard, actual approved goal/registry/scope/owner verified before INSERT.
-CREATE UNIQUE INDEX uq_external_claim_goal ON operations ((record_refs[1]), ((data->>'goal_index')::numeric))
- WHERE type='TASK' AND action IN ('CREATE_EXTERNAL','UPDATE_EXTERNAL','DELETE_EXTERNAL') AND data->'execution_claim'='true'::jsonb;
-CREATE INDEX ix_external_claim_scope ON operations ((data->>'scope_key'))
- WHERE type='TASK' AND action IN ('CREATE_EXTERNAL','UPDATE_EXTERNAL','DELETE_EXTERNAL') AND data->'execution_claim'='true'::jsonb;
-CREATE INDEX ix_operations_account_id ON operations(account_id,id);
-CREATE INDEX ix_lessons_owner ON lessons(account_id) WHERE retired_at IS NULL;
-CREATE FUNCTION guard_operation_insert() RETURNS trigger LANGUAGE plpgsql SET search_path=chajayou,pg_catalog AS $$
+CREATE UNIQUE INDEX uq_external_claim_goal ON operations ((record_refs[1]), ((data ->> 'goal_index')::numeric))
+WHERE type = 'TASK' AND action IN ('CREATE_EXTERNAL', 'UPDATE_EXTERNAL', 'DELETE_EXTERNAL') AND data -> 'execution_claim' = 'true'::jsonb;
+CREATE INDEX ix_external_claim_scope ON operations ((data ->> 'scope_key'))
+WHERE type = 'TASK' AND action IN ('CREATE_EXTERNAL', 'UPDATE_EXTERNAL', 'DELETE_EXTERNAL') AND data -> 'execution_claim' = 'true'::jsonb;
+CREATE INDEX ix_operations_account_id ON operations (account_id, id);
+CREATE INDEX ix_lessons_owner ON lessons (account_id) WHERE retired_at IS NULL;
+CREATE FUNCTION guard_operation_insert() RETURNS trigger LANGUAGE plpgsql SET search_path = chajayou, pg_catalog AS $$
 DECLARE k bigint; mate operations%ROWTYPE;
 BEGIN
  FOREACH k IN ARRAY NEW.record_refs LOOP

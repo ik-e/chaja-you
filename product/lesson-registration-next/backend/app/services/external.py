@@ -1,15 +1,24 @@
 """D8 access policy and D7 verification over the R05 observation ports."""
+
 import logging
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
+from enum import Enum
 from time import monotonic
 from urllib.parse import urlsplit
-from enum import Enum
 
 from app.ports.external import (
-    AccessObservation, AttemptEvidence, EffectState, FieldState, ObservationEvidence, ObservationScope,
-    ObservationStatus, ObservedField, Tri, WriteCommand,
+    AccessObservation,
+    AttemptEvidence,
+    EffectState,
+    FieldState,
+    ObservationEvidence,
+    ObservationScope,
+    ObservationStatus,
+    ObservedField,
+    Tri,
+    WriteCommand,
 )
 from app.ports.types import ExternalDetail, JsonObject, LinkedDetail, PlatformList, Purpose, Target
 from app.schemas.contract import CONTRACT, ContractViolation
@@ -25,6 +34,7 @@ logger = logging.getLogger(__name__)
 def adapter_failure(exc: Exception) -> None:
     """Any adapter exception is an unknown outcome; only its type is logged (messages may hold secrets)."""
     logger.warning("External adapter call failed (%s)", type(exc).__name__)
+
 
 FIELDS = ("registration_status", "exposure_status", "review", "student_requests")
 _COMPLETED = {ObservationStatus.CONFIRMED, ObservationStatus.NOT_FOUND}
@@ -59,15 +69,24 @@ def verify_effect(command: WriteCommand, attempt: AttemptEvidence | None) -> Eff
         return EffectState.UNKNOWN
     target_url = getattr(command.target, "url", None)
     if attempt.url is not None and (
-        not is_safe_business_url(attempt.url) or (target_url is not None and attempt.url != target_url)
+        not is_safe_business_url(attempt.url)
+        or (target_url is not None and attempt.url != target_url)
     ):
         return EffectState.UNKNOWN
     if attempt.effect is EffectState.CONFIRMED:
-        if not attempt.url or not command.expected_effects or set(attempt.effects) != set(command.expected_effects):
+        if (
+            not attempt.url
+            or not command.expected_effects
+            or set(attempt.effects) != set(command.expected_effects)
+        ):
             return EffectState.UNKNOWN
     elif attempt.effects:
         return EffectState.UNKNOWN
-    elif attempt.effect is EffectState.FAILED and target_url is not None and attempt.url != target_url:
+    elif (
+        attempt.effect is EffectState.FAILED
+        and target_url is not None
+        and attempt.url != target_url
+    ):
         return EffectState.UNKNOWN
     return attempt.effect
 
@@ -84,7 +103,10 @@ def aggregate_read(states: Iterable[ObservationStatus]) -> ObservationStatus:
 _ERRORS = {
     ObservationStatus.UNKNOWN: ("OBSERVATION_UNKNOWN", "외부 조회 결과를 확인할 수 없습니다."),
     ObservationStatus.PARTIAL: ("OBSERVATION_PARTIAL", "요청 범위의 일부를 확인하지 못했습니다."),
-    ObservationStatus.BLOCKED: ("OBSERVATION_BLOCKED", "현재 조건에서는 외부 대상을 조회할 수 없습니다."),
+    ObservationStatus.BLOCKED: (
+        "OBSERVATION_BLOCKED",
+        "현재 조건에서는 외부 대상을 조회할 수 없습니다.",
+    ),
     ObservationStatus.AUTH_REQUIRED: ("EXTERNAL_AUTH_REQUIRED", "외부 플랫폼 로그인이 필요합니다."),
 }
 
@@ -161,12 +183,20 @@ def _list_item(raw: JsonObject, links: Mapping[str, str | None]) -> JsonObject |
     return item if element_is_safe("ReadItem", item) else None
 
 
-def verify_read(target: Target, scope: ObservationScope, evidence: ObservationEvidence,
-                links: Mapping[str, str | None]) -> ReadObservation:
+def verify_read(
+    target: Target,
+    scope: ObservationScope,
+    evidence: ObservationEvidence,
+    links: Mapping[str, str | None],
+) -> ReadObservation:
     """Project only exact, typed, credential-free current observations."""
     if target != evidence.target or scope is not evidence.scope:
         return ReadObservation(ObservationStatus.UNKNOWN)
-    if evidence.status in (ObservationStatus.BLOCKED, ObservationStatus.AUTH_REQUIRED, ObservationStatus.UNKNOWN):
+    if evidence.status in (
+        ObservationStatus.BLOCKED,
+        ObservationStatus.AUTH_REQUIRED,
+        ObservationStatus.UNKNOWN,
+    ):
         return ReadObservation(evidence.status)
     if evidence.observed_at is None or evidence.observed_at.utcoffset() is None:
         return ReadObservation(ObservationStatus.UNKNOWN)
@@ -184,17 +214,28 @@ def verify_read(target: Target, scope: ObservationScope, evidence: ObservationEv
     elif isinstance(target, (LinkedDetail, ExternalDetail)) and is_safe_business_url(target.url):
         if evidence.status is ObservationStatus.NOT_FOUND and (evidence.items or evidence.fields):
             return ReadObservation(ObservationStatus.UNKNOWN)
-        if evidence.items and (len(evidence.items) != 1 or not isinstance(evidence.items[0], dict)
-                               or evidence.items[0].get("url") != target.url):
+        if evidence.items and (
+            len(evidence.items) != 1
+            or not isinstance(evidence.items[0], dict)
+            or evidence.items[0].get("url") != target.url
+        ):
             return ReadObservation(ObservationStatus.UNKNOWN)
-        body = (empty_observation(FieldState.NOT_APPLICABLE) if evidence.status is ObservationStatus.NOT_FOUND
-                else _field_body(evidence))
+        body = (
+            empty_observation(FieldState.NOT_APPLICABLE)
+            if evidence.status is ObservationStatus.NOT_FOUND
+            else _field_body(evidence)
+        )
         if evidence.status is ObservationStatus.NOT_FOUND:
             for value in body.values():
                 value["observed_at"] = evidence.observed_at.isoformat()
-        item = {"url": target.url, "title": evidence.items[0].get("title") if evidence.items else None,
-                "lesson_id": str(target.lesson_id) if isinstance(target, LinkedDetail) else links.get(target.url),
-                "observation": body}
+        item = {
+            "url": target.url,
+            "title": evidence.items[0].get("title") if evidence.items else None,
+            "lesson_id": str(target.lesson_id)
+            if isinstance(target, LinkedDetail)
+            else links.get(target.url),
+            "observation": body,
+        }
         if not element_is_safe("ReadItem", item):
             return ReadObservation(ObservationStatus.UNKNOWN)
         items = [item]
@@ -202,7 +243,8 @@ def verify_read(target: Target, scope: ObservationScope, evidence: ObservationEv
         return ReadObservation(ObservationStatus.UNKNOWN)
 
     incomplete = (isinstance(target, PlatformList) and len(items) != len(evidence.items)) or any(
-        "error" in item or any(field["state"] == "unknown" for field in item["observation"].values())
+        "error" in item
+        or any(field["state"] == "unknown" for field in item["observation"].values())
         for item in items
     )
     status = evidence.status
@@ -211,8 +253,15 @@ def verify_read(target: Target, scope: ObservationScope, evidence: ObservationEv
     return ReadObservation(status, tuple(items))
 
 
-def await_login(services: Services, account_id: int, work_id: int, target: Target,
-                purpose: Purpose, target_url: str | None, deadline: datetime) -> AccessDecision:
+def await_login(
+    services: Services,
+    account_id: int,
+    work_id: int,
+    target: Target,
+    purpose: Purpose,
+    target_url: str | None,
+    deadline: datetime,
+) -> AccessDecision:
     viewer = services.external_viewer
     if viewer is None or not is_safe_business_url(target_url):
         return AccessDecision.INTERACTION_REQUIRED
@@ -223,18 +272,32 @@ def await_login(services: Services, account_id: int, work_id: int, target: Targe
     try:
         grant = viewer.open(account_id, work_id, target.platform_id, target_url, deadline)
         viewer_url = urlsplit(grant.viewer_url)
-        if (viewer_url.scheme != "https" or not viewer_url.hostname or viewer_url.username is not None
-                or any(char.isspace() for char in grant.viewer_url)
-                or grant.platform_id != target.platform_id or grant.target_url != target_url
-                or grant.expires_at.utcoffset() is None or not services.clock() < grant.expires_at <= deadline
-                or not services.live_work.publish(work_id, grant)):
+        if (
+            viewer_url.scheme != "https"
+            or not viewer_url.hostname
+            or viewer_url.username is not None
+            or any(char.isspace() for char in grant.viewer_url)
+            or grant.platform_id != target.platform_id
+            or grant.target_url != target_url
+            or grant.expires_at.utcoffset() is None
+            or not services.clock() < grant.expires_at <= deadline
+            or not services.live_work.publish(work_id, grant)
+        ):
             return AccessDecision.INTERACTION_REQUIRED
         expires = monotonic() + (grant.expires_at - services.clock()).total_seconds()
-        while not lease.cancelled.is_set() and monotonic() < expires and services.clock() < grant.expires_at:
+        while (
+            not lease.cancelled.is_set()
+            and monotonic() < expires
+            and services.clock() < grant.expires_at
+        ):
             observed = services.external_access.observe_access(account_id, target, purpose, work_id)
             decision = access_decision(observed)
             if decision is not AccessDecision.INTERACTION_REQUIRED:
-                if lease.cancelled.is_set() or monotonic() >= expires or services.clock() >= grant.expires_at:
+                if (
+                    lease.cancelled.is_set()
+                    or monotonic() >= expires
+                    or services.clock() >= grant.expires_at
+                ):
                     return AccessDecision.INTERACTION_REQUIRED
                 return decision
             lease.cancelled.wait(max(0, min(1.0, expires - monotonic())))
@@ -253,9 +316,15 @@ def await_login(services: Services, account_id: int, work_id: int, target: Targe
     return AccessDecision.INTERACTION_REQUIRED
 
 
-def observe_read(services: Services, account_id: int, work_id: int, target: PlatformList | LinkedDetail,
-                 snapshot: ReferenceSnapshot, links: Mapping[str, str | None], deadline: datetime
-                 ) -> ReadObservation:
+def observe_read(
+    services: Services,
+    account_id: int,
+    work_id: int,
+    target: PlatformList | LinkedDetail,
+    snapshot: ReferenceSnapshot,
+    links: Mapping[str, str | None],
+    deadline: datetime,
+) -> ReadObservation:
     """D8 → D1 → D7. D1 receives only a verified access decision for this pinned scope."""
     probe, commands = services.external_access, services.external_commands
     if probe is None or commands is None or snapshot.platform_id != target.platform_id:
@@ -266,14 +335,20 @@ def observe_read(services: Services, account_id: int, work_id: int, target: Plat
         decision = access_decision(probe.observe_access(account_id, target, Purpose.READ, work_id))
         if decision is AccessDecision.INTERACTION_REQUIRED:
             target_url = target.url if isinstance(target, LinkedDetail) else snapshot.homepage_url
-            decision = await_login(services, account_id, work_id, target, Purpose.READ, target_url, deadline)
+            decision = await_login(
+                services, account_id, work_id, target, Purpose.READ, target_url, deadline
+            )
         if decision is not AccessDecision.AVAILABLE:
-            return ReadObservation({
-                AccessDecision.INTERACTION_REQUIRED: ObservationStatus.AUTH_REQUIRED,
-                AccessDecision.DENIED: ObservationStatus.BLOCKED,
-                AccessDecision.UNKNOWN: ObservationStatus.UNKNOWN,
-            }[decision])
-        scope = ObservationScope.LIST if isinstance(target, PlatformList) else ObservationScope.DETAIL
+            return ReadObservation(
+                {
+                    AccessDecision.INTERACTION_REQUIRED: ObservationStatus.AUTH_REQUIRED,
+                    AccessDecision.DENIED: ObservationStatus.BLOCKED,
+                    AccessDecision.UNKNOWN: ObservationStatus.UNKNOWN,
+                }[decision]
+            )
+        scope = (
+            ObservationScope.LIST if isinstance(target, PlatformList) else ObservationScope.DETAIL
+        )
         if services.clock() < deadline:
             evidence = commands.observe(account_id, target, scope, snapshot.reference, work_id)
             if services.clock() < deadline:
@@ -285,34 +360,55 @@ def observe_read(services: Services, account_id: int, work_id: int, target: Plat
     return ReadObservation(ObservationStatus.UNKNOWN)
 
 
-def observe_import_detail(services: Services, account_id: int, work_id: int, target: ExternalDetail,
-                          snapshot: ReferenceSnapshot, deadline: datetime) -> tuple[ObservedField, ...]:
+def observe_import_detail(
+    services: Services,
+    account_id: int,
+    work_id: int,
+    target: ExternalDetail,
+    snapshot: ReferenceSnapshot,
+    deadline: datetime,
+) -> tuple[ObservedField, ...]:
     """Give the importer only exact, presently supported content fields with source evidence."""
     if services.clock() >= deadline:
         return ()
     try:
-        access = access_decision(services.external_access.observe_access(account_id, target, Purpose.IMPORT, work_id))
+        access = access_decision(
+            services.external_access.observe_access(account_id, target, Purpose.IMPORT, work_id)
+        )
         if access is AccessDecision.INTERACTION_REQUIRED:
-            access = await_login(services, account_id, work_id, target, Purpose.IMPORT, target.url, deadline)
+            access = await_login(
+                services, account_id, work_id, target, Purpose.IMPORT, target.url, deadline
+            )
         if access is not AccessDecision.AVAILABLE or services.clock() >= deadline:
             return ()
-        observed = services.external_commands.observe(account_id, target, ObservationScope.DETAIL, snapshot.reference,
-                                                      work_id)
+        observed = services.external_commands.observe(
+            account_id, target, ObservationScope.DETAIL, snapshot.reference, work_id
+        )
     except ServiceError:
         raise
     except Exception as exc:
         adapter_failure(exc)
         return ()
-    if (services.clock() >= deadline or observed.target != target or observed.scope is not ObservationScope.DETAIL
-            or observed.status is not ObservationStatus.CONFIRMED
-            or observed.observed_at is None or observed.observed_at.utcoffset() is None):
+    if (
+        services.clock() >= deadline
+        or observed.target != target
+        or observed.scope is not ObservationScope.DETAIL
+        or observed.status is not ObservationStatus.CONFIRMED
+        or observed.observed_at is None
+        or observed.observed_at.utcoffset() is None
+    ):
         return ()
     titles = [field for field in observed.fields if field.field_id == "title"]
     if len(titles) != 1:
         return ()
     title = titles[0]
-    if (title.state is not FieldState.PRESENT or not isinstance(title.evidence_ref, str)
-            or not title.evidence_ref.strip() or not isinstance(title.value, str) or not title.value.strip()
-            or not element_is_safe("Content", {"lesson": {"title": title.value}})):
+    if (
+        title.state is not FieldState.PRESENT
+        or not isinstance(title.evidence_ref, str)
+        or not title.evidence_ref.strip()
+        or not isinstance(title.value, str)
+        or not title.value.strip()
+        or not element_is_safe("Content", {"lesson": {"title": title.value}})
+    ):
         return ()
     return (title,)

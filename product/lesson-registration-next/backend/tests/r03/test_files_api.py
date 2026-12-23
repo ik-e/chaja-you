@@ -1,9 +1,9 @@
 """FILE-01: F01 upload grant, F02 authorized read, finalization inside L01/L04/L05 saves."""
+
 import base64
 import hashlib
-from uuid import UUID, uuid4
-
 from io import BytesIO
+from uuid import UUID, uuid4
 
 import pytest
 from PIL import Image
@@ -24,6 +24,7 @@ def image_bytes(fmt, size=(2, 2)):
 
 
 PNG = image_bytes("PNG")
+PNG_SIZE = len(PNG)
 JPEG = image_bytes("JPEG")
 
 
@@ -60,10 +61,15 @@ def user(h):
     return h.sign_in()
 
 
-def grant(user, size=len(PNG), media_type="image/png", digest=None):
+def grant(user, size=PNG_SIZE, media_type="image/png", digest=None):
     client, csrf, _ = user
-    return mutate(client, "POST", "/materials/uploads", csrf,
-                  json={"size_bytes": size, "media_type": media_type, "sha256": digest or sha(PNG)})
+    return mutate(
+        client,
+        "POST",
+        "/materials/uploads",
+        csrf,
+        json={"size_bytes": size, "media_type": media_type, "sha256": digest or sha(PNG)},
+    )
 
 
 def uploaded(h, user, storage, data=PNG, media_type="image/png"):
@@ -77,8 +83,17 @@ def uploaded(h, user, storage, data=PNG, media_type="image/png"):
 def create_with(user, url, snapshot="draft"):
     client, csrf, _ = user
     content = {"lesson": {"title": "t"}}
-    return mutate(client, "POST", "/lessons", csrf, json={
-        "snapshot_type": snapshot, "content": content, "materials": [{"url": url, "targets": [f"/{snapshot}/lesson"]}]})
+    return mutate(
+        client,
+        "POST",
+        "/lessons",
+        csrf,
+        json={
+            "snapshot_type": snapshot,
+            "content": content,
+            "materials": [{"url": url, "targets": [f"/{snapshot}/lesson"]}],
+        },
+    )
 
 
 def test_fake_storage_satisfies_port(storage):
@@ -87,22 +102,28 @@ def test_fake_storage_satisfies_port(storage):
 
 # ---------------- F01 ----------------
 
+
 def test_f01_issues_owner_scoped_grant_with_stable_url(h, user, storage):
     r = grant(user)
     assert r.status_code == 201
     conforms("F01", r)
     data = r.json()["data"]
     assert data["url"] == f"{BASE}/materials/{data['file_id']}"
-    assert storage.grants == [(user[2], UUID(data["file_id"]), len(PNG), "image/png", sha(PNG), 300)]
+    assert storage.grants == [
+        (user[2], UUID(data["file_id"]), len(PNG), "image/png", sha(PNG), 300)
+    ]
     assert h.db.state.operations[-1].action != "F01"  # telemetry only: no business record
     assert not [o for o in h.db.state.operations if o.action in ("F01", "F02")]
 
 
-@pytest.mark.parametrize("kw,status,code", [
-    ({"media_type": "application/x-msdownload"}, 415, "UNSUPPORTED_MEDIA_TYPE"),
-    ({"size": 1001}, 413, "PAYLOAD_TOO_LARGE"),
-    ({"digest": "abc"}, 400, "BAD_REQUEST"),
-])
+@pytest.mark.parametrize(
+    "kw,status,code",
+    [
+        ({"media_type": "application/x-msdownload"}, 415, "UNSUPPORTED_MEDIA_TYPE"),
+        ({"size": 1001}, 413, "PAYLOAD_TOO_LARGE"),
+        ({"digest": "abc"}, 400, "BAD_REQUEST"),
+    ],
+)
 def test_f01_rejections(h, user, kw, status, code):
     r = grant(user, **kw)
     assert (r.status_code, r.json()["code"]) == (status, code)
@@ -111,7 +132,13 @@ def test_f01_rejections(h, user, kw, status, code):
 
 def test_f01_requires_csrf(h, user):
     client, _, _ = user
-    r = mutate(client, "POST", "/materials/uploads", None, json={"size_bytes": 1, "media_type": "image/png", "sha256": sha(PNG)})
+    r = mutate(
+        client,
+        "POST",
+        "/materials/uploads",
+        None,
+        json={"size_bytes": 1, "media_type": "image/png", "sha256": sha(PNG)},
+    )
     assert r.status_code == 403
 
 
@@ -126,6 +153,7 @@ def test_f01_without_storage_is_503():
 
 
 # ---------------- finalization in saves ----------------
+
 
 def test_l01_finalizes_uploaded_material(h, user, storage):
     url, file_id = uploaded(h, user, storage)
@@ -144,13 +172,16 @@ def test_not_uploaded_material_is_conflict(h, user, storage):
     assert h.db.state.lessons == {}
 
 
-@pytest.mark.parametrize("data,declared_type,declared_sha", [
-    (JPEG[:-12], "image/jpeg", None),
-    (PNG[:8], "image/png", None),
-    (PNG, "image/png", sha(b"other")),        # checksum mismatch
-    (JPEG, "image/png", None),                # decoded type differs from declared
-    (PNG + b"x" * 2000, "image/png", None),   # beyond configured size limit
-])
+@pytest.mark.parametrize(
+    "data,declared_type,declared_sha",
+    [
+        (JPEG[:-12], "image/jpeg", None),
+        (PNG[:8], "image/png", None),
+        (PNG, "image/png", sha(b"other")),  # checksum mismatch
+        (JPEG, "image/png", None),  # decoded type differs from declared
+        (PNG + b"x" * 2000, "image/png", None),  # beyond configured size limit
+    ],
+)
 def test_integrity_failures_are_422(h, user, storage, data, declared_type, declared_sha):
     r = grant(user)
     file_id = UUID(r.json()["data"]["file_id"])
@@ -186,13 +217,28 @@ def test_already_attached_material_is_not_refinalized(h, user, storage):
     lid = create_with(user, url).json()["data"]["lesson_id"]
     storage.promotions.clear()
     client, csrf, _ = user
-    r = mutate(client, "PUT", f"/lessons/{lid}/latest", csrf,
-               json={"content": {"lesson": {"title": "x"}}, "materials": [{"url": url, "targets": ["/latest/lesson"]}]})
+    r = mutate(
+        client,
+        "PUT",
+        f"/lessons/{lid}/latest",
+        csrf,
+        json={
+            "content": {"lesson": {"title": "x"}},
+            "materials": [{"url": url, "targets": ["/latest/lesson"]}],
+        },
+    )
     assert r.status_code == 200 and storage.promotions == []
 
 
-@pytest.mark.parametrize("suffix", ["not-a-uuid", "550E8400-E29B-41D4-A716-446655440000", "550e8400-e29b-41d4-a716-446655440000/x",
-                                    "550e8400-e29b-41d4-a716-446655440000?v=1"])
+@pytest.mark.parametrize(
+    "suffix",
+    [
+        "not-a-uuid",
+        "550E8400-E29B-41D4-A716-446655440000",
+        "550e8400-e29b-41d4-a716-446655440000/x",
+        "550e8400-e29b-41d4-a716-446655440000?v=1",
+    ],
+)
 def test_malformed_or_alias_internal_url_is_rejected(h, user, suffix):
     r = create_with(user, f"{BASE}/materials/{suffix}")
     assert (r.status_code, r.json()["code"]) == (422, "UNPROCESSABLE")
@@ -211,12 +257,16 @@ def test_external_url_needs_no_storage(h, user, storage):
 
 # ---------------- F02 ----------------
 
+
 def test_f02_redirects_owner_to_short_lived_url(h, user, storage):
     url, file_id = uploaded(h, user, storage)
     create_with(user, url)
     r = user[0].get(f"/materials/{file_id}")
     assert r.status_code == 303
-    assert r.headers["location"].startswith("https://downloads.example/") and r.headers["cache-control"] == "no-store"
+    assert (
+        r.headers["location"].startswith("https://downloads.example/")
+        and r.headers["cache-control"] == "no-store"
+    )
 
 
 def test_f02_unattached_upload_is_404(h, user, storage):
@@ -260,7 +310,9 @@ def test_f02_does_not_log_signed_url_into_operations(h, user, storage):
     create_with(user, url)
     user[0].get(f"/materials/{file_id}")
     assert "downloads.example" not in repr(h.db.state.operations)
-    assert not [o for o in h.db.state.operations if o.type == OperationType.REQUEST and o.action == "F02"]
+    assert not [
+        o for o in h.db.state.operations if o.type == OperationType.REQUEST and o.action == "F02"
+    ]
 
 
 def test_f02_requires_session(h):
@@ -269,7 +321,10 @@ def test_f02_requires_session(h):
 
 def test_account_grant_budget_429_is_scoped_and_expires(storage):
     from datetime import timedelta
-    h = Harness(env={"MATERIALS_BASE_URL": BASE, "UPLOAD_GRANT_BUDGET_BYTES": "100"}, storage=storage)
+
+    h = Harness(
+        env={"MATERIALS_BASE_URL": BASE, "UPLOAD_GRANT_BUDGET_BYTES": "100"}, storage=storage
+    )
     user = h.sign_in()
     other = h.sign_in(h.new_client(), sub="other")
     assert grant(user, 100).status_code == 201

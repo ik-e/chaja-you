@@ -12,6 +12,7 @@ still being waited for (R03 2026-12-22: that new permit is the contract's "fresh
 Nothing the user types or sees is logged. Do not run the server with log level debug: the WebSocket library then
 logs request headers, which include the permit and the service session cookie. The default (info) does not.
 """
+
 import asyncio
 import json
 import secrets
@@ -24,12 +25,17 @@ from starlette.responses import HTMLResponse, JSONResponse, Response
 from starlette.routing import Route, WebSocketRoute
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
-from app.adapters.browser.viewer import VIEWER_KEYS, InvalidInput, LoginSession, PlaywrightRemoteViewer
+from app.adapters.browser.viewer import (
+    VIEWER_KEYS,
+    InvalidInput,
+    LoginSession,
+    PlaywrightRemoteViewer,
+)
 
 SESSION_COOKIE = "session"
 PROTOCOL = "chajayou.viewer.v1"
 MAX_MESSAGE = 1024
-ENDED, REPLACED = 4000, 4001                   # close codes the page understands
+ENDED, REPLACED = 4000, 4001  # close codes the page understands
 
 _PAGE = """<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><title>플랫폼 로그인</title>
@@ -88,26 +94,45 @@ body{margin:0;background:#1d2126;color:#fff;font:15px/1.5 system-ui,sans-serif}
 
 
 def _missing() -> Response:
-    return JSONResponse({"code": "NOT_FOUND", "message": "대상을 찾을 수 없습니다.", "data": None}, status_code=404,
-                        headers={"Cache-Control": "no-store"})
+    return JSONResponse(
+        {"code": "NOT_FOUND", "message": "대상을 찾을 수 없습니다.", "data": None},
+        status_code=404,
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 def _render(viewer: PlaywrightRemoteViewer, session: LoginSession) -> Response:
     nonce = secrets.token_urlsafe(16)
-    values = {"__NONCE__": nonce, "__WIDTH__": str(viewer.settings.width), "__HEIGHT__": str(viewer.settings.height),
-              "__PERMIT__": json.dumps(session.issue_token()), "__PROTOCOL__": json.dumps(PROTOCOL),
-              "__KEYS__": json.dumps(sorted(VIEWER_KEYS)), "__ENDED__": str(ENDED), "__REPLACED__": str(REPLACED)}
+    values = {
+        "__NONCE__": nonce,
+        "__WIDTH__": str(viewer.settings.width),
+        "__HEIGHT__": str(viewer.settings.height),
+        "__PERMIT__": json.dumps(session.issue_token()),
+        "__PROTOCOL__": json.dumps(PROTOCOL),
+        "__KEYS__": json.dumps(sorted(VIEWER_KEYS)),
+        "__ENDED__": str(ENDED),
+        "__REPLACED__": str(REPLACED),
+    }
     page = _PAGE
     for name, value in values.items():
         page = page.replace(name, value)
-    return HTMLResponse(page, headers={
-        "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff",
-        "Content-Security-Policy": f"default-src 'none'; script-src 'nonce-{nonce}'; style-src 'nonce-{nonce}'; "
-                                   "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"})
+    return HTMLResponse(
+        page,
+        headers={
+            "Cache-Control": "no-store",
+            "Referrer-Policy": "no-referrer",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": f"default-src 'none'; script-src 'nonce-{nonce}'; style-src 'nonce-{nonce}'; "
+            "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
+        },
+    )
 
 
-def viewer_routes(viewer: PlaywrightRemoteViewer, authenticate: Callable[[str | None], int | None],
-                  trusted_origins: Sequence[str]) -> list[Route | WebSocketRoute]:
+def viewer_routes(
+    viewer: PlaywrightRemoteViewer,
+    authenticate: Callable[[str | None], int | None],
+    trusted_origins: Sequence[str],
+) -> list[Route | WebSocketRoute]:
     """`authenticate` maps the service session cookie to an active account id, or None (it may read the database)."""
 
     async def own_session(cookies, session_id: str) -> LoginSession | None:
@@ -121,25 +146,30 @@ def viewer_routes(viewer: PlaywrightRemoteViewer, authenticate: Callable[[str | 
     async def stream(socket: WebSocket) -> None:
         offered = socket.scope.get("subprotocols") or []
         session = None
-        if socket.headers.get("origin") in trusted_origins and len(offered) == 2 and offered[0] == PROTOCOL:
+        if (
+            socket.headers.get("origin") in trusted_origins
+            and len(offered) == 2
+            and offered[0] == PROTOCOL
+        ):
             session = await own_session(socket.cookies, socket.path_params["session_id"])
         loop, fresh = asyncio.get_running_loop(), asyncio.Event()
         state: dict = {"frame": None, "over": False}
 
-        def deliver(frame: bytes | None) -> None:           # called from the browser thread
+        def deliver(frame: bytes | None) -> None:  # called from the browser thread
             def put() -> None:
                 if frame is None:
                     state["over"] = True
                 else:
-                    state["frame"] = frame                  # a slow client only misses frames, nothing piles up
+                    state["frame"] = frame  # a slow client only misses frames, nothing piles up
                 fresh.set()
+
             try:
                 loop.call_soon_threadsafe(put)
             except RuntimeError:
-                pass                                        # the server is shutting down
+                pass  # the server is shutting down
 
         if session is None or not session.connect(offered[1], deliver):
-            await socket.close(1008)                        # before accept: the upgrade is refused (HTTP 403)
+            await socket.close(1008)  # before accept: the upgrade is refused (HTTP 403)
             return
         await socket.accept(subprotocol=PROTOCOL)
 
@@ -167,7 +197,7 @@ def viewer_routes(viewer: PlaywrightRemoteViewer, authenticate: Callable[[str | 
             try:
                 await work()
             except (WebSocketDisconnect, RuntimeError):
-                pass                                        # the client is gone; the login keeps waiting
+                pass  # the client is gone; the login keeps waiting
             scope.cancel()
 
         try:
@@ -177,5 +207,7 @@ def viewer_routes(viewer: PlaywrightRemoteViewer, authenticate: Callable[[str | 
         finally:
             session.disconnect(deliver)
 
-    return [Route("/viewer/{session_id}", page, methods=["GET"]),
-            WebSocketRoute("/viewer/{session_id}/stream", stream)]
+    return [
+        Route("/viewer/{session_id}", page, methods=["GET"]),
+        WebSocketRoute("/viewer/{session_id}/stream", stream),
+    ]

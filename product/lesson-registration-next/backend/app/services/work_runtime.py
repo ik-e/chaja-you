@@ -1,4 +1,5 @@
 """Process-local work ownership. Durable Operations remain authoritative for terminal state."""
+
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta

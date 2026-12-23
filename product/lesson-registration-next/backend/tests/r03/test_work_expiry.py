@@ -1,4 +1,5 @@
 """S04 takeover for expired work already identified by an internal caller."""
+
 from dataclasses import replace
 
 import pytest
@@ -9,9 +10,9 @@ from app.services.change_work import ChangeWorkService
 from app.services.errors import NotFound
 from app.services.read_work import ReadWorkService
 from app.services.work_recovery import recover_expired_work
-from app.services.work_runtime import LiveWork, WORK_DEADLINE
+from app.services.work_runtime import WORK_DEADLINE, LiveWork
 from tests.r03.support import NOW, conforms
-from tests.r03.test_external_read import database_clock, setup
+from tests.r03.test_external_read import setup
 from tests.r03.test_work_admission import prepped
 
 
@@ -35,8 +36,9 @@ def test_expiry_recovery_protects_fresh_active_and_foreign_work():
     services = harness.app.state.services
     _, body = prepped(harness, owner, csrf, account)
     worker = ChangeWorkService(services, True)
-    work_id, _ = worker.accept_execution(account, "delayed-execution", body["preparation_id"],
-                                        [(body["targets"][0]["lesson_id"], 1)])
+    work_id, _ = worker.accept_execution(
+        account, "delayed-execution", body["preparation_id"], [(body["targets"][0]["lesson_id"], 1)]
+    )
     assert not recover_expired_work(services, account, work_id)
     deadline = NOW + WORK_DEADLINE
     services.clock = lambda: deadline
@@ -61,8 +63,9 @@ def test_another_worker_holds_expired_claim_and_original_worker_can_record_its_r
     services.write_admission = lambda uow, target, purpose: True
     _, body = prepped(harness, owner, csrf, account)
     worker = ChangeWorkService(services, True)
-    work_id, _ = worker.accept_execution(account, "running-execution", body["preparation_id"],
-                                        [(body["targets"][0]["lesson_id"], 1)])
+    work_id, _ = worker.accept_execution(
+        account, "running-execution", body["preparation_id"], [(body["targets"][0]["lesson_id"], 1)]
+    )
     expired = replace(services, clock=lambda: NOW + WORK_DEADLINE, live_work=LiveWork())
     commands = []
 
@@ -70,12 +73,20 @@ def test_another_worker_holds_expired_claim_and_original_worker_can_record_its_r
         commands.append(command)
         fresh_worker = replace(services, live_work=LiveWork())
         ChangeWorkService(fresh_worker, True).run(account, work_id)
-        assert not harness.db.operations.find_by_first_ref(command.claim_record_id, OperationType.END)
+        assert not harness.db.operations.find_by_first_ref(
+            command.claim_record_id, OperationType.END
+        )
         assert not recover_expired_work(expired, account, work_id)
         ChangeWorkService(expired, True).run(account, work_id)
-        assert not harness.db.operations.find_by_first_ref(command.claim_record_id, OperationType.END)
-        return AttemptEvidence(EffectState.CONFIRMED, command.claim_record_id, command.target.url,
-                               command.expected_effects)
+        assert not harness.db.operations.find_by_first_ref(
+            command.claim_record_id, OperationType.END
+        )
+        return AttemptEvidence(
+            EffectState.CONFIRMED,
+            command.claim_record_id,
+            command.target.url,
+            command.expected_effects,
+        )
 
     browser.execute = execute
     worker.run(account, work_id)

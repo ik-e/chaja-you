@@ -17,6 +17,7 @@ live page (XG3, at run time) and XG4 (the separately enabled operator path, appr
 not-sent evidence). How XG4 is recorded and wired to the executor is not decided yet; nothing here calls the
 executor. Writes stay disabled (browser_write_disabled) until R01 approves.
 """
+
 from __future__ import annotations
 
 import re
@@ -27,15 +28,35 @@ from urllib.parse import urlsplit
 
 from app.adapters.codes import PRESS_KEYS, ExecutorAction
 
-LOCATOR_PATTERN = re.compile(r"^(css|xpath|text|label|placeholder|role|dialog)=.+$", re.S)   # OpenAPI 17.5
+LOCATOR_PATTERN = re.compile(
+    r"^(css|xpath|text|label|placeholder|role|dialog)=.+$", re.S
+)  # OpenAPI 17.5
 MAX_LOCATOR_LENGTH = 500
 # Words that mark a control whose effect differs from an approved create/update (delete, payment, account exit).
-RISKY_WORDS = ("삭제", "탈퇴", "해지", "결제", "구매", "환불", "취소", "delete", "remove", "withdraw", "unsubscribe",
-               "pay", "purchase", "checkout", "refund", "cancel")
+RISKY_WORDS = (
+    "삭제",
+    "탈퇴",
+    "해지",
+    "결제",
+    "구매",
+    "환불",
+    "취소",
+    "delete",
+    "remove",
+    "withdraw",
+    "unsubscribe",
+    "pay",
+    "purchase",
+    "checkout",
+    "refund",
+    "cancel",
+)
 
 
 class PlanRejection(str, Enum):
-    PROPOSAL_MISMATCH = "proposal_mismatch"            # request/incident/work/goal differ from the failed attempt
+    PROPOSAL_MISMATCH = (
+        "proposal_mismatch"  # request/incident/work/goal differ from the failed attempt
+    )
     REFERENCE_VERSION_MISMATCH = "reference_version_mismatch"
     EXPIRED = "expired"
     UNRESOLVED_ITEMS = "unresolved_items"
@@ -43,10 +64,10 @@ class PlanRejection(str, Enum):
     RESULT_CHECK_MISSING = "result_check_missing"
     STEP_COUNT_CHANGED = "step_count_changed"
     STEP_ORDER_CHANGED = "step_order_changed"
-    REPLACED_STEP_COUNT = "replaced_step_count"        # must be exactly one
-    WRONG_STEP_REPLACED = "wrong_step_replaced"        # the replaced step is not the failed step
+    REPLACED_STEP_COUNT = "replaced_step_count"  # must be exactly one
+    WRONG_STEP_REPLACED = "wrong_step_replaced"  # the replaced step is not the failed step
     UNREPLACED_STEP_CHANGED = "unreplaced_step_changed"
-    LOCATOR_UNCHANGED = "locator_unchanged"            # the replaced step keeps the failing locator
+    LOCATOR_UNCHANGED = "locator_unchanged"  # the replaced step keeps the failing locator
     ACTION_NOT_ALLOWED = "action_not_allowed"
     ACTION_CHANGED = "action_changed"
     VALUE_NOT_APPROVED = "value_not_approved"
@@ -61,11 +82,14 @@ class PlanRejection(str, Enum):
 @dataclass(frozen=True)
 class ReferenceStep:
     """One normal-path Reference step as the failed attempt used it."""
+
     page_url: str
     locator: str
     action: str
-    value_ref: str | None = None      # INPUT only: reference to the approved value, never the value itself
-    key: str | None = None            # PRESS only
+    value_ref: str | None = (
+        None  # INPUT only: reference to the approved value, never the value itself
+    )
+    key: str | None = None  # PRESS only
 
 
 @dataclass(frozen=True)
@@ -84,6 +108,7 @@ class PlanStep:
 @dataclass(frozen=True)
 class ExceptionPlan:
     """R05's view of R03 PlanProposal 4.3 (wire format follows the ports type once R03 defines it)."""
+
     proposal_id: str
     request_id: int
     incident_ref: str
@@ -100,6 +125,7 @@ class ExceptionPlan:
 @dataclass(frozen=True)
 class GateContext:
     """What R05 itself knows about the failed attempt; nothing here comes from the proposal."""
+
     request_id: int
     incident_ref: str
     work_id: int
@@ -129,8 +155,13 @@ def _host_allowed(url: str, allowed_hosts: frozenset[str]) -> bool:
     except ValueError:
         return False
     host = (parts.hostname or "").lower()
-    return (parts.scheme == "https" and not parts.username and not parts.password and host != ""
-            and any(host == h or host.endswith("." + h) for h in allowed_hosts))
+    return (
+        parts.scheme == "https"
+        and not parts.username
+        and not parts.password
+        and host != ""
+        and any(host == h or host.endswith("." + h) for h in allowed_hosts)
+    )
 
 
 def _risky(locator: str) -> bool:
@@ -147,10 +178,17 @@ def check_exception_plan(plan: ExceptionPlan, ctx: GateContext) -> GateVerdict:
             found.append(code)
 
     # XG1: identity, freshness, evidence
-    if (plan.request_id, plan.incident_ref, plan.work_id, plan.goal_index) != \
-            (ctx.request_id, ctx.incident_ref, ctx.work_id, ctx.goal_index):
+    if (plan.request_id, plan.incident_ref, plan.work_id, plan.goal_index) != (
+        ctx.request_id,
+        ctx.incident_ref,
+        ctx.work_id,
+        ctx.goal_index,
+    ):
         reject(PlanRejection.PROPOSAL_MISMATCH)
-    if (plan.reference_row_id, plan.reference_version) != (ctx.reference_row_id, ctx.reference_version):
+    if (plan.reference_row_id, plan.reference_version) != (
+        ctx.reference_row_id,
+        ctx.reference_version,
+    ):
         reject(PlanRejection.REFERENCE_VERSION_MISMATCH)
     if plan.valid_until <= ctx.now:
         reject(PlanRejection.EXPIRED)
@@ -181,8 +219,9 @@ def check_exception_plan(plan: ExceptionPlan, ctx: GateContext) -> GateVerdict:
             reject(PlanRejection.VALUE_ON_NON_INPUT)
         if action is ExecutorAction.INPUT and step.value_ref not in ctx.approved_value_refs:
             reject(PlanRejection.VALUE_NOT_APPROVED)
-        if (action is ExecutorAction.PRESS) != (step.key is not None) or \
-                (step.key is not None and step.key not in PRESS_KEYS):
+        if (action is ExecutorAction.PRESS) != (step.key is not None) or (
+            step.key is not None and step.key not in PRESS_KEYS
+        ):
             reject(PlanRejection.KEY_NOT_ALLOWED)
         if not _host_allowed(step.page_url, ctx.allowed_hosts):
             reject(PlanRejection.URL_OUTSIDE_PLATFORM)
@@ -195,8 +234,13 @@ def check_exception_plan(plan: ExceptionPlan, ctx: GateContext) -> GateVerdict:
             continue
         ref = ctx.reference_steps[step.step_index]
         if not step.replaced:
-            if (step.page_url, step.locator, step.action_type, step.value_ref, step.key) != \
-                    (ref.page_url, ref.locator, ref.action, ref.value_ref, ref.key):
+            if (step.page_url, step.locator, step.action_type, step.value_ref, step.key) != (
+                ref.page_url,
+                ref.locator,
+                ref.action,
+                ref.value_ref,
+                ref.key,
+            ):
                 reject(PlanRejection.UNREPLACED_STEP_CHANGED)
             continue
         # the replaced step: everything but the locator stays the Reference's

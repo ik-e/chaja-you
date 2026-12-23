@@ -6,6 +6,7 @@ can be swapped in without changing W01. Until conversion rules are adopted again
 Reference, the default converter fails closed with CONV_RULES_MISSING (§12.3 E06).
 Items may carry an optional `applied_value` (verified comparable applied value) used only for Change.before.
 """
+
 from dataclasses import dataclass, field
 from typing import Any, Protocol, runtime_checkable
 from uuid import UUID
@@ -22,16 +23,16 @@ class ConversionRequest:
     purpose: Purpose
     latest: Json
     materials: list[Json]
-    snapshot: Any                 # ReferenceSnapshot (pinned generation row/version/digest)
-    support: Any                  # SupportFacts for the same generation and purpose
+    snapshot: Any  # ReferenceSnapshot (pinned generation row/version/digest)
+    support: Any  # SupportFacts for the same generation and purpose
     target_url: str | None = None  # UPDATE: exact applied URL
-    applied: Json | None = None    # UPDATE: the single applied entry of the platform group
+    applied: Json | None = None  # UPDATE: the single applied entry of the platform group
 
 
 @dataclass(frozen=True)
 class ConversionResult:
-    run_status: str                       # COMPLETED | NEEDS_USER | STALE | FAILED
-    readiness: str | None                 # PREVIEW_ONLY | NOT_READY | READY_FOR_APPROVAL | None
+    run_status: str  # COMPLETED | NEEDS_USER | STALE | FAILED
+    readiness: str | None  # PREVIEW_ONLY | NOT_READY | READY_FOR_APPROVAL | None
     items: list[Json]
     unresolved: list[Json]
     pins: Json | None
@@ -51,5 +52,11 @@ class RulesMissingConverter:
     """Fail closed until the conversion engine and adopted rules exist."""
 
     def convert(self, request: ConversionRequest) -> ConversionResult:
-        return ConversionResult(run_status="FAILED", readiness=None, items=[], unresolved=[], pins=None,
-                                error={"code": "CONV_RULES_MISSING", "retryable": False})
+        return ConversionResult(
+            run_status="FAILED",
+            readiness=None,
+            items=[],
+            unresolved=[],
+            pins=None,
+            error={"code": "CONV_RULES_MISSING", "retryable": False},
+        )

@@ -4,19 +4,51 @@ Denies credential-like keys and secret-bearing URLs recursively. This is the min
 recursive allowlists (OPERATIONS-DATA-CONTRACT-V02 safeProjection) are added with each action's projection.
 Error messages carry the JSON location only, never the offending value.
 """
+
 import re
 from typing import Any
 from urllib.parse import parse_qsl, urlsplit
 
-_FORBIDDEN_KEY_PARTS = ("credential", "cookie", "token", "password", "secret", "authorization",
-                        "googleproof", "presign", "signature", "viewer_url", "grant")
+_FORBIDDEN_KEY_PARTS = (
+    "credential",
+    "cookie",
+    "token",
+    "password",
+    "secret",
+    "authorization",
+    "googleproof",
+    "presign",
+    "signature",
+    "viewer_url",
+    "grant",
+)
 # Exact parameter names (after lowercasing and '-'->'_') plus signed-URL vendor prefixes.
 # Exact matching avoids rejecting legitimate business URLs such as ?keyword= or ?author=.
-_SECRET_QUERY_NAMES = frozenset({
-    "signature", "sig", "token", "access_token", "id_token", "refresh_token", "auth", "authorization",
-    "password", "passwd", "secret", "client_secret", "credential", "credentials", "key", "api_key", "apikey",
-    "session", "sessionid", "jwt", "code",
-})
+_SECRET_QUERY_NAMES = frozenset(
+    {
+        "signature",
+        "sig",
+        "token",
+        "access_token",
+        "id_token",
+        "refresh_token",
+        "auth",
+        "authorization",
+        "password",
+        "passwd",
+        "secret",
+        "client_secret",
+        "credential",
+        "credentials",
+        "key",
+        "api_key",
+        "apikey",
+        "session",
+        "sessionid",
+        "jwt",
+        "code",
+    }
+)
 _SECRET_QUERY_PREFIXES = ("x_amz_", "x_goog_", "x_ms_")
 _URL_START = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*://")
 
@@ -50,7 +82,9 @@ def is_safe_business_url(url: str) -> bool:
 
 def _key_forbidden(key: str) -> bool:
     normalized = key.lower().replace("-", "_")
-    return any(part in normalized.replace("_", "") or part in normalized for part in _FORBIDDEN_KEY_PARTS)
+    return any(
+        part in normalized.replace("_", "") or part in normalized for part in _FORBIDDEN_KEY_PARTS
+    )
 
 
 def assert_safe_payload(data: Any, location: str = "") -> None:

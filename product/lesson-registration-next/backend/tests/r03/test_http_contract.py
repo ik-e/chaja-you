@@ -1,4 +1,5 @@
 """Common HTTP contract: envelope, error mapping, request id (SERVICE-API-DETAILED / AUTH-DETAILED 공통)."""
+
 from fastapi.testclient import TestClient
 
 from app.api.envelope import success
@@ -43,7 +44,11 @@ def test_success_envelope():
 def test_api_error_envelope_has_null_data():
     r = build_client().get("/_probe/conflict")
     assert r.status_code == 409
-    assert r.json() == {"code": "CONFLICT", "message": "현재 기준으로 다시 준비해 주세요.", "data": None}
+    assert r.json() == {
+        "code": "CONFLICT",
+        "message": "현재 기준으로 다시 준비해 주세요.",
+        "data": None,
+    }
 
 
 def test_unknown_request_field_is_400_bad_request():
@@ -54,7 +59,9 @@ def test_unknown_request_field_is_400_bad_request():
 
 
 def test_malformed_json_is_400_bad_request():
-    r = build_client().post("/_probe/strict", content=b"{", headers={"Content-Type": "application/json"})
+    r = build_client().post(
+        "/_probe/strict", content=b"{", headers={"Content-Type": "application/json"}
+    )
     assert r.status_code == 400
     assert r.json()["code"] == "BAD_REQUEST"
 

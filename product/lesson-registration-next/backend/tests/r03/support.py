@@ -1,4 +1,5 @@
 """Shared helpers for R03 API tests: app with fakes, sign-in, CSRF mutations, contract checks."""
+
 from datetime import UTC, datetime
 
 from fastapi.testclient import TestClient
@@ -41,14 +42,25 @@ class Harness:
         self.db = InMemoryDatabase()
         self.google = FakeGoogle()
         self.clock = Clock()
-        self.app = create_app(load_settings({**ENV, **(env or {})}),
-                              Services(uow_factory=self.db, google_verifier=self.google, clock=self.clock, **services))
+        self.app = create_app(
+            load_settings({**ENV, **(env or {})}),
+            Services(
+                uow_factory=self.db, google_verifier=self.google, clock=self.clock, **services
+            ),
+        )
         self.client = self.new_client()
 
     def new_client(self) -> TestClient:
-        return TestClient(self.app, base_url="https://testserver", raise_server_exceptions=False, follow_redirects=False)
+        return TestClient(
+            self.app,
+            base_url="https://testserver",
+            raise_server_exceptions=False,
+            follow_redirects=False,
+        )
 
-    def sign_in(self, client: TestClient | None = None, sub: str = "google-sub-1") -> tuple[TestClient, str, int]:
+    def sign_in(
+        self, client: TestClient | None = None, sub: str = "google-sub-1"
+    ) -> tuple[TestClient, str, int]:
         client = client or self.client
         self.google.sub = sub
         client.cookies.set("g_csrf_token", "gtok", domain="testserver.local")
@@ -58,7 +70,9 @@ class Harness:
         return client, client.cookies.get("XSRF-TOKEN"), account.id
 
 
-def mutate(client: TestClient, method: str, path: str, csrf: str | None, origin: str | None = ORIGIN, **kw):
+def mutate(
+    client: TestClient, method: str, path: str, csrf: str | None, origin: str | None = ORIGIN, **kw
+):
     headers = dict(kw.pop("headers", {}))
     if csrf:
         headers["X-CSRF-Token"] = csrf

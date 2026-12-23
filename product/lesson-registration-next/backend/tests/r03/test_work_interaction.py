@@ -6,7 +6,7 @@ import pytest
 from app.ports.external import AttemptEvidence, EffectState, ViewerGrant
 from app.ports.types import OperationType, Purpose
 from tests.r03.support import NOW, conforms, mutate
-from tests.r03.test_external_read import accept, database_clock, setup
+from tests.r03.test_external_read import accept, setup
 from tests.r03.test_work_admission import prepped
 
 
@@ -19,7 +19,9 @@ def test_login_wait_exposes_only_owned_viewer_and_reobserves_before_d1():
     class Viewer:
         def open(self, owner, work, platform, target_url, expires_at):
             assert owner == account and platform == 1
-            return ViewerGrant("https://viewer.invalid/session", platform, target_url, NOW + timedelta(seconds=10))
+            return ViewerGrant(
+                "https://viewer.invalid/session", platform, target_url, NOW + timedelta(seconds=10)
+            )
 
         def revoke(self, owner, work_record_id=None):
             revoked.append((owner, work_record_id))
@@ -39,17 +41,25 @@ def test_login_wait_exposes_only_owned_viewer_and_reobserves_before_d1():
     browser.observe_access = observe_access
     response = accept(client, csrf)
     work_id = response.json()["data"]["work_id"]
-    assert seen == [{
-        "operation": "READ", "status": "interaction_required",
-        "interaction": {"url": "https://viewer.invalid/session", "platform_id": 1,
-                        "expires_at": (NOW + timedelta(seconds=10)).isoformat()},
-    }]
+    assert seen == [
+        {
+            "operation": "READ",
+            "status": "interaction_required",
+            "interaction": {
+                "url": "https://viewer.invalid/session",
+                "platform_id": 1,
+                "expires_at": (NOW + timedelta(seconds=10)).isoformat(),
+            },
+        }
+    ]
     assert revoked == [(account, work_id)]
     assert len(browser.probes) == 2 and len(browser.reads) == 1
     assert "viewer.invalid" not in str(harness.db.operations.rows)
 
 
-@pytest.mark.parametrize("while_waiting", ("login", "logout", "basis_changed", "expired", "corrupt_start"))
+@pytest.mark.parametrize(
+    "while_waiting", ("login", "logout", "basis_changed", "expired", "corrupt_start")
+)
 def test_w03_persists_start_before_waiting_and_fences_claim_until_verified_login(while_waiting):
     harness, client, csrf, account, browser = setup()
     another, _, _ = harness.sign_in(harness.new_client(), "foreign")
@@ -63,7 +73,9 @@ def test_w03_persists_start_before_waiting_and_fences_claim_until_verified_login
         def open(self, owner, work, platform, target_url, expires_at):
             assert owner == account
             viewers.append((work, target_url))
-            return ViewerGrant("https://viewer.invalid/delete", platform, target_url, NOW + timedelta(seconds=10))
+            return ViewerGrant(
+                "https://viewer.invalid/delete", platform, target_url, NOW + timedelta(seconds=10)
+            )
 
         def revoke(self, owner, work_record_id=None):
             revoked.append((owner, work_record_id))
@@ -78,14 +90,23 @@ def test_w03_persists_start_before_waiting_and_fences_claim_until_verified_login
             conforms("W04", state)
             assert state.json()["data"]["status"] == "interaction_required"
             assert another.get(f"/works/{work}").status_code == 404
-            goal, = harness.db.operations.find_by_first_ref(work, OperationType.TASK, "EXTERNAL_GOAL")
+            (goal,) = harness.db.operations.find_by_first_ref(
+                work, OperationType.TASK, "EXTERNAL_GOAL"
+            )
             assert goal.data["target"]["url"] == target.url
-            assert not harness.db.operations.find_by_first_ref(work, OperationType.TASK, "DELETE_EXTERNAL")
+            assert not harness.db.operations.find_by_first_ref(
+                work, OperationType.TASK, "DELETE_EXTERNAL"
+            )
             if while_waiting == "logout":
                 assert mutate(client, "DELETE", "/auth/session", csrf).status_code == 200
             elif while_waiting == "basis_changed":
-                changed = mutate(client, "PUT", f"/lessons/{lesson_id}/draft", csrf,
-                                 json={"content": {"lesson": {"title": "New draft"}}, "materials": []})
+                changed = mutate(
+                    client,
+                    "PUT",
+                    f"/lessons/{lesson_id}/draft",
+                    csrf,
+                    json={"content": {"lesson": {"title": "New draft"}}, "materials": []},
+                )
                 assert changed.status_code == 200
             elif while_waiting == "expired":
                 harness.clock.now += timedelta(seconds=11)
@@ -103,8 +124,12 @@ def test_w03_persists_start_before_waiting_and_fences_claim_until_verified_login
     def execute(command, reference):
         assert harness.db.operations.get(command.claim_record_id).data["execution_claim"] is True
         sent.append(command)
-        return AttemptEvidence(EffectState.CONFIRMED, command.claim_record_id, command.target.url,
-                               command.expected_effects)
+        return AttemptEvidence(
+            EffectState.CONFIRMED,
+            command.claim_record_id,
+            command.target.url,
+            command.expected_effects,
+        )
 
     browser.observe_access = observe_access
     browser.execute = execute
@@ -115,7 +140,7 @@ def test_w03_persists_start_before_waiting_and_fences_claim_until_verified_login
         client, _, _ = harness.sign_in(client)
     finished = client.get(response.headers["location"])
     conforms("W04", finished)
-    wire, = finished.json()["data"]["results"]
+    (wire,) = finished.json()["data"]["results"]
     assert len(viewers) == 1 and (account, work_id) in revoked
     assert "viewer.invalid" not in str(harness.db.operations.rows)
     if while_waiting in ("login", "corrupt_start"):
@@ -145,7 +170,7 @@ def test_w03_revokes_a_viewer_even_when_the_grant_response_is_lost():
     response = mutate(client, "POST", "/executions", csrf, json=body)
     work_id = response.json()["data"]["work_id"]
     assert attempts == revoked == [(account, work_id)]
-    wire, = client.get(response.headers["location"]).json()["data"]["results"]
+    (wire,) = client.get(response.headers["location"]).json()["data"]["results"]
     assert wire["external_effect"] == "not_reached"
     assert wire["error"]["code"] == "EXTERNAL_AUTH_REQUIRED"
     assert harness.db.lessons.get(lesson_id, account).applied

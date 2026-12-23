@@ -8,6 +8,7 @@
   default policy reports `unverified` (evidence absent) — never inferred support. Only `supported` enables execution.
 P3/P4 (monitoring, guarded version insert) belong to S01/S02 and are implemented with them.
 """
+
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -28,14 +29,14 @@ class ReferenceMissing(ServiceError):
 
 @dataclass(frozen=True)
 class SupportFacts:
-    availability: str            # supported | unsupported | unverified
+    availability: str  # supported | unsupported | unverified
     reason_code: str | None
 
 
 @dataclass(frozen=True)
 class ReferenceSnapshot:
-    platform_id: int             # stable anchor id (public)
-    row_id: int                  # generation row id (internal)
+    platform_id: int  # stable anchor id (public)
+    row_id: int  # generation row id (internal)
     version: int
     digest: str
     reference: dict[str, Any]
@@ -55,20 +56,28 @@ class PlatformGroup:
 
 
 class SupportPolicy:
-    def facts(self, anchor: int, row: PlatformRow, purpose: Purpose, target: Target | None = None) -> SupportFacts:
+    def facts(
+        self, anchor: int, row: PlatformRow, purpose: Purpose, target: Target | None = None
+    ) -> SupportFacts:
         raise NotImplementedError
 
 
 class NoEvidenceSupport(SupportPolicy):
     """Default until the Reference -> purpose support projection is defined: evidence absent => unverified."""
 
-    def facts(self, anchor: int, row: PlatformRow, purpose: Purpose, target: Target | None = None) -> SupportFacts:
+    def facts(
+        self, anchor: int, row: PlatformRow, purpose: Purpose, target: Target | None = None
+    ) -> SupportFacts:
         return SupportFacts("unverified", "support_evidence_missing")
 
 
 def _version(row: PlatformRow) -> int | None:
     version = (row.reference or {}).get("version")
-    return version if isinstance(version, int) and not isinstance(version, bool) and version >= 1 else None
+    return (
+        version
+        if isinstance(version, int) and not isinstance(version, bool) and version >= 1
+        else None
+    )
 
 
 def group_platforms(rows: Iterable[PlatformRow]) -> list[PlatformGroup]:
@@ -104,25 +113,38 @@ class ReferenceService:
                 return group.anchor_id
         raise NotFound()
 
-    def _facts(self, group: PlatformGroup, purpose: Purpose, target: Target | None = None) -> SupportFacts:
+    def _facts(
+        self, group: PlatformGroup, purpose: Purpose, target: Target | None = None
+    ) -> SupportFacts:
         if group.current is None:
             return SupportFacts("unverified", "reference_missing")
         return self._support.facts(group.anchor_id, group.current, purpose, target)
 
     # ---------- P1 ----------
     def list_platforms(self) -> list[dict[str, Any]]:
-        return [{"platform_id": g.anchor_id, "name": g.name,
-                 "operations": {p: self._facts(g, Purpose(p)).availability for p in PURPOSES}}
-                for g in self.groups()]
+        return [
+            {
+                "platform_id": g.anchor_id,
+                "name": g.name,
+                "operations": {p: self._facts(g, Purpose(p)).availability for p in PURPOSES},
+            }
+            for g in self.groups()
+        ]
 
     # ---------- P2 + getSupport ----------
-    def snapshot(self, platform_id: int, purpose: Purpose, target: Target | None = None
-                 ) -> tuple[ReferenceSnapshot, SupportFacts]:
+    def snapshot(
+        self, platform_id: int, purpose: Purpose, target: Target | None = None
+    ) -> tuple[ReferenceSnapshot, SupportFacts]:
         group = self._group(platform_id)
         if group.current is None:
             raise ReferenceMissing()
         row = group.current
-        snap = ReferenceSnapshot(platform_id=group.anchor_id, row_id=row.id, version=_version(row),
-                                 digest=canonical_digest(row.reference), reference=row.reference,
-                                 homepage_url=group.homepage_url)
+        snap = ReferenceSnapshot(
+            platform_id=group.anchor_id,
+            row_id=row.id,
+            version=_version(row),
+            digest=canonical_digest(row.reference),
+            reference=row.reference,
+            homepage_url=group.homepage_url,
+        )
         return snap, self._facts(group, purpose, target)

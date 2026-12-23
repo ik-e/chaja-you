@@ -2,7 +2,7 @@ from dataclasses import replace
 
 from app.ports.types import OperationType
 from tests.r03.support import conforms
-from tests.r03.test_external_read import accept, database_clock, records, setup
+from tests.r03.test_external_read import accept, records, setup
 
 
 def test_w04_projects_end_and_is_read_only_and_owner_scoped():
@@ -15,11 +15,16 @@ def test_w04_projects_end_and_is_read_only_and_owner_scoped():
     assert observed.status_code == 200
     conforms("W04", observed)
     assert observed.json()["data"] == {
-        "operation": "READ", "status": "ended", "results": [{"platform_id": 1, "items": []}],
+        "operation": "READ",
+        "status": "ended",
+        "results": [{"platform_id": 1, "items": []}],
     }
     foreign, _, _ = harness.sign_in(harness.new_client(), "another")
     assert foreign.get(path).status_code == 404
-    assert (harness.db.commits, len(browser.probes), len(browser.reads)) == (counts[0] + 1, *counts[1:])
+    assert (harness.db.commits, len(browser.probes), len(browser.reads)) == (
+        counts[0] + 1,
+        *counts[1:],
+    )
 
 
 def test_w04_inconsistent_goal_end_is_503_without_repair():
@@ -28,9 +33,13 @@ def test_w04_inconsistent_goal_end_is_503_without_repair():
     representative, goals = records(harness, account, work_id)
     goal = goals[0]
     rows = harness.db.operations.rows
-    rows[rows.index(goal)] = replace(goal, data={
-        **goal.data, "result": {**goal.data["result"], "result": {"platform_id": 2, "items": []}},
-    })
+    rows[rows.index(goal)] = replace(
+        goal,
+        data={
+            **goal.data,
+            "result": {**goal.data["result"], "result": {"platform_id": 2, "items": []}},
+        },
+    )
     before = harness.db.commits, len(browser.reads)
     response = client.get(f"/works/{work_id}")
     assert response.status_code == 503

@@ -2,6 +2,7 @@
 these models only give services typed access. Top-level field parity is enforced by tests.
 Lesson Content stays a JSON object here; its full shape is governed by the contract schema.
 """
+
 from typing import Any, Literal
 from uuid import UUID
 
@@ -54,7 +55,9 @@ class W01Request(StrictModel):
 
 class W02Target(StrictModel):
     platform_id: int
-    lesson_id: UUID | None = None  # absent = platform listing; explicit null is rejected by the contract
+    lesson_id: UUID | None = (
+        None  # absent = platform listing; explicit null is rejected by the contract
+    )
 
 
 class W02Request(StrictModel):
