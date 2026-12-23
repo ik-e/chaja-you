@@ -33,3 +33,5 @@ D17 follow-up: L03 no normalization; I01 anchor storage confirmed. Not a confirm
 
 - D19 onboarding.js, panels.js, shell.js: observers/media listeners lack explicit disposal; related to D10, runtime accumulation unverified.
 - D20 guide.js: hard-coded 30-minute preparation validity; compare backend configuration and contract before verdict.
+
+- D21 pages.css .ob-part.is-waiting hides content with opacity:0 under no-preference motion; onboarding.js relies on IntersectionObserver to reveal. Candidate P2: verify supported browsers and failure fallback; not reproduced.

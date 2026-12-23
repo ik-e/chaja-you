@@ -21,3 +21,5 @@ V03-03 L03/I01 ID comparison; V02-10 six common modules reviewed. Next: remainin
 V02-11 lesson-schema, fields, option-list, overlays/work full source. D18 candidate. Next remaining UI modules and CSS/HTML; field-by-field OpenAPI comparison pending.
 
 V02-12 seven remaining UI JS files full source. D19/D20 candidates. Next CSS/HTML/deployment and test files. All JS files have at least partial review; full verification pending.
+
+V02-13 CSS eight files targeted rule review (not full source except style.css); D21 candidate. Next HTML/deployment/docs and test code; visual and accessibility runtime checks pending.
