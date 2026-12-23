@@ -484,6 +484,7 @@ def test_r03_login_wait_finishes_the_work_after_the_user_logs_in(tmp_path):
         )
         services = harness.app.state.services
         services.clock = lambda: datetime.now(UTC)
+        harness.db.clock = services.clock
         client, csrf, account = harness.sign_in()
         harness.db.platforms.seed("Test", site.origin, {"version": 1})
         answer = {}
