@@ -2,9 +2,13 @@
 
 The adapter sends one request with no tools or stored conversation, enforces the
 caller-provided deadline, and never logs request or response content.
+
+Usage is zero only when nothing was sent for certain; the runtime then frees the reservation at once. Any HTTP
+answer without usage, a timeout and a line lost half way stay unknown (None), because the provider may have worked.
 """
 import json
 import socket
+import ssl
 from collections.abc import Callable, Mapping
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -13,6 +17,13 @@ from urllib.request import Request, urlopen
 from app.ports.model_provider import ModelRequest, ModelResult, ModelStatus
 
 Transport = Callable[[str, Mapping[str, str], dict[str, Any], float], tuple[int, Any]]
+
+
+class NotSent(ConnectionError):
+    """No request left this machine: no address, nobody listening, or no trusted connection."""
+
+
+_NOT_SENT = (socket.gaierror, ConnectionRefusedError, ssl.SSLCertVerificationError)
 
 
 def _http_transport(url: str, headers: Mapping[str, str], payload: dict[str, Any], timeout: float) -> tuple[int, Any]:
@@ -29,6 +40,8 @@ def _http_transport(url: str, headers: Mapping[str, str], payload: dict[str, Any
     except URLError as exc:
         if isinstance(exc.reason, (TimeoutError, socket.timeout)):
             raise TimeoutError from None
+        if isinstance(exc.reason, _NOT_SENT):
+            raise NotSent from None
         raise ConnectionError from None
     except (json.JSONDecodeError, UnicodeDecodeError):
         return 200, None
@@ -91,10 +104,10 @@ class OpenAIResponsesProvider:
 
     def generate(self, request: ModelRequest) -> ModelResult:
         if request.timeout_seconds <= 0 or request.max_output_tokens <= 0:
-            return ModelResult(ModelStatus.TIMEOUT)
+            return ModelResult(ModelStatus.TIMEOUT, input_tokens=0, output_tokens=0)
         agent = request.agent.lower()
         if not agent.isascii() or not agent.replace("_", "").isalnum():
-            return ModelResult(ModelStatus.INVALID_OUTPUT)
+            return ModelResult(ModelStatus.INVALID_OUTPUT, input_tokens=0, output_tokens=0)
         payload = {
             "model": self._model,
             "instructions": request.instructions,
@@ -109,6 +122,8 @@ class OpenAIResponsesProvider:
             http_status, body = self._transport(self._endpoint, headers, payload, request.timeout_seconds)
         except TimeoutError:
             return ModelResult(ModelStatus.TIMEOUT)
+        except NotSent:
+            return ModelResult(ModelStatus.UNAVAILABLE, input_tokens=0, output_tokens=0)
         except (ConnectionError, OSError, socket.timeout):
             return ModelResult(ModelStatus.UNAVAILABLE)
         except Exception:
