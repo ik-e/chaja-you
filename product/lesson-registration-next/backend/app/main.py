@@ -221,6 +221,7 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
     factory = PostgresUnitOfWorkFactory(PostgresSettings.from_env(env))
     services = Services(uow_factory=factory, google_verifier=GoogleIdTokenVerifier((settings.google_client_id,)),
                         unresolved_work=unresolved_work_inventory(factory))
+    compose_import_projector(services)
     compose_model_provider(services, settings)
     compose_browser_services(services, env, settings)
     if bucket := env.get("S3_BUCKET"):
@@ -233,6 +234,14 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
         client = boto3.client("s3", region_name=env.get("AWS_REGION"), config=Config(signature_version="s3v4"))
         services.storage = S3ObjectStorage(client, S3Settings(bucket=bucket))
     return create_app(settings, services)
+
+
+def compose_import_projector(services: Services) -> None:
+    """Install verified generic mappings while preserving explicit adapter composition."""
+    if services.import_projector is None:
+        from app.services.import_projection import VerifiedTitleImportProjector
+
+        services.import_projector = VerifiedTitleImportProjector()
 
 
 app = create_runtime_app()
