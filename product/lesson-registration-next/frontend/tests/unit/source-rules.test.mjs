@@ -25,6 +25,6 @@ test('core는 DOM 없이 읽을 수 있고 단계 이름은 한 곳에만 정의
   assert.deepEqual(files.filter((f) => f.text.includes("'확인하고 승인'")).map((f) => f.name), ['ui/step-cards.js']);
 });
 test('공통 CI가 요구하는 파일 조건을 지킨다', () => {
-  const root = join(SRC, '..'); assert.equal(existsSync(join(root, 'package.json')), false); assert.ok(existsSync(join(root, 'src/style.css')));
+  const root = join(SRC, '..'); const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')); assert.equal(pkg.dependencies, undefined, '제품 화면은 패키지를 쓰지 않는다. 검사 도구만 devDependencies에 둔다'); assert.ok(existsSync(join(root, 'src/style.css')));
   assert.ok(readFileSync(join(root, 'index.html'), 'utf8').includes('./src/main.js'));
 });

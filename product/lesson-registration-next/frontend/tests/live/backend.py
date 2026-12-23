@@ -4,6 +4,7 @@
 변환 규칙과 지원 판단은 아직 제품에 없어(app/services/container.py의 기본값) 제목 하나만 옮기는 시험용 규칙을 넣는다.
 환경 변수: LIVE_ORIGIN(화면 주소, https), LIVE_DSN, LIVE_PORT
 """
+
 import base64
 import os
 import sys
@@ -15,11 +16,20 @@ import uvicorn  # noqa: E402
 from fastapi import Request  # noqa: E402
 
 from app.adapters.mock.external import (  # noqa: E402
-    FakePlatform, FakePlatformWorld, MockAccessProbe, MockExternalCommands, MockProfileStore, MockRemoteViewer,
+    FakePlatform,
+    FakePlatformWorld,
+    MockAccessProbe,
+    MockExternalCommands,
+    MockProfileStore,
+    MockRemoteViewer,
     operations_claim_verifier,
 )
 from app.adapters.mock.services import MockObjectStorage  # noqa: E402
-from app.adapters.postgres import PostgresSettings, PostgresUnitOfWorkFactory, unresolved_work_inventory  # noqa: E402
+from app.adapters.postgres import (  # noqa: E402
+    PostgresSettings,
+    PostgresUnitOfWorkFactory,
+    unresolved_work_inventory,
+)
 from app.config import load_settings  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.ports.google_proof import GoogleProofResult, ProofStatus  # noqa: E402
@@ -38,12 +48,18 @@ state = {"sub": "live", "supported": True}
 class Google:
     def verify(self, credential, audience, nonce=None):
         ok = credential == "mock-credential"
-        return GoogleProofResult(ProofStatus.VALID if ok else ProofStatus.INVALID, state["sub"] if ok else None)
+        return GoogleProofResult(
+            ProofStatus.VALID if ok else ProofStatus.INVALID, state["sub"] if ok else None
+        )
 
 
 class Support(SupportPolicy):
     def facts(self, anchor, row, purpose, target=None):
-        return SupportFacts("supported", None) if state["supported"] else SupportFacts("unverified", "live_test")
+        return (
+            SupportFacts("supported", None)
+            if state["supported"]
+            else SupportFacts("unverified", "live_test")
+        )
 
 
 class TitleOnly:
@@ -52,18 +68,50 @@ class TitleOnly:
     def convert(self, request):
         title = (request.latest.get("lesson") or {}).get("title")
         if not title:
-            return ConversionResult("NEEDS_USER", "NOT_READY", [], [{
-                "target": "title", "field_name": "서비스 제목", "reason_code": "MISSING_FACT", "owner": "USER",
-                "lesson_path": "/latest/lesson/title"}], None)
+            return ConversionResult(
+                "NEEDS_USER",
+                "NOT_READY",
+                [],
+                [
+                    {
+                        "target": "title",
+                        "field_name": "서비스 제목",
+                        "reason_code": "MISSING_FACT",
+                        "owner": "USER",
+                        "lesson_path": "/latest/lesson/title",
+                    }
+                ],
+                None,
+            )
         before = ((request.applied or {}).get("content", {}).get("lesson") or {}).get("title")
-        diff = "NOT_APPLICABLE" if request.applied is None else "UNCHANGED" if before == title else "CHANGED"
-        item = {"field_id": "title", "field_name": "서비스 제목", "mode": "CODE", "executor": "CODE", "value": title,
-                "value_type": "string", "status": "READY", "produced_by": "CODE",
-                "sources": [{"pointer": "/latest/lesson/title"}], "constraint_results": [],
-                "binding": {"field": "title"}, "requires": [], "when_runtime_checks": [], "applied_diff": diff}
+        diff = (
+            "NOT_APPLICABLE"
+            if request.applied is None
+            else "UNCHANGED"
+            if before == title
+            else "CHANGED"
+        )
+        item = {
+            "field_id": "title",
+            "field_name": "서비스 제목",
+            "mode": "CODE",
+            "executor": "CODE",
+            "value": title,
+            "value_type": "string",
+            "status": "READY",
+            "produced_by": "CODE",
+            "sources": [{"pointer": "/latest/lesson/title"}],
+            "constraint_results": [],
+            "binding": {"field": "title"},
+            "requires": [],
+            "when_runtime_checks": [],
+            "applied_diff": diff,
+        }
         if diff == "CHANGED":
             item["applied_value"] = before
-        return ConversionResult("COMPLETED", "READY_FOR_APPROVAL", [item], [], {"rules_blob": RULES})
+        return ConversionResult(
+            "COMPLETED", "READY_FOR_APPROVAL", [item], [], {"rules_blob": RULES}
+        )
 
 
 class Storage(MockObjectStorage):
@@ -71,7 +119,9 @@ class Storage(MockObjectStorage):
 
     def issue_upload_grant(self, *args):
         grant = super().issue_upload_grant(*args)
-        return type(grant)(url=f"{ORIGIN}/__storage/upload", fields=grant.fields, expires_at=grant.expires_at)
+        return type(grant)(
+            url=f"{ORIGIN}/__storage/upload", fields=grant.fields, expires_at=grant.expires_at
+        )
 
     def issue_read_url(self, account_id, file_id, ttl_seconds):
         return f"{ORIGIN}/__live/file/{account_id}/{file_id}"
@@ -83,8 +133,15 @@ def seed(factory):
         rows = {r.name: r for r in uow.platforms.list_all()}
         for name in NAMES:
             if name not in rows:
-                uow.platforms.insert_reference_version(0, f"https://live-{NAMES.index(name)}.invalid", name,
-                                                       {"version": 1, "pages": [{"page_url": "https://live.invalid/new", "items": []}]})
+                uow.platforms.insert_reference_version(
+                    0,
+                    f"https://live-{NAMES.index(name)}.invalid",
+                    name,
+                    {
+                        "version": 1,
+                        "pages": [{"page_url": "https://live.invalid/new", "items": []}],
+                    },
+                )
         uow.commit()
     with factory() as uow:
         return {r.name: r.id for r in uow.platforms.list_all() if r.name in NAMES}
@@ -95,16 +152,36 @@ ids = seed(factory)
 world = FakePlatformWorld(*(FakePlatform(i) for i in ids.values()))
 storage = Storage()
 services = Services(
-    uow_factory=factory, google_verifier=Google(), storage=storage, converter=TitleOnly(), support_policy=Support(),
-    external_access=MockAccessProbe(world), external_commands=MockExternalCommands(world, operations_claim_verifier(factory)),
-    external_profiles=MockProfileStore(), external_viewer=MockRemoteViewer(f"{ORIGIN}/viewer"),
-    import_projector=lambda target, fields, snapshot: ImportProjection({"lesson": {"title": fields[0].value}}),
+    uow_factory=factory,
+    google_verifier=Google(),
+    storage=storage,
+    converter=TitleOnly(),
+    support_policy=Support(),
+    external_access=MockAccessProbe(world),
+    external_commands=MockExternalCommands(world, operations_claim_verifier(factory)),
+    external_profiles=MockProfileStore(),
+    external_viewer=MockRemoteViewer(f"{ORIGIN}/viewer"),
+    import_projector=lambda target, fields, snapshot: ImportProjection(
+        {"lesson": {"title": fields[0].value}}
+    ),
     write_text_mappings=tuple(LessonTextMapping(i, 1, RULES, "title") for i in ids.values()),
-    unresolved_work=unresolved_work_inventory(factory), write_admission=lambda uow, target, purpose: True)
-app = create_app(load_settings({
-    "TRUSTED_ORIGINS": ORIGIN, "SESSION_SECRET": base64.b64encode(os.urandom(48)).decode(), "GOOGLE_CLIENT_ID": "mock-client",
-    "CONSENT_POLICY_VERSION": "live-test", "EXTERNAL_EXECUTION_ENABLED": "true", "MATERIALS_BASE_URL": ORIGIN,
-    "UPLOAD_GRANT_BUDGET_BYTES": "20000000"}), services)
+    unresolved_work=unresolved_work_inventory(factory),
+    write_admission=lambda uow, target, purpose: True,
+)
+app = create_app(
+    load_settings(
+        {
+            "TRUSTED_ORIGINS": ORIGIN,
+            "SESSION_SECRET": base64.b64encode(os.urandom(48)).decode(),
+            "GOOGLE_CLIENT_ID": "mock-client",
+            "CONSENT_POLICY_VERSION": "live-test",
+            "EXTERNAL_EXECUTION_ENABLED": "true",
+            "MATERIALS_BASE_URL": ORIGIN,
+            "UPLOAD_GRANT_BUDGET_BYTES": "20000000",
+        }
+    ),
+    services,
+)
 
 
 def account_id():
@@ -133,6 +210,7 @@ async def live_set(request: Request):
 async def live_upload(request: Request):
     _, account, file_id = request.headers["x-key"].split("/")
     from uuid import UUID
+
     key = (int(account), UUID(file_id))
     size, media_type, sha256, _ = storage.grants[key]
     return {"ok": storage.upload(*key, await request.body(), media_type, sha256)}

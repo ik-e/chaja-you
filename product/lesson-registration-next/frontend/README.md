@@ -45,7 +45,7 @@ LIVE_PYTHON=/경로/venv/bin/python LIVE_DSN="host=127.0.0.1 port=55439 user=cju
 
 ## 지킬 것
 
-- 공통 CI가 `package.json`이 없는 것과 `src/main.js`, `src/style.css`가 있는 것을 확인한다.
+- 공통 CI가 `src/main.js`, `src/style.css`가 있는 것을 확인한다. `package.json`은 검사 도구(ESLint, Prettier)만 담으며 제품 화면은 패키지를 쓰지 않는다.
 - `api-client.js`는 실패를 `effect: 'none'`(처리되지 않음)과 `'unknown'`(처리 여부 모름)으로 나눈다. `unknown`을 완료나 실패로 표시하거나 자동으로 다시 보내지 않는다.
 - 단계 이름은 `src/ui/step-cards.js`에서만 정한다.
 - 화면 안의 호출은 `main.js`의 `api`를 쓴다. 로그인 만료(401)와 폐기된 계정(403)은 여기서 로그인 화면으로 보낸다.

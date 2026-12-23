@@ -1,6 +1,6 @@
 import { slotText } from '../../core/draft-recovery.js';
 import { countProgress } from '../../core/lesson-progress.js';
-import { CONTACTS, DAYS, MODES, SCOPES, UNITS, VENUES, VISIBILITIES, blankContact, blankCredential, blankFaq, blankPackage, blankPlace, moveOffRow, readForm, removeItem, slotError } from '../../core/lesson-schema.js';
+import { CONTACTS, DAYS, MODES, SCOPES, UNITS, VENUES, VISIBILITIES, blankContact, blankCredential, blankFaq, blankPackage, moveOffRow, readForm, removeItem, slotError } from '../../core/lesson-schema.js';
 import { button } from '../button.js';
 import { el } from '../dom.js';
 import { openModal } from '../modal.js';
