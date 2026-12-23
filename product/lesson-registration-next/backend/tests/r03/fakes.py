@@ -155,7 +155,9 @@ class InMemoryAccounts:
         row = self._s.accounts.get(account_id)
         if row is None or row.version != expected_version:
             return None
-        row = replace(row, settings=dict(settings), version=row.version + 1, updated_at=self._clock())
+        row = replace(
+            row, settings=dict(settings), version=row.version + 1, updated_at=self._clock()
+        )
         self._s.accounts[account_id] = row
         return row
 
