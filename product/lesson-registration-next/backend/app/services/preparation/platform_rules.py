@@ -6,7 +6,6 @@ that form has no mapping.
 """
 from app.services.preparation.engine import RuleSet, load_rule_set
 
-
 _CANDIDATES = (
     {
         "platform_key": "https://kmong.com",

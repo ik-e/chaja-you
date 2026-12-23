@@ -6,12 +6,11 @@ from datetime import UTC, datetime, timedelta
 
 import psycopg
 import pytest
-
 from app.adapters.postgres import PostgresSettings, PostgresUnitOfWorkFactory
 from app.config import load_settings
-from app.ports.storage import ObjectFacts
 from app.ports.outcome import CommitOutcome
 from app.ports.repositories import RepositoryUnavailable
+from app.ports.storage import ObjectFacts
 from app.ports.types import OperationType
 from app.services.container import Services
 from app.services.errors import Conflict, ServiceUnavailable

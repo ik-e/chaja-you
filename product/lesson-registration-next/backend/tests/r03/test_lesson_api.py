@@ -3,10 +3,9 @@ from dataclasses import replace
 from uuid import UUID, uuid4
 
 import pytest
-
 from app.ports.types import OperationType
 from app.services.operations.digest import canonical_digest
-from tests.r03.support import NOW, Harness, conforms, mutate
+from tests.r03.support import Harness, conforms, mutate
 
 U1, U2 = "https://cdn.example/1.png", "https://cdn.example/2.png"
 DRAFT = {"lesson": {"title": "초안 제목"}}

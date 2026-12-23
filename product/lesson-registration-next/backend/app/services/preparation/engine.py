@@ -376,7 +376,7 @@ class ConversionEngine:
                 item.block("NEEDS_INPUT", "AI_UNAVAILABLE")
             return
         texts = {s["id"]: s for s in sources}
-        for item, task in zip(pending, tasks):
+        for item, task in zip(pending, tasks, strict=True):
             grounded = self._grounded(task, answers[task["task_id"]], texts)
             if grounded is None:
                 item.block("NEEDS_INPUT", "UNGROUNDED_VALUE")

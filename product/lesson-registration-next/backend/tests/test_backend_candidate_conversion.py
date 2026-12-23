@@ -9,7 +9,6 @@ from app.services.preparation.engine import ConversionEngine, StaticRules
 from app.services.preparation.platform_rules import candidate_rule_sets
 from app.services.reference.service import ReferenceSnapshot, SupportFacts
 
-
 ROOT = Path(__file__).resolve().parents[1]
 SEEDS = ROOT / "app" / "adapters" / "platform_seed" / "references"
 
@@ -35,7 +34,7 @@ def test_candidate_title_rules_are_bound_to_seed_input_and_reference_constraints
     seeds = {name: _seed(name) for name in ("kmong", "mule", "hiphopplaya")}
     by_key = {rules.platform_key: rules for rules in candidate_rule_sets()}
 
-    for name, seed in seeds.items():
+    for seed in seeds.values():
         result = ConversionEngine(StaticRules([by_key[seed["homepage_url"]]])).convert(_request(seed))
         mapped = [item for item in result.items if item["field_name"] == "제목"]
 
