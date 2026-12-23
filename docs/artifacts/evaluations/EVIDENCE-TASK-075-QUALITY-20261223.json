@@ -23,14 +23,14 @@
     "source_changes": "Integrated latest origin/main and R01 quality cleanup in local branch; R04 frontend PR #156 was excluded. Ruff formatting and the reviewed lint fixes were applied; the R04 frontend index.html and src/style.css remain at origin/main. No push or hosted quality-workflow run was made.",
     "hosted_ci": {
       "quality": {
-        "commit": "b59397dd064cb20f30cd4fb6f72e3721af5fe978",
-        "run_id": 51229011151,
+        "commit": "db1687917179e535f15a63fe0108e325932a3f22",
+        "run_id": 51235672938,
         "conclusion": "success",
         "check_name": "quality"
       },
       "product_integration": {
-        "commit": "569df3a34a021089d55406ecc03730cae9158c5d",
-        "run_id": 51227361263,
+        "commit": "db1687917179e535f15a63fe0108e325932a3f22",
+        "run_id": 51235672854,
         "conclusion": "success",
         "check_name": "environment"
       },
@@ -247,8 +247,8 @@
     },
     {
       "id": "SQL-07-POSTGRES-HOSTED",
-      "verdict": "inconclusive",
-      "observation": "The existing PostgreSQL DDL and R05 adapter tests are scheduled in the hosted product integration workflow; the current SQL change has not yet completed that workflow."
+      "verdict": "pass",
+      "observation": "At the SQL update commit, hosted quality run 51235672938 passed SQLFluff and DDL byte equality; full product integration run 51235672854 passed DDL/Compose, PostgreSQL 17 schema boot, R05 constraint tests and R05 PostgreSQL adapter tests."
     },
     {
       "id": "SQL-02-VERSION-LOCK",
@@ -266,9 +266,7 @@
       "observation": "The blocking quality workflow runs SQLFluff on all four active SQL files and checks canonical/product DDL byte equality. Product README documents local lint and canonical-first format/sync instructions."
     }
   ],
-  "uncertainties": [
-    "Current SQL changes still need a successful hosted product integration run, including PostgreSQL DDL, constraint and adapter tests."
-  ],
+  "uncertainties": [],
   "decision_requests": [],
   "detailed_baseline": {
     "pre_configuration": {
@@ -2024,5 +2022,5 @@
       ]
     }
   },
-  "source_changes": "Ruff, ESLint, Prettier, actionlint and Hadolint are configured in the isolated quality environment and enforced by CI. SQLFluff 4.6.1 was added to the same lock with selected PostgreSQL rules. The four active SQL files were linted; 243 baseline findings on each canonical/product DDL copy were fixed on the canonical source only, then the product copy was synchronized and verified byte-identical. A PostgreSQL 17.12 before/after catalog comparison matched after removing pg_dump random restrict tokens. R04 PR #156 frontend source remains excluded. Hosted SQLFluff CI and PostgreSQL integration regression are pending the current commit."
+  "source_changes": "SQLFluff 4.6.1 with selected PostgreSQL rules is pinned in the shared quality tool lock. Four active SQL files lint clean. The canonical DDL alone was formatted and the product copy synchronized byte-identically; PostgreSQL 17.12 normalized schema-only catalogs matched before and after. Hosted quality run 51235672938 and full product integration run 51235672854 both passed at db1687917179e535f15a63fe0108e325932a3f22. R04 PR #156 frontend source remains excluded."
 }
