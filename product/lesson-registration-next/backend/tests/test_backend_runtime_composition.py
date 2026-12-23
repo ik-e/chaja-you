@@ -111,7 +111,7 @@ def test_a2_runtime_requires_explicit_profile_limits_and_composes_converter():
     assert services.converter is not None
     assert set(services.converter._rules._by_key) == {
         "https://kmong.com", "https://www.mule.co.kr", "https://hiphopplaya.com",
-        "https://soomgo.com", "https://prompie.com",
+        "https://soomgo.com", "https://prompie.com", "https://hiphople.com",
     }
 
     settings = load_settings({"OPENAI_API_KEY": "test-secret", "OPENAI_MODEL": "candidate-model",
@@ -122,7 +122,7 @@ def test_a2_runtime_requires_explicit_profile_limits_and_composes_converter():
     assert services.converter.convert
     assert set(services.converter._rules._by_key) == {
         "https://kmong.com", "https://www.mule.co.kr", "https://hiphopplaya.com",
-        "https://soomgo.com", "https://prompie.com",
+        "https://soomgo.com", "https://prompie.com", "https://hiphople.com",
     }
     profile = services.ai_runtime._profiles["a2-v0"]
     assert (profile.agent, profile.callers, profile.max_input_tokens, profile.max_output_tokens) == (
