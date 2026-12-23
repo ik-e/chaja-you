@@ -48,6 +48,33 @@ def test_candidate_title_rules_are_bound_to_seed_input_and_reference_constraints
         assert any(item["reason_code"] == "HOLD_RULE" for item in result.unresolved)
 
 
+def test_candidate_profile_copy_rules_are_bound_and_use_explicit_profile_paths():
+    seeds = {name: _seed(name) for name in ("soomgo", "prompie")}
+    by_key = {rules.platform_key: rules for rules in candidate_rule_sets()}
+    facts = {
+        "soomgo": {
+            "profile": {"activity_name": "피아노 강사", "summary": "성인 피아노 레슨"},
+            "expected": {"SOOMGO-P06.1-F01": "피아노 강사", "SOOMGO-P06.1-F02": "성인 피아노 레슨"},
+        },
+        "prompie": {
+            "profile": {"description": "초보부터 성인까지 개인별 진도에 맞춰 진행하는 온라인 피아노 레슨 안내입니다. " * 3},
+            "expected": {"PROMPIE-P13-F01": "초보부터 성인까지 개인별 진도에 맞춰 진행하는 온라인 피아노 레슨 안내입니다. " * 3},
+        },
+    }
+
+    for name, seed in seeds.items():
+        result = ConversionEngine(StaticRules([by_key[seed["homepage_url"]]])).convert(
+            _request(seed, latest={"lesson": {}, **facts[name]}))
+
+        mapped = {item["field_id"]: item for item in result.items
+                  if item["field_id"] in facts[name]["expected"]}
+        assert mapped.keys() == facts[name]["expected"].keys()
+        assert all(mapped[field_id]["status"] == "READY"
+                   and mapped[field_id]["value"] == value
+                   for field_id, value in facts[name]["expected"].items())
+        assert result.readiness == "PREVIEW_ONLY"
+
+
 def test_reference_input_added_after_candidate_mapping_keeps_w01_preview_only():
     seed = _seed("kmong")
     reference = json.loads(json.dumps(seed["reference"], ensure_ascii=False))

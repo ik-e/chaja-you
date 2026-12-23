@@ -1,4 +1,4 @@
-"""First deterministic W01 title mappings from the reviewed Reference candidates.
+"""First deterministic W01 copy mappings from the reviewed Reference candidates.
 
 These mappings are candidate inputs, not platform support claims. ConversionEngine validates their exact page,
 locator, input type and constraints against the pinned Reference and holds the form while any INPUT action on
@@ -11,36 +11,63 @@ _CANDIDATES = (
     {
         "platform_key": "https://kmong.com",
         "field_id": "KMONG-P07-F01",
+        "field_name": "제목",
+        "lesson_path": "/lesson/title",
         "page_url": "https://kmong.com/my-gigs/new",
         "locator": "placeholder=제목을 입력해 주세요",
     },
     {
         "platform_key": "https://www.mule.co.kr",
         "field_id": "MULE-P04-F10",
+        "field_name": "제목",
+        "lesson_path": "/lesson/title",
         "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
         "locator": "css=#input-title",
     },
     {
         "platform_key": "https://hiphopplaya.com",
         "field_id": "HIPHOPPLAYA-P05-F02",
+        "field_name": "제목",
+        "lesson_path": "/lesson/title",
         "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
         "locator": 'css=[name="wr_subject"]',
+    },
+    {
+        "platform_key": "https://soomgo.com",
+        "field_id": "SOOMGO-P06.1-F01",
+        "field_name": "고수 활동명",
+        "lesson_path": "/profile/activity_name",
+        "page_url": "https://soomgo.com/profile",
+        "locator": 'css=input[name="nickName"]',
+    },
+    {
+        "platform_key": "https://soomgo.com",
+        "field_id": "SOOMGO-P06.1-F02",
+        "field_name": "한 줄 소개",
+        "lesson_path": "/profile/summary",
+        "page_url": "https://soomgo.com/profile",
+        "locator": 'css=textarea[name="introduce"]',
+    },
+    {
+        "platform_key": "https://prompie.com",
+        "field_id": "PROMPIE-P13-F01",
+        "field_name": "전문가 소개",
+        "lesson_path": "/profile/description",
+        "page_url": "https://prompie.com/partners/profile/me/description/",
+        "locator": "css=#id_text",
     },
 )
 
 
 def candidate_rule_sets() -> tuple[RuleSet, ...]:
-    """Load the three exact scalar title candidates; unsupported fields remain explicit Reference holds."""
-    result = []
+    """Load exact scalar source candidates; unsupported form fields remain explicit Reference holds."""
+    grouped: dict[str, list[dict]] = {}
     for candidate in _CANDIDATES:
-        raw = {
-            "format": "r03-conversion-rules/v0",
-            "platform_key": candidate["platform_key"],
-            "rules": [{
+        grouped.setdefault(candidate["platform_key"], []).append({
                 "field_id": candidate["field_id"],
-                "field_name": "제목",
+                "field_name": candidate["field_name"],
                 "executor": "CODE",
-                "lesson_paths": ["/lesson/title"],
+                "lesson_paths": [candidate["lesson_path"]],
                 "binding": {
                     "page_url": candidate["page_url"],
                     "locator": candidate["locator"],
@@ -51,7 +78,6 @@ def candidate_rule_sets() -> tuple[RuleSet, ...]:
                 "value_type": "string",
                 "constraints": [],
                 "transform": "copy",
-            }],
-        }
-        result.append(load_rule_set(raw))
-    return tuple(result)
+            })
+    return tuple(load_rule_set({"format": "r03-conversion-rules/v0", "platform_key": key, "rules": rules})
+                 for key, rules in grouped.items())

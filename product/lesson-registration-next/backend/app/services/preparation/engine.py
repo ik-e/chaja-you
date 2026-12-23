@@ -281,6 +281,16 @@ class ConversionEngine:
                 self._check_value(item)
 
         unresolved = [u for i in items for u in i.unresolved]
+        if any(isinstance(rule.binding, dict)
+               and rule.binding.get("review_status") == "candidate_requires_reference_validation"
+               for rule in rule_set.rules):
+            unresolved.append({
+                "target": "RULESET_CANDIDATE",
+                "field_name": "플랫폼 변환 규칙 후보",
+                "reason_code": "HOLD_RULE",
+                "owner": "R03",
+                "impact": "업무",
+            })
         user_block = any(u["owner"] == "USER" for u in unresolved)
         system_block = any(u["owner"] != "USER" for u in unresolved)
         run_status = "NEEDS_USER" if user_block else "COMPLETED"
