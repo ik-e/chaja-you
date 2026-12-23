@@ -2,15 +2,24 @@
 import threading
 import time
 import uuid
+from datetime import UTC, datetime, timedelta
 
 import psycopg
 import pytest
 
 from app.adapters.postgres import PostgresSettings, PostgresUnitOfWorkFactory
+from app.config import load_settings
+from app.ports.storage import ObjectFacts
 from app.ports.outcome import CommitOutcome
 from app.ports.repositories import RepositoryUnavailable
-from app.services.errors import ServiceUnavailable
+from app.ports.types import OperationType
+from app.services.container import Services
+from app.services.errors import Conflict, ServiceUnavailable
+from app.services.file_cleanup import sweep_file_objects
+from app.services.lesson.files import FileService
+from app.services.lesson.service import LessonService
 from app.services.transaction import Lock, run_transaction
+from tests.r03.fakes import FakeStorage
 from tests.r05.test_postgres_repositories import lesson
 
 
@@ -145,6 +154,77 @@ def test_file_gate_waits_across_postgres_connections_until_cleanup_commit(factor
     worker.join()
     assert seen["writer"] is CommitOutcome.COMMITTED
     assert seen["waited"] > 1.5
+
+
+def test_postgres_application_cleanup_admission_blocks_concurrent_lesson_attachment(factory, account):
+    """A committed S03 admission wins the owner/file gate; the later L01 attach cannot race deletion."""
+    base = "https://materials.test"
+    file_id = uuid.uuid4()
+    old = datetime.now(UTC) - timedelta(hours=2)
+    facts = ObjectFacts("final-v1", 7, "sha256-fixture", "image/png", old)
+    delete_started = threading.Event()
+    finish_delete = threading.Event()
+
+    class PausedDeleteStorage(FakeStorage):
+        def delete_final(self, owner, candidate):
+            delete_started.set()
+            assert finish_delete.wait(5), "test did not release cleanup delete"
+            return super().delete_final(owner, candidate)
+
+    storage = PausedDeleteStorage()
+    storage.final[(account, file_id)] = (b"fixture", facts)
+    services = Services(uow_factory=factory, google_verifier=None, storage=storage,
+                        materials_base_url=base)
+    settings = load_settings({"MATERIALS_BASE_URL": base})
+    lessons = LessonService(services, FileService(services, settings))
+    materials = [{"url": f"{base}/materials/{file_id}", "targets": ["/latest/lesson"]}]
+    result = {}
+
+    cleanup = threading.Thread(target=lambda: result.setdefault("sweep", sweep_file_objects(services, 3600)))
+    cleanup.start()
+    assert delete_started.wait(5), "cleanup did not reach the storage effect after admission"
+    try:
+        with pytest.raises(Conflict, match="정리 중인 파일"):
+            lessons.create(account, "attach-race", "latest", {"lesson": {"title": "candidate"}}, materials)
+    finally:
+        finish_delete.set()
+        cleanup.join(10)
+
+    assert not cleanup.is_alive()
+    assert result["sweep"] == (1, 0)
+    assert (account, file_id) not in storage.final
+    with factory() as uow:
+        assert uow.lessons.list_active(account) == []
+        requests = uow.operations.find_requests(account, "S03", {"resource_id": str(file_id)})
+        assert len(requests) == 1
+        task, = uow.operations.find_by_first_ref(requests[0].id, OperationType.TASK, "CLEANUP_RESOURCES")
+        end, = uow.operations.find_by_first_ref(task.id, OperationType.END)
+        assert end.data["outcome"] == "SUCCESS"
+
+
+def test_postgres_application_attachment_commits_before_cleanup_and_preserves_object(factory, account):
+    """If L01 wins first, S03's DB-side admission observes the attachment and does not delete it."""
+    base = "https://materials.test"
+    file_id = uuid.uuid4()
+    old = datetime.now(UTC) - timedelta(hours=2)
+    storage = FakeStorage()
+    storage.final[(account, file_id)] = (b"fixture", ObjectFacts(
+        "final-v1", 7, "sha256-fixture", "image/png", old))
+    services = Services(uow_factory=factory, google_verifier=None, storage=storage,
+                        materials_base_url=base)
+    settings = load_settings({"MATERIALS_BASE_URL": base})
+    lessons = LessonService(services, FileService(services, settings))
+
+    lesson_id = lessons.create(account, "attach-before-cleanup", "latest",
+                               {"lesson": {"title": "candidate"}},
+                               [{"url": f"{base}/materials/{file_id}", "targets": ["/latest/lesson"]}])
+
+    assert sweep_file_objects(services, 3600) == (0, 1)
+    assert (account, file_id) in storage.final
+    with factory() as uow:
+        row = uow.lessons.get(lesson_id, account)
+        assert row is not None and row.materials[0]["url"].endswith(str(file_id))
+        assert uow.operations.find_requests(account, "S03", {"resource_id": str(file_id)}) == []
 
 
 def test_lock_timeout_raises_unavailable_not_absent(factory, account):
