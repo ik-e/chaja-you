@@ -48,7 +48,7 @@
       "product_check": "updated-head environment check passed: 927 passed, 120 skipped. The two work-expiry failures observed at the prior head did not reproduce; no product code or test was changed by this commit."
     },
     "path_checker": "Synthetic docs-only change passed; synthetic .env addition was blocked. A one-time git ls-files check against the checker's known prohibited filename/suffix patterns found only the two allowed .env.example files; the CI checker itself still examines changed paths only.",
-    "screenshot_redaction": "All 162 R04 platform screenshots have top-right account/header identity areas masked. Thirty direct profile/menu screenshots have additional profile identity masks. Four profile-name references in the Soomgo screenshot report were replaced. Public listing/feed identity areas remain an explicit review limitation.",
+    "screenshot_redaction": "All 162 platform screenshots have account/header identity masks. A second visual pass added profile-photo/name masks on Soomgo, author-column masks on Hiphople/Hiphopplaya/Mule lists, and account rail/recommendation-card masks on Taling, plus existing direct profile/menu masks. Small text was not machine-extracted and some marketplace image content may still contain identities; do not mark the screenshot review complete.",
     "gitleaks": "Synthetic token was blocked and output redacted; invalid scanner invocation returned nonzero. One-time redacted full-history run at branch HEAD scanned 3,685 commits / 632,425,602 bytes in 16m19s and reported 560 events across 149 fingerprints in 58 files. Three checksum metadata candidates and several active-code/example false positives were confirmed; full per-fingerprint adjudication remains incomplete.",
     "ruff": "Ruff check and format check passed for tools/check_security_paths.py.",
     "git_diff_check": "passed"
@@ -58,18 +58,18 @@
     "repository_security_baseline": "partial_review_required",
     "required_ci_status": "not_enabled",
     "remaining_conditions": [
-      "Complete individual review of the 149 distinct Gitleaks fingerprints; take revocation/reissue action if any credential is confirmed, and record the outcome without reproducing secret values.",
-      "Complete the review of public profile names/photos visible in retained screenshots; confirm retention/consent basis or mask/remove remaining identities.",
+      "Individually classify the remaining Gitleaks token-shaped and generic fingerprints; confirm credential ownership/validity without probing external services, and revoke/reissue any confirmed credential.",
+      "Complete screenshot identity review for residual marketplace/listing image content; OCR is unavailable and visible small identities may remain.",
       "Recheck Pillow when the upstream advisory publishes a patched version and confirm no other active code path invokes ImageMath on untrusted images.",
-      "After the remaining security triage and privacy review, decide whether to require the security check in branch protection."
+      "After remaining Gitleaks and screenshot review, decide whether to require security check in branch protection."
     ]
   },
   "findings": [
     {
       "id": "SEC-BASELINE-01",
       "verdict": "review_required",
-      "observation": "A one-time Gitleaks 8.30.1 scan of all refs examined 3,685 commits and reported 560 match events across 58 files, representing 149 distinct fingerprints. The current tracked tree scan reported 147 matches across 27 files. Historical repeats are concentrated in generated graphify cache/index and temporary backup files; the path/count summary is not a credential-level clearance. Three checksum-shaped candidates were confirmed as SHA-256 metadata. Other code/example candidates reviewed so far are placeholders, enum/model values, or test inputs. Remaining distinct fingerprints have not all been individually adjudicated; no claim of zero exposed credentials is made.",
-      "evidence": "Redacted full-history Gitleaks JSON; candidate metadata was reviewed without printing or retaining secret values. 149 distinct fingerprints remain the unit for further classification."
+      "observation": "A one-time Gitleaks 8.30.1 scan of all refs examined 3,685 commits and reported 560 match events across 58 files, representing 149 distinct fingerprints: 13 discord-api-token-pattern fingerprints and 136 generic-api-key fingerprints. Historical repeats are concentrated in generated graphify cache/index and temporary backup files. Three checksum-shaped candidates were confirmed as SHA-256 metadata; several code/example candidates reviewed so far are model/enum values or placeholders. GitHub Secret Scanning currently reports zero alerts. This does not establish that all token-shaped candidates are fake or inactive; no candidate value is reproduced here, and validity/revocation status remains unverified for remaining candidates.",
+      "evidence": "Redacted full-history Gitleaks JSON and GitHub secret-scanning alert count; candidate values were not printed or retained."
     },
     {
       "id": "SEC-BASELINE-02",
@@ -80,7 +80,7 @@
     {
       "id": "SEC-BASELINE-03",
       "verdict": "review_required",
-      "observation": "Visual review covered 336 tracked images: 171 prototype mock images, 162 workspace screenshots of public platform pages/account workflows, 2 observation images, and 1 product image. The workspace documents a product-workflow research purpose and the Soomgo report says captures came from production pages, including a public profile. No per-profile consent, republication permission, or retention assessment was found. Account header identity regions were masked in all 162 platform screenshots; 30 direct profile/menu screenshots also received additional opaque masks over profile identity areas. Four matching display-name references were masked in the associated Soomgo screenshot report. Public user names/photos in some marketplace and forum listing areas may remain; OCR was unavailable, so small text was not machine-extracted. Screenshot PII disposition remains partial pending a final listing-area review.",
+      "observation": "Visual review covered 336 tracked images: 171 prototype mock images, 162 workspace screenshots of public platform pages/account workflows, 2 observation images, and 1 product image. The workspace documents a product-workflow research purpose and the Soomgo report says captures came from production pages, including a public profile. No per-profile consent, republication permission, or retention assessment was found. Account/header identity regions were masked in all 162 platform screenshots. Additional masks now cover visible Soomgo profile photos/names, Hiphople and Hiphopplaya author columns, Mule author columns, Taling account rails and recommendation cards, and other direct profile/menu areas; four display-name references were masked in the associated Soomgo screenshot report. OCR remains unavailable; small text and identities embedded in other marketplace images may remain, so the PII review is still partial.",
       "evidence": "Contact sheets generated outside the repository and visually inspected. The generated temporary sheets were not removed; a cleanup attempt was blocked by tool policy. Representative redacted Soomgo and Prompie screenshots were visually checked."
     },
     {
@@ -103,5 +103,6 @@
       "verdict": "pass",
       "observation": "GitHub Secret Scanning and push protection were enabled. Non-provider pattern scanning and Dependabot security updates were disabled at inspection time. The security workflow remains non-required; current required check is quality."
     }
-  ]
+  ],
+  "github_secret_scanning_alerts": 0
 }
