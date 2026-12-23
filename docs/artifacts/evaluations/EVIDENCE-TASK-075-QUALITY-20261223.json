@@ -11,7 +11,7 @@
   "phase_ref": "docs/human/phase-intents/PHASE-20261221-01.md",
   "branch": "r01/implementation-20261221",
   "environment": {
-    "commit": "c6769e6975029b9f0907db92be8aa50b44e19f9c",
+    "commit": "0b5d28bc",
     "runtime": "Windows PowerShell, uv, Ruff 0.17.4, Python target 3.12",
     "scope_snapshot": "제품 소스 파일은 동일 commit/tree 상태에서 비교. TASK-075 계획 기록은 제품 소스에 영향을 주지 않음.",
     "commands": [
@@ -20,7 +20,7 @@
       "uv run --no-project --with ruff==0.17.4 ruff format <tracked-python-files> --target-version py312 --line-length 100 --check",
       "uv run --no-project --with ruff==0.17.4 ruff format product/lesson-registration-next --target-version py312 --line-length 100 --check"
     ],
-    "source_changes": "No application or test source was formatted or modified. Ruff configuration, an isolated quality-tool lock, frontend development-only tooling, and a separate non-required quality workflow were added after the pre-setting baseline."
+    "source_changes": "Integrated latest origin/main and R01 quality cleanup in local branch; R04 frontend PR #156 was excluded. Ruff formatting and the reviewed lint fixes were applied; the R04 frontend index.html and src/style.css remain at origin/main. No push or hosted quality-workflow run was made."
   },
   "manifest": {
     "tracked_product_files": 173,
@@ -137,14 +137,20 @@
         ".github/workflows/lesson-product-next-quality.yml",
         ".github/workflows/lesson-product-next-check.yml"
       ]
+    },
+    {
+      "id": "Q06-LOCAL-CLEANUP",
+      "verdict": "pass",
+      "observation": "On the integrated local branch Ruff lint reported no findings and Ruff format --check reported 195 files already formatted. Candidate verification also passed backend tests (1,014 passed, 38 skipped), database DDL tests (24 passed), R03/R05 PostgreSQL tests (274 passed, 1 skipped), infra tests (21 passed), actionlint, Hadolint, ESLint, Prettier, lock check and Docker build.",
+      "evidence_refs": [
+        "RUFF-AUDIT-TASK-075-MAIN-NO-R04-20261223"
+      ]
     }
   ],
   "uncertainties": [
-    "The remaining B008 len(PNG) call has no configured exception or code change.",
-    "Current formatting and lint violations remain; no source formatting or auto-fix was applied because B0-B6 feature work is still in progress.",
-    "GitHub main has no branch-protection rule or repository ruleset, so required-check enforcement still needs a later policy change.",
-    "The Hadolint DL3018 warning needs a verified Alpine package pin or a narrow, justified exception.",
-    "The candidate tree is uncommitted and its merged CI workflow has only passed actionlint; the full merged GitHub workflow has not run. R04 frontend PR #156 is deliberately excluded."
+    "The integrated quality workflow has not yet completed on hosted GitHub Actions.",
+    "GitHub required-check enforcement remains unconfigured and must be enabled after hosted results are confirmed.",
+    "SQLFluff remains deferred pending compatibility validation with the database source equality check."
   ],
   "decision_requests": [],
   "detailed_baseline": {
@@ -1901,5 +1907,5 @@
       ]
     }
   },
-  "source_changes": "No application or test source was formatted or modified. The post-settings baseline was rerun on a local integration candidate combining latest origin/main and the R01 implementation, excluding R04 PR #156. Settings and the separate reporting-only quality workflow are present in the candidate tree; no candidate commit or push was made."
+  "source_changes": "Integrated latest origin/main and R01 quality cleanup in local branch; R04 frontend PR #156 was excluded. Ruff formatting and the reviewed lint fixes were applied; the R04 frontend index.html and src/style.css remain at origin/main. No push or hosted quality-workflow run was made."
 }
