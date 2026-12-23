@@ -18,3 +18,7 @@
 
 - D14 I01 결과 불명 복구 시 CONFLICT/UNPROCESSABLE/NOT_FOUND를 미접수 증거로 취급. 완료 후 재요청 계약 대조 필요 (platforms.js showUnknown).
 - D15 W02 응답 유실 시 업무 ID 복구 없이 재조회 허용. 중복 조회/접수 계약 대조 필요 (look/showFailure).
+
+## 추가 판정
+D14: 기존 요청 검색에 종료 상태 필터 없음. 동일 대상 재접수 복구 구현 확인; accepted() 및 시험 확인 전 최종 PASS 보류.
+D15: W02 신규 요청 생성 확인. 외부 쓰기 없음; 비용/동시성 및 계약 위반 여부 추가 검증.
