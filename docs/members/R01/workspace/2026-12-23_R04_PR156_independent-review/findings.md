@@ -35,3 +35,6 @@ D17 follow-up: L03 no normalization; I01 anchor storage confirmed. Not a confirm
 - D20 guide.js: hard-coded 30-minute preparation validity; compare backend configuration and contract before verdict.
 
 - D21 pages.css .ob-part.is-waiting hides content with opacity:0 under no-preference motion; onboarding.js relies on IntersectionObserver to reveal. Candidate P2: verify supported browsers and failure fallback; not reproduced.
+
+- D22 Dockerfile FROM nginx:alpine floating base tag; reproducibility/supply-chain improvement candidate, check R01 image policy.
+- D23 handoff and progress documents retain earlier draft/test counts and unresolved D-1/IF-UI-07. Historical records not inherently defects; final handoff needs current status.

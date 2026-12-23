@@ -23,3 +23,5 @@ V02-11 lesson-schema, fields, option-list, overlays/work full source. D18 candid
 V02-12 seven remaining UI JS files full source. D19/D20 candidates. Next CSS/HTML/deployment and test files. All JS files have at least partial review; full verification pending.
 
 V02-13 CSS eight files targeted rule review (not full source except style.css); D21 candidate. Next HTML/deployment/docs and test code; visual and accessibility runtime checks pending.
+
+V02-14 nine HTML/deployment/document files reviewed (four R04 docs targeted only). D22/D23 candidates. Next 57 test/support files. No execution yet.
