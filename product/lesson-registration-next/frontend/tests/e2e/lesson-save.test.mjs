@@ -52,7 +52,7 @@ appSuite('I2 레슨: 저장과 삭제', (t, { page, count, focused, text, until,
     await edit(); t.server.state.lessons = t.server.state.lessons.filter((l) => l.lesson_id !== uuid(2)); await press('저장'); await alert(/삭제되어/); assert.equal(await value(), '내가 고친 제목'); assert.equal(writes(), 0);
   });
   test('S25 불러오지 않은 임시저장본은 묻고 바꾼다', async () => {
-    await edit(1); await press('임시저장'); await dialog(/임시저장본을 바꿀까요/); assert.equal(await focused(), '취소'); await press('취소', 'dialog'); await until('닫힘', async () => (await count('dialog')) === 0); assert.equal(writes(), 0); assert.equal(row(1).draft.lesson.title, '힙합 기초 (고치는 중)');
+    await edit(1); await press('임시저장'); await dialog(/작성 중이던 레슨을 바꿀까요/); assert.equal(await focused(), '취소'); await press('취소', 'dialog'); await until('닫힘', async () => (await count('dialog')) === 0); assert.equal(writes(), 0); assert.equal(row(1).draft.lesson.title, '힙합 기초 (고치는 중)');
     await until('풀림', () => page.run(() => !document.querySelector('.app-foot .ui-btn--primary').disabled)); await press('임시저장'); await dialog(/바꿀까요/); await press('바꾸기', 'dialog'); await saved(); assert.equal(row(1).draft.lesson.title, '내가 고친 제목'); assert.deepEqual(row(1).materials[0].targets.sort(), ['/draft/lesson', '/latest/lesson']); clean();
   });
   test('응답을 모르면 다시 보내지 않고 확인한다: 최신본과 임시저장본', async () => {
@@ -77,8 +77,8 @@ appSuite('I2 레슨: 저장과 삭제', (t, { page, count, focused, text, until,
   });
   test('임시저장본 삭제: 최신본은 남고, 모르면 확인한다', async () => {
     for (const when of [null, 'after', 'before']) {
-      await edit(1, null); if (when) t.server.fail('L07', when, 'drop'); await press('임시저장본 삭제'); await dialog(/임시저장본을 삭제할까요/); await press('삭제', 'dialog'); if (when) { await dialog(/처리됐는지/); await press('현재 상태 확인', 'dialog'); }
-      if (when === 'before') { await alert(/삭제되지 않은 것을/); assert.ok(row(1).draft); } else { await until('배너', async () => !/임시저장본이 따로/.test(await text('.app-main'))); assert.equal(row(1).draft, null); } assert.ok(row(1).latest); assert.equal(called('L07'), 1);
+      await edit(1, null); if (when) t.server.fail('L07', when, 'drop'); await press('작성 중이던 레슨 삭제'); await dialog(/작성 중이던 레슨을 삭제할까요/); await press('삭제', 'dialog'); if (when) { await dialog(/처리됐는지/); await press('현재 상태 확인', 'dialog'); }
+      if (when === 'before') { await alert(/삭제되지 않은 것을/); assert.ok(row(1).draft); } else { await until('배너', async () => !/작성 중이던 레슨이 따로/.test(await text('.app-main'))); assert.equal(row(1).draft, null); } assert.ok(row(1).latest); assert.equal(called('L07'), 1);
     }
   });
 });

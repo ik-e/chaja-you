@@ -1,4 +1,4 @@
-const ROUTES = new Map([['', 'entry'], ['/', 'home'], ['/lessons', 'lessons'], ['/lessons/new', 'lesson-new'], ['/work', 'work'], ['/work/review', 'review'], ['/platforms', 'platforms'], ['/settings', 'settings']]);
+const ROUTES = new Map([['', 'entry'], ['/', 'home'], ['/lessons', 'lessons'], ['/lessons/new', 'lesson-new'], ['/work', 'work'], ['/work/review', 'review'], ['/platforms', 'platforms'], ['/videos', 'videos'], ['/settings', 'settings']]);
 const LESSON = /^#\/lessons\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i;
 const PLATFORM = /^#\/platforms\/([1-9]\d{0,15})$/;
 const WORK = /^#\/works\/([1-9]\d{0,15})$/;

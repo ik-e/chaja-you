@@ -68,11 +68,3 @@ export function compareRows(mine, theirs) {
   const a = mine ? describe(mine) : []; const b = theirs ? describe(theirs) : []; const other = new Map(b); const own = new Set(a.map(([name]) => name));
   return [...a.map(([name, value]) => ({ label: name, mine: value, theirs: other.get(name) ?? null })), ...b.filter(([name]) => !own.has(name)).map(([name, value]) => ({ label: name, mine: null, theirs: value }))].map((r) => ({ ...r, differs: r.mine !== r.theirs }));
 }
-
-const KEY = 'cju.edit';
-/** 저장하지 않은 입력을 이 탭에만 둔다. 미리보기 주소처럼 다시 열면 쓸 수 없는 값은 넣지 않는다. */
-export const keepEdit = (store, edit) => store.remember(KEY, JSON.stringify({ v: 1, ...edit, links: edit.links.map(({ url, targets, name, size, type }) => ({ url, targets, name, size, type })) }));
-export const forgetEdit = (store) => store.forget(KEY);
-export function readEdit(store) {
-  try { const edit = JSON.parse(store.getItem(KEY)); return edit?.v === 1 && edit.form && Array.isArray(edit.links) && edit.source ? edit : null; } catch { return null; }
-}

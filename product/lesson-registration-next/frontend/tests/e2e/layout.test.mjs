@@ -39,7 +39,7 @@ gallerySuite('I0 공통 화면: layout', (t, { page, open, count, focused, lowCo
     await page.click('.app-guide'); await sleep(350); const sheet = await page.run(() => { const s = document.querySelector('dialog.sheet'); const last = s.querySelector('.sheet__foot').getBoundingClientRect(); return { gap: s.getBoundingClientRect().bottom - last.bottom, top: s.getBoundingClientRect().top, buttons: [...s.querySelectorAll('.sheet__foot .ui-btn')].map((b) => [b.className, b.textContent]) }; });
     assert.ok(Math.abs(sheet.gap) < 1 && sheet.top > 200, JSON.stringify(sheet)); assert.deepEqual(sheet.buttons, [['ui-btn ui-btn--secondary', '닫기'], ['ui-btn ui-btn--primary', '저장하고 등록할 플랫폼 고르기']]);
     await page.click('.sheet__foot .ui-btn--secondary'); assert.equal(await count('dialog.sheet'), 0);
-    await page.click('.app-menu'); assert.deepEqual(await page.run(() => [...document.querySelectorAll('.app-nav a')].filter((e) => e.checkVisibility()).map((e) => e.textContent)), ['레슨', '플랫폼', '계정']);
+    await page.click('.app-menu'); assert.deepEqual(await page.run(() => [...document.querySelectorAll('.app-nav a')].filter((e) => e.checkVisibility()).map((e) => e.textContent)), ['레슨', '플랫폼', '소개 영상', '계정']);
   });
   test('글자 대비 4.5:1 이상, 외부 주소 검사, 오류 0건', async () => {
     for (const w of [1440, 360]) { await open(w, 900); assert.deepEqual(await lowContrast(), [], `${w}px`); }

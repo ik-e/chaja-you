@@ -14,10 +14,10 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
   test('연결된 등록물: 플랫폼별로 묶고 네 상태와 확인 시각, 연결된 레슨을 함께 보인다', async () => {
     const lessons = [lesson(1, { latest: short('힙합 기초 1:1 레슨'), applied: [applied(1, short('힙합 크몽판'))], observations: [watch(1, { registration_status: PRESENT('등록됨'), exposure_status: PRESENT('비공개'), review: PRESENT('심사중', { changed: true }), student_requests: { state: 'unsupported' } })] }),
       lesson(5, { applied: [applied(1, short('보컬 코칭'), 5)], observations: [{ ...watch(1, { registration_status: PRESENT('등록됨'), student_requests: PRESENT(3) }), url: urlAt(1, 5), error: { code: 'OBSERVATION_UNKNOWN', message: 'x' }, attempted_at: '2026-12-21T05:10:00Z' }] })];
-    await open('#/platforms/1', { lessons }); assert.equal(await count('.listing'), 2); assert.match(await text('.panel--left'), /크몽\s*등록물 2건 · 최근 조회 실패[\s\S]*탈잉\s*아직 조회하지 않음/);
+    await open('#/platforms/1', { lessons }); assert.equal(await count('.listing'), 2); assert.match(await text('.panel--left'), /확인 필요 1곳\s*아직 확인 전 2곳[\s\S]*크몽\s*확인 필요\s*등록물 2건 가운데 1건을 확인하지 못했어요[\s\S]*다시 확인[\s\S]*탈잉\s*아직 확인 전\s*확인한 기록이 없어요\.\s*확인하기/);
     const [first, second] = await page.run(() => [...document.querySelectorAll('.listing')].map((e) => e.innerText));
     assert.match(first, /힙합 크몽판[\s\S]*연결됨[\s\S]*힙합 기초 1:1 레슨[\s\S]*등록됨[\s\S]*비공개[\s\S]*심사중[\s\S]*직전 확인과 달라짐[\s\S]*확인할 수 없는 항목/); assert.doesNotMatch(first, /실패/);
-    assert.match(second, /최근 조회 실패 12\/21 \d\d:\d\d\. 아래는 12\/20 \d\d:\d\d에 확인한 값입니다/); assert.match(second, /3건/); assert.match(second, /최신본을 먼저 저장해 주세요/);
+    assert.match(second, /최근 조회 실패 12\/21 \d\d:\d\d\. 아래는 12\/20 \d\d:\d\d에 확인한 값입니다/); assert.match(second, /3건/); assert.match(second, /레슨을 먼저 저장해 주세요/);
     assert.deepEqual(await page.run(() => [...document.querySelectorAll('.listing')].map((e) => [...e.querySelectorAll('button')].map((b) => b.disabled))), [[false, false], [true, false]]);
     assert.deepEqual(await page.run(() => { const a = document.querySelector('.listing a[target]'); return [a.href, a.rel]; }), [urlAt(1, 1), 'noopener noreferrer']); assert.match(await foot(), /저장된 정보입니다. 마지막 확인/); assert.equal(await primaries(), 1); assert.equal(called('W02'), 0); assert.deepEqual(await lowContrast(), []); clean();
   });
@@ -28,9 +28,15 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
   test('등록물 조회: 플랫폼 목록과 연결된 등록물을 한 번에 묻고, 가져올 수 있는 것만 고르게 한다 (S32)', async () => {
     await open(); await press('등록물 조회'); await main(/방금 조회한 결과입니다\. (\d+\/\d+ )?\d\d:\d\d/); assert.deepEqual(sent('W02'), [{ targets: [{ platform_id: 1 }, { platform_id: 1, lesson_id: uuid(1) }, { platform_id: 1, lesson_id: uuid(5) }] }]);
     const rows = await page.run(() => [...document.querySelectorAll('.pick tbody tr')].map((r) => [r.innerText, r.querySelector('input').disabled])); assert.deepEqual(rows.map(([, off]) => off), [false, false, true, true]);
-    assert.match(rows[2][0], /연결됨[\s\S]*이미 연결된 등록물/); assert.match(rows[3][0], /제목을 확인하지 못함[\s\S]*연결 확인 못함[\s\S]*가져올 수 없습니다/); assert.match(await text('.panel--left'), /크몽\s*방금 조회함 · 4건/);
+    assert.match(rows[2][0], /연결됨[\s\S]*이미 연결된 등록물/); assert.match(rows[3][0], /제목을 확인하지 못함[\s\S]*연결 확인 못함[\s\S]*가져올 수 없습니다/); assert.match(await text('.panel--left'), /크몽\s*확인 필요\s*등록물 4건을 찾았지만 일부를 확인하지 못했어요/);
     assert.equal(await page.run(() => document.querySelector('.app-foot .ui-btn--primary').disabled), true); await press('가져올 수 있는 항목 모두 선택'); assert.match(await foot(), /선택한 2건 불러오기/); assert.match(await text('.app-main'), /2건 선택/);
     await press('미연결 2'); assert.equal(await count('.pick tbody tr'), 2); await press('전체 4'); assert.equal(await count('.pick tbody tr'), 4); assert.equal(await primaries(), 1); assert.deepEqual(await lowContrast(), []); clean();
+  });
+  test('플랫폼 목록: 상태마다 나누고 센 수가 목록과 같으며, 목록에서 바로 확인한다', async () => {
+    await open('#/platforms/1'); const groups = () => page.run(() => [...document.querySelectorAll('.platform-item')].map((e) => `${e.querySelector('a').textContent}:${e.dataset.kind}`)); assert.deepEqual(await groups(), ['크몽:ok', '탈잉:ok', '숨고:before']); assert.match(await text('.platform-sum'), /등록 확인됨 2곳\s*아직 확인 전 1곳/);
+    works().readErrors[3] = 'EXTERNAL_AUTH_REQUIRED'; await press('숨고 확인하기'); await main(/등록물을 확인하지 못했습니다/); assert.match(await at(), /#\/platforms\/3$/); assert.equal(called('W02'), 1); assert.deepEqual(await groups(), ['숨고:check', '크몽:ok', '탈잉:ok']); assert.doesNotMatch(await text('.panel--left'), /등록 안 됨|등록물 없음/); assert.deepEqual(await lowContrast(), []);
+    await page.run(() => { location.hash = '#/platforms/1'; }); await seen('.listing'); assert.equal((await groups())[0], '숨고:check', '다른 플랫폼을 봐도 실패를 잊지 않는다');
+    works().readErrors = {}; works().listings[3] = []; await press('숨고 다시 확인'); await main(/등록물을 찾지 못했습니다/); assert.deepEqual(await groups(), ['크몽:ok', '탈잉:ok', '숨고:empty']); clean();
   });
   test('연결이 둘인 레슨은 빼고 묻는다. 서버가 요청 전체를 거절하기 때문이다', async () => {
     await open('#/platforms/1', { lessons: [lesson(1, { applied: [applied(1, short('a')), applied(1, short('b'), 2)] }), lesson(2, { applied: [applied(1, short('c'), 3)] })] }); await press('등록물 조회'); await main(/방금 조회한/); assert.deepEqual(sent('W02')[0].targets, [{ platform_id: 1 }, { platform_id: 1, lesson_id: uuid(2) }]); clean();

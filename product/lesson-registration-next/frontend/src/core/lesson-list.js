@@ -1,7 +1,7 @@
 import { clock, failureOf } from './observation.js';
 
 export const FILTERS = [{ id: 'all', name: '전체' }, { id: 'check', name: '확인 필요' }, { id: 'draft', name: '임시저장' }];
-const SNAPSHOTS = [['latest', '최신본'], ['draft', '임시저장본'], ['applied', '반영본']];
+const SNAPSHOTS = [['latest', '저장함'], ['draft', '작성 중'], ['applied', '플랫폼에 올림']];
 const MATCH = { all: () => true, check: (l) => l.observations.some((o) => failureOf(o) || isChanged(o)), draft: (l) => l.snapshots.includes('draft') };
 const isChanged = (o) => Boolean(o.review.changed || o.student_requests.changed);
 
@@ -18,5 +18,5 @@ export function lessonLines(l, names, now = new Date()) {
     const failure = failureOf(o); if (failure) return [`${name} 최근 조회 실패 ${clock(failure.at, now)}`];
     return [o.review.state === 'present' && `${name} ${o.review.value}`, o.student_requests.state === 'present' && o.student_requests.value > 0 && `${name} 요청 ${o.student_requests.value}건`].filter(Boolean);
   });
-  return { saved: kinds.length === 1 && kinds[0] !== '최신본' ? `${from} ${kinds[0]}만 있음`.trim() : kinds.join(' · '), news: news.join(' · '), changed: l.observations.some(isChanged) };
+  return { saved: l.snapshots.includes('latest') || kinds.length > 1 ? kinds.join(' · ') : l.snapshots[0] === 'draft' ? '작성 중인 내용만 있음' : `${from || '플랫폼'}에 올린 내용만 있음`, news: news.join(' · '), changed: l.observations.some(isChanged) };
 }

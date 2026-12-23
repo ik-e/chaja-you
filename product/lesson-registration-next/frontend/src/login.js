@@ -1,6 +1,6 @@
 import { createApiClient } from './core/api-client.js';
 import { loginNotice } from './core/login-notice.js';
-import { RETIRE_CHECK, tabStore } from './core/prefs.js';
+import { tabStore } from './core/prefs.js';
 import { mountAccent } from './ui/accent-picker.js';
 import { button, linkButton, setButtonBusy } from './ui/button.js';
 import { el } from './ui/dom.js';
@@ -25,10 +25,9 @@ async function logout(trigger) {
   const box = noticeBox(loginNotice(location.search)); slot.replaceChildren(box); box.querySelector('strong').focus();
 }
 
-const retireCheck = tabStore.getItem(RETIRE_CHECK) !== null;
-const notice = loginNotice(location.search, { retireCheck });
-// 탈퇴 확인 중이면 남은 것은 확인에 쓸 번호뿐이다. 거절된 것이 다른 계정일 수 있어 다시 확인할 수 있게 둔다.
-if (notice?.code === 'ACCOUNT_RETIRED' && !retireCheck) tabStore.clear();
+// 누가 로그인할지 모르므로, 앞 로그인이 이 탭에 남긴 값은 로그인 전에 모두 지운다.
+tabStore.clear();
+const notice = loginNotice(location.search);
 const slot = el('div', { class: 'ui-slot' }, notice && noticeBox(notice));
 
 document.getElementById('root').replaceChildren(el('div', { class: 'app' }, createBar({ home: '../' }), el('main', { class: 'login', id: 'main', tabindex: -1 },

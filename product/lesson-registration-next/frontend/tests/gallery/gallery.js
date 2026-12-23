@@ -25,13 +25,13 @@ const item = (title, note, current) => el('button', { type: 'button', class: 'li
 const left = createPanel({
   side: 'left', title: '레슨 목록', count: 5,
   content: [button('＋ 새 레슨', { grade: 'tertiary' }), el('input', { class: 'ui-input', type: 'search', placeholder: '레슨 제목 검색', 'aria-label': '레슨 제목 검색' }),
-    item('힙합 기초 1:1 레슨', '최신본 · 임시저장본', true), item('재즈 피아노 입문', '최신본'), item('랩 메이킹 클래스', '임시저장본만 있음'), item('(제목 없는 레슨)', '임시저장본만 있음'), item('보컬 코칭', '크몽 반영본만 있음')],
+    item('힙합 기초 1:1 레슨', '저장함 · 작성 중', true), item('재즈 피아노 입문', '저장함'), item('랩 메이킹 클래스', '작성 중인 내용만 있음'), item('(제목 없는 레슨)', '작성 중인 내용만 있음'), item('보컬 코칭', '크몽에 올린 내용만 있음')],
 });
 const right = createPanel({
   side: 'right', title: '이 화면 가이드', sheetAction: () => button('저장하고 등록할 플랫폼 고르기', { grade: 'primary', onClick: () => steps.update(STATES.login) }),
   content: [el('section', { class: 'guide-box guide-box--now' }, el('h3', {}, '지금 할 일'), el('ol', {}, el('li', {}, '네 구역의 입력 항목을 채웁니다.'), el('li', {}, '저장하고 등록할 플랫폼 고르기를 누릅니다.'))),
     el('section', { class: 'guide-box' }, el('h3', {}, '알아 두세요'), el('ul', {}, el('li', {}, '저장은 차자유에만 합니다. 플랫폼에는 아무것도 보내지 않습니다.'))),
-    el('section', { class: 'guide-box' }, el('h3', {}, '막혔을 때'), el('details', {}, el('summary', {}, '임시저장과 저장은 무엇이 다른가요?'), el('p', {}, '임시저장은 작성 중인 내용을, 저장은 올릴 때 쓸 최신본을 남깁니다.')))],
+    el('section', { class: 'guide-box' }, el('h3', {}, '막혔을 때'), el('details', {}, el('summary', {}, '임시저장과 저장은 무엇이 다른가요?'), el('p', {}, '임시저장은 작성 중인 내용을, 저장은 올릴 때 쓸 레슨을 남깁니다.')))],
 });
 
 const askDelete = () => openModal({
@@ -49,7 +49,7 @@ const row = (...children) => el('div', { class: 'ui-row' }, ...children);
 const main = [
   el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true' }, 'write'), el('h1', {}, '공통 화면 견본'), el('p', {}, '버튼, 단계 카드, 좌우 패널, 강조색을 직접 눌러 확인합니다. 내용은 모두 예시입니다.')),
   card('작성 진행', el('p', { class: 'ui-sub' }, '입력 항목 22개 중 18개'), progressBar({ value: 18, max: 22, label: '작성 진행' }).element),
-  el('div', { class: 'ui-alert ui-alert--warn' }, el('span', {}, '임시저장본이 따로 있습니다.'), button('임시저장본 불러오기', { grade: 'tertiary' })),
+  el('div', { class: 'ui-alert ui-alert--warn' }, el('span', {}, '작성 중이던 레슨이 따로 있습니다.'), button('작성 중이던 레슨 가져오기', { grade: 'tertiary' })),
   el('div', { class: 'ui-alert ui-alert--error', role: 'alert' }, el('span', {}, '저장하지 못했습니다. 입력한 내용은 그대로 있습니다.')),
   card('입력', field('레슨 제목', el('input', { class: 'ui-input', id: 'title', value: '힙합 기초 1:1 레슨' }), '12자'), field('금액', el('input', { class: 'ui-input', value: '오만 원', 'aria-invalid': 'true' }), null, '숫자만 적어 주세요. 예: 50000')),
   card('버튼', row(button('추가', { grade: 'add' }), button('임시저장', { grade: 'tertiary' }), button('상품 삭제', { grade: 'danger-entry' }), button('등록물 열기', { grade: 'link' }), button('지금은 누를 수 없음', { grade: 'tertiary', disabled: true }))),

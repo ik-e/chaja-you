@@ -1,4 +1,3 @@
-import { forgetEdit, readEdit } from '../../core/draft-recovery.js';
 import { FILTERS, filterLessons, lessonLines, titleOf } from '../../core/lesson-list.js';
 import { stepStates } from '../../core/work-steps.js';
 import { button, linkButton } from '../button.js';
@@ -12,7 +11,6 @@ import { createStepCards } from '../step-cards.js';
 // 다른 레슨이나 모바일의 편집 화면에 다녀와도 목록의 필터와 위치를 잃지 않게 한다. 문서가 바뀌면(로그아웃) 사라진다.
 const memory = { filter: 'all', query: '', panel: 0, page: 0 };
 const NEW = '#/lessons/new';
-export const editHash = (edit) => (edit.lessonId ? `#/lessons/${edit.lessonId}` : NEW);
 
 /** 대행 업무의 첫 단계도 같은 목록을 접어 둔 채로 쓴다. */
 export function createList({ lessons, names, currentId, notice = null, openAtFirst = true }) {
@@ -30,7 +28,7 @@ export function createList({ lessons, names, currentId, notice = null, openAtFir
 }
 
 /** SCR-010. route: lessons(목록) | lesson | lesson-new */
-export async function lessonsPage({ api, store, desk, toast, route, lessonId, lessons, failed = false, go, toWork, onRetry }) {
+export async function lessonsPage({ api, desk, toast, route, lessonId, lessons, failed = false, go, toWork, onRetry }) {
   const head = (title, text) => el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true' }, 'write'), el('h1', {}, title), text && el('p', {}, text));
   let now = null; let made = null; // 지금 서버에 있는 레슨과 마지막 진행률
   const steps = createStepCards({ onOpen: (id) => { if (id === 'approve') go('#/work/review'); else scrollTo({ top: 0 }); }, onLocked: (_, note) => toast.show(`아직 열 수 없습니다. ${note}`, 'warn') });
@@ -40,14 +38,12 @@ export async function lessonsPage({ api, store, desk, toast, route, lessonId, le
   const plain = (main, more) => ({ ...createShell({ current: 'lessons', steps, main, ...more }), title: title('레슨') });
   if (failed) return plain([head('레슨'), error('레슨 목록을 불러오지 못했습니다. 저장한 레슨은 그대로 있습니다.')]);
 
-  const kept = readEdit(store); const mine = kept && route !== 'lessons' && kept.lessonId === lessonId ? kept : null;
-  const notice = kept && !mine && el('div', { class: 'ui-alert ui-alert--warn' }, el('span', {}, `저장하지 않은 입력이 이 탭에 있습니다: ${kept.form.lesson?.title || '(제목 없는 레슨)'}`), el('div', { class: 'ui-row' }, linkButton('이어서 쓰기', { grade: 'tertiary', href: editHash(kept) }), button('버리기', { grade: 'tertiary', onClick: () => { forgetEdit(store); notice.remove(); } })));
   if (route === 'lessons' && lessons.length === 0) {
-    return plain([notice, el('section', { class: 'empty' }, el('h1', {}, '아직 레슨이 없습니다'), el('p', { class: 'ui-sub' }, '새로 작성하거나, 플랫폼에 올린 레슨을 가져올 수 있습니다.'), linkButton('＋ 새 레슨 작성', { grade: 'primary', href: NEW }), linkButton('플랫폼에서 가져오기', { grade: 'secondary', href: '#/platforms' }))].filter(Boolean));
+    return plain([el('section', { class: 'empty' }, el('h1', {}, '아직 레슨이 없습니다'), el('p', { class: 'ui-sub' }, '새로 작성하거나, 플랫폼에 올린 레슨을 가져올 수 있습니다.'), linkButton('＋ 새 레슨 작성', { grade: 'primary', href: NEW }), linkButton('플랫폼에서 가져오기', { grade: 'secondary', href: '#/platforms' }))]);
   }
   const [platforms, read] = await Promise.all([api.call('P01'), route === 'lesson' ? api.call('L03', { params: { lesson_id: lessonId } }) : null]);
   const names = new Map((platforms.data ?? []).map((p) => [p.platform_id, p.name]));
-  const list = createList({ lessons, names, currentId: lessonId, notice });
+  const list = createList({ lessons, names, currentId: lessonId });
   if (route === 'lessons' || !read?.ok && route === 'lesson') {
     const side = createSide({ guide: 'lessons' }); const pick = route === 'lessons'; const gone = read?.code === 'NOT_FOUND';
     const footEnd = [linkButton('플랫폼에서 가져오기', { grade: 'secondary', href: '#/platforms' }), linkButton('＋ 새 레슨', { grade: 'primary', href: NEW })];
@@ -60,7 +56,7 @@ export async function lessonsPage({ api, store, desk, toast, route, lessonId, le
   const side = createSide({ guide: 'lesson', onGo: (m) => view.goTo(m), onUnlink: (m) => view.unlink(m), sheetAction: () => { sheetButton = button('저장하고 등록할 플랫폼 고르기', { grade: 'primary', onClick: () => view.next() }); return sheetButton; } });
   side.syncAction = (from) => { sheetButton.textContent = from.textContent; sheetButton.disabled = from.disabled; };
   view = createEditView({
-    api, store, toast, names, lesson: now, restored: mine, side, fix, onProgress: progress, onTitle: (text) => { page.title = title(text); if (page.element?.isConnected) document.title = page.title; },
+    api, toast, names, lesson: now, side, fix, pending: desk.registering(lessonId), onProgress: progress, onTitle: (text) => { page.title = title(text); if (page.element?.isConnected) document.title = page.title; },
     async onSaved(saved) {
       now = saved; desk.lessonSaved(saved); progress(made);
       if (location.hash === NEW) history.replaceState(null, '', `#/lessons/${saved.lesson_id}`);

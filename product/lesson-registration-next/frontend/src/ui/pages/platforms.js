@@ -2,7 +2,7 @@ import { destinationsFor, needsConfirm, readView } from '../../core/import-valid
 import { titleOf } from '../../core/lesson-list.js';
 import { forgetLookup, keepLookup, readLookups } from '../../core/lookups.js';
 import { clock } from '../../core/observation.js';
-import { groupListings, lastChecked, platformLine } from '../../core/platform-list.js';
+import { PLATFORM_KINDS, groupListings, lastChecked, platformState } from '../../core/platform-list.js';
 import { watchWork } from '../../core/work-state.js';
 import { button, linkButton, setButtonBusy } from '../button.js';
 import { el } from '../dom.js';
@@ -18,16 +18,19 @@ import { createShell } from '../shell.js';
 
 const LOCKED = { unsupported: '이 플랫폼은 조회를 지원하지 않습니다.', unverified: '이 플랫폼은 조회를 지원하는지 확인 전입니다.' };
 const LIVE = { accepted: true, running: true };
+const readLocked = (p) => LOCKED[p.operations.READ] ?? null;
 /** 여러 번 눌러도 다시 받아도 답이 바뀌지 않는 거절. 이때만 앞의 요청이 접수되지 않았다고 말할 수 있다. */
 const REFUSED = ['CONFLICT', 'UNPROCESSABLE', 'NOT_FOUND'];
+/** 등록물이 연결되지 않은 플랫폼의 조회 실패. 서버가 기억하지 않아 이 문서에만 둔다(로그아웃하면 문서와 함께 사라진다). */
+const failures = new Map();
 const pageTitle = (name) => `${name} · 차자유 레슨`;
 const header = (name) => el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true' }, 'platform'), name);
 
 /** SCR-030. platformId가 없으면 목록 주소다. 넓은 화면에서는 첫 플랫폼을 함께 보이고, 좁은 화면에서는 목록만 보인다. lookNow면 열자마자 조회한다. */
-export async function platformsPage({ api, store, platformId, lessons, failed = false, lookNow = false, onRetry, startWork }) {
+export async function platformsPage({ api, store, platformId, lessons, failed = false, lookNow = false, onRetry, startWork, lookAt }) {
   const trouble = (text, more = {}) => ({ ...createShell({ current: 'platforms', main: [header(el('h1', {}, '플랫폼')), el('div', { class: 'ui-alert ui-alert--error', role: 'alert' }, el('span', {}, text), more.retry !== false && button('다시 조회', { grade: 'tertiary', onClick: onRetry }))], ...more }), title: pageTitle('플랫폼') });
   if (failed) return trouble('레슨 목록을 불러오지 못했습니다. 저장한 레슨과 연결은 그대로 있습니다.');
-  /** 연결은 L03에만 있으므로 반영본이 있는 레슨만 읽는다. */
+  /** 연결은 L03에만 있으므로 플랫폼에 올린 내용이 있는 레슨만 읽는다. */
   async function readLinks(rows) {
     const reads = await Promise.all(rows.filter((l) => l.snapshots.includes('applied')).map(async (l) => ({ id: l.lesson_id, r: await api.call('L03', { params: { lesson_id: l.lesson_id } }) })));
     return { lessons: rows, groups: groupListings(reads.filter((x) => x.r.ok).map((x) => x.r.data)), unread: new Set(reads.filter((x) => !x.r.ok && x.r.code !== 'NOT_FOUND').map((x) => x.id)) };
@@ -39,9 +42,19 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
 
   let looked = null; const rows = el('div', { class: 'platform-list' });
   const listingsOf = (id) => data.groups.get(id) ?? [];
-  const drawList = () => rows.replaceChildren(...platforms.map((p) => { const mine = p === platform; return el('a', { class: 'list-item', href: `#/platforms/${p.platform_id}`, 'aria-current': mine ? 'page' : null }, el('strong', {}, p.name), el('span', {}, !mine && readLookups(store).get(p.platform_id) ? '조회 진행 중이거나 결과 있음' : platformLine(listingsOf(p.platform_id), { looked: mine ? looked : null }))); }));
-  drawList(); const left = createPanel({ side: 'left', title: '플랫폼 목록', count: platforms.length, content: rows }); const back = { href: '#/platforms', label: '플랫폼 목록으로' };
-  if (!platform) return trouble(platforms.length > 0 ? '이 플랫폼을 찾을 수 없습니다. 목록에서 다른 플랫폼을 골라 주세요.' : '아직 쓸 수 있는 플랫폼이 없습니다.', { left, back, retry: false });
+  /** 상태마다 나눠 보인다. 등록물이 없는 것과 확인하지 못한 것을 섞지 않는다. */
+  function drawList() {
+    const busy = readLookups(store); const states = platforms.map((p) => ({ p, ...platformState(listingsOf(p.platform_id), { looked: p === platform ? looked : null, failedAt: failures.get(p.platform_id) }) }));
+    const row = ({ p, kind, line }) => {
+      const mine = p === platform; const waiting = busy.has(p.platform_id) && !(mine && looked); const label = kind === 'check' ? '다시 확인' : '확인하기';
+      const lookNowButton = ['check', 'before'].includes(kind) && !busy.has(p.platform_id) && !readLocked(p) && button(label, { grade: 'secondary', onClick: () => (mine && platformId !== null ? look(lookNowButton) : lookAt(p.platform_id)) }); if (lookNowButton) lookNowButton.setAttribute('aria-label', `${p.name} ${label}`);
+      return el('div', { class: 'list-item platform-item', 'data-kind': kind }, el('a', { href: `#/platforms/${p.platform_id}`, 'aria-current': mine ? 'page' : null }, p.name), el('b', { class: 'platform-item__state' }, PLATFORM_KINDS.find(([k]) => k === kind)[1]), el('span', { class: 'platform-item__line' }, waiting ? '조회하고 있거나 볼 결과가 있어요.' : line), lookNowButton);
+    };
+    const groups = PLATFORM_KINDS.map(([kind, name]) => ({ kind, name, items: states.filter((x) => x.kind === kind) })).filter((g) => g.items.length > 0);
+    rows.replaceChildren(el('p', { class: 'platform-sum' }, groups.map((g) => el('span', { 'data-kind': g.kind }, `${g.name} `, el('b', {}, `${g.items.length}곳`)))), ...groups.flatMap((g) => [el('h3', {}, g.name), ...g.items.map(row)]));
+  }
+  const left = createPanel({ side: 'left', title: '플랫폼 목록', count: platforms.length, content: rows }); const back = { href: '#/platforms', label: '플랫폼 목록으로' };
+  if (!platform) { drawList(); return trouble(platforms.length > 0 ? '이 플랫폼을 찾을 수 없습니다. 목록에서 다른 플랫폼을 골라 주세요.' : '아직 쓸 수 있는 플랫폼이 없습니다.', { left, back, retry: false }); }
 
   const id = platform.platform_id; const { name } = platform; let watch = null; let gone = false; let titles = new Map();
   const heading = el('h1', { tabindex: -1 }, name); const lead = el('p', { role: 'status' }); const stage = el('div', { class: 'platform-stage' }); const cards = el('div', { class: 'platform-stage' });
@@ -64,7 +77,7 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
 
   const alertBox = (text, more, tone = 'error') => el('div', { class: `ui-alert ui-alert--${tone}`, role: tone === 'error' ? 'alert' : null }, el('span', {}, text, more && el('span', { class: 'ui-sub alert-more' }, more)));
   const register = (grade) => button('레슨 등록', { grade, onClick: () => startWork({ operation: 'CREATE', platform_id: id, lesson_id: null }) });
-  const locked = LOCKED[platform.operations.READ] ?? null;
+  const locked = readLocked(platform);
   const lookButton = (label, grade = 'primary') => { const b = button(label, { grade, disabled: Boolean(locked), onClick: () => look(b) }); return b; };
 
   // ---------- 저장된 정보 ----------
@@ -87,7 +100,7 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     if (!gone) showFailure(r.effect === 'unknown' ? '조회가 시작됐는지 확인하지 못했습니다. 이전에 확인한 내용은 그대로 둡니다.' : '조회를 시작하지 못했습니다. 이전에 확인한 내용은 그대로 둡니다.', REFUSED.includes(r.code) || r.code === 'CSRF_INVALID' ? r.message : null);
   }
   function showFailure(text, more) {
-    forgetLookup(store, id); looked = null;
+    forgetLookup(store, id); looked = null; failures.set(id, new Date().toISOString());
     draw({ text: '조회를 끝내지 못했습니다.', content: [alertBox(text, more)], buttons: [listingsOf(id).length > 0 ? button('이전 확인 내용 보기', { grade: 'secondary', onClick: closeLookup }) : register('secondary'), lookButton('다시 조회')] }); drawList();
   }
   /** 접수된 업무를 끝까지 지켜본다. 화면을 떠나면 확인만 멈추고 업무는 서버에서 계속된다. */
@@ -97,7 +110,7 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     const check = button('지금 상태 확인', { grade: 'secondary', onClick: async () => { setButtonBusy(check, true); await watch.check(); setButtonBusy(check, false); } });
     const login = createLogin({ note: '로그인해도 등록이나 수정이 승인되지는 않습니다.', onCheck: () => watch?.check() });
     const show = (key, text, buttons, bar) => { waiting.show(...bar); if (shown === key) return; shown = key; draw({ text, content: [waiting.element], buttons, guideId: reading ? 'platforms' : 'results' }); };
-    show('running', doing, [check], [null]);
+    show('running', doing, [check], [null]); drawList();
     const job = watchWork({ call: api.call, workId: lookup.id, onChange({ phase, paused, interaction, work }) {
       if (phase !== 'lost') login.sync(phase === 'login' ? interaction : null, name); // 한 번 확인하지 못했다고 입력하던 로그인 창을 닫지 않는다.
       if (phase === 'ended' || phase === 'gone') { waiting.stop(); watch = null; }
@@ -115,7 +128,7 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
   // ---------- 조회 결과와 불러오기 ----------
   function showResults(source, results, message = null) {
     const { items, failure, partial } = readView(results, id); if (failure) { showFailure('등록물을 확인하지 못했습니다. 이전에 확인한 내용은 그대로 둡니다.', failure.message); refresh(); return; }
-    looked = items.filter((i) => !i.missing).length; const mine = new Map(listingsOf(id).map((x) => [x.url, x])); const nameOf = (i) => i.title ?? mine.get(i.url)?.title ?? null; titles = new Map(items.map((i) => [i.url, nameOf(i)]));
+    looked = { count: items.filter((i) => !i.missing).length, partial }; failures.delete(id); const mine = new Map(listingsOf(id).map((x) => [x.url, x])); const nameOf = (i) => i.title ?? mine.get(i.url)?.title ?? null; titles = new Map(items.map((i) => [i.url, nameOf(i)]));
     const saved = button('연결된 등록물 보기', { grade: 'tertiary', onClick: closeLookup });
     const partly = partial && alertBox('등록물의 일부를 확인하지 못했습니다. 목록에 없는 등록물이 있을 수 있습니다.', null, 'warn');
     if (items.length === 0) { draw({ text: '방금 조회한 결과입니다.', content: [el('p', { class: 'ui-card' }, '이 플랫폼에서 등록물을 찾지 못했습니다. 방금 올린 등록물은 아직 표시되지 않았을 수 있습니다.')], buttons: [register('secondary'), lookButton('다시 조회')] }); refresh(); return; }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compareRows, describe, forgetEdit, keepEdit, readEdit, sameView, saveDecision, viewOf, withSaved } from '../../src/core/draft-recovery.js';
+import { compareRows, describe, sameView, saveDecision, viewOf, withSaved } from '../../src/core/draft-recovery.js';
 import { FULL, lesson, materialAt } from '../support/sample-lessons.mjs';
 
 const MAT = [{ url: materialAt(1), targets: ['/latest/lesson', '/draft/lesson/packages/0'] }, { url: materialAt(2), targets: ['/draft/lesson'] }];
@@ -37,9 +37,4 @@ test('계약의 어떤 값이 달라도 비교표에 나타난다', () => {
   for (const path of leaves) { const other = structuredClone(FULL); const at = path.slice(0, -1).reduce((o, k) => o[k], other); const old = at[path.at(-1)]; at[path.at(-1)] = typeof old === 'number' ? old + 1 : typeof old === 'boolean' ? !old : old === null ? 7 : ({ IN_PERSON: 'ONLINE', ONLINE: 'IN_PERSON', PHONE: 'FAX', FAX: 'PHONE', PER_CLASS: 'TOTAL', PER_PERSON: 'PER_GROUP', INSTRUCTOR_SITE: 'OTHER_SITE', REGION_ONLY: 'HIDDEN', MON: 'TUE' }[old] ?? `${old}x`);
     assert.ok(compareRows({ content: FULL, links: [] }, { content: other, links: [] }).some((r) => r.differs), path.join('/')); }
   assert.ok(describe({ content: {}, links: [{ url: materialAt(1), targets: ['/lesson'] }] }).length === 1);
-});
-test('저장하지 않은 입력은 탭에만 남기고, 알 수 없는 모양은 되살리지 않는다', () => {
-  const kept = new Map(); const store = { getItem: (k) => kept.get(k) ?? null, remember: (k, v) => kept.set(k, v), forget: (k) => kept.delete(k) };
-  const edit = { lessonId: null, source: { kind: 'new' }, draftKnown: false, base: null, form: { a: 1 }, links: [{ url: 'u', targets: [], preview: 'blob:x', name: 'a.png' }] }; keepEdit(store, edit);
-  const back = readEdit(store); assert.equal(back.lessonId, null); assert.equal('preview' in back.links[0], false); assert.equal(back.links[0].name, 'a.png'); forgetEdit(store); assert.equal(readEdit(store), null); for (const bad of ['{', '{}', 'null', '{"v":0}']) { kept.set('cju.edit', bad); assert.equal(readEdit(store), null, bad); }
 });

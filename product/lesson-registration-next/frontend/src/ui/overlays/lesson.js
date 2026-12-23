@@ -27,16 +27,17 @@ export const askDeleteLesson = ({ title, kinds, platforms, reason, onConfirm }) 
   title: '이 레슨을 차자유에서 삭제할까요?', focusCancel: true, actions: [CANCEL, { label: '레슨 삭제', grade: 'danger', onClick: onConfirm }],
   body: [reason && el('p', {}, reason), el('div', { class: 'ui-card' }, el('h3', {}, title), el('p', { class: 'ui-sub' }, `${kinds.join(', ')} 기록이 함께 폐기됩니다.`)), el('div', { class: 'ui-alert ui-alert--warn' }, el('span', {}, `되돌릴 수 없습니다. ${platforms ? `${platforms}에 올린` : '플랫폼에 올린'} 등록물은 지워지지 않습니다.`))],
 });
-export const askDeleteDraft = (onConfirm) => openModal({ title: '임시저장본을 삭제할까요?', focusCancel: true, actions: [CANCEL, { label: '삭제', grade: 'danger', onClick: onConfirm }], body: [el('p', {}, '최신본과 반영본은 그대로 있습니다. 삭제한 임시저장본은 되돌릴 수 없습니다.')] });
-export const askOverwrite = (onConfirm) => openModal({ title: '임시저장본을 바꿀까요?', focusCancel: true, actions: [CANCEL, { label: '바꾸기', grade: 'primary', onClick: (m) => { m.close('done'); onConfirm(); } }], body: [el('p', {}, '불러오지 않은 임시저장본이 지금 내용으로 바뀝니다.')] });
+export const askDeleteDraft = (onConfirm) => openModal({ title: '작성 중이던 레슨을 삭제할까요?', focusCancel: true, actions: [CANCEL, { label: '삭제', grade: 'danger', onClick: onConfirm }], body: [el('p', {}, '저장한 레슨과 플랫폼에 올린 내용은 그대로 있습니다. 삭제한 내용은 되돌릴 수 없습니다.')] });
+export const askOverwrite = (onConfirm) => openModal({ title: '작성 중이던 레슨을 바꿀까요?', focusCancel: true, actions: [CANCEL, { label: '바꾸기', grade: 'primary', onClick: (m) => { m.close('done'); onConfirm(); } }], body: [el('p', {}, '가져오지 않은 작성 중이던 레슨이 지금 내용으로 바뀝니다.')] });
 /** onSave가 없으면 임시저장하고 나가는 길을 보이지 않는다. */
 export const askLeave = ({ verb = '나가기', onDiscard, onSave }) => openModal({
-  title: '저장하지 않은 내용이 있습니다', focusCancel: true, body: [el('p', {}, verb === '나가기' ? '나가면 지금 입력한 내용이 사라집니다.' : '불러오면 지금 입력한 내용이 사라집니다.')],
+  title: '저장하지 않은 내용이 있습니다', focusCancel: true, body: [el('p', {}, verb === '나가기' ? '나가면 지금 입력한 내용이 사라집니다.' : '가져오면 지금 입력한 내용이 사라집니다.')],
   actions: [{ label: `버리고 ${verb}`, grade: 'danger-entry', start: true, onClick: (m) => { m.close('discard'); onDiscard(); } }, onSave && { label: `임시저장하고 ${verb}`, grade: 'secondary', onClick: (m) => { m.close('save'); onSave(); } }, { label: '계속 편집', grade: 'primary', cancel: true }].filter(Boolean),
 });
-export function askSource({ options, value, onPick }) {
-  const list = optionList({ label: '불러올 저장본', options, value });
-  return openModal({ title: '다른 내용 불러오기', body: [list.element, el('p', { class: 'ui-sub' }, '불러오면 편집 중인 내용만 바뀝니다. 저장하기 전에는 기존 저장본이 그대로 있습니다.')], actions: [{ label: '닫기', grade: 'secondary', cancel: true }, { label: '불러오기', grade: 'primary', onClick: (m) => { m.close('done'); onPick(list.value); } }] });
+/** 저장된 내용 가져오기. 고를 수 없는 줄도 이유와 함께 보인다. */
+export function askSource({ groups, value, onPick }) {
+  const list = optionList({ label: '가져올 내용', groups, value });
+  return openModal({ title: '저장된 내용 가져오기', size: 'md', body: [el('p', { class: 'ui-sub' }, '가져온 내용으로 지금 쓰는 레슨이 바뀝니다. 가져오기만으로 저장되지는 않습니다.'), list.element], actions: [{ label: '닫기', grade: 'secondary', cancel: true }, { label: '이 내용 가져오기', grade: 'primary', onClick: (m) => { m.close('done'); onPick(list.value); } }] });
 }
 /** 새 레슨 저장 결과를 모르고 새로 생긴 레슨이 하나로 정해지지 않을 때 */
 export function askWhichLesson({ options, onPick, onNone }) {

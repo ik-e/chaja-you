@@ -24,7 +24,7 @@ export function mountAccent() {
   const panel = el('section', { class: 'accent', role: 'dialog', 'aria-label': '강조색', hidden: true },
     el('div', { class: 'accent__head' }, el('h2', {}, '강조색'), iconButton('✕', '강조색 닫기', { on: { click: () => close() } })),
     el('div', { class: 'accent__row', role: 'group', 'aria-label': '강조색 12가지' }, swatches.map((s) => s.node)), note, el('div', {}, more), custom,
-    el('div', { class: 'ui-row accent__foot' }, button('기본 파랑으로', { grade: 'secondary', onClick: () => choose(DEFAULT_ACCENT.hex) }), button('이 색 쓰기', { grade: 'primary', onClick: use })));
+    el('div', { class: 'ui-row accent__foot' }, button(`기본 ${DEFAULT_ACCENT.name}으로`, { grade: 'secondary', onClick: () => choose(DEFAULT_ACCENT.hex) }), button('이 색 쓰기', { grade: 'primary', onClick: use })));
   const fab = el('button', { type: 'button', class: 'fab', 'aria-label': '강조색 바꾸기', 'aria-expanded': 'false', on: { click: () => (panel.hidden ? open() : close()) } }, el('i', { 'aria-hidden': 'true' }), el('span', { class: 'fab__text' }, '강조색'));
 
   function render({ keepText = false } = {}) {

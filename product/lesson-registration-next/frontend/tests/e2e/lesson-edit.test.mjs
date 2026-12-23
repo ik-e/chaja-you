@@ -24,14 +24,14 @@ appSuite('I2 레슨: 목록과 편집', (t, { page, count, focused, lowContrast,
     assert.match(await page.run((s) => document.querySelector(s).getAttribute('aria-describedby').split(' ').map((id) => document.getElementById(id).textContent).join(''), field('lesson.title')), /크몽 제목은/); clean();
   });
   test('최신본이 없으면 다른 저장본을 자동으로 열지 않는다', async () => {
-    await edit(3); await seen('.option-list'); assert.equal(await count('.ed-section'), 0); assert.match(await text('.app-main'), /아직 최신본이 없습니다/); assert.equal(await text('.app-main .ui-btn--primary'), '임시저장본 불러오기');
-    await press('임시저장본 불러오기'); await seen('.ed-section'); assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), '랩 메이킹 클래스'); assert.match(await text('.ui-badge--accent'), /편집 중: 임시저장본/);
-    await edit(5); await seen('.option-list'); assert.equal(await text('.app-main .ui-btn--primary'), '크몽 반영본 불러오기'); await press('빈 칸에 새로 작성'); await seen('.ed-section'); assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), ''); clean();
+    await edit(3); await seen('.option-list'); assert.equal(await count('.ed-section'), 0); assert.match(await text('.app-main'), /아직 저장한 레슨이 없습니다/); assert.equal(await text('.app-main .ui-btn--primary'), '작성 중이던 레슨 가져오기');
+    await press('작성 중이던 레슨 가져오기'); await seen('.ed-section'); assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), '랩 메이킹 클래스'); assert.match(await text('.ui-badge--accent'), /편집 중: 작성 중이던 레슨/);
+    await edit(5); await seen('.option-list'); assert.equal(await text('.app-main .ui-btn--primary'), '크몽에 올린 레슨 가져오기'); await press('빈 칸에 새로 작성'); await seen('.ed-section'); assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), ''); clean();
   });
-  test('다른 내용 불러오기: 저장본을 골라 바꾸고, 쓰던 내용이 있으면 먼저 묻는다', async () => {
-    await edit(); await press('다른 내용 불러오기 ▾'); assert.equal(await count('dialog .option'), 4); await press('불러오기', 'dialog'); await until('임시저장본', async () => /편집 중: 임시저장본/.test(await text('.ui-badge--accent')));
-    await type(field('lesson.title'), '더 고친 제목'); await press('다른 내용 불러오기 ▾'); await page.click('dialog .option:nth-child(3)'); await press('불러오기', 'dialog'); await until('확인 창', async () => /저장하지 않은 내용이 있습니다/.test(await text('dialog'))); assert.equal(await focused(), '계속 편집');
-    await press('버리고 불러오기', 'dialog'); await until('반영본', async () => /편집 중: 크몽 반영본/.test(await text('.ui-badge--accent'))); assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), '힙합 기초 크몽판'); assert.equal(called('L04') + called('L05'), 0); clean();
+  test('저장된 내용 가져오기: 내용을 골라 바꾸고, 쓰던 내용이 있으면 먼저 묻는다', async () => {
+    await edit(); await press('저장된 내용 가져오기'); assert.equal(await count('dialog .option'), 4); await press('이 내용 가져오기', 'dialog'); await until('임시저장본', async () => /편집 중: 작성 중이던 레슨/.test(await text('.ui-badge--accent')));
+    await type(field('lesson.title'), '더 고친 제목'); await press('저장된 내용 가져오기'); await page.click('dialog .option-group:nth-child(2) .option'); await press('이 내용 가져오기', 'dialog'); await until('확인 창', async () => /저장하지 않은 내용이 있습니다/.test(await text('dialog'))); assert.equal(await focused(), '계속 편집');
+    await press('버리고 가져오기', 'dialog'); await until('반영본', async () => /편집 중: 크몽에 올린 레슨/.test(await text('.ui-badge--accent'))); assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), '힙합 기초 크몽판'); assert.equal(called('L04') + called('L05'), 0); clean();
   });
   test('S50 상품 추가는 분모 +11, 온라인은 −2, 비우면 줄고 단계 카드도 함께 바뀐다. S51 100%가 아니어도 저장된다', async () => {
     await start('#/lessons/new', { lessons: 1 }); await seen('.ed-section'); const sum = () => text('.write-card .ui-row .ui-sub'); const [, total, done] = /(\d+)개 중 (\d+)개/.exec(await sum()).map(Number); assert.equal(done, 0);
@@ -62,13 +62,17 @@ appSuite('I2 레슨: 목록과 편집', (t, { page, count, focused, lowContrast,
   test('나갈 때: 주소를 되돌리고 묻는다. 계속·버리기·임시저장', async () => {
     const opened = async () => { await edit(2); await seen('.ed-section'); await type(field('lesson.title'), '고친 제목'); await press('플랫폼', '.app-bar'); await seen('dialog'); assert.match(await at(), new RegExp(uuid(2))); assert.equal(await focused(), '계속 편집'); };
     await opened(); await page.key('Enter'); assert.equal(await count('dialog'), 0); assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), '고친 제목');
-    await press('플랫폼', '.app-bar'); await seen('dialog'); await press('버리고 나가기', 'dialog'); await until('이동', async () => (await at()).endsWith('#/platforms')); assert.equal(await page.run(() => sessionStorage.getItem('cju.edit')), null);
+    await press('플랫폼', '.app-bar'); await seen('dialog'); await press('버리고 나가기', 'dialog'); await until('이동', async () => (await at()).endsWith('#/platforms')); assert.equal(await page.run(() => sessionStorage.length), 0);
     await opened(); await press('임시저장하고 나가기', 'dialog'); await until('이동', async () => (await at()).endsWith('#/platforms')); assert.equal(t.server.state.lessons[1].draft.lesson.title, '고친 제목'); assert.equal(t.server.state.lessons[1].latest.lesson.title, '재즈 피아노 입문'); clean();
   });
-  test('새로고침과 로그인 만료 뒤에도 쓰던 입력을 되살린다', async () => {
-    await edit(2); await seen('.ed-section'); await type(field('lesson.title'), '쓰던 제목'); await page.go(`${t.server.origin}/?r#/lessons/${uuid(2)}`); await seen('.ed-section'); assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), '쓰던 제목'); assert.match(await text('.ui-alert'), /되살렸습니다/);
-    await page.send('Network.clearBrowserCookies'); await press('저장'); await seen('.login'); assert.match(await at(), /state=auth/); await page.click('.login__google button'); await seen('.ed-section'); assert.match(await at(), new RegExp(uuid(2))); assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), '쓰던 제목');
-    await press('버리기'); assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), '재즈 피아노 입문'); assert.equal(await page.run(() => sessionStorage.getItem('cju.edit')), null);
+  test('가져오기 창: 두 묶음으로 나누고, 등록을 확인하지 못한 곳은 이유와 함께 잠근다', async () => {
+    await start('#/settings', { lessons: sampleLessons() }); await page.run((id) => sessionStorage.setItem('cju.works', JSON.stringify([{ id: 5, operation: 'CREATE', targets: [{ lesson_id: id, platform_id: 3 }, { lesson_id: id, platform_id: 1 }], from: { lesson_id: id } }])), uuid(1)); await page.go(`${t.server.origin}/?r#/lessons/${uuid(1)}`); await seen('.ed-section'); await press('저장된 내용 가져오기');
+    assert.match(await text('dialog'), /가져오기만으로 저장되지는 않습니다[\s\S]*내가 작성한 내용[\s\S]*마지막으로 저장한 레슨[\s\S]*작성 중이던 레슨[\s\S]*플랫폼에 올린 내용[\s\S]*크몽에 올린 레슨[\s\S]*탈잉에 올린 레슨[\s\S]*숨고 등록 확인 중[\s\S]*확인되면 가져올 수 있어요/);
+    assert.deepEqual(await page.run(() => [...document.querySelectorAll('dialog input')].map((x) => [x.disabled, x.checked])), [[false, false], [false, true], [false, false], [false, false], [true, false]]); assert.deepEqual(await lowContrast(), []); clean();
+  });
+  test('새로고침: 저장하지 않은 입력이 있으면 브라우저가 묻고, 새로 열면 서버의 내용을 보인다', async () => {
+    await edit(2); await seen('.ed-section'); const asked = page.asked; await page.go(`${t.server.origin}/?a#/lessons/${uuid(2)}`); await seen('.ed-section'); assert.equal(page.asked, asked, '쓴 것이 없으면 묻지 않는다');
+    await type(field('lesson.title'), '쓰던 제목'); await page.go(`${t.server.origin}/?r#/lessons/${uuid(2)}`); await seen('.ed-section'); assert.equal(page.asked, asked + 1); assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), '재즈 피아노 입문'); assert.equal(await page.run(() => sessionStorage.length), 0); clean();
   });
   test('조회 실패와 없는 레슨', async () => {
     await start('#/settings', { lessons: sampleLessons() }); t.server.fail('L02', 'before', 'UNAVAILABLE'); await page.run(() => { location.hash = '#/lessons'; }); await until('목록 실패', async () => /목록을 불러오지 못했습니다/.test(await text('.app-main'))); assert.equal(await count('.empty'), 0); await press('다시 조회'); await seen('.lesson-list');
@@ -84,9 +88,9 @@ appSuite('I2 레슨: 목록과 편집', (t, { page, count, focused, lowContrast,
     assert.equal(await count('.panel--left .panel__body'), 0); await page.click('.app-back'); await seen('.lesson-list'); assert.match(await at(), /#\/lessons$/); assert.equal(await count('.app-main h1'), 0); assert.deepEqual(await lowContrast(), []);
     await page.click('.list-item'); await seen('.ed-section'); await page.click('.app-guide'); await seen('dialog.sheet .guide-box'); assert.match(await text('dialog.sheet'), /막혔을 때/); clean();
   });
-  test('S52 레슨 화면에서도 패널과 단계 카드를 접고 새로고침해도 입력이 남는다', async () => {
+  test('S52 레슨 화면에서도 패널과 단계 카드를 접고 새로고침해도 접힌 채로 연다', async () => {
     await edit(2); await seen('.ed-section'); await type(field('lesson.title'), '쓰던 제목'); for (const s of ['.panel--left .panel__toggle', '.panel--right .panel__toggle', '[aria-label="단계 카드 접기"]']) { await page.run((q) => document.querySelector(q).focus(), s); await page.key('Enter'); } assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), '쓰던 제목');
-    await page.go(`${t.server.origin}/?r#/lessons/${uuid(2)}`); await seen('.ed-section'); assert.deepEqual([await count('.panel__body'), await count('.step-card')], [0, 0]); assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), '쓰던 제목'); clean();
+    await page.go(`${t.server.origin}/?r#/lessons/${uuid(2)}`); await seen('.ed-section'); assert.deepEqual([await count('.panel__body'), await count('.step-card')], [0, 0]); clean();
   });
   test('버튼 위계: 화면마다 주 버튼은 하나이고 이름 없는 입력칸이 없다', async () => {
     for (const n of [1, 3]) { await edit(n); await seen(n === 1 ? '.ed-section' : '.option-list'); assert.equal(await count('.ui-btn--primary'), 1); }

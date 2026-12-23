@@ -63,17 +63,16 @@ describe('I5 실제 서버 연동', { skip: python && dsn && chromePath ? false 
     await live.set({ supported: false }); await go('#/platforms'); await go('#/lessons'); await sleep(300); await newLesson('지원 전'); await press('등록할 플랫폼 고르기'); await shows(/지원 여부 확인 전/); assert.deepEqual(page.errors, []);
   });
   test('탈퇴: 같은 사람이 다시 로그인하면 폐기된 계정으로 안내한다', async () => { await signIn(); await go('#/settings'); await press('계정 탈퇴'); await press('계정 탈퇴'); await until('A03', async () => of('A03').at(-1)?.status === 200); await until('로그인 화면', () => page.run(() => location.pathname === '/login/')); await press('Google로 로그인'); await until('폐기 안내', async () => /error=ACCOUNT_RETIRED/.test(await page.run(() => location.search))); });
-  test('만료 뒤 다른 사람이 로그인하면 앞 사람의 입력이 남지 않고, 같은 사람이면 이어 쓴다', async () => {
+  test('만료 뒤 로그인하면 앞의 입력이 남지 않고, 그 사람의 저장된 레슨을 서버에서 읽는다', async () => {
     for (const same of [true, false]) {
-      await signIn(); await newLesson('앞 사람 레슨'); await write('lesson.title', '쓰던 제목'); await until('탭 보관', () => page.run(() => sessionStorage.getItem('cju.edit') !== null)); await page.send('Network.clearBrowserCookies'); await press('저장'); await until('로그인 화면', () => page.run(() => /state=auth/.test(location.search)));
-      if (!same) await live.set({ sub: `live-${crypto.randomUUID()}` }); await press('Google로 로그인');
-      if (same) { await until('이어 쓰기', () => page.run(() => document.querySelector('[data-field="lesson.title"] input')?.value === '쓰던 제목')); continue; }
-      await shows(/저장하지 않은 입력을 지웠습니다/); assert.deepEqual(await page.run(() => Object.keys(sessionStorage)), ['cju.owner']); assert.doesNotMatch(await page.run(() => document.body.innerText), /앞 사람 레슨|쓰던 제목/);
+      await signIn(); await newLesson('앞 사람 레슨'); await write('lesson.title', '쓰던 제목'); await page.send('Network.clearBrowserCookies'); await press('저장'); await until('로그인 화면', () => page.run(() => /state=auth/.test(location.search)));
+      if (!same) await live.set({ sub: `live-${crypto.randomUUID()}` }); await press('Google로 로그인'); await until('첫 화면', () => page.run(() => Boolean(document.querySelector('.ob, .lesson-list'))));
+      const body = await page.run(() => document.body.innerText); assert.equal(await page.run(() => sessionStorage.length), 0); assert.doesNotMatch(body, /쓰던 제목/); assert.equal(/앞 사람 레슨/.test(body), same);
     }
   });
   test('탈퇴 응답을 잃은 뒤 다른 사람으로 로그인하면 탈퇴 결과를 판정하지 않는다', async () => {
     await signIn(); await newLesson('탈퇴할 사람'); await go('#/settings'); live.drop('A03'); await press('계정 탈퇴'); await press('계정 탈퇴'); await until('확인 못함', () => page.run(() => /state=retire-unknown/.test(location.search))); await live.set({ sub: `live-${crypto.randomUUID()}` }); await press('Google로 로그인');
-    await shows(/탈퇴 요청의 결과는 확인하지 못했습니다/); assert.doesNotMatch(await page.run(() => document.body.innerText), /탈퇴되지 않았습니다|탈퇴가 처리/);
+    await until('첫 화면', () => page.run(() => Boolean(document.querySelector('.ob, .lesson-list')))); assert.doesNotMatch(await page.run(() => document.body.innerText), /탈퇴되지 않았습니다|탈퇴가 처리/);
   });
   after(() => { keep(); console.log(`# 요청별 가장 긴 서버 처리 시간(ms): ${JSON.stringify(Object.fromEntries(slow))}`); });
 });

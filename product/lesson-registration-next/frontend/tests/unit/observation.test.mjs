@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FILTERS, filterLessons, lessonLines } from '../../src/core/lesson-list.js';
 import { FIELDS, checkedAt, failureOf, fieldText } from '../../src/core/observation.js';
-import { groupListings, lastChecked, platformLine } from '../../src/core/platform-list.js';
+import { groupListings, lastChecked, platformState } from '../../src/core/platform-list.js';
 import { parseRoute, platformIdOf } from '../../src/core/routes.js';
 import { applied, lesson, sampleLessons, short, uuid, watch } from '../support/sample-lessons.mjs';
 
@@ -32,11 +32,12 @@ test('등록물은 플랫폼별로 묶고 주소가 같은 관측만 붙인다',
   const other = groupListings([lesson(7, { applied: [applied(1, {})], observations: [{ ...watch(1), url: 'https://platform1.mock.example/items/2' }] })]).get(1)[0];
   assert.equal(other.observation, null); assert.equal(other.title, null);
 });
-test('플랫폼 한 줄: 확인 시각, 최근 실패, 조회 전을 구분하고 없다고 단정하지 않는다', () => {
-  const list = (...observations) => groupListings(observations.map((o, i) => lesson(i + 1, { applied: [applied(1, short('x'))], observations: o ? [o] : [] }))).get(1);
-  const ok = watch(1, { review: present('승인', '01:20') });
-  assert.match(platformLine(list(ok, ok), { now: NOW }), /^등록물 2건 · 확인 \d\d:\d\d$/); assert.match(platformLine(list(ok, watch(1, { error: ERROR, attempted_at: at('05:10') })), { now: NOW }), /^등록물 2건 · 최근 조회 실패 \d\d:\d\d$/);
-  assert.equal(platformLine(list(null), { now: NOW }), '등록물 1건 · 아직 조회하지 않음'); assert.equal(platformLine([], { now: NOW }), '아직 조회하지 않음'); assert.equal(platformLine([], { looked: 0, now: NOW }), '방금 조회함 · 0건');
+test('플랫폼 상태: 등록 확인됨, 확인 필요, 조회 전을 나누고 없다고 단정하지 않는다', () => {
+  const list = (...observations) => groupListings(observations.map((o, i) => lesson(i + 1, { applied: [applied(1, short('x'))], observations: o ? [o] : [] }))).get(1); const of = (l, more) => { const { kind, line } = platformState(l, { now: NOW, ...more }); return `${kind}: ${line}`; };
+  const ok = watch(1, { review: present('승인', '01:20') }); const failed = watch(1, { error: ERROR, attempted_at: at('05:10') });
+  assert.match(of(list(ok, ok)), /^ok: 등록물 2건 · 마지막 확인 \d\d:\d\d$/); assert.match(of(list(ok, failed)), /^check: 등록물 2건 가운데 1건을 확인하지 못했어요\. 마지막 확인 시도 \d\d:\d\d$/); assert.match(of(list(failed, failed)), /^check: 조회에 실패해 등록 여부를 확인하지 못했어요\. 전에 연결한 등록물 2건 · 마지막 확인 시도 \d\d:\d\d$/);
+  assert.match(of([], { failedAt: at('05:10') }), /^check: 조회에 실패해 등록 여부를 확인하지 못했어요\. 마지막 확인 시도 \d\d:\d\d$/); assert.equal(of([]), 'before: 확인한 기록이 없어요.'); assert.match(of(list(null)), /^before: 연결된 등록물 1건/);
+  assert.match(of([], { looked: { count: 3, partial: false } }), /^ok: 등록물 3건 · 방금/); assert.match(of([], { looked: { count: 3, partial: true } }), /^check: 등록물 3건을 찾았지만 일부를/); assert.match(of([], { looked: { count: 0, partial: false } }), /^empty: /); assert.match(of([], { looked: { count: 0, partial: true } }), /^check: /);
   assert.equal(lastChecked(list(ok, watch(1, { review: present('x', '03:00') }))), at('03:00')); assert.equal(lastChecked(list(null)), null);
 });
 test('플랫폼 주소는 양의 정수만 받는다', () => {

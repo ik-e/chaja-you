@@ -28,6 +28,7 @@ export async function openBrowser() {
       if (m.id) { const [yes, no] = waiting.get(m.id); waiting.delete(m.id); if (m.error) no(new Error(m.error.message)); else yes(m.result); return; }
       if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
       if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') errors.push(`${m.params.entry.text} ${m.params.entry.url ?? ''}`);
+      if (m.method === 'Page.javascriptDialogOpening') { page.asked += 1; send('Page.handleJavaScriptDialog', { accept: true }); } // 저장 안 한 입력이 있을 때의 새로고침 확인
       listeners.forEach((f) => f(m));
     };
     const send = (method, params = {}) => new Promise((yes, no) => { seq += 1; waiting.set(seq, [yes, no]); socket.send(JSON.stringify({ id: seq, method, params })); });
@@ -39,7 +40,7 @@ export async function openBrowser() {
       return r.result.value;
     };
     const page = {
-      errors, run, send, close,
+      errors, run, send, close, asked: 0,
       size: (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }),
       calm: (on) => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: on ? 'reduce' : 'no-preference' }] }),
       async go(url) { const loaded = new Promise((r) => { const f = (m) => { if (m.method === 'Page.loadEventFired') { listeners.delete(f); r(); } }; listeners.add(f); }); await send('Page.navigate', { url }); await loaded; await sleep(120); },

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { appSuite } from '../support/gallery-suite.mjs';
-import { lesson } from '../support/sample-lessons.mjs';
 
 appSuite('I1 계정', (t, { page, count, focused, lowContrast, text, until, seen, at, start, called }) => {
   const account = async (o) => { await start('#/settings', { lessons: 1, ...o }); await seen('.switch'); t.server.calls.length = 0; };
@@ -45,23 +44,12 @@ appSuite('I1 계정', (t, { page, count, focused, lowContrast, text, until, seen
   test('탈퇴 충돌과 처리되지 않은 실패는 창에 이유를 남긴다', async () => {
     await account(); t.server.fail('A03', 'before', 'CONFLICT'); await page.click('.app-foot .ui-btn--danger-entry'); await confirm('danger'); await until('충돌', async () => /진행 중인 업무가 있어 탈퇴하지 못했습니다/.test(await text('dialog'))); t.server.fail('A03', 'before', 'UNAVAILABLE'); await confirm('danger'); await until('실패', async () => /탈퇴하지 못했습니다. 잠시 후/.test(await text('dialog'))); assert.equal(t.server.state.retired, false);
   });
-  test('탈퇴 여부를 모르면 성공으로 쓰지 않고, 다시 로그인한 계정이 같을 때만 결과를 알린다', async () => {
+  test('탈퇴 여부를 모르면 단정하지 않고, 다시 로그인하면 그 계정의 지금 상태만 보인다', async () => {
     for (const [when, kind] of [['after', 'MUTATION_UNKNOWN'], ['before', 'drop']]) {
-      await account(); t.server.fail('A03', when, kind); await page.click('.app-foot .ui-btn--danger-entry'); await confirm('danger'); await seen('.login__google button'); assert.equal(await at(), '/login/?state=retire-unknown'); assert.match(await text('.login .ui-alert'), /탈퇴됐는지 확인하지 못했습니다/); assert.doesNotMatch(await text('.login'), /탈퇴했습니다/);
-      await page.click('.login__google button');
-      if (when === 'after') { await until('조건부 안내', async () => /탈퇴를 요청한 계정으로 로그인했다면/.test(await text('.login .ui-alert'))); assert.doesNotMatch(await text('.login'), /확인했습니다|탈퇴했습니다/); } else { await until('활성 안내', async () => /탈퇴되지 않았습니다/.test(await text('#root .ui-alert--warn'))); await page.click('#root .ui-alert--warn .ui-btn'); assert.equal(await count('#root .ui-alert--warn'), 0); }
-      assert.deepEqual(await page.run(() => Object.keys(sessionStorage).sort()), when === 'after' ? ['cju.owner', 'cju.retire-check'] : ['cju.owner']); assert.equal(called('A03'), 1);
+      await account(); t.server.fail('A03', when, kind); await page.click('.app-foot .ui-btn--danger-entry'); await confirm('danger'); await seen('.login__google button'); assert.equal(await at(), '/login/?state=retire-unknown'); assert.match(await text('.login .ui-alert'), /탈퇴됐는지 확인하지 못했습니다/); assert.doesNotMatch(await text('.login'), /탈퇴했습니다/); assert.equal(await page.run(() => sessionStorage.length), 0);
+      await page.click('.login__google button'); if (when === 'after') await until('거절', async () => /탈퇴한 계정입니다/.test(await text('.login .ui-alert'))); else await seen('.lesson-list');
+      assert.doesNotMatch(await text('#root'), /탈퇴되지 않았습니다|탈퇴가 처리/); assert.equal(await page.run(() => sessionStorage.length), 0); assert.equal(called('A03'), 1);
     }
-  });
-  test('탈퇴 여부를 모른 채 다른 계정으로 로그인하면 결과를 판정하지 않고, 앞 계정의 값을 지운다', async () => {
-    for (const lessons of [[], [lesson(9, { latest: { lesson: { title: '다른 사람 레슨' } } })]]) {
-      await account(); t.server.fail('A03', 'before', 'drop'); await page.click('.app-foot .ui-btn--danger-entry'); await confirm('danger'); await seen('.login__google button'); t.server.state.lessons = lessons; await page.click('.login__google button');
-      await until('판정하지 않음', async () => /결과는 확인하지 못했습니다/.test(await text('#root .ui-alert--warn'))); assert.doesNotMatch(await text('#root'), /탈퇴되지 않았습니다|탈퇴가 처리/); assert.doesNotMatch(await page.run(() => JSON.stringify({ ...sessionStorage })), /000000000001|retire/);
-      await page.go(`${t.server.origin}/?x#/settings`); await seen('.switch'); assert.equal(await count('#root .app-notice'), 0, '한 번만 알린다');
-    }
-  });
-  test('탈퇴를 요청한 로그인이 그대로 남아 있으면 그 계정의 폐기로 확인한다', async () => {
-    await account(); t.server.fail('A03', 'after', 'MUTATION_UNKNOWN'); await page.click('.app-foot .ui-btn--danger-entry'); await confirm('danger'); await seen('.login'); await page.click('.login .ui-btn--secondary'); await until('확인', async () => (await at()) === '/login/?state=retired' && /탈퇴했습니다/.test(await text('.login .ui-alert'))); assert.equal(await page.run(() => sessionStorage.length), 0);
   });
   test('사용 중 만료와 폐기는 로그인 화면으로 보낸다', async () => {
     await account(); await page.send('Network.clearBrowserCookies'); await page.click('.switch'); await confirm(); await seen('.login'); assert.equal(await at(), '/login/?state=auth');

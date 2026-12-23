@@ -1,5 +1,5 @@
 export const ACCENTS = Object.freeze([
-  ['blue', '파랑', '#2457d6'], ['green', '초록', '#0b7a5b'], ['orange', '주황', '#b8440b'], ['pink', '분홍', '#be1e5a'],
+  ['pink', '진분홍', '#be1e5a'], ['blue', '파랑', '#2457d6'], ['green', '초록', '#0b7a5b'], ['orange', '주황', '#b8440b'],
   ['purple', '보라', '#5b3fc4'], ['ink', '먹색', '#16202e'], ['sky', '하늘', '#0369a1'], ['olive', '올리브', '#4d7c0f'],
   ['red', '빨강', '#b91c1c'], ['brown', '갈색', '#854d0e'], ['magenta', '자홍', '#a21caf'], ['gray', '회색', '#475569'],
 ].map(([id, name, hex]) => Object.freeze({ id, name, hex })));

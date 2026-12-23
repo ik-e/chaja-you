@@ -18,10 +18,10 @@ appSuite('I3 플랫폼: 불러오기', (t, { page, count, focused, text, until, 
 
   test('새 레슨으로만 가져오면 확인 창 없이 보내고, 만들어진 레슨을 바로 연다', async () => {
     await open({ 1: null }); const source = 100; await press('선택한 1건 불러오기'); await main(/새 레슨을 만들었습니다/); assert.equal(await count('dialog'), 0); assert.deepEqual(sent('I01'), [{ work_id: source, targets: [target(11)] }]); assert.match(await text('.app-main'), /재즈 화성학 1:1/); assert.match(await text('.app-foot'), /제목만 가져왔습니다/); assert.deepEqual(await lowContrast(), []);
-    const fresh = t.server.state.lessons.at(-1); assert.equal(fresh.latest, null); assert.equal(await page.run(() => sessionStorage.getItem('cju.lookups')), null); await until('목록 갱신', async () => /크몽\s*등록물 3건/.test(await text('.panel--left')) || /방금/.test(await text('.panel--left'))); await press('레슨 열기', '.app-foot'); await until('레슨', async () => (await at()).endsWith(fresh.lesson_id)); await main(/크몽 반영본/); clean();
+    const fresh = t.server.state.lessons.at(-1); assert.equal(fresh.latest, null); assert.equal(await page.run(() => sessionStorage.getItem('cju.lookups')), null); await until('목록 갱신', async () => /크몽\s*확인 필요\s*등록물 3건 가운데 1건을 확인하지 못했어요/.test(await text('.panel--left'))); await press('레슨 열기', '.app-foot'); await until('레슨', async () => (await at()).endsWith(fresh.lesson_id)); await main(/크몽에 올린 레슨/); clean();
   });
   test('SCR-031 기존 레슨에 연결하면 먼저 확인한다. 취소하면 보내지 않고 고른 것을 지킨다', async () => {
-    await open({ 1: null, 2: uuid(2) }); const latest = structuredClone(row(2).latest); await press('선택한 2건 불러오기'); await dialog(/2건을 불러올까요\?[\s\S]*재즈 화성학 1:1[\s\S]*새 레슨[\s\S]*힙합 입문 4주[\s\S]*재즈 피아노 입문에 연결[\s\S]*연결만 따로 끊을 수 없습니다[\s\S]*최신본은 비어 있습니다[\s\S]*바뀌지 않습니다/); assert.deepEqual(await lowContrast(), []);
+    await open({ 1: null, 2: uuid(2) }); const latest = structuredClone(row(2).latest); await press('선택한 2건 불러오기'); await dialog(/2건을 불러올까요\?[\s\S]*재즈 화성학 1:1[\s\S]*새 레슨[\s\S]*힙합 입문 4주[\s\S]*재즈 피아노 입문에 연결[\s\S]*연결만 따로 끊을 수 없습니다[\s\S]*나머지는 비어 있습니다[\s\S]*바뀌지 않습니다/); assert.deepEqual(await lowContrast(), []);
     await press('취소', 'dialog'); await until('닫힘', async () => (await count('dialog')) === 0); assert.equal(called('I01'), 0); assert.match(await focused(), /선택한 2건 불러오기/); await press('선택한 2건 불러오기'); await dialog(/불러올까요/); await press('불러오기', 'dialog'); await main(/기존 레슨에 연결했습니다/); assert.deepEqual(sent('I01')[0].targets, [target(11), target(12, uuid(2))]);
     assert.deepEqual(row(2).latest, latest); assert.equal(row(2).applied[0].url, urlAt(1, 12)); clean();
   });

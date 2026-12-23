@@ -20,5 +20,5 @@ export function listingCard(x, { onUpdate, onDelete }) {
   const rows = [['연결된 레슨', [el('a', { href: `#/lessons/${x.lessonId}` }, x.lessonTitle)]], ...(o ? FIELDS.map((f) => [f[1], value(f)]) : [])];
   return el('article', { class: 'ui-card listing' }, el('div', { class: 'ui-row listing__head' }, el('h2', {}, x.title ?? NO_TITLE), el('span', { class: 'ui-badge ui-badge--ok' }, '연결됨'), el('span', { class: 'ui-push' }), listingLink(x.url)),
     failure && el('div', { class: 'ui-alert ui-alert--warn' }, failure), el('dl', { class: 'facts' }, rows.flatMap(([name, v]) => [el('dt', {}, name), el('dd', {}, v)])), !o && el('p', { class: 'ui-sub' }, '아직 상태를 조회하지 않았습니다.'),
-    el('div', { class: 'ui-row' }, button('수정', { grade: 'tertiary', disabled: !x.hasLatest, onClick: onUpdate }), button('외부 등록물 삭제', { grade: 'danger-entry', onClick: onDelete }), !x.hasLatest && el('span', { class: 'ui-sub' }, '수정하려면 레슨에서 최신본을 먼저 저장해 주세요.')));
+    el('div', { class: 'ui-row' }, button('수정', { grade: 'tertiary', disabled: !x.hasLatest, onClick: onUpdate }), button('외부 등록물 삭제', { grade: 'danger-entry', onClick: onDelete }), !x.hasLatest && el('span', { class: 'ui-sub' }, '수정하려면 레슨을 먼저 저장해 주세요.')));
 }
