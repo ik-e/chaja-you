@@ -17,3 +17,5 @@ V02-08 work-state/results/desk full source, work.js targeted W01/W03 review. D16
 V03-02 W03 admission static cross-check; V02-09 four work UI/core files. D17 candidate. Next: L03 projection and remaining core/UI files, then tests.
 
 V03-03 L03/I01 ID comparison; V02-10 six common modules reviewed. Next: remaining schema/fields and UI components, CSS/HTML/tests.
+
+V02-11 lesson-schema, fields, option-list, overlays/work full source. D18 candidate. Next remaining UI modules and CSS/HTML; field-by-field OpenAPI comparison pending.
