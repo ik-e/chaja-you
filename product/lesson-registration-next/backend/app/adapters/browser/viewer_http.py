@@ -4,7 +4,8 @@
 
 GET /viewer/{id}         the service session must own this live viewer; the page carries a one-time connection permit.
 WS  /viewer/{id}/stream  Origin, service session, ownership and the permit are checked before the upgrade is accepted.
-Server -> client: JPEG frames (binary). Client -> server: one JSON input event per message (viewer.parse_input).
+Server -> client: JPEG frames (binary). Client -> server: one JSON input event per message (viewer.parse_input);
+the first one is the wanted screen size, so that a phone is not shown a shrunken desktop page.
 
 The id alone gives nothing (another account gets the same 404 as for a missing id). The permit travels in the
 WebSocket subprotocol, never in a URL, works once, and a reload of the page issues a new one while the login is
@@ -42,9 +43,9 @@ _PAGE = """<!doctype html>
 <meta name="viewport" content="width=device-width">
 <style nonce="__NONCE__">
 body{margin:0;background:#1d2126;color:#fff;font:15px/1.5 system-ui,sans-serif}
-#bar{padding:10px 16px}
-#screen{display:block;max-width:100%;margin:0 auto;background:#fff;outline:none}
-#typing{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0}
+#bar{padding:10px 16px;min-height:45px}
+#screen{display:block;max-width:100%;margin:0 auto;background:#fff;outline:none;touch-action:none}
+#typing{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;font-size:16px}
 #again{margin-left:12px}
 </style></head><body>
 <div id="bar"><span id="state" role="status">화면을 불러오고 있습니다.</span><button id="again" hidden>다시 연결</button></div>
@@ -56,36 +57,88 @@ body{margin:0;background:#1d2126;color:#fff;font:15px/1.5 system-ui,sans-serif}
   const $ = (id) => document.getElementById(id), screen = $('screen'), typing = $('typing'), pen = screen.getContext('2d');
   const say = (text, again) => { $('state').textContent = text; $('again').hidden = !again; };
   $('again').onclick = () => location.reload();
+  const send = (event) => { if (line.readyState === 1) line.send(JSON.stringify(event)); };
+  const FULL = {w: __WIDTH__, h: __HEIGHT__};
+  let view = FULL;                                  // size of the remote page; coordinates are in this size
+  // A phone gets a page of its own width. Only a new width (rotation) changes it: an opening keyboard does not.
+  const fit = () => {
+    const small = innerWidth < 700 || (innerHeight < 500 && matchMedia('(pointer: coarse)').matches);
+    const c = (v, low, high) => Math.round(Math.min(high, Math.max(low, v)));
+    view = small ? {w: c(innerWidth, 320, FULL.w), h: c(innerHeight - $('bar').offsetHeight, 240, FULL.h)} : FULL;
+    screen.style.width = view.w + 'px'; screen.style.aspectRatio = view.w + ' / ' + view.h;
+    send({t: 'size', ...view});
+  };
   const address = location.href.replace(/^http/, 'ws').replace(/[?#].*$/, '') + '/stream';
   const line = new WebSocket(address, [PROTOCOL, PERMIT]);
   line.binaryType = 'blob';
+  line.onopen = fit;
   line.onmessage = async (m) => {
     const picture = await createImageBitmap(m.data);
-    pen.drawImage(picture, 0, 0, screen.width, screen.height); picture.close();
-    if (!screen.dataset.live) { screen.dataset.live = '1'; say('플랫폼에 직접 로그인해 주세요. 로그인이 확인되면 이 화면은 자동으로 끝납니다.'); }
+    if (Math.abs(picture.width / picture.height - view.w / view.h) < 0.03 * view.w / view.h) {   // else: still the old size
+      if (screen.width !== picture.width || screen.height !== picture.height) {
+        screen.width = picture.width; screen.height = picture.height; }
+      pen.drawImage(picture, 0, 0);
+      if (!screen.dataset.live) { screen.dataset.live = '1'; say('플랫폼에 직접 로그인해 주세요. 로그인이 확인되면 이 화면은 자동으로 끝납니다.'); }
+    }
+    picture.close();
   };
   line.onclose = (e) => {
     delete screen.dataset.live;
-    if (e.code === __ENDED__) say('로그인 화면이 끝났습니다. 이 창을 닫고 작업 화면을 확인해 주세요.');
+    if (e.code === __ENDED__) say('로그인 화면이 끝났습니다. 작업 화면에서 진행 상태를 확인해 주세요.');
     else if (e.code === __REPLACED__) say('다른 창에서 로그인 화면을 열었습니다.');
     else say('연결이 끊겼습니다.', true);
   };
-  const send = (event) => { if (line.readyState === 1) line.send(JSON.stringify(event)); };
   const at = (e) => { const r = screen.getBoundingClientRect(); const c = (v, m) => Math.min(m, Math.max(0, v));
-    return {x: c((e.clientX - r.left) * screen.width / r.width, screen.width),
-            y: c((e.clientY - r.top) * screen.height / r.height, screen.height)}; };
-  let moved = 0;
-  screen.onpointermove = (e) => { if (e.timeStamp - moved > 40) { moved = e.timeStamp; send({t: 'mouse', a: 'move', ...at(e)}); } };
+    return {x: c((e.clientX - r.left) * view.w / r.width, view.w),
+            y: c((e.clientY - r.top) * view.h / r.height, view.h)}; };
+  let width = innerWidth, later = 0, tapped = 0;
+  addEventListener('resize', () => {
+    if (innerWidth === width) { scrollTo(0, Math.max(0, tapped - innerHeight / 2)); return; }   // keep the field in sight
+    clearTimeout(later); later = setTimeout(() => { width = innerWidth; fit(); }, 300);
+  });
+
+  // Mouse: as it is. Touch: a tap is a click, a swipe scrolls; the finger never holds the remote button down.
+  let moved = 0, pressed = false, finger = null;
+  const focus = () => { if (composing) typing.blur(); typing.focus({preventScroll: true}); };   // blur hands over a half-typed word
+  const release = (e) => { if (pressed) { pressed = false; send({t: 'mouse', a: 'up', ...at(e)}); } };
   screen.onpointerdown = (e) => { if (e.button) return; e.preventDefault(); screen.setPointerCapture(e.pointerId);
-    typing.focus({preventScroll: true}); send({t: 'mouse', a: 'down', ...at(e)}); };
-  screen.onpointerup = (e) => { if (!e.button) send({t: 'mouse', a: 'up', ...at(e)}); };
+    tapped = e.clientY + scrollY;
+    if (e.pointerType === 'touch') { if (e.isPrimary) finger = {id: e.pointerId, from: at(e), last: at(e), swipe: false}; return; }
+    focus(); pressed = true; send({t: 'mouse', a: 'down', ...at(e)}); };
+  screen.onpointermove = (e) => {
+    if (e.pointerType === 'touch') {
+      if (!finger || finger.id !== e.pointerId) return;
+      const now = at(e);
+      if (!finger.swipe && Math.hypot(now.x - finger.from.x, now.y - finger.from.y) > 10) finger.swipe = true;
+      if (finger.swipe && e.timeStamp - moved > 40) { moved = e.timeStamp;
+        send({t: 'wheel', ...finger.from, dy: finger.last.y - now.y}); finger.last = now; }
+      return;
+    }
+    if (e.timeStamp - moved > 40) { moved = e.timeStamp; send({t: 'mouse', a: 'move', ...at(e)}); } };
+  screen.onpointerup = (e) => {
+    if (e.pointerType !== 'touch') { release(e); return; }
+    if (!finger || finger.id !== e.pointerId) return;
+    const {from, last, swipe} = finger, now = at(e); finger = null;
+    if (swipe) { if (last.y !== now.y) send({t: 'wheel', ...from, dy: last.y - now.y}); return; }
+    focus(); send({t: 'mouse', a: 'down', ...from}); send({t: 'mouse', a: 'up', ...from}); };
+  screen.onpointercancel = screen.onlostpointercapture = (e) => { release(e); if (finger && finger.id === e.pointerId) finger = null; };
   screen.onfocus = () => typing.focus({preventScroll: true});
   screen.addEventListener('wheel', (e) => { e.preventDefault();
     send({t: 'wheel', ...at(e), dy: Math.max(-2000, Math.min(2000, e.deltaY))}); }, {passive: false});
-  const flush = () => { const v = typing.value.replace(/[\\r\\n\\t]/g, ''); typing.value = '';
-    for (let i = 0; i < v.length; i += 100) send({t: 'text', v: v.slice(i, i + 100)}); };
+
+  // Phone keyboards send no key names, only what happened to the text. The mark is there to be deleted: when it is
+  // gone, the user pressed backspace. A line break is their Enter.
+  const MARK = '\\u200b';
+  let composing = false;
+  const reset = () => { typing.value = MARK; typing.setSelectionRange(1, 1); };
+  const flush = () => { const v = typing.value; reset();
+    if (!v.includes(MARK)) send({t: 'key', k: 'Backspace'});
+    v.replaceAll(MARK, '').split(/\\r?\\n/).forEach((part, i) => { if (i) send({t: 'key', k: 'Enter'});
+      const text = part.replace(/\\t/g, ''); for (let j = 0; j < text.length; j += 100) send({t: 'text', v: text.slice(j, j + 100)}); }); };
+  reset();
   typing.oninput = (e) => { if (!e.isComposing) flush(); };
-  typing.addEventListener('compositionend', flush);
+  typing.addEventListener('compositionstart', () => { composing = true; });
+  typing.addEventListener('compositionend', () => { composing = false; flush(); });
   typing.onkeydown = (e) => { if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || !KEYS.has(e.key)) return;
     e.preventDefault(); send({t: 'key', k: e.key}); };
   typing.onpaste = (e) => e.preventDefault();

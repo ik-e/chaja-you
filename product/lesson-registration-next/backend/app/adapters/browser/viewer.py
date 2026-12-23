@@ -8,6 +8,8 @@ pass it a URL, script, CDP command, file or clipboard. The service never fills i
 - Finishing the login is only a hint: D8 decides (`observe_login`), inside this same browser because it holds the
   profile. Once D8 sees a login, user input is closed before automation continues. As soon as a window looks logged
   in, clicks and typing wait for D8, so this screen is for logging in only.
+- A phone may ask for a smaller screen (bounded width and height, nothing else); anything outside the bounds gives
+  the normal size. The platform page then lays itself out for that width instead of being shrunk to a quarter.
 - Input belongs to the current connection: events and a held mouse button of a lost connection are dropped.
 - A session ends at expiry, on revoke (work done, logout, retirement) or on failure, and always closes the browser
   and frees the profile. Frames, input and secrets are never logged or stored.
@@ -31,7 +33,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from urllib.parse import urlsplit
 
-from playwright.sync_api import BrowserContext, Page, Route
+from playwright.sync_api import BrowserContext, CDPSession, Page, Route
 from playwright.sync_api import Error as PlaywrightError
 
 from app.adapters.browser.profile import ReadProfile
@@ -60,6 +62,7 @@ VIEWER_KEYS = frozenset(
 )
 MAX_TEXT = 200
 MAX_WHEEL = 2_000
+MIN_WIDTH, MIN_HEIGHT = 320, 240  # smallest screen a client may ask for; the largest is the setting
 
 
 class InvalidInput(ValueError):
@@ -129,6 +132,11 @@ def parse_input(event: object, width: int, height: int) -> tuple:
             number("y", 0, height),
             number("dy", -MAX_WHEEL, MAX_WHEEL),
         )
+    if kind == "size" and set(event) == {"t", "w", "h"}:
+        w, h = number("w", 0, 100_000), number("h", 0, 100_000)
+        if MIN_WIDTH <= w <= width and MIN_HEIGHT <= h <= height:
+            return "size", int(w), int(h)
+        return "size", width, height
     if kind == "text" and set(event) == {"t", "v"}:
         value = event["v"]
         if isinstance(value, str) and 0 < len(value) <= MAX_TEXT and value.isprintable():
@@ -187,6 +195,8 @@ class LoginSession:
         self._stop, self._input_open = threading.Event(), threading.Event()
         self._ready: Future[None] = Future()
         self._pages: list[Page] = []
+        self._size = (settings.width, settings.height)
+        self._casts: dict[Page, CDPSession] = {}
         self._probing = False
         self._changed, self._last_probe, self._last_seen = True, 0.0, None
         self._judged = False  # D8 saw the current logged-in look and said "not finished"
@@ -341,7 +351,6 @@ class LoginSession:
             page.on("framenavigated", lambda frame: self._navigated(page, frame))
             page.on("close", self._dropped)
             self._pages.append(page)
-            page.set_viewport_size({"width": self._settings.width, "height": self._settings.height})
             self._cast(page)
         except PlaywrightError:  # the window is already gone again
             self._dropped(page)
@@ -353,6 +362,7 @@ class LoginSession:
     def _dropped(self, page: Page) -> None:
         if page in self._pages:
             self._pages.remove(page)
+        self._casts.pop(page, None)
         self._changed = True
 
     def _cast(self, page: Page) -> None:
@@ -364,15 +374,33 @@ class LoginSession:
                 self._publish(base64.b64decode(event["data"]))
 
         cdp.on("Page.screencastFrame", frame)
+        self._casts[page] = cdp
+        self._fit(page)
+
+    def _fit(self, page: Page) -> None:
+        """Lay the page out for the current size and (re)start its frames in that shape."""
+        (width, height), cdp = self._size, self._casts[page]
+        page.set_viewport_size({"width": width, "height": height})
+        cdp.send("Page.stopScreencast")
         cdp.send(
             "Page.startScreencast",
             {
                 "format": "jpeg",
                 "quality": self._settings.jpeg_quality,
-                "maxWidth": self._settings.width,
-                "maxHeight": self._settings.height,
+                "maxWidth": width,
+                "maxHeight": height,
             },
         )
+
+    def _resize(self, width: int, height: int) -> None:
+        if (width, height) == self._size:
+            return
+        self._size = (width, height)
+        for page in list(self._casts):
+            try:
+                self._fit(page)
+            except PlaywrightError:
+                pass  # that window closed meanwhile
 
     def _publish(self, frame: bytes) -> None:
         with self._guard:
@@ -401,6 +429,9 @@ class LoginSession:
                     pass  # the window closed meanwhile
             return
         if page is None or not self._input_open.is_set() or not self._is_current(sender):
+            return
+        if command[0] == "size":
+            self._resize(*command[1:])
             return
         try:
             if command[0] in ("text", "key") or command[:2] == ("mouse", "down"):
