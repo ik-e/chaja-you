@@ -1,0 +1,643 @@
+{
+  "schema_version": 1,
+  "id": "IV-TASK-077-R03-20261222",
+  "kind": "document",
+  "subtype": "independent_verification",
+  "status": "검토 기록",
+  "target": {
+    "ref": "TASK-076 @5dd9c8a37e92eca9a3cd93e472304c94a8bfddd7",
+    "scope": [
+      "backend/app/api",
+      "backend/app/schemas",
+      "backend/app/services",
+      "backend/app/ports",
+      "backend/app/ai",
+      "backend/app/main.py",
+      "backend/app/config.py"
+    ]
+  },
+  "criteria": [
+    {
+      "id": "R03-C01",
+      "source": "provided",
+      "text": "공개 API는 OpenAPI 17.5의 요청·응답 형식과 선언된 상태 코드를 따른다. 잘못된 입력은 500이 아니라 4xx다.",
+      "basis": "criteria/openapi-v17.5.json; SERVICE-API-DETAILED; IMPLEMENTATION-BASELINE precedence 1",
+      "recorded_at": "2026-12-22T21:30:23+09:00",
+      "changes": []
+    },
+    {
+      "id": "R03-C02",
+      "source": "provided",
+      "text": "로그인은 Google 증명·CSRF를 확인하고, 폐기 계정을 되살리지 않으며, 같은 사용자의 동시 최초 로그인은 계정 하나만 만든다. 인증 응답은 no-store다.",
+      "basis": "AUTH-DETAILED A01; SERVICE-API-SEQUENCES A01",
+      "recorded_at": "2026-12-22T21:30:23+09:00",
+      "changes": []
+    },
+    {
+      "id": "R03-C03",
+      "source": "provided",
+      "text": "변경 요청은 세션·Origin·CSRF를 모두 확인한 뒤에만 처리한다. 만료·위조·폐기 계정 세션은 거부한다.",
+      "basis": "AUTH-DETAILED; SESSION-LIFECYCLE",
+      "recorded_at": "2026-12-22T21:30:23+09:00",
+      "changes": []
+    },
+    {
+      "id": "R03-C04",
+      "source": "provided",
+      "text": "동의 철회는 성공을 답하기 전에 백그라운드 접근을 차단(fence)하고 보관 프로필의 지속적인 삭제 의무를 남긴다.",
+      "basis": "AUTH-DETAILED A05; SESSION-LIFECYCLE",
+      "recorded_at": "2026-12-22T21:30:23+09:00",
+      "changes": []
+    },
+    {
+      "id": "R03-C05",
+      "source": "provided",
+      "text": "로그아웃은 사용자 로그인 대기와 뷰어를 끝내고, 이미 승인된 진행 업무는 유지한다. 탈퇴는 진행 효과가 있으면 막고, 끝난 뒤에는 접근을 닫는다.",
+      "basis": "EXTERNAL-WORK-COMMON §7; REMOTE-BROWSER-TRANSPORT; AUTH-DETAILED A03·A04",
+      "recorded_at": "2026-12-22T21:30:23+09:00",
+      "changes": [
+        {
+          "at": "2026-12-22T21:41:52+09:00",
+          "change": "근거 항목 번호를 A02·A06에서 A03·A04로 바로잡음. 기준 내용은 그대로"
+        }
+      ]
+    },
+    {
+      "id": "R03-C06",
+      "source": "provided",
+      "text": "W03는 선택 묶음 전체를 원자적으로 받아들이며, 같은 선택의 재요청은 같은 work_id, 일부만 겹치면 409다.",
+      "basis": "EXTERNAL-WORK-COMMON §1; SERVICE-API-SEQUENCES W03·I01",
+      "recorded_at": "2026-12-22T21:30:23+09:00",
+      "changes": []
+    },
+    {
+      "id": "R03-C07",
+      "source": "provided",
+      "text": "외부 쓰기는 커밋된 실행 권한(claim) 하나만 한 번 실행한다. 동시 요청·복구가 겹쳐도 효과는 한 번이다.",
+      "basis": "EXTERNAL-WORK-COMMON §3; SEQUENCE-CONTRACT-CLOSURE; db-v12 uq_external_claim_goal",
+      "recorded_at": "2026-12-22T21:30:23+09:00",
+      "changes": []
+    },
+    {
+      "id": "R03-C08",
+      "source": "provided",
+      "text": "쓰기 응답이 유실되면 다시 쓰지 않고 관측으로 판정한다. 외부 효과 확인 뒤 DB 저장이 실패해도 다시 쓰지 않는다. 결과를 모르면 UNKNOWN이고 성공으로 적지 않는다.",
+      "basis": "EXTERNAL-WORK-COMMON §4",
+      "recorded_at": "2026-12-22T21:30:23+09:00",
+      "changes": []
+    },
+    {
+      "id": "R03-C09",
+      "source": "provided",
+      "text": "DB 커밋 결과가 불명하면 같은 잠금으로 다시 조회해 확정하거나 503으로 답하고, 성공이나 실패를 단정하지 않는다.",
+      "basis": "SEQUENCE-CONTRACT-CLOSURE; AUTH-DETAILED A05; OPERATIONS V03",
+      "recorded_at": "2026-12-22T21:30:23+09:00",
+      "changes": []
+    },
+    {
+      "id": "R03-C10",
+      "source": "provided",
+      "text": "다른 계정의 레슨·자료·업무·준비 결과는 존재 여부까지 드러내지 않고 접근할 수 없다.",
+      "basis": "SERVICE-API-DETAILED; FILE-TRANSFER F02; INTERNAL-CONTRACT-RESOLUTION",
+      "recorded_at": "2026-12-22T21:30:23+09:00",
+      "changes": []
+    },
+    {
+      "id": "R03-C11",
+      "source": "provided",
+      "text": "파일은 staging을 실제 바이트로 검증한 뒤 변경 불가능한 final로 승격한다. 별칭·타인 소유 내부 URL은 거부하고 F02는 본인 활성 레슨의 참조만 303·no-store로 준다. 같은 요청의 재시도에 안전하다.",
+      "basis": "FILE-01-INTEGRATION; FILE-TRANSFER",
+      "recorded_at": "2026-12-22T21:30:23+09:00",
+      "changes": []
+    },
+    {
+      "id": "R03-C12",
+      "source": "provided",
+      "text": "W04 조회는 대표 END를 우선하고 부작용이 없다. 만료된 업무는 복구 절차가 증거에 따라 끝내며 재실행하지 않는다.",
+      "basis": "EXTERNAL-WORK-COMMON §4·§6; SEQUENCE-CONTRACT-CLOSURE S04",
+      "recorded_at": "2026-12-22T21:30:23+09:00",
+      "changes": []
+    },
+    {
+      "id": "R03-C13",
+      "source": "provided",
+      "text": "레슨 저장은 버전을 확인하며 충돌 때 기존 내용을 지키고, 관측 정보는 이전 확인값과 최근 실패를 구분한다.",
+      "basis": "SERVICE-API-DETAILED L02~L05",
+      "recorded_at": "2026-12-22T21:30:23+09:00",
+      "changes": []
+    },
+    {
+      "id": "R03-C14",
+      "source": "provided",
+      "text": "비밀값(세션·토큰·쿠키·서명 URL)과 내부 예외가 응답·로그·operations에 나오지 않는다.",
+      "basis": "OBSERVABILITY; OPERATIONS V03; AI-RUNTIME-GUARDRAILS",
+      "recorded_at": "2026-12-22T21:30:23+09:00",
+      "changes": []
+    },
+    {
+      "id": "R03-C15",
+      "source": "provided",
+      "text": "통과하지 못한 release gate(외부 실행, 무인 접근, 보관 프로필)는 기본으로 닫혀 있다.",
+      "basis": "IMPLEMENTATION-BASELINE release_gates; SESSION-LIFECYCLE",
+      "recorded_at": "2026-12-22T21:30:23+09:00",
+      "changes": []
+    },
+    {
+      "id": "R03-C16",
+      "source": "provided",
+      "text": "일정 실행과 후속 처리(S03 파일 정리, 세션 유지, 파일 고정)가 계약대로 있거나 없으면 안전하게 닫혀 있다.",
+      "basis": "SYSTEM-SEQUENCES; FILE-TRANSFER; SESSION-MONITORING-POLICY",
+      "recorded_at": "2026-12-22T21:30:23+09:00",
+      "changes": []
+    },
+    {
+      "id": "R03-D01",
+      "source": "derived",
+      "text": "느린 외부 의존성(Google 증명, DB)이 있어도 관련 없는 요청이 멈추지 않는다.",
+      "basis": "criteria에 수치 기준은 없다. 로그인이 외부 서비스 지연을 다른 모든 사용자에게 옮기면 가용성이 깨지므로 필요하다.",
+      "recorded_at": "2026-12-22T21:30:23+09:00",
+      "changes": []
+    },
+    {
+      "id": "R03-D02",
+      "source": "derived",
+      "text": "처리 중 예상하지 못한 예외가 나도 외부 효과의 사실이 사라지지 않고, 업무가 영구히 멈추지 않는다.",
+      "basis": "C08·C12의 성질은 예외 경로에서도 지켜져야 의미가 있다.",
+      "recorded_at": "2026-12-22T21:30:23+09:00",
+      "changes": []
+    },
+    {
+      "id": "R03-D03",
+      "source": "derived",
+      "text": "DB가 저장할 수 없는 입력(NUL, 고립 서로게이트, 깊은 중첩, DDL이 거부하는 URL)도 4xx로 거절한다.",
+      "basis": "C01의 구체화. DDL과 OpenAPI의 검증 범위가 달라 경계에서 500이 날 수 있다.",
+      "recorded_at": "2026-12-22T21:30:23+09:00",
+      "changes": []
+    }
+  ],
+  "environment": {
+    "runtime": "macOS(Darwin 25.6.0), Python 3.12, PostgreSQL 17.11, psycopg 3.3.10",
+    "agent": {
+      "tool": "Claude Code",
+      "model": "claude-opus-5-6",
+      "version": "2.1.355"
+    },
+    "session": {
+      "fresh": "yes",
+      "prior_context": "이전 판단이나 담당자 시험 결과는 들어오지 않았다. 같은 세션 안의 자체 요약만 이어졌다."
+    },
+    "context": {
+      "provided": [
+        "REQUEST.md",
+        "MANIFEST",
+        "SHA256SUMS",
+        "target/",
+        "criteria/",
+        "result/FORM.json"
+      ],
+      "auto_loaded": [
+        "사용자 전역 작업 규칙(언어·보고 형식·위키 경로)",
+        "한국어 응답 규칙",
+        "기억 도구 안내(이전 세션 없음)",
+        "코드 색인 도구 안내(색인 없음)",
+        "계정 이메일 안내(값은 적지 않음)",
+        "도구·스킬·에이전트 목록"
+      ],
+      "accessed": [
+        "제공된 폴더",
+        "이 세션의 도구 출력 저장본",
+        "준비된 Python 실행 환경",
+        "설치된 브라우저 실행 파일"
+      ]
+    },
+    "access_control": {
+      "physical_separation": "no",
+      "hook": {
+        "status": "unknown",
+        "scope": null,
+        "config_ref": null,
+        "version": null
+      },
+      "sandbox": {
+        "status": "unknown",
+        "scope": null,
+        "config_ref": null
+      },
+      "allowed_scope": "제공된 폴더(쓰기는 work/, result/)",
+      "out_of_scope_access": "프로젝트 저장소·GitHub·위키·이전 기억 접근 없음"
+    },
+    "evidence": [
+      "SHA256SUMS 대조: 시작과 끝 모두 불일치 없음",
+      "tests-r03/, tests-r05/ 시험 코드와 두 번의 실행 결과"
+    ],
+    "limitations": [
+      "실제 S3·Google·외부 플랫폼·모델 제공자는 연결하지 않았다.",
+      "macOS와 PostgreSQL 17.11 한 대에서만 시험했다. 시험 DB는 fsync를 껐으므로 전원 장애 내구성은 확인하지 않았다.",
+      "설치된 Playwright 버전에 맞는 브라우저가 없어 이미 설치된 다른 빌드의 headless shell을 썼다.",
+      "일부 기준 JSON(OPERATIONS-DATA-CONTRACT-V02, OPERATIONS-PAYLOAD-PROJECTIONS-V01, MODULE-INTERFACES-V04, IMPLEMENTATION-RUNTIME-ARCHITECTURE-V03, AI-RUNTIME-CONTRACTS-V01)은 전체를 대조하지 않았다.",
+      "세션 중 맥락 압축이 있어 앞부분은 자체 요약으로 이어졌다.",
+      "권한 확인 없이 실행되는 모드라 폴더 밖 접근을 막는 장치는 확인되지 않았다. 지시를 지켜 접근하지 않았다."
+    ],
+    "assessment": {
+      "status": "limited",
+      "reason": "새 세션에서 제공 자료만으로 판단했지만 접근 차단 장치를 확인하지 못했고 맥락 압축과 자동 유입 규칙이 있었다."
+    }
+  },
+  "checks": [
+    {
+      "criterion": "R03-C01",
+      "result": "pass",
+      "executed": true,
+      "observation": "업무 응답이 OpenAPI 스키마를 지켰고, 잘못된 id·중복 키·NaN·잘못된 JSON은 400, 없는 경로 404, 허용 안 된 메서드 405였다.",
+      "evidence": [
+        "backend/app/api/contract_body.py",
+        "backend/app/api/errors.py"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_api.py tests-r03/test_r03_work.py 실행"
+    },
+    {
+      "criterion": "R03-C01",
+      "result": "fail",
+      "executed": true,
+      "observation": "일부 잘못된 입력이 500으로 끝났다(R03-F03).",
+      "evidence": [
+        "backend/app/api/contract_body.py:44-46",
+        "backend/app/services/lesson/files.py:81"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_api.py -k bad_input 실행"
+    },
+    {
+      "criterion": "R03-C02",
+      "result": "pass",
+      "executed": true,
+      "observation": "동시 최초 로그인 8건에서 계정 1개, 폐기 계정은 ACCOUNT_RETIRED로 거절, 응답 no-store, 쿠키 HttpOnly·Secure, 커밋 유실 3종에서 세션 발급 여부가 저장 사실과 일치했다.",
+      "evidence": [
+        "backend/app/services/identity/service.py:56-101"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_api.py -k login 실행"
+    },
+    {
+      "criterion": "R03-C03",
+      "result": "pass",
+      "executed": true,
+      "observation": "CSRF·Origin 누락/불일치, 남의 CSRF, 위조·무서명·만료 세션을 모두 거절했다.",
+      "evidence": [
+        "backend/app/services/identity/service.py:104"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_api.py -k csrf_origin 실행"
+    },
+    {
+      "criterion": "R03-C04",
+      "result": "pass",
+      "executed": true,
+      "observation": "철회와 정리 의무가 한 커밋으로 남고, 로그인 대기 중 철회해도 외부 효과 0건, 정리 실패 뒤 재시도로 삭제됐다. 단 응답이 정리를 기다린다(R03-F05). 대기 중이던 뷰어는 철회 직후 1건 열려 있었으나 쓰기로 이어지지 않았다.",
+      "evidence": [
+        "backend/app/services/identity/service.py:116-152",
+        "backend/app/services/change_work.py:344"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_api.py -k 'consent or withdrawal' 실행"
+    },
+    {
+      "criterion": "R03-C05",
+      "result": "pass",
+      "executed": true,
+      "observation": "로그아웃은 로그인 대기와 뷰어를 끝냈다. 실행 권한이 잡힌 동안 탈퇴는 409, 탈퇴 뒤 재로그인은 거절됐다.",
+      "evidence": [
+        "backend/app/services/identity/service.py:155-213"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_api.py -k logout; tests-r03/test_r03_work.py -k retire 실행"
+    },
+    {
+      "criterion": "R03-C06",
+      "result": "pass",
+      "executed": true,
+      "observation": "같은 선택 재요청은 만료 뒤에도 같은 work_id, 일부만 겹치면 409였다.",
+      "evidence": [
+        "backend/app/services/change_work.py"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_work.py -k same_selection 실행"
+    },
+    {
+      "criterion": "R03-C07",
+      "result": "pass",
+      "executed": true,
+      "observation": "동시 8건·서로 다른 준비 4건·작업자 4개 중복 실행에서 외부 효과는 매번 1회였다.",
+      "evidence": [
+        "backend/app/services/change_work.py:300-491"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_work.py -k 'concurrent or duplicate' 실행"
+    },
+    {
+      "criterion": "R03-C08",
+      "result": "pass",
+      "executed": true,
+      "observation": "쓰기 응답 유실과 효과 뒤 DB 거부에서 재쓰기 0회, 결과는 unknown으로 끝났다.",
+      "evidence": [
+        "backend/app/services/change_work.py:300-491",
+        "backend/app/services/work_recovery.py"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_work.py -k 'response_lost or db_down' 실행"
+    },
+    {
+      "criterion": "R03-C09",
+      "result": "pass",
+      "executed": true,
+      "observation": "커밋 1~7번째마다 유실·미반영·거부 21조합과 로그인·동의·Reference 저장의 유실에서 응답이 저장 사실과 어긋나지 않았다.",
+      "evidence": [
+        "backend/app/services/transaction.py:71-118"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_work.py -k commit_fault; tests-r03/test_r03_api.py -k unknown; tests-r03/test_r03_ai_reference.py -k reference 실행"
+    },
+    {
+      "criterion": "R03-C10",
+      "result": "pass",
+      "executed": true,
+      "observation": "남의 준비·레슨·업무·자료는 없는 것과 같은 404로 답했다.",
+      "evidence": [
+        "backend/app/services/work_status.py",
+        "backend/app/services/lesson/files.py:123-134"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_work.py -k 'other_account or isolated'; tests-r03/test_r03_api.py -k file_flow 실행"
+    },
+    {
+      "criterion": "R03-C11",
+      "result": "pass",
+      "executed": true,
+      "observation": "형식이 다른 파일은 422, 승격 응답 유실은 503 뒤 재시도로 성공, 파일 열람은 본인 활성 레슨만 303·no-store였다.",
+      "evidence": [
+        "backend/app/services/lesson/files.py:123-159"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_api.py -k file 실행"
+    },
+    {
+      "criterion": "R03-C11",
+      "result": "fail",
+      "executed": true,
+      "observation": "남의 파일 주소를 바꿔 쓴 9가지 중 7가지가 외부 주소로 저장됐다(R03-F04).",
+      "evidence": [
+        "backend/app/services/lesson/files.py:74-84"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_api.py -k alias 실행"
+    },
+    {
+      "criterion": "R03-C12",
+      "result": "pass",
+      "executed": true,
+      "observation": "조회는 부작용이 없었고, 멈춘 업무는 기한과 유예 뒤에만 unknown으로 끝났으며 재실행은 없었다.",
+      "evidence": [
+        "backend/app/services/work_status.py:207",
+        "backend/app/services/work_recovery.py"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_work.py -k 'w04 or recovery' 실행"
+    },
+    {
+      "criterion": "R03-C13",
+      "result": "pass",
+      "executed": true,
+      "observation": "동시 저장 12건에서 두 스냅샷이 모두 남았고, 조회 실패 뒤에도 이전 확인값·시각이 유지되고 최근 실패와 시도 시각이 따로 표시됐다.",
+      "evidence": [
+        "backend/app/services/lesson/service.py:128-153",
+        "backend/app/services/lesson/observations.py"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_api.py -k concurrent_saves; tests-r03/test_r03_more.py -k observation 실행"
+    },
+    {
+      "criterion": "R03-C14",
+      "result": "pass",
+      "executed": true,
+      "observation": "주입한 비밀 문구가 응답·로그에 없었고, operations에 서명 주소가 남지 않았다.",
+      "evidence": [
+        "backend/app/api/errors.py:101"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_api.py -k 'secret or file_flow'; tests-r03/test_r03_work.py -k unexpected 실행"
+    },
+    {
+      "criterion": "R03-C15",
+      "result": "pass",
+      "executed": true,
+      "observation": "기본 조립에서 외부 실행·접근·뷰어·프로필·쓰기 승인·변환기가 모두 없음이고 health는 external=disabled였다.",
+      "evidence": [
+        "backend/app/main.py:54-92"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_more.py tests-r03/test_r03_api.py -k runtime_defaults 실행"
+    },
+    {
+      "criterion": "R03-C16",
+      "result": "pass",
+      "executed": true,
+      "observation": "S06·S07 실행부와 FILE_PIN은 없지만 관련 외부 기능이 기본으로 연결되지 않았고, 자료가 붙은 레슨은 외부 효과 없이 닫혔다.",
+      "evidence": [
+        "backend/app/services/change_work.py:361-363"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_more.py -k 's03 or material' 실행"
+    },
+    {
+      "criterion": "R03-C16",
+      "result": "fail",
+      "executed": true,
+      "observation": "버킷 설정만 넣으면 업로드가 열리는데, 미참조·만료 파일을 지우는 S03 호출부가 없다(R03-F08).",
+      "evidence": [
+        "backend/app/main.py:80-90",
+        "backend/app/ports/storage.py"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_api.py -k bucket; tests-r03/test_r03_more.py -k s03 실행"
+    },
+    {
+      "criterion": "R03-D01",
+      "result": "fail",
+      "executed": true,
+      "observation": "로그인 검증 2초 지연 중 /health가 1.8초 걸렸고, 로그인 대기 업무 40건이면 GET /account가 4초 안에 답하지 못했다(R03-F01, F02).",
+      "evidence": [
+        "backend/app/api/identity.py:91-109",
+        "backend/app/api/works.py:21-56"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_api.py -k slow_google; tests-r03/test_r03_more.py -k threads 실행"
+    },
+    {
+      "criterion": "R03-D02",
+      "result": "pass",
+      "executed": true,
+      "observation": "어댑터 예외 3종은 unknown으로 기록됐다. import 변환 예외는 즉시 닫히지 않지만 복구 점검이 정리했다(R03-F06).",
+      "evidence": [
+        "backend/app/services/external.py:27",
+        "backend/app/services/import_work.py:105"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_work.py -k 'unexpected or projector' 실행"
+    },
+    {
+      "criterion": "R03-D03",
+      "result": "fail",
+      "executed": true,
+      "observation": "NUL, 고립 서로게이트, 깊은 중첩, `http://[x/`, NUL이 든 URL이 모두 500이었다(R03-F03). 저장된 것은 없다.",
+      "evidence": [
+        "backend/app/api/contract_body.py:44-46"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_api.py -k bad_input 실행"
+    },
+    {
+      "criterion": "R03-C01",
+      "result": "pass",
+      "executed": true,
+      "observation": "추가 확인(app/ai): 호출자·전제·입력·출력 스키마·기한·동시 수·사용량 불명 예약이 모두 거절 쪽으로 동작했다.",
+      "evidence": [
+        "backend/app/ai/runtime.py:72-195"
+      ],
+      "reproduction": "재현: IV_PG_PORT·IV_PG_USER·IV_TARGET(필요하면 IV_CHROME)을 지정하고 PYTHONPATH에 target/backend를 넣어 pytest tests-r03/test_r03_ai_reference.py -k ai 실행"
+    }
+  ],
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "R03-F01",
+      "severity": "high",
+      "title": "로그인 대기 업무가 API 처리 스레드를 모두 차지한다",
+      "criteria": [
+        "R03-D01"
+      ],
+      "impact": "한 계정이 조회 요청 40건만 보내도(모두 202) 모든 사용자의 동기 API가 대기 한도까지 멈춘다.",
+      "evidence": [
+        "backend/app/api/works.py:29",
+        "backend/app/api/works.py:54",
+        "backend/app/services/external.py:218-253"
+      ],
+      "reproduction": "test_waiting_logins_do_not_exhaust_api_threads, test_single_account_can_exhaust_api_threads",
+      "exposure": "기본 조립(create_runtime_app)은 외부 접근과 뷰어를 연결하지 않아 지금은 드러나지 않고, 외부 기능을 켜면 드러난다.",
+      "origin": "대상의 결함",
+      "reproduced_runs": 2
+    },
+    {
+      "id": "R03-F02",
+      "severity": "high",
+      "title": "로그인 처리가 이벤트 루프를 막는다",
+      "criteria": [
+        "R03-D01"
+      ],
+      "impact": "Google 키 조회나 DB가 느리면 그동안 서버의 모든 요청이 멈춘다. async 함수가 동기 검증과 DB 작업을 직접 부른다.",
+      "evidence": [
+        "backend/app/api/identity.py:91-109"
+      ],
+      "reproduction": "test_slow_google_does_not_block_others(2초 지연 → 관련 없는 요청 1.8초)",
+      "exposure": "로그인은 기본 조립에 포함되어 바로 드러난다.",
+      "origin": "대상의 결함",
+      "reproduced_runs": 2
+    },
+    {
+      "id": "R03-F03",
+      "severity": "medium",
+      "title": "저장할 수 없는 입력 5종이 500을 낸다",
+      "criteria": [
+        "R03-C01",
+        "R03-D03"
+      ],
+      "impact": "로그인한 사용자의 잘못된 요청이 서버 오류로 집계된다. 데이터 손상은 없다.",
+      "evidence": [
+        "backend/app/api/contract_body.py:44-46",
+        "backend/app/services/lesson/files.py:81",
+        "backend/app/services/transaction.py:81-83"
+      ],
+      "reproduction": "test_bad_input_is_4xx[nul|surrogate|deep|ipv6|nul_url]",
+      "exposure": "레슨 저장 API에서 바로 드러난다.",
+      "origin": "대상의 결함",
+      "reproduced_runs": 2
+    },
+    {
+      "id": "R03-F04",
+      "severity": "medium",
+      "title": "내부 파일 주소의 별칭을 거절하지 않는다",
+      "criteria": [
+        "R03-C11"
+      ],
+      "impact": "계약은 별칭 거절을 요구하지만 `:443`, `http://`, `/x/../`, `//`, `%6d`, 끝 점 호스트, `/./`가 외부 주소로 저장된다. 소유·고정·정리 검사를 비켜 간다. 남의 파일이 열리는 경로는 확인되지 않았다.",
+      "evidence": [
+        "backend/app/services/lesson/files.py:74-84"
+      ],
+      "reproduction": "test_internal_alias_rejected",
+      "exposure": "materials_base_url이 설정되면 드러난다.",
+      "origin": "대상의 결함",
+      "reproduced_runs": 2
+    },
+    {
+      "id": "R03-F05",
+      "severity": "medium",
+      "title": "동의 철회 응답이 프로필 정리를 기다린다",
+      "criteria": [
+        "R03-C04"
+      ],
+      "impact": "계약은 정리를 비동기로 두지만 A05(탈퇴도 같은 호출)가 사용 중인 프로필의 잠금을 기본 60초까지 기다린다. 철회 자체는 먼저 커밋된다.",
+      "evidence": [
+        "backend/app/services/identity/service.py:151",
+        "backend/app/services/identity/service.py:183",
+        "backend/app/adapters/profile_store.py:64"
+      ],
+      "reproduction": "tests-r05/test_r05_units.py::test_withdrawal_response_waits_for_busy_profile(한도 3초로 줄여 3.0초 측정)",
+      "exposure": "기본 조립(create_runtime_app)은 외부 접근과 뷰어를 연결하지 않아 지금은 드러나지 않고, 외부 기능을 켜면 드러난다.",
+      "origin": "대상의 결함",
+      "reproduced_runs": 2
+    },
+    {
+      "id": "R03-F08",
+      "severity": "medium",
+      "title": "파일 정리 없이 업로드가 열린다",
+      "criteria": [
+        "R03-C16"
+      ],
+      "impact": "계약은 S03이 만료된 staging과 유예가 지난 미참조 final을 지우게 한다. 포트와 어댑터에는 함수가 있으나 부르는 곳이 없어, 저장 실패나 레슨 삭제 뒤의 개인 파일이 계속 남는다. 업로드 예산과 버킷 수명 정책은 별개다.",
+      "evidence": [
+        "backend/app/main.py:80-90",
+        "backend/app/adapters/s3/storage.py:199-217"
+      ],
+      "reproduction": "tests-r03/test_r03_api.py::test_runtime_with_bucket_opens_upload_without_cleanup(S3에는 접속하지 않음)",
+      "exposure": "S3_BUCKET을 설정한 배포에서 드러난다.",
+      "origin": "대상의 결함",
+      "reproduced_runs": 2
+    },
+    {
+      "id": "R03-F06",
+      "severity": "low",
+      "title": "import 변환 예외가 업무를 바로 끝내지 않는다",
+      "criteria": [
+        "R03-D02"
+      ],
+      "impact": "예외 직후 조회는 503이고 알림이 없으며, 복구 점검이 돌 때까지 사용자는 원인을 모른다.",
+      "evidence": [
+        "backend/app/services/import_work.py:105"
+      ],
+      "reproduction": "tests-r03/test_r03_work.py::test_import_projector_exception_leaves_work_until_recovery",
+      "exposure": "변환기가 기본으로 연결되지 않아 제한적이다.",
+      "origin": "대상의 결함",
+      "reproduced_runs": 2
+    },
+    {
+      "id": "R03-F07",
+      "severity": "low",
+      "title": "결과 불명인 등록은 풀 길과 안내가 없다",
+      "criteria": [
+        "R03-C08"
+      ],
+      "impact": "재쓰기 금지는 계약대로지만 30일 뒤에도 같은 레슨·플랫폼 등록이 막히고, 준비 단계는 실행 가능으로 표시한 뒤 일반 문구로 끝난다. 자료가 붙은 레슨도 준비에서는 실행 가능으로 보인다.",
+      "evidence": [
+        "backend/app/services/change_work.py:356",
+        "backend/app/services/change_work.py:494-512",
+        "backend/app/services/change_work.py:361-363"
+      ],
+      "reproduction": "tests-r03/test_r03_work.py::test_unknown_create_scope_permanently_blocks, tests-r03/test_r03_more.py::test_material_on_latest_blocks_execution_safely",
+      "exposure": "기본 조립(create_runtime_app)은 외부 접근과 뷰어를 연결하지 않아 지금은 드러나지 않고, 외부 기능을 켜면 드러난다.",
+      "origin": "안내와 해소 경로의 부족(계약의 빈틈일 수 있음)",
+      "reproduced_runs": 2
+    }
+  ],
+  "proposals": [
+    "업무 실행을 API 스레드풀과 분리하고 계정별 동시 대기 수를 제한한다.",
+    "로그인을 동기 경로로 바꾸거나 검증·DB 작업을 별도 스레드에서 실행한다.",
+    "본문 해석에서 RecursionError·NUL·서로게이트·잘못된 URL을 400/422로 바꾼다.",
+    "주소를 정규화(기본 포트·점 경로·퍼센트 표기·끝 점·scheme)한 뒤 서비스 호스트의 자료 경로면 거절한다.",
+    "A05·A03은 의무만 커밋하고 정리는 응답 뒤에 한다.",
+    "import 변환 예외를 해당 목표의 실패로 기록하고 알린다.",
+    "결과 불명 등록의 해소 절차와 사유 코드를 계약에 정하고 준비 단계에서 미리 알린다.",
+    "저장소를 켜기 전에 S03 파일 정리와 파일 고정을 연결한다."
+  ],
+  "uncertainties": [
+    "외부 기능을 켰을 때의 실제 스레드 수와 대기 한도는 배포 설정에 따라 다르다.",
+    "S06·S07·FILE_PIN의 부재가 이번 구현 범위의 누락인지 다음 단계인지 자료만으로 알 수 없다."
+  ]
+}
