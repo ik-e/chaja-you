@@ -14,7 +14,7 @@
 | `src/ui/work/` | 대행 업무 네 단계의 공통 틀(`frame.js`), 준비한 대상 카드(`review.js`), 결과 카드(`results.js`) |
 | `src/ui/overlays/` | 보관 동의·철회(SCR-061), 탈퇴 확인(SCR-063), 저장 충돌(SCR-013), 삭제·불러오기(SCR-014), 처리 여부 확인(SCR-029, `unknown.js`), 불러오기 확인(SCR-031, `import.js`), 플랫폼 로그인(SCR-024, `login.js`), 직접 등록용 작성안과 외부 삭제 승인(SCR-023·027, `work.js`) |
 | `src/ui/` | 화면 틀, 단계 카드, 좌우 패널, 가이드 문구, 모달, 알림, 강조색 판, 버튼, 진행 막대 |
-| `src/core/` | DOM을 쓰지 않는 모듈. API 호출, 첫 화면 판단, 화면 주소, 로그인 안내 문구, 강조색 계산, 브라우저 저장, 레슨 입력 변환·검사(`lesson-schema.js`), 작성 진행, 저장 판단과 입력 복원(`draft-recovery.js`), 파일 올리기, 관측 4필드(`observation.js`), 등록물 묶기(`platform-list.js`), 불러오기 조건(`import-validator.js`), 업무 상태 확인(`work-state.js`), 진행 중인 조회 기억(`lookups.js`), 올릴 곳 조건(`work-targets.js`), 준비 결과 읽기(`preparation.js`), 결과 판정(`work-results.js`), 단계 이동 규칙(`work-steps.js`), 고르고 승인하는 동안의 기억(`work-desk.js`) |
+| `src/core/` | DOM을 쓰지 않는 모듈. API 호출, 첫 화면 판단, 화면 주소, 로그인 안내 문구, 강조색 계산, 브라우저 저장, 레슨 입력 변환·검사(`lesson-schema.js`), 작성 진행, 저장 판단과 입력 복원(`draft-recovery.js`), 파일 올리기, 관측 4필드(`observation.js`), 등록물 묶기(`platform-list.js`), 불러오기 조건(`import-validator.js`), 업무 상태 확인(`work-state.js`), 진행 중인 조회 기억(`lookups.js`), 등록할 플랫폼 조건(`work-targets.js`), 준비 결과 읽기(`preparation.js`), 결과 판정(`work-results.js`), 단계 이동 규칙(`work-steps.js`), 고르고 승인하는 동안의 기억(`work-desk.js`) |
 | `src/styles/` | 토큰, 공통 부품, 화면 틀, 화면별 모양. 색상값은 `tokens.css`에만 둔다 |
 | `tests/support/mock-server.mjs` | OpenAPI 17.5로 요청과 응답을 검사하는 모의 서버. 장애 주입 지원. 레슨·파일 처리는 `mock-lessons.mjs`, 조회·불러오기·승인 실행은 `mock-works.mjs`, 준비 검사는 `mock-preparations.mjs`, 예시 레슨은 `sample-lessons.mjs` |
 | `tests/e2e/gates.test.mjs` | 전 화면 실측. 버튼 위계와 간격, 대비, 이름, 넘침, 화면 길이, 키보드 초점, XSS, 조작 수. 훑는 화면은 `tests/support/scenes.mjs`, 재는 법은 `audit.mjs`. 화면을 더하면 `scenes.mjs`에도 넣는다 |
@@ -60,7 +60,11 @@ LIVE_PYTHON=/경로/venv/bin/python LIVE_DSN="host=127.0.0.1 port=55439 user=cju
 - 레슨 자료의 바깥 주소는 스스로 불러오지 않는다. 업로드 허가 주소와 값은 화면이나 기록에 남기지 않는다.
 - 개인 정보나 업무 번호를 탭에 기억할 때는 `tabStore`만 쓴다. 로그아웃과 탈퇴 때 모두 지운다.
 
-## 아직 연결하지 않은 것
+## 배포할 때 연결할 것 (R01 결정, 2026-12-23)
 
-- **Google 클라이언트 ID:** `login/index.html`의 `google-client-id`가 비어 있어 배포본의 로그인 버튼은 잠겨 있다. 넣는 방법은 `IF-UI-02`에서 정한다.
-- **같은 주소에서 API 부르기:** 화면은 `/account`처럼 같은 출처를 부른다. 프록시 구성은 `IF-UI-01`에서 정한다.
+- **Google 클라이언트 ID(IF-UI-02):** 환경 설정값을 배포나 서버 기동 때 `login/index.html`의 `<meta name="google-client-id" content="">`에 넣는다. 넣는 방법은 R01이 정한다. 비어 있으면 로그인 버튼이 잠긴다.
+- **같은 주소에서 API 부르기(IF-UI-01):** 화면과 API를 한 HTTPS 주소에서 제공하고 `/api` 접두사는 붙이지 않는다. 화면은 지금처럼 `/account` 같은 상대 경로로 부른다. 프록시와 HTTPS는 R01이 구성한다.
+
+## 제목 안내의 근거
+
+레슨 제목 칸 아래의 규칙은 크몽 화면 안내(10~30자, `: + - # / . ( )`), 프람피 입력칸 제한(30자), 뮬 공지(이모지)를 옮긴 것이다. 플랫폼 서버가 실제로 거부하는지는 확인하지 않았다. 탈잉은 지원 대상(6곳)이 아니라서 적지 않았다.
