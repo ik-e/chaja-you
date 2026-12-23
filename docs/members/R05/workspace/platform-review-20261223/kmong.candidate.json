@@ -195,7 +195,7 @@
         "changes": [
          {
           "target": {
-           "locator": "text=삭제",
+           "locator": "css=main .py-6:has(nav[aria-label=\"카테고리\"]) button:text-is(\"삭제\")",
            "property": "visible"
           },
           "expected": true
@@ -251,7 +251,7 @@
      },
      {
       "locator": {
-       "fixed": "text=삭제"
+       "fixed": "css=main .py-6:has(nav[aria-label=\"카테고리\"]) button:text-is(\"삭제\")"
       },
       "actions": [
        {
@@ -265,6 +265,15 @@
           "expected": true
          }
         ]
+       }
+      ],
+      "requires": [
+       {
+        "target": {
+         "locator": "css=main .py-6:has(nav[aria-label=\"카테고리\"]) button:text-is(\"삭제\")",
+         "property": "visible"
+        },
+        "expected": true
        }
       ]
      },
@@ -284,6 +293,15 @@
       "actions": [
        {
         "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "text=서비스가 삭제되었어요",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ],
         "effect": {
          "operation": "DELETE",
          "target": "서비스 초안(TEMP)",
@@ -1450,8 +1468,50 @@
      },
      {
       "locator": {
+       "fixed": "css=[role=\"dialog\"] button:text-is(\"변경하기\")"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "css=[role=\"dialog\"] button:text-is(\"변경하기\")",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "css=[role=\"dialog\"] input[placeholder=\"제목을 입력해 주세요\"]",
+           "property": "visible"
+          },
+          "expected": false
+         }
+        ],
+        "effect": {
+         "operation": "UPDATE",
+         "target": "서비스 초안(TEMP)",
+         "scope": "제목을 포함한 초안 전체를 바로 저장"
+        }
+       }
+      ]
+     },
+     {
+      "locator": {
        "fixed": "css=button:text-is(\"변경하기\")"
       },
+      "requires": [
+       {
+        "target": {
+         "locator": "css=[role=\"dialog\"] input[placeholder=\"제목을 입력해 주세요\"]",
+         "property": "visible"
+        },
+        "expected": false
+       }
+      ],
       "actions": [
        {
         "type": "CLICK",
