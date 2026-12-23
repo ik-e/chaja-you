@@ -73,6 +73,7 @@ def test_i01_atomically_saves_only_the_applied_slot_from_verified_detail(existin
     assert link["content"] == {"lesson": {"title": "Verified detail", "description": "Verified description"}}
     end = harness.db.operations.get(link["record_id"])
     assert end.type is OperationType.END and end.data["result"]["result"] == wire
+    assert end.data["result"]["basis"]["verified_fields"] == ["title", "description"]
     repeated = mutate(client, "POST", "/imports", csrf, json=body)
     assert repeated.json() == first.json()
     assert len(mapped) == 1

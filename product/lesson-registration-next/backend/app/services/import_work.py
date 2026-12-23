@@ -150,7 +150,7 @@ class ImportWork:
             if changes is not None:
                 result["basis"] = {"source_work_id": request.data["source_work_id"],
                                    "reference_row_id": snapshot.row_id, "reference_digest": snapshot.digest,
-                                   "verified_fields": ["title"]}
+                                   "verified_fields": list(candidate.content["lesson"])}
             end_id = OperationWriter(uow.operations).end(
                 task_id, Outcome.SUCCESS if changes is not None else Outcome.FAILED, result, errors)
             if changes is not None:

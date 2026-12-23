@@ -1385,8 +1385,8 @@
                 "A rule already held for a stale Reference locator stays HOLD; conversion no longer re-enters its AI executor after the binding failure.",
                 "A catalog-to-executor-to-six-Reference crosswalk regression checks all 169 active catalog rows and all 50 bound input locations (48 fixed locators, two pattern locators)."
               ],
-              "verification": "Backend focused conversion/preparation regression: 120 passed. PostgreSQL 17 full backend regression with CHAJA_DB_REQUIRED=1: 1196 passed, 1 skipped, 2 warnings in 178.86s; includes P01 six-platform DB/API assertion. No live or paid model request was made.",
-              "remaining": "Complete the 199-rule field disposition crosswalk; assess Mule category value_type:null and Prompie package purpose/level grouping before admission; implement supported mappings and I01 reverse mappings; run PostgreSQL P01/I01 and full backend regressions."
+              "verification": "Backend focused conversion/preparation regression: 120 passed. PostgreSQL 17 full backend regression with CHAJA_DB_REQUIRED=1: 1196 passed, 1 skipped, 2 warnings in 209.81s; includes P01 six-platform DB/API assertion. No live or paid model request was made.",
+              "remaining": "Complete the 199-rule field disposition crosswalk; assess Mule category value_type:null and Prompie package purpose/level grouping before admission; implement the supported forward mappings and remaining I01 reverse mappings."
             },
             "exit": "Every candidate rule has an explicit executable or held disposition with evidence; all executable rules are version-pinned, runtime-wired and tested; unmapped rules cannot produce READY."
           },
@@ -1396,6 +1396,12 @@
             "paths": ["product/lesson-registration-next/backend/app/services/import_projection.py", "product/lesson-registration-next/backend/app/services/import_work.py", "product/lesson-registration-next/backend/app/services/read_work.py", "product/lesson-registration-next/backend/app/adapters/platform_seed/references", "product/lesson-registration-next/backend/tests/r03/test_import_execution.py", "product/lesson-registration-next/backend/tests/r03/test_work_control.py"],
             "tests_first": "Add per-platform exact verified-field mapping tests plus denied/expired/unknown access, partial read, wrong generation/reference, foreign ownership, duplicate import, atomic lesson/applied/END and restart-reconciliation cases.",
             "work": "Use the current six seeded References and the existing platform field catalog to implement production reverse mappings from verified READ/observed fields and connect them to I01. Crosswalk each imported field independently from W01 forward rules; do not infer reverse mapping from a forward mapping. Keep unresolved, ambiguous, absent and unsupported fields explicit, preserve atomic lesson/applied/END behavior, and retain Taling as a separately identified non-admitted candidate unless an existing current adapter/reference is present. Keep platform support unverified until post-implementation observation.",
+            "progress": {
+              "status": "in_progress",
+              "implemented": "I01 END basis now records every field actually saved by the projector; a confirmed title+description import no longer omits description from its evidence list.",
+              "verification": "I01 import execution and projector regression: 11 passed. PostgreSQL 17 full backend regression: 1196 passed, 1 skipped, 2 warnings in 209.81s. Test was first run red on the missing description evidence, then passed after the change.",
+              "remaining": "Reconcile the six References' READ fields and browser read roles with service lesson paths; current verified projector covers only generic title/description on platforms whose read profile exposes them. Other observed fields/platforms and platform-specific reverse transformations remain unimplemented or held."
+            },
             "exit": "Every agreed platform has executable read/import mappings or an exact held-field result; no demo-only projector is used in normal I01 composition; all writes are atomic and recovery-safe."
           },
           {
