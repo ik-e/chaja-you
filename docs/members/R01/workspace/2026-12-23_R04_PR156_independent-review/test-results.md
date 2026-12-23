@@ -7,3 +7,6 @@ NOT_RUN. R04 자체 보고 259개 및 백엔드 연동 8개 통과는 독립 실
 
 ### Integration/E2E inventory (static, NOT_RUN)
 13 integration and 146 E2E named declarations; with 100 unit declarations = 259. D01/D07 cross-account, D12/D13 reload/delayed commit need assertion-body review. D14/D15 named recovery tests exist. No independent execution.
+
+### Live/support inventory (static, NOT_RUN)
+8 live named tests; real API and PostgreSQL, mocked Google/storage/platform/viewer. Skip if LIVE_PYTHON/LIVE_DSN/Chrome absent. 259 other named tests plus 8 live. No independent execution.
