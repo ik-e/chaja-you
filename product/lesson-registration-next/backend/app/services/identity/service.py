@@ -265,9 +265,9 @@ class IdentityService:
 
     def _purge_profiles(self, account_id: int) -> None:
         """S03 purge is asynchronous to the committed obligation; first attempt right away, sweep retries."""
-        from app.services.profile_purge import purge_obsolete_profiles
+        from app.services.profile_purge import start_profile_purge
 
-        purge_obsolete_profiles(self._s, account_id)
+        start_profile_purge(self._s, account_id)
 
     def _close_viewers(self, account_id: int) -> None:
         self._s.live_work.cancel_interactions(account_id)

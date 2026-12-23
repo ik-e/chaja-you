@@ -7,6 +7,8 @@ obligation; unconfirmed attempts alert and are retried by the recovery sweep.
 """
 
 import logging
+from threading import Lock as ThreadLock
+from threading import Thread
 
 from app.ports.external import Tri
 from app.ports.types import OperationRow, OperationType
@@ -29,10 +31,42 @@ _UNCONFIRMED = {
 }
 
 
+_starting = ThreadLock()
+
+
+def start_profile_purge(services: Services, account_id: int) -> None:
+    """First attempt right after A05/A03, off the request: a profile in use can hold a purge for a minute.
+    One thread per account: a request made meanwhile adds one more run, so its obligation is closed too.
+    The recovery sweep retries profiles left by a refused or abandoned (shutdown) attempt. Never raises."""
+    if services.external_profiles is None:
+        return
+    with _starting:
+        if account_id in services.purging_accounts:
+            services.purging_accounts[account_id] = True
+            return
+        services.purging_accounts[account_id] = False
+
+    def run() -> None:
+        while True:
+            purge_obsolete_profiles(services, account_id)
+            with _starting:
+                if not services.purging_accounts[account_id]:
+                    del services.purging_accounts[account_id]
+                    return
+                services.purging_accounts[account_id] = False
+
+    try:
+        Thread(target=run, name=f"profile-purge-{account_id}", daemon=True).start()
+    except RuntimeError as exc:
+        with _starting:
+            services.purging_accounts.pop(account_id, None)
+        logger.warning("Profile purge left to the recovery sweep (%s)", type(exc).__name__)
+
+
 def purge_obsolete_profiles(
     services: Services, account_id: int | None = None, *, reported: set | None = None
 ) -> None:
-    """Best effort; never raises. account_id limits the run to one account (immediately after A05/A03).
+    """Best effort; never raises. account_id limits the run to one account (start_profile_purge).
     `reported` (kept by the periodic sweeper) makes a profile that keeps failing alert once, not every tick."""
     profiles = services.external_profiles
     if profiles is None:

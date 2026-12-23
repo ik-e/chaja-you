@@ -37,6 +37,8 @@ class Services:
     external_viewer: RemoteViewer | None = None
     incident_notifier: IncidentNotifier | None = None
     live_work: LiveWork = field(default_factory=LiveWork)
+    # account -> another run was asked for meanwhile; owned by profile_purge
+    purging_accounts: dict[int, bool] = field(default_factory=dict)
     import_projector: ImportProjector | None = None
     write_text_mappings: tuple["LessonTextMapping", ...] = ()
     # S04 inventory of accepted works without a representative END, as (account_id, work_id).
