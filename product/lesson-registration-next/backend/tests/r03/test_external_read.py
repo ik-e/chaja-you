@@ -157,6 +157,56 @@ def test_w02_auth_required_does_not_read_or_persist_login_details():
     assert not browser.reads
 
 
+@pytest.mark.parametrize(("facts", "expected"), [
+    ((Tri.NO, Tri.YES, Tri.NO, Tri.YES), "blocked"),
+    ((Tri.UNKNOWN, Tri.YES, Tri.YES, Tri.YES), "unknown"),
+])
+def test_w02_denied_or_unknown_access_never_dispatches_read(facts, expected):
+    browser = Browser()
+    browser.observe_access = lambda *_: AccessObservation(*facts, NOW)
+    harness, client, csrf, account, _ = setup(browser)
+
+    response = accept(client, csrf)
+
+    assert response.status_code == 202
+    end, goals = records(harness, account, response.json()["data"]["work_id"])
+    assert end.data["result"]["read_status"] == expected
+    assert goals[0].data["result"]["read_status"] == expected
+    assert not browser.reads
+
+
+def test_w02_owned_lesson_without_exact_external_link_is_blocked_without_probe():
+    harness, client, csrf, account, browser = setup()
+    lesson_id = uuid4()
+    harness.db.lessons.insert(LessonRow(lesson_id, 1, account, None, None, [], [], NOW, NOW, None))
+
+    response = accept(client, csrf, [{"platform_id": 1, "lesson_id": str(lesson_id)}])
+
+    assert response.status_code == 202
+    end, goals = records(harness, account, response.json()["data"]["work_id"])
+    assert end.data["result"]["read_status"] == "blocked"
+    assert goals[0].data["result"]["read_status"] == "blocked"
+    assert not browser.probes and not browser.reads
+
+
+@pytest.mark.parametrize("failure_at", ("access", "read"))
+def test_w02_adapter_failure_is_recorded_unknown_and_work_is_closed(failure_at):
+    browser = Browser()
+    if failure_at == "access":
+        browser.observe_access = lambda *_: (_ for _ in ()).throw(TimeoutError("probe timed out"))
+    else:
+        browser.observe = lambda *_: (_ for _ in ()).throw(TimeoutError("read timed out"))
+    harness, client, csrf, account, _ = setup(browser)
+
+    response = accept(client, csrf)
+
+    assert response.status_code == 202
+    end, goals = records(harness, account, response.json()["data"]["work_id"])
+    assert end.data["result"]["read_status"] == "unknown"
+    assert goals[0].data["result"]["read_status"] == "unknown"
+    assert goals[0].data["outcome"] == "UNKNOWN"
+
+
 def test_w02_omits_unsafe_list_identity_and_marks_result_partial():
     browser = Browser()
     browser.items = [{"url": URL + "?token=dummy", "title": "Unsafe", "observation": {}}]
