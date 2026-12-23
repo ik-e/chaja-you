@@ -33,3 +33,12 @@ V02-16 integration/E2E declaration inventory: 18 files, 13 integration + 146 E2E
 V02-17 remaining 21 live/support/gallery files targeted review; all 133 PARTIAL, none NOT_RUN at file inventory level. D24 correlated mock oracle candidate. Next prioritize full assertion/contract review and independent execution.
 
 Static deep review batch 1: D05 confirmed classifier mismatch; D01/D07 account test body coverage gap. Full static review remains open. Next API error semantics and account identity contract.
+
+## 2026-12-23 R01 최종 범위 재분류
+기존 합의 설계와의 일치 여부만 수정 요청 기준으로 적용. 대상 PR #156, 55f9508c. 정적 검토이며 독립 실행 미수행.
+- R04 보완 요청: D01 계정 전환 시 이전 사용자 상태 격리, D07 탈퇴 응답 유실 후 동일 계정 확인(필요 시 R01 API 협의).
+- R04 추가 확인: D21 지원 브라우저 온보딩 콘텐츠 표시.
+- R01 통합 검증: D08 새 창 접근 권한 회수, D09 재연결 권한과 동의 기반 외부 인증 유지 구분.
+- 유지: D02 D03 D04 D11 D14 D15 D17 D20. D20 준비 유효기간 30분 기본값 유지 방향; 설정 변경 시 안내 일치 필요. 최적 시간 실측 근거 없음.
+- 범위 제외: D05 D06 D10 D12 D13 D16 D18 D19 D22 D23 D24 (기존 설계 불일치 미확정 또는 별도 품질 개선).
+- 집계 2+1+2+8+11=24. 이전 후보 판정은 이 재분류로 대체. 제품 코드 변경 및 병합 없음. Discord 전달은 R01 사용자 담당.
