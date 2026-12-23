@@ -5,6 +5,7 @@ from urllib.parse import parse_qsl
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse, RedirectResponse, Response
+from starlette.concurrency import run_in_threadpool
 
 from app.api.contract_body import contract_body
 from app.api.envelope import success
@@ -105,6 +106,12 @@ def _parse_login_form(request: Request, raw: bytes) -> dict[str, str] | None:
     return form
 
 
+def _sign_in(request: Request, credential: str) -> tuple[str, str]:
+    svc = identity(request)
+    account_id = svc.login(request.state.request_id, credential)
+    return svc.codec.issue(account_id, request.app.state.services.clock())
+
+
 @router.post("/auth/google")
 async def a01_login(request: Request):
     form = _parse_login_form(request, await request.body())
@@ -116,9 +123,8 @@ async def a01_login(request: Request):
     ):
         return _login_error(LoginError.LOGIN_CSRF_INVALID)
     try:
-        svc = identity(request)
-        account_id = svc.login(request.state.request_id, form["credential"])
-        token, csrf = svc.codec.issue(account_id, request.app.state.services.clock())
+        # Google key lookup and DB work are synchronous; keep them off the event loop.
+        token, csrf = await run_in_threadpool(_sign_in, request, form["credential"])
     except LoginRejected as exc:
         return _login_error(exc.code)
     except ServiceUnavailable:
