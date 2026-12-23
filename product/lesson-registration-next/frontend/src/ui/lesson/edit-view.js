@@ -1,7 +1,7 @@
 import { linksFor, sameView, saveDecision, viewOf, withSaved } from '../../core/draft-recovery.js';
 import { platformName } from '../../core/lesson-list.js';
 import { blankForm, fieldForPointer, hasLatestValue, readForm, toForm } from '../../core/lesson-schema.js';
-import { button, setButtonBusy } from '../button.js';
+import { button, linkButton, setButtonBusy } from '../button.js';
 import { el } from '../dom.js';
 import { optionList } from '../option-list.js';
 import { askConflict, askDeleteDraft, askDeleteLesson, askLeave, askOverwrite, askSource, askWhichLesson } from '../overlays/lesson.js';
@@ -18,7 +18,7 @@ const refused = (r) => (['CONFLICT', 'UNPROCESSABLE', 'NOT_FOUND', 'FILE_INTEGRI
  * 레슨 하나의 편집과 저장. base는 마지막으로 읽은 서버의 모습이고 저장 직전에 다시 읽어 비교한다(D-4: 화면 비교).
  * 다시 읽기와 저장 사이의 짧은 틈은 화면만으로 막을 수 없다.
  */
-export function createEditView({ api, toast, names, lesson, side, pending = [], fix = null, onProgress, onTitle, onSaved, onDeleted, onNext }) {
+export function createEditView({ api, toast, names, lesson, side, pending = [], lastWork = () => null, fix = null, onProgress, onTitle, onSaved, onDeleted, onNext }) {
   let base = lesson; let source = { kind: lesson ? 'latest' : 'new' }; let draftKnown = false;
   let form; let links; let editor = null; let start = EMPTY; let busy = false; let unknownCreate = null; let released = false;
   const title = el('h1'); const chips = el('div', { class: 'ui-row' }); const alertBox = el('div', { class: 'ui-slot' }); const banner = el('div', { class: 'ui-slot' }); const body = el('div', { class: 'ui-slot' }); const why = el('span', { class: 'ui-sub foot-note', id: 'save-why' });
@@ -141,10 +141,12 @@ export function createEditView({ api, toast, names, lesson, side, pending = [], 
   async function next() { if (busy) return; if (needsSave(current()) || current().errors.size > 0 ? await save('latest', nextButton) : true) { released = true; onNext(base.lesson_id); } }
 
   // ---------- 삭제 ----------
+  /** 진행 중인 업무 때문에 거절됐을 수 있다. 이 탭이 아는 업무가 있으면 그 화면으로 가는 길을 함께 보인다. */
+  function refusedByWork(modal, r) { const id = lastWork(base.lesson_id); modal.setBusy(false, r.message, { error: true, action: id === null ? null : linkButton('업무 진행 상태 보기', { grade: 'link', href: `#/works/${id}` }) }); }
   function deleteLesson(reason) {
     askDeleteLesson({ title: nameNow(), platforms: platforms(), reason, kinds: [base.latest && '저장한 레슨', base.draft && '작성 중이던 레슨', base.applied && '플랫폼에 올린 내용'].filter(Boolean), onConfirm: async (modal) => {
       modal.setBusy(true, '삭제하고 있습니다.'); const r = await api.call('L06', { params: { lesson_id: base.lesson_id } });
-      if (!r.ok && r.effect === 'none' && r.code !== 'NOT_FOUND') { modal.setBusy(false, r.code === 'CONFLICT' ? r.message : '삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.', { error: true }); return; }
+      if (!r.ok && r.effect === 'none' && r.code !== 'NOT_FOUND') { if (r.code === 'CONFLICT') refusedByWork(modal, r); else modal.setBusy(false, '삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.', { error: true }); return; }
       modal.setBusy(false); modal.close('done'); if (r.ok || r.code === 'NOT_FOUND') { finishDelete(); return; }
       askUnknown({ response: r, onCheck: async (m) => { m.setBusy(true, '레슨이 남아 있는지 확인하고 있습니다.'); const read = await api.call('L03', { params: { lesson_id: base.lesson_id } }); if (!read.ok && read.code !== 'NOT_FOUND') { checkFailed(m); return; } m.setBusy(false); m.close('done'); if (read.ok) say('error', '삭제되지 않은 것을 확인했습니다. 필요하면 다시 삭제해 주세요.'); else finishDelete(); } });
     } });
@@ -152,7 +154,7 @@ export function createEditView({ api, toast, names, lesson, side, pending = [], 
   function finishDelete() { released = true; toast.show('레슨을 삭제했습니다.', 'ok'); onDeleted(); }
   async function deleteDraft(modal) {
     modal.setBusy(true, '삭제하고 있습니다.'); const r = await api.call('L07', { params: { lesson_id: base.lesson_id } });
-    if (!r.ok && r.effect === 'none') { const only = r.code === 'CONFLICT' && !base.latest && !base.applied; modal.setBusy(false, only ? '' : r.code === 'CONFLICT' ? r.message : '삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.', { error: true }); if (only) { modal.close('done'); deleteLesson('작성 중이던 내용만 있는 레슨입니다. 이 내용을 지우려면 레슨 전체를 삭제해야 합니다.'); } return; }
+    if (!r.ok && r.effect === 'none') { const only = r.code === 'CONFLICT' && !base.latest && !base.applied; if (r.code === 'CONFLICT' && !only) refusedByWork(modal, r); else modal.setBusy(false, only ? '' : '삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.', { error: true }); if (only) { modal.close('done'); deleteLesson('작성 중이던 내용만 있는 레슨입니다. 이 내용을 지우려면 레슨 전체를 삭제해야 합니다.'); } return; }
     modal.setBusy(false); modal.close('done'); if (r.ok) { draftGone(); return; }
     askUnknown({ response: r, onCheck: async (m) => { m.setBusy(true, '작성 중이던 레슨이 남아 있는지 확인하고 있습니다.'); const read = await api.call('L03', { params: { lesson_id: base.lesson_id } }); if (!read.ok) { checkFailed(m); return; } m.setBusy(false); m.close('done'); if (read.data.draft) say('error', '삭제되지 않은 것을 확인했습니다. 필요하면 다시 삭제해 주세요.'); else draftGone(); } });
   }

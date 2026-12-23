@@ -8,6 +8,7 @@
 import base64
 import os
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "backend"))
@@ -42,7 +43,7 @@ from app.services.write_projection import LessonTextMapping  # noqa: E402
 ORIGIN = os.environ["LIVE_ORIGIN"]
 NAMES = ("크몽", "프람피", "숨고")
 RULES = "sha256:live-test"
-state = {"sub": "live", "supported": True}
+state = {"sub": "live", "supported": True, "held": False, "executing": False}
 
 
 class Google:
@@ -127,6 +128,20 @@ class Storage(MockObjectStorage):
         return f"{ORIGIN}/__live/file/{account_id}/{file_id}"
 
 
+class HeldCommands(MockExternalCommands):
+    """held면 외부 반영을 붙잡아 둔다. 서버는 실행 중일 때만 레슨 변경을 거절하므로 그 순간을 만든다."""
+
+    def execute(self, command, reference):
+        state["executing"] = True
+        try:
+            until = time.monotonic() + 15
+            while state["held"] and time.monotonic() < until:
+                time.sleep(0.02)
+            return super().execute(command, reference)
+        finally:
+            state["executing"] = False
+
+
 def seed(factory):
     """플랫폼 세 개의 시험용 기준. 실제 플랫폼 주소가 아니다."""
     with factory() as uow:
@@ -158,7 +173,7 @@ services = Services(
     converter=TitleOnly(),
     support_policy=Support(),
     external_access=MockAccessProbe(world),
-    external_commands=MockExternalCommands(world, operations_claim_verifier(factory)),
+    external_commands=HeldCommands(world, operations_claim_verifier(factory)),
     external_profiles=MockProfileStore(),
     external_viewer=MockRemoteViewer(f"{ORIGIN}/viewer"),
     import_projector=lambda target, fields, snapshot: ImportProjection(
@@ -192,9 +207,9 @@ def account_id():
 
 @app.post("/__live/set")
 async def live_set(request: Request):
-    """장면을 정한다. sub, supported, login: {이름: 상태}, fault: {이름: 장애}, listing: [이름, 제목]"""
+    """장면을 정한다. sub, supported, held(외부 반영 붙잡기), login: {이름: 상태}, fault: {이름: 장애}, listing: [이름, 제목]"""
     body = await request.json()
-    state.update({k: body[k] for k in ("sub", "supported") if k in body})
+    state.update({k: body[k] for k in ("sub", "supported", "held") if k in body})
     me = account_id()
     for name, value in body.get("login", {}).items():
         world.get(ids[name]).login[me] = value
@@ -203,7 +218,11 @@ async def live_set(request: Request):
     if "listing" in body:
         name, title = body["listing"]
         world.get(ids[name]).new_listing(me, {"title": title, "review": "승인"})
-    return {"ids": ids, "effects": [list(e[1:]) for e in world.effects]}
+    return {
+        "ids": ids,
+        "executing": state["executing"],
+        "effects": [list(e[1:]) for e in world.effects],
+    }
 
 
 @app.post("/__live/upload")

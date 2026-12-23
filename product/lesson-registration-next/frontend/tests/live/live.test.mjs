@@ -60,6 +60,14 @@ describe('I5 실제 서버 연동', { skip: python && dsn && chromePath ? false 
     await signIn('login_required'); await newLesson('로그인 레슨'); await consent(); await page.run(() => history.back()); await prepare('크몽'); await approve('크몽 1곳에 등록 승인'); await press('크몽 로그인 열기'); await until('로그인 화면', () => page.run(() => /모의 플랫폼 로그인/.test(document.querySelector('iframe').contentDocument.body.innerText)));
     assert.doesNotMatch(await page.run(() => JSON.stringify({ ...sessionStorage, ...localStorage })), /viewer/); await live.set({ login: { 크몽: 'ok' } }); await heading(/제출 결과/); await until('창 닫힘', () => page.run(() => !document.querySelector('dialog, iframe'))); assert.equal(ended()[0].external_effect, 'confirmed'); assert.deepEqual(page.errors, []);
   });
+  test('외부 반영 중인 레슨은 서버가 삭제를 거절하고(409), 화면은 그 업무로 가는 링크를 보인다', async () => {
+    await signIn(); await newLesson('삭제 거절 레슨'); const lesson = await page.run(() => location.hash); await prepare('크몽');
+    try {
+      await live.set({ held: true }); await approve('크몽 1곳에 등록 승인'); await until('외부 반영 시작', async () => (await live.set({})).executing); const work = await page.run(() => location.hash); await go(lesson); await press('레슨 삭제'); await until('확인 창', () => page.run(() => Boolean(document.querySelector('dialog:modal')))); await press('레슨 삭제');
+      await until('L06', async () => of('L06').at(-1)?.status === 409); await shows(/끝난 다음 변경해 주세요/); assert.equal(await page.run(() => document.querySelector('dialog .modal__status a').getAttribute('href')), work); await press('업무 진행 상태 보기'); await shows(/차례대로 처리하고 있습니다/); assert.equal(await page.run(() => location.hash), work);
+    } finally { await live.set({ held: false }); }
+    await heading(/제출 결과/); assert.equal(ended()[0].external_effect, 'confirmed'); assert.equal(of('W03').length, 1); assert.deepEqual(page.errors.filter((e) => !/409/.test(e)), []);
+  });
   test('장애: 응답 유실은 같은 업무를 찾고, 결과 불명에는 다시 준비가 없다', async () => {
     await signIn(); await newLesson('장애 레슨'); await consent(); await page.run(() => history.back()); await prepare('크몽'); live.drop('W03'); await approve('크몽 1곳에 등록 승인'); await shows(/처리됐는지 확인하지 못했습니다/); assert.equal(of('W03').length, 1); await press('현재 상태 확인'); await heading(/제출 결과/); const [a, b] = of('W03').map((c) => JSON.parse(c.answer).data.work_id); assert.equal(a, b);
     await newLesson('불명 레슨'); await live.set({ fault: { 크몽: 'lose_response' } }); await prepare('크몽'); await approve('크몽 1곳에 등록 승인'); await heading(/제출 결과/); assert.equal(ended()[0].external_effect, 'unknown'); assert.equal(await page.run(() => [...document.querySelectorAll('button, a')].filter((e) => /다시 준비/.test(e.textContent)).length), 0);

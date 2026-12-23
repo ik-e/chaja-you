@@ -52,6 +52,8 @@ export function createDesk(store, onWorks = () => {}) {
     workOf: (id) => records.get(id) ?? null,
     /** 이 레슨의 등록을 요청했지만 결과를 아직 확인하지 않은 플랫폼 */
     registering: (lessonId) => works.filter((w) => w.operation === 'CREATE').flatMap((w) => w.targets).filter((t) => t.lesson_id === lessonId).map((t) => t.platform_id),
+    /** 이 레슨을 담은 업무 가운데 가장 나중에 시작한 것. 결과를 확인한 업무는 기록에서 빠지므로 여럿이면 하나씩 이어서 볼 수 있다. */
+    lastWorkOf: (lessonId) => works.findLast((w) => w.targets.some((t) => t.lesson_id === lessonId))?.id ?? null,
     /** 이 레슨을 담은 준비 결과가 아직 쓸 만한지 */
     covers: (lesson) => Boolean(prep) && !prep.stale && prep.marks.get(lesson.lesson_id) === fingerprint(lesson),
     /** 결과를 확인했거나 없는 업무다. 탭에 남긴 값을 지운다. */

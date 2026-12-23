@@ -22,10 +22,11 @@ export function openModal({ title, body, actions, size = 'sm', focusCancel = fal
     el('footer', { class: 'modal__foot' }, nodes.filter((n) => n.start).map((n) => n.node), el('span', { class: 'ui-push' }), nodes.filter((n) => !n.start).map((n) => n.node)));
 
   function close(result) { if (!busy && dialog.open) { dialog.returnValue = result; dialog.close(); } }
-  function setBusy(next, text = '', { error = false } = {}) {
-    status.classList.toggle('is-error', error);
-    if (busy === next) { status.textContent = text; return; }
-    busy = next; status.textContent = text; dialog.setAttribute('aria-busy', String(busy)); dialog.setAttribute('closedby', busy ? 'none' : 'closerequest');
+  /** action: 이유 옆에 둘 링크. 다른 화면으로 옮기므로 누르면 창을 먼저 닫는다. */
+  function setBusy(next, text = '', { error = false, action = null } = {}) {
+    status.classList.toggle('is-error', error); status.replaceChildren(text, ...(action ? [' ', action] : [])); action?.addEventListener('click', () => close('done'));
+    if (busy === next) return;
+    busy = next; dialog.setAttribute('aria-busy', String(busy)); dialog.setAttribute('closedby', busy ? 'none' : 'closerequest');
     if (busy) {
       returnTo = document.activeElement;
       locked = [...dialog.querySelectorAll('button, input, select, textarea')].filter((n) => !n.disabled);

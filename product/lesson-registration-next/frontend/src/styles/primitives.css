@@ -75,6 +75,13 @@ button { cursor: pointer; }
 .progress > i { display: block; height: 100%; border-radius: inherit; background: var(--c-cta-primary); transition: width .35s var(--ease); }
 .progress.is-unknown > i { width: 32%; animation: travel 1.5s linear infinite; }
 
+/* 자리 표시 */
+.skeletons { display: grid; gap: 10px; }
+.skeleton { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--c-line); border-radius: var(--r-12); }
+.skeleton i { width: 60%; height: 14px; border-radius: var(--r-pill); background: var(--c-idle-bg); animation: breathe 1.2s ease-in-out infinite; }
+.skeleton i:first-child { width: 40%; height: 18px; }
+.skeleton i:last-child { width: 80%; }
+
 /* 단계 카드 */
 .step-card { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 2px 12px; align-items: center; width: 100%; padding: 10px 12px 24px; border: 1.5px solid var(--c-line-strong); border-radius: var(--r-10); background: var(--c-surface); text-align: left; transition: border-color var(--t-fast), background-color var(--t-fast); }
 .step-card:hover { border-color: var(--c-accent); background: var(--c-pink); }
@@ -109,6 +116,7 @@ button { cursor: pointer; }
 @keyframes press { 0%, 55%, 100% { transform: none; } 65% { transform: scale(.9); } }
 @keyframes slide { 0%, 15%, 100% { transform: none; } 45%, 85% { transform: translateX(-12px); } }
 @keyframes travel { from { transform: translateX(-110%); } to { transform: translateX(330%); } }
+@keyframes breathe { 50% { opacity: .45; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes from-right { from { transform: translateX(100%); } }

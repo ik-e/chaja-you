@@ -5,6 +5,7 @@ import { lessonIdOf, parseRoute, platformIdOf, workIdOf } from './core/routes.js
 import { createDesk } from './core/work-desk.js';
 import { mountAccent } from './ui/accent-picker.js';
 import { lessonsPage } from './ui/pages/lessons.js';
+import { loadingPage } from './ui/pages/loading.js';
 import { failedPage, waitingPage } from './ui/pages/notice.js';
 import { onboardingPage } from './ui/pages/onboarding.js';
 import { platformsPage } from './ui/pages/platforms.js';
@@ -22,6 +23,9 @@ let token = null; // 이 문서를 연 로그인. 로그인할 때마다 바뀌�
 let signedIn = false;
 let turn = 0;
 let current = null;
+let section = null; // 지금 보이는 화면이 속한 메뉴
+const SECTIONS = { lessons: 'lessons', lesson: 'lessons', 'lesson-new': 'lessons', platforms: 'platforms', platform: 'platforms' };
+const PATIENCE = 200; // 이보다 빨리 열리면 자리 표시가 번쩍이기만 하므로 보이지 않는다.
 
 const show = (page) => { current?.dispose?.(); current = page; root.replaceChildren(page.element); document.title = page.title; };
 /** 로그인이 끝나면(로그아웃, 만료, 탈퇴) 사용자 상태를 모두 지운다. 메모리의 값은 다른 문서로 옮기면서 사라진다. 화면은 응답을 기다리지 않고 먼저 지운다. */
@@ -79,7 +83,10 @@ function moved(e) {
 
 async function render({ moved = false } = {}) {
   turn += 1; const mine = turn;
-  const route = parseRoute(location.hash);
+  const route = parseRoute(location.hash); let opening = null;
+  /** 같은 메뉴 안에서 옮길 때는 보던 화면을 그대로 두는 편이 덜 흔들린다. */
+  const wait = (next, list) => { if (opening || !next || next === section) return; opening = setTimeout(() => { if (mine !== turn) return; show(loadingPage(next, { list })); section = next; }, PATIENCE); };
+  wait(SECTIONS[route], ['lessons', 'platforms'].includes(route));
   const entry = await loadEntry(client, { lessons: ['entry', 'home', 'lessons', 'lesson', 'lesson-new', 'platforms', 'platform', 'work', 'review', 'works'].includes(route) });
   if (mine !== turn) return; // 기다리는 사이 다른 화면으로 옮겼다.
   if (switched()) { startOver(); return; }
@@ -87,10 +94,10 @@ async function render({ moved = false } = {}) {
   // 처음 온 사람에게는 온보딩을, 쓰던 중에 만료된 사람과 로그인이 필요한 주소에는 로그인을 보인다.
   if (entry.kind === 'guest' && (signedIn || !['entry', 'home'].includes(route))) { leave(REFUSED.AUTH_REQUIRED); return; }
   if (entry.settings) { signedIn = true; token ??= csrfToken(document.cookie); }
-  if (route === 'entry' && entry.kind.startsWith('lessons')) history.replaceState(null, '', '#/lessons');
-  const page = await pageFor(route, entry);
+  if (route === 'entry' && entry.kind.startsWith('lessons')) { history.replaceState(null, '', '#/lessons'); wait('lessons', true); }
+  const page = await pageFor(route, entry); clearTimeout(opening);
   if (mine !== turn) { page.dispose?.(); return; }
-  show(page);
+  show(page); section = SECTIONS[parseRoute(location.hash)] ?? null;
   if (moved) { scrollTo(0, 0); document.getElementById('main').focus({ preventScroll: true }); }
   page.shown?.();
 }

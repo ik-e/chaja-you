@@ -15,6 +15,7 @@ import { NO_TITLE, listingCard } from '../platform/listings.js';
 import { createResults, importReport } from '../platform/results.js';
 import { createWaiting } from '../platform/waiting.js';
 import { createShell } from '../shell.js';
+import { skeletonCards } from '../skeleton.js';
 
 const LOCKED = { unsupported: '이 플랫폼은 조회를 지원하지 않습니다.', unverified: '이 플랫폼은 조회를 지원하는지 확인 전입니다.' };
 const LIVE = { accepted: true, running: true };
@@ -109,18 +110,20 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     const doing = reading ? '등록물을 조회하고 있습니다.' : '선택한 등록물을 가져오고 있습니다.';
     const check = button('지금 상태 확인', { grade: 'secondary', onClick: async () => { setButtonBusy(check, true); await watch.check(); setButtonBusy(check, false); } });
     const login = createLogin({ note: '로그인해도 등록이나 수정이 승인되지는 않습니다.', onCheck: () => watch?.check() });
-    const show = (key, text, buttons, bar) => { waiting.show(...bar); if (shown === key) return; shown = key; draw({ text, content: [waiting.element], buttons, guideId: reading ? 'platforms' : 'results' }); };
-    show('running', doing, [check], [null]); drawList();
+    /** 새 결과가 들어올 자리. 이전에 확인한 카드는 그 아래에 그대로 둔다. */
+    const place = () => [el('p', { class: 'ui-sub' }, `조회가 끝나면 새 결과가 여기에 표시됩니다.${listingsOf(id).length > 0 ? ' 그 아래는 이전에 확인한 내용입니다.' : ''}`), skeletonCards(2)];
+    const show = (key, text, buttons, bar, coming = false) => { waiting.show(...bar); if (shown === key) return; shown = key; draw({ text, content: [waiting.element, ...(coming && reading ? place() : [])], buttons, guideId: reading ? 'platforms' : 'results' }); };
+    show('running', doing, [check], [null], true); drawList();
     const job = watchWork({ call: api.call, workId: lookup.id, onChange({ phase, paused, interaction, work }) {
       if (phase !== 'lost') login.sync(phase === 'login' ? interaction : null, name); // 한 번 확인하지 못했다고 입력하던 로그인 창을 닫지 않는다.
       if (phase === 'ended' || phase === 'gone') { waiting.stop(); watch = null; }
       if (phase === 'ended') { if (reading) showResults(lookup.id, work.results, message); else showImported(lookup, work.results); return; }
       if (phase === 'gone') { showFailure(`${what} 기록을 찾을 수 없습니다. 다시 조회해 주세요.`); return; }
       const stopped = paused ? ' 자동 확인을 멈췄습니다. 지금 상태 확인을 눌러 주세요.' : '';
-      if (LIVE[phase]) show('running', doing, [check], [null]);
+      if (LIVE[phase]) show('running', doing, [check], [null], true);
       else if (phase === 'login') show('login', `${name} 로그인이 필요합니다.`, [check, login.button(name)], [interaction.expires_at]);
-      else if (phase === 'settling') show(`settling${paused}`, `결과를 정리하고 있습니다.${stopped}`, [check], [null, { moving: !paused }]);
-      else show(`lost${paused}`, `지금 상태를 확인하지 못했습니다. ${what}는 계속되고 있을 수 있습니다.${stopped}`, [check], [null, { moving: !paused }]);
+      else if (phase === 'settling') show(`settling${paused}`, `결과를 정리하고 있습니다.${stopped}`, [check], [null, { moving: !paused }], !paused);
+      else show(`lost${paused}`, `지금 상태를 확인하지 못했습니다. ${what}는 계속되고 있을 수 있습니다.${stopped}`, [check], [null, { moving: !paused }], !paused);
     } });
     watch = { check: job.check, stop() { job.stop(); waiting.stop(); login.close(); } };
   }

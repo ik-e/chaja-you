@@ -27,7 +27,7 @@ export async function workRunPage({ api, desk, toast, workId, view = 'login', le
   const titles = new Map(lessons.map((l) => [l.lesson_id, titleOf(l)])); const lessonTitle = (id) => titles.get(id) ?? '(삭제된 레슨)';
   const approved = desk.approved(workId); const record = desk.workOf(workId); let operation = record?.operation ?? null; let targets = record?.targets ?? []; const from = record?.from ?? null;
   const steps = createStepCards({ onOpen: open, onLocked: (_, note) => toast.show(`아직 열 수 없습니다. ${note}`, 'warn') }); const frame = createFrame({ steps }); const page = { element: frame.element, title: '' };
-  let now = { phase: 'accepted', paused: false, interaction: null, work: null }; let drawn = null; let watch = null; if (view === 'approve' && !approved) view = 'login';
+  let now = { phase: 'accepted', paused: false, interaction: null, work: null }; let drawn = null; let arrived = false; let watch = null; if (view === 'approve' && !approved) view = 'login';
   const badge = createCountdown(); const status = el('strong'); const detail = el('span', { class: 'ui-sub alert-more' }); const endless = progressBar({ label: '업무 진행' });
   const banner = el('section', { class: 'ui-alert ui-alert--warn work-banner', 'aria-label': '지금 상태' }, el('div', { role: 'status' }, status, detail), badge.element, endless.element);
   const login = createLogin({ note: '로그인하면 이미 승인한 내용만 이어서 처리합니다.', onCheck: () => watch.check() });
@@ -64,7 +64,7 @@ export async function workRunPage({ api, desk, toast, workId, view = 'login', le
   function showResult(put) {
     const { results } = now.work; desk.seen(workId); const retry = (list) => { desk.retry({ from: from ?? { lesson_id: results[0].lesson_id }, operation, targets: list }); go('#/work'); };
     const alive = from?.lesson_id && !results.some((r) => r.lesson_id === from.lesson_id && r.effects.includes('LESSON_RETIRE')); const home = from?.platform_id ? ['플랫폼으로 돌아가기', `#/platforms/${from.platform_id}`] : alive ? ['레슨으로 돌아가기', `#/lessons/${from.lesson_id}`] : ['레슨 목록 보기', '#/lessons'];
-    put({ script: 'result', title: STEPS[3].name, lead: summaryText(results, operation), guide: 'work-result', content: resultCards({ results, operation, nameOf, titleOf: lessonTitle, onRetry: retry, onLook: (id) => { desk.look = id; go(`#/platforms/${id}`); } }), start: [details('오류 상세와 요청 번호', results)], end: [prev('login'), linkButton(home[0], { grade: 'primary', href: home[1] })] });
+    put({ script: 'result', title: STEPS[3].name, lead: summaryText(results, operation), guide: 'work-result', content: resultCards({ results, operation, nameOf, titleOf: lessonTitle, fresh: !arrived, onRetry: retry, onLook: (id) => { desk.look = id; go(`#/platforms/${id}`); } }), start: [details('오류 상세와 요청 번호', results)], end: [prev('login'), linkButton(home[0], { grade: 'primary', href: home[1] })] }); arrived = true;
   }
   function showGone() {
     desk.seen(workId); login.close(); badge.stop(); steps.update(stepStates({ stage: 'write', view: 'write' })); page.title = '업무 · 차자유 레슨';

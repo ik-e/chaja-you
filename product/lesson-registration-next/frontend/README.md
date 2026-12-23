@@ -8,18 +8,18 @@
 | :--- | :--- |
 | `index.html` → `src/main.js` | 로그인 여부와 레슨 수로 첫 화면을 정하고 주소(`#/...`)에 맞는 화면을 연다 |
 | `login/index.html` → `src/login.js` | 로그인(SCR-070). A01이 `/login?error=`로 돌려보내므로 다른 문서로 둔다 |
-| `src/ui/pages/` | 온보딩(SCR-000), 계정(SCR-060), 레슨 목록·편집(SCR-010), 플랫폼(SCR-030), 대행 업무(SCR-020: ①② `work.js`, ③④와 승인 뒤 읽기 전용 `work-run.js`), 연결 실패 |
+| `src/ui/pages/` | 온보딩(SCR-000), 계정(SCR-060), 레슨 목록·편집(SCR-010), 플랫폼(SCR-030), 대행 업무(SCR-020: ①② `work.js`, ③④와 승인 뒤 읽기 전용 `work-run.js`), 화면을 여는 동안(`loading.js`), 연결 실패 |
 | `src/ui/lesson/` | 레슨 입력(`editor.js`, `fields.js`), 저장·삭제 흐름(`edit-view.js`), 사진·자료와 유튜브 주소(`materials.js`), 가이드·자료 서랍(`side.js`, SCR-015·016) |
 | `src/ui/platform/` | 등록물 카드(`listings.js`), 조회 결과 고르기와 불러온 결과(`results.js`), 기다리는 카드(`waiting.js`) |
 | `src/ui/work/` | 대행 업무 네 단계의 공통 틀(`frame.js`), 준비한 대상 카드(`review.js`), 결과 카드(`results.js`) |
 | `src/ui/overlays/` | 보관 동의·철회(SCR-061), 탈퇴 확인(SCR-063), 저장 충돌(SCR-013), 삭제·불러오기(SCR-014), 처리 여부 확인(SCR-029, `unknown.js`), 불러오기 확인(SCR-031, `import.js`), 플랫폼 로그인(SCR-024, `login.js`), 직접 등록용 작성안과 외부 삭제 승인(SCR-023·027, `work.js`) |
-| `src/ui/` | 화면 틀, 단계 카드, 좌우 패널, 가이드 문구, 모달, 알림, 강조색 판, 버튼, 진행 막대 |
+| `src/ui/` | 화면 틀, 단계 카드, 좌우 패널, 자리 표시(`skeleton.js`), 가이드 문구, 모달, 알림, 강조색 판, 버튼, 진행 막대 |
 | `src/core/` | DOM을 쓰지 않는 모듈. API 호출, 첫 화면 판단, 화면 주소, 로그인 안내 문구, 강조색 계산, 브라우저 저장, 레슨 입력 변환·검사(`lesson-schema.js`), 작성 진행, 저장 판단과 비교(`draft-recovery.js`), 파일 올리기, 관측 4필드(`observation.js`), 등록물 묶기와 플랫폼 상태(`platform-list.js`), 유튜브 주소 검사(`youtube.js`), 불러오기 조건(`import-validator.js`), 업무 상태 확인(`work-state.js`), 진행 중인 조회 기억(`lookups.js`), 등록할 플랫폼 조건(`work-targets.js`), 준비 결과 읽기(`preparation.js`), 결과 판정(`work-results.js`), 단계 이동 규칙(`work-steps.js`), 고르고 승인하는 동안의 기억(`work-desk.js`) |
 | `src/styles/` | 토큰, 공통 부품, 화면 틀, 화면별 모양. 색상값은 `tokens.css`에만 둔다 |
 | `tests/support/mock-server.mjs` | OpenAPI 17.5로 요청과 응답을 검사하는 모의 서버. 장애 주입 지원. 레슨·파일 처리는 `mock-lessons.mjs`, 조회·불러오기·승인 실행은 `mock-works.mjs`, 준비 검사는 `mock-preparations.mjs`, 예시 레슨은 `sample-lessons.mjs` |
-| `tests/e2e/gates.test.mjs` | 전 화면 실측. 버튼 위계와 간격, 대비, 이름, 넘침, 화면 길이, 키보드 초점, XSS, 조작 수. 훑는 화면은 `tests/support/scenes.mjs`, 재는 법은 `audit.mjs`. 화면을 더하면 `scenes.mjs`에도 넣는다 |
+| `tests/e2e/gates.test.mjs` | 전 화면 실측. 버튼 위계와 간격, 대비, 이름, 넘침, 화면 길이, 키보드 초점, XSS, 비용 측정(완료 여부, 클릭 수, 되돌아간 횟수, 자동 조작 시간). 훑는 화면은 `tests/support/scenes.mjs`, 재는 법은 `audit.mjs`. 화면을 더하면 `scenes.mjs`에도 넣는다 |
 | `tests/live/` | 실제 백엔드와 PostgreSQL에 붙이는 연동 시험. Google, 파일 저장소, 플랫폼은 대역이다 |
-| `tests/gallery/` | 공통 부품 견본(`index.html`)과 플랫폼 목록·가져오기 창·사진 자료 견본(`screens.html`, 사진 자료는 `#/materials`) |
+| `tests/gallery/` | 공통 부품 견본(`index.html`)과 플랫폼 목록·가져오기 창·사진 자료 견본(`screens.html`, 사진 자료는 `#/materials`, 불러오는 동안은 `#/loading`, 제출 결과는 `#/results`, 삭제 거절은 `#/delete`) |
 
 ## 실행
 
@@ -65,6 +65,10 @@ LIVE_PYTHON=/경로/venv/bin/python LIVE_DSN="host=127.0.0.1 port=55439 user=cju
 - 상품이 둘 이상이면 첫 상품만 펴 둔다(화면 길이 3배 이내). 접힌 칸으로 옮길 때는 `fields.focus`가 편다.
 - 레슨 자료의 바깥 주소는 스스로 불러오지 않는다. 업로드 허가 주소와 값은 화면이나 기록에 남기지 않는다.
 - 개인 정보나 업무 번호를 탭에 기억할 때는 `tabStore`만 쓴다. 로그아웃과 탈퇴 때 모두 지운다.
+
+- 자리 표시는 다른 메뉴로 옮겨 0.2초가 지나도 열리지 않을 때만 보인다. 같은 메뉴 안에서는 보던 화면을 그대로 둔다. 장식은 읽지 않게 하고 상태 글자를 함께 둔다.
+- 비용 측정의 시간은 자동 조작이 모의 서버의 화면을 기다린 시간이다. 사람이 읽고 판단하는 시간이 아니므로 사용 시간으로 인용하지 않는다.
+- 레슨 삭제가 `409`로 거절되면 이 탭이 기억하는 업무로 가는 링크를 보인다. 다른 탭이나 만료 전에 시작한 업무는 알 수 없어 서버의 이유만 보인다.
 
 ## 배포할 때 연결할 것 (R01 결정, 2026-12-23)
 
