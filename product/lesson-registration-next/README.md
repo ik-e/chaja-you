@@ -15,7 +15,7 @@ Product feature tests, detailed dependencies, remote browser process boundary an
 
 Ruff rules and format options are defined in `ruff.toml`; its version is pinned in `quality/pyproject.toml` and `quality/uv.lock`. ESLint and Prettier are development-only frontend tools, configured by `frontend/eslint.config.js` and `.prettierrc.json`. SQLFluff is pinned in the same isolated quality-tool environment and uses the selected PostgreSQL rules in `quality/.sqlfluff`. The CI commands and pinned actionlint/Hadolint images are defined in [lesson-product-next-quality.yml](../../.github/workflows/lesson-product-next-quality.yml).
 
-ESLint checks frontend JavaScript. Prettier checks the frontend tooling files and shared infrastructure/workflow configuration; frontend HTML/CSS/JavaScript formatting is excluded while the R04 frontend work remains out of scope.
+Frontend source and tooling files are excluded from mandatory formatting and lint checks. Prettier checks shared infrastructure/workflow configuration only. Static frontend syntax and runtime dependency checks remain required; development-only package.json dependencies are allowed.
 
 Run the local checks from the repository root:
 
@@ -25,8 +25,7 @@ uv run --project product/lesson-registration-next/quality ruff check product/les
 uv run --project product/lesson-registration-next/quality ruff format product/lesson-registration-next --check
 uv run --project product/lesson-registration-next/quality sqlfluff lint --config product/lesson-registration-next/quality/.sqlfluff docs/design/api/db-v12-schema-corrected.sql product/lesson-registration-next/database/schema/001-baseline.sql product/lesson-registration-next/backend/tests/r03/work_contract_v12.sql product/lesson-registration-next/backend/tests/r03/select_v12_schema.sql
 npm ci --prefix product/lesson-registration-next/frontend
-npm run --prefix product/lesson-registration-next/frontend lint
-npm run --prefix product/lesson-registration-next/frontend format:check
+npm exec --prefix product/lesson-registration-next/frontend -- prettier --config product/lesson-registration-next/.prettierrc.json --check product/lesson-registration-next/.prettierrc.json product/lesson-registration-next/compose.yaml product/lesson-registration-next/monitoring/prometheus/prometheus.yml product/lesson-registration-next/infra/cdk.json .github/workflows/lesson-product-next-check.yml .github/workflows/prototype-baseline-check.yml .github/workflows/lesson-product-next-quality.yml
 ```
 
 Apply SQL formatting only to the design DDL source, using the configured selected rules, then copy it to `database/schema/001-baseline.sql`. Do not run the general `sqlfluff format` command: it applies its own stable formatter rule set rather than only the enabled lint rules. The quality workflow runs the selected SQLFluff lint rules and checks the canonical file against the product copy byte for byte. PostgreSQL 17 DDL and adapter tests remain required.
