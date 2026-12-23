@@ -34,15 +34,21 @@ def write_fixture(operation, *, mapping=True, extra_inputs=False, latest_file=Fa
     prior_applied = [old_link] if operation == "UPDATE" else None
     lesson_id = seed_lesson(harness, account, latest=({"lesson": {"title": TITLE, "description": "Details"}} if details else LATEST), draft={"lesson": {"title": "Draft"}},
                             applied=prior_applied)
-    if latest_file:
-        row = harness.db.lessons.get(lesson_id, account)
-        harness.db.lessons.update(replace(row, materials=[
-            {"url": "https://materials.invalid/1", "targets": ["/latest/lesson"]},
-        ]), row.version)
     body = {"targets": [{"lesson_id": str(lesson_id), "platform_id": 1}]}
     prep = prepare((client, csrf, account), operation, (lesson_id, 1))
     assert prep.status_code == 200
     body["preparation_id"] = prep.json()["data"]["preparation_id"]
+    if latest_file:   # W01 now blocks this earlier; attach during execution so the execution-time guard must hold
+        observe_access = browser.observe_access
+
+        def attach_while_checking_login(*args):
+            row = harness.db.lessons.get(lesson_id, account)
+            harness.db.lessons.update(replace(row, materials=[
+                {"url": "https://materials.invalid/1", "targets": ["/latest/lesson"]},
+            ]), row.version)
+            return observe_access(*args)
+
+        browser.observe_access = attach_while_checking_login
     return harness, client, csrf, account, browser, lesson_id, body
 
 
@@ -107,7 +113,11 @@ def test_unverified_create_update_cannot_overwrite_applied(case):
     expected = {"wrong_value": ("confirmed", "failed"), "missing_observation": ("confirmed", "unknown")}
     assert (wire["external_effect"], wire["applied_update"]) == expected.get(case, ("not_reached", "not_required"))
     assert len(sent) == (case in expected)
-    assert harness.db.lessons.get(lesson_id, account) == original
+    after = harness.db.lessons.get(lesson_id, account)
+    if case == "latest_file":     # the test itself attached the file; what must not change is the applied link
+        assert (after.applied, after.latest) == (original.applied, original.latest)
+    else:
+        assert after == original
 
 
 def test_confirmed_create_with_missing_value_evidence_cannot_be_resent_by_new_approval():

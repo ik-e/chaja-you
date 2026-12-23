@@ -1,4 +1,5 @@
-"""CREATE/UPDATE re-check the user's consent on the server right before anything is sent to the platform."""
+"""R01 D-1 (2026-12-22): profile retention consent is optional. CREATE/UPDATE run without it; the browser then uses a
+temporary profile (SESSION-LIFECYCLE-CONTRACT-V01). Consent only decides whether the platform login is kept."""
 import pytest
 
 from app.ports.external import AttemptEvidence, EffectState
@@ -31,18 +32,20 @@ def claims(harness):
 
 
 @pytest.mark.parametrize("operation", ("CREATE", "UPDATE"))
-def test_registration_without_consent_is_stopped_before_login_or_sending(operation):
+def test_registration_without_consent_is_not_blocked(operation):
     harness, client, csrf, account, browser, lesson_id, body = write_fixture(operation, consent=False)
+    sent = []
+    browser.execute = lambda command, reference: sent.append(command) or AttemptEvidence(
+        EffectState.NOT_REACHED, command.claim_record_id, reason_code="browser_write_disabled")
 
     wire = run(client, csrf, body)
 
-    assert wire["external_effect"] == "not_reached"
-    assert wire["error"] == {"code": "CONSENT_REQUIRED", "message": GUIDANCE}
-    assert not browser.probes and claims(harness) == []
+    assert wire.get("error", {}).get("code") != "CONSENT_REQUIRED"
+    assert browser.probes and len(claims(harness)) == 1 and len(sent) == 1
 
 
 @pytest.mark.parametrize("operation", ("CREATE", "UPDATE"))
-def test_consent_withdrawn_during_login_stops_before_the_claim(operation):
+def test_consent_withdrawn_during_login_does_not_stop_the_write(operation):
     harness, client, csrf, account, browser, lesson_id, body = write_fixture(operation)
     observe_access = browser.observe_access
     sent = []
@@ -52,12 +55,13 @@ def test_consent_withdrawn_during_login_stops_before_the_claim(operation):
         return observe_access(*args)
 
     browser.observe_access = withdraw_while_checking_login
-    browser.execute = lambda command, reference: sent.append(command)
+    browser.execute = lambda command, reference: sent.append(command) or AttemptEvidence(
+        EffectState.NOT_REACHED, command.claim_record_id, reason_code="browser_write_disabled")
 
     wire = run(client, csrf, body)
 
-    assert wire["error"]["code"] == "CONSENT_REQUIRED"
-    assert sent == [] and claims(harness) == []
+    assert wire.get("error", {}).get("code") != "CONSENT_REQUIRED"
+    assert len(sent) == 1 and len(claims(harness)) == 1
 
 
 def test_delete_does_not_require_consent():

@@ -90,3 +90,30 @@ R05 6개 플랫폼 레퍼런스 대조에서, 변환 엔진(`preparation/engine.
 - 시험: 엔진 87 passed, backend 전체 1011 passed, 38 skipped(PostgreSQL 미설정)
 - 6개 시드의 실제 제약 65개를 그대로 규칙으로 적재 가능, 엔진 판정 확인(파일 제약 1개만 UNKNOWN)
 - 미정: `string_format` 값의 의미(형식 이름인지 패턴인지)는 계약에 정의가 없어 UNKNOWN으로 둠
+
+## 7. 실제 서버에 읽기 전용 브라우저 연결 (2026-12-23)
+
+R05 통합 검증에서 `create_runtime_app`에 플랫폼 기능이 연결되지 않은 것을 확인했다. R03 담당(`main.py`)으로 첫 단계인 브라우저 읽기를 연결했다.
+
+| 항목 | 내용 |
+|---|---|
+| 연결 조건 | `EXTERNAL_EXECUTION_ENABLED=true`일 때만. `BROWSER_PROFILE_ROOT`가 없으면 시작 시 오류 |
+| 연결 대상 | R05 `PlaywrightReadAdapter`를 `external_access`(D8)와 `external_commands`(관측)에 연결. 쓰기는 어댑터에서 계속 차단(`browser_write_disabled`) |
+| 읽기 프로필 | 조회할 때마다 DB의 최신 레퍼런스와 `read_roles.json`으로 구성(`StoredReadProfiles`). 새 세대가 저장돼도 재시작 불필요 |
+| 프로필 보관 | `background_access` 동의가 있으면 보관 프로필, 없거나 탈퇴·없는 계정이면 임시 프로필(`consent_opener`, SESSION-LIFECYCLE-CONTRACT-V01) |
+| 원격 로그인 화면 | 연결하지 않음(종료 대기 방식 결정 후) |
+
+- 시험: backend 전체 **1057 passed, 1 skipped**(PostgreSQL 14 임시 서버, 브라우저 포함)
+- 이것만으로는 실제 조회가 열리지 않는다. 남은 조건: R05 `account_matches` 판정(답장 대기), 플랫폼 지원 판정 기준(`SupportPolicy`가 `unverified` 고정, 판정 근거 미정)
+
+## 8. R04 요청 반영: D-1 동의 선택, IF-UI-07 자료 사전 차단 (2026-12-23)
+
+| 요청 | 반영 |
+|---|---|
+| D-1 (R01 결정 2026-12-22: 기존 계약 유지) | `change_work.py`의 `CONSENT_REQUIRED` 차단 제거. 보관 동의가 없으면 임시 프로필로 실행(`consent_opener`, §7), 동의 시에만 보관 프로필 |
+| IF-UI-07 | W01 준비 단계에서 최신본(`/latest/...`)에 연결된 사진·자료가 있으면 등록·수정 대상을 `MATERIALS_NOT_SUPPORTED`로 차단. 문구 "사진·자료가 연결된 레슨은 아직 플랫폼에 등록할 수 없습니다. 직접 등록용 작성안을 이용해 주세요." 초안(`/draft/...`)에만 연결된 자료는 차단하지 않음. 실행 직전 차단은 준비 뒤 자료가 붙는 경우를 위해 유지 |
+| 파일 저장소 CORS | 코드 변경 없음. S3 버킷 정의가 `infra`(R01)에 아직 없어 버킷 CORS는 R01 인프라 작업. 허용할 화면 주소는 `TRUSTED_ORIGINS`와 같은 값 |
+
+- 시험: 동의 없는 등록·수정이 차단되지 않음, 로그인 중 동의 철회가 쓰기를 막지 않음, 자료 사전 차단(CREATE·UPDATE)·초안 자료 비차단, 실행 중 자료 부착 시 실행 직전 차단 유지
+- backend 전체 **1060 passed, 1 skipped**(PostgreSQL 14 임시 서버, 브라우저 포함)
+- 참고: 필수 입력 누락 안내 문구 "필수 입력 또는 동의가 필요합니다…"는 그대로 둠. 동의가 더 이상 필수가 아니므로 문구 변경은 R04와 맞춘 뒤 진행

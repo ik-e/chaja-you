@@ -79,6 +79,23 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
         if not Path(root).is_absolute():
             raise ValueError("BROWSER_PROFILE_ROOT must be an absolute, dedicated directory")
         services.external_profiles = FileSystemProfileStore(Path(root))
+    if settings.external_execution_enabled:
+        # Read-only platform observation (W02/I01, D8). Writes stay disabled inside the adapter.
+        if services.external_profiles is None:
+            raise ValueError("EXTERNAL_EXECUTION_ENABLED requires BROWSER_PROFILE_ROOT")
+        from app.adapters.browser.reader import PlaywrightReadAdapter
+        from app.adapters.browser.session import ephemeral_opener, profile_opener, settings_from_env
+        from app.adapters.platform_seed import load_read_roles
+        from app.runtime_browser import StoredReadProfiles, consent_opener
+
+        browser = settings_from_env(env)
+        reader = PlaywrightReadAdapter(
+            StoredReadProfiles(factory, load_read_roles()),
+            consent_opener(factory, persistent=profile_opener(services.external_profiles, browser),
+                           temporary=ephemeral_opener(browser)),
+            browser)
+        services.external_access = reader
+        services.external_commands = reader
     if bucket := env.get("S3_BUCKET"):
         import boto3
         from botocore.config import Config
