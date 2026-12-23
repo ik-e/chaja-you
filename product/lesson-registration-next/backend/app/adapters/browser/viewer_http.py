@@ -60,12 +60,14 @@ body{margin:0;background:#1d2126;color:#fff;font:15px/1.5 system-ui,sans-serif}
   const send = (event) => { if (line.readyState === 1) line.send(JSON.stringify(event)); };
   const FULL = {w: __WIDTH__, h: __HEIGHT__};
   let view = FULL;                                  // size of the remote page; coordinates are in this size
+  let fits = false;                                 // the picture on screen has that size; before that, no pointer events
+  const point = (event) => { if (fits) send(event); };
   // A phone gets a page of its own width. Only a new width (rotation) changes it: an opening keyboard does not.
   const fit = () => {
     const small = innerWidth < 700 || (innerHeight < 500 && matchMedia('(pointer: coarse)').matches);
     const c = (v, low, high) => Math.round(Math.min(high, Math.max(low, v)));
     view = small ? {w: c(innerWidth, 320, FULL.w), h: c(innerHeight - $('bar').offsetHeight, 240, FULL.h)} : FULL;
-    screen.style.width = view.w + 'px'; screen.style.aspectRatio = view.w + ' / ' + view.h;
+    screen.style.width = view.w + 'px'; screen.style.aspectRatio = view.w + ' / ' + view.h; fits = false;
     send({t: 'size', ...view});
   };
   const address = location.href.replace(/^http/, 'ws').replace(/[?#].*$/, '') + '/stream';
@@ -74,7 +76,8 @@ body{margin:0;background:#1d2126;color:#fff;font:15px/1.5 system-ui,sans-serif}
   line.onopen = fit;
   line.onmessage = async (m) => {
     const picture = await createImageBitmap(m.data);
-    if (Math.abs(picture.width / picture.height - view.w / view.h) < 0.03 * view.w / view.h) {   // else: still the old size
+    if (Math.abs(picture.width - view.w) < 2 && Math.abs(picture.height - view.h) < 2) {   // else: still the old size
+      fits = true;
       if (screen.width !== picture.width || screen.height !== picture.height) {
         screen.width = picture.width; screen.height = picture.height; }
       pen.drawImage(picture, 0, 0);
@@ -100,31 +103,31 @@ body{margin:0;background:#1d2126;color:#fff;font:15px/1.5 system-ui,sans-serif}
   // Mouse: as it is. Touch: a tap is a click, a swipe scrolls; the finger never holds the remote button down.
   let moved = 0, pressed = false, finger = null;
   const focus = () => { if (composing) typing.blur(); typing.focus({preventScroll: true}); };   // blur hands over a half-typed word
-  const release = (e) => { if (pressed) { pressed = false; send({t: 'mouse', a: 'up', ...at(e)}); } };
+  const release = (e) => { if (pressed) { pressed = false; point({t: 'mouse', a: 'up', ...at(e)}); } };
   screen.onpointerdown = (e) => { if (e.button) return; e.preventDefault(); screen.setPointerCapture(e.pointerId);
     tapped = e.clientY + scrollY;
     if (e.pointerType === 'touch') { if (e.isPrimary) finger = {id: e.pointerId, from: at(e), last: at(e), swipe: false}; return; }
-    focus(); pressed = true; send({t: 'mouse', a: 'down', ...at(e)}); };
+    focus(); pressed = true; point({t: 'mouse', a: 'down', ...at(e)}); };
   screen.onpointermove = (e) => {
     if (e.pointerType === 'touch') {
       if (!finger || finger.id !== e.pointerId) return;
       const now = at(e);
       if (!finger.swipe && Math.hypot(now.x - finger.from.x, now.y - finger.from.y) > 10) finger.swipe = true;
       if (finger.swipe && e.timeStamp - moved > 40) { moved = e.timeStamp;
-        send({t: 'wheel', ...finger.from, dy: finger.last.y - now.y}); finger.last = now; }
+        point({t: 'wheel', ...finger.from, dy: finger.last.y - now.y}); finger.last = now; }
       return;
     }
-    if (e.timeStamp - moved > 40) { moved = e.timeStamp; send({t: 'mouse', a: 'move', ...at(e)}); } };
+    if (e.timeStamp - moved > 40) { moved = e.timeStamp; point({t: 'mouse', a: 'move', ...at(e)}); } };
   screen.onpointerup = (e) => {
     if (e.pointerType !== 'touch') { release(e); return; }
     if (!finger || finger.id !== e.pointerId) return;
     const {from, last, swipe} = finger, now = at(e); finger = null;
-    if (swipe) { if (last.y !== now.y) send({t: 'wheel', ...from, dy: last.y - now.y}); return; }
-    focus(); send({t: 'mouse', a: 'down', ...from}); send({t: 'mouse', a: 'up', ...from}); };
+    if (swipe) { if (last.y !== now.y) point({t: 'wheel', ...from, dy: last.y - now.y}); return; }
+    focus(); point({t: 'mouse', a: 'down', ...from}); point({t: 'mouse', a: 'up', ...from}); };
   screen.onpointercancel = screen.onlostpointercapture = (e) => { release(e); if (finger && finger.id === e.pointerId) finger = null; };
   screen.onfocus = () => typing.focus({preventScroll: true});
   screen.addEventListener('wheel', (e) => { e.preventDefault();
-    send({t: 'wheel', ...at(e), dy: Math.max(-2000, Math.min(2000, e.deltaY))}); }, {passive: false});
+    point({t: 'wheel', ...at(e), dy: Math.max(-2000, Math.min(2000, e.deltaY))}); }, {passive: false});
 
   // Phone keyboards send no key names, only what happened to the text. The mark is there to be deleted: when it is
   // gone, the user pressed backspace. A line break is their Enter.

@@ -10,6 +10,8 @@ pass it a URL, script, CDP command, file or clipboard. The service never fills i
   in, clicks and typing wait for D8, so this screen is for logging in only.
 - A phone may ask for a smaller screen (bounded width and height, nothing else); anything outside the bounds gives
   the normal size. The platform page then lays itself out for that width instead of being shrunk to a quarter.
+  Many requests end in one change per `min_resize_s`, to the last wanted size. Until it is done, and for places
+  outside the current screen, pointer events are dropped: they were aimed at another picture.
 - Input belongs to the current connection: events and a held mouse button of a lost connection are dropped.
 - A session ends at expiry, on revoke (work done, logout, retirement) or on failure, and always closes the browser
   and frees the profile. Frames, input and secrets are never logged or stored.
@@ -86,6 +88,7 @@ class ViewerSettings:
     stop_timeout_s: float = 10.0
     recheck_s: float = 5.0  # D8 without a page change; a change is checked after min_recheck_s
     min_recheck_s: float = 1.0
+    min_resize_s: float = 0.5  # requests in between are merged into the last one
     login_hosts: Mapping[int, frozenset[str]] = field(
         default_factory=dict
     )  # platform_id -> e.g. a social login host
@@ -197,6 +200,8 @@ class LoginSession:
         self._pages: list[Page] = []
         self._size = (settings.width, settings.height)
         self._casts: dict[Page, CDPSession] = {}
+        self._wanted: tuple[tuple[int, int], Callable] | None = None  # size and who asked for it
+        self._resized = float("-inf")
         self._probing = False
         self._changed, self._last_probe, self._last_seen = True, 0.0, None
         self._judged = False  # D8 saw the current logged-in look and said "not finished"
@@ -392,10 +397,14 @@ class LoginSession:
             },
         )
 
-    def _resize(self, width: int, height: int) -> None:
-        if (width, height) == self._size:
+    def _resize(self) -> None:
+        if self._wanted is None or time.monotonic() - self._resized < self._settings.min_resize_s:
             return
-        self._size = (width, height)
+        (size, sender), self._wanted = self._wanted, None
+        if size == self._size or not self._input_open.is_set() or not self._is_current(sender):
+            return
+        self._release()  # the place under a held button moves away
+        self._size, self._resized = size, time.monotonic()
         for page in list(self._casts):
             try:
                 self._fit(page)
@@ -419,6 +428,7 @@ class LoginSession:
                 future.set_result(self._waiting())
         page = self._pages[-1] if self._pages else None
         self._let_go()
+        self._resize()
         try:
             sender, command = self._input.get_nowait()
         except queue.Empty:
@@ -431,7 +441,11 @@ class LoginSession:
         if page is None or not self._input_open.is_set() or not self._is_current(sender):
             return
         if command[0] == "size":
-            self._resize(*command[1:])
+            self._wanted = (command[1:], sender)
+            return
+        if command[0] in ("mouse", "wheel") and not self._on_screen(command):
+            if command[:2] == ("mouse", "up"):
+                self._release()
             return
         try:
             if command[0] in ("text", "key") or command[:2] == ("mouse", "down"):
@@ -449,7 +463,15 @@ class LoginSession:
 
     def _let_go(self) -> None:
         """Release a button whose connection is gone, away from where it was pressed so that it is not a click."""
-        if self._held is None or self._is_current(self._held[0]):
+        if self._held is not None and not self._is_current(self._held[0]):
+            self._release()
+
+    def _on_screen(self, command: tuple) -> bool:
+        x, y = command[-2:] if command[0] == "mouse" else command[1:3]
+        return self._wanted is None and x <= self._size[0] and y <= self._size[1]
+
+    def _release(self) -> None:
+        if self._held is None:
             return
         (_, page), self._held = self._held, None
         try:

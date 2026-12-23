@@ -5,7 +5,9 @@ keyboard app are not covered here.
 """
 
 import os
+import time
 from contextlib import contextmanager
+from dataclasses import replace
 
 import pytest
 
@@ -210,3 +212,111 @@ def test_a_computer_that_reconnects_gets_the_normal_size_back(rig):  # noqa: F81
     phone.send({"t": "size", "w": 400, "h": 600})  # the replaced one no longer decides
     old.send({"t": "size", "w": 1280, "h": 800})
     assert wait(lambda: size(session) == [1280, 800])
+
+
+# ---------------------------------------------------------------- many or badly timed size changes
+def slow_resizing(session):
+    """A long pause, so that "still waiting" does not depend on how fast the machine is."""
+    session._settings = replace(session._settings, min_resize_s=3.0)
+
+
+def count_fits(session):
+    done, fit = [], session._fit
+
+    def counted(page):
+        done.append(session._size)
+        fit(page)
+
+    session._fit = counted
+    return done
+
+
+def test_a_flood_of_sizes_becomes_a_few_changes_and_ends_at_the_last_one(rig):  # noqa: F811
+    _, session = rig.open()
+    phone, done = Screen(session), count_fits(session)
+    started = time.monotonic()
+    for width in range(321, 521):  # 200 different sizes at once
+        phone.send({"t": "size", "w": width, "h": 600})
+    assert wait(lambda: session._size == (520, 600))
+    assert len(done) <= 1 + (time.monotonic() - started) / 0.5
+    assert size(session) == [520, 600]
+    before = len(done)
+    for _ in range(50):
+        phone.send({"t": "size", "w": 520, "h": 600})  # nothing new: no work at all
+    time.sleep(0.8)
+    assert len(done) == before and session.alive
+
+
+def test_a_click_aimed_at_the_old_picture_is_dropped(rig):  # noqa: F811
+    _, session = rig.open()
+    phone = Screen(session)
+    on_page(
+        session,
+        "(() => { window.seen = []; for (const t of ['mousedown', 'mouseup', 'click'])"
+        " addEventListener(t, (e) => seen.push([t, e.clientX, e.clientY]), true) })()",
+    )
+    phone.send({"t": "size", "w": 360, "h": 600})
+    assert wait(lambda: session._size == (360, 600))
+    slow_resizing(session)
+    phone.send({"t": "size", "w": 400, "h": 600})  # has to wait for the pause between two changes
+    phone.click(50, 50)
+    assert wait(lambda: session._size == (400, 600))
+    assert on_page(session, "seen") == []
+    phone.click(900, 50)  # outside the phone screen, although inside the largest one
+    phone.click(60, 70)
+    assert wait(lambda: len(on_page(session, "seen")) == 3)
+    assert on_page(session, "seen[2]") == ["click", 60, 70]
+
+
+def test_a_button_held_during_a_change_is_let_go_without_a_click(rig):  # noqa: F811
+    _, session = rig.open()
+    phone = Screen(session)
+    on_page(
+        session,
+        "(() => { window.seen = []; for (const t of ['mousedown', 'mouseup', 'click'])"
+        " document.querySelector('button').addEventListener(t, () => seen.push(t), true) })()",
+    )
+    phone.send({"t": "mouse", "a": "down", "x": 200, "y": 240})
+    assert wait(lambda: on_page(session, "seen") == ["mousedown"])
+    phone.send({"t": "size", "w": 360, "h": 600})
+    assert wait(lambda: session._size == (360, 600))
+    phone.send({"t": "mouse", "a": "up", "x": 200, "y": 240})
+    time.sleep(0.3)
+    assert "click" not in on_page(session, "seen") and session._held is None
+
+
+def test_the_place_that_is_touched_is_the_place_that_is_pressed(rig):  # noqa: F811
+    """Phone, phone on its side and computer: the point under the finger or cursor arrives unchanged."""
+    for width, height, phone in ((360, 640, True), (740, 360, True), (900, 700, False)):
+        with client(rig, width, height, phone) as (page, session, _):
+            on_page(
+                session,
+                "(() => { window.at = null; addEventListener('mousedown',"
+                " (e) => { at = [e.clientX, e.clientY] }, true) })()",
+            )
+            box, (w, h) = page.locator("#screen").bounding_box(), size(session)
+            x, y = box["x"] + box["width"] * 0.7, box["y"] + min(box["height"] * 0.4, 200)
+            (page.touchscreen.tap if phone else page.mouse.click)(x, y)
+            assert wait(lambda s=session: on_page(s, "at"))
+            got = on_page(session, "at")
+            assert abs(got[0] - w * 0.7) <= 2
+            assert abs(got[1] - (y - box["y"]) * h / box["height"]) <= 2
+
+
+def test_a_size_that_waited_is_dropped_when_its_sender_is_replaced_or_input_is_closed(rig):  # noqa: F811
+    for end in ("replaced", "closed"):
+        _, session = rig.open()
+        phone = Screen(session)
+        phone.send({"t": "size", "w": 360, "h": 600})
+        assert wait(lambda s=session: s._size == (360, 600))
+        slow_resizing(session)
+        phone.send({"t": "size", "w": 400, "h": 600})  # waits for the pause between two changes
+        assert wait(lambda s=session: s._wanted is not None, 2.0)
+        if end == "replaced":
+            Screen(session)
+        else:
+            session._input_open.clear()  # what a confirmed login does
+        assert wait(lambda s=session: s._wanted is None)
+        session._input_open.set()  # only so that the page can be read below
+        assert session._size == (360, 600) and size(session) == [360, 600]
+        rig.viewer.revoke(ANA)
