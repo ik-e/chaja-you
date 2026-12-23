@@ -35,8 +35,8 @@ GUEST_PAGES = {
                "/login": (200, later("document.body.innerHTML = '<input type=email><input type=password>'"))},
     "prompie": {"/partners/profile/me/lesson-price/": (302, "/accounts/login/?next=/partners/profile/me/lesson-price/"),
                 "/accounts/login/": (200, '<input id="id_login" name="login">')},
-    "mule": {"/bbs/info/lesson": (200, '<div class="profile-box l-login"></div><p>공개 목록</p>')},
-    "hiphopplaya": {"/g2/bbs/board.php": (200, '<div id="top_login"><i class="fa fa-power-off"></i></div>')},
+    "mule": {"/bbs/info/lesson": (200, '<div class="profile-box l-login">로그인</div><p>공개 목록</p>')},
+    "hiphopplaya": {"/g2/bbs/board.php": (200, '<div id="top_login"><i class="fa fa-power-off">로그인</i></div>')},
     "hiphople": {"/market/category/27718911": (200, '<a class="app-header__signup">가입</a><form class="app-login"></form>')},
 }
 

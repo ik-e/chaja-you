@@ -2,14 +2,14 @@
  "name": "크몽",
  "homepage_url": "https://kmong.com",
  "reference": {
-  "version": 1,
+  "version": 2,
   "pages": [
    {
     "page_url": "https://kmong.com/",
     "items": [
      {
       "locator": {
-       "fixed": "css=header a > img[alt=avatar]"
+       "fixed": "css=header [data-testid=\"avatar\"]"
       },
       "actions": [
        {
@@ -354,6 +354,22 @@
            "min": 10,
            "max": 30
           }
+         },
+         {
+          "kind": "string_allowed",
+          "value": {
+           "scope": "punctuation",
+           "values": [
+            ":",
+            "+",
+            "-",
+            "#",
+            "/",
+            ".",
+            "(",
+            ")"
+           ]
+          }
          }
         ]
        }
@@ -401,7 +417,12 @@
        {
         "type": "INPUT",
         "value_type": "string",
-        "constraints": null
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         }
+        ]
        }
       ]
      },
@@ -564,7 +585,7 @@
      },
      {
       "locator": {
-       "fixed": "text=가격 정보"
+       "fixed": "css=nav button:text-is(\"가격 정보\")"
       },
       "actions": [
        {
@@ -574,7 +595,7 @@
      },
      {
       "locator": {
-       "fixed": "text=판매 핵심 정보"
+       "fixed": "css=nav button:text-is(\"판매 핵심 정보\")"
       },
       "actions": [
        {
@@ -626,6 +647,16 @@
            "max": 20000,
            "exclude_html_tags": true
           }
+         },
+         {
+          "kind": "string_forbidden",
+          "value": {
+           "match": "contains",
+           "values": [
+            "<",
+            "`"
+           ]
+          }
          }
         ]
        }
@@ -650,6 +681,16 @@
            "min": 50,
            "max": 20000,
            "exclude_html_tags": true
+          }
+         },
+         {
+          "kind": "string_forbidden",
+          "value": {
+           "match": "contains",
+           "values": [
+            "<",
+            "`"
+           ]
           }
          }
         ]
@@ -764,6 +805,18 @@
            "image/jpeg",
            "image/gif"
           ]
+         },
+         {
+          "kind": "file_dimensions",
+          "value": {
+           "width": {
+            "min": 652,
+            "max": 2000
+           },
+           "height": {
+            "max": 3000
+           }
+          }
          }
         ]
        }
@@ -804,7 +857,7 @@
      },
      {
       "locator": {
-       "fixed": "css=#GIG_PLACE input[type=\"radio\"][value=\"online\"]"
+       "pattern": "xpath=(//*[@id=\"GIG_PLACE\"]//input[@type=\"radio\" and @value=\"online\"])[{index}]"
       },
       "actions": [
        {
@@ -816,7 +869,7 @@
      },
      {
       "locator": {
-       "fixed": "css=#GIG_PLACE input[type=\"radio\"][value=\"offline\"]"
+       "pattern": "xpath=(//*[@id=\"GIG_PLACE\"]//input[@type=\"radio\" and @value=\"offline\"])[{index}]"
       },
       "actions": [
        {
@@ -876,7 +929,7 @@
      },
      {
       "locator": {
-       "pattern": "xpath=(//*[@id=\"PACKAGE_OPTION_GROUP\"]//div[label[starts-with(normalize-space(.),\"금액(VAT 포함)\")]]//input)[{grade}]"
+       "pattern": "xpath=(//*[@id=\"PACKAGE_OPTION_GROUP\"]//div[label[starts-with(normalize-space(.),\"금액(VAT 포함)\")]]//input)[{grade}+1]"
       },
       "actions": [
        {
@@ -902,7 +955,7 @@
      },
      {
       "locator": {
-       "pattern": "xpath=(//*[@id=\"PACKAGE_OPTION_GROUP\"]//div[label[starts-with(normalize-space(.),\"작업 기간\")]]//input)[{grade}]"
+       "pattern": "xpath=(//*[@id=\"PACKAGE_OPTION_GROUP\"]//div[label[starts-with(normalize-space(.),\"작업 기간\")]]//input)[{grade}+1]"
       },
       "actions": [
        {
@@ -927,7 +980,7 @@
      },
      {
       "locator": {
-       "pattern": "xpath=(//*[@id=\"PACKAGE_OPTION_GROUP\"]//div[label[starts-with(normalize-space(.),\"수정 횟수\")]]//input)[{grade}]"
+       "pattern": "xpath=(//*[@id=\"PACKAGE_OPTION_GROUP\"]//div[label[starts-with(normalize-space(.),\"수정 횟수\")]]//input)[{grade}+1]"
       },
       "actions": [
        {
@@ -952,7 +1005,7 @@
      },
      {
       "locator": {
-       "pattern": "xpath=(//*[@id=\"PACKAGE_OPTION_GROUP\"]//div[label[starts-with(normalize-space(.),\"1회당 레슨시간\")]]//input)[{grade}]"
+       "pattern": "xpath=(//*[@id=\"PACKAGE_OPTION_GROUP\"]//div[label[starts-with(normalize-space(.),\"1회당 레슨시간\")]]//input)[{grade}+1]"
       },
       "actions": [
        {
@@ -978,7 +1031,7 @@
      },
      {
       "locator": {
-       "pattern": "xpath=(//*[@id=\"PACKAGE_OPTION_GROUP\"]//div[label[starts-with(normalize-space(.),\"레슨 횟수\")]]//input)[{grade}]"
+       "pattern": "xpath=(//*[@id=\"PACKAGE_OPTION_GROUP\"]//div[label[starts-with(normalize-space(.),\"레슨 횟수\")]]//input)[{grade}+1]"
       },
       "actions": [
        {
@@ -1123,6 +1176,16 @@
           "value": {
            "max": 255
           }
+         },
+         {
+          "kind": "array_count",
+          "value": {
+           "max": 50
+          }
+         },
+         {
+          "kind": "value_required",
+          "value": true
          }
         ]
        }
@@ -1142,6 +1205,10 @@
           "value": {
            "max": 255
           }
+         },
+         {
+          "kind": "value_required",
+          "value": true
          }
         ]
        }
@@ -1245,19 +1312,56 @@
        {
         "type": "INPUT",
         "value_type": "file[]",
-        "constraints": null
+        "constraints": [
+         {
+          "kind": "file_formats",
+          "value": [
+           "image/png",
+           "image/jpeg"
+          ]
+         }
+        ]
        }
       ]
      },
      {
       "locator": {
-       "fixed": "css=#TIMETABLE input[role=\"combobox\"]"
+       "pattern": "xpath=(//*[@id=\"TIMETABLE\"]//div[label[starts-with(normalize-space(.),\"요일\")]]//input)[{index}]"
       },
       "actions": [
        {
         "type": "INPUT",
-        "value_type": "string[]",
-        "constraints": null
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_choices",
+          "value": {
+           "values": [
+            {
+             "label": "월"
+            },
+            {
+             "label": "화"
+            },
+            {
+             "label": "수"
+            },
+            {
+             "label": "목"
+            },
+            {
+             "label": "금"
+            },
+            {
+             "label": "토"
+            },
+            {
+             "label": "일"
+            }
+           ]
+          }
+         }
+        ]
        }
       ]
      },
@@ -1273,6 +1377,1161 @@
          "target": "서비스 심사 제출",
          "scope": "확인란 2개 동의 뒤 TEMP에서 WAITING으로"
         }
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=button:text-is(\"편집\")"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "css=[role=\"dialog\"] input[placeholder=\"제목을 입력해 주세요\"]",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=[role=\"dialog\"] input[placeholder=\"제목을 입력해 주세요\"]"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "css=[role=\"dialog\"] input[placeholder=\"제목을 입력해 주세요\"]",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "min": 10,
+           "max": 30
+          }
+         },
+         {
+          "kind": "string_allowed",
+          "value": {
+           "scope": "punctuation",
+           "values": [
+            ":",
+            "+",
+            "-",
+            "#",
+            "/",
+            ".",
+            "(",
+            ")"
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=button:text-is(\"변경하기\")"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "css=[role=\"dialog\"] button:text-is(\"저장 후 변경하기\")",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=[role=\"dialog\"] button:text-is(\"저장 후 변경하기\")"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "css=[role=\"dialog\"] button:text-is(\"저장 후 변경하기\")",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "CLICK",
+        "effect": {
+         "operation": "UPDATE",
+         "target": "서비스 초안(TEMP)",
+         "scope": "현재 입력 전체 저장. 이후 이동은 미확인"
+        }
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "xpath=(//*[@id=\"PACKAGE_OPTION_GROUP\"]//div[label[starts-with(normalize-space(.),\"준비물 제공 포함\")]]//input)[{grade}+1]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "boolean",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "xpath=(//*[@id=\"PACKAGE_OPTION_GROUP\"]//div[label[starts-with(normalize-space(.),\"강의실 제공 포함\")]]//input)[{grade}+1]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "boolean",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#GIG_PLACE button:text-is(\"추가\")"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "xpath=//*[@id=\"GIG_PLACE\"]//input[@type=\"radio\" and @value=\"offline\"]",
+           "property": "count"
+          },
+          "expected": 1,
+          "op": "delta"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "xpath=(//*[@id=\"GIG_PLACE\"]//div[label[starts-with(normalize-space(.),\"지역\")]]//input[@role=\"combobox\"])[{index}]"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "xpath=(//*[@id=\"GIG_PLACE\"]//div[label[starts-with(normalize-space(.),\"지역\")]]//input[@role=\"combobox\"])[{index}]",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "value_choices",
+          "value": {
+           "values": [
+            {
+             "label": "서대문/마포/은평"
+            },
+            {
+             "label": "성북/동대문"
+            },
+            {
+             "label": "강남/서초"
+            },
+            {
+             "label": "관악/동작"
+            },
+            {
+             "label": "종로/중구/용산"
+            },
+            {
+             "label": "중랑/광진/성동"
+            },
+            {
+             "label": "송파/강동"
+            },
+            {
+             "label": "구로/금천"
+            },
+            {
+             "label": "영등포"
+            },
+            {
+             "label": "강서/양천"
+            },
+            {
+             "label": "강북/도봉/노원"
+            },
+            {
+             "label": "경기도"
+            },
+            {
+             "label": "인천"
+            },
+            {
+             "label": "부산/대구/울산"
+            },
+            {
+             "label": "대전/충청"
+            },
+            {
+             "label": "광주/전라"
+            },
+            {
+             "label": "강원/제주"
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "xpath=(//*[@id=\"GIG_PLACE\"]//div[label[starts-with(normalize-space(.),\"상세 지역\")]]//input[@role=\"combobox\"])[{index}]"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "xpath=(//*[@id=\"GIG_PLACE\"]//div[label[starts-with(normalize-space(.),\"상세 지역\")]]//input[@role=\"combobox\"])[{index}]",
+         "property": "enabled"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "xpath=(//*[@id=\"GIG_PLACE\"]//div[label[starts-with(normalize-space(.),\"상세주소\")]]//input[not(@role)])[{index}]"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "xpath=(//*[@id=\"GIG_PLACE\"]//div[label[starts-with(normalize-space(.),\"상세주소\")]]//input[not(@role)])[{index}]",
+         "property": "enabled"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true,
+          "when": [
+           {
+            "target": {
+             "locator": "xpath=(//*[@id=\"GIG_PLACE\"]//input[@role=\"switch\"])[{index}]",
+             "property": "checked"
+            },
+            "expected": false
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "xpath=(//*[@id=\"GIG_PLACE\"]//input[@role=\"switch\"])[{index}]"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "xpath=(//*[@id=\"GIG_PLACE\"]//input[@role=\"switch\"])[{index}]",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "boolean",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=section#price button:text-is(\"빠른 작업\")"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"빠른 작업\")]]//input[@role=\"combobox\"])[1]",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"빠른 작업\")]]/preceding::div[label[starts-with(normalize-space(.),\"금액\")]][1]//input)[{grade}+1]"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"빠른 작업\")]]/preceding::div[label[starts-with(normalize-space(.),\"금액\")]][1]//input)[{grade}+1]",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "integer",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"빠른 작업\")]]//input[@role=\"combobox\"])[{grade}+1]"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"빠른 작업\")]]//input[@role=\"combobox\"])[{grade}+1]",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "integer",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "number_limits",
+          "value": {
+           "min": 1,
+           "max": 90,
+           "unit": "days"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=section#price button:text-is(\"추가 수정\")"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"추가 수정\")]]//input[@role=\"combobox\"])[1]",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"추가 수정\")]]/preceding::div[label[starts-with(normalize-space(.),\"금액\")]][1]//input)[1]"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"추가 수정\")]]/preceding::div[label[starts-with(normalize-space(.),\"금액\")]][1]//input)[1]",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "integer",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"추가 수정\")]]//input[@role=\"combobox\"])[1]"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"추가 수정\")]]//input[@role=\"combobox\"])[1]",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "integer",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "number_limits",
+          "value": {
+           "min": 0,
+           "max": 15,
+           "unit": "times"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=section#price button:text-is(\"레슨 시간 추가\")"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"레슨 시간 추가\")]]//input[@role=\"combobox\"])[1]",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"레슨 시간 추가\")]]/preceding::div[label[starts-with(normalize-space(.),\"금액\")]][1]//input)[{grade}+1]"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"레슨 시간 추가\")]]/preceding::div[label[starts-with(normalize-space(.),\"금액\")]][1]//input)[{grade}+1]",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "integer",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"레슨 시간 추가\")]]//input[@role=\"combobox\"])[{grade}+1]"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"레슨 시간 추가\")]]//input[@role=\"combobox\"])[{grade}+1]",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "integer",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "number_limits",
+          "value": {
+           "min": 30,
+           "max": 540,
+           "unit": "minutes",
+           "step": 15
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=section#price button:text-is(\"레슨 횟수 추가\")"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"레슨 횟수 추가\")]]//input[@role=\"combobox\"])[1]",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"레슨 횟수 추가\")]]/preceding::div[label[starts-with(normalize-space(.),\"금액\")]][1]//input)[{grade}+1]"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"레슨 횟수 추가\")]]/preceding::div[label[starts-with(normalize-space(.),\"금액\")]][1]//input)[{grade}+1]",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "integer",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"레슨 횟수 추가\")]]//input[@role=\"combobox\"])[{grade}+1]"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"레슨 횟수 추가\")]]//input[@role=\"combobox\"])[{grade}+1]",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "integer",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "number_limits",
+          "value": {
+           "min": 1,
+           "max": 50,
+           "unit": "times"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=section#price button:text-is(\"준비물 제공 비용 추가\")"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"준비물 제공 비용 추가\")]]//input[@role=\"combobox\"])[1]",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"준비물 제공 비용 추가\")]]/preceding::div[label[starts-with(normalize-space(.),\"금액\")]][1]//input)[1]"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"준비물 제공 비용 추가\")]]/preceding::div[label[starts-with(normalize-space(.),\"금액\")]][1]//input)[1]",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "integer",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"준비물 제공 비용 추가\")]]//input[@role=\"combobox\"])[1]"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"준비물 제공 비용 추가\")]]//input[@role=\"combobox\"])[1]",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "integer",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "number_limits",
+          "value": {
+           "min": 1,
+           "max": 30,
+           "unit": "sets"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=section#price button:text-is(\"강의실 제공 추가\")"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"강의실 제공 추가\")]]//input[@role=\"combobox\"])[1]",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"강의실 제공 추가\")]]/preceding::div[label[starts-with(normalize-space(.),\"금액\")]][1]//input)[1]"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"강의실 제공 추가\")]]/preceding::div[label[starts-with(normalize-space(.),\"금액\")]][1]//input)[1]",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "integer",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"강의실 제공 추가\")]]//input[@role=\"combobox\"])[1]"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "xpath=(//section[@id=\"price\"]//div[label[starts-with(normalize-space(.),\"강의실 제공 추가\")]]//input[@role=\"combobox\"])[1]",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "integer",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "number_limits",
+          "value": {
+           "min": 1,
+           "max": 30,
+           "unit": "hours"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#GIG_INSTRUCTION input[role=\"combobox\"]"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string[]",
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         },
+         {
+          "kind": "value_choices",
+          "value": {
+           "values": [
+            {
+             "label": "서술형"
+            },
+            {
+             "label": "파일첨부"
+            },
+            {
+             "label": "단일선택지"
+            },
+            {
+             "label": "다중선택지"
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "xpath=(//*[@id=\"TIMETABLE\"]//div[label[starts-with(normalize-space(.),\"요일\")]]//input)[{index}]/following::div[label[starts-with(normalize-space(.),\"시간\")]][1]//input"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_choices",
+          "value": {
+           "values": [
+            {
+             "label": "00:00"
+            },
+            {
+             "label": "00:30"
+            },
+            {
+             "label": "01:00"
+            },
+            {
+             "label": "01:30"
+            },
+            {
+             "label": "02:00"
+            },
+            {
+             "label": "02:30"
+            },
+            {
+             "label": "03:00"
+            },
+            {
+             "label": "03:30"
+            },
+            {
+             "label": "04:00"
+            },
+            {
+             "label": "04:30"
+            },
+            {
+             "label": "05:00"
+            },
+            {
+             "label": "05:30"
+            },
+            {
+             "label": "06:00"
+            },
+            {
+             "label": "06:30"
+            },
+            {
+             "label": "07:00"
+            },
+            {
+             "label": "07:30"
+            },
+            {
+             "label": "08:00"
+            },
+            {
+             "label": "08:30"
+            },
+            {
+             "label": "09:00"
+            },
+            {
+             "label": "09:30"
+            },
+            {
+             "label": "10:00"
+            },
+            {
+             "label": "10:30"
+            },
+            {
+             "label": "11:00"
+            },
+            {
+             "label": "11:30"
+            },
+            {
+             "label": "12:00"
+            },
+            {
+             "label": "12:30"
+            },
+            {
+             "label": "13:00"
+            },
+            {
+             "label": "13:30"
+            },
+            {
+             "label": "14:00"
+            },
+            {
+             "label": "14:30"
+            },
+            {
+             "label": "15:00"
+            },
+            {
+             "label": "15:30"
+            },
+            {
+             "label": "16:00"
+            },
+            {
+             "label": "16:30"
+            },
+            {
+             "label": "17:00"
+            },
+            {
+             "label": "17:30"
+            },
+            {
+             "label": "18:00"
+            },
+            {
+             "label": "18:30"
+            },
+            {
+             "label": "19:00"
+            },
+            {
+             "label": "19:30"
+            },
+            {
+             "label": "20:00"
+            },
+            {
+             "label": "20:30"
+            },
+            {
+             "label": "21:00"
+            },
+            {
+             "label": "21:30"
+            },
+            {
+             "label": "22:00"
+            },
+            {
+             "label": "22:30"
+            },
+            {
+             "label": "23:00"
+            },
+            {
+             "label": "23:30"
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "pattern": "xpath=(//*[@id=\"TIMETABLE\"]//div[label[starts-with(normalize-space(.),\"요일\")]]//input)[{index}]/following::div[label[starts-with(normalize-space(.),\"시간\")]][2]//input"
+      },
+      "actions": [
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": [
+         {
+          "kind": "value_choices",
+          "value": {
+           "values": [
+            {
+             "label": "00:00"
+            },
+            {
+             "label": "00:30"
+            },
+            {
+             "label": "01:00"
+            },
+            {
+             "label": "01:30"
+            },
+            {
+             "label": "02:00"
+            },
+            {
+             "label": "02:30"
+            },
+            {
+             "label": "03:00"
+            },
+            {
+             "label": "03:30"
+            },
+            {
+             "label": "04:00"
+            },
+            {
+             "label": "04:30"
+            },
+            {
+             "label": "05:00"
+            },
+            {
+             "label": "05:30"
+            },
+            {
+             "label": "06:00"
+            },
+            {
+             "label": "06:30"
+            },
+            {
+             "label": "07:00"
+            },
+            {
+             "label": "07:30"
+            },
+            {
+             "label": "08:00"
+            },
+            {
+             "label": "08:30"
+            },
+            {
+             "label": "09:00"
+            },
+            {
+             "label": "09:30"
+            },
+            {
+             "label": "10:00"
+            },
+            {
+             "label": "10:30"
+            },
+            {
+             "label": "11:00"
+            },
+            {
+             "label": "11:30"
+            },
+            {
+             "label": "12:00"
+            },
+            {
+             "label": "12:30"
+            },
+            {
+             "label": "13:00"
+            },
+            {
+             "label": "13:30"
+            },
+            {
+             "label": "14:00"
+            },
+            {
+             "label": "14:30"
+            },
+            {
+             "label": "15:00"
+            },
+            {
+             "label": "15:30"
+            },
+            {
+             "label": "16:00"
+            },
+            {
+             "label": "16:30"
+            },
+            {
+             "label": "17:00"
+            },
+            {
+             "label": "17:30"
+            },
+            {
+             "label": "18:00"
+            },
+            {
+             "label": "18:30"
+            },
+            {
+             "label": "19:00"
+            },
+            {
+             "label": "19:30"
+            },
+            {
+             "label": "20:00"
+            },
+            {
+             "label": "20:30"
+            },
+            {
+             "label": "21:00"
+            },
+            {
+             "label": "21:30"
+            },
+            {
+             "label": "22:00"
+            },
+            {
+             "label": "22:30"
+            },
+            {
+             "label": "23:00"
+            },
+            {
+             "label": "23:30"
+            }
+           ]
+          }
+         }
+        ]
        }
       ]
      }

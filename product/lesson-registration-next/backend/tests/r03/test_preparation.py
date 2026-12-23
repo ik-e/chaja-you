@@ -5,6 +5,7 @@ from dataclasses import replace
 from uuid import uuid4
 
 import pytest
+
 from app.ports.types import LessonRow, OperationType, Purpose
 from app.services.preparation.conversion import ConversionResult
 from app.services.reference.service import NoEvidenceSupport, SupportFacts
@@ -216,15 +217,16 @@ def test_repeated_conversion_values_are_preserved_in_inputs_and_pinned_plan(
     assert plan_item["value"] == ["파이썬", "기초 레슨"]
 
 
-def test_preparation_blocks_internal_files_until_platform_transfer_is_supported():
+def test_preparation_passes_owned_material_facts_to_converter():
     from app.ports.storage import ObjectFacts
     from tests.r03.fakes import FakeStorage
 
     storage = FakeStorage()
+    cv = FakeConverter(ready([item("title", "파이썬 기초")]))
     h = Harness(
         env={"MATERIALS_BASE_URL": "https://materials.test"},
         storage=storage,
-        converter=FakeConverter(ready([item("title", "파이썬 기초")])),
+        converter=cv,
         support_policy=Supported(),
     )
     client, csrf, account = h.sign_in()
@@ -257,8 +259,9 @@ def test_preparation_blocks_internal_files_until_platform_transfer_is_supported(
     response = prepare((client, csrf, account), "CREATE", (lesson_id, 1))
     target = response.json()["data"]["targets"][0]
     assert response.status_code == 200
-    assert target["executable"] is False
-    assert target["errors"][0]["code"] == "MATERIALS_NOT_SUPPORTED"
+    assert target["executable"] is True
+    assert len(cv.calls) == 1
+    assert cv.calls[0].materials[0]["media_type"] == "image/png"
 
 
 def test_create_without_latest_needs_latest(h, user, converter):
@@ -273,10 +276,10 @@ def test_create_without_latest_needs_latest(h, user, converter):
 
 
 @pytest.mark.parametrize("operation", ("CREATE", "UPDATE"))
-def test_lesson_with_materials_on_latest_is_blocked_at_preparation(
+def test_lesson_with_materials_on_latest_reaches_converter(
     h, user, converter, operation
 ):
-    """IF-UI-07: file transfer to platforms is not supported yet, so stop before review/approval/login."""
+    """W01 must pass ordered material references to conversion instead of blanket-blocking them."""
     applied = [linked()] if operation == "UPDATE" else None
     lid = seed_lesson(h, user[2], applied=applied)
     row = h.db.state.lessons[lid]
@@ -287,13 +290,9 @@ def test_lesson_with_materials_on_latest_is_blocked_at_preparation(
         ],
     )
     target = prepare(user, operation, (lid, 1)).json()["data"]["targets"][0]
-    assert target["executable"] is False
-    assert target["errors"][0]["code"] == "MATERIALS_NOT_SUPPORTED"
-    assert (
-        target["errors"][0]["message"]
-        == "사진·자료가 연결된 레슨은 아직 플랫폼에 등록할 수 없습니다. 직접 등록용 작성안을 이용해 주세요."
-    )
-    assert converter.calls == []
+    assert target["executable"] is True
+    assert len(converter.calls) == 1
+    assert converter.calls[0].materials[0]["targets"] == ["/latest/lesson"]
 
 
 def test_materials_only_on_draft_do_not_block_preparation(h, user, converter):

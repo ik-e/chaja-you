@@ -229,8 +229,11 @@ def test_unknown_platform_foreign_url_expired_and_capacity_are_refused(rig, tmp_
 
 # ---------------------------------------------------------------- end of a session
 def test_expiry_and_logout_end_the_session_and_free_the_profile(rig):
-    _, session = rig.open(seconds=1.5)
+    _, session = rig.open(seconds=60)
     view = Screen(session)
+    # Start the real browser before beginning the short expiry window. Browser startup is variable and
+    # must not race the behavior this test is trying to verify.
+    session._deadline = time.monotonic() + 1.5
     assert wait(lambda: not session.alive) and wait(lambda: view.frames and view.frames[-1] is None)
     with rig.store.using(ANA, PID):                                                   # profile lock is free again
         pass

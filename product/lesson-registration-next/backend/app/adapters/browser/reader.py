@@ -16,14 +16,32 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 from urllib.parse import urljoin, urlsplit
 
-from playwright.sync_api import BrowserContext, Error as PlaywrightError, Page, Route
+from playwright.sync_api import BrowserContext, Page, Route
+from playwright.sync_api import Error as PlaywrightError
 
 from app.adapters.browser.profile import STATUS_FIELDS, ReadProfile
 from app.adapters.browser.session import BrowserSettings, ContextOpener, browser_context
 from app.adapters.profile_store import ProfileMissing, ProfileStoreError
-from app.ports.external import (AccessObservation, AttemptEvidence, EffectState, FieldState, ObservationEvidence,
-                                ObservationScope, ObservationStatus, ObservedField, Tri, WriteCommand)
-from app.ports.types import ExternalDetail, JsonObject, LinkedDetail, PlatformList, Purpose, Target
+from app.ports.external import (
+    AccessObservation,
+    AttemptEvidence,
+    EffectState,
+    FieldState,
+    ObservationEvidence,
+    ObservationScope,
+    ObservationStatus,
+    ObservedField,
+    Tri,
+    WriteCommand,
+)
+from app.ports.types import (
+    ExternalDetail,
+    JsonObject,
+    LinkedDetail,
+    PlatformList,
+    Purpose,
+    Target,
+)
 
 if TYPE_CHECKING:
     from app.adapters.browser.viewer import PlaywrightRemoteViewer
@@ -103,15 +121,26 @@ class PlaywrightReadAdapter:
         end = time.monotonic() + self.settings.settle_timeout_ms / 1000
         while time.monotonic() < end:
             try:
-                if until() or any(s and page.query_selector(s) is not None for s in selectors):
+                if until() or any(s and any(self._visible_signal(node) for node in page.query_selector_all(s))
+                                  for s in selectors):
                     return
             except PlaywrightError:             # the page is just being replaced
                 pass
             page.wait_for_timeout(50)
 
     @staticmethod
+    def _visible_signal(node) -> bool:
+        # A form wrapper can have a zero-sized box while its inputs are visible (common with absolutely
+        # positioned login controls). Count visible descendants as a signal; hidden responsive copies do not count.
+        return node.is_visible() or node.query_selector(":visible") is not None
+
+    @staticmethod
     def _needs_login(page: Page, profile: ReadProfile) -> bool:
-        return page.query_selector(profile.login_form_selector) is not None
+        # Some platforms keep their sign-up/login link in the DOM on public pages but hide it
+        # after authentication (or outside the active responsive layout). Presence alone is not
+        # evidence that the current page requires authentication.
+        return any(PlaywrightReadAdapter._visible_signal(node)
+                   for node in page.query_selector_all(profile.login_form_selector))
 
     # ------------------------------------------------------------ D8
     def _read_access(self, page: Page, profile: ReadProfile, account_id: int) -> AccessObservation:
@@ -222,6 +251,10 @@ class PlaywrightReadAdapter:
                 if title_at is not None:
                     self._settle(page, profile.login_form_selector, title_at, until=gone)
                 observed_at = _now()
+                if status in {404, 410}:
+                    return result(ObservationStatus.NOT_FOUND, observed_at)
+                if status in {403, 429} or (status is not None and status >= 400):
+                    return result(ObservationStatus.UNKNOWN, observed_at, reason="http_error")
                 if gone():                          # before the login check: some sites offer a login on every page
                     return result(ObservationStatus.NOT_FOUND, observed_at)
                 if self._needs_login(page, profile):
@@ -230,7 +263,7 @@ class PlaywrightReadAdapter:
                     return result(ObservationStatus.UNKNOWN, observed_at, reason="structure_changed")
                 if not self._owned_by_viewer(page, profile, account_id):
                     return result(ObservationStatus.NOT_FOUND, observed_at)
-                if status is None or status >= 400:
+                if status is None:
                     return result(ObservationStatus.UNKNOWN, observed_at, reason="http_error")
                 title = _text(page, profile.detail_fields["title"]) if "title" in profile.detail_fields else None
                 return result(ObservationStatus.CONFIRMED, observed_at, items=[{"url": target.url, "title": title}],

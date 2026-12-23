@@ -16,25 +16,45 @@ CHANNEL = os.environ.get("CHAJA_TEST_BROWSER_CHANNEL") or None
 
 
 def _browser_available() -> bool:
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import Error, sync_playwright
     try:
         with sync_playwright() as pw:
             pw.chromium.launch(channel=CHANNEL, headless=True).close()
         return True
-    except Exception:
+    except Error:
         return False
 
 
 if not _browser_available():
     pytest.skip(f"browser not installed (channel={CHANNEL or 'chromium-headless-shell'})", allow_module_level=True)
 
-from app.adapters.browser import (BrowserSettings, GuardLog, PlaywrightReadAdapter, ReadProfile,  # noqa: E402
-                                  ephemeral_opener, install_read_only_guard)
-from app.ports.external import (EffectState, ExternalAccessProbe, ExternalCommands, FieldState,  # noqa: E402
-                                ObservationScope, ObservationStatus, Tri, WriteCommand)
-from app.ports.types import CreateTarget, ExternalDetail, LinkedDetail, PlatformList, Purpose  # noqa: E402
-from app.services.external import verify_read  # noqa: E402
-from tests.r05.fake_site import FakeSite  # noqa: E402
+from app.adapters.browser import (
+    BrowserSettings,
+    GuardLog,
+    PlaywrightReadAdapter,
+    ReadProfile,
+    ephemeral_opener,
+    install_read_only_guard,
+)
+from app.ports.external import (
+    EffectState,
+    ExternalAccessProbe,
+    ExternalCommands,
+    FieldState,
+    ObservationScope,
+    ObservationStatus,
+    Tri,
+    WriteCommand,
+)
+from app.ports.types import (
+    CreateTarget,
+    ExternalDetail,
+    LinkedDetail,
+    PlatformList,
+    Purpose,
+)
+from app.services.external import verify_read
+from tests.r05.fake_site import FakeSite
 
 PID = 9
 ALICE, BOB, CAROL, NOBODY = 1, 2, 3, 4
@@ -51,7 +71,7 @@ def site():
 def profile(site):
     return ReadProfile(
         platform_id=PID, origin=site.origin, account_path="/me", logged_in_selector="#viewer",
-        login_form_selector="#login-form", list_path="/my/items", list_item_selector="li.item",
+        login_form_selector="#login-form, .signup", list_path="/my/items", list_item_selector="li.item",
         item_link_selector="a.link", item_title_selector="a.link", detail_fields={"title": "h1.title"},
         status_selectors={"registration_status": ".reg", "exposure_status": ".exp", "review": ".review"},
         account_handle_attr="data-handle", forbidden_selector=".forbidden", owner_selector=".owner")
@@ -136,6 +156,26 @@ def test_detail_of_someone_else_or_missing_is_not_found(adapter, site):
     assert adapter.observe(ALICE, foreign, ObservationScope.DETAIL, {}).status is ObservationStatus.NOT_FOUND
     missing = ExternalDetail(PID, f"{site.origin}/items/999")
     assert adapter.observe(ALICE, missing, ObservationScope.DETAIL, {}).status is ObservationStatus.NOT_FOUND
+
+
+@pytest.mark.parametrize(
+    ("path", "expected"),
+    [
+        ("/status/410", ObservationStatus.NOT_FOUND),
+        ("/status/403", ObservationStatus.UNKNOWN),
+        ("/status/429", ObservationStatus.UNKNOWN),
+    ],
+)
+def test_detail_http_status_precedes_login_form_classification(adapter, site, path, expected):
+    evidence = adapter.observe(
+        ALICE,
+        ExternalDetail(PID, f"{site.origin}{path}"),
+        ObservationScope.DETAIL,
+        {},
+    )
+    assert evidence.status is expected
+    if expected is ObservationStatus.UNKNOWN:
+        assert evidence.reason_code == "http_error"
 
 
 def test_detail_url_outside_platform_is_never_opened(adapter):

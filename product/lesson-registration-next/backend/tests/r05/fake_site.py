@@ -5,8 +5,8 @@ that the read-only adapter never sent a write and never reached a foreign host.
 """
 import html
 import threading
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from http.cookies import SimpleCookie
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 SESSIONS = {"sid-alice": "h_alice", "sid-bob": "h_bob", "sid-carol": "h_carol"}
 SUSPENDED = {"h_carol"}
@@ -55,17 +55,21 @@ class FakeSite:
                     return self._send(200)
                 if self.path == "/login":
                     return self._send(200, '<form id="login-form" method="post"><input name="id"></form>')
+                if self.path in ("/status/403", "/status/429", "/status/410"):
+                    status = int(self.path.rsplit("/", 1)[1])
+                    return self._send(status, '<form id="login-form"><input name="id"></form>')
                 if self.path in ("/me", "/my/items") and viewer is None:
                     return self._send(302, location="/login")
                 if self.path == "/me":
-                    return self._send(200, self._viewer_block(viewer))
+                    return self._send(200, self._viewer_block(viewer) + '<a class="signup" hidden>가입</a>')
                 if self.path == "/my/items":
                     rows = "".join(
                         f'<li class="item"><a class="link" href="/items/{n}">{html.escape(i["title"])}</a>'
                         f'<span class="reg">{i["reg"]}</span><span class="exp">{i["exp"]}</span>'
                         + (f'<span class="review">{i["review"]}</span>' if i["review"] else "") + "</li>"
                         for n, i in ITEMS.items() if i["owner"] == viewer)
-                    return self._send(200, self._viewer_block(viewer) + f"<ul>{rows}</ul>")
+                    return self._send(200, self._viewer_block(viewer) + '<a class="signup" hidden>가입</a>'
+                                      + f"<ul>{rows}</ul>")
                 if self.path.startswith("/items/"):
                     try:
                         item = ITEMS[int(self.path.split("/")[2])]
@@ -73,7 +77,8 @@ class FakeSite:
                         return self._send(404, "not found")
                     head = self._viewer_block(viewer) if viewer else ""
                     review = f'<span class="review">{item["review"]}</span>' if item["review"] else ""
-                    return self._send(200, head + f'<h1 class="title">{html.escape(item["title"])}</h1>'
+                    return self._send(200, head + '<a class="signup" hidden>가입</a>'
+                                      + f'<h1 class="title">{html.escape(item["title"])}</h1>'
                                       f'<span class="owner" data-handle="{item["owner"]}"></span>'
                                       f'<span class="reg">{item["reg"]}</span><span class="exp">{item["exp"]}</span>{review}')
                 return self._send(404, "not found")

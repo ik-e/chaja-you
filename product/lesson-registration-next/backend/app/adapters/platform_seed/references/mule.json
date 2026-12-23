@@ -2,7 +2,7 @@
  "name": "뮬",
  "homepage_url": "https://www.mule.co.kr",
  "reference": {
-  "version": 1,
+  "version": 2,
   "pages": [
    {
     "page_url": "https://www.mule.co.kr/",
@@ -90,6 +90,17 @@
         "to": "https://www.mule.co.kr/bbs/info/lesson?v=w"
        }
       ]
+     },
+     {
+      "locator": {
+       "fixed": "css=ul.header-icon li.l-logout"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "exists"
+       }
+      ]
      }
     ]
    },
@@ -157,13 +168,6 @@
         "value_type": "string",
         "constraints": [
          {
-          "kind": "string_length",
-          "value": {
-           "min": 9,
-           "max": 11
-          }
-         },
-         {
           "kind": "string_forbidden",
           "value": {
            "match": "prefix",
@@ -184,7 +188,26 @@
        {
         "type": "INPUT",
         "value_type": "file",
-        "constraints": null
+        "constraints": [
+         {
+          "kind": "file_formats",
+          "value": [
+           "image/png",
+           "image/jpeg",
+           "image/webp",
+           "image/bmp",
+           "image/tiff",
+           "image/heic"
+          ]
+         },
+         {
+          "kind": "file_size",
+          "value": {
+           "each_max": 30,
+           "unit": "MB"
+          }
+         }
+        ]
        }
       ]
      },
@@ -200,6 +223,61 @@
          {
           "kind": "value_required",
           "value": true
+         },
+         {
+          "kind": "string_length",
+          "value": {
+           "max": 500
+          }
+         },
+         {
+          "kind": "string_forbidden",
+          "value": {
+           "match": "contains",
+           "values": [
+            "#",
+            ";",
+            "<",
+            ">",
+            "@",
+            "{",
+            "}",
+            "~",
+            "※",
+            "₩",
+            "▒",
+            "▓",
+            "■",
+            "□",
+            "▦",
+            "▩",
+            "▰",
+            "▶",
+            "◀",
+            "◆",
+            "◈",
+            "●",
+            "◐",
+            "◙",
+            "◢",
+            "◣",
+            "◼",
+            "★",
+            "☆",
+            "☎",
+            "☻",
+            "☾",
+            "♡",
+            "♥",
+            "♦",
+            "♬",
+            "⚈",
+            "✪",
+            "⦿",
+            "【",
+            "】"
+           ]
+          }
          }
         ]
        }
@@ -214,6 +292,15 @@
         "type": "INPUT",
         "value_type": "string",
         "constraints": null
+       }
+      ],
+      "requires": [
+       {
+        "target": {
+         "locator": "css=#search-map-text",
+         "property": "visible"
+        },
+        "expected": true
        }
       ]
      },
@@ -364,7 +451,12 @@
        {
         "type": "INPUT",
         "value_type": "string",
-        "constraints": null
+        "constraints": [
+         {
+          "kind": "value_required",
+          "value": true
+         }
+        ]
        }
       ]
      },
@@ -391,6 +483,25 @@
          "target": "개인레슨 게시글",
          "scope": "글 1건"
         }
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=.juso-btn a:text-is(\"주소검색\")"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "css=#search-map-text",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
        }
       ]
      }
@@ -473,7 +584,17 @@
       },
       "actions": [
        {
-        "type": "CLICK"
+        "type": "CLICK",
+        "to": "https://www.mule.co.kr/bbs/info/lesson?idx={postId}&v=w",
+        "requires": [
+         {
+          "target": {
+           "locator": "css=ul.header-icon li.l-logout",
+           "property": "exists"
+          },
+          "expected": true
+         }
+        ]
        }
       ]
      },
@@ -487,7 +608,7 @@
         "changes": [
          {
           "target": {
-           "locator": "text=확인",
+           "locator": "dialog=confirm",
            "property": "visible"
           },
           "expected": true
@@ -498,17 +619,8 @@
      },
      {
       "locator": {
-       "fixed": "text=확인"
+       "fixed": "dialog=confirm"
       },
-      "requires": [
-       {
-        "target": {
-         "locator": "text=확인",
-         "property": "visible"
-        },
-        "expected": true
-       }
-      ],
       "actions": [
        {
         "type": "CLICK",
@@ -518,6 +630,73 @@
          "target": "개인레슨 게시글",
          "scope": "글 1건, 포인트 차감 안내 있음"
         }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "page_url": "https://www.mule.co.kr/mymule/mybbs",
+    "access": [
+     "LOGIN"
+    ],
+    "items": [
+     {
+      "locator": {
+       "fixed": "css=.mymule-box:has(.my-title:text-matches(\"^나의 글\")) .more-btn"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "css=.mymule-box:has(.my-title:text-matches(\"^나의 글\")) table.small-table",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=.mymule-box:has(.my-title:text-matches(\"^나의 글\")) .my-title"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "css=.mymule-box:has(.my-title:text-matches(\"^나의 글\")) table.small-table",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "READ",
+        "property": "text"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=.mymule-box:has(.my-title:text-matches(\"^나의 글\")) table.small-table tr:has(td + td)"
+      },
+      "requires": [
+       {
+        "target": {
+         "locator": "css=.mymule-box:has(.my-title:text-matches(\"^나의 글\")) table.small-table",
+         "property": "visible"
+        },
+        "expected": true
+       }
+      ],
+      "actions": [
+       {
+        "type": "READ",
+        "property": "count"
        }
       ]
      }

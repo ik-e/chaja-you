@@ -6,53 +6,123 @@ from app.ports.external import AttemptEvidence, EffectState, FieldState, Observe
 from app.ports.storage import ObjectFacts
 from app.ports.types import CreateTarget, LinkedDetail, OperationType, Purpose
 from app.services.write_projection import LessonTextMapping
-from tests.r03.support import conforms, mutate
-from tests.r03.support import NOW
-from tests.r03.test_external_read import URL, database_clock, setup
-from tests.r03.test_preparation import FakeConverter, LATEST, item, linked, prepare, ready, seed_lesson
 from tests.r03.fakes import FakeStorage
-
+from tests.r03.support import NOW, conforms, mutate
+from tests.r03.test_external_read import URL, setup
+from tests.r03.test_preparation import (
+    LATEST,
+    FakeConverter,
+    item,
+    linked,
+    prepare,
+    ready,
+    seed_lesson,
+)
 
 TITLE = LATEST["lesson"]["title"]
-OLD = {"lesson": {"title": "old"}, "profile": {"description": "Existing", "credentials": []}}
+OLD = {
+    "lesson": {"title": "old"},
+    "profile": {"description": "Existing", "credentials": []},
+}
 
 
-def write_fixture(operation, *, mapping=True, extra_inputs=False, latest_file=False, consent=True, details=False,
-                  internal_material=False):
+def write_fixture(
+    operation,
+    *,
+    mapping=True,
+    extra_inputs=False,
+    latest_file=False,
+    consent=True,
+    details=False,
+    internal_material=False,
+):
     storage = FakeStorage() if internal_material else None
-    harness = setup(env={"MATERIALS_BASE_URL": "https://materials.test"}, storage=storage) if internal_material else setup()
+    harness = (
+        setup(env={"MATERIALS_BASE_URL": "https://materials.test"}, storage=storage)
+        if internal_material
+        else setup()
+    )
     harness, client, csrf, account, browser = harness
-    if consent:   # the registration consent checkbox (A05) was ticked
-        assert mutate(client, "PATCH", "/account/settings", csrf, json={"background_access": True}).status_code == 200
+    if consent:  # the registration consent checkbox (A05) was ticked
+        assert (
+            mutate(
+                client,
+                "PATCH",
+                "/account/settings",
+                csrf,
+                json={"background_access": True},
+            ).status_code
+            == 200
+        )
     services = harness.app.state.services
     approved = {**item("title", TITLE), "binding": {"field": "fixture_title"}}
     items = [approved, item("other", "not mapped")] if extra_inputs else [approved]
     if details:
-        items.append({**item("intro", "Details"), "binding": {"field": "fixture_intro"},
-                      "sources": [{"pointer": "/latest/lesson/description"}]})
+        items.append(
+            {
+                **item("intro", "Details"),
+                "binding": {"field": "fixture_intro"},
+                "sources": [{"pointer": "/latest/lesson/description"}],
+            }
+        )
     services.converter = FakeConverter(ready(items))
     services.write_admission = lambda uow, target, purpose: True
     if mapping:
-        services.write_text_mappings = (LessonTextMapping(1, 1, "sha256:rules", "title"),)
+        services.write_text_mappings = (
+            LessonTextMapping(1, 1, "sha256:rules", "title"),
+        )
     if details:
-        services.write_text_mappings += (LessonTextMapping(1, 1, "sha256:rules", "intro", "description"),)
+        services.write_text_mappings += (
+            LessonTextMapping(1, 1, "sha256:rules", "intro", "description"),
+        )
     old_link = linked(url=URL, content=OLD)
     prior_applied = [old_link] if operation == "UPDATE" else None
-    lesson_id = seed_lesson(harness, account, latest=({"lesson": {"title": TITLE, "description": "Details"}} if details else LATEST), draft={"lesson": {"title": "Draft"}},
-                            applied=prior_applied)
+    lesson_id = seed_lesson(
+        harness,
+        account,
+        latest=(
+            {"lesson": {"title": TITLE, "description": "Details"}}
+            if details
+            else LATEST
+        ),
+        draft={"lesson": {"title": "Draft"}},
+        applied=prior_applied,
+    )
     if internal_material:
         from uuid import uuid4
+
         file_id, digest = uuid4(), "sha256-file-pin"
-        storage.final[(account, file_id)] = (b"fixture", ObjectFacts("final-v1", 7, digest, "image/png", NOW))
+        storage.final[(account, file_id)] = (
+            b"fixture",
+            ObjectFacts("final-v1", 7, digest, "image/png", NOW),
+        )
         row = harness.db.lessons.get(lesson_id, account)
-        harness.db.lessons.update(replace(row, materials=[
-            {"url": f"https://materials.test/materials/{file_id}", "targets": ["/latest/lesson"]}
-        ]), row.version)
+        harness.db.lessons.update(
+            replace(
+                row,
+                materials=[
+                    {
+                        "url": f"https://materials.test/materials/{file_id}",
+                        "targets": ["/latest/lesson"],
+                    }
+                ],
+            ),
+            row.version,
+        )
     if latest_file:
         row = harness.db.lessons.get(lesson_id, account)
-        harness.db.lessons.update(replace(row, materials=[
-            {"url": "https://materials.invalid/1", "targets": ["/latest/lesson"]},
-        ]), row.version)
+        harness.db.lessons.update(
+            replace(
+                row,
+                materials=[
+                    {
+                        "url": "https://materials.invalid/1",
+                        "targets": ["/latest/lesson"],
+                    },
+                ],
+            ),
+            row.version,
+        )
     body = {"targets": [{"lesson_id": str(lesson_id), "platform_id": 1}]}
     prep = prepare((client, csrf, account), operation, (lesson_id, 1))
     assert prep.status_code == 200
@@ -61,9 +131,9 @@ def write_fixture(operation, *, mapping=True, extra_inputs=False, latest_file=Fa
     return harness, client, csrf, account, browser, lesson_id, body
 
 
-def test_w03_passes_durable_internal_file_identity_and_checksum_to_adapter():
+def test_w01_prepares_lesson_with_owned_materials_for_w03_review():
     _, _, _, _, _, _, body = write_fixture("CREATE", internal_material=True)
-    assert "preparation_id" not in body
+    assert "preparation_id" in body
 
 
 @pytest.mark.parametrize("operation", ("CREATE", "UPDATE"))
@@ -79,43 +149,79 @@ def test_w03_projects_only_confirmed_approved_title_and_links_its_goal_end(opera
         assert isinstance(command.target, target_type)
         assert command.inputs[0]["value"] == TITLE and len(command.inputs) == 1
         assert command.materials == ()
-        assert harness.db.operations.get(command.claim_record_id).action == f"{operation}_EXTERNAL"
-        return AttemptEvidence(EffectState.CONFIRMED, command.claim_record_id, URL, command.expected_effects,
-                               (ObservedField("title", FieldState.PRESENT, TITLE, "fixture:title"),))
+        assert (
+            harness.db.operations.get(command.claim_record_id).action
+            == f"{operation}_EXTERNAL"
+        )
+        return AttemptEvidence(
+            EffectState.CONFIRMED,
+            command.claim_record_id,
+            URL,
+            command.expected_effects,
+            (ObservedField("title", FieldState.PRESENT, TITLE, "fixture:title"),),
+        )
 
     browser.execute = execute
-    harness.db.commit_script = ["committed", "committed", "unknown_applied", "unknown_applied"]
+    harness.db.commit_script = [
+        "committed",
+        "committed",
+        "unknown_applied",
+        "unknown_applied",
+    ]
     response = mutate(client, "POST", "/executions", csrf, json=body)
     assert response.status_code == 202
     result = client.get(response.headers["location"])
     assert result.status_code == 200
     conforms("W04", result)
-    wire, = result.json()["data"]["results"]
+    (wire,) = result.json()["data"]["results"]
     assert wire["external_effect"] == wire["applied_update"] == "confirmed"
     assert wire["url"] == URL and wire["effects"] == [f"EXTERNAL_{operation}"]
     row = harness.db.lessons.get(lesson_id, account)
-    assert (row.draft, row.latest, row.materials) == (before.draft, before.latest, before.materials)
-    applied, = row.applied
+    assert (row.draft, row.latest, row.materials) == (
+        before.draft,
+        before.latest,
+        before.materials,
+    )
+    (applied,) = row.applied
     assert applied["url"] == URL and applied["content"]["lesson"]["title"] == TITLE
-    assert applied["content"].get("profile") == (OLD["profile"] if operation == "UPDATE" else None)
+    assert applied["content"].get("profile") == (
+        OLD["profile"] if operation == "UPDATE" else None
+    )
     end = harness.db.operations.get(applied["record_id"])
     assert end.type is OperationType.END and end.data["result"]["result"] == wire
-    assert mutate(client, "POST", "/executions", csrf, json=body).json() == response.json()
+    assert (
+        mutate(client, "POST", "/executions", csrf, json=body).json() == response.json()
+    )
     assert len(sent) == 1
 
 
-@pytest.mark.parametrize("case", ("missing_mapping", "extra_input", "wrong_value", "missing_observation"))
+@pytest.mark.parametrize(
+    "case", ("missing_mapping", "extra_input", "wrong_value", "missing_observation")
+)
 def test_unverified_create_update_cannot_overwrite_applied(case):
     harness, client, csrf, account, browser, lesson_id, body = write_fixture(
-        "UPDATE", mapping=case != "missing_mapping", extra_inputs=case == "extra_input",
-        latest_file=False)
+        "UPDATE",
+        mapping=case != "missing_mapping",
+        extra_inputs=case == "extra_input",
+        latest_file=False,
+    )
     sent = []
     original = harness.db.lessons.get(lesson_id, account)
 
     def execute(command, reference):
         sent.append(command)
-        fields = (ObservedField("title", FieldState.PRESENT, "different", "fixture:title"),) if case == "wrong_value" else ()
-        return AttemptEvidence(EffectState.CONFIRMED, command.claim_record_id, URL, command.expected_effects, fields)
+        fields = (
+            (ObservedField("title", FieldState.PRESENT, "different", "fixture:title"),)
+            if case == "wrong_value"
+            else ()
+        )
+        return AttemptEvidence(
+            EffectState.CONFIRMED,
+            command.claim_record_id,
+            URL,
+            command.expected_effects,
+            fields,
+        )
 
     browser.execute = execute
     response = mutate(client, "POST", "/executions", csrf, json=body)
@@ -123,25 +229,35 @@ def test_unverified_create_update_cannot_overwrite_applied(case):
     result = client.get(response.headers["location"])
     assert result.status_code == 200
     conforms("W04", result)
-    wire, = result.json()["data"]["results"]
-    expected = {"wrong_value": ("confirmed", "failed"), "missing_observation": ("confirmed", "unknown")}
-    assert (wire["external_effect"], wire["applied_update"]) == expected.get(case, ("not_reached", "not_required"))
+    (wire,) = result.json()["data"]["results"]
+    expected = {
+        "wrong_value": ("confirmed", "failed"),
+        "missing_observation": ("confirmed", "unknown"),
+    }
+    assert (wire["external_effect"], wire["applied_update"]) == expected.get(
+        case, ("not_reached", "not_required")
+    )
     assert len(sent) == (case in expected)
     assert harness.db.lessons.get(lesson_id, account) == original
 
 
-def test_w03_blocks_latest_materials_before_external_execution():
+def test_w01_prepares_latest_material_and_leaves_ownership_gate_to_w03():
     _, _, _, _, _, _, body = write_fixture("UPDATE", latest_file=True)
-    assert "preparation_id" not in body
+    assert "preparation_id" in body
 
 
 def test_confirmed_create_with_missing_value_evidence_cannot_be_resent_by_new_approval():
-    harness, client, csrf, account, browser, lesson_id, body = write_fixture("CREATE")
+    _harness, client, csrf, account, browser, lesson_id, body = write_fixture("CREATE")
     attempts = []
 
     def execute(command, reference):
         attempts.append(command)
-        return AttemptEvidence(EffectState.CONFIRMED, command.claim_record_id, URL, command.expected_effects)
+        return AttemptEvidence(
+            EffectState.CONFIRMED,
+            command.claim_record_id,
+            URL,
+            command.expected_effects,
+        )
 
     browser.execute = execute
     first = mutate(client, "POST", "/executions", csrf, json=body)
@@ -161,9 +277,14 @@ def test_confirmed_create_with_missing_value_evidence_cannot_be_resent_by_new_ap
 def test_converter_cannot_replace_server_approval_pins():
     harness, client, csrf, account, _, lesson_id, _ = write_fixture("CREATE")
     converter = harness.app.state.services.converter
-    converter.result = replace(converter.result, pins={
-        "rules_blob": "sha256:rules", "lesson_version": 999, "reference_row_id": 999,
-    })
+    converter.result = replace(
+        converter.result,
+        pins={
+            "rules_blob": "sha256:rules",
+            "lesson_version": 999,
+            "reference_row_id": 999,
+        },
+    )
     response = prepare((client, csrf, account), "CREATE", (lesson_id, 1))
     preparation = harness.db.operations.get(response.json()["data"]["preparation_id"])
     pins = preparation.data["result"]["targets"][0]["pins"]
@@ -174,7 +295,9 @@ def test_converter_cannot_replace_server_approval_pins():
 @pytest.mark.parametrize("operation", ["CREATE", "UPDATE"])
 @pytest.mark.parametrize("readback", ["Details", "different", None])
 def test_multiple_fields_require_complete_matching_readback(operation, readback):
-    h, client, csrf, account, browser, lesson_id, body = write_fixture(operation, details=True)
+    h, client, csrf, account, browser, lesson_id, body = write_fixture(
+        operation, details=True
+    )
     before = h.db.lessons.get(lesson_id, account)
     sent = []
 
@@ -182,8 +305,16 @@ def test_multiple_fields_require_complete_matching_readback(operation, readback)
         sent.extend(i["field_id"] for i in command.inputs)
         fields = [ObservedField("title", FieldState.PRESENT, TITLE, "fixture:title")]
         if readback:
-            fields.append(ObservedField("intro", FieldState.PRESENT, readback, "fixture:intro"))
-        return AttemptEvidence(EffectState.CONFIRMED, command.claim_record_id, URL, command.expected_effects, tuple(fields))
+            fields.append(
+                ObservedField("intro", FieldState.PRESENT, readback, "fixture:intro")
+            )
+        return AttemptEvidence(
+            EffectState.CONFIRMED,
+            command.claim_record_id,
+            URL,
+            command.expected_effects,
+            tuple(fields),
+        )
 
     browser.execute = execute
     response = mutate(client, "POST", "/executions", csrf, json=body)
@@ -191,10 +322,13 @@ def test_multiple_fields_require_complete_matching_readback(operation, readback)
     conforms("W04", result)
     assert sent == ["title", "intro"]
     row = h.db.lessons.get(lesson_id, account)
-    wire, = result.json()["data"]["results"]
+    (wire,) = result.json()["data"]["results"]
     if readback == "Details":
         assert wire["applied_update"] == "confirmed"
-        assert row.applied[0]["content"]["lesson"] == {"title": TITLE, "description": "Details"}
+        assert row.applied[0]["content"]["lesson"] == {
+            "title": TITLE,
+            "description": "Details",
+        }
     else:
         assert wire["applied_update"] == ("failed" if readback else "unknown")
         assert row == before

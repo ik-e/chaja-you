@@ -2,7 +2,7 @@
  "name": "힙합플레이야",
  "homepage_url": "https://hiphopplaya.com",
  "reference": {
-  "version": 1,
+  "version": 2,
   "pages": [
    {
     "page_url": "https://hiphopplaya.com/",
@@ -92,7 +92,7 @@
         "changes": [
          {
           "target": {
-           "locator": "css=#outlogin_show a[href*=\"mode=latest_new\"]",
+           "locator": "css=#outlogin_show",
            "property": "visible"
           },
           "expected": true
@@ -114,6 +114,29 @@
        {
         "type": "CLICK",
         "to": "https://hiphopplaya.com/g2/bbs/new.php?mb_id={memberId}&mode=latest_new"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=a.no_visited[href*=\"page=\"]"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "attribute",
+        "attribute": "href"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#outlogin_show"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "exists"
        }
       ]
      }
@@ -255,13 +278,16 @@
           "value": {
            "values": [
             {
-             "label": "스포일러"
+             "label": "스포일러가 포함되어 있습니다.",
+             "value": "스포일러가 포함되어 있습니다."
             },
             {
-             "label": "혐오자료"
+             "label": "혐오자료가 포함되어 있습니다.",
+             "value": "혐오자료가 포함되어 있습니다."
             },
             {
-             "label": "후방 주의"
+             "label": "후방 주의",
+             "value": "후방 주의"
             }
            ]
           }
@@ -432,6 +458,80 @@
         }
        }
       ]
+     },
+     {
+      "locator": {
+       "fixed": "css=input[type=\"button\"][value=\"임시저장\"]"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "exists"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=select[name=\"multiPollNo\"]"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "exists"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#option_fold_body"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "exists"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "text=글 옵션"
+      },
+      "actions": [
+       {
+        "type": "CLICK",
+        "changes": [
+         {
+          "target": {
+           "locator": "css=#option_fold_body",
+           "property": "visible"
+          },
+          "expected": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=a#icon_save"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "exists"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "text=현재까지 내용이 자동 저장되었습니다."
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "exists"
+       }
+      ]
      }
     ],
     "access": [
@@ -487,17 +587,18 @@
      },
      {
       "locator": {
-       "fixed": "text=수정"
+       "fixed": "css=a[href*=\"write.php?w=u\"][href*=\"bo_table=advertise\"]"
       },
       "actions": [
        {
-        "type": "CLICK"
+        "type": "CLICK",
+        "to": "https://hiphopplaya.com/g2/bbs/write.php?w=u&bo_table=advertise&wr_id={id}"
        }
       ]
      },
      {
       "locator": {
-       "fixed": "text=삭제"
+       "fixed": "css=a[href^=\"javascript:del(\"]"
       },
       "actions": [
        {
@@ -529,12 +630,51 @@
         }
        }
       ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#view_Contents .view_ca_link, #view_Contents .view_ca_slot .category-admin__current"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "text"
+       }
+      ]
      }
     ]
    },
    {
     "page_url": "https://hiphopplaya.com/g2/bbs/new.php?mb_id={memberId}&mode=latest_new",
-    "items": [],
+    "items": [
+     {
+      "locator": {
+       "fixed": "css=.my_article_row"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "count"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=.my_article_row .my_article_col1_row2 a[href*=\"wr_id=\"]:not(.list_comment_num_a)"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "attribute",
+        "attribute": "href"
+       },
+       {
+        "type": "READ",
+        "property": "text"
+       }
+      ]
+     }
+    ],
     "access": [
      "LOGIN"
     ]
@@ -550,6 +690,77 @@
        {
         "type": "READ",
         "property": "exists"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "page_url": "https://hiphopplaya.com/g2/bbs/write.php?w=u&bo_table=advertise&wr_id={id}",
+    "access": [
+     "LOGIN"
+    ],
+    "items": [
+     {
+      "locator": {
+       "fixed": "css=[name=\"wr_subject\"]"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "exists"
+       },
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=[name=\"ca_name\"]"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "exists"
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=iframe#editor_ifr"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "exists"
+       },
+       {
+        "type": "INPUT",
+        "value_type": "string",
+        "constraints": null
+       }
+      ]
+     },
+     {
+      "locator": {
+       "fixed": "css=#submit_button"
+      },
+      "actions": [
+       {
+        "type": "READ",
+        "property": "exists"
+       },
+       {
+        "type": "CLICK",
+        "to": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise&wr_id={id}",
+        "effect": {
+         "operation": "UPDATE",
+         "target": "기존 홍보 게시글",
+         "scope": "같은 홍보 게시글 1건의 제목·본문"
+        }
        }
       ]
      }
