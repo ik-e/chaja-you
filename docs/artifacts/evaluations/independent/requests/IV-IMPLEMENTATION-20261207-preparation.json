@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "id": "IV-IMPLEMENTATION-20261207-PREPARATION",
+  "kind": "document",
+  "subtype": "independent_verification_preparation",
+  "date": "2026-12-07",
+  "owner": "R01",
+  "status": "공통 검증 대상 고정·요청 자료 보완·정적 대조; 제품 실행 검증 미실행",
+  "request_id": "IV-IMPLEMENTATION-20261207",
+  "target": {
+    "ref": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+    "branch": "r01/implementation-verification-20261207"
+  },
+  "sources": [
+    {
+      "ref": "0e3439b453241360a8516194bb6888f1f00f8054",
+      "paths": [
+        "product/lesson-registration/web",
+        "product/lesson-registration/tests/modules/web",
+        "product/lesson-registration/contracts",
+        "product/lesson-registration/WORKSPACE.json",
+        "product/lesson-registration/pyproject.toml",
+        "product/lesson-registration/uv.lock",
+        "product/lesson-registration/dev.py",
+        "product/lesson-registration/stubs"
+      ],
+      "role": "현행 main 최신 UI 및 공통 의존성"
+    },
+    {
+      "ref": "ce61fd08afbadf4149d5e6b931dc6f79cfc379c7",
+      "paths": [
+        "product/lesson-registration/src",
+        "product/lesson-registration/fixtures",
+        "product/lesson-registration/tests/contract",
+        "product/lesson-registration/tests/integration",
+        "product/lesson-registration/tests/modules/app",
+        "product/lesson-registration/tests/modules/kmong",
+        "product/lesson-registration/tests/modules/remote",
+        "product/lesson-registration/tests/modules/preparation",
+        "product/lesson-registration/tests/modules/soomgo"
+      ],
+      "role": "R03 현재 통합 후보; 기존 임시 제공 책임 범위에 해당"
+    }
+  ],
+  "branch_selection": {
+    "examined": [
+      "r02/product-preparation",
+      "codex/r02-daily-20261203-lunch",
+      "codex/r02-dec04-preview-handoff",
+      "codex/r02-kmong-mock-prep-20261203",
+      "codex/r02-task060-autohealing",
+      "r03/dev-baseline-20261202",
+      "r03/lesson-draft-api",
+      "r03/product-app",
+      "r04/product-soomgo",
+      "r04/product-web",
+      "r04/task-062-f3-review-match",
+      "r04/task-062-kmong-ui",
+      "r04/task-062-preview-link",
+      "r04/task-062-review-values",
+      "r05/product-kmong",
+      "r05/product-remote",
+      "codex/r05-task063-research-20261204",
+      "r01/product-integration"
+    ],
+    "alternate_refs": [
+      {
+        "ref": "d6c4bb0c23b790e2de153dcea8869cbd2898ec42",
+        "branch": "r05/product-kmong"
+      },
+      {
+        "ref": "aab02d42ba6a7d1baa70dac95043b022e8c140d6",
+        "branch": "r05/product-remote"
+      }
+    ],
+    "selection_reason": "main과 구현 관련 18개 브랜치의 merge-base 기준 변경 파일을 조사. R05 개별 구현 브랜치는 분기된 별도 원본이며 현재 크몽 통합 임시 책임이 R03에 있으므로 임의 덮어쓰기/병합하지 않음. R01/product-integration은 R03 후보의 선행 커밋. R02 및 R04 브랜치에 main 대비 독립 제품 변경이 없는 것을 확인; 기존 별도 PoC/조사 및 R03 docs/members/R03/workspace/test의 별도 실제 실험 스크립트는 제품 트리 밖으로 제외. 전체 과거 브랜치·미푸시 로컬 작업 전수 검증은 아님."
+  },
+  "checks": [
+    {
+      "id": "P1",
+      "verdict": "pass",
+      "evidence": "GitHub Git tree 직접 대조: 선택한 17개 경로 모두 원본과 동일 SHA. main 대비 제품 src/fixtures/tests 하위 변경 60개, 그 밖 변경 0. source tree 729e70e0aec9298185ba24b8dc5d5a7a891ee033, web 3d2a7a697d390932c87cb34458ae28c1ef732d3c, web tests b97840f5411839113eea8d13e9eec3516a31efa8."
+    },
+    {
+      "id": "P2",
+      "verdict": "pass",
+      "evidence": "WORKSPACE 4개 pin의 snapshot 내 Git blob 일치 확인. 원본 계약 ref/blob은 request.target.materials.runtime_pins 참조."
+    },
+    {
+      "id": "P3",
+      "verdict": "inconclusive",
+      "evidence": "이 조합의 실제 제품 실행 및 컴포넌트 호환성은 이번 준비 작업에서 실행하지 않음. 검증 대상이며 사전 합격으로 간주하지 않음."
+    }
+  ],
+  "limits": [
+    "준비 기록은 검증자 기본 컨텍스트에서 제외한다.",
+    "기존 제품·설계·TASK·실행 권한·브랜치를 변경하지 않음. 스냅샷은 main 제품 병합이 아님.",
+    "실제 독립 검증, 코드 기동, 실제 외부 실행, 팀원 참여/수신 확인은 수행하지 않음."
+  ],
+  "followup": {
+    "date": "2026-12-07",
+    "previous_request_ref": "b1f701e33667af5b81e301485addd21753908493",
+    "reason": "재검토에서 설계 적용 상태, 최신 계약 명확화, 선택 자료, 실행 의존성 및 별도 기술 실험 범위가 불충분하다고 확인. 고정 제품 스냅샷은 유지하고 요청·선별 명세만 보완.",
+    "decisions": [
+      "기존 C01~08의 의미를 명확화하고 C09 효율성 추가. 합격 수치는 정하지 않음.",
+      "채택 설계 S01~08과 현 단계 요구/제외·조건부 범위 구분. 12/3~4 명확화 포함, 미결 형식/구현 변경을 채택하지 않음.",
+      "13개 기존 명세에 명확화 3개 출처 추가. 실제 선택한 요구사항 보조 자료는 별도 on-demand 파일로 제공.",
+      "제품 외 실험 X01은 최신 고정 ref의 코드/합성 시험만 선택 검토; 기본 V01~07 및 외부 실행 권한 확대 아님.",
+      "기존 준비/결과 문서와 자동 맥락을 기본 판단 입력에서 제외하되 Git에 의존하는 실행 도구의 접근은 환경 기록으로 구분. 새 실행 도구·강제 격리 구현 없음."
+    ],
+    "checks": [
+      {
+        "id": "P4",
+        "verdict": "pass",
+        "evidence": "이번 connector 원본 읽기에서 기존 13개 source blob 일치, 3개 추가 명확화 원본 확보. 실제 선택 객체 생성 검사: S01~08 8개, 원본 사용자 스토리 48개·SEM 보완 30개 ID 원본에 존재, API 40개(원본 status 보존), C01~09 9개, source ID 16개 고유."
+      },
+      {
+        "id": "P5",
+        "verdict": "inconclusive",
+        "evidence": "별도 독립 AI 환경, 실제 기동, 환경 준비 명령은 실행하지 않음. 기존 실행 진입점 소스를 정적 확인하여 안내를 작성함."
+      }
+    ],
+    "limits": [
+      "요구사항 선별 자료는 계약의 새 정본이 아니며 혼합 문서의 모든 상호 참조/의미를 재검증하지 않음. 원래 조건 및 현행 변경분을 명시적으로 구분.",
+      "실제 파일/도구 접근 강제는 검증자 로컬 환경 및 기록에 따름.",
+      "PR #96은 열린 상태 유지. main 병합 및 공지 전달하지 않음."
+    ]
+  },
+  "file_manifest_followup": {
+    "date": "2026-12-07",
+    "previous_request_ref": "11c6c1f29078f1377e89856ef07565a9e7e86ae8",
+    "reason": "디렉터리 단위 안내만으로는 물리적 제공·접근 범위가 불명확하여 고정 Git tree의 파일 단위 분류 추가.",
+    "counts": {
+      "snapshot_tracked": 1906,
+      "product_tracked": 292,
+      "snapshot_explicit_entries": 314,
+      "snapshot_outside_excluded": 1592,
+      "snapshot_by_role": {
+        "runtime_dependency": 9,
+        "excluded": 1621,
+        "optional_reference": 31,
+        "criterion_material": 21,
+        "implementation_target": 107,
+        "verification_support": 117
+      },
+      "pinned_source_entries": 22,
+      "optional_experiment_entries": 7
+    },
+    "checks": [
+      {
+        "id": "P6",
+        "verdict": "pass",
+        "evidence": "GitHub 재귀 tree 조회 truncated=false; snapshot의 모든 tracked blob을 실제 path/blob/mode로 대조. 제품 파일 292개 및 외부 파일 전부 분류, 중복·누락 0, selected_only 항목에 선택 구간 존재, excluded는 기본 판단 context 없음."
+      },
+      {
+        "id": "P7",
+        "verdict": "pass",
+        "evidence": "WORKSPACE의 4개 runtime pin 및 요청의 16개 계약·2개 목적/단계 명세 참조 유지, X01의 별도 ref 7개 파일 실제 tree SHA 확보. 기준 9개 및 snapshot ref 변경 없음."
+      }
+    ],
+    "limits": [
+      "정적 파일 분류 및 주요 혼합 문서/실행 의존성 검토이며 모든 코드의 import/동적 접근 또는 실제 런타임 시험을 전수 검증하지 않았다.",
+      "검증자 AI의 접근 제어·Hook 설치/격리는 하지 않음. 사용자가 실제 환경을 기록한다.",
+      "전체 요청 및 준비 기록은 main에 병합하지 않음."
+    ]
+  }
+}
