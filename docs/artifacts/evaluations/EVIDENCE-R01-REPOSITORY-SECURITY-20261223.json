@@ -48,8 +48,8 @@
       "product_check": "updated-head environment check passed: 927 passed, 120 skipped. The two work-expiry failures observed at the prior head did not reproduce; no product code or test was changed by this commit."
     },
     "path_checker": "Synthetic docs-only change passed; synthetic .env addition was blocked. A one-time git ls-files check against the checker's known prohibited filename/suffix patterns found only the two allowed .env.example files; the CI checker itself still examines changed paths only.",
-    "screenshot_redaction": "All 162 platform screenshots have account/header identity masks. A second visual pass added profile-photo/name masks on Soomgo, author-column masks on Hiphople/Hiphopplaya/Mule lists, and account rail/recommendation-card masks on Taling, plus existing direct profile/menu masks. Small text was not machine-extracted and some marketplace image content may still contain identities; do not mark the screenshot review complete.",
-    "gitleaks": "Synthetic token was blocked and output redacted; invalid scanner invocation returned nonzero. One-time redacted full-history run at branch HEAD scanned 3,685 commits / 632,425,602 bytes in 16m19s and reported 560 events across 149 fingerprints in 58 files. Three checksum metadata candidates and several active-code/example false positives were confirmed; full per-fingerprint adjudication remains incomplete.",
+    "screenshot_redaction": "All 162 platform screenshots have account/header identity masks. A second visual pass added profile photo/name masks to Soomgo profile pages and recommended-gosu cards, author-column masks to Hiphople/Hiphopplaya/Mule listings, Taling account-rail and recommendation-card masks, Hiphople member/post identity masks, and a Kmong account/vendor-label mask. Small text and names inside unrelated marketplace images were not OCR-extracted; screenshot identity review remains partial.",
+    "gitleaks": "Synthetic token was blocked and output redacted; invalid scanner invocation returned nonzero. Full-history scan: 3,685 commits / 632,425,602 bytes, 560 events / 149 fingerprints. Safe in-memory classification: 3 SHA-256 metadata false positives, 6 reviewed code/model/test false positives, 12 Discord-token-pattern candidates unresolved, and 128 other generic-key candidates unreviewed. GitHub Secret Scanning alerts: 0. No candidate values were logged or persisted.",
     "ruff": "Ruff check and format check passed for tools/check_security_paths.py.",
     "git_diff_check": "passed"
   },
@@ -58,18 +58,19 @@
     "repository_security_baseline": "partial_review_required",
     "required_ci_status": "not_enabled",
     "remaining_conditions": [
-      "Individually classify the remaining Gitleaks token-shaped and generic fingerprints; confirm credential ownership/validity without probing external services, and revoke/reissue any confirmed credential.",
-      "Complete screenshot identity review for residual marketplace/listing image content; OCR is unavailable and visible small identities may remain.",
+      "For the 12 Discord-token-pattern candidates and 128 generic-key fingerprints, verify ownership and live status with the credential owners through their approved processes; revoke/reissue any confirmed live credential. No secret values are included in this report.",
+      "Finish reviewing remaining marketplace/listing image content for small or embedded profile identities; OCR is unavailable and some identities may remain.",
       "Recheck Pillow when the upstream advisory publishes a patched version and confirm no other active code path invokes ImageMath on untrusted images.",
-      "After remaining Gitleaks and screenshot review, decide whether to require security check in branch protection."
+      "Remove temporary contact sheets using a permitted cleanup path; cleanup was blocked by the environment policy.",
+      "After secret and screenshot review, assess whether repository-security can become a required branch-protection check."
     ]
   },
   "findings": [
     {
       "id": "SEC-BASELINE-01",
       "verdict": "review_required",
-      "observation": "A one-time Gitleaks 8.30.1 scan of all refs examined 3,685 commits and reported 560 match events across 58 files, representing 149 distinct fingerprints: 13 discord-api-token-pattern fingerprints and 136 generic-api-key fingerprints. Historical repeats are concentrated in generated graphify cache/index and temporary backup files. Three checksum-shaped candidates were confirmed as SHA-256 metadata; several code/example candidates reviewed so far are model/enum values or placeholders. GitHub Secret Scanning currently reports zero alerts. This does not establish that all token-shaped candidates are fake or inactive; no candidate value is reproduced here, and validity/revocation status remains unverified for remaining candidates.",
-      "evidence": "Redacted full-history Gitleaks JSON and GitHub secret-scanning alert count; candidate values were not printed or retained."
+      "observation": "A one-time Gitleaks 8.30.1 scan of all refs examined 3,685 commits and reported 560 match events across 58 files, representing 149 distinct fingerprints. An in-memory, non-persisted classification pass grouped them as: 3 SHA-256 metadata false positives; 6 reviewed code/model/test false positives; 12 Discord-token-pattern candidates whose realness/validity is unverified; and 128 other generic-key candidates not individually adjudicated. GitHub Secret Scanning currently reports zero alerts. No candidate value was printed or retained. Zero provider alerts does not prove that the 12 token-pattern or 128 generic candidates are harmless.",
+      "evidence": "Redacted full-history Gitleaks JSON, safe in-memory aggregate classification, source-context review for the confirmed checksum and code/model/test false positives, and GitHub secret-scanning alert count."
     },
     {
       "id": "SEC-BASELINE-02",
