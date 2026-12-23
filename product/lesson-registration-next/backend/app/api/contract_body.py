@@ -35,6 +35,21 @@ def _reject_constant(_: str) -> None:
     raise ValueError("NaN/Infinity not allowed")
 
 
+def _storable(data: Any) -> bool:
+    """False when a string holds NUL or an unpaired surrogate; PostgreSQL jsonb can store neither."""
+    pending = [data]
+    while pending:
+        node = pending.pop()
+        if isinstance(node, dict):
+            pending.extend(node)
+            pending.extend(node.values())
+        elif isinstance(node, list):
+            pending.extend(node)
+        elif isinstance(node, str) and any(c == "\0" or "\ud800" <= c <= "\udfff" for c in node):
+            return False
+    return True
+
+
 def contract_body(
     op_id: str, model: type[M], semantic: tuple[Callable[[Any], bool], str] | None = None
 ) -> Callable[[Request], Awaitable[M]]:
@@ -48,10 +63,14 @@ def contract_body(
                 object_pairs_hook=_no_duplicate_keys,
                 parse_constant=_reject_constant,
             )
-        except ValueError:
+        except (ValueError, RecursionError):  # RecursionError: nested too deeply to parse
             raise _bad_request() from None
+        if not _storable(data):
+            raise _bad_request()
         try:
             CONTRACT.validate_request(op_id, data)
+        except RecursionError:
+            raise _bad_request() from None
         except ContractViolation:
             if semantic is not None and semantic[0](data):
                 raise ApiError(422, "UNPROCESSABLE", semantic[1]) from None

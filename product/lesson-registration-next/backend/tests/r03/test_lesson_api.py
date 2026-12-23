@@ -92,6 +92,53 @@ def test_l01_structurally_invalid_content_is_400(h, user):
     assert (r.status_code, r.json()["code"]) == (400, "BAD_REQUEST")
 
 
+def _raw_create(user, title='"a"', materials="[]"):
+    client, csrf, _ = user
+    body = (
+        '{"snapshot_type":"draft","content":{"lesson":{"title":' + title + "}},"
+        '"materials":' + materials + "}"
+    )
+    return mutate(
+        client,
+        "POST",
+        "/lessons",
+        csrf,
+        content=body.encode(),
+        headers={"Content-Type": "application/json"},
+    )
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        r'"a\u0000b"',
+        r'"\ud800"',
+        *('{"a":' * depth + "1" + "}" * depth for depth in (200, 1000, 5000, 60000)),
+    ],
+    ids=["nul", "lone-surrogate", "deep-200", "deep-1000", "deep-5000", "deep-60000"],
+)
+def test_text_that_cannot_be_stored_is_a_bad_request(h, user, title):
+    r = _raw_create(user, title=title)
+    assert (r.status_code, r.json()["code"]) == (400, "BAD_REQUEST")
+    assert h.db.state.lessons == {}
+
+
+@pytest.mark.parametrize(
+    ("url", "status"),
+    [
+        (r"https://a.example/\u0000", 400),
+        ("http://[x/", 422),
+        ("https://a.example:99999/", 422),
+        (r"https://a.example/a.png\n", 422),
+    ],
+    ids=["nul", "broken-ipv6", "broken-port", "trailing-newline"],
+)
+def test_broken_material_url_is_a_client_error(h, user, url, status):
+    r = _raw_create(user, materials='[{"url":"' + url + '","targets":[]}]')
+    assert r.status_code == status, r.text
+    assert h.db.state.lessons == {}
+
+
 def test_l01_material_pointer_must_target_created_snapshot(h, user):
     r = create(h, user, "draft", DRAFT, [{"url": U1, "targets": ["/latest/lesson"]}])
     assert (r.status_code, r.json()["code"]) == (422, "UNPROCESSABLE")

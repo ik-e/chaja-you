@@ -14,7 +14,7 @@ import re
 from datetime import timedelta
 from io import BytesIO
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 from uuid import UUID, uuid4
 
 from PIL import Image, ImageSequence
@@ -35,6 +35,29 @@ from app.services.transaction import run_read
 logger = logging.getLogger(__name__)
 _UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 _INTEGRITY = "업로드한 파일을 확인할 수 없습니다. 다시 업로드해 주세요."
+
+
+_DEFAULT_PORTS = {"http": 80, "https": 443}
+
+
+def _location(url: str) -> tuple[str, int, str]:
+    """(host, port, path) after undoing the spellings that clients and servers treat as the same address."""
+    if any(char.isspace() for char in url):
+        raise ValueError("whitespace in URL")
+    parts = urlsplit(url)
+    host, port = parts.hostname or "", parts.port or _DEFAULT_PORTS[parts.scheme]
+    try:
+        host = host.encode("idna").decode("ascii")
+    except UnicodeError:
+        pass  # not a DNS name; compare it as written
+    segments: list[str] = []
+    for segment in unquote(parts.path).split("/"):
+        if segment == "..":
+            del segments[-1:]
+        elif segment != ".":
+            segments.append(segment)
+    path = "/" + "/".join(segment for segment in segments if segment)
+    return host.lower().rstrip("."), port, path.lower()
 
 
 def decoded_media_type(data: bytes, pixel_limit: int) -> str | None:
@@ -69,9 +92,7 @@ class FileService:
         self._base = base
         self._canonical = re.compile(rf"^{re.escape(base)}/materials/({_UUID})$") if base else None
         if base:
-            parts = urlsplit(base)
-            self._origin = (parts.scheme, parts.netloc.lower())
-            self._prefix = (parts.path.rstrip("/") + "/materials").lower()
+            self._host, self._port, self._prefix = _location(f"{base}/materials")
 
     # ---------- identity of internal URLs ----------
     def stable_url(self, file_id: UUID) -> str:
@@ -81,15 +102,18 @@ class FileService:
 
     def internal_file_id(self, url: str) -> UUID | None:
         """UUID for a canonical internal material URL, None for external URLs; aliases/malformed are rejected."""
+        try:
+            host, port, path = _location(url)
+        except ValueError:
+            raise Unprocessable("자료 주소 형식이 올바르지 않습니다.") from None
         if not self._canonical:
             return None
         match = self._canonical.match(url)
         if match:
             return UUID(match.group(1))
-        parts = urlsplit(url)
-        if (parts.scheme, parts.netloc.lower()) == self._origin and parts.path.lower().startswith(
-            self._prefix
-        ):
+        # Plain http on its default port is the same service as https on 443.
+        same_port = port == self._port or (port, self._port) == (80, 443)
+        if host == self._host and same_port and path.startswith(self._prefix):
             raise Unprocessable("서비스 자료 주소 형식이 올바르지 않습니다.")
         return None
 

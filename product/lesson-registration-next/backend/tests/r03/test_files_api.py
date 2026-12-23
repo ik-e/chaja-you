@@ -244,6 +244,47 @@ def test_malformed_or_alias_internal_url_is_rejected(h, user, suffix):
     assert (r.status_code, r.json()["code"]) == (422, "UNPROCESSABLE")
 
 
+@pytest.mark.parametrize(
+    "alias",
+    [
+        "https://app.example:443/api/materials/{id}",
+        "http://app.example/api/materials/{id}",
+        "https://app.example./api/materials/{id}",
+        "https://ａpp.example/api/materials/{id}",
+        "https://app.example//api/materials/{id}",
+        "https://app.example/x/../api/materials/{id}",
+        "https://app.example/api/./materials/{id}",
+        "https://app.example/api//../materials/{id}",
+        "https://app.example/api/%6daterials/{id}",
+        "https://app.example/x/%2e%2e/api/materials/{id}",
+        "https://app.example/api%2Fmaterials/{id}",
+    ],
+)
+def test_other_spellings_of_an_internal_url_are_rejected(h, user, storage, alias):
+    other = h.sign_in(h.new_client(), sub="google-sub-2")
+    _, file_id = uploaded(h, other, storage)
+    r = create_with(user, alias.format(id=file_id))
+    assert (r.status_code, r.json()["code"]) == (422, "UNPROCESSABLE")
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://app.example.evil.example/api/materials/1",
+        "https://app.example:8443/api/materials/1",
+        "https://app.example/other/materials/1",
+        "https://cdn.example/api/materials/1",
+        "https://cdn.example/a%20b//c/../d.png?x=1#y",
+        "https://한글.example/a.png",
+    ],
+)
+def test_urls_of_other_places_stay_external(h, user, storage, url):
+    r = create_with(user, url)
+    assert r.status_code == 201, r.text
+    lesson = user[0].get(f"/lessons/{r.json()['data']['lesson_id']}").json()["data"]
+    assert [m["url"] for m in lesson["materials"]] == [url]
+
+
 def test_foreign_owned_file_is_not_attachable(h, user, storage):
     other = h.sign_in(h.new_client(), sub="google-sub-2")
     url, _ = uploaded(h, other, storage)
