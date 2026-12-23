@@ -212,6 +212,18 @@ def test_l05_rejects_pointer_into_draft(h, user):
     assert r.status_code == 422
 
 
+@pytest.mark.parametrize("script,status", [(["unknown_applied"], 200), (["unknown_lost"], 503), (["not_committed"], 503)])
+def test_l05_commit_outcomes_apply_to_latest_snapshot(h, user, script, status):
+    client, csrf, _ = user
+    lid = lesson_id(create(h, user))
+    h.db.commit_script = script
+    content = {"lesson": {"title": "latest v2"}}
+    response = mutate(client, "PUT", f"/lessons/{lid}/latest", csrf,
+                      json={"content": content, "materials": []})
+    assert response.status_code == status
+    assert (h.db.state.lessons[UUID(lid)].latest == content) is (status == 200)
+
+
 @pytest.mark.parametrize("script,status", [(["unknown_applied"], 200), (["unknown_lost"], 503)])
 def test_l04_commit_outcomes(h, user, script, status):
     client, csrf, _ = user
@@ -276,6 +288,20 @@ def test_l07_only_draft_is_conflict(h, user):
     assert (r.status_code, r.json()["code"]) == (409, "CONFLICT")
     conforms("L07", r)
     assert h.db.state.lessons[UUID(lid)].draft == DRAFT
+
+
+def test_l07_missing_foreign_and_retired_lessons_are_not_found(h, user):
+    client, csrf, _ = user
+    missing = str(uuid4())
+    assert mutate(client, "DELETE", f"/lessons/{missing}/draft", csrf).status_code == 404
+
+    other = h.sign_in(h.new_client(), sub="google-sub-l07-foreign")
+    foreign_id = lesson_id(create(h, other))
+    assert mutate(client, "DELETE", f"/lessons/{foreign_id}/draft", csrf).status_code == 404
+
+    retired_id = lesson_id(create(h, user))
+    assert mutate(client, "DELETE", f"/lessons/{retired_id}", csrf).status_code == 200
+    assert mutate(client, "DELETE", f"/lessons/{retired_id}/draft", csrf).status_code == 404
 
 
 @pytest.mark.parametrize("script,status", [(["unknown_applied"], 200), (["unknown_lost"], 503), (["not_committed"], 503)])
