@@ -1,4 +1,5 @@
 """L01–L07 against OpenAPI 17.5, SERVICE-API-DETAILED 레슨, MODULE-INTERFACES L1–L7, Operations V03 mutation evidence."""
+
 from dataclasses import replace
 from uuid import UUID, uuid4
 
@@ -6,7 +7,7 @@ import pytest
 
 from app.ports.types import OperationType
 from app.services.operations.digest import canonical_digest
-from tests.r03.support import NOW, Harness, conforms, mutate
+from tests.r03.support import Harness, conforms, mutate
 
 U1, U2 = "https://cdn.example/1.png", "https://cdn.example/2.png"
 DRAFT = {"lesson": {"title": "초안 제목"}}
@@ -25,7 +26,11 @@ def user(h):
 
 def create(h, user, snapshot="draft", content=None, materials=None):
     client, csrf, _ = user
-    body = {"snapshot_type": snapshot, "content": DRAFT if content is None else content, "materials": materials or []}
+    body = {
+        "snapshot_type": snapshot,
+        "content": DRAFT if content is None else content,
+        "materials": materials or [],
+    }
     return mutate(client, "POST", "/lessons", csrf, json=body)
 
 
@@ -34,10 +39,15 @@ def lesson_id(r):
 
 
 def records(h, type=None, action=None):
-    return [r for r in h.db.state.operations if (type is None or r.type == type) and (action is None or r.action == action)]
+    return [
+        r
+        for r in h.db.state.operations
+        if (type is None or r.type == type) and (action is None or r.action == action)
+    ]
 
 
 # ---------------- L01 ----------------
+
 
 def test_l01_creates_draft_lesson(h, user):
     r = create(h, user)
@@ -46,7 +56,13 @@ def test_l01_creates_draft_lesson(h, user):
     lid = lesson_id(r)
     assert r.headers["location"] == f"/lessons/{lid}"
     row = h.db.state.lessons[UUID(lid)]
-    assert (row.draft, row.latest, row.applied, row.materials, row.account_id) == (DRAFT, None, None, [], user[2])
+    assert (row.draft, row.latest, row.applied, row.materials, row.account_id) == (
+        DRAFT,
+        None,
+        None,
+        [],
+        user[2],
+    )
 
 
 def test_l01_records_mutation_evidence_with_digest(h, user):
@@ -54,8 +70,13 @@ def test_l01_records_mutation_evidence_with_digest(h, user):
     req = records(h, OperationType.REQUEST, "L01")[0]
     res = h.db.operations.find_by_first_ref(req.id, OperationType.RESPONSE)[0]
     assert req.data["input"] == {"snapshot_type": "draft"}
-    assert res.data["result"] == {"lesson_id": lid, "mutation": "confirmed", "snapshot": "draft",
-                                  "content_digest": canonical_digest(DRAFT), "materials_digest": canonical_digest([])}
+    assert res.data["result"] == {
+        "lesson_id": lid,
+        "mutation": "confirmed",
+        "snapshot": "draft",
+        "content_digest": canonical_digest(DRAFT),
+        "materials_digest": canonical_digest([]),
+    }
     assert "초안 제목" not in repr(h.db.state.operations)
 
 
@@ -79,18 +100,38 @@ def test_l01_material_pointer_must_target_created_snapshot(h, user):
 def test_l01_material_pointer_must_resolve(h, user):
     r = create(h, user, "draft", DRAFT, [{"url": U1, "targets": ["/draft/profile"]}])
     assert r.status_code == 422
-    assert create(h, user, "draft", DRAFT, [{"url": U1, "targets": ["/draft/lesson"]}]).status_code == 201
+    assert (
+        create(h, user, "draft", DRAFT, [{"url": U1, "targets": ["/draft/lesson"]}]).status_code
+        == 201
+    )
 
 
 def test_l01_requires_session_and_csrf(h, user):
     client, _, _ = user
-    r = mutate(client, "POST", "/lessons", None, json={"snapshot_type": "draft", "content": {}, "materials": []})
+    r = mutate(
+        client,
+        "POST",
+        "/lessons",
+        None,
+        json={"snapshot_type": "draft", "content": {}, "materials": []},
+    )
     assert r.status_code == 403
     anon = h.new_client()
-    assert mutate(anon, "POST", "/lessons", "x", json={"snapshot_type": "draft", "content": {}, "materials": []}).status_code == 401
+    assert (
+        mutate(
+            anon,
+            "POST",
+            "/lessons",
+            "x",
+            json={"snapshot_type": "draft", "content": {}, "materials": []},
+        ).status_code
+        == 401
+    )
 
 
-@pytest.mark.parametrize("script,status", [(["unknown_applied"], 201), (["unknown_lost"], 503), (["not_committed"], 503)])
+@pytest.mark.parametrize(
+    "script,status", [(["unknown_applied"], 201), (["unknown_lost"], 503), (["not_committed"], 503)]
+)
 def test_l01_commit_outcomes(h, user, script, status):
     h.db.commit_script = script
     r = create(h, user)
@@ -99,6 +140,7 @@ def test_l01_commit_outcomes(h, user, script, status):
 
 
 # ---------------- L02 / L03 ----------------
+
 
 def test_l02_lists_own_active_lessons_with_title_rule(h, user):
     client, csrf, _ = user
@@ -109,7 +151,12 @@ def test_l02_lists_own_active_lessons_with_title_rule(h, user):
     assert r.status_code == 200
     conforms("L02", r)
     items = {i["lesson_id"]: i for i in r.json()["data"]}
-    assert items[a] == {"lesson_id": a, "title": "초안 제목", "snapshots": ["draft"], "observations": []}
+    assert items[a] == {
+        "lesson_id": a,
+        "title": "초안 제목",
+        "snapshots": ["draft"],
+        "observations": [],
+    }
     assert items[b]["title"] == "확정 제목" and items[b]["snapshots"] == ["draft", "latest"]
 
 
@@ -132,14 +179,23 @@ def test_l03_returns_all_snapshots_without_record_id(h, user):
     client, _, account_id = user
     lid = UUID(lesson_id(create(h, user, "latest", LATEST)))
     row = h.db.state.lessons[lid]
-    h.db.state.lessons[lid] = replace(row, applied=[{"platform_id": 2, "url": "https://x.example/9", "record_id": 77,
-                                                      "content": LATEST}])
+    h.db.state.lessons[lid] = replace(
+        row,
+        applied=[
+            {"platform_id": 2, "url": "https://x.example/9", "record_id": 77, "content": LATEST}
+        ],
+    )
     r = client.get(f"/lessons/{lid}")
     assert r.status_code == 200
     conforms("L03", r)
     data = r.json()["data"]
     assert data["applied"] == [{"platform_id": 2, "url": "https://x.example/9", "content": LATEST}]
-    assert (data["draft"], data["latest"], data["materials"], data["observations"]) == (None, LATEST, [], [])
+    assert (data["draft"], data["latest"], data["materials"], data["observations"]) == (
+        None,
+        LATEST,
+        [],
+        [],
+    )
     assert "record_id" not in r.text
 
 
@@ -162,13 +218,27 @@ def test_l03_invalid_uuid_is_400(h, user):
 
 # ---------------- L04 / L05 ----------------
 
+
 def test_l04_replaces_draft_and_only_draft_pointers(h, user):
     client, csrf, _ = user
     lid = lesson_id(create(h, user, "latest", LATEST, [{"url": U1, "targets": ["/latest/lesson"]}]))
-    mutate(client, "PUT", f"/lessons/{lid}/draft", csrf,
-           json={"content": DRAFT, "materials": [{"url": U1, "targets": ["/draft/lesson"]}, {"url": U2, "targets": []}]})
-    r = mutate(client, "PUT", f"/lessons/{lid}/draft", csrf,
-               json={"content": {"lesson": {"title": "새 초안"}}, "materials": []})
+    mutate(
+        client,
+        "PUT",
+        f"/lessons/{lid}/draft",
+        csrf,
+        json={
+            "content": DRAFT,
+            "materials": [{"url": U1, "targets": ["/draft/lesson"]}, {"url": U2, "targets": []}],
+        },
+    )
+    r = mutate(
+        client,
+        "PUT",
+        f"/lessons/{lid}/draft",
+        csrf,
+        json={"content": {"lesson": {"title": "새 초안"}}, "materials": []},
+    )
     assert r.status_code == 200 and r.json()["data"] is None
     conforms("L04", r)
     row = h.db.state.lessons[UUID(lid)]
@@ -179,7 +249,13 @@ def test_l04_replaces_draft_and_only_draft_pointers(h, user):
 def test_l04_records_prior_digest(h, user):
     client, csrf, _ = user
     lid = lesson_id(create(h, user))
-    mutate(client, "PUT", f"/lessons/{lid}/draft", csrf, json={"content": {"lesson": {"title": "v2"}}, "materials": []})
+    mutate(
+        client,
+        "PUT",
+        f"/lessons/{lid}/draft",
+        csrf,
+        json={"content": {"lesson": {"title": "v2"}}, "materials": []},
+    )
     res = records(h, OperationType.RESPONSE)[-1]
     assert res.data["result"]["prior_content_digest"] == canonical_digest(DRAFT)
     assert res.data["result"]["content_digest"] == canonical_digest({"lesson": {"title": "v2"}})
@@ -189,26 +265,44 @@ def test_l04_foreign_lesson_is_404(h, user):
     other = h.sign_in(h.new_client(), sub="google-sub-2")
     foreign = lesson_id(create(h, other))
     client, csrf, _ = user
-    r = mutate(client, "PUT", f"/lessons/{foreign}/draft", csrf, json={"content": DRAFT, "materials": []})
+    r = mutate(
+        client, "PUT", f"/lessons/{foreign}/draft", csrf, json={"content": DRAFT, "materials": []}
+    )
     assert r.status_code == 404
 
 
 def test_l05_requires_meaningful_latest(h, user):
     client, csrf, _ = user
     lid = lesson_id(create(h, user))
-    r = mutate(client, "PUT", f"/lessons/{lid}/latest", csrf, json={"content": {"lesson": {}}, "materials": []})
+    r = mutate(
+        client,
+        "PUT",
+        f"/lessons/{lid}/latest",
+        csrf,
+        json={"content": {"lesson": {}}, "materials": []},
+    )
     assert (r.status_code, r.json()["code"]) == (422, "UNPROCESSABLE")
     conforms("L05", r)
-    ok = mutate(client, "PUT", f"/lessons/{lid}/latest", csrf, json={"content": LATEST, "materials": []})
+    ok = mutate(
+        client, "PUT", f"/lessons/{lid}/latest", csrf, json={"content": LATEST, "materials": []}
+    )
     assert ok.status_code == 200
-    assert h.db.state.lessons[UUID(lid)].latest == LATEST and h.db.state.lessons[UUID(lid)].draft == DRAFT
+    assert (
+        h.db.state.lessons[UUID(lid)].latest == LATEST
+        and h.db.state.lessons[UUID(lid)].draft == DRAFT
+    )
 
 
 def test_l05_rejects_pointer_into_draft(h, user):
     client, csrf, _ = user
     lid = lesson_id(create(h, user))
-    r = mutate(client, "PUT", f"/lessons/{lid}/latest", csrf,
-               json={"content": LATEST, "materials": [{"url": U1, "targets": ["/draft/lesson"]}]})
+    r = mutate(
+        client,
+        "PUT",
+        f"/lessons/{lid}/latest",
+        csrf,
+        json={"content": LATEST, "materials": [{"url": U1, "targets": ["/draft/lesson"]}]},
+    )
     assert r.status_code == 422
 
 
@@ -217,11 +311,18 @@ def test_l04_commit_outcomes(h, user, script, status):
     client, csrf, _ = user
     lid = lesson_id(create(h, user))
     h.db.commit_script = script
-    r = mutate(client, "PUT", f"/lessons/{lid}/draft", csrf, json={"content": {"lesson": {"title": "v2"}}, "materials": []})
+    r = mutate(
+        client,
+        "PUT",
+        f"/lessons/{lid}/draft",
+        csrf,
+        json={"content": {"lesson": {"title": "v2"}}, "materials": []},
+    )
     assert r.status_code == status
 
 
 # ---------------- L06 ----------------
+
 
 def test_l06_retires_and_preserves_snapshots(h, user):
     client, csrf, _ = user
@@ -236,11 +337,17 @@ def test_l06_retires_and_preserves_snapshots(h, user):
 
 # ---------------- L07 ----------------
 
+
 def test_l07_removes_draft_and_its_pointers(h, user):
     client, csrf, _ = user
     lid = lesson_id(create(h, user, "latest", LATEST, [{"url": U1, "targets": ["/latest/lesson"]}]))
-    mutate(client, "PUT", f"/lessons/{lid}/draft", csrf,
-           json={"content": DRAFT, "materials": [{"url": U1, "targets": ["/draft/lesson"]}]})
+    mutate(
+        client,
+        "PUT",
+        f"/lessons/{lid}/draft",
+        csrf,
+        json={"content": DRAFT, "materials": [{"url": U1, "targets": ["/draft/lesson"]}]},
+    )
     r = mutate(client, "DELETE", f"/lessons/{lid}/draft", csrf)
     assert r.status_code == 200
     conforms("L07", r)

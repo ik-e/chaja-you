@@ -4,6 +4,7 @@ CHAJA_DB_TEST_DSN: libpq conninfo of a server where databases may be created (e.
 Each test session creates one throwaway database, applies database/schema/001-baseline.sql and drops it.
 Without the DSN the tests are skipped, unless CHAJA_DB_REQUIRED=1 (CI), which makes them fail.
 """
+
 import os
 import uuid
 from pathlib import Path
@@ -50,7 +51,11 @@ def pg_conninfo():
         yield conninfo
     finally:
         with psycopg.connect(DSN, autocommit=True) as admin:
-            admin.execute(psycopg.sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(psycopg.sql.Identifier(name)))
+            admin.execute(
+                psycopg.sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(
+                    psycopg.sql.Identifier(name)
+                )
+            )
 
 
 @pytest.fixture

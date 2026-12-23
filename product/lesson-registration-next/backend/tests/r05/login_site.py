@@ -1,4 +1,5 @@
 """A local stand-in platform with a real login form (127.0.0.1 only, synthetic account)."""
+
 import threading
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -41,12 +42,20 @@ class LoginSite:
                 return self._send(200, f'<div id="viewer" data-handle="{user}">내 계정</div>')
 
             def do_POST(self):
-                form = parse_qs(self.rfile.read(int(self.headers.get("Content-Length", 0))).decode())
+                form = parse_qs(
+                    self.rfile.read(int(self.headers.get("Content-Length", 0))).decode()
+                )
                 good = form.get("id") == [USER] and form.get("pw") == [PASSWORD]
                 site.hits.append(f"POST {self.path} {'ok' if good else 'wrong'}")
                 if not good:
                     return self._send(200, FORM + "<p>다시 입력</p>")
-                return self._send(303, headers=[("Location", "/home"), ("Set-Cookie", "sid=h_hana; Path=/; Max-Age=86400; HttpOnly")])
+                return self._send(
+                    303,
+                    headers=[
+                        ("Location", "/home"),
+                        ("Set-Cookie", "sid=h_hana; Path=/; Max-Age=86400; HttpOnly"),
+                    ],
+                )
 
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.port = self.server.server_address[1]

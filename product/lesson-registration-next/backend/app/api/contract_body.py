@@ -3,6 +3,7 @@
 Schema violations are 400 BAD_REQUEST, except when `semantic` says the body is structurally valid and only a
 semantic constraint failed (e.g. latest without a meaningful value) — then 422 UNPROCESSABLE per the detailed contract.
 """
+
 import json
 from collections.abc import Awaitable, Callable
 from typing import Any, TypeVar
@@ -34,14 +35,19 @@ def _reject_constant(_: str) -> None:
     raise ValueError("NaN/Infinity not allowed")
 
 
-def contract_body(op_id: str, model: type[M], semantic: tuple[Callable[[Any], bool], str] | None = None
-                  ) -> Callable[[Request], Awaitable[M]]:
+def contract_body(
+    op_id: str, model: type[M], semantic: tuple[Callable[[Any], bool], str] | None = None
+) -> Callable[[Request], Awaitable[M]]:
     async def dependency(request: Request) -> M:
         media_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
         if media_type != "application/json":
             raise _bad_request()
         try:
-            data = json.loads(await request.body(), object_pairs_hook=_no_duplicate_keys, parse_constant=_reject_constant)
+            data = json.loads(
+                await request.body(),
+                object_pairs_hook=_no_duplicate_keys,
+                parse_constant=_reject_constant,
+            )
         except ValueError:
             raise _bad_request() from None
         try:
@@ -76,4 +82,8 @@ def latest_save_semantic(data: Any) -> bool:
 
 def latest_create_semantic(data: Any) -> bool:
     """L01: snapshot_type=latest body that would be valid as a draft create."""
-    return isinstance(data, dict) and data.get("snapshot_type") == "latest" and _valid("L01", {**data, "snapshot_type": "draft"})
+    return (
+        isinstance(data, dict)
+        and data.get("snapshot_type") == "latest"
+        and _valid("L01", {**data, "snapshot_type": "draft"})
+    )

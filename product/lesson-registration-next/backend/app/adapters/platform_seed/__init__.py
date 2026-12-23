@@ -11,6 +11,7 @@ data does not enable any platform; support is R03's decision (`SupportPolicy`).
 
     python -m app.adapters.platform_seed [--check]          DB_DSN, DB_SCHEMA as for the backend
 """
+
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -49,22 +50,35 @@ def load_read_roles() -> dict[str, JsonObject]:
     return json.loads((_HERE / "read_roles.json").read_text(encoding="utf-8"))
 
 
-def seed_platform(factory: Callable[[], UnitOfWork], seed: PlatformSeed, *, check_only: bool = False) -> str:
+def seed_platform(
+    factory: Callable[[], UnitOfWork], seed: PlatformSeed, *, check_only: bool = False
+) -> str:
     """inserted | unchanged | kept_existing | would_insert | not_committed | unknown (run again: it is safe)."""
     with factory() as uow:
-        uow.lock_scope("reference:" + seed.homepage_url)      # same key as R03 when it saves a new generation
+        uow.lock_scope(
+            "reference:" + seed.homepage_url
+        )  # same key as R03 when it saves a new generation
         group = uow.platforms.list_group(seed.homepage_url)
         existing = [row for row in group if row.reference is not None]
         if existing:
-            return "unchanged" if any(row.reference == seed.reference for row in existing) else "kept_existing"
+            return (
+                "unchanged"
+                if any(row.reference == seed.reference for row in existing)
+                else "kept_existing"
+            )
         if check_only:
             return "would_insert"
         anchor = min((row.id for row in group), default=0)
-        row = uow.platforms.insert_reference_version(anchor, seed.homepage_url, seed.name, seed.reference)
+        row = uow.platforms.insert_reference_version(
+            anchor, seed.homepage_url, seed.name, seed.reference
+        )
         if row is None or row.reference != seed.reference:
             return "not_committed"
-        return {CommitOutcome.COMMITTED: "inserted", CommitOutcome.NOT_COMMITTED: "not_committed",
-                CommitOutcome.UNKNOWN: "unknown"}[uow.commit()]
+        return {
+            CommitOutcome.COMMITTED: "inserted",
+            CommitOutcome.NOT_COMMITTED: "not_committed",
+            CommitOutcome.UNKNOWN: "unknown",
+        }[uow.commit()]
 
 
 def seed_all(factory: Callable[[], UnitOfWork], *, check_only: bool = False) -> dict[str, str]:

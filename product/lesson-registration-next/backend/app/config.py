@@ -3,6 +3,7 @@
 Secret values (SESSION_SECRET) come only from the environment and are never logged or defaulted.
 Identity endpoints answer 503 while SESSION_SECRET / GOOGLE_CLIENT_ID are not configured.
 """
+
 import os
 import re
 from collections.abc import Mapping
@@ -83,21 +84,41 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         raise ValueError("SESSION_SECRET must be at least 32 bytes")
     base_url = _optional(env, "MATERIALS_BASE_URL")
     if base_url is not None and not _BASE_URL.match(base_url):
-        raise ValueError("MATERIALS_BASE_URL must be an https URL without trailing slash, query or fragment")
+        raise ValueError(
+            "MATERIALS_BASE_URL must be an https URL without trailing slash, query or fragment"
+        )
     types = _optional(env, "UPLOAD_ALLOWED_TYPES")
     return Settings(
         materials_base_url=base_url,
-        upload_grant_budget_bytes=(_parse_positive("UPLOAD_GRANT_BUDGET_BYTES", env["UPLOAD_GRANT_BUDGET_BYTES"], 1)
-                                   if "UPLOAD_GRANT_BUDGET_BYTES" in env else None),
-        upload_max_pixels=_parse_positive("UPLOAD_MAX_PIXELS", env.get("UPLOAD_MAX_PIXELS"), Settings.upload_max_pixels),
-        upload_max_bytes=_parse_positive("UPLOAD_MAX_BYTES", env.get("UPLOAD_MAX_BYTES"), 10 * 1024 * 1024),
-        upload_allowed_types=tuple(t.strip() for t in types.split(",")) if types else Settings.upload_allowed_types,
-        upload_grant_ttl_seconds=_parse_positive("UPLOAD_GRANT_TTL_SECONDS", env.get("UPLOAD_GRANT_TTL_SECONDS"), 300),
-        read_url_ttl_seconds=_parse_positive("READ_URL_TTL_SECONDS", env.get("READ_URL_TTL_SECONDS"), 60),
-        preparation_ttl_seconds=_parse_positive("PREPARATION_TTL_SECONDS", env.get("PREPARATION_TTL_SECONDS"), 1800),
+        upload_grant_budget_bytes=(
+            _parse_positive("UPLOAD_GRANT_BUDGET_BYTES", env["UPLOAD_GRANT_BUDGET_BYTES"], 1)
+            if "UPLOAD_GRANT_BUDGET_BYTES" in env
+            else None
+        ),
+        upload_max_pixels=_parse_positive(
+            "UPLOAD_MAX_PIXELS", env.get("UPLOAD_MAX_PIXELS"), Settings.upload_max_pixels
+        ),
+        upload_max_bytes=_parse_positive(
+            "UPLOAD_MAX_BYTES", env.get("UPLOAD_MAX_BYTES"), 10 * 1024 * 1024
+        ),
+        upload_allowed_types=tuple(t.strip() for t in types.split(","))
+        if types
+        else Settings.upload_allowed_types,
+        upload_grant_ttl_seconds=_parse_positive(
+            "UPLOAD_GRANT_TTL_SECONDS", env.get("UPLOAD_GRANT_TTL_SECONDS"), 300
+        ),
+        read_url_ttl_seconds=_parse_positive(
+            "READ_URL_TTL_SECONDS", env.get("READ_URL_TTL_SECONDS"), 60
+        ),
+        preparation_ttl_seconds=_parse_positive(
+            "PREPARATION_TTL_SECONDS", env.get("PREPARATION_TTL_SECONDS"), 1800
+        ),
         work_recovery_sweep_seconds=_parse_positive(
-            "WORK_RECOVERY_SWEEP_SECONDS", env.get("WORK_RECOVERY_SWEEP_SECONDS"), 60),
-        external_execution_enabled=_parse_bool("EXTERNAL_EXECUTION_ENABLED", env.get("EXTERNAL_EXECUTION_ENABLED")),
+            "WORK_RECOVERY_SWEEP_SECONDS", env.get("WORK_RECOVERY_SWEEP_SECONDS"), 60
+        ),
+        external_execution_enabled=_parse_bool(
+            "EXTERNAL_EXECUTION_ENABLED", env.get("EXTERNAL_EXECUTION_ENABLED")
+        ),
         trusted_origins=_parse_origins(env.get("TRUSTED_ORIGINS")),
         session_secret=secret,
         session_issuer=_optional(env, "SESSION_ISSUER") or "chajayou",

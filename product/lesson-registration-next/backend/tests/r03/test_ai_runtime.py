@@ -1,4 +1,5 @@
 """AI runtime common gate (AI-RUNTIME-GUARDRAILS-V01 G01–G08 and its test table)."""
+
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -7,8 +8,18 @@ from app.ai.runtime import AgentProfile, AIRuntime, Invocation
 from app.ports.model_provider import ModelProvider, ModelResult, ModelStatus
 
 T0 = datetime(2026, 12, 21, 9, 0, tzinfo=UTC)
-IN_SCHEMA = {"type": "object", "properties": {"tasks": {"type": "array"}}, "required": ["tasks"], "additionalProperties": False}
-OUT_SCHEMA = {"type": "object", "properties": {"results": {"type": "array"}}, "required": ["results"], "additionalProperties": False}
+IN_SCHEMA = {
+    "type": "object",
+    "properties": {"tasks": {"type": "array"}},
+    "required": ["tasks"],
+    "additionalProperties": False,
+}
+OUT_SCHEMA = {
+    "type": "object",
+    "properties": {"results": {"type": "array"}},
+    "required": ["results"],
+    "additionalProperties": False,
+}
 
 
 class Clock:
@@ -35,8 +46,15 @@ class FakeProvider:
 
 
 def profile(**kw):
-    base = dict(agent="A2", callers=frozenset({"preparation.D2"}), input_schema=IN_SCHEMA, output_schema=OUT_SCHEMA,
-                instructions="classify", max_input_tokens=3000, max_output_tokens=600)
+    base = dict(
+        agent="A2",
+        callers=frozenset({"preparation.D2"}),
+        input_schema=IN_SCHEMA,
+        output_schema=OUT_SCHEMA,
+        instructions="classify",
+        max_input_tokens=3000,
+        max_output_tokens=600,
+    )
     base.update(kw)
     return AgentProfile(**base)
 
@@ -46,9 +64,17 @@ def runtime(provider, clock, **kw):
 
 
 def inv(clock, **kw):
-    base = dict(invocation_id="inv-1", caller="preparation.D2", agent="A2", profile_ref="a2-v0", account_id=7,
-                payload={"tasks": [{"task_id": "t1"}]}, deadline=clock.now + timedelta(seconds=30),
-                prerequisite_ok=True, correlation={"request_id": "r1"})
+    base = dict(
+        invocation_id="inv-1",
+        caller="preparation.D2",
+        agent="A2",
+        profile_ref="a2-v0",
+        account_id=7,
+        payload={"tasks": [{"task_id": "t1"}]},
+        deadline=clock.now + timedelta(seconds=30),
+        prerequisite_ok=True,
+        correlation={"request_id": "r1"},
+    )
     base.update(kw)
     return Invocation(**base)
 
@@ -65,11 +91,19 @@ def test_fake_provider_satisfies_port():
 def test_ok_returns_candidate_with_usage(clock):
     p = FakeProvider(ModelResult(ModelStatus.OK, {"results": [{"task_id": "t1"}]}, 12, 4))
     r = runtime(p, clock).invoke(inv(clock))
-    assert (r.status, r.result, r.usage_input, r.usage_output, r.invocation_id) == ("ok", {"results": [{"task_id": "t1"}]}, 12, 4, "inv-1")
+    assert (r.status, r.result, r.usage_input, r.usage_output, r.invocation_id) == (
+        "ok",
+        {"results": [{"task_id": "t1"}]},
+        12,
+        4,
+        "inv-1",
+    )
     assert p.calls[0].max_output_tokens == 600 and p.calls[0].timeout_seconds == pytest.approx(30)
 
 
-@pytest.mark.parametrize("kw", [{"caller": "someone.else"}, {"agent": "MA"}, {"profile_ref": "unknown"}])
+@pytest.mark.parametrize(
+    "kw", [{"caller": "someone.else"}, {"agent": "MA"}, {"profile_ref": "unknown"}]
+)
 def test_g01_unauthorized_caller_agent_or_profile(clock, kw):
     p = FakeProvider()
     assert runtime(p, clock).invoke(inv(clock, **kw)).status == "policy_denied" and p.calls == []
@@ -77,10 +111,16 @@ def test_g01_unauthorized_caller_agent_or_profile(clock, kw):
 
 def test_g02_missing_prerequisite(clock):
     p = FakeProvider()
-    assert runtime(p, clock).invoke(inv(clock, prerequisite_ok=False)).status == "policy_denied" and p.calls == []
+    assert (
+        runtime(p, clock).invoke(inv(clock, prerequisite_ok=False)).status == "policy_denied"
+        and p.calls == []
+    )
 
 
-@pytest.mark.parametrize("payload", [{"tasks": [], "session_cookie": "x"}, {"tasks": [{"credential": "abc"}]}, {"other": 1}])
+@pytest.mark.parametrize(
+    "payload",
+    [{"tasks": [], "session_cookie": "x"}, {"tasks": [{"credential": "abc"}]}, {"other": 1}],
+)
 def test_g03_unsafe_or_invalid_payload(clock, payload, caplog):
     p = FakeProvider()
     r = runtime(p, clock).invoke(inv(clock, payload=payload))
@@ -108,20 +148,37 @@ def test_g04_per_account_concurrency(clock):
 
 def test_g05_deadline_already_elapsed(clock):
     p = FakeProvider()
-    assert runtime(p, clock).invoke(inv(clock, deadline=clock.now)).status == "timeout" and p.calls == []
+    assert (
+        runtime(p, clock).invoke(inv(clock, deadline=clock.now)).status == "timeout"
+        and p.calls == []
+    )
 
 
-@pytest.mark.parametrize("raised,status", [(TimeoutError(), "timeout"), (ConnectionError(), "provider_failure"),
-                                           (RuntimeError("lost"), "unknown")])
+@pytest.mark.parametrize(
+    "raised,status",
+    [
+        (TimeoutError(), "timeout"),
+        (ConnectionError(), "provider_failure"),
+        (RuntimeError("lost"), "unknown"),
+    ],
+)
 def test_g05_provider_exceptions(clock, raised, status):
     assert runtime(FakeProvider(raised), clock).invoke(inv(clock)).status == status
 
 
-@pytest.mark.parametrize("model_status,status", [(ModelStatus.REFUSED, "policy_denied"), (ModelStatus.TIMEOUT, "timeout"),
-                                                 (ModelStatus.UNAVAILABLE, "provider_failure"),
-                                                 (ModelStatus.INVALID_OUTPUT, "invalid_output")])
+@pytest.mark.parametrize(
+    "model_status,status",
+    [
+        (ModelStatus.REFUSED, "policy_denied"),
+        (ModelStatus.TIMEOUT, "timeout"),
+        (ModelStatus.UNAVAILABLE, "provider_failure"),
+        (ModelStatus.INVALID_OUTPUT, "invalid_output"),
+    ],
+)
 def test_g05_provider_status_mapping(clock, model_status, status):
-    assert runtime(FakeProvider(ModelResult(model_status)), clock).invoke(inv(clock)).status == status
+    assert (
+        runtime(FakeProvider(ModelResult(model_status)), clock).invoke(inv(clock)).status == status
+    )
 
 
 def test_no_automatic_retry(clock):
@@ -136,10 +193,21 @@ def test_g06_late_response_is_discarded(clock):
     assert r.status == "timeout" and r.result is None
 
 
-@pytest.mark.parametrize("output,status", [({"results": "x"}, "invalid_output"), ({"wrong": []}, "invalid_output"),
-                                           ({"results": [{"password": "x"}]}, "policy_denied")])
+@pytest.mark.parametrize(
+    "output,status",
+    [
+        ({"results": "x"}, "invalid_output"),
+        ({"wrong": []}, "invalid_output"),
+        ({"results": [{"password": "x"}]}, "policy_denied"),
+    ],
+)
 def test_g06_output_validation(clock, output, status):
-    assert runtime(FakeProvider(ModelResult(ModelStatus.OK, output, 1, 1)), clock).invoke(inv(clock)).status == status
+    assert (
+        runtime(FakeProvider(ModelResult(ModelStatus.OK, output, 1, 1)), clock)
+        .invoke(inv(clock))
+        .status
+        == status
+    )
 
 
 def test_g08_admission_released_after_termination(clock):
@@ -167,7 +235,9 @@ def test_known_usage_is_distinct_from_unknown(clock):
 
 @pytest.mark.parametrize("usage", [(None, None), (10, None), (None, 5)])
 def test_g08_unreported_usage_in_response_retains_reservation(clock, usage):
-    rt = runtime(FakeProvider(ModelResult(ModelStatus.OK, {"results": []}, *usage)), clock, token_pool=4000)
+    rt = runtime(
+        FakeProvider(ModelResult(ModelStatus.OK, {"results": []}, *usage)), clock, token_pool=4000
+    )
     r = rt.invoke(inv(clock))
     assert r.status == "ok" and (r.usage_input, r.usage_output) == usage
     assert rt.retained == {"inv-1": 3600}
@@ -175,7 +245,9 @@ def test_g08_unreported_usage_in_response_retains_reservation(clock, usage):
 
 
 def test_g08_reported_zero_usage_is_known(clock):
-    rt = runtime(FakeProvider(ModelResult(ModelStatus.UNAVAILABLE, None, 0, 0)), clock, token_pool=4000)
+    rt = runtime(
+        FakeProvider(ModelResult(ModelStatus.UNAVAILABLE, None, 0, 0)), clock, token_pool=4000
+    )
     r = rt.invoke(inv(clock))
     assert (r.usage_input, r.usage_output) == (0, 0) and rt.retained == {}
 
@@ -187,16 +259,27 @@ def test_g08_provider_result_defaults_to_unknown_usage():
 
 def test_logs_carry_no_content(clock, caplog):
     import logging
+
     caplog.set_level(logging.INFO)
-    runtime(FakeProvider(ModelResult(ModelStatus.OK, {"results": [{"secret_text": "민감한내용"}]}, 1, 1)), clock).invoke(
-        inv(clock, payload={"tasks": [{"text": "원문내용"}]}))
-    assert "원문내용" not in caplog.text and "민감한내용" not in caplog.text and "inv-1" in caplog.text
+    runtime(
+        FakeProvider(
+            ModelResult(ModelStatus.OK, {"results": [{"secret_text": "민감한내용"}]}, 1, 1)
+        ),
+        clock,
+    ).invoke(inv(clock, payload={"tasks": [{"text": "원문내용"}]}))
+    assert (
+        "원문내용" not in caplog.text and "민감한내용" not in caplog.text and "inv-1" in caplog.text
+    )
 
 
 # G08: response presence is not evidence that both token counts are known.
-@pytest.mark.parametrize("input_tokens,output_tokens", [(None, None), (10, None), (None, 5), (0, None), (None, 0)])
+@pytest.mark.parametrize(
+    "input_tokens,output_tokens", [(None, None), (10, None), (None, 5), (0, None), (None, 0)]
+)
 def test_g08_partial_or_missing_usage_retains_reservation(clock, input_tokens, output_tokens):
-    provider = FakeProvider(ModelResult(ModelStatus.OK, {"results": []}, input_tokens, output_tokens))
+    provider = FakeProvider(
+        ModelResult(ModelStatus.OK, {"results": []}, input_tokens, output_tokens)
+    )
     rt = runtime(provider, clock, token_pool=3600)
     result = rt.invoke(inv(clock))
     assert result.status == "ok"
@@ -208,34 +291,58 @@ def test_g08_partial_or_missing_usage_retains_reservation(clock, input_tokens, o
 
 @pytest.mark.parametrize("input_tokens,output_tokens", [(0, 0), (0, 5), (10, 0), (3000, 600)])
 def test_g08_measured_usage_including_zero_releases_reservation(clock, input_tokens, output_tokens):
-    provider = FakeProvider(ModelResult(ModelStatus.OK, {"results": []}, input_tokens, output_tokens))
+    provider = FakeProvider(
+        ModelResult(ModelStatus.OK, {"results": []}, input_tokens, output_tokens)
+    )
     rt = runtime(provider, clock, token_pool=3600)
     result = rt.invoke(inv(clock))
-    assert (result.status, result.usage_input, result.usage_output) == ("ok", input_tokens, output_tokens)
+    assert (result.status, result.usage_input, result.usage_output) == (
+        "ok",
+        input_tokens,
+        output_tokens,
+    )
     assert rt.retained == {}
     assert rt.invoke(inv(clock, invocation_id="inv-2")).status == "ok"
     assert len(provider.calls) == 2
 
 
-@pytest.mark.parametrize("status,expected", [(ModelStatus.REFUSED, "policy_denied"),
-                                             (ModelStatus.TIMEOUT, "timeout"),
-                                             (ModelStatus.UNAVAILABLE, "provider_failure"),
-                                             (ModelStatus.INVALID_OUTPUT, "invalid_output")])
+@pytest.mark.parametrize(
+    "status,expected",
+    [
+        (ModelStatus.REFUSED, "policy_denied"),
+        (ModelStatus.TIMEOUT, "timeout"),
+        (ModelStatus.UNAVAILABLE, "provider_failure"),
+        (ModelStatus.INVALID_OUTPUT, "invalid_output"),
+    ],
+)
 def test_g08_non_ok_result_with_unknown_usage_retains_reservation(clock, status, expected):
     rt = runtime(FakeProvider(ModelResult(status, input_tokens=None, output_tokens=None)), clock)
     result = rt.invoke(inv(clock))
-    assert (result.status, result.result, result.usage_input, result.usage_output) == (expected, None, None, None)
+    assert (result.status, result.result, result.usage_input, result.usage_output) == (
+        expected,
+        None,
+        None,
+        None,
+    )
     assert rt.retained == {"inv-1": 3600}
 
 
 @pytest.mark.parametrize("known", [True, False])
 def test_g08_late_response_settles_only_known_usage(clock, known):
     count = 5 if known else None
-    provider = FakeProvider(ModelResult(ModelStatus.OK, {"results": []}, 10, count),
-                            advance=timedelta(seconds=31), clock=clock)
+    provider = FakeProvider(
+        ModelResult(ModelStatus.OK, {"results": []}, 10, count),
+        advance=timedelta(seconds=31),
+        clock=clock,
+    )
     rt = runtime(provider, clock)
     result = rt.invoke(inv(clock))
-    assert (result.status, result.result, result.usage_input, result.usage_output) == ("timeout", None, 10, count)
+    assert (result.status, result.result, result.usage_input, result.usage_output) == (
+        "timeout",
+        None,
+        10,
+        count,
+    )
     assert rt.retained == ({} if known else {"inv-1": 3600})
 
 
@@ -268,6 +375,7 @@ def test_g08_invalid_reconciliation_cannot_release_reservation(clock, bad_count)
 
 def test_g08_reconciliation_is_idempotent_and_scoped(clock, caplog):
     import logging
+
     caplog.set_level(logging.INFO)
     provider = FakeProvider(ModelResult(ModelStatus.OK, {"results": []}, None, None))
     rt = runtime(provider, clock, token_pool=7200)

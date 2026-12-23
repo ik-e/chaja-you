@@ -10,3 +10,31 @@ Dependency locks are not a preparation gate; implementation owners generate and 
 Local startup: copy .env.example to .env, set a disposable password, run docker compose up -d --build --wait. Backend 18000, frontend 15173, Prometheus 19090, Grafana 13000; all host ports bind loopback. Stop with docker compose down; use -v only for disposable reset.
 Frontend uses vanilla JavaScript, not React/Vite. Backend and infra use independent Python 3.12 uv environments. AWS CDK synthesis is offline; no deployment.
 Product feature tests, detailed dependencies, remote browser process boundary and AWS resources belong to implementation plans. External execution remains disabled.
+
+## Quality checks
+
+Ruff rules and format options are defined in `ruff.toml`; its version is pinned in `quality/pyproject.toml` and `quality/uv.lock`. ESLint and Prettier are development-only frontend tools, configured by `frontend/eslint.config.js` and `.prettierrc.json`. SQLFluff is pinned in the same isolated quality-tool environment and uses the selected PostgreSQL rules in `quality/.sqlfluff`. The CI commands and pinned actionlint/Hadolint images are defined in [lesson-product-next-quality.yml](../../.github/workflows/lesson-product-next-quality.yml).
+
+ESLint checks frontend JavaScript. Prettier checks the frontend tooling files and shared infrastructure/workflow configuration; frontend HTML/CSS/JavaScript formatting is excluded while the R04 frontend work remains out of scope.
+
+Run the local checks from the repository root:
+
+```powershell
+uv sync --project product/lesson-registration-next/quality --locked --group dev
+uv run --project product/lesson-registration-next/quality ruff check product/lesson-registration-next --statistics
+uv run --project product/lesson-registration-next/quality ruff format product/lesson-registration-next --check
+uv run --project product/lesson-registration-next/quality sqlfluff lint --config product/lesson-registration-next/quality/.sqlfluff docs/design/api/db-v12-schema-corrected.sql product/lesson-registration-next/database/schema/001-baseline.sql product/lesson-registration-next/backend/tests/r03/work_contract_v12.sql product/lesson-registration-next/backend/tests/r03/select_v12_schema.sql
+npm ci --prefix product/lesson-registration-next/frontend
+npm run --prefix product/lesson-registration-next/frontend lint
+npm run --prefix product/lesson-registration-next/frontend format:check
+```
+
+Apply SQL formatting only to the design DDL source, using the configured selected rules, then copy it to `database/schema/001-baseline.sql`. Do not run the general `sqlfluff format` command: it applies its own stable formatter rule set rather than only the enabled lint rules. The quality workflow runs the selected SQLFluff lint rules and checks the canonical file against the product copy byte for byte. PostgreSQL 17 DDL and adapter tests remain required.
+
+To format and synchronize the canonical DDL from the repository root:
+
+```powershell
+uv run --project product/lesson-registration-next/quality sqlfluff fix --config product/lesson-registration-next/quality/.sqlfluff --rules LT01,LT02,LT04,LT12,CP01 docs/design/api/db-v12-schema-corrected.sql
+Copy-Item docs/design/api/db-v12-schema-corrected.sql product/lesson-registration-next/database/schema/001-baseline.sql
+if ((Get-FileHash docs/design/api/db-v12-schema-corrected.sql).Hash -ne (Get-FileHash product/lesson-registration-next/database/schema/001-baseline.sql).Hash) { throw 'Canonical DDL mismatch' }
+```

@@ -3,6 +3,7 @@
 Skipped when Playwright or Google Chrome is not available. Covers D8 access observation, D1 list/detail
 observation fed through R03 verify_read, the in-browser read-only guard, and disabled writes.
 """
+
 import os
 import uuid
 
@@ -17,6 +18,7 @@ CHANNEL = os.environ.get("CHAJA_TEST_BROWSER_CHANNEL") or None
 
 def _browser_available() -> bool:
     from playwright.sync_api import sync_playwright
+
     try:
         with sync_playwright() as pw:
             pw.chromium.launch(channel=CHANNEL, headless=True).close()
@@ -26,12 +28,29 @@ def _browser_available() -> bool:
 
 
 if not _browser_available():
-    pytest.skip(f"browser not installed (channel={CHANNEL or 'chromium-headless-shell'})", allow_module_level=True)
+    pytest.skip(
+        f"browser not installed (channel={CHANNEL or 'chromium-headless-shell'})",
+        allow_module_level=True,
+    )
 
-from app.adapters.browser import (BrowserSettings, GuardLog, PlaywrightReadAdapter, ReadProfile,  # noqa: E402
-                                  ephemeral_opener, install_read_only_guard)
-from app.ports.external import (EffectState, ExternalAccessProbe, ExternalCommands, FieldState,  # noqa: E402
-                                ObservationScope, ObservationStatus, Tri, WriteCommand)
+from app.adapters.browser import (  # noqa: E402
+    BrowserSettings,
+    GuardLog,
+    PlaywrightReadAdapter,
+    ReadProfile,
+    ephemeral_opener,
+    install_read_only_guard,
+)
+from app.ports.external import (  # noqa: E402
+    EffectState,
+    ExternalAccessProbe,
+    ExternalCommands,
+    FieldState,
+    ObservationScope,
+    ObservationStatus,
+    Tri,
+    WriteCommand,
+)
 from app.ports.types import CreateTarget, ExternalDetail, LinkedDetail, PlatformList, Purpose  # noqa: E402
 from app.services.external import verify_read  # noqa: E402
 from tests.r05.fake_site import FakeSite  # noqa: E402
@@ -50,11 +69,25 @@ def site():
 @pytest.fixture(scope="module")
 def profile(site):
     return ReadProfile(
-        platform_id=PID, origin=site.origin, account_path="/me", logged_in_selector="#viewer",
-        login_form_selector="#login-form", list_path="/my/items", list_item_selector="li.item",
-        item_link_selector="a.link", item_title_selector="a.link", detail_fields={"title": "h1.title"},
-        status_selectors={"registration_status": ".reg", "exposure_status": ".exp", "review": ".review"},
-        account_handle_attr="data-handle", forbidden_selector=".forbidden", owner_selector=".owner")
+        platform_id=PID,
+        origin=site.origin,
+        account_path="/me",
+        logged_in_selector="#viewer",
+        login_form_selector="#login-form",
+        list_path="/my/items",
+        list_item_selector="li.item",
+        item_link_selector="a.link",
+        item_title_selector="a.link",
+        detail_fields={"title": "h1.title"},
+        status_selectors={
+            "registration_status": ".reg",
+            "exposure_status": ".exp",
+            "review": ".review",
+        },
+        account_handle_attr="data-handle",
+        forbidden_selector=".forbidden",
+        owner_selector=".owner",
+    )
 
 
 @pytest.fixture
@@ -65,8 +98,12 @@ def adapter(site, profile):
         if account_id in COOKIES:
             context.add_cookies([{"name": "sid", "value": COOKIES[account_id], "url": site.origin}])
 
-    return PlaywrightReadAdapter({PID: profile}, ephemeral_opener(settings, login_cookie), settings,
-                                 expected_handle=lambda a, p: {ALICE: "h_alice", BOB: "h_bob", CAROL: "h_carol"}.get(a))
+    return PlaywrightReadAdapter(
+        {PID: profile},
+        ephemeral_opener(settings, login_cookie),
+        settings,
+        expected_handle=lambda a, p: {ALICE: "h_alice", BOB: "h_bob", CAROL: "h_carol"}.get(a),
+    )
 
 
 def test_implements_ports(adapter):
@@ -76,7 +113,12 @@ def test_implements_ports(adapter):
 # ---------------------------------------------------------------- D8
 def test_access_logged_in_and_matching(adapter):
     obs = adapter.observe_access(ALICE, PlatformList(PID), Purpose.READ)
-    assert (obs.login_required, obs.login_reachable, obs.account_matches, obs.permission) == (Tri.NO, Tri.YES, Tri.YES, Tri.YES)
+    assert (obs.login_required, obs.login_reachable, obs.account_matches, obs.permission) == (
+        Tri.NO,
+        Tri.YES,
+        Tri.YES,
+        Tri.YES,
+    )
     assert obs.observed_at.utcoffset() is not None and obs.reason_code is None
 
 
@@ -86,7 +128,9 @@ def test_access_login_required(adapter):
 
 
 def test_access_wrong_account_and_restricted(adapter):
-    wrong = PlaywrightReadAdapter(adapter.profiles, adapter.opener, adapter.settings, expected_handle=lambda a, p: "h_bob")
+    wrong = PlaywrightReadAdapter(
+        adapter.profiles, adapter.opener, adapter.settings, expected_handle=lambda a, p: "h_bob"
+    )
     assert wrong.observe_access(ALICE, PlatformList(PID), Purpose.READ).account_matches is Tri.NO
     restricted = adapter.observe_access(CAROL, PlatformList(PID), Purpose.READ)
     assert restricted.permission is Tri.NO and restricted.reason_code == "permission_denied"
@@ -97,9 +141,15 @@ def test_list_reads_only_own_listings_with_observation(adapter, site):
     target = PlatformList(PID)
     evidence = adapter.observe(ALICE, target, ObservationScope.LIST, reference={})
     assert evidence.status is ObservationStatus.CONFIRMED
-    assert [i["url"] for i in evidence.items] == [f"{site.origin}/items/1", f"{site.origin}/items/2"]
-    assert evidence.items[0]["observation"]["review"] == {"state": "present", "value": "4.9",
-                                                         "observed_at": evidence.observed_at.isoformat()}
+    assert [i["url"] for i in evidence.items] == [
+        f"{site.origin}/items/1",
+        f"{site.origin}/items/2",
+    ]
+    assert evidence.items[0]["observation"]["review"] == {
+        "state": "present",
+        "value": "4.9",
+        "observed_at": evidence.observed_at.isoformat(),
+    }
     assert evidence.items[1]["observation"]["review"]["state"] == "absent"
     assert evidence.items[0]["observation"]["student_requests"]["state"] == "unsupported"
     read = verify_read(target, ObservationScope.LIST, evidence, links={})
@@ -107,7 +157,10 @@ def test_list_reads_only_own_listings_with_observation(adapter, site):
 
 
 def test_list_without_login_is_auth_required(adapter):
-    assert adapter.observe(NOBODY, PlatformList(PID), ObservationScope.LIST, {}).status is ObservationStatus.AUTH_REQUIRED
+    assert (
+        adapter.observe(NOBODY, PlatformList(PID), ObservationScope.LIST, {}).status
+        is ObservationStatus.AUTH_REQUIRED
+    )
 
 
 # ---------------------------------------------------------------- D1 detail (I01 / W03 readback)
@@ -115,32 +168,51 @@ def test_detail_fields_with_evidence_pass_r03(adapter, site):
     url = f"{site.origin}/items/1"
     target = LinkedDetail(PID, uuid.uuid4(), url)
     evidence = adapter.observe(ALICE, target, ObservationScope.DETAIL, {})
-    assert evidence.status is ObservationStatus.CONFIRMED and evidence.items == [{"url": url, "title": "기타 입문 레슨"}]
+    assert evidence.status is ObservationStatus.CONFIRMED and evidence.items == [
+        {"url": url, "title": "기타 입문 레슨"}
+    ]
     by_id = {f.field_id: f for f in evidence.fields}
     assert by_id["title"].state is FieldState.PRESENT and by_id["title"].value == "기타 입문 레슨"
     assert by_id["title"].evidence_ref.startswith(f"browser:{PID}:")
     assert by_id["student_requests"].state is FieldState.UNSUPPORTED
     read = verify_read(target, ObservationScope.DETAIL, evidence, links={})
-    assert read.status is ObservationStatus.CONFIRMED and read.items[0]["observation"]["exposure_status"]["value"] == "visible"
+    assert (
+        read.status is ObservationStatus.CONFIRMED
+        and read.items[0]["observation"]["exposure_status"]["value"] == "visible"
+    )
 
 
 def test_detail_of_someone_else_or_missing_is_not_found(adapter, site):
-    foreign = ExternalDetail(PID, f"{site.origin}/items/3")      # bob's listing seen by alice
-    assert adapter.observe(ALICE, foreign, ObservationScope.DETAIL, {}).status is ObservationStatus.NOT_FOUND
+    foreign = ExternalDetail(PID, f"{site.origin}/items/3")  # bob's listing seen by alice
+    assert (
+        adapter.observe(ALICE, foreign, ObservationScope.DETAIL, {}).status
+        is ObservationStatus.NOT_FOUND
+    )
     missing = ExternalDetail(PID, f"{site.origin}/items/999")
-    assert adapter.observe(ALICE, missing, ObservationScope.DETAIL, {}).status is ObservationStatus.NOT_FOUND
+    assert (
+        adapter.observe(ALICE, missing, ObservationScope.DETAIL, {}).status
+        is ObservationStatus.NOT_FOUND
+    )
 
 
 def test_detail_url_outside_platform_is_never_opened(adapter):
-    evidence = adapter.observe(ALICE, ExternalDetail(PID, "https://example.com/items/1"), ObservationScope.DETAIL, {})
-    assert evidence.status is ObservationStatus.UNKNOWN and evidence.reason_code == "url_outside_platform"
+    evidence = adapter.observe(
+        ALICE, ExternalDetail(PID, "https://example.com/items/1"), ObservationScope.DETAIL, {}
+    )
+    assert (
+        evidence.status is ObservationStatus.UNKNOWN
+        and evidence.reason_code == "url_outside_platform"
+    )
 
 
 def test_unreachable_platform_is_unknown(profile):
     down = ReadProfile(**{**profile.__dict__, "origin": "http://127.0.0.1:9"})
     settings = BrowserSettings(channel=CHANNEL, navigation_timeout_ms=3_000)
     a = PlaywrightReadAdapter({PID: down}, ephemeral_opener(settings), settings)
-    assert a.observe(ALICE, PlatformList(PID), ObservationScope.LIST, {}).reason_code == "platform_unreachable"
+    assert (
+        a.observe(ALICE, PlatformList(PID), ObservationScope.LIST, {}).reason_code
+        == "platform_unreachable"
+    )
     assert a.observe_access(ALICE, PlatformList(PID), Purpose.READ).login_reachable is Tri.NO
 
 
@@ -149,33 +221,44 @@ def test_guard_blocks_writes_and_foreign_hosts_inside_the_browser(site, profile)
     from playwright.sync_api import sync_playwright
 
     from app.adapters.browser.session import CHROME_ARGS, network_lock_args
+
     log = GuardLog()
     before = list(site.unsafe_hits)
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel=CHANNEL, headless=True,
-                                     args=[*CHROME_ARGS, *network_lock_args(profile.allowed_hosts)])
+        browser = pw.chromium.launch(
+            channel=CHANNEL,
+            headless=True,
+            args=[*CHROME_ARGS, *network_lock_args(profile.allowed_hosts)],
+        )
         context = browser.new_context()
         install_read_only_guard(context, profile.allowed_hosts, log)
         page = context.new_page()
         page.goto(f"{site.origin}/login")
-        outcome = page.evaluate("""async (foreign) => {
+        outcome = page.evaluate(
+            """async (foreign) => {
             const tryFetch = (u, o) => fetch(u, o).then(() => 'sent', () => 'blocked');
             return [await tryFetch('/items/1/delete', {method: 'POST'}),
                     await tryFetch('/items/1', {method: 'DELETE'}),
                     await tryFetch(foreign),
                     await tryFetch('/me')];
-        }""", f"http://localhost:{site.port}/pixel.png")
-        page.evaluate("document.querySelector('#login-form').submit()")   # a real form POST navigation
+        }""",
+            f"http://localhost:{site.port}/pixel.png",
+        )
+        page.evaluate(
+            "document.querySelector('#login-form').submit()"
+        )  # a real form POST navigation
         page.wait_for_timeout(300)
         browser.close()
     assert outcome == ["blocked", "blocked", "blocked", "sent"]
     assert log.blocked_methods >= 3 and log.blocked_hosts == 1
-    assert site.unsafe_hits == before                                        # nothing reached the server
+    assert site.unsafe_hits == before  # nothing reached the server
 
 
 def test_adapter_runs_sent_no_unsafe_request(adapter, site):
     adapter.observe(ALICE, PlatformList(PID), ObservationScope.LIST, {})
-    adapter.observe(ALICE, ExternalDetail(PID, f"{site.origin}/items/2"), ObservationScope.DETAIL, {})
+    adapter.observe(
+        ALICE, ExternalDetail(PID, f"{site.origin}/items/2"), ObservationScope.DETAIL, {}
+    )
     assert site.unsafe_hits == [] and adapter.last_guard.blocked_methods == 0
 
 
@@ -185,7 +268,10 @@ def test_execute_is_disabled_and_opens_no_browser(site, profile):
     a = PlaywrightReadAdapter({PID: profile}, lambda pw, acc, pid, work, hosts: opened.append(1))
     cmd = WriteCommand(1, 1, ALICE, CreateTarget(PID, uuid.uuid4()), Purpose.CREATE, 1)
     attempt = a.execute(cmd, {})
-    assert attempt.effect is EffectState.NOT_REACHED and attempt.reason_code == "browser_write_disabled"
+    assert (
+        attempt.effect is EffectState.NOT_REACHED
+        and attempt.reason_code == "browser_write_disabled"
+    )
     assert opened == [] and site.unsafe_hits == []
 
 
@@ -199,22 +285,38 @@ def test_users_login_is_kept_in_their_platform_profile(site, profile, tmp_path):
 
     store = FileSystemProfileStore(tmp_path)
     settings = BrowserSettings(channel=CHANNEL, navigation_timeout_ms=10_000)
-    with sync_playwright() as pw:   # stands in for the user logging in through the remote viewer during work 500
-        ctx = pw.chromium.launch_persistent_context(str(store.profile_dir(ALICE, PID, creation_task_id=500)),
-                                                    channel=CHANNEL, headless=True,
-                                                    args=[*CHROME_ARGS, *network_lock_args(profile.allowed_hosts)])
-        ctx.add_cookies([{"name": "sid", "value": "sid-alice", "url": site.origin, "expires": 4102444800}])
+    with (
+        sync_playwright() as pw
+    ):  # stands in for the user logging in through the remote viewer during work 500
+        ctx = pw.chromium.launch_persistent_context(
+            str(store.profile_dir(ALICE, PID, creation_task_id=500)),
+            channel=CHANNEL,
+            headless=True,
+            args=[*CHROME_ARGS, *network_lock_args(profile.allowed_hosts)],
+        )
+        ctx.add_cookies(
+            [{"name": "sid", "value": "sid-alice", "url": site.origin, "expires": 4102444800}]
+        )
         ctx.close()
-    a = PlaywrightReadAdapter({PID: profile}, profile_opener(store, settings), settings,
-                              expected_handle=lambda acc, pid: "h_alice")
-    for work in (500, 501, None):                                     # any later work, or none, uses the same login
+    a = PlaywrightReadAdapter(
+        {PID: profile},
+        profile_opener(store, settings),
+        settings,
+        expected_handle=lambda acc, pid: "h_alice",
+    )
+    for work in (500, 501, None):  # any later work, or none, uses the same login
         obs = a.observe_access(ALICE, PlatformList(PID), Purpose.READ, work_record_id=work)
         assert (obs.login_required, obs.account_matches) == (Tri.NO, Tri.YES)
-    assert a.observe_access(BOB, PlatformList(PID), Purpose.READ, work_record_id=501).login_required is Tri.YES
+    assert (
+        a.observe_access(BOB, PlatformList(PID), Purpose.READ, work_record_id=501).login_required
+        is Tri.YES
+    )
     assert store.list_retained() == [(ALICE, PID, 500), (BOB, PID, 501)]
     assert store.release_work_resources(500) is Tri.YES and store.exists(ALICE, PID)
-    assert store.purge(ALICE, PID, creation_task_id=500) is Tri.YES                # e.g. consent withdrawn
-    assert a.observe_access(ALICE, PlatformList(PID), Purpose.READ).login_required is Tri.YES   # user is asked again
+    assert store.purge(ALICE, PID, creation_task_id=500) is Tri.YES  # e.g. consent withdrawn
+    assert (
+        a.observe_access(ALICE, PlatformList(PID), Purpose.READ).login_required is Tri.YES
+    )  # user is asked again
     assert site.unsafe_hits == []
 
 
@@ -228,7 +330,9 @@ def test_parallel_reads_of_one_profile_take_turns(site, profile, tmp_path):
     inner = profile_opener(store, settings)
     active, peak, guard = [0], [0], threading.Lock()
 
-    def counting_opener(pw, account, anchor, work, hosts):   # how many browsers hold this profile at once
+    def counting_opener(
+        pw, account, anchor, work, hosts
+    ):  # how many browsers hold this profile at once
         context = inner(pw, account, anchor, work, hosts)
         with guard:
             active[0] += 1
@@ -237,20 +341,27 @@ def test_parallel_reads_of_one_profile_take_turns(site, profile, tmp_path):
         def closed(_):
             with guard:
                 active[0] -= 1
+
         context.on("close", closed)
         return context
 
     a = PlaywrightReadAdapter({PID: profile}, counting_opener, settings)
     results = []
-    threads = [threading.Thread(target=lambda: results.append(
-        a.observe(ALICE, PlatformList(PID), ObservationScope.LIST, {}))) for _ in range(3)]
+    threads = [
+        threading.Thread(
+            target=lambda: results.append(
+                a.observe(ALICE, PlatformList(PID), ObservationScope.LIST, {})
+            )
+        )
+        for _ in range(3)
+    ]
     for t in threads:
         t.start()
     for t in threads:
         t.join()
     # fresh profile, no login yet: every read completes and reports AUTH_REQUIRED (none crashes on a locked profile)
     assert [r.status for r in results] == [ObservationStatus.AUTH_REQUIRED] * 3
-    assert peak[0] == 1                                       # never two browsers on one profile
+    assert peak[0] == 1  # never two browsers on one profile
 
 
 def test_network_lock_blocks_other_hosts_at_browser_level(site, profile):
@@ -268,9 +379,11 @@ def test_network_lock_blocks_other_hosts_at_browser_level(site, profile):
     def visit(*lock):
         before = len(site.unsafe_hits)
         with sync_playwright() as pw:
-            browser = pw.chromium.launch(channel=CHANNEL, headless=True, args=[*CHROME_ARGS, mapped, *lock])
+            browser = pw.chromium.launch(
+                channel=CHANNEL, headless=True, args=[*CHROME_ARGS, mapped, *lock]
+            )
             page = browser.new_page()
-            assert page.goto(f"{site.origin}/login").status == 200                # the profile host works
+            assert page.goto(f"{site.origin}/login").status == 200  # the profile host works
             try:
                 page.goto(away, timeout=5_000)
                 loaded = True
@@ -280,6 +393,6 @@ def test_network_lock_blocks_other_hosts_at_browser_level(site, profile):
         return loaded, len(site.unsafe_hits) - before
 
     assert visit(*network_lock_args(profile.allowed_hosts)) == (False, 0)
-    loaded, arrived = visit()                                                     # control: without the lock it arrives
+    loaded, arrived = visit()  # control: without the lock it arrives
     assert loaded and arrived >= 1
     del site.unsafe_hits[-arrived:]

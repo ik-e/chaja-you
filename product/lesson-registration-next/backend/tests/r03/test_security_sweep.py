@@ -1,4 +1,5 @@
 """Route-wide guards: every protected route rejects the same way, and storage faults never leak detail."""
+
 import hashlib
 import uuid
 
@@ -22,16 +23,33 @@ ROUTES = [
     ("PUT", f"/lessons/{LESSON}/draft", {"content": CONTENT, "materials": []}),
     ("DELETE", f"/lessons/{LESSON}/draft", None),
     ("PUT", f"/lessons/{LESSON}/latest", {"content": CONTENT, "materials": []}),
-    ("POST", "/materials/uploads", {"size_bytes": 1, "media_type": "image/png",
-                                    "sha256": hashlib.sha256(b"x").hexdigest()}),
+    (
+        "POST",
+        "/materials/uploads",
+        {"size_bytes": 1, "media_type": "image/png", "sha256": hashlib.sha256(b"x").hexdigest()},
+    ),
     ("GET", f"/materials/{LESSON}", None),
     ("GET", "/platforms", None),
-    ("POST", "/preparations", {"operation": "DELETE", "targets": [{"platform_id": 1, "lesson_id": LESSON}]}),
+    (
+        "POST",
+        "/preparations",
+        {"operation": "DELETE", "targets": [{"platform_id": 1, "lesson_id": LESSON}]},
+    ),
     ("POST", "/external-targets/observe", {"targets": [{"platform_id": 1}]}),
     ("GET", "/works/1", None),
-    ("POST", "/executions", {"preparation_id": 1, "targets": [{"platform_id": 1, "lesson_id": LESSON}]}),
-    ("POST", "/imports", {"work_id": 1, "targets": [{"platform_id": 1, "url": "https://platform.invalid/x",
-                                                    "lesson_id": None}]}),
+    (
+        "POST",
+        "/executions",
+        {"preparation_id": 1, "targets": [{"platform_id": 1, "lesson_id": LESSON}]},
+    ),
+    (
+        "POST",
+        "/imports",
+        {
+            "work_id": 1,
+            "targets": [{"platform_id": 1, "url": "https://platform.invalid/x", "lesson_id": None}],
+        },
+    ),
 ]
 MUTATING = [route for route in ROUTES if route[0] != "GET"]
 
@@ -44,7 +62,11 @@ def call(client, method, path, body, csrf=None, origin=ORIGIN):
 def test_every_protected_route_requires_a_session(method, path, body):
     harness, *_ = setup()
     response = call(harness.new_client(), method, path, body)
-    assert (response.status_code, response.json()["code"], response.json()["data"]) == (401, "AUTH_REQUIRED", None)
+    assert (response.status_code, response.json()["code"], response.json()["data"]) == (
+        401,
+        "AUTH_REQUIRED",
+        None,
+    )
 
 
 @pytest.mark.parametrize(("method", "path", "body"), MUTATING)
@@ -75,17 +97,52 @@ def test_another_accounts_resources_are_indistinguishable_from_missing_ones():
     def probes(lesson, work, preparation):
         return [
             other.get(f"/lessons/{lesson}"),
-            mutate(other, "PUT", f"/lessons/{lesson}/draft", csrf, json={"content": CONTENT, "materials": []}),
-            mutate(other, "PUT", f"/lessons/{lesson}/latest", csrf, json={"content": CONTENT, "materials": []}),
+            mutate(
+                other,
+                "PUT",
+                f"/lessons/{lesson}/draft",
+                csrf,
+                json={"content": CONTENT, "materials": []},
+            ),
+            mutate(
+                other,
+                "PUT",
+                f"/lessons/{lesson}/latest",
+                csrf,
+                json={"content": CONTENT, "materials": []},
+            ),
             mutate(other, "DELETE", f"/lessons/{lesson}/draft", csrf),
             mutate(other, "DELETE", f"/lessons/{lesson}", csrf),
             other.get(f"/works/{work}"),
-            mutate(other, "POST", "/executions", csrf, json={
-                "preparation_id": preparation, "targets": [{"platform_id": 1, "lesson_id": lesson}]}),
-            mutate(other, "POST", "/imports", csrf, json={"work_id": work, "targets": [
-                {"platform_id": 1, "url": "https://platform.invalid/x", "lesson_id": None}]}),
-            mutate(other, "POST", "/external-targets/observe", csrf, json={
-                "targets": [{"platform_id": 1, "lesson_id": lesson}]}),
+            mutate(
+                other,
+                "POST",
+                "/executions",
+                csrf,
+                json={
+                    "preparation_id": preparation,
+                    "targets": [{"platform_id": 1, "lesson_id": lesson}],
+                },
+            ),
+            mutate(
+                other,
+                "POST",
+                "/imports",
+                csrf,
+                json={
+                    "work_id": work,
+                    "targets": [
+                        {"platform_id": 1, "url": "https://platform.invalid/x", "lesson_id": None}
+                    ],
+                },
+            ),
+            mutate(
+                other,
+                "POST",
+                "/external-targets/observe",
+                csrf,
+                json={"targets": [{"platform_id": 1, "lesson_id": lesson}]},
+            ),
         ]
 
     def shape(response):

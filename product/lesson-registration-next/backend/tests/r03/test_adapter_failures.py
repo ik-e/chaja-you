@@ -1,4 +1,5 @@
 """Any adapter exception is an unknown outcome at the R03 boundary, never a stuck work or a leaked message."""
+
 import pytest
 
 from app.ports.types import OperationType
@@ -20,6 +21,7 @@ class AdapterCrash(RuntimeError):
 def failing(error):
     def call(*args, **kwargs):
         raise error
+
     return call
 
 
@@ -32,8 +34,9 @@ def run_w03(method, error):
     setattr(browser, method, failing(error))
     _, body = prepped(harness, owner, csrf, account)
     worker = ChangeWorkService(services, True)
-    work_id, _ = worker.accept_execution(account, "adapter-failure", body["preparation_id"],
-                                        [(body["targets"][0]["lesson_id"], 1)])
+    work_id, _ = worker.accept_execution(
+        account, "adapter-failure", body["preparation_id"], [(body["targets"][0]["lesson_id"], 1)]
+    )
     worker.run(account, work_id)
     return harness, owner.get(f"/works/{work_id}"), incidents
 
@@ -65,7 +68,9 @@ def run_i01(method, error):
 def results(response):
     assert response.status_code == 200, response.text
     data = response.json()["data"]
-    return data["status"], [{k: v for k, v in r.items() if k not in ("work_id", "lesson_id")} for r in data["results"]]
+    return data["status"], [
+        {k: v for k, v in r.items() if k not in ("work_id", "lesson_id")} for r in data["results"]
+    ]
 
 
 CASES = [
@@ -90,10 +95,15 @@ def test_unexpected_adapter_exception_ends_like_a_lost_connection(flow, method):
 
 def test_unexpected_exception_after_the_claim_is_reported_as_unknown_effect_with_the_claim():
     harness, response, incidents = run_w03("execute", AdapterCrash(SECRET))
-    claim, = [row for row in harness.db.operations.rows
-              if row.type is OperationType.TASK and row.data.get("execution_claim")]
+    (claim,) = [
+        row
+        for row in harness.db.operations.rows
+        if row.type is OperationType.TASK and row.data.get("execution_claim")
+    ]
     assert results(response)[1][0]["external_effect"] == "unknown"
-    assert (IncidentClass.EXTERNAL_EFFECT_UNKNOWN, claim.id) in [(i.event_class, i.record_id) for i in incidents]
+    assert (IncidentClass.EXTERNAL_EFFECT_UNKNOWN, claim.id) in [
+        (i.event_class, i.record_id) for i in incidents
+    ]
 
 
 @pytest.mark.parametrize("error", [ConnectionError("lost"), AdapterCrash(SECRET)])
@@ -110,7 +120,9 @@ def test_profile_release_failure_is_recorded_as_unknown_cleanup(error):
     worker.run(account, work_id)
 
     assert results(owner.get(f"/works/{work_id}"))[0] == "ended"
-    task, = harness.db.operations.find_by_first_ref(work_id, OperationType.TASK, "CLEANUP_RESOURCES")
-    end, = harness.db.operations.find_by_first_ref(task.id, OperationType.END)
+    (task,) = harness.db.operations.find_by_first_ref(
+        work_id, OperationType.TASK, "CLEANUP_RESOURCES"
+    )
+    (end,) = harness.db.operations.find_by_first_ref(task.id, OperationType.END)
     assert end.data["outcome"] == "UNKNOWN"
     assert SECRET not in repr([row.data for row in harness.db.operations.rows])

@@ -8,6 +8,7 @@
   reconcile -> MutationUnknown. The work is never repeated.
 - RepositoryUnavailable -> ServiceUnavailable; RepositoryRejected -> ServiceInternalError.
 """
+
 import logging
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -83,8 +84,13 @@ def run_read(factory: UnitOfWorkFactory, read: Callable[[UnitOfWork], T]) -> T:
         raise ServiceInternalError() from None
 
 
-def run_transaction(factory: UnitOfWorkFactory, work: Callable[[UnitOfWork], T], *,
-                    locks: Iterable[Lock] = (), reconcile: Callable[[UnitOfWork], T | None] | None = None) -> T:
+def run_transaction(
+    factory: UnitOfWorkFactory,
+    work: Callable[[UnitOfWork], T],
+    *,
+    locks: Iterable[Lock] = (),
+    reconcile: Callable[[UnitOfWork], T | None] | None = None,
+) -> T:
     ordered = _ordered(locks)
     try:
         ctx, uow = _open(factory, ordered)

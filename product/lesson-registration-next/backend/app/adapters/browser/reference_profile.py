@@ -7,6 +7,7 @@ given Reference raises ReferenceMismatch, so a changed Reference can never be re
 The list of the user's own listings is recorded for Kmong only. The other profiles answer list observations with
 UNKNOWN instead of reading a public board as if it were theirs.
 """
+
 import logging
 from collections.abc import Iterable, Mapping
 from urllib.parse import urlsplit
@@ -34,11 +35,16 @@ def to_selector(locator: str) -> str:
 
 
 def _index(reference: JsonObject) -> set[tuple[str, str]]:
-    return {(page["page_url"], item["locator"].get("fixed", ""))
-            for page in reference["pages"] for item in page["items"]}
+    return {
+        (page["page_url"], item["locator"].get("fixed", ""))
+        for page in reference["pages"]
+        for item in page["items"]
+    }
 
 
-def read_profile(platform_id: int, homepage_url: str, reference: JsonObject, roles: Mapping[str, object]) -> ReadProfile:
+def read_profile(
+    platform_id: int, homepage_url: str, reference: JsonObject, roles: Mapping[str, object]
+) -> ReadProfile:
     known, pages = _index(reference), {page["page_url"] for page in reference["pages"]}
 
     def locate(role: str, where: object) -> str:
@@ -51,34 +57,54 @@ def read_profile(platform_id: int, homepage_url: str, reference: JsonObject, rol
         full = locate(role, where)
         if not full.startswith(item + " "):
             raise ReferenceMismatch(f"role '{role}' is not inside the list row")
-        return "css=" + full[len(item) + 1:]
+        return "css=" + full[len(item) + 1 :]
 
     for role in ("account_url", "gone_url", "login_url"):
         if roles.get(role) is not None and roles[role] not in pages:
             raise ReferenceMismatch(f"role '{role}' is not in this Reference")
-    if locate("login_form", roles.get("login_form")) != to_selector((reference.get("session_policy") or {}).get("auth_check") or ""):
+    if locate("login_form", roles.get("login_form")) != to_selector(
+        (reference.get("session_policy") or {}).get("auth_check") or ""
+    ):
         raise ReferenceMismatch("role 'login_form' differs from session_policy.auth_check")
     listing, own = roles.get("list"), {}
     if listing:
         if not {listing["url"], listing["item_url"]} <= pages:
             raise ReferenceMismatch("role 'list' is not in this Reference")
         item = locate("list item", listing["item"])
-        own = {"list_path": listing["url"], "list_item_selector": item, "item_url_template": listing["item_url"],
-               "item_title_selector": inside("list title", item, listing["title"]),
-               "item_number_selector": inside("list number", item, listing["number"]),
-               "list_total_selector": locate("list total", listing["total"]),
-               "list_status_selectors": {"registration_status": inside("list status", item, listing["registration_status"])}}
+        own = {
+            "list_path": listing["url"],
+            "list_item_selector": item,
+            "item_url_template": listing["item_url"],
+            "item_title_selector": inside("list title", item, listing["title"]),
+            "item_number_selector": inside("list number", item, listing["number"]),
+            "list_total_selector": locate("list total", listing["total"]),
+            "list_status_selectors": {
+                "registration_status": inside("list status", item, listing["registration_status"])
+            },
+        }
     parts = urlsplit(homepage_url)
     return ReadProfile(
-        platform_id=platform_id, origin=f"{parts.scheme}://{parts.netloc}", account_path=roles["account_url"],
+        platform_id=platform_id,
+        origin=f"{parts.scheme}://{parts.netloc}",
+        account_path=roles["account_url"],
         login_form_selector=locate("login_form", roles["login_form"]),
-        logged_in_selector=locate("logged_in", roles["logged_in"]) if roles.get("logged_in") else None,
-        account_handle_attr=roles.get("account_mark"), login_path=roles.get("login_url"),
-        detail_fields={field: locate(field, where) for field, where in roles.get("detail", {}).items()},
-        gone_url=roles.get("gone_url"), extra_hosts=tuple(roles.get("extra_hosts", ())), **own)
+        logged_in_selector=locate("logged_in", roles["logged_in"])
+        if roles.get("logged_in")
+        else None,
+        account_handle_attr=roles.get("account_mark"),
+        login_path=roles.get("login_url"),
+        detail_fields={
+            field: locate(field, where) for field, where in roles.get("detail", {}).items()
+        },
+        gone_url=roles.get("gone_url"),
+        extra_hosts=tuple(roles.get("extra_hosts", ())),
+        **own,
+    )
 
 
-def read_profiles(rows: Iterable[PlatformRow], roles: Mapping[str, Mapping[str, object]]) -> dict[int, ReadProfile]:
+def read_profiles(
+    rows: Iterable[PlatformRow], roles: Mapping[str, Mapping[str, object]]
+) -> dict[int, ReadProfile]:
     """Profiles for `PlaywrightReadAdapter` and the viewer from `platforms.list_all()`: public platform id (lowest row
     id of the address) -> profile of the newest Reference. A platform without Reference, without roles or with a
     Reference that no longer fits is left out, so it answers "platform_not_supported". Build again after a change."""
@@ -92,8 +118,14 @@ def read_profiles(rows: Iterable[PlatformRow], roles: Mapping[str, Mapping[str, 
             continue
         platform_id = min(row.id for row in members)
         try:
-            profiles[platform_id] = read_profile(platform_id, url, max(versions, key=lambda r: r.reference["version"]).reference,
-                                                 roles[url])
+            profiles[platform_id] = read_profile(
+                platform_id,
+                url,
+                max(versions, key=lambda r: r.reference["version"]).reference,
+                roles[url],
+            )
         except ReferenceMismatch as exc:
-            logger.warning("platform %d cannot be read with its current Reference: %s", platform_id, exc)
+            logger.warning(
+                "platform %d cannot be read with its current Reference: %s", platform_id, exc
+            )
     return profiles

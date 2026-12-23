@@ -16,6 +16,7 @@ Each test class creates its own throwaway database and drops it afterwards.
 Without CHAJA_DB_TEST_DSN every test is skipped (no server is assumed).
 Standard library only, so the shared backend lock (R03) is not touched.
 """
+
 from __future__ import annotations
 
 import os
@@ -36,7 +37,9 @@ PSQL = shlex.split(os.environ.get("CHAJA_DB_PSQL", "psql"))
 TOOLS = bool(PSQL) and shutil.which(PSQL[0]) is not None
 if os.environ.get("CHAJA_DB_REQUIRED") == "1" and not (DSN and TOOLS):
     # CI sets this so a missing server or psql fails the job instead of silently skipping every test.
-    raise RuntimeError("CHAJA_DB_REQUIRED=1 but CHAJA_DB_TEST_DSN or the psql command is unavailable")
+    raise RuntimeError(
+        "CHAJA_DB_REQUIRED=1 but CHAJA_DB_TEST_DSN or the psql command is unavailable"
+    )
 
 
 def _conninfo(dbname: str) -> str:
@@ -45,8 +48,12 @@ def _conninfo(dbname: str) -> str:
 
 
 def _psql(conninfo: str, script: str, *flags: str) -> subprocess.CompletedProcess:
-    return subprocess.run([*PSQL, "-X", "-q", "-v", "ON_ERROR_STOP=1", *flags, "-d", conninfo],
-                          input=script, capture_output=True, text=True)
+    return subprocess.run(
+        [*PSQL, "-X", "-q", "-v", "ON_ERROR_STOP=1", *flags, "-d", conninfo],
+        input=script,
+        capture_output=True,
+        text=True,
+    )
 
 
 class PgDatabase:
@@ -105,7 +112,9 @@ class DbCase(unittest.TestCase):
 
     def rejected(self, setup: str, attempt: str, reason: str) -> None:
         done = self.db.sql(f"{setup}\n{attempt}\nROLLBACK;")
-        self.assertNotEqual(done.returncode, 0, f"expected rejection ({reason}) but statement succeeded")
+        self.assertNotEqual(
+            done.returncode, 0, f"expected rejection ({reason}) but statement succeeded"
+        )
         self.assertIn(reason, done.stderr)
 
 
@@ -126,23 +135,44 @@ class MigrationLifecycle(unittest.TestCase):
 
     def test_up_creates_expected_objects(self) -> None:
         self.assertEqual(self.db.run_file(UP).returncode, 0)
-        self.assertEqual(self.db.value(
-            f"SELECT string_agg(table_name, ',' ORDER BY table_name) FROM information_schema.tables WHERE table_schema='{SCHEMA}'"),
-            "accounts,lessons,operations,platforms")
-        self.assertEqual(self.db.value(
-            f"SELECT count(*) FROM information_schema.columns WHERE table_schema='{SCHEMA}'"), "33")
-        self.assertEqual(self.db.value(
-            "SELECT count(*) FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace "
-            f"WHERE n.nspname='{SCHEMA}' AND NOT t.tgisinternal"), "6")
-        self.assertEqual(self.db.value(
-            f"SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='{SCHEMA}'"), "11")
-        self.assertEqual(self.db.value(
-            f"SELECT count(*) FROM pg_indexes WHERE schemaname='{SCHEMA}' AND indexname NOT LIKE '%pkey' AND indexname NOT LIKE '%_key'"), "7")
+        self.assertEqual(
+            self.db.value(
+                f"SELECT string_agg(table_name, ',' ORDER BY table_name) FROM information_schema.tables WHERE table_schema='{SCHEMA}'"
+            ),
+            "accounts,lessons,operations,platforms",
+        )
+        self.assertEqual(
+            self.db.value(
+                f"SELECT count(*) FROM information_schema.columns WHERE table_schema='{SCHEMA}'"
+            ),
+            "33",
+        )
+        self.assertEqual(
+            self.db.value(
+                "SELECT count(*) FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace "
+                f"WHERE n.nspname='{SCHEMA}' AND NOT t.tgisinternal"
+            ),
+            "6",
+        )
+        self.assertEqual(
+            self.db.value(
+                f"SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='{SCHEMA}'"
+            ),
+            "11",
+        )
+        self.assertEqual(
+            self.db.value(
+                f"SELECT count(*) FROM pg_indexes WHERE schemaname='{SCHEMA}' AND indexname NOT LIKE '%pkey' AND indexname NOT LIKE '%_key'"
+            ),
+            "7",
+        )
 
     def test_drop_schema_then_apply_again(self) -> None:
         self.assertEqual(self.db.run_file(UP).returncode, 0)
         self.assertEqual(self.db.sql(f"DROP SCHEMA {SCHEMA} CASCADE;").returncode, 0)
-        self.assertEqual(self.db.value(f"SELECT count(*) FROM pg_namespace WHERE nspname='{SCHEMA}'"), "0")
+        self.assertEqual(
+            self.db.value(f"SELECT count(*) FROM pg_namespace WHERE nspname='{SCHEMA}'"), "0"
+        )
         self.assertEqual(self.db.run_file(UP).returncode, 0)
 
     def test_second_up_fails_instead_of_silently_passing(self) -> None:
@@ -159,16 +189,34 @@ class Accounts(DbCase):
         self.assertIn('"background_access": false', out)
 
     def test_settings_with_unknown_key_rejected(self) -> None:
-        self.rejected("", "INSERT INTO accounts(version, google_sub, settings) VALUES (1, 's', '{\"background_access\":false,\"x\":1}');",
-                      "accounts_settings_check")
+        self.rejected(
+            "",
+            "INSERT INTO accounts(version, google_sub, settings) VALUES (1, 's', '{\"background_access\":false,\"x\":1}');",
+            "accounts_settings_check",
+        )
 
     def test_google_sub_must_be_visible_ascii_and_unique(self) -> None:
-        self.rejected("", "INSERT INTO accounts(version, google_sub) VALUES (1, 'has space');", "accounts_google_sub_check")
-        self.rejected(ACCOUNT, "INSERT INTO accounts(version, google_sub) VALUES (1, 'sub-r05-test');", "accounts_google_sub_key")
+        self.rejected(
+            "",
+            "INSERT INTO accounts(version, google_sub) VALUES (1, 'has space');",
+            "accounts_google_sub_check",
+        )
+        self.rejected(
+            ACCOUNT,
+            "INSERT INTO accounts(version, google_sub) VALUES (1, 'sub-r05-test');",
+            "accounts_google_sub_key",
+        )
 
     def test_identity_is_immutable_but_version_can_change(self) -> None:
-        self.ok(ACCOUNT + "UPDATE accounts SET version = 2, updated_at = clock_timestamp() WHERE id = :acc_id;")
-        self.rejected(ACCOUNT, "UPDATE accounts SET google_sub = 'other' WHERE id = :acc_id;", "immutable account identity")
+        self.ok(
+            ACCOUNT
+            + "UPDATE accounts SET version = 2, updated_at = clock_timestamp() WHERE id = :acc_id;"
+        )
+        self.rejected(
+            ACCOUNT,
+            "UPDATE accounts SET google_sub = 'other' WHERE id = :acc_id;",
+            "immutable account identity",
+        )
 
 
 # ---------------------------------------------------------------- lessons
@@ -180,14 +228,18 @@ class Lessons(DbCase):
         return f"INSERT INTO lessons(id, version, account_id, {columns}) VALUES ('{LESSON_ID}', 1, :acc_id, {values});"
 
     def test_valid_draft_lesson(self) -> None:
-        self.ok(ACCOUNT + self.lesson("draft", "'{\"lesson\":{\"title\":\"보컬 레슨\"}}'"))
+        self.ok(ACCOUNT + self.lesson("draft", '\'{"lesson":{"title":"보컬 레슨"}}\''))
 
     def test_live_lesson_needs_some_content(self) -> None:
-        self.rejected(ACCOUNT, f"INSERT INTO lessons(id, version, account_id) VALUES ('{LESSON_ID}', 1, :acc_id);", "lessons_check1")
+        self.rejected(
+            ACCOUNT,
+            f"INSERT INTO lessons(id, version, account_id) VALUES ('{LESSON_ID}', 1, :acc_id);",
+            "lessons_check1",
+        )
 
     def test_applied_platform_records(self) -> None:
         self.ok(ACCOUNT + self.lesson("applied", f"'{APPLIED}'"))
-        dup = APPLIED[:-1] + ',' + APPLIED[1:]
+        dup = APPLIED[:-1] + "," + APPLIED[1:]
         self.rejected(ACCOUNT, self.lesson("applied", f"'{dup}'"), "lessons_applied_check")
         bad_url = APPLIED.replace("https://example.com/p/1", "ftp://example.com/p/1")
         self.rejected(ACCOUNT, self.lesson("applied", f"'{bad_url}'"), "lessons_applied_check")
@@ -196,12 +248,28 @@ class Lessons(DbCase):
         good = '[{"url":"https://cdn.example.com/a.png","targets":["/draft/lesson"]}]'
         self.ok(ACCOUNT + self.lesson("draft, materials", f"'{{\"lesson\":{{}}}}', '{good}'"))
         missing = '[{"url":"https://cdn.example.com/a.png","targets":["/latest/lesson"]}]'
-        self.rejected(ACCOUNT, self.lesson("draft, materials", f"'{{\"lesson\":{{}}}}', '{missing}'"), "lessons_check2")
+        self.rejected(
+            ACCOUNT,
+            self.lesson("draft, materials", f"'{{\"lesson\":{{}}}}', '{missing}'"),
+            "lessons_check2",
+        )
 
     def test_owner_cannot_change_and_owner_cannot_be_deleted(self) -> None:
-        setup = ACCOUNT + self.lesson("draft", "'{}'") + "\nINSERT INTO accounts(version, google_sub) VALUES (1, 'sub-2') RETURNING id \\gset b_\n"
-        self.rejected(setup, f"UPDATE lessons SET account_id = :b_id WHERE id = '{LESSON_ID}';", "immutable lesson identity/owner")
-        self.rejected(ACCOUNT + self.lesson("draft", "'{}'"), "DELETE FROM accounts WHERE id = :acc_id;", "lessons_account_id_fkey")
+        setup = (
+            ACCOUNT
+            + self.lesson("draft", "'{}'")
+            + "\nINSERT INTO accounts(version, google_sub) VALUES (1, 'sub-2') RETURNING id \\gset b_\n"
+        )
+        self.rejected(
+            setup,
+            f"UPDATE lessons SET account_id = :b_id WHERE id = '{LESSON_ID}';",
+            "immutable lesson identity/owner",
+        )
+        self.rejected(
+            ACCOUNT + self.lesson("draft", "'{}'"),
+            "DELETE FROM accounts WHERE id = :acc_id;",
+            "lessons_account_id_fkey",
+        )
 
 
 # ---------------------------------------------------------------- platforms
@@ -214,24 +282,42 @@ class Platforms(DbCase):
         self.ok(PLATFORM)
 
     def test_same_homepage_and_reference_version_is_unique(self) -> None:
-        self.rejected(PLATFORM, PLATFORM.split(" RETURNING")[0] + ";", "platforms_reference_generation_unique")
+        self.rejected(
+            PLATFORM, PLATFORM.split(" RETURNING")[0] + ";", "platforms_reference_generation_unique"
+        )
 
     def test_published_reference_is_immutable_and_kept(self) -> None:
         changed = REFERENCE.replace('"items":[]', '"items":[1]')
-        self.rejected(PLATFORM, f"UPDATE platforms SET reference = '{changed}' WHERE id = :pl_id;", "immutable reference generation")
-        self.rejected(PLATFORM, "DELETE FROM platforms WHERE id = :pl_id;", "preserve reference generation")
+        self.rejected(
+            PLATFORM,
+            f"UPDATE platforms SET reference = '{changed}' WHERE id = :pl_id;",
+            "immutable reference generation",
+        )
+        self.rejected(
+            PLATFORM, "DELETE FROM platforms WHERE id = :pl_id;", "preserve reference generation"
+        )
 
     def test_session_policy_permission_values(self) -> None:
-        policy = ('{"idle_timeout_seconds":600,"absolute_timeout_seconds":null,"maintenance_interval_seconds":null,'
-                  '"maintenance_action":null,"auth_check":null,"evidence":[],"automation_permission":"%s"}')
-        ref = REFERENCE[:-1] + ',"session_policy":' + policy + '}'
-        self.ok(f"INSERT INTO platforms(version, name, homepage_url, reference) VALUES (1, 'x', 'https://a.example', '{ref % 'unknown'}');")
-        self.rejected("", f"INSERT INTO platforms(version, name, homepage_url, reference) VALUES (1, 'x', 'https://a.example', '{ref % 'maybe'}');",
-                      "platforms_reference_check")
+        policy = (
+            '{"idle_timeout_seconds":600,"absolute_timeout_seconds":null,"maintenance_interval_seconds":null,'
+            '"maintenance_action":null,"auth_check":null,"evidence":[],"automation_permission":"%s"}'
+        )
+        ref = REFERENCE[:-1] + ',"session_policy":' + policy + "}"
+        self.ok(
+            f"INSERT INTO platforms(version, name, homepage_url, reference) VALUES (1, 'x', 'https://a.example', '{ref % 'unknown'}');"
+        )
+        self.rejected(
+            "",
+            f"INSERT INTO platforms(version, name, homepage_url, reference) VALUES (1, 'x', 'https://a.example', '{ref % 'maybe'}');",
+            "platforms_reference_check",
+        )
 
 
 # ---------------------------------------------------------------- operations (event log)
-REQUEST = ACCOUNT + "INSERT INTO operations(account_id, version, type, action) VALUES (:acc_id, 1, 'REQUEST', 'REGISTER_LESSON') RETURNING id \\gset req_\n"
+REQUEST = (
+    ACCOUNT
+    + "INSERT INTO operations(account_id, version, type, action) VALUES (:acc_id, 1, 'REQUEST', 'REGISTER_LESSON') RETURNING id \\gset req_\n"
+)
 
 
 def claim(goal: int, scope: str = "scope-a") -> str:
@@ -251,7 +337,7 @@ class Operations(DbCase):
         self.rejected(REQUEST + claim(0) + ";", claim(0, "scope-b") + ";", "uq_external_claim_goal")
 
     def test_claim_needs_goal_scope_and_platform_version(self) -> None:
-        bad = claim(0).replace(',"scope_key":"scope-a"', '')
+        bad = claim(0).replace(',"scope_key":"scope-a"', "")
         self.rejected(REQUEST, bad + ";", "operations_check4")
 
     def test_claim_must_point_to_a_request(self) -> None:
@@ -264,15 +350,28 @@ class Operations(DbCase):
         end = "INSERT INTO operations(account_id, version, type, record_refs, data) VALUES (:acc_id, 1, 'END', ARRAY[:c_id]::bigint[], '%s');"
         self.ok(setup + end % '{"outcome":"UNKNOWN","errors":["readback pending"]}')
         self.rejected(setup, end % '{"outcome":"FAILED"}', "operations_check2")
-        self.rejected(setup + end % '{"outcome":"SUCCESS"}', end % '{"outcome":"SUCCESS"}', "uq_operations_end_task")
+        self.rejected(
+            setup + end % '{"outcome":"SUCCESS"}',
+            end % '{"outcome":"SUCCESS"}',
+            "uq_operations_end_task",
+        )
 
     def test_missing_reference_rejected(self) -> None:
-        self.rejected(ACCOUNT, "INSERT INTO operations(account_id, version, type, record_refs) VALUES (:acc_id, 1, 'RESPONSE', ARRAY[999999]::bigint[]);",
-                      "missing or self reference")
+        self.rejected(
+            ACCOUNT,
+            "INSERT INTO operations(account_id, version, type, record_refs) VALUES (:acc_id, 1, 'RESPONSE', ARRAY[999999]::bigint[]);",
+            "missing or self reference",
+        )
 
     def test_event_rows_are_immutable(self) -> None:
-        self.rejected(REQUEST, "UPDATE operations SET data = '{\"x\":1}' WHERE id = :req_id;", "immutable operation record")
-        self.rejected(REQUEST, "DELETE FROM operations WHERE id = :req_id;", "immutable operation record")
+        self.rejected(
+            REQUEST,
+            "UPDATE operations SET data = '{\"x\":1}' WHERE id = :req_id;",
+            "immutable operation record",
+        )
+        self.rejected(
+            REQUEST, "DELETE FROM operations WHERE id = :req_id;", "immutable operation record"
+        )
 
 
 if __name__ == "__main__":

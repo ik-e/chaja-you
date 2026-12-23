@@ -1,4 +1,5 @@
 """Google ID token verification (A01). Signature/aud/iss/exp checked by the adapter; tokens never logged."""
+
 from dataclasses import dataclass
 from enum import Enum
 from typing import Protocol, runtime_checkable
@@ -6,7 +7,7 @@ from typing import Protocol, runtime_checkable
 
 class ProofStatus(Enum):
     VALID = "valid"
-    INVALID = "invalid"          # bad signature/aud/iss/exp -> INVALID_GOOGLE_PROOF
+    INVALID = "invalid"  # bad signature/aud/iss/exp -> INVALID_GOOGLE_PROOF
     UNAVAILABLE = "unavailable"  # key fetch failed, no usable cache -> UNAVAILABLE
 
 
@@ -22,4 +23,6 @@ class GoogleProofResult:
 
 @runtime_checkable
 class GoogleProofVerifier(Protocol):
-    def verify(self, credential: str, audience: str, nonce: str | None = None) -> GoogleProofResult: ...
+    def verify(
+        self, credential: str, audience: str, nonce: str | None = None
+    ) -> GoogleProofResult: ...

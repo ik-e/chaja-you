@@ -1,4 +1,5 @@
 """R05 PostgreSQL UnitOfWork: commit outcomes, rollback, advisory locks, failure mapping, R03 runner integration."""
+
 import threading
 import time
 import uuid
@@ -15,15 +16,24 @@ from tests.r05.test_postgres_repositories import lesson
 
 
 def _exists(raw, lesson_id) -> bool:
-    return raw.execute("SELECT count(*) FROM lessons WHERE id = %s", (lesson_id,)).fetchone()[0] == 1
+    return (
+        raw.execute("SELECT count(*) FROM lessons WHERE id = %s", (lesson_id,)).fetchone()[0] == 1
+    )
 
 
 def test_session_guards_applied(factory):
     with factory() as uow:
-        cur = uow._conn.execute("SELECT current_setting('transaction_isolation'), current_setting('lock_timeout'), "
-                                "current_setting('search_path'), current_setting('idle_in_transaction_session_timeout')")
+        cur = uow._conn.execute(
+            "SELECT current_setting('transaction_isolation'), current_setting('lock_timeout'), "
+            "current_setting('search_path'), current_setting('idle_in_transaction_session_timeout')"
+        )
         iso, lock_timeout, path, idle = cur.fetchone()
-    assert iso == "read committed" and lock_timeout == "1s" and path.startswith("chajayou") and idle == "30s"
+    assert (
+        iso == "read committed"
+        and lock_timeout == "1s"
+        and path.startswith("chajayou")
+        and idle == "30s"
+    )
 
 
 def test_exit_without_commit_rolls_back(factory, account, raw):
@@ -45,7 +55,9 @@ def test_commit_refused_by_server_is_not_committed(factory, account, raw):
     row = lesson(account)
     with factory() as uow:
         uow.lessons.insert(row)
-        uow._conn.execute("INSERT INTO lab.fail_on_commit VALUES (1)")  # deferred trigger raises at COMMIT
+        uow._conn.execute(
+            "INSERT INTO lab.fail_on_commit VALUES (1)"
+        )  # deferred trigger raises at COMMIT
         assert uow.commit() is CommitOutcome.NOT_COMMITTED
     assert not _exists(raw, row.id)
 
@@ -57,6 +69,7 @@ def _terminate_during_commit(pg_conninfo, uow, delay=0.7):
         time.sleep(delay)
         with psycopg.connect(pg_conninfo, autocommit=True) as admin:
             admin.execute("SELECT pg_terminate_backend(%s)", (pid,))
+
     t = threading.Thread(target=kill)
     t.start()
     return t
@@ -66,7 +79,9 @@ def test_connection_lost_during_commit_is_unknown(factory, account, pg_conninfo)
     row = lesson(account)
     with factory() as uow:
         uow.lessons.insert(row)
-        uow._conn.execute("INSERT INTO lab.slow_on_commit VALUES (1)")  # COMMIT takes ~3s on the server
+        uow._conn.execute(
+            "INSERT INTO lab.slow_on_commit VALUES (1)"
+        )  # COMMIT takes ~3s on the server
         killer = _terminate_during_commit(pg_conninfo, uow)
         assert uow.commit() is CommitOutcome.UNKNOWN
         killer.join()
@@ -110,7 +125,9 @@ def test_reread_waits_for_in_flight_commit_then_sees_it(factory, account, raw):
     t = threading.Thread(target=writer)
     t.start()
     time.sleep(0.5)
-    slow = PostgresUnitOfWorkFactory(PostgresSettings(conninfo=factory.settings.conninfo, lock_timeout_ms=10_000))
+    slow = PostgresUnitOfWorkFactory(
+        PostgresSettings(conninfo=factory.settings.conninfo, lock_timeout_ms=10_000)
+    )
     started = time.monotonic()
     with slow() as uow:
         uow.lock_account(account)
@@ -127,7 +144,7 @@ def test_lock_timeout_raises_unavailable_not_absent(factory, account):
         holder.lock_account(account)
         with factory() as uow:
             with pytest.raises(RepositoryUnavailable):
-                uow.lock_account(account)          # lock_timeout 1s in the test settings
+                uow.lock_account(account)  # lock_timeout 1s in the test settings
     finally:
         holder.__exit__(None, None, None)
 
@@ -139,11 +156,13 @@ def test_locks_are_released_at_commit(factory, account):
         uow.lock_scope("kmong:acct:1")
         assert uow.commit() is CommitOutcome.COMMITTED
     with factory() as uow:
-        uow.lock_account(account)                   # would time out if still held
+        uow.lock_account(account)  # would time out if still held
 
 
 def test_unreachable_database_is_unavailable():
-    bad = PostgresUnitOfWorkFactory(PostgresSettings(conninfo="host=127.0.0.1 port=1 dbname=x user=x", connect_timeout_s=2))
+    bad = PostgresUnitOfWorkFactory(
+        PostgresSettings(conninfo="host=127.0.0.1 port=1 dbname=x user=x", connect_timeout_s=2)
+    )
     with pytest.raises(RepositoryUnavailable):
         with bad():
             pass
@@ -156,11 +175,29 @@ def test_settings_reject_unsafe_schema_name():
 
 def test_settings_from_env_defaults_and_overrides():
     base = PostgresSettings.from_env({"DB_DSN": "host=db dbname=x"})
-    assert (base.schema, base.idle_in_transaction_ms, base.statement_timeout_ms) == ("chajayou", 30_000, 30_000)
-    custom = PostgresSettings.from_env({"DB_DSN": "host=db", "DB_SCHEMA": "chajayou_stage",
-                                        "DB_IDLE_IN_TRANSACTION_TIMEOUT_MS": "10000", "DB_LOCK_TIMEOUT_MS": "2000"})
-    assert (custom.schema, custom.idle_in_transaction_ms, custom.lock_timeout_ms) == ("chajayou_stage", 10_000, 2_000)
+    assert (base.schema, base.idle_in_transaction_ms, base.statement_timeout_ms) == (
+        "chajayou",
+        30_000,
+        30_000,
+    )
+    custom = PostgresSettings.from_env(
+        {
+            "DB_DSN": "host=db",
+            "DB_SCHEMA": "chajayou_stage",
+            "DB_IDLE_IN_TRANSACTION_TIMEOUT_MS": "10000",
+            "DB_LOCK_TIMEOUT_MS": "2000",
+        }
+    )
+    assert (custom.schema, custom.idle_in_transaction_ms, custom.lock_timeout_ms) == (
+        "chajayou_stage",
+        10_000,
+        2_000,
+    )
     assert "idle_in_transaction_session_timeout=10000" in custom.session_options()
-    for bad in ({}, {"DB_DSN": "x", "DB_LOCK_TIMEOUT_MS": "-1"}, {"DB_DSN": "x", "DB_SCHEMA": "Bad-Name"}):
+    for bad in (
+        {},
+        {"DB_DSN": "x", "DB_LOCK_TIMEOUT_MS": "-1"},
+        {"DB_DSN": "x", "DB_SCHEMA": "Bad-Name"},
+    ):
         with pytest.raises(ValueError):
             PostgresSettings.from_env(bad)
