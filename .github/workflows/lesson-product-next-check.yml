@@ -59,12 +59,12 @@ jobs:
       - name: Boot containers and check schema
         run: |
           docker compose up -d --build --wait
-          curl --fail --retry 15 --retry-connrefused http://127.0.0.1:18000/health
-          curl --fail http://127.0.0.1:15173/
-          curl --fail http://127.0.0.1:15173/src/main.js
-          curl --fail http://127.0.0.1:15173/src/style.css
-          curl --fail --retry 15 --retry-connrefused http://127.0.0.1:19090/-/ready
-          curl --fail --retry 15 --retry-connrefused http://127.0.0.1:13000/api/health
+          curl --fail --retry 15 --retry-delay 1 --retry-connrefused --retry-all-errors --retry 15 --retry-connrefused http://127.0.0.1:18000/health
+          curl --fail --retry 15 --retry-delay 1 --retry-connrefused --retry-all-errors http://127.0.0.1:15173/
+          curl --fail --retry 15 --retry-delay 1 --retry-connrefused --retry-all-errors http://127.0.0.1:15173/src/main.js
+          curl --fail --retry 15 --retry-delay 1 --retry-connrefused --retry-all-errors http://127.0.0.1:15173/src/style.css
+          curl --fail --retry 15 --retry-delay 1 --retry-connrefused --retry-all-errors --retry 15 --retry-connrefused http://127.0.0.1:19090/-/ready
+          curl --fail --retry 15 --retry-delay 1 --retry-connrefused --retry-all-errors --retry 15 --retry-connrefused http://127.0.0.1:13000/api/health
           docker compose exec -T database psql -v ON_ERROR_STOP=1 -U next_bootstrap -d next_bootstrap -Atc "SELECT count(*) FROM information_schema.columns WHERE table_schema='chajayou'" | grep -x 33
           docker compose exec -T database psql -v ON_ERROR_STOP=1 -U next_bootstrap -d next_bootstrap -Atc "SELECT count(*) FROM information_schema.tables WHERE table_schema='chajayou' AND table_type='BASE TABLE'" | grep -x 4
       - name: R05 database constraint tests
