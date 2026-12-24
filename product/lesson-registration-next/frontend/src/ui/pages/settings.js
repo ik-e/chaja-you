@@ -3,10 +3,12 @@ import { el } from '../dom.js';
 import { guideContent } from '../guide.js';
 import { CONSENT_USES, askConsent, askRetire } from '../overlays/account.js';
 import { createPanel } from '../panels.js';
+import { policyNav } from '../policy-links.js';
 import { createShell } from '../shell.js';
+import { themeChoice } from '../theme.js';
 
 /** SCR-060. onLogout과 onRetired(확인됨 여부)는 개인 화면을 지우고 로그인 화면으로 옮긴다. */
-export function settingsPage({ api, settings, toast, onLogout, onRetired }) {
+export function settingsPage({ api, settings, theme, toast, onLogout, onRetired }) {
   let saved = settings.background_access;
   const state = el('span', { class: 'switch-row__state' });
   const toggle = el('button', { type: 'button', role: 'switch', class: 'switch', 'aria-labelledby': 'keep-title', 'aria-describedby': 'keep-note', on: { click: () => askConsent(!saved, change) } }, el('i', { 'aria-hidden': 'true' }));
@@ -46,17 +48,20 @@ export function settingsPage({ api, settings, toast, onLogout, onRetired }) {
 
   const back = () => linkButton('레슨으로 돌아가기', { grade: 'primary', href: '#/lessons' });
   const card = (title, ...children) => el('section', { class: 'ui-card' }, el('h2', {}, title), ...children);
+  const policies = policyNav();
   const { element } = createShell({
     current: 'account', right: createPanel({ side: 'right', title: '이 화면 가이드', content: guideContent('settings'), sheetAction: back }),
     footStart: [button('계정 탈퇴', { grade: 'danger-entry', onClick: () => askRetire(retire) })], footEnd: [button('로그아웃', { grade: 'secondary', onClick: onLogout }), back()],
     main: [
-      el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true' }, 'account'), el('h1', {}, '계정'), el('p', {}, '로그인 정보 보관과 로그아웃, 탈퇴를 관리합니다.')),
+      el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true' }, 'account'), el('h1', {}, '계정'), el('p', {}, '로그인 정보 보관과 로그아웃, 탈퇴, 화면 밝기를 관리합니다.')),
       el('section', { class: 'ui-card' }, el('div', { class: 'switch-row' }, el('h2', { id: 'keep-title' }, '플랫폼 로그인 정보 보관'), state, toggle),
         el('p', { class: 'ui-sub', id: 'keep-note' }, '켜면 로그인을 덜 하고, 등록물 상태를 매일 확인합니다. 끄면 보관한 로그인 정보를 모두 지웁니다. 꺼져 있어도 등록과 수정은 할 수 있으며, 그때마다 플랫폼에 직접 로그인합니다.'), slot,
         el('details', { class: 'ui-details' }, el('summary', {}, '동의 내용 보기'), el('p', {}, '보관한 정보는 아래에만 씁니다.'), el('ul', { class: 'ui-list' }, CONSENT_USES.map((x) => el('li', {}, x))),
           el('p', {}, '암호화해 보관하고 비밀번호는 저장하지 않습니다. 보관 동의는 등록 승인이 아닙니다. 등록과 수정은 그때마다 따로 승인합니다.'))),
       card('로그아웃', el('p', { class: 'ui-sub' }, '공용 PC에서는 작업이 끝나면 로그아웃해 주세요. 이미 승인한 업무는 취소되지 않습니다. 로그인을 기다리던 플랫폼은 시작하지 못한 것으로 끝납니다.')),
       card('탈퇴', el('p', { class: 'ui-sub' }, '계정과 레슨이 폐기되며 되돌릴 수 없습니다. 플랫폼에 올린 등록물은 지워지지 않습니다.')),
+      card('화면 밝기', ...themeChoice(theme)),
+      policies && card('약관과 개인정보', policies),
     ],
   });
   show(saved);

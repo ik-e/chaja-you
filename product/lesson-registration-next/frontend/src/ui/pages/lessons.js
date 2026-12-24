@@ -4,6 +4,7 @@ import { button, linkButton } from '../button.js';
 import { el } from '../dom.js';
 import { createEditView } from '../lesson/edit-view.js';
 import { createSide } from '../lesson/side.js';
+import { createWorksNow } from '../lesson/works-now.js';
 import { createPanel } from '../panels.js';
 import { createShell } from '../shell.js';
 import { createStepCards } from '../step-cards.js';
@@ -43,12 +44,12 @@ export async function lessonsPage({ api, desk, toast, route, lessonId, lessons, 
   }
   const [platforms, read] = await Promise.all([api.call('P01'), route === 'lesson' ? api.call('L03', { params: { lesson_id: lessonId } }) : null]);
   const names = new Map((platforms.data ?? []).map((p) => [p.platform_id, p.name]));
-  const list = createList({ lessons, names, currentId: lessonId });
+  const doing = createWorksNow({ api, desk, toast, lessons, names }); const list = createList({ lessons, names, currentId: lessonId, notice: doing.element });
   if (route === 'lessons' || !read?.ok && route === 'lesson') {
     const side = createSide({ guide: 'lessons' }); const pick = route === 'lessons'; const gone = read?.code === 'NOT_FOUND';
     const footEnd = [linkButton('플랫폼에서 가져오기', { grade: 'secondary', href: '#/platforms' }), linkButton('＋ 새 레슨', { grade: 'primary', href: NEW })];
     const main = pick ? [head('레슨', '왼쪽 목록에서 레슨을 고르거나 새 레슨을 작성합니다.')] : [head('레슨'), error(gone ? '이 레슨을 찾을 수 없습니다. 삭제되었을 수 있습니다. 목록에서 다른 레슨을 골라 주세요.' : '레슨 내용을 불러오지 못했습니다. 저장한 내용은 그대로 있습니다.', gone ? null : onRetry)];
-    return { ...plain(main, { left: list.panel, right: { element: side.panel.element, openSheet: side.openGuide }, footEnd, view: pick ? 'list' : 'main', back: pick ? null : { href: '#/lessons', label: '레슨 목록으로' } }), shown: () => { if (pick) { list.panel.body.scrollTop = memory.panel; scrollTo(0, memory.page); } } };
+    return { ...plain(main, { left: list.panel, right: { element: side.panel.element, openSheet: side.openGuide }, footEnd, view: pick ? 'list' : 'main', back: pick ? null : { href: '#/lessons', label: '레슨 목록으로' } }), dispose: doing.dispose, shown: () => { if (pick) { list.panel.body.scrollTop = memory.panel; scrollTo(0, memory.page); } } };
   }
 
   now = read?.data ?? null; const fix = desk.fix?.lesson_id === lessonId && lessonId ? desk.fix : null;
@@ -65,5 +66,5 @@ export async function lessonsPage({ api, desk, toast, route, lessonId, lessons, 
     onDeleted: () => go('#/lessons'), onNext: toWork,
   });
   const shell = createShell({ current: 'lessons', steps, left: list.panel, right: { element: side.panel.element, openSheet: side.openGuide }, main: view.main, footStart: view.footStart, footEnd: view.footEnd, back: { href: '#/lessons', label: '레슨 목록으로' } });
-  return Object.assign(page, { element: shell.element, guard: view.guard, leave: view.leave, dispose: view.dispose, shown: () => { list.panel.body.scrollTop = memory.panel; view.showFix(); } });
+  return Object.assign(page, { element: shell.element, guard: view.guard, leave: view.leave, dispose: () => { doing.dispose(); view.dispose(); }, shown: () => { list.panel.body.scrollTop = memory.panel; view.showFix(); } });
 }

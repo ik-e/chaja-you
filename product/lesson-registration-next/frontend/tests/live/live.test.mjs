@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import { chromePath, openBrowser, sleep } from '../support/browser.mjs';
+import { SAMPLE_POLICY } from '../support/sample-lessons.mjs';
 import { startLive } from './gateway.mjs';
 
 const { LIVE_PYTHON: python, LIVE_DSN: dsn } = process.env;
@@ -90,6 +91,32 @@ describe('I5 실제 서버 연동', { skip: python && dsn && chromePath ? false 
   test('탈퇴 응답을 잃은 뒤 다른 사람으로 로그인하면 탈퇴 결과를 판정하지 않는다', async () => {
     await signIn(); await newLesson('탈퇴할 사람'); await go('#/settings'); live.drop('A03'); await press('계정 탈퇴'); await press('계정 탈퇴'); await until('확인 못함', () => page.run(() => /state=retire-unknown/.test(location.search))); await live.set({ sub: `live-${crypto.randomUUID()}` }); await press('Google로 로그인');
     await until('첫 화면', () => page.run(() => Boolean(document.querySelector('.ob, .lesson-list')))); assert.doesNotMatch(await page.run(() => document.body.innerText), /탈퇴되지 않았습니다|탈퇴가 처리/);
+  });
+  test('I7 사용처: 고른 곳은 저장 요청에 싣지 않고, 서버는 주소와 연결만 받아 저장한다', async () => {
+    const files = () => until('사진·자료', () => page.run(() => { const s = document.querySelectorAll('.ed-section')[3]; if (!s) return false; s.open = true; return true; })); const chips = () => page.run(() => [...document.querySelectorAll('.file-row__use .ui-chip')].map((e) => e.textContent));
+    const url = 'https://www.youtube.com/watch?v=abcdefghijk'; const name = '유튜브 영상 abcdefghijk'; await signIn(); await newLesson('사용처 레슨'); const id = await page.run(() => location.hash.split('/').at(-1)); await files(); await until('주소 칸', () => page.run(() => { const e = document.querySelector('#video-url'); e.focus(); return document.activeElement === e; })); await page.send('Input.insertText', { text: url }); await press('영상 추가');
+    await press(`${name} 사용처 고르기`); await until('고르기', () => page.run(() => { const o = [...document.querySelectorAll('dialog .option')].find((x) => x.querySelector('strong').textContent === '뮬 본문'); if (!o) return false; o.querySelector('input').click(); return true; })); await press('사용처 정하기'); await until('칩', async () => (await chips()).join() === '뮬 본문');
+    await press('저장'); await until('L05', async () => of('L05').at(-1)?.status === 200); assert.deepEqual(JSON.parse(of('L05').at(-1).body).materials, [{ url, targets: ['/latest/lesson'] }]); assert.deepEqual((await page.run((i) => fetch(`/lessons/${i}`).then((r) => r.json()), id)).data.materials.map((m) => Object.keys(m).sort()), [['targets', 'url']]);
+    assert.deepEqual(await chips(), ['뮬 본문']); await page.go('about:blank'); await page.go(`${live.origin}/#/lessons/${id}`); await files(); await shows(/사용처는 아직 저장되지 않습니다/); await shows(/유튜브 영상 abcdefghijk/); assert.deepEqual(await chips(), [], '다시 열면 남지 않는다'); assert.deepEqual(page.errors, []);
+  });
+  test('I7 진행 중인 업무 안내: 레슨 화면에서 서버의 상태를 보이고, 끝나면 치우고 결과로 간다', async () => {
+    const box = () => page.run(() => document.querySelector('.works-now:not([hidden])')?.innerText ?? ''); await signIn(); await newLesson('진행 안내 레슨'); await go('#/lessons'); await until('목록', () => page.run(() => Boolean(document.querySelector('.lesson-list')))); assert.equal(await box(), ''); assert.equal(of('W04').length, 0);
+    await go(`#/lessons/${JSON.parse(of('L01').at(-1).answer).data.lesson_id}`); await prepare('크몽'); let work;
+    try { await live.set({ held: true }); await approve('크몽 1곳에 등록 승인'); await until('외부 반영 시작', async () => (await live.set({})).executing); work = await page.run(() => location.hash); await go('#/lessons'); await until('안내', async () => /진행 중인 업무 1건[\s\S]*진행 안내 레슨[\s\S]*크몽에 등록[\s\S]*실행 중/.test(await box())); assert.equal(await page.run(() => document.querySelector('.works-now a').getAttribute('href')), work); } finally { await live.set({ held: false }); }
+    await until('줄 치움', async () => (await box()) === '', 15_000); await shows(/업무가 끝났습니다/); await press('진행 중 업무 1'); await heading(/제출 결과/); assert.equal(await page.run(() => location.hash), work); assert.equal(ended()[0].external_effect, 'confirmed'); assert.equal(of('W03').length, 1); assert.deepEqual(page.errors, []);
+  });
+  test('I7 진행 중인 업무 안내: 로그인을 기다리는 업무는 이어서 하기로 돌아간다', async () => {
+    await signIn('login_required'); await newLesson('이어서 할 레슨'); await prepare('크몽'); await approve('크몽 1곳에 등록 승인'); await until('로그인 요청', () => page.run(() => [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === '크몽 로그인 열기'))); const work = await page.run(() => location.hash);
+    try { await go('#/lessons'); await shows(/크몽 로그인 필요/); await until('이어서 하기', () => page.run(() => { const a = document.querySelector('.works-now a'); if (a?.textContent !== '이어서 하기') return false; a.click(); return true; })); await until('업무 화면', () => page.run((h) => location.hash === h, work)); await shows(/크몽 로그인 열기/); } finally { await live.set({ login: { 크몽: 'ok' } }); }
+    await press('크몽 로그인 열기'); await heading(/제출 결과/); assert.equal(ended()[0].external_effect, 'confirmed'); assert.deepEqual(page.errors, []);
+  });
+  test('I7 약관 링크와 화면 밝기: 두 문서와 실제 로그인·로그아웃을 지나도 이어지고 서버로 보내지 않는다', async () => {
+    const links = () => page.run(() => [...document.querySelectorAll('.policy-links a')].map((a) => [a.href, a.target])); const look = () => page.run(() => document.documentElement.dataset.theme); const both = [[SAMPLE_POLICY.terms, '_blank'], [SAMPLE_POLICY.privacy, '_blank']]; await signIn(); await go('#/settings'); await until('밝기', () => page.run(() => Boolean(document.querySelector('.themes')))); assert.deepEqual(await links(), [], '주소를 받기 전');
+    try {
+      live.scene.policy = SAMPLE_POLICY; await page.go('about:blank'); await page.go(`${live.origin}/#/settings`); await press('어둡게'); assert.equal(await look(), 'dark'); assert.deepEqual(await links(), both);
+      await press('로그아웃'); await until('A04', async () => of('A04').at(-1)?.status === 200); await until('로그인 화면', () => page.run(() => location.pathname === '/login/' && Boolean(document.querySelector('.login')))); assert.equal(await look(), 'dark'); assert.deepEqual(await links(), both); await press('Google로 로그인'); await shows(/첫 레슨 작성하기/); assert.equal(await look(), 'dark');
+      assert.doesNotMatch(JSON.stringify(live.calls.map((c) => c.body)), /theme|dark/); assert.deepEqual(page.errors, []);
+    } finally { live.scene.policy = null; await page.run(() => localStorage.removeItem('cju.theme')); }
   });
   after(() => { keep(); console.log(`# 요청별 가장 긴 서버 처리 시간(ms): ${JSON.stringify(Object.fromEntries(slow))}`); });
 });

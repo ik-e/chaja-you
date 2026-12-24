@@ -1,5 +1,6 @@
 // 공통 부품을 한 화면에서 확인하는 견본. 제품 이미지에는 들어가지 않는다. 내용은 모두 예시다.
 import { mountAccent } from '../../src/ui/accent-picker.js';
+import { mountTheme } from '../../src/ui/theme.js';
 import { button } from '../../src/ui/button.js';
 import { el, externalUrl } from '../../src/ui/dom.js';
 import { openModal } from '../../src/ui/modal.js';
@@ -65,4 +66,4 @@ const shell = createShell({
 });
 document.getElementById('root').append(shell.element);
 window.gallery.shell = shell;
-mountAccent();
+mountAccent(mountTheme());

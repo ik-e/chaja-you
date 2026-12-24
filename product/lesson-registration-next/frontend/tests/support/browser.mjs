@@ -39,10 +39,17 @@ export async function openBrowser() {
       if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
       return r.result.value;
     };
+    // 두 설정은 한 번에 보내야 한다. 하나만 보내면 다른 하나가 이 컴퓨터의 설정으로 돌아간다.
+    const media = { 'prefers-reduced-motion': 'no-preference', 'prefers-color-scheme': 'light' };
+    const emulate = (name, value) => { media[name] = value; return send('Emulation.setEmulatedMedia', { features: Object.entries(media).map(([n, v]) => ({ name: n, value: v })) }); };
     const page = {
       errors, run, send, close, asked: 0,
       size: (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }),
-      calm: (on) => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: on ? 'reduce' : 'no-preference' }] }),
+      calm: (on) => emulate('prefers-reduced-motion', on ? 'reduce' : 'no-preference'),
+      /** 기기의 어두운 화면 설정 */
+      night: (on) => emulate('prefers-color-scheme', on ? 'dark' : 'light'),
+      /** 앞으로 여는 모든 문서에서 제품 코드보다 먼저 실행한다. 돌려준 함수를 부르면 그만둔다. */
+      async before(source) { const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source }); return () => send('Page.removeScriptToEvaluateOnNewDocument', { identifier }); },
       async go(url) { const loaded = new Promise((r) => { const f = (m) => { if (m.method === 'Page.loadEventFired') { listeners.delete(f); r(); } }; listeners.add(f); }); await send('Page.navigate', { url }); await loaded; await sleep(120); },
       async key(name, { shift = false } = {}) {
         const code = KEYS[name]; const base = { key: name === 'Space' ? ' ' : name, code: name, windowsVirtualKeyCode: code, modifiers: shift ? 8 : 0 };

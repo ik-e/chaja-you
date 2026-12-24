@@ -36,6 +36,7 @@
 .result-card.is-new:nth-of-type(5) { animation-delay: .32s; }
 .result-card.is-new:nth-of-type(n+6) { animation-delay: .4s; }
 .login-head { flex-wrap: nowrap; justify-content: space-between; }
+.login-short { display: none; }
 .countdown { flex: none; }
 .work-banner { font-size: var(--fs-14); }
 .work-banner > [role="status"] { flex: 1; min-width: 0; }
@@ -61,9 +62,15 @@ body:has(.modal--login[open], .sheet[open]) .fab { display: none; }
   .draft td:last-child { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
   .modal--login { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
   .modal--login .modal__body { flex: 1; grid-template-rows: auto minmax(0, 1fr) auto; }
-  .modal--login .modal__head { padding-block: 10px 4px; }
-  .modal--login .modal__body { gap: var(--sp-8); padding-bottom: var(--sp-4); }
-  .modal--login .modal__foot { padding-block: 8px 12px; }
+  :root:has(.modal--login) { overflow: hidden; } /* 뒤 화면의 스크롤 막대가 창의 오른쪽을 가린다 */
+  .modal--login .modal__head { padding-block: calc(10px + env(safe-area-inset-top)) 4px; }
+  .modal--login .modal__body { gap: var(--sp-8); padding: 0 var(--sp-8) var(--sp-4); }
+  /* 로그인 화면에 자리를 내주려고 안내는 한 줄만 두고, 닫기는 위의 ✕에 맡긴다 */
+  .modal--login :is(.login-head > p:not(.login-short), .modal__body > .ui-sub, .modal__foot > :is(:first-child, .ui-push)) { display: none; }
+  .login-short { display: block; font-size: var(--fs-13); }
+  .login-head { padding-inline: var(--sp-8); }
+  .modal--login .modal__foot { flex-wrap: nowrap; padding: 8px 8px calc(12px + env(safe-area-inset-bottom)); }
+  .modal--login .modal__foot .ui-btn { flex: 1 1 auto; padding-inline: var(--sp-8); font-size: var(--fs-13); white-space: nowrap; }
   .modal--login .login-frame { height: 100%; }
   .compare--two :is(th, td) { width: auto; }
 }

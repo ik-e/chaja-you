@@ -24,7 +24,7 @@ appSuite('I2 레슨: 저장과 삭제', (t, { page, count, focused, text, until,
   });
   test('등록할 플랫폼 고르기: 저장이 확인된 뒤에만 옮기고, 바꾼 것이 없으면 저장하지 않는다', async () => {
     await edit(); t.server.fail('L05', 'before', 'UNAVAILABLE'); await press('저장하고 등록할 플랫폼 고르기'); await alert(/저장하지 못했습니다/); assert.ok((await at()).endsWith(uuid(2))); assert.equal(await value(), '내가 고친 제목');
-    await press('저장하고 등록할 플랫폼 고르기'); await until('이동', async () => (await at()).endsWith('#/work')); assert.equal(row(2).latest.lesson.title, '내가 고친 제목'); await press('레슨 내용 고치기'); await seen('.ed-section'); assert.ok((await at()).endsWith(uuid(2)));
+    await press('저장하고 등록할 플랫폼 고르기'); await until('이동', async () => (await at()).endsWith('#/work')); assert.equal(row(2).latest.lesson.title, '내가 고친 제목'); await until('2단계 화면', () => page.run(() => [...document.querySelectorAll('#root button, #root a')].some((e) => e.checkVisibility() && e.textContent.trim() === '레슨 내용 고치기'))); await press('레슨 내용 고치기'); await seen('.ed-section'); assert.ok((await at()).endsWith(uuid(2)));
     const before = writes(); await press('등록할 플랫폼 고르기'); await until('이동', async () => (await at()).endsWith('#/work')); assert.equal(writes(), before); clean();
   });
   test('S26 두 창에서 같은 레슨 저장: 비교 화면에서 고르기 전에는 쓰지 않는다. 계속·서버 내용·내 내용', async () => {
