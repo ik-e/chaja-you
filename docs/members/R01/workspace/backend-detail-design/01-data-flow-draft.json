@@ -1,0 +1,2079 @@
+{
+  "status": "logical_data_dependency_draft",
+  "source_blob": "e9d1ece21fe89d3e7e143fc9afde975d059a0214",
+  "external_nodes": {
+    "U": "HTTP request",
+    "GOOGLE": "verification keys",
+    "DB": "durable repositories",
+    "STORE": "object storage",
+    "LIVE": "ephemeral ownership/profile/viewer state",
+    "EXT": "external platform",
+    "AI": "optional candidate producer, not authority",
+    "CONFIG": "deployment configuration",
+    "TICK": "scheduler",
+    "EVENT": "runtime trigger",
+    "METRICS": "operational store"
+  },
+  "flows": [
+    {
+      "id": "A01",
+      "operations": [
+        {
+          "id": "A01-OP01",
+          "input": "form, CSRF cookie",
+          "output": "검증된 credential",
+          "state_change": "없음",
+          "producers": [
+            "U"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "A01-OP02"
+          ]
+        },
+        {
+          "id": "A01-OP02",
+          "input": "credential, 공개키 캐시",
+          "output": "검증된 Google sub",
+          "state_change": "키 캐시만 갱신",
+          "producers": [
+            "A01-OP01",
+            "GOOGLE"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "A01-OP03"
+          ]
+        },
+        {
+          "id": "A01-OP03",
+          "input": "검증된 sub",
+          "output": "확정 활성 계정",
+          "state_change": "필요 시 계정 생성",
+          "producers": [
+            "A01-OP02",
+            "DB.accounts"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "A01-OP04"
+          ]
+        },
+        {
+          "id": "A01-OP04",
+          "input": "확정 활성 계정",
+          "output": "303 / 및 쿠키",
+          "state_change": "클라이언트 쿠키",
+          "producers": [
+            "A01-OP03"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "operations": [
+        {
+          "id": "A02-OP01",
+          "input": "session cookie",
+          "output": "인증된 계정",
+          "state_change": "없음",
+          "producers": [
+            "U",
+            "DB.accounts"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "A02-OP02"
+          ]
+        },
+        {
+          "id": "A02-OP02",
+          "input": "확정 계정 설정",
+          "output": "200 settings",
+          "state_change": "없음",
+          "producers": [
+            "A02-OP01",
+            "DB.accounts"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "A05",
+      "operations": [
+        {
+          "id": "A05-OP01",
+          "input": "session, CSRF, Origin, boolean",
+          "output": "변경 요청",
+          "state_change": "없음",
+          "producers": [
+            "U",
+            "DB.accounts"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "A05-OP02"
+          ]
+        },
+        {
+          "id": "A05-OP02",
+          "input": "계정, 변경값",
+          "output": "확정 설정",
+          "state_change": "설정 및 Operations",
+          "producers": [
+            "A05-OP01",
+            "DB.accounts"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "A05-OP03",
+            "A05-OP04"
+          ]
+        },
+        {
+          "id": "A05-OP03",
+          "input": "확정 설정, 정리 의무",
+          "output": "200 settings",
+          "state_change": "정리 의무 유지",
+          "producers": [
+            "A05-OP02",
+            "A05-OP04"
+          ],
+          "status": "candidate",
+          "consumers": []
+        },
+        {
+          "id": "A05-OP04",
+          "input": "관련 작동의 검증된 사실",
+          "output": "확정 사실 또는 차단/복구 의무",
+          "state_change": "계약에 따른 기록 또는 상태",
+          "producers": [
+            "A05-OP02",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "A05-OP03"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "operations": [
+        {
+          "id": "A03-OP01",
+          "input": "session, CSRF, Origin",
+          "output": "폐기 가능 여부",
+          "state_change": "신규 효과 차단 관문",
+          "producers": [
+            "U",
+            "DB.accounts"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "A03-OP02"
+          ]
+        },
+        {
+          "id": "A03-OP02",
+          "input": "계정, 소유 활성 레슨",
+          "output": "확정 폐기",
+          "state_change": "retired_at 및 Operations",
+          "producers": [
+            "A03-OP01",
+            "DB.lessons",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "A03-OP03"
+          ]
+        },
+        {
+          "id": "A03-OP03",
+          "input": "확정 폐기",
+          "output": "200 null",
+          "state_change": "쿠키 제거",
+          "producers": [
+            "A03-OP02"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "operations": [
+        {
+          "id": "A04-OP01",
+          "input": "Origin, session, CSRF",
+          "output": "로그아웃 허용",
+          "state_change": "없음",
+          "producers": [
+            "U"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "A04-OP02",
+            "A04-OP03"
+          ]
+        },
+        {
+          "id": "A04-OP02",
+          "input": "허용 요청",
+          "output": "200 null",
+          "state_change": "쿠키 제거",
+          "producers": [
+            "A04-OP01"
+          ],
+          "status": "candidate",
+          "consumers": []
+        },
+        {
+          "id": "A04-OP03",
+          "input": "사용자 연결, 진행 업무",
+          "output": "종료 관측 또는 불명",
+          "state_change": "연결 상태",
+          "producers": [
+            "A04-OP01",
+            "LIVE"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "L01",
+      "operations": [
+        {
+          "id": "L01-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "producers": [
+            "U",
+            "DB.accounts"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L01-OP02",
+            "L01-OP03"
+          ]
+        },
+        {
+          "id": "L01-OP02",
+          "input": "content, materials, snapshot_type",
+          "output": "검증된 저장 후보",
+          "state_change": "없음",
+          "producers": [
+            "L01-OP01"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L01-OP03",
+            "L01-OP04"
+          ]
+        },
+        {
+          "id": "L01-OP03",
+          "input": "내부 URL, 계정, 파일 ID",
+          "output": "확정 파일 참조",
+          "state_change": "final object 생성 가능",
+          "producers": [
+            "L01-OP01",
+            "L01-OP02",
+            "STORE"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L01-OP04"
+          ]
+        },
+        {
+          "id": "L01-OP04",
+          "input": "검증 후보, 확정 파일, 기존 스냅샷",
+          "output": "확정 저장 결과",
+          "state_change": "lesson 및 Operations",
+          "producers": [
+            "L01-OP02",
+            "L01-OP03",
+            "DB.lessons"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L01-OP05"
+          ]
+        },
+        {
+          "id": "L01-OP05",
+          "input": "확정 lesson_id",
+          "output": "lesson_id",
+          "state_change": "없음",
+          "producers": [
+            "L01-OP04"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "L02",
+      "operations": [
+        {
+          "id": "L02-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "producers": [
+            "U",
+            "DB.accounts"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L02-OP02"
+          ]
+        },
+        {
+          "id": "L02-OP02",
+          "input": "계정, 선택 lesson_id",
+          "output": "레슨 행",
+          "state_change": "없음",
+          "producers": [
+            "L02-OP01",
+            "DB.lessons"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L02-OP03",
+            "L02-OP04"
+          ]
+        },
+        {
+          "id": "L02-OP03",
+          "input": "현재 연결 대상, Operations",
+          "output": "관측 사실",
+          "state_change": "없음",
+          "producers": [
+            "L02-OP02",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L02-OP04"
+          ]
+        },
+        {
+          "id": "L02-OP04",
+          "input": "레슨 행, 관측",
+          "output": "200 목록",
+          "state_change": "없음",
+          "producers": [
+            "L02-OP02",
+            "L02-OP03"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "L03",
+      "operations": [
+        {
+          "id": "L03-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "producers": [
+            "U",
+            "DB.accounts"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L03-OP02"
+          ]
+        },
+        {
+          "id": "L03-OP02",
+          "input": "계정, 선택 lesson_id",
+          "output": "레슨 행",
+          "state_change": "없음",
+          "producers": [
+            "L03-OP01",
+            "DB.lessons"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L03-OP03",
+            "L03-OP04"
+          ]
+        },
+        {
+          "id": "L03-OP03",
+          "input": "현재 연결 대상, Operations",
+          "output": "관측 사실",
+          "state_change": "없음",
+          "producers": [
+            "L03-OP02",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L03-OP04"
+          ]
+        },
+        {
+          "id": "L03-OP04",
+          "input": "레슨 행, 관측",
+          "output": "200 상세",
+          "state_change": "없음",
+          "producers": [
+            "L03-OP02",
+            "L03-OP03"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "L04",
+      "operations": [
+        {
+          "id": "L04-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "producers": [
+            "U",
+            "DB.accounts"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L04-OP02",
+            "L04-OP03"
+          ]
+        },
+        {
+          "id": "L04-OP02",
+          "input": "content, materials, snapshot_type",
+          "output": "검증된 저장 후보",
+          "state_change": "없음",
+          "producers": [
+            "L04-OP01"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L04-OP03",
+            "L04-OP04"
+          ]
+        },
+        {
+          "id": "L04-OP03",
+          "input": "내부 URL, 계정, 파일 ID",
+          "output": "확정 파일 참조",
+          "state_change": "final object 생성 가능",
+          "producers": [
+            "L04-OP01",
+            "L04-OP02",
+            "STORE"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L04-OP04"
+          ]
+        },
+        {
+          "id": "L04-OP04",
+          "input": "검증 후보, 확정 파일, 기존 스냅샷",
+          "output": "확정 저장 결과",
+          "state_change": "lesson 및 Operations",
+          "producers": [
+            "L04-OP02",
+            "L04-OP03",
+            "DB.lessons"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L04-OP05"
+          ]
+        },
+        {
+          "id": "L04-OP05",
+          "input": "확정 변경",
+          "output": "응답",
+          "state_change": "없음",
+          "producers": [
+            "L04-OP04"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "L05",
+      "operations": [
+        {
+          "id": "L05-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "producers": [
+            "U",
+            "DB.accounts"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L05-OP02",
+            "L05-OP03"
+          ]
+        },
+        {
+          "id": "L05-OP02",
+          "input": "content, materials, snapshot_type",
+          "output": "검증된 저장 후보",
+          "state_change": "없음",
+          "producers": [
+            "L05-OP01"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L05-OP03",
+            "L05-OP04"
+          ]
+        },
+        {
+          "id": "L05-OP03",
+          "input": "내부 URL, 계정, 파일 ID",
+          "output": "확정 파일 참조",
+          "state_change": "final object 생성 가능",
+          "producers": [
+            "L05-OP01",
+            "L05-OP02",
+            "STORE"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L05-OP04"
+          ]
+        },
+        {
+          "id": "L05-OP04",
+          "input": "검증 후보, 확정 파일, 기존 스냅샷",
+          "output": "확정 저장 결과",
+          "state_change": "lesson 및 Operations",
+          "producers": [
+            "L05-OP02",
+            "L05-OP03",
+            "DB.lessons"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L05-OP05"
+          ]
+        },
+        {
+          "id": "L05-OP05",
+          "input": "확정 변경",
+          "output": "응답",
+          "state_change": "없음",
+          "producers": [
+            "L05-OP04"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "L06",
+      "operations": [
+        {
+          "id": "L06-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "producers": [
+            "U",
+            "DB.accounts"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L06-OP02"
+          ]
+        },
+        {
+          "id": "L06-OP02",
+          "input": "소유 활성 레슨",
+          "output": "확정 폐기",
+          "state_change": "retired_at, 기록",
+          "producers": [
+            "L06-OP01",
+            "DB.lessons"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L06-OP03"
+          ]
+        },
+        {
+          "id": "L06-OP03",
+          "input": "확정 폐기",
+          "output": "응답",
+          "state_change": "없음",
+          "producers": [
+            "L06-OP02"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "L07",
+      "operations": [
+        {
+          "id": "L07-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "producers": [
+            "U",
+            "DB.accounts"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L07-OP02"
+          ]
+        },
+        {
+          "id": "L07-OP02",
+          "input": "현재 스냅샷, 자료 링크",
+          "output": "확정 결과",
+          "state_change": "draft, materials, 기록",
+          "producers": [
+            "L07-OP01",
+            "DB.lessons"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "L07-OP03"
+          ]
+        },
+        {
+          "id": "L07-OP03",
+          "input": "확정 또는 no-op",
+          "output": "응답",
+          "state_change": "없음",
+          "producers": [
+            "L07-OP02"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "P01",
+      "operations": [
+        {
+          "id": "P01-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "producers": [
+            "U",
+            "DB.accounts"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "P01-OP02"
+          ]
+        },
+        {
+          "id": "P01-OP02",
+          "input": "플랫폼 및 지원 근거",
+          "output": "플랫폼 사실",
+          "state_change": "없음",
+          "producers": [
+            "P01-OP01",
+            "DB.platforms"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "P01-OP03"
+          ]
+        },
+        {
+          "id": "P01-OP03",
+          "input": "플랫폼 사실",
+          "output": "200 platform_id/name/operations",
+          "state_change": "없음",
+          "producers": [
+            "P01-OP02"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "F01",
+      "operations": [
+        {
+          "id": "F01-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "producers": [
+            "U",
+            "DB.accounts"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "F01-OP02",
+            "F01-OP03"
+          ]
+        },
+        {
+          "id": "F01-OP02",
+          "input": "size_bytes, media_type, sha256",
+          "output": "허용 파일 조건",
+          "state_change": "없음",
+          "producers": [
+            "F01-OP01",
+            "CONFIG",
+            "STORE"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "F01-OP03"
+          ]
+        },
+        {
+          "id": "F01-OP03",
+          "input": "계정, 허용 조건",
+          "output": "201 stable URL, upload fields, expiry",
+          "state_change": "임시 권한; 업로드 성공 아님",
+          "producers": [
+            "F01-OP01",
+            "F01-OP02",
+            "STORE"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "operations": [
+        {
+          "id": "F02-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "producers": [
+            "U",
+            "DB.accounts"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "F02-OP02"
+          ]
+        },
+        {
+          "id": "F02-OP02",
+          "input": "계정, file_id",
+          "output": "허용 파일",
+          "state_change": "없음",
+          "producers": [
+            "F02-OP01",
+            "DB.lessons",
+            "STORE"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "F02-OP03"
+          ]
+        },
+        {
+          "id": "F02-OP03",
+          "input": "허용 파일",
+          "output": "303",
+          "state_change": "임시 bearer 권한",
+          "producers": [
+            "F02-OP02",
+            "STORE"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "W01",
+      "operations": [
+        {
+          "id": "W01-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "producers": [
+            "U",
+            "DB.accounts"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W01-OP02"
+          ]
+        },
+        {
+          "id": "W01-OP02",
+          "input": "operation, targets",
+          "output": "목표 기준",
+          "state_change": "없음",
+          "producers": [
+            "W01-OP01",
+            "DB.lessons"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W01-OP03",
+            "W01-OP04"
+          ]
+        },
+        {
+          "id": "W01-OP03",
+          "input": "목표, Reference, 지원 근거",
+          "output": "고정 기준",
+          "state_change": "없음",
+          "producers": [
+            "W01-OP02",
+            "DB.platforms",
+            "DB.operations",
+            "STORE"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W01-OP04",
+            "W01-OP06"
+          ]
+        },
+        {
+          "id": "W01-OP04",
+          "input": "고정 기준, 최신본",
+          "output": "입력·차이·영향·오류",
+          "state_change": "없음",
+          "producers": [
+            "W01-OP02",
+            "W01-OP03",
+            "AI"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W01-OP05"
+          ]
+        },
+        {
+          "id": "W01-OP05",
+          "input": "대상별 결과",
+          "output": "검토 대상",
+          "state_change": "없음",
+          "producers": [
+            "W01-OP04"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W01-OP06"
+          ]
+        },
+        {
+          "id": "W01-OP06",
+          "input": "검토 대상",
+          "output": "200 targets 및 조건부 preparation_id",
+          "state_change": "준비 기록",
+          "producers": [
+            "W01-OP03",
+            "W01-OP05",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "W02",
+      "operations": [
+        {
+          "id": "W02-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "producers": [
+            "U",
+            "DB.accounts"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W02-OP02"
+          ]
+        },
+        {
+          "id": "W02-OP02",
+          "input": "platform_id, optional lesson_id",
+          "output": "조회 목표",
+          "state_change": "없음",
+          "producers": [
+            "W02-OP01",
+            "DB.lessons",
+            "DB.platforms"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W02-OP03"
+          ]
+        },
+        {
+          "id": "W02-OP03",
+          "input": "확정 목표 집합, 기준",
+          "output": "202 및 Location",
+          "state_change": "영속 수락, live ownership",
+          "producers": [
+            "W02-OP02",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W02-OP04",
+            "W02-OP09"
+          ]
+        },
+        {
+          "id": "W02-OP04",
+          "input": "수락 목표, 현재 기준",
+          "output": "대상 실행 문맥",
+          "state_change": "TASK",
+          "producers": [
+            "W02-OP03",
+            "DB.platforms",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W02-OP05",
+            "W02-OP06",
+            "W02-OP08"
+          ]
+        },
+        {
+          "id": "W02-OP05",
+          "input": "실행 문맥, deadline",
+          "output": "검증 접근 또는 차단",
+          "state_change": "live phase, 자원",
+          "producers": [
+            "W02-OP04",
+            "LIVE",
+            "EXT"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W02-OP06",
+            "W02-OP07"
+          ]
+        },
+        {
+          "id": "W02-OP06",
+          "input": "검증 접근, 범위, Reference",
+          "output": "관측 및 누락 사유",
+          "state_change": "외부 변경 없음",
+          "producers": [
+            "W02-OP04",
+            "W02-OP05",
+            "EXT"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W02-OP08",
+            "W02-OP10"
+          ]
+        },
+        {
+          "id": "W02-OP07",
+          "input": "대상 자원",
+          "output": "정리 결과",
+          "state_change": "자원 상태",
+          "producers": [
+            "W02-OP05",
+            "LIVE"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W02-OP08"
+          ]
+        },
+        {
+          "id": "W02-OP08",
+          "input": "수락 목표, 결과 증거",
+          "output": "확정 대상 END 또는 복구 의무",
+          "state_change": "Operations",
+          "producers": [
+            "W02-OP04",
+            "W02-OP06",
+            "W02-OP07",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W02-OP09"
+          ]
+        },
+        {
+          "id": "W02-OP09",
+          "input": "전체 목표 및 claim END",
+          "output": "종료 결과",
+          "state_change": "대표 END, live state",
+          "producers": [
+            "W02-OP03",
+            "W02-OP08",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": []
+        },
+        {
+          "id": "W02-OP10",
+          "input": "관련 작동의 검증된 사실",
+          "output": "확정 사실 또는 차단/복구 의무",
+          "state_change": "계약에 따른 기록 또는 상태",
+          "producers": [
+            "W02-OP06",
+            "DB.operations",
+            "DB.lessons"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "W03",
+      "operations": [
+        {
+          "id": "W03-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "producers": [
+            "U",
+            "DB.accounts"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W03-OP02"
+          ]
+        },
+        {
+          "id": "W03-OP02",
+          "input": "preparation_id, 선택 대상",
+          "output": "기존 work_id 또는 신규 후보",
+          "state_change": "없음",
+          "producers": [
+            "W03-OP01",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W03-OP03"
+          ]
+        },
+        {
+          "id": "W03-OP03",
+          "input": "준비 후보, 현재 레슨/Reference/지원/파일",
+          "output": "승인 목표",
+          "state_change": "없음",
+          "producers": [
+            "W03-OP02",
+            "DB.lessons",
+            "DB.platforms",
+            "STORE",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W03-OP04",
+            "W03-OP11"
+          ]
+        },
+        {
+          "id": "W03-OP04",
+          "input": "확정 목표 집합, 기준",
+          "output": "202 및 Location",
+          "state_change": "영속 수락, live ownership",
+          "producers": [
+            "W03-OP03",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W03-OP05",
+            "W03-OP14"
+          ]
+        },
+        {
+          "id": "W03-OP05",
+          "input": "수락 목표, 현재 기준",
+          "output": "대상 실행 문맥",
+          "state_change": "TASK",
+          "producers": [
+            "W03-OP04",
+            "DB.platforms",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W03-OP06",
+            "W03-OP07",
+            "W03-OP10",
+            "W03-OP13"
+          ]
+        },
+        {
+          "id": "W03-OP06",
+          "input": "실행 문맥, deadline",
+          "output": "검증 접근 또는 차단",
+          "state_change": "live phase, 자원",
+          "producers": [
+            "W03-OP05",
+            "LIVE",
+            "EXT"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W03-OP07",
+            "W03-OP10",
+            "W03-OP12"
+          ]
+        },
+        {
+          "id": "W03-OP07",
+          "input": "승인 목표, 접근, 현재 기준",
+          "output": "검증된 실행 조건 또는 차단",
+          "state_change": "공통 업무 제어의 소유권 및 대상 잠금 확인",
+          "producers": [
+            "W03-OP05",
+            "W03-OP06",
+            "DB.lessons",
+            "DB.platforms",
+            "DB.operations",
+            "STORE"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W03-OP08",
+            "W03-OP09"
+          ]
+        },
+        {
+          "id": "W03-OP08",
+          "input": "검증된 승인 목표, 현재 실행 소유권, 기존 시도 기록",
+          "output": "확정 시도 TASK 또는 복구/차단 결과",
+          "state_change": "외부 변경 TASK; 별도 권한 객체 없음",
+          "producers": [
+            "W03-OP07",
+            "DB.operations",
+            "LIVE"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W03-OP09"
+          ]
+        },
+        {
+          "id": "W03-OP09",
+          "input": "확정된 신규 외부 변경 TASK, 승인 계획, 유효 실행 소유권",
+          "output": "AttemptEvidence",
+          "state_change": "외부 효과 가능",
+          "producers": [
+            "W03-OP07",
+            "W03-OP08",
+            "EXT",
+            "STORE"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W03-OP10"
+          ]
+        },
+        {
+          "id": "W03-OP10",
+          "input": "증거, 목표, identity",
+          "output": "검증 효과 또는 오류",
+          "state_change": "외부 변경 시도 END",
+          "producers": [
+            "W03-OP05",
+            "W03-OP06",
+            "W03-OP09",
+            "EXT"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W03-OP11",
+            "W03-OP13",
+            "W03-OP15"
+          ]
+        },
+        {
+          "id": "W03-OP11",
+          "input": "확정 효과, 승인 content/materials, 현재 기준",
+          "output": "applied_update 결과",
+          "state_change": "lesson/materials/END",
+          "producers": [
+            "W03-OP03",
+            "W03-OP10",
+            "DB.lessons",
+            "STORE"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W03-OP13",
+            "W03-OP15"
+          ]
+        },
+        {
+          "id": "W03-OP12",
+          "input": "대상 자원",
+          "output": "정리 결과",
+          "state_change": "자원 상태",
+          "producers": [
+            "W03-OP06",
+            "LIVE"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W03-OP13"
+          ]
+        },
+        {
+          "id": "W03-OP13",
+          "input": "수락 목표, 결과 증거",
+          "output": "확정 대상 END 또는 복구 의무",
+          "state_change": "Operations",
+          "producers": [
+            "W03-OP05",
+            "W03-OP10",
+            "W03-OP11",
+            "W03-OP12",
+            "W03-OP15",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W03-OP14"
+          ]
+        },
+        {
+          "id": "W03-OP14",
+          "input": "전체 목표 및 claim END",
+          "output": "종료 결과",
+          "state_change": "대표 END, live state",
+          "producers": [
+            "W03-OP04",
+            "W03-OP13",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": []
+        },
+        {
+          "id": "W03-OP15",
+          "input": "관련 작동의 검증된 사실",
+          "output": "확정 사실 또는 차단/복구 의무",
+          "state_change": "계약에 따른 기록 또는 상태",
+          "producers": [
+            "W03-OP10",
+            "W03-OP11"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W03-OP13"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "W04",
+      "operations": [
+        {
+          "id": "W04-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "producers": [
+            "U",
+            "DB.accounts"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W04-OP02"
+          ]
+        },
+        {
+          "id": "W04-OP02",
+          "input": "work_id, 계정",
+          "output": "확정 종료 또는 미종료 사실",
+          "state_change": "없음",
+          "producers": [
+            "W04-OP01",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "W04-OP03"
+          ]
+        },
+        {
+          "id": "W04-OP03",
+          "input": "영속 사실, live ownership",
+          "output": "200 typed state/results",
+          "state_change": "없음",
+          "producers": [
+            "W04-OP02",
+            "LIVE"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "I01",
+      "operations": [
+        {
+          "id": "I01-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "producers": [
+            "U",
+            "DB.accounts"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "I01-OP02"
+          ]
+        },
+        {
+          "id": "I01-OP02",
+          "input": "source READ, 정규화 대상/목적지",
+          "output": "기존 work_id 또는 신규 후보",
+          "state_change": "없음",
+          "producers": [
+            "I01-OP01",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "I01-OP03"
+          ]
+        },
+        {
+          "id": "I01-OP03",
+          "input": "종료 READ 증거, 대상, 목적지",
+          "output": "확정 목표",
+          "state_change": "없음",
+          "producers": [
+            "I01-OP02",
+            "DB.operations",
+            "DB.lessons"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "I01-OP04",
+            "I01-OP09"
+          ]
+        },
+        {
+          "id": "I01-OP04",
+          "input": "확정 목표 집합, 기준",
+          "output": "202 및 Location",
+          "state_change": "영속 수락, live ownership",
+          "producers": [
+            "I01-OP03",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "I01-OP05",
+            "I01-OP12"
+          ]
+        },
+        {
+          "id": "I01-OP05",
+          "input": "수락 목표, 현재 기준",
+          "output": "대상 실행 문맥",
+          "state_change": "TASK",
+          "producers": [
+            "I01-OP04",
+            "DB.platforms",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "I01-OP06",
+            "I01-OP07",
+            "I01-OP11"
+          ]
+        },
+        {
+          "id": "I01-OP06",
+          "input": "실행 문맥, deadline",
+          "output": "검증 접근 또는 차단",
+          "state_change": "live phase, 자원",
+          "producers": [
+            "I01-OP05",
+            "LIVE",
+            "EXT"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "I01-OP07",
+            "I01-OP10"
+          ]
+        },
+        {
+          "id": "I01-OP07",
+          "input": "검증 접근, 정확 URL, Reference",
+          "output": "검증 필드",
+          "state_change": "외부 변경 없음",
+          "producers": [
+            "I01-OP05",
+            "I01-OP06",
+            "EXT"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "I01-OP08"
+          ]
+        },
+        {
+          "id": "I01-OP08",
+          "input": "검증 필드, Reference",
+          "output": "검증 저장 후보",
+          "state_change": "없음",
+          "producers": [
+            "I01-OP07",
+            "DB.platforms",
+            "AI"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "I01-OP09"
+          ]
+        },
+        {
+          "id": "I01-OP09",
+          "input": "저장 후보, 목적지 기준",
+          "output": "lesson_id 및 결과",
+          "state_change": "lesson/materials/END",
+          "producers": [
+            "I01-OP03",
+            "I01-OP08",
+            "DB.lessons",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "I01-OP11"
+          ]
+        },
+        {
+          "id": "I01-OP10",
+          "input": "대상 자원",
+          "output": "정리 결과",
+          "state_change": "자원 상태",
+          "producers": [
+            "I01-OP06",
+            "LIVE"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "I01-OP11"
+          ]
+        },
+        {
+          "id": "I01-OP11",
+          "input": "수락 목표, 결과 증거",
+          "output": "확정 대상 END 또는 복구 의무",
+          "state_change": "Operations",
+          "producers": [
+            "I01-OP05",
+            "I01-OP09",
+            "I01-OP10",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "I01-OP12"
+          ]
+        },
+        {
+          "id": "I01-OP12",
+          "input": "전체 목표 및 claim END",
+          "output": "종료 결과",
+          "state_change": "대표 END, live state",
+          "producers": [
+            "I01-OP04",
+            "I01-OP11",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "S01",
+      "operations": [
+        {
+          "id": "S01-OP01",
+          "input": "daily tick, configured scopes",
+          "output": "run context",
+          "state_change": "live ownership",
+          "producers": [
+            "TICK",
+            "CONFIG",
+            "LIVE"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S01-OP02"
+          ]
+        },
+        {
+          "id": "S01-OP02",
+          "input": "run context",
+          "output": "scope context",
+          "state_change": "Operations",
+          "producers": [
+            "S01-OP01",
+            "DB.platforms",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S01-OP03",
+            "S01-OP04",
+            "S01-OP06"
+          ]
+        },
+        {
+          "id": "S01-OP03",
+          "input": "scope, Reference",
+          "output": "observations",
+          "state_change": "없음",
+          "producers": [
+            "S01-OP02",
+            "EXT"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S01-OP04",
+            "S01-OP06"
+          ]
+        },
+        {
+          "id": "S01-OP04",
+          "input": "base, observations",
+          "output": "valid candidate 또는 HOLD",
+          "state_change": "없음",
+          "producers": [
+            "S01-OP02",
+            "S01-OP03",
+            "AI"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S01-OP05"
+          ]
+        },
+        {
+          "id": "S01-OP05",
+          "input": "valid candidate",
+          "output": "confirmed version",
+          "state_change": "platforms",
+          "producers": [
+            "S01-OP04",
+            "DB.platforms"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S01-OP06"
+          ]
+        },
+        {
+          "id": "S01-OP06",
+          "input": "scope outcomes",
+          "output": "run outcome",
+          "state_change": "Operations/live state",
+          "producers": [
+            "S01-OP02",
+            "S01-OP03",
+            "S01-OP05",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "operations": [
+        {
+          "id": "S02-OP01",
+          "input": "feedback, send evidence",
+          "output": "scope classification",
+          "state_change": "Operations 가능",
+          "producers": [
+            "EVENT",
+            "DB.platforms"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S02-OP02",
+            "S02-OP05"
+          ]
+        },
+        {
+          "id": "S02-OP02",
+          "input": "current/previous references",
+          "output": "usability evidence",
+          "state_change": "없음",
+          "producers": [
+            "S02-OP01",
+            "DB.platforms",
+            "EXT"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S02-OP03",
+            "S02-OP04"
+          ]
+        },
+        {
+          "id": "S02-OP03",
+          "input": "previous usable evidence",
+          "output": "restore result",
+          "state_change": "platforms/Operations",
+          "producers": [
+            "S02-OP02",
+            "DB.platforms"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S02-OP05"
+          ]
+        },
+        {
+          "id": "S02-OP04",
+          "input": "both unusable evidence",
+          "output": "incident",
+          "state_change": "Operations",
+          "producers": [
+            "S02-OP02",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S02-OP05"
+          ]
+        },
+        {
+          "id": "S02-OP05",
+          "input": "incident, latest same-scope evidence",
+          "output": "gate decision",
+          "state_change": "Operations",
+          "producers": [
+            "S02-OP01",
+            "S02-OP03",
+            "S02-OP04",
+            "DB.operations",
+            "EXT"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "operations": [
+        {
+          "id": "S03-OP01",
+          "input": "deadline/event/obligation",
+          "output": "cleanup scope",
+          "state_change": "live fence",
+          "producers": [
+            "EVENT",
+            "DB.operations",
+            "LIVE"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S03-OP02",
+            "S03-OP03"
+          ]
+        },
+        {
+          "id": "S03-OP02",
+          "input": "scope, consent, retention",
+          "output": "cleanup evidence",
+          "state_change": "resources",
+          "producers": [
+            "S03-OP01",
+            "DB.accounts",
+            "LIVE"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S03-OP05"
+          ]
+        },
+        {
+          "id": "S03-OP03",
+          "input": "staging/final/temp, grace",
+          "output": "eligible objects",
+          "state_change": "없음",
+          "producers": [
+            "S03-OP01",
+            "STORE",
+            "DB.lessons",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S03-OP04"
+          ]
+        },
+        {
+          "id": "S03-OP04",
+          "input": "eligible objects",
+          "output": "cleanup result",
+          "state_change": "storage",
+          "producers": [
+            "S03-OP03",
+            "STORE"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S03-OP05"
+          ]
+        },
+        {
+          "id": "S03-OP05",
+          "input": "cleanup evidence",
+          "output": "cleanup outcome",
+          "state_change": "Operations",
+          "producers": [
+            "S03-OP02",
+            "S03-OP04",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "operations": [
+        {
+          "id": "S04-OP01",
+          "input": "startup/ownership expiry/record failure",
+          "output": "recovery context",
+          "state_change": "live ownership",
+          "producers": [
+            "EVENT",
+            "LIVE"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S04-OP02"
+          ]
+        },
+        {
+          "id": "S04-OP02",
+          "input": "work_ref",
+          "output": "durable facts",
+          "state_change": "없음",
+          "producers": [
+            "S04-OP01",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S04-OP03",
+            "S04-OP04",
+            "S04-OP05"
+          ]
+        },
+        {
+          "id": "S04-OP03",
+          "input": "missing END, authorized scope",
+          "output": "facts or unknown",
+          "state_change": "외부 변경 없음",
+          "producers": [
+            "S04-OP02",
+            "EXT",
+            "LIVE"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S04-OP04"
+          ]
+        },
+        {
+          "id": "S04-OP04",
+          "input": "facts",
+          "output": "reconciled facts",
+          "state_change": "Operations/lesson 조건부",
+          "producers": [
+            "S04-OP02",
+            "S04-OP03",
+            "DB.operations",
+            "DB.lessons"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S04-OP05"
+          ]
+        },
+        {
+          "id": "S04-OP05",
+          "input": "all goals/claims",
+          "output": "terminal or hold",
+          "state_change": "Operations/live state",
+          "producers": [
+            "S04-OP02",
+            "S04-OP04",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "operations": [
+        {
+          "id": "S05-OP01",
+          "input": "runtime events",
+          "output": "telemetry",
+          "state_change": "없음",
+          "producers": [
+            "EVENT"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S05-OP02"
+          ]
+        },
+        {
+          "id": "S05-OP02",
+          "input": "private scrape/query",
+          "output": "operational view",
+          "state_change": "telemetry storage",
+          "producers": [
+            "S05-OP01",
+            "METRICS"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S05-OP03"
+          ]
+        },
+        {
+          "id": "S05-OP03",
+          "input": "configured condition",
+          "output": "notification outcome",
+          "state_change": "없음",
+          "producers": [
+            "S05-OP02",
+            "CONFIG"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "operations": [
+        {
+          "id": "S06-OP01",
+          "input": "daily tick, linked targets",
+          "output": "eligible scopes",
+          "state_change": "없음",
+          "producers": [
+            "TICK",
+            "DB.accounts",
+            "DB.lessons",
+            "DB.platforms"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S06-OP02"
+          ]
+        },
+        {
+          "id": "S06-OP02",
+          "input": "account/platform/local date",
+          "output": "new or existing work",
+          "state_change": "Operations",
+          "producers": [
+            "S06-OP01",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S06-OP03"
+          ]
+        },
+        {
+          "id": "S06-OP03",
+          "input": "new work, existing profile",
+          "output": "observations/errors",
+          "state_change": "외부 변경 없음",
+          "producers": [
+            "S06-OP02",
+            "LIVE",
+            "EXT"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S06-OP04"
+          ]
+        },
+        {
+          "id": "S06-OP04",
+          "input": "observations",
+          "output": "outcome",
+          "state_change": "Operations/resources",
+          "producers": [
+            "S06-OP03",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "operations": [
+        {
+          "id": "S07-OP01",
+          "input": "due profile, policy",
+          "output": "permitted action or skip",
+          "state_change": "없음",
+          "producers": [
+            "TICK",
+            "LIVE",
+            "DB.accounts",
+            "DB.platforms",
+            "DB.operations"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S07-OP02",
+            "S07-OP03"
+          ]
+        },
+        {
+          "id": "S07-OP02",
+          "input": "permitted action",
+          "output": "authenticated/expired/unknown",
+          "state_change": "외부 쓰기 없음",
+          "producers": [
+            "S07-OP01",
+            "EXT"
+          ],
+          "status": "candidate",
+          "consumers": [
+            "S07-OP03"
+          ]
+        },
+        {
+          "id": "S07-OP03",
+          "input": "verified activity",
+          "output": "maintenance outcome",
+          "state_change": "Operations/resources",
+          "producers": [
+            "S07-OP01",
+            "S07-OP02",
+            "DB.operations",
+            "LIVE"
+          ],
+          "status": "candidate",
+          "consumers": []
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "scope": "W02/W03/I01",
+      "issue": "acceptance output must expose durable work context separately from HTTP 202"
+    },
+    {
+      "scope": "W01",
+      "issue": "approval basis must survive independently of public projection"
+    },
+    {
+      "scope": "W03",
+      "issue": "OP15 precedes OP13 logically; atomic applied and END contract unresolved"
+    },
+    {
+      "scope": "A05",
+      "issue": "consent evidence must be atomic with settings; OP04 not a postcommit write"
+    },
+    {
+      "scope": "W02",
+      "issue": "OP10 aggregation order and persistence boundary unclear"
+    },
+    {
+      "scope": "S01",
+      "issue": "scope END vs run END needs separate data outputs"
+    },
+    {
+      "scope": "S02",
+      "issue": "incident gate requires independent current evidence; optional restore/incident inputs"
+    },
+    {
+      "scope": "S03",
+      "issue": "cleanup branches independent; no mandatory evidence from both"
+    },
+    {
+      "scope": "S04",
+      "issue": "authorized observation optional; preserve existing END"
+    },
+    {
+      "scope": "all",
+      "issue": "typed fields, branch-specific edges, terminal sinks and exact source lineage pending"
+    }
+  ],
+  "limitations": "manual coarse producer links; not field-level or execution order; optional dependencies not yet marked; consumers are intra-flow only; terminal sinks and cross-flow links pending; no code changes"
+}
