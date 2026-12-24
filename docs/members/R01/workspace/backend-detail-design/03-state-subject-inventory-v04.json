@@ -1,0 +1,1224 @@
+{
+  "status": "upper_design_evidence_v04",
+  "source": {
+    "path": "01-internal-operations.json",
+    "blob": "e9d1ece21fe89d3e7e143fc9afde975d059a0214"
+  },
+  "rules": [
+    "State is indexed by exact subject identity and dimension",
+    "Unknown observation is not a persisted domain value unless existing authority specifies it",
+    "Derived state must not introduce duplicate storage",
+    "Not applicable is distinct from absent or unknown",
+    "Predicate precedence: confirmed not applicable first where relevant, definitive negative before unknown; exact partition requires review",
+    "Existing END immutable; later observations independent; snapshot and reference content changes may preserve presence state.",
+    "S05 telemetry has no required business state dimension; explicit non-mutating flow."
+  ],
+  "dimensions": [
+    {
+      "entity": "account",
+      "key": "account_id",
+      "dimension": "existence",
+      "source": "DB",
+      "states": [
+        {
+          "value": "absent",
+          "predicate": "confirmed no row"
+        },
+        {
+          "value": "active",
+          "predicate": "row and retired_at null"
+        },
+        {
+          "value": "retired",
+          "predicate": "row and retired_at set"
+        },
+        {
+          "value": "unknown",
+          "predicate": "read not conclusive"
+        }
+      ],
+      "flows": [
+        "A01",
+        "A03"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "account",
+      "key": "account_id",
+      "dimension": "retention_consent",
+      "source": "DB",
+      "states": [
+        {
+          "value": "yes",
+          "predicate": "active and committed true"
+        },
+        {
+          "value": "no",
+          "predicate": "active and committed false"
+        },
+        {
+          "value": "not_applicable",
+          "predicate": "absent or retired"
+        },
+        {
+          "value": "unknown",
+          "predicate": "account or setting not conclusive"
+        }
+      ],
+      "flows": [
+        "A05",
+        "A03",
+        "S06",
+        "S07",
+        "A02"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "client",
+      "key": "client context",
+      "dimension": "session_cookie_presence",
+      "source": "request observation",
+      "states": [
+        {
+          "value": "present",
+          "predicate": "observed cookie present"
+        },
+        {
+          "value": "absent",
+          "predicate": "observed cookie absent"
+        },
+        {
+          "value": "unknown",
+          "predicate": "no reliable observation"
+        }
+      ],
+      "flows": [
+        "A01",
+        "A04",
+        "A03",
+        "A02"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "session",
+      "key": "token instance",
+      "dimension": "token_validity",
+      "source": "derived",
+      "states": [
+        {
+          "value": "valid",
+          "predicate": "all required token checks pass"
+        },
+        {
+          "value": "invalid",
+          "predicate": "at least one definitive check fails"
+        },
+        {
+          "value": "unknown",
+          "predicate": "no definitive failure but check unavailable"
+        },
+        {
+          "value": "not_applicable",
+          "predicate": "no token"
+        }
+      ],
+      "flows": [
+        "A01",
+        "A02",
+        "A04"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "account",
+      "key": "account_id",
+      "dimension": "open_work_presence",
+      "source": "derived records",
+      "states": [
+        {
+          "value": "yes",
+          "predicate": "at least one confirmed accepted unclosed work"
+        },
+        {
+          "value": "no",
+          "predicate": "complete inventory confirms none"
+        },
+        {
+          "value": "unknown",
+          "predicate": "otherwise"
+        }
+      ],
+      "flows": [
+        "W02",
+        "W03",
+        "I01",
+        "S06",
+        "S04",
+        "A03"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "lesson",
+      "key": "lesson_id",
+      "dimension": "existence",
+      "source": "DB",
+      "states": [
+        {
+          "value": "absent",
+          "predicate": "confirmed no row"
+        },
+        {
+          "value": "active",
+          "predicate": "row not retired"
+        },
+        {
+          "value": "retired",
+          "predicate": "row retired"
+        },
+        {
+          "value": "unknown",
+          "predicate": "read inconclusive"
+        }
+      ],
+      "flows": [
+        "L01",
+        "L06",
+        "W03",
+        "I01",
+        "A03",
+        "L02",
+        "L03"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "lesson",
+      "key": "lesson_id × snapshot kind",
+      "dimension": "snapshot_presence",
+      "source": "DB",
+      "states": [
+        {
+          "value": "present",
+          "predicate": "active lesson and nonnull snapshot"
+        },
+        {
+          "value": "absent",
+          "predicate": "active lesson and null snapshot"
+        },
+        {
+          "value": "unknown",
+          "predicate": "read inconclusive"
+        },
+        {
+          "value": "not_applicable",
+          "predicate": "lesson absent or retired for active-use view"
+        }
+      ],
+      "flows": [
+        "L01",
+        "L04",
+        "L05",
+        "L07",
+        "W03",
+        "I01",
+        "L02",
+        "L03"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "lesson",
+      "key": "lesson_id × platform × target",
+      "dimension": "external_link",
+      "source": "DB/records",
+      "states": [
+        {
+          "value": "linked",
+          "predicate": "confirmed exact applied link"
+        },
+        {
+          "value": "unlinked",
+          "predicate": "confirmed absence"
+        },
+        {
+          "value": "unknown",
+          "predicate": "inconclusive link evidence"
+        }
+      ],
+      "flows": [
+        "W02",
+        "W03",
+        "I01"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "preparation",
+      "key": "preparation_id",
+      "dimension": "basis_validity",
+      "source": "derived",
+      "states": [
+        {
+          "value": "absent",
+          "predicate": "confirmed no basis"
+        },
+        {
+          "value": "valid",
+          "predicate": "durable basis and all current conditions pass"
+        },
+        {
+          "value": "invalid",
+          "predicate": "durable basis and definitive mismatch or expiry"
+        },
+        {
+          "value": "unknown",
+          "predicate": "otherwise"
+        }
+      ],
+      "flows": [
+        "W01",
+        "W03"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "work",
+      "key": "work_id",
+      "dimension": "acceptance",
+      "source": "records",
+      "states": [
+        {
+          "value": "absent",
+          "predicate": "confirmed no receipt"
+        },
+        {
+          "value": "accepted",
+          "predicate": "durable valid acceptance"
+        },
+        {
+          "value": "unknown",
+          "predicate": "otherwise"
+        }
+      ],
+      "flows": [
+        "W02",
+        "W03",
+        "I01",
+        "S06"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "work",
+      "key": "work_id",
+      "dimension": "closure",
+      "source": "records",
+      "states": [
+        {
+          "value": "open",
+          "predicate": "accepted and confirmed no terminal END"
+        },
+        {
+          "value": "closed",
+          "predicate": "valid terminal END"
+        },
+        {
+          "value": "unknown",
+          "predicate": "inconclusive or inconsistent records"
+        },
+        {
+          "value": "not_applicable",
+          "predicate": "confirmed absent acceptance"
+        }
+      ],
+      "flows": [
+        "W02",
+        "W03",
+        "I01",
+        "S04",
+        "S06",
+        "W04"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "work",
+      "key": "work_id",
+      "dimension": "runtime_phase",
+      "source": "derived runtime",
+      "states": [
+        {
+          "value": "not_started",
+          "predicate": "open and confirmed no start before deadline"
+        },
+        {
+          "value": "running",
+          "predicate": "open and current execution active not waiting"
+        },
+        {
+          "value": "waiting",
+          "predicate": "open and valid waiting interaction"
+        },
+        {
+          "value": "recovery_required",
+          "predicate": "open and proven lost/expired execution requiring reconciliation"
+        },
+        {
+          "value": "unknown",
+          "predicate": "otherwise inconclusive"
+        },
+        {
+          "value": "not_applicable",
+          "predicate": "closed or absent"
+        }
+      ],
+      "flows": [
+        "W02",
+        "W03",
+        "I01",
+        "S04",
+        "A04",
+        "S06",
+        "W04"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "goal",
+      "key": "work_id × goal_index",
+      "dimension": "terminal_result",
+      "source": "records",
+      "states": [
+        {
+          "value": "pending",
+          "predicate": "no terminal END confirmed"
+        },
+        {
+          "value": "confirmed",
+          "predicate": "valid END confirmed"
+        },
+        {
+          "value": "failed",
+          "predicate": "valid END failed"
+        },
+        {
+          "value": "not_reached",
+          "predicate": "valid END not_reached"
+        },
+        {
+          "value": "unknown",
+          "predicate": "valid END unknown"
+        },
+        {
+          "value": "unreadable",
+          "predicate": "record read or integrity inconclusive"
+        }
+      ],
+      "flows": [
+        "W02",
+        "W03",
+        "I01",
+        "S04",
+        "S06",
+        "W04"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "attempt",
+      "key": "goal × attempt index",
+      "dimension": "effect_result",
+      "source": "records",
+      "states": [
+        {
+          "value": "absent",
+          "predicate": "no attempt confirmed"
+        },
+        {
+          "value": "pending",
+          "predicate": "durable attempt without END"
+        },
+        {
+          "value": "confirmed",
+          "predicate": "END confirmed"
+        },
+        {
+          "value": "failed",
+          "predicate": "END failed"
+        },
+        {
+          "value": "not_reached",
+          "predicate": "END not_reached if allowed by authority"
+        },
+        {
+          "value": "unknown",
+          "predicate": "END unknown"
+        },
+        {
+          "value": "unreadable",
+          "predicate": "record integrity/read inconclusive"
+        }
+      ],
+      "flows": [
+        "W03",
+        "S04"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "goal",
+      "key": "work_id × goal_index",
+      "dimension": "local_reflection",
+      "source": "records/DB",
+      "states": [
+        {
+          "value": "pending",
+          "predicate": "not yet determined"
+        },
+        {
+          "value": "not_required",
+          "predicate": "contract says no reflection required"
+        },
+        {
+          "value": "confirmed",
+          "predicate": "atomic reflection and END proven"
+        },
+        {
+          "value": "failed",
+          "predicate": "definitive reflection failure"
+        },
+        {
+          "value": "unknown",
+          "predicate": "outcome uncertain"
+        },
+        {
+          "value": "unreadable",
+          "predicate": "read inconclusive"
+        }
+      ],
+      "flows": [
+        "W03",
+        "I01",
+        "S04"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "browser",
+      "key": "allocation identity",
+      "dimension": "allocation",
+      "source": "runtime",
+      "states": [
+        {
+          "value": "absent",
+          "predicate": "confirmed never allocated"
+        },
+        {
+          "value": "allocated",
+          "predicate": "current exact allocation exists"
+        },
+        {
+          "value": "released",
+          "predicate": "release confirmed"
+        },
+        {
+          "value": "unknown",
+          "predicate": "otherwise"
+        }
+      ],
+      "flows": [
+        "W02",
+        "W03",
+        "I01",
+        "S03",
+        "S06",
+        "S07"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "viewer",
+      "key": "connection identity",
+      "dimension": "connection",
+      "source": "runtime",
+      "states": [
+        {
+          "value": "absent",
+          "predicate": "confirmed never opened"
+        },
+        {
+          "value": "connected",
+          "predicate": "live connection confirmed"
+        },
+        {
+          "value": "closed",
+          "predicate": "closure confirmed"
+        },
+        {
+          "value": "unknown",
+          "predicate": "otherwise"
+        }
+      ],
+      "flows": [
+        "W02",
+        "W03",
+        "I01",
+        "A04",
+        "S03"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "profile",
+      "key": "account × platform × generation",
+      "dimension": "presence",
+      "source": "storage/runtime",
+      "states": [
+        {
+          "value": "absent",
+          "predicate": "exact generation absent confirmed"
+        },
+        {
+          "value": "present",
+          "predicate": "exact generation present confirmed"
+        },
+        {
+          "value": "unknown",
+          "predicate": "otherwise"
+        }
+      ],
+      "flows": [
+        "W02",
+        "W03",
+        "I01",
+        "S03",
+        "S06",
+        "S07"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "profile",
+      "key": "account × platform × generation",
+      "dimension": "retention_eligibility",
+      "source": "derived",
+      "states": [
+        {
+          "value": "eligible",
+          "predicate": "present and all consent/policy/deadline conditions pass; prior applicable purge obligations confirmed complete; current generation authorized"
+        },
+        {
+          "value": "ineligible",
+          "predicate": "present and definitive condition fails or prior applicable purge outstanding"
+        },
+        {
+          "value": "unknown",
+          "predicate": "otherwise inconclusive"
+        },
+        {
+          "value": "not_applicable",
+          "predicate": "confirmed absent"
+        }
+      ],
+      "flows": [
+        "A05",
+        "A03",
+        "S03",
+        "S06",
+        "S07"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "external_access",
+      "key": "account × platform × profile or interaction",
+      "dimension": "authentication_observation",
+      "source": "external observation",
+      "states": [
+        {
+          "value": "authenticated",
+          "predicate": "current scoped authentication proven"
+        },
+        {
+          "value": "expired",
+          "predicate": "expiry or invalid authentication proven"
+        },
+        {
+          "value": "unknown",
+          "predicate": "otherwise including challenge"
+        }
+      ],
+      "flows": [
+        "W02",
+        "W03",
+        "I01",
+        "S06",
+        "S07"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "external_access",
+      "key": "account × platform × action × target",
+      "dimension": "permission",
+      "source": "derived observation",
+      "states": [
+        {
+          "value": "allowed",
+          "predicate": "identity and exact action scope proven allowed"
+        },
+        {
+          "value": "denied",
+          "predicate": "definitive denial"
+        },
+        {
+          "value": "unknown",
+          "predicate": "otherwise"
+        }
+      ],
+      "flows": [
+        "W02",
+        "W03",
+        "I01"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "platform",
+      "key": "platform_id",
+      "dimension": "support",
+      "source": "DB",
+      "states": [
+        {
+          "value": "supported",
+          "predicate": "confirmed support true"
+        },
+        {
+          "value": "unsupported",
+          "predicate": "confirmed false"
+        },
+        {
+          "value": "unknown",
+          "predicate": "otherwise"
+        }
+      ],
+      "flows": [
+        "P01",
+        "W01",
+        "W03",
+        "S06"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "reference",
+      "key": "platform × generation",
+      "dimension": "validation",
+      "source": "evidence",
+      "states": [
+        {
+          "value": "valid",
+          "predicate": "required checks pass"
+        },
+        {
+          "value": "invalid",
+          "predicate": "definitive check fails"
+        },
+        {
+          "value": "unknown",
+          "predicate": "otherwise"
+        }
+      ],
+      "flows": [
+        "S01",
+        "S02",
+        "W03"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "reference",
+      "key": "platform_id",
+      "dimension": "current_generation",
+      "source": "DB",
+      "states": [
+        {
+          "value": "present",
+          "predicate": "exact current version confirmed"
+        },
+        {
+          "value": "absent",
+          "predicate": "absence confirmed"
+        },
+        {
+          "value": "unknown",
+          "predicate": "otherwise"
+        }
+      ],
+      "flows": [
+        "S01",
+        "S02",
+        "W01"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "incident",
+      "key": "incident identity + platform + scope",
+      "dimension": "closure",
+      "source": "records",
+      "states": [
+        {
+          "value": "absent",
+          "predicate": "no incident confirmed"
+        },
+        {
+          "value": "open",
+          "predicate": "open incident without valid closure"
+        },
+        {
+          "value": "closed",
+          "predicate": "valid same-scope closure"
+        },
+        {
+          "value": "unknown",
+          "predicate": "otherwise"
+        }
+      ],
+      "flows": [
+        "S02",
+        "W01",
+        "W03"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "file",
+      "key": "owner × object identity",
+      "dimension": "object_presence",
+      "source": "storage",
+      "states": [
+        {
+          "value": "present",
+          "predicate": "exact object observed"
+        },
+        {
+          "value": "absent",
+          "predicate": "absence confirmed"
+        },
+        {
+          "value": "unknown",
+          "predicate": "otherwise"
+        }
+      ],
+      "flows": [
+        "F01",
+        "F02",
+        "L01",
+        "L04",
+        "L05",
+        "S03"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "file",
+      "key": "owner × object identity",
+      "dimension": "reference_presence",
+      "source": "derived",
+      "states": [
+        {
+          "value": "referenced",
+          "predicate": "at least one protected reference or hold"
+        },
+        {
+          "value": "unreferenced",
+          "predicate": "complete protected inventory confirms none"
+        },
+        {
+          "value": "unknown",
+          "predicate": "otherwise"
+        }
+      ],
+      "flows": [
+        "L01",
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "W01",
+        "W03",
+        "I01",
+        "S03"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "file_grant",
+      "key": "grant instance",
+      "dimension": "validity",
+      "source": "derived",
+      "states": [
+        {
+          "value": "valid",
+          "predicate": "scope and expiry and conditions pass"
+        },
+        {
+          "value": "invalid",
+          "predicate": "definitive failure"
+        },
+        {
+          "value": "unknown",
+          "predicate": "otherwise"
+        }
+      ],
+      "flows": [
+        "F01",
+        "F02"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "cleanup",
+      "key": "resource × generation × obligation",
+      "dimension": "completion",
+      "source": "records",
+      "states": [
+        {
+          "value": "absent",
+          "predicate": "no obligation confirmed"
+        },
+        {
+          "value": "pending",
+          "predicate": "durable obligation without confirmed completion"
+        },
+        {
+          "value": "confirmed",
+          "predicate": "exact cleanup confirmed"
+        },
+        {
+          "value": "unknown",
+          "predicate": "otherwise"
+        }
+      ],
+      "flows": [
+        "A03",
+        "A05",
+        "S03"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "platform",
+      "key": "stable platform_id × CREATE|READ|UPDATE|DELETE|IMPORT",
+      "dimension": "operation_support",
+      "source": "P01 support evidence",
+      "states": [
+        {
+          "value": "supported",
+          "predicate": "operation-specific support proven"
+        },
+        {
+          "value": "unsupported",
+          "predicate": "operation-specific non-support established"
+        },
+        {
+          "value": "unverified",
+          "predicate": "readable evidence insufficient"
+        },
+        {
+          "value": "unknown",
+          "predicate": "source unavailable or inconsistent; not public enum"
+        }
+      ],
+      "flows": [
+        "P01",
+        "W01",
+        "W02",
+        "W03",
+        "I01",
+        "S06"
+      ],
+      "status": "candidate"
+    },
+    {
+      "entity": "request",
+      "key": "request instance",
+      "dimension": "authorization",
+      "source": "token checks + account DB",
+      "states": [
+        {
+          "value": "allowed",
+          "predicate": "valid token and active owner and required scope checks pass"
+        },
+        {
+          "value": "denied",
+          "predicate": "definitive required check fails"
+        },
+        {
+          "value": "unknown",
+          "predicate": "no definitive failure but required evidence unavailable"
+        }
+      ],
+      "flows": [
+        "A02",
+        "A03",
+        "A05",
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "P01",
+        "F01",
+        "F02",
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "I01"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "profile",
+      "key": "account_id × platform_id",
+      "dimension": "new_activation_gate",
+      "source": "consent + policy + purge + runtime",
+      "states": [
+        {
+          "value": "allowed",
+          "predicate": "all prerequisites confirmed including prior purge"
+        },
+        {
+          "value": "blocked",
+          "predicate": "definitive prerequisite fails"
+        },
+        {
+          "value": "unknown",
+          "predicate": "no definitive failure but prerequisite unconfirmed"
+        }
+      ],
+      "flows": [
+        "A05",
+        "S03",
+        "W02",
+        "W03",
+        "I01",
+        "S06",
+        "S07"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "viewer_grant",
+      "key": "opaque grant instance",
+      "dimension": "validity",
+      "source": "runtime grant + session + waiting work",
+      "states": [
+        {
+          "value": "usable",
+          "predicate": "unconsumed and all bindings and expiry checks pass"
+        },
+        {
+          "value": "invalid",
+          "predicate": "consumed or expired or definitive binding failure"
+        },
+        {
+          "value": "unknown",
+          "predicate": "required evidence unavailable without definitive failure"
+        }
+      ],
+      "flows": [
+        "W04",
+        "W02",
+        "W03",
+        "I01",
+        "A04",
+        "S03"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "external_comparison",
+      "key": "preparation × target × execution check",
+      "dimension": "conflict",
+      "source": "approved basis + current external observation",
+      "states": [
+        {
+          "value": "not_evaluated",
+          "predicate": "no comparison attempted"
+        },
+        {
+          "value": "match",
+          "predicate": "complete relevant comparison confirms equality"
+        },
+        {
+          "value": "non_conflicting",
+          "predicate": "difference confirmed and preservation of unapproved changes proven"
+        },
+        {
+          "value": "conflict",
+          "predicate": "confirmed incompatible change or overwrite"
+        },
+        {
+          "value": "unknown",
+          "predicate": "comparison attempted but neither safe nor conflicting outcome proven"
+        }
+      ],
+      "flows": [
+        "W03"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    },
+    {
+      "entity": "external_observation",
+      "key": "target × field × observation",
+      "dimension": "field_state",
+      "source": "operations confirmed read evidence",
+      "states": [
+        {
+          "value": "present",
+          "predicate": "confirmed value present"
+        },
+        {
+          "value": "absent",
+          "predicate": "confirmed absence"
+        },
+        {
+          "value": "not_applicable",
+          "predicate": "field inapplicable per contract"
+        },
+        {
+          "value": "unsupported",
+          "predicate": "platform field unsupported per contract"
+        },
+        {
+          "value": "unknown",
+          "predicate": "no conclusive observation"
+        }
+      ],
+      "flows": [
+        "W02",
+        "S06",
+        "L02",
+        "L03"
+      ],
+      "status": "candidate_predicates_not_formally_proven"
+    }
+  ],
+  "dependencies": [
+    [
+      "account.existence",
+      "account.retention_consent",
+      "retired disables effective consent"
+    ],
+    [
+      "client.session_cookie_presence",
+      "session.token_validity",
+      "absent token not applicable; logout does not revoke copied token"
+    ],
+    [
+      "account.retention_consent",
+      "profile.retention_eligibility",
+      "withdrawal blocks new background commands and creates cleanup obligation"
+    ],
+    [
+      "work.acceptance",
+      "work.closure",
+      "closure requires accepted work"
+    ],
+    [
+      "work.closure",
+      "work.runtime_phase",
+      "closed work cannot dispatch"
+    ],
+    [
+      "attempt.effect_result",
+      "goal.local_reflection",
+      "external and local outcomes independent; unknown prohibits blind write"
+    ],
+    [
+      "file.reference_presence",
+      "cleanup.completion",
+      "protected or unknown references block deletion"
+    ],
+    [
+      "incident.closure",
+      "preparation.basis_validity",
+      "scope gate before approval and send"
+    ],
+    [
+      "cleanup.completion",
+      "profile.retention_eligibility",
+      "prior withdrawal purge confirmed before retained profile reuse or new activation; unknown blocks"
+    ],
+    [
+      "platform.operation_support",
+      "preparation.basis_validity",
+      "exact operation support; IMPORT independent of READ"
+    ],
+    [
+      "account.existence",
+      "request.authorization",
+      "active account required"
+    ],
+    [
+      "session.token_validity",
+      "request.authorization",
+      "token validity independent of account"
+    ],
+    [
+      "cleanup.completion",
+      "profile.new_activation_gate",
+      "prior purge confirmed"
+    ],
+    [
+      "external_comparison.conflict",
+      "attempt.effect_result",
+      "only match or proven non-conflict admits effect, other gates still required"
+    ],
+    [
+      "work.closure",
+      "viewer_grant.validity",
+      "ended work cannot establish viewer"
+    ]
+  ],
+  "verification": {
+    "dimensions": 35,
+    "entities": 22,
+    "state_values": 135,
+    "flow_coverage": 26,
+    "non_mutating_flows": [
+      "S05"
+    ],
+    "unmapped_flows": []
+  },
+  "limitations": [
+    "Inventory derived from prior operation summary, not independent authority verification",
+    "Predicates are natural-language candidates; partition, reachability and transition completeness not proven",
+    "S05 telemetry may be stateless; assess notification delivery separately",
+    "No new database fields or enums proposed",
+    "V04 structural update only; exact predicates, transition coverage, approval comparison evidence and runtime verification pending."
+  ],
+  "sources": [
+    {
+      "path": "03-state-subject-inventory-v02.json",
+      "blob": "02682c5a7c7400fa2f4006aa559cf14f7b04ad6a"
+    },
+    {
+      "path": "../api-design-20261216/SESSION-LIFECYCLE-CONTRACT-V01.md",
+      "blob": "aa01b36f4599d7d6c04e50930b9f1cb1b1c589dc"
+    },
+    {
+      "path": "../api-design-20261216/SERVICE-API-DETAILED-CONTRACT-20261220.md",
+      "blob": "57965d6c2463c9c55e028b80c7712ad20ddddf53"
+    }
+  ]
+}
