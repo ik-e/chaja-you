@@ -1,5 +1,5 @@
-# H06 상위 설계 교차 검증 V0.1
-판정: 상위 설계 확정 보류. 정적 검토.
+# H06 상위 설계 교차 검증 V0.2
+판정: 상위 구조 보완 완료, 상세 설계 진입 기준 후보. 아래 이전 기록은 이력이며 최종 판정은 마지막 절 참조.
 검토 대상: H-architecture.md (a59c0a0), H-state-and-flows.md (cdb5e9f), 03-state-subject-inventory-v03.json (62f6a52), 01-internal-operations.json.
 ## 하향식 사용자 목적 연결 후보
 | 목적 | API 연결 | 책임 | 상태 근거 |
@@ -68,3 +68,12 @@
 | 14 철회/로그아웃/탈퇴 | A05,A04,A03,S03 | 연결 |
 H-X12: 14개 목적 수준 대조 완료, 176개 세부 흐름/349개 행위 전수 대조 미수행. 이전 설계의 HOLD/폐기 범위 및 A1 추출, 전체 업무 목록 등 정확 범위 차이 추적 필요.
 H-X10: 통합 브랜치 b382400 tree에서 DEPLOYMENT-BASELINE 파일 없음. infra/README.md cbc0e1767c9251c131b13abc649462766ad91c45는 scaffold. DEPLOYMENT-DIRECTION.md 1db67a7a62b855bcd5994d1fcfe66059dcef7359는 12/02 기본 방향으로 V07과 주요 EC2/RDS/ECR/HTTPS/WSS 일치. V07 pinned 6088786은 확인되었으나 최신 배포 브랜치 정본 미확정. H07 hold.
+
+## 최종 보완 및 H07 진입 검토 (2026-12-24)
+- H-architecture V0.3 commit 24e7a1ccb55c55d75cf30a4be205f1356b348ee0; H-state-and-flows V0.3 commit 171e34386f2826b2677452e42e8222038d158d84; state inventory V04 commit 1c22e8ba1b2c8cb85b4f028ad3da6a3594010702.
+- H-X01–09: 상위 책임/상태/흐름 보완 반영. W04 단기 single-use grant, GET no recovery. V04 22 entities/35 dimensions/135 values, 26 state-linked flows + S05 non-mutating telemetry. 구조 연결 확인이지 판정식 완전성 증명 아님.
+- H-X10: V07 edc31512d91918ef3262b47f7e725621489fa5b9 blob 034d7ae6d158246f5b5b8640aa2b998ac94721b1 확인, c6769e69 원격 이력 포함, CI 51046574831 environment 성공. API Viewer 인증/중계 → private IPC → Browser Worker 목표 경계 반영. main.py 153–194 worker 및 직접 경로 존재; 실제 격리/배포 미입증.
+- H-X11: S01–S07 유지, 동의 및 사용자 알림 계약 반영; 운영 활성화 별도.
+- Cody 의견 1: W03 효과 전 외부 변경 비교 추가. 비충돌 허용은 승인 외 변경 보존 입증 조건의 설계 해석; 정확 비교 기준/경쟁 방지/전체 폼 영향은 상세 검증. 의견 2: 기존 END 불변과 후속 관측 분리, UNKNOWN→W02 사용자 흐름 추가. 의견 3: 최신 V07 및 Worker 경계 반영.
+- H-X12: RB03 14개 목적 수준 연결 유지. 독립 공고 갱신/연결 해제 등 현행 API 외 범위 보류. A1 추출의 현재 계약 및 위치, 전체 업무 목록 범위는 상세 설계에서 확인; 제외 확정 아님. Cody의 48개 스토리 대조 보고는 독립 재수행하지 않음.
+- H07 권고: 상위 구조 및 안전 원칙 고정, 상세 설계에서 정확 DB/runtime 근거, 상태 판정 분할 및 전이, 142개 분기, 파일/함수 및 시험을 검증. 계약 충돌 발견 시 상위 기준 재검토. 기존 API/DB/코드 변경 없음. 운영 활성화 승인 없음.
