@@ -1,0 +1,5431 @@
+{
+  "status": "interface_linkage_draft",
+  "sources": [
+    {
+      "path": "docs/members/R01/workspace/backend-detail-design/04-functional-reconciliation.json",
+      "blob": "06c7e988f4e2e904912824f1e093d0aad24fd6d6"
+    },
+    {
+      "path": "docs/members/R01/workspace/backend-detail-design/01-data-field-lineage.json",
+      "blob": "10bcb65be1034d6242cec111016c27f1ff2a88c9"
+    },
+    {
+      "path": "docs/members/R01/workspace/backend-detail-design/03-logical-boundaries-v02.json",
+      "blob": "7fb13e4ac9e399c71d15515f9e163026e68e2843"
+    },
+    {
+      "path": "docs/members/R01/workspace/backend-detail-design/01-internal-operations.json",
+      "blob": "e9d1ece21fe89d3e7e143fc9afde975d059a0214"
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "AUTH.request_validate@ENTRY",
+      "owner": "ENTRY",
+      "operations": [
+        {
+          "op": "A01-OP01",
+          "contract": {
+            "op": "A01-OP01",
+            "input": "form, CSRF cookie",
+            "output": "검증된 credential",
+            "state_change": "없음",
+            "exception": "BAD_REQUEST 또는 LOGIN_CSRF_INVALID"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "A04-OP01",
+          "contract": {
+            "op": "A04-OP01",
+            "input": "Origin, session, CSRF",
+            "output": "로그아웃 허용",
+            "state_change": "없음",
+            "exception": "403 CSRF_INVALID"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "AUTH.google_verify@AUTH",
+      "owner": "AUTH",
+      "operations": [
+        {
+          "op": "A01-OP02",
+          "contract": {
+            "op": "A01-OP02",
+            "input": "credential, 공개키 캐시",
+            "output": "검증된 Google sub",
+            "state_change": "키 캐시만 갱신",
+            "exception": "키 불가 UNAVAILABLE; 증거 오류 INVALID_GOOGLE_PROOF"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "AUTH.service_session@AUTH",
+      "owner": "AUTH",
+      "operations": [
+        {
+          "op": "A01-OP04",
+          "contract": {
+            "op": "A01-OP04",
+            "input": "확정 활성 계정",
+            "output": "303 / 및 쿠키",
+            "state_change": "클라이언트 쿠키",
+            "exception": "실패 시 인증 신규 발급 없이 고정 오류 redirect"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "A04-OP02",
+          "contract": {
+            "op": "A04-OP02",
+            "input": "허용 요청",
+            "output": "200 null",
+            "state_change": "쿠키 제거",
+            "exception": "응답 유실 시 동일 요청 재시도"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "AUTH.authorize@AUTH",
+      "owner": "AUTH",
+      "operations": [
+        {
+          "op": "A02-OP01",
+          "contract": {
+            "op": "A02-OP01",
+            "input": "session cookie",
+            "output": "인증된 계정",
+            "state_change": "없음",
+            "exception": "401/403/503/500"
+          },
+          "inputs": [],
+          "outputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "account_id"
+              ],
+              "consumers": [
+                "A02-OP02",
+                "A05-OP02",
+                "A03-OP02",
+                "L01-OP04",
+                "L02-OP02",
+                "L03-OP02",
+                "L04-OP04",
+                "L05-OP04",
+                "L06-OP02",
+                "L07-OP02",
+                "F01-OP03",
+                "F02-OP02",
+                "W01-OP02",
+                "W02-OP03",
+                "W03-OP04",
+                "W04-OP02",
+                "I01-OP04"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L01-OP01",
+          "contract": {
+            "op": "L01-OP01",
+            "input": "session, 요청",
+            "output": "인가된 요청",
+            "state_change": "없음",
+            "exception": "401/403; 외부 소유 대상 404"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L02-OP01",
+          "contract": {
+            "op": "L02-OP01",
+            "input": "session, 요청",
+            "output": "인가된 요청",
+            "state_change": "없음",
+            "exception": "401/403; 외부 소유 대상 404"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L03-OP01",
+          "contract": {
+            "op": "L03-OP01",
+            "input": "session, 요청",
+            "output": "인가된 요청",
+            "state_change": "없음",
+            "exception": "401/403; 외부 소유 대상 404"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L04-OP01",
+          "contract": {
+            "op": "L04-OP01",
+            "input": "session, 요청",
+            "output": "인가된 요청",
+            "state_change": "없음",
+            "exception": "401/403; 외부 소유 대상 404"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L05-OP01",
+          "contract": {
+            "op": "L05-OP01",
+            "input": "session, 요청",
+            "output": "인가된 요청",
+            "state_change": "없음",
+            "exception": "401/403; 외부 소유 대상 404"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L06-OP01",
+          "contract": {
+            "op": "L06-OP01",
+            "input": "session, 요청",
+            "output": "인가된 요청",
+            "state_change": "없음",
+            "exception": "401/403; 외부 소유 대상 404"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L07-OP01",
+          "contract": {
+            "op": "L07-OP01",
+            "input": "session, 요청",
+            "output": "인가된 요청",
+            "state_change": "없음",
+            "exception": "401/403; 외부 소유 대상 404"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "P01-OP01",
+          "contract": {
+            "op": "P01-OP01",
+            "input": "session, 요청",
+            "output": "인가된 요청",
+            "state_change": "없음",
+            "exception": "401/403; 외부 소유 대상 404"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "F01-OP01",
+          "contract": {
+            "op": "F01-OP01",
+            "input": "session, 요청",
+            "output": "인가된 요청",
+            "state_change": "없음",
+            "exception": "401/403; 외부 소유 대상 404"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "F02-OP01",
+          "contract": {
+            "op": "F02-OP01",
+            "input": "session, 요청",
+            "output": "인가된 요청",
+            "state_change": "없음",
+            "exception": "401/403; 외부 소유 대상 404"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "ACCOUNT.identity@ACCOUNT",
+      "owner": "ACCOUNT",
+      "operations": [
+        {
+          "op": "A01-OP03",
+          "contract": {
+            "op": "A01-OP03",
+            "input": "검증된 sub",
+            "output": "확정 활성 계정",
+            "state_change": "필요 시 계정 생성",
+            "exception": "폐기 계정 복구 금지; 불명 성공 금지"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "ACCOUNT.settings_read@ACCOUNT",
+      "owner": "ACCOUNT",
+      "operations": [
+        {
+          "op": "A02-OP02",
+          "contract": {
+            "op": "A02-OP02",
+            "input": "확정 계정 설정",
+            "output": "200 settings",
+            "state_change": "없음",
+            "exception": "조회 실패 시 성공 금지"
+          },
+          "inputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "account_id"
+              ],
+              "producers": [
+                "A02-OP01"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "ACCOUNT.consent@ACCOUNT",
+      "owner": "ACCOUNT",
+      "operations": [
+        {
+          "op": "A05-OP01",
+          "contract": {
+            "op": "A05-OP01",
+            "input": "session, CSRF, Origin, boolean",
+            "output": "변경 요청",
+            "state_change": "없음",
+            "exception": "400/401/403"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "A05-OP02",
+          "contract": {
+            "op": "A05-OP02",
+            "input": "계정, 변경값",
+            "output": "확정 설정",
+            "state_change": "설정 및 Operations",
+            "exception": "커밋 불명 성공 금지"
+          },
+          "inputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "account_id"
+              ],
+              "producers": [
+                "A02-OP01"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "CleanupObligation",
+              "fields": [
+                "resource_generation",
+                "reason",
+                "owner_work_ref",
+                "outcome"
+              ],
+              "consumers": [
+                "S03-OP01",
+                "S03-OP02",
+                "S03-OP05",
+                "S04-OP04"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "A05-OP04",
+          "contract": {
+            "op": "A05-OP04",
+            "input": "관련 작동의 검증된 사실",
+            "output": "확정 사실 또는 차단/복구 의무",
+            "state_change": "계약에 따른 기록 또는 상태",
+            "exception": "불명 성공 금지; 안전 중단"
+          },
+          "inputs": [],
+          "outputs": [
+            {
+              "contract": "ProfileEvidence",
+              "fields": [
+                "profile_generation",
+                "consent_generation",
+                "auth_start",
+                "last_extension",
+                "retention_deadline",
+                "policy_digest"
+              ],
+              "consumers": [
+                "S03-OP02",
+                "S06-OP01",
+                "S07-OP01"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "ACCOUNT.retire@ACCOUNT",
+      "owner": "ACCOUNT",
+      "operations": [
+        {
+          "op": "A03-OP01",
+          "contract": {
+            "op": "A03-OP01",
+            "input": "session, CSRF, Origin",
+            "output": "폐기 가능 여부",
+            "state_change": "신규 효과 차단 관문",
+            "exception": "401/403/409"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "A03-OP02",
+          "contract": {
+            "op": "A03-OP02",
+            "input": "계정, 소유 활성 레슨",
+            "output": "확정 폐기",
+            "state_change": "retired_at 및 Operations",
+            "exception": "롤백 또는 불명 503; 외부 I/O 중 DB 트랜잭션 금지"
+          },
+          "inputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "account_id"
+              ],
+              "producers": [
+                "A02-OP01"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "CleanupObligation",
+              "fields": [
+                "resource_generation",
+                "reason",
+                "owner_work_ref",
+                "outcome"
+              ],
+              "consumers": [
+                "S03-OP01",
+                "S03-OP02",
+                "S03-OP05",
+                "S04-OP04"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "LESSON.validate@LESSON",
+      "owner": "LESSON",
+      "operations": [
+        {
+          "op": "L01-OP02",
+          "contract": {
+            "op": "L01-OP02",
+            "input": "content, materials, snapshot_type",
+            "output": "검증된 저장 후보",
+            "state_change": "없음",
+            "exception": "422/409"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L04-OP02",
+          "contract": {
+            "op": "L04-OP02",
+            "input": "content, materials, snapshot_type",
+            "output": "검증된 저장 후보",
+            "state_change": "없음",
+            "exception": "422/409"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L05-OP02",
+          "contract": {
+            "op": "L05-OP02",
+            "input": "content, materials, snapshot_type",
+            "output": "검증된 저장 후보",
+            "state_change": "없음",
+            "exception": "422/409"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "LESSON.snapshot_save@LESSON",
+      "owner": "LESSON",
+      "operations": [
+        {
+          "op": "L01-OP04",
+          "contract": {
+            "op": "L01-OP04",
+            "input": "검증 후보, 확정 파일, 기존 스냅샷",
+            "output": "확정 저장 결과",
+            "state_change": "lesson 및 Operations",
+            "exception": "실패 시 롤백; 미연결 final은 grace 정리; 불명 커밋은 삭제 보류"
+          },
+          "inputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "account_id"
+              ],
+              "producers": [
+                "A02-OP01"
+              ]
+            },
+            {
+              "contract": "FilePin",
+              "fields": [
+                "file_id",
+                "owner",
+                "checksum",
+                "size",
+                "object_identity"
+              ],
+              "producers": [
+                "L01-OP03",
+                "L04-OP03",
+                "L05-OP03",
+                "W01-OP03"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L04-OP04",
+          "contract": {
+            "op": "L04-OP04",
+            "input": "검증 후보, 확정 파일, 기존 스냅샷",
+            "output": "확정 저장 결과",
+            "state_change": "lesson 및 Operations",
+            "exception": "실패 시 롤백; 미연결 final은 grace 정리; 불명 커밋은 삭제 보류"
+          },
+          "inputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "account_id"
+              ],
+              "producers": [
+                "A02-OP01"
+              ]
+            },
+            {
+              "contract": "FilePin",
+              "fields": [
+                "file_id",
+                "owner",
+                "checksum",
+                "size",
+                "object_identity"
+              ],
+              "producers": [
+                "L01-OP03",
+                "L04-OP03",
+                "L05-OP03",
+                "W01-OP03"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L05-OP04",
+          "contract": {
+            "op": "L05-OP04",
+            "input": "검증 후보, 확정 파일, 기존 스냅샷",
+            "output": "확정 저장 결과",
+            "state_change": "lesson 및 Operations",
+            "exception": "실패 시 롤백; 미연결 final은 grace 정리; 불명 커밋은 삭제 보류"
+          },
+          "inputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "account_id"
+              ],
+              "producers": [
+                "A02-OP01"
+              ]
+            },
+            {
+              "contract": "FilePin",
+              "fields": [
+                "file_id",
+                "owner",
+                "checksum",
+                "size",
+                "object_identity"
+              ],
+              "producers": [
+                "L01-OP03",
+                "L04-OP03",
+                "L05-OP03",
+                "W01-OP03"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "LESSON.read@LESSON",
+      "owner": "LESSON",
+      "operations": [
+        {
+          "op": "L02-OP02",
+          "contract": {
+            "op": "L02-OP02",
+            "input": "계정, 선택 lesson_id",
+            "output": "레슨 행",
+            "state_change": "없음",
+            "exception": "404/503"
+          },
+          "inputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "account_id"
+              ],
+              "producers": [
+                "A02-OP01"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L03-OP02",
+          "contract": {
+            "op": "L03-OP02",
+            "input": "계정, 선택 lesson_id",
+            "output": "레슨 행",
+            "state_change": "없음",
+            "exception": "404/503"
+          },
+          "inputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "account_id"
+              ],
+              "producers": [
+                "A02-OP01"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "LESSON.retire@LESSON",
+      "owner": "LESSON",
+      "operations": [
+        {
+          "op": "L06-OP02",
+          "contract": {
+            "op": "L06-OP02",
+            "input": "소유 활성 레슨",
+            "output": "확정 폐기",
+            "state_change": "retired_at, 기록",
+            "exception": "404/409/503; 외부 삭제 없음"
+          },
+          "inputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "account_id"
+              ],
+              "producers": [
+                "A02-OP01"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L07-OP02",
+          "contract": {
+            "op": "L07-OP02",
+            "input": "현재 스냅샷, 자료 링크",
+            "output": "확정 결과",
+            "state_change": "draft, materials, 기록",
+            "exception": "마지막 스냅샷 409; 불명 성공 금지"
+          },
+          "inputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "account_id"
+              ],
+              "producers": [
+                "A02-OP01"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "LESSON.apply@LESSON",
+      "owner": "LESSON",
+      "operations": [
+        {
+          "op": "W03-OP11",
+          "contract": {
+            "op": "W03-OP11",
+            "input": "확정 효과, 승인 content/materials, 현재 기준",
+            "output": "applied_update 결과",
+            "state_change": "lesson/materials/END",
+            "exception": "DB 실패는 외부 성공 별도 표시; 내부 증거 복구만"
+          },
+          "inputs": [
+            {
+              "contract": "LessonBasis",
+              "fields": [
+                "lesson_id",
+                "content",
+                "materials",
+                "applied"
+              ],
+              "producers": [
+                "W01-OP02"
+              ]
+            },
+            {
+              "contract": "PreparationBasis",
+              "fields": [
+                "pins",
+                "exact_target",
+                "changes",
+                "effects",
+                "expiry"
+              ],
+              "producers": [
+                "W01-OP03",
+                "W01-OP04",
+                "W01-OP05",
+                "W01-OP06"
+              ]
+            },
+            {
+              "contract": "VerifiedEffect",
+              "fields": [
+                "external_effect",
+                "url",
+                "confirmed_effects",
+                "error",
+                "evidence_refs"
+              ],
+              "producers": [
+                "W03-OP10"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "AppliedMutation",
+              "fields": [
+                "lesson_id",
+                "mutation_result",
+                "end_ref",
+                "error"
+              ],
+              "consumers": [
+                "W03-OP15",
+                "W03-OP13",
+                "I01-OP11",
+                "W04-OP02"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "LESSON.import_save@LESSON",
+      "owner": "LESSON",
+      "operations": [
+        {
+          "op": "I01-OP09",
+          "contract": {
+            "op": "I01-OP09",
+            "input": "저장 후보, 목적지 기준",
+            "output": "lesson_id 및 결과",
+            "state_change": "lesson/materials/END",
+            "exception": "실패 롤백; 불명 재조회"
+          },
+          "inputs": [
+            {
+              "contract": "ReverseCandidate",
+              "fields": [
+                "content",
+                "materials",
+                "unmapped_fields",
+                "errors",
+                "provenance"
+              ],
+              "producers": [
+                "I01-OP08"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "AppliedMutation",
+              "fields": [
+                "lesson_id",
+                "mutation_result",
+                "end_ref",
+                "error"
+              ],
+              "consumers": [
+                "W03-OP15",
+                "W03-OP13",
+                "I01-OP11",
+                "W04-OP02"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "FILE.finalize@FILE",
+      "owner": "FILE",
+      "operations": [
+        {
+          "op": "L01-OP03",
+          "contract": {
+            "op": "L01-OP03",
+            "input": "내부 URL, 계정, 파일 ID",
+            "output": "확정 파일 참조",
+            "state_change": "final object 생성 가능",
+            "exception": "외부 I/O 중 DB 트랜잭션 금지; 불명/불일치 시 저장 차단"
+          },
+          "inputs": [],
+          "outputs": [
+            {
+              "contract": "FilePin",
+              "fields": [
+                "file_id",
+                "owner",
+                "checksum",
+                "size",
+                "object_identity"
+              ],
+              "consumers": [
+                "L01-OP04",
+                "L04-OP04",
+                "L05-OP04",
+                "W01-OP06",
+                "W03-OP07",
+                "S03-OP03"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L04-OP03",
+          "contract": {
+            "op": "L04-OP03",
+            "input": "내부 URL, 계정, 파일 ID",
+            "output": "확정 파일 참조",
+            "state_change": "final object 생성 가능",
+            "exception": "외부 I/O 중 DB 트랜잭션 금지; 불명/불일치 시 저장 차단"
+          },
+          "inputs": [],
+          "outputs": [
+            {
+              "contract": "FilePin",
+              "fields": [
+                "file_id",
+                "owner",
+                "checksum",
+                "size",
+                "object_identity"
+              ],
+              "consumers": [
+                "L01-OP04",
+                "L04-OP04",
+                "L05-OP04",
+                "W01-OP06",
+                "W03-OP07",
+                "S03-OP03"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L05-OP03",
+          "contract": {
+            "op": "L05-OP03",
+            "input": "내부 URL, 계정, 파일 ID",
+            "output": "확정 파일 참조",
+            "state_change": "final object 생성 가능",
+            "exception": "외부 I/O 중 DB 트랜잭션 금지; 불명/불일치 시 저장 차단"
+          },
+          "inputs": [],
+          "outputs": [
+            {
+              "contract": "FilePin",
+              "fields": [
+                "file_id",
+                "owner",
+                "checksum",
+                "size",
+                "object_identity"
+              ],
+              "consumers": [
+                "L01-OP04",
+                "L04-OP04",
+                "L05-OP04",
+                "W01-OP06",
+                "W03-OP07",
+                "S03-OP03"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "FILE.upload@FILE",
+      "owner": "FILE",
+      "operations": [
+        {
+          "op": "F01-OP02",
+          "contract": {
+            "op": "F01-OP02",
+            "input": "size_bytes, media_type, sha256",
+            "output": "허용 파일 조건",
+            "state_change": "없음",
+            "exception": "400/413/415/422/429"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "F01-OP03",
+          "contract": {
+            "op": "F01-OP03",
+            "input": "계정, 허용 조건",
+            "output": "201 stable URL, upload fields, expiry",
+            "state_change": "임시 권한; 업로드 성공 아님",
+            "exception": "503; 자격증명/권한 로그 금지"
+          },
+          "inputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "account_id"
+              ],
+              "producers": [
+                "A02-OP01"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "FILE.download@FILE",
+      "owner": "FILE",
+      "operations": [
+        {
+          "op": "F02-OP02",
+          "contract": {
+            "op": "F02-OP02",
+            "input": "계정, file_id",
+            "output": "허용 파일",
+            "state_change": "없음",
+            "exception": "외부 소유/누락 404; 불명 503"
+          },
+          "inputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "account_id"
+              ],
+              "producers": [
+                "A02-OP01"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "F02-OP03",
+          "contract": {
+            "op": "F02-OP03",
+            "input": "허용 파일",
+            "output": "303",
+            "state_change": "임시 bearer 권한",
+            "exception": "503; URL 로그 금지; 로그아웃 후에도 만료까지 유효"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "FILE.purge@FILE",
+      "owner": "FILE",
+      "operations": [
+        {
+          "op": "S03-OP03",
+          "contract": {
+            "op": "S03-OP03",
+            "input": "staging/final/temp, grace",
+            "output": "eligible objects",
+            "state_change": "없음",
+            "exception": "참조 불명 삭제 금지"
+          },
+          "inputs": [
+            {
+              "contract": "FilePin",
+              "fields": [
+                "file_id",
+                "owner",
+                "checksum",
+                "size",
+                "object_identity"
+              ],
+              "producers": [
+                "L01-OP03",
+                "L04-OP03",
+                "L05-OP03",
+                "W01-OP03"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "S03-OP04",
+          "contract": {
+            "op": "S03-OP04",
+            "input": "eligible objects",
+            "output": "cleanup result",
+            "state_change": "storage",
+            "exception": "불명 재조회; 보호 참조 유지"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "PROJECTION.lesson_view@ENTRY",
+      "owner": "ENTRY",
+      "operations": [
+        {
+          "op": "L02-OP03",
+          "contract": {
+            "op": "L02-OP03",
+            "input": "현재 연결 대상, Operations",
+            "output": "관측 사실",
+            "state_change": "없음",
+            "exception": "조회 실패 시 성공 금지"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L02-OP04",
+          "contract": {
+            "op": "L02-OP04",
+            "input": "레슨 행, 관측",
+            "output": "200 목록",
+            "state_change": "없음",
+            "exception": "투영 실패 503"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L03-OP03",
+          "contract": {
+            "op": "L03-OP03",
+            "input": "현재 연결 대상, Operations",
+            "output": "관측 사실",
+            "state_change": "없음",
+            "exception": "조회 실패 시 성공 금지"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L03-OP04",
+          "contract": {
+            "op": "L03-OP04",
+            "input": "레슨 행, 관측",
+            "output": "200 상세",
+            "state_change": "없음",
+            "exception": "투영 실패 503"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "PROJECTION.mutation_response@ENTRY",
+      "owner": "ENTRY",
+      "operations": [
+        {
+          "op": "L01-OP05",
+          "contract": {
+            "op": "L01-OP05",
+            "input": "확정 lesson_id",
+            "output": "lesson_id",
+            "state_change": "없음",
+            "exception": "불명 성공 금지"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L04-OP05",
+          "contract": {
+            "op": "L04-OP05",
+            "input": "확정 변경",
+            "output": "응답",
+            "state_change": "없음",
+            "exception": "불명 성공 금지"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L05-OP05",
+          "contract": {
+            "op": "L05-OP05",
+            "input": "확정 변경",
+            "output": "응답",
+            "state_change": "없음",
+            "exception": "불명 성공 금지"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L06-OP03",
+          "contract": {
+            "op": "L06-OP03",
+            "input": "확정 폐기",
+            "output": "응답",
+            "state_change": "없음",
+            "exception": "불명 성공 금지"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "L07-OP03",
+          "contract": {
+            "op": "L07-OP03",
+            "input": "확정 또는 no-op",
+            "output": "응답",
+            "state_change": "없음",
+            "exception": "404/503"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "PROJECTION.platform_view@ENTRY",
+      "owner": "ENTRY",
+      "operations": [
+        {
+          "op": "P01-OP03",
+          "contract": {
+            "op": "P01-OP03",
+            "input": "플랫폼 사실",
+            "output": "200 platform_id/name/operations",
+            "state_change": "없음",
+            "exception": "불명 지원 제외 또는 차단"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "PROJECTION.work_view@WORK",
+      "owner": "WORK",
+      "operations": [
+        {
+          "op": "W02-OP10",
+          "contract": {
+            "op": "W02-OP10",
+            "input": "관련 작동의 검증된 사실",
+            "output": "확정 사실 또는 차단/복구 의무",
+            "state_change": "계약에 따른 기록 또는 상태",
+            "exception": "불명 성공 금지; 안전 중단"
+          },
+          "inputs": [
+            {
+              "contract": "ObservationEvidence",
+              "fields": [
+                "scope",
+                "observed_at",
+                "verified_fields",
+                "field_evidence",
+                "linkage",
+                "errors"
+              ],
+              "producers": [
+                "W02-OP06",
+                "I01-OP07",
+                "S06-OP03"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "W03-OP15",
+          "contract": {
+            "op": "W03-OP15",
+            "input": "관련 작동의 검증된 사실",
+            "output": "확정 사실 또는 차단/복구 의무",
+            "state_change": "계약에 따른 기록 또는 상태",
+            "exception": "불명 성공 금지; 안전 중단"
+          },
+          "inputs": [
+            {
+              "contract": "VerifiedEffect",
+              "fields": [
+                "external_effect",
+                "url",
+                "confirmed_effects",
+                "error",
+                "evidence_refs"
+              ],
+              "producers": [
+                "W03-OP10"
+              ]
+            },
+            {
+              "contract": "AppliedMutation",
+              "fields": [
+                "lesson_id",
+                "mutation_result",
+                "end_ref",
+                "error"
+              ],
+              "producers": [
+                "W03-OP11",
+                "I01-OP09"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "PROJECTION.work_view@ENTRY",
+      "owner": "ENTRY",
+      "operations": [
+        {
+          "op": "W04-OP03",
+          "contract": {
+            "op": "W04-OP03",
+            "input": "영속 사실, live ownership",
+            "output": "200 typed state/results",
+            "state_change": "없음",
+            "exception": "소유권 유실/만료 불일치 503; GET 복구·재개 금지"
+          },
+          "inputs": [
+            {
+              "contract": "AcceptedWork",
+              "fields": [
+                "accepted_at",
+                "deadline"
+              ],
+              "producers": [
+                "W02-OP03",
+                "W03-OP04",
+                "I01-OP04"
+              ]
+            },
+            {
+              "contract": "ExecutionLease",
+              "fields": [
+                "work_id",
+                "owner_token",
+                "scope",
+                "deadline",
+                "generation"
+              ],
+              "producers": [
+                "W02-OP04",
+                "W03-OP05",
+                "I01-OP05",
+                "S04-OP01"
+              ]
+            },
+            {
+              "contract": "Interaction",
+              "fields": [
+                "platform_id",
+                "url",
+                "expires_at",
+                "work_owner_binding"
+              ],
+              "producers": [
+                "W02-OP05",
+                "W03-OP06",
+                "I01-OP06"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "PROJECTION.approval_view@ENTRY",
+      "owner": "ENTRY",
+      "operations": [
+        {
+          "op": "W01-OP05",
+          "contract": {
+            "op": "W01-OP05",
+            "input": "대상별 결과",
+            "output": "검토 대상",
+            "state_change": "없음",
+            "exception": "잘못된 투영 차단"
+          },
+          "inputs": [
+            {
+              "contract": "ReferenceBasis",
+              "fields": [
+                "purpose",
+                "availability",
+                "reason_code"
+              ],
+              "producers": [
+                "W01-OP03"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "PreparationBasis",
+              "fields": [
+                "ordered_targets",
+                "executable_subset",
+                "plan_items"
+              ],
+              "consumers": [
+                "W01-OP06",
+                "W03-OP02",
+                "W03-OP03",
+                "W03-OP09"
+              ]
+            },
+            {
+              "contract": "PreparationBasis",
+              "fields": [
+                "pins",
+                "exact_target",
+                "changes",
+                "effects",
+                "expiry"
+              ],
+              "consumers": [
+                "W03-OP03",
+                "W03-OP07",
+                "W03-OP11"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "REFERENCE.supported@REFERENCE",
+      "owner": "REFERENCE",
+      "operations": [
+        {
+          "op": "P01-OP02",
+          "contract": {
+            "op": "P01-OP02",
+            "input": "플랫폼 및 지원 근거",
+            "output": "플랫폼 사실",
+            "state_change": "없음",
+            "exception": "저장소 실패 503; 근거 부족 지원 단정 금지"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "W01-OP03",
+          "contract": {
+            "op": "W01-OP03",
+            "input": "목표, Reference, 지원 근거",
+            "output": "고정 기준",
+            "state_change": "없음",
+            "exception": "미지원/불명 차단"
+          },
+          "inputs": [
+            {
+              "contract": "TargetScope",
+              "fields": [
+                "scope",
+                "platform_id",
+                "lesson_id",
+                "url"
+              ],
+              "producers": [
+                "W01-OP02",
+                "W02-OP02",
+                "I01-OP03"
+              ]
+            },
+            {
+              "contract": "ReferenceIncident",
+              "fields": [
+                "scope",
+                "generation",
+                "failure_evidence",
+                "incident_ref",
+                "closure_evidence"
+              ],
+              "producers": [
+                "S01-OP03",
+                "S02-OP04",
+                "S02-OP05"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "ReferenceBasis",
+              "fields": [
+                "platform_id",
+                "generation_id",
+                "reference_version",
+                "digest"
+              ],
+              "consumers": [
+                "W01-OP04",
+                "W01-OP06",
+                "W03-OP03",
+                "W03-OP07"
+              ]
+            },
+            {
+              "contract": "ReferenceBasis",
+              "fields": [
+                "purpose",
+                "availability",
+                "reason_code"
+              ],
+              "consumers": [
+                "W01-OP04",
+                "W01-OP05",
+                "W03-OP03",
+                "W03-OP07"
+              ]
+            },
+            {
+              "contract": "PreparationBasis",
+              "fields": [
+                "pins",
+                "exact_target",
+                "changes",
+                "effects",
+                "expiry"
+              ],
+              "consumers": [
+                "W03-OP03",
+                "W03-OP07",
+                "W03-OP11"
+              ]
+            },
+            {
+              "contract": "FilePin",
+              "fields": [
+                "file_id",
+                "owner",
+                "checksum",
+                "size",
+                "object_identity"
+              ],
+              "consumers": [
+                "L01-OP04",
+                "L04-OP04",
+                "L05-OP04",
+                "W01-OP06",
+                "W03-OP07",
+                "S03-OP03"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "REFERENCE.observe@REFERENCE",
+      "owner": "REFERENCE",
+      "operations": [
+        {
+          "op": "S01-OP03",
+          "contract": {
+            "op": "S01-OP03",
+            "input": "scope, Reference",
+            "output": "observations",
+            "state_change": "없음",
+            "exception": "부분/불명은 NO_CHANGE 아님"
+          },
+          "inputs": [],
+          "outputs": [
+            {
+              "contract": "ReferenceIncident",
+              "fields": [
+                "scope",
+                "generation",
+                "failure_evidence",
+                "incident_ref",
+                "closure_evidence"
+              ],
+              "consumers": [
+                "S02-OP05",
+                "W01-OP03",
+                "W03-OP07"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "S02-OP02",
+          "contract": {
+            "op": "S02-OP02",
+            "input": "current/previous references",
+            "output": "usability evidence",
+            "state_change": "없음",
+            "exception": "불명 HOLD"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "REFERENCE.candidate@REFERENCE",
+      "owner": "REFERENCE",
+      "operations": [
+        {
+          "op": "S01-OP04",
+          "contract": {
+            "op": "S01-OP04",
+            "input": "base, observations",
+            "output": "valid candidate 또는 HOLD",
+            "state_change": "없음",
+            "exception": "근거 부족 저장 금지"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": [
+        {
+          "id": "REFERENCE.candidate.detect_change",
+          "status": "owner_and_interface_pending"
+        },
+        {
+          "id": "REFERENCE.candidate.generate_candidate",
+          "status": "owner_and_interface_pending"
+        },
+        {
+          "id": "REFERENCE.candidate.validate_candidate",
+          "status": "owner_and_interface_pending"
+        }
+      ]
+    },
+    {
+      "id": "REFERENCE.publish@REFERENCE",
+      "owner": "REFERENCE",
+      "operations": [
+        {
+          "op": "S01-OP05",
+          "contract": {
+            "op": "S01-OP05",
+            "input": "valid candidate",
+            "output": "confirmed version",
+            "state_change": "platforms",
+            "exception": "부재 입증 시 계약상 1회 재시도; 불명 차단 및 알림"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "S02-OP03",
+          "contract": {
+            "op": "S02-OP03",
+            "input": "previous usable evidence",
+            "output": "restore result",
+            "state_change": "platforms/Operations",
+            "exception": "불명 재조회 및 차단"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": [
+        {
+          "id": "REFERENCE.publish.publish_version",
+          "status": "owner_and_interface_pending"
+        },
+        {
+          "id": "REFERENCE.publish.restore_version",
+          "status": "owner_and_interface_pending"
+        }
+      ]
+    },
+    {
+      "id": "REFERENCE.incident@REFERENCE",
+      "owner": "REFERENCE",
+      "operations": [
+        {
+          "op": "S02-OP01",
+          "contract": {
+            "op": "S02-OP01",
+            "input": "feedback, send evidence",
+            "output": "scope classification",
+            "state_change": "Operations 가능",
+            "exception": "불명 HOLD"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "S02-OP04",
+          "contract": {
+            "op": "S02-OP04",
+            "input": "both unusable evidence",
+            "output": "incident",
+            "state_change": "Operations",
+            "exception": "정상 경로 차단; 승인 없는 외부 쓰기 금지"
+          },
+          "inputs": [],
+          "outputs": [
+            {
+              "contract": "ReferenceIncident",
+              "fields": [
+                "scope",
+                "generation",
+                "failure_evidence",
+                "incident_ref",
+                "closure_evidence"
+              ],
+              "consumers": [
+                "S02-OP05",
+                "W01-OP03",
+                "W03-OP07"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "S02-OP05",
+          "contract": {
+            "op": "S02-OP05",
+            "input": "incident, latest same-scope evidence",
+            "output": "gate decision",
+            "state_change": "Operations",
+            "exception": "신규 버전만으로 종료 금지"
+          },
+          "inputs": [
+            {
+              "contract": "ReferenceIncident",
+              "fields": [
+                "scope",
+                "generation",
+                "failure_evidence",
+                "incident_ref",
+                "closure_evidence"
+              ],
+              "producers": [
+                "S01-OP03",
+                "S02-OP04",
+                "S02-OP05"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "ReferenceIncident",
+              "fields": [
+                "scope",
+                "generation",
+                "failure_evidence",
+                "incident_ref",
+                "closure_evidence"
+              ],
+              "consumers": [
+                "S02-OP05",
+                "W01-OP03",
+                "W03-OP07"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": [
+        {
+          "id": "REFERENCE.incident.classify",
+          "status": "owner_and_interface_pending"
+        },
+        {
+          "id": "REFERENCE.incident.gate",
+          "status": "owner_and_interface_pending"
+        }
+      ]
+    },
+    {
+      "id": "PREPARATION.basis@PREPARE",
+      "owner": "PREPARE",
+      "operations": [
+        {
+          "op": "W01-OP01",
+          "contract": {
+            "op": "W01-OP01",
+            "input": "session, 요청",
+            "output": "인가된 요청",
+            "state_change": "없음",
+            "exception": "공개 계약 오류; 실행 금지"
+          },
+          "inputs": [],
+          "outputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "action",
+                "scope"
+              ],
+              "consumers": [
+                "W01-OP02",
+                "W02-OP02",
+                "W03-OP02",
+                "I01-OP02"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "W01-OP02",
+          "contract": {
+            "op": "W01-OP02",
+            "input": "operation, targets",
+            "output": "목표 기준",
+            "state_change": "없음",
+            "exception": "대상별 차단 사유"
+          },
+          "inputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "account_id"
+              ],
+              "producers": [
+                "A02-OP01"
+              ]
+            },
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "action",
+                "scope"
+              ],
+              "producers": [
+                "W01-OP01",
+                "W02-OP01",
+                "W03-OP01",
+                "I01-OP01"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "LessonBasis",
+              "fields": [
+                "lesson_id",
+                "content",
+                "materials",
+                "applied"
+              ],
+              "consumers": [
+                "W01-OP04",
+                "W01-OP06",
+                "W03-OP03",
+                "W03-OP11"
+              ]
+            },
+            {
+              "contract": "LessonBasis",
+              "fields": [
+                "updated_at",
+                "digest"
+              ],
+              "consumers": [
+                "W01-OP06",
+                "W03-OP03",
+                "W03-OP07"
+              ]
+            },
+            {
+              "contract": "TargetScope",
+              "fields": [
+                "scope",
+                "platform_id",
+                "lesson_id",
+                "url"
+              ],
+              "consumers": [
+                "W01-OP03",
+                "W02-OP03",
+                "I01-OP04",
+                "W03-OP05",
+                "W02-OP06",
+                "I01-OP07"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "W01-OP06",
+          "contract": {
+            "op": "W01-OP06",
+            "input": "검토 대상",
+            "output": "200 targets 및 조건부 preparation_id",
+            "state_change": "준비 기록",
+            "exception": "기록 실패/불명 503"
+          },
+          "inputs": [
+            {
+              "contract": "LessonBasis",
+              "fields": [
+                "lesson_id",
+                "content",
+                "materials",
+                "applied"
+              ],
+              "producers": [
+                "W01-OP02"
+              ]
+            },
+            {
+              "contract": "LessonBasis",
+              "fields": [
+                "updated_at",
+                "digest"
+              ],
+              "producers": [
+                "W01-OP02"
+              ]
+            },
+            {
+              "contract": "ReferenceBasis",
+              "fields": [
+                "platform_id",
+                "generation_id",
+                "reference_version",
+                "digest"
+              ],
+              "producers": [
+                "W01-OP03"
+              ]
+            },
+            {
+              "contract": "PreparationBasis",
+              "fields": [
+                "ordered_targets",
+                "executable_subset",
+                "plan_items"
+              ],
+              "producers": [
+                "W01-OP04",
+                "W01-OP05"
+              ]
+            },
+            {
+              "contract": "FilePin",
+              "fields": [
+                "file_id",
+                "owner",
+                "checksum",
+                "size",
+                "object_identity"
+              ],
+              "producers": [
+                "L01-OP03",
+                "L04-OP03",
+                "L05-OP03",
+                "W01-OP03"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "PreparationBasis",
+              "fields": [
+                "pins",
+                "exact_target",
+                "changes",
+                "effects",
+                "expiry"
+              ],
+              "consumers": [
+                "W03-OP03",
+                "W03-OP07",
+                "W03-OP11"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "W03-OP03",
+          "contract": {
+            "op": "W03-OP03",
+            "input": "준비 후보, 현재 레슨/Reference/지원/파일",
+            "output": "승인 목표",
+            "state_change": "없음",
+            "exception": "409 또는 계약 오류"
+          },
+          "inputs": [
+            {
+              "contract": "LessonBasis",
+              "fields": [
+                "lesson_id",
+                "content",
+                "materials",
+                "applied"
+              ],
+              "producers": [
+                "W01-OP02"
+              ]
+            },
+            {
+              "contract": "LessonBasis",
+              "fields": [
+                "updated_at",
+                "digest"
+              ],
+              "producers": [
+                "W01-OP02"
+              ]
+            },
+            {
+              "contract": "ReferenceBasis",
+              "fields": [
+                "platform_id",
+                "generation_id",
+                "reference_version",
+                "digest"
+              ],
+              "producers": [
+                "W01-OP03"
+              ]
+            },
+            {
+              "contract": "ReferenceBasis",
+              "fields": [
+                "purpose",
+                "availability",
+                "reason_code"
+              ],
+              "producers": [
+                "W01-OP03"
+              ]
+            },
+            {
+              "contract": "PreparationBasis",
+              "fields": [
+                "ordered_targets",
+                "executable_subset",
+                "plan_items"
+              ],
+              "producers": [
+                "W01-OP04",
+                "W01-OP05"
+              ]
+            },
+            {
+              "contract": "PreparationBasis",
+              "fields": [
+                "pins",
+                "exact_target",
+                "changes",
+                "effects",
+                "expiry"
+              ],
+              "producers": [
+                "W01-OP03",
+                "W01-OP04",
+                "W01-OP05",
+                "W01-OP06"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": [
+        {
+          "id": "PREPARATION.basis.collect",
+          "status": "owner_and_interface_pending"
+        },
+        {
+          "id": "PREPARATION.basis.freeze",
+          "status": "owner_and_interface_pending"
+        },
+        {
+          "id": "PREPARATION.basis.revalidate",
+          "status": "owner_and_interface_pending"
+        }
+      ]
+    },
+    {
+      "id": "CONVERSION.forward@CONVERSION",
+      "owner": "CONVERSION",
+      "operations": [
+        {
+          "op": "W01-OP04",
+          "contract": {
+            "op": "W01-OP04",
+            "input": "고정 기준, 최신본",
+            "output": "입력·차이·영향·오류",
+            "state_change": "없음",
+            "exception": "변환 불가 대상 차단"
+          },
+          "inputs": [
+            {
+              "contract": "LessonBasis",
+              "fields": [
+                "lesson_id",
+                "content",
+                "materials",
+                "applied"
+              ],
+              "producers": [
+                "W01-OP02"
+              ]
+            },
+            {
+              "contract": "ReferenceBasis",
+              "fields": [
+                "platform_id",
+                "generation_id",
+                "reference_version",
+                "digest"
+              ],
+              "producers": [
+                "W01-OP03"
+              ]
+            },
+            {
+              "contract": "ReferenceBasis",
+              "fields": [
+                "purpose",
+                "availability",
+                "reason_code"
+              ],
+              "producers": [
+                "W01-OP03"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "PreparationBasis",
+              "fields": [
+                "ordered_targets",
+                "executable_subset",
+                "plan_items"
+              ],
+              "consumers": [
+                "W01-OP06",
+                "W03-OP02",
+                "W03-OP03",
+                "W03-OP09"
+              ]
+            },
+            {
+              "contract": "PreparationBasis",
+              "fields": [
+                "pins",
+                "exact_target",
+                "changes",
+                "effects",
+                "expiry"
+              ],
+              "consumers": [
+                "W03-OP03",
+                "W03-OP07",
+                "W03-OP11"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": [
+        {
+          "id": "CONVERSION.forward.transform",
+          "status": "owner_and_interface_pending"
+        },
+        {
+          "id": "CONVERSION.forward.validate_plan",
+          "status": "owner_and_interface_pending"
+        }
+      ]
+    },
+    {
+      "id": "CONVERSION.reverse@CONVERSION",
+      "owner": "CONVERSION",
+      "operations": [
+        {
+          "op": "I01-OP08",
+          "contract": {
+            "op": "I01-OP08",
+            "input": "검증 필드, Reference",
+            "output": "검증 저장 후보",
+            "state_change": "없음",
+            "exception": "차단 오류 시 저장 금지"
+          },
+          "inputs": [
+            {
+              "contract": "ObservationEvidence",
+              "fields": [
+                "scope",
+                "observed_at",
+                "verified_fields",
+                "field_evidence",
+                "linkage",
+                "errors"
+              ],
+              "producers": [
+                "W02-OP06",
+                "I01-OP07",
+                "S06-OP03"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "ReverseCandidate",
+              "fields": [
+                "content",
+                "materials",
+                "unmapped_fields",
+                "errors",
+                "provenance"
+              ],
+              "consumers": [
+                "I01-OP09"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "WORK.normalize@WORK",
+      "owner": "WORK",
+      "operations": [
+        {
+          "op": "W02-OP01",
+          "contract": {
+            "op": "W02-OP01",
+            "input": "session, 요청",
+            "output": "인가된 요청",
+            "state_change": "없음",
+            "exception": "공개 계약 오류; 실행 금지"
+          },
+          "inputs": [],
+          "outputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "action",
+                "scope"
+              ],
+              "consumers": [
+                "W01-OP02",
+                "W02-OP02",
+                "W03-OP02",
+                "I01-OP02"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "W02-OP02",
+          "contract": {
+            "op": "W02-OP02",
+            "input": "platform_id, optional lesson_id",
+            "output": "조회 목표",
+            "state_change": "없음",
+            "exception": "잘못된 범위 거절"
+          },
+          "inputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "action",
+                "scope"
+              ],
+              "producers": [
+                "W01-OP01",
+                "W02-OP01",
+                "W03-OP01",
+                "I01-OP01"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "TargetScope",
+              "fields": [
+                "scope",
+                "platform_id",
+                "lesson_id",
+                "url"
+              ],
+              "consumers": [
+                "W01-OP03",
+                "W02-OP03",
+                "I01-OP04",
+                "W03-OP05",
+                "W02-OP06",
+                "I01-OP07"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "W03-OP01",
+          "contract": {
+            "op": "W03-OP01",
+            "input": "session, 요청",
+            "output": "인가된 요청",
+            "state_change": "없음",
+            "exception": "공개 계약 오류; 실행 금지"
+          },
+          "inputs": [],
+          "outputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "action",
+                "scope"
+              ],
+              "consumers": [
+                "W01-OP02",
+                "W02-OP02",
+                "W03-OP02",
+                "I01-OP02"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "I01-OP01",
+          "contract": {
+            "op": "I01-OP01",
+            "input": "session, 요청",
+            "output": "인가된 요청",
+            "state_change": "없음",
+            "exception": "공개 계약 오류; 실행 금지"
+          },
+          "inputs": [],
+          "outputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "action",
+                "scope"
+              ],
+              "consumers": [
+                "W01-OP02",
+                "W02-OP02",
+                "W03-OP02",
+                "I01-OP02"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "I01-OP03",
+          "contract": {
+            "op": "I01-OP03",
+            "input": "종료 READ 증거, 대상, 목적지",
+            "output": "확정 목표",
+            "state_change": "없음",
+            "exception": "404/409/422/503"
+          },
+          "inputs": [],
+          "outputs": [
+            {
+              "contract": "TargetScope",
+              "fields": [
+                "scope",
+                "platform_id",
+                "lesson_id",
+                "url"
+              ],
+              "consumers": [
+                "W01-OP03",
+                "W02-OP03",
+                "I01-OP04",
+                "W03-OP05",
+                "W02-OP06",
+                "I01-OP07"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "WORK.accept@WORK",
+      "owner": "WORK",
+      "operations": [
+        {
+          "op": "W02-OP03",
+          "contract": {
+            "op": "W02-OP03",
+            "input": "확정 목표 집합, 기준",
+            "output": "202 및 Location",
+            "state_change": "영속 수락, live ownership",
+            "exception": "불명 재조회; 미확정 실행 금지"
+          },
+          "inputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "account_id"
+              ],
+              "producers": [
+                "A02-OP01"
+              ]
+            },
+            {
+              "contract": "TargetScope",
+              "fields": [
+                "scope",
+                "platform_id",
+                "lesson_id",
+                "url"
+              ],
+              "producers": [
+                "W01-OP02",
+                "W02-OP02",
+                "I01-OP03"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "AcceptedWork",
+              "fields": [
+                "work_id",
+                "account_id",
+                "operation",
+                "ordered_goals",
+                "source_refs"
+              ],
+              "consumers": [
+                "W02-OP04",
+                "W03-OP05",
+                "I01-OP05",
+                "W04-OP02",
+                "S04-OP02"
+              ]
+            },
+            {
+              "contract": "AcceptedWork",
+              "fields": [
+                "accepted_at",
+                "deadline"
+              ],
+              "consumers": [
+                "W02-OP05",
+                "W03-OP06",
+                "I01-OP06",
+                "W04-OP03",
+                "S04-OP01"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "W03-OP02",
+          "contract": {
+            "op": "W03-OP02",
+            "input": "preparation_id, 선택 대상",
+            "output": "기존 work_id 또는 신규 후보",
+            "state_change": "없음",
+            "exception": "선택 변경 409; 조회 불명 차단"
+          },
+          "inputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "action",
+                "scope"
+              ],
+              "producers": [
+                "W01-OP01",
+                "W02-OP01",
+                "W03-OP01",
+                "I01-OP01"
+              ]
+            },
+            {
+              "contract": "PreparationBasis",
+              "fields": [
+                "ordered_targets",
+                "executable_subset",
+                "plan_items"
+              ],
+              "producers": [
+                "W01-OP04",
+                "W01-OP05"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "W03-OP04",
+          "contract": {
+            "op": "W03-OP04",
+            "input": "확정 목표 집합, 기준",
+            "output": "202 및 Location",
+            "state_change": "영속 수락, live ownership",
+            "exception": "불명 재조회; 미확정 실행 금지"
+          },
+          "inputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "account_id"
+              ],
+              "producers": [
+                "A02-OP01"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "AcceptedWork",
+              "fields": [
+                "work_id",
+                "account_id",
+                "operation",
+                "ordered_goals",
+                "source_refs"
+              ],
+              "consumers": [
+                "W02-OP04",
+                "W03-OP05",
+                "I01-OP05",
+                "W04-OP02",
+                "S04-OP02"
+              ]
+            },
+            {
+              "contract": "AcceptedWork",
+              "fields": [
+                "accepted_at",
+                "deadline"
+              ],
+              "consumers": [
+                "W02-OP05",
+                "W03-OP06",
+                "I01-OP06",
+                "W04-OP03",
+                "S04-OP01"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "I01-OP02",
+          "contract": {
+            "op": "I01-OP02",
+            "input": "source READ, 정규화 대상/목적지",
+            "output": "기존 work_id 또는 신규 후보",
+            "state_change": "없음",
+            "exception": "422/503; 불명 신규 수락 금지"
+          },
+          "inputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "action",
+                "scope"
+              ],
+              "producers": [
+                "W01-OP01",
+                "W02-OP01",
+                "W03-OP01",
+                "I01-OP01"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "I01-OP04",
+          "contract": {
+            "op": "I01-OP04",
+            "input": "확정 목표 집합, 기준",
+            "output": "202 및 Location",
+            "state_change": "영속 수락, live ownership",
+            "exception": "불명 재조회; 미확정 실행 금지"
+          },
+          "inputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "account_id"
+              ],
+              "producers": [
+                "A02-OP01"
+              ]
+            },
+            {
+              "contract": "TargetScope",
+              "fields": [
+                "scope",
+                "platform_id",
+                "lesson_id",
+                "url"
+              ],
+              "producers": [
+                "W01-OP02",
+                "W02-OP02",
+                "I01-OP03"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "AcceptedWork",
+              "fields": [
+                "work_id",
+                "account_id",
+                "operation",
+                "ordered_goals",
+                "source_refs"
+              ],
+              "consumers": [
+                "W02-OP04",
+                "W03-OP05",
+                "I01-OP05",
+                "W04-OP02",
+                "S04-OP02"
+              ]
+            },
+            {
+              "contract": "AcceptedWork",
+              "fields": [
+                "accepted_at",
+                "deadline"
+              ],
+              "consumers": [
+                "W02-OP05",
+                "W03-OP06",
+                "I01-OP06",
+                "W04-OP03",
+                "S04-OP01"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "S06-OP02",
+          "contract": {
+            "op": "S06-OP02",
+            "input": "account/platform/local date",
+            "output": "new or existing work",
+            "state_change": "Operations",
+            "exception": "기존 S04; 불명 hold; 누락 날짜 재생 금지"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": [
+        {
+          "id": "WORK.accept.deduplicate",
+          "status": "owner_and_interface_pending"
+        },
+        {
+          "id": "WORK.accept.commit_acceptance",
+          "status": "owner_and_interface_pending"
+        }
+      ]
+    },
+    {
+      "id": "WORK.target@WORK",
+      "owner": "WORK",
+      "operations": [
+        {
+          "op": "W02-OP04",
+          "contract": {
+            "op": "W02-OP04",
+            "input": "수락 목표, 현재 기준",
+            "output": "대상 실행 문맥",
+            "state_change": "TASK",
+            "exception": "미지원/기록 실패 시 효과 금지"
+          },
+          "inputs": [
+            {
+              "contract": "AcceptedWork",
+              "fields": [
+                "work_id",
+                "account_id",
+                "operation",
+                "ordered_goals",
+                "source_refs"
+              ],
+              "producers": [
+                "W02-OP03",
+                "W03-OP04",
+                "I01-OP04"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "ExecutionLease",
+              "fields": [
+                "work_id",
+                "owner_token",
+                "scope",
+                "deadline",
+                "generation"
+              ],
+              "consumers": [
+                "W02-OP05",
+                "W03-OP07",
+                "W03-OP08",
+                "W03-OP09",
+                "I01-OP06",
+                "W04-OP03"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "W03-OP05",
+          "contract": {
+            "op": "W03-OP05",
+            "input": "수락 목표, 현재 기준",
+            "output": "대상 실행 문맥",
+            "state_change": "TASK",
+            "exception": "미지원/기록 실패 시 효과 금지"
+          },
+          "inputs": [
+            {
+              "contract": "TargetScope",
+              "fields": [
+                "scope",
+                "platform_id",
+                "lesson_id",
+                "url"
+              ],
+              "producers": [
+                "W01-OP02",
+                "W02-OP02",
+                "I01-OP03"
+              ]
+            },
+            {
+              "contract": "AcceptedWork",
+              "fields": [
+                "work_id",
+                "account_id",
+                "operation",
+                "ordered_goals",
+                "source_refs"
+              ],
+              "producers": [
+                "W02-OP03",
+                "W03-OP04",
+                "I01-OP04"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "ExecutionLease",
+              "fields": [
+                "work_id",
+                "owner_token",
+                "scope",
+                "deadline",
+                "generation"
+              ],
+              "consumers": [
+                "W02-OP05",
+                "W03-OP07",
+                "W03-OP08",
+                "W03-OP09",
+                "I01-OP06",
+                "W04-OP03"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "I01-OP05",
+          "contract": {
+            "op": "I01-OP05",
+            "input": "수락 목표, 현재 기준",
+            "output": "대상 실행 문맥",
+            "state_change": "TASK",
+            "exception": "미지원/기록 실패 시 효과 금지"
+          },
+          "inputs": [
+            {
+              "contract": "AcceptedWork",
+              "fields": [
+                "work_id",
+                "account_id",
+                "operation",
+                "ordered_goals",
+                "source_refs"
+              ],
+              "producers": [
+                "W02-OP03",
+                "W03-OP04",
+                "I01-OP04"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "ExecutionLease",
+              "fields": [
+                "work_id",
+                "owner_token",
+                "scope",
+                "deadline",
+                "generation"
+              ],
+              "consumers": [
+                "W02-OP05",
+                "W03-OP07",
+                "W03-OP08",
+                "W03-OP09",
+                "I01-OP06",
+                "W04-OP03"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "WORK.fence@WORK",
+      "owner": "WORK",
+      "operations": [
+        {
+          "op": "W03-OP07",
+          "contract": {
+            "op": "W03-OP07",
+            "input": "승인 목표, 접근, 현재 기준",
+            "output": "검증된 실행 조건 또는 차단",
+            "state_change": "공통 업무 제어의 소유권 및 대상 잠금 확인",
+            "exception": "불명 효과 재시도 금지; 승인 변경 시 새 승인"
+          },
+          "inputs": [
+            {
+              "contract": "LessonBasis",
+              "fields": [
+                "updated_at",
+                "digest"
+              ],
+              "producers": [
+                "W01-OP02"
+              ]
+            },
+            {
+              "contract": "ReferenceBasis",
+              "fields": [
+                "platform_id",
+                "generation_id",
+                "reference_version",
+                "digest"
+              ],
+              "producers": [
+                "W01-OP03"
+              ]
+            },
+            {
+              "contract": "ReferenceBasis",
+              "fields": [
+                "purpose",
+                "availability",
+                "reason_code"
+              ],
+              "producers": [
+                "W01-OP03"
+              ]
+            },
+            {
+              "contract": "PreparationBasis",
+              "fields": [
+                "pins",
+                "exact_target",
+                "changes",
+                "effects",
+                "expiry"
+              ],
+              "producers": [
+                "W01-OP03",
+                "W01-OP04",
+                "W01-OP05",
+                "W01-OP06"
+              ]
+            },
+            {
+              "contract": "ExecutionLease",
+              "fields": [
+                "work_id",
+                "owner_token",
+                "scope",
+                "deadline",
+                "generation"
+              ],
+              "producers": [
+                "W02-OP04",
+                "W03-OP05",
+                "I01-OP05",
+                "S04-OP01"
+              ]
+            },
+            {
+              "contract": "AccessDecision",
+              "fields": [
+                "state",
+                "reason_code",
+                "identity_binding",
+                "resource_ref"
+              ],
+              "producers": [
+                "W02-OP05",
+                "W03-OP06",
+                "I01-OP06"
+              ]
+            },
+            {
+              "contract": "FilePin",
+              "fields": [
+                "file_id",
+                "owner",
+                "checksum",
+                "size",
+                "object_identity"
+              ],
+              "producers": [
+                "L01-OP03",
+                "L04-OP03",
+                "L05-OP03",
+                "W01-OP03"
+              ]
+            },
+            {
+              "contract": "ReferenceIncident",
+              "fields": [
+                "scope",
+                "generation",
+                "failure_evidence",
+                "incident_ref",
+                "closure_evidence"
+              ],
+              "producers": [
+                "S01-OP03",
+                "S02-OP04",
+                "S02-OP05"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "S01-OP01",
+          "contract": {
+            "op": "S01-OP01",
+            "input": "daily tick, configured scopes",
+            "output": "run context",
+            "state_change": "live ownership",
+            "exception": "중복 알림"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": [
+        {
+          "id": "WORK.fence.ownership",
+          "status": "owner_and_interface_pending"
+        },
+        {
+          "id": "WORK.fence.effect_gate",
+          "status": "owner_and_interface_pending"
+        }
+      ]
+    },
+    {
+      "id": "WORK.fence@RECOVERY",
+      "owner": "RECOVERY",
+      "operations": [
+        {
+          "op": "S04-OP01",
+          "contract": {
+            "op": "S04-OP01",
+            "input": "startup/ownership expiry/record failure",
+            "output": "recovery context",
+            "state_change": "live ownership",
+            "exception": "W04 GET은 trigger 아님"
+          },
+          "inputs": [
+            {
+              "contract": "AcceptedWork",
+              "fields": [
+                "accepted_at",
+                "deadline"
+              ],
+              "producers": [
+                "W02-OP03",
+                "W03-OP04",
+                "I01-OP04"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "ExecutionLease",
+              "fields": [
+                "work_id",
+                "owner_token",
+                "scope",
+                "deadline",
+                "generation"
+              ],
+              "consumers": [
+                "W02-OP05",
+                "W03-OP07",
+                "W03-OP08",
+                "W03-OP09",
+                "I01-OP06",
+                "W04-OP03"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": [
+        {
+          "id": "WORK.fence.ownership",
+          "status": "owner_and_interface_pending"
+        },
+        {
+          "id": "WORK.fence.effect_gate",
+          "status": "owner_and_interface_pending"
+        }
+      ]
+    },
+    {
+      "id": "WORK.close@WORK",
+      "owner": "WORK",
+      "operations": [
+        {
+          "op": "W02-OP09",
+          "contract": {
+            "op": "W02-OP09",
+            "input": "전체 목표 및 claim END",
+            "output": "종료 결과",
+            "state_change": "대표 END, live state",
+            "exception": "불명 시 복구 의무 유지; END 불변"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "W03-OP14",
+          "contract": {
+            "op": "W03-OP14",
+            "input": "전체 목표 및 claim END",
+            "output": "종료 결과",
+            "state_change": "대표 END, live state",
+            "exception": "불명 시 복구 의무 유지; END 불변"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "I01-OP12",
+          "contract": {
+            "op": "I01-OP12",
+            "input": "전체 목표 및 claim END",
+            "output": "종료 결과",
+            "state_change": "대표 END, live state",
+            "exception": "불명 시 복구 의무 유지; END 불변"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "WORK.close@RECOVERY",
+      "owner": "RECOVERY",
+      "operations": [
+        {
+          "op": "S04-OP05",
+          "contract": {
+            "op": "S04-OP05",
+            "input": "all goals/claims",
+            "output": "terminal or hold",
+            "state_change": "Operations/live state",
+            "exception": "불명 성공 금지"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "WORK.status@WORK",
+      "owner": "WORK",
+      "operations": [
+        {
+          "op": "W04-OP01",
+          "contract": {
+            "op": "W04-OP01",
+            "input": "session, 요청",
+            "output": "인가된 요청",
+            "state_change": "없음",
+            "exception": "공개 계약 오류; 실행 금지"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "W04-OP02",
+          "contract": {
+            "op": "W04-OP02",
+            "input": "work_id, 계정",
+            "output": "확정 종료 또는 미종료 사실",
+            "state_change": "없음",
+            "exception": "404/503; 불일치 성공 금지"
+          },
+          "inputs": [
+            {
+              "contract": "AuthorizedContext",
+              "fields": [
+                "account_id"
+              ],
+              "producers": [
+                "A02-OP01"
+              ]
+            },
+            {
+              "contract": "AcceptedWork",
+              "fields": [
+                "work_id",
+                "account_id",
+                "operation",
+                "ordered_goals",
+                "source_refs"
+              ],
+              "producers": [
+                "W02-OP03",
+                "W03-OP04",
+                "I01-OP04"
+              ]
+            },
+            {
+              "contract": "AppliedMutation",
+              "fields": [
+                "lesson_id",
+                "mutation_result",
+                "end_ref",
+                "error"
+              ],
+              "producers": [
+                "W03-OP11",
+                "I01-OP09"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "WORK.status@RECOVERY",
+      "owner": "RECOVERY",
+      "operations": [
+        {
+          "op": "S04-OP02",
+          "contract": {
+            "op": "S04-OP02",
+            "input": "work_ref",
+            "output": "durable facts",
+            "state_change": "없음",
+            "exception": "기록 불명 시 신규 기록/효과 차단"
+          },
+          "inputs": [
+            {
+              "contract": "AcceptedWork",
+              "fields": [
+                "work_id",
+                "account_id",
+                "operation",
+                "ordered_goals",
+                "source_refs"
+              ],
+              "producers": [
+                "W02-OP03",
+                "W03-OP04",
+                "I01-OP04"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "WORK.scheduled_eligibility@WORK",
+      "owner": "WORK",
+      "operations": [
+        {
+          "op": "S06-OP01",
+          "contract": {
+            "op": "S06-OP01",
+            "input": "daily tick, linked targets",
+            "output": "eligible scopes",
+            "state_change": "없음",
+            "exception": "불명/미허용 skip"
+          },
+          "inputs": [
+            {
+              "contract": "ProfileEvidence",
+              "fields": [
+                "profile_generation",
+                "consent_generation",
+                "auth_start",
+                "last_extension",
+                "retention_deadline",
+                "policy_digest"
+              ],
+              "producers": [
+                "A05-OP04",
+                "W02-OP05",
+                "W03-OP06",
+                "I01-OP06",
+                "S07-OP03"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "BROWSER.acquire_access@BROWSER",
+      "owner": "BROWSER",
+      "operations": [
+        {
+          "op": "W02-OP05",
+          "contract": {
+            "op": "W02-OP05",
+            "input": "실행 문맥, deadline",
+            "output": "검증 접근 또는 차단",
+            "state_change": "live phase, 자원",
+            "exception": "만료/거절/로그아웃 대기 중단; 비밀 추출 금지"
+          },
+          "inputs": [
+            {
+              "contract": "AcceptedWork",
+              "fields": [
+                "accepted_at",
+                "deadline"
+              ],
+              "producers": [
+                "W02-OP03",
+                "W03-OP04",
+                "I01-OP04"
+              ]
+            },
+            {
+              "contract": "ExecutionLease",
+              "fields": [
+                "work_id",
+                "owner_token",
+                "scope",
+                "deadline",
+                "generation"
+              ],
+              "producers": [
+                "W02-OP04",
+                "W03-OP05",
+                "I01-OP05",
+                "S04-OP01"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "AccessDecision",
+              "fields": [
+                "state",
+                "reason_code",
+                "identity_binding",
+                "resource_ref"
+              ],
+              "consumers": [
+                "W02-OP06",
+                "W03-OP07",
+                "W03-OP10",
+                "I01-OP07"
+              ]
+            },
+            {
+              "contract": "Interaction",
+              "fields": [
+                "platform_id",
+                "url",
+                "expires_at",
+                "work_owner_binding"
+              ],
+              "consumers": [
+                "W04-OP03",
+                "W02-OP07",
+                "W03-OP12",
+                "I01-OP10"
+              ]
+            },
+            {
+              "contract": "ProfileEvidence",
+              "fields": [
+                "profile_generation",
+                "consent_generation",
+                "auth_start",
+                "last_extension",
+                "retention_deadline",
+                "policy_digest"
+              ],
+              "consumers": [
+                "S03-OP02",
+                "S06-OP01",
+                "S07-OP01"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "W03-OP06",
+          "contract": {
+            "op": "W03-OP06",
+            "input": "실행 문맥, deadline",
+            "output": "검증 접근 또는 차단",
+            "state_change": "live phase, 자원",
+            "exception": "만료/거절/로그아웃 대기 중단; 비밀 추출 금지"
+          },
+          "inputs": [
+            {
+              "contract": "AcceptedWork",
+              "fields": [
+                "accepted_at",
+                "deadline"
+              ],
+              "producers": [
+                "W02-OP03",
+                "W03-OP04",
+                "I01-OP04"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "AccessDecision",
+              "fields": [
+                "state",
+                "reason_code",
+                "identity_binding",
+                "resource_ref"
+              ],
+              "consumers": [
+                "W02-OP06",
+                "W03-OP07",
+                "W03-OP10",
+                "I01-OP07"
+              ]
+            },
+            {
+              "contract": "Interaction",
+              "fields": [
+                "platform_id",
+                "url",
+                "expires_at",
+                "work_owner_binding"
+              ],
+              "consumers": [
+                "W04-OP03",
+                "W02-OP07",
+                "W03-OP12",
+                "I01-OP10"
+              ]
+            },
+            {
+              "contract": "ProfileEvidence",
+              "fields": [
+                "profile_generation",
+                "consent_generation",
+                "auth_start",
+                "last_extension",
+                "retention_deadline",
+                "policy_digest"
+              ],
+              "consumers": [
+                "S03-OP02",
+                "S06-OP01",
+                "S07-OP01"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "I01-OP06",
+          "contract": {
+            "op": "I01-OP06",
+            "input": "실행 문맥, deadline",
+            "output": "검증 접근 또는 차단",
+            "state_change": "live phase, 자원",
+            "exception": "만료/거절/로그아웃 대기 중단; 비밀 추출 금지"
+          },
+          "inputs": [
+            {
+              "contract": "AcceptedWork",
+              "fields": [
+                "accepted_at",
+                "deadline"
+              ],
+              "producers": [
+                "W02-OP03",
+                "W03-OP04",
+                "I01-OP04"
+              ]
+            },
+            {
+              "contract": "ExecutionLease",
+              "fields": [
+                "work_id",
+                "owner_token",
+                "scope",
+                "deadline",
+                "generation"
+              ],
+              "producers": [
+                "W02-OP04",
+                "W03-OP05",
+                "I01-OP05",
+                "S04-OP01"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "AccessDecision",
+              "fields": [
+                "state",
+                "reason_code",
+                "identity_binding",
+                "resource_ref"
+              ],
+              "consumers": [
+                "W02-OP06",
+                "W03-OP07",
+                "W03-OP10",
+                "I01-OP07"
+              ]
+            },
+            {
+              "contract": "Interaction",
+              "fields": [
+                "platform_id",
+                "url",
+                "expires_at",
+                "work_owner_binding"
+              ],
+              "consumers": [
+                "W04-OP03",
+                "W02-OP07",
+                "W03-OP12",
+                "I01-OP10"
+              ]
+            },
+            {
+              "contract": "ProfileEvidence",
+              "fields": [
+                "profile_generation",
+                "consent_generation",
+                "auth_start",
+                "last_extension",
+                "retention_deadline",
+                "policy_digest"
+              ],
+              "consumers": [
+                "S03-OP02",
+                "S06-OP01",
+                "S07-OP01"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": [
+        {
+          "id": "BROWSER.acquire_access.acquire",
+          "status": "owner_and_interface_pending"
+        },
+        {
+          "id": "BROWSER.acquire_access.connect_viewer",
+          "status": "owner_and_interface_pending"
+        },
+        {
+          "id": "BROWSER.acquire_access.check_access",
+          "status": "owner_and_interface_pending"
+        },
+        {
+          "id": "BROWSER.acquire_access.await_login",
+          "status": "owner_and_interface_pending"
+        }
+      ]
+    },
+    {
+      "id": "BROWSER.release@BROWSER",
+      "owner": "BROWSER",
+      "operations": [
+        {
+          "op": "W02-OP07",
+          "contract": {
+            "op": "W02-OP07",
+            "input": "대상 자원",
+            "output": "정리 결과",
+            "state_change": "자원 상태",
+            "exception": "실패 별도 정리 기록·알림·안전 재시도"
+          },
+          "inputs": [
+            {
+              "contract": "Interaction",
+              "fields": [
+                "platform_id",
+                "url",
+                "expires_at",
+                "work_owner_binding"
+              ],
+              "producers": [
+                "W02-OP05",
+                "W03-OP06",
+                "I01-OP06"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "CleanupObligation",
+              "fields": [
+                "resource_generation",
+                "reason",
+                "owner_work_ref",
+                "outcome"
+              ],
+              "consumers": [
+                "S03-OP01",
+                "S03-OP02",
+                "S03-OP05",
+                "S04-OP04"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "W03-OP12",
+          "contract": {
+            "op": "W03-OP12",
+            "input": "대상 자원",
+            "output": "정리 결과",
+            "state_change": "자원 상태",
+            "exception": "실패 별도 정리 기록·알림·안전 재시도"
+          },
+          "inputs": [
+            {
+              "contract": "Interaction",
+              "fields": [
+                "platform_id",
+                "url",
+                "expires_at",
+                "work_owner_binding"
+              ],
+              "producers": [
+                "W02-OP05",
+                "W03-OP06",
+                "I01-OP06"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "CleanupObligation",
+              "fields": [
+                "resource_generation",
+                "reason",
+                "owner_work_ref",
+                "outcome"
+              ],
+              "consumers": [
+                "S03-OP01",
+                "S03-OP02",
+                "S03-OP05",
+                "S04-OP04"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "I01-OP10",
+          "contract": {
+            "op": "I01-OP10",
+            "input": "대상 자원",
+            "output": "정리 결과",
+            "state_change": "자원 상태",
+            "exception": "실패 별도 정리 기록·알림·안전 재시도"
+          },
+          "inputs": [
+            {
+              "contract": "Interaction",
+              "fields": [
+                "platform_id",
+                "url",
+                "expires_at",
+                "work_owner_binding"
+              ],
+              "producers": [
+                "W02-OP05",
+                "W03-OP06",
+                "I01-OP06"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "CleanupObligation",
+              "fields": [
+                "resource_generation",
+                "reason",
+                "owner_work_ref",
+                "outcome"
+              ],
+              "consumers": [
+                "S03-OP01",
+                "S03-OP02",
+                "S03-OP05",
+                "S04-OP04"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "A04-OP03",
+          "contract": {
+            "op": "A04-OP03",
+            "input": "사용자 연결, 진행 업무",
+            "output": "종료 관측 또는 불명",
+            "state_change": "연결 상태",
+            "exception": "종료 실패 안내; 복제 JWT 최대 24시간 유효"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": [
+        {
+          "id": "BROWSER.release.release_resources",
+          "status": "owner_and_interface_pending"
+        },
+        {
+          "id": "BROWSER.release.close_viewer",
+          "status": "owner_and_interface_pending"
+        }
+      ]
+    },
+    {
+      "id": "EXTERNAL.read@EXTERNAL",
+      "owner": "EXTERNAL",
+      "operations": [
+        {
+          "op": "W02-OP06",
+          "contract": {
+            "op": "W02-OP06",
+            "input": "검증 접근, 범위, Reference",
+            "output": "관측 및 누락 사유",
+            "state_change": "외부 변경 없음",
+            "exception": "미지원·부재·불명 구분; 관측 발명 금지"
+          },
+          "inputs": [
+            {
+              "contract": "TargetScope",
+              "fields": [
+                "scope",
+                "platform_id",
+                "lesson_id",
+                "url"
+              ],
+              "producers": [
+                "W01-OP02",
+                "W02-OP02",
+                "I01-OP03"
+              ]
+            },
+            {
+              "contract": "AccessDecision",
+              "fields": [
+                "state",
+                "reason_code",
+                "identity_binding",
+                "resource_ref"
+              ],
+              "producers": [
+                "W02-OP05",
+                "W03-OP06",
+                "I01-OP06"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "ObservationEvidence",
+              "fields": [
+                "scope",
+                "observed_at",
+                "verified_fields",
+                "field_evidence",
+                "linkage",
+                "errors"
+              ],
+              "consumers": [
+                "W02-OP08",
+                "W02-OP10",
+                "I01-OP08",
+                "S06-OP04"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "S06-OP03",
+          "contract": {
+            "op": "S06-OP03",
+            "input": "new work, existing profile",
+            "output": "observations/errors",
+            "state_change": "외부 변경 없음",
+            "exception": "인증 만료/불명 중단"
+          },
+          "inputs": [],
+          "outputs": [
+            {
+              "contract": "ObservationEvidence",
+              "fields": [
+                "scope",
+                "observed_at",
+                "verified_fields",
+                "field_evidence",
+                "linkage",
+                "errors"
+              ],
+              "consumers": [
+                "W02-OP08",
+                "W02-OP10",
+                "I01-OP08",
+                "S06-OP04"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "EXTERNAL.detail@EXTERNAL",
+      "owner": "EXTERNAL",
+      "operations": [
+        {
+          "op": "I01-OP07",
+          "contract": {
+            "op": "I01-OP07",
+            "input": "검증 접근, 정확 URL, Reference",
+            "output": "검증 필드",
+            "state_change": "외부 변경 없음",
+            "exception": "증거 부족 차단"
+          },
+          "inputs": [
+            {
+              "contract": "TargetScope",
+              "fields": [
+                "scope",
+                "platform_id",
+                "lesson_id",
+                "url"
+              ],
+              "producers": [
+                "W01-OP02",
+                "W02-OP02",
+                "I01-OP03"
+              ]
+            },
+            {
+              "contract": "AccessDecision",
+              "fields": [
+                "state",
+                "reason_code",
+                "identity_binding",
+                "resource_ref"
+              ],
+              "producers": [
+                "W02-OP05",
+                "W03-OP06",
+                "I01-OP06"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "ObservationEvidence",
+              "fields": [
+                "scope",
+                "observed_at",
+                "verified_fields",
+                "field_evidence",
+                "linkage",
+                "errors"
+              ],
+              "consumers": [
+                "W02-OP08",
+                "W02-OP10",
+                "I01-OP08",
+                "S06-OP04"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "EXTERNAL.write@EXTERNAL",
+      "owner": "EXTERNAL",
+      "operations": [
+        {
+          "op": "W03-OP09",
+          "contract": {
+            "op": "W03-OP09",
+            "input": "확정된 신규 외부 변경 TASK, 승인 계획, 유효 실행 소유권",
+            "output": "AttemptEvidence",
+            "state_change": "외부 효과 가능",
+            "exception": "전송 여부 및 결과 불명 보존"
+          },
+          "inputs": [
+            {
+              "contract": "PreparationBasis",
+              "fields": [
+                "ordered_targets",
+                "executable_subset",
+                "plan_items"
+              ],
+              "producers": [
+                "W01-OP04",
+                "W01-OP05"
+              ]
+            },
+            {
+              "contract": "ExecutionLease",
+              "fields": [
+                "work_id",
+                "owner_token",
+                "scope",
+                "deadline",
+                "generation"
+              ],
+              "producers": [
+                "W02-OP04",
+                "W03-OP05",
+                "I01-OP05",
+                "S04-OP01"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "AttemptEvidence",
+              "fields": [
+                "goal_ref",
+                "attempt_ref",
+                "possible_effect_phase",
+                "observation_refs",
+                "identity_scope_match"
+              ],
+              "consumers": [
+                "W03-OP10",
+                "S04-OP03"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "EXTERNAL.verify@EXTERNAL",
+      "owner": "EXTERNAL",
+      "operations": [
+        {
+          "op": "W03-OP10",
+          "contract": {
+            "op": "W03-OP10",
+            "input": "증거, 목표, identity",
+            "output": "검증 효과 또는 오류",
+            "state_change": "외부 변경 시도 END",
+            "exception": "불명 재쓰기 금지"
+          },
+          "inputs": [
+            {
+              "contract": "AccessDecision",
+              "fields": [
+                "state",
+                "reason_code",
+                "identity_binding",
+                "resource_ref"
+              ],
+              "producers": [
+                "W02-OP05",
+                "W03-OP06",
+                "I01-OP06"
+              ]
+            },
+            {
+              "contract": "AttemptEvidence",
+              "fields": [
+                "goal_ref",
+                "attempt_ref",
+                "possible_effect_phase",
+                "observation_refs",
+                "identity_scope_match"
+              ],
+              "producers": [
+                "W03-OP08",
+                "W03-OP09"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "VerifiedEffect",
+              "fields": [
+                "external_effect",
+                "url",
+                "confirmed_effects",
+                "error",
+                "evidence_refs"
+              ],
+              "consumers": [
+                "W03-OP11",
+                "W03-OP15",
+                "W03-OP13",
+                "S04-OP04"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "RECORD.attempt@WORK",
+      "owner": "WORK",
+      "operations": [
+        {
+          "op": "W03-OP08",
+          "contract": {
+            "op": "W03-OP08",
+            "input": "검증된 승인 목표, 현재 실행 소유권, 기존 시도 기록",
+            "output": "확정 시도 TASK 또는 복구/차단 결과",
+            "state_change": "외부 변경 TASK; 별도 권한 객체 없음",
+            "exception": "기록 미확정 또는 소유권 유실 시 외부 변경 금지"
+          },
+          "inputs": [
+            {
+              "contract": "ExecutionLease",
+              "fields": [
+                "work_id",
+                "owner_token",
+                "scope",
+                "deadline",
+                "generation"
+              ],
+              "producers": [
+                "W02-OP04",
+                "W03-OP05",
+                "I01-OP05",
+                "S04-OP01"
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "contract": "AttemptEvidence",
+              "fields": [
+                "goal_ref",
+                "attempt_ref",
+                "possible_effect_phase",
+                "observation_refs",
+                "identity_scope_match"
+              ],
+              "consumers": [
+                "W03-OP10",
+                "S04-OP03"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "RECORD.target_end@WORK",
+      "owner": "WORK",
+      "operations": [
+        {
+          "op": "W02-OP08",
+          "contract": {
+            "op": "W02-OP08",
+            "input": "수락 목표, 결과 증거",
+            "output": "확정 대상 END 또는 복구 의무",
+            "state_change": "Operations",
+            "exception": "기록 불명 시 대표 END 보류; 재효과 금지"
+          },
+          "inputs": [
+            {
+              "contract": "ObservationEvidence",
+              "fields": [
+                "scope",
+                "observed_at",
+                "verified_fields",
+                "field_evidence",
+                "linkage",
+                "errors"
+              ],
+              "producers": [
+                "W02-OP06",
+                "I01-OP07",
+                "S06-OP03"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "W03-OP13",
+          "contract": {
+            "op": "W03-OP13",
+            "input": "수락 목표, 결과 증거",
+            "output": "확정 대상 END 또는 복구 의무",
+            "state_change": "Operations",
+            "exception": "기록 불명 시 대표 END 보류; 재효과 금지"
+          },
+          "inputs": [
+            {
+              "contract": "VerifiedEffect",
+              "fields": [
+                "external_effect",
+                "url",
+                "confirmed_effects",
+                "error",
+                "evidence_refs"
+              ],
+              "producers": [
+                "W03-OP10"
+              ]
+            },
+            {
+              "contract": "AppliedMutation",
+              "fields": [
+                "lesson_id",
+                "mutation_result",
+                "end_ref",
+                "error"
+              ],
+              "producers": [
+                "W03-OP11",
+                "I01-OP09"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "I01-OP11",
+          "contract": {
+            "op": "I01-OP11",
+            "input": "수락 목표, 결과 증거",
+            "output": "확정 대상 END 또는 복구 의무",
+            "state_change": "Operations",
+            "exception": "기록 불명 시 대표 END 보류; 재효과 금지"
+          },
+          "inputs": [
+            {
+              "contract": "AppliedMutation",
+              "fields": [
+                "lesson_id",
+                "mutation_result",
+                "end_ref",
+                "error"
+              ],
+              "producers": [
+                "W03-OP11",
+                "I01-OP09"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "S06-OP04",
+          "contract": {
+            "op": "S06-OP04",
+            "input": "observations",
+            "output": "outcome",
+            "state_change": "Operations/resources",
+            "exception": "동의 철회 시 S03; 불명 S04"
+          },
+          "inputs": [
+            {
+              "contract": "ObservationEvidence",
+              "fields": [
+                "scope",
+                "observed_at",
+                "verified_fields",
+                "field_evidence",
+                "linkage",
+                "errors"
+              ],
+              "producers": [
+                "W02-OP06",
+                "I01-OP07",
+                "S06-OP03"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "RECORD.system_record@REFERENCE",
+      "owner": "REFERENCE",
+      "operations": [
+        {
+          "op": "S01-OP02",
+          "contract": {
+            "op": "S01-OP02",
+            "input": "run context",
+            "output": "scope context",
+            "state_change": "Operations",
+            "exception": "기록 불명 시 진행 금지"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "S01-OP06",
+          "contract": {
+            "op": "S01-OP06",
+            "input": "scope outcomes",
+            "output": "run outcome",
+            "state_change": "Operations/live state",
+            "exception": "통지는 승인 아님; 기록 불명 복구"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "RECORD.system_record@RECOVERY",
+      "owner": "RECOVERY",
+      "operations": [
+        {
+          "op": "S03-OP05",
+          "contract": {
+            "op": "S03-OP05",
+            "input": "cleanup evidence",
+            "output": "cleanup outcome",
+            "state_change": "Operations",
+            "exception": "알림 실패가 안전 중단을 방해하지 않음"
+          },
+          "inputs": [
+            {
+              "contract": "CleanupObligation",
+              "fields": [
+                "resource_generation",
+                "reason",
+                "owner_work_ref",
+                "outcome"
+              ],
+              "producers": [
+                "A03-OP02",
+                "A05-OP02",
+                "W02-OP07",
+                "W03-OP12",
+                "I01-OP10"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "RECOVERY.evidence@RECOVERY",
+      "owner": "RECOVERY",
+      "operations": [
+        {
+          "op": "S04-OP03",
+          "contract": {
+            "op": "S04-OP03",
+            "input": "missing END, authorized scope",
+            "output": "facts or unknown",
+            "state_change": "외부 변경 없음",
+            "exception": "증거 부족 unknown"
+          },
+          "inputs": [
+            {
+              "contract": "AttemptEvidence",
+              "fields": [
+                "goal_ref",
+                "attempt_ref",
+                "possible_effect_phase",
+                "observation_refs",
+                "identity_scope_match"
+              ],
+              "producers": [
+                "W03-OP08",
+                "W03-OP09"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "RECOVERY.reconcile@RECOVERY",
+      "owner": "RECOVERY",
+      "operations": [
+        {
+          "op": "S04-OP04",
+          "contract": {
+            "op": "S04-OP04",
+            "input": "facts",
+            "output": "reconciled facts",
+            "state_change": "Operations/lesson 조건부",
+            "exception": "외부 재쓰기 금지"
+          },
+          "inputs": [
+            {
+              "contract": "VerifiedEffect",
+              "fields": [
+                "external_effect",
+                "url",
+                "confirmed_effects",
+                "error",
+                "evidence_refs"
+              ],
+              "producers": [
+                "W03-OP10"
+              ]
+            },
+            {
+              "contract": "CleanupObligation",
+              "fields": [
+                "resource_generation",
+                "reason",
+                "owner_work_ref",
+                "outcome"
+              ],
+              "producers": [
+                "A03-OP02",
+                "A05-OP02",
+                "W02-OP07",
+                "W03-OP12",
+                "I01-OP10"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": [
+        {
+          "id": "RECOVERY.reconcile.reconcile_records",
+          "status": "owner_and_interface_pending"
+        },
+        {
+          "id": "RECOVERY.reconcile.reconcile_applied",
+          "status": "owner_and_interface_pending"
+        }
+      ]
+    },
+    {
+      "id": "LIFECYCLE.obligation@ACCOUNT",
+      "owner": "ACCOUNT",
+      "operations": [
+        {
+          "op": "A03-OP03",
+          "contract": {
+            "op": "A03-OP03",
+            "input": "확정 폐기",
+            "output": "200 null",
+            "state_change": "쿠키 제거",
+            "exception": "정리 실패 별도 알림; 응답 유실 시 명시적 A01로 현재 폐기 확인"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "A05-OP03",
+          "contract": {
+            "op": "A05-OP03",
+            "input": "확정 설정, 정리 의무",
+            "output": "200 settings",
+            "state_change": "정리 의무 유지",
+            "exception": "정리 실패가 확정 설정을 뒤집지 않음"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "LIFECYCLE.obligation@RECOVERY",
+      "owner": "RECOVERY",
+      "operations": [
+        {
+          "op": "S03-OP01",
+          "contract": {
+            "op": "S03-OP01",
+            "input": "deadline/event/obligation",
+            "output": "cleanup scope",
+            "state_change": "live fence",
+            "exception": "in-flight 불명 S04"
+          },
+          "inputs": [
+            {
+              "contract": "CleanupObligation",
+              "fields": [
+                "resource_generation",
+                "reason",
+                "owner_work_ref",
+                "outcome"
+              ],
+              "producers": [
+                "A03-OP02",
+                "A05-OP02",
+                "W02-OP07",
+                "W03-OP12",
+                "I01-OP10"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "LIFECYCLE.profile_purge@BROWSER",
+      "owner": "BROWSER",
+      "operations": [
+        {
+          "op": "S03-OP02",
+          "contract": {
+            "op": "S03-OP02",
+            "input": "scope, consent, retention",
+            "output": "cleanup evidence",
+            "state_change": "resources",
+            "exception": "실패/불명 안전 정리만 재시도"
+          },
+          "inputs": [
+            {
+              "contract": "ProfileEvidence",
+              "fields": [
+                "profile_generation",
+                "consent_generation",
+                "auth_start",
+                "last_extension",
+                "retention_deadline",
+                "policy_digest"
+              ],
+              "producers": [
+                "A05-OP04",
+                "W02-OP05",
+                "W03-OP06",
+                "I01-OP06",
+                "S07-OP03"
+              ]
+            },
+            {
+              "contract": "CleanupObligation",
+              "fields": [
+                "resource_generation",
+                "reason",
+                "owner_work_ref",
+                "outcome"
+              ],
+              "producers": [
+                "A03-OP02",
+                "A05-OP02",
+                "W02-OP07",
+                "W03-OP12",
+                "I01-OP10"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "LIFECYCLE.maintenance@BROWSER",
+      "owner": "BROWSER",
+      "operations": [
+        {
+          "op": "S07-OP01",
+          "contract": {
+            "op": "S07-OP01",
+            "input": "due profile, policy",
+            "output": "permitted action or skip",
+            "state_change": "없음",
+            "exception": "정책 불명/금지 skip"
+          },
+          "inputs": [
+            {
+              "contract": "ProfileEvidence",
+              "fields": [
+                "profile_generation",
+                "consent_generation",
+                "auth_start",
+                "last_extension",
+                "retention_deadline",
+                "policy_digest"
+              ],
+              "producers": [
+                "A05-OP04",
+                "W02-OP05",
+                "W03-OP06",
+                "I01-OP06",
+                "S07-OP03"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "S07-OP02",
+          "contract": {
+            "op": "S07-OP02",
+            "input": "permitted action",
+            "output": "authenticated/expired/unknown",
+            "state_change": "외부 쓰기 없음",
+            "exception": "challenge 우회 금지; 만료/불명 unattended 차단"
+          },
+          "inputs": [],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "S07-OP03",
+          "contract": {
+            "op": "S07-OP03",
+            "input": "verified activity",
+            "output": "maintenance outcome",
+            "state_change": "Operations/resources",
+            "exception": "실패 정리 S03; 인증 불명 사용자 개입 필요"
+          },
+          "inputs": [],
+          "outputs": [
+            {
+              "contract": "ProfileEvidence",
+              "fields": [
+                "profile_generation",
+                "consent_generation",
+                "auth_start",
+                "last_extension",
+                "retention_deadline",
+                "policy_digest"
+              ],
+              "consumers": [
+                "S03-OP02",
+                "S06-OP01",
+                "S07-OP01"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": [
+        {
+          "id": "LIFECYCLE.maintenance.eligibility",
+          "status": "owner_and_interface_pending"
+        },
+        {
+          "id": "LIFECYCLE.maintenance.activity",
+          "status": "owner_and_interface_pending"
+        },
+        {
+          "id": "LIFECYCLE.maintenance.evidence",
+          "status": "owner_and_interface_pending"
+        }
+      ]
+    },
+    {
+      "id": "OBSERVABILITY.telemetry@OPS",
+      "owner": "OPS",
+      "operations": [
+        {
+          "op": "S05-OP01",
+          "contract": {
+            "op": "S05-OP01",
+            "input": "runtime events",
+            "output": "telemetry",
+            "state_change": "없음",
+            "exception": "업무 결과와 격리"
+          },
+          "inputs": [],
+          "outputs": [
+            {
+              "contract": "Telemetry",
+              "fields": [
+                "metric_event",
+                "correlation",
+                "error_category"
+              ],
+              "consumers": [
+                "S05-OP02",
+                "S05-OP03"
+              ]
+            }
+          ],
+          "status": "candidate_not_typed"
+        },
+        {
+          "op": "S05-OP02",
+          "contract": {
+            "op": "S05-OP02",
+            "input": "private scrape/query",
+            "output": "operational view",
+            "state_change": "telemetry storage",
+            "exception": "실패 업무 결과 변경 금지"
+          },
+          "inputs": [
+            {
+              "contract": "Telemetry",
+              "fields": [
+                "metric_event",
+                "correlation",
+                "error_category"
+              ],
+              "producers": [
+                "S05-OP01"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "OBSERVABILITY.notify@OPS",
+      "owner": "OPS",
+      "operations": [
+        {
+          "op": "S05-OP03",
+          "contract": {
+            "op": "S05-OP03",
+            "input": "configured condition",
+            "output": "notification outcome",
+            "state_change": "없음",
+            "exception": "알림 실패 격리"
+          },
+          "inputs": [
+            {
+              "contract": "Telemetry",
+              "fields": [
+                "metric_event",
+                "correlation",
+                "error_category"
+              ],
+              "producers": [
+                "S05-OP01"
+              ]
+            }
+          ],
+          "outputs": [],
+          "status": "candidate_not_typed"
+        }
+      ],
+      "children": []
+    }
+  ],
+  "support": [
+    {
+      "id": "RECORD.append",
+      "owner": "RECORD",
+      "purpose": "append validated immutable record",
+      "source": "existing record writer",
+      "status": "support_candidate_not_new_primary_operation",
+      "interface": [
+        "validated envelope and facts",
+        "committed record ID or failure/unknown"
+      ]
+    },
+    {
+      "id": "RECORD.read_facts",
+      "owner": "RECORD",
+      "purpose": "read owned facts and references",
+      "source": "prior verification F06",
+      "status": "support_candidate_not_new_primary_operation",
+      "interface": [
+        "authorized scope and record query",
+        "immutable facts or read error"
+      ]
+    },
+    {
+      "id": "TX.atomic",
+      "owner": "TX",
+      "purpose": "compose atomic domain and record writes",
+      "source": "existing TRANSACTION.commit candidate",
+      "status": "support_candidate_not_new_primary_operation",
+      "interface": [
+        "authorized domain mutation and record mutation",
+        "committed/failed/unknown"
+      ]
+    },
+    {
+      "id": "AI.invoke",
+      "owner": "AI",
+      "purpose": "bounded candidate generation",
+      "source": "existing AI_RUNTIME.invoke candidate",
+      "status": "support_candidate_not_new_primary_operation",
+      "interface": [
+        "bounded task input and output schema",
+        "untrusted candidate or error"
+      ]
+    },
+    {
+      "id": "EVENT.dispatch",
+      "owner": "EVENT",
+      "purpose": "dispatch system trigger to policy owner",
+      "source": "architecture V02",
+      "status": "support_candidate_not_new_primary_operation",
+      "interface": [
+        "validated trigger and occurrence",
+        "dispatch result"
+      ]
+    },
+    {
+      "id": "FILE.verify_owned_object",
+      "owner": "FILE",
+      "purpose": "validate object ownership and immutable identity",
+      "source": "prior verification F10",
+      "status": "support_candidate_not_new_primary_operation",
+      "interface": [
+        "authorized scope and object reference",
+        "verified metadata or error"
+      ]
+    },
+    {
+      "id": "WORK.classify_error",
+      "owner": "WORK",
+      "purpose": "classify failure and select safe response or stop",
+      "source": "prior verification F08",
+      "status": "support_candidate_not_new_primary_operation",
+      "interface": [
+        "failure evidence and effect phase",
+        "safe response or stop decision"
+      ]
+    },
+    {
+      "id": "REFERENCE.recover_structure",
+      "owner": "REFERENCE",
+      "purpose": "validate scoped structure candidate before permitted resume",
+      "source": "prior verification F05",
+      "status": "support_candidate_not_new_primary_operation",
+      "interface": [
+        "pinned reference and observed mismatch",
+        "validated candidate or block"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "op": "A01-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "A04-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "A01-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "A01-OP04",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "A04-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "A02-OP01",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L01-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L02-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L03-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L04-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L05-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L06-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L07-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "P01-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "F01-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "F02-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "A01-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "A02-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "A05-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "A05-OP04",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "A03-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L01-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L04-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L05-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L01-OP04",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L04-OP04",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L05-OP04",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L02-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L03-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L06-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L07-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L01-OP03",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L04-OP03",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L05-OP03",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "F01-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "F01-OP03",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "F02-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "F02-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S03-OP03",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S03-OP04",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L02-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L02-OP04",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L03-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L03-OP04",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L01-OP05",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L04-OP05",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L05-OP05",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L06-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "L07-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "P01-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "W02-OP10",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "W03-OP15",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "W04-OP03",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "P01-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S01-OP03",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S02-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S01-OP04",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S01-OP05",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S02-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S02-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S02-OP04",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "W01-OP01",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "W03-OP03",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "W02-OP01",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "W03-OP01",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "I01-OP01",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "I01-OP03",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "W03-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "I01-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S06-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "W03-OP07",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S01-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "W02-OP09",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "W03-OP14",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "I01-OP12",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S04-OP05",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "W04-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "W04-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S04-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S06-OP01",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "A04-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S06-OP03",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "W02-OP08",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "W03-OP13",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "I01-OP11",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S06-OP04",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S01-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S01-OP06",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S03-OP05",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S04-OP03",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S04-OP04",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "A03-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "A05-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S03-OP01",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S03-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S07-OP01",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S07-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S07-OP03",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S05-OP01",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S05-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    },
+    {
+      "op": "S05-OP03",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding"
+    }
+  ],
+  "stats": {
+    "placements": 60,
+    "operations": 131,
+    "with_input": 63,
+    "with_output": 45,
+    "with_both": 30
+  },
+  "limitations": [
+    "existing natural-language contracts retained; field groups are not typed signatures",
+    "missing links include legitimate external inputs and terminal outputs; not proven defects",
+    "child interfaces and support deduplication pending",
+    "effect evidence and atomic END unresolved",
+    "no code or DB changes"
+  ]
+}
