@@ -1,0 +1,1197 @@
+{
+  "status": "refined_logical_boundary_candidate",
+  "sources": [
+    {
+      "path": "docs/members/R01/workspace/backend-detail-design/03-logical-architecture-review.json",
+      "blob": "4e0cbfb8226455edf79ad7e589fbec418dccfec9"
+    },
+    {
+      "path": "docs/members/R01/workspace/backend-detail-design/01-internal-operations.json",
+      "blob": "e9d1ece21fe89d3e7e143fc9afde975d059a0214"
+    },
+    {
+      "path": "docs/members/R01/workspace/backend-detail-design/01-data-contract-catalog.json",
+      "blob": "6f3e420bbfa89528ef5a5f06d276c6e48faf6027"
+    }
+  ],
+  "groups": [
+    {
+      "id": "ENTRY",
+      "layer": "interface",
+      "responsibility": "HTTP parsing and projection",
+      "primary_operations": 14
+    },
+    {
+      "id": "EVENT",
+      "layer": "interface",
+      "responsibility": "scheduler and runtime event entry",
+      "primary_operations": 0
+    },
+    {
+      "id": "PREPARE",
+      "layer": "control",
+      "responsibility": "approval preparation orchestration",
+      "primary_operations": 4
+    },
+    {
+      "id": "WORK",
+      "layer": "control",
+      "responsibility": "acceptance, execution, outcome and closure",
+      "primary_operations": 29
+    },
+    {
+      "id": "RECOVERY",
+      "layer": "control",
+      "responsibility": "recovery orchestration without effect replay",
+      "primary_operations": 7
+    },
+    {
+      "id": "ACCOUNT",
+      "layer": "domain",
+      "responsibility": "account and consent mutation",
+      "primary_operations": 9
+    },
+    {
+      "id": "AUTH",
+      "layer": "domain",
+      "responsibility": "service identity and authorization",
+      "primary_operations": 14
+    },
+    {
+      "id": "LESSON",
+      "layer": "domain",
+      "responsibility": "lesson snapshots and material links",
+      "primary_operations": 12
+    },
+    {
+      "id": "REFERENCE",
+      "layer": "domain",
+      "responsibility": "reference versions and incident policy",
+      "primary_operations": 12
+    },
+    {
+      "id": "CONVERSION",
+      "layer": "domain",
+      "responsibility": "forward and reverse conversion validation",
+      "primary_operations": 2
+    },
+    {
+      "id": "BROWSER",
+      "layer": "domain",
+      "responsibility": "external access, profile and viewer lifecycle",
+      "primary_operations": 11
+    },
+    {
+      "id": "EXTERNAL",
+      "layer": "domain",
+      "responsibility": "external observation and effect verification",
+      "primary_operations": 5
+    },
+    {
+      "id": "FILE",
+      "layer": "domain",
+      "responsibility": "object validation and cleanup",
+      "primary_operations": 9
+    },
+    {
+      "id": "RECORD",
+      "layer": "support",
+      "responsibility": "immutable record persistence and retrieval",
+      "primary_operations": 0
+    },
+    {
+      "id": "TX",
+      "layer": "support",
+      "responsibility": "atomic composition without business decisions",
+      "primary_operations": 0
+    },
+    {
+      "id": "AI",
+      "layer": "support",
+      "responsibility": "bounded candidate generation",
+      "primary_operations": 0
+    },
+    {
+      "id": "OPS",
+      "layer": "support",
+      "responsibility": "safe telemetry and notification",
+      "primary_operations": 3
+    }
+  ],
+  "map": [
+    {
+      "op": "A01-OP01",
+      "prior_function": "AUTH.request_validate",
+      "area": "ENTRY",
+      "status": "candidate",
+      "owner": "ENTRY"
+    },
+    {
+      "op": "A04-OP01",
+      "prior_function": "AUTH.request_validate",
+      "area": "ENTRY",
+      "status": "candidate",
+      "owner": "ENTRY"
+    },
+    {
+      "op": "A01-OP02",
+      "prior_function": "AUTH.google_verify",
+      "area": "ACCOUNT",
+      "status": "candidate",
+      "owner": "AUTH"
+    },
+    {
+      "op": "A01-OP04",
+      "prior_function": "AUTH.service_session",
+      "area": "ACCOUNT",
+      "status": "candidate",
+      "owner": "AUTH"
+    },
+    {
+      "op": "A04-OP02",
+      "prior_function": "AUTH.service_session",
+      "area": "ACCOUNT",
+      "status": "candidate",
+      "owner": "AUTH"
+    },
+    {
+      "op": "A02-OP01",
+      "prior_function": "AUTH.authorize",
+      "area": "ACCOUNT",
+      "status": "candidate",
+      "owner": "AUTH"
+    },
+    {
+      "op": "L01-OP01",
+      "prior_function": "AUTH.authorize",
+      "area": "ACCOUNT",
+      "status": "candidate",
+      "owner": "AUTH"
+    },
+    {
+      "op": "L02-OP01",
+      "prior_function": "AUTH.authorize",
+      "area": "ACCOUNT",
+      "status": "candidate",
+      "owner": "AUTH"
+    },
+    {
+      "op": "L03-OP01",
+      "prior_function": "AUTH.authorize",
+      "area": "ACCOUNT",
+      "status": "candidate",
+      "owner": "AUTH"
+    },
+    {
+      "op": "L04-OP01",
+      "prior_function": "AUTH.authorize",
+      "area": "ACCOUNT",
+      "status": "candidate",
+      "owner": "AUTH"
+    },
+    {
+      "op": "L05-OP01",
+      "prior_function": "AUTH.authorize",
+      "area": "ACCOUNT",
+      "status": "candidate",
+      "owner": "AUTH"
+    },
+    {
+      "op": "L06-OP01",
+      "prior_function": "AUTH.authorize",
+      "area": "ACCOUNT",
+      "status": "candidate",
+      "owner": "AUTH"
+    },
+    {
+      "op": "L07-OP01",
+      "prior_function": "AUTH.authorize",
+      "area": "ACCOUNT",
+      "status": "candidate",
+      "owner": "AUTH"
+    },
+    {
+      "op": "P01-OP01",
+      "prior_function": "AUTH.authorize",
+      "area": "ACCOUNT",
+      "status": "candidate",
+      "owner": "AUTH"
+    },
+    {
+      "op": "F01-OP01",
+      "prior_function": "AUTH.authorize",
+      "area": "ACCOUNT",
+      "status": "candidate",
+      "owner": "AUTH"
+    },
+    {
+      "op": "F02-OP01",
+      "prior_function": "AUTH.authorize",
+      "area": "ACCOUNT",
+      "status": "candidate",
+      "owner": "AUTH"
+    },
+    {
+      "op": "A01-OP03",
+      "prior_function": "ACCOUNT.identity",
+      "area": "ACCOUNT",
+      "status": "candidate",
+      "owner": "ACCOUNT"
+    },
+    {
+      "op": "A02-OP02",
+      "prior_function": "ACCOUNT.settings_read",
+      "area": "ACCOUNT",
+      "status": "candidate",
+      "owner": "ACCOUNT"
+    },
+    {
+      "op": "A05-OP01",
+      "prior_function": "ACCOUNT.consent",
+      "area": "ACCOUNT",
+      "status": "candidate",
+      "owner": "ACCOUNT"
+    },
+    {
+      "op": "A05-OP02",
+      "prior_function": "ACCOUNT.consent",
+      "area": "ACCOUNT",
+      "status": "candidate",
+      "owner": "ACCOUNT"
+    },
+    {
+      "op": "A05-OP04",
+      "prior_function": "ACCOUNT.consent",
+      "area": "ACCOUNT",
+      "status": "candidate",
+      "owner": "ACCOUNT"
+    },
+    {
+      "op": "A03-OP01",
+      "prior_function": "ACCOUNT.retire",
+      "area": "ACCOUNT",
+      "status": "candidate",
+      "owner": "ACCOUNT"
+    },
+    {
+      "op": "A03-OP02",
+      "prior_function": "ACCOUNT.retire",
+      "area": "ACCOUNT",
+      "status": "candidate",
+      "owner": "ACCOUNT"
+    },
+    {
+      "op": "L01-OP02",
+      "prior_function": "LESSON.validate",
+      "area": "LESSON",
+      "status": "candidate",
+      "owner": "LESSON"
+    },
+    {
+      "op": "L04-OP02",
+      "prior_function": "LESSON.validate",
+      "area": "LESSON",
+      "status": "candidate",
+      "owner": "LESSON"
+    },
+    {
+      "op": "L05-OP02",
+      "prior_function": "LESSON.validate",
+      "area": "LESSON",
+      "status": "candidate",
+      "owner": "LESSON"
+    },
+    {
+      "op": "L01-OP04",
+      "prior_function": "LESSON.snapshot_save",
+      "area": "LESSON",
+      "status": "candidate",
+      "owner": "LESSON"
+    },
+    {
+      "op": "L04-OP04",
+      "prior_function": "LESSON.snapshot_save",
+      "area": "LESSON",
+      "status": "candidate",
+      "owner": "LESSON"
+    },
+    {
+      "op": "L05-OP04",
+      "prior_function": "LESSON.snapshot_save",
+      "area": "LESSON",
+      "status": "candidate",
+      "owner": "LESSON"
+    },
+    {
+      "op": "L02-OP02",
+      "prior_function": "LESSON.read",
+      "area": "LESSON",
+      "status": "candidate",
+      "owner": "LESSON"
+    },
+    {
+      "op": "L03-OP02",
+      "prior_function": "LESSON.read",
+      "area": "LESSON",
+      "status": "candidate",
+      "owner": "LESSON"
+    },
+    {
+      "op": "L06-OP02",
+      "prior_function": "LESSON.retire",
+      "area": "LESSON",
+      "status": "candidate",
+      "owner": "LESSON"
+    },
+    {
+      "op": "L07-OP02",
+      "prior_function": "LESSON.retire",
+      "area": "LESSON",
+      "status": "candidate",
+      "owner": "LESSON"
+    },
+    {
+      "op": "W03-OP11",
+      "prior_function": "LESSON.apply",
+      "area": "LESSON",
+      "status": "candidate",
+      "owner": "LESSON"
+    },
+    {
+      "op": "I01-OP09",
+      "prior_function": "LESSON.import_save",
+      "area": "LESSON",
+      "status": "candidate",
+      "owner": "LESSON"
+    },
+    {
+      "op": "L01-OP03",
+      "prior_function": "FILE.finalize",
+      "area": "FILE",
+      "status": "candidate",
+      "owner": "FILE"
+    },
+    {
+      "op": "L04-OP03",
+      "prior_function": "FILE.finalize",
+      "area": "FILE",
+      "status": "candidate",
+      "owner": "FILE"
+    },
+    {
+      "op": "L05-OP03",
+      "prior_function": "FILE.finalize",
+      "area": "FILE",
+      "status": "candidate",
+      "owner": "FILE"
+    },
+    {
+      "op": "F01-OP02",
+      "prior_function": "FILE.upload",
+      "area": "FILE",
+      "status": "candidate",
+      "owner": "FILE"
+    },
+    {
+      "op": "F01-OP03",
+      "prior_function": "FILE.upload",
+      "area": "FILE",
+      "status": "candidate",
+      "owner": "FILE"
+    },
+    {
+      "op": "F02-OP02",
+      "prior_function": "FILE.download",
+      "area": "FILE",
+      "status": "candidate",
+      "owner": "FILE"
+    },
+    {
+      "op": "F02-OP03",
+      "prior_function": "FILE.download",
+      "area": "FILE",
+      "status": "candidate",
+      "owner": "FILE"
+    },
+    {
+      "op": "S03-OP03",
+      "prior_function": "FILE.purge",
+      "area": "FILE",
+      "status": "candidate",
+      "owner": "FILE"
+    },
+    {
+      "op": "S03-OP04",
+      "prior_function": "FILE.purge",
+      "area": "FILE",
+      "status": "candidate",
+      "owner": "FILE"
+    },
+    {
+      "op": "L02-OP03",
+      "prior_function": "PROJECTION.lesson_view",
+      "area": "ENTRY",
+      "status": "candidate",
+      "owner": "ENTRY"
+    },
+    {
+      "op": "L02-OP04",
+      "prior_function": "PROJECTION.lesson_view",
+      "area": "ENTRY",
+      "status": "candidate",
+      "owner": "ENTRY"
+    },
+    {
+      "op": "L03-OP03",
+      "prior_function": "PROJECTION.lesson_view",
+      "area": "ENTRY",
+      "status": "candidate",
+      "owner": "ENTRY"
+    },
+    {
+      "op": "L03-OP04",
+      "prior_function": "PROJECTION.lesson_view",
+      "area": "ENTRY",
+      "status": "candidate",
+      "owner": "ENTRY"
+    },
+    {
+      "op": "L01-OP05",
+      "prior_function": "PROJECTION.mutation_response",
+      "area": "ENTRY",
+      "status": "candidate",
+      "owner": "ENTRY"
+    },
+    {
+      "op": "L04-OP05",
+      "prior_function": "PROJECTION.mutation_response",
+      "area": "ENTRY",
+      "status": "candidate",
+      "owner": "ENTRY"
+    },
+    {
+      "op": "L05-OP05",
+      "prior_function": "PROJECTION.mutation_response",
+      "area": "ENTRY",
+      "status": "candidate",
+      "owner": "ENTRY"
+    },
+    {
+      "op": "L06-OP03",
+      "prior_function": "PROJECTION.mutation_response",
+      "area": "ENTRY",
+      "status": "candidate",
+      "owner": "ENTRY"
+    },
+    {
+      "op": "L07-OP03",
+      "prior_function": "PROJECTION.mutation_response",
+      "area": "ENTRY",
+      "status": "candidate",
+      "owner": "ENTRY"
+    },
+    {
+      "op": "P01-OP03",
+      "prior_function": "PROJECTION.platform_view",
+      "area": "ENTRY",
+      "status": "candidate",
+      "owner": "ENTRY"
+    },
+    {
+      "op": "W02-OP10",
+      "prior_function": "PROJECTION.work_view",
+      "area": "ENTRY",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "W04-OP03",
+      "prior_function": "PROJECTION.work_view",
+      "area": "ENTRY",
+      "status": "candidate",
+      "owner": "ENTRY"
+    },
+    {
+      "op": "W03-OP15",
+      "prior_function": "PROJECTION.work_view",
+      "area": "ENTRY",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "W01-OP05",
+      "prior_function": "PROJECTION.approval_view",
+      "area": "ENTRY",
+      "status": "candidate",
+      "owner": "ENTRY"
+    },
+    {
+      "op": "P01-OP02",
+      "prior_function": "REFERENCE.supported",
+      "area": "REFERENCE",
+      "status": "candidate",
+      "owner": "REFERENCE"
+    },
+    {
+      "op": "W01-OP03",
+      "prior_function": "REFERENCE.supported",
+      "area": "REFERENCE",
+      "status": "candidate",
+      "owner": "REFERENCE"
+    },
+    {
+      "op": "S01-OP03",
+      "prior_function": "REFERENCE.observe",
+      "area": "REFERENCE",
+      "status": "candidate",
+      "owner": "REFERENCE"
+    },
+    {
+      "op": "S02-OP02",
+      "prior_function": "REFERENCE.observe",
+      "area": "REFERENCE",
+      "status": "candidate",
+      "owner": "REFERENCE"
+    },
+    {
+      "op": "S01-OP04",
+      "prior_function": "REFERENCE.candidate",
+      "area": "REFERENCE",
+      "status": "candidate",
+      "owner": "REFERENCE"
+    },
+    {
+      "op": "S01-OP05",
+      "prior_function": "REFERENCE.publish",
+      "area": "REFERENCE",
+      "status": "candidate",
+      "owner": "REFERENCE"
+    },
+    {
+      "op": "S02-OP03",
+      "prior_function": "REFERENCE.publish",
+      "area": "REFERENCE",
+      "status": "candidate",
+      "owner": "REFERENCE"
+    },
+    {
+      "op": "S02-OP01",
+      "prior_function": "REFERENCE.incident",
+      "area": "REFERENCE",
+      "status": "candidate",
+      "owner": "REFERENCE"
+    },
+    {
+      "op": "S02-OP04",
+      "prior_function": "REFERENCE.incident",
+      "area": "REFERENCE",
+      "status": "candidate",
+      "owner": "REFERENCE"
+    },
+    {
+      "op": "S02-OP05",
+      "prior_function": "REFERENCE.incident",
+      "area": "REFERENCE",
+      "status": "candidate",
+      "owner": "REFERENCE"
+    },
+    {
+      "op": "W01-OP01",
+      "prior_function": "PREPARATION.basis",
+      "area": "PREPARE",
+      "status": "candidate",
+      "owner": "PREPARE"
+    },
+    {
+      "op": "W01-OP02",
+      "prior_function": "PREPARATION.basis",
+      "area": "PREPARE",
+      "status": "candidate",
+      "owner": "PREPARE"
+    },
+    {
+      "op": "W01-OP06",
+      "prior_function": "PREPARATION.basis",
+      "area": "PREPARE",
+      "status": "candidate",
+      "owner": "PREPARE"
+    },
+    {
+      "op": "W03-OP03",
+      "prior_function": "PREPARATION.basis",
+      "area": "PREPARE",
+      "status": "candidate",
+      "owner": "PREPARE"
+    },
+    {
+      "op": "W01-OP04",
+      "prior_function": "CONVERSION.forward",
+      "area": "PREPARE",
+      "status": "candidate",
+      "owner": "CONVERSION"
+    },
+    {
+      "op": "I01-OP08",
+      "prior_function": "CONVERSION.reverse",
+      "area": "PREPARE",
+      "status": "candidate",
+      "owner": "CONVERSION"
+    },
+    {
+      "op": "W02-OP01",
+      "prior_function": "WORK.normalize",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "W02-OP02",
+      "prior_function": "WORK.normalize",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "W03-OP01",
+      "prior_function": "WORK.normalize",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "I01-OP01",
+      "prior_function": "WORK.normalize",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "I01-OP03",
+      "prior_function": "WORK.normalize",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "W02-OP03",
+      "prior_function": "WORK.accept",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "W03-OP02",
+      "prior_function": "WORK.accept",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "W03-OP04",
+      "prior_function": "WORK.accept",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "I01-OP02",
+      "prior_function": "WORK.accept",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "I01-OP04",
+      "prior_function": "WORK.accept",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "S06-OP02",
+      "prior_function": "WORK.accept",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "W02-OP04",
+      "prior_function": "WORK.target",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "W03-OP05",
+      "prior_function": "WORK.target",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "I01-OP05",
+      "prior_function": "WORK.target",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "W03-OP07",
+      "prior_function": "WORK.fence",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "S01-OP01",
+      "prior_function": "WORK.fence",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "S04-OP01",
+      "prior_function": "WORK.fence",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "RECOVERY"
+    },
+    {
+      "op": "W02-OP09",
+      "prior_function": "WORK.close",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "W03-OP14",
+      "prior_function": "WORK.close",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "I01-OP12",
+      "prior_function": "WORK.close",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "S04-OP05",
+      "prior_function": "WORK.close",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "RECOVERY"
+    },
+    {
+      "op": "W04-OP01",
+      "prior_function": "WORK.status",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "W04-OP02",
+      "prior_function": "WORK.status",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "S04-OP02",
+      "prior_function": "WORK.status",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "RECOVERY"
+    },
+    {
+      "op": "S06-OP01",
+      "prior_function": "WORK.scheduled_eligibility",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "W02-OP05",
+      "prior_function": "BROWSER.acquire_access",
+      "area": "BROWSER",
+      "status": "candidate",
+      "owner": "BROWSER"
+    },
+    {
+      "op": "W03-OP06",
+      "prior_function": "BROWSER.acquire_access",
+      "area": "BROWSER",
+      "status": "candidate",
+      "owner": "BROWSER"
+    },
+    {
+      "op": "I01-OP06",
+      "prior_function": "BROWSER.acquire_access",
+      "area": "BROWSER",
+      "status": "candidate",
+      "owner": "BROWSER"
+    },
+    {
+      "op": "W02-OP07",
+      "prior_function": "BROWSER.release",
+      "area": "BROWSER",
+      "status": "candidate",
+      "owner": "BROWSER"
+    },
+    {
+      "op": "W03-OP12",
+      "prior_function": "BROWSER.release",
+      "area": "BROWSER",
+      "status": "candidate",
+      "owner": "BROWSER"
+    },
+    {
+      "op": "I01-OP10",
+      "prior_function": "BROWSER.release",
+      "area": "BROWSER",
+      "status": "candidate",
+      "owner": "BROWSER"
+    },
+    {
+      "op": "A04-OP03",
+      "prior_function": "BROWSER.release",
+      "area": "BROWSER",
+      "status": "candidate",
+      "owner": "BROWSER"
+    },
+    {
+      "op": "W02-OP06",
+      "prior_function": "EXTERNAL.read",
+      "area": "EXTERNAL",
+      "status": "candidate",
+      "owner": "EXTERNAL"
+    },
+    {
+      "op": "S06-OP03",
+      "prior_function": "EXTERNAL.read",
+      "area": "EXTERNAL",
+      "status": "candidate",
+      "owner": "EXTERNAL"
+    },
+    {
+      "op": "I01-OP07",
+      "prior_function": "EXTERNAL.detail",
+      "area": "EXTERNAL",
+      "status": "candidate",
+      "owner": "EXTERNAL"
+    },
+    {
+      "op": "W03-OP09",
+      "prior_function": "EXTERNAL.write",
+      "area": "EXTERNAL",
+      "status": "candidate",
+      "owner": "EXTERNAL"
+    },
+    {
+      "op": "W03-OP10",
+      "prior_function": "EXTERNAL.verify",
+      "area": "EXTERNAL",
+      "status": "candidate",
+      "owner": "EXTERNAL"
+    },
+    {
+      "op": "W03-OP08",
+      "prior_function": "RECORD.attempt",
+      "area": "RECORD",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "W02-OP08",
+      "prior_function": "RECORD.target_end",
+      "area": "RECORD",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "W03-OP13",
+      "prior_function": "RECORD.target_end",
+      "area": "RECORD",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "I01-OP11",
+      "prior_function": "RECORD.target_end",
+      "area": "RECORD",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "S06-OP04",
+      "prior_function": "RECORD.target_end",
+      "area": "RECORD",
+      "status": "candidate",
+      "owner": "WORK"
+    },
+    {
+      "op": "S01-OP02",
+      "prior_function": "RECORD.system_record",
+      "area": "RECORD",
+      "status": "candidate",
+      "owner": "REFERENCE"
+    },
+    {
+      "op": "S01-OP06",
+      "prior_function": "RECORD.system_record",
+      "area": "RECORD",
+      "status": "candidate",
+      "owner": "REFERENCE"
+    },
+    {
+      "op": "S03-OP05",
+      "prior_function": "RECORD.system_record",
+      "area": "RECORD",
+      "status": "candidate",
+      "owner": "RECOVERY"
+    },
+    {
+      "op": "S04-OP03",
+      "prior_function": "RECOVERY.evidence",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "RECOVERY"
+    },
+    {
+      "op": "S04-OP04",
+      "prior_function": "RECOVERY.reconcile",
+      "area": "WORK",
+      "status": "candidate",
+      "owner": "RECOVERY"
+    },
+    {
+      "op": "A03-OP03",
+      "prior_function": "LIFECYCLE.obligation",
+      "area": "BROWSER",
+      "status": "candidate",
+      "owner": "ACCOUNT"
+    },
+    {
+      "op": "A05-OP03",
+      "prior_function": "LIFECYCLE.obligation",
+      "area": "BROWSER",
+      "status": "candidate",
+      "owner": "ACCOUNT"
+    },
+    {
+      "op": "S03-OP01",
+      "prior_function": "LIFECYCLE.obligation",
+      "area": "BROWSER",
+      "status": "candidate",
+      "owner": "RECOVERY"
+    },
+    {
+      "op": "S03-OP02",
+      "prior_function": "LIFECYCLE.profile_purge",
+      "area": "BROWSER",
+      "status": "candidate",
+      "owner": "BROWSER"
+    },
+    {
+      "op": "S07-OP01",
+      "prior_function": "LIFECYCLE.maintenance",
+      "area": "BROWSER",
+      "status": "candidate",
+      "owner": "BROWSER"
+    },
+    {
+      "op": "S07-OP02",
+      "prior_function": "LIFECYCLE.maintenance",
+      "area": "BROWSER",
+      "status": "candidate",
+      "owner": "BROWSER"
+    },
+    {
+      "op": "S07-OP03",
+      "prior_function": "LIFECYCLE.maintenance",
+      "area": "BROWSER",
+      "status": "candidate",
+      "owner": "BROWSER"
+    },
+    {
+      "op": "S05-OP01",
+      "prior_function": "OBSERVABILITY.telemetry",
+      "area": "OPS",
+      "status": "candidate",
+      "owner": "OPS"
+    },
+    {
+      "op": "S05-OP02",
+      "prior_function": "OBSERVABILITY.telemetry",
+      "area": "OPS",
+      "status": "candidate",
+      "owner": "OPS"
+    },
+    {
+      "op": "S05-OP03",
+      "prior_function": "OBSERVABILITY.notify",
+      "area": "OPS",
+      "status": "candidate",
+      "owner": "OPS"
+    }
+  ],
+  "allowed_dependencies": {
+    "ENTRY": [
+      "AUTH",
+      "ACCOUNT",
+      "LESSON",
+      "REFERENCE",
+      "PREPARE",
+      "WORK",
+      "FILE"
+    ],
+    "EVENT": [
+      "WORK",
+      "RECOVERY",
+      "REFERENCE",
+      "BROWSER",
+      "OPS"
+    ],
+    "PREPARE": [
+      "LESSON",
+      "REFERENCE",
+      "CONVERSION",
+      "FILE",
+      "RECORD"
+    ],
+    "WORK": [
+      "PREPARE",
+      "ACCOUNT",
+      "LESSON",
+      "REFERENCE",
+      "CONVERSION",
+      "BROWSER",
+      "EXTERNAL",
+      "FILE",
+      "RECORD",
+      "TX"
+    ],
+    "RECOVERY": [
+      "WORK",
+      "ACCOUNT",
+      "LESSON",
+      "BROWSER",
+      "EXTERNAL",
+      "FILE",
+      "RECORD",
+      "TX"
+    ],
+    "AUTH": [
+      "ACCOUNT"
+    ],
+    "ACCOUNT": [
+      "RECORD",
+      "TX"
+    ],
+    "LESSON": [
+      "FILE",
+      "RECORD",
+      "TX"
+    ],
+    "REFERENCE": [
+      "AI",
+      "RECORD",
+      "TX"
+    ],
+    "CONVERSION": [
+      "AI"
+    ],
+    "BROWSER": [
+      "ACCOUNT",
+      "RECORD"
+    ],
+    "EXTERNAL": [
+      "BROWSER",
+      "REFERENCE"
+    ],
+    "FILE": [],
+    "RECORD": [],
+    "TX": [],
+    "AI": [],
+    "OPS": []
+  },
+  "external_resources": {
+    "AUTH": [
+      "Google SSO"
+    ],
+    "BROWSER": [
+      "remote browser runtime"
+    ],
+    "EXTERNAL": [
+      "external platform via browser"
+    ],
+    "FILE": [
+      "object storage"
+    ],
+    "RECORD": [
+      "PostgreSQL operations"
+    ],
+    "ACCOUNT": [
+      "PostgreSQL accounts via repository"
+    ],
+    "LESSON": [
+      "PostgreSQL lessons via repository"
+    ],
+    "REFERENCE": [
+      "PostgreSQL platforms via repository"
+    ],
+    "TX": [
+      "PostgreSQL transaction"
+    ],
+    "AI": [
+      "model provider"
+    ],
+    "OPS": [
+      "metrics and notification transport"
+    ]
+  },
+  "rules": [
+    "caller dependencies distinct from data direction",
+    "WORK decides target outcome and admission; RECORD persists only",
+    "TX composes domain writes and record writes without owning policy",
+    "domain writes only through respective owner",
+    "OPS event sink available to all via narrow port; no callback into business control",
+    "EVENT is trigger adapter, not owner of scheduling policy",
+    "AI output is untrusted candidate",
+    "no effect replay in RECOVERY"
+  ],
+  "verification": {
+    "count": 131,
+    "invalid": [],
+    "cycles": [],
+    "counts": {
+      "ENTRY": 14,
+      "EVENT": 0,
+      "PREPARE": 4,
+      "WORK": 29,
+      "RECOVERY": 7,
+      "ACCOUNT": 9,
+      "AUTH": 14,
+      "LESSON": 12,
+      "REFERENCE": 12,
+      "CONVERSION": 2,
+      "BROWSER": 11,
+      "EXTERNAL": 5,
+      "FILE": 9,
+      "RECORD": 0,
+      "TX": 0,
+      "AI": 0,
+      "OPS": 3
+    }
+  },
+  "open": [
+    "S03 cleanup coordination ownership provisional",
+    "reference incident orchestration may require separate control owner",
+    "W03 effect evidence and END atomicity unresolved",
+    "exact interfaces and conditional dependency coverage pending",
+    "support groups without primary operation are not proven necessary as separate modules"
+  ],
+  "limitations": "manual remapping from earlier draft, no runtime tests or code changes; allowed dependency graph is proposed, not complete actual call graph"
+}
