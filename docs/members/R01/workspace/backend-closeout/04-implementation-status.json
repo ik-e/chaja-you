@@ -5,7 +5,8 @@
   "status_definition": {
     "logic_present": "Observed substantive source logic; not complete verification",
     "partial": "Observed limitation or contract discrepancy requiring resolution",
-    "external_boundary": "Client or external provider responsibility; backend boundary only"
+    "external_boundary": "Client or external provider responsibility; backend boundary only",
+    "missing_execution_path": "Required execution connection not observed in inspected service path; not a repository-wide absence proof"
   },
   "rows": [
     {
@@ -1636,41 +1637,710 @@
       "verification": "static_source_only",
       "completion": "not_final",
       "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "W03-FN01",
+      "status": "logic_present",
+      "evidence": "accept_execution validates selection and _existing checks prior acceptance",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/works.py",
+          "symbols": [
+            "w03_execute"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/change_work.py",
+          "symbols": [
+            "ChangeWorkService.accept_execution",
+            "_existing"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "W03-FN02",
+      "status": "logic_present",
+      "evidence": "_recheck_basis validates pinned lesson/reference/support and approved selection",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/change_work.py",
+          "symbols": [
+            "ChangeWorkService._recheck_basis"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/reference/service.py",
+          "symbols": [
+            "ReferenceService.snapshot"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "W03-FN03",
+      "status": "logic_present",
+      "evidence": "_accept uses transaction and reconciliation; _store writes request response task",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/change_work.py",
+          "symbols": [
+            "ChangeWorkService._accept",
+            "_store"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/works.py",
+          "symbols": [
+            "_change_response"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "W03-FN04",
+      "status": "logic_present",
+      "evidence": "run claims live work ownership and checks deadline",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_runtime.py",
+          "symbols": [
+            "LiveWork.claim",
+            "LiveWork.publish"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/change_work.py",
+          "symbols": [
+            "ChangeWorkService.run"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "W03-FN05",
+      "status": "logic_present",
+      "evidence": "_execute_goal loads evidence and creates durable task with reconciliation",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/change_work.py",
+          "symbols": [
+            "ChangeWorkService._execute_goal"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "W03-FN06",
+      "status": "partial",
+      "evidence": "PARTIAL: _execute_goal calls external_access.observe_access; worker isolation/runtime verification pending",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/adapters/browser/worker_client.py",
+          "symbols": [
+            "BrowserWorkerClient.observe_access"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/browser_worker.py",
+          "symbols": [
+            "create_browser_worker_app"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/external.py",
+          "symbols": [
+            "access_decision"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "W03-FN07",
+      "status": "logic_present",
+      "evidence": "await_login called on INTERACTION_REQUIRED; current lease and target resolved",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/external.py",
+          "symbols": [
+            "await_login"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_runtime.py",
+          "symbols": [
+            "LiveWork.publish"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/adapters/browser/worker_client.py",
+          "symbols": [
+            "BrowserWorkerClient.open"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "W03-FN08",
+      "status": "logic_present",
+      "evidence": "executable_version and admit recheck basis and write admission under locks",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/change_work.py",
+          "symbols": [
+            "ChangeWorkService._execute_goal",
+            "ChangeWorkService._recheck_basis"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "W03-FN09",
+      "status": "missing_execution_path",
+      "evidence": "MISSING_PATH: structural failure recovery candidate generation and independent validation not invoked in _execute_goal; reference service alone is not execution recovery",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/reference/change.py",
+          "symbols": [
+            "ReferenceChangeService.compare",
+            "ReferenceChangeService.save"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "W03-FN10",
+      "status": "logic_present",
+      "evidence": "admit and reconcile_claim establish durable claim before execute",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/change_work.py",
+          "symbols": [
+            "ChangeWorkService._execute_goal"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "W03-FN11",
+      "status": "partial",
+      "evidence": "PARTIAL: external_commands.execute invoked with approved inputs/materials; writer supports limited fixed text path; complete action interpreter absent",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/adapters/browser/worker_client.py",
+          "symbols": [
+            "BrowserWorkerClient.execute"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/adapters/browser/writer.py",
+          "symbols": [
+            "ReferenceBrowserWriter.execute"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/adapters/browser/write_plan.py",
+          "symbols": [
+            "compile_write_plan"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "W03-FN12",
+      "status": "partial",
+      "evidence": "PARTIAL: verify_effect and text_confirmation called; writer confirms Kmong draft/title only, other effects unknown",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/external.py",
+          "symbols": [
+            "verify_effect"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/write_projection.py",
+          "symbols": [
+            "text_confirmation"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/change_work.py",
+          "symbols": [
+            "ChangeWorkService._execute_goal"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "W03-FN13",
+      "status": "partial",
+      "evidence": "PARTIAL: existing claim evidence and no blind replay logic present; authorized observation recovery completeness pending",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/change_work.py",
+          "symbols": [
+            "ChangeWorkService._execute_goal"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_recovery.py",
+          "symbols": [
+            "_reconcile"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "W03-FN14",
+      "status": "partial",
+      "evidence": "PARTIAL: _record_effect and _apply_text persist confirmed changes; broader applied projection and actual evidence coverage pending",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/change_work.py",
+          "symbols": [
+            "ChangeWorkService._record_effect",
+            "ChangeWorkService._apply_text"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "W03-FN15",
+      "status": "logic_present",
+      "evidence": "finally releases work resources after probe; terminate_without_effect handles blocked execution",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_resources.py",
+          "symbols": [
+            "release_work_resources"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/change_work.py",
+          "symbols": [
+            "ChangeWorkService.terminate_without_effect"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "W03-FN16",
+      "status": "partial",
+      "evidence": "PARTIAL: existing task/claim checks and recovery helpers present; full failure branches not verified",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_recovery.py",
+          "symbols": [
+            "_reconcile",
+            "_close_goal"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/change_work.py",
+          "symbols": [
+            "ChangeWorkService._execute_goal"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "W03-FN17",
+      "status": "logic_present",
+      "evidence": "run/_execute aggregate terminal results and release live claim; exact END validation pending",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_status.py",
+          "symbols": [
+            "finish_goals",
+            "terminal"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_runtime.py",
+          "symbols": [
+            "LiveWork.cancel_interactions"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "W03-FN18",
+      "status": "logic_present",
+      "evidence": "w03_execute and _change_response handle accepted response; global error mapping pending",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/works.py",
+          "symbols": [
+            "w03_execute",
+            "_change_response"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "I01-FN01",
+      "status": "logic_present",
+      "evidence": "accept_import checks existing source and selection, rejects duplicates/unsafe URLs",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/works.py",
+          "symbols": [
+            "i01_import"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/change_work.py",
+          "symbols": [
+            "ChangeWorkService.accept_import",
+            "_existing"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "I01-FN02",
+      "status": "logic_present",
+      "evidence": "accept_import validates confirmed unlinked source and owned destination conflict",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/change_work.py",
+          "symbols": [
+            "ChangeWorkService.accept_import"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/import_work.py",
+          "symbols": [
+            "eligible_import_targets"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "I01-FN03",
+      "status": "logic_present",
+      "evidence": "_accept and _store persist acceptance with reconciliation",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/change_work.py",
+          "symbols": [
+            "ChangeWorkService._accept",
+            "_store"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/works.py",
+          "symbols": [
+            "_change_response"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "I01-FN04",
+      "status": "logic_present",
+      "evidence": "ChangeWorkService.run claims live ownership",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_runtime.py",
+          "symbols": [
+            "LiveWork.claim",
+            "LiveWork.publish"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/change_work.py",
+          "symbols": [
+            "ChangeWorkService.run"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "I01-FN05",
+      "status": "logic_present",
+      "evidence": "ImportWork._run_goal writes durable task then _prepare checks active account/reference/support",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/import_work.py",
+          "symbols": [
+            "ImportWork._run_goal"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/reference/service.py",
+          "symbols": [
+            "ReferenceService.snapshot"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "I01-FN06",
+      "status": "partial",
+      "evidence": "PARTIAL: observe_import_detail calls external_access; real worker admission/coverage pending",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/adapters/browser/worker_client.py",
+          "symbols": [
+            "BrowserWorkerClient.observe_access"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/external.py",
+          "symbols": [
+            "access_decision"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "I01-FN07",
+      "status": "logic_present",
+      "evidence": "observe_import_detail calls await_login when interaction required",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/external.py",
+          "symbols": [
+            "await_login"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_runtime.py",
+          "symbols": [
+            "LiveWork.publish"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/adapters/browser/worker_client.py",
+          "symbols": [
+            "BrowserWorkerClient.open"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "I01-FN08",
+      "status": "partial",
+      "evidence": "PARTIAL: observe_import_detail validates evidence fields; actual platform field coverage pending",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/external.py",
+          "symbols": [
+            "observe_import_detail"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/adapters/browser/worker_client.py",
+          "symbols": [
+            "BrowserWorkerClient.observe"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "I01-FN09",
+      "status": "partial",
+      "evidence": "PARTIAL: _prepare invokes projector and requires exact flat lesson field equality; current projector limited to title/description; user-known deferred connection",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/import_projection.py",
+          "symbols": [
+            "VerifiedDetailImportProjector.__call__"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/import_work.py",
+          "symbols": [
+            "ImportWork._prepare"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "I01-FN10",
+      "status": "partial",
+      "evidence": "PARTIAL: _commit atomically writes END and applied row; _destination rechecks pinned reference and conflicts; materials not imported",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/import_work.py",
+          "symbols": [
+            "ImportWork._commit",
+            "ImportWork._destination"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "I01-FN11",
+      "status": "logic_present",
+      "evidence": "_prepare finally releases work resources after observation",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_resources.py",
+          "symbols": [
+            "release_work_resources"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/import_work.py",
+          "symbols": [
+            "ImportWork._run_goal"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "I01-FN12",
+      "status": "logic_present",
+      "evidence": "_run_goal checks existing task/END; _commit reconciles END; recovery branch completeness pending",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_recovery.py",
+          "symbols": [
+            "_reconcile",
+            "_close_goal"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/import_work.py",
+          "symbols": [
+            "ImportWork._run_goal"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "I01-FN13",
+      "status": "logic_present",
+      "evidence": "ImportWork.run calls finish_goals; outer live claim handles ownership",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_status.py",
+          "symbols": [
+            "finish_goals"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_runtime.py",
+          "symbols": [
+            "LiveWork.cancel_interactions"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "I01-FN14",
+      "status": "logic_present",
+      "evidence": "i01_import and _change_response return accepted response; global error mapping pending",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/works.py",
+          "symbols": [
+            "i01_import",
+            "_change_response"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
     }
   ],
   "pending": [
-    "W03-FN01",
-    "W03-FN02",
-    "W03-FN03",
-    "W03-FN04",
-    "W03-FN05",
-    "W03-FN06",
-    "W03-FN07",
-    "W03-FN08",
-    "W03-FN09",
-    "W03-FN10",
-    "W03-FN11",
-    "W03-FN12",
-    "W03-FN13",
-    "W03-FN14",
-    "W03-FN15",
-    "W03-FN16",
-    "W03-FN17",
-    "W03-FN18",
-    "I01-FN01",
-    "I01-FN02",
-    "I01-FN03",
-    "I01-FN04",
-    "I01-FN05",
-    "I01-FN06",
-    "I01-FN07",
-    "I01-FN08",
-    "I01-FN09",
-    "I01-FN10",
-    "I01-FN11",
-    "I01-FN12",
-    "I01-FN13",
-    "I01-FN14",
     "S01-FN01",
     "S01-FN02",
     "S01-FN03",
