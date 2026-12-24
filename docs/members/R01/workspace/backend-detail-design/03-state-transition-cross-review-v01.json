@@ -1,0 +1,744 @@
+{
+  "status": "state_cross_review_candidate",
+  "sources": [
+    {
+      "path": "01-internal-operations.json",
+      "blob": "e9d1ece21fe89d3e7e143fc9afde975d059a0214"
+    },
+    {
+      "path": "02-logical-functions-v01.json",
+      "blob": "9bf52df4ce1e6ba9fa1e172ea62a734d825535e6"
+    },
+    {
+      "path": "04-function-branch-trace-v01.json",
+      "blob": "5d1ce2a442a3d0b2da109ef2bf5fe68b75f228ee"
+    }
+  ],
+  "models": [
+    {
+      "id": "session",
+      "representation": "derived service authentication",
+      "states": [
+        "absent",
+        "valid",
+        "expired"
+      ],
+      "transitions": [
+        {
+          "from": "absent",
+          "to": "valid",
+          "op": "A01-OP04",
+          "guard": "verified Google identity and active account",
+          "primary": "identity_account.login",
+          "status": "candidate"
+        },
+        {
+          "from": "valid",
+          "to": "absent",
+          "op": "A04-OP02",
+          "guard": "logout clears service session",
+          "primary": "identity_account.logout",
+          "status": "candidate"
+        },
+        {
+          "from": "valid",
+          "to": "expired",
+          "op": "A02-OP01",
+          "guard": "expiry observed at protected request; time-driven not a write",
+          "primary": "identity_account.authorize",
+          "status": "candidate"
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "representation": "persisted retirement plus independent consent",
+      "states": [
+        "absent",
+        "active",
+        "retired"
+      ],
+      "transitions": [
+        {
+          "from": "absent",
+          "to": "active",
+          "op": "A01-OP03",
+          "guard": "verified identity; uniqueness",
+          "primary": "identity_account.login",
+          "status": "candidate"
+        },
+        {
+          "from": "active",
+          "to": "retired",
+          "op": "A03-OP02",
+          "guard": "authorized atomic retirement",
+          "primary": "identity_account.retire",
+          "status": "candidate"
+        },
+        {
+          "from": "active",
+          "to": "active",
+          "op": "A05-OP02",
+          "guard": "consent changes independently; no-op unchanged",
+          "primary": "identity_account.settings_update",
+          "status": "candidate"
+        }
+      ]
+    },
+    {
+      "id": "lesson",
+      "representation": "orthogonal snapshot presence; not exclusive states",
+      "states": [
+        "absent",
+        "active",
+        "retired"
+      ],
+      "transitions": [
+        {
+          "from": "absent",
+          "to": "active",
+          "op": "L01-OP04",
+          "guard": "at least one snapshot",
+          "primary": "lesson.save_snapshot",
+          "status": "candidate"
+        },
+        {
+          "from": "active",
+          "to": "active",
+          "op": "L04-OP04",
+          "guard": "draft update",
+          "primary": "lesson.save_snapshot",
+          "status": "candidate"
+        },
+        {
+          "from": "active",
+          "to": "active",
+          "op": "L05-OP04",
+          "guard": "latest update",
+          "primary": "lesson.save_snapshot",
+          "status": "candidate"
+        },
+        {
+          "from": "active",
+          "to": "active",
+          "op": "L07-OP02",
+          "guard": "remove draft only if invariant remains",
+          "primary": "lesson.remove_draft",
+          "status": "candidate"
+        },
+        {
+          "from": "active",
+          "to": "retired",
+          "op": "L06-OP02",
+          "guard": "logical retirement",
+          "primary": "lesson.retire",
+          "status": "candidate"
+        },
+        {
+          "from": "active",
+          "to": "active",
+          "op": "W03-OP11",
+          "guard": "confirmed effect and atomic END; last snapshot removal may retire",
+          "primary": "lesson.apply_effect",
+          "status": "candidate"
+        },
+        {
+          "from": "active",
+          "to": "retired",
+          "op": "W03-OP11",
+          "guard": "last snapshot removed",
+          "primary": "lesson.apply_effect",
+          "status": "candidate"
+        },
+        {
+          "from": "absent",
+          "to": "active",
+          "op": "I01-OP09",
+          "guard": "new import and atomic END",
+          "primary": "lesson.save_import",
+          "status": "candidate"
+        },
+        {
+          "from": "active",
+          "to": "active",
+          "op": "I01-OP09",
+          "guard": "existing destination import and atomic END",
+          "primary": "lesson.save_import",
+          "status": "candidate"
+        },
+        {
+          "from": "active",
+          "to": "retired",
+          "op": "A03-OP02",
+          "guard": "account retirement",
+          "primary": "identity_account.retire",
+          "status": "candidate"
+        }
+      ]
+    },
+    {
+      "id": "preparation",
+      "representation": "durable basis plus derived validity",
+      "states": [
+        "absent",
+        "frozen",
+        "invalid"
+      ],
+      "transitions": [
+        {
+          "from": "absent",
+          "to": "frozen",
+          "op": "W01-OP06",
+          "guard": "executable subset and durable commit",
+          "primary": "preparation_conversion.prepare",
+          "status": "candidate"
+        },
+        {
+          "from": "frozen",
+          "to": "invalid",
+          "op": "W03-OP03",
+          "guard": "expiry or basis mismatch observed; derived not necessarily stored",
+          "primary": "preparation_conversion.revalidate",
+          "status": "candidate"
+        },
+        {
+          "from": "frozen",
+          "to": "invalid",
+          "op": "W03-OP07",
+          "guard": "pre-effect mismatch; stop",
+          "primary": "preparation_conversion.revalidate",
+          "status": "candidate"
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "representation": "durable acceptance/END with derived runtime phase",
+      "states": [
+        "absent",
+        "accepted",
+        "waiting",
+        "running",
+        "recovery_required",
+        "ended"
+      ],
+      "transitions": [
+        {
+          "from": "absent",
+          "to": "accepted",
+          "op": "W02-OP03",
+          "guard": "durable acceptance",
+          "primary": "work.accept_read",
+          "status": "candidate"
+        },
+        {
+          "from": "absent",
+          "to": "accepted",
+          "op": "W03-OP04",
+          "guard": "durable acceptance; existing receipt no new execution",
+          "primary": "work.accept_change",
+          "status": "candidate"
+        },
+        {
+          "from": "absent",
+          "to": "accepted",
+          "op": "I01-OP04",
+          "guard": "durable acceptance",
+          "primary": "work.accept_import",
+          "status": "candidate"
+        },
+        {
+          "from": "absent",
+          "to": "accepted",
+          "op": "S06-OP02",
+          "guard": "eligible scheduled occurrence",
+          "primary": "work.scheduled_read",
+          "status": "candidate"
+        },
+        {
+          "from": "accepted",
+          "to": "running",
+          "op": "W03-OP05",
+          "guard": "target processing begins; no new right",
+          "primary": "work.prepare_target",
+          "status": "candidate"
+        },
+        {
+          "from": "accepted",
+          "to": "running",
+          "op": "W02-OP04",
+          "guard": "target processing begins",
+          "primary": "work.prepare_target",
+          "status": "candidate"
+        },
+        {
+          "from": "accepted",
+          "to": "running",
+          "op": "I01-OP05",
+          "guard": "target processing begins",
+          "primary": "work.prepare_target",
+          "status": "candidate"
+        },
+        {
+          "from": "accepted",
+          "to": "running",
+          "op": "S06-OP03",
+          "guard": "noninteractive read begins",
+          "primary": "external_interaction.read_list",
+          "status": "candidate"
+        },
+        {
+          "from": "running",
+          "to": "waiting",
+          "op": "W03-OP06",
+          "guard": "interactive login needed",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate"
+        },
+        {
+          "from": "waiting",
+          "to": "running",
+          "op": "W03-OP06",
+          "guard": "verified access before deadline",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate"
+        },
+        {
+          "from": "running",
+          "to": "waiting",
+          "op": "W02-OP05",
+          "guard": "interactive login needed",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate"
+        },
+        {
+          "from": "waiting",
+          "to": "running",
+          "op": "W02-OP05",
+          "guard": "verified access",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate"
+        },
+        {
+          "from": "running",
+          "to": "waiting",
+          "op": "I01-OP06",
+          "guard": "interactive login needed",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate"
+        },
+        {
+          "from": "waiting",
+          "to": "running",
+          "op": "I01-OP06",
+          "guard": "verified access",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate"
+        },
+        {
+          "from": "waiting",
+          "to": "recovery_required",
+          "op": "A04-OP03",
+          "guard": "stop waiting; closure or recovery needed",
+          "primary": "external_interaction.release",
+          "status": "candidate"
+        },
+        {
+          "from": "running",
+          "to": "recovery_required",
+          "op": "S04-OP01",
+          "guard": "lost execution or durable closure uncertainty",
+          "primary": "work.recover",
+          "status": "candidate"
+        },
+        {
+          "from": "running",
+          "to": "ended",
+          "op": "W02-OP09",
+          "guard": "all required terminal evidence",
+          "primary": "work.close",
+          "status": "candidate"
+        },
+        {
+          "from": "running",
+          "to": "ended",
+          "op": "W03-OP14",
+          "guard": "all required terminal evidence",
+          "primary": "work.close",
+          "status": "candidate"
+        },
+        {
+          "from": "running",
+          "to": "ended",
+          "op": "I01-OP12",
+          "guard": "all required terminal evidence",
+          "primary": "work.close",
+          "status": "candidate"
+        },
+        {
+          "from": "running",
+          "to": "ended",
+          "op": "S06-OP04",
+          "guard": "scheduled closure; representative END responsibility review",
+          "primary": "records.close_target",
+          "status": "candidate"
+        },
+        {
+          "from": "recovery_required",
+          "to": "ended",
+          "op": "S04-OP05",
+          "guard": "all required terminal evidence",
+          "primary": "work.close",
+          "status": "candidate"
+        }
+      ]
+    },
+    {
+      "id": "attempt",
+      "representation": "existing record semantics; external and local outcome independent",
+      "states": [
+        "absent",
+        "recorded",
+        "confirmed",
+        "failed",
+        "not_reached",
+        "unknown"
+      ],
+      "transitions": [
+        {
+          "from": "absent",
+          "to": "recorded",
+          "op": "W03-OP08",
+          "guard": "durable TASK before possible effect",
+          "primary": "records.start_attempt",
+          "status": "candidate"
+        },
+        {
+          "from": "recorded",
+          "to": "confirmed",
+          "op": "W03-OP10",
+          "guard": "verified external effect",
+          "primary": "external_interaction.verify_effect",
+          "status": "candidate"
+        },
+        {
+          "from": "recorded",
+          "to": "failed",
+          "op": "W03-OP10",
+          "guard": "verified failure",
+          "primary": "external_interaction.verify_effect",
+          "status": "candidate"
+        },
+        {
+          "from": "recorded",
+          "to": "not_reached",
+          "op": "W03-OP10",
+          "guard": "proven no transmission under existing contract",
+          "primary": "external_interaction.verify_effect",
+          "status": "candidate"
+        },
+        {
+          "from": "recorded",
+          "to": "unknown",
+          "op": "W03-OP10",
+          "guard": "insufficient evidence",
+          "primary": "external_interaction.verify_effect",
+          "status": "candidate"
+        },
+        {
+          "from": "recorded",
+          "to": "unknown",
+          "op": "S04-OP04",
+          "guard": "lost execution and insufficient evidence",
+          "primary": "work.recover",
+          "status": "candidate"
+        }
+      ]
+    },
+    {
+      "id": "browser",
+      "representation": "runtime allocation, viewer connection independent",
+      "states": [
+        "absent",
+        "allocated",
+        "released",
+        "cleanup_pending"
+      ],
+      "transitions": [
+        {
+          "from": "absent",
+          "to": "allocated",
+          "op": "W02-OP05",
+          "guard": "isolated allocation",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate"
+        },
+        {
+          "from": "absent",
+          "to": "allocated",
+          "op": "W03-OP06",
+          "guard": "isolated allocation",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate"
+        },
+        {
+          "from": "absent",
+          "to": "allocated",
+          "op": "I01-OP06",
+          "guard": "isolated allocation",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate"
+        },
+        {
+          "from": "allocated",
+          "to": "released",
+          "op": "W02-OP07",
+          "guard": "release exact allocation",
+          "primary": "external_interaction.release",
+          "status": "candidate"
+        },
+        {
+          "from": "allocated",
+          "to": "released",
+          "op": "W03-OP12",
+          "guard": "release exact allocation",
+          "primary": "external_interaction.release",
+          "status": "candidate"
+        },
+        {
+          "from": "allocated",
+          "to": "released",
+          "op": "I01-OP10",
+          "guard": "release exact allocation",
+          "primary": "external_interaction.release",
+          "status": "candidate"
+        },
+        {
+          "from": "allocated",
+          "to": "cleanup_pending",
+          "op": "W03-OP12",
+          "guard": "release failure",
+          "primary": "external_interaction.release",
+          "status": "candidate"
+        },
+        {
+          "from": "cleanup_pending",
+          "to": "released",
+          "op": "S03-OP02",
+          "guard": "safe cleanup exact generation",
+          "primary": "cleanup.purge_profile",
+          "status": "candidate"
+        }
+      ]
+    },
+    {
+      "id": "external_auth",
+      "representation": "observed access, not service authorization",
+      "states": [
+        "unknown",
+        "valid",
+        "unavailable"
+      ],
+      "transitions": [
+        {
+          "from": "unknown",
+          "to": "valid",
+          "op": "W02-OP05",
+          "guard": "verified external identity and scope",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate"
+        },
+        {
+          "from": "unknown",
+          "to": "valid",
+          "op": "W03-OP06",
+          "guard": "verified external identity and scope",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate"
+        },
+        {
+          "from": "unknown",
+          "to": "valid",
+          "op": "I01-OP06",
+          "guard": "verified external identity and scope",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate"
+        },
+        {
+          "from": "valid",
+          "to": "unavailable",
+          "op": "S07-OP02",
+          "guard": "expired/challenge/unknown; stop unattended",
+          "primary": "external_interaction.maintain_session",
+          "status": "candidate"
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "representation": "version and incident orthogonal",
+      "states": [
+        "current",
+        "candidate",
+        "blocked"
+      ],
+      "transitions": [
+        {
+          "from": "current",
+          "to": "candidate",
+          "op": "S01-OP04",
+          "guard": "read-only evidence",
+          "primary": "platform_reference.observe_and_update",
+          "status": "candidate"
+        },
+        {
+          "from": "candidate",
+          "to": "current",
+          "op": "S01-OP05",
+          "guard": "validated guarded publish",
+          "primary": "platform_reference.observe_and_update",
+          "status": "candidate"
+        },
+        {
+          "from": "current",
+          "to": "current",
+          "op": "S02-OP03",
+          "guard": "restore usable previous as new version",
+          "primary": "platform_reference.recover_reference",
+          "status": "candidate"
+        },
+        {
+          "from": "current",
+          "to": "blocked",
+          "op": "S02-OP04",
+          "guard": "both unusable",
+          "primary": "platform_reference.recover_reference",
+          "status": "candidate"
+        },
+        {
+          "from": "blocked",
+          "to": "current",
+          "op": "S02-OP05",
+          "guard": "latest same-scope ordinary evidence; owner pending",
+          "primary": "platform_reference.incident_lifecycle",
+          "status": "candidate"
+        }
+      ]
+    },
+    {
+      "id": "file",
+      "representation": "object existence and reference count independent",
+      "states": [
+        "absent",
+        "uploaded",
+        "referenced",
+        "unreferenced",
+        "deleted"
+      ],
+      "transitions": [
+        {
+          "from": "absent",
+          "to": "uploaded",
+          "op": "F01-OP03",
+          "guard": "external client upload after grant; grant itself does not upload",
+          "primary": "file.issue_upload",
+          "status": "candidate"
+        },
+        {
+          "from": "uploaded",
+          "to": "referenced",
+          "op": "L01-OP04",
+          "guard": "verified material committed",
+          "primary": "lesson.save_snapshot",
+          "status": "candidate"
+        },
+        {
+          "from": "uploaded",
+          "to": "referenced",
+          "op": "L04-OP04",
+          "guard": "verified material committed",
+          "primary": "lesson.save_snapshot",
+          "status": "candidate"
+        },
+        {
+          "from": "uploaded",
+          "to": "referenced",
+          "op": "L05-OP04",
+          "guard": "verified material committed",
+          "primary": "lesson.save_snapshot",
+          "status": "candidate"
+        },
+        {
+          "from": "referenced",
+          "to": "unreferenced",
+          "op": "L07-OP02",
+          "guard": "only if no remaining references",
+          "primary": "lesson.remove_draft",
+          "status": "candidate"
+        },
+        {
+          "from": "unreferenced",
+          "to": "deleted",
+          "op": "S03-OP04",
+          "guard": "recheck references and object identity",
+          "primary": "file.cleanup",
+          "status": "candidate"
+        }
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "id": "X01",
+      "finding": "File finalize and pin verification lost as explicit logical responsibilities in 44-function inventory",
+      "action": "Restore file verification/finalization as logical processing; no mandatory callable"
+    },
+    {
+      "id": "X02",
+      "finding": "Reference structure observation not explicit external interaction capability",
+      "action": "Restore read-only structure observation capability"
+    },
+    {
+      "id": "X03",
+      "finding": "Work target preparation does not express whole asynchronous execution responsibility",
+      "action": "Define read/change/import execution outcomes and scheduled reuse; no workflow layer"
+    },
+    {
+      "id": "X04",
+      "finding": "S06 terminal closure mapped only to records; work closure ownership needs reconciliation",
+      "action": "Reuse work close and records as needed"
+    },
+    {
+      "id": "X05",
+      "finding": "S02 gate and closure combined; closure evidence owner unresolved",
+      "action": "Separate condition from incident lifecycle; verify ordinary evidence path"
+    },
+    {
+      "id": "X06",
+      "finding": "Viewer disconnect, profile retention and browser allocation are distinct lifecycles",
+      "action": "Separate orthogonal state views, no rights abstraction"
+    },
+    {
+      "id": "X07",
+      "finding": "File grant and upload are distinct actors; cleanup transitions incomplete",
+      "action": "Compare FILE-01 and material mutation branches"
+    },
+    {
+      "id": "X08",
+      "finding": "Work and attempt states are derived views, not proposed DB enum changes",
+      "action": "Verify exact public and durable result semantics against authority"
+    }
+  ],
+  "verification": {
+    "models": 10,
+    "transitions": 69,
+    "unmapped": [],
+    "flows": 27
+  },
+  "limitations": [
+    "Selected transitions are not exhaustive; 142 source branches not independently reconciled",
+    "Physical deployment not checked",
+    "No persisted enum, API or DB changes",
+    "State labels are conceptual and may overlap only across independent views"
+  ]
+}
