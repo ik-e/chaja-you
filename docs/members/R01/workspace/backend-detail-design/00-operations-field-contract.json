@@ -1,0 +1,438 @@
+{
+  "status": "field_inventory_draft_not_final_schema",
+  "basis": "a5707a8fe062106e47dda99041a40d94c78fdc86",
+  "notation": "? conditional; ref names denote roles in record_refs, not duplicated IDs in data unless role index needed",
+  "envelope": {
+    "REQUEST": "action, owner, version, prior causal refs, data",
+    "RESPONSE": "first ref REQUEST; http_status, code, safe result/error",
+    "TASK": "action, owner, version, causal refs, data",
+    "END": "first ref TASK; outcome, result when facts exist, errors for non-success"
+  },
+  "api": [
+    {
+      "id": "A01",
+      "input": [],
+      "result": [
+        "created",
+        "login_outcome"
+      ],
+      "policy": "durable safe projection"
+    },
+    {
+      "id": "A02",
+      "input": [],
+      "result": [],
+      "policy": "normal persistence pending decision; V03 exception/telemetry remains"
+    },
+    {
+      "id": "A03",
+      "input": [],
+      "result": [
+        "retired",
+        "cleanup_refs"
+      ],
+      "policy": "durable safe projection"
+    },
+    {
+      "id": "A04",
+      "input": [],
+      "result": [
+        "cookie_clear_issued"
+      ],
+      "policy": "durable safe projection"
+    },
+    {
+      "id": "A05",
+      "input": [
+        "background_access"
+      ],
+      "result": [
+        "background_access",
+        "changed",
+        "policy_version?",
+        "effective_at?",
+        "cleanup_refs?"
+      ],
+      "policy": "durable safe projection"
+    },
+    {
+      "id": "L01",
+      "input": [
+        "snapshot_type"
+      ],
+      "result": [
+        "lesson_id",
+        "mutation"
+      ],
+      "policy": "durable safe projection"
+    },
+    {
+      "id": "L02",
+      "input": [],
+      "result": [],
+      "policy": "normal persistence pending decision; V03 exception/telemetry remains"
+    },
+    {
+      "id": "L03",
+      "input": [
+        "lesson_id"
+      ],
+      "result": [],
+      "policy": "normal persistence pending decision; V03 exception/telemetry remains"
+    },
+    {
+      "id": "L04",
+      "input": [
+        "lesson_id"
+      ],
+      "result": [
+        "mutation"
+      ],
+      "policy": "durable safe projection"
+    },
+    {
+      "id": "L05",
+      "input": [
+        "lesson_id"
+      ],
+      "result": [
+        "mutation"
+      ],
+      "policy": "durable safe projection"
+    },
+    {
+      "id": "L06",
+      "input": [
+        "lesson_id"
+      ],
+      "result": [
+        "retired"
+      ],
+      "policy": "durable safe projection"
+    },
+    {
+      "id": "L07",
+      "input": [
+        "lesson_id"
+      ],
+      "result": [
+        "mutation"
+      ],
+      "policy": "durable safe projection"
+    },
+    {
+      "id": "P01",
+      "input": [],
+      "result": [],
+      "policy": "normal persistence pending decision; V03 exception/telemetry remains"
+    },
+    {
+      "id": "W01",
+      "input": [
+        "operation",
+        "targets"
+      ],
+      "result": [
+        "basis"
+      ],
+      "policy": "durable safe projection"
+    },
+    {
+      "id": "W02",
+      "input": [
+        "targets"
+      ],
+      "result": [
+        "accepted"
+      ],
+      "policy": "durable safe projection"
+    },
+    {
+      "id": "W03",
+      "input": [
+        "preparation_ref",
+        "selected_goal_indices"
+      ],
+      "result": [
+        "accepted"
+      ],
+      "policy": "durable safe projection"
+    },
+    {
+      "id": "W04",
+      "input": [
+        "work_id"
+      ],
+      "result": [],
+      "policy": "normal persistence pending decision; V03 exception/telemetry remains"
+    },
+    {
+      "id": "I01",
+      "input": [
+        "source_work_ref",
+        "targets"
+      ],
+      "result": [
+        "accepted"
+      ],
+      "policy": "durable safe projection"
+    },
+    {
+      "id": "F01",
+      "input": [],
+      "result": [],
+      "policy": "normal persistence pending decision; V03 exception/telemetry remains"
+    },
+    {
+      "id": "F02",
+      "input": [
+        "file_id"
+      ],
+      "result": [],
+      "policy": "normal persistence pending decision; V03 exception/telemetry remains"
+    }
+  ],
+  "tasks": [
+    {
+      "action": "EXTERNAL_WORK",
+      "input": [
+        "request_ref"
+      ],
+      "result": [
+        "goal_end_refs",
+        "unstarted_goals",
+        "cleanup_refs?"
+      ]
+    },
+    {
+      "action": "READ_EXTERNAL",
+      "input": [
+        "request_ref",
+        "goal_index",
+        "reference_ref"
+      ],
+      "result": [
+        "items",
+        "read_status",
+        "observed_at"
+      ]
+    },
+    {
+      "action": "CREATE_EXTERNAL",
+      "input": [
+        "request_ref",
+        "goal_index",
+        "reference_ref"
+      ],
+      "result": [
+        "external_effect",
+        "applied_update",
+        "effects",
+        "evidence_refs?"
+      ]
+    },
+    {
+      "action": "UPDATE_EXTERNAL",
+      "input": [
+        "request_ref",
+        "goal_index",
+        "reference_ref"
+      ],
+      "result": [
+        "external_effect",
+        "applied_update",
+        "effects",
+        "evidence_refs?"
+      ]
+    },
+    {
+      "action": "DELETE_EXTERNAL",
+      "input": [
+        "request_ref",
+        "goal_index",
+        "reference_ref"
+      ],
+      "result": [
+        "external_effect",
+        "applied_update",
+        "effects",
+        "evidence_refs?"
+      ]
+    },
+    {
+      "action": "IMPORT_EXTERNAL",
+      "input": [
+        "request_ref",
+        "goal_index",
+        "reference_ref"
+      ],
+      "result": [
+        "result",
+        "lesson_id?",
+        "evidence_refs?"
+      ]
+    },
+    {
+      "action": "VERIFY_EXTERNAL",
+      "input": [
+        "original_task_ref"
+      ],
+      "result": [
+        "external_effect",
+        "evidence_refs"
+      ]
+    },
+    {
+      "action": "SYNC_APPLIED_LESSON",
+      "input": [
+        "effect_evidence_ref",
+        "lesson_id"
+      ],
+      "result": [
+        "applied_update"
+      ]
+    },
+    {
+      "action": "MONITOR_PLATFORM_REFERENCE",
+      "input": [
+        "reference_ref",
+        "scope"
+      ],
+      "result": [
+        "coverage",
+        "changed",
+        "evidence_refs"
+      ]
+    },
+    {
+      "action": "UPDATE_PLATFORM_REFERENCE",
+      "input": [
+        "observation_ref",
+        "base_reference_ref"
+      ],
+      "result": [
+        "new_reference_ref"
+      ]
+    },
+    {
+      "action": "RESTORE_REFERENCE",
+      "input": [
+        "failed_reference_ref",
+        "prior_reference_ref",
+        "scope"
+      ],
+      "result": [
+        "new_reference_ref"
+      ]
+    },
+    {
+      "action": "PRESERVE_AUTH",
+      "input": [
+        "consent_ref",
+        "platform_anchor",
+        "retention_deadline"
+      ],
+      "result": [
+        "created_at_actual"
+      ]
+    },
+    {
+      "action": "AUTHENTICATE_EXTERNAL",
+      "input": [
+        "profile_ref",
+        "reference_ref"
+      ],
+      "result": [
+        "auth_state",
+        "auth_started_at?"
+      ]
+    },
+    {
+      "action": "MAINTAIN_AUTH",
+      "input": [
+        "profile_ref",
+        "reference_ref"
+      ],
+      "result": [
+        "auth_state",
+        "extended_at?"
+      ]
+    },
+    {
+      "action": "DISPOSE_AUTH",
+      "input": [
+        "profile_ref",
+        "reason"
+      ],
+      "result": [
+        "disposal_state"
+      ]
+    },
+    {
+      "action": "DISPOSE_MATERIAL",
+      "input": [
+        "file_identity",
+        "reason"
+      ],
+      "result": [
+        "disposal_state"
+      ]
+    },
+    {
+      "action": "REFERENCE_INCIDENT",
+      "input": [
+        "reference_ref",
+        "scope",
+        "evidence_refs"
+      ],
+      "result": [
+        "resolution_evidence_ref"
+      ]
+    }
+  ],
+  "closure": {
+    "rules": [
+      "accepted REQUEST freezes ordered goals; W03 resolves immutable W01 basis",
+      "EXTERNAL_WORK END covers every goal exactly once by terminal operation END or explicit unstarted outcome with safe reason",
+      "unstarted only under exclusive fenced ownership and proven absence of effect-capable TASK; no fabricated task",
+      "committed effect TASK without END cannot be classified unstarted; reconcile or record UNKNOWN END",
+      "no closure while live execution can still mutate; cleanup obligations must be durable and independently recoverable; unresolved mandatory cleanup blocks success",
+      "aggregate outcome derived from individual results and required cleanup; preserve unknown residual effects"
+    ],
+    "examples": [
+      [
+        "no task, no closure",
+        "pending or recovery; not terminal"
+      ],
+      [
+        "no task, fenced closure with unstarted reason",
+        "not_reached"
+      ],
+      [
+        "task without END",
+        "unknown after lost ownership; no resend"
+      ],
+      [
+        "confirmed external and failed local",
+        "FAILED with confirmed external effect"
+      ],
+      [
+        "all goal ENDs but live owner",
+        "not terminal"
+      ],
+      [
+        "all goals covered, fenced, cleanup obligations recorded",
+        "terminal only if mandatory cleanup policy satisfied"
+      ]
+    ]
+  },
+  "gaps": [
+    "exact OpenAPI typed result and W01 basis reuse rather than redefine; field inventory not full schema",
+    "W03 scope_key and pinned generation derivation must be proven; retain current values until then",
+    "external effect evidence before local apply crash needs durable independent observation or authorized reread; no blind resend",
+    "A05 response-based consent migration not proven",
+    "reference incident and cleanup closure policy pending",
+    "legacy/new unique index and W04/S04 readers pending"
+  ],
+  "no_changes": "No DDL/code/test execution; current baseline remains authoritative"
+}
