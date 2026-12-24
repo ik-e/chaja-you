@@ -1,0 +1,3016 @@
+{
+  "status": "boundary_classification_draft",
+  "sources": [
+    {
+      "path": "docs/members/R01/workspace/backend-detail-design/05-functional-interface-linkage.json",
+      "blob": "80437ba69d418ad6b8b2224344003e45f4308e1c"
+    },
+    {
+      "path": "docs/members/R01/workspace/backend-detail-design/01-data-flow-draft.json",
+      "blob": "38ebbc1182bba1eba553ad24cefddc8acd4ddfd5"
+    },
+    {
+      "path": "docs/members/R01/workspace/backend-detail-design/01-internal-operations.json",
+      "blob": "e9d1ece21fe89d3e7e143fc9afde975d059a0214"
+    }
+  ],
+  "rows": [
+    {
+      "op": "A01-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "form, CSRF cookie",
+      "output": "검증된 credential",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "U",
+          "kind": "api"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "A01-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "A04-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "Origin, session, CSRF",
+      "output": "로그아웃 허용",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "U",
+          "kind": "api"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "A04-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "A04-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "A01-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "credential, 공개키 캐시",
+      "output": "검증된 Google sub",
+      "state_change": "키 캐시만 갱신",
+      "sources": [
+        {
+          "ref": "A01-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "GOOGLE",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "A01-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "A01-OP04",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "확정 활성 계정",
+      "output": "303 / 및 쿠키",
+      "state_change": "클라이언트 쿠키",
+      "sources": [
+        {
+          "ref": "A01-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "HTTP response",
+          "kind": "api"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "api_terminal"
+    },
+    {
+      "op": "A04-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "허용 요청",
+      "output": "200 null",
+      "state_change": "쿠키 제거",
+      "sources": [
+        {
+          "ref": "A04-OP01",
+          "kind": "internal_untyped"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "HTTP response",
+          "kind": "api"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "api_terminal"
+    },
+    {
+      "op": "A02-OP01",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "session cookie",
+      "output": "인증된 계정",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "U",
+          "kind": "api"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "A02-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "already_linked"
+    },
+    {
+      "op": "L01-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "U",
+          "kind": "api"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L01-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "L01-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "L02-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "U",
+          "kind": "api"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L02-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "L03-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "U",
+          "kind": "api"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L03-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "L04-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "U",
+          "kind": "api"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L04-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "L04-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "L05-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "U",
+          "kind": "api"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L05-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "L05-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "L06-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "U",
+          "kind": "api"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L06-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "L07-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "U",
+          "kind": "api"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L07-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "P01-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "U",
+          "kind": "api"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "P01-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "F01-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "U",
+          "kind": "api"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "F01-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "F01-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "F02-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "U",
+          "kind": "api"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "F02-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "A01-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "검증된 sub",
+      "output": "확정 활성 계정",
+      "state_change": "필요 시 계정 생성",
+      "sources": [
+        {
+          "ref": "A01-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "A01-OP04",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "A02-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "확정 계정 설정",
+      "output": "200 settings",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "A02-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "HTTP response",
+          "kind": "api"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "api_terminal"
+    },
+    {
+      "op": "A05-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "session, CSRF, Origin, boolean",
+      "output": "변경 요청",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "U",
+          "kind": "api"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "A05-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "A05-OP04",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "관련 작동의 검증된 사실",
+      "output": "확정 사실 또는 차단/복구 의무",
+      "state_change": "계약에 따른 기록 또는 상태",
+      "sources": [
+        {
+          "ref": "A05-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "A05-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "already_linked"
+    },
+    {
+      "op": "A03-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "session, CSRF, Origin",
+      "output": "폐기 가능 여부",
+      "state_change": "신규 효과 차단 관문",
+      "sources": [
+        {
+          "ref": "U",
+          "kind": "api"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "A03-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "L01-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "content, materials, snapshot_type",
+      "output": "검증된 저장 후보",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "L01-OP01",
+          "kind": "internal_untyped"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L01-OP03",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "L01-OP04",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "L04-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "content, materials, snapshot_type",
+      "output": "검증된 저장 후보",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "L04-OP01",
+          "kind": "internal_untyped"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L04-OP03",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "L04-OP04",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "L05-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "content, materials, snapshot_type",
+      "output": "검증된 저장 후보",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "L05-OP01",
+          "kind": "internal_untyped"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L05-OP03",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "L05-OP04",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "L01-OP04",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "검증 후보, 확정 파일, 기존 스냅샷",
+      "output": "확정 저장 결과",
+      "state_change": "lesson 및 Operations",
+      "sources": [
+        {
+          "ref": "L01-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "L01-OP03",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.lessons",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L01-OP05",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "L04-OP04",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "검증 후보, 확정 파일, 기존 스냅샷",
+      "output": "확정 저장 결과",
+      "state_change": "lesson 및 Operations",
+      "sources": [
+        {
+          "ref": "L04-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "L04-OP03",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.lessons",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L04-OP05",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "L05-OP04",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "검증 후보, 확정 파일, 기존 스냅샷",
+      "output": "확정 저장 결과",
+      "state_change": "lesson 및 Operations",
+      "sources": [
+        {
+          "ref": "L05-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "L05-OP03",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.lessons",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L05-OP05",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "L02-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "계정, 선택 lesson_id",
+      "output": "레슨 행",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "L02-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.lessons",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L02-OP03",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "L02-OP04",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "L03-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "계정, 선택 lesson_id",
+      "output": "레슨 행",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "L03-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.lessons",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L03-OP03",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "L03-OP04",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "L06-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "소유 활성 레슨",
+      "output": "확정 폐기",
+      "state_change": "retired_at, 기록",
+      "sources": [
+        {
+          "ref": "L06-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.lessons",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L06-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "L07-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "현재 스냅샷, 자료 링크",
+      "output": "확정 결과",
+      "state_change": "draft, materials, 기록",
+      "sources": [
+        {
+          "ref": "L07-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.lessons",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L07-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "L01-OP03",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "내부 URL, 계정, 파일 ID",
+      "output": "확정 파일 참조",
+      "state_change": "final object 생성 가능",
+      "sources": [
+        {
+          "ref": "L01-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "L01-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "STORE",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L01-OP04",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "already_linked"
+    },
+    {
+      "op": "L04-OP03",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "내부 URL, 계정, 파일 ID",
+      "output": "확정 파일 참조",
+      "state_change": "final object 생성 가능",
+      "sources": [
+        {
+          "ref": "L04-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "L04-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "STORE",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L04-OP04",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "already_linked"
+    },
+    {
+      "op": "L05-OP03",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "내부 URL, 계정, 파일 ID",
+      "output": "확정 파일 참조",
+      "state_change": "final object 생성 가능",
+      "sources": [
+        {
+          "ref": "L05-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "L05-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "STORE",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L05-OP04",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "already_linked"
+    },
+    {
+      "op": "F01-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "size_bytes, media_type, sha256",
+      "output": "허용 파일 조건",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "F01-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "CONFIG",
+          "kind": "external_resource"
+        },
+        {
+          "ref": "STORE",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "F01-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "F01-OP03",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "계정, 허용 조건",
+      "output": "201 stable URL, upload fields, expiry",
+      "state_change": "임시 권한; 업로드 성공 아님",
+      "sources": [
+        {
+          "ref": "F01-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "F01-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "STORE",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "HTTP response",
+          "kind": "api"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "api_terminal"
+    },
+    {
+      "op": "F02-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "계정, file_id",
+      "output": "허용 파일",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "F02-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.lessons",
+          "kind": "db"
+        },
+        {
+          "ref": "STORE",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "F02-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "F02-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "허용 파일",
+      "output": "303",
+      "state_change": "임시 bearer 권한",
+      "sources": [
+        {
+          "ref": "F02-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "STORE",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "HTTP response",
+          "kind": "api"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "api_terminal"
+    },
+    {
+      "op": "S03-OP03",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "staging/final/temp, grace",
+      "output": "eligible objects",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "S03-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "STORE",
+          "kind": "external_resource"
+        },
+        {
+          "ref": "DB.lessons",
+          "kind": "db"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S03-OP04",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "S03-OP04",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "eligible objects",
+      "output": "cleanup result",
+      "state_change": "storage",
+      "sources": [
+        {
+          "ref": "S03-OP03",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "STORE",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S03-OP05",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "L02-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "현재 연결 대상, Operations",
+      "output": "관측 사실",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "L02-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L02-OP04",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "L02-OP04",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "레슨 행, 관측",
+      "output": "200 목록",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "L02-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "L02-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "HTTP response",
+          "kind": "api"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "api_terminal"
+    },
+    {
+      "op": "L03-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "현재 연결 대상, Operations",
+      "output": "관측 사실",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "L03-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "L03-OP04",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "L03-OP04",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "레슨 행, 관측",
+      "output": "200 상세",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "L03-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "L03-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "HTTP response",
+          "kind": "api"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "api_terminal"
+    },
+    {
+      "op": "L01-OP05",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "확정 lesson_id",
+      "output": "lesson_id",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "L01-OP04",
+          "kind": "internal_untyped"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "HTTP response",
+          "kind": "api"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "api_terminal"
+    },
+    {
+      "op": "L04-OP05",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "확정 변경",
+      "output": "응답",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "L04-OP04",
+          "kind": "internal_untyped"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "HTTP response",
+          "kind": "api"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "api_terminal"
+    },
+    {
+      "op": "L05-OP05",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "확정 변경",
+      "output": "응답",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "L05-OP04",
+          "kind": "internal_untyped"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "HTTP response",
+          "kind": "api"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "api_terminal"
+    },
+    {
+      "op": "L06-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "확정 폐기",
+      "output": "응답",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "L06-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "HTTP response",
+          "kind": "api"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "api_terminal"
+    },
+    {
+      "op": "L07-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "확정 또는 no-op",
+      "output": "응답",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "L07-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "HTTP response",
+          "kind": "api"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "api_terminal"
+    },
+    {
+      "op": "P01-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "플랫폼 사실",
+      "output": "200 platform_id/name/operations",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "P01-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "HTTP response",
+          "kind": "api"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "api_terminal"
+    },
+    {
+      "op": "W02-OP10",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "관련 작동의 검증된 사실",
+      "output": "확정 사실 또는 차단/복구 의무",
+      "state_change": "계약에 따른 기록 또는 상태",
+      "sources": [
+        {
+          "ref": "W02-OP06",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        },
+        {
+          "ref": "DB.lessons",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "계약에 따른 기록 또는 상태",
+          "kind": "terminal_state_candidate"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "terminal_or_cross_flow_review"
+    },
+    {
+      "op": "W03-OP15",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "관련 작동의 검증된 사실",
+      "output": "확정 사실 또는 차단/복구 의무",
+      "state_change": "계약에 따른 기록 또는 상태",
+      "sources": [
+        {
+          "ref": "W03-OP10",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "W03-OP11",
+          "kind": "internal_untyped"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "W03-OP13",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "W04-OP03",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "영속 사실, live ownership",
+      "output": "200 typed state/results",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "W04-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "LIVE",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "HTTP response",
+          "kind": "api"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "api_terminal"
+    },
+    {
+      "op": "P01-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "플랫폼 및 지원 근거",
+      "output": "플랫폼 사실",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "P01-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.platforms",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "P01-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "S01-OP03",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "scope, Reference",
+      "output": "observations",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "S01-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "EXT",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S01-OP04",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "S01-OP06",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "already_linked"
+    },
+    {
+      "op": "S02-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "current/previous references",
+      "output": "usability evidence",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "S02-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.platforms",
+          "kind": "db"
+        },
+        {
+          "ref": "EXT",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S02-OP03",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "S02-OP04",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "S01-OP04",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "base, observations",
+      "output": "valid candidate 또는 HOLD",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "S01-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "S01-OP03",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "AI",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S01-OP05",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "S01-OP05",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "valid candidate",
+      "output": "confirmed version",
+      "state_change": "platforms",
+      "sources": [
+        {
+          "ref": "S01-OP04",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.platforms",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S01-OP06",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "S02-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "previous usable evidence",
+      "output": "restore result",
+      "state_change": "platforms/Operations",
+      "sources": [
+        {
+          "ref": "S02-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.platforms",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S02-OP05",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "S02-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "feedback, send evidence",
+      "output": "scope classification",
+      "state_change": "Operations 가능",
+      "sources": [
+        {
+          "ref": "EVENT",
+          "kind": "external_resource"
+        },
+        {
+          "ref": "DB.platforms",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S02-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "S02-OP05",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "S02-OP04",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "both unusable evidence",
+      "output": "incident",
+      "state_change": "Operations",
+      "sources": [
+        {
+          "ref": "S02-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S02-OP05",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "already_linked"
+    },
+    {
+      "op": "W01-OP01",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "U",
+          "kind": "api"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "W01-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "already_linked"
+    },
+    {
+      "op": "W03-OP03",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "준비 후보, 현재 레슨/Reference/지원/파일",
+      "output": "승인 목표",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "W03-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.lessons",
+          "kind": "db"
+        },
+        {
+          "ref": "DB.platforms",
+          "kind": "db"
+        },
+        {
+          "ref": "STORE",
+          "kind": "external_resource"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "W03-OP04",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "W03-OP11",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "W02-OP01",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "U",
+          "kind": "api"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "W02-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "already_linked"
+    },
+    {
+      "op": "W03-OP01",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "U",
+          "kind": "api"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "W03-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "already_linked"
+    },
+    {
+      "op": "I01-OP01",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "U",
+          "kind": "api"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "I01-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "already_linked"
+    },
+    {
+      "op": "I01-OP03",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "종료 READ 증거, 대상, 목적지",
+      "output": "확정 목표",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "I01-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        },
+        {
+          "ref": "DB.lessons",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "I01-OP04",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "I01-OP09",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "already_linked"
+    },
+    {
+      "op": "W03-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "preparation_id, 선택 대상",
+      "output": "기존 work_id 또는 신규 후보",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "W03-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "W03-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "I01-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "source READ, 정규화 대상/목적지",
+      "output": "기존 work_id 또는 신규 후보",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "I01-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "I01-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "S06-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "account/platform/local date",
+      "output": "new or existing work",
+      "state_change": "Operations",
+      "sources": [
+        {
+          "ref": "S06-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S06-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "W03-OP07",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "승인 목표, 접근, 현재 기준",
+      "output": "검증된 실행 조건 또는 차단",
+      "state_change": "공통 업무 제어의 소유권 및 대상 잠금 확인",
+      "sources": [
+        {
+          "ref": "W03-OP05",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "W03-OP06",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.lessons",
+          "kind": "db"
+        },
+        {
+          "ref": "DB.platforms",
+          "kind": "db"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        },
+        {
+          "ref": "STORE",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "W03-OP08",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "W03-OP09",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "S01-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "daily tick, configured scopes",
+      "output": "run context",
+      "state_change": "live ownership",
+      "sources": [
+        {
+          "ref": "TICK",
+          "kind": "external_resource"
+        },
+        {
+          "ref": "CONFIG",
+          "kind": "external_resource"
+        },
+        {
+          "ref": "LIVE",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S01-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "W02-OP09",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "전체 목표 및 claim END",
+      "output": "종료 결과",
+      "state_change": "대표 END, live state",
+      "sources": [
+        {
+          "ref": "W02-OP03",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "W02-OP08",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "W04-OP02",
+          "kind": "cross_flow_candidate"
+        },
+        {
+          "ref": "I01-OP02",
+          "kind": "cross_flow_candidate"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "terminal_or_cross_flow_review"
+    },
+    {
+      "op": "W03-OP14",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "전체 목표 및 claim END",
+      "output": "종료 결과",
+      "state_change": "대표 END, live state",
+      "sources": [
+        {
+          "ref": "W03-OP04",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "W03-OP13",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "W04-OP02",
+          "kind": "cross_flow_candidate"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "terminal_or_cross_flow_review"
+    },
+    {
+      "op": "I01-OP12",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "전체 목표 및 claim END",
+      "output": "종료 결과",
+      "state_change": "대표 END, live state",
+      "sources": [
+        {
+          "ref": "I01-OP04",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "I01-OP11",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "W04-OP02",
+          "kind": "cross_flow_candidate"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "terminal_or_cross_flow_review"
+    },
+    {
+      "op": "S04-OP05",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "all goals/claims",
+      "output": "terminal or hold",
+      "state_change": "Operations/live state",
+      "sources": [
+        {
+          "ref": "S04-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "S04-OP04",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "W04-OP02",
+          "kind": "cross_flow_candidate"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "terminal_or_cross_flow_review"
+    },
+    {
+      "op": "W04-OP01",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "U",
+          "kind": "api"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "W04-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "W04-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "work_id, 계정",
+      "output": "확정 종료 또는 미종료 사실",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "W04-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "W04-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "S04-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "work_ref",
+      "output": "durable facts",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "S04-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S04-OP03",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "S04-OP04",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "S04-OP05",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "S06-OP01",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "daily tick, linked targets",
+      "output": "eligible scopes",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "TICK",
+          "kind": "external_resource"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        },
+        {
+          "ref": "DB.lessons",
+          "kind": "db"
+        },
+        {
+          "ref": "DB.platforms",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S06-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "A04-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "사용자 연결, 진행 업무",
+      "output": "종료 관측 또는 불명",
+      "state_change": "연결 상태",
+      "sources": [
+        {
+          "ref": "A04-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "LIVE",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "연결 상태",
+          "kind": "terminal_state_candidate"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "terminal_or_cross_flow_review"
+    },
+    {
+      "op": "S06-OP03",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "new work, existing profile",
+      "output": "observations/errors",
+      "state_change": "외부 변경 없음",
+      "sources": [
+        {
+          "ref": "S06-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "LIVE",
+          "kind": "external_resource"
+        },
+        {
+          "ref": "EXT",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S06-OP04",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "already_linked"
+    },
+    {
+      "op": "W02-OP08",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "수락 목표, 결과 증거",
+      "output": "확정 대상 END 또는 복구 의무",
+      "state_change": "Operations",
+      "sources": [
+        {
+          "ref": "W02-OP04",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "W02-OP06",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "W02-OP07",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "W02-OP09",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "W03-OP13",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "수락 목표, 결과 증거",
+      "output": "확정 대상 END 또는 복구 의무",
+      "state_change": "Operations",
+      "sources": [
+        {
+          "ref": "W03-OP05",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "W03-OP10",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "W03-OP11",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "W03-OP12",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "W03-OP15",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "W03-OP14",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "I01-OP11",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "수락 목표, 결과 증거",
+      "output": "확정 대상 END 또는 복구 의무",
+      "state_change": "Operations",
+      "sources": [
+        {
+          "ref": "I01-OP05",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "I01-OP09",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "I01-OP10",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "I01-OP12",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "S06-OP04",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "observations",
+      "output": "outcome",
+      "state_change": "Operations/resources",
+      "sources": [
+        {
+          "ref": "S06-OP03",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "Operations/resources",
+          "kind": "terminal_state_candidate"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "terminal_or_cross_flow_review"
+    },
+    {
+      "op": "S01-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "run context",
+      "output": "scope context",
+      "state_change": "Operations",
+      "sources": [
+        {
+          "ref": "S01-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.platforms",
+          "kind": "db"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S01-OP03",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "S01-OP04",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "S01-OP06",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "S01-OP06",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "scope outcomes",
+      "output": "run outcome",
+      "state_change": "Operations/live state",
+      "sources": [
+        {
+          "ref": "S01-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "S01-OP03",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "S01-OP05",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "Operations/live state",
+          "kind": "terminal_state_candidate"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "terminal_or_cross_flow_review"
+    },
+    {
+      "op": "S03-OP05",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "cleanup evidence",
+      "output": "cleanup outcome",
+      "state_change": "Operations",
+      "sources": [
+        {
+          "ref": "S03-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "S03-OP04",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "Operations",
+          "kind": "terminal_state_candidate"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "terminal_or_cross_flow_review"
+    },
+    {
+      "op": "S04-OP03",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "missing END, authorized scope",
+      "output": "facts or unknown",
+      "state_change": "외부 변경 없음",
+      "sources": [
+        {
+          "ref": "S04-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "EXT",
+          "kind": "external_resource"
+        },
+        {
+          "ref": "LIVE",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S04-OP04",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "S04-OP04",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "facts",
+      "output": "reconciled facts",
+      "state_change": "Operations/lesson 조건부",
+      "sources": [
+        {
+          "ref": "S04-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "S04-OP03",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        },
+        {
+          "ref": "DB.lessons",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S04-OP05",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "A03-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "확정 폐기",
+      "output": "200 null",
+      "state_change": "쿠키 제거",
+      "sources": [
+        {
+          "ref": "A03-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "HTTP response",
+          "kind": "api"
+        },
+        {
+          "ref": "S03-OP01",
+          "kind": "cross_flow_candidate"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "api_terminal"
+    },
+    {
+      "op": "A05-OP03",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "확정 설정, 정리 의무",
+      "output": "200 settings",
+      "state_change": "정리 의무 유지",
+      "sources": [
+        {
+          "ref": "A05-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "A05-OP04",
+          "kind": "internal_untyped"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "HTTP response",
+          "kind": "api"
+        },
+        {
+          "ref": "S03-OP01",
+          "kind": "cross_flow_candidate"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "api_terminal"
+    },
+    {
+      "op": "S03-OP01",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "deadline/event/obligation",
+      "output": "cleanup scope",
+      "state_change": "live fence",
+      "sources": [
+        {
+          "ref": "EVENT",
+          "kind": "external_resource"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        },
+        {
+          "ref": "LIVE",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S03-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "S03-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "S03-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "scope, consent, retention",
+      "output": "cleanup evidence",
+      "state_change": "resources",
+      "sources": [
+        {
+          "ref": "S03-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        },
+        {
+          "ref": "LIVE",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S03-OP05",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "S07-OP01",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "due profile, policy",
+      "output": "permitted action or skip",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "TICK",
+          "kind": "external_resource"
+        },
+        {
+          "ref": "LIVE",
+          "kind": "external_resource"
+        },
+        {
+          "ref": "DB.accounts",
+          "kind": "db"
+        },
+        {
+          "ref": "DB.platforms",
+          "kind": "db"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S07-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "S07-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "S07-OP02",
+      "missing_input_links": true,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "permitted action",
+      "output": "authenticated/expired/unknown",
+      "state_change": "외부 쓰기 없음",
+      "sources": [
+        {
+          "ref": "S07-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "EXT",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S07-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "S07-OP03",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "verified activity",
+      "output": "maintenance outcome",
+      "state_change": "Operations/resources",
+      "sources": [
+        {
+          "ref": "S07-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "S07-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "DB.operations",
+          "kind": "db"
+        },
+        {
+          "ref": "LIVE",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "Operations/resources",
+          "kind": "terminal_state_candidate"
+        }
+      ],
+      "input_class": "internal_untyped",
+      "output_class": "already_linked"
+    },
+    {
+      "op": "S05-OP01",
+      "missing_input_links": true,
+      "missing_output_links": false,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "runtime events",
+      "output": "telemetry",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "EVENT",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S05-OP02",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "existing_boundary",
+      "output_class": "already_linked"
+    },
+    {
+      "op": "S05-OP02",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "private scrape/query",
+      "output": "operational view",
+      "state_change": "telemetry storage",
+      "sources": [
+        {
+          "ref": "S05-OP01",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "METRICS",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "S05-OP03",
+          "kind": "internal_untyped"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "internal_untyped"
+    },
+    {
+      "op": "S05-OP03",
+      "missing_input_links": false,
+      "missing_output_links": true,
+      "reason": "may be direct API/DB, terminal sink, or incomplete internal lineage; inspect before concluding",
+      "input": "configured condition",
+      "output": "notification outcome",
+      "state_change": "없음",
+      "sources": [
+        {
+          "ref": "S05-OP02",
+          "kind": "internal_untyped"
+        },
+        {
+          "ref": "CONFIG",
+          "kind": "external_resource"
+        }
+      ],
+      "sinks": [
+        {
+          "ref": "없음",
+          "kind": "terminal_state_candidate"
+        }
+      ],
+      "input_class": "already_linked",
+      "output_class": "terminal_or_cross_flow_review"
+    }
+  ],
+  "counts": {
+    "input": {
+      "existing_boundary": 23,
+      "internal_untyped": 45,
+      "already_linked": 33
+    },
+    "output": {
+      "internal_untyped": 60,
+      "api_terminal": 16,
+      "already_linked": 15,
+      "terminal_or_cross_flow_review": 10
+    }
+  },
+  "priority": [
+    "W02-OP09/10 closure order",
+    "W03-OP14/15 closure and atomic effect evidence",
+    "A05-OP02/04 consent evidence atomicity",
+    "S01/S02 incident closure",
+    "S03 cleanup result",
+    "S04 recovery authority"
+  ],
+  "limitations": "classification uses existing coarse producer links and manually identified terminal/cross-flow candidates; not exact schema binding or proof of sufficiency; no actual missing field count established; no code changes"
+}
