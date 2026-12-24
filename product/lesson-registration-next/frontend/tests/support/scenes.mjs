@@ -1,4 +1,4 @@
-import { FULL, SUPPORTED, applied, lesson, materialAt, sampleLessons, sampleListings, short, urlAt, uuid } from './sample-lessons.mjs';
+import { FULL, SAMPLE_POLICY, SUPPORTED, applied, lesson, materialAt, sampleLessons, sampleListings, short, urlAt, uuid } from './sample-lessons.mjs';
 
 /** 측정 시험이 함께 훑는 화면. 각 장면은 처음부터 다시 연다. */
 export function scenes(t, k) {
@@ -8,6 +8,7 @@ export function scenes(t, k) {
   const sent = (hold, outcomes = {}) => async (size) => { await k.open(1, { size }); t.server.state.works.hold = hold; t.server.state.works.outcomes = outcomes; await k.prepare('탈잉', '숨고'); await k.approve('탈잉·숨고 2곳에 등록 승인'); await k.heading(hold ? /플랫폼 로그인/ : /제출 결과/); };
   const then = (open, ...more) => async (size) => { await open(size); for (const step of more) await step(); }; const press = (label, inside) => () => k.press(label, inside); const modal = () => k.seen('dialog:modal');
   return {
+    '로그인(약관 링크)': async (size) => { await k.start('', { login: false, size, policy: SAMPLE_POLICY }); await k.page.go(`${t.server.origin}/login`); await k.seen('.login__google button'); }, '계정(약관 링크)': at('#/settings', '.policy-links', { policy: SAMPLE_POLICY }),
     '온보딩(로그인 전)': (size) => k.start('', { login: false, size }), '온보딩(첫 사용)': (size) => k.start('', { size }), '빈 레슨': async (size) => { await k.start('#/lessons', { size }); await k.seen('.empty'); },
     '레슨 편집': edit, '저장된 내용 가져오기': then(edit, press('저장된 내용 가져오기'), modal), '유튜브 주소 추가': then(edit, () => k.page.run(() => { document.querySelectorAll('.ed-section').forEach((s, i) => { s.open = i === 3; }); }), () => k.type('#video-url', 'https://youtu.be/abcdefghijk'), press('영상 추가'), press('유튜브 영상 abcdefghijk 미리보기')), '임시저장본만 있음': at(`#/lessons/${uuid(3)}`, '.choice-actions'), '삭제 확인': then(edit, press('레슨 삭제'), modal), 계정: at('#/settings', '.switch'), '보관 동의': then(at('#/settings', '.switch'), () => k.page.click('.switch'), modal), 탈퇴: then(at('#/settings', '.switch'), press('계정 탈퇴'), modal),
     '연결된 등록물': at('#/platforms/1', '.listing'), '조회 결과': then(at('#/platforms/1', '.listing'), press('등록물 조회'), () => k.main(/재즈 화성학/)),

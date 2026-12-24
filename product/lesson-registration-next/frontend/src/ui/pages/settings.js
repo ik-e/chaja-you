@@ -3,6 +3,7 @@ import { el } from '../dom.js';
 import { guideContent } from '../guide.js';
 import { CONSENT_USES, askConsent, askRetire } from '../overlays/account.js';
 import { createPanel } from '../panels.js';
+import { policyNav } from '../policy-links.js';
 import { createShell } from '../shell.js';
 
 /** SCR-060. onLogout과 onRetired(확인됨 여부)는 개인 화면을 지우고 로그인 화면으로 옮긴다. */
@@ -46,6 +47,7 @@ export function settingsPage({ api, settings, toast, onLogout, onRetired }) {
 
   const back = () => linkButton('레슨으로 돌아가기', { grade: 'primary', href: '#/lessons' });
   const card = (title, ...children) => el('section', { class: 'ui-card' }, el('h2', {}, title), ...children);
+  const policies = policyNav();
   const { element } = createShell({
     current: 'account', right: createPanel({ side: 'right', title: '이 화면 가이드', content: guideContent('settings'), sheetAction: back }),
     footStart: [button('계정 탈퇴', { grade: 'danger-entry', onClick: () => askRetire(retire) })], footEnd: [button('로그아웃', { grade: 'secondary', onClick: onLogout }), back()],
@@ -57,6 +59,7 @@ export function settingsPage({ api, settings, toast, onLogout, onRetired }) {
           el('p', {}, '암호화해 보관하고 비밀번호는 저장하지 않습니다. 보관 동의는 등록 승인이 아닙니다. 등록과 수정은 그때마다 따로 승인합니다.'))),
       card('로그아웃', el('p', { class: 'ui-sub' }, '공용 PC에서는 작업이 끝나면 로그아웃해 주세요. 이미 승인한 업무는 취소되지 않습니다. 로그인을 기다리던 플랫폼은 시작하지 못한 것으로 끝납니다.')),
       card('탈퇴', el('p', { class: 'ui-sub' }, '계정과 레슨이 폐기되며 되돌릴 수 없습니다. 플랫폼에 올린 등록물은 지워지지 않습니다.')),
+      policies && card('약관과 개인정보', policies),
     ],
   });
   show(saved);

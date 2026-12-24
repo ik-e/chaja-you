@@ -52,3 +52,5 @@ export function summaryOf(l) {
   const title = [l.latest, l.draft, ...(l.applied ?? []).map((a) => a.content)].map((c) => c?.lesson?.title).find((t) => typeof t === 'string') ?? null;
   return { lesson_id: l.lesson_id, title, snapshots: ['draft', 'latest', 'applied'].filter((k) => l[k]), observations: l.observations.map(({ registration_status, exposure_status, ...rest }) => rest) };
 }
+/** 약관 주소의 대역. 실제 주소는 R01이 전달한다. */
+export const SAMPLE_POLICY = { terms: 'https://policy.example/terms', privacy: 'https://policy.example/privacy' };

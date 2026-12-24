@@ -73,6 +73,7 @@ LIVE_PYTHON=/경로/venv/bin/python LIVE_DSN="host=127.0.0.1 port=55439 user=cju
 ## 배포할 때 연결할 것 (R01 결정, 2026-12-23)
 
 - **Google 클라이언트 ID(IF-UI-02):** 환경 설정값을 배포나 서버 기동 때 `login/index.html`의 `<meta name="google-client-id" content="">`에 넣는다. 넣는 방법은 R01이 정한다. 비어 있으면 로그인 버튼이 잠긴다.
+- **이용약관·개인정보 처리방침 주소(FN-COM-08):** `index.html`과 `login/index.html`의 `<meta name="terms-url" content="">`, `<meta name="privacy-url" content="">`에 같은 값을 넣는다. 주소와 넣는 방법은 R01이 정한다. `https` 주소만 링크가 되고, 비어 있으면 그 링크를 보이지 않는다.
 - **같은 주소에서 API 부르기(IF-UI-01):** 화면과 API를 한 HTTPS 주소에서 제공하고 `/api` 접두사는 붙이지 않는다. 화면은 지금처럼 `/account` 같은 상대 경로로 부른다. 프록시와 HTTPS는 R01이 구성한다.
 
 ## 제목 안내의 근거
