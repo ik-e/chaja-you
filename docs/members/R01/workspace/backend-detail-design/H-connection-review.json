@@ -1,0 +1,609 @@
+{
+  "status": "upper_connection_review_candidate",
+  "sources": {
+    "architecture": "33bba7eb9608aff686196c802feaac7d75b2cd40",
+    "flows": "1965d5e76c2b5f44afefb20f279109a2394090a9",
+    "detail_candidate": "961aaabe46bc85e1b6d3ccbb501fe5879d10e02a"
+  },
+  "existing": {
+    "account": [
+      "record",
+      "cleanup",
+      "external"
+    ],
+    "lesson": [
+      "file",
+      "record"
+    ],
+    "platform": [
+      "external",
+      "record"
+    ],
+    "file": [],
+    "preparation": [
+      "lesson",
+      "platform",
+      "file",
+      "record"
+    ],
+    "work": [
+      "account",
+      "preparation",
+      "platform",
+      "external",
+      "lesson",
+      "record",
+      "cleanup"
+    ],
+    "external": [],
+    "record": [],
+    "cleanup": [
+      "external",
+      "file",
+      "record"
+    ],
+    "observe": []
+  },
+  "decisions": [
+    {
+      "from": "account",
+      "to": "lesson",
+      "flows": "A03",
+      "reason": "계정 폐기와 소유 레슨 논리 폐기 원자 조정",
+      "decision": "add_logical_use"
+    },
+    {
+      "from": "account",
+      "to": "work",
+      "flows": "A03,A04",
+      "reason": "미종료 업무 판정 및 대기 업무 안전 중단; 직접 상태 조회와 업무 변경 요청 구분",
+      "decision": "add_logical_use"
+    },
+    {
+      "from": "work",
+      "to": "file",
+      "flows": "W03",
+      "reason": "승인 자료 검증 및 격리 작업용 자료 준비",
+      "decision": "add_logical_use"
+    },
+    {
+      "from": "work",
+      "to": "observe",
+      "flows": "S06",
+      "reason": "확정 관측 변경 알림; 오류 경로와 별개",
+      "decision": "add_logical_use"
+    },
+    {
+      "from": "external",
+      "to": "account",
+      "flows": "S07,W02,W03,I01",
+      "reason": "동의 및 활성 계정 판정 협력; 직접 데이터 판정으로 충족하면 호출 불필요",
+      "decision": "conditional_dependency_not_mandatory_call"
+    },
+    {
+      "from": "external",
+      "to": "platform",
+      "flows": "S07,W02,W03,I01",
+      "reason": "인증 유지 정책 및 정확 레퍼런스/지원 조건; 전달된 검증 근거로 충족 가능",
+      "decision": "conditional_dependency_not_mandatory_call"
+    },
+    {
+      "from": "external",
+      "to": "record",
+      "flows": "S07",
+      "reason": "인증 활동 증거 기록",
+      "decision": "add_logical_use"
+    },
+    {
+      "from": "external",
+      "to": "cleanup",
+      "flows": "S07",
+      "reason": "자원 반환 및 정리 의무",
+      "decision": "add_logical_use"
+    },
+    {
+      "from": "file",
+      "to": "lesson",
+      "flows": "F02,S03",
+      "reason": "소유 레슨 참조/보호 참조 확인; 직접 Data 조회로 충족 가능",
+      "decision": "conditional_dependency_not_mandatory_call"
+    },
+    {
+      "from": "lesson",
+      "to": "work",
+      "flows": "L06",
+      "reason": "활성 업무 충돌 판정; 직접 Data 조회로 충족 가능",
+      "decision": "conditional_dependency_not_mandatory_call"
+    },
+    {
+      "from": "cleanup",
+      "to": "account",
+      "flows": "S03",
+      "reason": "동의 및 폐기 상태 확인; 직접 Data 조회로 충족 가능",
+      "decision": "conditional_dependency_not_mandatory_call"
+    },
+    {
+      "from": "platform",
+      "to": "work",
+      "flows": "S01,S02",
+      "reason": "공통 실행기 사용만으로 업무 책임 호출 필요하지 않음",
+      "decision": "do_not_add_without_evidence"
+    },
+    {
+      "from": "platform",
+      "to": "preparation",
+      "flows": "S01",
+      "reason": "AI 후보 검증은 플랫폼 책임 및 Environment; 변환 책임 호출 필요성 미입증",
+      "decision": "do_not_add_without_evidence"
+    },
+    {
+      "from": "file",
+      "to": "cleanup",
+      "flows": "S03",
+      "reason": "정리→파일 방향으로 충분; 역방향 불필요",
+      "decision": "do_not_add_without_evidence"
+    }
+  ],
+  "matrix": [
+    {
+      "from": "account",
+      "to": "lesson",
+      "status": "add_logical_use"
+    },
+    {
+      "from": "account",
+      "to": "platform",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "account",
+      "to": "file",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "account",
+      "to": "preparation",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "account",
+      "to": "work",
+      "status": "add_logical_use"
+    },
+    {
+      "from": "account",
+      "to": "external",
+      "status": "existing"
+    },
+    {
+      "from": "account",
+      "to": "record",
+      "status": "existing"
+    },
+    {
+      "from": "account",
+      "to": "cleanup",
+      "status": "existing"
+    },
+    {
+      "from": "account",
+      "to": "observe",
+      "status": "existing_error_path"
+    },
+    {
+      "from": "lesson",
+      "to": "account",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "lesson",
+      "to": "platform",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "lesson",
+      "to": "file",
+      "status": "existing"
+    },
+    {
+      "from": "lesson",
+      "to": "preparation",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "lesson",
+      "to": "work",
+      "status": "conditional_dependency_not_mandatory_call"
+    },
+    {
+      "from": "lesson",
+      "to": "external",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "lesson",
+      "to": "record",
+      "status": "existing"
+    },
+    {
+      "from": "lesson",
+      "to": "cleanup",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "lesson",
+      "to": "observe",
+      "status": "existing_error_path"
+    },
+    {
+      "from": "platform",
+      "to": "account",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "platform",
+      "to": "lesson",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "platform",
+      "to": "file",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "platform",
+      "to": "preparation",
+      "status": "do_not_add_without_evidence"
+    },
+    {
+      "from": "platform",
+      "to": "work",
+      "status": "do_not_add_without_evidence"
+    },
+    {
+      "from": "platform",
+      "to": "external",
+      "status": "existing"
+    },
+    {
+      "from": "platform",
+      "to": "record",
+      "status": "existing"
+    },
+    {
+      "from": "platform",
+      "to": "cleanup",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "platform",
+      "to": "observe",
+      "status": "existing_error_path"
+    },
+    {
+      "from": "file",
+      "to": "account",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "file",
+      "to": "lesson",
+      "status": "conditional_dependency_not_mandatory_call"
+    },
+    {
+      "from": "file",
+      "to": "platform",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "file",
+      "to": "preparation",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "file",
+      "to": "work",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "file",
+      "to": "external",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "file",
+      "to": "record",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "file",
+      "to": "cleanup",
+      "status": "do_not_add_without_evidence"
+    },
+    {
+      "from": "file",
+      "to": "observe",
+      "status": "existing_error_path"
+    },
+    {
+      "from": "preparation",
+      "to": "account",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "preparation",
+      "to": "lesson",
+      "status": "existing"
+    },
+    {
+      "from": "preparation",
+      "to": "platform",
+      "status": "existing"
+    },
+    {
+      "from": "preparation",
+      "to": "file",
+      "status": "existing"
+    },
+    {
+      "from": "preparation",
+      "to": "work",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "preparation",
+      "to": "external",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "preparation",
+      "to": "record",
+      "status": "existing"
+    },
+    {
+      "from": "preparation",
+      "to": "cleanup",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "preparation",
+      "to": "observe",
+      "status": "existing_error_path"
+    },
+    {
+      "from": "work",
+      "to": "account",
+      "status": "existing"
+    },
+    {
+      "from": "work",
+      "to": "lesson",
+      "status": "existing"
+    },
+    {
+      "from": "work",
+      "to": "platform",
+      "status": "existing"
+    },
+    {
+      "from": "work",
+      "to": "file",
+      "status": "add_logical_use"
+    },
+    {
+      "from": "work",
+      "to": "preparation",
+      "status": "existing"
+    },
+    {
+      "from": "work",
+      "to": "external",
+      "status": "existing"
+    },
+    {
+      "from": "work",
+      "to": "record",
+      "status": "existing"
+    },
+    {
+      "from": "work",
+      "to": "cleanup",
+      "status": "existing"
+    },
+    {
+      "from": "work",
+      "to": "observe",
+      "status": "existing_error_path"
+    },
+    {
+      "from": "external",
+      "to": "account",
+      "status": "conditional_dependency_not_mandatory_call"
+    },
+    {
+      "from": "external",
+      "to": "lesson",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "external",
+      "to": "platform",
+      "status": "conditional_dependency_not_mandatory_call"
+    },
+    {
+      "from": "external",
+      "to": "file",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "external",
+      "to": "preparation",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "external",
+      "to": "work",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "external",
+      "to": "record",
+      "status": "add_logical_use"
+    },
+    {
+      "from": "external",
+      "to": "cleanup",
+      "status": "add_logical_use"
+    },
+    {
+      "from": "external",
+      "to": "observe",
+      "status": "existing_error_path"
+    },
+    {
+      "from": "record",
+      "to": "account",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "record",
+      "to": "lesson",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "record",
+      "to": "platform",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "record",
+      "to": "file",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "record",
+      "to": "preparation",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "record",
+      "to": "work",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "record",
+      "to": "external",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "record",
+      "to": "cleanup",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "record",
+      "to": "observe",
+      "status": "existing_error_path"
+    },
+    {
+      "from": "cleanup",
+      "to": "account",
+      "status": "conditional_dependency_not_mandatory_call"
+    },
+    {
+      "from": "cleanup",
+      "to": "lesson",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "cleanup",
+      "to": "platform",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "cleanup",
+      "to": "file",
+      "status": "existing"
+    },
+    {
+      "from": "cleanup",
+      "to": "preparation",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "cleanup",
+      "to": "work",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "cleanup",
+      "to": "external",
+      "status": "existing"
+    },
+    {
+      "from": "cleanup",
+      "to": "record",
+      "status": "existing"
+    },
+    {
+      "from": "cleanup",
+      "to": "observe",
+      "status": "existing_error_path"
+    },
+    {
+      "from": "observe",
+      "to": "account",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "observe",
+      "to": "lesson",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "observe",
+      "to": "platform",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "observe",
+      "to": "file",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "observe",
+      "to": "preparation",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "observe",
+      "to": "work",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "observe",
+      "to": "external",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "observe",
+      "to": "record",
+      "status": "no_independent_use_identified"
+    },
+    {
+      "from": "observe",
+      "to": "cleanup",
+      "status": "no_independent_use_identified"
+    }
+  ],
+  "verification": {
+    "pairs": 90,
+    "existing_explicit": 21,
+    "additions": 6
+  },
+  "limitations": [
+    "Review of upper flow descriptions and detail candidate cooperation, not independent audit of every API/DB/source branch.",
+    "Logical use is not direct call or import; atomic cooperation shares transaction; conditional data dependency can be satisfied by scoped Data access or validated input.",
+    "No changes to ten responsibilities, H07 baseline, API, DB or implementation. Manifest and CI not verified."
+  ]
+}
