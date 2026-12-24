@@ -1,0 +1,343 @@
+{
+  "status": "partial_interface_catalog_not_frozen",
+  "sources": [
+    {
+      "path": "03-module-boundaries-v03.json",
+      "blob": "77e2c8b95510f54baf54848501e4cfe9ec56956e"
+    },
+    {
+      "path": "05-transfer-contracts-specialized.json",
+      "blob": "98bc31e8b39cfc25b608bb976947c939312bc07f"
+    },
+    {
+      "path": "01-internal-operations.json",
+      "blob": "e9d1ece21fe89d3e7e143fc9afde975d059a0214"
+    }
+  ],
+  "resource": [
+    {
+      "id": "Resource.database.account.get",
+      "input": "account_id",
+      "output": "Account",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.database.account.find_identity",
+      "input": "provider identity",
+      "output": "Account",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.database.account.save",
+      "input": "validated mutation, expected state",
+      "output": "MutationResult",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.database.lesson.get",
+      "input": "account_id, lesson_id",
+      "output": "LessonBasis",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.database.lesson.list",
+      "input": "account_id, query",
+      "output": "LessonList",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.database.lesson.save",
+      "input": "validated mutation, expected state, FilePins",
+      "output": "MutationResult",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.database.platform.get",
+      "input": "platform_id, version",
+      "output": "ReferenceBasis + reference",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.database.platform.list",
+      "input": "query",
+      "output": "PlatformList",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.database.platform.save_version",
+      "input": "validated reference, expected generation",
+      "output": "MutationResult",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.database.operations.append",
+      "input": "validated immutable record",
+      "output": "RecordId",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.database.operations.query",
+      "input": "authorized scope, query",
+      "output": "RecordFacts",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.database.transaction.atomic",
+      "input": "typed mutation set, lock scope",
+      "output": "CommitResult",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.file.issue_upload",
+      "input": "account, size, type, digest",
+      "output": "UploadGrant",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.file.verify",
+      "input": "account, file_id, expected metadata",
+      "output": "FilePin",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.file.finalize",
+      "input": "FilePin",
+      "output": "FilePin",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.file.issue_download",
+      "input": "account, file_id",
+      "output": "DownloadGrant",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.file.list_cleanup_candidates",
+      "input": "scope, grace",
+      "output": "ObjectCandidates",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.file.delete",
+      "input": "authorized exact object identity",
+      "output": "CleanupResult",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.browser.acquire",
+      "input": "account, platform, scope, deadline",
+      "output": "BrowserHandle",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.browser.connect_viewer",
+      "input": "BrowserHandle, scoped grant",
+      "output": "Interaction",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.browser.close_viewer",
+      "input": "interaction handle",
+      "output": "CleanupResult",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.browser.release",
+      "input": "BrowserHandle",
+      "output": "CleanupResult",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.browser.purge_profile",
+      "input": "account, platform, generation",
+      "output": "CleanupResult",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.observability.log",
+      "input": "safe event, correlation",
+      "output": "DeliveryResult",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.observability.metric",
+      "input": "metric, value",
+      "output": "DeliveryResult",
+      "status": "candidate"
+    },
+    {
+      "id": "Resource.observability.notify",
+      "input": "safe notification, recipient",
+      "output": "DeliveryResult",
+      "status": "candidate"
+    }
+  ],
+  "ai": {
+    "id": "AI.invoke",
+    "callers": [
+      "Conversion",
+      "Reference"
+    ],
+    "input": "invocation_id, trusted caller, agent MA|A2|S04, server profile/schema refs, minimized payload, deadline, budget, correlation",
+    "output": "status, result only if ok, usage known/unknown, correlation, safe reason_code",
+    "statuses": [
+      "ok",
+      "capacity_exceeded",
+      "timeout",
+      "provider_failure",
+      "invalid_output",
+      "policy_denied",
+      "unknown"
+    ],
+    "profiles": {
+      "A2": "Conversion CREATE/UPDATE only; code unresolved; 0..1 platform batch",
+      "MA": "Reference semantic mapping candidate",
+      "S04": "Reference scoped recovery candidate; both references fail; proven no transmission for write; independent code validation"
+    },
+    "gates": [
+      "G01 caller allowlist",
+      "G02 domain prerequisites",
+      "G03 minimized safe input",
+      "G04 atomic admission and budget",
+      "G05 no tools or SDK retries; deadline",
+      "G06 reject late or invalid output",
+      "G07 caller independent semantic validation",
+      "G08 release on actual termination and settle usage conservatively"
+    ],
+    "status": "candidate"
+  },
+  "automation": [
+    {
+      "id": "Automation.observe_access",
+      "callers": [
+        "Auth"
+      ],
+      "input": "BrowserHandle, scoped access criteria, deadline",
+      "output": "AccessEvidence",
+      "ops": [
+        "W02-OP05",
+        "W03-OP06",
+        "I01-OP06"
+      ],
+      "dependencies": [
+        "Resource.browser"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "Automation.observe_list",
+      "callers": [
+        "Workflow"
+      ],
+      "input": "verified access, exact scope, pinned reference",
+      "output": "ObservationEvidence",
+      "ops": [
+        "W02-OP06",
+        "S06-OP03"
+      ],
+      "dependencies": [
+        "Resource.browser"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "Automation.observe_detail",
+      "callers": [
+        "Workflow"
+      ],
+      "input": "verified access, exact target URL, pinned reference",
+      "output": "ObservationEvidence",
+      "ops": [
+        "I01-OP07",
+        "S04-OP03"
+      ],
+      "dependencies": [
+        "Resource.browser"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "Automation.observe_structure",
+      "callers": [
+        "Workflow"
+      ],
+      "input": "scoped handle, pinned reference, read-only permission",
+      "output": "StructureEvidence",
+      "ops": [
+        "S01-OP03",
+        "S02-OP02"
+      ],
+      "dependencies": [
+        "Resource.browser"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "Automation.execute_change",
+      "callers": [
+        "Workflow"
+      ],
+      "input": "committed new attempt TASK, current lease, approved plan, pinned reference, verified access, deadline",
+      "output": "AttemptEvidence",
+      "ops": [
+        "W03-OP09"
+      ],
+      "dependencies": [
+        "Resource.browser"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "Automation.verify_effect",
+      "callers": [
+        "Workflow"
+      ],
+      "input": "AttemptEvidence, exact target, identity, verification criteria",
+      "output": "VerifiedEffect",
+      "ops": [
+        "W03-OP10",
+        "S04-OP03"
+      ],
+      "dependencies": [
+        "Resource.browser"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "Automation.maintain_session",
+      "callers": [
+        "Auth",
+        "Workflow"
+      ],
+      "input": "permitted read-only action, exact profile generation, deadline",
+      "output": "ActivityEvidence",
+      "ops": [
+        "S07-OP02"
+      ],
+      "dependencies": [
+        "Resource.browser"
+      ],
+      "status": "candidate"
+    }
+  ],
+  "requirements": [
+    "No external write before durable new attempt and current fence, including autosave-capable input",
+    "Unknown effect never authorizes replay; recovery observation requires exact authorized scope",
+    "Automation returns evidence, Workflow owns business outcome and record closure",
+    "Browser handles opaque scoped and expiring; no credentials or viewer URL in records",
+    "Read-only actions must be proven permitted, not inferred from HTTP method",
+    "Reference recovery candidates do not authorize execution"
+  ],
+  "open": [
+    "typed fields and error contracts",
+    "live fence enforcement across Resource and Automation without reverse dependency",
+    "atomic applied and END and effect evidence persistence",
+    "Auth caller contracts and maintenance ownership",
+    "remaining five modules and full call graph"
+  ],
+  "limitations": [
+    "Resource catalog transcribed from prior proposal; not validated against every caller",
+    "AI profile caller names adapted from legacy design; approval pending",
+    "no runtime tests or code/DB changes"
+  ]
+}
