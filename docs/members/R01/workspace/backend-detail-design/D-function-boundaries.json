@@ -1,0 +1,920 @@
+{
+  "status": "top_down_boundary_candidate_not_frozen",
+  "sources": {
+    "upper": "33bba7eb9608aff686196c802feaac7d75b2cd40",
+    "resource_map": "a5669128a37d4f065f3154be8cd7e640220b04eb"
+  },
+  "criteria": [
+    "distinct managed data/invariant",
+    "distinct allowed access or effect",
+    "distinct execution/security/lifetime boundary",
+    "coordination only where cross-resource invariant requires it",
+    "logical module not IAM role/process/package by default"
+  ],
+  "components": [
+    {
+      "id": "identity",
+      "responsibility": "서비스 인증 및 계정 생명주기",
+      "data": "accounts, client_capabilities; consent/retirement evidence",
+      "environment": "Google, crypto, PostgreSQL",
+      "boundary": "서비스 인증 증거 및 계정 변경 권한; 외부 플랫폼 인증과 분리",
+      "prefix": [
+        "account"
+      ]
+    },
+    {
+      "id": "lesson",
+      "responsibility": "레슨 콘텐츠 및 스냅샷 생명주기",
+      "data": "lessons, material references, reflection evidence",
+      "environment": "PostgreSQL",
+      "boundary": "소유 레슨 변경 및 스냅샷 불변식; 외부 실행 권한 없음",
+      "prefix": [
+        "lesson"
+      ]
+    },
+    {
+      "id": "materials",
+      "responsibility": "자료 접근 및 객체 생명주기",
+      "data": "materials, temporary_files, lesson/work protection references",
+      "environment": "S3, bounded fetch, isolated files",
+      "boundary": "객체 접근/삭제 권한 및 owner/file fence; DB transaction과 외부 I/O 분리",
+      "prefix": [
+        "file"
+      ]
+    },
+    {
+      "id": "reference",
+      "responsibility": "플랫폼 지원 및 레퍼런스 세대 관리",
+      "data": "platforms, incident/observation evidence",
+      "environment": "PostgreSQL; authorized observation and AI via cooperating functions",
+      "boundary": "공유 플랫폼 세대 변경 권한; 사용자 레슨/외부 게시물 변경과 분리",
+      "prefix": [
+        "reference"
+      ]
+    },
+    {
+      "id": "conversion",
+      "responsibility": "승인 후보 생성 및 역변환",
+      "data": "lesson/reference/observation values, preparation basis",
+      "environment": "local computation, permitted AI",
+      "boundary": "변환 결과는 후보; 외부 효과 및 레슨 직접 반영 권한 없음; durable preparation coordinated with record",
+      "prefix": [
+        "prepare"
+      ]
+    },
+    {
+      "id": "work_control",
+      "responsibility": "업무 수락·실행 조정·종료·복구",
+      "data": "operations, runtime, scoped account/lesson/reference facts",
+      "environment": "PostgreSQL, executor",
+      "boundary": "업무 소유권 및 효과 관문; 외부 명령은 external에 위임; 원자 반영 조정",
+      "prefix": [
+        "work"
+      ]
+    },
+    {
+      "id": "external",
+      "responsibility": "외부 플랫폼 접근 및 명령 수행",
+      "data": "profile, runtime, approved plans, observations",
+      "environment": "private IPC, isolated browser, Viewer",
+      "boundary": "외부 인증/읽기/쓰기 및 사용자 격리; Worker에 DB/AWS/AI credential 권한 없음; write only approved claim",
+      "prefix": [
+        "external"
+      ]
+    },
+    {
+      "id": "evidence",
+      "responsibility": "업무 기록 의미·검증·재구성",
+      "data": "operations",
+      "environment": "PostgreSQL",
+      "boundary": "append-only evidence semantics; no independent transaction for atomic lesson/account + END; no external write authority",
+      "prefix": [
+        "record"
+      ]
+    },
+    {
+      "id": "cleanup",
+      "responsibility": "자원 정리 의무 및 수명 조정",
+      "data": "runtime, profile generation, operations, temporary_files",
+      "environment": "executor, browser/Viewer via external, storage via materials",
+      "boundary": "정확 세대 정리 및 보호 참조; 신규 외부 효과 권한 없음; physical deletion delegated",
+      "prefix": [
+        "cleanup"
+      ]
+    },
+    {
+      "id": "observability",
+      "responsibility": "운영 관측 및 알림",
+      "data": "operational_evidence",
+      "environment": "private monitoring, notification",
+      "boundary": "비밀 제외 운영 데이터; 업무 상태 변경 및 외부 효과 권한 없음",
+      "prefix": [
+        "observe"
+      ]
+    }
+  ],
+  "trace": [
+    {
+      "operation": "A01-OP01",
+      "prior_owner": "account.login_validate",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "A01-OP02",
+      "prior_owner": "account.google_proof",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "A01-OP03",
+      "prior_owner": "account.resolve",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "A01-OP04",
+      "prior_owner": "account.issue_session",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "A02-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "A02-OP02",
+      "prior_owner": "account.settings_read",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "A05-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "A05-OP02",
+      "prior_owner": "account.consent_change",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "A05-OP03",
+      "prior_owner": "router.response",
+      "component": "Router",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "A05-OP04",
+      "prior_owner": "account.consent_change",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "A03-OP01",
+      "prior_owner": "account.retire_gate",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "A03-OP02",
+      "prior_owner": "account.retire",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "A03-OP03",
+      "prior_owner": "account.clear_session",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "A04-OP01",
+      "prior_owner": "account.logout_validate",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "A04-OP02",
+      "prior_owner": "account.clear_session",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "A04-OP03",
+      "prior_owner": "external.close_interaction",
+      "component": "external",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L01-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L01-OP02",
+      "prior_owner": "lesson.validate_snapshot",
+      "component": "lesson",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L01-OP03",
+      "prior_owner": "file.finalize",
+      "component": "materials",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L01-OP04",
+      "prior_owner": "lesson.save_snapshot",
+      "component": "lesson",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L01-OP05",
+      "prior_owner": "router.response",
+      "component": "Router",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L02-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L02-OP02",
+      "prior_owner": "lesson.read",
+      "component": "lesson",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L02-OP03",
+      "prior_owner": "record.project_observations",
+      "component": "evidence",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L02-OP04",
+      "prior_owner": "lesson.project",
+      "component": "lesson",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L03-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L03-OP02",
+      "prior_owner": "lesson.read",
+      "component": "lesson",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L03-OP03",
+      "prior_owner": "record.project_observations",
+      "component": "evidence",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L03-OP04",
+      "prior_owner": "lesson.project",
+      "component": "lesson",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L04-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L04-OP02",
+      "prior_owner": "lesson.validate_snapshot",
+      "component": "lesson",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L04-OP03",
+      "prior_owner": "file.finalize",
+      "component": "materials",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L04-OP04",
+      "prior_owner": "lesson.save_snapshot",
+      "component": "lesson",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L04-OP05",
+      "prior_owner": "router.response",
+      "component": "Router",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L05-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L05-OP02",
+      "prior_owner": "lesson.validate_snapshot",
+      "component": "lesson",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L05-OP03",
+      "prior_owner": "file.finalize",
+      "component": "materials",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L05-OP04",
+      "prior_owner": "lesson.save_snapshot",
+      "component": "lesson",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L05-OP05",
+      "prior_owner": "router.response",
+      "component": "Router",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L06-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L06-OP02",
+      "prior_owner": "lesson.retire",
+      "component": "lesson",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L06-OP03",
+      "prior_owner": "router.response",
+      "component": "Router",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L07-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L07-OP02",
+      "prior_owner": "lesson.remove_draft",
+      "component": "lesson",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "L07-OP03",
+      "prior_owner": "router.response",
+      "component": "Router",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "P01-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "P01-OP02",
+      "prior_owner": "reference.support",
+      "component": "reference",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "P01-OP03",
+      "prior_owner": "reference.project_support",
+      "component": "reference",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "F01-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "F01-OP02",
+      "prior_owner": "file.validate_upload",
+      "component": "materials",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "F01-OP03",
+      "prior_owner": "file.issue_upload",
+      "component": "materials",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "F02-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "F02-OP02",
+      "prior_owner": "file.authorize_read",
+      "component": "materials",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "F02-OP03",
+      "prior_owner": "file.issue_read",
+      "component": "materials",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W01-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W01-OP02",
+      "prior_owner": "prepare.collect_basis",
+      "component": "conversion",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W01-OP03",
+      "prior_owner": "prepare.pin_basis",
+      "component": "conversion",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W01-OP04",
+      "prior_owner": "prepare.convert",
+      "component": "conversion",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W01-OP05",
+      "prior_owner": "prepare.project_approval",
+      "component": "conversion",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W01-OP06",
+      "prior_owner": "prepare.freeze",
+      "component": "conversion",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W02-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W02-OP02",
+      "prior_owner": "work.read_scope",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W02-OP03",
+      "prior_owner": "work.accept",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W02-OP04",
+      "prior_owner": "work.prepare_target",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W02-OP05",
+      "prior_owner": "external.acquire_access",
+      "component": "external",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W02-OP06",
+      "prior_owner": "external.read_list",
+      "component": "external",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W02-OP07",
+      "prior_owner": "cleanup.release_work",
+      "component": "cleanup",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W02-OP08",
+      "prior_owner": "record.close_target",
+      "component": "evidence",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W02-OP09",
+      "prior_owner": "work.close",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W02-OP10",
+      "prior_owner": "work.aggregate_read",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W03-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W03-OP02",
+      "prior_owner": "work.find_acceptance",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W03-OP03",
+      "prior_owner": "prepare.revalidate",
+      "component": "conversion",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W03-OP04",
+      "prior_owner": "work.accept",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W03-OP05",
+      "prior_owner": "work.prepare_target",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W03-OP06",
+      "prior_owner": "external.acquire_access",
+      "component": "external",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W03-OP07",
+      "prior_owner": "work.effect_gate",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W03-OP08",
+      "prior_owner": "record.start_attempt",
+      "component": "evidence",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W03-OP09",
+      "prior_owner": "external.write",
+      "component": "external",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W03-OP10",
+      "prior_owner": "record.confirm_attempt",
+      "component": "evidence",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W03-OP11",
+      "prior_owner": "lesson.apply_effect",
+      "component": "lesson",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W03-OP12",
+      "prior_owner": "cleanup.release_work",
+      "component": "cleanup",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W03-OP13",
+      "prior_owner": "record.close_target",
+      "component": "evidence",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W03-OP14",
+      "prior_owner": "work.close",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W03-OP15",
+      "prior_owner": "work.aggregate_effect",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W04-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W04-OP02",
+      "prior_owner": "record.read_work",
+      "component": "evidence",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "W04-OP03",
+      "prior_owner": "work.project_status",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "I01-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "I01-OP02",
+      "prior_owner": "work.find_acceptance",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "I01-OP03",
+      "prior_owner": "work.import_scope",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "I01-OP04",
+      "prior_owner": "work.accept",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "I01-OP05",
+      "prior_owner": "work.prepare_target",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "I01-OP06",
+      "prior_owner": "external.acquire_access",
+      "component": "external",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "I01-OP07",
+      "prior_owner": "external.read_detail",
+      "component": "external",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "I01-OP08",
+      "prior_owner": "prepare.reverse",
+      "component": "conversion",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "I01-OP09",
+      "prior_owner": "lesson.import",
+      "component": "lesson",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "I01-OP10",
+      "prior_owner": "cleanup.release_work",
+      "component": "cleanup",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "I01-OP11",
+      "prior_owner": "record.close_target",
+      "component": "evidence",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "I01-OP12",
+      "prior_owner": "work.close",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S01-OP01",
+      "prior_owner": "work.system_gate",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S01-OP02",
+      "prior_owner": "reference.start_observation",
+      "component": "reference",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S01-OP03",
+      "prior_owner": "external.observe_structure",
+      "component": "external",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S01-OP04",
+      "prior_owner": "reference.validate_candidate",
+      "component": "reference",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S01-OP05",
+      "prior_owner": "reference.commit_version",
+      "component": "reference",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S01-OP06",
+      "prior_owner": "reference.close_observation",
+      "component": "reference",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S02-OP01",
+      "prior_owner": "reference.classify_failure",
+      "component": "reference",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S02-OP02",
+      "prior_owner": "external.reproduce_read",
+      "component": "external",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S02-OP03",
+      "prior_owner": "reference.restore",
+      "component": "reference",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S02-OP04",
+      "prior_owner": "reference.open_incident",
+      "component": "reference",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S02-OP05",
+      "prior_owner": "reference.incident_gate_close",
+      "component": "reference",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S03-OP01",
+      "prior_owner": "cleanup.authorize",
+      "component": "cleanup",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S03-OP02",
+      "prior_owner": "cleanup.purge_profile",
+      "component": "cleanup",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S03-OP03",
+      "prior_owner": "file.cleanup_candidates",
+      "component": "materials",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S03-OP04",
+      "prior_owner": "file.cleanup",
+      "component": "materials",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S03-OP05",
+      "prior_owner": "record.cleanup_result",
+      "component": "evidence",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S04-OP01",
+      "prior_owner": "work.recovery_gate",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S04-OP02",
+      "prior_owner": "record.reconstruct",
+      "component": "evidence",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S04-OP03",
+      "prior_owner": "external.recover_evidence",
+      "component": "external",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S04-OP04",
+      "prior_owner": "work.reconcile",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S04-OP05",
+      "prior_owner": "work.close",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S05-OP01",
+      "prior_owner": "observe.sanitize",
+      "component": "observability",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S05-OP02",
+      "prior_owner": "observe.collect",
+      "component": "observability",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S05-OP03",
+      "prior_owner": "observe.notify",
+      "component": "observability",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S06-OP01",
+      "prior_owner": "work.scheduled_eligibility",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S06-OP02",
+      "prior_owner": "work.accept",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S06-OP03",
+      "prior_owner": "external.scheduled_read",
+      "component": "external",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S06-OP04",
+      "prior_owner": "work.close_scheduled",
+      "component": "work_control",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S07-OP01",
+      "prior_owner": "external.maintenance_eligibility",
+      "component": "external",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S07-OP02",
+      "prior_owner": "external.maintenance_read",
+      "component": "external",
+      "status": "candidate_primary_mapping"
+    },
+    {
+      "operation": "S07-OP03",
+      "prior_owner": "external.close_maintenance",
+      "component": "external",
+      "status": "candidate_primary_mapping"
+    }
+  ],
+  "review": [
+    "conversion vs reference: candidate computation vs shared generation commit; AI runtime common adapter not separate domain module",
+    "evidence vs work: durable record semantics vs orchestration; may be internal module, no mandatory wrapper",
+    "cleanup vs external/materials: lifecycle policy vs actual deletion; merge if no independent coordination needed",
+    "identity vs external: service JWT vs native platform session",
+    "Router response rows excluded from Function; compound response/cleanup rows need split",
+    "W03 pre-effect comparison, W04 viewer grant, S02 incident gate/closure, dispatch and record boundaries pending"
+  ],
+  "verification": {
+    "rows": 131,
+    "unmapped": 0,
+    "router_rows": 6,
+    "component_count": 10,
+    "semantic_sufficiency": "pending"
+  },
+  "limitations": "First-level decomposition based on approved upper responsibilities and resource map; no independent branch proof, no new privileges, no physical deployment changes."
+}
