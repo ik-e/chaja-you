@@ -1,0 +1,2486 @@
+{
+  "status": "structural_trace_pass_semantic_review_pending",
+  "source": [
+    "H-api-centered-logical-architecture-v01.md",
+    "H-api-centered-module-interfaces-v01.md",
+    "03-state-transition-cross-review-v01.json",
+    "04-function-branch-trace-v01.json",
+    "D-integrated-logical-design.json"
+  ],
+  "owners": {
+    "service_session": "계정",
+    "account_lifecycle": "계정",
+    "lesson_content": "레슨",
+    "lesson_reflection": "레슨",
+    "reference_generation": "플랫폼",
+    "reference_observation": "플랫폼",
+    "reference_incident": "플랫폼",
+    "material_lifecycle": "파일",
+    "conversion_engine": "대행 업무",
+    "approval_basis": "대행 업무",
+    "work_admission": "대행 업무",
+    "work_execution": "대행 업무",
+    "work_completion": "대행 업무",
+    "work_recovery": "대행 업무",
+    "external_access": "외부 연동",
+    "viewer_interaction": "외부 연동",
+    "external_read": "외부 연동",
+    "external_write": "외부 연동",
+    "session_maintenance": "외부 연동",
+    "record_integrity": "호출 모듈 내부 공통 기록",
+    "resource_lifecycle": "자원 소유 모듈",
+    "operational_telemetry": "공통 운영 처리",
+    "Router.http": "API 라우팅",
+    "Router.system": "대행 업무 내부 진입"
+  },
+  "checks": {
+    "operations": 131,
+    "unmappedOperations": [],
+    "branches": 142,
+    "unmappedBranches": [],
+    "transitions": 69,
+    "unmappedTransitions": [],
+    "additions": [
+      {
+        "flow": "W03",
+        "unit": "external_read",
+        "function_id": "observe_current_target",
+        "status": "required_candidate_not_exact_contract",
+        "module": "외부 연동"
+      },
+      {
+        "flow": "W03",
+        "unit": "approval_basis",
+        "function_id": "compare_approved_effect",
+        "status": "required_candidate_not_exact_contract",
+        "module": "대행 업무"
+      },
+      {
+        "flow": "W03",
+        "unit": "external_read",
+        "function_id": "verify_effect",
+        "status": "required_candidate_not_exact_contract",
+        "module": "외부 연동"
+      },
+      {
+        "flow": "W04",
+        "unit": "viewer_interaction",
+        "function_id": "issue_scoped_grant",
+        "status": "required_candidate_not_exact_contract",
+        "module": "외부 연동"
+      },
+      {
+        "flow": "S02",
+        "unit": "reference_incident",
+        "function_id": "evaluate_gate",
+        "status": "required_candidate_not_exact_contract",
+        "module": "플랫폼"
+      },
+      {
+        "flow": "S02",
+        "unit": "reference_incident",
+        "function_id": "close_on_ordinary_evidence",
+        "status": "required_candidate_not_exact_contract",
+        "module": "플랫폼"
+      },
+      {
+        "flow": "W02/W03/I01/S06",
+        "unit": "work_execution",
+        "function_id": "dispatch_committed_acceptance",
+        "status": "required_candidate_not_exact_contract",
+        "module": "대행 업무"
+      },
+      {
+        "flow": "A03/A05",
+        "unit": "resource_lifecycle",
+        "function_id": "dispatch_cleanup",
+        "status": "required_candidate_not_exact_contract",
+        "module": "자원 소유 모듈"
+      },
+      {
+        "flow": "S06/S07",
+        "unit": "resource_lifecycle",
+        "function_id": "release_resources",
+        "status": "required_candidate_not_exact_contract",
+        "module": "자원 소유 모듈"
+      },
+      {
+        "flow": "S06",
+        "unit": "work_completion",
+        "function_id": "close_after_evidence",
+        "status": "required_candidate_not_exact_contract",
+        "module": "대행 업무"
+      },
+      {
+        "flow": "W03",
+        "unit": "material_lifecycle",
+        "function_id": "stage_verified_material",
+        "status": "required_candidate_not_exact_contract",
+        "module": "파일"
+      },
+      {
+        "flow": "external_access",
+        "unit": "external_access",
+        "function_id": "evaluate_new_profile_activation",
+        "status": "required_candidate_not_exact_contract",
+        "module": "외부 연동"
+      },
+      {
+        "flow": "W02/S06",
+        "unit": "record_integrity",
+        "function_id": "preserve_latest_confirmed_field",
+        "status": "required_candidate_not_exact_contract",
+        "module": "호출 모듈 내부 공통 기록"
+      }
+    ]
+  },
+  "states": [
+    {
+      "id": "session",
+      "transitions": [
+        {
+          "from": "absent",
+          "to": "valid",
+          "op": "A01-OP04",
+          "guard": "verified Google identity and active account",
+          "primary": "identity_account.login",
+          "status": "candidate",
+          "module": "계정"
+        },
+        {
+          "from": "valid",
+          "to": "absent",
+          "op": "A04-OP02",
+          "guard": "logout clears service session",
+          "primary": "identity_account.logout",
+          "status": "candidate",
+          "module": "계정"
+        },
+        {
+          "from": "valid",
+          "to": "expired",
+          "op": "A02-OP01",
+          "guard": "expiry observed at protected request; time-driven not a write",
+          "primary": "identity_account.authorize",
+          "status": "candidate",
+          "module": "계정"
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "transitions": [
+        {
+          "from": "absent",
+          "to": "active",
+          "op": "A01-OP03",
+          "guard": "verified identity; uniqueness",
+          "primary": "identity_account.login",
+          "status": "candidate",
+          "module": "계정"
+        },
+        {
+          "from": "active",
+          "to": "retired",
+          "op": "A03-OP02",
+          "guard": "authorized atomic retirement",
+          "primary": "identity_account.retire",
+          "status": "candidate",
+          "module": "계정"
+        },
+        {
+          "from": "active",
+          "to": "active",
+          "op": "A05-OP02",
+          "guard": "consent changes independently; no-op unchanged",
+          "primary": "identity_account.settings_update",
+          "status": "candidate",
+          "module": "계정"
+        }
+      ]
+    },
+    {
+      "id": "lesson",
+      "transitions": [
+        {
+          "from": "absent",
+          "to": "active",
+          "op": "L01-OP04",
+          "guard": "at least one snapshot",
+          "primary": "lesson.save_snapshot",
+          "status": "candidate",
+          "module": "레슨"
+        },
+        {
+          "from": "active",
+          "to": "active",
+          "op": "L04-OP04",
+          "guard": "draft update",
+          "primary": "lesson.save_snapshot",
+          "status": "candidate",
+          "module": "레슨"
+        },
+        {
+          "from": "active",
+          "to": "active",
+          "op": "L05-OP04",
+          "guard": "latest update",
+          "primary": "lesson.save_snapshot",
+          "status": "candidate",
+          "module": "레슨"
+        },
+        {
+          "from": "active",
+          "to": "active",
+          "op": "L07-OP02",
+          "guard": "remove draft only if invariant remains",
+          "primary": "lesson.remove_draft",
+          "status": "candidate",
+          "module": "레슨"
+        },
+        {
+          "from": "active",
+          "to": "retired",
+          "op": "L06-OP02",
+          "guard": "logical retirement",
+          "primary": "lesson.retire",
+          "status": "candidate",
+          "module": "레슨"
+        },
+        {
+          "from": "active",
+          "to": "active",
+          "op": "W03-OP11",
+          "guard": "confirmed effect and atomic END; last snapshot removal may retire",
+          "primary": "lesson.apply_effect",
+          "status": "candidate",
+          "module": "레슨"
+        },
+        {
+          "from": "active",
+          "to": "retired",
+          "op": "W03-OP11",
+          "guard": "last snapshot removed",
+          "primary": "lesson.apply_effect",
+          "status": "candidate",
+          "module": "레슨"
+        },
+        {
+          "from": "absent",
+          "to": "active",
+          "op": "I01-OP09",
+          "guard": "new import and atomic END",
+          "primary": "lesson.save_import",
+          "status": "candidate",
+          "module": "레슨"
+        },
+        {
+          "from": "active",
+          "to": "active",
+          "op": "I01-OP09",
+          "guard": "existing destination import and atomic END",
+          "primary": "lesson.save_import",
+          "status": "candidate",
+          "module": "레슨"
+        },
+        {
+          "from": "active",
+          "to": "retired",
+          "op": "A03-OP02",
+          "guard": "account retirement",
+          "primary": "identity_account.retire",
+          "status": "candidate",
+          "module": "계정"
+        }
+      ]
+    },
+    {
+      "id": "preparation",
+      "transitions": [
+        {
+          "from": "absent",
+          "to": "frozen",
+          "op": "W01-OP06",
+          "guard": "executable subset and durable commit",
+          "primary": "preparation_conversion.prepare",
+          "status": "candidate",
+          "module": "대행 업무"
+        },
+        {
+          "from": "frozen",
+          "to": "invalid",
+          "op": "W03-OP03",
+          "guard": "expiry or basis mismatch observed; derived not necessarily stored",
+          "primary": "preparation_conversion.revalidate",
+          "status": "candidate",
+          "module": "대행 업무"
+        },
+        {
+          "from": "frozen",
+          "to": "invalid",
+          "op": "W03-OP07",
+          "guard": "pre-effect mismatch; stop",
+          "primary": "preparation_conversion.revalidate",
+          "status": "candidate",
+          "module": "대행 업무"
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "transitions": [
+        {
+          "from": "absent",
+          "to": "accepted",
+          "op": "W02-OP03",
+          "guard": "durable acceptance",
+          "primary": "work.accept_read",
+          "status": "candidate",
+          "module": "대행 업무"
+        },
+        {
+          "from": "absent",
+          "to": "accepted",
+          "op": "W03-OP04",
+          "guard": "durable acceptance; existing receipt no new execution",
+          "primary": "work.accept_change",
+          "status": "candidate",
+          "module": "대행 업무"
+        },
+        {
+          "from": "absent",
+          "to": "accepted",
+          "op": "I01-OP04",
+          "guard": "durable acceptance",
+          "primary": "work.accept_import",
+          "status": "candidate",
+          "module": "대행 업무"
+        },
+        {
+          "from": "absent",
+          "to": "accepted",
+          "op": "S06-OP02",
+          "guard": "eligible scheduled occurrence",
+          "primary": "work.scheduled_read",
+          "status": "candidate",
+          "module": "대행 업무"
+        },
+        {
+          "from": "accepted",
+          "to": "running",
+          "op": "W03-OP05",
+          "guard": "target processing begins; no new right",
+          "primary": "work.prepare_target",
+          "status": "candidate",
+          "module": "대행 업무"
+        },
+        {
+          "from": "accepted",
+          "to": "running",
+          "op": "W02-OP04",
+          "guard": "target processing begins",
+          "primary": "work.prepare_target",
+          "status": "candidate",
+          "module": "대행 업무"
+        },
+        {
+          "from": "accepted",
+          "to": "running",
+          "op": "I01-OP05",
+          "guard": "target processing begins",
+          "primary": "work.prepare_target",
+          "status": "candidate",
+          "module": "대행 업무"
+        },
+        {
+          "from": "accepted",
+          "to": "running",
+          "op": "S06-OP03",
+          "guard": "noninteractive read begins",
+          "primary": "external_interaction.read_list",
+          "status": "candidate",
+          "module": "외부 연동"
+        },
+        {
+          "from": "running",
+          "to": "waiting",
+          "op": "W03-OP06",
+          "guard": "interactive login needed",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate",
+          "module": "외부 연동"
+        },
+        {
+          "from": "waiting",
+          "to": "running",
+          "op": "W03-OP06",
+          "guard": "verified access before deadline",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate",
+          "module": "외부 연동"
+        },
+        {
+          "from": "running",
+          "to": "waiting",
+          "op": "W02-OP05",
+          "guard": "interactive login needed",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate",
+          "module": "외부 연동"
+        },
+        {
+          "from": "waiting",
+          "to": "running",
+          "op": "W02-OP05",
+          "guard": "verified access",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate",
+          "module": "외부 연동"
+        },
+        {
+          "from": "running",
+          "to": "waiting",
+          "op": "I01-OP06",
+          "guard": "interactive login needed",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate",
+          "module": "외부 연동"
+        },
+        {
+          "from": "waiting",
+          "to": "running",
+          "op": "I01-OP06",
+          "guard": "verified access",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate",
+          "module": "외부 연동"
+        },
+        {
+          "from": "waiting",
+          "to": "recovery_required",
+          "op": "A04-OP03",
+          "guard": "stop waiting; closure or recovery needed",
+          "primary": "external_interaction.release",
+          "status": "candidate",
+          "module": "외부 연동"
+        },
+        {
+          "from": "running",
+          "to": "recovery_required",
+          "op": "S04-OP01",
+          "guard": "lost execution or durable closure uncertainty",
+          "primary": "work.recover",
+          "status": "candidate",
+          "module": "대행 업무"
+        },
+        {
+          "from": "running",
+          "to": "ended",
+          "op": "W02-OP09",
+          "guard": "all required terminal evidence",
+          "primary": "work.close",
+          "status": "candidate",
+          "module": "대행 업무"
+        },
+        {
+          "from": "running",
+          "to": "ended",
+          "op": "W03-OP14",
+          "guard": "all required terminal evidence",
+          "primary": "work.close",
+          "status": "candidate",
+          "module": "대행 업무"
+        },
+        {
+          "from": "running",
+          "to": "ended",
+          "op": "I01-OP12",
+          "guard": "all required terminal evidence",
+          "primary": "work.close",
+          "status": "candidate",
+          "module": "대행 업무"
+        },
+        {
+          "from": "running",
+          "to": "ended",
+          "op": "S06-OP04",
+          "guard": "scheduled closure; representative END responsibility review",
+          "primary": "records.close_target",
+          "status": "candidate",
+          "module": "대행 업무"
+        },
+        {
+          "from": "recovery_required",
+          "to": "ended",
+          "op": "S04-OP05",
+          "guard": "all required terminal evidence",
+          "primary": "work.close",
+          "status": "candidate",
+          "module": "대행 업무"
+        }
+      ]
+    },
+    {
+      "id": "attempt",
+      "transitions": [
+        {
+          "from": "absent",
+          "to": "recorded",
+          "op": "W03-OP08",
+          "guard": "durable TASK before possible effect",
+          "primary": "records.start_attempt",
+          "status": "candidate",
+          "module": "호출 모듈 내부 공통 기록"
+        },
+        {
+          "from": "recorded",
+          "to": "confirmed",
+          "op": "W03-OP10",
+          "guard": "verified external effect",
+          "primary": "external_interaction.verify_effect",
+          "status": "candidate",
+          "module": "호출 모듈 내부 공통 기록"
+        },
+        {
+          "from": "recorded",
+          "to": "failed",
+          "op": "W03-OP10",
+          "guard": "verified failure",
+          "primary": "external_interaction.verify_effect",
+          "status": "candidate",
+          "module": "호출 모듈 내부 공통 기록"
+        },
+        {
+          "from": "recorded",
+          "to": "not_reached",
+          "op": "W03-OP10",
+          "guard": "proven no transmission under existing contract",
+          "primary": "external_interaction.verify_effect",
+          "status": "candidate",
+          "module": "호출 모듈 내부 공통 기록"
+        },
+        {
+          "from": "recorded",
+          "to": "unknown",
+          "op": "W03-OP10",
+          "guard": "insufficient evidence",
+          "primary": "external_interaction.verify_effect",
+          "status": "candidate",
+          "module": "호출 모듈 내부 공통 기록"
+        },
+        {
+          "from": "recorded",
+          "to": "unknown",
+          "op": "S04-OP04",
+          "guard": "lost execution and insufficient evidence",
+          "primary": "work.recover",
+          "status": "candidate",
+          "module": "대행 업무"
+        }
+      ]
+    },
+    {
+      "id": "browser",
+      "transitions": [
+        {
+          "from": "absent",
+          "to": "allocated",
+          "op": "W02-OP05",
+          "guard": "isolated allocation",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate",
+          "module": "외부 연동"
+        },
+        {
+          "from": "absent",
+          "to": "allocated",
+          "op": "W03-OP06",
+          "guard": "isolated allocation",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate",
+          "module": "외부 연동"
+        },
+        {
+          "from": "absent",
+          "to": "allocated",
+          "op": "I01-OP06",
+          "guard": "isolated allocation",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate",
+          "module": "외부 연동"
+        },
+        {
+          "from": "allocated",
+          "to": "released",
+          "op": "W02-OP07",
+          "guard": "release exact allocation",
+          "primary": "external_interaction.release",
+          "status": "candidate",
+          "module": "자원 소유 모듈"
+        },
+        {
+          "from": "allocated",
+          "to": "released",
+          "op": "W03-OP12",
+          "guard": "release exact allocation",
+          "primary": "external_interaction.release",
+          "status": "candidate",
+          "module": "자원 소유 모듈"
+        },
+        {
+          "from": "allocated",
+          "to": "released",
+          "op": "I01-OP10",
+          "guard": "release exact allocation",
+          "primary": "external_interaction.release",
+          "status": "candidate",
+          "module": "자원 소유 모듈"
+        },
+        {
+          "from": "allocated",
+          "to": "cleanup_pending",
+          "op": "W03-OP12",
+          "guard": "release failure",
+          "primary": "external_interaction.release",
+          "status": "candidate",
+          "module": "자원 소유 모듈"
+        },
+        {
+          "from": "cleanup_pending",
+          "to": "released",
+          "op": "S03-OP02",
+          "guard": "safe cleanup exact generation",
+          "primary": "cleanup.purge_profile",
+          "status": "candidate",
+          "module": "자원 소유 모듈"
+        }
+      ]
+    },
+    {
+      "id": "external_auth",
+      "transitions": [
+        {
+          "from": "unknown",
+          "to": "valid",
+          "op": "W02-OP05",
+          "guard": "verified external identity and scope",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate",
+          "module": "외부 연동"
+        },
+        {
+          "from": "unknown",
+          "to": "valid",
+          "op": "W03-OP06",
+          "guard": "verified external identity and scope",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate",
+          "module": "외부 연동"
+        },
+        {
+          "from": "unknown",
+          "to": "valid",
+          "op": "I01-OP06",
+          "guard": "verified external identity and scope",
+          "primary": "external_interaction.acquire_access",
+          "status": "candidate",
+          "module": "외부 연동"
+        },
+        {
+          "from": "valid",
+          "to": "unavailable",
+          "op": "S07-OP02",
+          "guard": "expired/challenge/unknown; stop unattended",
+          "primary": "external_interaction.maintain_session",
+          "status": "candidate",
+          "module": "외부 연동"
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "transitions": [
+        {
+          "from": "current",
+          "to": "candidate",
+          "op": "S01-OP04",
+          "guard": "read-only evidence",
+          "primary": "platform_reference.observe_and_update",
+          "status": "candidate",
+          "module": "플랫폼"
+        },
+        {
+          "from": "candidate",
+          "to": "current",
+          "op": "S01-OP05",
+          "guard": "validated guarded publish",
+          "primary": "platform_reference.observe_and_update",
+          "status": "candidate",
+          "module": "플랫폼"
+        },
+        {
+          "from": "current",
+          "to": "current",
+          "op": "S02-OP03",
+          "guard": "restore usable previous as new version",
+          "primary": "platform_reference.recover_reference",
+          "status": "candidate",
+          "module": "플랫폼"
+        },
+        {
+          "from": "current",
+          "to": "blocked",
+          "op": "S02-OP04",
+          "guard": "both unusable",
+          "primary": "platform_reference.recover_reference",
+          "status": "candidate",
+          "module": "플랫폼"
+        },
+        {
+          "from": "blocked",
+          "to": "current",
+          "op": "S02-OP05",
+          "guard": "latest same-scope ordinary evidence; owner pending",
+          "primary": "platform_reference.incident_lifecycle",
+          "status": "candidate",
+          "module": "플랫폼"
+        }
+      ]
+    },
+    {
+      "id": "file",
+      "transitions": [
+        {
+          "from": "absent",
+          "to": "uploaded",
+          "op": "F01-OP03",
+          "guard": "external client upload after grant; grant itself does not upload",
+          "primary": "file.issue_upload",
+          "status": "candidate",
+          "module": "파일"
+        },
+        {
+          "from": "uploaded",
+          "to": "referenced",
+          "op": "L01-OP04",
+          "guard": "verified material committed",
+          "primary": "lesson.save_snapshot",
+          "status": "candidate",
+          "module": "레슨"
+        },
+        {
+          "from": "uploaded",
+          "to": "referenced",
+          "op": "L04-OP04",
+          "guard": "verified material committed",
+          "primary": "lesson.save_snapshot",
+          "status": "candidate",
+          "module": "레슨"
+        },
+        {
+          "from": "uploaded",
+          "to": "referenced",
+          "op": "L05-OP04",
+          "guard": "verified material committed",
+          "primary": "lesson.save_snapshot",
+          "status": "candidate",
+          "module": "레슨"
+        },
+        {
+          "from": "referenced",
+          "to": "unreferenced",
+          "op": "L07-OP02",
+          "guard": "only if no remaining references",
+          "primary": "lesson.remove_draft",
+          "status": "candidate",
+          "module": "레슨"
+        },
+        {
+          "from": "unreferenced",
+          "to": "deleted",
+          "op": "S03-OP04",
+          "guard": "recheck references and object identity",
+          "primary": "file.cleanup",
+          "status": "candidate",
+          "module": "파일"
+        }
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "id": "A01-SRC001",
+      "flow": "A01",
+      "condition": "form and CSRF valid",
+      "modules": [
+        "계정"
+      ],
+      "ops": [
+        "A01-OP01"
+      ]
+    },
+    {
+      "id": "A01-SRC002",
+      "flow": "A01",
+      "condition": "verification keys needed",
+      "modules": [
+        "계정"
+      ],
+      "ops": [
+        "A01-OP02"
+      ]
+    },
+    {
+      "id": "A01-SRC003",
+      "flow": "A01",
+      "condition": "proof valid",
+      "modules": [
+        "계정"
+      ],
+      "ops": [
+        "A01-OP02"
+      ]
+    },
+    {
+      "id": "A01-SRC004",
+      "flow": "A01",
+      "condition": "active and committed",
+      "modules": [
+        "계정"
+      ],
+      "ops": [
+        "A01-OP03"
+      ]
+    },
+    {
+      "id": "A01-SRC005",
+      "flow": "A01",
+      "condition": "invalid, retired or unknown",
+      "modules": [
+        "계정"
+      ],
+      "ops": [
+        "A01-OP03"
+      ]
+    },
+    {
+      "id": "A01-SRC006",
+      "flow": "A01",
+      "condition": "invalid proof",
+      "modules": [
+        "계정"
+      ],
+      "ops": [
+        "A01-OP02"
+      ]
+    },
+    {
+      "id": "A01-SRC007",
+      "flow": "A01",
+      "condition": "invalid form or CSRF",
+      "modules": [
+        "계정"
+      ],
+      "ops": [
+        "A01-OP01"
+      ]
+    },
+    {
+      "id": "A02-SRC001",
+      "flow": "A02",
+      "condition": "active",
+      "modules": [
+        "계정"
+      ],
+      "ops": [
+        "A02-OP01"
+      ]
+    },
+    {
+      "id": "A02-SRC002",
+      "flow": "A02",
+      "condition": "invalid or unavailable",
+      "modules": [
+        "계정"
+      ],
+      "ops": [
+        "A02-OP01"
+      ]
+    },
+    {
+      "id": "A05-SRC001",
+      "flow": "A05",
+      "condition": "committed",
+      "modules": [
+        "계정"
+      ],
+      "ops": [
+        "A05-OP02"
+      ]
+    },
+    {
+      "id": "A05-SRC002",
+      "flow": "A05",
+      "condition": "withdrawal",
+      "modules": [
+        "API 라우팅"
+      ],
+      "ops": [
+        "A05-OP03"
+      ]
+    },
+    {
+      "id": "A05-SRC003",
+      "flow": "A05",
+      "condition": "invalid or unknown",
+      "modules": [
+        "계정"
+      ],
+      "ops": [
+        "A05-OP02"
+      ]
+    },
+    {
+      "id": "A03-SRC001",
+      "flow": "A03",
+      "condition": "retirement staging confirmed",
+      "modules": [
+        "계정"
+      ],
+      "ops": [
+        "A03-OP02"
+      ]
+    },
+    {
+      "id": "A03-SRC002",
+      "flow": "A03",
+      "condition": "record staged",
+      "modules": [
+        "계정"
+      ],
+      "ops": [
+        "A03-OP02"
+      ]
+    },
+    {
+      "id": "A03-SRC003",
+      "flow": "A03",
+      "condition": "committed",
+      "modules": [
+        "계정"
+      ],
+      "ops": [
+        "A03-OP02"
+      ]
+    },
+    {
+      "id": "A03-SRC004",
+      "flow": "A03",
+      "condition": "conflict or unknown",
+      "modules": [
+        "계정"
+      ],
+      "ops": [
+        "A03-OP02"
+      ]
+    },
+    {
+      "id": "A03-SRC005",
+      "flow": "A03",
+      "condition": "record staging failed",
+      "modules": [
+        "계정"
+      ],
+      "ops": [
+        "A03-OP02"
+      ]
+    },
+    {
+      "id": "A03-SRC006",
+      "flow": "A03",
+      "condition": "lesson staging failed",
+      "modules": [
+        "계정"
+      ],
+      "ops": [
+        "A03-OP02"
+      ]
+    },
+    {
+      "id": "A04-SRC001",
+      "flow": "A04",
+      "condition": "valid CSRF or allowed expired session cleanup",
+      "modules": [
+        "계정"
+      ],
+      "ops": [
+        "A04-OP01"
+      ]
+    },
+    {
+      "id": "A04-SRC002",
+      "flow": "A04",
+      "condition": "invalid origin or CSRF",
+      "modules": [
+        "계정"
+      ],
+      "ops": [
+        "A04-OP01"
+      ]
+    },
+    {
+      "id": "L01-SRC001",
+      "flow": "L01",
+      "condition": "commit confirmed",
+      "modules": [
+        "레슨"
+      ],
+      "ops": [
+        "L01-OP04"
+      ]
+    },
+    {
+      "id": "L01-SRC002",
+      "flow": "L01",
+      "condition": "rejected or unavailable",
+      "modules": [
+        "레슨",
+        "파일"
+      ],
+      "ops": [
+        "L01-OP02",
+        "L01-OP03",
+        "L01-OP04"
+      ]
+    },
+    {
+      "id": "L02-SRC001",
+      "flow": "L02",
+      "condition": "lesson rows confirmed",
+      "modules": [
+        "레슨"
+      ],
+      "ops": [
+        "L02-OP02"
+      ]
+    },
+    {
+      "id": "L02-SRC002",
+      "flow": "L02",
+      "condition": "read confirmed",
+      "modules": [
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "L02-OP03"
+      ]
+    },
+    {
+      "id": "L02-SRC003",
+      "flow": "L02",
+      "condition": "rejected or unavailable",
+      "modules": [
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "L02-OP03"
+      ]
+    },
+    {
+      "id": "L02-SRC004",
+      "flow": "L02",
+      "condition": "lesson read failed",
+      "modules": [
+        "레슨"
+      ],
+      "ops": [
+        "L02-OP02"
+      ]
+    },
+    {
+      "id": "L03-SRC001",
+      "flow": "L03",
+      "condition": "lesson rows confirmed",
+      "modules": [
+        "레슨"
+      ],
+      "ops": [
+        "L03-OP02"
+      ]
+    },
+    {
+      "id": "L03-SRC002",
+      "flow": "L03",
+      "condition": "read confirmed",
+      "modules": [
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "L03-OP03"
+      ]
+    },
+    {
+      "id": "L03-SRC003",
+      "flow": "L03",
+      "condition": "rejected or unavailable",
+      "modules": [
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "L03-OP03"
+      ]
+    },
+    {
+      "id": "L03-SRC004",
+      "flow": "L03",
+      "condition": "lesson read failed",
+      "modules": [
+        "레슨"
+      ],
+      "ops": [
+        "L03-OP02"
+      ]
+    },
+    {
+      "id": "L04-SRC001",
+      "flow": "L04",
+      "condition": "commit confirmed",
+      "modules": [
+        "레슨"
+      ],
+      "ops": [
+        "L04-OP04"
+      ]
+    },
+    {
+      "id": "L04-SRC002",
+      "flow": "L04",
+      "condition": "rejected or unavailable",
+      "modules": [
+        "레슨",
+        "파일"
+      ],
+      "ops": [
+        "L04-OP02",
+        "L04-OP03",
+        "L04-OP04"
+      ]
+    },
+    {
+      "id": "L05-SRC001",
+      "flow": "L05",
+      "condition": "commit confirmed",
+      "modules": [
+        "레슨"
+      ],
+      "ops": [
+        "L05-OP04"
+      ]
+    },
+    {
+      "id": "L05-SRC002",
+      "flow": "L05",
+      "condition": "rejected or unavailable",
+      "modules": [
+        "레슨",
+        "파일"
+      ],
+      "ops": [
+        "L05-OP02",
+        "L05-OP03",
+        "L05-OP04"
+      ]
+    },
+    {
+      "id": "L06-SRC001",
+      "flow": "L06",
+      "condition": "commit confirmed",
+      "modules": [
+        "레슨"
+      ],
+      "ops": [
+        "L06-OP02"
+      ]
+    },
+    {
+      "id": "L06-SRC002",
+      "flow": "L06",
+      "condition": "rejected or unavailable",
+      "modules": [
+        "레슨"
+      ],
+      "ops": [
+        "L06-OP02"
+      ]
+    },
+    {
+      "id": "L07-SRC001",
+      "flow": "L07",
+      "condition": "commit confirmed or draft already absent",
+      "modules": [
+        "레슨"
+      ],
+      "ops": [
+        "L07-OP02"
+      ]
+    },
+    {
+      "id": "L07-SRC002",
+      "flow": "L07",
+      "condition": "rejected or unavailable",
+      "modules": [
+        "레슨"
+      ],
+      "ops": [
+        "L07-OP02"
+      ]
+    },
+    {
+      "id": "P01-SRC001",
+      "flow": "P01",
+      "condition": "read confirmed",
+      "modules": [
+        "플랫폼"
+      ],
+      "ops": [
+        "P01-OP02"
+      ]
+    },
+    {
+      "id": "P01-SRC002",
+      "flow": "P01",
+      "condition": "storage failure",
+      "modules": [
+        "플랫폼"
+      ],
+      "ops": [
+        "P01-OP02"
+      ]
+    },
+    {
+      "id": "W01-SRC001",
+      "flow": "W01",
+      "condition": "each target",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W01-OP02",
+        "W01-OP03",
+        "W01-OP04",
+        "W01-OP05"
+      ]
+    },
+    {
+      "id": "W01-SRC002",
+      "flow": "W01",
+      "condition": "lesson facts confirmed and target resolvable",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W01-OP02"
+      ]
+    },
+    {
+      "id": "W01-SRC003",
+      "flow": "W01",
+      "condition": "supported and required target facts valid",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W01-OP03"
+      ]
+    },
+    {
+      "id": "W01-SRC004",
+      "flow": "W01",
+      "condition": "CREATE or UPDATE with latest",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W01-OP04"
+      ]
+    },
+    {
+      "id": "W01-SRC005",
+      "flow": "W01",
+      "condition": "DELETE with exact applied target",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W01-OP04"
+      ]
+    },
+    {
+      "id": "W01-SRC006",
+      "flow": "W01",
+      "condition": "missing required facts",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W01-OP04"
+      ]
+    },
+    {
+      "id": "W01-SRC007",
+      "flow": "W01",
+      "condition": "unavailable or invalid target",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W01-OP03"
+      ]
+    },
+    {
+      "id": "W01-SRC008",
+      "flow": "W01",
+      "condition": "lesson read failed or target missing",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W01-OP02"
+      ]
+    },
+    {
+      "id": "W01-SRC009",
+      "flow": "W01",
+      "condition": "any executable",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W01-OP05"
+      ]
+    },
+    {
+      "id": "W01-SRC010",
+      "flow": "W01",
+      "condition": "durable confirmed",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W01-OP06"
+      ]
+    },
+    {
+      "id": "W01-SRC011",
+      "flow": "W01",
+      "condition": "persistence failed or unknown",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W01-OP06"
+      ]
+    },
+    {
+      "id": "W01-SRC012",
+      "flow": "W01",
+      "condition": "none executable",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W01-OP05"
+      ]
+    },
+    {
+      "id": "W03-SRC001",
+      "flow": "W03",
+      "condition": "identical prior selection",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W03-OP02"
+      ]
+    },
+    {
+      "id": "W03-SRC002",
+      "flow": "W03",
+      "condition": "changed selection or invalid basis",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W03-OP02"
+      ]
+    },
+    {
+      "id": "W03-SRC003",
+      "flow": "W03",
+      "condition": "valid new approval",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W03-OP03"
+      ]
+    },
+    {
+      "id": "W03-SRC004",
+      "flow": "W03",
+      "condition": "basis unchanged and approval valid",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W03-OP03"
+      ]
+    },
+    {
+      "id": "W03-SRC005",
+      "flow": "W03",
+      "condition": "accepted",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W03-OP04"
+      ]
+    },
+    {
+      "id": "W03-SRC006",
+      "flow": "W03",
+      "condition": "approved target",
+      "modules": [
+        "대행 업무",
+        "외부 연동",
+        "호출 모듈 내부 공통 기록",
+        "레슨",
+        "자원 소유 모듈"
+      ],
+      "ops": [
+        "W03-OP05",
+        "W03-OP06",
+        "W03-OP07",
+        "W03-OP08",
+        "W03-OP09",
+        "W03-OP10",
+        "W03-OP11",
+        "W03-OP12",
+        "W03-OP13"
+      ]
+    },
+    {
+      "id": "W03-SRC007",
+      "flow": "W03",
+      "condition": "target TASK confirmed",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W03-OP05"
+      ]
+    },
+    {
+      "id": "W03-SRC008",
+      "flow": "W03",
+      "condition": "interaction required",
+      "modules": [
+        "외부 연동"
+      ],
+      "ops": [
+        "W03-OP06"
+      ]
+    },
+    {
+      "id": "W03-SRC009",
+      "flow": "W03",
+      "condition": "structural failure and proven no transmission; exception enabled",
+      "modules": [
+        "대행 업무",
+        "외부 연동"
+      ],
+      "ops": [
+        "W03-OP07",
+        "W03-OP09"
+      ]
+    },
+    {
+      "id": "W03-SRC010",
+      "flow": "W03",
+      "condition": "access and all gates valid",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W03-OP07"
+      ]
+    },
+    {
+      "id": "W03-SRC011",
+      "flow": "W03",
+      "condition": "new claim committed and ownership valid",
+      "modules": [
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "W03-OP08"
+      ]
+    },
+    {
+      "id": "W03-SRC012",
+      "flow": "W03",
+      "condition": "existing or unknown claim",
+      "modules": [
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "W03-OP08"
+      ]
+    },
+    {
+      "id": "W03-SRC013",
+      "flow": "W03",
+      "condition": "claim rejected before any effect",
+      "modules": [
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "W03-OP08"
+      ]
+    },
+    {
+      "id": "W03-SRC014",
+      "flow": "W03",
+      "condition": "blocked or timeout",
+      "modules": [
+        "외부 연동",
+        "대행 업무"
+      ],
+      "ops": [
+        "W03-OP06",
+        "W03-OP07"
+      ]
+    },
+    {
+      "id": "W03-SRC015",
+      "flow": "W03",
+      "condition": "confirmed effect requiring applied update",
+      "modules": [
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "W03-OP10"
+      ]
+    },
+    {
+      "id": "W03-SRC016",
+      "flow": "W03",
+      "condition": "no applied update",
+      "modules": [
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "W03-OP10"
+      ]
+    },
+    {
+      "id": "W03-SRC017",
+      "flow": "W03",
+      "condition": "target TASK unavailable",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W03-OP05"
+      ]
+    },
+    {
+      "id": "W03-SRC018",
+      "flow": "W03",
+      "condition": "TASK absent confirmed",
+      "modules": [
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "W03-OP13"
+      ]
+    },
+    {
+      "id": "W03-SRC019",
+      "flow": "W03",
+      "condition": "TASK confirmed",
+      "modules": [
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "W03-OP13"
+      ]
+    },
+    {
+      "id": "W03-SRC020",
+      "flow": "W03",
+      "condition": "record unavailable",
+      "modules": [
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "W03-OP13"
+      ]
+    },
+    {
+      "id": "W03-SRC021",
+      "flow": "W03",
+      "condition": "representative END confirmed",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W03-OP14"
+      ]
+    },
+    {
+      "id": "W03-SRC022",
+      "flow": "W03",
+      "condition": "not confirmed",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W03-OP14"
+      ]
+    },
+    {
+      "id": "W03-SRC023",
+      "flow": "W03",
+      "condition": "acceptance failed",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W03-OP04"
+      ]
+    },
+    {
+      "id": "W03-SRC024",
+      "flow": "W03",
+      "condition": "basis changed or approval invalid",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W03-OP03"
+      ]
+    },
+    {
+      "id": "W02-SRC001",
+      "flow": "W02",
+      "condition": "accepted",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W02-OP03"
+      ]
+    },
+    {
+      "id": "W02-SRC002",
+      "flow": "W02",
+      "condition": "each requested scope",
+      "modules": [
+        "대행 업무",
+        "외부 연동",
+        "자원 소유 모듈",
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "W02-OP04",
+        "W02-OP05",
+        "W02-OP06",
+        "W02-OP07",
+        "W02-OP08"
+      ]
+    },
+    {
+      "id": "W02-SRC003",
+      "flow": "W02",
+      "condition": "supported scope and task recorded",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W02-OP04"
+      ]
+    },
+    {
+      "id": "W02-SRC004",
+      "flow": "W02",
+      "condition": "interaction required",
+      "modules": [
+        "외부 연동"
+      ],
+      "ops": [
+        "W02-OP05"
+      ]
+    },
+    {
+      "id": "W02-SRC005",
+      "flow": "W02",
+      "condition": "AccessDecision available",
+      "modules": [
+        "외부 연동"
+      ],
+      "ops": [
+        "W02-OP05"
+      ]
+    },
+    {
+      "id": "W02-SRC006",
+      "flow": "W02",
+      "condition": "denied or timeout",
+      "modules": [
+        "외부 연동"
+      ],
+      "ops": [
+        "W02-OP05"
+      ]
+    },
+    {
+      "id": "W02-SRC007",
+      "flow": "W02",
+      "condition": "blocked",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W02-OP04"
+      ]
+    },
+    {
+      "id": "W02-SRC008",
+      "flow": "W02",
+      "condition": "TASK absent confirmed",
+      "modules": [
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "W02-OP08"
+      ]
+    },
+    {
+      "id": "W02-SRC009",
+      "flow": "W02",
+      "condition": "TASK confirmed",
+      "modules": [
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "W02-OP08"
+      ]
+    },
+    {
+      "id": "W02-SRC010",
+      "flow": "W02",
+      "condition": "record unavailable",
+      "modules": [
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "W02-OP08"
+      ]
+    },
+    {
+      "id": "W02-SRC011",
+      "flow": "W02",
+      "condition": "representative END confirmed",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W02-OP09"
+      ]
+    },
+    {
+      "id": "W02-SRC012",
+      "flow": "W02",
+      "condition": "not confirmed",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W02-OP09"
+      ]
+    },
+    {
+      "id": "W02-SRC013",
+      "flow": "W02",
+      "condition": "acceptance failed",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W02-OP03"
+      ]
+    },
+    {
+      "id": "W04-SRC001",
+      "flow": "W04",
+      "condition": "valid representative END and exact one-to-one accepted goal/result match",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W04-OP03"
+      ]
+    },
+    {
+      "id": "W04-SRC002",
+      "flow": "W04",
+      "condition": "END present but incomplete, duplicate or mismatched goals",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W04-OP03"
+      ]
+    },
+    {
+      "id": "W04-SRC003",
+      "flow": "W04",
+      "condition": "accepted request without END",
+      "modules": [
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "W04-OP02"
+      ]
+    },
+    {
+      "id": "W04-SRC004",
+      "flow": "W04",
+      "condition": "valid waiting interaction",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W04-OP03"
+      ]
+    },
+    {
+      "id": "W04-SRC005",
+      "flow": "W04",
+      "condition": "valid running ownership",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W04-OP03"
+      ]
+    },
+    {
+      "id": "W04-SRC006",
+      "flow": "W04",
+      "condition": "durable acceptance and no start evidence before deadline",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W04-OP03"
+      ]
+    },
+    {
+      "id": "W04-SRC007",
+      "flow": "W04",
+      "condition": "lost ownership or inconsistent",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "W04-OP03"
+      ]
+    },
+    {
+      "id": "W04-SRC008",
+      "flow": "W04",
+      "condition": "missing or storage failure",
+      "modules": [
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "W04-OP02"
+      ]
+    },
+    {
+      "id": "I01-SRC001",
+      "flow": "I01",
+      "condition": "exact prior acceptance",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "I01-OP02"
+      ]
+    },
+    {
+      "id": "I01-SRC002",
+      "flow": "I01",
+      "condition": "lookup unknown",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "I01-OP02"
+      ]
+    },
+    {
+      "id": "I01-SRC003",
+      "flow": "I01",
+      "condition": "confirmed absence",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "I01-OP02"
+      ]
+    },
+    {
+      "id": "I01-SRC004",
+      "flow": "I01",
+      "condition": "source and destination valid",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "I01-OP03"
+      ]
+    },
+    {
+      "id": "I01-SRC005",
+      "flow": "I01",
+      "condition": "accepted",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "I01-OP04"
+      ]
+    },
+    {
+      "id": "I01-SRC006",
+      "flow": "I01",
+      "condition": "each selection",
+      "modules": [
+        "대행 업무",
+        "외부 연동",
+        "레슨",
+        "자원 소유 모듈",
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "I01-OP05",
+        "I01-OP06",
+        "I01-OP07",
+        "I01-OP08",
+        "I01-OP09",
+        "I01-OP10",
+        "I01-OP11"
+      ]
+    },
+    {
+      "id": "I01-SRC007",
+      "flow": "I01",
+      "condition": "supported scope and task recorded",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "I01-OP05"
+      ]
+    },
+    {
+      "id": "I01-SRC008",
+      "flow": "I01",
+      "condition": "interaction required",
+      "modules": [
+        "외부 연동"
+      ],
+      "ops": [
+        "I01-OP06"
+      ]
+    },
+    {
+      "id": "I01-SRC009",
+      "flow": "I01",
+      "condition": "AccessDecision available",
+      "modules": [
+        "외부 연동"
+      ],
+      "ops": [
+        "I01-OP06"
+      ]
+    },
+    {
+      "id": "I01-SRC010",
+      "flow": "I01",
+      "condition": "verified identity and sufficient evidence",
+      "modules": [
+        "외부 연동"
+      ],
+      "ops": [
+        "I01-OP07"
+      ]
+    },
+    {
+      "id": "I01-SRC011",
+      "flow": "I01",
+      "condition": "valid content and no blocking errors",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "I01-OP08"
+      ]
+    },
+    {
+      "id": "I01-SRC012",
+      "flow": "I01",
+      "condition": "mapping blocked",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "I01-OP08"
+      ]
+    },
+    {
+      "id": "I01-SRC013",
+      "flow": "I01",
+      "condition": "evidence insufficient",
+      "modules": [
+        "외부 연동"
+      ],
+      "ops": [
+        "I01-OP07"
+      ]
+    },
+    {
+      "id": "I01-SRC014",
+      "flow": "I01",
+      "condition": "access blocked",
+      "modules": [
+        "외부 연동"
+      ],
+      "ops": [
+        "I01-OP06"
+      ]
+    },
+    {
+      "id": "I01-SRC015",
+      "flow": "I01",
+      "condition": "blocked",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "I01-OP05"
+      ]
+    },
+    {
+      "id": "I01-SRC016",
+      "flow": "I01",
+      "condition": "TASK absent confirmed",
+      "modules": [
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "I01-OP11"
+      ]
+    },
+    {
+      "id": "I01-SRC017",
+      "flow": "I01",
+      "condition": "TASK confirmed",
+      "modules": [
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "I01-OP11"
+      ]
+    },
+    {
+      "id": "I01-SRC018",
+      "flow": "I01",
+      "condition": "record unavailable",
+      "modules": [
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "I01-OP11"
+      ]
+    },
+    {
+      "id": "I01-SRC019",
+      "flow": "I01",
+      "condition": "representative END confirmed",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "I01-OP12"
+      ]
+    },
+    {
+      "id": "I01-SRC020",
+      "flow": "I01",
+      "condition": "not confirmed",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "I01-OP12"
+      ]
+    },
+    {
+      "id": "I01-SRC021",
+      "flow": "I01",
+      "condition": "acceptance failed",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "I01-OP04"
+      ]
+    },
+    {
+      "id": "I01-SRC022",
+      "flow": "I01",
+      "condition": "rejected",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "I01-OP03"
+      ]
+    },
+    {
+      "id": "S01-SRC001",
+      "flow": "S01",
+      "condition": "previous run active",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "S01-OP01"
+      ]
+    },
+    {
+      "id": "S01-SRC002",
+      "flow": "S01",
+      "condition": "acquired",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "S01-OP01"
+      ]
+    },
+    {
+      "id": "S01-SRC003",
+      "flow": "S01",
+      "condition": "each configured platform and scope",
+      "modules": [
+        "플랫폼",
+        "외부 연동"
+      ],
+      "ops": [
+        "S01-OP02",
+        "S01-OP03",
+        "S01-OP04",
+        "S01-OP05",
+        "S01-OP06"
+      ]
+    },
+    {
+      "id": "S01-SRC004",
+      "flow": "S01",
+      "condition": "complete and changed",
+      "modules": [
+        "외부 연동"
+      ],
+      "ops": [
+        "S01-OP03"
+      ]
+    },
+    {
+      "id": "S01-SRC005",
+      "flow": "S01",
+      "condition": "semantic mapping unresolved",
+      "modules": [
+        "플랫폼"
+      ],
+      "ops": [
+        "S01-OP04"
+      ]
+    },
+    {
+      "id": "S01-SRC006",
+      "flow": "S01",
+      "condition": "confirmed new version",
+      "modules": [
+        "플랫폼"
+      ],
+      "ops": [
+        "S01-OP05"
+      ]
+    },
+    {
+      "id": "S01-SRC007",
+      "flow": "S01",
+      "condition": "incomplete or unchanged",
+      "modules": [
+        "외부 연동"
+      ],
+      "ops": [
+        "S01-OP03"
+      ]
+    },
+    {
+      "id": "S02-SRC001",
+      "flow": "S02",
+      "condition": "feedback is historical",
+      "modules": [
+        "플랫폼"
+      ],
+      "ops": [
+        "S02-OP01"
+      ]
+    },
+    {
+      "id": "S02-SRC002",
+      "flow": "S02",
+      "condition": "current scope failure",
+      "modules": [
+        "플랫폼"
+      ],
+      "ops": [
+        "S02-OP01"
+      ]
+    },
+    {
+      "id": "S02-SRC003",
+      "flow": "S02",
+      "condition": "previous confirmed usable",
+      "modules": [
+        "외부 연동"
+      ],
+      "ops": [
+        "S02-OP02"
+      ]
+    },
+    {
+      "id": "S02-SRC004",
+      "flow": "S02",
+      "condition": "both confirmed unusable",
+      "modules": [
+        "외부 연동"
+      ],
+      "ops": [
+        "S02-OP02"
+      ]
+    },
+    {
+      "id": "S02-SRC005",
+      "flow": "S02",
+      "condition": "unknown",
+      "modules": [
+        "외부 연동"
+      ],
+      "ops": [
+        "S02-OP02"
+      ]
+    },
+    {
+      "id": "S03-SRC001",
+      "flow": "S03",
+      "condition": "failed or unknown",
+      "modules": [
+        "자원 소유 모듈",
+        "파일",
+        "호출 모듈 내부 공통 기록"
+      ],
+      "ops": [
+        "S03-OP02",
+        "S03-OP04",
+        "S03-OP05"
+      ]
+    },
+    {
+      "id": "S04-SRC001",
+      "flow": "S04",
+      "condition": "each accepted goal",
+      "modules": [
+        "외부 연동",
+        "대행 업무"
+      ],
+      "ops": [
+        "S04-OP03",
+        "S04-OP04"
+      ]
+    },
+    {
+      "id": "S04-SRC002",
+      "flow": "S04",
+      "condition": "existing valid END",
+      "modules": [
+        "외부 연동"
+      ],
+      "ops": [
+        "S04-OP03"
+      ]
+    },
+    {
+      "id": "S04-SRC003",
+      "flow": "S04",
+      "condition": "missing END",
+      "modules": [
+        "외부 연동"
+      ],
+      "ops": [
+        "S04-OP03"
+      ]
+    },
+    {
+      "id": "S04-SRC004",
+      "flow": "S04",
+      "condition": "safe authorized observation possible",
+      "modules": [
+        "외부 연동"
+      ],
+      "ops": [
+        "S04-OP03"
+      ]
+    },
+    {
+      "id": "S05-SRC001",
+      "flow": "S05",
+      "condition": "configured alert condition",
+      "modules": [
+        "공통 운영 처리"
+      ],
+      "ops": [
+        "S05-OP03"
+      ]
+    },
+    {
+      "id": "S06-SRC001",
+      "flow": "S06",
+      "condition": "proven absence",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "S06-OP02"
+      ]
+    },
+    {
+      "id": "S06-SRC002",
+      "flow": "S06",
+      "condition": "existing or unknown",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "S06-OP02"
+      ]
+    },
+    {
+      "id": "S06-SRC003",
+      "flow": "S06",
+      "condition": "newly accepted occurrence",
+      "modules": [
+        "대행 업무"
+      ],
+      "ops": [
+        "S06-OP02"
+      ]
+    },
+    {
+      "id": "S07-SRC001",
+      "flow": "S07",
+      "condition": "permitted and due",
+      "modules": [
+        "외부 연동"
+      ],
+      "ops": [
+        "S07-OP01"
+      ]
+    },
+    {
+      "id": "S07-SRC002",
+      "flow": "S07",
+      "condition": "unavailable or prohibited",
+      "modules": [
+        "외부 연동"
+      ],
+      "ops": [
+        "S07-OP01"
+      ]
+    }
+  ],
+  "gaps": [
+    [
+      "G01",
+      "계정→대행 업무",
+      "탈퇴/동의 철회 시 신규 효과 차단과 영속 정리 의무; 로그아웃 시 대기 업무 종료 또는 복구"
+    ],
+    [
+      "G02",
+      "대행 업무↔외부 연동",
+      "효과 전 현재 대상 관측, 승인 비교, 효과 후 독립 검증; unknown 재전송 금지"
+    ],
+    [
+      "G03",
+      "대행 업무↔레슨",
+      "S04 확인된 효과의 누락 반영과 목표 END 원자 복구; 기존 END 불변"
+    ],
+    [
+      "G04",
+      "플랫폼↔대행 업무/외부 연동",
+      "읽기 전용 구조 관측, 동일 범위 재현, 이전 기준 새 세대 복원, 일반 경로 증거로 사건 종료"
+    ],
+    [
+      "G05",
+      "파일↔레슨/대행 업무",
+      "허가와 실제 업로드 분리, 검증/확정/핀/실행 자료 준비, 참조 재확인 후 정리"
+    ],
+    [
+      "G06",
+      "대행 업무↔외부 연동",
+      "Viewer 연결, 브라우저 할당, 프로필 세대 독립 생명주기; W04 조건부 grant는 상태 조회와 분리"
+    ],
+    [
+      "G07",
+      "대행 업무 내부",
+      "영속 수락 후 dispatch, 목표/대표 종료, 관측 필드별 최신 확인값 유지, S06/S07 활성화 제한"
+    ],
+    [
+      "G08",
+      "각 모듈 공통",
+      "안전한 오류 알림, 실패 시 중단, 운영 기록 비밀 제거; DB/외부 I/O 경계 및 권한"
+    ]
+  ],
+  "guards": [
+    "API side owns DB and scoped S3 access; isolated browser worker receives bounded commands and verified local files, never DB/AWS/AI credentials.",
+    "Owner/file gate spans external I/O and attachment commit; DB transaction does not span external I/O.",
+    "External read verification precedes durable attempt END; lesson reflection and target END atomic.",
+    "Status read does not recover or change work; conditional grant separate.",
+    "Old END immutable; new confirmed field observation independent; unknown preserves previous.",
+    "New retained profile activation requires prior purge confirmed, consent, policy and no conflict.",
+    "AI direct environment is candidate capability only; caller allowlist and guard required."
+  ],
+  "limitations": [
+    "Mapping inherited candidate operation links does not prove branch semantics or executable behavior.",
+    "Common record and cleanup ownership must be resolved per operation and transaction, not new services.",
+    "No API/DDL changes; no unattended activation."
+  ]
+}
