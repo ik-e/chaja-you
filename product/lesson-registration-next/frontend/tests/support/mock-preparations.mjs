@@ -1,5 +1,6 @@
 // 준비(W01). 대상을 고르고 막는 조건과 문구는 서버(services/preparation)와 같다.
 // 장면은 state.works.prep으로 정한다. missing·errors: { [플랫폼]: 계약 모양의 목록 }, values: 등록할 값을 바꿀 함수
+// files: { [플랫폼]: 승인 화면에 보일 값 }. 지금 서버는 사진·자료가 연결된 레슨을 모두 거절하므로 기본은 비어 있다. 차단이 풀린 뒤를 볼 때만 넣는다.
 import { describe } from '../../src/core/draft-recovery.js';
 
 const MESSAGES = { LESSON_NOT_FOUND: '레슨을 찾을 수 없습니다.', PLATFORM_NOT_FOUND: '플랫폼을 찾을 수 없습니다.', ALREADY_LINKED: '이 플랫폼에 이미 연결된 등록물이 있습니다. 수정을 이용해 주세요.', TARGET_NOT_LINKED: '이 플랫폼에 연결된 등록물이 없습니다.', APPLIED_INTEGRITY_VIOLATION: '같은 플랫폼에 연결된 등록물이 여러 개라 진행할 수 없습니다.', SUPPORT_UNVERIFIED: '이 플랫폼에서 해당 작업 지원이 아직 확인되지 않았습니다.', SUPPORT_UNSUPPORTED: '이 플랫폼에서 지원하지 않는 작업입니다.', CONV_NO_LATEST: '최신본을 먼저 확정해 주세요.',
@@ -17,9 +18,9 @@ export function mockPrepare(state, { operation, targets }, MockError) {
     if (operation === 'CREATE' && links.length > 0) return blocked('ALREADY_LINKED'); if (operation !== 'CREATE' && links.length !== 1) return blocked(links.length > 1 ? 'APPLIED_INTEGRITY_VIOLATION' : 'TARGET_NOT_LINKED');
     const url = operation === 'CREATE' ? {} : { target_url: links[0].url }; const support = p.operations[operation]; if (support !== 'supported') return blocked(support === 'unsupported' ? 'SUPPORT_UNSUPPORTED' : 'SUPPORT_UNVERIFIED', {}, url);
     if (operation === 'DELETE') return { ...base, executable: true, ...url, inputs: [], missing: [], errors: [], changes: [], effects: ['EXTERNAL_DELETE', ...(!l.draft && !l.latest && l.applied.length === 1 ? ['LESSON_RETIRE'] : [])] };
-    if (!l.latest) return blocked('CONV_NO_LATEST', { lesson_path: '/latest' }, url); if (l.materials.some((m) => m.targets.some((t) => t.startsWith('/latest/')))) return blocked('MATERIALS_NOT_SUPPORTED', {}, url);
+    if (!l.latest) return blocked('CONV_NO_LATEST', { lesson_path: '/latest' }, url); const files = l.materials.some((m) => m.targets.some((t) => t.startsWith('/latest/'))); if (files && !prep.files?.[base.platform_id]) return blocked('MATERIALS_NOT_SUPPORTED', {}, url);
     const read = (content) => describe({ content, links: [] }).filter(([label]) => SENT.includes(label)).map(([label, value]) => ({ field_id: `f${SENT.indexOf(label) + 1}`, label, value }));
-    const inputs = prep.values ? prep.values(read(l.latest)) : read(l.latest); const missing = prep.missing[base.platform_id] ?? []; const errors = prep.errors[base.platform_id] ?? []; const executable = errors.length === 0 && !missing.some((m) => m.required);
+    const inputs = prep.values ? prep.values(read(l.latest)) : read(l.latest); if (files) inputs.push({ field_id: 'f9', label: '사진·자료', value: prep.files[base.platform_id] }); const missing = prep.missing[base.platform_id] ?? []; const errors = prep.errors[base.platform_id] ?? []; const executable = errors.length === 0 && !missing.some((m) => m.required);
     const old = operation === 'UPDATE' ? new Map(read(links[0].content).map((x) => [x.field_id, x.value])) : null; const changes = old ? inputs.filter((x) => old.get(x.field_id) !== x.value).map((x) => ({ field_id: x.field_id, label: x.label, ...(old.has(x.field_id) ? { before: old.get(x.field_id) } : {}), after: x.value })) : [];
     return { ...base, executable, ...url, inputs, missing, errors, changes, effects: executable ? [`EXTERNAL_${operation}`] : [] };
   });
