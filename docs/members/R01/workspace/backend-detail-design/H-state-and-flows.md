@@ -1,5 +1,5 @@
 # H04–H05 상태 및 흐름 상위 설계 V0.3
-상태: H07 상위 설계 확정 (2026-12-24). 근거: 01-internal-operations.json, 03-state-subject-inventory-v04.json, H-architecture.md. 기존 API/DB 권위 유지.
+상태: 상태·흐름 계약 유지 (2026-12-24). 논리 구조는 H-architecture.md의 API 중심 기준으로 대체. 참고 근거: 01-internal-operations.json, 03-state-subject-inventory-v04.json, H-architecture.md. 기존 API/DB 권위 유지.
 
 ## 상태 대상 구조
 | 영역 | 독립 상태 대상/구분 | 근거 | 사용자 관점 |
