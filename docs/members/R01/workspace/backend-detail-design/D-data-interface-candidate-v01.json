@@ -1,0 +1,4167 @@
+{
+  "status": "candidate_structural_checks_only",
+  "sources": [
+    "D-integrated-logical-design.json",
+    "04-function-branch-trace-v01.json",
+    "03-state-transition-cross-review-v01.json",
+    "00-operations-field-contract.json"
+  ],
+  "data": {
+    "D01": {
+      "fields": [
+        "account_id",
+        "action",
+        "scope"
+      ],
+      "constraints": [
+        "validated session and request; no credentials passed"
+      ]
+    },
+    "D02": {
+      "fields": [
+        "preparation_id",
+        "operation",
+        "targets",
+        "lesson_basis",
+        "reference_basis",
+        "material_basis",
+        "rules_basis",
+        "expires_at"
+      ],
+      "constraints": [
+        "exact approved target and immutable basis"
+      ]
+    },
+    "D03": {
+      "fields": [
+        "work_id",
+        "account_id",
+        "goal_index",
+        "lease",
+        "deadline"
+      ],
+      "constraints": [
+        "committed acceptance and current fenced ownership"
+      ]
+    },
+    "D04": {
+      "fields": [
+        "platform_id",
+        "scope",
+        "resource_ref",
+        "access_state",
+        "evidence_refs",
+        "deadline"
+      ],
+      "constraints": [
+        "verified external identity and target"
+      ]
+    },
+    "D05": {
+      "fields": [
+        "record_refs",
+        "goal_index",
+        "target",
+        "kind",
+        "result",
+        "observed_at"
+      ],
+      "constraints": [
+        "external effect independent of local update; typed evidence by kind"
+      ]
+    },
+    "D06": {
+      "fields": [
+        "owner_ref",
+        "resource_type",
+        "resource_id",
+        "generation",
+        "work_ref"
+      ],
+      "constraints": [
+        "cleanup reason and protection checks supplied by caller"
+      ]
+    }
+  },
+  "operations": [
+    {
+      "id": "A01-OP01",
+      "module": "service_session",
+      "input": "form, CSRF cookie",
+      "output": "검증된 credential",
+      "errors": "BAD_REQUEST 또는 LOGIN_CSRF_INVALID"
+    },
+    {
+      "id": "A01-OP02",
+      "module": "service_session",
+      "input": "credential, 공개키 캐시",
+      "output": "검증된 Google sub",
+      "errors": "키 불가 UNAVAILABLE; 증거 오류 INVALID_GOOGLE_PROOF"
+    },
+    {
+      "id": "A01-OP03",
+      "module": "account_lifecycle",
+      "input": "검증된 sub",
+      "output": "확정 활성 계정",
+      "errors": "폐기 계정 복구 금지; 불명 성공 금지"
+    },
+    {
+      "id": "A01-OP04",
+      "module": "service_session",
+      "input": "확정 활성 계정",
+      "output": "303 / 및 쿠키",
+      "errors": "실패 시 인증 신규 발급 없이 고정 오류 redirect"
+    },
+    {
+      "id": "A02-OP01",
+      "module": "service_session",
+      "input": "session cookie",
+      "output": "인증된 계정",
+      "errors": "401/403/503/500"
+    },
+    {
+      "id": "A02-OP02",
+      "module": "account_lifecycle",
+      "input": "확정 계정 설정",
+      "output": "200 settings",
+      "errors": "조회 실패 시 성공 금지"
+    },
+    {
+      "id": "A05-OP01",
+      "module": "service_session",
+      "input": "session, CSRF, Origin, boolean",
+      "output": "변경 요청",
+      "errors": "400/401/403"
+    },
+    {
+      "id": "A05-OP02",
+      "module": "account_lifecycle",
+      "input": "계정, 변경값",
+      "output": "확정 설정",
+      "errors": "커밋 불명 성공 금지"
+    },
+    {
+      "id": "A05-OP03",
+      "module": "Router.http",
+      "input": "확정 설정, 정리 의무",
+      "output": "200 settings",
+      "errors": "정리 실패가 확정 설정을 뒤집지 않음"
+    },
+    {
+      "id": "A05-OP04",
+      "module": "account_lifecycle",
+      "input": "관련 작동의 검증된 사실",
+      "output": "확정 사실 또는 차단/복구 의무",
+      "errors": "불명 성공 금지; 안전 중단"
+    },
+    {
+      "id": "A03-OP01",
+      "module": "account_lifecycle",
+      "input": "session, CSRF, Origin",
+      "output": "폐기 가능 여부",
+      "errors": "401/403/409"
+    },
+    {
+      "id": "A03-OP02",
+      "module": "account_lifecycle",
+      "input": "계정, 소유 활성 레슨",
+      "output": "확정 폐기",
+      "errors": "롤백 또는 불명 503; 외부 I/O 중 DB 트랜잭션 금지"
+    },
+    {
+      "id": "A03-OP03",
+      "module": "service_session",
+      "input": "확정 폐기",
+      "output": "200 null",
+      "errors": "정리 실패 별도 알림; 응답 유실 시 명시적 A01로 현재 폐기 확인"
+    },
+    {
+      "id": "A04-OP01",
+      "module": "service_session",
+      "input": "Origin, session, CSRF",
+      "output": "로그아웃 허용",
+      "errors": "403 CSRF_INVALID"
+    },
+    {
+      "id": "A04-OP02",
+      "module": "service_session",
+      "input": "허용 요청",
+      "output": "200 null",
+      "errors": "응답 유실 시 동일 요청 재시도"
+    },
+    {
+      "id": "A04-OP03",
+      "module": "viewer_interaction",
+      "input": "사용자 연결, 진행 업무",
+      "output": "종료 관측 또는 불명",
+      "errors": "종료 실패 안내; 복제 JWT 최대 24시간 유효"
+    },
+    {
+      "id": "L01-OP01",
+      "module": "service_session",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "errors": "401/403; 외부 소유 대상 404"
+    },
+    {
+      "id": "L01-OP02",
+      "module": "lesson_content",
+      "input": "content, materials, snapshot_type",
+      "output": "검증된 저장 후보",
+      "errors": "422/409"
+    },
+    {
+      "id": "L01-OP03",
+      "module": "material_lifecycle",
+      "input": "내부 URL, 계정, 파일 ID",
+      "output": "확정 파일 참조",
+      "errors": "외부 I/O 중 DB 트랜잭션 금지; 불명/불일치 시 저장 차단"
+    },
+    {
+      "id": "L01-OP04",
+      "module": "lesson_content",
+      "input": "검증 후보, 확정 파일, 기존 스냅샷",
+      "output": "확정 저장 결과",
+      "errors": "실패 시 롤백; 미연결 final은 grace 정리; 불명 커밋은 삭제 보류"
+    },
+    {
+      "id": "L01-OP05",
+      "module": "Router.http",
+      "input": "확정 lesson_id",
+      "output": "lesson_id",
+      "errors": "불명 성공 금지"
+    },
+    {
+      "id": "L02-OP01",
+      "module": "service_session",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "errors": "401/403; 외부 소유 대상 404"
+    },
+    {
+      "id": "L02-OP02",
+      "module": "lesson_content",
+      "input": "계정, 선택 lesson_id",
+      "output": "레슨 행",
+      "errors": "404/503"
+    },
+    {
+      "id": "L02-OP03",
+      "module": "record_integrity",
+      "input": "현재 연결 대상, Operations",
+      "output": "관측 사실",
+      "errors": "조회 실패 시 성공 금지"
+    },
+    {
+      "id": "L02-OP04",
+      "module": "lesson_content",
+      "input": "레슨 행, 관측",
+      "output": "200 목록",
+      "errors": "투영 실패 503"
+    },
+    {
+      "id": "L03-OP01",
+      "module": "service_session",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "errors": "401/403; 외부 소유 대상 404"
+    },
+    {
+      "id": "L03-OP02",
+      "module": "lesson_content",
+      "input": "계정, 선택 lesson_id",
+      "output": "레슨 행",
+      "errors": "404/503"
+    },
+    {
+      "id": "L03-OP03",
+      "module": "record_integrity",
+      "input": "현재 연결 대상, Operations",
+      "output": "관측 사실",
+      "errors": "조회 실패 시 성공 금지"
+    },
+    {
+      "id": "L03-OP04",
+      "module": "lesson_content",
+      "input": "레슨 행, 관측",
+      "output": "200 상세",
+      "errors": "투영 실패 503"
+    },
+    {
+      "id": "L04-OP01",
+      "module": "service_session",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "errors": "401/403; 외부 소유 대상 404"
+    },
+    {
+      "id": "L04-OP02",
+      "module": "lesson_content",
+      "input": "content, materials, snapshot_type",
+      "output": "검증된 저장 후보",
+      "errors": "422/409"
+    },
+    {
+      "id": "L04-OP03",
+      "module": "material_lifecycle",
+      "input": "내부 URL, 계정, 파일 ID",
+      "output": "확정 파일 참조",
+      "errors": "외부 I/O 중 DB 트랜잭션 금지; 불명/불일치 시 저장 차단"
+    },
+    {
+      "id": "L04-OP04",
+      "module": "lesson_content",
+      "input": "검증 후보, 확정 파일, 기존 스냅샷",
+      "output": "확정 저장 결과",
+      "errors": "실패 시 롤백; 미연결 final은 grace 정리; 불명 커밋은 삭제 보류"
+    },
+    {
+      "id": "L04-OP05",
+      "module": "Router.http",
+      "input": "확정 변경",
+      "output": "응답",
+      "errors": "불명 성공 금지"
+    },
+    {
+      "id": "L05-OP01",
+      "module": "service_session",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "errors": "401/403; 외부 소유 대상 404"
+    },
+    {
+      "id": "L05-OP02",
+      "module": "lesson_content",
+      "input": "content, materials, snapshot_type",
+      "output": "검증된 저장 후보",
+      "errors": "422/409"
+    },
+    {
+      "id": "L05-OP03",
+      "module": "material_lifecycle",
+      "input": "내부 URL, 계정, 파일 ID",
+      "output": "확정 파일 참조",
+      "errors": "외부 I/O 중 DB 트랜잭션 금지; 불명/불일치 시 저장 차단"
+    },
+    {
+      "id": "L05-OP04",
+      "module": "lesson_content",
+      "input": "검증 후보, 확정 파일, 기존 스냅샷",
+      "output": "확정 저장 결과",
+      "errors": "실패 시 롤백; 미연결 final은 grace 정리; 불명 커밋은 삭제 보류"
+    },
+    {
+      "id": "L05-OP05",
+      "module": "Router.http",
+      "input": "확정 변경",
+      "output": "응답",
+      "errors": "불명 성공 금지"
+    },
+    {
+      "id": "L06-OP01",
+      "module": "service_session",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "errors": "401/403; 외부 소유 대상 404"
+    },
+    {
+      "id": "L06-OP02",
+      "module": "lesson_content",
+      "input": "소유 활성 레슨",
+      "output": "확정 폐기",
+      "errors": "404/409/503; 외부 삭제 없음"
+    },
+    {
+      "id": "L06-OP03",
+      "module": "Router.http",
+      "input": "확정 폐기",
+      "output": "응답",
+      "errors": "불명 성공 금지"
+    },
+    {
+      "id": "L07-OP01",
+      "module": "service_session",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "errors": "401/403; 외부 소유 대상 404"
+    },
+    {
+      "id": "L07-OP02",
+      "module": "lesson_content",
+      "input": "현재 스냅샷, 자료 링크",
+      "output": "확정 결과",
+      "errors": "마지막 스냅샷 409; 불명 성공 금지"
+    },
+    {
+      "id": "L07-OP03",
+      "module": "Router.http",
+      "input": "확정 또는 no-op",
+      "output": "응답",
+      "errors": "404/503"
+    },
+    {
+      "id": "P01-OP01",
+      "module": "service_session",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "errors": "401/403; 외부 소유 대상 404"
+    },
+    {
+      "id": "P01-OP02",
+      "module": "reference_generation",
+      "input": "플랫폼 및 지원 근거",
+      "output": "플랫폼 사실",
+      "errors": "저장소 실패 503; 근거 부족 지원 단정 금지"
+    },
+    {
+      "id": "P01-OP03",
+      "module": "reference_generation",
+      "input": "플랫폼 사실",
+      "output": "200 platform_id/name/operations",
+      "errors": "불명 지원 제외 또는 차단"
+    },
+    {
+      "id": "F01-OP01",
+      "module": "service_session",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "errors": "401/403; 외부 소유 대상 404"
+    },
+    {
+      "id": "F01-OP02",
+      "module": "material_lifecycle",
+      "input": "size_bytes, media_type, sha256",
+      "output": "허용 파일 조건",
+      "errors": "400/413/415/422/429"
+    },
+    {
+      "id": "F01-OP03",
+      "module": "material_lifecycle",
+      "input": "계정, 허용 조건",
+      "output": "201 stable URL, upload fields, expiry",
+      "errors": "503; 자격증명/권한 로그 금지"
+    },
+    {
+      "id": "F02-OP01",
+      "module": "service_session",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "errors": "401/403; 외부 소유 대상 404"
+    },
+    {
+      "id": "F02-OP02",
+      "module": "material_lifecycle",
+      "input": "계정, file_id",
+      "output": "허용 파일",
+      "errors": "외부 소유/누락 404; 불명 503"
+    },
+    {
+      "id": "F02-OP03",
+      "module": "material_lifecycle",
+      "input": "허용 파일",
+      "output": "303",
+      "errors": "503; URL 로그 금지; 로그아웃 후에도 만료까지 유효"
+    },
+    {
+      "id": "W01-OP01",
+      "module": "service_session",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "errors": "공개 계약 오류; 실행 금지"
+    },
+    {
+      "id": "W01-OP02",
+      "module": "approval_basis",
+      "input": "operation, targets",
+      "output": "목표 기준",
+      "errors": "대상별 차단 사유"
+    },
+    {
+      "id": "W01-OP03",
+      "module": "approval_basis",
+      "input": "목표, Reference, 지원 근거",
+      "output": "고정 기준",
+      "errors": "미지원/불명 차단"
+    },
+    {
+      "id": "W01-OP04",
+      "module": "conversion_engine",
+      "input": "고정 기준, 최신본",
+      "output": "입력·차이·영향·오류",
+      "errors": "변환 불가 대상 차단"
+    },
+    {
+      "id": "W01-OP05",
+      "module": "approval_basis",
+      "input": "대상별 결과",
+      "output": "검토 대상",
+      "errors": "잘못된 투영 차단"
+    },
+    {
+      "id": "W01-OP06",
+      "module": "approval_basis",
+      "input": "검토 대상",
+      "output": "200 targets 및 조건부 preparation_id",
+      "errors": "기록 실패/불명 503"
+    },
+    {
+      "id": "W02-OP01",
+      "module": "service_session",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "errors": "공개 계약 오류; 실행 금지"
+    },
+    {
+      "id": "W02-OP02",
+      "module": "work_admission",
+      "input": "platform_id, optional lesson_id",
+      "output": "조회 목표",
+      "errors": "잘못된 범위 거절"
+    },
+    {
+      "id": "W02-OP03",
+      "module": "work_admission",
+      "input": "확정 목표 집합, 기준",
+      "output": "202 및 Location",
+      "errors": "불명 재조회; 미확정 실행 금지"
+    },
+    {
+      "id": "W02-OP04",
+      "module": "work_execution",
+      "input": "수락 목표, 현재 기준",
+      "output": "대상 실행 문맥",
+      "errors": "미지원/기록 실패 시 효과 금지"
+    },
+    {
+      "id": "W02-OP05",
+      "module": "external_access",
+      "input": "실행 문맥, deadline",
+      "output": "검증 접근 또는 차단",
+      "errors": "만료/거절/로그아웃 대기 중단; 비밀 추출 금지"
+    },
+    {
+      "id": "W02-OP06",
+      "module": "external_read",
+      "input": "검증 접근, 범위, Reference",
+      "output": "관측 및 누락 사유",
+      "errors": "미지원·부재·불명 구분; 관측 발명 금지"
+    },
+    {
+      "id": "W02-OP07",
+      "module": "resource_lifecycle",
+      "input": "대상 자원",
+      "output": "정리 결과",
+      "errors": "실패 별도 정리 기록·알림·안전 재시도"
+    },
+    {
+      "id": "W02-OP08",
+      "module": "record_integrity",
+      "input": "수락 목표, 결과 증거",
+      "output": "확정 대상 END 또는 복구 의무",
+      "errors": "기록 불명 시 대표 END 보류; 재효과 금지"
+    },
+    {
+      "id": "W02-OP09",
+      "module": "work_completion",
+      "input": "전체 목표 및 claim END",
+      "output": "종료 결과",
+      "errors": "불명 시 복구 의무 유지; END 불변"
+    },
+    {
+      "id": "W02-OP10",
+      "module": "work_completion",
+      "input": "관련 작동의 검증된 사실",
+      "output": "확정 사실 또는 차단/복구 의무",
+      "errors": "불명 성공 금지; 안전 중단"
+    },
+    {
+      "id": "W03-OP01",
+      "module": "service_session",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "errors": "공개 계약 오류; 실행 금지"
+    },
+    {
+      "id": "W03-OP02",
+      "module": "work_admission",
+      "input": "preparation_id, 선택 대상",
+      "output": "기존 work_id 또는 신규 후보",
+      "errors": "선택 변경 409; 조회 불명 차단"
+    },
+    {
+      "id": "W03-OP03",
+      "module": "approval_basis",
+      "input": "준비 후보, 현재 레슨/Reference/지원/파일",
+      "output": "승인 목표",
+      "errors": "409 또는 계약 오류"
+    },
+    {
+      "id": "W03-OP04",
+      "module": "work_admission",
+      "input": "확정 목표 집합, 기준",
+      "output": "202 및 Location",
+      "errors": "불명 재조회; 미확정 실행 금지"
+    },
+    {
+      "id": "W03-OP05",
+      "module": "work_execution",
+      "input": "수락 목표, 현재 기준",
+      "output": "대상 실행 문맥",
+      "errors": "미지원/기록 실패 시 효과 금지"
+    },
+    {
+      "id": "W03-OP06",
+      "module": "external_access",
+      "input": "실행 문맥, deadline",
+      "output": "검증 접근 또는 차단",
+      "errors": "만료/거절/로그아웃 대기 중단; 비밀 추출 금지"
+    },
+    {
+      "id": "W03-OP07",
+      "module": "work_execution",
+      "input": "승인 목표, 접근, 현재 기준",
+      "output": "검증된 실행 조건 또는 차단",
+      "errors": "불명 효과 재시도 금지; 승인 변경 시 새 승인"
+    },
+    {
+      "id": "W03-OP08",
+      "module": "record_integrity",
+      "input": "검증된 승인 목표, 현재 실행 소유권, 기존 시도 기록",
+      "output": "확정 시도 TASK 또는 복구/차단 결과",
+      "errors": "기록 미확정 또는 소유권 유실 시 외부 변경 금지"
+    },
+    {
+      "id": "W03-OP09",
+      "module": "external_write",
+      "input": "확정된 신규 외부 변경 TASK, 승인 계획, 유효 실행 소유권",
+      "output": "AttemptEvidence",
+      "errors": "전송 여부 및 결과 불명 보존"
+    },
+    {
+      "id": "W03-OP10",
+      "module": "record_integrity",
+      "input": "증거, 목표, identity",
+      "output": "검증 효과 또는 오류",
+      "errors": "불명 재쓰기 금지"
+    },
+    {
+      "id": "W03-OP11",
+      "module": "lesson_reflection",
+      "input": "확정 효과, 승인 content/materials, 현재 기준",
+      "output": "applied_update 결과",
+      "errors": "DB 실패는 외부 성공 별도 표시; 내부 증거 복구만"
+    },
+    {
+      "id": "W03-OP12",
+      "module": "resource_lifecycle",
+      "input": "대상 자원",
+      "output": "정리 결과",
+      "errors": "실패 별도 정리 기록·알림·안전 재시도"
+    },
+    {
+      "id": "W03-OP13",
+      "module": "record_integrity",
+      "input": "수락 목표, 결과 증거",
+      "output": "확정 대상 END 또는 복구 의무",
+      "errors": "기록 불명 시 대표 END 보류; 재효과 금지"
+    },
+    {
+      "id": "W03-OP14",
+      "module": "work_completion",
+      "input": "전체 목표 및 claim END",
+      "output": "종료 결과",
+      "errors": "불명 시 복구 의무 유지; END 불변"
+    },
+    {
+      "id": "W03-OP15",
+      "module": "work_completion",
+      "input": "관련 작동의 검증된 사실",
+      "output": "확정 사실 또는 차단/복구 의무",
+      "errors": "불명 성공 금지; 안전 중단"
+    },
+    {
+      "id": "W04-OP01",
+      "module": "service_session",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "errors": "공개 계약 오류; 실행 금지"
+    },
+    {
+      "id": "W04-OP02",
+      "module": "record_integrity",
+      "input": "work_id, 계정",
+      "output": "확정 종료 또는 미종료 사실",
+      "errors": "404/503; 불일치 성공 금지"
+    },
+    {
+      "id": "W04-OP03",
+      "module": "work_completion",
+      "input": "영속 사실, live ownership",
+      "output": "200 typed state/results",
+      "errors": "소유권 유실/만료 불일치 503; GET 복구·재개 금지"
+    },
+    {
+      "id": "I01-OP01",
+      "module": "service_session",
+      "input": "session, 요청",
+      "output": "인가된 요청",
+      "errors": "공개 계약 오류; 실행 금지"
+    },
+    {
+      "id": "I01-OP02",
+      "module": "work_admission",
+      "input": "source READ, 정규화 대상/목적지",
+      "output": "기존 work_id 또는 신규 후보",
+      "errors": "422/503; 불명 신규 수락 금지"
+    },
+    {
+      "id": "I01-OP03",
+      "module": "work_admission",
+      "input": "종료 READ 증거, 대상, 목적지",
+      "output": "확정 목표",
+      "errors": "404/409/422/503"
+    },
+    {
+      "id": "I01-OP04",
+      "module": "work_admission",
+      "input": "확정 목표 집합, 기준",
+      "output": "202 및 Location",
+      "errors": "불명 재조회; 미확정 실행 금지"
+    },
+    {
+      "id": "I01-OP05",
+      "module": "work_execution",
+      "input": "수락 목표, 현재 기준",
+      "output": "대상 실행 문맥",
+      "errors": "미지원/기록 실패 시 효과 금지"
+    },
+    {
+      "id": "I01-OP06",
+      "module": "external_access",
+      "input": "실행 문맥, deadline",
+      "output": "검증 접근 또는 차단",
+      "errors": "만료/거절/로그아웃 대기 중단; 비밀 추출 금지"
+    },
+    {
+      "id": "I01-OP07",
+      "module": "external_read",
+      "input": "검증 접근, 정확 URL, Reference",
+      "output": "검증 필드",
+      "errors": "증거 부족 차단"
+    },
+    {
+      "id": "I01-OP08",
+      "module": "conversion_engine",
+      "input": "검증 필드, Reference",
+      "output": "검증 저장 후보",
+      "errors": "차단 오류 시 저장 금지"
+    },
+    {
+      "id": "I01-OP09",
+      "module": "lesson_reflection",
+      "input": "저장 후보, 목적지 기준",
+      "output": "lesson_id 및 결과",
+      "errors": "실패 롤백; 불명 재조회"
+    },
+    {
+      "id": "I01-OP10",
+      "module": "resource_lifecycle",
+      "input": "대상 자원",
+      "output": "정리 결과",
+      "errors": "실패 별도 정리 기록·알림·안전 재시도"
+    },
+    {
+      "id": "I01-OP11",
+      "module": "record_integrity",
+      "input": "수락 목표, 결과 증거",
+      "output": "확정 대상 END 또는 복구 의무",
+      "errors": "기록 불명 시 대표 END 보류; 재효과 금지"
+    },
+    {
+      "id": "I01-OP12",
+      "module": "work_completion",
+      "input": "전체 목표 및 claim END",
+      "output": "종료 결과",
+      "errors": "불명 시 복구 의무 유지; END 불변"
+    },
+    {
+      "id": "S01-OP01",
+      "module": "work_execution",
+      "input": "daily tick, configured scopes",
+      "output": "run context",
+      "errors": "중복 알림"
+    },
+    {
+      "id": "S01-OP02",
+      "module": "reference_observation",
+      "input": "run context",
+      "output": "scope context",
+      "errors": "기록 불명 시 진행 금지"
+    },
+    {
+      "id": "S01-OP03",
+      "module": "external_read",
+      "input": "scope, Reference",
+      "output": "observations",
+      "errors": "부분/불명은 NO_CHANGE 아님"
+    },
+    {
+      "id": "S01-OP04",
+      "module": "reference_observation",
+      "input": "base, observations",
+      "output": "valid candidate 또는 HOLD",
+      "errors": "근거 부족 저장 금지"
+    },
+    {
+      "id": "S01-OP05",
+      "module": "reference_generation",
+      "input": "valid candidate",
+      "output": "confirmed version",
+      "errors": "부재 입증 시 계약상 1회 재시도; 불명 차단 및 알림"
+    },
+    {
+      "id": "S01-OP06",
+      "module": "reference_observation",
+      "input": "scope outcomes",
+      "output": "run outcome",
+      "errors": "통지는 승인 아님; 기록 불명 복구"
+    },
+    {
+      "id": "S02-OP01",
+      "module": "reference_incident",
+      "input": "feedback, send evidence",
+      "output": "scope classification",
+      "errors": "불명 HOLD"
+    },
+    {
+      "id": "S02-OP02",
+      "module": "external_read",
+      "input": "current/previous references",
+      "output": "usability evidence",
+      "errors": "불명 HOLD"
+    },
+    {
+      "id": "S02-OP03",
+      "module": "reference_generation",
+      "input": "previous usable evidence",
+      "output": "restore result",
+      "errors": "불명 재조회 및 차단"
+    },
+    {
+      "id": "S02-OP04",
+      "module": "reference_incident",
+      "input": "both unusable evidence",
+      "output": "incident",
+      "errors": "정상 경로 차단; 승인 없는 외부 쓰기 금지"
+    },
+    {
+      "id": "S02-OP05",
+      "module": "reference_incident",
+      "input": "incident, latest same-scope evidence",
+      "output": "gate decision",
+      "errors": "신규 버전만으로 종료 금지"
+    },
+    {
+      "id": "S03-OP01",
+      "module": "resource_lifecycle",
+      "input": "deadline/event/obligation",
+      "output": "cleanup scope",
+      "errors": "in-flight 불명 S04"
+    },
+    {
+      "id": "S03-OP02",
+      "module": "resource_lifecycle",
+      "input": "scope, consent, retention",
+      "output": "cleanup evidence",
+      "errors": "실패/불명 안전 정리만 재시도"
+    },
+    {
+      "id": "S03-OP03",
+      "module": "material_lifecycle",
+      "input": "staging/final/temp, grace",
+      "output": "eligible objects",
+      "errors": "참조 불명 삭제 금지"
+    },
+    {
+      "id": "S03-OP04",
+      "module": "material_lifecycle",
+      "input": "eligible objects",
+      "output": "cleanup result",
+      "errors": "불명 재조회; 보호 참조 유지"
+    },
+    {
+      "id": "S03-OP05",
+      "module": "record_integrity",
+      "input": "cleanup evidence",
+      "output": "cleanup outcome",
+      "errors": "알림 실패가 안전 중단을 방해하지 않음"
+    },
+    {
+      "id": "S04-OP01",
+      "module": "work_recovery",
+      "input": "startup/ownership expiry/record failure",
+      "output": "recovery context",
+      "errors": "W04 GET은 trigger 아님"
+    },
+    {
+      "id": "S04-OP02",
+      "module": "record_integrity",
+      "input": "work_ref",
+      "output": "durable facts",
+      "errors": "기록 불명 시 신규 기록/효과 차단"
+    },
+    {
+      "id": "S04-OP03",
+      "module": "external_read",
+      "input": "missing END, authorized scope",
+      "output": "facts or unknown",
+      "errors": "증거 부족 unknown"
+    },
+    {
+      "id": "S04-OP04",
+      "module": "work_recovery",
+      "input": "facts",
+      "output": "reconciled facts",
+      "errors": "외부 재쓰기 금지"
+    },
+    {
+      "id": "S04-OP05",
+      "module": "work_completion",
+      "input": "all goals/claims",
+      "output": "terminal or hold",
+      "errors": "불명 성공 금지"
+    },
+    {
+      "id": "S05-OP01",
+      "module": "operational_telemetry",
+      "input": "runtime events",
+      "output": "telemetry",
+      "errors": "업무 결과와 격리"
+    },
+    {
+      "id": "S05-OP02",
+      "module": "operational_telemetry",
+      "input": "private scrape/query",
+      "output": "operational view",
+      "errors": "실패 업무 결과 변경 금지"
+    },
+    {
+      "id": "S05-OP03",
+      "module": "operational_telemetry",
+      "input": "configured condition",
+      "output": "notification outcome",
+      "errors": "알림 실패 격리"
+    },
+    {
+      "id": "S06-OP01",
+      "module": "work_admission",
+      "input": "daily tick, linked targets",
+      "output": "eligible scopes",
+      "errors": "불명/미허용 skip"
+    },
+    {
+      "id": "S06-OP02",
+      "module": "work_admission",
+      "input": "account/platform/local date",
+      "output": "new or existing work",
+      "errors": "기존 S04; 불명 hold; 누락 날짜 재생 금지"
+    },
+    {
+      "id": "S06-OP03",
+      "module": "external_read",
+      "input": "new work, existing profile",
+      "output": "observations/errors",
+      "errors": "인증 만료/불명 중단"
+    },
+    {
+      "id": "S06-OP04",
+      "module": "work_completion",
+      "input": "observations",
+      "output": "outcome",
+      "errors": "동의 철회 시 S03; 불명 S04"
+    },
+    {
+      "id": "S07-OP01",
+      "module": "session_maintenance",
+      "input": "due profile, policy",
+      "output": "permitted action or skip",
+      "errors": "정책 불명/금지 skip"
+    },
+    {
+      "id": "S07-OP02",
+      "module": "session_maintenance",
+      "input": "permitted action",
+      "output": "authenticated/expired/unknown",
+      "errors": "challenge 우회 금지; 만료/불명 unattended 차단"
+    },
+    {
+      "id": "S07-OP03",
+      "module": "session_maintenance",
+      "input": "verified activity",
+      "output": "maintenance outcome",
+      "errors": "실패 정리 S03; 인증 불명 사용자 개입 필요"
+    }
+  ],
+  "edges": [
+    {
+      "from": "A01-OP01",
+      "to": "A01-OP02",
+      "when": "required predecessor confirmed",
+      "flow": "A01",
+      "from_module": "service_session",
+      "to_module": "service_session",
+      "transfer_candidate": "검증된 credential",
+      "consumer_input": "credential, 공개키 캐시",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "A01-OP02",
+      "to": "A01-OP03",
+      "when": "required predecessor confirmed",
+      "flow": "A01",
+      "from_module": "service_session",
+      "to_module": "account_lifecycle",
+      "transfer_candidate": "검증된 Google sub",
+      "consumer_input": "검증된 sub",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "A01-OP03",
+      "to": "A01-OP04",
+      "when": "required predecessor confirmed",
+      "flow": "A01",
+      "from_module": "account_lifecycle",
+      "to_module": "service_session",
+      "transfer_candidate": "확정 활성 계정",
+      "consumer_input": "확정 활성 계정",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "A02-OP01",
+      "to": "A02-OP02",
+      "when": "required predecessor confirmed",
+      "flow": "A02",
+      "from_module": "service_session",
+      "to_module": "account_lifecycle",
+      "transfer_candidate": "인증된 계정",
+      "consumer_input": "확정 계정 설정",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "A05-OP01",
+      "to": "A05-OP02",
+      "when": "valid",
+      "flow": "A05",
+      "from_module": "service_session",
+      "to_module": "account_lifecycle",
+      "transfer_candidate": "변경 요청",
+      "consumer_input": "계정, 변경값",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "A05-OP02",
+      "to": "A05-OP04",
+      "when": "changed; same transaction",
+      "flow": "A05",
+      "from_module": "account_lifecycle",
+      "to_module": "account_lifecycle",
+      "transfer_candidate": "확정 설정",
+      "consumer_input": "관련 작동의 검증된 사실",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "A05-OP04",
+      "to": "A05-OP03",
+      "when": "commit confirmed",
+      "flow": "A05",
+      "from_module": "account_lifecycle",
+      "to_module": "Router.http",
+      "transfer_candidate": "확정 사실 또는 차단/복구 의무",
+      "consumer_input": "확정 설정, 정리 의무",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "A05-OP02",
+      "to": "A05-OP03",
+      "when": "same value no-op",
+      "flow": "A05",
+      "from_module": "account_lifecycle",
+      "to_module": "Router.http",
+      "transfer_candidate": "확정 설정",
+      "consumer_input": "확정 설정, 정리 의무",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "A03-OP01",
+      "to": "A03-OP02",
+      "when": "required predecessor confirmed",
+      "flow": "A03",
+      "from_module": "account_lifecycle",
+      "to_module": "account_lifecycle",
+      "transfer_candidate": "폐기 가능 여부",
+      "consumer_input": "계정, 소유 활성 레슨",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "A03-OP02",
+      "to": "A03-OP03",
+      "when": "required predecessor confirmed",
+      "flow": "A03",
+      "from_module": "account_lifecycle",
+      "to_module": "service_session",
+      "transfer_candidate": "확정 폐기",
+      "consumer_input": "확정 폐기",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "A04-OP01",
+      "to": "A04-OP02",
+      "when": "required predecessor confirmed",
+      "flow": "A04",
+      "from_module": "service_session",
+      "to_module": "service_session",
+      "transfer_candidate": "로그아웃 허용",
+      "consumer_input": "허용 요청",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "A04-OP02",
+      "to": "A04-OP03",
+      "when": "required predecessor confirmed",
+      "flow": "A04",
+      "from_module": "service_session",
+      "to_module": "viewer_interaction",
+      "transfer_candidate": "200 null",
+      "consumer_input": "사용자 연결, 진행 업무",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L01-OP01",
+      "to": "L01-OP02",
+      "when": "required predecessor confirmed",
+      "flow": "L01",
+      "from_module": "service_session",
+      "to_module": "lesson_content",
+      "transfer_candidate": "인가된 요청",
+      "consumer_input": "content, materials, snapshot_type",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L01-OP02",
+      "to": "L01-OP03",
+      "when": "required predecessor confirmed",
+      "flow": "L01",
+      "from_module": "lesson_content",
+      "to_module": "material_lifecycle",
+      "transfer_candidate": "검증된 저장 후보",
+      "consumer_input": "내부 URL, 계정, 파일 ID",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L01-OP03",
+      "to": "L01-OP04",
+      "when": "required predecessor confirmed",
+      "flow": "L01",
+      "from_module": "material_lifecycle",
+      "to_module": "lesson_content",
+      "transfer_candidate": "확정 파일 참조",
+      "consumer_input": "검증 후보, 확정 파일, 기존 스냅샷",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L01-OP04",
+      "to": "L01-OP05",
+      "when": "required predecessor confirmed",
+      "flow": "L01",
+      "from_module": "lesson_content",
+      "to_module": "Router.http",
+      "transfer_candidate": "확정 저장 결과",
+      "consumer_input": "확정 lesson_id",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L02-OP01",
+      "to": "L02-OP02",
+      "when": "required predecessor confirmed",
+      "flow": "L02",
+      "from_module": "service_session",
+      "to_module": "lesson_content",
+      "transfer_candidate": "인가된 요청",
+      "consumer_input": "계정, 선택 lesson_id",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L02-OP02",
+      "to": "L02-OP03",
+      "when": "required predecessor confirmed",
+      "flow": "L02",
+      "from_module": "lesson_content",
+      "to_module": "record_integrity",
+      "transfer_candidate": "레슨 행",
+      "consumer_input": "현재 연결 대상, Operations",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L02-OP03",
+      "to": "L02-OP04",
+      "when": "required predecessor confirmed",
+      "flow": "L02",
+      "from_module": "record_integrity",
+      "to_module": "lesson_content",
+      "transfer_candidate": "관측 사실",
+      "consumer_input": "레슨 행, 관측",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L03-OP01",
+      "to": "L03-OP02",
+      "when": "required predecessor confirmed",
+      "flow": "L03",
+      "from_module": "service_session",
+      "to_module": "lesson_content",
+      "transfer_candidate": "인가된 요청",
+      "consumer_input": "계정, 선택 lesson_id",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L03-OP02",
+      "to": "L03-OP03",
+      "when": "required predecessor confirmed",
+      "flow": "L03",
+      "from_module": "lesson_content",
+      "to_module": "record_integrity",
+      "transfer_candidate": "레슨 행",
+      "consumer_input": "현재 연결 대상, Operations",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L03-OP03",
+      "to": "L03-OP04",
+      "when": "required predecessor confirmed",
+      "flow": "L03",
+      "from_module": "record_integrity",
+      "to_module": "lesson_content",
+      "transfer_candidate": "관측 사실",
+      "consumer_input": "레슨 행, 관측",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L04-OP01",
+      "to": "L04-OP02",
+      "when": "required predecessor confirmed",
+      "flow": "L04",
+      "from_module": "service_session",
+      "to_module": "lesson_content",
+      "transfer_candidate": "인가된 요청",
+      "consumer_input": "content, materials, snapshot_type",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L04-OP02",
+      "to": "L04-OP03",
+      "when": "required predecessor confirmed",
+      "flow": "L04",
+      "from_module": "lesson_content",
+      "to_module": "material_lifecycle",
+      "transfer_candidate": "검증된 저장 후보",
+      "consumer_input": "내부 URL, 계정, 파일 ID",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L04-OP03",
+      "to": "L04-OP04",
+      "when": "required predecessor confirmed",
+      "flow": "L04",
+      "from_module": "material_lifecycle",
+      "to_module": "lesson_content",
+      "transfer_candidate": "확정 파일 참조",
+      "consumer_input": "검증 후보, 확정 파일, 기존 스냅샷",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L04-OP04",
+      "to": "L04-OP05",
+      "when": "required predecessor confirmed",
+      "flow": "L04",
+      "from_module": "lesson_content",
+      "to_module": "Router.http",
+      "transfer_candidate": "확정 저장 결과",
+      "consumer_input": "확정 변경",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L05-OP01",
+      "to": "L05-OP02",
+      "when": "required predecessor confirmed",
+      "flow": "L05",
+      "from_module": "service_session",
+      "to_module": "lesson_content",
+      "transfer_candidate": "인가된 요청",
+      "consumer_input": "content, materials, snapshot_type",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L05-OP02",
+      "to": "L05-OP03",
+      "when": "required predecessor confirmed",
+      "flow": "L05",
+      "from_module": "lesson_content",
+      "to_module": "material_lifecycle",
+      "transfer_candidate": "검증된 저장 후보",
+      "consumer_input": "내부 URL, 계정, 파일 ID",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L05-OP03",
+      "to": "L05-OP04",
+      "when": "required predecessor confirmed",
+      "flow": "L05",
+      "from_module": "material_lifecycle",
+      "to_module": "lesson_content",
+      "transfer_candidate": "확정 파일 참조",
+      "consumer_input": "검증 후보, 확정 파일, 기존 스냅샷",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L05-OP04",
+      "to": "L05-OP05",
+      "when": "required predecessor confirmed",
+      "flow": "L05",
+      "from_module": "lesson_content",
+      "to_module": "Router.http",
+      "transfer_candidate": "확정 저장 결과",
+      "consumer_input": "확정 변경",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L06-OP01",
+      "to": "L06-OP02",
+      "when": "required predecessor confirmed",
+      "flow": "L06",
+      "from_module": "service_session",
+      "to_module": "lesson_content",
+      "transfer_candidate": "인가된 요청",
+      "consumer_input": "소유 활성 레슨",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L06-OP02",
+      "to": "L06-OP03",
+      "when": "required predecessor confirmed",
+      "flow": "L06",
+      "from_module": "lesson_content",
+      "to_module": "Router.http",
+      "transfer_candidate": "확정 폐기",
+      "consumer_input": "확정 폐기",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L07-OP01",
+      "to": "L07-OP02",
+      "when": "required predecessor confirmed",
+      "flow": "L07",
+      "from_module": "service_session",
+      "to_module": "lesson_content",
+      "transfer_candidate": "인가된 요청",
+      "consumer_input": "현재 스냅샷, 자료 링크",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "L07-OP02",
+      "to": "L07-OP03",
+      "when": "required predecessor confirmed",
+      "flow": "L07",
+      "from_module": "lesson_content",
+      "to_module": "Router.http",
+      "transfer_candidate": "확정 결과",
+      "consumer_input": "확정 또는 no-op",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "P01-OP01",
+      "to": "P01-OP02",
+      "when": "required predecessor confirmed",
+      "flow": "P01",
+      "from_module": "service_session",
+      "to_module": "reference_generation",
+      "transfer_candidate": "인가된 요청",
+      "consumer_input": "플랫폼 및 지원 근거",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "P01-OP02",
+      "to": "P01-OP03",
+      "when": "required predecessor confirmed",
+      "flow": "P01",
+      "from_module": "reference_generation",
+      "to_module": "reference_generation",
+      "transfer_candidate": "플랫폼 사실",
+      "consumer_input": "플랫폼 사실",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "F01-OP01",
+      "to": "F01-OP02",
+      "when": "required predecessor confirmed",
+      "flow": "F01",
+      "from_module": "service_session",
+      "to_module": "material_lifecycle",
+      "transfer_candidate": "인가된 요청",
+      "consumer_input": "size_bytes, media_type, sha256",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "F01-OP02",
+      "to": "F01-OP03",
+      "when": "required predecessor confirmed",
+      "flow": "F01",
+      "from_module": "material_lifecycle",
+      "to_module": "material_lifecycle",
+      "transfer_candidate": "허용 파일 조건",
+      "consumer_input": "계정, 허용 조건",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "F02-OP01",
+      "to": "F02-OP02",
+      "when": "required predecessor confirmed",
+      "flow": "F02",
+      "from_module": "service_session",
+      "to_module": "material_lifecycle",
+      "transfer_candidate": "인가된 요청",
+      "consumer_input": "계정, file_id",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "F02-OP02",
+      "to": "F02-OP03",
+      "when": "required predecessor confirmed",
+      "flow": "F02",
+      "from_module": "material_lifecycle",
+      "to_module": "material_lifecycle",
+      "transfer_candidate": "허용 파일",
+      "consumer_input": "허용 파일",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W01-OP01",
+      "to": "W01-OP02",
+      "when": "required predecessor confirmed",
+      "flow": "W01",
+      "from_module": "service_session",
+      "to_module": "approval_basis",
+      "transfer_candidate": "인가된 요청",
+      "consumer_input": "operation, targets",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W01-OP02",
+      "to": "W01-OP03",
+      "when": "required predecessor confirmed",
+      "flow": "W01",
+      "from_module": "approval_basis",
+      "to_module": "approval_basis",
+      "transfer_candidate": "목표 기준",
+      "consumer_input": "목표, Reference, 지원 근거",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W01-OP03",
+      "to": "W01-OP04",
+      "when": "required predecessor confirmed",
+      "flow": "W01",
+      "from_module": "approval_basis",
+      "to_module": "conversion_engine",
+      "transfer_candidate": "고정 기준",
+      "consumer_input": "고정 기준, 최신본",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W01-OP04",
+      "to": "W01-OP05",
+      "when": "required predecessor confirmed",
+      "flow": "W01",
+      "from_module": "conversion_engine",
+      "to_module": "approval_basis",
+      "transfer_candidate": "입력·차이·영향·오류",
+      "consumer_input": "대상별 결과",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W01-OP05",
+      "to": "W01-OP06",
+      "when": "required predecessor confirmed",
+      "flow": "W01",
+      "from_module": "approval_basis",
+      "to_module": "approval_basis",
+      "transfer_candidate": "검토 대상",
+      "consumer_input": "검토 대상",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W02-OP01",
+      "to": "W02-OP02",
+      "when": "valid",
+      "flow": "W02",
+      "from_module": "service_session",
+      "to_module": "work_admission",
+      "transfer_candidate": "인가된 요청",
+      "consumer_input": "platform_id, optional lesson_id",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W02-OP02",
+      "to": "W02-OP03",
+      "when": "scope fixed",
+      "flow": "W02",
+      "from_module": "work_admission",
+      "to_module": "work_admission",
+      "transfer_candidate": "조회 목표",
+      "consumer_input": "확정 목표 집합, 기준",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W02-OP03",
+      "to": "W02-OP04",
+      "when": "each goal",
+      "flow": "W02",
+      "from_module": "work_admission",
+      "to_module": "work_execution",
+      "transfer_candidate": "202 및 Location",
+      "consumer_input": "수락 목표, 현재 기준",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W02-OP03",
+      "to": "W02-OP10",
+      "when": "empty goals",
+      "flow": "W02",
+      "from_module": "work_admission",
+      "to_module": "work_completion",
+      "transfer_candidate": "202 및 Location",
+      "consumer_input": "관련 작동의 검증된 사실",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W02-OP04",
+      "to": "W02-OP05",
+      "when": "task confirmed",
+      "flow": "W02",
+      "from_module": "work_execution",
+      "to_module": "external_access",
+      "transfer_candidate": "대상 실행 문맥",
+      "consumer_input": "실행 문맥, deadline",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W02-OP04",
+      "to": "W02-OP08",
+      "when": "task unavailable",
+      "flow": "W02",
+      "from_module": "work_execution",
+      "to_module": "record_integrity",
+      "transfer_candidate": "대상 실행 문맥",
+      "consumer_input": "수락 목표, 결과 증거",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W02-OP05",
+      "to": "W02-OP06",
+      "when": "access verified",
+      "flow": "W02",
+      "from_module": "external_access",
+      "to_module": "external_read",
+      "transfer_candidate": "검증 접근 또는 차단",
+      "consumer_input": "검증 접근, 범위, Reference",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W02-OP05",
+      "to": "W02-OP07",
+      "when": "blocked/expired",
+      "flow": "W02",
+      "from_module": "external_access",
+      "to_module": "resource_lifecycle",
+      "transfer_candidate": "검증 접근 또는 차단",
+      "consumer_input": "대상 자원",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W02-OP06",
+      "to": "W02-OP07",
+      "when": "any outcome",
+      "flow": "W02",
+      "from_module": "external_read",
+      "to_module": "resource_lifecycle",
+      "transfer_candidate": "관측 및 누락 사유",
+      "consumer_input": "대상 자원",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W02-OP07",
+      "to": "W02-OP08",
+      "when": "cleanup outcome separate",
+      "flow": "W02",
+      "from_module": "resource_lifecycle",
+      "to_module": "record_integrity",
+      "transfer_candidate": "정리 결과",
+      "consumer_input": "수락 목표, 결과 증거",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W02-OP08",
+      "to": "W02-OP04",
+      "when": "next goal",
+      "flow": "W02",
+      "from_module": "record_integrity",
+      "to_module": "work_execution",
+      "transfer_candidate": "확정 대상 END 또는 복구 의무",
+      "consumer_input": "수락 목표, 현재 기준",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W02-OP08",
+      "to": "W02-OP10",
+      "when": "all goals resolved",
+      "flow": "W02",
+      "from_module": "record_integrity",
+      "to_module": "work_completion",
+      "transfer_candidate": "확정 대상 END 또는 복구 의무",
+      "consumer_input": "관련 작동의 검증된 사실",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W02-OP10",
+      "to": "W02-OP09",
+      "when": "aggregate validated",
+      "flow": "W02",
+      "from_module": "work_completion",
+      "to_module": "work_completion",
+      "transfer_candidate": "확정 사실 또는 차단/복구 의무",
+      "consumer_input": "전체 목표 및 claim END",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W03-OP01",
+      "to": "W03-OP02",
+      "when": "valid",
+      "flow": "W03",
+      "from_module": "service_session",
+      "to_module": "work_admission",
+      "transfer_candidate": "인가된 요청",
+      "consumer_input": "preparation_id, 선택 대상",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W03-OP02",
+      "to": "W03-OP03",
+      "when": "new acceptance only",
+      "flow": "W03",
+      "from_module": "work_admission",
+      "to_module": "approval_basis",
+      "transfer_candidate": "기존 work_id 또는 신규 후보",
+      "consumer_input": "준비 후보, 현재 레슨/Reference/지원/파일",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W03-OP03",
+      "to": "W03-OP04",
+      "when": "basis valid",
+      "flow": "W03",
+      "from_module": "approval_basis",
+      "to_module": "work_admission",
+      "transfer_candidate": "승인 목표",
+      "consumer_input": "확정 목표 집합, 기준",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W03-OP04",
+      "to": "W03-OP05",
+      "when": "each goal",
+      "flow": "W03",
+      "from_module": "work_admission",
+      "to_module": "work_execution",
+      "transfer_candidate": "202 및 Location",
+      "consumer_input": "수락 목표, 현재 기준",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W03-OP05",
+      "to": "W03-OP06",
+      "when": "task confirmed",
+      "flow": "W03",
+      "from_module": "work_execution",
+      "to_module": "external_access",
+      "transfer_candidate": "대상 실행 문맥",
+      "consumer_input": "실행 문맥, deadline",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W03-OP05",
+      "to": "W03-OP13",
+      "when": "task unavailable",
+      "flow": "W03",
+      "from_module": "work_execution",
+      "to_module": "record_integrity",
+      "transfer_candidate": "대상 실행 문맥",
+      "consumer_input": "수락 목표, 결과 증거",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W03-OP06",
+      "to": "W03-OP07",
+      "when": "access verified",
+      "flow": "W03",
+      "from_module": "external_access",
+      "to_module": "work_execution",
+      "transfer_candidate": "검증 접근 또는 차단",
+      "consumer_input": "승인 목표, 접근, 현재 기준",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W03-OP06",
+      "to": "W03-OP12",
+      "when": "blocked",
+      "flow": "W03",
+      "from_module": "external_access",
+      "to_module": "resource_lifecycle",
+      "transfer_candidate": "검증 접근 또는 차단",
+      "consumer_input": "대상 자원",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W03-OP07",
+      "to": "W03-OP08",
+      "when": "all gates valid",
+      "flow": "W03",
+      "from_module": "work_execution",
+      "to_module": "record_integrity",
+      "transfer_candidate": "검증된 실행 조건 또는 차단",
+      "consumer_input": "검증된 승인 목표, 현재 실행 소유권, 기존 시도 기록",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W03-OP07",
+      "to": "W03-OP12",
+      "when": "blocked",
+      "flow": "W03",
+      "from_module": "work_execution",
+      "to_module": "resource_lifecycle",
+      "transfer_candidate": "검증된 실행 조건 또는 차단",
+      "consumer_input": "대상 자원",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W03-OP08",
+      "to": "W03-OP09",
+      "when": "new durable attempt and current ownership",
+      "flow": "W03",
+      "from_module": "record_integrity",
+      "to_module": "external_write",
+      "transfer_candidate": "확정 시도 TASK 또는 복구/차단 결과",
+      "consumer_input": "확정된 신규 외부 변경 TASK, 승인 계획, 유효 실행 소유권",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W03-OP08",
+      "to": "W03-OP10",
+      "when": "existing/unknown: evidence only, no send",
+      "flow": "W03",
+      "from_module": "record_integrity",
+      "to_module": "record_integrity",
+      "transfer_candidate": "확정 시도 TASK 또는 복구/차단 결과",
+      "consumer_input": "증거, 목표, identity",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W03-OP08",
+      "to": "W03-OP12",
+      "when": "rejected before effect",
+      "flow": "W03",
+      "from_module": "record_integrity",
+      "to_module": "resource_lifecycle",
+      "transfer_candidate": "확정 시도 TASK 또는 복구/차단 결과",
+      "consumer_input": "대상 자원",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W03-OP09",
+      "to": "W03-OP10",
+      "when": "any evidence",
+      "flow": "W03",
+      "from_module": "external_write",
+      "to_module": "record_integrity",
+      "transfer_candidate": "AttemptEvidence",
+      "consumer_input": "증거, 목표, identity",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W03-OP10",
+      "to": "W03-OP11",
+      "when": "confirmed effect requiring mutation",
+      "flow": "W03",
+      "from_module": "record_integrity",
+      "to_module": "lesson_reflection",
+      "transfer_candidate": "검증 효과 또는 오류",
+      "consumer_input": "확정 효과, 승인 content/materials, 현재 기준",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W03-OP10",
+      "to": "W03-OP15",
+      "when": "otherwise",
+      "flow": "W03",
+      "from_module": "record_integrity",
+      "to_module": "work_completion",
+      "transfer_candidate": "검증 효과 또는 오류",
+      "consumer_input": "관련 작동의 검증된 사실",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W03-OP11",
+      "to": "W03-OP15",
+      "when": "persistence outcome",
+      "flow": "W03",
+      "from_module": "lesson_reflection",
+      "to_module": "work_completion",
+      "transfer_candidate": "applied_update 결과",
+      "consumer_input": "관련 작동의 검증된 사실",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W03-OP15",
+      "to": "W03-OP12",
+      "when": "result classified",
+      "flow": "W03",
+      "from_module": "work_completion",
+      "to_module": "resource_lifecycle",
+      "transfer_candidate": "확정 사실 또는 차단/복구 의무",
+      "consumer_input": "대상 자원",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W03-OP12",
+      "to": "W03-OP13",
+      "when": "cleanup separate",
+      "flow": "W03",
+      "from_module": "resource_lifecycle",
+      "to_module": "record_integrity",
+      "transfer_candidate": "정리 결과",
+      "consumer_input": "수락 목표, 결과 증거",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W03-OP13",
+      "to": "W03-OP05",
+      "when": "next goal",
+      "flow": "W03",
+      "from_module": "record_integrity",
+      "to_module": "work_execution",
+      "transfer_candidate": "확정 대상 END 또는 복구 의무",
+      "consumer_input": "수락 목표, 현재 기준",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W03-OP13",
+      "to": "W03-OP14",
+      "when": "all goals and attempts resolved",
+      "flow": "W03",
+      "from_module": "record_integrity",
+      "to_module": "work_completion",
+      "transfer_candidate": "확정 대상 END 또는 복구 의무",
+      "consumer_input": "전체 목표 및 claim END",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W04-OP01",
+      "to": "W04-OP02",
+      "when": "required predecessor confirmed",
+      "flow": "W04",
+      "from_module": "service_session",
+      "to_module": "record_integrity",
+      "transfer_candidate": "인가된 요청",
+      "consumer_input": "work_id, 계정",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "W04-OP02",
+      "to": "W04-OP03",
+      "when": "required predecessor confirmed",
+      "flow": "W04",
+      "from_module": "record_integrity",
+      "to_module": "work_completion",
+      "transfer_candidate": "확정 종료 또는 미종료 사실",
+      "consumer_input": "영속 사실, live ownership",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "I01-OP01",
+      "to": "I01-OP02",
+      "when": "valid",
+      "flow": "I01",
+      "from_module": "service_session",
+      "to_module": "work_admission",
+      "transfer_candidate": "인가된 요청",
+      "consumer_input": "source READ, 정규화 대상/목적지",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "I01-OP02",
+      "to": "I01-OP03",
+      "when": "new acceptance only",
+      "flow": "I01",
+      "from_module": "work_admission",
+      "to_module": "work_admission",
+      "transfer_candidate": "기존 work_id 또는 신규 후보",
+      "consumer_input": "종료 READ 증거, 대상, 목적지",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "I01-OP03",
+      "to": "I01-OP04",
+      "when": "source/destination valid",
+      "flow": "I01",
+      "from_module": "work_admission",
+      "to_module": "work_admission",
+      "transfer_candidate": "확정 목표",
+      "consumer_input": "확정 목표 집합, 기준",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "I01-OP04",
+      "to": "I01-OP05",
+      "when": "each goal",
+      "flow": "I01",
+      "from_module": "work_admission",
+      "to_module": "work_execution",
+      "transfer_candidate": "202 및 Location",
+      "consumer_input": "수락 목표, 현재 기준",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "I01-OP05",
+      "to": "I01-OP06",
+      "when": "task confirmed",
+      "flow": "I01",
+      "from_module": "work_execution",
+      "to_module": "external_access",
+      "transfer_candidate": "대상 실행 문맥",
+      "consumer_input": "실행 문맥, deadline",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "I01-OP05",
+      "to": "I01-OP11",
+      "when": "task unavailable",
+      "flow": "I01",
+      "from_module": "work_execution",
+      "to_module": "record_integrity",
+      "transfer_candidate": "대상 실행 문맥",
+      "consumer_input": "수락 목표, 결과 증거",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "I01-OP06",
+      "to": "I01-OP07",
+      "when": "access verified",
+      "flow": "I01",
+      "from_module": "external_access",
+      "to_module": "external_read",
+      "transfer_candidate": "검증 접근 또는 차단",
+      "consumer_input": "검증 접근, 정확 URL, Reference",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "I01-OP06",
+      "to": "I01-OP10",
+      "when": "blocked",
+      "flow": "I01",
+      "from_module": "external_access",
+      "to_module": "resource_lifecycle",
+      "transfer_candidate": "검증 접근 또는 차단",
+      "consumer_input": "대상 자원",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "I01-OP07",
+      "to": "I01-OP08",
+      "when": "verified fields",
+      "flow": "I01",
+      "from_module": "external_read",
+      "to_module": "conversion_engine",
+      "transfer_candidate": "검증 필드",
+      "consumer_input": "검증 필드, Reference",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "I01-OP07",
+      "to": "I01-OP10",
+      "when": "insufficient evidence",
+      "flow": "I01",
+      "from_module": "external_read",
+      "to_module": "resource_lifecycle",
+      "transfer_candidate": "검증 필드",
+      "consumer_input": "대상 자원",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "I01-OP08",
+      "to": "I01-OP09",
+      "when": "valid candidate",
+      "flow": "I01",
+      "from_module": "conversion_engine",
+      "to_module": "lesson_reflection",
+      "transfer_candidate": "검증 저장 후보",
+      "consumer_input": "저장 후보, 목적지 기준",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "I01-OP08",
+      "to": "I01-OP10",
+      "when": "blocking error",
+      "flow": "I01",
+      "from_module": "conversion_engine",
+      "to_module": "resource_lifecycle",
+      "transfer_candidate": "검증 저장 후보",
+      "consumer_input": "대상 자원",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "I01-OP09",
+      "to": "I01-OP10",
+      "when": "any persistence outcome",
+      "flow": "I01",
+      "from_module": "lesson_reflection",
+      "to_module": "resource_lifecycle",
+      "transfer_candidate": "lesson_id 및 결과",
+      "consumer_input": "대상 자원",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "I01-OP10",
+      "to": "I01-OP11",
+      "when": "cleanup separate",
+      "flow": "I01",
+      "from_module": "resource_lifecycle",
+      "to_module": "record_integrity",
+      "transfer_candidate": "정리 결과",
+      "consumer_input": "수락 목표, 결과 증거",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "I01-OP11",
+      "to": "I01-OP05",
+      "when": "next goal",
+      "flow": "I01",
+      "from_module": "record_integrity",
+      "to_module": "work_execution",
+      "transfer_candidate": "확정 대상 END 또는 복구 의무",
+      "consumer_input": "수락 목표, 현재 기준",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "I01-OP11",
+      "to": "I01-OP12",
+      "when": "all goals resolved",
+      "flow": "I01",
+      "from_module": "record_integrity",
+      "to_module": "work_completion",
+      "transfer_candidate": "확정 대상 END 또는 복구 의무",
+      "consumer_input": "전체 목표 및 claim END",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S01-OP01",
+      "to": "S01-OP02",
+      "when": "exclusive ownership",
+      "flow": "S01",
+      "from_module": "work_execution",
+      "to_module": "reference_observation",
+      "transfer_candidate": "run context",
+      "consumer_input": "run context",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S01-OP02",
+      "to": "S01-OP03",
+      "when": "each scope",
+      "flow": "S01",
+      "from_module": "reference_observation",
+      "to_module": "external_read",
+      "transfer_candidate": "scope context",
+      "consumer_input": "scope, Reference",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S01-OP03",
+      "to": "S01-OP04",
+      "when": "complete changed",
+      "flow": "S01",
+      "from_module": "external_read",
+      "to_module": "reference_observation",
+      "transfer_candidate": "observations",
+      "consumer_input": "base, observations",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S01-OP03",
+      "to": "S01-OP06",
+      "when": "unchanged/incomplete",
+      "flow": "S01",
+      "from_module": "external_read",
+      "to_module": "reference_observation",
+      "transfer_candidate": "observations",
+      "consumer_input": "scope outcomes",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S01-OP04",
+      "to": "S01-OP05",
+      "when": "valid candidate",
+      "flow": "S01",
+      "from_module": "reference_observation",
+      "to_module": "reference_generation",
+      "transfer_candidate": "valid candidate 또는 HOLD",
+      "consumer_input": "valid candidate",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S01-OP04",
+      "to": "S01-OP06",
+      "when": "hold",
+      "flow": "S01",
+      "from_module": "reference_observation",
+      "to_module": "reference_observation",
+      "transfer_candidate": "valid candidate 또는 HOLD",
+      "consumer_input": "scope outcomes",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S01-OP05",
+      "to": "S01-OP06",
+      "when": "any outcome",
+      "flow": "S01",
+      "from_module": "reference_generation",
+      "to_module": "reference_observation",
+      "transfer_candidate": "confirmed version",
+      "consumer_input": "scope outcomes",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S01-OP06",
+      "to": "S01-OP02",
+      "when": "next scope; scope record only, representative END after all",
+      "flow": "S01",
+      "from_module": "reference_observation",
+      "to_module": "reference_observation",
+      "transfer_candidate": "run outcome",
+      "consumer_input": "run context",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S02-OP01",
+      "to": "S02-OP02",
+      "when": "current failure",
+      "flow": "S02",
+      "from_module": "reference_incident",
+      "to_module": "external_read",
+      "transfer_candidate": "scope classification",
+      "consumer_input": "current/previous references",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S02-OP02",
+      "to": "S02-OP03",
+      "when": "prior usable",
+      "flow": "S02",
+      "from_module": "external_read",
+      "to_module": "reference_generation",
+      "transfer_candidate": "usability evidence",
+      "consumer_input": "previous usable evidence",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S02-OP02",
+      "to": "S02-OP04",
+      "when": "both unusable",
+      "flow": "S02",
+      "from_module": "external_read",
+      "to_module": "reference_incident",
+      "transfer_candidate": "usability evidence",
+      "consumer_input": "both unusable evidence",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S03-OP01",
+      "to": "S03-OP02",
+      "when": "browser/profile obligation",
+      "flow": "S03",
+      "from_module": "resource_lifecycle",
+      "to_module": "resource_lifecycle",
+      "transfer_candidate": "cleanup scope",
+      "consumer_input": "scope, consent, retention",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S03-OP01",
+      "to": "S03-OP03",
+      "when": "file obligation",
+      "flow": "S03",
+      "from_module": "resource_lifecycle",
+      "to_module": "material_lifecycle",
+      "transfer_candidate": "cleanup scope",
+      "consumer_input": "staging/final/temp, grace",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S03-OP02",
+      "to": "S03-OP05",
+      "when": "cleanup result",
+      "flow": "S03",
+      "from_module": "resource_lifecycle",
+      "to_module": "record_integrity",
+      "transfer_candidate": "cleanup evidence",
+      "consumer_input": "cleanup evidence",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S03-OP03",
+      "to": "S03-OP04",
+      "when": "eligible exact objects",
+      "flow": "S03",
+      "from_module": "material_lifecycle",
+      "to_module": "material_lifecycle",
+      "transfer_candidate": "eligible objects",
+      "consumer_input": "eligible objects",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S03-OP03",
+      "to": "S03-OP05",
+      "when": "none/hold",
+      "flow": "S03",
+      "from_module": "material_lifecycle",
+      "to_module": "record_integrity",
+      "transfer_candidate": "eligible objects",
+      "consumer_input": "cleanup evidence",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S03-OP04",
+      "to": "S03-OP05",
+      "when": "any outcome",
+      "flow": "S03",
+      "from_module": "material_lifecycle",
+      "to_module": "record_integrity",
+      "transfer_candidate": "cleanup result",
+      "consumer_input": "cleanup evidence",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S04-OP01",
+      "to": "S04-OP02",
+      "when": "exclusive recovery ownership",
+      "flow": "S04",
+      "from_module": "work_recovery",
+      "to_module": "record_integrity",
+      "transfer_candidate": "recovery context",
+      "consumer_input": "work_ref",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S04-OP02",
+      "to": "S04-OP03",
+      "when": "known facts",
+      "flow": "S04",
+      "from_module": "record_integrity",
+      "to_module": "external_read",
+      "transfer_candidate": "durable facts",
+      "consumer_input": "missing END, authorized scope",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S04-OP03",
+      "to": "S04-OP04",
+      "when": "missing END",
+      "flow": "S04",
+      "from_module": "external_read",
+      "to_module": "work_recovery",
+      "transfer_candidate": "facts or unknown",
+      "consumer_input": "facts",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S04-OP03",
+      "to": "S04-OP05",
+      "when": "all existing valid",
+      "flow": "S04",
+      "from_module": "external_read",
+      "to_module": "work_completion",
+      "transfer_candidate": "facts or unknown",
+      "consumer_input": "all goals/claims",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S04-OP04",
+      "to": "S04-OP03",
+      "when": "next unresolved goal",
+      "flow": "S04",
+      "from_module": "work_recovery",
+      "to_module": "external_read",
+      "transfer_candidate": "reconciled facts",
+      "consumer_input": "missing END, authorized scope",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S04-OP04",
+      "to": "S04-OP05",
+      "when": "all resolved",
+      "flow": "S04",
+      "from_module": "work_recovery",
+      "to_module": "work_completion",
+      "transfer_candidate": "reconciled facts",
+      "consumer_input": "all goals/claims",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S05-OP01",
+      "to": "S05-OP02",
+      "when": "private scrape",
+      "flow": "S05",
+      "from_module": "operational_telemetry",
+      "to_module": "operational_telemetry",
+      "transfer_candidate": "telemetry",
+      "consumer_input": "private scrape/query",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S05-OP02",
+      "to": "S05-OP03",
+      "when": "alert condition",
+      "flow": "S05",
+      "from_module": "operational_telemetry",
+      "to_module": "operational_telemetry",
+      "transfer_candidate": "operational view",
+      "consumer_input": "configured condition",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S06-OP01",
+      "to": "S06-OP02",
+      "when": "eligible",
+      "flow": "S06",
+      "from_module": "work_admission",
+      "to_module": "work_admission",
+      "transfer_candidate": "eligible scopes",
+      "consumer_input": "account/platform/local date",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S06-OP02",
+      "to": "S06-OP03",
+      "when": "new occurrence only",
+      "flow": "S06",
+      "from_module": "work_admission",
+      "to_module": "external_read",
+      "transfer_candidate": "new or existing work",
+      "consumer_input": "new work, existing profile",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S06-OP03",
+      "to": "S06-OP04",
+      "when": "any outcome",
+      "flow": "S06",
+      "from_module": "external_read",
+      "to_module": "work_completion",
+      "transfer_candidate": "observations/errors",
+      "consumer_input": "observations",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S07-OP01",
+      "to": "S07-OP02",
+      "when": "permitted and due",
+      "flow": "S07",
+      "from_module": "session_maintenance",
+      "to_module": "session_maintenance",
+      "transfer_candidate": "permitted action or skip",
+      "consumer_input": "permitted action",
+      "status": "precedence; not proven direct call"
+    },
+    {
+      "from": "S07-OP02",
+      "to": "S07-OP03",
+      "when": "any outcome",
+      "flow": "S07",
+      "from_module": "session_maintenance",
+      "to_module": "session_maintenance",
+      "transfer_candidate": "authenticated/expired/unknown",
+      "consumer_input": "verified activity",
+      "status": "precedence; not proven direct call"
+    }
+  ],
+  "required_additions": [
+    {
+      "flow": "W03",
+      "unit": "external_read",
+      "function_id": "observe_current_target",
+      "status": "required_candidate_not_exact_contract",
+      "data": "D04 + D02 → D05"
+    },
+    {
+      "flow": "W03",
+      "unit": "approval_basis",
+      "function_id": "compare_approved_effect",
+      "status": "required_candidate_not_exact_contract",
+      "data": "D02 + D05 → execution decision"
+    },
+    {
+      "flow": "W03",
+      "unit": "external_read",
+      "function_id": "verify_effect",
+      "status": "required_candidate_not_exact_contract",
+      "data": "D04 + D05 → verified effect"
+    },
+    {
+      "flow": "W04",
+      "unit": "viewer_interaction",
+      "function_id": "issue_scoped_grant",
+      "status": "required_candidate_not_exact_contract",
+      "data": "D01 + D03 + D04 → scoped grant"
+    },
+    {
+      "flow": "S02",
+      "unit": "reference_incident",
+      "function_id": "evaluate_gate",
+      "status": "required_candidate_not_exact_contract",
+      "data": "D02 + incident evidence → gate"
+    },
+    {
+      "flow": "S02",
+      "unit": "reference_incident",
+      "function_id": "close_on_ordinary_evidence",
+      "status": "required_candidate_not_exact_contract",
+      "data": "D05 + current generation → closure"
+    },
+    {
+      "flow": "W02/W03/I01/S06",
+      "unit": "work_execution",
+      "function_id": "dispatch_committed_acceptance",
+      "status": "required_candidate_not_exact_contract",
+      "data": "committed work ref → D03"
+    },
+    {
+      "flow": "A03/A05",
+      "unit": "resource_lifecycle",
+      "function_id": "dispatch_cleanup",
+      "status": "required_candidate_not_exact_contract",
+      "data": "committed cleanup obligation → D06"
+    },
+    {
+      "flow": "S06/S07",
+      "unit": "resource_lifecycle",
+      "function_id": "release_resources",
+      "status": "required_candidate_not_exact_contract",
+      "data": "D06 → cleanup result"
+    },
+    {
+      "flow": "S06",
+      "unit": "work_completion",
+      "function_id": "close_after_evidence",
+      "status": "required_candidate_not_exact_contract",
+      "data": "goal evidence → work END"
+    },
+    {
+      "flow": "W03",
+      "unit": "material_lifecycle",
+      "function_id": "stage_verified_material",
+      "status": "required_candidate_not_exact_contract",
+      "data": "D02 + D03 → staged materials"
+    },
+    {
+      "flow": "external_access",
+      "unit": "external_access",
+      "function_id": "evaluate_new_profile_activation",
+      "status": "required_candidate_not_exact_contract",
+      "data": "profile generation + consent + purge evidence → decision"
+    },
+    {
+      "flow": "W02/S06",
+      "unit": "record_integrity",
+      "function_id": "preserve_latest_confirmed_field",
+      "status": "required_candidate_not_exact_contract",
+      "data": "prior observation + D05 → confirmed fields"
+    }
+  ],
+  "branch_trace": [
+    {
+      "id": "A01-SRC001",
+      "condition": "form and CSRF valid",
+      "operations": [
+        "A01-OP01"
+      ]
+    },
+    {
+      "id": "A01-SRC002",
+      "condition": "verification keys needed",
+      "operations": [
+        "A01-OP02"
+      ]
+    },
+    {
+      "id": "A01-SRC003",
+      "condition": "proof valid",
+      "operations": [
+        "A01-OP02"
+      ]
+    },
+    {
+      "id": "A01-SRC004",
+      "condition": "active and committed",
+      "operations": [
+        "A01-OP03"
+      ]
+    },
+    {
+      "id": "A01-SRC005",
+      "condition": "invalid, retired or unknown",
+      "operations": [
+        "A01-OP03"
+      ]
+    },
+    {
+      "id": "A01-SRC006",
+      "condition": "invalid proof",
+      "operations": [
+        "A01-OP02"
+      ]
+    },
+    {
+      "id": "A01-SRC007",
+      "condition": "invalid form or CSRF",
+      "operations": [
+        "A01-OP01"
+      ]
+    },
+    {
+      "id": "A02-SRC001",
+      "condition": "active",
+      "operations": [
+        "A02-OP01"
+      ]
+    },
+    {
+      "id": "A02-SRC002",
+      "condition": "invalid or unavailable",
+      "operations": [
+        "A02-OP01"
+      ]
+    },
+    {
+      "id": "A05-SRC001",
+      "condition": "committed",
+      "operations": [
+        "A05-OP02"
+      ]
+    },
+    {
+      "id": "A05-SRC002",
+      "condition": "withdrawal",
+      "operations": [
+        "A05-OP03"
+      ]
+    },
+    {
+      "id": "A05-SRC003",
+      "condition": "invalid or unknown",
+      "operations": [
+        "A05-OP02"
+      ]
+    },
+    {
+      "id": "A03-SRC001",
+      "condition": "retirement staging confirmed",
+      "operations": [
+        "A03-OP02"
+      ]
+    },
+    {
+      "id": "A03-SRC002",
+      "condition": "record staged",
+      "operations": [
+        "A03-OP02"
+      ]
+    },
+    {
+      "id": "A03-SRC003",
+      "condition": "committed",
+      "operations": [
+        "A03-OP02"
+      ]
+    },
+    {
+      "id": "A03-SRC004",
+      "condition": "conflict or unknown",
+      "operations": [
+        "A03-OP02"
+      ]
+    },
+    {
+      "id": "A03-SRC005",
+      "condition": "record staging failed",
+      "operations": [
+        "A03-OP02"
+      ]
+    },
+    {
+      "id": "A03-SRC006",
+      "condition": "lesson staging failed",
+      "operations": [
+        "A03-OP02"
+      ]
+    },
+    {
+      "id": "A04-SRC001",
+      "condition": "valid CSRF or allowed expired session cleanup",
+      "operations": [
+        "A04-OP01"
+      ]
+    },
+    {
+      "id": "A04-SRC002",
+      "condition": "invalid origin or CSRF",
+      "operations": [
+        "A04-OP01"
+      ]
+    },
+    {
+      "id": "L01-SRC001",
+      "condition": "commit confirmed",
+      "operations": [
+        "L01-OP04"
+      ]
+    },
+    {
+      "id": "L01-SRC002",
+      "condition": "rejected or unavailable",
+      "operations": [
+        "L01-OP02",
+        "L01-OP03",
+        "L01-OP04"
+      ]
+    },
+    {
+      "id": "L02-SRC001",
+      "condition": "lesson rows confirmed",
+      "operations": [
+        "L02-OP02"
+      ]
+    },
+    {
+      "id": "L02-SRC002",
+      "condition": "read confirmed",
+      "operations": [
+        "L02-OP03"
+      ]
+    },
+    {
+      "id": "L02-SRC003",
+      "condition": "rejected or unavailable",
+      "operations": [
+        "L02-OP03"
+      ]
+    },
+    {
+      "id": "L02-SRC004",
+      "condition": "lesson read failed",
+      "operations": [
+        "L02-OP02"
+      ]
+    },
+    {
+      "id": "L03-SRC001",
+      "condition": "lesson rows confirmed",
+      "operations": [
+        "L03-OP02"
+      ]
+    },
+    {
+      "id": "L03-SRC002",
+      "condition": "read confirmed",
+      "operations": [
+        "L03-OP03"
+      ]
+    },
+    {
+      "id": "L03-SRC003",
+      "condition": "rejected or unavailable",
+      "operations": [
+        "L03-OP03"
+      ]
+    },
+    {
+      "id": "L03-SRC004",
+      "condition": "lesson read failed",
+      "operations": [
+        "L03-OP02"
+      ]
+    },
+    {
+      "id": "L04-SRC001",
+      "condition": "commit confirmed",
+      "operations": [
+        "L04-OP04"
+      ]
+    },
+    {
+      "id": "L04-SRC002",
+      "condition": "rejected or unavailable",
+      "operations": [
+        "L04-OP02",
+        "L04-OP03",
+        "L04-OP04"
+      ]
+    },
+    {
+      "id": "L05-SRC001",
+      "condition": "commit confirmed",
+      "operations": [
+        "L05-OP04"
+      ]
+    },
+    {
+      "id": "L05-SRC002",
+      "condition": "rejected or unavailable",
+      "operations": [
+        "L05-OP02",
+        "L05-OP03",
+        "L05-OP04"
+      ]
+    },
+    {
+      "id": "L06-SRC001",
+      "condition": "commit confirmed",
+      "operations": [
+        "L06-OP02"
+      ]
+    },
+    {
+      "id": "L06-SRC002",
+      "condition": "rejected or unavailable",
+      "operations": [
+        "L06-OP02"
+      ]
+    },
+    {
+      "id": "L07-SRC001",
+      "condition": "commit confirmed or draft already absent",
+      "operations": [
+        "L07-OP02"
+      ]
+    },
+    {
+      "id": "L07-SRC002",
+      "condition": "rejected or unavailable",
+      "operations": [
+        "L07-OP02"
+      ]
+    },
+    {
+      "id": "P01-SRC001",
+      "condition": "read confirmed",
+      "operations": [
+        "P01-OP02"
+      ]
+    },
+    {
+      "id": "P01-SRC002",
+      "condition": "storage failure",
+      "operations": [
+        "P01-OP02"
+      ]
+    },
+    {
+      "id": "W01-SRC001",
+      "condition": "each target",
+      "operations": [
+        "W01-OP02",
+        "W01-OP03",
+        "W01-OP04",
+        "W01-OP05"
+      ]
+    },
+    {
+      "id": "W01-SRC002",
+      "condition": "lesson facts confirmed and target resolvable",
+      "operations": [
+        "W01-OP02"
+      ]
+    },
+    {
+      "id": "W01-SRC003",
+      "condition": "supported and required target facts valid",
+      "operations": [
+        "W01-OP03"
+      ]
+    },
+    {
+      "id": "W01-SRC004",
+      "condition": "CREATE or UPDATE with latest",
+      "operations": [
+        "W01-OP04"
+      ]
+    },
+    {
+      "id": "W01-SRC005",
+      "condition": "DELETE with exact applied target",
+      "operations": [
+        "W01-OP04"
+      ]
+    },
+    {
+      "id": "W01-SRC006",
+      "condition": "missing required facts",
+      "operations": [
+        "W01-OP04"
+      ]
+    },
+    {
+      "id": "W01-SRC007",
+      "condition": "unavailable or invalid target",
+      "operations": [
+        "W01-OP03"
+      ]
+    },
+    {
+      "id": "W01-SRC008",
+      "condition": "lesson read failed or target missing",
+      "operations": [
+        "W01-OP02"
+      ]
+    },
+    {
+      "id": "W01-SRC009",
+      "condition": "any executable",
+      "operations": [
+        "W01-OP05"
+      ]
+    },
+    {
+      "id": "W01-SRC010",
+      "condition": "durable confirmed",
+      "operations": [
+        "W01-OP06"
+      ]
+    },
+    {
+      "id": "W01-SRC011",
+      "condition": "persistence failed or unknown",
+      "operations": [
+        "W01-OP06"
+      ]
+    },
+    {
+      "id": "W01-SRC012",
+      "condition": "none executable",
+      "operations": [
+        "W01-OP05"
+      ]
+    },
+    {
+      "id": "W03-SRC001",
+      "condition": "identical prior selection",
+      "operations": [
+        "W03-OP02"
+      ]
+    },
+    {
+      "id": "W03-SRC002",
+      "condition": "changed selection or invalid basis",
+      "operations": [
+        "W03-OP02"
+      ]
+    },
+    {
+      "id": "W03-SRC003",
+      "condition": "valid new approval",
+      "operations": [
+        "W03-OP03"
+      ]
+    },
+    {
+      "id": "W03-SRC004",
+      "condition": "basis unchanged and approval valid",
+      "operations": [
+        "W03-OP03"
+      ]
+    },
+    {
+      "id": "W03-SRC005",
+      "condition": "accepted",
+      "operations": [
+        "W03-OP04"
+      ]
+    },
+    {
+      "id": "W03-SRC006",
+      "condition": "approved target",
+      "operations": [
+        "W03-OP05",
+        "W03-OP06",
+        "W03-OP07",
+        "W03-OP08",
+        "W03-OP09",
+        "W03-OP10",
+        "W03-OP11",
+        "W03-OP12",
+        "W03-OP13"
+      ]
+    },
+    {
+      "id": "W03-SRC007",
+      "condition": "target TASK confirmed",
+      "operations": [
+        "W03-OP05"
+      ]
+    },
+    {
+      "id": "W03-SRC008",
+      "condition": "interaction required",
+      "operations": [
+        "W03-OP06"
+      ]
+    },
+    {
+      "id": "W03-SRC009",
+      "condition": "structural failure and proven no transmission; exception enabled",
+      "operations": [
+        "W03-OP07",
+        "W03-OP09"
+      ]
+    },
+    {
+      "id": "W03-SRC010",
+      "condition": "access and all gates valid",
+      "operations": [
+        "W03-OP07"
+      ]
+    },
+    {
+      "id": "W03-SRC011",
+      "condition": "new claim committed and ownership valid",
+      "operations": [
+        "W03-OP08"
+      ]
+    },
+    {
+      "id": "W03-SRC012",
+      "condition": "existing or unknown claim",
+      "operations": [
+        "W03-OP08"
+      ]
+    },
+    {
+      "id": "W03-SRC013",
+      "condition": "claim rejected before any effect",
+      "operations": [
+        "W03-OP08"
+      ]
+    },
+    {
+      "id": "W03-SRC014",
+      "condition": "blocked or timeout",
+      "operations": [
+        "W03-OP06",
+        "W03-OP07"
+      ]
+    },
+    {
+      "id": "W03-SRC015",
+      "condition": "confirmed effect requiring applied update",
+      "operations": [
+        "W03-OP10"
+      ]
+    },
+    {
+      "id": "W03-SRC016",
+      "condition": "no applied update",
+      "operations": [
+        "W03-OP10"
+      ]
+    },
+    {
+      "id": "W03-SRC017",
+      "condition": "target TASK unavailable",
+      "operations": [
+        "W03-OP05"
+      ]
+    },
+    {
+      "id": "W03-SRC018",
+      "condition": "TASK absent confirmed",
+      "operations": [
+        "W03-OP13"
+      ]
+    },
+    {
+      "id": "W03-SRC019",
+      "condition": "TASK confirmed",
+      "operations": [
+        "W03-OP13"
+      ]
+    },
+    {
+      "id": "W03-SRC020",
+      "condition": "record unavailable",
+      "operations": [
+        "W03-OP13"
+      ]
+    },
+    {
+      "id": "W03-SRC021",
+      "condition": "representative END confirmed",
+      "operations": [
+        "W03-OP14"
+      ]
+    },
+    {
+      "id": "W03-SRC022",
+      "condition": "not confirmed",
+      "operations": [
+        "W03-OP14"
+      ]
+    },
+    {
+      "id": "W03-SRC023",
+      "condition": "acceptance failed",
+      "operations": [
+        "W03-OP04"
+      ]
+    },
+    {
+      "id": "W03-SRC024",
+      "condition": "basis changed or approval invalid",
+      "operations": [
+        "W03-OP03"
+      ]
+    },
+    {
+      "id": "W02-SRC001",
+      "condition": "accepted",
+      "operations": [
+        "W02-OP03"
+      ]
+    },
+    {
+      "id": "W02-SRC002",
+      "condition": "each requested scope",
+      "operations": [
+        "W02-OP04",
+        "W02-OP05",
+        "W02-OP06",
+        "W02-OP07",
+        "W02-OP08"
+      ]
+    },
+    {
+      "id": "W02-SRC003",
+      "condition": "supported scope and task recorded",
+      "operations": [
+        "W02-OP04"
+      ]
+    },
+    {
+      "id": "W02-SRC004",
+      "condition": "interaction required",
+      "operations": [
+        "W02-OP05"
+      ]
+    },
+    {
+      "id": "W02-SRC005",
+      "condition": "AccessDecision available",
+      "operations": [
+        "W02-OP05"
+      ]
+    },
+    {
+      "id": "W02-SRC006",
+      "condition": "denied or timeout",
+      "operations": [
+        "W02-OP05"
+      ]
+    },
+    {
+      "id": "W02-SRC007",
+      "condition": "blocked",
+      "operations": [
+        "W02-OP04"
+      ]
+    },
+    {
+      "id": "W02-SRC008",
+      "condition": "TASK absent confirmed",
+      "operations": [
+        "W02-OP08"
+      ]
+    },
+    {
+      "id": "W02-SRC009",
+      "condition": "TASK confirmed",
+      "operations": [
+        "W02-OP08"
+      ]
+    },
+    {
+      "id": "W02-SRC010",
+      "condition": "record unavailable",
+      "operations": [
+        "W02-OP08"
+      ]
+    },
+    {
+      "id": "W02-SRC011",
+      "condition": "representative END confirmed",
+      "operations": [
+        "W02-OP09"
+      ]
+    },
+    {
+      "id": "W02-SRC012",
+      "condition": "not confirmed",
+      "operations": [
+        "W02-OP09"
+      ]
+    },
+    {
+      "id": "W02-SRC013",
+      "condition": "acceptance failed",
+      "operations": [
+        "W02-OP03"
+      ]
+    },
+    {
+      "id": "W04-SRC001",
+      "condition": "valid representative END and exact one-to-one accepted goal/result match",
+      "operations": [
+        "W04-OP03"
+      ]
+    },
+    {
+      "id": "W04-SRC002",
+      "condition": "END present but incomplete, duplicate or mismatched goals",
+      "operations": [
+        "W04-OP03"
+      ]
+    },
+    {
+      "id": "W04-SRC003",
+      "condition": "accepted request without END",
+      "operations": [
+        "W04-OP02"
+      ]
+    },
+    {
+      "id": "W04-SRC004",
+      "condition": "valid waiting interaction",
+      "operations": [
+        "W04-OP03"
+      ]
+    },
+    {
+      "id": "W04-SRC005",
+      "condition": "valid running ownership",
+      "operations": [
+        "W04-OP03"
+      ]
+    },
+    {
+      "id": "W04-SRC006",
+      "condition": "durable acceptance and no start evidence before deadline",
+      "operations": [
+        "W04-OP03"
+      ]
+    },
+    {
+      "id": "W04-SRC007",
+      "condition": "lost ownership or inconsistent",
+      "operations": [
+        "W04-OP03"
+      ]
+    },
+    {
+      "id": "W04-SRC008",
+      "condition": "missing or storage failure",
+      "operations": [
+        "W04-OP02"
+      ]
+    },
+    {
+      "id": "I01-SRC001",
+      "condition": "exact prior acceptance",
+      "operations": [
+        "I01-OP02"
+      ]
+    },
+    {
+      "id": "I01-SRC002",
+      "condition": "lookup unknown",
+      "operations": [
+        "I01-OP02"
+      ]
+    },
+    {
+      "id": "I01-SRC003",
+      "condition": "confirmed absence",
+      "operations": [
+        "I01-OP02"
+      ]
+    },
+    {
+      "id": "I01-SRC004",
+      "condition": "source and destination valid",
+      "operations": [
+        "I01-OP03"
+      ]
+    },
+    {
+      "id": "I01-SRC005",
+      "condition": "accepted",
+      "operations": [
+        "I01-OP04"
+      ]
+    },
+    {
+      "id": "I01-SRC006",
+      "condition": "each selection",
+      "operations": [
+        "I01-OP05",
+        "I01-OP06",
+        "I01-OP07",
+        "I01-OP08",
+        "I01-OP09",
+        "I01-OP10",
+        "I01-OP11"
+      ]
+    },
+    {
+      "id": "I01-SRC007",
+      "condition": "supported scope and task recorded",
+      "operations": [
+        "I01-OP05"
+      ]
+    },
+    {
+      "id": "I01-SRC008",
+      "condition": "interaction required",
+      "operations": [
+        "I01-OP06"
+      ]
+    },
+    {
+      "id": "I01-SRC009",
+      "condition": "AccessDecision available",
+      "operations": [
+        "I01-OP06"
+      ]
+    },
+    {
+      "id": "I01-SRC010",
+      "condition": "verified identity and sufficient evidence",
+      "operations": [
+        "I01-OP07"
+      ]
+    },
+    {
+      "id": "I01-SRC011",
+      "condition": "valid content and no blocking errors",
+      "operations": [
+        "I01-OP08"
+      ]
+    },
+    {
+      "id": "I01-SRC012",
+      "condition": "mapping blocked",
+      "operations": [
+        "I01-OP08"
+      ]
+    },
+    {
+      "id": "I01-SRC013",
+      "condition": "evidence insufficient",
+      "operations": [
+        "I01-OP07"
+      ]
+    },
+    {
+      "id": "I01-SRC014",
+      "condition": "access blocked",
+      "operations": [
+        "I01-OP06"
+      ]
+    },
+    {
+      "id": "I01-SRC015",
+      "condition": "blocked",
+      "operations": [
+        "I01-OP05"
+      ]
+    },
+    {
+      "id": "I01-SRC016",
+      "condition": "TASK absent confirmed",
+      "operations": [
+        "I01-OP11"
+      ]
+    },
+    {
+      "id": "I01-SRC017",
+      "condition": "TASK confirmed",
+      "operations": [
+        "I01-OP11"
+      ]
+    },
+    {
+      "id": "I01-SRC018",
+      "condition": "record unavailable",
+      "operations": [
+        "I01-OP11"
+      ]
+    },
+    {
+      "id": "I01-SRC019",
+      "condition": "representative END confirmed",
+      "operations": [
+        "I01-OP12"
+      ]
+    },
+    {
+      "id": "I01-SRC020",
+      "condition": "not confirmed",
+      "operations": [
+        "I01-OP12"
+      ]
+    },
+    {
+      "id": "I01-SRC021",
+      "condition": "acceptance failed",
+      "operations": [
+        "I01-OP04"
+      ]
+    },
+    {
+      "id": "I01-SRC022",
+      "condition": "rejected",
+      "operations": [
+        "I01-OP03"
+      ]
+    },
+    {
+      "id": "S01-SRC001",
+      "condition": "previous run active",
+      "operations": [
+        "S01-OP01"
+      ]
+    },
+    {
+      "id": "S01-SRC002",
+      "condition": "acquired",
+      "operations": [
+        "S01-OP01"
+      ]
+    },
+    {
+      "id": "S01-SRC003",
+      "condition": "each configured platform and scope",
+      "operations": [
+        "S01-OP02",
+        "S01-OP03",
+        "S01-OP04",
+        "S01-OP05",
+        "S01-OP06"
+      ]
+    },
+    {
+      "id": "S01-SRC004",
+      "condition": "complete and changed",
+      "operations": [
+        "S01-OP03"
+      ]
+    },
+    {
+      "id": "S01-SRC005",
+      "condition": "semantic mapping unresolved",
+      "operations": [
+        "S01-OP04"
+      ]
+    },
+    {
+      "id": "S01-SRC006",
+      "condition": "confirmed new version",
+      "operations": [
+        "S01-OP05"
+      ]
+    },
+    {
+      "id": "S01-SRC007",
+      "condition": "incomplete or unchanged",
+      "operations": [
+        "S01-OP03"
+      ]
+    },
+    {
+      "id": "S02-SRC001",
+      "condition": "feedback is historical",
+      "operations": [
+        "S02-OP01"
+      ]
+    },
+    {
+      "id": "S02-SRC002",
+      "condition": "current scope failure",
+      "operations": [
+        "S02-OP01"
+      ]
+    },
+    {
+      "id": "S02-SRC003",
+      "condition": "previous confirmed usable",
+      "operations": [
+        "S02-OP02"
+      ]
+    },
+    {
+      "id": "S02-SRC004",
+      "condition": "both confirmed unusable",
+      "operations": [
+        "S02-OP02"
+      ]
+    },
+    {
+      "id": "S02-SRC005",
+      "condition": "unknown",
+      "operations": [
+        "S02-OP02"
+      ]
+    },
+    {
+      "id": "S03-SRC001",
+      "condition": "failed or unknown",
+      "operations": [
+        "S03-OP02",
+        "S03-OP04",
+        "S03-OP05"
+      ]
+    },
+    {
+      "id": "S04-SRC001",
+      "condition": "each accepted goal",
+      "operations": [
+        "S04-OP03",
+        "S04-OP04"
+      ]
+    },
+    {
+      "id": "S04-SRC002",
+      "condition": "existing valid END",
+      "operations": [
+        "S04-OP03"
+      ]
+    },
+    {
+      "id": "S04-SRC003",
+      "condition": "missing END",
+      "operations": [
+        "S04-OP03"
+      ]
+    },
+    {
+      "id": "S04-SRC004",
+      "condition": "safe authorized observation possible",
+      "operations": [
+        "S04-OP03"
+      ]
+    },
+    {
+      "id": "S05-SRC001",
+      "condition": "configured alert condition",
+      "operations": [
+        "S05-OP03"
+      ]
+    },
+    {
+      "id": "S06-SRC001",
+      "condition": "proven absence",
+      "operations": [
+        "S06-OP02"
+      ]
+    },
+    {
+      "id": "S06-SRC002",
+      "condition": "existing or unknown",
+      "operations": [
+        "S06-OP02"
+      ]
+    },
+    {
+      "id": "S06-SRC003",
+      "condition": "newly accepted occurrence",
+      "operations": [
+        "S06-OP02"
+      ]
+    },
+    {
+      "id": "S07-SRC001",
+      "condition": "permitted and due",
+      "operations": [
+        "S07-OP01"
+      ]
+    },
+    {
+      "id": "S07-SRC002",
+      "condition": "unavailable or prohibited",
+      "operations": [
+        "S07-OP01"
+      ]
+    }
+  ],
+  "state_trace": [
+    {
+      "model": "session",
+      "from": "absent",
+      "to": "valid",
+      "op": "A01-OP04",
+      "guard": "verified Google identity and active account",
+      "primary": "identity_account.login",
+      "status": "candidate"
+    },
+    {
+      "model": "session",
+      "from": "valid",
+      "to": "absent",
+      "op": "A04-OP02",
+      "guard": "logout clears service session",
+      "primary": "identity_account.logout",
+      "status": "candidate"
+    },
+    {
+      "model": "session",
+      "from": "valid",
+      "to": "expired",
+      "op": "A02-OP01",
+      "guard": "expiry observed at protected request; time-driven not a write",
+      "primary": "identity_account.authorize",
+      "status": "candidate"
+    },
+    {
+      "model": "account",
+      "from": "absent",
+      "to": "active",
+      "op": "A01-OP03",
+      "guard": "verified identity; uniqueness",
+      "primary": "identity_account.login",
+      "status": "candidate"
+    },
+    {
+      "model": "account",
+      "from": "active",
+      "to": "retired",
+      "op": "A03-OP02",
+      "guard": "authorized atomic retirement",
+      "primary": "identity_account.retire",
+      "status": "candidate"
+    },
+    {
+      "model": "account",
+      "from": "active",
+      "to": "active",
+      "op": "A05-OP02",
+      "guard": "consent changes independently; no-op unchanged",
+      "primary": "identity_account.settings_update",
+      "status": "candidate"
+    },
+    {
+      "model": "lesson",
+      "from": "absent",
+      "to": "active",
+      "op": "L01-OP04",
+      "guard": "at least one snapshot",
+      "primary": "lesson.save_snapshot",
+      "status": "candidate"
+    },
+    {
+      "model": "lesson",
+      "from": "active",
+      "to": "active",
+      "op": "L04-OP04",
+      "guard": "draft update",
+      "primary": "lesson.save_snapshot",
+      "status": "candidate"
+    },
+    {
+      "model": "lesson",
+      "from": "active",
+      "to": "active",
+      "op": "L05-OP04",
+      "guard": "latest update",
+      "primary": "lesson.save_snapshot",
+      "status": "candidate"
+    },
+    {
+      "model": "lesson",
+      "from": "active",
+      "to": "active",
+      "op": "L07-OP02",
+      "guard": "remove draft only if invariant remains",
+      "primary": "lesson.remove_draft",
+      "status": "candidate"
+    },
+    {
+      "model": "lesson",
+      "from": "active",
+      "to": "retired",
+      "op": "L06-OP02",
+      "guard": "logical retirement",
+      "primary": "lesson.retire",
+      "status": "candidate"
+    },
+    {
+      "model": "lesson",
+      "from": "active",
+      "to": "active",
+      "op": "W03-OP11",
+      "guard": "confirmed effect and atomic END; last snapshot removal may retire",
+      "primary": "lesson.apply_effect",
+      "status": "candidate"
+    },
+    {
+      "model": "lesson",
+      "from": "active",
+      "to": "retired",
+      "op": "W03-OP11",
+      "guard": "last snapshot removed",
+      "primary": "lesson.apply_effect",
+      "status": "candidate"
+    },
+    {
+      "model": "lesson",
+      "from": "absent",
+      "to": "active",
+      "op": "I01-OP09",
+      "guard": "new import and atomic END",
+      "primary": "lesson.save_import",
+      "status": "candidate"
+    },
+    {
+      "model": "lesson",
+      "from": "active",
+      "to": "active",
+      "op": "I01-OP09",
+      "guard": "existing destination import and atomic END",
+      "primary": "lesson.save_import",
+      "status": "candidate"
+    },
+    {
+      "model": "lesson",
+      "from": "active",
+      "to": "retired",
+      "op": "A03-OP02",
+      "guard": "account retirement",
+      "primary": "identity_account.retire",
+      "status": "candidate"
+    },
+    {
+      "model": "preparation",
+      "from": "absent",
+      "to": "frozen",
+      "op": "W01-OP06",
+      "guard": "executable subset and durable commit",
+      "primary": "preparation_conversion.prepare",
+      "status": "candidate"
+    },
+    {
+      "model": "preparation",
+      "from": "frozen",
+      "to": "invalid",
+      "op": "W03-OP03",
+      "guard": "expiry or basis mismatch observed; derived not necessarily stored",
+      "primary": "preparation_conversion.revalidate",
+      "status": "candidate"
+    },
+    {
+      "model": "preparation",
+      "from": "frozen",
+      "to": "invalid",
+      "op": "W03-OP07",
+      "guard": "pre-effect mismatch; stop",
+      "primary": "preparation_conversion.revalidate",
+      "status": "candidate"
+    },
+    {
+      "model": "work",
+      "from": "absent",
+      "to": "accepted",
+      "op": "W02-OP03",
+      "guard": "durable acceptance",
+      "primary": "work.accept_read",
+      "status": "candidate"
+    },
+    {
+      "model": "work",
+      "from": "absent",
+      "to": "accepted",
+      "op": "W03-OP04",
+      "guard": "durable acceptance; existing receipt no new execution",
+      "primary": "work.accept_change",
+      "status": "candidate"
+    },
+    {
+      "model": "work",
+      "from": "absent",
+      "to": "accepted",
+      "op": "I01-OP04",
+      "guard": "durable acceptance",
+      "primary": "work.accept_import",
+      "status": "candidate"
+    },
+    {
+      "model": "work",
+      "from": "absent",
+      "to": "accepted",
+      "op": "S06-OP02",
+      "guard": "eligible scheduled occurrence",
+      "primary": "work.scheduled_read",
+      "status": "candidate"
+    },
+    {
+      "model": "work",
+      "from": "accepted",
+      "to": "running",
+      "op": "W03-OP05",
+      "guard": "target processing begins; no new right",
+      "primary": "work.prepare_target",
+      "status": "candidate"
+    },
+    {
+      "model": "work",
+      "from": "accepted",
+      "to": "running",
+      "op": "W02-OP04",
+      "guard": "target processing begins",
+      "primary": "work.prepare_target",
+      "status": "candidate"
+    },
+    {
+      "model": "work",
+      "from": "accepted",
+      "to": "running",
+      "op": "I01-OP05",
+      "guard": "target processing begins",
+      "primary": "work.prepare_target",
+      "status": "candidate"
+    },
+    {
+      "model": "work",
+      "from": "accepted",
+      "to": "running",
+      "op": "S06-OP03",
+      "guard": "noninteractive read begins",
+      "primary": "external_interaction.read_list",
+      "status": "candidate"
+    },
+    {
+      "model": "work",
+      "from": "running",
+      "to": "waiting",
+      "op": "W03-OP06",
+      "guard": "interactive login needed",
+      "primary": "external_interaction.acquire_access",
+      "status": "candidate"
+    },
+    {
+      "model": "work",
+      "from": "waiting",
+      "to": "running",
+      "op": "W03-OP06",
+      "guard": "verified access before deadline",
+      "primary": "external_interaction.acquire_access",
+      "status": "candidate"
+    },
+    {
+      "model": "work",
+      "from": "running",
+      "to": "waiting",
+      "op": "W02-OP05",
+      "guard": "interactive login needed",
+      "primary": "external_interaction.acquire_access",
+      "status": "candidate"
+    },
+    {
+      "model": "work",
+      "from": "waiting",
+      "to": "running",
+      "op": "W02-OP05",
+      "guard": "verified access",
+      "primary": "external_interaction.acquire_access",
+      "status": "candidate"
+    },
+    {
+      "model": "work",
+      "from": "running",
+      "to": "waiting",
+      "op": "I01-OP06",
+      "guard": "interactive login needed",
+      "primary": "external_interaction.acquire_access",
+      "status": "candidate"
+    },
+    {
+      "model": "work",
+      "from": "waiting",
+      "to": "running",
+      "op": "I01-OP06",
+      "guard": "verified access",
+      "primary": "external_interaction.acquire_access",
+      "status": "candidate"
+    },
+    {
+      "model": "work",
+      "from": "waiting",
+      "to": "recovery_required",
+      "op": "A04-OP03",
+      "guard": "stop waiting; closure or recovery needed",
+      "primary": "external_interaction.release",
+      "status": "candidate"
+    },
+    {
+      "model": "work",
+      "from": "running",
+      "to": "recovery_required",
+      "op": "S04-OP01",
+      "guard": "lost execution or durable closure uncertainty",
+      "primary": "work.recover",
+      "status": "candidate"
+    },
+    {
+      "model": "work",
+      "from": "running",
+      "to": "ended",
+      "op": "W02-OP09",
+      "guard": "all required terminal evidence",
+      "primary": "work.close",
+      "status": "candidate"
+    },
+    {
+      "model": "work",
+      "from": "running",
+      "to": "ended",
+      "op": "W03-OP14",
+      "guard": "all required terminal evidence",
+      "primary": "work.close",
+      "status": "candidate"
+    },
+    {
+      "model": "work",
+      "from": "running",
+      "to": "ended",
+      "op": "I01-OP12",
+      "guard": "all required terminal evidence",
+      "primary": "work.close",
+      "status": "candidate"
+    },
+    {
+      "model": "work",
+      "from": "running",
+      "to": "ended",
+      "op": "S06-OP04",
+      "guard": "scheduled closure; representative END responsibility review",
+      "primary": "records.close_target",
+      "status": "candidate"
+    },
+    {
+      "model": "work",
+      "from": "recovery_required",
+      "to": "ended",
+      "op": "S04-OP05",
+      "guard": "all required terminal evidence",
+      "primary": "work.close",
+      "status": "candidate"
+    },
+    {
+      "model": "attempt",
+      "from": "absent",
+      "to": "recorded",
+      "op": "W03-OP08",
+      "guard": "durable TASK before possible effect",
+      "primary": "records.start_attempt",
+      "status": "candidate"
+    },
+    {
+      "model": "attempt",
+      "from": "recorded",
+      "to": "confirmed",
+      "op": "W03-OP10",
+      "guard": "verified external effect",
+      "primary": "external_interaction.verify_effect",
+      "status": "candidate"
+    },
+    {
+      "model": "attempt",
+      "from": "recorded",
+      "to": "failed",
+      "op": "W03-OP10",
+      "guard": "verified failure",
+      "primary": "external_interaction.verify_effect",
+      "status": "candidate"
+    },
+    {
+      "model": "attempt",
+      "from": "recorded",
+      "to": "not_reached",
+      "op": "W03-OP10",
+      "guard": "proven no transmission under existing contract",
+      "primary": "external_interaction.verify_effect",
+      "status": "candidate"
+    },
+    {
+      "model": "attempt",
+      "from": "recorded",
+      "to": "unknown",
+      "op": "W03-OP10",
+      "guard": "insufficient evidence",
+      "primary": "external_interaction.verify_effect",
+      "status": "candidate"
+    },
+    {
+      "model": "attempt",
+      "from": "recorded",
+      "to": "unknown",
+      "op": "S04-OP04",
+      "guard": "lost execution and insufficient evidence",
+      "primary": "work.recover",
+      "status": "candidate"
+    },
+    {
+      "model": "browser",
+      "from": "absent",
+      "to": "allocated",
+      "op": "W02-OP05",
+      "guard": "isolated allocation",
+      "primary": "external_interaction.acquire_access",
+      "status": "candidate"
+    },
+    {
+      "model": "browser",
+      "from": "absent",
+      "to": "allocated",
+      "op": "W03-OP06",
+      "guard": "isolated allocation",
+      "primary": "external_interaction.acquire_access",
+      "status": "candidate"
+    },
+    {
+      "model": "browser",
+      "from": "absent",
+      "to": "allocated",
+      "op": "I01-OP06",
+      "guard": "isolated allocation",
+      "primary": "external_interaction.acquire_access",
+      "status": "candidate"
+    },
+    {
+      "model": "browser",
+      "from": "allocated",
+      "to": "released",
+      "op": "W02-OP07",
+      "guard": "release exact allocation",
+      "primary": "external_interaction.release",
+      "status": "candidate"
+    },
+    {
+      "model": "browser",
+      "from": "allocated",
+      "to": "released",
+      "op": "W03-OP12",
+      "guard": "release exact allocation",
+      "primary": "external_interaction.release",
+      "status": "candidate"
+    },
+    {
+      "model": "browser",
+      "from": "allocated",
+      "to": "released",
+      "op": "I01-OP10",
+      "guard": "release exact allocation",
+      "primary": "external_interaction.release",
+      "status": "candidate"
+    },
+    {
+      "model": "browser",
+      "from": "allocated",
+      "to": "cleanup_pending",
+      "op": "W03-OP12",
+      "guard": "release failure",
+      "primary": "external_interaction.release",
+      "status": "candidate"
+    },
+    {
+      "model": "browser",
+      "from": "cleanup_pending",
+      "to": "released",
+      "op": "S03-OP02",
+      "guard": "safe cleanup exact generation",
+      "primary": "cleanup.purge_profile",
+      "status": "candidate"
+    },
+    {
+      "model": "external_auth",
+      "from": "unknown",
+      "to": "valid",
+      "op": "W02-OP05",
+      "guard": "verified external identity and scope",
+      "primary": "external_interaction.acquire_access",
+      "status": "candidate"
+    },
+    {
+      "model": "external_auth",
+      "from": "unknown",
+      "to": "valid",
+      "op": "W03-OP06",
+      "guard": "verified external identity and scope",
+      "primary": "external_interaction.acquire_access",
+      "status": "candidate"
+    },
+    {
+      "model": "external_auth",
+      "from": "unknown",
+      "to": "valid",
+      "op": "I01-OP06",
+      "guard": "verified external identity and scope",
+      "primary": "external_interaction.acquire_access",
+      "status": "candidate"
+    },
+    {
+      "model": "external_auth",
+      "from": "valid",
+      "to": "unavailable",
+      "op": "S07-OP02",
+      "guard": "expired/challenge/unknown; stop unattended",
+      "primary": "external_interaction.maintain_session",
+      "status": "candidate"
+    },
+    {
+      "model": "reference",
+      "from": "current",
+      "to": "candidate",
+      "op": "S01-OP04",
+      "guard": "read-only evidence",
+      "primary": "platform_reference.observe_and_update",
+      "status": "candidate"
+    },
+    {
+      "model": "reference",
+      "from": "candidate",
+      "to": "current",
+      "op": "S01-OP05",
+      "guard": "validated guarded publish",
+      "primary": "platform_reference.observe_and_update",
+      "status": "candidate"
+    },
+    {
+      "model": "reference",
+      "from": "current",
+      "to": "current",
+      "op": "S02-OP03",
+      "guard": "restore usable previous as new version",
+      "primary": "platform_reference.recover_reference",
+      "status": "candidate"
+    },
+    {
+      "model": "reference",
+      "from": "current",
+      "to": "blocked",
+      "op": "S02-OP04",
+      "guard": "both unusable",
+      "primary": "platform_reference.recover_reference",
+      "status": "candidate"
+    },
+    {
+      "model": "reference",
+      "from": "blocked",
+      "to": "current",
+      "op": "S02-OP05",
+      "guard": "latest same-scope ordinary evidence; owner pending",
+      "primary": "platform_reference.incident_lifecycle",
+      "status": "candidate"
+    },
+    {
+      "model": "file",
+      "from": "absent",
+      "to": "uploaded",
+      "op": "F01-OP03",
+      "guard": "external client upload after grant; grant itself does not upload",
+      "primary": "file.issue_upload",
+      "status": "candidate"
+    },
+    {
+      "model": "file",
+      "from": "uploaded",
+      "to": "referenced",
+      "op": "L01-OP04",
+      "guard": "verified material committed",
+      "primary": "lesson.save_snapshot",
+      "status": "candidate"
+    },
+    {
+      "model": "file",
+      "from": "uploaded",
+      "to": "referenced",
+      "op": "L04-OP04",
+      "guard": "verified material committed",
+      "primary": "lesson.save_snapshot",
+      "status": "candidate"
+    },
+    {
+      "model": "file",
+      "from": "uploaded",
+      "to": "referenced",
+      "op": "L05-OP04",
+      "guard": "verified material committed",
+      "primary": "lesson.save_snapshot",
+      "status": "candidate"
+    },
+    {
+      "model": "file",
+      "from": "referenced",
+      "to": "unreferenced",
+      "op": "L07-OP02",
+      "guard": "only if no remaining references",
+      "primary": "lesson.remove_draft",
+      "status": "candidate"
+    },
+    {
+      "model": "file",
+      "from": "unreferenced",
+      "to": "deleted",
+      "op": "S03-OP04",
+      "guard": "recheck references and object identity",
+      "primary": "file.cleanup",
+      "status": "candidate"
+    }
+  ],
+  "checks": {
+    "operations": 131,
+    "invalidOwners": 0,
+    "edges": 127,
+    "invalidEdges": 0,
+    "branches": 142,
+    "invalidBranchRefs": 0,
+    "transitions": 69,
+    "invalidTransitionRefs": 0
+  },
+  "limitations": [
+    "Existing branch mappings reused; semantic and field-type compatibility not proven",
+    "No activation of unattended monitoring",
+    "No API, DDL or implementation change"
+  ]
+}
