@@ -1,0 +1,503 @@
+{
+  "status": "incremental_static_assessment",
+  "implementation_revision": "0901d3ae30dee589350e7a9303c7947b1190fe84",
+  "mapping_revision": "bcbfd9b7a94fee74e1239851372aa9a60e969953",
+  "status_definition": {
+    "logic_present": "Observed substantive source logic; not complete verification",
+    "partial": "Observed limitation or contract discrepancy requiring resolution"
+  },
+  "rows": [
+    {
+      "function_id": "AUTH-01",
+      "status": "partial",
+      "evidence": "a01_login calls _parse_login_form and compares GIS CSRF cookie; invalid form returns BAD_REQUEST rather than combined sequence LOGIN_CSRF_INVALID; resolve against detailed contract.",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "a01_login",
+            "_parse_login_form"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, downstream adapter, runtime and test assertions not yet verified."
+    },
+    {
+      "function_id": "AUTH-02",
+      "status": "logic_present",
+      "evidence": "verify -> _key_for -> _refresh -> injected/default HTTPS fetcher; stale key fallback policy needs contract review.",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/adapters/google/proof.py",
+          "symbols": [
+            "GoogleIdTokenVerifier._refresh",
+            "GoogleIdTokenVerifier._key_for",
+            "http_jwks_fetcher"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, downstream adapter, runtime and test assertions not yet verified."
+    },
+    {
+      "function_id": "AUTH-03",
+      "status": "logic_present",
+      "evidence": "IdentityService.login -> google_verifier.verify; RS256, issuer, audience, exp, iat, sub checked; nonce optional.",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/adapters/google/proof.py",
+          "symbols": [
+            "GoogleIdTokenVerifier.verify"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, downstream adapter, runtime and test assertions not yet verified."
+    },
+    {
+      "function_id": "AUTH-04",
+      "status": "logic_present",
+      "evidence": "login transaction looks up/creates sub, records request/response, reconciles unknown commit; repository implementation not yet checked.",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/service.py",
+          "symbols": [
+            "IdentityService.login"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/transaction.py",
+          "symbols": [
+            "run_transaction"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, downstream adapter, runtime and test assertions not yet verified."
+    },
+    {
+      "function_id": "AUTH-05",
+      "status": "logic_present",
+      "evidence": "a01_login -> codec.issue -> _issue_cookies; fixed 86400 seconds, no-store, secure setting.",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/session.py",
+          "symbols": [
+            "SessionCodec.issue"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "_issue_cookies",
+            "a01_login"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, downstream adapter, runtime and test assertions not yet verified."
+    },
+    {
+      "function_id": "AUTH-06",
+      "status": "logic_present",
+      "evidence": "LoginRejected and ServiceUnavailable mapped to 303; malformed form code discrepancy tracked AUTH-01.",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "_login_error",
+            "a01_login"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, downstream adapter, runtime and test assertions not yet verified."
+    },
+    {
+      "function_id": "A02-FN01",
+      "status": "logic_present",
+      "evidence": "current_auth -> authenticate -> codec.verify -> run_read accounts.get; missing/retired blocked.",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "current_auth"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/service.py",
+          "symbols": [
+            "IdentityService.authenticate"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/session.py",
+          "symbols": [
+            "SessionCodec.verify"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, downstream adapter, runtime and test assertions not yet verified."
+    },
+    {
+      "function_id": "A02-FN02",
+      "status": "logic_present",
+      "evidence": "a02_account projects background_access; global error handler pending.",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "a02_account"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, downstream adapter, runtime and test assertions not yet verified."
+    },
+    {
+      "function_id": "A05-FN01",
+      "status": "logic_present",
+      "evidence": "csrf_guard -> current_auth, trusted origin and csrf_matches; contract_body dependency.",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "a05_settings",
+            "csrf_guard"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, downstream adapter, runtime and test assertions not yet verified."
+    },
+    {
+      "function_id": "A05-FN02",
+      "status": "logic_present",
+      "evidence": "update_settings -> account lock transaction, versioned settings, consent task/end, withdrawal cleanup task, response, reconcile.",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/service.py",
+          "symbols": [
+            "IdentityService.update_settings"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/transaction.py",
+          "symbols": [
+            "run_transaction"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, downstream adapter, runtime and test assertions not yet verified."
+    },
+    {
+      "function_id": "A05-FN03",
+      "status": "partial",
+      "evidence": "withdrawal calls _purge_profiles after commit; does not call _close_viewers here; background access fencing and purge worker semantics require downstream audit.",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/service.py",
+          "symbols": [
+            "IdentityService._purge_profiles",
+            "IdentityService._close_viewers"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/profile_purge.py",
+          "symbols": [
+            "purge_obsolete_profiles"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, downstream adapter, runtime and test assertions not yet verified."
+    },
+    {
+      "function_id": "A05-FN04",
+      "status": "logic_present",
+      "evidence": "a05_settings returns stored setting; global errors pending.",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "a05_settings"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, downstream adapter, runtime and test assertions not yet verified."
+    },
+    {
+      "function_id": "A03-FN01",
+      "status": "logic_present",
+      "evidence": "a03_retire -> csrf_guard -> retire -> account lock and ensure_no_active_effect.",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "a03_retire",
+            "csrf_guard"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/service.py",
+          "symbols": [
+            "IdentityService.retire"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/transaction.py",
+          "symbols": [
+            "run_transaction"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, downstream adapter, runtime and test assertions not yet verified."
+    },
+    {
+      "function_id": "A03-FN02",
+      "status": "logic_present",
+      "evidence": "retire invokes uow.lessons.retire_all_for_account inside transaction; repository leaf pending.",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/service.py",
+          "symbols": [
+            "IdentityService.retire"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, downstream adapter, runtime and test assertions not yet verified."
+    },
+    {
+      "function_id": "A03-FN03",
+      "status": "logic_present",
+      "evidence": "account retirement, lesson retirement, cleanup task and response same transaction; reconcile checks retired state only, evidence sufficiency pending.",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/service.py",
+          "symbols": [
+            "IdentityService.retire"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/transaction.py",
+          "symbols": [
+            "run_transaction"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, downstream adapter, runtime and test assertions not yet verified."
+    },
+    {
+      "function_id": "A03-FN04",
+      "status": "logic_present",
+      "evidence": "retire then clear cookies; transaction rollback and global error mapping pending.",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "a03_retire",
+            "_clear_cookies"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/transaction.py",
+          "symbols": [
+            "run_transaction"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, downstream adapter, runtime and test assertions not yet verified."
+    },
+    {
+      "function_id": "A04-FN01",
+      "status": "logic_present",
+      "evidence": "a04_logout validates origin, verifies token and applicable CSRF; expired token permits cookie cleanup.",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "a04_logout",
+            "_trusted_origin"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/session.py",
+          "symbols": [
+            "csrf_matches"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, downstream adapter, runtime and test assertions not yet verified."
+    },
+    {
+      "function_id": "A04-FN02",
+      "status": "logic_present",
+      "evidence": "record_logout best effort closes viewers and records operation; clear cookies; global error mapping pending.",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "a04_logout",
+            "_clear_cookies"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/service.py",
+          "symbols": [
+            "IdentityService.record_logout"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, downstream adapter, runtime and test assertions not yet verified."
+    }
+  ],
+  "pending": [
+    "L01-FN01",
+    "L01-FN02",
+    "L01-FN03",
+    "L01-FN04",
+    "L02-FN01",
+    "L02-FN02",
+    "L02-FN03",
+    "L02-FN04",
+    "L03-FN01",
+    "L03-FN02",
+    "L03-FN03",
+    "L03-FN04",
+    "L04-FN01",
+    "L04-FN02",
+    "L04-FN03",
+    "L04-FN04",
+    "L05-FN01",
+    "L05-FN02",
+    "L05-FN03",
+    "L05-FN04",
+    "L06-FN01",
+    "L06-FN02",
+    "L06-FN03",
+    "L07-FN01",
+    "L07-FN02",
+    "L07-FN03",
+    "P01-FN01",
+    "P01-FN02",
+    "P01-FN03",
+    "P01-FN04",
+    "F01-FN01",
+    "F01-FN02",
+    "F01-FN03",
+    "F01-FN04",
+    "F02-FN01",
+    "F02-FN02",
+    "F02-FN03",
+    "W01-FN01",
+    "W01-FN02",
+    "W01-FN03",
+    "W01-FN04",
+    "W01-FN05",
+    "W01-FN06",
+    "W01-FN07",
+    "W01-FN08",
+    "W03-FN01",
+    "W03-FN02",
+    "W03-FN03",
+    "W03-FN04",
+    "W03-FN05",
+    "W03-FN06",
+    "W03-FN07",
+    "W03-FN08",
+    "W03-FN09",
+    "W03-FN10",
+    "W03-FN11",
+    "W03-FN12",
+    "W03-FN13",
+    "W03-FN14",
+    "W03-FN15",
+    "W03-FN16",
+    "W03-FN17",
+    "W03-FN18",
+    "W02-FN01",
+    "W02-FN02",
+    "W02-FN03",
+    "W02-FN04",
+    "W02-FN05",
+    "W02-FN06",
+    "W02-FN07",
+    "W02-FN08",
+    "W02-FN09",
+    "W02-FN10",
+    "W02-FN11",
+    "W04-FN01",
+    "W04-FN02",
+    "W04-FN03",
+    "W04-FN04",
+    "I01-FN01",
+    "I01-FN02",
+    "I01-FN03",
+    "I01-FN04",
+    "I01-FN05",
+    "I01-FN06",
+    "I01-FN07",
+    "I01-FN08",
+    "I01-FN09",
+    "I01-FN10",
+    "I01-FN11",
+    "I01-FN12",
+    "I01-FN13",
+    "I01-FN14",
+    "S01-FN01",
+    "S01-FN02",
+    "S01-FN03",
+    "S01-FN04",
+    "S01-FN05",
+    "S01-FN06",
+    "S02-FN01",
+    "S02-FN02",
+    "S02-FN03",
+    "S02-FN04",
+    "S03-FN01",
+    "S03-FN02",
+    "S03-FN03",
+    "S04-FN01",
+    "S04-FN02",
+    "S04-FN03",
+    "S05-FN01",
+    "S05-FN02",
+    "S05-FN03",
+    "S05-FN04",
+    "S06-FN01",
+    "S06-FN02",
+    "S06-FN03",
+    "S06-FN04",
+    "S07-FN01",
+    "S07-FN02",
+    "S07-FN03"
+  ]
+}
