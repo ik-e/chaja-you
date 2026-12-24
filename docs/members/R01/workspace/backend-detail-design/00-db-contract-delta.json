@@ -1,0 +1,73 @@
+{
+  "status": "proposed_pending_approval_and_executable_verification",
+  "basis": "26932fa281b4f8e42cedb3a65e5be72638946493",
+  "physical": {
+    "tables": 4,
+    "columns": 33,
+    "change": "none"
+  },
+  "session": {
+    "fields": [
+      "idle_timeout_seconds",
+      "absolute_timeout_seconds",
+      "maintenance_interval_seconds",
+      "maintenance_action",
+      "auth_check",
+      "evidence",
+      "automation_permission"
+    ],
+    "semantics": {
+      "timeouts": "positive seconds or null unknown; null disables unattended maintenance; proven unlimited not encoded as unknown or enabled without separate approved schema semantics",
+      "interval": "positive validated safe cadence shorter than idle timeout; no invented default",
+      "pointers": "exact pinned reference JSON pointers; read-only permitted action and identity/auth observation",
+      "evidence": "bounded credential-free evidence of expiry, extension, permission and safe cadence",
+      "permission": "allowed/denied/unknown; only allowed eligible"
+    },
+    "runtime": "consent, same profile generation, actual auth start and verified extension, retention and ownership checked separately"
+  },
+  "operations": {
+    "envelope": "unchanged",
+    "representative": {
+      "before": "EXTERNAL_WORK TASK and END with aggregate and goal END refs",
+      "after": "retain closure pair; goal END refs and terminal outcome; derive operation and detailed results from immutable accepted request and goal ENDs where consumer equivalence proven"
+    },
+    "attempt": {
+      "before": "CREATE_EXTERNAL/UPDATE_EXTERNAL/DELETE_EXTERNAL TASK with execution_claim=true, goal_index, scope_key, platforms_version, goal task and approval refs",
+      "after": "same action TASK denotes durable attempt, not authority; required goal_index, scope_key, pinned platform generation, exact goal TASK and approval refs; remove execution_claim flag for new contract version only",
+      "end": "outcome; send_phase; actual external effect facts and safe evidence; internal applied result in goal END",
+      "constraint": {
+        "before": "partial unique request+goal_index where action external write and execution_claim=true",
+        "after": "unique request+goal_index for all external write attempt TASKs in new contract version; preserve legacy predicate for historical records; cross-version collision prevention required",
+        "retry": "one attempt per goal remains baseline; no automatic retry expansion without approval",
+        "guards": "validate first ref accepted REQUEST, same owner, goal index and exact target, goal TASK and approval linkage; durable commit before first possible mutation; current ownership checked; unknown commit reread, unknown effect no resend"
+      }
+    },
+    "consent": {
+      "before": "A05 REQUEST/RESPONSE plus RECORD_CONSENT TASK/END",
+      "after": "candidate committed A05 RESPONSE contains background_access, policy_version, effective_at; immutable response ID is generation; no-op does not create generation; exact purge obligations atomically recorded",
+      "migration": "retain old consent records and resolve typed legacy/new refs; migrate profile creation, maintenance, cleanup and recovery consumers; do not enable until verified"
+    },
+    "other": {
+      "reference_run": "retain closure pair",
+      "cleanup": "only durable obligation and result; normal release telemetry",
+      "lesson_digests": "retain until consumer audit establishes unnecessary",
+      "read": "ordinary GET no durable record; safe business-relevant exceptions only"
+    }
+  },
+  "verification": [
+    "legacy/new attempt uniqueness including mixed versions",
+    "concurrent admission and crash before/after first possible mutation",
+    "unknown commit reread",
+    "representative closure and cleanup semantics",
+    "consent withdrawal/regrant and old-generation purge",
+    "session null/expiry/pointer validation",
+    "W04 and L02/L03 reconstruction equivalence"
+  ],
+  "next": "resume independent functional structure design using retained invariants; physical migration and consumer changes gated on approval and tests",
+  "limitations": [
+    "no executable SQL migration or tests",
+    "no complete per-action field consumer audit",
+    "consent consolidation conditional",
+    "S01/S06 scope unchanged"
+  ]
+}
