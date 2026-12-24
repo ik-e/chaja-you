@@ -1,0 +1,2899 @@
+{
+  "status": "inventory_and_preliminary_disposition",
+  "sources": {
+    "ddl": "9b9e313f8318850b660aaa5bdc3f7944a2cf6041",
+    "contracts": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+    "comparison": "R01 db-review-v10/schema.sql and design.json at 649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac"
+  },
+  "tables": [
+    {
+      "table": "accounts",
+      "columns": [
+        {
+          "definition": "id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY CHECK(id BETWEEN 1 AND 9007199254740991),",
+          "decision": "retain"
+        },
+        {
+          "definition": "version integer NOT NULL CHECK(version>0),",
+          "decision": "retain"
+        },
+        {
+          "definition": "settings jsonb NOT NULL DEFAULT '{\"background_access\":false}'::jsonb CHECK(jsonb_typeof(settings)='object' AND settings ? 'background_access' AND jsonb_typeof(settings->'background_access')='boolean' AND settings - 'background_access' = '{}'::jsonb),",
+          "decision": "scope_review"
+        },
+        {
+          "definition": "google_sub text COLLATE \"C\" NOT NULL UNIQUE CHECK(length(google_sub) BETWEEN 1 AND 255 AND google_sub ~ '^[!-~]+$'),",
+          "decision": "retain"
+        },
+        {
+          "definition": "created_at timestamptz NOT NULL DEFAULT clock_timestamp(),",
+          "decision": "retain"
+        },
+        {
+          "definition": "updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),",
+          "decision": "retain"
+        },
+        {
+          "definition": "retired_at timestamptz,",
+          "decision": "retain"
+        }
+      ],
+      "constraints": [
+        "id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY CHECK(id BETWEEN 1 AND 9007199254740991),",
+        "version integer NOT NULL CHECK(version>0),",
+        "settings jsonb NOT NULL DEFAULT '{\"background_access\":false}'::jsonb CHECK(jsonb_typeof(settings)='object' AND settings ? 'background_access' AND jsonb_typeof(settings->'background_access')='boolean' AND settings - 'background_access' = '{}'::jsonb),",
+        "google_sub text COLLATE \"C\" NOT NULL UNIQUE CHECK(length(google_sub) BETWEEN 1 AND 255 AND google_sub ~ '^[!-~]+$'),",
+        "CHECK(updated_at>=created_at AND (retired_at IS NULL OR retired_at>=created_at))"
+      ]
+    },
+    {
+      "table": "lessons",
+      "columns": [
+        {
+          "definition": "id uuid PRIMARY KEY,",
+          "decision": "retain"
+        },
+        {
+          "definition": "version integer NOT NULL CHECK(version>0),",
+          "decision": "retain"
+        },
+        {
+          "definition": "account_id bigint NOT NULL REFERENCES accounts(id) ON DELETE RESTRICT,",
+          "decision": "retain"
+        },
+        {
+          "definition": "draft jsonb CHECK(draft IS NULL OR jsonb_typeof(draft)='object'),",
+          "decision": "retain"
+        },
+        {
+          "definition": "latest jsonb CHECK(latest IS NULL OR jsonb_typeof(latest)='object'),",
+          "decision": "retain"
+        },
+        {
+          "definition": "applied jsonb CHECK(applied IS NULL OR valid_applied(applied)),",
+          "decision": "retain"
+        },
+        {
+          "definition": "materials jsonb NOT NULL DEFAULT '[]'::jsonb,",
+          "decision": "retain"
+        },
+        {
+          "definition": "created_at timestamptz NOT NULL DEFAULT clock_timestamp(),",
+          "decision": "retain"
+        },
+        {
+          "definition": "updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),",
+          "decision": "retain"
+        },
+        {
+          "definition": "retired_at timestamptz,",
+          "decision": "retain"
+        }
+      ],
+      "constraints": [
+        "id uuid PRIMARY KEY,",
+        "version integer NOT NULL CHECK(version>0),",
+        "account_id bigint NOT NULL REFERENCES accounts(id) ON DELETE RESTRICT,",
+        "draft jsonb CHECK(draft IS NULL OR jsonb_typeof(draft)='object'),",
+        "latest jsonb CHECK(latest IS NULL OR jsonb_typeof(latest)='object'),",
+        "applied jsonb CHECK(applied IS NULL OR valid_applied(applied)),",
+        "CHECK(updated_at>=created_at AND (retired_at IS NULL OR retired_at>=created_at)),",
+        "CHECK(retired_at IS NOT NULL OR draft IS NOT NULL OR latest IS NOT NULL OR applied IS NOT NULL),",
+        "CHECK(valid_material_targets(materials,jsonb_build_object('draft',draft,'latest',latest,'applied',applied)))"
+      ]
+    },
+    {
+      "table": "platforms",
+      "columns": [
+        {
+          "definition": "id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY CHECK(id BETWEEN 1 AND 9007199254740991),",
+          "decision": "retain"
+        },
+        {
+          "definition": "version integer NOT NULL CHECK(version>0),",
+          "decision": "retain"
+        },
+        {
+          "definition": "name text NOT NULL CHECK(name ~ '[^[:space:]]'),",
+          "decision": "retain"
+        },
+        {
+          "definition": "homepage_url text NOT NULL CHECK(homepage_url ~ '^https?://[^[:space:]/?#@%{}]+([/?#][^[:space:]{}]*)?$' AND position(chr(92) in homepage_url)=0),",
+          "decision": "retain"
+        },
+        {
+          "definition": "reference jsonb CHECK(reference IS NULL OR valid_platform_reference(reference)),",
+          "decision": "retain"
+        },
+        {
+          "definition": "created_at timestamptz NOT NULL DEFAULT clock_timestamp(),",
+          "decision": "retain"
+        },
+        {
+          "definition": "updated_at timestamptz NOT NULL DEFAULT clock_timestamp(), CHECK(updated_at>=created_at)",
+          "decision": "retain"
+        }
+      ],
+      "constraints": [
+        "id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY CHECK(id BETWEEN 1 AND 9007199254740991),",
+        "version integer NOT NULL CHECK(version>0),",
+        "name text NOT NULL CHECK(name ~ '[^[:space:]]'),",
+        "homepage_url text NOT NULL CHECK(homepage_url ~ '^https?://[^[:space:]/?#@%{}]+([/?#][^[:space:]{}]*)?$' AND position(chr(92) in homepage_url)=0),",
+        "reference jsonb CHECK(reference IS NULL OR valid_platform_reference(reference)),",
+        "updated_at timestamptz NOT NULL DEFAULT clock_timestamp(), CHECK(updated_at>=created_at)"
+      ]
+    },
+    {
+      "table": "operations",
+      "columns": [
+        {
+          "definition": "id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY CHECK(id BETWEEN 1 AND 9007199254740991),",
+          "decision": "retain"
+        },
+        {
+          "definition": "account_id bigint REFERENCES accounts(id) ON DELETE RESTRICT,",
+          "decision": "retain"
+        },
+        {
+          "definition": "version integer NOT NULL CHECK(version>0),",
+          "decision": "retain"
+        },
+        {
+          "definition": "type text NOT NULL CHECK(type IN ('REQUEST','RESPONSE','TASK','END')),",
+          "decision": "retain"
+        },
+        {
+          "definition": "action text,",
+          "decision": "retain"
+        },
+        {
+          "definition": "record_refs bigint[] NOT NULL DEFAULT ARRAY[]::bigint[] CHECK(valid_refs(record_refs)),",
+          "decision": "retain"
+        },
+        {
+          "definition": "data jsonb NOT NULL DEFAULT '{}'::jsonb CHECK(jsonb_typeof(data)='object'),",
+          "decision": "retain"
+        },
+        {
+          "definition": "created_at timestamptz NOT NULL DEFAULT clock_timestamp(),",
+          "decision": "retain"
+        }
+      ],
+      "constraints": [
+        "id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY CHECK(id BETWEEN 1 AND 9007199254740991),",
+        "account_id bigint REFERENCES accounts(id) ON DELETE RESTRICT,",
+        "version integer NOT NULL CHECK(version>0),",
+        "type text NOT NULL CHECK(type IN ('REQUEST','RESPONSE','TASK','END')),",
+        "record_refs bigint[] NOT NULL DEFAULT ARRAY[]::bigint[] CHECK(valid_refs(record_refs)),",
+        "data jsonb NOT NULL DEFAULT '{}'::jsonb CHECK(jsonb_typeof(data)='object'),",
+        "CHECK ((type IN ('REQUEST','TASK') AND action IS NOT NULL AND action ~ '^[A-Z][A-Z0-9_]*$') OR (type IN ('RESPONSE','END') AND action IS NULL)),",
+        "CHECK (type NOT IN ('RESPONSE','END') OR cardinality(record_refs)>=1),",
+        "CHECK (type<>'END' OR (",
+        "CHECK (NOT data ? 'execution_claim' OR (type='TASK' AND action IN ('CREATE_EXTERNAL','UPDATE_EXTERNAL','DELETE_EXTERNAL') AND jsonb_typeof(data->'execution_claim')='boolean') IS TRUE),",
+        "CHECK (NOT (type='TASK' AND data->'execution_claim'='true'::jsonb) OR ("
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "name": "valid_refs",
+      "decision": "retain"
+    },
+    {
+      "name": "valid_material_targets",
+      "decision": "retain"
+    },
+    {
+      "name": "valid_applied",
+      "decision": "retain"
+    },
+    {
+      "name": "valid_session_policy",
+      "decision": "scope_review"
+    },
+    {
+      "name": "valid_platform_reference",
+      "decision": "retain"
+    },
+    {
+      "name": "guard_operation_insert",
+      "decision": "retain_generic_remove_claim_branch_after_equivalent_guard"
+    },
+    {
+      "name": "reject_mutation",
+      "decision": "retain"
+    },
+    {
+      "name": "guard_account_update",
+      "decision": "retain"
+    },
+    {
+      "name": "guard_lesson_update",
+      "decision": "retain"
+    },
+    {
+      "name": "guard_platform_update",
+      "decision": "retain_history_review_anchor"
+    },
+    {
+      "name": "guard_platform_delete",
+      "decision": "retain_history_review_anchor"
+    }
+  ],
+  "indexes": [
+    {
+      "name": "platforms_reference_generation_unique",
+      "decision": "retain"
+    },
+    {
+      "name": "uq_operations_end_task",
+      "decision": "retain"
+    },
+    {
+      "name": "uq_operations_response_request",
+      "decision": "retain"
+    },
+    {
+      "name": "uq_external_claim_goal",
+      "decision": "replace_only_after_equivalent_concurrency_protection"
+    },
+    {
+      "name": "ix_external_claim_scope",
+      "decision": "review_query_need"
+    },
+    {
+      "name": "ix_operations_account_id",
+      "decision": "retain"
+    },
+    {
+      "name": "ix_lessons_owner",
+      "decision": "retain"
+    }
+  ],
+  "triggers": [
+    {
+      "name": "operations_insert_guard",
+      "decision": "simplify_claim_branch_only"
+    },
+    {
+      "name": "immutable_operations",
+      "decision": "retain"
+    },
+    {
+      "name": "accounts_identity_guard",
+      "decision": "retain"
+    },
+    {
+      "name": "lessons_identity_guard",
+      "decision": "retain"
+    },
+    {
+      "name": "platforms_identity_guard",
+      "decision": "retain"
+    },
+    {
+      "name": "platforms_generation_delete_guard",
+      "decision": "retain"
+    }
+  ],
+  "jsonDefinitions": [
+    {
+      "name": "Lesson_Credential",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "start_month": {
+            "type": "string",
+            "pattern": "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$"
+          },
+          "end_month": {
+            "type": "string",
+            "pattern": "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$"
+          },
+          "ongoing": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "description"
+        ],
+        "additionalProperties": false
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Lesson_Contact",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "PHONE",
+              "FAX"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "public": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Lesson_Profile",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "credentials": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Lesson_Credential"
+            }
+          },
+          "contacts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Lesson_Contact"
+            },
+            "uniqueItems": true
+          },
+          "activity_name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "headline": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Lesson_Item",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Lesson_Curriculum",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Lesson_Item"
+            }
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Lesson_CurriculumGroup"
+            }
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Lesson_CurriculumGroup"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Lesson_Participants",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "min": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Lesson_Location",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "ONLINE",
+              "IN_PERSON"
+            ]
+          },
+          "venue_type": {
+            "type": "string",
+            "enum": [
+              "INSTRUCTOR_SITE",
+              "PARTICIPANT_SITE",
+              "OTHER_SITE"
+            ]
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "negotiable": {
+            "type": "boolean"
+          },
+          "address_visibility": {
+            "type": "string",
+            "enum": [
+              "HIDDEN",
+              "REGION_ONLY",
+              "FULL_ADDRESS"
+            ]
+          },
+          "online_meeting_place": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "description": "Explicit publicly shareable online meeting service or place; never private joining credentials."
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "minProperties": 1,
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "venue_type"
+              ]
+            },
+            "then": {
+              "required": [
+                "mode"
+              ],
+              "properties": {
+                "mode": {
+                  "const": "IN_PERSON"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "online_meeting_place"
+              ]
+            },
+            "then": {
+              "required": [
+                "mode"
+              ],
+              "properties": {
+                "mode": {
+                  "const": "ONLINE"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Lesson_Slot",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "enum": [
+              "MON",
+              "TUE",
+              "WED",
+              "THU",
+              "FRI",
+              "SAT",
+              "SUN"
+            ]
+          },
+          "start": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+          },
+          "end": {
+            "type": "string",
+            "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$"
+          }
+        },
+        "required": [
+          "day",
+          "start",
+          "end"
+        ],
+        "additionalProperties": false
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Lesson_Schedule",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "location": {
+            "$ref": "#/$defs/Lesson_Location"
+          },
+          "available_times": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Lesson_Slot"
+            },
+            "uniqueItems": true,
+            "description": "Recurring weekly teaching windows; not actual dated appointments."
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Lesson_Pricing",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "minutes_per_class": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "class_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Positive total count; null means explicitly undecided; omitted means not yet known."
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Confirmed integer KRW amount paired with price_time_unit."
+          },
+          "tax_included": {
+            "type": "boolean"
+          },
+          "price_time_unit": {
+            "type": "string",
+            "enum": [
+              "TOTAL",
+              "PER_CLASS",
+              "PER_HOUR"
+            ],
+            "description": "Whole selected offer / one class / 60 minutes."
+          },
+          "price_group_scope": {
+            "type": "string",
+            "enum": [
+              "PER_PERSON",
+              "PER_GROUP"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "minProperties": 1,
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "amount"
+              ]
+            },
+            "then": {
+              "required": [
+                "price_time_unit"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "price_time_unit"
+              ]
+            },
+            "then": {
+              "required": [
+                "amount"
+              ]
+            }
+          }
+        ]
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Lesson_Package",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "curriculum": {
+            "$ref": "#/$defs/Lesson_Curriculum"
+          },
+          "participants": {
+            "$ref": "#/$defs/Lesson_Participants"
+          },
+          "schedule": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Lesson_Schedule"
+            }
+          },
+          "preparations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "uniqueItems": true
+          },
+          "pricing": {
+            "$ref": "#/$defs/Lesson_Pricing"
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Lesson_Lesson",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "uniqueItems": true
+          },
+          "packages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Lesson_Package"
+            }
+          },
+          "faq": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "question": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "answer": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "question",
+                "answer"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "notice": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Lesson_Content",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "$ref": "#/$defs/Lesson_Profile"
+          },
+          "lesson": {
+            "$ref": "#/$defs/Lesson_Lesson"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Lesson_Applied",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "platform_id": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "url": {
+              "type": "string",
+              "pattern": "^https?://[^\\s/?#@%{}\\\\]+([/?][^\\s#{}\\\\]*)?$"
+            },
+            "record_id": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "content": {
+              "$ref": "#/$defs/Lesson_Content"
+            }
+          },
+          "required": [
+            "platform_id",
+            "url",
+            "record_id",
+            "content"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "uniqueItems": true,
+        "description": "Unique platform_id + exact listing URL; semantic gate. record_id meaning pending API."
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Lesson_Materials",
+      "schema": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "pattern": "^https?://[^\\s/?#@%{}\\\\]+([/?#][^\\s{}\\\\]*)?$"
+            },
+            "targets": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/Lesson_MaterialTarget"
+              }
+            }
+          },
+          "required": [
+            "url",
+            "targets"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Owned or external URL, unique by URL; ownership verified independently; never delete external original. Resolve exact object pointers; rebase atomically on array changes."
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Lesson_CurriculumGroup",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "item_indices": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "required": [
+          "item_indices"
+        ],
+        "additionalProperties": false
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Lesson_MaterialTarget",
+      "schema": {
+        "type": "string",
+        "pattern": "^/(draft|latest|applied/(0|[1-9][0-9]*)/content)/(profile|lesson)(/([^~/]|~[01])*)*$"
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Content",
+      "schema": {
+        "$ref": "#/$defs/Lesson_Content"
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Applied",
+      "schema": {
+        "$ref": "#/$defs/Lesson_Applied"
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Materials",
+      "schema": {
+        "$ref": "#/$defs/Lesson_Materials"
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "PlatformReference",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "pages": {
+            "$ref": "#/$defs/ReferencePages"
+          },
+          "session_policy": {
+            "$ref": "#/$defs/SessionPolicy"
+          }
+        },
+        "required": [
+          "version",
+          "pages"
+        ],
+        "additionalProperties": false
+      },
+      "decision": "retain_core_review_optional_session_policy"
+    },
+    {
+      "name": "Reference_locator",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "fixed": {
+                "type": "string",
+                "pattern": "^(css|xpath|text|label|placeholder|role|dialog)=.+$"
+              }
+            },
+            "required": [
+              "fixed"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "pattern": "^(css|xpath|text|label|placeholder|role|dialog)=.+$"
+              }
+            },
+            "required": [
+              "pattern"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Reference_target",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "page_url": {
+            "type": "string",
+            "pattern": "^https?://[^\\s]+$"
+          },
+          "locator": {
+            "type": "string",
+            "pattern": "^(css|xpath|text|label|placeholder|role|dialog)=.+$"
+          },
+          "property": {
+            "enum": [
+              "text",
+              "value",
+              "checked",
+              "visible",
+              "enabled",
+              "exists",
+              "count",
+              "attribute"
+            ]
+          },
+          "attribute": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "locator",
+          "property"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "property": {
+                  "const": "attribute"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "attribute"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "attribute"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Reference_expectation",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "$ref": "#/$defs/Reference_target"
+          },
+          "expected": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "op": {
+            "enum": [
+              "lt",
+              "gte"
+            ]
+          }
+        },
+        "required": [
+          "target",
+          "expected"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "target": {
+                  "properties": {
+                    "property": {
+                      "enum": [
+                        "checked",
+                        "visible",
+                        "enabled",
+                        "exists"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "expected": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target": {
+                  "properties": {
+                    "property": {
+                      "enum": [
+                        "count"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "expected": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target": {
+                  "properties": {
+                    "property": {
+                      "enum": [
+                        "text"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "expected": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target": {
+                  "properties": {
+                    "property": {
+                      "enum": [
+                        "attribute"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "expected": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "op"
+              ]
+            },
+            "then": {
+              "properties": {
+                "target": {
+                  "properties": {
+                    "property": {
+                      "const": "count"
+                    }
+                  }
+                },
+                "expected": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        ]
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Reference_choices",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "value": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false,
+                  "anyOf": [
+                    {
+                      "required": [
+                        "label"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "value"
+                      ]
+                    }
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "from": {
+                "$ref": "#/$defs/Reference_target"
+              }
+            },
+            "required": [
+              "from"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Reference_constraint",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "value_required"
+              },
+              "value": {
+                "type": "boolean"
+              },
+              "when": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/Reference_expectation"
+                    },
+                    "minItems": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "string_length"
+              },
+              "value": {
+                "type": "object",
+                "properties": {
+                  "min": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "exclude_html_tags": {
+                    "const": true
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "anyOf": [
+                  {
+                    "required": [
+                      "min"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "max"
+                    ]
+                  }
+                ]
+              },
+              "when": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/Reference_expectation"
+                    },
+                    "minItems": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "number_limits"
+              },
+              "value": {
+                "type": "object",
+                "properties": {
+                  "min": {
+                    "type": "number"
+                  },
+                  "max": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "step": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "base": {
+                    "type": "number"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "anyOf": [
+                  {
+                    "required": [
+                      "min"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "max"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "step"
+                    ]
+                  }
+                ],
+                "dependentRequired": {
+                  "base": [
+                    "step"
+                  ]
+                }
+              },
+              "when": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/Reference_expectation"
+                    },
+                    "minItems": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "array_count"
+              },
+              "value": {
+                "type": "object",
+                "properties": {
+                  "min": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "anyOf": [
+                  {
+                    "required": [
+                      "min"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "max"
+                    ]
+                  }
+                ]
+              },
+              "when": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/Reference_expectation"
+                    },
+                    "minItems": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "value_choices"
+              },
+              "value": {
+                "$ref": "#/$defs/Reference_choices"
+              },
+              "when": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/Reference_expectation"
+                    },
+                    "minItems": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "string_format"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              },
+              "when": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/Reference_expectation"
+                    },
+                    "minItems": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "string_allowed"
+              },
+              "value": {
+                "type": "object",
+                "properties": {
+                  "scope": {
+                    "enum": [
+                      "all_characters",
+                      "punctuation"
+                    ]
+                  },
+                  "values": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "scope",
+                  "values"
+                ],
+                "additionalProperties": false
+              },
+              "when": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/Reference_expectation"
+                    },
+                    "minItems": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "string_forbidden"
+              },
+              "value": {
+                "type": "object",
+                "properties": {
+                  "match": {
+                    "enum": [
+                      "contains",
+                      "prefix"
+                    ]
+                  },
+                  "values": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "match",
+                  "values"
+                ],
+                "additionalProperties": false
+              },
+              "when": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/Reference_expectation"
+                    },
+                    "minItems": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "file_formats"
+              },
+              "value": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "when": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/Reference_expectation"
+                    },
+                    "minItems": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "file_size"
+              },
+              "value": {
+                "type": "object",
+                "properties": {
+                  "each_max": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "total_max": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "unit": {
+                    "enum": [
+                      "B",
+                      "KB",
+                      "MB",
+                      "GB",
+                      "KiB",
+                      "MiB",
+                      "GiB"
+                    ]
+                  }
+                },
+                "required": [
+                  "unit"
+                ],
+                "additionalProperties": false,
+                "anyOf": [
+                  {
+                    "required": [
+                      "each_max"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "total_max"
+                    ]
+                  }
+                ]
+              },
+              "when": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/Reference_expectation"
+                    },
+                    "minItems": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "file_dimensions"
+              },
+              "value": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "object",
+                    "properties": {
+                      "min": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "max": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false,
+                    "anyOf": [
+                      {
+                        "required": [
+                          "min"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "max"
+                        ]
+                      }
+                    ]
+                  },
+                  "height": {
+                    "type": "object",
+                    "properties": {
+                      "min": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "max": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false,
+                    "anyOf": [
+                      {
+                        "required": [
+                          "min"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "max"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "anyOf": [
+                  {
+                    "required": [
+                      "width"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "height"
+                    ]
+                  }
+                ]
+              },
+              "when": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/Reference_expectation"
+                    },
+                    "minItems": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Reference_action",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "INPUT"
+              },
+              "requires": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Reference_expectation"
+                },
+                "minItems": 1
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^https?://[^\\s]+$"
+              },
+              "tab": {
+                "const": "new"
+              },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Reference_change"
+                },
+                "minItems": 1
+              },
+              "effect": {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "enum": [
+                      "CREATE",
+                      "UPDATE",
+                      "DELETE"
+                    ]
+                  },
+                  "target": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "scope": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "operation",
+                  "target"
+                ],
+                "additionalProperties": false
+              },
+              "value_type": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "string",
+                      "integer",
+                      "number",
+                      "boolean",
+                      "file",
+                      "object",
+                      "string[]",
+                      "integer[]",
+                      "number[]",
+                      "boolean[]",
+                      "file[]",
+                      "object[]"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "constraints": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/Reference_constraint"
+                    },
+                    "minItems": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "value": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "value_type",
+              "constraints"
+            ],
+            "additionalProperties": false,
+            "dependentRequired": {
+              "tab": [
+                "to"
+              ]
+            },
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "changes"
+                  ],
+                  "properties": {
+                    "changes": {
+                      "contains": {
+                        "required": [
+                          "op"
+                        ],
+                        "properties": {
+                          "op": {
+                            "const": "delta"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "to"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "tab"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "READ"
+              },
+              "requires": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Reference_expectation"
+                },
+                "minItems": 1
+              },
+              "property": {
+                "enum": [
+                  "text",
+                  "value",
+                  "checked",
+                  "visible",
+                  "enabled",
+                  "exists",
+                  "count",
+                  "attribute"
+                ]
+              },
+              "attribute": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "property"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "property": {
+                      "const": "attribute"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "attribute"
+                  ]
+                },
+                "else": {
+                  "not": {
+                    "required": [
+                      "attribute"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "CLICK"
+              },
+              "requires": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Reference_expectation"
+                },
+                "minItems": 1
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^https?://[^\\s]+$"
+              },
+              "tab": {
+                "const": "new"
+              },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Reference_change"
+                },
+                "minItems": 1
+              },
+              "effect": {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "enum": [
+                      "CREATE",
+                      "UPDATE",
+                      "DELETE"
+                    ]
+                  },
+                  "target": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "scope": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "operation",
+                  "target"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false,
+            "dependentRequired": {
+              "tab": [
+                "to"
+              ]
+            },
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "changes"
+                  ],
+                  "properties": {
+                    "changes": {
+                      "contains": {
+                        "required": [
+                          "op"
+                        ],
+                        "properties": {
+                          "op": {
+                            "const": "delta"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "to"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "tab"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "HOVER"
+              },
+              "requires": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Reference_expectation"
+                },
+                "minItems": 1
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^https?://[^\\s]+$"
+              },
+              "tab": {
+                "const": "new"
+              },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Reference_change"
+                },
+                "minItems": 1
+              },
+              "effect": {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "enum": [
+                      "CREATE",
+                      "UPDATE",
+                      "DELETE"
+                    ]
+                  },
+                  "target": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "scope": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "operation",
+                  "target"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false,
+            "dependentRequired": {
+              "tab": [
+                "to"
+              ]
+            },
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "changes"
+                  ],
+                  "properties": {
+                    "changes": {
+                      "contains": {
+                        "required": [
+                          "op"
+                        ],
+                        "properties": {
+                          "op": {
+                            "const": "delta"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "to"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "tab"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "PRESS"
+              },
+              "requires": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Reference_expectation"
+                },
+                "minItems": 1
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^https?://[^\\s]+$"
+              },
+              "tab": {
+                "const": "new"
+              },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Reference_change"
+                },
+                "minItems": 1
+              },
+              "effect": {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "enum": [
+                      "CREATE",
+                      "UPDATE",
+                      "DELETE"
+                    ]
+                  },
+                  "target": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "scope": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "operation",
+                  "target"
+                ],
+                "additionalProperties": false
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "key"
+            ],
+            "additionalProperties": false,
+            "dependentRequired": {
+              "tab": [
+                "to"
+              ]
+            },
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "changes"
+                  ],
+                  "properties": {
+                    "changes": {
+                      "contains": {
+                        "required": [
+                          "op"
+                        ],
+                        "properties": {
+                          "op": {
+                            "const": "delta"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "to"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "tab"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Reference_item",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "locator": {
+            "$ref": "#/$defs/Reference_locator"
+          },
+          "requires": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Reference_expectation"
+            },
+            "minItems": 1
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Reference_action"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "locator"
+        ],
+        "additionalProperties": false
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Reference_page",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "page_url": {
+            "type": "string",
+            "pattern": "^https?://[^\\s]+$"
+          },
+          "access": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Reference_item"
+            }
+          }
+        },
+        "required": [
+          "page_url",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "Reference_change",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "$ref": "#/$defs/Reference_target"
+          },
+          "expected": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "op": {
+            "const": "delta"
+          }
+        },
+        "required": [
+          "target",
+          "expected"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "op"
+              ]
+            },
+            "then": {
+              "properties": {
+                "target": {
+                  "properties": {
+                    "property": {
+                      "const": "count"
+                    }
+                  }
+                },
+                "expected": {
+                  "type": "integer",
+                  "not": {
+                    "const": 0
+                  }
+                }
+              }
+            },
+            "else": {
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "target": {
+                        "properties": {
+                          "property": {
+                            "enum": [
+                              "checked",
+                              "visible",
+                              "enabled",
+                              "exists"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "expected": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "target": {
+                        "properties": {
+                          "property": {
+                            "enum": [
+                              "count"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "expected": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "target": {
+                        "properties": {
+                          "property": {
+                            "enum": [
+                              "text"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "expected": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "target": {
+                        "properties": {
+                          "property": {
+                            "enum": [
+                              "attribute"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "expected": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "ReferencePages",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "$ref": "#/$defs/Reference_page"
+        }
+      },
+      "decision": "retain_domain_contract"
+    },
+    {
+      "name": "SessionPolicy",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "idle_timeout_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "absolute_timeout_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "maintenance_interval_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "maintenance_action": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "\\S"
+          },
+          "auth_check": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "\\S"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "automation_permission": {
+            "enum": [
+              "allowed",
+              "denied",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "idle_timeout_seconds",
+          "absolute_timeout_seconds",
+          "maintenance_interval_seconds",
+          "maintenance_action",
+          "auth_check",
+          "evidence",
+          "automation_permission"
+        ],
+        "additionalProperties": false
+      },
+      "decision": "scope_review"
+    },
+    {
+      "name": "AccountSettings",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "background_access": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "background_access"
+        ],
+        "additionalProperties": false
+      },
+      "decision": "scope_review"
+    }
+  ],
+  "registry": [
+    {
+      "action": "A01",
+      "decision": "retain_subject_to_current_api"
+    },
+    {
+      "action": "A02",
+      "decision": "retain_subject_to_current_api"
+    },
+    {
+      "action": "A03",
+      "decision": "retain_subject_to_current_api"
+    },
+    {
+      "action": "A04",
+      "decision": "retain_subject_to_current_api"
+    },
+    {
+      "action": "L01",
+      "decision": "retain_subject_to_current_api"
+    },
+    {
+      "action": "L02",
+      "decision": "retain_subject_to_current_api"
+    },
+    {
+      "action": "L03",
+      "decision": "retain_subject_to_current_api"
+    },
+    {
+      "action": "L06",
+      "decision": "retain_subject_to_current_api"
+    },
+    {
+      "action": "L04",
+      "decision": "retain_subject_to_current_api"
+    },
+    {
+      "action": "L07",
+      "decision": "retain_subject_to_current_api"
+    },
+    {
+      "action": "L05",
+      "decision": "retain_subject_to_current_api"
+    },
+    {
+      "action": "P01",
+      "decision": "retain_subject_to_current_api"
+    },
+    {
+      "action": "W01",
+      "decision": "retain_subject_to_current_api"
+    },
+    {
+      "action": "W02",
+      "decision": "retain_subject_to_current_api"
+    },
+    {
+      "action": "W03",
+      "decision": "retain_subject_to_current_api"
+    },
+    {
+      "action": "W04",
+      "decision": "retain_subject_to_current_api"
+    },
+    {
+      "action": "I01",
+      "decision": "retain_subject_to_current_api"
+    },
+    {
+      "action": "A05",
+      "decision": "retain_subject_to_current_api"
+    },
+    {
+      "action": "S01",
+      "decision": "scope_review"
+    },
+    {
+      "action": "S02",
+      "decision": "retain_subject_to_current_api"
+    },
+    {
+      "action": "S03",
+      "decision": "retain_subject_to_current_api"
+    },
+    {
+      "action": "S06",
+      "decision": "scope_review"
+    }
+  ],
+  "taskActions": [
+    {
+      "decision": "retain_review_granularity"
+    },
+    {
+      "decision": "retain_review_granularity"
+    },
+    {
+      "decision": "retain_review_granularity"
+    },
+    {
+      "decision": "retain_review_granularity"
+    },
+    {
+      "decision": "retain_review_granularity"
+    },
+    {
+      "decision": "retain_review_granularity"
+    },
+    {
+      "decision": "retain_review_granularity"
+    },
+    {
+      "decision": "retain_review_granularity"
+    },
+    {
+      "decision": "retain_review_granularity"
+    },
+    {
+      "decision": "retain_review_granularity"
+    },
+    {
+      "decision": "retain_review_granularity"
+    },
+    {
+      "decision": "retain_review_granularity"
+    },
+    {
+      "decision": "retain_review_granularity"
+    }
+  ],
+  "historicalProjectionSchemas": [
+    "REQUEST_input",
+    "TASK_data",
+    "END_result"
+  ],
+  "findings": [
+    "V10 already contains claim field, goal/scope constraints, unique/index and trigger branch; origin before V10 not established.",
+    "V10 physical metadata claims 32 columns but listed 6+10+8+8=32; V12 adds settings: 33 actual columns.",
+    "V12 adds optional session_policy, reference generation unique index and delete guard relative to V10.",
+    "Historical V02 data contract and V01 payload projections reference Q-era APIs; do not treat as current authority without precedence reconciliation.",
+    "SQL END permits SUCCESS without result; semantic writer must enforce evidence where required.",
+    "SQL reference validation is partial; nested IDs and role/owner checks need writer; retain integrity not duplicate full domain schema."
+  ],
+  "limitations": [
+    "No historical origin before V10 established.",
+    "Nested schema inventory complete for named definitions, but individual semantic constraints and current action payload projections not exhaustively reconciled.",
+    "No DB execution or schema changes."
+  ]
+}
