@@ -111,7 +111,6 @@ dependencies = [
     { name = "fastapi" },
     { name = "jsonschema" },
     { name = "pillow" },
-    { name = "playwright" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pydantic" },
     { name = "pyjwt", extra = ["crypto"] },
@@ -120,9 +119,15 @@ dependencies = [
     { name = "websockets" },
 ]
 
+[package.optional-dependencies]
+browser = [
+    { name = "playwright" },
+]
+
 [package.dev-dependencies]
 dev = [
     { name = "httpx" },
+    { name = "playwright" },
     { name = "pytest" },
 ]
 
@@ -132,7 +137,7 @@ requires-dist = [
     { name = "fastapi", specifier = "==0.168.3" },
     { name = "jsonschema", specifier = "==4.26.0" },
     { name = "pillow", specifier = "==13.0.0" },
-    { name = "playwright", specifier = "==1.66.1" },
+    { name = "playwright", marker = "extra == 'browser'", specifier = "==1.66.1" },
     { name = "psycopg", extras = ["binary"], specifier = "==3.3.10" },
     { name = "pydantic", specifier = "==2.14.4" },
     { name = "pyjwt", extras = ["crypto"], specifier = "==2.15.1" },
@@ -140,10 +145,12 @@ requires-dist = [
     { name = "uvicorn", specifier = "==0.58.0" },
     { name = "websockets", specifier = "==17.4" },
 ]
+provides-extras = ["browser"]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "httpx", specifier = "==0.29.0" },
+    { name = "playwright", specifier = "==1.66.1" },
     { name = "pytest", specifier = "==9.2.0" },
 ]
 

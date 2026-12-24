@@ -4,7 +4,12 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
-from app.ports.external import ExternalAccessProbe, ExternalCommands, ProfileStore, RemoteViewer
+from app.ports.external import (
+    ExternalAccessProbe,
+    ExternalCommands,
+    ProfileStore,
+    RemoteViewer,
+)
 from app.ports.google_proof import GoogleProofVerifier
 from app.ports.model_provider import ModelProvider
 from app.ports.storage import ObjectStorage
@@ -14,7 +19,6 @@ from app.services.grant_budget import GrantBudget
 from app.services.import_projection import ImportProjector
 from app.services.incident import IncidentNotifier
 from app.services.work_runtime import LiveWork
-
 
 if TYPE_CHECKING:
     from app.services.write_projection import LessonTextMapping
@@ -40,6 +44,7 @@ class Services:
     external_viewer: RemoteViewer | None = None
     # True only for adapters reached through the separately sandboxed browser worker contract.
     browser_isolated: bool = False
+    browser_worker_client: Any = None
     incident_notifier: IncidentNotifier | None = None
     live_work: LiveWork = field(default_factory=LiveWork)
     import_projector: ImportProjector | None = None

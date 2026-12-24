@@ -4,6 +4,38 @@ services:
     build: ./backend
     ports:
       - '127.0.0.1:18000:8000'
+    environment:
+      DB_DSN: postgresql://next_bootstrap:${BOOTSTRAP_DB_PASSWORD:?set disposable local password}@database:5432/next_bootstrap
+      EXTERNAL_EXECUTION_ENABLED: ${EXTERNAL_EXECUTION_ENABLED:-false}
+      BROWSER_WORKER_URL: http://browser-worker:8100
+      BROWSER_WORKER_TOKEN: ${BROWSER_WORKER_TOKEN:?set a random 32+ byte worker token}
+      REMOTE_VIEWER_BASE_URL: ${REMOTE_VIEWER_BASE_URL:-}
+    networks: [default, browser-rpc]
+    depends_on:
+      database:
+        condition: service_healthy
+      browser-worker:
+        condition: service_healthy
+  browser-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.browser
+    environment:
+      BROWSER_WORKER_TOKEN: ${BROWSER_WORKER_TOKEN:?set a random 32+ byte worker token}
+      BROWSER_PROFILE_ROOT: /var/lib/chajayou/browser-profiles
+      BROWSER_EXTERNAL_WRITES_ENABLED: ${BROWSER_EXTERNAL_WRITES_ENABLED:-false}
+      BROWSER_EXTERNAL_WRITE_HOSTS: ${BROWSER_EXTERNAL_WRITE_HOSTS:-}
+      BROWSER_UPSTREAM_PROXY: ${BROWSER_UPSTREAM_PROXY:-}
+      TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-}
+      REMOTE_VIEWER_MAX_SESSIONS: ${REMOTE_VIEWER_MAX_SESSIONS:-1}
+    volumes:
+      - browser-profiles:/var/lib/chajayou/browser-profiles
+    networks: [browser-rpc, browser-egress]
+    healthcheck:
+      test: ['CMD','python','-c','import urllib.request; r=urllib.request.Request("http://127.0.0.1:8100/internal/v1/health",headers={"Authorization":"Bearer "+__import__("os").environ["BROWSER_WORKER_TOKEN"]}); urllib.request.urlopen(r,timeout=2)']
+      interval: 5s
+      timeout: 3s
+      retries: 12
   frontend:
     build: ./frontend
     ports:
@@ -35,3 +67,9 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: ${BOOTSTRAP_DB_PASSWORD:?set disposable local password}
     ports:
       - '127.0.0.1:13000:3000'
+volumes:
+  browser-profiles:
+networks:
+  browser-rpc:
+    internal: true
+  browser-egress:

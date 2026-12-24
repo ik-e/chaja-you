@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "id": "EVAL-TASK-075-BACKEND-BASELINE-20261223",
+  "kind": "evaluation",
+  "status": "preliminary_baseline",
+  "as_of": "2026-12-23",
+  "owner": "R01",
+  "purpose": "Record the current source, worktree, runtime, API surface, and available validation evidence before deciding whether to reuse, modify, or rebuild backend areas.",
+  "authority": {
+    "task_ref": "docs/artifacts/tasks/TASK-075.json",
+    "phase_intent_ref": "docs/human/phase-intents/PHASE-20261221-01.md",
+    "phase_task_match": true,
+    "external_write_scope": "No real external write was performed; actual external effects remain a separate approval boundary."
+  },
+  "source_snapshot": {
+    "repository": "ik-e/chaja-you",
+    "branch": "codex/r01-backend-integration-closeout-20261222",
+    "head": "92c8e7dc992eceb074d8ac7740545f519db121f4",
+    "plan_v02_claimed_base": "fc7766560ed8faded48cedfb4a582bb79ac9143e1",
+    "plan_v02_base_available_locally": false,
+    "working_tree": {
+      "dirty": true,
+      "modified_paths_total": 13,
+      "untracked_paths_total": 10,
+      "pre_baseline_untracked_paths_total": 9,
+      "backend_tracked_files_at_head": 199,
+      "backend_python_app_files_at_head": 101,
+      "backend_test_files_at_head": 80,
+      "backend_modified_paths": 11,
+      "backend_untracked_paths": 9,
+      "note": "HEAD and working-tree findings are kept separate. The working tree includes uncommitted browser-worker, write-path, runtime-composition, and test changes; these are not part of HEAD. The tenth untracked path is this baseline artifact and is excluded from the implementation delta."
+    }
+  },
+  "baseline_scope": "Current implementation baseline is the complete working tree on branch codex/r01-backend-integration-closeout-20261222, including the listed uncommitted source and test changes. HEAD 92c8e7d is recorded as its starting revision, not as a substitute for the current working tree.",
+  "runtime_snapshot": {
+    "backend_container": {
+      "name": "chajayou-next-backend-1",
+      "image_id": "sha256:30daa5b52f9dd2c074f8a0813ac291edecdf64a05c979f96264e128a70ff7718",
+      "image_created_at": "2026-12-23T13:02:08Z",
+      "source_tree_mounted": false,
+      "health": {
+        "http_status": 200,
+        "body": {"status": "bootstrap", "external": "disabled"}
+      },
+      "ready": {"http_status": 503, "body_code": "UNAVAILABLE"},
+      "imports": {"http_status": 503, "body_code": "UNAVAILABLE"},
+      "runtime_conclusion": "The local backend container is not ready and does not run the current worktree. Its endpoint results cannot establish current source behavior."
+    },
+    "temporary_kmong_probe": {
+      "purpose": "Read-only manual validation of the authenticated external browser path.",
+      "network_lock": "Temporarily disabled in the dedicated test worker at the user's request; not the product runtime configuration.",
+      "list_observation": {
+        "result": "confirmed",
+        "item_count": 5,
+        "reference_version": 2,
+        "read_only": true
+      },
+      "scope_limit": "The probe calls the browser worker directly and does not exercise the product W02 API or persist an I01 lesson."
+    }
+  },
+  "api_surface": [
+    {"id": "A01", "method": "POST", "path": "/auth/google", "handler": "backend/app/api/identity.py:a01_login"},
+    {"id": "A02", "method": "GET", "path": "/account", "handler": "backend/app/api/identity.py:a02_account"},
+    {"id": "A03", "method": "DELETE", "path": "/account", "handler": "backend/app/api/identity.py:a03_retire"},
+    {"id": "A04", "method": "DELETE", "path": "/auth/session", "handler": "backend/app/api/identity.py:a04_logout"},
+    {"id": "A05", "method": "PATCH", "path": "/account/settings", "handler": "backend/app/api/identity.py:a05_settings"},
+    {"id": "L01", "method": "POST", "path": "/lessons", "handler": "backend/app/api/lessons.py:l01_create"},
+    {"id": "L02", "method": "GET", "path": "/lessons", "handler": "backend/app/api/lessons.py:l02_list"},
+    {"id": "L03", "method": "GET", "path": "/lessons/{lesson_id}", "handler": "backend/app/api/lessons.py:l03_get"},
+    {"id": "L04", "method": "PUT", "path": "/lessons/{lesson_id}/draft", "handler": "backend/app/api/lessons.py:l04_save_draft"},
+    {"id": "L05", "method": "PUT", "path": "/lessons/{lesson_id}/latest", "handler": "backend/app/api/lessons.py:l05_save_latest"},
+    {"id": "L06", "method": "DELETE", "path": "/lessons/{lesson_id}", "handler": "backend/app/api/lessons.py:l06_retire"},
+    {"id": "L07", "method": "DELETE", "path": "/lessons/{lesson_id}/draft", "handler": "backend/app/api/lessons.py:l07_delete_draft"},
+    {"id": "P01", "method": "GET", "path": "/platforms", "handler": "backend/app/api/platforms.py:p01_platforms"},
+    {"id": "W01", "method": "POST", "path": "/preparations", "handler": "backend/app/api/preparations.py:w01_prepare"},
+    {"id": "W02", "method": "POST", "path": "/external-targets/observe", "handler": "backend/app/api/works.py:w02_observe"},
+    {"id": "W03", "method": "POST", "path": "/executions", "handler": "backend/app/api/works.py:w03_execute"},
+    {"id": "W04", "method": "GET", "path": "/works/{work_id}", "handler": "backend/app/api/works.py:w04_get"},
+    {"id": "I01", "method": "POST", "path": "/imports", "handler": "backend/app/api/works.py:i01_import"},
+    {"id": "F01", "method": "POST", "path": "/materials/uploads", "handler": "backend/app/api/lessons.py:f01_upload_grant"},
+    {"id": "F02", "method": "GET", "path": "/materials/{file_id}", "handler": "backend/app/api/lessons.py:f02_read"}
+  ],
+  "api_status_matrix": [
+    {"id": "A01", "implementation": "source handler and Google proof adapter present", "tests_present": ["tests/r03/test_identity_api.py", "tests/r05/test_google_proof.py"], "current_snapshot_validation": "included in full dirty-worktree suite (1265 passed, 1 skipped); exact API branch-to-test mapping remains unverified", "runtime": "blocked by backend bootstrap/readiness"},
+    {"id": "A02", "implementation": "source handler and account service present", "tests_present": ["tests/r03/test_identity_api.py", "tests/r03/test_identity_postgres.py"], "current_snapshot_validation": "included in full dirty-worktree suite (1265 passed, 1 skipped); exact API branch-to-test mapping remains unverified", "runtime": "blocked by backend bootstrap/readiness"},
+    {"id": "A03", "implementation": "source handler and retirement/cleanup service present", "tests_present": ["tests/r03/test_identity_api.py", "tests/r03/test_identity_postgres.py"], "current_snapshot_validation": "included in full dirty-worktree suite (1265 passed, 1 skipped); exact API branch-to-test mapping remains unverified", "runtime": "blocked by backend bootstrap/readiness"},
+    {"id": "A04", "implementation": "source handler and session logout service present", "tests_present": ["tests/r03/test_identity_api.py", "tests/r03/test_identity_postgres.py"], "current_snapshot_validation": "included in full dirty-worktree suite (1265 passed, 1 skipped); exact API branch-to-test mapping remains unverified", "runtime": "blocked by backend bootstrap/readiness"},
+    {"id": "A05", "implementation": "source handler and consent setting persistence present", "tests_present": ["tests/r03/test_identity_api.py", "tests/r03/test_identity_postgres.py"], "current_snapshot_validation": "included in full dirty-worktree suite (1265 passed, 1 skipped); exact API branch-to-test mapping remains unverified", "runtime": "blocked by backend bootstrap/readiness"},
+    {"id": "L01", "implementation": "source handler, lesson service, and PostgreSQL path present", "tests_present": ["tests/r03/test_lesson_api.py", "tests/r03/test_lesson_api_postgres.py"], "current_snapshot_validation": "included in full dirty-worktree suite (1265 passed, 1 skipped); exact API branch-to-test mapping remains unverified", "runtime": "blocked by backend bootstrap/readiness"},
+    {"id": "L02", "implementation": "source handler and owned lesson listing present", "tests_present": ["tests/r03/test_lesson_api.py", "tests/r03/test_lesson_api_postgres.py"], "current_snapshot_validation": "included in full dirty-worktree suite (1265 passed, 1 skipped); exact API branch-to-test mapping remains unverified", "runtime": "blocked by backend bootstrap/readiness"},
+    {"id": "L03", "implementation": "source handler and owned lesson retrieval present", "tests_present": ["tests/r03/test_lesson_api.py", "tests/r03/test_lesson_api_postgres.py"], "current_snapshot_validation": "included in full dirty-worktree suite (1265 passed, 1 skipped); exact API branch-to-test mapping remains unverified", "runtime": "blocked by backend bootstrap/readiness"},
+    {"id": "L04", "implementation": "source handler and draft save transition present", "tests_present": ["tests/r03/test_lesson_api.py", "tests/r03/test_lesson_api_postgres.py"], "current_snapshot_validation": "included in full dirty-worktree suite (1265 passed, 1 skipped); exact API branch-to-test mapping remains unverified", "runtime": "blocked by backend bootstrap/readiness"},
+    {"id": "L05", "implementation": "source handler and latest save transition present", "tests_present": ["tests/r03/test_lesson_api.py", "tests/r03/test_lesson_api_postgres.py"], "current_snapshot_validation": "included in full dirty-worktree suite (1265 passed, 1 skipped); exact API branch-to-test mapping remains unverified", "runtime": "blocked by backend bootstrap/readiness"},
+    {"id": "L06", "implementation": "source handler and lesson retirement transition present", "tests_present": ["tests/r03/test_lesson_api.py", "tests/r03/test_lesson_api_postgres.py"], "current_snapshot_validation": "included in full dirty-worktree suite (1265 passed, 1 skipped); exact API branch-to-test mapping remains unverified", "runtime": "blocked by backend bootstrap/readiness"},
+    {"id": "L07", "implementation": "source handler and draft deletion transition present", "tests_present": ["tests/r03/test_lesson_api.py", "tests/r03/test_lesson_api_postgres.py"], "current_snapshot_validation": "included in full dirty-worktree suite (1265 passed, 1 skipped); exact API branch-to-test mapping remains unverified", "runtime": "blocked by backend bootstrap/readiness"},
+    {"id": "P01", "implementation": "source platform listing and reference grouping present; default operation support is unverified", "tests_present": ["tests/r03/test_reference.py"], "current_snapshot_validation": "included in full dirty-worktree suite (1265 passed, 1 skipped); exact API branch-to-test mapping remains unverified", "runtime": "blocked by backend bootstrap/readiness"},
+    {"id": "W01", "implementation": "conversion engine and deterministic candidate rules present; full per-field/reference coverage is not established by this baseline", "tests_present": ["tests/r03/test_preparation.py", "tests/r03/test_conversion_engine.py", "tests/r03/test_conversion_reference_constraints.py", "tests/test_backend_candidate_conversion.py"], "current_snapshot_validation": "full dirty-worktree suite passed; full per-field/reference coverage remains unestablished", "runtime": "normal API runtime not ready; platform support remains unverified by default"},
+    {"id": "W02", "implementation": "read-work service and browser read adapter present", "tests_present": ["tests/r03/test_external_read.py", "tests/r05/test_browser_reader.py"], "current_snapshot_validation": "full suite passed with local fake-site tests; product W02 remains unexercised", "runtime": "temporary direct browser-worker probe confirmed five Kmong list items; product W02 not exercised"},
+    {"id": "W03", "implementation": "HEAD reader path returns browser_write_disabled; worktree adds uncommitted writer and isolated-worker path", "tests_present": ["tests/r03/test_applied_write.py", "tests/r03/test_delete_execution.py", "tests/r05/test_browser_write_plan.py"], "test_ref_note": "test_browser_write_plan.py is untracked in the worktree", "current_snapshot_validation": "new writer path tests included in the full suite; real external writes remain disabled and unperformed", "runtime": "external writes disabled; no real external write performed"},
+    {"id": "W04", "implementation": "source work status/control path present", "tests_present": ["tests/r03/test_work_control.py", "tests/r03/test_work_interaction.py", "tests/r03/test_work_multiple_targets.py"], "current_snapshot_validation": "included in full dirty-worktree suite (1265 passed, 1 skipped); exact API branch-to-test mapping remains unverified", "runtime": "blocked by backend bootstrap/readiness"},
+    {"id": "I01", "implementation": "API and durable import service present; projector supports verified title/description only; default support policy is unverified", "tests_present": ["tests/r03/test_import_execution.py", "tests/test_backend_import_projection.py", "tests/test_backend_dev_mock_import.py"], "current_snapshot_validation": "full suite passed including local projector tests; live product persistence remains unverified", "runtime": "POST /imports returned 503; no lesson was persisted"},
+    {"id": "F01", "implementation": "upload grant and ownership validation source present", "tests_present": ["tests/r03/test_files_api.py", "tests/r03/test_lesson_materials.py", "tests/r05/test_s3_storage.py"], "current_snapshot_validation": "full suite passed including mock/local storage tests; live S3 remains unverified", "runtime": "live S3 not verified; backend not ready"},
+    {"id": "F02", "implementation": "owned material read redirect source present", "tests_present": ["tests/r03/test_files_api.py", "tests/r03/test_lesson_materials.py", "tests/r05/test_s3_storage.py"], "current_snapshot_validation": "full suite passed including mock/local storage tests; live S3 remains unverified", "runtime": "live S3 not verified; backend not ready"}
+  ],
+  "system_status_matrix": [
+    {"id": "S01", "implementation": "reference comparison/change service exists; source explicitly says observer and scheduler are not connected", "tests_present": ["tests/r03/test_reference_change.py"], "current_snapshot_validation": "service-level tests included in full current dirty-worktree suite; runtime sequence remains unconnected", "runtime": "not connected to live reference observation"},
+    {"id": "S02", "implementation": "candidate validation and guarded reference persistence logic exist; automated detection/response path not established", "tests_present": ["tests/r03/test_reference_change.py", "tests/r03/test_incident_notification.py"], "current_snapshot_validation": "service-level tests included in full current dirty-worktree suite; runtime sequence remains unconnected", "runtime": "no connected live S01/S02 flow established"},
+    {"id": "S03", "implementation": "file cleanup service/sweeper code present", "tests_present": ["tests/test_backend_file_cleanup.py"], "current_snapshot_validation": "tests present; full current dirty-worktree suite passed; this does not establish live runtime behavior", "runtime": "current backend not ready"},
+    {"id": "S04", "implementation": "work recovery service and startup sweep code present", "tests_present": ["tests/r03/test_work_recovery.py", "tests/r03/test_work_restart_recovery.py"], "current_snapshot_validation": "tests present; full current dirty-worktree suite passed; this does not establish live runtime behavior", "runtime": "current backend not ready"},
+    {"id": "S05", "implementation": "metrics collection and protected endpoint code present", "tests_present": ["tests/test_backend_metrics.py"], "current_snapshot_validation": "tests present; full current dirty-worktree suite passed; this does not establish live runtime behavior", "runtime": "a local Prometheus container is running; active scrape and alert delivery were not verified"},
+    {"id": "S06", "implementation": "scheduled listing runner and daily scheduler code present; admission requires consent and supported policy", "tests_present": ["tests/r03/test_scheduled_listing.py", "tests/r03/test_scheduled_read.py"], "current_snapshot_validation": "tests present; full current dirty-worktree suite passed; this does not establish live runtime behavior", "runtime": "health reports external disabled; live scheduled read not run"},
+    {"id": "S07", "implementation": "policy/time decision logic present; module states runtime dispatch is a separate boundary", "tests_present": ["tests/r03/test_session_maintenance.py"], "current_snapshot_validation": "decision tests present; full current dirty-worktree suite passed; this does not establish live runtime behavior", "runtime": "no connected maintenance executor established"}
+  ],
+  "flow_crosswalk_snapshot": {
+    "source": "docs/artifacts/tasks/TASK-075.json#result.sequence_audit",
+    "scope": "20 OpenAPI operations + FILE-01 F01/F02 + S01-S07 = 27 flow IDs",
+    "design_branch_points": {"api_diagrams": 18, "system_diagrams": 7, "file_flows_without_mermaid_diagram": 2, "alt": 59, "else": 65, "opt": 12, "loop": 6},
+    "flow_level_verdicts": {
+      "local_fake_coverage": ["A01-A05", "L01-L07", "P01", "W01", "W04", "S04"],
+      "local_http_or_fake_coverage": ["F01", "F02"],
+      "runtime_or_contract_partial": ["W02", "W03", "I01", "S07"],
+      "runtime_sequence_not_implemented": ["S01", "S02"],
+      "system_flow_with_local_verification": ["S03", "S05", "S06"]
+    },
+    "current_worktree_test_result": "All listed local tests are included in the 1265-pass full suite, but this does not upgrade partial/unimplemented runtime verdicts or prove every literal Mermaid branch individually.",
+    "remaining_baseline_gap": "The inventory counts literal branch points and groups branch/test evidence by flow ID; it does not yet provide one row per literal branch with an exact implementation location, runtime connection and passing assertion."
+  },
+  "cross_cutting_status_matrix": [
+    {"area": "PostgreSQL", "implementation": "repository/UoW and migration-backed persistence code present", "tests_present": ["tests/r05/test_postgres_repositories.py", "tests/r05/test_postgres_uow.py", "tests/r03/test_lesson_api_postgres.py", "tests/r03/test_identity_postgres.py"], "current_validation": "full current dirty-worktree suite passed with PostgreSQL 17 required; no RDS TLS handshake", "runtime": "PostgreSQL 17 container healthy; product backend readiness still 503"},
+    {"area": "Google identity", "implementation": "Google proof verification, account/session code, and cookie/CSRF flow present", "tests_present": ["tests/r05/test_google_proof.py", "tests/r03/test_identity_api.py"], "current_validation": "local proof/mocked tests exist; no live Google SSO completed", "runtime": "product backend is bootstrap and not identity-ready"},
+    {"area": "S3 material storage", "implementation": "S3 adapter and grant/read/delete flows present", "tests_present": ["tests/r05/test_s3_storage.py", "tests/r03/test_files_api.py", "tests/r03/test_lesson_materials.py"], "current_validation": "full suite passed including adapter/local contract tests; live AWS S3 remains unverified", "runtime": "no live AWS S3 operation verified"},
+    {"area": "OpenAI/AI runtime", "implementation": "provider adapter, guarded runtime, and W01 optional AI integration code present", "tests_present": ["tests/r03/test_openai_model_provider.py", "tests/r03/test_ai_runtime.py"], "current_validation": "provider/runtime tests exist; no live model call or cost/performance test", "runtime": "no configured live provider demonstrated"},
+    {"area": "Remote browser/viewer", "implementation": "HEAD viewer/read modules present; uncommitted isolated worker and proxy wiring also present in worktree", "tests_present": ["tests/r05/test_remote_viewer.py", "tests/r05/test_browser_reader.py", "tests/r05/test_browser_worker_boundary.py"], "current_validation": "full current dirty-worktree suite passed, including viewer/worker local tests; live platform operation is not established by those tests", "runtime": "temporary Kmong/Naver viewer connected after test-only Origin configuration; not the product backend runtime"},
+    {"area": "Browser isolation and network boundary", "implementation": "uncommitted Dockerfile/worker/API boundary code present; temporary test worker intentionally bypasses network lock", "tests_present": ["tests/r05/test_browser_worker_boundary.py", "tests/r05/test_browser_settings.py"], "current_validation": "local boundary tests passed in the full suite; test-worker live smoke is not an isolation proof", "runtime": "production deployment isolation not verified"},
+    {"area": "Incident notification", "implementation": "incident classification and notifier port/dispatch boundary present", "tests_present": ["tests/r03/test_incident_notification.py"], "current_validation": "local tests exist; no external delivery channel confirmed", "runtime": "actual user notification delivery not verified"},
+    {"area": "Platform support policy", "implementation": "Reference-backed per-purpose SupportPolicy interface present; default NoEvidenceSupport fails closed", "tests_present": ["tests/r03/test_reference.py", "tests/r03/test_preparation.py"], "current_validation": "fail-closed behavior has tests; per-platform live support decisions not established", "runtime": "platform operations remain unverified unless a support policy returns supported"}
+  ],
+  "implementation_findings": [
+    {
+      "id": "BASE-01",
+      "area": "public API surface",
+      "state": "route_present_for_all_20_operations",
+      "evidence": ["docs/design/api/openapi-v17.5.json", "product/lesson-registration-next/backend/app/api/"],
+      "limit": "Handler presence does not establish that every sequence branch is implemented, connected, or verified."
+    },
+    {
+      "id": "BASE-02",
+      "area": "local runtime",
+      "state": "not_ready_image_provenance_unknown",
+      "evidence": ["GET /ready returned 503", "GET /health returned bootstrap/external disabled", "container has no source mount", "DB_DSN is configured but Google client identity configuration is absent from container environment"],
+      "limit": "The container image is not source-mounted and has no revision label; its exact relationship to HEAD or the worktree is unknown. The runtime cannot verify normal API behavior while readiness is 503."
+    },
+    {
+      "id": "BASE-03",
+      "area": "W02 external read",
+      "state": "live_list_probe_confirmed_but_not_product_W02",
+      "evidence": ["temporary Kmong probe: confirmed, 5 items, Reference v2, read_only=true"],
+      "limit": "The test worker bypassed network locks and called the browser worker directly."
+    },
+    {
+      "id": "BASE-04",
+      "area": "I01 import",
+      "state": "implementation_present_but_end_to_end_not_verified",
+      "evidence": ["backend/app/api/works.py:i01_import", "backend/app/services/import_work.py", "backend/app/services/import_projection.py"],
+      "limit": "Default support policy is NoEvidenceSupport/unverified; the projector maps verified title and description only; current product container returned 503; no lesson was saved."
+    },
+    {
+      "id": "BASE-05",
+      "area": "W03 external write",
+      "state": "HEAD_disabled_worktree_has_uncommitted_writer_path",
+      "evidence": ["HEAD reader.py execute returns browser_write_disabled", "worktree adds browser writer/worker and composition files"],
+      "limit": "New worktree code is not part of HEAD; no real external write was executed."
+    },
+    {
+      "id": "BASE-06",
+      "area": "baseline identity",
+      "state": "plan_revision_mismatch",
+      "evidence": ["V02 cites fc776656...; that commit is absent locally; current HEAD is 92c8e7d..."],
+      "limit": "The V02 inventory counts may match, but the stated source revision cannot be reproduced from this checkout."
+    }
+  ],
+  "test_evidence": {
+    "current_worktree": {
+      "focused_remote_viewer": {"command": "uv run --locked --no-sync pytest -q tests/r05/test_remote_viewer.py", "result": "46 passed", "scope": "local fake site and viewer; no real platform write"},
+      "diff_check": "pass",
+      "ruff": "not_run: ruff executable unavailable in this environment",
+      "full_backend_suite": {
+        "revalidated_at": "2026-12-24 09:17 KST",
+        "command": "uv run --locked --no-sync pytest -q",
+        "database": "PostgreSQL 17 container on 127.0.0.1:15432; CHAJA_DB_REQUIRED=1; DSN was held in process environment and not emitted",
+        "result": "1265 passed, 1 skipped, 2 warnings in 212.44s",
+        "skip": "tests/r05/test_profile_store.py::test_deletion_never_follows_symlinks_out_of_root; Windows denied symlink creation permission",
+        "scope": "current dirty worktree at HEAD 92c8e7dc992eceb074d8ac7740545f519db121f4, including uncommitted browser worker and write-path changes; this is not a HEAD-only result",
+        "warnings": ["Starlette TestClient/httpx deprecation", "short HMAC test key warning in algorithm-confusion test"]
+      },
+      "runtime_recheck": {
+        "health": "200 {status: bootstrap, external: disabled}",
+        "ready": "503 UNAVAILABLE",
+        "openapi": "200; 20 operations exposed",
+        "readiness_cause": "create_runtime_app returns without services when identity_configured is false; DB_DSN alone is insufficient. The local container has no Google client identity configuration.",
+        "image_provenance": "container is not source-mounted and no source revision label was found; exact source revision unknown"
+      }
+    },
+    "task_recorded_prior_evidence": {
+      "backend_regression": "1248 passed, 1 skipped",
+      "qualification": "Recorded in TASK-075 before the current uncommitted source changes and readiness-worker check; not evidence for the whole current worktree."
+    }
+  },
+  "known_domain_test_files": {
+    "identity": ["tests/r03/test_identity_api.py", "tests/r03/test_identity_postgres.py", "tests/r05/test_google_proof.py"],
+    "lesson_and_files": ["tests/r03/test_lesson_api.py", "tests/r03/test_lesson_api_postgres.py", "tests/r03/test_lesson_materials.py", "tests/r03/test_files_api.py"],
+    "platform_and_reference": ["tests/r03/test_reference.py", "tests/r03/test_reference_change.py", "tests/r05/test_platform_seed.py", "tests/r05/test_platform_seed_browser.py"],
+    "prepare_and_read": ["tests/r03/test_preparation.py", "tests/r03/test_external_read.py", "tests/r05/test_browser_reader.py"],
+    "write_and_import": ["tests/r03/test_applied_write.py", "tests/r03/test_delete_execution.py", "tests/r03/test_import_execution.py", "tests/test_backend_import_projection.py", "tests/r05/test_browser_write_plan.py"],
+    "work_control_and_system": ["tests/r03/test_work_control.py", "tests/r03/test_work_recovery.py", "tests/r03/test_scheduled_listing.py", "tests/r03/test_scheduled_read.py", "tests/r03/test_session_maintenance.py", "tests/test_backend_metrics.py", "tests/test_backend_file_cleanup.py"]
+  },
+  "system_areas_found_in_source": [
+    {"id": "S01-S02", "area": "reference monitoring and change handling", "code": "backend/app/services/reference/change.py"},
+    {"id": "S03", "area": "file cleanup", "code": "backend/app/services/file_cleanup.py"},
+    {"id": "S04", "area": "work recovery", "code": "backend/app/services/work_recovery.py"},
+    {"id": "S05", "area": "metrics", "code": "backend/app/observability/metrics.py"},
+    {"id": "S06", "area": "scheduled listing observation", "code": "backend/app/services/scheduled_listing.py"},
+    {"id": "S07", "area": "session maintenance", "code": "backend/app/services/session_maintenance.py"}
+  ],
+  "not_yet_established": [
+    "One-to-one mapping from all accepted API and system sequence normal/error/timeout/recovery branches to current-worktree code and exact tests.",
+    "Ruff lint/format result; the ruff executable is unavailable in this environment.",
+    "Per-service runtime configuration readiness for PostgreSQL, Google identity, S3, AI provider, and browser worker.",
+    "Current live app W02 operation followed by I01 detail projection and persisted lesson verification.",
+    "Complete function-level inventory of relevant implementation symbols and callers.",
+    "Whether the uncommitted writer and worker boundary satisfy all contracts and should be retained."
+  ],
+  "next_baseline_actions": [
+    "Keep the complete current worktree as the baseline scope; record HEAD and dirty paths as provenance so later changes can be distinguished.",
+    "Map OpenAPI 17.5's 20 operations and TASK-075 SYSTEM-SEQUENCES S01-S07 branches to route, service, adapter, and exact test symbols.",
+    "Classify HEAD and each uncommitted path separately as reuse, modify, connect, verify, remove-review, or unresolved decision.",
+    "Use the recorded full-suite pass as validation of this current worktree baseline. Install or otherwise provide ruff before claiming lint/format verification.",
+    "Keep real external writes and deployment checks outside execution unless their separate authorization and environment requirements are met."
+  ],
+  "rebuild_decision": "pending_full_requirement_to_code_to_test_mapping"
+}

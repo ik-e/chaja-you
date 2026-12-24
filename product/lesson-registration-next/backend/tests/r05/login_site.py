@@ -36,6 +36,8 @@ class LoginSite:
                 user = jar["sid"].value if "sid" in jar else None
                 if self.path.startswith("/login"):
                     return self._send(200, FORM)
+                if self.path in ("/history-a", "/history-b"):
+                    return self._send(200, f"<h1>{self.path}</h1>")
                 if user is None:
                     return self._send(302, headers=[("Location", "/login")])
                 return self._send(200, f'<div id="viewer" data-handle="{user}">내 계정</div>')

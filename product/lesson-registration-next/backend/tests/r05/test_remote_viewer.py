@@ -23,7 +23,7 @@ from starlette.websockets import WebSocketDisconnect  # noqa: E402
 
 from app.adapters.browser import (BrowserSettings, FileSystemProfileStore, PlaywrightReadAdapter, ReadProfile,  # noqa: E402
                                   profile_opener)
-from app.adapters.browser.viewer import (InvalidInput, PlaywrightRemoteViewer, ViewerSettings, ViewerUnavailable,  # noqa: E402
+from app.adapters.browser.viewer import (InvalidInput, LoginSession, PlaywrightRemoteViewer, ViewerSettings, ViewerUnavailable,  # noqa: E402
                                          parse_input)
 from app.adapters.browser.viewer_http import PROTOCOL, viewer_routes  # noqa: E402
 from app.ports.external import RemoteViewer, Tri  # noqa: E402
@@ -176,6 +176,7 @@ def test_only_the_newest_connection_may_send(rig):
 # ---------------------------------------------------------------- limits
 @pytest.mark.parametrize("event", [
     None, [], "x", {}, {"t": "goto", "url": "https://evil.example"}, {"t": "cdp", "method": "Page.navigate"},
+    {"t": "nav", "a": "forward"}, {"t": "nav", "a": "back", "url": "https://evil.example"},
     {"t": "mouse", "a": "down", "x": -1, "y": 5}, {"t": "mouse", "a": "down", "x": 1281, "y": 5},
     {"t": "mouse", "a": "drag", "x": 1, "y": 5}, {"t": "mouse", "a": "down", "x": True, "y": 5},
     {"t": "mouse", "a": "down", "x": float("nan"), "y": 5}, {"t": "mouse", "a": "down", "x": 1, "y": 5, "button": "right"},
@@ -187,6 +188,25 @@ def test_anything_but_bounded_mouse_and_keyboard_is_refused(event):
     with pytest.raises(InvalidInput) as err:
         parse_input(event, 1280, 800)
     assert "evil" not in str(err.value) and "passwd" not in str(err.value)
+
+
+def test_back_navigation_is_a_fixed_action_and_is_available_in_the_viewer(rig):
+    assert parse_input({"t": "nav", "a": "back"}, 1280, 800) == ("back",)
+    grant, session = rig.open()
+    response = rig.http().get(path(grant), headers={"Cookie": "session=ana"})
+    assert 'id="back"' in response.text and "t: 'nav', a: 'back'" in response.text
+    assert session.alive
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel=CHANNEL, headless=True)
+        try:
+            browser_page = browser.new_page()
+            browser_page.goto(rig.site.origin + "/history-a")
+            browser_page.goto(rig.site.origin + "/history-b")
+            LoginSession._apply(browser_page, parse_input({"t": "nav", "a": "back"}, 1280, 800))
+            assert browser_page.url.endswith("/history-a")
+        finally:
+            browser.close()
 
 
 def test_browser_cannot_leave_the_platform_or_take_files(rig):

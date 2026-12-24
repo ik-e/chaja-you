@@ -99,6 +99,8 @@ def parse_input(event: object, width: int, height: int) -> tuple:
         if isinstance(event["k"], str) and event["k"] in VIEWER_KEYS:
             return "key", event["k"]
         raise InvalidInput("key")
+    if kind == "nav" and set(event) == {"t", "a"} and event["a"] == "back":
+        return "back",
     raise InvalidInput("event")
 
 
@@ -364,6 +366,8 @@ class LoginSession:
             page.mouse.wheel(0, dy)
         elif kind == "text":
             page.keyboard.insert_text(command[1])
+        elif kind == "back":
+            page.go_back(wait_until="domcontentloaded", timeout=5_000)
         else:
             page.keyboard.press(command[1])
 

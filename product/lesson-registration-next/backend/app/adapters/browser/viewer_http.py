@@ -24,11 +24,17 @@ from starlette.responses import HTMLResponse, JSONResponse, Response
 from starlette.routing import Route, WebSocketRoute
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
-from app.adapters.browser.viewer import VIEWER_KEYS, InvalidInput, LoginSession, PlaywrightRemoteViewer
+from app.adapters.browser.viewer import (
+    VIEWER_KEYS,
+    InvalidInput,
+    LoginSession,
+    PlaywrightRemoteViewer,
+)
 
 SESSION_COOKIE = "session"
 PROTOCOL = "chajayou.viewer.v1"
 MAX_MESSAGE = 1024
+MAX_VIEWER_FRAME = 1024 * 1024   # JPEG frames are larger than the 1 KiB input-event limit.
 ENDED, REPLACED = 4000, 4001                   # close codes the page understands
 
 _PAGE = """<!doctype html>
@@ -40,8 +46,9 @@ body{margin:0;background:#1d2126;color:#fff;font:15px/1.5 system-ui,sans-serif}
 #screen{display:block;max-width:100%;margin:0 auto;background:#fff;outline:none}
 #typing{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0}
 #again{margin-left:12px}
+#back{margin-right:8px}
 </style></head><body>
-<div id="bar"><span id="state" role="status">화면을 불러오고 있습니다.</span><button id="again" hidden>다시 연결</button></div>
+<div id="bar"><button id="back" type="button" aria-label="플랫폼 이전 페이지로">← 뒤로</button><span id="state" role="status">화면을 불러오고 있습니다.</span><button id="again" hidden>다시 연결</button></div>
 <canvas id="screen" width="__WIDTH__" height="__HEIGHT__" tabindex="0" aria-label="플랫폼 로그인 화면"></canvas>
 <textarea id="typing" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="입력"></textarea>
 <script nonce="__NONCE__">
@@ -65,6 +72,7 @@ body{margin:0;background:#1d2126;color:#fff;font:15px/1.5 system-ui,sans-serif}
     else say('연결이 끊겼습니다.', true);
   };
   const send = (event) => { if (line.readyState === 1) line.send(JSON.stringify(event)); };
+  $('back').onclick = () => send({t: 'nav', a: 'back'});
   const at = (e) => { const r = screen.getBoundingClientRect(); const c = (v, m) => Math.min(m, Math.max(0, v));
     return {x: c((e.clientX - r.left) * screen.width / r.width, screen.width),
             y: c((e.clientY - r.top) * screen.height / r.height, screen.height)}; };
@@ -107,22 +115,27 @@ def _render(viewer: PlaywrightRemoteViewer, session: LoginSession) -> Response:
 
 
 def viewer_routes(viewer: PlaywrightRemoteViewer, authenticate: Callable[[str | None], int | None],
-                  trusted_origins: Sequence[str]) -> list[Route | WebSocketRoute]:
+                  trusted_origins: Sequence[str],
+                  authenticate_request: Callable[[Request | WebSocket], int | None] | None = None
+                  ) -> list[Route | WebSocketRoute]:
     """`authenticate` maps the service session cookie to an active account id, or None (it may read the database)."""
 
-    async def own_session(cookies, session_id: str) -> LoginSession | None:
-        account_id = await run_in_threadpool(authenticate, cookies.get(SESSION_COOKIE))
+    async def own_session(request, session_id: str) -> LoginSession | None:
+        if authenticate_request is None:
+            account_id = await run_in_threadpool(authenticate, request.cookies.get(SESSION_COOKIE))
+        else:
+            account_id = await run_in_threadpool(authenticate_request, request)
         return None if account_id is None else viewer.find(account_id, session_id)
 
     async def page(request: Request) -> Response:
-        session = await own_session(request.cookies, request.path_params["session_id"])
+        session = await own_session(request, request.path_params["session_id"])
         return _missing() if session is None else _render(viewer, session)
 
     async def stream(socket: WebSocket) -> None:
         offered = socket.scope.get("subprotocols") or []
         session = None
         if socket.headers.get("origin") in trusted_origins and len(offered) == 2 and offered[0] == PROTOCOL:
-            session = await own_session(socket.cookies, socket.path_params["session_id"])
+            session = await own_session(socket, socket.path_params["session_id"])
         loop, fresh = asyncio.get_running_loop(), asyncio.Event()
         state: dict = {"frame": None, "over": False}
 
@@ -176,6 +189,65 @@ def viewer_routes(viewer: PlaywrightRemoteViewer, authenticate: Callable[[str | 
                 group.start_soon(until_done, events, group.cancel_scope)
         finally:
             session.disconnect(deliver)
+
+    return [Route("/viewer/{session_id}", page, methods=["GET"]),
+            WebSocketRoute("/viewer/{session_id}/stream", stream)]
+
+
+def worker_viewer_routes(client, authenticate: Callable[[str | None], int | None], trusted_origins: Sequence[str]):
+    """Same-origin public viewer proxy; browser worker stays private and receives only account-scoped headers."""
+    async def page(request: Request) -> Response:
+        account_id = await run_in_threadpool(authenticate, request.cookies.get(SESSION_COOKIE))
+        if account_id is None:
+            return _missing()
+        content = await run_in_threadpool(client.viewer_page, request.path_params["session_id"], account_id)
+        return _missing() if content is None else Response(content, media_type="text/html", headers={
+            "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff"})
+
+    async def stream(socket: WebSocket) -> None:
+        offered = socket.scope.get("subprotocols") or []
+        account_id = await run_in_threadpool(authenticate, socket.cookies.get(SESSION_COOKIE))
+        if account_id is None or socket.headers.get("origin") not in trusted_origins or len(offered) != 2 or offered[0] != PROTOCOL:
+            await socket.close(1008)
+            return
+        from urllib.parse import quote
+
+        import websockets
+        from websockets.exceptions import WebSocketException
+        base = client.base_url.replace("http://", "ws://", 1).replace("https://", "wss://", 1)
+        uri = base + "/viewer/" + quote(socket.path_params["session_id"], safe="") + "/stream"
+        try:
+            async with websockets.connect(uri, subprotocols=offered, additional_headers={
+                    "Origin": socket.headers.get("origin", ""), "X-Browser-Worker-Token": client.token,
+                    "X-Viewer-Account": str(account_id)}, max_size=MAX_VIEWER_FRAME, open_timeout=10) as remote:
+                await socket.accept(subprotocol=PROTOCOL)
+                async def to_worker():
+                    while True:
+                        message = await socket.receive()
+                        if message.get("type") == "websocket.disconnect":
+                            return
+                        payload = message.get("text") if message.get("text") is not None else message.get("bytes")
+                        if payload is not None:
+                            await remote.send(payload)
+                async def to_user():
+                    async for message in remote:
+                        if isinstance(message, bytes):
+                            await socket.send_bytes(message)
+                        else:
+                            await socket.send_text(message)
+                async def run(work, scope):
+                    try:
+                        await work()
+                    finally:
+                        scope.cancel()
+                async with anyio.create_task_group() as tasks:
+                    tasks.start_soon(run, to_worker, tasks.cancel_scope)
+                    tasks.start_soon(run, to_user, tasks.cancel_scope)
+        except (OSError, RuntimeError, WebSocketDisconnect, WebSocketException, TimeoutError):
+            try:
+                await socket.close(1011)
+            except RuntimeError:
+                return
 
     return [Route("/viewer/{session_id}", page, methods=["GET"]),
             WebSocketRoute("/viewer/{session_id}/stream", stream)]
