@@ -1,0 +1,2535 @@
+{
+  "status": "transfer_contract_candidates",
+  "sources": [
+    {
+      "path": "docs/members/R01/workspace/backend-detail-design/05-interface-boundary-classification.json",
+      "blob": "8e22c8499a7d3c345e1c7180f5ed47d3eda86a50"
+    },
+    {
+      "path": "docs/members/R01/workspace/backend-detail-design/01-data-flow-draft.json",
+      "blob": "38ebbc1182bba1eba553ad24cefddc8acd4ddfd5"
+    },
+    {
+      "path": "docs/members/R01/workspace/api-design-20261216/AI-RUNTIME-CONTRACTS-V01.json",
+      "blob": "19ae9bdd60cd9b1f9f3a7802333079177da876d9"
+    },
+    {
+      "path": "docs/members/R01/workspace/api-design-20261216/AI-RUNTIME-GUARDRAILS-V01.json",
+      "blob": "b685845d725e02dd61aa1ce5126076e40e47bbd1"
+    },
+    {
+      "path": "docs/members/R01/workspace/api-design-20261216/MODULE-INTERFACES-V04.json",
+      "blob": "bb28f73dd221f0dafdbe8a823598a7e960e53f38"
+    },
+    {
+      "path": "docs/design/api/openapi-v17.5.json",
+      "blob": "1d58f1fc315588efca5a4acc9f0b99f158cdedce"
+    },
+    {
+      "path": "docs/members/R01/workspace/api-design-20261216/db-v12-candidate/json-values.schema.json",
+      "blob": "b851ae5fa1a38004abff9730f65fbd46fef6f2d5"
+    }
+  ],
+  "edges": [
+    {
+      "from": "U",
+      "to": "A01-OP01",
+      "source_output": null,
+      "consumer_input": "form, CSRF cookie",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "A01-OP01",
+      "to": "A01-OP02",
+      "source_output": "검증된 credential",
+      "consumer_input": "credential, 공개키 캐시",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "GOOGLE",
+      "to": "A01-OP02",
+      "source_output": null,
+      "consumer_input": "credential, 공개키 캐시",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "A01-OP02",
+      "to": "A01-OP03",
+      "source_output": "검증된 Google sub",
+      "consumer_input": "검증된 sub",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "A01-OP03",
+      "source_output": null,
+      "consumer_input": "검증된 sub",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "A01-OP03",
+      "to": "A01-OP04",
+      "source_output": "확정 활성 계정",
+      "consumer_input": "확정 활성 계정",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "U",
+      "to": "A02-OP01",
+      "source_output": null,
+      "consumer_input": "session cookie",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "A02-OP01",
+      "source_output": null,
+      "consumer_input": "session cookie",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "A02-OP01",
+      "to": "A02-OP02",
+      "source_output": "인증된 계정",
+      "consumer_input": "확정 계정 설정",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "A02-OP02",
+      "source_output": null,
+      "consumer_input": "확정 계정 설정",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "U",
+      "to": "A05-OP01",
+      "source_output": null,
+      "consumer_input": "session, CSRF, Origin, boolean",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "A05-OP01",
+      "source_output": null,
+      "consumer_input": "session, CSRF, Origin, boolean",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "A05-OP01",
+      "to": "A05-OP02",
+      "source_output": "변경 요청",
+      "consumer_input": "계정, 변경값",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "A05-OP02",
+      "source_output": null,
+      "consumer_input": "계정, 변경값",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "A05-OP02",
+      "to": "A05-OP03",
+      "source_output": "확정 설정",
+      "consumer_input": "확정 설정, 정리 의무",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "A05-OP04",
+      "to": "A05-OP03",
+      "source_output": "확정 사실 또는 차단/복구 의무",
+      "consumer_input": "확정 설정, 정리 의무",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "A05-OP02",
+      "to": "A05-OP04",
+      "source_output": "확정 설정",
+      "consumer_input": "관련 작동의 검증된 사실",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "A05-OP04",
+      "source_output": null,
+      "consumer_input": "관련 작동의 검증된 사실",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "U",
+      "to": "A03-OP01",
+      "source_output": null,
+      "consumer_input": "session, CSRF, Origin",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "A03-OP01",
+      "source_output": null,
+      "consumer_input": "session, CSRF, Origin",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "A03-OP01",
+      "to": "A03-OP02",
+      "source_output": "폐기 가능 여부",
+      "consumer_input": "계정, 소유 활성 레슨",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.lessons",
+      "to": "A03-OP02",
+      "source_output": null,
+      "consumer_input": "계정, 소유 활성 레슨",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "A03-OP02",
+      "source_output": null,
+      "consumer_input": "계정, 소유 활성 레슨",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "A03-OP02",
+      "to": "A03-OP03",
+      "source_output": "확정 폐기",
+      "consumer_input": "확정 폐기",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "U",
+      "to": "A04-OP01",
+      "source_output": null,
+      "consumer_input": "Origin, session, CSRF",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "A04-OP01",
+      "to": "A04-OP02",
+      "source_output": "로그아웃 허용",
+      "consumer_input": "허용 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "A04-OP01",
+      "to": "A04-OP03",
+      "source_output": "로그아웃 허용",
+      "consumer_input": "사용자 연결, 진행 업무",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "LIVE",
+      "to": "A04-OP03",
+      "source_output": null,
+      "consumer_input": "사용자 연결, 진행 업무",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "U",
+      "to": "L01-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "L01-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L01-OP01",
+      "to": "L01-OP02",
+      "source_output": "인가된 요청",
+      "consumer_input": "content, materials, snapshot_type",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L01-OP01",
+      "to": "L01-OP03",
+      "source_output": "인가된 요청",
+      "consumer_input": "내부 URL, 계정, 파일 ID",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L01-OP02",
+      "to": "L01-OP03",
+      "source_output": "검증된 저장 후보",
+      "consumer_input": "내부 URL, 계정, 파일 ID",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "STORE",
+      "to": "L01-OP03",
+      "source_output": null,
+      "consumer_input": "내부 URL, 계정, 파일 ID",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L01-OP02",
+      "to": "L01-OP04",
+      "source_output": "검증된 저장 후보",
+      "consumer_input": "검증 후보, 확정 파일, 기존 스냅샷",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L01-OP03",
+      "to": "L01-OP04",
+      "source_output": "확정 파일 참조",
+      "consumer_input": "검증 후보, 확정 파일, 기존 스냅샷",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.lessons",
+      "to": "L01-OP04",
+      "source_output": null,
+      "consumer_input": "검증 후보, 확정 파일, 기존 스냅샷",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L01-OP04",
+      "to": "L01-OP05",
+      "source_output": "확정 저장 결과",
+      "consumer_input": "확정 lesson_id",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "U",
+      "to": "L02-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "L02-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L02-OP01",
+      "to": "L02-OP02",
+      "source_output": "인가된 요청",
+      "consumer_input": "계정, 선택 lesson_id",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.lessons",
+      "to": "L02-OP02",
+      "source_output": null,
+      "consumer_input": "계정, 선택 lesson_id",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L02-OP02",
+      "to": "L02-OP03",
+      "source_output": "레슨 행",
+      "consumer_input": "현재 연결 대상, Operations",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "L02-OP03",
+      "source_output": null,
+      "consumer_input": "현재 연결 대상, Operations",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L02-OP02",
+      "to": "L02-OP04",
+      "source_output": "레슨 행",
+      "consumer_input": "레슨 행, 관측",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L02-OP03",
+      "to": "L02-OP04",
+      "source_output": "관측 사실",
+      "consumer_input": "레슨 행, 관측",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "U",
+      "to": "L03-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "L03-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L03-OP01",
+      "to": "L03-OP02",
+      "source_output": "인가된 요청",
+      "consumer_input": "계정, 선택 lesson_id",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.lessons",
+      "to": "L03-OP02",
+      "source_output": null,
+      "consumer_input": "계정, 선택 lesson_id",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L03-OP02",
+      "to": "L03-OP03",
+      "source_output": "레슨 행",
+      "consumer_input": "현재 연결 대상, Operations",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "L03-OP03",
+      "source_output": null,
+      "consumer_input": "현재 연결 대상, Operations",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L03-OP02",
+      "to": "L03-OP04",
+      "source_output": "레슨 행",
+      "consumer_input": "레슨 행, 관측",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L03-OP03",
+      "to": "L03-OP04",
+      "source_output": "관측 사실",
+      "consumer_input": "레슨 행, 관측",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "U",
+      "to": "L04-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "L04-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L04-OP01",
+      "to": "L04-OP02",
+      "source_output": "인가된 요청",
+      "consumer_input": "content, materials, snapshot_type",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L04-OP01",
+      "to": "L04-OP03",
+      "source_output": "인가된 요청",
+      "consumer_input": "내부 URL, 계정, 파일 ID",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L04-OP02",
+      "to": "L04-OP03",
+      "source_output": "검증된 저장 후보",
+      "consumer_input": "내부 URL, 계정, 파일 ID",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "STORE",
+      "to": "L04-OP03",
+      "source_output": null,
+      "consumer_input": "내부 URL, 계정, 파일 ID",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L04-OP02",
+      "to": "L04-OP04",
+      "source_output": "검증된 저장 후보",
+      "consumer_input": "검증 후보, 확정 파일, 기존 스냅샷",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L04-OP03",
+      "to": "L04-OP04",
+      "source_output": "확정 파일 참조",
+      "consumer_input": "검증 후보, 확정 파일, 기존 스냅샷",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.lessons",
+      "to": "L04-OP04",
+      "source_output": null,
+      "consumer_input": "검증 후보, 확정 파일, 기존 스냅샷",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L04-OP04",
+      "to": "L04-OP05",
+      "source_output": "확정 저장 결과",
+      "consumer_input": "확정 변경",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "U",
+      "to": "L05-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "L05-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L05-OP01",
+      "to": "L05-OP02",
+      "source_output": "인가된 요청",
+      "consumer_input": "content, materials, snapshot_type",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L05-OP01",
+      "to": "L05-OP03",
+      "source_output": "인가된 요청",
+      "consumer_input": "내부 URL, 계정, 파일 ID",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L05-OP02",
+      "to": "L05-OP03",
+      "source_output": "검증된 저장 후보",
+      "consumer_input": "내부 URL, 계정, 파일 ID",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "STORE",
+      "to": "L05-OP03",
+      "source_output": null,
+      "consumer_input": "내부 URL, 계정, 파일 ID",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L05-OP02",
+      "to": "L05-OP04",
+      "source_output": "검증된 저장 후보",
+      "consumer_input": "검증 후보, 확정 파일, 기존 스냅샷",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L05-OP03",
+      "to": "L05-OP04",
+      "source_output": "확정 파일 참조",
+      "consumer_input": "검증 후보, 확정 파일, 기존 스냅샷",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.lessons",
+      "to": "L05-OP04",
+      "source_output": null,
+      "consumer_input": "검증 후보, 확정 파일, 기존 스냅샷",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L05-OP04",
+      "to": "L05-OP05",
+      "source_output": "확정 저장 결과",
+      "consumer_input": "확정 변경",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "U",
+      "to": "L06-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "L06-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L06-OP01",
+      "to": "L06-OP02",
+      "source_output": "인가된 요청",
+      "consumer_input": "소유 활성 레슨",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.lessons",
+      "to": "L06-OP02",
+      "source_output": null,
+      "consumer_input": "소유 활성 레슨",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L06-OP02",
+      "to": "L06-OP03",
+      "source_output": "확정 폐기",
+      "consumer_input": "확정 폐기",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "U",
+      "to": "L07-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "L07-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L07-OP01",
+      "to": "L07-OP02",
+      "source_output": "인가된 요청",
+      "consumer_input": "현재 스냅샷, 자료 링크",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.lessons",
+      "to": "L07-OP02",
+      "source_output": null,
+      "consumer_input": "현재 스냅샷, 자료 링크",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "L07-OP02",
+      "to": "L07-OP03",
+      "source_output": "확정 결과",
+      "consumer_input": "확정 또는 no-op",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "U",
+      "to": "P01-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "P01-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "P01-OP01",
+      "to": "P01-OP02",
+      "source_output": "인가된 요청",
+      "consumer_input": "플랫폼 및 지원 근거",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.platforms",
+      "to": "P01-OP02",
+      "source_output": null,
+      "consumer_input": "플랫폼 및 지원 근거",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "P01-OP02",
+      "to": "P01-OP03",
+      "source_output": "플랫폼 사실",
+      "consumer_input": "플랫폼 사실",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "U",
+      "to": "F01-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "F01-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "F01-OP01",
+      "to": "F01-OP02",
+      "source_output": "인가된 요청",
+      "consumer_input": "size_bytes, media_type, sha256",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "CONFIG",
+      "to": "F01-OP02",
+      "source_output": null,
+      "consumer_input": "size_bytes, media_type, sha256",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "STORE",
+      "to": "F01-OP02",
+      "source_output": null,
+      "consumer_input": "size_bytes, media_type, sha256",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "F01-OP01",
+      "to": "F01-OP03",
+      "source_output": "인가된 요청",
+      "consumer_input": "계정, 허용 조건",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "F01-OP02",
+      "to": "F01-OP03",
+      "source_output": "허용 파일 조건",
+      "consumer_input": "계정, 허용 조건",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "STORE",
+      "to": "F01-OP03",
+      "source_output": null,
+      "consumer_input": "계정, 허용 조건",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "U",
+      "to": "F02-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "F02-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "F02-OP01",
+      "to": "F02-OP02",
+      "source_output": "인가된 요청",
+      "consumer_input": "계정, file_id",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.lessons",
+      "to": "F02-OP02",
+      "source_output": null,
+      "consumer_input": "계정, file_id",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "STORE",
+      "to": "F02-OP02",
+      "source_output": null,
+      "consumer_input": "계정, file_id",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "F02-OP02",
+      "to": "F02-OP03",
+      "source_output": "허용 파일",
+      "consumer_input": "허용 파일",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "STORE",
+      "to": "F02-OP03",
+      "source_output": null,
+      "consumer_input": "허용 파일",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "U",
+      "to": "W01-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "W01-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W01-OP01",
+      "to": "W01-OP02",
+      "source_output": "인가된 요청",
+      "consumer_input": "operation, targets",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.lessons",
+      "to": "W01-OP02",
+      "source_output": null,
+      "consumer_input": "operation, targets",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W01-OP02",
+      "to": "W01-OP03",
+      "source_output": "목표 기준",
+      "consumer_input": "목표, Reference, 지원 근거",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.platforms",
+      "to": "W01-OP03",
+      "source_output": null,
+      "consumer_input": "목표, Reference, 지원 근거",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "W01-OP03",
+      "source_output": null,
+      "consumer_input": "목표, Reference, 지원 근거",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "STORE",
+      "to": "W01-OP03",
+      "source_output": null,
+      "consumer_input": "목표, Reference, 지원 근거",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W01-OP02",
+      "to": "W01-OP04",
+      "source_output": "목표 기준",
+      "consumer_input": "고정 기준, 최신본",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W01-OP03",
+      "to": "W01-OP04",
+      "source_output": "고정 기준",
+      "consumer_input": "고정 기준, 최신본",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "AI",
+      "to": "W01-OP04",
+      "source_output": null,
+      "consumer_input": "고정 기준, 최신본",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W01-OP04",
+      "to": "W01-OP05",
+      "source_output": "입력·차이·영향·오류",
+      "consumer_input": "대상별 결과",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W01-OP03",
+      "to": "W01-OP06",
+      "source_output": "고정 기준",
+      "consumer_input": "검토 대상",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W01-OP05",
+      "to": "W01-OP06",
+      "source_output": "검토 대상",
+      "consumer_input": "검토 대상",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "W01-OP06",
+      "source_output": null,
+      "consumer_input": "검토 대상",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "U",
+      "to": "W02-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "W02-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W02-OP01",
+      "to": "W02-OP02",
+      "source_output": "인가된 요청",
+      "consumer_input": "platform_id, optional lesson_id",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.lessons",
+      "to": "W02-OP02",
+      "source_output": null,
+      "consumer_input": "platform_id, optional lesson_id",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.platforms",
+      "to": "W02-OP02",
+      "source_output": null,
+      "consumer_input": "platform_id, optional lesson_id",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W02-OP02",
+      "to": "W02-OP03",
+      "source_output": "조회 목표",
+      "consumer_input": "확정 목표 집합, 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "W02-OP03",
+      "source_output": null,
+      "consumer_input": "확정 목표 집합, 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W02-OP03",
+      "to": "W02-OP04",
+      "source_output": "202 및 Location",
+      "consumer_input": "수락 목표, 현재 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.platforms",
+      "to": "W02-OP04",
+      "source_output": null,
+      "consumer_input": "수락 목표, 현재 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "W02-OP04",
+      "source_output": null,
+      "consumer_input": "수락 목표, 현재 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W02-OP04",
+      "to": "W02-OP05",
+      "source_output": "대상 실행 문맥",
+      "consumer_input": "실행 문맥, deadline",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "LIVE",
+      "to": "W02-OP05",
+      "source_output": null,
+      "consumer_input": "실행 문맥, deadline",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "EXT",
+      "to": "W02-OP05",
+      "source_output": null,
+      "consumer_input": "실행 문맥, deadline",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W02-OP04",
+      "to": "W02-OP06",
+      "source_output": "대상 실행 문맥",
+      "consumer_input": "검증 접근, 범위, Reference",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W02-OP05",
+      "to": "W02-OP06",
+      "source_output": "검증 접근 또는 차단",
+      "consumer_input": "검증 접근, 범위, Reference",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "EXT",
+      "to": "W02-OP06",
+      "source_output": null,
+      "consumer_input": "검증 접근, 범위, Reference",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W02-OP05",
+      "to": "W02-OP07",
+      "source_output": "검증 접근 또는 차단",
+      "consumer_input": "대상 자원",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "LIVE",
+      "to": "W02-OP07",
+      "source_output": null,
+      "consumer_input": "대상 자원",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W02-OP04",
+      "to": "W02-OP08",
+      "source_output": "대상 실행 문맥",
+      "consumer_input": "수락 목표, 결과 증거",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W02-OP06",
+      "to": "W02-OP08",
+      "source_output": "관측 및 누락 사유",
+      "consumer_input": "수락 목표, 결과 증거",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W02-OP07",
+      "to": "W02-OP08",
+      "source_output": "정리 결과",
+      "consumer_input": "수락 목표, 결과 증거",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "W02-OP08",
+      "source_output": null,
+      "consumer_input": "수락 목표, 결과 증거",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W02-OP03",
+      "to": "W02-OP09",
+      "source_output": "202 및 Location",
+      "consumer_input": "전체 목표 및 claim END",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W02-OP08",
+      "to": "W02-OP09",
+      "source_output": "확정 대상 END 또는 복구 의무",
+      "consumer_input": "전체 목표 및 claim END",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "W02-OP09",
+      "source_output": null,
+      "consumer_input": "전체 목표 및 claim END",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W02-OP06",
+      "to": "W02-OP10",
+      "source_output": "관측 및 누락 사유",
+      "consumer_input": "관련 작동의 검증된 사실",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "W02-OP10",
+      "source_output": null,
+      "consumer_input": "관련 작동의 검증된 사실",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.lessons",
+      "to": "W02-OP10",
+      "source_output": null,
+      "consumer_input": "관련 작동의 검증된 사실",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "U",
+      "to": "W03-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "W03-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP01",
+      "to": "W03-OP02",
+      "source_output": "인가된 요청",
+      "consumer_input": "preparation_id, 선택 대상",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "W03-OP02",
+      "source_output": null,
+      "consumer_input": "preparation_id, 선택 대상",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP02",
+      "to": "W03-OP03",
+      "source_output": "기존 work_id 또는 신규 후보",
+      "consumer_input": "준비 후보, 현재 레슨/Reference/지원/파일",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.lessons",
+      "to": "W03-OP03",
+      "source_output": null,
+      "consumer_input": "준비 후보, 현재 레슨/Reference/지원/파일",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.platforms",
+      "to": "W03-OP03",
+      "source_output": null,
+      "consumer_input": "준비 후보, 현재 레슨/Reference/지원/파일",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "STORE",
+      "to": "W03-OP03",
+      "source_output": null,
+      "consumer_input": "준비 후보, 현재 레슨/Reference/지원/파일",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "W03-OP03",
+      "source_output": null,
+      "consumer_input": "준비 후보, 현재 레슨/Reference/지원/파일",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP03",
+      "to": "W03-OP04",
+      "source_output": "승인 목표",
+      "consumer_input": "확정 목표 집합, 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "W03-OP04",
+      "source_output": null,
+      "consumer_input": "확정 목표 집합, 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP04",
+      "to": "W03-OP05",
+      "source_output": "202 및 Location",
+      "consumer_input": "수락 목표, 현재 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.platforms",
+      "to": "W03-OP05",
+      "source_output": null,
+      "consumer_input": "수락 목표, 현재 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "W03-OP05",
+      "source_output": null,
+      "consumer_input": "수락 목표, 현재 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP05",
+      "to": "W03-OP06",
+      "source_output": "대상 실행 문맥",
+      "consumer_input": "실행 문맥, deadline",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "LIVE",
+      "to": "W03-OP06",
+      "source_output": null,
+      "consumer_input": "실행 문맥, deadline",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "EXT",
+      "to": "W03-OP06",
+      "source_output": null,
+      "consumer_input": "실행 문맥, deadline",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP05",
+      "to": "W03-OP07",
+      "source_output": "대상 실행 문맥",
+      "consumer_input": "승인 목표, 접근, 현재 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP06",
+      "to": "W03-OP07",
+      "source_output": "검증 접근 또는 차단",
+      "consumer_input": "승인 목표, 접근, 현재 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.lessons",
+      "to": "W03-OP07",
+      "source_output": null,
+      "consumer_input": "승인 목표, 접근, 현재 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.platforms",
+      "to": "W03-OP07",
+      "source_output": null,
+      "consumer_input": "승인 목표, 접근, 현재 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "W03-OP07",
+      "source_output": null,
+      "consumer_input": "승인 목표, 접근, 현재 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "STORE",
+      "to": "W03-OP07",
+      "source_output": null,
+      "consumer_input": "승인 목표, 접근, 현재 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP07",
+      "to": "W03-OP08",
+      "source_output": "검증된 실행 조건 또는 차단",
+      "consumer_input": "검증된 승인 목표, 현재 실행 소유권, 기존 시도 기록",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "W03-OP08",
+      "source_output": null,
+      "consumer_input": "검증된 승인 목표, 현재 실행 소유권, 기존 시도 기록",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "LIVE",
+      "to": "W03-OP08",
+      "source_output": null,
+      "consumer_input": "검증된 승인 목표, 현재 실행 소유권, 기존 시도 기록",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP07",
+      "to": "W03-OP09",
+      "source_output": "검증된 실행 조건 또는 차단",
+      "consumer_input": "확정된 신규 외부 변경 TASK, 승인 계획, 유효 실행 소유권",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP08",
+      "to": "W03-OP09",
+      "source_output": "확정 시도 TASK 또는 복구/차단 결과",
+      "consumer_input": "확정된 신규 외부 변경 TASK, 승인 계획, 유효 실행 소유권",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "EXT",
+      "to": "W03-OP09",
+      "source_output": null,
+      "consumer_input": "확정된 신규 외부 변경 TASK, 승인 계획, 유효 실행 소유권",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "STORE",
+      "to": "W03-OP09",
+      "source_output": null,
+      "consumer_input": "확정된 신규 외부 변경 TASK, 승인 계획, 유효 실행 소유권",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP05",
+      "to": "W03-OP10",
+      "source_output": "대상 실행 문맥",
+      "consumer_input": "증거, 목표, identity",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP06",
+      "to": "W03-OP10",
+      "source_output": "검증 접근 또는 차단",
+      "consumer_input": "증거, 목표, identity",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP09",
+      "to": "W03-OP10",
+      "source_output": "AttemptEvidence",
+      "consumer_input": "증거, 목표, identity",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "EXT",
+      "to": "W03-OP10",
+      "source_output": null,
+      "consumer_input": "증거, 목표, identity",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP03",
+      "to": "W03-OP11",
+      "source_output": "승인 목표",
+      "consumer_input": "확정 효과, 승인 content/materials, 현재 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP10",
+      "to": "W03-OP11",
+      "source_output": "검증 효과 또는 오류",
+      "consumer_input": "확정 효과, 승인 content/materials, 현재 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.lessons",
+      "to": "W03-OP11",
+      "source_output": null,
+      "consumer_input": "확정 효과, 승인 content/materials, 현재 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "STORE",
+      "to": "W03-OP11",
+      "source_output": null,
+      "consumer_input": "확정 효과, 승인 content/materials, 현재 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP06",
+      "to": "W03-OP12",
+      "source_output": "검증 접근 또는 차단",
+      "consumer_input": "대상 자원",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "LIVE",
+      "to": "W03-OP12",
+      "source_output": null,
+      "consumer_input": "대상 자원",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP05",
+      "to": "W03-OP13",
+      "source_output": "대상 실행 문맥",
+      "consumer_input": "수락 목표, 결과 증거",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP10",
+      "to": "W03-OP13",
+      "source_output": "검증 효과 또는 오류",
+      "consumer_input": "수락 목표, 결과 증거",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP11",
+      "to": "W03-OP13",
+      "source_output": "applied_update 결과",
+      "consumer_input": "수락 목표, 결과 증거",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP12",
+      "to": "W03-OP13",
+      "source_output": "정리 결과",
+      "consumer_input": "수락 목표, 결과 증거",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP15",
+      "to": "W03-OP13",
+      "source_output": "확정 사실 또는 차단/복구 의무",
+      "consumer_input": "수락 목표, 결과 증거",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "W03-OP13",
+      "source_output": null,
+      "consumer_input": "수락 목표, 결과 증거",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP04",
+      "to": "W03-OP14",
+      "source_output": "202 및 Location",
+      "consumer_input": "전체 목표 및 claim END",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP13",
+      "to": "W03-OP14",
+      "source_output": "확정 대상 END 또는 복구 의무",
+      "consumer_input": "전체 목표 및 claim END",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "W03-OP14",
+      "source_output": null,
+      "consumer_input": "전체 목표 및 claim END",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP10",
+      "to": "W03-OP15",
+      "source_output": "검증 효과 또는 오류",
+      "consumer_input": "관련 작동의 검증된 사실",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W03-OP11",
+      "to": "W03-OP15",
+      "source_output": "applied_update 결과",
+      "consumer_input": "관련 작동의 검증된 사실",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "U",
+      "to": "W04-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "W04-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W04-OP01",
+      "to": "W04-OP02",
+      "source_output": "인가된 요청",
+      "consumer_input": "work_id, 계정",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "W04-OP02",
+      "source_output": null,
+      "consumer_input": "work_id, 계정",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "W04-OP02",
+      "to": "W04-OP03",
+      "source_output": "확정 종료 또는 미종료 사실",
+      "consumer_input": "영속 사실, live ownership",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "LIVE",
+      "to": "W04-OP03",
+      "source_output": null,
+      "consumer_input": "영속 사실, live ownership",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "U",
+      "to": "I01-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "I01-OP01",
+      "source_output": null,
+      "consumer_input": "session, 요청",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "I01-OP01",
+      "to": "I01-OP02",
+      "source_output": "인가된 요청",
+      "consumer_input": "source READ, 정규화 대상/목적지",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "I01-OP02",
+      "source_output": null,
+      "consumer_input": "source READ, 정규화 대상/목적지",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "I01-OP02",
+      "to": "I01-OP03",
+      "source_output": "기존 work_id 또는 신규 후보",
+      "consumer_input": "종료 READ 증거, 대상, 목적지",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "I01-OP03",
+      "source_output": null,
+      "consumer_input": "종료 READ 증거, 대상, 목적지",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.lessons",
+      "to": "I01-OP03",
+      "source_output": null,
+      "consumer_input": "종료 READ 증거, 대상, 목적지",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "I01-OP03",
+      "to": "I01-OP04",
+      "source_output": "확정 목표",
+      "consumer_input": "확정 목표 집합, 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "I01-OP04",
+      "source_output": null,
+      "consumer_input": "확정 목표 집합, 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "I01-OP04",
+      "to": "I01-OP05",
+      "source_output": "202 및 Location",
+      "consumer_input": "수락 목표, 현재 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.platforms",
+      "to": "I01-OP05",
+      "source_output": null,
+      "consumer_input": "수락 목표, 현재 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "I01-OP05",
+      "source_output": null,
+      "consumer_input": "수락 목표, 현재 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "I01-OP05",
+      "to": "I01-OP06",
+      "source_output": "대상 실행 문맥",
+      "consumer_input": "실행 문맥, deadline",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "LIVE",
+      "to": "I01-OP06",
+      "source_output": null,
+      "consumer_input": "실행 문맥, deadline",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "EXT",
+      "to": "I01-OP06",
+      "source_output": null,
+      "consumer_input": "실행 문맥, deadline",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "I01-OP05",
+      "to": "I01-OP07",
+      "source_output": "대상 실행 문맥",
+      "consumer_input": "검증 접근, 정확 URL, Reference",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "I01-OP06",
+      "to": "I01-OP07",
+      "source_output": "검증 접근 또는 차단",
+      "consumer_input": "검증 접근, 정확 URL, Reference",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "EXT",
+      "to": "I01-OP07",
+      "source_output": null,
+      "consumer_input": "검증 접근, 정확 URL, Reference",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "I01-OP07",
+      "to": "I01-OP08",
+      "source_output": "검증 필드",
+      "consumer_input": "검증 필드, Reference",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.platforms",
+      "to": "I01-OP08",
+      "source_output": null,
+      "consumer_input": "검증 필드, Reference",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "AI",
+      "to": "I01-OP08",
+      "source_output": null,
+      "consumer_input": "검증 필드, Reference",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "I01-OP03",
+      "to": "I01-OP09",
+      "source_output": "확정 목표",
+      "consumer_input": "저장 후보, 목적지 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "I01-OP08",
+      "to": "I01-OP09",
+      "source_output": "검증 저장 후보",
+      "consumer_input": "저장 후보, 목적지 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.lessons",
+      "to": "I01-OP09",
+      "source_output": null,
+      "consumer_input": "저장 후보, 목적지 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "I01-OP09",
+      "source_output": null,
+      "consumer_input": "저장 후보, 목적지 기준",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "I01-OP06",
+      "to": "I01-OP10",
+      "source_output": "검증 접근 또는 차단",
+      "consumer_input": "대상 자원",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "LIVE",
+      "to": "I01-OP10",
+      "source_output": null,
+      "consumer_input": "대상 자원",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "I01-OP05",
+      "to": "I01-OP11",
+      "source_output": "대상 실행 문맥",
+      "consumer_input": "수락 목표, 결과 증거",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "I01-OP09",
+      "to": "I01-OP11",
+      "source_output": "lesson_id 및 결과",
+      "consumer_input": "수락 목표, 결과 증거",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "I01-OP10",
+      "to": "I01-OP11",
+      "source_output": "정리 결과",
+      "consumer_input": "수락 목표, 결과 증거",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "I01-OP11",
+      "source_output": null,
+      "consumer_input": "수락 목표, 결과 증거",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "I01-OP04",
+      "to": "I01-OP12",
+      "source_output": "202 및 Location",
+      "consumer_input": "전체 목표 및 claim END",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "I01-OP11",
+      "to": "I01-OP12",
+      "source_output": "확정 대상 END 또는 복구 의무",
+      "consumer_input": "전체 목표 및 claim END",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "I01-OP12",
+      "source_output": null,
+      "consumer_input": "전체 목표 및 claim END",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "TICK",
+      "to": "S01-OP01",
+      "source_output": null,
+      "consumer_input": "daily tick, configured scopes",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "CONFIG",
+      "to": "S01-OP01",
+      "source_output": null,
+      "consumer_input": "daily tick, configured scopes",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "LIVE",
+      "to": "S01-OP01",
+      "source_output": null,
+      "consumer_input": "daily tick, configured scopes",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S01-OP01",
+      "to": "S01-OP02",
+      "source_output": "run context",
+      "consumer_input": "run context",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.platforms",
+      "to": "S01-OP02",
+      "source_output": null,
+      "consumer_input": "run context",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "S01-OP02",
+      "source_output": null,
+      "consumer_input": "run context",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S01-OP02",
+      "to": "S01-OP03",
+      "source_output": "scope context",
+      "consumer_input": "scope, Reference",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "EXT",
+      "to": "S01-OP03",
+      "source_output": null,
+      "consumer_input": "scope, Reference",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S01-OP02",
+      "to": "S01-OP04",
+      "source_output": "scope context",
+      "consumer_input": "base, observations",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S01-OP03",
+      "to": "S01-OP04",
+      "source_output": "observations",
+      "consumer_input": "base, observations",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "AI",
+      "to": "S01-OP04",
+      "source_output": null,
+      "consumer_input": "base, observations",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S01-OP04",
+      "to": "S01-OP05",
+      "source_output": "valid candidate 또는 HOLD",
+      "consumer_input": "valid candidate",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.platforms",
+      "to": "S01-OP05",
+      "source_output": null,
+      "consumer_input": "valid candidate",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S01-OP02",
+      "to": "S01-OP06",
+      "source_output": "scope context",
+      "consumer_input": "scope outcomes",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S01-OP03",
+      "to": "S01-OP06",
+      "source_output": "observations",
+      "consumer_input": "scope outcomes",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S01-OP05",
+      "to": "S01-OP06",
+      "source_output": "confirmed version",
+      "consumer_input": "scope outcomes",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "S01-OP06",
+      "source_output": null,
+      "consumer_input": "scope outcomes",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "EVENT",
+      "to": "S02-OP01",
+      "source_output": null,
+      "consumer_input": "feedback, send evidence",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.platforms",
+      "to": "S02-OP01",
+      "source_output": null,
+      "consumer_input": "feedback, send evidence",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S02-OP01",
+      "to": "S02-OP02",
+      "source_output": "scope classification",
+      "consumer_input": "current/previous references",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.platforms",
+      "to": "S02-OP02",
+      "source_output": null,
+      "consumer_input": "current/previous references",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "EXT",
+      "to": "S02-OP02",
+      "source_output": null,
+      "consumer_input": "current/previous references",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S02-OP02",
+      "to": "S02-OP03",
+      "source_output": "usability evidence",
+      "consumer_input": "previous usable evidence",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.platforms",
+      "to": "S02-OP03",
+      "source_output": null,
+      "consumer_input": "previous usable evidence",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S02-OP02",
+      "to": "S02-OP04",
+      "source_output": "usability evidence",
+      "consumer_input": "both unusable evidence",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "S02-OP04",
+      "source_output": null,
+      "consumer_input": "both unusable evidence",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S02-OP01",
+      "to": "S02-OP05",
+      "source_output": "scope classification",
+      "consumer_input": "incident, latest same-scope evidence",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S02-OP03",
+      "to": "S02-OP05",
+      "source_output": "restore result",
+      "consumer_input": "incident, latest same-scope evidence",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S02-OP04",
+      "to": "S02-OP05",
+      "source_output": "incident",
+      "consumer_input": "incident, latest same-scope evidence",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "S02-OP05",
+      "source_output": null,
+      "consumer_input": "incident, latest same-scope evidence",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "EXT",
+      "to": "S02-OP05",
+      "source_output": null,
+      "consumer_input": "incident, latest same-scope evidence",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "EVENT",
+      "to": "S03-OP01",
+      "source_output": null,
+      "consumer_input": "deadline/event/obligation",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "S03-OP01",
+      "source_output": null,
+      "consumer_input": "deadline/event/obligation",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "LIVE",
+      "to": "S03-OP01",
+      "source_output": null,
+      "consumer_input": "deadline/event/obligation",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S03-OP01",
+      "to": "S03-OP02",
+      "source_output": "cleanup scope",
+      "consumer_input": "scope, consent, retention",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "S03-OP02",
+      "source_output": null,
+      "consumer_input": "scope, consent, retention",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "LIVE",
+      "to": "S03-OP02",
+      "source_output": null,
+      "consumer_input": "scope, consent, retention",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S03-OP01",
+      "to": "S03-OP03",
+      "source_output": "cleanup scope",
+      "consumer_input": "staging/final/temp, grace",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "STORE",
+      "to": "S03-OP03",
+      "source_output": null,
+      "consumer_input": "staging/final/temp, grace",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.lessons",
+      "to": "S03-OP03",
+      "source_output": null,
+      "consumer_input": "staging/final/temp, grace",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "S03-OP03",
+      "source_output": null,
+      "consumer_input": "staging/final/temp, grace",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S03-OP03",
+      "to": "S03-OP04",
+      "source_output": "eligible objects",
+      "consumer_input": "eligible objects",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "STORE",
+      "to": "S03-OP04",
+      "source_output": null,
+      "consumer_input": "eligible objects",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S03-OP02",
+      "to": "S03-OP05",
+      "source_output": "cleanup evidence",
+      "consumer_input": "cleanup evidence",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S03-OP04",
+      "to": "S03-OP05",
+      "source_output": "cleanup result",
+      "consumer_input": "cleanup evidence",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "S03-OP05",
+      "source_output": null,
+      "consumer_input": "cleanup evidence",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "EVENT",
+      "to": "S04-OP01",
+      "source_output": null,
+      "consumer_input": "startup/ownership expiry/record failure",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "LIVE",
+      "to": "S04-OP01",
+      "source_output": null,
+      "consumer_input": "startup/ownership expiry/record failure",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S04-OP01",
+      "to": "S04-OP02",
+      "source_output": "recovery context",
+      "consumer_input": "work_ref",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "S04-OP02",
+      "source_output": null,
+      "consumer_input": "work_ref",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S04-OP02",
+      "to": "S04-OP03",
+      "source_output": "durable facts",
+      "consumer_input": "missing END, authorized scope",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "EXT",
+      "to": "S04-OP03",
+      "source_output": null,
+      "consumer_input": "missing END, authorized scope",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "LIVE",
+      "to": "S04-OP03",
+      "source_output": null,
+      "consumer_input": "missing END, authorized scope",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S04-OP02",
+      "to": "S04-OP04",
+      "source_output": "durable facts",
+      "consumer_input": "facts",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S04-OP03",
+      "to": "S04-OP04",
+      "source_output": "facts or unknown",
+      "consumer_input": "facts",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "S04-OP04",
+      "source_output": null,
+      "consumer_input": "facts",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.lessons",
+      "to": "S04-OP04",
+      "source_output": null,
+      "consumer_input": "facts",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S04-OP02",
+      "to": "S04-OP05",
+      "source_output": "durable facts",
+      "consumer_input": "all goals/claims",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S04-OP04",
+      "to": "S04-OP05",
+      "source_output": "reconciled facts",
+      "consumer_input": "all goals/claims",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "S04-OP05",
+      "source_output": null,
+      "consumer_input": "all goals/claims",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "EVENT",
+      "to": "S05-OP01",
+      "source_output": null,
+      "consumer_input": "runtime events",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S05-OP01",
+      "to": "S05-OP02",
+      "source_output": "telemetry",
+      "consumer_input": "private scrape/query",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "METRICS",
+      "to": "S05-OP02",
+      "source_output": null,
+      "consumer_input": "private scrape/query",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S05-OP02",
+      "to": "S05-OP03",
+      "source_output": "operational view",
+      "consumer_input": "configured condition",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "CONFIG",
+      "to": "S05-OP03",
+      "source_output": null,
+      "consumer_input": "configured condition",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "TICK",
+      "to": "S06-OP01",
+      "source_output": null,
+      "consumer_input": "daily tick, linked targets",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "S06-OP01",
+      "source_output": null,
+      "consumer_input": "daily tick, linked targets",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.lessons",
+      "to": "S06-OP01",
+      "source_output": null,
+      "consumer_input": "daily tick, linked targets",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.platforms",
+      "to": "S06-OP01",
+      "source_output": null,
+      "consumer_input": "daily tick, linked targets",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S06-OP01",
+      "to": "S06-OP02",
+      "source_output": "eligible scopes",
+      "consumer_input": "account/platform/local date",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "S06-OP02",
+      "source_output": null,
+      "consumer_input": "account/platform/local date",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S06-OP02",
+      "to": "S06-OP03",
+      "source_output": "new or existing work",
+      "consumer_input": "new work, existing profile",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "LIVE",
+      "to": "S06-OP03",
+      "source_output": null,
+      "consumer_input": "new work, existing profile",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "EXT",
+      "to": "S06-OP03",
+      "source_output": null,
+      "consumer_input": "new work, existing profile",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S06-OP03",
+      "to": "S06-OP04",
+      "source_output": "observations/errors",
+      "consumer_input": "observations",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "S06-OP04",
+      "source_output": null,
+      "consumer_input": "observations",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "TICK",
+      "to": "S07-OP01",
+      "source_output": null,
+      "consumer_input": "due profile, policy",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "LIVE",
+      "to": "S07-OP01",
+      "source_output": null,
+      "consumer_input": "due profile, policy",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.accounts",
+      "to": "S07-OP01",
+      "source_output": null,
+      "consumer_input": "due profile, policy",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.platforms",
+      "to": "S07-OP01",
+      "source_output": null,
+      "consumer_input": "due profile, policy",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "S07-OP01",
+      "source_output": null,
+      "consumer_input": "due profile, policy",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S07-OP01",
+      "to": "S07-OP02",
+      "source_output": "permitted action or skip",
+      "consumer_input": "permitted action",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "EXT",
+      "to": "S07-OP02",
+      "source_output": null,
+      "consumer_input": "permitted action",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S07-OP01",
+      "to": "S07-OP03",
+      "source_output": "permitted action or skip",
+      "consumer_input": "verified activity",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "S07-OP02",
+      "to": "S07-OP03",
+      "source_output": "authenticated/expired/unknown",
+      "consumer_input": "verified activity",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "DB.operations",
+      "to": "S07-OP03",
+      "source_output": null,
+      "consumer_input": "verified activity",
+      "status": "coarse_link_requires_field_selection"
+    },
+    {
+      "from": "LIVE",
+      "to": "S07-OP03",
+      "source_output": null,
+      "consumer_input": "verified activity",
+      "status": "coarse_link_requires_field_selection"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "forward_conversion",
+      "ops": [
+        "W01-OP02",
+        "W01-OP03",
+        "W01-OP04",
+        "W01-OP05",
+        "W01-OP06",
+        "W03-OP07",
+        "W03-OP09"
+      ],
+      "inputs": [
+        "#/components/schemas/Content",
+        "#/components/schemas/DB_Materials",
+        "#/components/schemas/DB_PlatformReference",
+        "existing R01 conversion rules and bindings"
+      ],
+      "outputs": [
+        "PlanItem field_id,binding,value,value_type,produced_by,sources,status,when_runtime_checks",
+        "pins lesson_id,latest_digest,lesson_updated_at,platform_id,reference_version,reference_digest,rules_blob; UPDATE target_url,applied_digest"
+      ],
+      "conditions": "CREATE/UPDATE code-first; DELETE impact only; AI A2 only unresolved permitted tasks; independently validate before approval and effect",
+      "open": "actual R01 rule file and reverse mapping not inspected in this turn; exact field binding pending"
+    },
+    {
+      "id": "reverse_conversion",
+      "ops": [
+        "I01-OP07",
+        "I01-OP08",
+        "I01-OP09"
+      ],
+      "inputs": [
+        "verified external fields and evidence",
+        "pinned DB_PlatformReference"
+      ],
+      "outputs": [
+        "#/components/schemas/Content",
+        "#/components/schemas/DB_Materials",
+        "unmapped fields/errors/provenance"
+      ],
+      "conditions": "no invented values; validate before atomic save; AI reverse use not authorized by A2 CREATE/UPDATE contract",
+      "open": "reverse AI authorization and actual rules pending; default code only"
+    },
+    {
+      "id": "reference_use",
+      "ops": [
+        "W01-OP03",
+        "W03-OP07",
+        "W02-OP04",
+        "I01-OP05",
+        "S01-OP03",
+        "S01-OP04",
+        "S01-OP05",
+        "S02-OP03",
+        "S07-OP01"
+      ],
+      "inputs": [
+        "#/components/schemas/DB_PlatformReference",
+        "#/components/schemas/DB_SessionPolicy",
+        "immutable row/version and support evidence"
+      ],
+      "outputs": [
+        "pinned reference",
+        "validated change candidate or hold",
+        "new version only after code validation"
+      ],
+      "conditions": "no model direct activation; same scope evidence; S06/S07 code only",
+      "open": "stable identity and support evidence source"
+    },
+    {
+      "id": "ai_runtime",
+      "ops": [
+        "W01-OP04",
+        "S01-OP04",
+        "W03-OP07"
+      ],
+      "inputs": {
+        "invocation_id": "opaque unique internal id",
+        "caller": "trusted runtime identity, not payload assertion",
+        "agent": "MA|A2|S04",
+        "profile_ref": "server allowlisted configuration",
+        "schema_ref": "server registered input/output schema pair",
+        "payload": "validated and minimized module-owned JSON",
+        "deadline": "absolute deadline bounded by caller",
+        "budget": "reserved input/output tokens and cost ceiling",
+        "correlation": "request/work/goal refs as applicable"
+      },
+      "outputs": {
+        "status": [
+          "ok",
+          "capacity_exceeded",
+          "timeout",
+          "provider_failure",
+          "invalid_output",
+          "policy_denied",
+          "unknown"
+        ],
+        "result": "only on ok; schema-valid candidate, not authority",
+        "usage": "known measured facts only; unknown distinct from zero",
+        "correlation": "same invocation and caller correlation",
+        "reason_code": "safe enum, no raw provider message"
+      },
+      "conditions": [
+        "runtime cannot access browser, DB business writes, credentials or activate Reference",
+        "no automatic retry or fallback model",
+        "provider transport success is not domain success",
+        "no raw prompts, responses, DOM or secrets in logs",
+        "external effect unknown never permits new write",
+        "S01 daily Reference monitoring may invoke MA; S06 scheduled user listing observation and S07 permitted session maintenance are code-only, no AI invocation; P4 validated code save/restore authorized; AI direct DB writes forbidden"
+      ],
+      "open": "exact registered schemas and numerical budgets; legacy S04 specialist label not current S04 recovery flow; no reverse authorization inferred"
+    }
+  ],
+  "ai_gates": [
+    [
+      "G01",
+      "caller identity and agent/profile/schema allowlist",
+      "policy_denied"
+    ],
+    [
+      "G02",
+      "domain caller proves prerequisite and scope; A2 confirmed latest, MA authorized observation, S04 pre-effect gate",
+      "policy_denied"
+    ],
+    [
+      "G03",
+      "minimize and validate input; reject credentials, session material, unauthorized personal data; untrusted content treated as data",
+      "policy_denied"
+    ],
+    [
+      "G04",
+      "atomic global/per-account admission and budget reservation; no unbounded wait",
+      "capacity_exceeded"
+    ],
+    [
+      "G05",
+      "invoke provider with no tools, bounded output and remaining deadline; SDK retries disabled",
+      "timeout/provider_failure/unknown"
+    ],
+    [
+      "G06",
+      "reject late response, malformed or out-of-schema output, unexpected tool calls and sensitive output",
+      "timeout/invalid_output/policy_denied"
+    ],
+    [
+      "G07",
+      "return candidate only; caller independently checks domain semantics, approval, evidence and effect",
+      "caller rejects or holds"
+    ],
+    [
+      "G08",
+      "release admission on actual termination; settle measured usage or retain conservative reservation for unknown usage until reconciliation",
+      "safe operational incident"
+    ]
+  ],
+  "ai_profiles": [
+    {
+      "id": "MA",
+      "owner": "R03",
+      "caller": "P3",
+      "input": [
+        "scoped base",
+        "observed projection",
+        "target candidates",
+        "scope",
+        "evidence IDs",
+        "change type allowlist"
+      ],
+      "output": [
+        "mapping_status",
+        "target_ref?",
+        "before/observed/proposed",
+        "evidence_ids",
+        "uncertainty_reason",
+        "concise_rationale"
+      ],
+      "gate": "code cannot resolve semantic mapping; no tools; code diff/merge/validate"
+    },
+    {
+      "id": "A2",
+      "owner": "R04",
+      "caller": "D2",
+      "input": [
+        "meta",
+        "untrusted_sources",
+        "tasks[]"
+      ],
+      "taskTypes": [
+        "INDEX_CLASSIFY",
+        "CHOICE_SELECT",
+        "SPAN_QUOTE"
+      ],
+      "output": [
+        "results[] keyed by task_id; index/bucket or selected_label/evidence_quote or source_pointer/quote_span"
+      ],
+      "gate": "CREATE/UPDATE only; unresolved code-first tasks; platform batch 0..1 model calls; no tools; four-stage code validation; 199 rules, 20 AI assist, 12 reachable"
+    },
+    {
+      "id": "S04",
+      "owner": "R03 specialist; R05 code gate",
+      "caller": "D4/D5/D6/NF053 via R05 pre-effect gate; D1 read candidate only where allowed",
+      "input": [
+        "incident/work/goal refs",
+        "approved target/value refs",
+        "current and previous reference failure evidence",
+        "masked observations",
+        "scope and budget"
+      ],
+      "output": [
+        "PlanProposal or HOLD",
+        "ordered proposed actions with evidence and expected observation",
+        "unknown items",
+        "validity and budget bounds"
+      ],
+      "gate": "both usable references fail same scope; proven no transmission for write recovery; no direct model tools per R05; extra read observations via authorized code; R05 independent validation and operator permission; no new write after uncertain effect"
+    }
+  ],
+  "invalid": [],
+  "limitations": [
+    "coarse edge inventory not typed interface completion",
+    "historical AI and module documents contain superseded API/session statements; current public and lifecycle contracts take precedence",
+    "actual conversion rule files not verified due tree lookup failure",
+    "no code or DB changes"
+  ]
+}
