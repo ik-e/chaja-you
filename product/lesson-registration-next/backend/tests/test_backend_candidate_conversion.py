@@ -639,7 +639,12 @@ def test_existing_conversion_catalog_executor_assignments_match_all_six_referenc
             for page in seed["reference"]["pages"]
             if page["page_url"] == binding["page_url"]
             for item in page["items"]
-            if item.get("locator", {}).get(location) == binding["locator"]
+            if item.get("locator", {}).get(location) == (
+                'css=select[id^="category_"]'
+                if row["field_id"] == "PROMPIE-P15-F01"
+                and binding["locator"] == "css=select.service-select"
+                else binding["locator"]
+            )
             for action in item.get("actions", [])
             if action.get("type") == "INPUT"
         ]
@@ -882,7 +887,7 @@ def test_prompie_category_ai_uses_pinned_reference_choices_and_keyword_evidence(
     item = next(
         item
         for item in page["items"]
-        if item["locator"]["fixed"] == "css=select.service-select"
+        if item["locator"]["fixed"] == 'css=select[id^="category_"]'
     )
     item["actions"][0]["constraints"][0]["value"]["values"].append({"label": "새 분류"})
 
@@ -1057,7 +1062,7 @@ def test_prompie_category_code_holds_when_pinned_reference_has_no_choices():
     item = next(
         item
         for item in page["items"]
-        if item["locator"]["fixed"] == "css=select.service-select"
+        if item["locator"]["fixed"] == 'css=select[id^="category_"]'
     )
     item["actions"][0]["constraints"] = []
 
@@ -1314,7 +1319,7 @@ def test_prompie_category_ai_does_not_run_after_reference_binding_drift():
     item = next(
         item
         for item in page["items"]
-        if item["locator"]["fixed"] == "css=select.service-select"
+        if item["locator"]["fixed"] == 'css=select[id^="category_"]'
     )
     item["locator"]["fixed"] = "css=#changed-category"
 
