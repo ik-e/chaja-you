@@ -38,6 +38,9 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
     await page.run(() => { location.hash = '#/platforms/1'; }); await seen('.listing'); assert.equal((await groups())[0], '숨고:check', '다른 플랫폼을 봐도 실패를 잊지 않는다');
     works().readErrors = {}; works().listings[3] = []; await press('숨고 다시 확인'); await main(/등록물을 찾지 못했습니다/); assert.deepEqual(await groups(), ['크몽:ok', '탈잉:ok', '숨고:empty']); clean();
   });
+  test('등록물이 없다는 결과가 나오면 레슨을 다시 읽지 못해도 목록이 본문과 같은 상태를 보인다', async () => {
+    await open('#/platforms/3'); works().listings[3] = []; t.server.fail('L02', 'before', 'UNAVAILABLE'); await press('등록물 조회', '.app-foot'); await main(/등록물을 찾지 못했습니다/); assert.match(await text('.platform-item[data-kind="empty"]'), /숨고/); await until('다시 읽기', async () => called('L02') >= 2); assert.match(await text('.platform-item[data-kind="empty"]'), /숨고/); page.errors.length = 0; clean();
+  });
   test('연결이 둘인 레슨은 빼고 묻는다. 서버가 요청 전체를 거절하기 때문이다', async () => {
     await open('#/platforms/1', { lessons: [lesson(1, { applied: [applied(1, short('a')), applied(1, short('b'), 2)] }), lesson(2, { applied: [applied(1, short('c'), 3)] })] }); await press('등록물 조회'); await main(/방금 조회한/); assert.deepEqual(sent('W02')[0].targets, [{ platform_id: 1 }, { platform_id: 1, lesson_id: uuid(2) }]); clean();
   });

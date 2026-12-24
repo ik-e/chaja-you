@@ -134,7 +134,7 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     looked = { count: items.filter((i) => !i.missing).length, partial }; failures.delete(id); const mine = new Map(listingsOf(id).map((x) => [x.url, x])); const nameOf = (i) => i.title ?? mine.get(i.url)?.title ?? null; titles = new Map(items.map((i) => [i.url, nameOf(i)]));
     const saved = button('연결된 등록물 보기', { grade: 'tertiary', onClick: closeLookup });
     const partly = partial && alertBox('등록물의 일부를 확인하지 못했습니다. 목록에 없는 등록물이 있을 수 있습니다.', null, 'warn');
-    if (items.length === 0) { draw({ text: '방금 조회한 결과입니다.', content: [el('p', { class: 'ui-card' }, '이 플랫폼에서 등록물을 찾지 못했습니다. 방금 올린 등록물은 아직 표시되지 않았을 수 있습니다.')], buttons: [register('secondary'), lookButton('다시 조회')] }); refresh(); return; }
+    if (items.length === 0) { draw({ text: '방금 조회한 결과입니다.', content: [el('p', { class: 'ui-card' }, '이 플랫폼에서 등록물을 찾지 못했습니다. 방금 올린 등록물은 아직 표시되지 않았을 수 있습니다.')], buttons: [register('secondary'), lookButton('다시 조회')] }); drawList(); refresh(); return; }
 
     let targets = null; const slot = el('div', { class: 'ui-slot' });
     const go = button('', { grade: 'primary', onClick: () => { if (!needsConfirm(targets)) { send(null); return; } const lessonName = new Map(data.lessons.map((l) => [l.lesson_id, titleOf(l)])); askImport({ rows: targets.map((x) => ({ title: titles.get(x.url) ?? NO_TITLE, to: x.lesson_id && lessonName.get(x.lesson_id) })), onConfirm: send }); } });
