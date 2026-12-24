@@ -1,5 +1,5 @@
-# H02–H03 상위 아키텍처 후보 V0.3
-상태: 상위 보완 반영, H07 최종 검토 대기. 기존 계약 유지.
+# H02–H03 상위 아키텍처 V0.3
+상태: H07 상위 설계 확정 (2026-12-24). 기존 계약 유지.
 근거: 00-design-baseline V0.2, 01-architecture.json, 02-logical-functions-v01.json, 03-state-subject-inventory-v04.json; 배포 V07 [edc31512](https://github.com/ik-e/chaja-you/blob/edc31512d91918ef3262b47f7e725621489fa5b9/product/lesson-registration-next/infra/DEPLOYMENT-BASELINE-V07.md). 배포 브랜치 r01/implementation-20261221의 V07을 기준으로 채택. blob 034d7ae6d158246f5b5b8640aa2b998ac94721b1.
 
 ## 논리 구조
