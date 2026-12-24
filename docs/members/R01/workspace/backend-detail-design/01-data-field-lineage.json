@@ -1,0 +1,584 @@
+{
+  "status": "field_group_lineage_candidate",
+  "sources": [
+    "6f3e420bbfa89528ef5a5f06d276c6e48faf6027",
+    "e9d1ece21fe89d3e7e143fc9afde975d059a0214",
+    "38ebbc1182bba1eba553ad24cefddc8acd4ddfd5"
+  ],
+  "groups": [
+    {
+      "contract": "AuthorizedContext",
+      "fields": [
+        "account_id"
+      ],
+      "source": "DB.accounts",
+      "producers": [
+        "A02-OP01"
+      ],
+      "consumers": [
+        "A02-OP02",
+        "A05-OP02",
+        "A03-OP02",
+        "L01-OP04",
+        "L02-OP02",
+        "L03-OP02",
+        "L04-OP04",
+        "L05-OP04",
+        "L06-OP02",
+        "L07-OP02",
+        "F01-OP03",
+        "F02-OP02",
+        "W01-OP02",
+        "W02-OP03",
+        "W03-OP04",
+        "W04-OP02",
+        "I01-OP04"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "AuthorizedContext",
+      "fields": [
+        "action",
+        "scope"
+      ],
+      "source": "HTTP request + authorization",
+      "producers": [
+        "W01-OP01",
+        "W02-OP01",
+        "W03-OP01",
+        "I01-OP01"
+      ],
+      "consumers": [
+        "W01-OP02",
+        "W02-OP02",
+        "W03-OP02",
+        "I01-OP02"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "LessonBasis",
+      "fields": [
+        "lesson_id",
+        "content",
+        "materials",
+        "applied"
+      ],
+      "source": "DB.lessons",
+      "producers": [
+        "W01-OP02"
+      ],
+      "consumers": [
+        "W01-OP04",
+        "W01-OP06",
+        "W03-OP03",
+        "W03-OP11"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "LessonBasis",
+      "fields": [
+        "updated_at",
+        "digest"
+      ],
+      "source": "DB.lessons + derived digest",
+      "producers": [
+        "W01-OP02"
+      ],
+      "consumers": [
+        "W01-OP06",
+        "W03-OP03",
+        "W03-OP07"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "ReferenceBasis",
+      "fields": [
+        "platform_id",
+        "generation_id",
+        "reference_version",
+        "digest"
+      ],
+      "source": "DB.platforms",
+      "producers": [
+        "W01-OP03"
+      ],
+      "consumers": [
+        "W01-OP04",
+        "W01-OP06",
+        "W03-OP03",
+        "W03-OP07"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "ReferenceBasis",
+      "fields": [
+        "purpose",
+        "availability",
+        "reason_code"
+      ],
+      "source": "request + support evidence",
+      "producers": [
+        "W01-OP03"
+      ],
+      "consumers": [
+        "W01-OP04",
+        "W01-OP05",
+        "W03-OP03",
+        "W03-OP07"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "TargetScope",
+      "fields": [
+        "scope",
+        "platform_id",
+        "lesson_id",
+        "url"
+      ],
+      "source": "request + owned applied or READ evidence",
+      "producers": [
+        "W01-OP02",
+        "W02-OP02",
+        "I01-OP03"
+      ],
+      "consumers": [
+        "W01-OP03",
+        "W02-OP03",
+        "I01-OP04",
+        "W03-OP05",
+        "W02-OP06",
+        "I01-OP07"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "PreparationBasis",
+      "fields": [
+        "ordered_targets",
+        "executable_subset",
+        "plan_items"
+      ],
+      "source": "W01 conversion and review",
+      "producers": [
+        "W01-OP04",
+        "W01-OP05"
+      ],
+      "consumers": [
+        "W01-OP06",
+        "W03-OP02",
+        "W03-OP03",
+        "W03-OP09"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "PreparationBasis",
+      "fields": [
+        "pins",
+        "exact_target",
+        "changes",
+        "effects",
+        "expiry"
+      ],
+      "source": "W01 basis and review",
+      "producers": [
+        "W01-OP03",
+        "W01-OP04",
+        "W01-OP05",
+        "W01-OP06"
+      ],
+      "consumers": [
+        "W03-OP03",
+        "W03-OP07",
+        "W03-OP11"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "AcceptedWork",
+      "fields": [
+        "work_id",
+        "account_id",
+        "operation",
+        "ordered_goals",
+        "source_refs"
+      ],
+      "source": "atomic acceptance",
+      "producers": [
+        "W02-OP03",
+        "W03-OP04",
+        "I01-OP04"
+      ],
+      "consumers": [
+        "W02-OP04",
+        "W03-OP05",
+        "I01-OP05",
+        "W04-OP02",
+        "S04-OP02"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "AcceptedWork",
+      "fields": [
+        "accepted_at",
+        "deadline"
+      ],
+      "source": "DB timestamp + policy",
+      "producers": [
+        "W02-OP03",
+        "W03-OP04",
+        "I01-OP04"
+      ],
+      "consumers": [
+        "W02-OP05",
+        "W03-OP06",
+        "I01-OP06",
+        "W04-OP03",
+        "S04-OP01"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "ExecutionLease",
+      "fields": [
+        "work_id",
+        "owner_token",
+        "scope",
+        "deadline",
+        "generation"
+      ],
+      "source": "runtime ownership",
+      "producers": [
+        "W02-OP04",
+        "W03-OP05",
+        "I01-OP05",
+        "S04-OP01"
+      ],
+      "consumers": [
+        "W02-OP05",
+        "W03-OP07",
+        "W03-OP08",
+        "W03-OP09",
+        "I01-OP06",
+        "W04-OP03"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "AccessDecision",
+      "fields": [
+        "state",
+        "reason_code",
+        "identity_binding",
+        "resource_ref"
+      ],
+      "source": "browser observation",
+      "producers": [
+        "W02-OP05",
+        "W03-OP06",
+        "I01-OP06"
+      ],
+      "consumers": [
+        "W02-OP06",
+        "W03-OP07",
+        "W03-OP10",
+        "I01-OP07"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "Interaction",
+      "fields": [
+        "platform_id",
+        "url",
+        "expires_at",
+        "work_owner_binding"
+      ],
+      "source": "viewer grant",
+      "producers": [
+        "W02-OP05",
+        "W03-OP06",
+        "I01-OP06"
+      ],
+      "consumers": [
+        "W04-OP03",
+        "W02-OP07",
+        "W03-OP12",
+        "I01-OP10"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "AttemptEvidence",
+      "fields": [
+        "goal_ref",
+        "attempt_ref",
+        "possible_effect_phase",
+        "observation_refs",
+        "identity_scope_match"
+      ],
+      "source": "durable attempt + external observations",
+      "producers": [
+        "W03-OP08",
+        "W03-OP09"
+      ],
+      "consumers": [
+        "W03-OP10",
+        "S04-OP03"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "VerifiedEffect",
+      "fields": [
+        "external_effect",
+        "url",
+        "confirmed_effects",
+        "error",
+        "evidence_refs"
+      ],
+      "source": "verified external observations",
+      "producers": [
+        "W03-OP10"
+      ],
+      "consumers": [
+        "W03-OP11",
+        "W03-OP15",
+        "W03-OP13",
+        "S04-OP04"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "AppliedMutation",
+      "fields": [
+        "lesson_id",
+        "mutation_result",
+        "end_ref",
+        "error"
+      ],
+      "source": "atomic commit",
+      "producers": [
+        "W03-OP11",
+        "I01-OP09"
+      ],
+      "consumers": [
+        "W03-OP15",
+        "W03-OP13",
+        "I01-OP11",
+        "W04-OP02"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "ObservationEvidence",
+      "fields": [
+        "scope",
+        "observed_at",
+        "verified_fields",
+        "field_evidence",
+        "linkage",
+        "errors"
+      ],
+      "source": "external read",
+      "producers": [
+        "W02-OP06",
+        "I01-OP07",
+        "S06-OP03"
+      ],
+      "consumers": [
+        "W02-OP08",
+        "W02-OP10",
+        "I01-OP08",
+        "S06-OP04"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "ReverseCandidate",
+      "fields": [
+        "content",
+        "materials",
+        "unmapped_fields",
+        "errors",
+        "provenance"
+      ],
+      "source": "verified detail + reference",
+      "producers": [
+        "I01-OP08"
+      ],
+      "consumers": [
+        "I01-OP09"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "FilePin",
+      "fields": [
+        "file_id",
+        "owner",
+        "checksum",
+        "size",
+        "object_identity"
+      ],
+      "source": "object metadata",
+      "producers": [
+        "L01-OP03",
+        "L04-OP03",
+        "L05-OP03",
+        "W01-OP03"
+      ],
+      "consumers": [
+        "L01-OP04",
+        "L04-OP04",
+        "L05-OP04",
+        "W01-OP06",
+        "W03-OP07",
+        "S03-OP03"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "ProfileEvidence",
+      "fields": [
+        "profile_generation",
+        "consent_generation",
+        "auth_start",
+        "last_extension",
+        "retention_deadline",
+        "policy_digest"
+      ],
+      "source": "browser evidence + consent + policy",
+      "producers": [
+        "A05-OP04",
+        "W02-OP05",
+        "W03-OP06",
+        "I01-OP06",
+        "S07-OP03"
+      ],
+      "consumers": [
+        "S03-OP02",
+        "S06-OP01",
+        "S07-OP01"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "CleanupObligation",
+      "fields": [
+        "resource_generation",
+        "reason",
+        "owner_work_ref",
+        "outcome"
+      ],
+      "source": "retirement withdrawal or cleanup failure",
+      "producers": [
+        "A03-OP02",
+        "A05-OP02",
+        "W02-OP07",
+        "W03-OP12",
+        "I01-OP10"
+      ],
+      "consumers": [
+        "S03-OP01",
+        "S03-OP02",
+        "S03-OP05",
+        "S04-OP04"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "ReferenceIncident",
+      "fields": [
+        "scope",
+        "generation",
+        "failure_evidence",
+        "incident_ref",
+        "closure_evidence"
+      ],
+      "source": "reference observation and incident record",
+      "producers": [
+        "S01-OP03",
+        "S02-OP04",
+        "S02-OP05"
+      ],
+      "consumers": [
+        "S02-OP05",
+        "W01-OP03",
+        "W03-OP07"
+      ],
+      "status": "candidate_group_lineage"
+    },
+    {
+      "contract": "Telemetry",
+      "fields": [
+        "metric_event",
+        "correlation",
+        "error_category"
+      ],
+      "source": "runtime events",
+      "producers": [
+        "S05-OP01"
+      ],
+      "consumers": [
+        "S05-OP02",
+        "S05-OP03"
+      ],
+      "status": "candidate_group_lineage"
+    }
+  ],
+  "gaps": [
+    [
+      "AuthorizedContext",
+      "producer example A02/W flows only; expand all authorized entry points and scope-specific fields"
+    ],
+    [
+      "ReferenceBasis",
+      "support evidence authoritative producer and stable platform identity unresolved"
+    ],
+    [
+      "PreparationBasis",
+      "exact plan fields, file pins and expiry producer need source validation"
+    ],
+    [
+      "AcceptedWork",
+      "deadline derivation and recovery reconstruction"
+    ],
+    [
+      "ExecutionLease",
+      "runtime authority and restart fencing"
+    ],
+    [
+      "AttemptEvidence",
+      "durable effect evidence before local mutation; possible effect boundary"
+    ],
+    [
+      "AppliedMutation",
+      "END ref allocation and atomicity; avoid circular producer dependency"
+    ],
+    [
+      "ObservationEvidence",
+      "read result persistence and I01 source selection cross-flow link"
+    ],
+    [
+      "ProfileEvidence",
+      "generation creation and auth start evidence producer not explicit; maintenance cannot invent"
+    ],
+    [
+      "CleanupObligation",
+      "outcome produced by S03, not obligation creator; split input and output"
+    ],
+    [
+      "ReferenceIncident",
+      "closure evidence independent of incident record; avoid self-dependency"
+    ]
+  ],
+  "limitations": "group-level mapping, not individual field-level proof; producers/consumers are candidate operation IDs, not complete per-flow coverage; no schema or persistence changes; no unused field deletion authorized"
+}
