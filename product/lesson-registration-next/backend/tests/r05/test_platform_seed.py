@@ -75,13 +75,18 @@ def test_every_reviewed_input_location_is_still_there():
         for url, item in items(seed)
         if any(a["type"] == "INPUT" for a in item.get("actions") or [])
     }
-    assert [b for p, b in bound if (p, b["page_url"], b["locator"]) not in inputs] == []
+    # Historical v10 selector is superseded by the verified R02 observation.
+    superseded = {("prompie", "css=select.service-select"): 'css=select[id^="category_"]'}
+    assert [
+        b for p, b in bound
+        if (p, b["page_url"], superseded.get((p, b["locator"]), b["locator"])) not in inputs
+    ] == []
 
 
 def test_each_location_has_a_source_and_nothing_more():
     evidence = load_evidence()
     source_pattern = re.compile(
-        r"(?:team_dom|team_label|live_\d{8}(?:_r03(?:_[a-z0-9]+)*)?|"
+        r"(?:team_dom|team_label|live_\d{8}(?:_r0[23](?:_[a-z0-9]+)*)?|"
         r"user_screenshot_\d{8}_r03_confirm)"
     )
     for key, seed in SEEDS.items():
