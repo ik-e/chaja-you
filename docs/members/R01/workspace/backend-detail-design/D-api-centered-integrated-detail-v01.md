@@ -229,6 +229,63 @@ S01의 예약 관측은 설계에 포함되어도 **무인 활성화를 승인�
 
 **이번 차수 판정:** 대행 업무 7개 항목의 **의미적 책임·주요 순서 확정**, 레슨 변환/역변환·레퍼런스 수정·AI/오류 대응의 **계약 연결 완료**. 실제 field-level 매핑·각 플랫폼 독립 관측/동시성·142개 예외 분기·구현 시험은 계속 미검증이다. 정본 우선순위로 해소 가능한 불일치를 이유로 새 사용자 정책 결정을 요청하지 않는다.
 
+## 5B. 대행 업무의 내부 인터페이스 상세 계약 (2026-12-24)
+
+**판정 범례:** [C] 기존 공개/영속 계약으로 확정 · [D] 기존 계약을 7개 모듈 처리에 배치한 논리 상세화 · [V] 코드/실측/DDL 검증 전까지 실행 가능 판정 보류. 아래 이름은 **역할 표기**이며 새 HTTP 엔드포인트·신규 테이블·독립 서비스 또는 함수 개수 강제가 아니다.
+
+### 5B.1 API와 소유 모듈 사이 요청·반환 연결
+
+| ID · 공개 입출력 [C] | 대행 업무 내부 입력 [D] | 처리 결과·다음 연결 [D] | 실패/불명 관문 |
+|---|---|---|---|
+| W01 POST /preparations · operation CREATE/UPDATE/DELETE, targets: Target[] (min 1) → 200 Preparation | 계정 검증 문맥, 소유 레슨 latest/materials/applied, 목적별 플랫폼 지원·레퍼런스 고정본, 파일 검증 메타 | 대상별 inputs/missing/errors/effects/changes/executable; 실행 가능 목표 존재 시에만 preparation_id 영속 → W03 승인 근거 | 필수 입력·변환·자료·incident 미확정 목표는 실행 불가. 다른 목표의 검토 결과는 유지 |
+| W02 POST /external-targets/observe · targets(platform_id, lesson_id?)[] (min 1) → 202 work_id | account, 정확한 탐색 범위, 플랫폼 READ 지원, 이미 연결된 레슨/외부 대상 맥락(있는 경우) | 영속 접수→조회→목표별 ReadResult/ReadItem → W04. 미연결 URL은 I01 후보 | READ unknown은 기존 confirmed 관측 삭제 금지. 구 문서의 빈 집합 허용 문구는 공개 계약과 불일치하며 사용 금지 |
+| W03 POST /executions · preparation_id + targets: Target[] (min 1) → 202 work_id | W01 준비 RESPONSE ID, 동일 사용자·승인 목표 집합, 고정 변환·파일/레퍼런스/영향 근거, 현재 계정·레슨/대상 상태 | 기존 동일 수락 재사용 또는 신규 REQUEST/RESPONSE/대표 TASK 원자 확정→대상별 실행 및 외부 효과 확인→반영 및 W04 | 승인/현재 대상 충돌, 만료, 소유권 불명은 새 외부 효과 금지; 기존 claim 효과 불명은 증거 회수만 |
+| W04 GET /works/{work_id} → 200 Work oneOf | owner, REQUEST/대표 TASK/END/목표별 결과, 아직 유효한 연결 대기/처리 상태 | ended 우선, interaction_required/ running/accepted 파생. 필요한 경우만 한정 Viewer 연결 권한 투영 | GET은 수락·재개·S04 복구를 실행하지 않음. 유효 기록 불일치면 503, 임의 성공 표시 금지 |
+| I01 POST /imports · source work_id + targets(platform_id,url,lesson_id nullable)[] (min 1) → 202 new/existing work_id | 완료된 소유 READ 결과와 정확 미연결 URL, 목적지 레슨 존재/충돌 여부, 외부 상세 조회 기준 | 기존 수락 확인 또는 원자 신규 접수→외부 상세 읽기→명시 역변환→레슨 저장+목표 END 원자 확정→W04 | 출처 evidence 부족/링크 충돌/역변환 불충분 시 저장·신규 외부 쓰기 없음 |
+
+공통 입출력 구조는 **public DTO와 internal evidence를 분리**한다. HTTP는 OpenAPI V17.5의 정확한 필드만 반환한다. 내부 처리에는 DB에서 확인한 owner, reference generation/digest, 승인 기준, 목표 순서와 이미 기록된 TASK/END 참조, 증거 및 처리 기한을 전달할 수 있지만, 공개 스키마에 이를 임의로 추가하지 않는다. 인증 credential 원문은 모듈 간 전달하지 않는다.
+
+### 5B.2 실행·결과 기록의 소유권과 상태 변화
+
+| 경계 | 처리 책임/입력 → 출력 | 상태 변화와 안전 조건 |
+|---|---|---|
+| 준비 | 대행 업무가 레슨·플랫폼·파일의 소유 범위 읽기 → Preparation 후보 | 실행 가능 대상이 있을 때만 준비 RESPONSE 영속. Preparation이 외부 등록 완료를 뜻하지 않음 |
+| 수락 | 대행 업무가 승인·동일 수락 확인 → REQUEST/RESPONSE/대표 TASK + 고정 목표 | 동일 DB 트랜잭션 커밋 확인 전 202 또는 외부 dispatch 불가; 커밋 불명은 기존 사실 재조회 |
+| 목표 실행 | 대행 업무가 목표 TASK·처리 상태/잠금 확보 → 외부 연동에 한정된 명령/관측 요청 | 동일 외부 계정·플랫폼·정확 대상의 변경 직렬화; CREATE는 레슨·플랫폼 범위 충돌 판정. 브라우저 worker는 DB 직접 쓰지 않음 |
+| 변경 직전 | 외부 연동 read-only 현재 관측 → 대행 업무의 승인 효과 비교 결과 | 예상치 못한 현재 대상 변경이나 판단 불명이면 새 효과 차단. 최초 autosave도 효과가 될 수 있으므로 **첫 효과 가능 동작 이전**에 검사 |
+| 변경 시도 | 대행 업무가 요청/목표/시도번호에 연결된 claim TASK 영속 → 외부 연동 단 한 번의 승인 효과 | claim 커밋/중복이 불명하면 외부 전송 불가. 각 시도의 END는 confirmed/failed/not_reached/unknown 증거와 연결 |
+| 효과 확정 | 외부 연동의 독립 후속 관측 → 대행 업무의 external_effect 판정 | 명령 반환 자체를 confirmed로 취급 금지. not_reached는 효과 가능 동작 미도달 증거; failed는 효과 불발 증거; unknown은 재쓰기 금지 |
+| 레슨 반영 | 확인된 외부 결과 + 레슨 관리의 snapshot/파일 검증 → applied/materials 변경 및 해당 목표 END | 한 DB 트랜잭션으로 원자 확정. 외부 효과 confirmed이나 내부 반영 실패는 두 결과를 분리해 보존하고 외부 재쓰기 금지 |
+| 종료 | 대행 업무가 전체 목표 END, claim END, 정리 의무/진행 중 작업 유무 확인 → 대표 END | 누락 목표·진행 중 변경·불명 DB 기록을 완료로 간주하지 않음. W04는 대표 END가 유효할 때만 ended |
+| 복구 | S04가 수락·claim·goal END 및 결과 증거 재조회 → 내부 기록/레슨 반영 보완 | 외부 재전송 없이 *확정된* 누락 내부 상태만 복구. 기확정 END는 불변. 자원 정리는 S03 소유자, 알림은 S05 |
+
+**권한 모델 단순화:** '실행권'을 별도 발급/저장/회수 객체로 설계하지 않는다. 기존 사용자 승인·계정/대상 소유권·처리 중 잠금·deadline 및 업무 기록으로 충분하다. 오래된 문서의 execution ownership/lease는 **현재 작업을 어느 프로세스가 처리하는가와 만료/중복 제어에 필요한 내부 상태**로 해석한다. 별도 모듈이 아님.
+
+### 5B.3 최초 + 1회 재시도: 승인된 정책과 현재 물리 제약 분리
+
+- **정책 [C]:** 대상별 외부 변경 시도는 최초 1회, **추가 재시도는 최대 1회**로 총 2회까지. 재시도 전 첫 시도로 **외부 변경이 발생하지 않았음**을 관측/기록으로 입증하고 동일 승인 범위·현재 reference·목표·계정/소유권·중복 방지 조건을 다시 확인해야 한다.
+- **금지 [C]:** 첫 시도가 confirmed이거나 효과가 unknown, 단순 timeout, worker 유실, claim/commit 불명인 경우 추가 외부 전송 금지. 동일 승인에서 승인 내용을 바꾸는 후보/레퍼런스 변경도 자동 전송 금지.
+- **물리 제약 [V]:** 현 corrected DB V12 \`uq_external_claim_goal\`은 \`record_refs[1], data.goal_index\`로 고유성을 검사하여 **목표별 실행 claim 두 개를 그대로 저장하는 방식을 허용하지 않는다**. 데이터 \`attempt\`를 별도 컬럼 없이 1 또는 2로 저장하고 조건부 unique index·값 범위를 적용하는 안은 이전 제안이 있으나, **DDL/registry/동시성/기존 레코드 호환 검증 전 코드에서 두 번째 시도를 구현하지 않는다**.
+- **설계 결과:** 중복 방지 목적의 새 권한 모듈·별도 실행권·새 테이블을 만들지 않는다. 기존 Operations에 요청/목표/시도 관계를 보존하는 최소 제약 변경만 별도 검증하고 반영한다. 현재 구현을 정책상 총 2회 실행 가능하다고 표시하지 않는다.
+
+### 5B.4 레슨 변환·레퍼런스의 구현 일치성 판정
+
+| 경계 | 실제 코드/소스 관측 | 상세 설계 판정 |
+|---|---|---|
+| W01 code-first | \`backend/app/services/preparation/engine.py\`에 규칙/결과/상태/HOLD 및 AI 후보 검증 엔진 존재; \`platform_rules.py\`의 초기 결정적 필드 매핑은 **candidate**, 실제 실행 지원을 보장하지 않음 | [D] W01 승인 전 전체 플랫폼 필수 입력·조건부 필드의 정확 reference/locator/type 검사 책임은 대행 업무. [V] 모든 규칙 채택·실제 실행 검증 전에는 executable 확정 금지 |
+| I01 역변환 | \`backend/app/services/import_projection.py\`는 제한적 deterministic 변환 경계이며 원본 주석상 전체 production mapping 미채택 | [D] 외부 관측 필드→역방향 명시 맵→Content/Materials 계약 검증. [V] title/description 외 전체 플랫폼 역맵은 이미 구현됐다고 볼 수 없음 |
+| 플랫폼별 reference | \`05-conversion-reference-source-review.json\`은 7개 규칙 후보와 6개 seed 출처를 구분하며 taling seed는 해당 검토에서 없음 | [V] seed 존재 ≠ 실제 사이트 동작 입증. 의미, locator, 조건/입력, 결과 관측의 연결 검증 전 플랫폼 전체 성공 판정 불가 |
+| AI 후보 | 기존 AI Runtime A2(허용 범위·한도·검증), S01 구조 후보, 필요한 오류 보조는 모두 호출 모듈의 판단·검증 대상 | [C] AI가 DB/브라우저/외부 효과를 직접 실행하지 않는다. [V] 구 모델 호출/사용량 실험이 실제 플랫폼 필드 검증을 대체하지 않음 |
+| 구조 변경 | S01/S02의 read-only 구조 관측, 검증된 신규 reference generation, 동일 범위 incident | [D] 플랫폼 관리가 자신의 Operations 사건과 기준 업데이트 책임. 새 버전만으로 기존 업무 자동 실행·사건 자동 해제 금지 |
+
+### 5B.5 다음 검증 항목 (사용자 결정 불필요)
+
+1. W03의 승인 basis→external pre-effect 관측→claim TASK→post-effect 관측→레슨 applied + goal END를 **실제 record_refs와 DDL 제약에 맞춰** 필드/원자성 검증.
+2. 총 2회 시도 정책을 지원하는 최소 DB 제약 변경안의 기존 레코드·동시성·미확정 효과 차단 시험 설계. **실제 DB 변경은 별도 검증 후**.
+3. W01 정방향 플랫폼별 규칙 및 I01 역변환의 정확한 \`lesson_path\`→\`field_id\`→reference \`INPUT\`/observed field 대조. 플랫폼/필드별 verified·blocked·missing 표시.
+4. S01/S02의 같은 scope/version/digest 사건 기록과 W01/W03 실행 전 gate 연결을 field-level로 확인.
+5. 원본 142개 분기의 책임 모듈, 적용 오류 정책, AI 후보 허용 여부, 종료 증거를 1:1로 비교.
+
 ## 6. 읽기·불러오기·복구의 다른 경로
 
 - **W02 READ:** 영속 접수→대상 조회→identity-bound 관측과 정확한 field `observed_at` 저장→기존 confirmed 값과 비교. unknown은 이전 확인값을 지우지 않는다. 조회 중 외부 쓰기 없음.
