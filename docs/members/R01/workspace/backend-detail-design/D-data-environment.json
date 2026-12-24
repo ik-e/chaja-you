@@ -1,0 +1,193 @@
+{
+  "status": "D01_data_environment_candidate",
+  "sources": {
+    "ddl": "081733705e510a69db704ecdeec916b4495ca1f9",
+    "architecture": "33bba7eb9608aff686196c802feaac7d75b2cd40",
+    "file_contract": "0d61ec4b7a261f20cdafe2e182b2b0934f07326e",
+    "deployment": "edc31512d91918ef3262b47f7e725621489fa5b9"
+  },
+  "ddl": [
+    {
+      "table": "accounts",
+      "columns": [
+        "id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY CHECK(id BETWEEN 1 AND 9007199254740991),",
+        "version integer NOT NULL CHECK(version>0),",
+        "settings jsonb NOT NULL DEFAULT '{\"background_access\":false}'::jsonb CHECK(jsonb_typeof(settings)='object' AND settings ? 'background_access' AND jsonb_typeof(settings->'background_access')='boolean' AND settings - 'background_access' = '{}'::jsonb),",
+        "google_sub text COLLATE \"C\" NOT NULL UNIQUE CHECK(length(google_sub) BETWEEN 1 AND 255 AND google_sub ~ '^[!-~]+$'),",
+        "created_at timestamptz NOT NULL DEFAULT clock_timestamp(),",
+        "updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),",
+        "retired_at timestamptz,"
+      ]
+    },
+    {
+      "table": "lessons",
+      "columns": [
+        "id uuid PRIMARY KEY,",
+        "version integer NOT NULL CHECK(version>0),",
+        "account_id bigint NOT NULL REFERENCES accounts(id) ON DELETE RESTRICT,",
+        "draft jsonb CHECK(draft IS NULL OR jsonb_typeof(draft)='object'),",
+        "latest jsonb CHECK(latest IS NULL OR jsonb_typeof(latest)='object'),",
+        "applied jsonb CHECK(applied IS NULL OR valid_applied(applied)),",
+        "materials jsonb NOT NULL DEFAULT '[]'::jsonb,",
+        "created_at timestamptz NOT NULL DEFAULT clock_timestamp(),",
+        "updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),",
+        "retired_at timestamptz,"
+      ]
+    },
+    {
+      "table": "platforms",
+      "columns": [
+        "id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY CHECK(id BETWEEN 1 AND 9007199254740991),",
+        "version integer NOT NULL CHECK(version>0),",
+        "name text NOT NULL CHECK(name ~ '[^[:space:]]'),",
+        "is_supported boolean NOT NULL DEFAULT false,",
+        "homepage_url text NOT NULL CHECK(homepage_url ~ '^https?://[^[:space:]/?#@%{}]+([/?#][^[:space:]{}]*)?$' AND position(chr(92) in homepage_url)=0),",
+        "reference jsonb CHECK(reference IS NULL OR valid_platform_reference(reference)),",
+        "created_at timestamptz NOT NULL DEFAULT clock_timestamp(),",
+        "updated_at timestamptz NOT NULL DEFAULT clock_timestamp(), CHECK(updated_at>=created_at)"
+      ]
+    },
+    {
+      "table": "operations",
+      "columns": [
+        "id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY CHECK(id BETWEEN 1 AND 9007199254740991),",
+        "account_id bigint REFERENCES accounts(id) ON DELETE RESTRICT,",
+        "version integer NOT NULL CHECK(version>0),",
+        "type text NOT NULL CHECK(type IN ('REQUEST','RESPONSE','TASK','END')),",
+        "action text,",
+        "record_refs bigint[] NOT NULL DEFAULT ARRAY[]::bigint[] CHECK(valid_refs(record_refs)),",
+        "data jsonb NOT NULL DEFAULT '{}'::jsonb CHECK(jsonb_typeof(data)='object'),",
+        "created_at timestamptz NOT NULL DEFAULT clock_timestamp(),",
+        "AND jsonb_typeof(data->'scope_key')='string' AND length(data->>'scope_key')>0"
+      ]
+    }
+  ],
+  "data": [
+    {
+      "id": "accounts",
+      "subject": "계정·동의",
+      "location": "RDS",
+      "reason": "계정 식별 및 폐기/동의 원자성"
+    },
+    {
+      "id": "lessons",
+      "subject": "레슨·스냅샷·자료 참조",
+      "location": "RDS",
+      "reason": "소유 레슨 및 스냅샷 불변식"
+    },
+    {
+      "id": "platforms",
+      "subject": "지원·레퍼런스 세대",
+      "location": "RDS",
+      "reason": "플랫폼별 버전 조건부 갱신"
+    },
+    {
+      "id": "operations",
+      "subject": "요청·시도·종료·관측 증거",
+      "location": "RDS",
+      "reason": "기록 식별 및 종료 불변성"
+    },
+    {
+      "id": "materials",
+      "subject": "staging/final 객체 및 메타데이터",
+      "location": "S3",
+      "reason": "객체 존재 권위 및 불변 final"
+    },
+    {
+      "id": "runtime",
+      "subject": "업무 소유·기한·대기·Viewer grant 상태",
+      "location": "runtime",
+      "reason": "휘발성 상태와 영속 증거 구별"
+    },
+    {
+      "id": "profile",
+      "subject": "정확 세대의 브라우저 native 프로필",
+      "location": "encrypted EBS/browser",
+      "reason": "격리 및 삭제 수명; 직접 쿠키 처리 금지"
+    },
+    {
+      "id": "temporary_files",
+      "subject": "업무별 검증된 임시 파일",
+      "location": "isolated work directory",
+      "reason": "업무 수명 및 정리"
+    },
+    {
+      "id": "client_capabilities",
+      "subject": "세션/CSRF 및 단기 파일 접근 허가",
+      "location": "client",
+      "reason": "서버 장기 저장 없음"
+    },
+    {
+      "id": "operational_evidence",
+      "subject": "로그·측정·알림 결과",
+      "location": "private monitoring",
+      "reason": "업무 기록과 별도; 비밀 제외"
+    }
+  ],
+  "environment": [
+    {
+      "id": "postgres",
+      "capability": "RDS SQL 연결/트랜잭션",
+      "reason": "공통 4테이블 원자 변경"
+    },
+    {
+      "id": "s3",
+      "capability": "객체 읽기·조건부 생성·삭제·서명",
+      "reason": "외부 I/O, DB 트랜잭션 밖"
+    },
+    {
+      "id": "google",
+      "capability": "공개키 및 증거 검증",
+      "reason": "외부 키 조회와 로컬 검증 구분"
+    },
+    {
+      "id": "crypto_clock",
+      "capability": "서명·검증·난수·시간",
+      "reason": "로컬 공통 primitive; 독립 서비스 아님"
+    },
+    {
+      "id": "browser_worker",
+      "capability": "private IPC 및 격리 브라우저",
+      "reason": "외부 플랫폼 실행·프로필 native 관리"
+    },
+    {
+      "id": "viewer",
+      "capability": "same-origin WSS relay",
+      "reason": "독립 연결 수명 및 단기 grant"
+    },
+    {
+      "id": "ai",
+      "capability": "허용 모델 호출",
+      "reason": "한도·시간·검증·비밀 차단"
+    },
+    {
+      "id": "executor",
+      "capability": "스케줄·작업 실행·프로세스 제어",
+      "reason": "소유권·기한·복구"
+    },
+    {
+      "id": "external_fetch",
+      "capability": "제한 HTTPS 자료 읽기",
+      "reason": "SSRF·크기·시간·타입 제한; 필요 시"
+    },
+    {
+      "id": "monitor",
+      "capability": "로그·측정·알림·독립 probe",
+      "reason": "업무 상태 판정과 분리"
+    }
+  ],
+  "rules": [
+    "Data는 관리 정보의 논리적 대상이며 모든 항목에 repository를 만들지 않는다.",
+    "Environment는 실행 수단이며 Data와 같은 물리 자원을 공유할 수 있다. RDS/S3 adapter 중복 강제 금지.",
+    "트랜잭션은 데이터 대상이 아닌 공통 접근 경계.",
+    "프로필·임시 파일·클라이언트 capability는 별도 DB 테이블 아님.",
+    "FILE-01에 따라 owner/file gate와 DB transaction은 구분."
+  ],
+  "pending": [
+    "원본 상태/흐름 및 API 전수 대조",
+    "131 처리별 데이터 읽기/변경 및 환경 사용 매핑",
+    "정확 runtime/grant 저장 방식 및 배포 V07 원문 재확인",
+    "Function 및 Router 재분해",
+    "manifest/CI"
+  ]
+}
