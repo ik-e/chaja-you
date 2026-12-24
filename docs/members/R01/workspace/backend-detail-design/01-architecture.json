@@ -37,14 +37,17 @@
     "rules": [
       "Workflow is a relationship not a layer",
       "No mandatory wrapper or resource module",
-      "Target design independent of current code"
+      "Target design independent of current code",
+      "Define concepts only when required by actual behavior; extract shared functions only for demonstrated common processing or independent responsibility",
+      "Authorization is scoped to subject, target, action and conditions; concurrency and resource lifecycle are not authorization rights",
+      "No independent work execution right or browser usage right; lease/fencing is a possible implementation mechanism, not a required domain concept"
     ]
   },
   "decisions": [
     {
       "id": "HD01",
-      "status": "policy_fixed_detail_pending",
-      "rule": "Work ownership and browser resource ownership distinct; release browser independently, relinquish work ownership only after durable closure or explicit recovery handoff. Lost ownership forbids further effects."
+      "status": "upper_policy_fixed",
+      "rule": "Check applicable authorization at each protected operation. Prevent duplicate/conflicting/stale execution at the affected operation. Acquire, isolate, use and release environment resources as needed. Do not introduce independent execution or browser usage rights. Preserve durable closure or safe recovery handoff and prevent stale external effects; choose technical concurrency mechanisms in detailed design."
     },
     {
       "id": "HD02",
@@ -870,7 +873,7 @@
     {
       "id": "H03",
       "status": "candidate",
-      "reason": "72 primary and delegated roles plus support; overloaded roles need review"
+      "reason": "Review each role for independent responsibility or demonstrated common processing; remove unnecessary abstractions including WORK.fence as mandatory role"
     },
     {
       "id": "H04",
@@ -890,7 +893,7 @@
     {
       "id": "H07",
       "status": "candidate",
-      "reason": "lease and external runtime accesses require validation"
+      "reason": "Review environment acquisition/use/release per operation; no browser usage right"
     },
     {
       "id": "H08",
@@ -933,5 +936,14 @@
     "Counts are structural not semantic verification",
     "No code inspection or implementation changes",
     "No new Operations schema or unattended activation approved"
-  ]
+  ],
+  "supersession": {
+    "scope": "target design candidates only; existing implementation authority unchanged",
+    "invalid_as_mandatory": [
+      "WORK.fence",
+      "ExecutionLease",
+      "Browser.Lease as a domain right"
+    ],
+    "rule": "Retain safety requirements; reassign checks to actual operations, extract shared helper only if justified. Existing candidate signatures and resource rows using these names require reconciliation before freeze."
+  }
 }
