@@ -1,0 +1,244 @@
+{
+  "status": "draft_partial",
+  "baseline_revision": "f22057d135a95a83625cfde887e334b595bed749",
+  "source_revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+  "sources": [
+    "SERVICE-API-SEQUENCES-20261220.md",
+    "AUTH-DETAILED-CONTRACT-20261220.md"
+  ],
+  "scope": "account flows first; no module or file decisions",
+  "flows": [
+    {
+      "id": "A01",
+      "operations": [
+        {
+          "id": "A01-OP01",
+          "purpose": "로그인 요청 검사",
+          "input": "form, CSRF cookie",
+          "condition": "request received",
+          "processing": "형식 및 CSRF 일치 검사",
+          "output": "검증된 credential",
+          "state_change": "없음",
+          "exception": "BAD_REQUEST 또는 LOGIN_CSRF_INVALID",
+          "source": "SERVICE-API-SEQUENCES-20261220.md#A01; AUTH-DETAILED-CONTRACT-20261220.md"
+        },
+        {
+          "id": "A01-OP02",
+          "purpose": "Google 증거 검증",
+          "input": "credential, 공개키 캐시",
+          "condition": "preceding required gate satisfied; conditional branches per processing",
+          "processing": "필요 시 키 조회; 서명·issuer·audience·expiry·subject 검증",
+          "output": "검증된 Google sub",
+          "state_change": "키 캐시만 갱신",
+          "exception": "키 불가 UNAVAILABLE; 증거 오류 INVALID_GOOGLE_PROOF",
+          "source": "SERVICE-API-SEQUENCES-20261220.md#A01; AUTH-DETAILED-CONTRACT-20261220.md"
+        },
+        {
+          "id": "A01-OP03",
+          "purpose": "계정 확인 및 생성",
+          "input": "검증된 sub",
+          "condition": "preceding required gate satisfied; conditional branches per processing",
+          "processing": "고유 sub 조회 또는 최초 생성; 충돌/커밋 불명 재조회",
+          "output": "확정 활성 계정",
+          "state_change": "필요 시 계정 생성",
+          "exception": "폐기 계정 복구 금지; 불명 성공 금지",
+          "source": "SERVICE-API-SEQUENCES-20261220.md#A01; AUTH-DETAILED-CONTRACT-20261220.md"
+        },
+        {
+          "id": "A01-OP04",
+          "purpose": "서비스 인증 발급",
+          "input": "확정 활성 계정",
+          "condition": "preceding required gate satisfied; conditional branches per processing",
+          "processing": "24시간 JWT와 결합 CSRF 생성",
+          "output": "303 / 및 쿠키",
+          "state_change": "클라이언트 쿠키",
+          "exception": "실패 시 인증 신규 발급 없이 고정 오류 redirect",
+          "source": "SERVICE-API-SEQUENCES-20261220.md#A01; AUTH-DETAILED-CONTRACT-20261220.md"
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "operations": [
+        {
+          "id": "A02-OP01",
+          "purpose": "보호 요청 인증",
+          "input": "session cookie",
+          "condition": "request received",
+          "processing": "JWT 검증 및 활성 계정 조회",
+          "output": "인증된 계정",
+          "state_change": "없음",
+          "exception": "401/403/503/500",
+          "source": "SERVICE-API-SEQUENCES-20261220.md#A02; AUTH-DETAILED-CONTRACT-20261220.md"
+        },
+        {
+          "id": "A02-OP02",
+          "purpose": "설정 반환",
+          "input": "확정 계정 설정",
+          "condition": "preceding required gate satisfied; conditional branches per processing",
+          "processing": "공개 설정만 투영",
+          "output": "200 settings",
+          "state_change": "없음",
+          "exception": "조회 실패 시 성공 금지",
+          "source": "SERVICE-API-SEQUENCES-20261220.md#A02; AUTH-DETAILED-CONTRACT-20261220.md"
+        }
+      ]
+    },
+    {
+      "id": "A05",
+      "operations": [
+        {
+          "id": "A05-OP01",
+          "purpose": "설정 변경 승인",
+          "input": "session, CSRF, Origin, boolean",
+          "condition": "request received",
+          "processing": "활성 계정 및 요청 검증",
+          "output": "변경 요청",
+          "state_change": "없음",
+          "exception": "400/401/403",
+          "source": "SERVICE-API-SEQUENCES-20261220.md#A05; AUTH-DETAILED-CONTRACT-20261220.md"
+        },
+        {
+          "id": "A05-OP02",
+          "purpose": "설정 및 접근 관문 변경",
+          "input": "계정, 변경값",
+          "condition": "preceding required gate satisfied; conditional branches per processing",
+          "processing": "계정 관문에서 설정·동의 증거·철회 정리 의무 원자 기록; 신규 백그라운드 명령 차단",
+          "output": "확정 설정",
+          "state_change": "설정 및 Operations",
+          "exception": "커밋 불명 성공 금지",
+          "source": "SERVICE-API-SEQUENCES-20261220.md#A05; AUTH-DETAILED-CONTRACT-20261220.md"
+        },
+        {
+          "id": "A05-OP03",
+          "purpose": "정리 의무 인계 및 응답",
+          "input": "확정 설정, 정리 의무",
+          "condition": "preceding required gate satisfied; conditional branches per processing",
+          "processing": "철회 시 S03 독립 처리; 설정 반환",
+          "output": "200 settings",
+          "state_change": "정리 의무 유지",
+          "exception": "정리 실패가 확정 설정을 뒤집지 않음",
+          "source": "SERVICE-API-SEQUENCES-20261220.md#A05; AUTH-DETAILED-CONTRACT-20261220.md"
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "operations": [
+        {
+          "id": "A03-OP01",
+          "purpose": "폐기 요청 승인",
+          "input": "session, CSRF, Origin",
+          "condition": "request received",
+          "processing": "활성 계정 및 폐기/수락/효과 시작 관문 직렬화",
+          "output": "폐기 가능 여부",
+          "state_change": "신규 효과 차단 관문",
+          "exception": "401/403/409",
+          "source": "SERVICE-API-SEQUENCES-20261220.md#A03; AUTH-DETAILED-CONTRACT-20261220.md"
+        },
+        {
+          "id": "A03-OP02",
+          "purpose": "계정과 레슨 폐기",
+          "input": "계정, 소유 활성 레슨",
+          "condition": "preceding required gate satisfied; conditional branches per processing",
+          "processing": "계정·레슨 논리 폐기 및 동의 철회·정리 의무 원자 커밋",
+          "output": "확정 폐기",
+          "state_change": "retired_at 및 Operations",
+          "exception": "롤백 또는 불명 503; 외부 I/O 중 DB 트랜잭션 금지",
+          "source": "SERVICE-API-SEQUENCES-20261220.md#A03; AUTH-DETAILED-CONTRACT-20261220.md"
+        },
+        {
+          "id": "A03-OP03",
+          "purpose": "응답 및 독립 정리",
+          "input": "확정 폐기",
+          "condition": "preceding required gate satisfied; conditional branches per processing",
+          "processing": "쿠키 제거; S03 안전 정리",
+          "output": "200 null",
+          "state_change": "쿠키 제거",
+          "exception": "정리 실패 별도 알림; 응답 유실 시 명시적 A01로 현재 폐기 확인",
+          "source": "SERVICE-API-SEQUENCES-20261220.md#A03; AUTH-DETAILED-CONTRACT-20261220.md"
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "operations": [
+        {
+          "id": "A04-OP01",
+          "purpose": "로그아웃 요청 검사",
+          "input": "Origin, session, CSRF",
+          "condition": "request received",
+          "processing": "신뢰 Origin 및 유효 세션의 CSRF 검증; 만료/누락/잘못된 세션은 쿠키 제거 허용",
+          "output": "로그아웃 허용",
+          "state_change": "없음",
+          "exception": "403 CSRF_INVALID",
+          "source": "SERVICE-API-SEQUENCES-20261220.md#A04; AUTH-DETAILED-CONTRACT-20261220.md"
+        },
+        {
+          "id": "A04-OP02",
+          "purpose": "서비스 쿠키 제거",
+          "input": "허용 요청",
+          "condition": "preceding required gate satisfied; conditional branches per processing",
+          "processing": "동일 속성 만료 쿠키 반환; DB/Google 호출 불필요",
+          "output": "200 null",
+          "state_change": "쿠키 제거",
+          "exception": "응답 유실 시 동일 요청 재시도",
+          "source": "SERVICE-API-SEQUENCES-20261220.md#A04; AUTH-DETAILED-CONTRACT-20261220.md"
+        },
+        {
+          "id": "A04-OP03",
+          "purpose": "원격 화면 종료",
+          "input": "사용자 연결, 진행 업무",
+          "condition": "preceding required gate satisfied; conditional branches per processing",
+          "processing": "UI 개인 상태 제거 및 원격 연결 종료; 추가 입력 대기 업무 안전 중단; 승인 실행과 별도 동의 유지",
+          "output": "종료 관측 또는 불명",
+          "state_change": "연결 상태",
+          "exception": "종료 실패 안내; 복제 JWT 최대 24시간 유효",
+          "source": "SERVICE-API-SEQUENCES-20261220.md#A04; AUTH-DETAILED-CONTRACT-20261220.md"
+        }
+      ]
+    }
+  ],
+  "open_decisions": [
+    {
+      "id": "DD-01",
+      "issue": "A01 sequence groups malformed form with CSRF error; detailed auth contract allows BAD_REQUEST separately",
+      "proposal": "Distinguish malformed form from CSRF mismatch; verify OpenAPI before finalizing"
+    },
+    {
+      "id": "DD-02",
+      "issue": "Google nonce policy and concrete signing algorithm remain undecided",
+      "proposal": "Resolve in security interface design; no silent default"
+    },
+    {
+      "id": "DD-03",
+      "issue": "A04 UI/viewer termination and backend waiting-work stop ownership needs exact transport/lifecycle contract",
+      "proposal": "Resolve after policy cross-check"
+    }
+  ],
+  "pending": [
+    "L01",
+    "L02",
+    "L03",
+    "L04",
+    "L05",
+    "L06",
+    "L07",
+    "P01",
+    "F01",
+    "F02",
+    "W01",
+    "W02",
+    "W03",
+    "W04",
+    "I01",
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07"
+  ],
+  "verification": "Initial semantic decomposition from two pinned sources; OpenAPI, session lifecycle, Operations and exact branch trace review pending."
+}
