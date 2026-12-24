@@ -1,0 +1,2029 @@
+{
+  "status": "D01_composition_structural_review_not_semantic_proof",
+  "sources": {
+    "decomposition": "24df949e4265f5ae6b41587cb4426a45a94ec909",
+    "resource_map": "a5669128a37d4f065f3154be8cd7e640220b04eb",
+    "dependencies": "f8546a734488a3e27b2110cd39735caa6f569ec1",
+    "data_environment": "4ec51c23b886f0e01d57ecb041e2bcf34d19db28"
+  },
+  "units": [
+    {
+      "parent": "identity",
+      "id": "service_session",
+      "name": "서비스 인증",
+      "data": "client_capabilities, accounts read",
+      "environment": "Google/crypto",
+      "boundary": "토큰 발급·검증·쿠키 제거; 계정 변경과 분리",
+      "functions": [
+        "login_validate",
+        "google_proof",
+        "issue_session",
+        "authorize",
+        "logout_validate",
+        "clear_session"
+      ],
+      "operations": [
+        "A01-OP01",
+        "A01-OP02",
+        "A01-OP04",
+        "A02-OP01",
+        "A05-OP01",
+        "A03-OP03",
+        "A04-OP01",
+        "A04-OP02",
+        "L01-OP01",
+        "L02-OP01",
+        "L03-OP01",
+        "L04-OP01",
+        "L05-OP01",
+        "L06-OP01",
+        "L07-OP01",
+        "P01-OP01",
+        "F01-OP01",
+        "F02-OP01",
+        "W01-OP01",
+        "W02-OP01",
+        "W03-OP01",
+        "W04-OP01",
+        "I01-OP01"
+      ],
+      "read": [
+        "accounts",
+        "client_capabilities"
+      ],
+      "write": [
+        "client_capabilities"
+      ],
+      "environments": [
+        "crypto_clock",
+        "google",
+        "postgres"
+      ]
+    },
+    {
+      "parent": "identity",
+      "id": "account_lifecycle",
+      "name": "계정 생명주기",
+      "data": "accounts write, lessons/operations atomic cooperation",
+      "environment": "PostgreSQL",
+      "boundary": "계정 생성·폐기·동의 변경; 효과 시작 관문 공유",
+      "functions": [
+        "resolve",
+        "settings_read",
+        "consent_change",
+        "retire_gate",
+        "retire"
+      ],
+      "operations": [
+        "A01-OP03",
+        "A02-OP02",
+        "A05-OP02",
+        "A05-OP04",
+        "A03-OP01",
+        "A03-OP02"
+      ],
+      "read": [
+        "accounts",
+        "lessons",
+        "operations",
+        "profile",
+        "runtime"
+      ],
+      "write": [
+        "accounts",
+        "lessons",
+        "operations",
+        "runtime"
+      ],
+      "environments": [
+        "crypto_clock",
+        "executor",
+        "postgres"
+      ]
+    },
+    {
+      "parent": "lesson",
+      "id": "lesson_content",
+      "name": "레슨 관리",
+      "data": "lessons write",
+      "environment": "PostgreSQL",
+      "boundary": "동일 소유권·스냅샷 불변식; CRUD 분리 불필요",
+      "functions": [
+        "validate_snapshot",
+        "save_snapshot",
+        "read",
+        "project",
+        "retire",
+        "remove_draft"
+      ],
+      "operations": [
+        "L01-OP02",
+        "L01-OP04",
+        "L02-OP02",
+        "L02-OP04",
+        "L03-OP02",
+        "L03-OP04",
+        "L04-OP02",
+        "L04-OP04",
+        "L05-OP02",
+        "L05-OP04",
+        "L06-OP02",
+        "L07-OP02"
+      ],
+      "read": [
+        "accounts",
+        "lessons",
+        "materials",
+        "operations",
+        "runtime"
+      ],
+      "write": [
+        "lessons",
+        "operations"
+      ],
+      "environments": [
+        "crypto_clock",
+        "postgres"
+      ]
+    },
+    {
+      "parent": "lesson",
+      "id": "lesson_reflection",
+      "name": "외부 결과 반영",
+      "data": "lessons + target END atomic",
+      "environment": "PostgreSQL",
+      "boundary": "확정 외부 증거 및 원자 END 필요; 내부 기능 경계, 별도 패키지 불필요",
+      "functions": [
+        "apply_effect",
+        "import"
+      ],
+      "operations": [
+        "W03-OP11",
+        "I01-OP09"
+      ],
+      "read": [
+        "lessons",
+        "operations"
+      ],
+      "write": [
+        "lessons",
+        "operations"
+      ],
+      "environments": [
+        "crypto_clock",
+        "postgres"
+      ]
+    },
+    {
+      "parent": "materials",
+      "id": "material_lifecycle",
+      "name": "자료 객체 관리",
+      "data": "materials, protected references",
+      "environment": "S3/PostgreSQL",
+      "boundary": "owner/file gate, immutable final, grant and cleanup",
+      "functions": [
+        "validate_upload",
+        "issue_upload",
+        "authorize_read",
+        "issue_read",
+        "finalize",
+        "cleanup_candidates",
+        "cleanup"
+      ],
+      "operations": [
+        "L01-OP03",
+        "L04-OP03",
+        "L05-OP03",
+        "F01-OP02",
+        "F01-OP03",
+        "F02-OP02",
+        "F02-OP03",
+        "S03-OP03",
+        "S03-OP04"
+      ],
+      "read": [
+        "accounts",
+        "lessons",
+        "materials",
+        "operations",
+        "runtime",
+        "temporary_files"
+      ],
+      "write": [
+        "client_capabilities",
+        "materials",
+        "runtime",
+        "temporary_files"
+      ],
+      "environments": [
+        "crypto_clock",
+        "executor",
+        "postgres",
+        "s3"
+      ]
+    },
+    {
+      "parent": "reference",
+      "id": "reference_generation",
+      "name": "지원 및 세대 관리",
+      "data": "platforms write, incident evidence",
+      "environment": "PostgreSQL",
+      "boundary": "공유 세대 조건부 변경 및 지원 판정",
+      "functions": [
+        "support",
+        "project_support",
+        "commit_version",
+        "restore"
+      ],
+      "operations": [
+        "P01-OP02",
+        "P01-OP03",
+        "S01-OP05",
+        "S02-OP03"
+      ],
+      "read": [
+        "operations",
+        "platforms"
+      ],
+      "write": [
+        "operations",
+        "platforms"
+      ],
+      "environments": [
+        "postgres"
+      ]
+    },
+    {
+      "parent": "reference",
+      "id": "reference_observation",
+      "name": "구조 관측 조정",
+      "data": "platforms read, operations",
+      "environment": "browser via external, permitted AI",
+      "boundary": "읽기 관측·후보 검증; 세대 변경은 generation에 위임",
+      "functions": [
+        "start_observation",
+        "validate_candidate",
+        "close_observation"
+      ],
+      "operations": [
+        "S01-OP02",
+        "S01-OP04",
+        "S01-OP06"
+      ],
+      "read": [
+        "operations",
+        "platforms",
+        "runtime"
+      ],
+      "write": [
+        "operations",
+        "runtime"
+      ],
+      "environments": [
+        "ai",
+        "executor",
+        "monitor",
+        "postgres"
+      ]
+    },
+    {
+      "parent": "reference",
+      "id": "reference_incident",
+      "name": "오류 사건 관리",
+      "data": "operations, platforms read",
+      "environment": "PostgreSQL",
+      "boundary": "사건별 차단·해결 증거, 버전 변경과 독립",
+      "functions": [
+        "classify_failure",
+        "open_incident",
+        "incident_gate_close"
+      ],
+      "operations": [
+        "S02-OP01",
+        "S02-OP04",
+        "S02-OP05"
+      ],
+      "read": [
+        "operations",
+        "platforms"
+      ],
+      "write": [
+        "operations"
+      ],
+      "environments": [
+        "executor",
+        "monitor",
+        "postgres"
+      ]
+    },
+    {
+      "parent": "conversion",
+      "id": "conversion_engine",
+      "name": "변환 엔진",
+      "data": "transient lesson/reference/observations",
+      "environment": "local computation, permitted AI",
+      "boundary": "후보 생성만; 외부 효과 및 영속 변경 없음",
+      "functions": [
+        "convert",
+        "reverse"
+      ],
+      "operations": [
+        "W01-OP04",
+        "I01-OP08"
+      ],
+      "read": [
+        "lessons",
+        "materials",
+        "platforms"
+      ],
+      "write": [],
+      "environments": [
+        "ai"
+      ]
+    },
+    {
+      "parent": "conversion",
+      "id": "approval_basis",
+      "name": "승인 기준 관리",
+      "data": "lessons/platforms/materials read, operations",
+      "environment": "PostgreSQL/S3",
+      "boundary": "승인 기준 고정·만료·재검증; 변환 계산과 분리",
+      "functions": [
+        "collect_basis",
+        "pin_basis",
+        "project_approval",
+        "freeze",
+        "revalidate"
+      ],
+      "operations": [
+        "W01-OP02",
+        "W01-OP03",
+        "W01-OP05",
+        "W01-OP06",
+        "W03-OP03"
+      ],
+      "read": [
+        "accounts",
+        "lessons",
+        "materials",
+        "operations",
+        "platforms"
+      ],
+      "write": [
+        "operations"
+      ],
+      "environments": [
+        "crypto_clock",
+        "postgres",
+        "s3"
+      ]
+    },
+    {
+      "parent": "work_control",
+      "id": "work_admission",
+      "name": "업무 수락",
+      "data": "operations/runtime, account/lesson gates",
+      "environment": "PostgreSQL/executor",
+      "boundary": "영속 수락과 중복 방지; 실행 dispatch 별도",
+      "functions": [
+        "read_scope",
+        "accept",
+        "find_acceptance",
+        "import_scope",
+        "scheduled_eligibility"
+      ],
+      "operations": [
+        "W02-OP02",
+        "W02-OP03",
+        "W03-OP02",
+        "W03-OP04",
+        "I01-OP02",
+        "I01-OP03",
+        "I01-OP04",
+        "S06-OP01",
+        "S06-OP02"
+      ],
+      "read": [
+        "accounts",
+        "lessons",
+        "operations",
+        "platforms",
+        "profile",
+        "runtime"
+      ],
+      "write": [
+        "operations",
+        "runtime"
+      ],
+      "environments": [
+        "crypto_clock",
+        "executor",
+        "postgres"
+      ]
+    },
+    {
+      "parent": "work_control",
+      "id": "work_execution",
+      "name": "업무 실행 조정",
+      "data": "runtime/operations, scoped facts",
+      "environment": "executor/PostgreSQL",
+      "boundary": "소유권·대상 순서·효과 관문; browser commands delegated",
+      "functions": [
+        "prepare_target",
+        "effect_gate",
+        "system_gate"
+      ],
+      "operations": [
+        "W02-OP04",
+        "W03-OP05",
+        "W03-OP07",
+        "I01-OP05",
+        "S01-OP01"
+      ],
+      "read": [
+        "accounts",
+        "lessons",
+        "materials",
+        "operations",
+        "platforms",
+        "profile",
+        "runtime"
+      ],
+      "write": [
+        "operations",
+        "runtime",
+        "temporary_files"
+      ],
+      "environments": [
+        "ai",
+        "browser_worker",
+        "executor",
+        "external_fetch",
+        "postgres",
+        "s3"
+      ]
+    },
+    {
+      "parent": "work_control",
+      "id": "work_completion",
+      "name": "업무 종료 및 조회",
+      "data": "operations/runtime",
+      "environment": "PostgreSQL",
+      "boundary": "종료 불변성과 공개 상태 투영; GET 복구 금지",
+      "functions": [
+        "close",
+        "aggregate_read",
+        "aggregate_effect",
+        "project_status",
+        "close_scheduled"
+      ],
+      "operations": [
+        "W02-OP09",
+        "W02-OP10",
+        "W03-OP14",
+        "W03-OP15",
+        "W04-OP03",
+        "I01-OP12",
+        "S04-OP05",
+        "S06-OP04"
+      ],
+      "read": [
+        "operations",
+        "profile",
+        "runtime"
+      ],
+      "write": [
+        "operations",
+        "profile",
+        "runtime"
+      ],
+      "environments": [
+        "browser_worker",
+        "crypto_clock",
+        "executor",
+        "postgres"
+      ]
+    },
+    {
+      "parent": "work_control",
+      "id": "work_recovery",
+      "name": "업무 복구",
+      "data": "operations/runtime/lessons",
+      "environment": "PostgreSQL/executor",
+      "boundary": "독점 복구, 증거 회수만, 신규 효과 금지",
+      "functions": [
+        "recovery_gate",
+        "reconcile"
+      ],
+      "operations": [
+        "S04-OP01",
+        "S04-OP04"
+      ],
+      "read": [
+        "lessons",
+        "operations",
+        "runtime"
+      ],
+      "write": [
+        "lessons",
+        "operations",
+        "runtime"
+      ],
+      "environments": [
+        "executor",
+        "postgres"
+      ]
+    },
+    {
+      "parent": "external",
+      "id": "external_access",
+      "name": "외부 인증 및 접근",
+      "data": "profile/runtime",
+      "environment": "browser worker",
+      "boundary": "native session and isolation",
+      "functions": [
+        "acquire_access"
+      ],
+      "operations": [
+        "W02-OP05",
+        "W03-OP06",
+        "I01-OP06"
+      ],
+      "read": [
+        "accounts",
+        "operations",
+        "platforms",
+        "profile",
+        "runtime"
+      ],
+      "write": [
+        "profile",
+        "runtime"
+      ],
+      "environments": [
+        "browser_worker",
+        "crypto_clock",
+        "executor",
+        "viewer"
+      ]
+    },
+    {
+      "parent": "external",
+      "id": "viewer_interaction",
+      "name": "사용자 원격 연결",
+      "data": "runtime/grant",
+      "environment": "Viewer/private IPC",
+      "boundary": "독립 연결 수명 및 owner-bound grant",
+      "functions": [
+        "close_interaction"
+      ],
+      "operations": [
+        "A04-OP03"
+      ],
+      "read": [
+        "operations",
+        "runtime"
+      ],
+      "write": [
+        "runtime"
+      ],
+      "environments": [
+        "executor",
+        "viewer"
+      ]
+    },
+    {
+      "parent": "external",
+      "id": "external_read",
+      "name": "외부 읽기",
+      "data": "approved scope/observations",
+      "environment": "browser worker",
+      "boundary": "read-only; no external write",
+      "functions": [
+        "read_list",
+        "read_detail",
+        "observe_structure",
+        "reproduce_read",
+        "recover_evidence",
+        "scheduled_read"
+      ],
+      "operations": [
+        "W02-OP06",
+        "I01-OP07",
+        "S01-OP03",
+        "S02-OP02",
+        "S04-OP03",
+        "S06-OP03"
+      ],
+      "read": [
+        "accounts",
+        "operations",
+        "platforms",
+        "profile",
+        "runtime"
+      ],
+      "write": [],
+      "environments": [
+        "browser_worker"
+      ]
+    },
+    {
+      "parent": "external",
+      "id": "external_write",
+      "name": "외부 변경",
+      "data": "approved plan/claim",
+      "environment": "browser worker",
+      "boundary": "durable claim + current authorization; no replay",
+      "functions": [
+        "write"
+      ],
+      "operations": [
+        "W03-OP09"
+      ],
+      "read": [
+        "operations",
+        "platforms",
+        "runtime",
+        "temporary_files"
+      ],
+      "write": [
+        "runtime"
+      ],
+      "environments": [
+        "browser_worker"
+      ]
+    },
+    {
+      "parent": "external",
+      "id": "session_maintenance",
+      "name": "인증 유지",
+      "data": "profile/policy/activity evidence",
+      "environment": "browser worker",
+      "boundary": "consent, deadline, noninteractive read-only",
+      "functions": [
+        "maintenance_eligibility",
+        "maintenance_read",
+        "close_maintenance"
+      ],
+      "operations": [
+        "S07-OP01",
+        "S07-OP02",
+        "S07-OP03"
+      ],
+      "read": [
+        "accounts",
+        "operations",
+        "platforms",
+        "profile",
+        "runtime"
+      ],
+      "write": [
+        "operations",
+        "profile",
+        "runtime"
+      ],
+      "environments": [
+        "browser_worker",
+        "crypto_clock",
+        "executor",
+        "postgres"
+      ]
+    },
+    {
+      "parent": "evidence",
+      "id": "record_integrity",
+      "name": "기록 관리",
+      "data": "operations",
+      "environment": "PostgreSQL",
+      "boundary": "공통 record semantics; caller transaction, no independent service",
+      "functions": [
+        "project_observations",
+        "close_target",
+        "start_attempt",
+        "confirm_attempt",
+        "read_work",
+        "reconstruct",
+        "cleanup_result"
+      ],
+      "operations": [
+        "L02-OP03",
+        "L03-OP03",
+        "W02-OP08",
+        "W03-OP08",
+        "W03-OP10",
+        "W03-OP13",
+        "W04-OP02",
+        "I01-OP11",
+        "S03-OP05",
+        "S04-OP02"
+      ],
+      "read": [
+        "lessons",
+        "operations",
+        "runtime"
+      ],
+      "write": [
+        "operations"
+      ],
+      "environments": [
+        "browser_worker",
+        "monitor",
+        "postgres"
+      ]
+    },
+    {
+      "parent": "cleanup",
+      "id": "resource_lifecycle",
+      "name": "자원 정리 조정",
+      "data": "runtime/profile/obligations",
+      "environment": "executor/browser/Viewer/storage via owners",
+      "boundary": "정확 세대 및 보호 참조; 물리 삭제 위임",
+      "functions": [
+        "release_work",
+        "authorize",
+        "purge_profile"
+      ],
+      "operations": [
+        "W02-OP07",
+        "W03-OP12",
+        "I01-OP10",
+        "S03-OP01",
+        "S03-OP02"
+      ],
+      "read": [
+        "accounts",
+        "operations",
+        "profile",
+        "runtime",
+        "temporary_files"
+      ],
+      "write": [
+        "profile",
+        "runtime",
+        "temporary_files"
+      ],
+      "environments": [
+        "browser_worker",
+        "executor",
+        "postgres",
+        "viewer"
+      ]
+    },
+    {
+      "parent": "observability",
+      "id": "operational_telemetry",
+      "name": "운영 관측",
+      "data": "operational_evidence",
+      "environment": "monitor",
+      "boundary": "비밀 제거, 업무 상태 변경 없음",
+      "functions": [
+        "sanitize",
+        "collect",
+        "notify"
+      ],
+      "operations": [
+        "S05-OP01",
+        "S05-OP02",
+        "S05-OP03"
+      ],
+      "read": [
+        "operational_evidence"
+      ],
+      "write": [
+        "operational_evidence"
+      ],
+      "environments": [
+        "monitor"
+      ]
+    }
+  ],
+  "graphs": [
+    {
+      "id": "A01",
+      "entry": "A01-OP01",
+      "edges": [
+        {
+          "from": "A01-OP01",
+          "to": "A01-OP02",
+          "when": "required predecessor confirmed",
+          "from_unit": "service_session",
+          "to_unit": "service_session"
+        },
+        {
+          "from": "A01-OP02",
+          "to": "A01-OP03",
+          "when": "required predecessor confirmed",
+          "from_unit": "service_session",
+          "to_unit": "account_lifecycle"
+        },
+        {
+          "from": "A01-OP03",
+          "to": "A01-OP04",
+          "when": "required predecessor confirmed",
+          "from_unit": "account_lifecycle",
+          "to_unit": "service_session"
+        }
+      ],
+      "exception_exit": "invalid form/proof/retired: fixed 303 error; no new cookies",
+      "entry_unit": "service_session"
+    },
+    {
+      "id": "A02",
+      "entry": "A02-OP01",
+      "edges": [
+        {
+          "from": "A02-OP01",
+          "to": "A02-OP02",
+          "when": "required predecessor confirmed",
+          "from_unit": "service_session",
+          "to_unit": "account_lifecycle"
+        }
+      ],
+      "exception_exit": "contract error or safe hold; no success on unknown",
+      "entry_unit": "service_session"
+    },
+    {
+      "id": "A05",
+      "entry": "A05-OP01",
+      "edges": [
+        {
+          "from": "A05-OP01",
+          "to": "A05-OP02",
+          "when": "valid",
+          "from_unit": "service_session",
+          "to_unit": "account_lifecycle"
+        },
+        {
+          "from": "A05-OP02",
+          "to": "A05-OP04",
+          "when": "changed; same transaction",
+          "from_unit": "account_lifecycle",
+          "to_unit": "account_lifecycle"
+        },
+        {
+          "from": "A05-OP04",
+          "to": "A05-OP03",
+          "when": "commit confirmed",
+          "from_unit": "account_lifecycle",
+          "to_unit": "http_response"
+        },
+        {
+          "from": "A05-OP02",
+          "to": "A05-OP03",
+          "when": "same value no-op",
+          "from_unit": "account_lifecycle",
+          "to_unit": "http_response"
+        }
+      ],
+      "exception_exit": "unknown commit fences background; S03 purge asynchronous",
+      "entry_unit": "service_session"
+    },
+    {
+      "id": "A03",
+      "entry": "A03-OP01",
+      "edges": [
+        {
+          "from": "A03-OP01",
+          "to": "A03-OP02",
+          "when": "required predecessor confirmed",
+          "from_unit": "account_lifecycle",
+          "to_unit": "account_lifecycle"
+        },
+        {
+          "from": "A03-OP02",
+          "to": "A03-OP03",
+          "when": "required predecessor confirmed",
+          "from_unit": "account_lifecycle",
+          "to_unit": "service_session"
+        }
+      ],
+      "exception_exit": "contract error or safe hold; no success on unknown",
+      "entry_unit": "account_lifecycle"
+    },
+    {
+      "id": "A04",
+      "entry": "A04-OP01",
+      "edges": [
+        {
+          "from": "A04-OP01",
+          "to": "A04-OP02",
+          "when": "required predecessor confirmed",
+          "from_unit": "service_session",
+          "to_unit": "service_session"
+        },
+        {
+          "from": "A04-OP02",
+          "to": "A04-OP03",
+          "when": "required predecessor confirmed",
+          "from_unit": "service_session",
+          "to_unit": "viewer_interaction"
+        }
+      ],
+      "exception_exit": "untrusted Origin reject; missing/expired session still clear cookies; valid session CSRF check",
+      "entry_unit": "service_session"
+    },
+    {
+      "id": "L01",
+      "entry": "L01-OP01",
+      "edges": [
+        {
+          "from": "L01-OP01",
+          "to": "L01-OP02",
+          "when": "required predecessor confirmed",
+          "from_unit": "service_session",
+          "to_unit": "lesson_content"
+        },
+        {
+          "from": "L01-OP02",
+          "to": "L01-OP03",
+          "when": "required predecessor confirmed",
+          "from_unit": "lesson_content",
+          "to_unit": "material_lifecycle"
+        },
+        {
+          "from": "L01-OP03",
+          "to": "L01-OP04",
+          "when": "required predecessor confirmed",
+          "from_unit": "material_lifecycle",
+          "to_unit": "lesson_content"
+        },
+        {
+          "from": "L01-OP04",
+          "to": "L01-OP05",
+          "when": "required predecessor confirmed",
+          "from_unit": "lesson_content",
+          "to_unit": "http_response"
+        }
+      ],
+      "exception_exit": "contract error or safe hold; no success on unknown",
+      "notes": "File finalization conditional; no new file skips promotion, existing refs still validated.",
+      "entry_unit": "service_session"
+    },
+    {
+      "id": "L02",
+      "entry": "L02-OP01",
+      "edges": [
+        {
+          "from": "L02-OP01",
+          "to": "L02-OP02",
+          "when": "required predecessor confirmed",
+          "from_unit": "service_session",
+          "to_unit": "lesson_content"
+        },
+        {
+          "from": "L02-OP02",
+          "to": "L02-OP03",
+          "when": "required predecessor confirmed",
+          "from_unit": "lesson_content",
+          "to_unit": "record_integrity"
+        },
+        {
+          "from": "L02-OP03",
+          "to": "L02-OP04",
+          "when": "required predecessor confirmed",
+          "from_unit": "record_integrity",
+          "to_unit": "lesson_content"
+        }
+      ],
+      "exception_exit": "contract error or safe hold; no success on unknown",
+      "entry_unit": "service_session"
+    },
+    {
+      "id": "L03",
+      "entry": "L03-OP01",
+      "edges": [
+        {
+          "from": "L03-OP01",
+          "to": "L03-OP02",
+          "when": "required predecessor confirmed",
+          "from_unit": "service_session",
+          "to_unit": "lesson_content"
+        },
+        {
+          "from": "L03-OP02",
+          "to": "L03-OP03",
+          "when": "required predecessor confirmed",
+          "from_unit": "lesson_content",
+          "to_unit": "record_integrity"
+        },
+        {
+          "from": "L03-OP03",
+          "to": "L03-OP04",
+          "when": "required predecessor confirmed",
+          "from_unit": "record_integrity",
+          "to_unit": "lesson_content"
+        }
+      ],
+      "exception_exit": "contract error or safe hold; no success on unknown",
+      "entry_unit": "service_session"
+    },
+    {
+      "id": "L04",
+      "entry": "L04-OP01",
+      "edges": [
+        {
+          "from": "L04-OP01",
+          "to": "L04-OP02",
+          "when": "required predecessor confirmed",
+          "from_unit": "service_session",
+          "to_unit": "lesson_content"
+        },
+        {
+          "from": "L04-OP02",
+          "to": "L04-OP03",
+          "when": "required predecessor confirmed",
+          "from_unit": "lesson_content",
+          "to_unit": "material_lifecycle"
+        },
+        {
+          "from": "L04-OP03",
+          "to": "L04-OP04",
+          "when": "required predecessor confirmed",
+          "from_unit": "material_lifecycle",
+          "to_unit": "lesson_content"
+        },
+        {
+          "from": "L04-OP04",
+          "to": "L04-OP05",
+          "when": "required predecessor confirmed",
+          "from_unit": "lesson_content",
+          "to_unit": "http_response"
+        }
+      ],
+      "exception_exit": "contract error or safe hold; no success on unknown",
+      "notes": "File finalization conditional; no new file skips promotion, existing refs still validated.",
+      "entry_unit": "service_session"
+    },
+    {
+      "id": "L05",
+      "entry": "L05-OP01",
+      "edges": [
+        {
+          "from": "L05-OP01",
+          "to": "L05-OP02",
+          "when": "required predecessor confirmed",
+          "from_unit": "service_session",
+          "to_unit": "lesson_content"
+        },
+        {
+          "from": "L05-OP02",
+          "to": "L05-OP03",
+          "when": "required predecessor confirmed",
+          "from_unit": "lesson_content",
+          "to_unit": "material_lifecycle"
+        },
+        {
+          "from": "L05-OP03",
+          "to": "L05-OP04",
+          "when": "required predecessor confirmed",
+          "from_unit": "material_lifecycle",
+          "to_unit": "lesson_content"
+        },
+        {
+          "from": "L05-OP04",
+          "to": "L05-OP05",
+          "when": "required predecessor confirmed",
+          "from_unit": "lesson_content",
+          "to_unit": "http_response"
+        }
+      ],
+      "exception_exit": "contract error or safe hold; no success on unknown",
+      "notes": "File finalization conditional; no new file skips promotion, existing refs still validated.",
+      "entry_unit": "service_session"
+    },
+    {
+      "id": "L06",
+      "entry": "L06-OP01",
+      "edges": [
+        {
+          "from": "L06-OP01",
+          "to": "L06-OP02",
+          "when": "required predecessor confirmed",
+          "from_unit": "service_session",
+          "to_unit": "lesson_content"
+        },
+        {
+          "from": "L06-OP02",
+          "to": "L06-OP03",
+          "when": "required predecessor confirmed",
+          "from_unit": "lesson_content",
+          "to_unit": "http_response"
+        }
+      ],
+      "exception_exit": "contract error or safe hold; no success on unknown",
+      "entry_unit": "service_session"
+    },
+    {
+      "id": "L07",
+      "entry": "L07-OP01",
+      "edges": [
+        {
+          "from": "L07-OP01",
+          "to": "L07-OP02",
+          "when": "required predecessor confirmed",
+          "from_unit": "service_session",
+          "to_unit": "lesson_content"
+        },
+        {
+          "from": "L07-OP02",
+          "to": "L07-OP03",
+          "when": "required predecessor confirmed",
+          "from_unit": "lesson_content",
+          "to_unit": "http_response"
+        }
+      ],
+      "exception_exit": "contract error or safe hold; no success on unknown",
+      "entry_unit": "service_session"
+    },
+    {
+      "id": "P01",
+      "entry": "P01-OP01",
+      "edges": [
+        {
+          "from": "P01-OP01",
+          "to": "P01-OP02",
+          "when": "required predecessor confirmed",
+          "from_unit": "service_session",
+          "to_unit": "reference_generation"
+        },
+        {
+          "from": "P01-OP02",
+          "to": "P01-OP03",
+          "when": "required predecessor confirmed",
+          "from_unit": "reference_generation",
+          "to_unit": "reference_generation"
+        }
+      ],
+      "exception_exit": "contract error or safe hold; no success on unknown",
+      "entry_unit": "service_session"
+    },
+    {
+      "id": "F01",
+      "entry": "F01-OP01",
+      "edges": [
+        {
+          "from": "F01-OP01",
+          "to": "F01-OP02",
+          "when": "required predecessor confirmed",
+          "from_unit": "service_session",
+          "to_unit": "material_lifecycle"
+        },
+        {
+          "from": "F01-OP02",
+          "to": "F01-OP03",
+          "when": "required predecessor confirmed",
+          "from_unit": "material_lifecycle",
+          "to_unit": "material_lifecycle"
+        }
+      ],
+      "exception_exit": "contract error or safe hold; no success on unknown",
+      "entry_unit": "service_session"
+    },
+    {
+      "id": "F02",
+      "entry": "F02-OP01",
+      "edges": [
+        {
+          "from": "F02-OP01",
+          "to": "F02-OP02",
+          "when": "required predecessor confirmed",
+          "from_unit": "service_session",
+          "to_unit": "material_lifecycle"
+        },
+        {
+          "from": "F02-OP02",
+          "to": "F02-OP03",
+          "when": "required predecessor confirmed",
+          "from_unit": "material_lifecycle",
+          "to_unit": "material_lifecycle"
+        }
+      ],
+      "exception_exit": "contract error or safe hold; no success on unknown",
+      "entry_unit": "service_session"
+    },
+    {
+      "id": "W01",
+      "entry": "W01-OP01",
+      "edges": [
+        {
+          "from": "W01-OP01",
+          "to": "W01-OP02",
+          "when": "required predecessor confirmed",
+          "from_unit": "service_session",
+          "to_unit": "approval_basis"
+        },
+        {
+          "from": "W01-OP02",
+          "to": "W01-OP03",
+          "when": "required predecessor confirmed",
+          "from_unit": "approval_basis",
+          "to_unit": "approval_basis"
+        },
+        {
+          "from": "W01-OP03",
+          "to": "W01-OP04",
+          "when": "required predecessor confirmed",
+          "from_unit": "approval_basis",
+          "to_unit": "conversion_engine"
+        },
+        {
+          "from": "W01-OP04",
+          "to": "W01-OP05",
+          "when": "required predecessor confirmed",
+          "from_unit": "conversion_engine",
+          "to_unit": "approval_basis"
+        },
+        {
+          "from": "W01-OP05",
+          "to": "W01-OP06",
+          "when": "required predecessor confirmed",
+          "from_unit": "approval_basis",
+          "to_unit": "approval_basis"
+        }
+      ],
+      "exception_exit": "nonexecutable targets retained in response; no preparation ID if none",
+      "entry_unit": "service_session"
+    },
+    {
+      "id": "W02",
+      "entry": "W02-OP01",
+      "edges": [
+        {
+          "from": "W02-OP01",
+          "to": "W02-OP02",
+          "when": "valid",
+          "from_unit": "service_session",
+          "to_unit": "work_admission"
+        },
+        {
+          "from": "W02-OP02",
+          "to": "W02-OP03",
+          "when": "scope fixed",
+          "from_unit": "work_admission",
+          "to_unit": "work_admission"
+        },
+        {
+          "from": "W02-OP03",
+          "to": "W02-OP04",
+          "when": "each goal",
+          "from_unit": "work_admission",
+          "to_unit": "work_execution"
+        },
+        {
+          "from": "W02-OP03",
+          "to": "W02-OP10",
+          "when": "empty goals",
+          "from_unit": "work_admission",
+          "to_unit": "work_completion"
+        },
+        {
+          "from": "W02-OP04",
+          "to": "W02-OP05",
+          "when": "task confirmed",
+          "from_unit": "work_execution",
+          "to_unit": "external_access"
+        },
+        {
+          "from": "W02-OP04",
+          "to": "W02-OP08",
+          "when": "task unavailable",
+          "from_unit": "work_execution",
+          "to_unit": "record_integrity"
+        },
+        {
+          "from": "W02-OP05",
+          "to": "W02-OP06",
+          "when": "access verified",
+          "from_unit": "external_access",
+          "to_unit": "external_read"
+        },
+        {
+          "from": "W02-OP05",
+          "to": "W02-OP07",
+          "when": "blocked/expired",
+          "from_unit": "external_access",
+          "to_unit": "resource_lifecycle"
+        },
+        {
+          "from": "W02-OP06",
+          "to": "W02-OP07",
+          "when": "any outcome",
+          "from_unit": "external_read",
+          "to_unit": "resource_lifecycle"
+        },
+        {
+          "from": "W02-OP07",
+          "to": "W02-OP08",
+          "when": "cleanup outcome separate",
+          "from_unit": "resource_lifecycle",
+          "to_unit": "record_integrity"
+        },
+        {
+          "from": "W02-OP08",
+          "to": "W02-OP04",
+          "when": "next goal",
+          "from_unit": "record_integrity",
+          "to_unit": "work_execution"
+        },
+        {
+          "from": "W02-OP08",
+          "to": "W02-OP10",
+          "when": "all goals resolved",
+          "from_unit": "record_integrity",
+          "to_unit": "work_completion"
+        },
+        {
+          "from": "W02-OP10",
+          "to": "W02-OP09",
+          "when": "aggregate validated",
+          "from_unit": "work_completion",
+          "to_unit": "work_completion"
+        }
+      ],
+      "exception_exit": "acceptance failure no execution; unresolved records S04",
+      "entry_unit": "service_session"
+    },
+    {
+      "id": "W03",
+      "entry": "W03-OP01",
+      "edges": [
+        {
+          "from": "W03-OP01",
+          "to": "W03-OP02",
+          "when": "valid",
+          "from_unit": "service_session",
+          "to_unit": "work_admission"
+        },
+        {
+          "from": "W03-OP02",
+          "to": "W03-OP03",
+          "when": "new acceptance only",
+          "from_unit": "work_admission",
+          "to_unit": "approval_basis"
+        },
+        {
+          "from": "W03-OP03",
+          "to": "W03-OP04",
+          "when": "basis valid",
+          "from_unit": "approval_basis",
+          "to_unit": "work_admission"
+        },
+        {
+          "from": "W03-OP04",
+          "to": "W03-OP05",
+          "when": "each goal",
+          "from_unit": "work_admission",
+          "to_unit": "work_execution"
+        },
+        {
+          "from": "W03-OP05",
+          "to": "W03-OP06",
+          "when": "task confirmed",
+          "from_unit": "work_execution",
+          "to_unit": "external_access"
+        },
+        {
+          "from": "W03-OP05",
+          "to": "W03-OP13",
+          "when": "task unavailable",
+          "from_unit": "work_execution",
+          "to_unit": "record_integrity"
+        },
+        {
+          "from": "W03-OP06",
+          "to": "W03-OP07",
+          "when": "access verified",
+          "from_unit": "external_access",
+          "to_unit": "work_execution"
+        },
+        {
+          "from": "W03-OP06",
+          "to": "W03-OP12",
+          "when": "blocked",
+          "from_unit": "external_access",
+          "to_unit": "resource_lifecycle"
+        },
+        {
+          "from": "W03-OP07",
+          "to": "W03-OP08",
+          "when": "all gates valid",
+          "from_unit": "work_execution",
+          "to_unit": "record_integrity"
+        },
+        {
+          "from": "W03-OP07",
+          "to": "W03-OP12",
+          "when": "blocked",
+          "from_unit": "work_execution",
+          "to_unit": "resource_lifecycle"
+        },
+        {
+          "from": "W03-OP08",
+          "to": "W03-OP09",
+          "when": "new durable attempt and current ownership",
+          "from_unit": "record_integrity",
+          "to_unit": "external_write"
+        },
+        {
+          "from": "W03-OP08",
+          "to": "W03-OP10",
+          "when": "existing/unknown: evidence only, no send",
+          "from_unit": "record_integrity",
+          "to_unit": "record_integrity"
+        },
+        {
+          "from": "W03-OP08",
+          "to": "W03-OP12",
+          "when": "rejected before effect",
+          "from_unit": "record_integrity",
+          "to_unit": "resource_lifecycle"
+        },
+        {
+          "from": "W03-OP09",
+          "to": "W03-OP10",
+          "when": "any evidence",
+          "from_unit": "external_write",
+          "to_unit": "record_integrity"
+        },
+        {
+          "from": "W03-OP10",
+          "to": "W03-OP11",
+          "when": "confirmed effect requiring mutation",
+          "from_unit": "record_integrity",
+          "to_unit": "lesson_reflection"
+        },
+        {
+          "from": "W03-OP10",
+          "to": "W03-OP15",
+          "when": "otherwise",
+          "from_unit": "record_integrity",
+          "to_unit": "work_completion"
+        },
+        {
+          "from": "W03-OP11",
+          "to": "W03-OP15",
+          "when": "persistence outcome",
+          "from_unit": "lesson_reflection",
+          "to_unit": "work_completion"
+        },
+        {
+          "from": "W03-OP15",
+          "to": "W03-OP12",
+          "when": "result classified",
+          "from_unit": "work_completion",
+          "to_unit": "resource_lifecycle"
+        },
+        {
+          "from": "W03-OP12",
+          "to": "W03-OP13",
+          "when": "cleanup separate",
+          "from_unit": "resource_lifecycle",
+          "to_unit": "record_integrity"
+        },
+        {
+          "from": "W03-OP13",
+          "to": "W03-OP05",
+          "when": "next goal",
+          "from_unit": "record_integrity",
+          "to_unit": "work_execution"
+        },
+        {
+          "from": "W03-OP13",
+          "to": "W03-OP14",
+          "when": "all goals and attempts resolved",
+          "from_unit": "record_integrity",
+          "to_unit": "work_completion"
+        }
+      ],
+      "exception_exit": "prior identical returns 202; changed/invalid rejects; unknown record holds S04; no additional attempt",
+      "entry_unit": "service_session"
+    },
+    {
+      "id": "W04",
+      "entry": "W04-OP01",
+      "edges": [
+        {
+          "from": "W04-OP01",
+          "to": "W04-OP02",
+          "when": "required predecessor confirmed",
+          "from_unit": "service_session",
+          "to_unit": "record_integrity"
+        },
+        {
+          "from": "W04-OP02",
+          "to": "W04-OP03",
+          "when": "required predecessor confirmed",
+          "from_unit": "record_integrity",
+          "to_unit": "work_completion"
+        }
+      ],
+      "exception_exit": "read only; invalid facts 503; missing 404",
+      "entry_unit": "service_session"
+    },
+    {
+      "id": "I01",
+      "entry": "I01-OP01",
+      "edges": [
+        {
+          "from": "I01-OP01",
+          "to": "I01-OP02",
+          "when": "valid",
+          "from_unit": "service_session",
+          "to_unit": "work_admission"
+        },
+        {
+          "from": "I01-OP02",
+          "to": "I01-OP03",
+          "when": "new acceptance only",
+          "from_unit": "work_admission",
+          "to_unit": "work_admission"
+        },
+        {
+          "from": "I01-OP03",
+          "to": "I01-OP04",
+          "when": "source/destination valid",
+          "from_unit": "work_admission",
+          "to_unit": "work_admission"
+        },
+        {
+          "from": "I01-OP04",
+          "to": "I01-OP05",
+          "when": "each goal",
+          "from_unit": "work_admission",
+          "to_unit": "work_execution"
+        },
+        {
+          "from": "I01-OP05",
+          "to": "I01-OP06",
+          "when": "task confirmed",
+          "from_unit": "work_execution",
+          "to_unit": "external_access"
+        },
+        {
+          "from": "I01-OP05",
+          "to": "I01-OP11",
+          "when": "task unavailable",
+          "from_unit": "work_execution",
+          "to_unit": "record_integrity"
+        },
+        {
+          "from": "I01-OP06",
+          "to": "I01-OP07",
+          "when": "access verified",
+          "from_unit": "external_access",
+          "to_unit": "external_read"
+        },
+        {
+          "from": "I01-OP06",
+          "to": "I01-OP10",
+          "when": "blocked",
+          "from_unit": "external_access",
+          "to_unit": "resource_lifecycle"
+        },
+        {
+          "from": "I01-OP07",
+          "to": "I01-OP08",
+          "when": "verified fields",
+          "from_unit": "external_read",
+          "to_unit": "conversion_engine"
+        },
+        {
+          "from": "I01-OP07",
+          "to": "I01-OP10",
+          "when": "insufficient evidence",
+          "from_unit": "external_read",
+          "to_unit": "resource_lifecycle"
+        },
+        {
+          "from": "I01-OP08",
+          "to": "I01-OP09",
+          "when": "valid candidate",
+          "from_unit": "conversion_engine",
+          "to_unit": "lesson_reflection"
+        },
+        {
+          "from": "I01-OP08",
+          "to": "I01-OP10",
+          "when": "blocking error",
+          "from_unit": "conversion_engine",
+          "to_unit": "resource_lifecycle"
+        },
+        {
+          "from": "I01-OP09",
+          "to": "I01-OP10",
+          "when": "any persistence outcome",
+          "from_unit": "lesson_reflection",
+          "to_unit": "resource_lifecycle"
+        },
+        {
+          "from": "I01-OP10",
+          "to": "I01-OP11",
+          "when": "cleanup separate",
+          "from_unit": "resource_lifecycle",
+          "to_unit": "record_integrity"
+        },
+        {
+          "from": "I01-OP11",
+          "to": "I01-OP05",
+          "when": "next goal",
+          "from_unit": "record_integrity",
+          "to_unit": "work_execution"
+        },
+        {
+          "from": "I01-OP11",
+          "to": "I01-OP12",
+          "when": "all goals resolved",
+          "from_unit": "record_integrity",
+          "to_unit": "work_completion"
+        }
+      ],
+      "exception_exit": "prior identical returns 202; conflict rejects; unresolved S04",
+      "entry_unit": "service_session"
+    },
+    {
+      "id": "S01",
+      "entry": "S01-OP01",
+      "edges": [
+        {
+          "from": "S01-OP01",
+          "to": "S01-OP02",
+          "when": "exclusive ownership",
+          "from_unit": "work_execution",
+          "to_unit": "reference_observation"
+        },
+        {
+          "from": "S01-OP02",
+          "to": "S01-OP03",
+          "when": "each scope",
+          "from_unit": "reference_observation",
+          "to_unit": "external_read"
+        },
+        {
+          "from": "S01-OP03",
+          "to": "S01-OP04",
+          "when": "complete changed",
+          "from_unit": "external_read",
+          "to_unit": "reference_observation"
+        },
+        {
+          "from": "S01-OP03",
+          "to": "S01-OP06",
+          "when": "unchanged/incomplete",
+          "from_unit": "external_read",
+          "to_unit": "reference_observation"
+        },
+        {
+          "from": "S01-OP04",
+          "to": "S01-OP05",
+          "when": "valid candidate",
+          "from_unit": "reference_observation",
+          "to_unit": "reference_generation"
+        },
+        {
+          "from": "S01-OP04",
+          "to": "S01-OP06",
+          "when": "hold",
+          "from_unit": "reference_observation",
+          "to_unit": "reference_observation"
+        },
+        {
+          "from": "S01-OP05",
+          "to": "S01-OP06",
+          "when": "any outcome",
+          "from_unit": "reference_generation",
+          "to_unit": "reference_observation"
+        },
+        {
+          "from": "S01-OP06",
+          "to": "S01-OP02",
+          "when": "next scope; scope record only, representative END after all",
+          "from_unit": "reference_observation",
+          "to_unit": "reference_observation"
+        }
+      ],
+      "exception_exit": "overlap report; unknown save hold; activation pending",
+      "entry_unit": "work_execution"
+    },
+    {
+      "id": "S02",
+      "entry": "S02-OP01",
+      "edges": [
+        {
+          "from": "S02-OP01",
+          "to": "S02-OP02",
+          "when": "current failure",
+          "from_unit": "reference_incident",
+          "to_unit": "external_read"
+        },
+        {
+          "from": "S02-OP02",
+          "to": "S02-OP03",
+          "when": "prior usable",
+          "from_unit": "external_read",
+          "to_unit": "reference_generation"
+        },
+        {
+          "from": "S02-OP02",
+          "to": "S02-OP04",
+          "when": "both unusable",
+          "from_unit": "external_read",
+          "to_unit": "reference_incident"
+        }
+      ],
+      "exception_exit": "historical record only; unknown hold; closure independent event with evidence",
+      "notes": "OP05 independently triggered by incident gate/closure evidence, not sequential tail.",
+      "entry_unit": "reference_incident"
+    },
+    {
+      "id": "S03",
+      "entry": "S03-OP01",
+      "edges": [
+        {
+          "from": "S03-OP01",
+          "to": "S03-OP02",
+          "when": "browser/profile obligation",
+          "from_unit": "resource_lifecycle",
+          "to_unit": "resource_lifecycle"
+        },
+        {
+          "from": "S03-OP01",
+          "to": "S03-OP03",
+          "when": "file obligation",
+          "from_unit": "resource_lifecycle",
+          "to_unit": "material_lifecycle"
+        },
+        {
+          "from": "S03-OP02",
+          "to": "S03-OP05",
+          "when": "cleanup result",
+          "from_unit": "resource_lifecycle",
+          "to_unit": "record_integrity"
+        },
+        {
+          "from": "S03-OP03",
+          "to": "S03-OP04",
+          "when": "eligible exact objects",
+          "from_unit": "material_lifecycle",
+          "to_unit": "material_lifecycle"
+        },
+        {
+          "from": "S03-OP03",
+          "to": "S03-OP05",
+          "when": "none/hold",
+          "from_unit": "material_lifecycle",
+          "to_unit": "record_integrity"
+        },
+        {
+          "from": "S03-OP04",
+          "to": "S03-OP05",
+          "when": "any outcome",
+          "from_unit": "material_lifecycle",
+          "to_unit": "record_integrity"
+        }
+      ],
+      "exception_exit": "unknown references hold; cleanup failure alert",
+      "entry_unit": "resource_lifecycle"
+    },
+    {
+      "id": "S04",
+      "entry": "S04-OP01",
+      "edges": [
+        {
+          "from": "S04-OP01",
+          "to": "S04-OP02",
+          "when": "exclusive recovery ownership",
+          "from_unit": "work_recovery",
+          "to_unit": "record_integrity"
+        },
+        {
+          "from": "S04-OP02",
+          "to": "S04-OP03",
+          "when": "known facts",
+          "from_unit": "record_integrity",
+          "to_unit": "external_read"
+        },
+        {
+          "from": "S04-OP03",
+          "to": "S04-OP04",
+          "when": "missing END",
+          "from_unit": "external_read",
+          "to_unit": "work_recovery"
+        },
+        {
+          "from": "S04-OP03",
+          "to": "S04-OP05",
+          "when": "all existing valid",
+          "from_unit": "external_read",
+          "to_unit": "work_completion"
+        },
+        {
+          "from": "S04-OP04",
+          "to": "S04-OP03",
+          "when": "next unresolved goal",
+          "from_unit": "work_recovery",
+          "to_unit": "external_read"
+        },
+        {
+          "from": "S04-OP04",
+          "to": "S04-OP05",
+          "when": "all resolved",
+          "from_unit": "work_recovery",
+          "to_unit": "work_completion"
+        }
+      ],
+      "exception_exit": "unknown record hold; no write replay",
+      "entry_unit": "work_recovery"
+    },
+    {
+      "id": "S05",
+      "entry": "S05-OP01",
+      "edges": [
+        {
+          "from": "S05-OP01",
+          "to": "S05-OP02",
+          "when": "private scrape",
+          "from_unit": "operational_telemetry",
+          "to_unit": "operational_telemetry"
+        },
+        {
+          "from": "S05-OP02",
+          "to": "S05-OP03",
+          "when": "alert condition",
+          "from_unit": "operational_telemetry",
+          "to_unit": "operational_telemetry"
+        }
+      ],
+      "exception_exit": "contract error or safe hold; no success on unknown",
+      "entry_unit": "operational_telemetry"
+    },
+    {
+      "id": "S06",
+      "entry": "S06-OP01",
+      "edges": [
+        {
+          "from": "S06-OP01",
+          "to": "S06-OP02",
+          "when": "eligible",
+          "from_unit": "work_admission",
+          "to_unit": "work_admission"
+        },
+        {
+          "from": "S06-OP02",
+          "to": "S06-OP03",
+          "when": "new occurrence only",
+          "from_unit": "work_admission",
+          "to_unit": "external_read"
+        },
+        {
+          "from": "S06-OP03",
+          "to": "S06-OP04",
+          "when": "any outcome",
+          "from_unit": "external_read",
+          "to_unit": "work_completion"
+        }
+      ],
+      "exception_exit": "existing occurrence S04; unknown hold; activation pending",
+      "entry_unit": "work_admission"
+    },
+    {
+      "id": "S07",
+      "entry": "S07-OP01",
+      "edges": [
+        {
+          "from": "S07-OP01",
+          "to": "S07-OP02",
+          "when": "permitted and due",
+          "from_unit": "session_maintenance",
+          "to_unit": "session_maintenance"
+        },
+        {
+          "from": "S07-OP02",
+          "to": "S07-OP03",
+          "when": "any outcome",
+          "from_unit": "session_maintenance",
+          "to_unit": "session_maintenance"
+        }
+      ],
+      "exception_exit": "ineligible skip; activation pending",
+      "entry_unit": "session_maintenance"
+    }
+  ],
+  "cross_flow": [
+    [
+      "A03/A05",
+      "S03",
+      "durable cleanup obligation"
+    ],
+    [
+      "A04",
+      "S03",
+      "waiting interaction cleanup"
+    ],
+    [
+      "W02",
+      "I01",
+      "owned ended confirmed unlinked evidence"
+    ],
+    [
+      "W01",
+      "W03",
+      "owned preparation RESPONSE"
+    ],
+    [
+      "W02/W03/I01",
+      "W04",
+      "durable acceptance and live/terminal facts"
+    ],
+    [
+      "W02/W03/I01/S06",
+      "S04",
+      "lost ownership or unresolved records"
+    ],
+    [
+      "W03",
+      "S02",
+      "scoped structural failure evidence"
+    ],
+    [
+      "S02",
+      "W01/W03",
+      "incident gate"
+    ],
+    [
+      "S02",
+      "S01",
+      "authorized scoped observation only if enabled"
+    ],
+    [
+      "F01",
+      "L01/L04/L05",
+      "staging identity"
+    ],
+    [
+      "L01/L04/L05",
+      "F02",
+      "verified final active reference"
+    ],
+    [
+      "L01/L04/L05/L07/W03/I01",
+      "S03",
+      "file reference protection"
+    ],
+    [
+      "S06",
+      "W02",
+      "read-only reuse"
+    ],
+    [
+      "S07",
+      "S03",
+      "resource cleanup"
+    ]
+  ],
+  "verification": {
+    "units": 22,
+    "flows": 27,
+    "operations": 131,
+    "edges": 127,
+    "invalid_edges": [],
+    "unknown_data": [],
+    "unknown_environment": []
+  },
+  "required_cooperation": [
+    {
+      "flow": "A03/A05",
+      "sequence": "identity gate -> account/lesson/record atomic commit -> cleanup dispatch -> router response; no physical purge inside transaction"
+    },
+    {
+      "flow": "W03",
+      "sequence": "external read current target -> approval_basis compare -> work_execution effect gate -> record_integrity durable claim -> external_write -> external_read verify -> record_integrity attempt END -> lesson_reflection + target END atomic -> resource_lifecycle -> work_completion",
+      "status": "missing explicit current comparison in historical graph; not passed"
+    },
+    {
+      "flow": "W04",
+      "sequence": "record_integrity -> work_completion status; conditional viewer_interaction grant, no recovery",
+      "status": "grant boundary not explicit"
+    },
+    {
+      "flow": "S02",
+      "sequence": "reference_incident gate before W01/W03; closure only latest ordinary path evidence under generation gate",
+      "status": "split historical compound operation"
+    },
+    {
+      "flow": "W02/W03/I01/S06",
+      "sequence": "work_admission durable accept -> executor dispatch -> work_execution",
+      "status": "dispatch ownership not explicit"
+    },
+    {
+      "flow": "S06/S07",
+      "sequence": "verified observation/activity -> record -> release -> closure as applicable",
+      "status": "exact evidence/closure ordering pending"
+    }
+  ],
+  "limitations": [
+    "Existing conditional dependency graph reused; edges are precedence not necessarily direct calls.",
+    "Union of resource accesses is not an authorization grant; per-operation conditions required.",
+    "Original branch/state predicates not independently verified; no sufficiency approval.",
+    "No runtime/CI validation."
+  ]
+}
