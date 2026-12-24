@@ -1,0 +1,153 @@
+{
+  "status": "static_scenario_review_not_runtime_verified",
+  "source": "51ed11d4a4698bd5255e3404ea2b7447d5022a4e",
+  "fields": {
+    "REQUEST": {
+      "required": [
+        "action",
+        "account_id when owned",
+        "validated action-specific input"
+      ],
+      "conditional": [
+        "request_id if correlation needed",
+        "frozen ordered goals",
+        "source/preparation reference",
+        "acceptance deadline if async"
+      ]
+    },
+    "RESPONSE": {
+      "required": [
+        "first REQUEST ref",
+        "http_status when HTTP",
+        "committed result or safe error"
+      ],
+      "conditional": [
+        "consent effective time/policy",
+        "approval basis",
+        "accepted work identity derived from REQUEST"
+      ]
+    },
+    "TASK": {
+      "required": [
+        "action",
+        "owner",
+        "explicit parent refs where applicable"
+      ],
+      "conditional": [
+        "goal_index",
+        "exact target if not immutable parent-derived",
+        "attempt identity",
+        "profile generation",
+        "policy/reference identity",
+        "cleanup scope"
+      ]
+    },
+    "END": {
+      "required": [
+        "first TASK ref",
+        "outcome"
+      ],
+      "conditional": [
+        "actual result facts",
+        "safe errors for non-success",
+        "actual observed time",
+        "external effect and internal commit separately",
+        "evidence refs"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "V01",
+      "scenario": "accepted no goal",
+      "fixture": "accepted REQUEST frozen goals; RESPONSE; no goal TASK",
+      "expected": "accepted until deadline; after deadline recovery must close each unstarted goal",
+      "result": "conditional",
+      "condition": "requires durable acceptance deadline and recovery rule"
+    },
+    {
+      "id": "V02",
+      "scenario": "partial goals",
+      "fixture": "frozen goals [0,1]; END for 0 only",
+      "expected": "not terminal; goal 1 pending or recovery",
+      "result": "pass_static",
+      "condition": "exact one-to-one identity required"
+    },
+    {
+      "id": "V03",
+      "scenario": "all goals ended cleanup pending",
+      "fixture": "all goal ENDs; outstanding cleanup obligation",
+      "expected": "cannot infer current contract terminal solely from goals",
+      "result": "fail_candidate",
+      "condition": "retain representative END unless cleanup/terminal semantics redesigned"
+    },
+    {
+      "id": "V04",
+      "scenario": "crash after external mutation",
+      "fixture": "attempt TASK before mutation; no END",
+      "expected": "unknown effect; read-only reconciliation; no resend",
+      "result": "conditional",
+      "condition": "unique attempt admission and ownership fencing required"
+    },
+    {
+      "id": "V05",
+      "scenario": "external confirmed internal failed",
+      "fixture": "attempt END confirmed; goal END external confirmed/internal failed",
+      "expected": "FAILED with external success preserved",
+      "result": "pass_static",
+      "condition": "atomic applied+goal END when committed; unknown distinct"
+    },
+    {
+      "id": "V06",
+      "scenario": "duplicate request",
+      "fixture": "immutable W01 response; normalized selected targets; existing accepted REQUEST",
+      "expected": "reuse exact accepted work",
+      "result": "conditional",
+      "condition": "transaction lock and reread unknown commit; no new acceptance"
+    },
+    {
+      "id": "V07",
+      "scenario": "withdraw then regrant",
+      "fixture": "A05 committed response IDs; effective time/policy; exact old profile generation cleanup obligation",
+      "expected": "old generation remains fenced; new profile only after old purge confirmed",
+      "result": "conditional",
+      "condition": "response can replace consent TASK only with atomic evidence and all reference consumers migrated"
+    },
+    {
+      "id": "V08",
+      "scenario": "restart auth maintenance",
+      "fixture": "profile creation identity/deadline; auth start; proven extension; pinned policy",
+      "expected": "compute due and expiry; unknown holds",
+      "result": "pass_static",
+      "condition": "actual observed times, not created_at; same generation"
+    },
+    {
+      "id": "V09",
+      "scenario": "unresolved reference incident",
+      "fixture": "incident TASK without valid closure END",
+      "expected": "block overlapping scope; new version alone not closure",
+      "result": "pass_static",
+      "condition": "retain incident record"
+    },
+    {
+      "id": "V10",
+      "scenario": "out of order observation",
+      "fixture": "per-field confirmed observation time and latest failed attempt time",
+      "expected": "select newest confirmed per field; separate failure",
+      "result": "pass_static",
+      "condition": "stable tie rule and exact target identity needed"
+    }
+  ],
+  "decisions": {
+    "representative_end": "retain current contract; aggregate derivable but terminal closure not proven",
+    "claim": "remove independent authority concept only; retain durable attempt and equivalent uniqueness/fencing",
+    "consent": "candidate response consolidation conditional; retain existing until migration and tests",
+    "reference_run": "retain until complete scope and closure reconstruction verified",
+    "session": "retain seven fields; distinguish unknown and proven unlimited; no runtime proof"
+  },
+  "limitations": [
+    "manual static scenario reasoning only; no executable fixtures or database tests",
+    "field groups not complete per-action JSON schemas",
+    "no DDL or implementation changes"
+  ]
+}
