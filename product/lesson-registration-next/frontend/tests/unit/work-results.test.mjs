@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readResult, retryTargets, summaryText } from '../../src/core/work-results.js';
+import { uuid } from '../support/sample-lessons.mjs';
+
+const result = (external_effect, applied_update, code, more) => ({ lesson_id: uuid(1), platform_id: 1, external_effect, applied_update, effects: [], ...(code ? { error: { code, message: '서버 이유' } } : {}), ...more });
+
+test('결과 조합마다 문구와 다음 행동이 하나로 정해진다', () => {
+  const rows = [
+    [['confirmed', 'confirmed'], 'CREATE', '등록했습니다', 'ok', null], [['confirmed', 'confirmed'], 'UPDATE', '수정했습니다', 'ok', null], [['confirmed', 'not_required'], 'DELETE', '삭제했습니다', 'ok', null],
+    [['confirmed', 'failed', 'APPLIED_UPDATE_FAILED'], 'CREATE', '플랫폼에는 반영됐지만 차자유 기록에 남기지 못했습니다', 'warn', 'look'], [['confirmed', 'unknown', 'APPLIED_VALUE_UNCONFIRMED'], 'UPDATE', '플랫폼에는 반영됐지만 차자유 기록에 남기지 못했습니다', 'warn', 'look'],
+    [['confirmed', 'failed', 'APPLIED_VALUE_MISMATCH'], 'CREATE', '플랫폼에 반영된 값이 승인한 값과 다릅니다', 'warn', 'look'], [['unknown', 'not_required', 'EXTERNAL_EFFECT_UNKNOWN'], 'CREATE', '반영됐는지 확인하지 못했습니다', 'warn', 'look'],
+    [['not_reached', 'not_required', 'EXTERNAL_AUTH_REQUIRED'], 'CREATE', '시작하지 못했습니다', 'idle', 'retry'], [['failed', 'not_required', 'EXTERNAL_EFFECT_FAILED'], 'DELETE', '반영되지 않았습니다', 'idle', 'retry'],
+  ];
+  for (const [args, operation, title, tone, next] of rows) { const r = readResult(result(...args), operation); assert.deepEqual([r.title, r.tone, r.next], [title, tone, next], args.join('/')); }
+});
+test('반영 여부를 모르거나 이미 반영된 대상은 절대 다시 준비하지 않는다', () => {
+  const all = ['confirmed', 'failed', 'not_reached', 'unknown'].flatMap((e) => (e === 'confirmed' ? ['confirmed', 'not_required', 'failed', 'unknown'] : ['not_required']).map((a, i) => ({ ...result(e, a, 'X'), platform_id: i + 1 })));
+  assert.deepEqual(all.filter((r) => readResult(r, 'CREATE').next === 'retry').map((r) => r.external_effect), ['failed', 'not_reached']); assert.equal(retryTargets(all, 'CREATE').length, 2); assert.deepEqual(retryTargets([result('not_reached', 'not_required', 'X')], 'CREATE'), [{ lesson_id: uuid(1), platform_id: 1 }]);
+});
+test('플랫폼 반영과 차자유 기록을 두 줄로 나눈다', () => {
+  const lines = (r) => readResult(r, 'CREATE').facts; assert.deepEqual(lines(result('confirmed', 'confirmed')), [['플랫폼 반영', '확인됨'], ['차자유 기록', '저장됨']]); assert.deepEqual(lines(result('unknown', 'not_required', 'X')), [['플랫폼 반영', '확인 못함'], ['차자유 기록', '바꾸지 않음'], ['이유', '서버 이유']]);
+  assert.deepEqual(lines(result('not_reached', 'not_required', 'X')), [['플랫폼 반영', '시작 전에 멈춤'], ['차자유 기록', '바꾸지 않음'], ['이유', '서버 이유']]); assert.equal(lines(result('confirmed', 'failed', 'X'))[1][1], '저장하지 못함'); assert.equal(lines(result('confirmed', 'unknown', 'X'))[1][1], '확인 못함');
+  assert.equal(readResult(result('confirmed', 'confirmed', null, { effects: ['EXTERNAL_DELETE', 'LESSON_RETIRE'] }), 'DELETE').retired, true);
+});
+test('한 줄 요약은 끝난 것, 확인할 것, 못 한 것을 센다', () => {
+  assert.equal(summaryText([result('confirmed', 'confirmed'), result('unknown', 'not_required', 'X'), result('not_reached', 'not_required', 'X')], 'CREATE'), '3건 중 1건 등록 완료, 1건 확인 필요, 1건 반영 안 됨'); assert.equal(summaryText([result('confirmed', 'confirmed')], 'UPDATE'), '1건 중 1건 수정 완료');
+});

@@ -1,0 +1,26 @@
+import { FULL, SUPPORTED, applied, lesson, materialAt, sampleLessons, sampleListings, short, urlAt, uuid } from './sample-lessons.mjs';
+
+/** 측정 시험이 함께 훑는 화면. 각 장면은 처음부터 다시 연다. */
+export function scenes(t, k) {
+  const ready = () => { for (const p of t.server.state.platforms) p.operations = { ...SUPPORTED }; };
+  const at = (hash, wait, more = {}) => async (size) => { ready(); await k.start('#/settings', { lessons: sampleLessons(), size, ...more }); t.server.state.works.listings = sampleListings(); await k.go(hash); await k.seen(wait); };
+  const edit = at(`#/lessons/${uuid(1)}`, '.ed-section'); const review = async (size) => { await k.open(1, { size }); await k.prepare('탈잉', '숨고'); };
+  const sent = (hold, outcomes = {}) => async (size) => { await k.open(1, { size }); t.server.state.works.hold = hold; t.server.state.works.outcomes = outcomes; await k.prepare('탈잉', '숨고'); await k.approve('탈잉·숨고 2곳에 등록 승인'); await k.heading(hold ? /플랫폼 로그인/ : /제출 결과/); };
+  const then = (open, ...more) => async (size) => { await open(size); for (const step of more) await step(); }; const press = (label, inside) => () => k.press(label, inside); const modal = () => k.seen('dialog:modal');
+  return {
+    '온보딩(로그인 전)': (size) => k.start('', { login: false, size }), '온보딩(첫 사용)': (size) => k.start('', { size }), '빈 레슨': async (size) => { await k.start('#/lessons', { size }); await k.seen('.empty'); },
+    '레슨 편집': edit, '저장된 내용 가져오기': then(edit, press('저장된 내용 가져오기'), modal), '유튜브 주소 추가': then(edit, () => k.page.run(() => { document.querySelectorAll('.ed-section').forEach((s, i) => { s.open = i === 3; }); }), () => k.type('#video-url', 'https://youtu.be/abcdefghijk'), press('영상 추가'), press('유튜브 영상 abcdefghijk 미리보기')), '임시저장본만 있음': at(`#/lessons/${uuid(3)}`, '.choice-actions'), '삭제 확인': then(edit, press('레슨 삭제'), modal), 계정: at('#/settings', '.switch'), '보관 동의': then(at('#/settings', '.switch'), () => k.page.click('.switch'), modal), 탈퇴: then(at('#/settings', '.switch'), press('계정 탈퇴'), modal),
+    '연결된 등록물': at('#/platforms/1', '.listing'), '조회 결과': then(at('#/platforms/1', '.listing'), press('등록물 조회'), () => k.main(/재즈 화성학/)),
+    '조회 중': then(at('#/platforms/1', '.listing'), () => { t.server.state.works.hold = 'running'; }, press('등록물 조회'), () => k.seen('.skeleton')),
+    '조회 로그인 대기': then(at('#/platforms/1', '.listing'), () => { t.server.state.works.hold = 'login'; }, press('등록물 조회'), () => k.main(/로그인이 필요/)),
+    '등록할 플랫폼 고르기': (size) => k.open(1, { size }), '확인하고 승인': review, '직접 등록용 작성안': then((size) => k.open(2, { size, ready: { ...SUPPORTED, CREATE: 'unverified' } }), press('직접 등록용 작성안', '.targets'), modal),
+    '자동 등록 불가': async (size) => { await k.open(2, { size, lessons: [lesson(2, { latest: FULL, materials: [{ url: materialAt(901), targets: ['/latest/lesson'] }] })] }); await k.prepare('탈잉'); },
+    '로그인 대기': sent('login'), '로그인 창': then(sent('login'), press('탈잉 로그인 열기', '.app-foot'), modal), '승인 뒤 다시 보기': then(sent('login'), () => k.step('확인하고 승인'), () => k.heading(/승인한 내용/)),
+    '실행 중': sent('running'), '결과(완료·불명)': sent(null, { 3: 'unknown' }), '결과(시작 못 함)': sent(null, { 2: 'late', 3: 'unrecorded' }),
+  };
+}
+
+/** 서버가 줄 수 있는 모든 글자에 넣어 보는 값 */
+export const EVIL = '"><img src=x onerror="window.hacked=1"><script>window.hacked=1</script>';
+/** 계약이 허용하는 글자 자리마다 EVIL을 넣은 레슨. 주소에는 계약의 형식 검사를 통과하는 가장 나쁜 값을 넣는다. */
+export const evilLesson = () => { let n = 0; const swap = (v, key) => (typeof v === 'string' ? (/^(type|mode|day|start|end|start_month|end_month|price_time_unit|price_group_scope|venue_type|address_visibility)$/.test(key) ? v : `${EVIL}${n += 1}`) : Array.isArray(v) ? v.map((x) => swap(x, key)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([n, x]) => [n, swap(x, n)])) : v); return lesson(1, { latest: swap(FULL), draft: swap(FULL), applied: [applied(1, short(EVIL))], materials: [{ url: 'https://a.example/"><svg/onload=window.hacked=1>', targets: ['/latest/lesson'] }], observations: [{ platform_id: 1, url: urlAt(1, 1), registration_status: { state: 'present', value: EVIL, observed_at: '2026-12-22T01:20:00Z' }, exposure_status: { state: 'unknown' }, review: { state: 'present', value: EVIL, observed_at: '2026-12-22T01:20:00Z' }, student_requests: { state: 'unknown' }, error: { code: EVIL, message: EVIL }, attempted_at: '2026-12-22T01:20:00Z' }] }); };

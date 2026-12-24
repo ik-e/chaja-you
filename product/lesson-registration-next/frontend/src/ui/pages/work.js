@@ -1,0 +1,179 @@
+import { countProgress } from '../../core/lesson-progress.js';
+import { toForm } from '../../core/lesson-schema.js';
+import { platformName, titleOf } from '../../core/lesson-list.js';
+import { viewOf } from '../../core/draft-recovery.js';
+import { approveLabel, readPrepared } from '../../core/preparation.js';
+import { stepStates } from '../../core/work-steps.js';
+import { OPERATIONS, hasFiles, idsOf, keepPicks, keyOf, operationName, startOperation, targetRows } from '../../core/work-targets.js';
+import { button, linkButton, setButtonBusy } from '../button.js';
+import { el } from '../dom.js';
+import { chip } from '../lesson/fields.js';
+import { CONSENT_USES } from '../overlays/account.js';
+import { askUnknown } from '../overlays/unknown.js';
+import { askLesson, askRemoval, openDraft } from '../overlays/work.js';
+import { listingLink } from '../platform/listings.js';
+import { STEPS, createStepCards } from '../step-cards.js';
+import { createFrame } from '../work/frame.js';
+import { reviewCard } from '../work/review.js';
+import { createList } from './lessons.js';
+
+/** 다시 보내도 답이 바뀌지 않는 거절. 이때만 승인이 접수되지 않았다고 말할 수 있다. */
+const REFUSED = ['CONFLICT', 'UNPROCESSABLE', 'NOT_FOUND'];
+const SWITCH = { UPDATE: '수정으로 바꾸기', CREATE: '등록으로 바꾸기' };
+const CHECK = '대상, 내용, 실행 효과를 확인했습니다';
+
+/** SCR-020의 ① 등록할 플랫폼 고르기와 ② 확인하고 승인. review면 ②를 연다. */
+export async function workPage({ api, desk, toast, review, settings, lessons, failed, go, onRetry }) {
+  const steps = createStepCards({ onOpen: openStep, onLocked: (_, note) => toast.show(`아직 열 수 없습니다. ${note}`, 'warn') });
+  const { session } = desk; const unsure = Boolean(session?.submit); let gone = false; let busy = false;
+  const page = (frame, title, more) => ({ element: frame.element, title: `${title} · 차자유 레슨`, dispose() { gone = true; }, ...more });
+  function openStep(id) { if (id === 'approve' && !review) go('#/work/review'); else if (id === 'write' && review) go('#/work'); else scrollTo({ top: 0 }); }
+  const plain = (content, end = []) => { const frame = createFrame({ steps }); steps.update(stepStates({ stage: 'write', view: 'write' })); frame.draw({ script: 'write', title: '등록할 플랫폼 고르기', content, end, guide: 'work-write' }); return page(frame, '등록할 플랫폼 고르기'); };
+  if (!session) return plain([el('p', { class: 'ui-card' }, '먼저 레슨을 골라 주세요. 레슨 화면에서 등록할 플랫폼 고르기를 누르면 여기로 옵니다.')], [linkButton('레슨 목록 보기', { grade: 'primary', href: '#/lessons' })]);
+  const trouble = (text) => plain([el('div', { class: 'ui-alert ui-alert--error', role: 'alert' }, el('span', {}, text), button('다시 조회', { grade: 'tertiary', onClick: onRetry }))]);
+  if (failed) return trouble('레슨 목록을 불러오지 못했습니다. 저장한 레슨과 고른 내용은 그대로 있습니다.');
+
+  const known = lessons.filter((l) => session.lessons.includes(l.lesson_id)).map((l) => l.lesson_id);
+  const [listed, ...reads] = await Promise.all([api.call('P01'), ...known.map((id) => api.call('L03', { params: { lesson_id: id } }))]);
+  if (!listed.ok) return trouble('플랫폼 목록을 불러오지 못했습니다. 고른 내용은 그대로 있습니다.');
+  if (reads.some((r) => !r.ok && r.code !== 'NOT_FOUND')) return trouble('레슨 내용을 불러오지 못했습니다. 저장한 레슨과 고른 내용은 그대로 있습니다.');
+  const platforms = listed.data; const names = new Map(platforms.map((p) => [p.platform_id, p.name])); const nameOf = (id) => platformName(names, id);
+  const titles = new Map(lessons.map((l) => [l.lesson_id, titleOf(l)])); const lessonTitle = (id) => titles.get(id) ?? '(찾을 수 없는 레슨)';
+  let chosen = reads.filter((r) => r.ok).map((r) => r.data); const state = { ...session, operation: session.operation ?? (chosen[0] ? startOperation(platforms, chosen[0]) : 'CREATE') };
+  if (chosen.length < session.lessons.length && !unsure) state.lessons = chosen.map((l) => l.lesson_id);
+  const back = () => ('platform_id' in session.from ? linkButton('플랫폼으로 돌아가기', { grade: 'secondary', href: `#/platforms/${session.from.platform_id}` }) : linkButton('레슨 내용 고치기', { grade: 'secondary', href: chosen[0] ? `#/lessons/${session.from.lesson_id}` : '#/lessons' }));
+  const manual = (lessonId, platformId) => openDraft({ linked: state.operation === 'UPDATE', name: nameOf(platformId), lesson: chosen.find((l) => l.lesson_id === lessonId), onPlatform: () => go(`#/platforms/${platformId}`) });
+  const usable = () => desk.reusable({ operation: state.operation, picks: state.picks, lessons: chosen });
+  if (unsure || review && usable()) return reviewPage();
+  if (review) { review = false; history.replaceState(null, '', '#/work'); }
+  return writePage();
+
+  // ---------- ① 등록할 플랫폼 고르기 ----------
+  function writePage() {
+    const list = createList({ lessons, names, currentId: chosen[0]?.lesson_id, openAtFirst: false }); const frame = createFrame({ steps, left: list.panel }); let rows = []; let marks = [];
+    const goButton = button('준비 검사', { grade: 'primary', onClick: () => (usable() ? go('#/work/review') : prepare()) }); const unit = () => (chosen.length > 1 ? '건' : '곳');
+    const picked = () => new Set(state.picks.map(keyOf)); const save = () => desk.change({ operation: state.operation, lessons: state.lessons, picks: state.picks });
+    const choices = OPERATIONS.map(([id, name]) => ({ id, node: el('button', { type: 'button', class: 'ui-choice', on: { click: () => change(id) } }, name) }));
+    const lessonRow = el('div', { class: 'ui-row' }); const area = el('div', { class: 'platform-stage' });
+    const adder = button('＋ 레슨 추가', { grade: 'add', onClick: () => askLesson({ options: lessons.filter((l) => !state.lessons.includes(l.lesson_id)).map((l) => ({ value: l.lesson_id, title: titleOf(l), note: `…${l.lesson_id.slice(-6)}` })), onPick: addLesson }) });
+
+    function change(operation, extra = []) { state.operation = operation; state.picks = [...state.picks, ...extra]; build(); choices.find((c) => c.id === operation).node.focus({ preventScroll: true }); }
+    async function addLesson(id) {
+      const r = await api.call('L03', { params: { lesson_id: id } }); if (gone) return; if (!r.ok) { frame.say('error', '레슨 내용을 불러오지 못해 추가하지 않았습니다. 다시 추가해 주세요.'); return; }
+      chosen.push(r.data); state.lessons = [...state.lessons, id]; if ('platform_id' in session.from) state.picks = [...state.picks, { lesson_id: id, platform_id: session.from.platform_id }]; build(); adder.focus();
+    }
+    function dropLesson(id) { chosen = chosen.filter((l) => l.lesson_id !== id); state.lessons = state.lessons.filter((x) => x !== id); build(); adder.focus(); }
+    /** 업무나 레슨이 바뀌었을 때만 표를 다시 만든다. 체크할 때는 초점을 지키려고 숫자만 고친다. */
+    function build() {
+      rows = targetRows(state.operation, platforms, chosen); state.picks = keepPicks(state.picks, rows); marks = [];
+      for (const c of choices) c.node.setAttribute('aria-pressed', String(c.id === state.operation));
+      lessonRow.replaceChildren(...chosen.map((l) => (chosen.length > 1 || 'platform_id' in session.from ? chip(lessonTitle(l.lesson_id), `${lessonTitle(l.lesson_id)} 빼기`, () => dropLesson(l.lesson_id)) : el('strong', {}, lessonTitle(l.lesson_id)))), adder); adder.hidden = lessons.length <= state.lessons.length;
+      area.replaceChildren(...(chosen.length > 0 ? chosen.map(section) : [el('p', { class: 'ui-card' }, `레슨을 추가하면 ${'platform_id' in session.from ? `${nameOf(session.from.platform_id)}에` : '플랫폼에'} 올릴 수 있는지 보여 드립니다.`)])); update();
+    }
+    function section(lesson) {
+      const mine = rows.filter((r) => r.lesson === lesson); const badge = el('span', { class: 'ui-badge ui-badge--accent' }); const name = lessonTitle(lesson.lesson_id);
+      const all = (on) => () => { const keys = new Set(mine.map(keyOf)); state.picks = [...state.picks.filter((p) => !keys.has(keyOf(p))), ...(on ? mine.filter((r) => r.can).map(idsOf) : [])]; update(); };
+      const table = el('table', { class: 'targets', 'aria-label': `${name} 플랫폼` }, el('tbody', {}, mine.map((r) => {
+        const box = el('input', { type: 'checkbox', disabled: !r.can, 'aria-label': `${r.platform.name}${chosen.length > 1 ? ` · ${name}` : ''} 고르기`, on: { change: () => { state.picks = box.checked ? [...state.picks, idsOf(r)] : state.picks.filter((p) => keyOf(p) !== keyOf(r)); update(); } } }); marks.push([box, keyOf(r)]);
+        const next = SWITCH[r.next] ? button(SWITCH[r.next], { grade: 'tertiary', onClick: () => change(r.next, [idsOf(r)]) }) : r.next === 'manual' ? button('직접 등록용 작성안', { grade: 'tertiary', onClick: () => manual(r.lesson_id, r.platform_id) }) : r.next === 'lesson' && linkButton('레슨 저장하기', { grade: 'tertiary', href: `#/lessons/${r.lesson_id}` });
+        return el('tr', { class: r.can ? null : 'is-off' }, el('td', { class: 'pick__box' }, el('label', {}, box)), el('th', { scope: 'row' }, r.platform.name), el('td', {}, r.text), el('td', {}, (next || r.url) && el('div', { class: 'ui-row' }, r.url && listingLink(r.url), next)));
+      })));
+      marks.push([badge, mine]);
+      return el('section', { class: 'ui-card' }, el('div', { class: 'ui-row' }, el('h2', {}, chosen.length > 1 ? name : '플랫폼'), badge, el('span', { class: 'ui-push' }), button('가능한 곳 모두 선택', { grade: 'tertiary', onClick: all(true) }), button('모두 해제', { grade: 'tertiary', onClick: all(false) })), table);
+    }
+    function update() {
+      const on = picked(); for (const [node, key] of marks) if (Array.isArray(key)) node.textContent = `${key.filter((r) => on.has(keyOf(r))).length}곳 선택`; else node.checked = on.has(key);
+      const n = state.picks.length; const ready = usable(); if (!busy) { goButton.disabled = n === 0; goButton.textContent = n === 0 ? '준비 검사' : ready ? '준비 결과 보기' : `${n}${unit()} 준비 검사`; }
+      const one = chosen.length === 1 && viewOf(chosen[0], 'latest'); const p = one && countProgress(toForm(one.content), one.links.length);
+      steps.update(stepStates({ stage: 'write', view: 'write', readable: ready, lost: desk.lostPrep, notes: { write: [p && `입력 ${p.done}/${p.total}`, `${n}${unit()} 선택`].filter(Boolean).join(' · ') }, percents: { write: p ? p.percent : 100 } })); save(); frame.sync();
+    }
+    async function prepare() {
+      if (busy) return; busy = true; setButtonBusy(goButton, true); frame.say(); const sent = { operation: state.operation, picks: state.picks, lessons: chosen };
+      const r = await api.call('W01', { body: { operation: sent.operation, targets: sent.picks } }); if (gone) return; busy = false; setButtonBusy(goButton, false);
+      // 기다리는 동안 고른 곳을 바꿨으면 이 결과는 지금 선택과 맞지 않는다.
+      if (r.ok && usableNow(sent)) { desk.prepared({ ...sent, preparation: r.data }); go('#/work/review', { replace: false }); return; }
+      update(); if (r.ok) return; goButton.focus();
+      frame.say('error', r.effect === 'unknown' ? '준비 결과를 받지 못했습니다. 플랫폼에는 아무것도 보내지 않았습니다. 다시 눌러 주세요.' : REFUSED.includes(r.code) || r.code === 'CSRF_INVALID' ? r.message : '준비 검사를 하지 못했습니다. 플랫폼에는 아무것도 보내지 않았습니다. 잠시 후 다시 눌러 주세요.');
+    }
+    const usableNow = (sent) => sent.operation === state.operation && sent.picks === state.picks && sent.lessons === chosen;
+
+    frame.draw({ script: 'write', title: '등록할 플랫폼 고르기', lead: '마지막으로 저장한 레슨으로 진행합니다.', guide: 'work-write', start: [el('span', { class: 'ui-sub foot-note' }, '준비 검사는 플랫폼에 아무것도 보내지 않습니다')], end: [back(), goButton],
+      content: [el('section', { class: 'ui-card work-facts' }, el('span', {}, '할 일'), el('div', { class: 'ui-row', role: 'group', 'aria-label': '할 일' }, choices.map((c) => c.node)), el('span', {}, '레슨'), lessonRow), area] });
+    if (chosen.length < session.lessons.length) frame.say('warn', '고른 레슨 가운데 찾을 수 없는 레슨을 뺐습니다. 다른 곳에서 삭제되었을 수 있습니다.');
+    else if (desk.lostPrep) frame.say('warn', '새로고침해서 준비 결과를 다시 볼 수 없습니다. 준비 검사를 다시 해 주세요. 플랫폼에는 아무것도 보내지 않았습니다.');
+    build(); const again = desk.auto; desk.auto = false;
+    return page(frame, '등록할 플랫폼 고르기', { shown() { if (!again) return; if (state.picks.length > 0) prepare(); else frame.say('warn', '다시 준비할 수 있는 곳이 없습니다. 아래에서 이유를 확인해 주세요.'); } });
+  }
+
+  // ---------- ② 확인하고 승인 ----------
+  function reviewPage() {
+    review = true; const frame = createFrame({ steps }); const { operation } = state; const { name: title } = STEPS[1]; const removing = operation === 'DELETE'; let consented = settings.background_access; let consentUnknown = false;
+    const targets = desk.prep ? desk.prep.targets.map((t) => readPrepared(t, operation)) : []; const ready = targets.filter((t) => t.state === 'ready'); const on = new Set(ready.map(keyOf)); const picks = () => ready.filter((t) => on.has(keyOf(t)));
+    const many = new Set(state.picks.map((p) => p.lesson_id)).size > 1; const label = () => approveLabel(operation, picks().map((t) => nameOf(t.platform_id)));
+    const toStep = (percent, note) => steps.update(stepStates({ stage: 'approve', view: 'approve', notes: { approve: note }, percents: { approve: percent } }));
+    const prevButton = button('‹ 이전 단계', { grade: 'secondary', onClick: () => go('#/work') }); const again = () => button('다시 준비', { grade: 'primary', onClick: () => { desk.auto = true; go('#/work', { replace: true }); } });
+    const checkBox = el('input', { type: 'checkbox', on: { change: () => { mainButton.disabled = !checkBox.checked || on.size === 0; frame.sync(); } } }); const keepBox = el('input', { type: 'checkbox' });
+    const fixAt = (t, more) => { desk.fix = { lesson_id: t.lesson_id, ...more }; go(`#/lessons/${t.lesson_id}`); };
+    const firstFix = targets.find((t) => t.state === 'fix'); const firstManual = targets.find((t) => t.manual && chosen.some((l) => l.lesson_id === t.lesson_id && l.latest));
+    const mainButton = ready.length > 0 ? (removing ? button('외부 등록물 삭제', { grade: 'danger', onClick: () => askRemoval({ label: label(), targets: picks().map((t) => ({ name: nameOf(t.platform_id), title: removalTitle(t), url: t.target_url, effects: t.effects })), onConfirm: approve }) }) : button('', { grade: 'primary', onClick: () => approve() }))
+      : firstFix ? button('보완하기', { grade: 'primary', onClick: () => fixAt(firstFix, { path: firstFix.problems[0].path }) }) : firstManual ? button('직접 등록용 작성안 열기', { grade: 'primary', onClick: () => manual(firstManual.lesson_id, firstManual.platform_id) }) : again();
+    const removalTitle = (t) => { const a = chosen.find((l) => l.lesson_id === t.lesson_id)?.applied?.find((x) => x.url === t.target_url); return a?.content?.lesson?.title ?? lessonTitle(t.lesson_id); };
+
+    const cards = targets.map((t) => {
+      const lesson = chosen.find((l) => l.lesson_id === t.lesson_id); const lessonFiles = t.manual && lesson && hasFiles(lesson);
+      const extra = t.manual && lesson?.latest && el('div', { class: 'ui-row' }, lessonFiles && button('레슨에서 사진·자료 연결 확인', { grade: 'tertiary', onClick: () => fixAt(t, { files: true }) }), !(ready.length === 0 && t === firstManual && !firstFix) && button('직접 등록용 작성안', { grade: 'tertiary', onClick: () => manual(t.lesson_id, t.platform_id) }));
+      return reviewCard(t, { name: nameOf(t.platform_id), title: many ? lessonTitle(t.lesson_id) : null, operation, extra, onFix: (path) => fixAt(t, { path }), onPick: (yes) => { if (yes) on.add(keyOf(t)); else on.delete(keyOf(t)); checkBox.checked = false; update(); } });
+    });
+    const consent = ready.length > 0 && !removing && !consented && el('section', { class: 'ui-card consent' }, el('div', { class: 'ui-row' }, el('h2', {}, '플랫폼 로그인 정보 보관'), el('span', { class: 'ui-badge ui-badge--outline' }, '선택')), el('p', {}, '보관하면 다음부터 로그인을 덜 하고, 등록물 상태를 매일 확인합니다. 동의하지 않아도 승인할 수 있습니다.'), el('label', { class: 'ui-check' }, keepBox, el('span', {}, '보관에 동의합니다')),
+      el('details', { class: 'ui-details' }, el('summary', {}, '동의 내용 보기'), el('ul', { class: 'ui-list' }, CONSENT_USES.map((x) => el('li', {}, x))), el('p', {}, '암호화해 보관하고 비밀번호는 저장하지 않습니다. 계정 화면에서 언제든 끌 수 있습니다.')));
+    const warning = ready.length > 0 && el('div', { class: 'ui-alert ui-alert--warn' }, el('span', {}, el('strong', {}, '승인하면 중간에 멈출 수 없습니다. '), removing ? '삭제한 등록물은 차자유에서 되돌릴 수 없습니다.' : '승인은 플랫폼의 심사 통과나 즉시 공개를 뜻하지 않습니다.'));
+    const checkRow = ready.length > 0 && !removing && el('label', { class: 'ui-check work-check' }, checkBox, el('span', {}, CHECK));
+    const kinds = [...new Set(state.picks.map((p) => p.lesson_id))]; const lead = `${kinds.length === 1 ? lessonTitle(kinds[0]) : `레슨 ${kinds.length}개`} → ${removing ? '외부 등록물 삭제' : `플랫폼 ${operationName(operation)}`}`;
+
+    function update() { if (ready.length > 0) { if (!removing) mainButton.textContent = label(); mainButton.disabled = on.size === 0 || !removing && !checkBox.checked; } toStep(targets.length > 0 ? Math.round((ready.length / targets.length) * 100) : 0, `${targets.length}${many ? '건' : '곳'} 중 ${ready.length}${many ? '건' : '곳'} 승인 가능`); frame.sync(); }
+    function lock(yes) { busy = yes; for (const n of frame.element.querySelectorAll('.app-main :is(input, button)')) n.disabled = yes; if (!yes) for (const [i, c] of cards.entries()) if (c.box) c.box.disabled = targets[i].state !== 'ready'; prevButton.disabled = yes; setButtonBusy(mainButton, yes); if (!yes) update(); }
+
+    /** 보관 설정이 확인된 때만 true. 불명이면 다시 보내지 않고 지금 설정을 읽어 확인한다. */
+    async function saveConsent() {
+      if (!consentUnknown) { const r = await api.call('A05', { body: { background_access: true } }); if (r.ok) return true; consentUnknown = r.effect === 'unknown'; if (!consentUnknown) return false; }
+      const now = await api.call('A02'); if (!now.ok) return false; consentUnknown = false; return now.data.settings.background_access;
+    }
+    async function approve(modal) {
+      if (busy) return; const sent = picks().map(idsOf); lock(true); modal?.setBusy(true, '승인을 보내고 있습니다.'); frame.say();
+      if (keepBox.checked && !consented) {
+        consented = await saveConsent(); if (gone) return;
+        if (!consented) { lock(false); frame.say('error', `보관 설정을 ${consentUnknown ? '바꿨는지 확인하지 못했습니다' : '바꾸지 못했습니다'}. 아직 승인하지 않았습니다.`, button('다시 시도', { grade: 'tertiary', onClick: () => approve() }), button('보관 없이 진행', { grade: 'tertiary', onClick: () => { keepBox.checked = false; approve(); } })); return; }
+      }
+      desk.submitting(sent); const r = await api.call('W03', { body: desk.session.submit });
+      if (r.ok) desk.accepted(r.data.work_id, r.requestId); else if (REFUSED.includes(r.code)) desk.refused(); else if (r.effect === 'none') desk.notSent();
+      modal?.setBusy(false); modal?.close('done'); if (gone) return; busy = false;
+      if (r.ok) { go(`#/works/${r.data.work_id}`, { replace: true }); return; }
+      if (REFUSED.includes(r.code)) { showRefused(r.message); return; }
+      if (r.effect === 'none') { lock(false); frame.say('error', r.code === 'CSRF_INVALID' ? r.message : '승인을 보내지 못했습니다. 실행된 작업은 없습니다. 다시 승인해 주세요.'); return; }
+      showUnsure(r); ask(r);
+    }
+    function showRefused(text) {
+      lock(false); for (const n of frame.element.querySelectorAll('.app-main :is(input, button)')) n.disabled = true; setButtonBusy(mainButton, false);
+      frame.foot([], [prevButton, again()]); toStep(0, '다시 준비해야 함'); frame.say('error', `${text}${/다시 준비/.test(text) ? '' : ' 다시 준비해 주세요.'} 실행된 작업은 없습니다.`);
+    }
+    /** 승인이 접수됐는지 모를 때. 누르기 전에는 다시 보내지 않고, 누르면 같은 요청으로 업무 번호를 찾는다. */
+    function showUnsure(response = { requestId: null }) {
+      const { targets: sent } = desk.session.submit; toStep(0, '접수됐는지 확인 필요'); frame.say();
+      frame.draw({ script: 'approve', title, lead, guide: 'work-approve', end: [button('현재 상태 확인', { grade: 'primary', onClick: () => ask(response) })],
+        content: [el('div', { class: 'ui-alert ui-alert--error', role: 'alert' }, el('span', {}, '승인이 접수됐는지 확인하지 못했습니다. 두 번 처리되지 않도록 다시 보내지 않았습니다. 현재 상태를 먼저 확인해 주세요.')), el('section', { class: 'ui-card' }, el('h2', {}, `승인을 보낸 곳 ${sent.length}곳`), el('ul', { class: 'ui-list' }, sent.map((t) => el('li', {}, `${nameOf(t.platform_id)} · ${lessonTitle(t.lesson_id)}`))))] });
+    }
+    function ask(response) {
+      askUnknown({ response, onCheck: async (modal) => {
+        modal.setBusy(true, '접수된 업무가 있는지 확인하고 있습니다.'); const r = await api.call('W03', { body: desk.session.submit });
+        if (!r.ok && !REFUSED.includes(r.code)) { modal.setBusy(false, r.code === 'CSRF_INVALID' ? r.message : '현재 상태도 확인하지 못했습니다. 잠시 후 다시 확인해 주세요.', { error: true }); return; }
+        if (r.ok) desk.accepted(r.data.work_id, r.requestId); else desk.refused(); modal.setBusy(false); modal.close('done'); if (gone) return;
+        if (r.ok) { go(`#/works/${r.data.work_id}`, { replace: true }); return; }
+        frame.draw({ script: 'approve', title, lead, guide: 'work-approve', content: [], end: [prevButton, again()] }); prevButton.disabled = false; toStep(0, '다시 준비해야 함'); frame.say('error', `승인이 접수되지 않은 것을 확인했습니다. 실행된 작업은 없습니다. ${r.message}`);
+      } });
+    }
+
+    if (unsure) showUnsure();
+    else { frame.draw({ script: 'approve', title, lead, guide: 'work-approve', start: [ready.length > 0 && el('span', { class: 'ui-sub foot-note' }, '승인한 뒤에는 중간에 멈출 수 없습니다')], end: [prevButton, mainButton], content: [el('div', { class: 'review-grid' }, cards.map((c) => c.element)), consent, warning, checkRow] }); update(); }
+    return page(frame, title);
+  }
+}

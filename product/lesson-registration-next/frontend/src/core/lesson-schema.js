@@ -1,0 +1,162 @@
+// 화면 입력값(form)과 계약의 레슨 내용(content)을 서로 바꾼다. 화면 값은 적은 글자 그대로라서 틀린 값도 잃지 않는다.
+export const UNITS = [['TOTAL', '전체'], ['PER_CLASS', '1회'], ['PER_HOUR', '1시간']];
+export const MODES = [['IN_PERSON', '대면'], ['ONLINE', '온라인']];
+export const VENUES = [['INSTRUCTOR_SITE', '강사 공간'], ['PARTICIPANT_SITE', '수강생 방문'], ['OTHER_SITE', '기타 장소']];
+export const VISIBILITIES = [['HIDDEN', '숨김'], ['REGION_ONLY', '지역까지만'], ['FULL_ADDRESS', '전체 주소']];
+export const DAYS = [['MON', '월'], ['TUE', '화'], ['WED', '수'], ['THU', '목'], ['FRI', '금'], ['SAT', '토'], ['SUN', '일']];
+export const SCOPES = [['PER_PERSON', '1인'], ['PER_GROUP', '그룹']];
+export const CONTACTS = [['PHONE', '전화'], ['FAX', '팩스']];
+
+export const isFilled = (v) => typeof v === 'string' && /\S/.test(v);
+export const blankPlace = () => ({ mode: '', venue: '', region: '', address: '', visibility: '', negotiable: undefined, online: '', times: [], adding: null });
+export const blankPackage = () => ({ title: '', description: '', count: '', undecided: false, amount: '', unit: '', minutes: '', min: '', max: '', noMax: false, audience: '', preparations: [], adding: '', tax: undefined, scope: '', note: '', items: [], stages: [], classes: [], places: [blankPlace()] });
+export const blankCredential = () => ({ type: '', description: '', start: '', end: '', ongoing: undefined });
+export const blankContact = () => ({ type: 'PHONE', value: '', public: false });
+export const blankFaq = () => ({ question: '', answer: '' });
+export const blankForm = () => toForm({});
+
+const orBlank = (list, blank) => (list.length > 0 ? list : [blank()]);
+const number = (v) => (Number.isInteger(v) ? v.toLocaleString('ko-KR') : '');
+const texts = (source, keys) => Object.fromEntries(keys.map((k) => [k, source[k] ?? '']));
+
+export function toForm({ lesson = {}, profile = {} }) {
+  const pack = (p) => {
+    const { pricing = {}, participants = {}, curriculum = {} } = p; const group = (g) => ({ title: g.title ?? '', items: [...g.item_indices] });
+    return { ...blankPackage(), ...texts(p, ['title', 'description']), count: number(pricing.class_count), undecided: pricing.class_count === null, amount: number(pricing.amount), unit: pricing.price_time_unit ?? '', minutes: number(pricing.minutes_per_class),
+      tax: pricing.tax_included, scope: pricing.price_group_scope ?? '', note: pricing.note ?? '', min: number(participants.min), max: number(participants.max), noMax: participants.max === null, audience: participants.description ?? '', preparations: [...p.preparations ?? []],
+      items: (curriculum.items ?? []).map((i) => texts(i, ['title', 'description'])), stages: (curriculum.stages ?? []).map(group), classes: (curriculum.classes ?? []).map(group),
+      places: orBlank((p.schedule ?? []).map(({ location: l = {}, available_times: t = [] }) => ({ ...blankPlace(), ...texts(l, ['mode', 'region', 'address']), venue: l.venue_type ?? '', visibility: l.address_visibility ?? '', negotiable: l.negotiable, online: l.online_meeting_place ?? '', times: t.map((x) => ({ ...x })) })), blankPlace) };
+  };
+  return {
+    lesson: { ...texts(lesson, ['title', 'summary', 'description', 'notice']), keywords: [...lesson.keywords ?? []], adding: '' },
+    packages: orBlank((lesson.packages ?? []).map(pack), blankPackage), faq: orBlank((lesson.faq ?? []).map((x) => ({ ...x })), blankFaq),
+    profile: texts(profile, ['activity_name', 'headline', 'summary', 'description']),
+    credentials: orBlank((profile.credentials ?? []).map((c) => ({ type: c.type, description: c.description, start: c.start_month ?? '', end: c.end_month ?? '', ongoing: c.ongoing })), blankCredential),
+    contacts: orBlank((profile.contacts ?? []).map((c) => ({ type: c.type, value: c.value, public: c.public })), blankContact),
+  };
+}
+
+/** 빈 값은 빼고, 남는 것이 없으면 자신도 없앤다. null은 '미정'이나 '제한 없음'이라는 뜻이므로 남긴다. */
+const pack = (o) => { const kept = Object.entries(o).filter(([, v]) => v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0)); return kept.length > 0 ? Object.fromEntries(kept) : undefined; };
+const TIME = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
+const MONTH = /^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$/;
+
+export function slotError({ day, start, end }, others) {
+  if (!TIME.test(start) || !(TIME.test(end) || end === '24:00')) return '시간은 18:00처럼 적어 주세요. 끝나는 시간은 24:00까지 적을 수 있습니다.';
+  if (end <= start) return '끝나는 시간이 시작보다 늦어야 합니다.';
+  return others.some((o) => o.day === day && start < o.end && o.start < end) ? '이미 넣은 시간과 겹칩니다.' : null;
+}
+
+/**
+ * links: [{ url, targets }] 연결 위치는 저장본 이름을 뺀 JSON Pointer이고 번호는 화면의 줄 순서다.
+ * 빈 줄은 저장하지 않으므로 그만큼 연결 위치의 번호도 당긴다.
+ */
+export function readForm(form, links = []) {
+  const errors = new Map(); const dropped = [];
+  const fail = (path, text) => { if (!errors.has(path)) errors.set(path, text); };
+  const text = (value, path) => { if (value !== '' && !isFilled(value)) fail(path, '공백만 적을 수는 없습니다. 내용을 적거나 비워 주세요.'); return value; };
+  const whole = (value, path, least, example) => {
+    if (value === '') return undefined;
+    const n = /^\s*[0-9][0-9,]*\s*$/.test(value) ? Number(value.replaceAll(',', '')) : NaN;
+    if (Number.isSafeInteger(n) && n >= least) return n;
+    fail(path, Number.isSafeInteger(n) ? `${least} 이상으로 적어 주세요.` : `숫자만 적어 주세요. 예: ${example}`); return undefined;
+  };
+  /** 빈 줄을 뺀 목록과, 화면의 줄 번호 → 저장되는 번호 */
+  const rows = (list, at, read) => { const kept = []; const places = new Map(); list.forEach((row, i) => { const value = read(row, i); if (value === undefined) dropped.push([at, i]); else { places.set(i, kept.length); kept.push(value); } }); return { kept, places }; };
+
+  const credentials = rows(form.credentials, '/profile/credentials', (c, i) => {
+    const at = `credentials.${i}`; if (!c.type && !c.description && !c.start && !c.end && !c.ongoing) return undefined;
+    if (!isFilled(c.type)) fail(`${at}.type`, '경력 유형을 적어 주세요. 예: 공연'); if (!isFilled(c.description)) fail(`${at}.description`, '경력 내용을 적어 주세요.');
+    const end = c.ongoing ? '' : c.end; for (const [key, v] of [['start', c.start], ['end', end]]) if (v && !MONTH.test(v)) fail(`${at}.${key}`, '연도와 월을 2020-03처럼 적어 주세요.');
+    if (c.start && end && end < c.start) fail(`${at}.end`, '끝난 달이 시작한 달보다 빠릅니다.');
+    return pack({ type: c.type, description: c.description, start_month: c.start, end_month: end, ongoing: c.ongoing });
+  });
+  const contacts = rows(form.contacts, '/profile/contacts', (c, i) => {
+    if (c.value === '') return undefined; text(c.value, `contacts.${i}.value`); if (form.contacts.slice(0, i).some((o) => o.type === c.type && o.value === c.value)) fail(`contacts.${i}.value`, '위에 같은 연락처가 있습니다.');
+    return pack({ type: c.type, value: c.value, public: c.public });
+  });
+  const faq = rows(form.faq, '/lesson/faq', (f, i) => {
+    if (!f.question && !f.answer) return undefined; if (!isFilled(f.question)) fail(`faq.${i}.question`, '질문을 함께 적어 주세요.'); if (!isFilled(f.answer)) fail(`faq.${i}.answer`, '답변을 함께 적어 주세요.'); return { ...f };
+  });
+
+  const packages = rows(form.packages, '/lesson/packages', (p, i) => {
+    const at = `packages.${i}`; const pointer = `/lesson/packages/${i}`;
+    const amount = whole(p.amount, `${at}.amount`, 0, '50000'); if (p.amount !== '' && !p.unit) fail(`${at}.unit`, '금액 기준을 함께 골라 주세요.'); if (p.unit && p.amount === '') fail(`${at}.amount`, '금액을 함께 적어 주세요.');
+    const min = whole(p.min, `${at}.min`, 1, '1'); const max = p.noMax ? null : whole(p.max, `${at}.max`, 1, '4'); if (min && max && min > max) fail(`${at}.max`, '최대 인원이 최소 인원보다 적습니다.');
+    if (p.adding !== '') fail(`${at}.preparations`, '적은 준비물을 추가하거나 지워 주세요.');
+    const items = rows(p.items, `${pointer}/curriculum/items`, (x, n) => pack({ title: text(x.title, `${at}.items.${n}.title`), description: text(x.description, `${at}.items.${n}.description`) }));
+    const groups = (kind) => rows(p[kind], `${pointer}/curriculum/${kind}`, (g, n) => { const indices = g.items.filter((x) => items.places.has(x)).map((x) => items.places.get(x)); return g.title === '' && indices.length === 0 ? undefined : { ...pack({ title: text(g.title, `${at}.${kind}.${n}.title`) }), item_indices: indices }; }).kept;
+    const schedule = rows(p.places, `${pointer}/schedule`, (l, n) => {
+      const here = `${at}.places.${n}`; if (l.adding && (l.adding.start || l.adding.end)) fail(`${here}.times`, '적은 시간을 추가하거나 취소해 주세요.');
+      if (l.venue && !l.mode) fail(`${here}.mode`, '수업 방식을 골라 주세요.');
+      const place = l.mode === 'ONLINE' ? { mode: l.mode, online_meeting_place: text(l.online, `${here}.online`) }
+        : { mode: l.mode, venue_type: l.venue, region: text(l.region, `${here}.region`), address: text(l.address, `${here}.address`), address_visibility: l.visibility, negotiable: l.negotiable };
+      return pack({ location: pack(place), available_times: l.times.map((t) => ({ ...t })) });
+    });
+    return pack({ title: text(p.title, `${at}.title`), description: text(p.description, `${at}.description`), curriculum: pack({ items: items.kept, stages: groups('stages'), classes: groups('classes') }), participants: pack({ description: text(p.audience, `${at}.audience`), min, max }),
+      schedule: schedule.kept, preparations: [...p.preparations], pricing: pack({ minutes_per_class: whole(p.minutes, `${at}.minutes`, 1, '60'), class_count: p.undecided ? null : whole(p.count, `${at}.count`, 1, '4'), amount, tax_included: p.tax, price_time_unit: p.unit, price_group_scope: p.scope, note: text(p.note, `${at}.note`) }) });
+  });
+  if (form.lesson.adding !== '') fail('lesson.keywords', '적은 키워드를 추가하거나 지워 주세요.');
+  const line = (part, key) => text(form[part][key], `${part}.${key}`);
+  const content = pack({
+    profile: pack({ description: line('profile', 'description'), summary: line('profile', 'summary'), credentials: credentials.kept, contacts: contacts.kept, activity_name: line('profile', 'activity_name'), headline: line('profile', 'headline') }),
+    lesson: pack({ title: line('lesson', 'title'), description: line('lesson', 'description'), summary: line('lesson', 'summary'), keywords: [...form.lesson.keywords], packages: packages.kept, faq: faq.kept, notice: line('lesson', 'notice') }),
+  }) ?? {};
+
+  // 안쪽 줄부터, 같은 목록에서는 뒤에서부터 빼야 남은 번호가 어긋나지 않는다.
+  dropped.sort(([a, i], [b, j]) => b.split('/').length - a.split('/').length || j - i);
+  const settle = (target) => {
+    let at = target;
+    for (const [list, i] of dropped) { const moved = moveOffRow([at], list, i); at = moved.targets[0] ?? list.slice(0, list.lastIndexOf('/')); }
+    while (!resolves(content, at) && at.split('/').length > 2) at = at.slice(0, at.lastIndexOf('/'));
+    if (!resolves(content, at)) content[at.slice(1)] = {}; // 사진만 있는 레슨도 연결할 자리는 있어야 한다.
+    return at;
+  };
+  return { content, errors, links: links.map(({ url, targets }) => ({ url, targets: [...new Set(targets.map(settle))] })) };
+}
+
+function resolves(content, pointer) {
+  let node = content;
+  for (const token of pointer.slice(1).split('/')) { if (node === null || typeof node !== 'object' || !Object.hasOwn(node, token)) return false; node = node[token]; }
+  return node !== null && typeof node === 'object' && !Array.isArray(node);
+}
+/** 목록에서 한 줄이 빠질 때의 연결 위치. lost는 빠진 줄을 가리키던 것이다. */
+export function moveOffRow(targets, list, index) {
+  const kept = []; const lost = [];
+  for (const t of targets) {
+    const [head, ...rest] = t.startsWith(`${list}/`) ? t.slice(list.length + 1).split('/') : [null]; const i = Number(head);
+    if (head === null || i < index) kept.push(t); else if (i === index) lost.push(t); else kept.push([list, i - 1, ...rest].join('/'));
+  }
+  return { targets: kept, lost };
+}
+/** 커리큘럼 항목이 빠지면 단계와 회차가 가리키는 번호도 당긴다. */
+export function removeItem(p, index) {
+  p.items.splice(index, 1);
+  for (const g of [...p.stages, ...p.classes]) g.items = g.items.filter((i) => i !== index).map((i) => (i > index ? i - 1 : i));
+}
+/** 서버가 최신본에 요구하는 조건. 글자, 숫자, 예/아니요가 하나라도 있어야 한다. */
+export const hasLatestValue = (v) => (typeof v === 'string' ? isFilled(v) : typeof v === 'number' || typeof v === 'boolean' || (v !== null && typeof v === 'object' && Object.values(v).some(hasLatestValue)));
+
+export const stripSnapshot = (pointer, snapshot) => (pointer.startsWith(`/${snapshot}/`) ? pointer.slice(snapshot.length + 1) : null);
+
+const PACKAGE_FIELDS = { '': 'title', title: 'title', description: 'description', preparations: 'preparations', participants: 'min', 'participants/min': 'min', 'participants/max': 'max', 'participants/description': 'audience', pricing: 'amount', 'pricing/amount': 'amount', 'pricing/price_time_unit': 'unit',
+  'pricing/minutes_per_class': 'minutes', 'pricing/class_count': 'count', 'pricing/tax_included': 'tax', 'pricing/price_group_scope': 'scope', 'pricing/note': 'note', curriculum: 'items', schedule: 'places.0.mode' };
+const PLACE_FIELDS = { '': 'mode', mode: 'mode', venue_type: 'venue', region: 'region', address: 'address', address_visibility: 'visibility', negotiable: 'negotiable', online_meeting_place: 'online' };
+const ROWS = [
+  [/^\/lesson(?:\/(title|summary|description|notice|keywords)(?:\/\d+)?)?$/, (m) => `lesson.${m[1] ?? 'title'}`],
+  [/^\/profile(?:\/(activity_name|headline|summary|description))?$/, (m) => `profile.${m[1] ?? 'activity_name'}`],
+  [/^\/lesson\/faq(?:\/(\d+)(?:\/(question|answer))?)?$/, (m) => `faq.${m[1] ?? 0}.${m[2] ?? 'question'}`],
+  [/^\/profile\/contacts(?:\/(\d+)(?:\/\w+)?)?$/, (m) => `contacts.${m[1] ?? 0}.value`],
+  [/^\/profile\/credentials(?:\/(\d+)(?:\/(type|description|start_month|end_month|ongoing))?)?$/, (m) => `credentials.${m[1] ?? 0}.${(m[2] ?? 'type').replace('_month', '')}`],
+  [/^\/lesson\/packages\/(\d+)\/curriculum\/(items|stages|classes)(?:\/(\d+)(?:\/(title|description|item_indices)(?:\/\d+)?)?)?$/, (m) => (m[3] ? `packages.${m[1]}.${m[2]}.${m[3]}.${m[4] === 'description' ? 'description' : 'title'}` : `packages.${m[1]}.items`)],
+  [/^\/lesson\/packages\/(\d+)\/schedule\/(\d+)\/available_times(?:\/.*)?$/, (m) => `packages.${m[1]}.places.${m[2]}.times`],
+  [/^\/lesson\/packages\/(\d+)\/schedule\/(\d+)(?:\/location(?:\/(\w+))?)?$/, (m) => join(`packages.${m[1]}.places.${m[2]}`, PLACE_FIELDS, m[3])],
+  [/^\/lesson\/packages(?:\/(\d+)(?:\/(.+?))?)?$/, (m) => join(`packages.${m[1] ?? 0}`, PACKAGE_FIELDS, m[2]?.replace(/^(preparations)\/\d+$/, '$1'))],
+];
+const join = (at, fields, key = '') => (Object.hasOwn(fields, key) ? `${at}.${fields[key]}` : null);
+/** 준비 검사(W01)의 lesson_path나 자료의 연결 위치를 입력칸 이름으로 바꾼다. 모르는 경로는 null. */
+export function fieldForPointer(pointer) {
+  const path = pointer.replace(/^\/(draft|latest|applied\/\d+\/content)(?=\/)/, '');
+  for (const [pattern, name] of ROWS) { const m = pattern.exec(path); if (m) return name(m); }
+  return null;
+}
