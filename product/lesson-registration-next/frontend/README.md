@@ -12,9 +12,9 @@
 | `src/ui/lesson/` | 레슨 입력(`editor.js`, `fields.js`), 저장·삭제 흐름(`edit-view.js`), 사진·자료와 유튜브 주소(`materials.js`), 가이드·자료 서랍(`side.js`, SCR-015·016) |
 | `src/ui/platform/` | 등록물 카드(`listings.js`), 조회 결과 고르기와 불러온 결과(`results.js`), 기다리는 카드(`waiting.js`) |
 | `src/ui/work/` | 대행 업무 네 단계의 공통 틀(`frame.js`), 준비한 대상 카드(`review.js`), 결과 카드(`results.js`) |
-| `src/ui/overlays/` | 보관 동의·철회(SCR-061), 탈퇴 확인(SCR-063), 저장 충돌(SCR-013), 삭제·불러오기(SCR-014), 처리 여부 확인(SCR-029, `unknown.js`), 불러오기 확인(SCR-031, `import.js`), 플랫폼 로그인(SCR-024, `login.js`), 직접 등록용 작성안과 외부 삭제 승인(SCR-023·027, `work.js`) |
+| `src/ui/overlays/` | 보관 동의·철회(SCR-061), 탈퇴 확인(SCR-063), 저장 충돌(SCR-013), 삭제·불러오기(SCR-014), 처리 여부 확인(SCR-029, `unknown.js`), 불러오기 확인(SCR-031, `import.js`), 사진·자료 사용처(SCR-017, `uses.js`), 플랫폼 로그인(SCR-024, `login.js`), 직접 등록용 작성안과 외부 삭제 승인(SCR-023·027, `work.js`) |
 | `src/ui/` | 화면 틀, 단계 카드, 좌우 패널, 자리 표시(`skeleton.js`), 가이드 문구, 모달, 알림, 강조색 판, 버튼, 진행 막대 |
-| `src/core/` | DOM을 쓰지 않는 모듈. API 호출, 첫 화면 판단, 화면 주소, 로그인 안내 문구, 강조색 계산, 브라우저 저장, 레슨 입력 변환·검사(`lesson-schema.js`), 작성 진행, 저장 판단과 비교(`draft-recovery.js`), 파일 올리기, 관측 4필드(`observation.js`), 등록물 묶기와 플랫폼 상태(`platform-list.js`), 유튜브 주소 검사(`youtube.js`), 불러오기 조건(`import-validator.js`), 업무 상태 확인(`work-state.js`), 진행 중인 조회 기억(`lookups.js`), 등록할 플랫폼 조건(`work-targets.js`), 준비 결과 읽기(`preparation.js`), 결과 판정(`work-results.js`), 단계 이동 규칙(`work-steps.js`), 고르고 승인하는 동안의 기억(`work-desk.js`) |
+| `src/core/` | DOM을 쓰지 않는 모듈. API 호출, 첫 화면 판단, 화면 주소, 로그인 안내 문구, 강조색 계산, 브라우저 저장, 레슨 입력 변환·검사(`lesson-schema.js`), 작성 진행, 저장 판단과 비교(`draft-recovery.js`), 파일 올리기, 관측 4필드(`observation.js`), 등록물 묶기와 플랫폼 상태(`platform-list.js`), 유튜브 주소 검사(`youtube.js`), 플랫폼별 사진·영상 조건(`media-rules.js`)과 자료의 사용처(`material-uses.js`), 불러오기 조건(`import-validator.js`), 업무 상태 확인(`work-state.js`), 진행 중인 조회 기억(`lookups.js`), 등록할 플랫폼 조건(`work-targets.js`), 준비 결과 읽기(`preparation.js`), 결과 판정(`work-results.js`), 단계 이동 규칙(`work-steps.js`), 고르고 승인하는 동안의 기억(`work-desk.js`) |
 | `src/styles/` | 토큰, 공통 부품, 화면 틀, 화면별 모양. 색상값은 `tokens.css`에만 둔다 |
 | `tests/support/mock-server.mjs` | OpenAPI 17.5로 요청과 응답을 검사하는 모의 서버. 장애 주입 지원. 레슨·파일 처리는 `mock-lessons.mjs`, 조회·불러오기·승인 실행은 `mock-works.mjs`, 준비 검사는 `mock-preparations.mjs`, 예시 레슨은 `sample-lessons.mjs` |
 | `tests/e2e/gates.test.mjs` | 전 화면 실측. 버튼 위계와 간격, 대비, 이름, 넘침, 화면 길이, 키보드 초점, XSS, 비용 측정(완료 여부, 클릭 수, 되돌아간 횟수, 자동 조작 시간). 훑는 화면은 `tests/support/scenes.mjs`, 재는 법은 `audit.mjs`. 화면을 더하면 `scenes.mjs`에도 넣는다 |
@@ -56,6 +56,8 @@ LIVE_PYTHON=/경로/venv/bin/python LIVE_DSN="host=127.0.0.1 port=55439 user=cju
 - 탈퇴 응답을 받지 못하면 처리됐는지 단정하지 않고 다시 로그인해 확인하도록 안내한다.
 - 소개 영상은 독립 메뉴나 별도 API로 두지 않는다(R01 회신, 2026-12-23). 유튜브 주소를 레슨의 사진·자료(`materials`의 바깥 주소)로 `L04`·`L05`에 저장한다. 제목이나 썸네일을 받으려고 유튜브에 요청하지 않는다. 영상 파일, 플랫폼별 변환, 자료를 연결하면 등록이 막히는 문제(`MATERIALS_NOT_SUPPORTED`)는 R01이 백엔드에서 검토한다.
 - 자료의 연결을 풀고 저장해도 서버에는 연결 없는 자료로 남는다. 화면에도 그렇게 적는다.
+- 자료의 사용처(SCR-017)는 서버에 저장되지 않는다. 계약의 자료에 `{ url, targets }`만 있어 `src/core/material-uses.js`가 화면을 여는 동안만 들고 있고, 저장 요청에는 싣지 않는다. 저장할 칸이 계약에 생기면 이 모듈만 바꾼다. 저장된 사진은 형식과 용량을 알 수 없어 막지 않고 확인 필요로 보인다.
+- 플랫폼 조건은 R02 조사(2026-12-24)의 화면 안내 기준이다. 확인하지 못한 조건으로는 막지 않는다. 조건이 바뀌면 `src/core/media-rules.js`의 표만 고친다.
 - 플랫폼 목록은 `platformState`가 나눈 상태(확인 필요, 등록 확인됨, 찾은 등록물 없음, 아직 확인 전)만 쓴다. 조회 실패를 등록 안 됨으로 적지 않는다.
 - 불러오기(`I01`)의 응답을 못 받으면 새로 보내지 않는다. 사용자가 확인을 누르면 **같은 요청**으로 기존 업무 번호를 찾는다. 조회(`W02`)도 스스로 다시 보내지 않는다.
 - 플랫폼 로그인 주소는 로그인 창(SCR-024)이 열려 있는 동안 그 안의 iframe에만 있다. 창을 닫으면 지우고 저장소에는 남기지 않는다.
