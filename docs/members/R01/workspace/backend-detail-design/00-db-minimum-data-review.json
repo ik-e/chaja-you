@@ -1,0 +1,174 @@
+{
+  "status": "proposal_pending_R01",
+  "scope": [
+    "platforms.reference.session_policy",
+    "operations"
+  ],
+  "fixed": [
+    "account settings",
+    "platform version management",
+    "lesson data",
+    "session maintenance feature"
+  ],
+  "session": {
+    "minimum": [
+      [
+        "idle_timeout_seconds",
+        "platform idle deadline"
+      ],
+      [
+        "absolute_timeout_seconds",
+        "platform absolute deadline"
+      ],
+      [
+        "maintenance_action",
+        "pointer to existing permitted action"
+      ],
+      [
+        "auth_check",
+        "pointer to existing authentication observation"
+      ],
+      [
+        "automation_permission",
+        "explicit permission"
+      ],
+      [
+        "evidence",
+        "proven expiry and extension behavior, permission and rate-limit evidence"
+      ]
+    ],
+    "review": [
+      [
+        "maintenance_interval_seconds",
+        "derive service schedule only if validated safe interval can be derived from platform constraints; otherwise retain validated interval; no invented default"
+      ],
+      [
+        "evidence",
+        "prefer typed safe evidence references; distinguish unknown from no absolute limit; no raw credentials"
+      ],
+      [
+        "maintenance_action/auth_check",
+        "existing exact pointers already specified N05; do not duplicate definitions"
+      ]
+    ],
+    "missing_semantics": [
+      "null unknown versus proven no limit",
+      "proof that action extends idle expiry",
+      "platform rate limit or validated safe cadence",
+      "authentication identity check and expiry signal"
+    ],
+    "runtime_only": [
+      "current consent",
+      "profile generation",
+      "auth start",
+      "last proven extending activity",
+      "retention deadline",
+      "ownership"
+    ],
+    "decision": "retain seven fields for now; clarify semantics before removal; no platform data research"
+  },
+  "operations": {
+    "criteria": "durable business fact, reconstruction, approval, recovery, consent/profile safety; routine telemetry separate; reference only immutable facts",
+    "requests": {
+      "retain": [
+        "W01",
+        "W02",
+        "W03",
+        "I01",
+        "A03",
+        "A05",
+        "L01",
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "S06"
+      ],
+      "conditional": [
+        "A01",
+        "A04",
+        "A02",
+        "L02",
+        "L03",
+        "P01",
+        "W04",
+        "S01",
+        "S02",
+        "S03"
+      ],
+      "no_new": [
+        "S04",
+        "S05",
+        "S07"
+      ],
+      "file": "F01/F02 telemetry unless independent business evidence required"
+    },
+    "tasks": [
+      [
+        "EXTERNAL_WORK",
+        "review redundancy: acceptance and goal ENDs may suffice; representative END currently terminal authority, retain until replacement proven"
+      ],
+      [
+        "EXTERNAL_GOAL",
+        "retain per-goal durable result"
+      ],
+      [
+        "CREATE_EXTERNAL/UPDATE_EXTERNAL/DELETE_EXTERNAL",
+        "retain pre-effect attempt evidence, remove independent claim authority; equivalent guard required"
+      ],
+      [
+        "OBSERVE_REFERENCE",
+        "retain per-scope coverage if monitoring enabled"
+      ],
+      [
+        "REFERENCE_RUN",
+        "review duplicate aggregate vs scope facts"
+      ],
+      [
+        "RESTORE_REFERENCE",
+        "retain actual version publication evidence"
+      ],
+      [
+        "REFERENCE_INCIDENT",
+        "retain unresolved incident/closure only if gate requires durable state"
+      ],
+      [
+        "CLEANUP_RESOURCES",
+        "retain durable purge obligation/outcome; routine release telemetry"
+      ],
+      [
+        "RECORD_CONSENT",
+        "retain policy version/effective time and generation; review duplicate A05 response"
+      ],
+      [
+        "CREATE_AUTH_PROFILE",
+        "retain exact generation and deadline"
+      ],
+      [
+        "RECORD_AUTH_EVIDENCE",
+        "retain auth start and proven extension time for restart, transition/failure; routine telemetry"
+      ]
+    ],
+    "field_rules": [
+      "derive owner from row",
+      "derive work_id from accepted REQUEST and preparation_id from RESPONSE",
+      "derive operation from immutable acceptance unless independently needed for validation",
+      "use immutable reference row identity; avoid duplicate version/digest unless basis verification requires",
+      "retain exact target and approved values if source mutable or needed for replay-free recovery",
+      "do not use created_at as actual activity time",
+      "never store secrets, raw DOM, prompts, viewer URLs",
+      "preserve exact external effect and internal commit outcomes separately"
+    ],
+    "unresolved": [
+      "per-action field-by-field reconstruction fixtures",
+      "replacement of representative TASK/END if redundant",
+      "retry policy and equivalent concurrency protection",
+      "retention of lesson digests and prior digest based on actual consumers",
+      "scope of S01/S06 separate from confirmed session maintenance"
+    ]
+  },
+  "limitations": [
+    "Static contract review; no runtime tests or DDL edits",
+    "No field removal approved; current V03 supersedes legacy Q contracts"
+  ]
+}
