@@ -47,3 +47,24 @@
 - H-X11 범위 결정 및 계약 확인: SESSION-LIFECYCLE-CONTRACT-V01.md aa01b36f4599d7d6c04e50930b9f1cb1b1c589dc, SESSION-MONITORING-POLICY-20261220.md 40416198eedcd888c32d4593cf1efa2073cfda7b, SYSTEM-SEQUENCES-20261220.md bfccb8d0a953cbf5ba06a6a1d844d5dcaf881936. background_access explicit default false; S06 active consenting linked targets, account/platform/local date occurrence, read-only, manual priority, no interactive login, preserve confirmed fields, no missed replay; S07 verified permitted activity only. No new table.
 - SERVICE-API-DETAILED-CONTRACT-20261220.md 57965d6c2463c9c55e028b80c7712ad20ddddf53: ObservationField state present/absent/not_applicable/unsupported/unknown; observed_at for confirmed value; changed only review/student_requests when comparable prior confirmed value exists. L02/L03 derive notifications from existing records, no separate storage. Do not extend changed to registration/exposure or assume push delivery/read acknowledgement. OBSERVABILITY-V01.md 9830835c942c5dfa4da672ddf70faf95e8272bdb operator webhook dedup is distinct from user derived notification. Daily acceptance dedup is not notification delivery dedup. Exact projection implementation and consent UI disclosure still require verification.
 - H-X10/H-X12 unresolved. No full state predicate partition, branch verification, runtime test. H07 hold.
+
+## RB03 사용자 목적 및 배포 기준 재검토
+근거 USER-STORY-MENTOR-RB03.md blob 8665fca24042511df2d733cf5f12272be8076fb8, USER-STORY-FLOWS-RB03.md, tree b382400ad7298566432ebd555b38a9cd1a998ba5 (not truncated).
+| RB03 목적 | 현재 연결 | 판정 |
+|---|---|---|
+| 1 가입/로그인 | A01,L02 | Google 단일 SSO로 변경 |
+| 2 최초 작성/저장 | L01,F01,F02 | 주요 목적 연결; 자유형식 추출 별도 계약 확인 |
+| 3 수정/복원/초안 폐기 | L02–L05,L07 | 주요 목적 연결; 구 CAS/receipt 계약 그대로 이식 금지 |
+| 4 최초 등록 | P01,W01,W03,W04 | 연결 |
+| 5 추가 플랫폼 등록 | P01,W01,W03,W04 | 연결 |
+| 6 수정/노출 갱신 | W01,W03,W04 | 수정 연결; 별도 노출 목표 지원 근거 필요 |
+| 7 외부 삭제 | W01,W03,W04 | 연결 |
+| 8 상태/기록 조회 | L02,L03,W02,W04,S06 | 현재 조회 범위 연결; 전체 업무 목록은 별도 확인 |
+| 9 찾기/연결/가져오기 | W02,W04,I01 | 연결/불러오기 계약 범위만 |
+| 10 별도 등록 관련 업무 | P01,W01 | 과거 HOLD 목표; 현행 지원 외 임의 실행 금지 |
+| 11 실패/부분/불명 후속 | W04,S02,S04,W01 | 주요 목적 연결; 불명 재쓰기 금지 |
+| 12 계정/미리보기/외부 연결 | A02,A05 | 설정 범위 변경; 별도 프로필/미리보기/연결 API 없음 |
+| 13 내부 관리 종료/연결 해제 | L06,W03 | 내부 폐기와 외부 삭제 구분; 별도 연결 해제 계약 확인 |
+| 14 철회/로그아웃/탈퇴 | A05,A04,A03,S03 | 연결 |
+H-X12: 14개 목적 수준 대조 완료, 176개 세부 흐름/349개 행위 전수 대조 미수행. 이전 설계의 HOLD/폐기 범위 및 A1 추출, 전체 업무 목록 등 정확 범위 차이 추적 필요.
+H-X10: 통합 브랜치 b382400 tree에서 DEPLOYMENT-BASELINE 파일 없음. infra/README.md cbc0e1767c9251c131b13abc649462766ad91c45는 scaffold. DEPLOYMENT-DIRECTION.md 1db67a7a62b855bcd5994d1fcfe66059dcef7359는 12/02 기본 방향으로 V07과 주요 EC2/RDS/ECR/HTTPS/WSS 일치. V07 pinned 6088786은 확인되었으나 최신 배포 브랜치 정본 미확정. H07 hold.
