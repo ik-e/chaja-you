@@ -1,0 +1,220 @@
+{
+  "status": "proposed_not_verified",
+  "scope": "27 flows; minimum durable facts; not replacement contract",
+  "rows": [
+    {
+      "flow": "A01",
+      "pattern": "conditional",
+      "purpose": "verified login/account event",
+      "minimum": "account identity from envelope; created; outcome",
+      "review": "no proof or credential"
+    },
+    {
+      "flow": "A02",
+      "pattern": "none",
+      "purpose": "business-relevant exception only",
+      "minimum": "safe error if durable impact",
+      "review": "settings from accounts"
+    },
+    {
+      "flow": "A03",
+      "pattern": "request_response+cleanup",
+      "purpose": "retirement and purge obligation",
+      "minimum": "retired; exact cleanup generation refs",
+      "review": "affected lesson IDs only if independently required"
+    },
+    {
+      "flow": "A04",
+      "pattern": "conditional",
+      "purpose": "authenticated logout and outstanding cleanup",
+      "minimum": "response issued; cleanup refs if needed",
+      "review": "not proof client cleared"
+    },
+    {
+      "flow": "A05",
+      "pattern": "request_response+cleanup",
+      "purpose": "consent change",
+      "minimum": "requested boolean; effective policy version/time; committed setting; purge refs",
+      "review": "candidate consent generation = immutable committed response; no-op not new generation"
+    },
+    {
+      "flow": "L01",
+      "pattern": "request_response",
+      "purpose": "creation",
+      "minimum": "snapshot kind; lesson ID; commit outcome",
+      "review": "digest only if consumer demonstrated"
+    },
+    {
+      "flow": "L02",
+      "pattern": "none",
+      "purpose": "business-relevant exception only",
+      "minimum": "safe error",
+      "review": "read projection from existing facts"
+    },
+    {
+      "flow": "L03",
+      "pattern": "none",
+      "purpose": "business-relevant exception only",
+      "minimum": "lesson ID; safe error if necessary",
+      "review": "no snapshot duplication"
+    },
+    {
+      "flow": "L04",
+      "pattern": "request_response",
+      "purpose": "draft save",
+      "minimum": "lesson ID; commit outcome",
+      "review": "digest only if consumer demonstrated"
+    },
+    {
+      "flow": "L05",
+      "pattern": "request_response",
+      "purpose": "latest save",
+      "minimum": "lesson ID; commit outcome",
+      "review": "digest only if consumer demonstrated"
+    },
+    {
+      "flow": "L06",
+      "pattern": "request_response",
+      "purpose": "retirement",
+      "minimum": "lesson ID; retirement outcome",
+      "review": "no duplicated snapshot"
+    },
+    {
+      "flow": "L07",
+      "pattern": "request_response",
+      "purpose": "draft removal",
+      "minimum": "lesson ID; removed/no-op/retired outcome",
+      "review": "no duplicated snapshot"
+    },
+    {
+      "flow": "P01",
+      "pattern": "none",
+      "purpose": "business-relevant exception only",
+      "minimum": "safe error",
+      "review": "platforms source"
+    },
+    {
+      "flow": "W01",
+      "pattern": "request_response",
+      "purpose": "approval basis",
+      "minimum": "operation; ordered targets; executable subset; exact approved values/bindings; immutable reference/rules pins; mutable lesson/applied basis; effects; expiry",
+      "review": "preserve current V03 basis until field-level consumer check"
+    },
+    {
+      "flow": "W02",
+      "pattern": "accepted+goal_pairs",
+      "purpose": "read observation",
+      "minimum": "frozen exact scopes; per-goal confirmed fields, observation time, safe errors",
+      "review": "aggregate derived candidate"
+    },
+    {
+      "flow": "W03",
+      "pattern": "accepted+goal_pairs+attempt_pairs",
+      "purpose": "external write",
+      "minimum": "preparation ref; selected goals; per-goal external and internal outcome; pre-effect attempt and evidence",
+      "review": "no independent execution authority"
+    },
+    {
+      "flow": "W04",
+      "pattern": "none",
+      "purpose": "business-relevant exception only",
+      "minimum": "work ID; safe error",
+      "review": "reconstruct from accepted and goal facts"
+    },
+    {
+      "flow": "I01",
+      "pattern": "accepted+goal_pairs",
+      "purpose": "import",
+      "minimum": "source work ref; exact selected targets/destinations; actual destination and applied outcome",
+      "review": "no external write attempt"
+    },
+    {
+      "flow": "F01",
+      "pattern": "none",
+      "purpose": "operational telemetry",
+      "minimum": "no durable grant or signed URL",
+      "review": "file identity from storage/lesson"
+    },
+    {
+      "flow": "F02",
+      "pattern": "none",
+      "purpose": "operational telemetry",
+      "minimum": "no signed URL",
+      "review": "file identity from storage/lesson"
+    },
+    {
+      "flow": "S01",
+      "pattern": "run+scope_pairs",
+      "purpose": "reference observation",
+      "minimum": "frozen scope; base reference; coverage; change/result; published version ref",
+      "review": "aggregate candidate derived; scope policy unchanged"
+    },
+    {
+      "flow": "S02",
+      "pattern": "conditional_task_pairs",
+      "purpose": "reference restore/incident",
+      "minimum": "affected scope; failed/prior ref; evidence; published version or closure",
+      "review": "no synthetic closure"
+    },
+    {
+      "flow": "S03",
+      "pattern": "conditional_task_pairs",
+      "purpose": "durable cleanup",
+      "minimum": "exact resource generation; reason; confirmed outcome",
+      "review": "routine release telemetry"
+    },
+    {
+      "flow": "S04",
+      "pattern": "reuse",
+      "purpose": "recovery",
+      "minimum": "reconcile existing records; independent cleanup only if needed",
+      "review": "no new acceptance or external write"
+    },
+    {
+      "flow": "S05",
+      "pattern": "none",
+      "purpose": "telemetry",
+      "minimum": "none",
+      "review": "no business record"
+    },
+    {
+      "flow": "S06",
+      "pattern": "accepted+goal_pairs",
+      "purpose": "scheduled read",
+      "minimum": "account/platform/date; frozen scopes; W02 results",
+      "review": "same read projection; scope policy unchanged"
+    },
+    {
+      "flow": "S07",
+      "pattern": "conditional_task_pairs",
+      "purpose": "authentication evidence",
+      "minimum": "profile generation; policy ref; actual auth start or verified extending activity; expired/unknown transition; safe error",
+      "review": "no routine successful check record"
+    }
+  ],
+  "invariants": [
+    "retain existing representative TASK/END until terminal reconstruction and recovery equivalence proven",
+    "retain existing consent TASK/END until response-based generation and purge references proven",
+    "pre-effect attempt durable before any possible mutation; unknown effect blocks rewrite; no claim removal before equivalent concurrency protection",
+    "actual timestamps not inferred from created_at",
+    "no credentials, raw DOM, prompts or signed URLs"
+  ],
+  "verificationCases": [
+    "accepted but no goal started",
+    "partial goal completion",
+    "all goals complete but cleanup pending",
+    "lost ownership and unknown commit",
+    "external confirmed but internal mutation failed",
+    "duplicate acceptance and concurrent writers",
+    "consent withdrawal and regrant with old purge pending",
+    "profile restart with unknown activity",
+    "reference incident remains open",
+    "read observation field ordering"
+  ],
+  "next": "field-level typed projections and reconstruction fixtures; then DB constraint delta and functional structure",
+  "limitations": [
+    "static proposal only; no tests executed",
+    "field lists are minimum fact groups not final JSON schemas",
+    "S01/S06 scope unchanged; session policy seven fields retained pending semantic clarification"
+  ]
+}
