@@ -1,5 +1,5 @@
 # H04–H05 상태 및 흐름 상위 설계 V0.3
-상태: 상위 보완 반영, H07 최종 검토 대기. 근거: 01-internal-operations.json, 03-state-subject-inventory-v03.json, H-architecture.md. 기존 API/DB 권위 유지.
+상태: 상위 보완 반영, H07 최종 검토 대기. 근거: 01-internal-operations.json, 03-state-subject-inventory-v04.json, H-architecture.md. 기존 API/DB 권위 유지.
 
 ## 상태 대상 구조
 | 영역 | 독립 상태 대상/구분 | 근거 | 사용자 관점 |
