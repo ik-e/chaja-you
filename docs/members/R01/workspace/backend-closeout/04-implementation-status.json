@@ -4,7 +4,8 @@
   "mapping_revision": "bcbfd9b7a94fee74e1239851372aa9a60e969953",
   "status_definition": {
     "logic_present": "Observed substantive source logic; not complete verification",
-    "partial": "Observed limitation or contract discrepancy requiring resolution"
+    "partial": "Observed limitation or contract discrepancy requiring resolution",
+    "external_boundary": "Client or external provider responsibility; backend boundary only"
   },
   "rows": [
     {
@@ -377,46 +378,802 @@
       "verification": "static_source_only",
       "completion": "not_final",
       "remaining": "Detailed contract, downstream adapter, runtime and test assertions not yet verified."
+    },
+    {
+      "function_id": "L01-FN01",
+      "status": "logic_present",
+      "evidence": "csrf_guard and contract_body including latest semantic; create gets authenticated account",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l01_create"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "csrf_guard"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L01-FN02",
+      "status": "logic_present",
+      "evidence": "create merges and validates pointers then finalizes files before transaction",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "_validated",
+            "_merged",
+            "LessonService._finalize_new"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/materials.py",
+          "symbols": [
+            "validate_material_targets",
+            "merge_snapshot_materials"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "symbols": [
+            "FileService.finalize"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L01-FN03",
+      "status": "logic_present",
+      "evidence": "create directly calls run_transaction, inserts UUID row and request/response; does NOT call _mutate or _record",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "LessonService.create"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/transaction.py",
+          "symbols": [
+            "run_transaction"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L01-FN04",
+      "status": "logic_present",
+      "evidence": "201 with Location and lesson_id",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l01_create"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L02-FN01",
+      "status": "logic_present",
+      "evidence": "list_lessons reads active owned rows and sorts",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l02_list"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "LessonService.list_lessons"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L02-FN02",
+      "status": "logic_present",
+      "evidence": "lesson_observations reads W02/S06 request/task/end and validates identity",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/observations.py",
+          "symbols": [
+            "lesson_observations",
+            "_read_requests",
+            "_read_results"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L02-FN03",
+      "status": "logic_present",
+      "evidence": "History.add/project retains known facts and compares latest two present summary values",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/observations.py",
+          "symbols": [
+            "History.add",
+            "History.project",
+            "lesson_observations"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L02-FN04",
+      "status": "logic_present",
+      "evidence": "list_lessons projects title snapshots observations; success envelope",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l02_list"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "LessonService.list_lessons",
+            "_title",
+            "_snapshots"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L03-FN01",
+      "status": "logic_present",
+      "evidence": "get calls _owned_active within run_read",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l03_get"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "LessonService.get",
+            "LessonService._owned_active"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L03-FN02",
+      "status": "logic_present",
+      "evidence": "lesson_observations reads exact owned applied identities",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/observations.py",
+          "symbols": [
+            "lesson_observations",
+            "_read_requests",
+            "_read_results"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L03-FN03",
+      "status": "logic_present",
+      "evidence": "History.add/project tracks known facts and failure timestamps",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/observations.py",
+          "symbols": [
+            "History.add",
+            "History.project",
+            "lesson_observations"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L03-FN04",
+      "status": "logic_present",
+      "evidence": "get projects three snapshots materials and observations",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l03_get"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "LessonService.get",
+            "_row_view"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L04-FN01",
+      "status": "logic_present",
+      "evidence": "csrf_guard and contract_body then save draft",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l04_save_draft"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "csrf_guard"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L04-FN02",
+      "status": "logic_present",
+      "evidence": "save finalizes files, merges scoped pointers and validates resulting row",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "_validated",
+            "_merged",
+            "LessonService._finalize_new"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/materials.py",
+          "symbols": [
+            "validate_material_targets",
+            "merge_snapshot_materials"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "symbols": [
+            "FileService.finalize"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L04-FN03",
+      "status": "logic_present",
+      "evidence": "save locks account/file, rechecks active effect and version, records mutation via _record/_mutate",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "LessonService.save",
+            "LessonService._mutate",
+            "LessonService._record"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/transaction.py",
+          "symbols": [
+            "run_transaction"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L04-FN04",
+      "status": "logic_present",
+      "evidence": "success after save returns",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l04_save_draft"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L05-FN01",
+      "status": "logic_present",
+      "evidence": "csrf_guard and latest_save_semantic then save latest",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l05_save_latest"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "csrf_guard"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L05-FN02",
+      "status": "logic_present",
+      "evidence": "save validates merged pointers; nonempty latest checked at HTTP dependency",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "_validated",
+            "_merged",
+            "LessonService.save",
+            "LessonService._finalize_new"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/materials.py",
+          "symbols": [
+            "validate_material_targets",
+            "merge_snapshot_materials"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "symbols": [
+            "FileService.finalize"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L05-FN03",
+      "status": "logic_present",
+      "evidence": "same save transaction as L04 with latest snapshot",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "LessonService.save",
+            "LessonService._mutate",
+            "LessonService._record"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/transaction.py",
+          "symbols": [
+            "run_transaction"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L05-FN04",
+      "status": "logic_present",
+      "evidence": "success after save returns",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l05_save_latest"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L06-FN01",
+      "status": "logic_present",
+      "evidence": "csrf_guard then retire with account and lesson ID",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l06_retire"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "csrf_guard"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L06-FN02",
+      "status": "logic_present",
+      "evidence": "retire rechecks active owner and effect, versioned retired_at update and record",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "LessonService.retire",
+            "LessonService._owned_active",
+            "LessonService._mutate"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L06-FN03",
+      "status": "logic_present",
+      "evidence": "success after retire returns",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l06_retire"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L07-FN01",
+      "status": "logic_present",
+      "evidence": "csrf_guard then delete_draft",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l07_delete_draft"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "csrf_guard"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L07-FN02",
+      "status": "logic_present",
+      "evidence": "delete_draft no-op if absent; rejects sole draft; removes draft pointers and records",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "LessonService.delete_draft",
+            "LessonService._mutate"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/materials.py",
+          "symbols": [
+            "remove_snapshot_pointers"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "L07-FN03",
+      "status": "logic_present",
+      "evidence": "success after delete_draft returns",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l07_delete_draft"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "P01-FN01",
+      "status": "logic_present",
+      "evidence": "current_auth then references dependency",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/platforms.py",
+          "symbols": [
+            "p01_platforms"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "current_auth"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "P01-FN02",
+      "status": "partial",
+      "evidence": "PARTIAL: groups reads rows; default NoEvidenceSupport always unverified, actual support projection absent in this path",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/reference/service.py",
+          "symbols": [
+            "ReferenceService.groups",
+            "ReferenceService._facts",
+            "NoEvidenceSupport.facts"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "P01-FN03",
+      "status": "logic_present",
+      "evidence": "group_platforms stable earliest ID and highest valid version; list_platforms independent five purposes",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/reference/service.py",
+          "symbols": [
+            "group_platforms",
+            "ReferenceService.list_platforms"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "P01-FN04",
+      "status": "logic_present",
+      "evidence": "success envelope",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/platforms.py",
+          "symbols": [
+            "p01_platforms"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "F01-FN01",
+      "status": "logic_present",
+      "evidence": "grant called with account, size, type, checksum; contract_body and csrf_guard",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "f01_upload_grant"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "csrf_guard"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "symbols": [
+            "FileService.grant"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "F01-FN02",
+      "status": "partial",
+      "evidence": "PARTIAL: grant invokes storage.issue_upload_grant and returns stable URL/fields/expiry; exact S3 policy constraints not inspected in this pass",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "symbols": [
+            "FileService.grant",
+            "FileService.stable_url"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "f01_upload_grant"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "F01-FN03",
+      "status": "external_boundary",
+      "evidence": "BOUNDARY: direct upload belongs to client/S3, backend only issues grant",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "symbols": [
+            "FileService.grant"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "F01-FN04",
+      "status": "logic_present",
+      "evidence": "grant error mapping via FileRejected and _call; global handler pending",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "f01_upload_grant"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "symbols": [
+            "FileService._call"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "F02-FN01",
+      "status": "logic_present",
+      "evidence": "read_url checks active owned lesson material reference and final object existence",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "f02_read"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "current_auth"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "symbols": [
+            "FileService.read_url"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "F02-FN02",
+      "status": "logic_present",
+      "evidence": "read_url invokes issue_read_url and route returns 303 no-store",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "symbols": [
+            "FileService.read_url"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "f02_read"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "F02-FN03",
+      "status": "logic_present",
+      "evidence": "missing reference/object raises NotFound; adapter/global error mapping pending",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "f02_read"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "symbols": [
+            "FileService._call"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, adapter leaves, runtime and test assertions pending."
     }
   ],
   "pending": [
-    "L01-FN01",
-    "L01-FN02",
-    "L01-FN03",
-    "L01-FN04",
-    "L02-FN01",
-    "L02-FN02",
-    "L02-FN03",
-    "L02-FN04",
-    "L03-FN01",
-    "L03-FN02",
-    "L03-FN03",
-    "L03-FN04",
-    "L04-FN01",
-    "L04-FN02",
-    "L04-FN03",
-    "L04-FN04",
-    "L05-FN01",
-    "L05-FN02",
-    "L05-FN03",
-    "L05-FN04",
-    "L06-FN01",
-    "L06-FN02",
-    "L06-FN03",
-    "L07-FN01",
-    "L07-FN02",
-    "L07-FN03",
-    "P01-FN01",
-    "P01-FN02",
-    "P01-FN03",
-    "P01-FN04",
-    "F01-FN01",
-    "F01-FN02",
-    "F01-FN03",
-    "F01-FN04",
-    "F02-FN01",
-    "F02-FN02",
-    "F02-FN03",
     "W01-FN01",
     "W01-FN02",
     "W01-FN03",
