@@ -1,0 +1,346 @@
+{
+  "status": "logical_architecture_candidate_not_final",
+  "sources": [
+    {
+      "path": "docs/members/R01/workspace/backend-detail-design/01-data-minimum-review.json",
+      "blob": "9316288b0aa1cb69cce0df2af5bc57249ce74021"
+    },
+    {
+      "path": "docs/members/R01/workspace/backend-detail-design/01-data-field-lineage.json",
+      "blob": "10bcb65be1034d6242cec111016c27f1ff2a88c9"
+    },
+    {
+      "path": "docs/members/R01/workspace/backend-detail-design/02-functional-verification.json",
+      "blob": "d75979a466387d50c0f004d29f216dfefe36a64f"
+    },
+    {
+      "path": "docs/members/R01/workspace/backend-detail-design/00-operations-record-principles.json",
+      "blob": "e49f08e34a8dd9bbf068f85884d663c82904a4c7"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "V01",
+      "scenario": "정상 레슨 저장",
+      "data": "AuthorizedContext, Content, Materials, FilePin",
+      "expected": "소유권과 파일 확정 후 snapshot/materials 원자 저장",
+      "status": "conditional",
+      "gap": "파일 확정과 DB 실패 사이 정리 근거"
+    },
+    {
+      "id": "V02",
+      "scenario": "승인 후 레슨 변경",
+      "data": "PreparationBasis, LessonBasis, ReferenceBasis",
+      "expected": "고정 승인 기준과 현재 기준 비교; 불일치 차단",
+      "status": "conditional",
+      "gap": "과거 승인 내용 및 digest 재구성"
+    },
+    {
+      "id": "V03",
+      "scenario": "수락 응답 유실",
+      "data": "AcceptedWork, REQUEST/RESPONSE",
+      "expected": "동일 승인 선택 재접수 시 기존 work_id",
+      "status": "conditional",
+      "gap": "정규화 목표 및 원자 수락"
+    },
+    {
+      "id": "V04",
+      "scenario": "외부 변경 전 중단",
+      "data": "AcceptedWork, ExecutionLease, AttemptEvidence",
+      "expected": "효과 가능 행동 이전임을 입증하면 not_reached",
+      "status": "conditional",
+      "gap": "최초 효과 경계와 fencing"
+    },
+    {
+      "id": "V05",
+      "scenario": "외부 성공 직후 중단",
+      "data": "AttemptEvidence, VerifiedEffect, AppliedMutation",
+      "expected": "확정 증거 복원 또는 허용된 재관측; 불명은 unknown; 재쓰기 금지",
+      "status": "blocked",
+      "gap": "영속 효과 근거와 단일 END 계약 미해결"
+    },
+    {
+      "id": "V06",
+      "scenario": "부분 성공",
+      "data": "AcceptedWork, VerifiedEffect, AppliedMutation",
+      "expected": "목표별 결과와 미시작 근거 일대일 집계",
+      "status": "conditional",
+      "gap": "전체 종료 관문"
+    },
+    {
+      "id": "V07",
+      "scenario": "조회 후 불러오기",
+      "data": "ObservationEvidence, TargetScope, ReverseCandidate",
+      "expected": "확정 READ 근거와 정확 URL로 역변환 및 저장",
+      "status": "conditional",
+      "gap": "필드 근거와 신규 applied-only 원자 저장"
+    },
+    {
+      "id": "V08",
+      "scenario": "인증 만료",
+      "data": "AccessDecision, Interaction, ProfileEvidence",
+      "expected": "인증 재확인; 비대화형 작업은 중단",
+      "status": "conditional",
+      "gap": "최초 인증 및 연장 증거"
+    },
+    {
+      "id": "V09",
+      "scenario": "동의 철회 후 재동의",
+      "data": "ProfileEvidence, CleanupObligation",
+      "expected": "이전 세대만 폐기; 새 세대 접근 독립",
+      "status": "conditional",
+      "gap": "동의 세대 원자 기록"
+    },
+    {
+      "id": "V10",
+      "scenario": "레퍼런스 구조 변경",
+      "data": "ReferenceBasis, ReferenceIncident, AttemptEvidence",
+      "expected": "후보 독립 검증; 효과 불명 시 재쓰기 금지",
+      "status": "conditional",
+      "gap": "사건 범위와 후보 재개 조건"
+    },
+    {
+      "id": "V11",
+      "scenario": "종료 기록 불일치",
+      "data": "AcceptedWork, AppliedMutation",
+      "expected": "GET 503; 별도 복구; 기존 END 보존",
+      "status": "conditional",
+      "gap": "정확 목표/END 대응"
+    },
+    {
+      "id": "V12",
+      "scenario": "알림 실패",
+      "data": "Telemetry, durable outcome",
+      "expected": "업무 결과 보존; 안전 차단 유지",
+      "status": "logical_pass",
+      "gap": "운영 전달 정책 별도"
+    }
+  ],
+  "areas": [
+    {
+      "id": "ENTRY",
+      "name": "요청 및 응답",
+      "data": "API 계약, AuthorizedContext",
+      "responsibility": "HTTP 검증 및 투영; 업무 정책 위임"
+    },
+    {
+      "id": "ACCOUNT",
+      "name": "계정 및 서비스 인증",
+      "data": "AuthorizedContext, settings",
+      "responsibility": "계정·동의 상태 소유"
+    },
+    {
+      "id": "LESSON",
+      "name": "레슨 데이터",
+      "data": "LessonBasis, AppliedMutation",
+      "responsibility": "스냅샷·자료 연결·반영 소유"
+    },
+    {
+      "id": "REFERENCE",
+      "name": "플랫폼 기준",
+      "data": "ReferenceBasis, ReferenceIncident",
+      "responsibility": "지원·세대·사건 정책 소유"
+    },
+    {
+      "id": "PREPARE",
+      "name": "업무 준비 및 변환",
+      "data": "PreparationBasis, ReverseCandidate",
+      "responsibility": "변환·검증·승인 기준 구성"
+    },
+    {
+      "id": "WORK",
+      "name": "업무 제어 및 복구",
+      "data": "AcceptedWork, TargetScope, ExecutionLease",
+      "responsibility": "수락·실행권·종료·복구 정책"
+    },
+    {
+      "id": "BROWSER",
+      "name": "외부 접근 및 자원",
+      "data": "AccessDecision, Interaction, ProfileEvidence, CleanupObligation",
+      "responsibility": "격리·인증·자원 수명"
+    },
+    {
+      "id": "EXTERNAL",
+      "name": "외부 관측 및 변경",
+      "data": "AttemptEvidence, VerifiedEffect, ObservationEvidence",
+      "responsibility": "외부 효과·관측 판단"
+    },
+    {
+      "id": "FILE",
+      "name": "파일 관리",
+      "data": "FilePin",
+      "responsibility": "객체 검증·참조·정리"
+    },
+    {
+      "id": "RECORD",
+      "name": "영속 기록 및 트랜잭션",
+      "data": "REQUEST/RESPONSE/TASK/END",
+      "responsibility": "기록 저장·조회·원자 경계; 업무 판단 금지"
+    },
+    {
+      "id": "AI",
+      "name": "AI 후보 생성",
+      "data": "candidate",
+      "responsibility": "후보만 생성; 독립 검증 및 실행 권한 없음"
+    },
+    {
+      "id": "OPS",
+      "name": "운영 관측 및 알림",
+      "data": "Telemetry",
+      "responsibility": "업무 결과와 분리"
+    }
+  ],
+  "edges": [
+    {
+      "caller": "ENTRY",
+      "provider": "ACCOUNT",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "ENTRY",
+      "provider": "LESSON",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "ENTRY",
+      "provider": "REFERENCE",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "ENTRY",
+      "provider": "PREPARE",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "ENTRY",
+      "provider": "WORK",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "ENTRY",
+      "provider": "FILE",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "PREPARE",
+      "provider": "LESSON",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "PREPARE",
+      "provider": "REFERENCE",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "PREPARE",
+      "provider": "FILE",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "PREPARE",
+      "provider": "AI",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "PREPARE",
+      "provider": "RECORD",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "WORK",
+      "provider": "PREPARE",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "WORK",
+      "provider": "ACCOUNT",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "WORK",
+      "provider": "REFERENCE",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "WORK",
+      "provider": "BROWSER",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "WORK",
+      "provider": "EXTERNAL",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "WORK",
+      "provider": "LESSON",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "WORK",
+      "provider": "RECORD",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "WORK",
+      "provider": "FILE",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "EXTERNAL",
+      "provider": "BROWSER",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "EXTERNAL",
+      "provider": "REFERENCE",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "LESSON",
+      "provider": "FILE",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "LESSON",
+      "provider": "RECORD",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "ACCOUNT",
+      "provider": "RECORD",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "REFERENCE",
+      "provider": "AI",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "REFERENCE",
+      "provider": "RECORD",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "BROWSER",
+      "provider": "ACCOUNT",
+      "kind": "logical dependency candidate"
+    },
+    {
+      "caller": "BROWSER",
+      "provider": "RECORD",
+      "kind": "logical dependency candidate"
+    }
+  ],
+  "cross_cutting": [
+    "OPS receives safe events from all areas",
+    "transaction coordination crosses LESSON/RECORD and ACCOUNT/RECORD; no independent business authority",
+    "scheduler invokes WORK/REFERENCE/BROWSER policy; physical owner pending"
+  ],
+  "limitations": [
+    "scenario reasoning only, not executed tests or field-level sufficiency proof",
+    "logical responsibility groups, not modules or deployment units",
+    "edges manually derived, no exhaustive operation mapping or interface proof",
+    "effect evidence/END unresolved; legacy contract authoritative"
+  ]
+}
