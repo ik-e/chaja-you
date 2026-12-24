@@ -1,0 +1,4995 @@
+{
+  "status": "source_extraction_only",
+  "sources": [
+    {
+      "path": "docs/members/R01/workspace/api-design-20261216/SERVICE-API-SEQUENCES-20261220.md",
+      "blob": "6bc8a7e62c3dd398a9603b6458c355e2202a03c3"
+    },
+    {
+      "path": "docs/members/R01/workspace/api-design-20261216/SYSTEM-SEQUENCES-20261220.md",
+      "blob": "bfccb8d0a953cbf5ba06a6a1d844d5dcaf881936"
+    }
+  ],
+  "stats": {
+    "flows": 26,
+    "branches": 142,
+    "messages": 387,
+    "issues": [],
+    "kinds": {
+      "alt": 59,
+      "opt": 12,
+      "else": 65,
+      "loop": 6
+    }
+  },
+  "flows": [
+    {
+      "id": "A01",
+      "title": "로그인",
+      "source": "SERVICE-API-SEQUENCES-20261220.md",
+      "heading_line": 4,
+      "branches": [
+        {
+          "id": "A01-SRC001",
+          "group": 1,
+          "kind": "alt",
+          "condition": "form and CSRF valid",
+          "line": 13,
+          "parent": []
+        },
+        {
+          "id": "A01-SRC002",
+          "group": 2,
+          "kind": "opt",
+          "condition": "verification keys needed",
+          "line": 14,
+          "parent": [
+            "A01-SRC001"
+          ]
+        },
+        {
+          "id": "A01-SRC003",
+          "group": 3,
+          "kind": "alt",
+          "condition": "proof valid",
+          "line": 19,
+          "parent": [
+            "A01-SRC001"
+          ]
+        },
+        {
+          "id": "A01-SRC004",
+          "group": 4,
+          "kind": "alt",
+          "condition": "active and committed",
+          "line": 22,
+          "parent": [
+            "A01-SRC001",
+            "A01-SRC003"
+          ]
+        },
+        {
+          "id": "A01-SRC005",
+          "group": 4,
+          "kind": "else",
+          "condition": "invalid, retired or unknown",
+          "line": 24,
+          "parent": [
+            "A01-SRC001",
+            "A01-SRC003"
+          ]
+        },
+        {
+          "id": "A01-SRC006",
+          "group": 3,
+          "kind": "else",
+          "condition": "invalid proof",
+          "line": 27,
+          "parent": [
+            "A01-SRC001"
+          ]
+        },
+        {
+          "id": "A01-SRC007",
+          "group": 1,
+          "kind": "else",
+          "condition": "invalid form or CSRF",
+          "line": 30,
+          "parent": []
+        }
+      ],
+      "messages": [
+        {
+          "line": 11,
+          "text": "U->>A: credential, g_csrf_token",
+          "context": []
+        },
+        {
+          "line": 12,
+          "text": "A->>A: validate form and matching CSRF cookie",
+          "context": []
+        },
+        {
+          "line": 15,
+          "text": "A->>G: retrieve verification keys",
+          "context": [
+            "A01-SRC001",
+            "A01-SRC002"
+          ]
+        },
+        {
+          "line": 16,
+          "text": "G-->>A: public keys",
+          "context": [
+            "A01-SRC001",
+            "A01-SRC002"
+          ]
+        },
+        {
+          "line": 18,
+          "text": "A->>A: verify proof signature, issuer, audience, expiry, subject",
+          "context": [
+            "A01-SRC001"
+          ]
+        },
+        {
+          "line": 20,
+          "text": "A->>DB: verified sub lookup or create if absent",
+          "context": [
+            "A01-SRC001",
+            "A01-SRC003"
+          ]
+        },
+        {
+          "line": 21,
+          "text": "DB-->>A: active committed account or retired/error",
+          "context": [
+            "A01-SRC001",
+            "A01-SRC003"
+          ]
+        },
+        {
+          "line": 23,
+          "text": "A-->>U: 303 / + session and CSRF cookies",
+          "context": [
+            "A01-SRC001",
+            "A01-SRC003",
+            "A01-SRC004"
+          ]
+        },
+        {
+          "line": 25,
+          "text": "A-->>U: 303 /login?error=code",
+          "context": [
+            "A01-SRC001",
+            "A01-SRC003",
+            "A01-SRC005"
+          ]
+        },
+        {
+          "line": 28,
+          "text": "A-->>U: 303 /login?error=INVALID_GOOGLE_PROOF",
+          "context": [
+            "A01-SRC001",
+            "A01-SRC006"
+          ]
+        },
+        {
+          "line": 31,
+          "text": "A-->>U: 303 /login?error=LOGIN_CSRF_INVALID",
+          "context": [
+            "A01-SRC007"
+          ]
+        }
+      ],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "id": "A02",
+      "title": "계정 조회",
+      "source": "SERVICE-API-SEQUENCES-20261220.md",
+      "heading_line": 35,
+      "branches": [
+        {
+          "id": "A02-SRC001",
+          "group": 1,
+          "kind": "alt",
+          "condition": "active",
+          "line": 44,
+          "parent": []
+        },
+        {
+          "id": "A02-SRC002",
+          "group": 1,
+          "kind": "else",
+          "condition": "invalid or unavailable",
+          "line": 46,
+          "parent": []
+        }
+      ],
+      "messages": [
+        {
+          "line": 41,
+          "text": "U->>A: GET /account",
+          "context": []
+        },
+        {
+          "line": 42,
+          "text": "A->>DB: verified session account lookup",
+          "context": []
+        },
+        {
+          "line": 43,
+          "text": "DB-->>A: account facts or error",
+          "context": []
+        },
+        {
+          "line": 45,
+          "text": "A-->>U: 200 data settings",
+          "context": [
+            "A02-SRC001"
+          ]
+        },
+        {
+          "line": 47,
+          "text": "A-->>U: 401/403/503",
+          "context": [
+            "A02-SRC002"
+          ]
+        }
+      ],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "id": "A05",
+      "title": "계정 설정 변경",
+      "source": "SERVICE-API-SEQUENCES-20261220.md",
+      "heading_line": 51,
+      "branches": [
+        {
+          "id": "A05-SRC001",
+          "group": 1,
+          "kind": "alt",
+          "condition": "committed",
+          "line": 61,
+          "parent": []
+        },
+        {
+          "id": "A05-SRC002",
+          "group": 2,
+          "kind": "opt",
+          "condition": "withdrawal",
+          "line": 62,
+          "parent": [
+            "A05-SRC001"
+          ]
+        },
+        {
+          "id": "A05-SRC003",
+          "group": 1,
+          "kind": "else",
+          "condition": "invalid or unknown",
+          "line": 66,
+          "parent": []
+        }
+      ],
+      "messages": [
+        {
+          "line": 58,
+          "text": "U->>A: PATCH settings, background_access boolean",
+          "context": []
+        },
+        {
+          "line": 59,
+          "text": "A->>A: verify session, CSRF, Origin and active owner",
+          "context": []
+        },
+        {
+          "line": 60,
+          "text": "A->>DB: atomic settings and consent evidence, purge obligation if revoked",
+          "context": []
+        },
+        {
+          "line": 63,
+          "text": "A->>C: fence background access and schedule purge",
+          "context": [
+            "A05-SRC001",
+            "A05-SRC002"
+          ]
+        },
+        {
+          "line": 65,
+          "text": "A-->>U: 200 data settings",
+          "context": [
+            "A05-SRC001"
+          ]
+        },
+        {
+          "line": 67,
+          "text": "A-->>U: 400/401/403/500/503",
+          "context": [
+            "A05-SRC003"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "line": 70,
+          "text": "See SESSION-LIFECYCLE-CONTRACT-V01; account gate fences before success, purge asynchronous."
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "A03",
+      "title": "계정 탈퇴",
+      "source": "SERVICE-API-SEQUENCES-20261220.md",
+      "heading_line": 72,
+      "branches": [
+        {
+          "id": "A03-SRC001",
+          "group": 1,
+          "kind": "alt",
+          "condition": "retirement staging confirmed",
+          "line": 85,
+          "parent": []
+        },
+        {
+          "id": "A03-SRC002",
+          "group": 2,
+          "kind": "alt",
+          "condition": "record staged",
+          "line": 88,
+          "parent": [
+            "A03-SRC001"
+          ]
+        },
+        {
+          "id": "A03-SRC003",
+          "group": 3,
+          "kind": "alt",
+          "condition": "committed",
+          "line": 91,
+          "parent": [
+            "A03-SRC001",
+            "A03-SRC002"
+          ]
+        },
+        {
+          "id": "A03-SRC004",
+          "group": 3,
+          "kind": "else",
+          "condition": "conflict or unknown",
+          "line": 93,
+          "parent": [
+            "A03-SRC001",
+            "A03-SRC002"
+          ]
+        },
+        {
+          "id": "A03-SRC005",
+          "group": 2,
+          "kind": "else",
+          "condition": "record staging failed",
+          "line": 96,
+          "parent": [
+            "A03-SRC001"
+          ]
+        },
+        {
+          "id": "A03-SRC006",
+          "group": 1,
+          "kind": "else",
+          "condition": "lesson staging failed",
+          "line": 100,
+          "parent": []
+        }
+      ],
+      "messages": [
+        {
+          "line": 80,
+          "text": "U->>A: DELETE /account",
+          "context": []
+        },
+        {
+          "line": 81,
+          "text": "A->>A: account retirement and effect-start gate",
+          "context": []
+        },
+        {
+          "line": 82,
+          "text": "A->>DB: begin transaction under gate",
+          "context": []
+        },
+        {
+          "line": 83,
+          "text": "A->>L: restricted owned ALL retirement in same transaction",
+          "context": []
+        },
+        {
+          "line": 84,
+          "text": "L-->>A: owned retirement outcome",
+          "context": []
+        },
+        {
+          "line": 86,
+          "text": "A->>O: retirement facts and cleanup obligation in same transaction",
+          "context": [
+            "A03-SRC001"
+          ]
+        },
+        {
+          "line": 87,
+          "text": "O-->>A: record staging outcome",
+          "context": [
+            "A03-SRC001"
+          ]
+        },
+        {
+          "line": 89,
+          "text": "A->>DB: atomic account and lesson retirement with evidence",
+          "context": [
+            "A03-SRC001",
+            "A03-SRC002"
+          ]
+        },
+        {
+          "line": 90,
+          "text": "DB-->>A: commit outcome",
+          "context": [
+            "A03-SRC001",
+            "A03-SRC002"
+          ]
+        },
+        {
+          "line": 92,
+          "text": "A-->>U: 200 clear cookies",
+          "context": [
+            "A03-SRC001",
+            "A03-SRC002",
+            "A03-SRC003"
+          ]
+        },
+        {
+          "line": 94,
+          "text": "A-->>U: 409/503",
+          "context": [
+            "A03-SRC001",
+            "A03-SRC002",
+            "A03-SRC004"
+          ]
+        },
+        {
+          "line": 97,
+          "text": "A->>DB: rollback",
+          "context": [
+            "A03-SRC001",
+            "A03-SRC005"
+          ]
+        },
+        {
+          "line": 98,
+          "text": "A-->>U: 503",
+          "context": [
+            "A03-SRC001",
+            "A03-SRC005"
+          ]
+        },
+        {
+          "line": 101,
+          "text": "A->>DB: rollback",
+          "context": [
+            "A03-SRC006"
+          ]
+        },
+        {
+          "line": 102,
+          "text": "A-->>U: 503",
+          "context": [
+            "A03-SRC006"
+          ]
+        },
+        {
+          "line": 104,
+          "text": "Note over A,DB: no external deletion; cleanup independent",
+          "context": []
+        }
+      ],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "id": "A04",
+      "title": "로그아웃",
+      "source": "SERVICE-API-SEQUENCES-20261220.md",
+      "heading_line": 107,
+      "branches": [
+        {
+          "id": "A04-SRC001",
+          "group": 1,
+          "kind": "alt",
+          "condition": "valid CSRF or allowed expired session cleanup",
+          "line": 114,
+          "parent": []
+        },
+        {
+          "id": "A04-SRC002",
+          "group": 1,
+          "kind": "else",
+          "condition": "invalid origin or CSRF",
+          "line": 116,
+          "parent": []
+        }
+      ],
+      "messages": [
+        {
+          "line": 112,
+          "text": "U->>A: DELETE /auth/session with cookie, Origin and CSRF",
+          "context": []
+        },
+        {
+          "line": 113,
+          "text": "A->>A: verify origin and applicable session/CSRF",
+          "context": []
+        },
+        {
+          "line": 115,
+          "text": "A-->>U: 200 expire cookies",
+          "context": [
+            "A04-SRC001"
+          ]
+        },
+        {
+          "line": 117,
+          "text": "A-->>U: 403",
+          "context": [
+            "A04-SRC002"
+          ]
+        },
+        {
+          "line": 119,
+          "text": "Note over U,A: close remote view and safely stop waiting work; accepted running work independent",
+          "context": []
+        }
+      ],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "id": "L01",
+      "title": "레슨 생성",
+      "source": "SERVICE-API-SEQUENCES-20261220.md",
+      "heading_line": 122,
+      "branches": [
+        {
+          "id": "L01-SRC001",
+          "group": 1,
+          "kind": "alt",
+          "condition": "commit confirmed",
+          "line": 134,
+          "parent": []
+        },
+        {
+          "id": "L01-SRC002",
+          "group": 1,
+          "kind": "else",
+          "condition": "rejected or unavailable",
+          "line": 137,
+          "parent": []
+        }
+      ],
+      "messages": [
+        {
+          "line": 129,
+          "text": "U->>A: POST /lessons with content and materials, snapshot_type",
+          "context": []
+        },
+        {
+          "line": 130,
+          "text": "A->>L: authorized context, snapshot_type, content, materials",
+          "context": []
+        },
+        {
+          "line": 131,
+          "text": "L->>L: validate content and L7 scoped links; preserve protected and unlinked refs",
+          "context": []
+        },
+        {
+          "line": 132,
+          "text": "L->>DB: atomic scoped save with protected material refs",
+          "context": []
+        },
+        {
+          "line": 133,
+          "text": "DB-->>L: commit outcome and lesson_id",
+          "context": []
+        },
+        {
+          "line": 135,
+          "text": "L-->>A: confirmed lesson_id",
+          "context": [
+            "L01-SRC001"
+          ]
+        },
+        {
+          "line": 136,
+          "text": "A-->>U: 201 lesson_id and Location",
+          "context": [
+            "L01-SRC001"
+          ]
+        },
+        {
+          "line": 138,
+          "text": "A-->>U: 404/409/422/503 as applicable",
+          "context": [
+            "L01-SRC002"
+          ]
+        }
+      ],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "id": "L02",
+      "title": "레슨 목록",
+      "source": "SERVICE-API-SEQUENCES-20261220.md",
+      "heading_line": 142,
+      "branches": [
+        {
+          "id": "L02-SRC001",
+          "group": 1,
+          "kind": "alt",
+          "condition": "lesson rows confirmed",
+          "line": 154,
+          "parent": []
+        },
+        {
+          "id": "L02-SRC002",
+          "group": 2,
+          "kind": "alt",
+          "condition": "read confirmed",
+          "line": 157,
+          "parent": [
+            "L02-SRC001"
+          ]
+        },
+        {
+          "id": "L02-SRC003",
+          "group": 2,
+          "kind": "else",
+          "condition": "rejected or unavailable",
+          "line": 162,
+          "parent": [
+            "L02-SRC001"
+          ]
+        },
+        {
+          "id": "L02-SRC004",
+          "group": 1,
+          "kind": "else",
+          "condition": "lesson read failed",
+          "line": 165,
+          "parent": []
+        }
+      ],
+      "messages": [
+        {
+          "line": 150,
+          "text": "U->>A: GET /lessons",
+          "context": []
+        },
+        {
+          "line": 151,
+          "text": "A->>L: authorized context, account scope",
+          "context": []
+        },
+        {
+          "line": 152,
+          "text": "L->>DB: read owned active records",
+          "context": []
+        },
+        {
+          "line": 153,
+          "text": "DB-->>L: lesson rows or error",
+          "context": []
+        },
+        {
+          "line": 155,
+          "text": "L->>O: O2 context and exact current linked targets",
+          "context": [
+            "L02-SRC001"
+          ]
+        },
+        {
+          "line": 156,
+          "text": "O-->>L: record facts or error",
+          "context": [
+            "L02-SRC001"
+          ]
+        },
+        {
+          "line": 158,
+          "text": "L->>L: omit never observed; compare only confirmed comparable values; preserve observed_at; pair latest error with attempted_at",
+          "context": [
+            "L02-SRC001",
+            "L02-SRC002"
+          ]
+        },
+        {
+          "line": 159,
+          "text": "L-->>A: rows and linked observation facts",
+          "context": [
+            "L02-SRC001",
+            "L02-SRC002"
+          ]
+        },
+        {
+          "line": 160,
+          "text": "A->>A: project lesson_id,title,snapshots,anchor platform_id,url,review/student_requests,changed,error and attempted_at",
+          "context": [
+            "L02-SRC001",
+            "L02-SRC002"
+          ]
+        },
+        {
+          "line": 161,
+          "text": "A-->>U: 200 summaries and observations",
+          "context": [
+            "L02-SRC001",
+            "L02-SRC002"
+          ]
+        },
+        {
+          "line": 163,
+          "text": "A-->>U: 404/503",
+          "context": [
+            "L02-SRC001",
+            "L02-SRC003"
+          ]
+        },
+        {
+          "line": 166,
+          "text": "A-->>U: 404/503 as applicable",
+          "context": [
+            "L02-SRC004"
+          ]
+        }
+      ],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "id": "L03",
+      "title": "레슨 상세",
+      "source": "SERVICE-API-SEQUENCES-20261220.md",
+      "heading_line": 170,
+      "branches": [
+        {
+          "id": "L03-SRC001",
+          "group": 1,
+          "kind": "alt",
+          "condition": "lesson rows confirmed",
+          "line": 182,
+          "parent": []
+        },
+        {
+          "id": "L03-SRC002",
+          "group": 2,
+          "kind": "alt",
+          "condition": "read confirmed",
+          "line": 186,
+          "parent": [
+            "L03-SRC001"
+          ]
+        },
+        {
+          "id": "L03-SRC003",
+          "group": 2,
+          "kind": "else",
+          "condition": "rejected or unavailable",
+          "line": 190,
+          "parent": [
+            "L03-SRC001"
+          ]
+        },
+        {
+          "id": "L03-SRC004",
+          "group": 1,
+          "kind": "else",
+          "condition": "lesson read failed",
+          "line": 193,
+          "parent": []
+        }
+      ],
+      "messages": [
+        {
+          "line": 178,
+          "text": "U->>A: GET /lessons/id",
+          "context": []
+        },
+        {
+          "line": 179,
+          "text": "A->>L: authorized context, lesson_id",
+          "context": []
+        },
+        {
+          "line": 180,
+          "text": "L->>DB: read owned active records",
+          "context": []
+        },
+        {
+          "line": 181,
+          "text": "DB-->>L: lesson rows or error",
+          "context": []
+        },
+        {
+          "line": 183,
+          "text": "L->>O: O2 context and exact current linked targets",
+          "context": [
+            "L03-SRC001"
+          ]
+        },
+        {
+          "line": 184,
+          "text": "O-->>L: record facts or error",
+          "context": [
+            "L03-SRC001"
+          ]
+        },
+        {
+          "line": 185,
+          "text": "L->>L: omit never observed; compare only confirmed comparable values; preserve observed_at; pair latest error with attempted_at",
+          "context": [
+            "L03-SRC001"
+          ]
+        },
+        {
+          "line": 187,
+          "text": "L-->>A: rows and linked observation facts",
+          "context": [
+            "L03-SRC001",
+            "L03-SRC002"
+          ]
+        },
+        {
+          "line": 188,
+          "text": "A->>A: project full observations and stable platform IDs; omit record_id",
+          "context": [
+            "L03-SRC001",
+            "L03-SRC002"
+          ]
+        },
+        {
+          "line": 189,
+          "text": "A-->>U: 200 draft latest applied materials observations",
+          "context": [
+            "L03-SRC001",
+            "L03-SRC002"
+          ]
+        },
+        {
+          "line": 191,
+          "text": "A-->>U: 404/503",
+          "context": [
+            "L03-SRC001",
+            "L03-SRC003"
+          ]
+        },
+        {
+          "line": 194,
+          "text": "A-->>U: 404/503 as applicable",
+          "context": [
+            "L03-SRC004"
+          ]
+        }
+      ],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "id": "L04",
+      "title": "초안 저장",
+      "source": "SERVICE-API-SEQUENCES-20261220.md",
+      "heading_line": 198,
+      "branches": [
+        {
+          "id": "L04-SRC001",
+          "group": 1,
+          "kind": "alt",
+          "condition": "commit confirmed",
+          "line": 210,
+          "parent": []
+        },
+        {
+          "id": "L04-SRC002",
+          "group": 1,
+          "kind": "else",
+          "condition": "rejected or unavailable",
+          "line": 213,
+          "parent": []
+        }
+      ],
+      "messages": [
+        {
+          "line": 205,
+          "text": "U->>A: PUT /lessons/id/draft with content and materials",
+          "context": []
+        },
+        {
+          "line": 206,
+          "text": "A->>L: authorized context, lesson_id, content, materials",
+          "context": []
+        },
+        {
+          "line": 207,
+          "text": "L->>L: validate content and L7 scoped links; preserve protected and unlinked refs",
+          "context": []
+        },
+        {
+          "line": 208,
+          "text": "L->>DB: atomic scoped save with protected material refs",
+          "context": []
+        },
+        {
+          "line": 209,
+          "text": "DB-->>L: commit outcome and lesson_id",
+          "context": []
+        },
+        {
+          "line": 211,
+          "text": "L-->>A: confirmed mutation outcome",
+          "context": [
+            "L04-SRC001"
+          ]
+        },
+        {
+          "line": 212,
+          "text": "A-->>U: 200 data null",
+          "context": [
+            "L04-SRC001"
+          ]
+        },
+        {
+          "line": 214,
+          "text": "A-->>U: 404/409/422/503 as applicable",
+          "context": [
+            "L04-SRC002"
+          ]
+        }
+      ],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "id": "L05",
+      "title": "최신본 확정",
+      "source": "SERVICE-API-SEQUENCES-20261220.md",
+      "heading_line": 218,
+      "branches": [
+        {
+          "id": "L05-SRC001",
+          "group": 1,
+          "kind": "alt",
+          "condition": "commit confirmed",
+          "line": 230,
+          "parent": []
+        },
+        {
+          "id": "L05-SRC002",
+          "group": 1,
+          "kind": "else",
+          "condition": "rejected or unavailable",
+          "line": 233,
+          "parent": []
+        }
+      ],
+      "messages": [
+        {
+          "line": 225,
+          "text": "U->>A: PUT /lessons/id/latest with content and materials",
+          "context": []
+        },
+        {
+          "line": 226,
+          "text": "A->>L: authorized context, lesson_id, content, materials",
+          "context": []
+        },
+        {
+          "line": 227,
+          "text": "L->>L: validate content and L7 scoped links; preserve protected and unlinked refs; require nonempty latest",
+          "context": []
+        },
+        {
+          "line": 228,
+          "text": "L->>DB: atomic scoped save with protected material refs",
+          "context": []
+        },
+        {
+          "line": 229,
+          "text": "DB-->>L: commit outcome and lesson_id",
+          "context": []
+        },
+        {
+          "line": 231,
+          "text": "L-->>A: confirmed mutation outcome",
+          "context": [
+            "L05-SRC001"
+          ]
+        },
+        {
+          "line": 232,
+          "text": "A-->>U: 200 data null",
+          "context": [
+            "L05-SRC001"
+          ]
+        },
+        {
+          "line": 234,
+          "text": "A-->>U: 404/409/422/503 as applicable",
+          "context": [
+            "L05-SRC002"
+          ]
+        }
+      ],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "id": "L06",
+      "title": "레슨 삭제",
+      "source": "SERVICE-API-SEQUENCES-20261220.md",
+      "heading_line": 238,
+      "branches": [
+        {
+          "id": "L06-SRC001",
+          "group": 1,
+          "kind": "alt",
+          "condition": "commit confirmed",
+          "line": 249,
+          "parent": []
+        },
+        {
+          "id": "L06-SRC002",
+          "group": 1,
+          "kind": "else",
+          "condition": "rejected or unavailable",
+          "line": 252,
+          "parent": []
+        }
+      ],
+      "messages": [
+        {
+          "line": 245,
+          "text": "U->>A: DELETE /lessons/id",
+          "context": []
+        },
+        {
+          "line": 246,
+          "text": "A->>L: authorized context, lesson_id, ALL",
+          "context": []
+        },
+        {
+          "line": 247,
+          "text": "L->>DB: owned active gate and logical retirement",
+          "context": []
+        },
+        {
+          "line": 248,
+          "text": "DB-->>L: commit outcome",
+          "context": []
+        },
+        {
+          "line": 250,
+          "text": "L-->>A: confirmed mutation outcome",
+          "context": [
+            "L06-SRC001"
+          ]
+        },
+        {
+          "line": 251,
+          "text": "A-->>U: 200 data null",
+          "context": [
+            "L06-SRC001"
+          ]
+        },
+        {
+          "line": 253,
+          "text": "A-->>U: 404/409/422/503 as applicable",
+          "context": [
+            "L06-SRC002"
+          ]
+        }
+      ],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "id": "L07",
+      "title": "초안 삭제",
+      "source": "SERVICE-API-SEQUENCES-20261220.md",
+      "heading_line": 257,
+      "branches": [
+        {
+          "id": "L07-SRC001",
+          "group": 1,
+          "kind": "alt",
+          "condition": "commit confirmed or draft already absent",
+          "line": 268,
+          "parent": []
+        },
+        {
+          "id": "L07-SRC002",
+          "group": 1,
+          "kind": "else",
+          "condition": "rejected or unavailable",
+          "line": 271,
+          "parent": []
+        }
+      ],
+      "messages": [
+        {
+          "line": 264,
+          "text": "U->>A: DELETE /lessons/id/draft",
+          "context": []
+        },
+        {
+          "line": 265,
+          "text": "A->>L: authorized context, lesson_id, draft",
+          "context": []
+        },
+        {
+          "line": 266,
+          "text": "L->>DB: remove draft and scoped pointers if another snapshot exists",
+          "context": []
+        },
+        {
+          "line": 267,
+          "text": "DB-->>L: commit outcome, absent no-op or last snapshot conflict",
+          "context": []
+        },
+        {
+          "line": 269,
+          "text": "L-->>A: confirmed mutation outcome",
+          "context": [
+            "L07-SRC001"
+          ]
+        },
+        {
+          "line": 270,
+          "text": "A-->>U: 200 data null",
+          "context": [
+            "L07-SRC001"
+          ]
+        },
+        {
+          "line": 272,
+          "text": "A-->>U: 404/409/422/503 as applicable",
+          "context": [
+            "L07-SRC002"
+          ]
+        }
+      ],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "id": "P01",
+      "title": "플랫폼 조회",
+      "source": "SERVICE-API-SEQUENCES-20261220.md",
+      "heading_line": 276,
+      "branches": [
+        {
+          "id": "P01-SRC001",
+          "group": 1,
+          "kind": "alt",
+          "condition": "read confirmed",
+          "line": 287,
+          "parent": []
+        },
+        {
+          "id": "P01-SRC002",
+          "group": 1,
+          "kind": "else",
+          "condition": "storage failure",
+          "line": 291,
+          "parent": []
+        }
+      ],
+      "messages": [
+        {
+          "line": 283,
+          "text": "U->>A: GET /platforms",
+          "context": []
+        },
+        {
+          "line": 284,
+          "text": "A->>P: authorized list",
+          "context": []
+        },
+        {
+          "line": 285,
+          "text": "P->>DB: platform and support evidence",
+          "context": []
+        },
+        {
+          "line": 286,
+          "text": "DB-->>P: rows and evidence or error",
+          "context": []
+        },
+        {
+          "line": 288,
+          "text": "P->>P: group by homepage_url; stable anchor ID; independent IMPORT support",
+          "context": [
+            "P01-SRC001"
+          ]
+        },
+        {
+          "line": 289,
+          "text": "P-->>A: platform_id, name, operations",
+          "context": [
+            "P01-SRC001"
+          ]
+        },
+        {
+          "line": 290,
+          "text": "A-->>U: 200 list",
+          "context": [
+            "P01-SRC001"
+          ]
+        },
+        {
+          "line": 292,
+          "text": "P-->>A: error",
+          "context": [
+            "P01-SRC002"
+          ]
+        },
+        {
+          "line": 293,
+          "text": "A-->>U: 503",
+          "context": [
+            "P01-SRC002"
+          ]
+        }
+      ],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "id": "W01",
+      "title": "업무 준비",
+      "source": "SERVICE-API-SEQUENCES-20261220.md",
+      "heading_line": 297,
+      "branches": [
+        {
+          "id": "W01-SRC001",
+          "group": 1,
+          "kind": "loop",
+          "condition": "each target",
+          "line": 308,
+          "parent": []
+        },
+        {
+          "id": "W01-SRC002",
+          "group": 2,
+          "kind": "alt",
+          "condition": "lesson facts confirmed and target resolvable",
+          "line": 311,
+          "parent": [
+            "W01-SRC001"
+          ]
+        },
+        {
+          "id": "W01-SRC003",
+          "group": 3,
+          "kind": "alt",
+          "condition": "supported and required target facts valid",
+          "line": 315,
+          "parent": [
+            "W01-SRC001",
+            "W01-SRC002"
+          ]
+        },
+        {
+          "id": "W01-SRC004",
+          "group": 4,
+          "kind": "alt",
+          "condition": "CREATE or UPDATE with latest",
+          "line": 316,
+          "parent": [
+            "W01-SRC001",
+            "W01-SRC002",
+            "W01-SRC003"
+          ]
+        },
+        {
+          "id": "W01-SRC005",
+          "group": 4,
+          "kind": "else",
+          "condition": "DELETE with exact applied target",
+          "line": 321,
+          "parent": [
+            "W01-SRC001",
+            "W01-SRC002",
+            "W01-SRC003"
+          ]
+        },
+        {
+          "id": "W01-SRC006",
+          "group": 4,
+          "kind": "else",
+          "condition": "missing required facts",
+          "line": 323,
+          "parent": [
+            "W01-SRC001",
+            "W01-SRC002",
+            "W01-SRC003"
+          ]
+        },
+        {
+          "id": "W01-SRC007",
+          "group": 3,
+          "kind": "else",
+          "condition": "unavailable or invalid target",
+          "line": 326,
+          "parent": [
+            "W01-SRC001",
+            "W01-SRC002"
+          ]
+        },
+        {
+          "id": "W01-SRC008",
+          "group": 2,
+          "kind": "else",
+          "condition": "lesson read failed or target missing",
+          "line": 329,
+          "parent": [
+            "W01-SRC001"
+          ]
+        },
+        {
+          "id": "W01-SRC009",
+          "group": 5,
+          "kind": "alt",
+          "condition": "any executable",
+          "line": 334,
+          "parent": []
+        },
+        {
+          "id": "W01-SRC010",
+          "group": 6,
+          "kind": "alt",
+          "condition": "durable confirmed",
+          "line": 337,
+          "parent": [
+            "W01-SRC009"
+          ]
+        },
+        {
+          "id": "W01-SRC011",
+          "group": 6,
+          "kind": "else",
+          "condition": "persistence failed or unknown",
+          "line": 339,
+          "parent": [
+            "W01-SRC009"
+          ]
+        },
+        {
+          "id": "W01-SRC012",
+          "group": 5,
+          "kind": "else",
+          "condition": "none executable",
+          "line": 342,
+          "parent": []
+        }
+      ],
+      "messages": [
+        {
+          "line": 306,
+          "text": "U->>C: operation, targets",
+          "context": []
+        },
+        {
+          "line": 307,
+          "text": "C->>C: A2 and validate request",
+          "context": []
+        },
+        {
+          "line": 309,
+          "text": "C->>L: context,lesson_id",
+          "context": [
+            "W01-SRC001"
+          ]
+        },
+        {
+          "line": 310,
+          "text": "L-->>C: latest,materials,applied,basis or error",
+          "context": [
+            "W01-SRC001"
+          ]
+        },
+        {
+          "line": 312,
+          "text": "C->>C: CREATE uses lesson/platform; UPDATE/DELETE require exact applied URL",
+          "context": [
+            "W01-SRC001",
+            "W01-SRC002"
+          ]
+        },
+        {
+          "line": 313,
+          "text": "C->>P: platform_id,purpose,resolved target",
+          "context": [
+            "W01-SRC001",
+            "W01-SRC002"
+          ]
+        },
+        {
+          "line": 314,
+          "text": "P-->>C: ReferenceSnapshot,SupportFacts or error",
+          "context": [
+            "W01-SRC001",
+            "W01-SRC002"
+          ]
+        },
+        {
+          "line": 317,
+          "text": "C->>C: derive request correlation and fixed rules blob from request and pinned rules",
+          "context": [
+            "W01-SRC001",
+            "W01-SRC002",
+            "W01-SRC003",
+            "W01-SRC004"
+          ]
+        },
+        {
+          "line": 318,
+          "text": "C->>D: D2 context,content,materials,snapshot,support,purpose,target,correlation,rules pins",
+          "context": [
+            "W01-SRC001",
+            "W01-SRC002",
+            "W01-SRC003",
+            "W01-SRC004"
+          ]
+        },
+        {
+          "line": 319,
+          "text": "D->>D: transform and validate against pinned rules; unresolved inputs remain explicit",
+          "context": [
+            "W01-SRC001",
+            "W01-SRC002",
+            "W01-SRC003",
+            "W01-SRC004"
+          ]
+        },
+        {
+          "line": 320,
+          "text": "D-->>C: items,unresolved,readiness,pins,errors,applied_diff",
+          "context": [
+            "W01-SRC001",
+            "W01-SRC002",
+            "W01-SRC003",
+            "W01-SRC004"
+          ]
+        },
+        {
+          "line": 322,
+          "text": "C->>C: empty inputs; derive deletion impact from applied and remaining snapshots",
+          "context": [
+            "W01-SRC001",
+            "W01-SRC002",
+            "W01-SRC003",
+            "W01-SRC005"
+          ]
+        },
+        {
+          "line": 324,
+          "text": "C->>C: missing or blocking error",
+          "context": [
+            "W01-SRC001",
+            "W01-SRC002",
+            "W01-SRC003",
+            "W01-SRC006"
+          ]
+        },
+        {
+          "line": 327,
+          "text": "C->>C: executable false and errors",
+          "context": [
+            "W01-SRC001",
+            "W01-SRC002",
+            "W01-SRC007"
+          ]
+        },
+        {
+          "line": 330,
+          "text": "C->>C: executable false and blocking error",
+          "context": [
+            "W01-SRC001",
+            "W01-SRC008"
+          ]
+        },
+        {
+          "line": 332,
+          "text": "C->>C: project exact target_url, changes from applied_diff, inputs,missing,errors,effects,executable; validate operation-specific projection",
+          "context": [
+            "W01-SRC001"
+          ]
+        },
+        {
+          "line": 335,
+          "text": "C->>O: durable preparation basis including exact target and expected changes, and expiry",
+          "context": [
+            "W01-SRC009"
+          ]
+        },
+        {
+          "line": 336,
+          "text": "O-->>C: preparation_id or failure",
+          "context": [
+            "W01-SRC009"
+          ]
+        },
+        {
+          "line": 338,
+          "text": "C-->>U: 200 preparation_id,targets",
+          "context": [
+            "W01-SRC009",
+            "W01-SRC010"
+          ]
+        },
+        {
+          "line": 340,
+          "text": "C-->>U: 503",
+          "context": [
+            "W01-SRC009",
+            "W01-SRC011"
+          ]
+        },
+        {
+          "line": 343,
+          "text": "C-->>U: 200 targets without preparation_id",
+          "context": [
+            "W01-SRC012"
+          ]
+        }
+      ],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "id": "W03",
+      "title": "업무 실행",
+      "source": "SERVICE-API-SEQUENCES-20261220.md",
+      "heading_line": 347,
+      "branches": [
+        {
+          "id": "W03-SRC001",
+          "group": 1,
+          "kind": "alt",
+          "condition": "identical prior selection",
+          "line": 362,
+          "parent": []
+        },
+        {
+          "id": "W03-SRC002",
+          "group": 1,
+          "kind": "else",
+          "condition": "changed selection or invalid basis",
+          "line": 364,
+          "parent": []
+        },
+        {
+          "id": "W03-SRC003",
+          "group": 1,
+          "kind": "else",
+          "condition": "valid new approval",
+          "line": 366,
+          "parent": []
+        },
+        {
+          "id": "W03-SRC004",
+          "group": 2,
+          "kind": "alt",
+          "condition": "basis unchanged and approval valid",
+          "line": 372,
+          "parent": [
+            "W03-SRC003"
+          ]
+        },
+        {
+          "id": "W03-SRC005",
+          "group": 3,
+          "kind": "alt",
+          "condition": "accepted",
+          "line": 375,
+          "parent": [
+            "W03-SRC003",
+            "W03-SRC004"
+          ]
+        },
+        {
+          "id": "W03-SRC006",
+          "group": 4,
+          "kind": "loop",
+          "condition": "approved target",
+          "line": 378,
+          "parent": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005"
+          ]
+        },
+        {
+          "id": "W03-SRC007",
+          "group": 5,
+          "kind": "alt",
+          "condition": "target TASK confirmed",
+          "line": 385,
+          "parent": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006"
+          ]
+        },
+        {
+          "id": "W03-SRC008",
+          "group": 6,
+          "kind": "opt",
+          "condition": "interaction required",
+          "line": 389,
+          "parent": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007"
+          ]
+        },
+        {
+          "id": "W03-SRC009",
+          "group": 7,
+          "kind": "opt",
+          "condition": "structural failure and proven no transmission; exception enabled",
+          "line": 400,
+          "parent": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007"
+          ]
+        },
+        {
+          "id": "W03-SRC010",
+          "group": 8,
+          "kind": "alt",
+          "condition": "access and all gates valid",
+          "line": 403,
+          "parent": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007"
+          ]
+        },
+        {
+          "id": "W03-SRC011",
+          "group": 9,
+          "kind": "alt",
+          "condition": "new claim committed and ownership valid",
+          "line": 406,
+          "parent": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC010"
+          ]
+        },
+        {
+          "id": "W03-SRC012",
+          "group": 9,
+          "kind": "else",
+          "condition": "existing or unknown claim",
+          "line": 412,
+          "parent": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC010"
+          ]
+        },
+        {
+          "id": "W03-SRC013",
+          "group": 9,
+          "kind": "else",
+          "condition": "claim rejected before any effect",
+          "line": 416,
+          "parent": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC010"
+          ]
+        },
+        {
+          "id": "W03-SRC014",
+          "group": 8,
+          "kind": "else",
+          "condition": "blocked or timeout",
+          "line": 419,
+          "parent": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007"
+          ]
+        },
+        {
+          "id": "W03-SRC015",
+          "group": 10,
+          "kind": "alt",
+          "condition": "confirmed effect requiring applied update",
+          "line": 422,
+          "parent": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007"
+          ]
+        },
+        {
+          "id": "W03-SRC016",
+          "group": 10,
+          "kind": "else",
+          "condition": "no applied update",
+          "line": 428,
+          "parent": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007"
+          ]
+        },
+        {
+          "id": "W03-SRC017",
+          "group": 5,
+          "kind": "else",
+          "condition": "target TASK unavailable",
+          "line": 432,
+          "parent": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006"
+          ]
+        },
+        {
+          "id": "W03-SRC018",
+          "group": 11,
+          "kind": "alt",
+          "condition": "TASK absent confirmed",
+          "line": 437,
+          "parent": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006"
+          ]
+        },
+        {
+          "id": "W03-SRC019",
+          "group": 12,
+          "kind": "alt",
+          "condition": "TASK confirmed",
+          "line": 441,
+          "parent": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006"
+          ]
+        },
+        {
+          "id": "W03-SRC020",
+          "group": 12,
+          "kind": "else",
+          "condition": "record unavailable",
+          "line": 443,
+          "parent": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006"
+          ]
+        },
+        {
+          "id": "W03-SRC021",
+          "group": 13,
+          "kind": "alt",
+          "condition": "representative END confirmed",
+          "line": 449,
+          "parent": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005"
+          ]
+        },
+        {
+          "id": "W03-SRC022",
+          "group": 13,
+          "kind": "else",
+          "condition": "not confirmed",
+          "line": 451,
+          "parent": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005"
+          ]
+        },
+        {
+          "id": "W03-SRC023",
+          "group": 3,
+          "kind": "else",
+          "condition": "acceptance failed",
+          "line": 454,
+          "parent": [
+            "W03-SRC003",
+            "W03-SRC004"
+          ]
+        },
+        {
+          "id": "W03-SRC024",
+          "group": 1,
+          "kind": "else",
+          "condition": "basis changed or approval invalid",
+          "line": 458,
+          "parent": []
+        }
+      ],
+      "messages": [
+        {
+          "line": 358,
+          "text": "U->>C: preparation_id,targets",
+          "context": []
+        },
+        {
+          "line": 359,
+          "text": "C->>C: A2 validate request and owner scope",
+          "context": []
+        },
+        {
+          "line": 360,
+          "text": "C->>O: O2 owned preparation and prior acceptance",
+          "context": []
+        },
+        {
+          "line": 361,
+          "text": "O-->>C: PlanItems,pins,effects,prior work if any",
+          "context": []
+        },
+        {
+          "line": 363,
+          "text": "C-->>U: 202 existing work_id",
+          "context": [
+            "W03-SRC001"
+          ]
+        },
+        {
+          "line": 365,
+          "text": "C-->>U: 409 or applicable error",
+          "context": [
+            "W03-SRC002"
+          ]
+        },
+        {
+          "line": 367,
+          "text": "C->>L: current basis for selected targets",
+          "context": [
+            "W03-SRC003"
+          ]
+        },
+        {
+          "line": 368,
+          "text": "L-->>C: current snapshots and targets",
+          "context": [
+            "W03-SRC003"
+          ]
+        },
+        {
+          "line": 369,
+          "text": "C->>P: current reference and support",
+          "context": [
+            "W03-SRC003"
+          ]
+        },
+        {
+          "line": 370,
+          "text": "P-->>C: current pins and support",
+          "context": [
+            "W03-SRC003"
+          ]
+        },
+        {
+          "line": 371,
+          "text": "C->>C: D3 compare basis and combined effects",
+          "context": [
+            "W03-SRC003"
+          ]
+        },
+        {
+          "line": 373,
+          "text": "C->>O: atomic REQUEST, RESPONSE and representative TASK with goal list",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004"
+          ]
+        },
+        {
+          "line": 374,
+          "text": "O-->>C: work_id or failure",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004"
+          ]
+        },
+        {
+          "line": 376,
+          "text": "C-->>U: 202 work_id and Location",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005"
+          ]
+        },
+        {
+          "line": 377,
+          "text": "C->>R: publish owner,work_id,operation,deadline and execution ownership",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005"
+          ]
+        },
+        {
+          "line": 379,
+          "text": "C->>P: platform_id,purpose,target",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006"
+          ]
+        },
+        {
+          "line": 380,
+          "text": "P-->>C: snapshot,support",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006"
+          ]
+        },
+        {
+          "line": 381,
+          "text": "C->>L: context,lesson_id",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006"
+          ]
+        },
+        {
+          "line": 382,
+          "text": "L-->>C: current basis and target",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006"
+          ]
+        },
+        {
+          "line": 383,
+          "text": "C->>O: target TASK without execution claim",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006"
+          ]
+        },
+        {
+          "line": 384,
+          "text": "O-->>C: target task_id or failure",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006"
+          ]
+        },
+        {
+          "line": 386,
+          "text": "C->>D: context,work,approval,prepared,target,execution,snapshot",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007"
+          ]
+        },
+        {
+          "line": 387,
+          "text": "D->>B: allocate isolated browser",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007"
+          ]
+        },
+        {
+          "line": 388,
+          "text": "D->>D: D8 context,target,purpose,work,execution; produce AccessDecision",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007"
+          ]
+        },
+        {
+          "line": 390,
+          "text": "D-->>C: AccessDecision interaction_required",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC008"
+          ]
+        },
+        {
+          "line": 391,
+          "text": "C->>R: publish scoped interaction URL,platform_id,expiry and waiting phase",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC008"
+          ]
+        },
+        {
+          "line": 392,
+          "text": "U->>C: W04 work_id",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC008"
+          ]
+        },
+        {
+          "line": 393,
+          "text": "C-->>U: interaction",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC008"
+          ]
+        },
+        {
+          "line": 394,
+          "text": "U->>B: direct login",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC008"
+          ]
+        },
+        {
+          "line": 395,
+          "text": "D->>D: D8 reobserve identity and permission before deadline; replace AccessDecision",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC008"
+          ]
+        },
+        {
+          "line": 396,
+          "text": "D-->>C: access outcome",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC008"
+          ]
+        },
+        {
+          "line": 397,
+          "text": "C->>R: clear interaction; publish running phase if valid",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC008"
+          ]
+        },
+        {
+          "line": 399,
+          "text": "D->>D: recheck approval,identity,basis,effect and runtime constraints",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007"
+          ]
+        },
+        {
+          "line": 401,
+          "text": "D->>D: obtain and independently validate scoped recovery candidate or block",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC009"
+          ]
+        },
+        {
+          "line": 404,
+          "text": "D->>O: separate TASK execution claim before effect linked to accepted goal",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC010"
+          ]
+        },
+        {
+          "line": 405,
+          "text": "O-->>D: newly inserted claim_task_id or existing or unknown or failure",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC010"
+          ]
+        },
+        {
+          "line": 407,
+          "text": "D->>B: approved action once",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC010",
+            "W03-SRC011"
+          ]
+        },
+        {
+          "line": 408,
+          "text": "B-->>D: AttemptEvidence and observations",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC010",
+            "W03-SRC011"
+          ]
+        },
+        {
+          "line": 409,
+          "text": "D->>D: D7 goal,target,approval,attempt,observations,identity_match",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC010",
+            "W03-SRC011"
+          ]
+        },
+        {
+          "line": 410,
+          "text": "D->>O: END for claim_task_id with attempt outcome; reconcile unknown commit",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC010",
+            "W03-SRC011"
+          ]
+        },
+        {
+          "line": 411,
+          "text": "D-->>C: goal_outcome,VerifiedEffect if confirmed,confirmed effects",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC010",
+            "W03-SRC011"
+          ]
+        },
+        {
+          "line": 413,
+          "text": "D->>O: reread claim and END; recover evidence only",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC010",
+            "W03-SRC012"
+          ]
+        },
+        {
+          "line": 414,
+          "text": "O-->>D: confirmed facts or unknown",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC010",
+            "W03-SRC012"
+          ]
+        },
+        {
+          "line": 415,
+          "text": "D-->>C: recovered outcome or unknown; no new write",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC010",
+            "W03-SRC012"
+          ]
+        },
+        {
+          "line": 417,
+          "text": "D-->>C: not_reached, no write",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC010",
+            "W03-SRC013"
+          ]
+        },
+        {
+          "line": 420,
+          "text": "D-->>C: not_reached",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC014"
+          ]
+        },
+        {
+          "line": 423,
+          "text": "C->>L: L6 context,lesson_id,basis,target,VerifiedEffect,approved content/materials,target task_id",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC015"
+          ]
+        },
+        {
+          "line": 424,
+          "text": "L->>O: target END referencing target task_id in same transaction",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC015"
+          ]
+        },
+        {
+          "line": 425,
+          "text": "O-->>L: staged record_id or failure",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC015"
+          ]
+        },
+        {
+          "line": 426,
+          "text": "L->>L: commit applied/materials and END only if staging succeeds; otherwise rollback",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC015"
+          ]
+        },
+        {
+          "line": 427,
+          "text": "L-->>C: confirmed/failed/unknown persistence",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC015"
+          ]
+        },
+        {
+          "line": 429,
+          "text": "C->>C: preserve applied",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007",
+            "W03-SRC016"
+          ]
+        },
+        {
+          "line": 431,
+          "text": "D->>B: release",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC007"
+          ]
+        },
+        {
+          "line": 433,
+          "text": "C->>C: not_reached; no external write",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC017"
+          ]
+        },
+        {
+          "line": 435,
+          "text": "C->>O: reconcile TASK by accepted request and goal index",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006"
+          ]
+        },
+        {
+          "line": 436,
+          "text": "O-->>C: existing TASK or proven absence or unknown",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006"
+          ]
+        },
+        {
+          "line": 438,
+          "text": "C->>O: create non-executing recovery TASK",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC018"
+          ]
+        },
+        {
+          "line": 439,
+          "text": "O-->>C: task_id or failure",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC018"
+          ]
+        },
+        {
+          "line": 442,
+          "text": "C->>O: ensure END referencing task_id with target IDs,URL,external_effect,applied_update,effects,error; reread on commit unknown",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC019"
+          ]
+        },
+        {
+          "line": 444,
+          "text": "C->>C: retain unresolved accepted goal; no representative END",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC006",
+            "W03-SRC020"
+          ]
+        },
+        {
+          "line": 447,
+          "text": "C->>O: representative END referencing representative TASK only if every target and claim END confirmed",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005"
+          ]
+        },
+        {
+          "line": 448,
+          "text": "O-->>C: confirmed or unknown",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005"
+          ]
+        },
+        {
+          "line": 450,
+          "text": "C->>R: clear live ownership and interaction",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC021"
+          ]
+        },
+        {
+          "line": 452,
+          "text": "C->>R: retain recovery obligation; no new external effect",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC005",
+            "W03-SRC022"
+          ]
+        },
+        {
+          "line": 455,
+          "text": "C-->>U: 503",
+          "context": [
+            "W03-SRC003",
+            "W03-SRC004",
+            "W03-SRC023"
+          ]
+        },
+        {
+          "line": 459,
+          "text": "C-->>U: 409 or applicable error",
+          "context": [
+            "W03-SRC024"
+          ]
+        },
+        {
+          "line": 461,
+          "text": "Note over C,D: unknown external effect never retried",
+          "context": []
+        }
+      ],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "id": "W02",
+      "title": "외부 조회",
+      "source": "SERVICE-API-SEQUENCES-20261220.md",
+      "heading_line": 464,
+      "branches": [
+        {
+          "id": "W02-SRC001",
+          "group": 1,
+          "kind": "alt",
+          "condition": "accepted",
+          "line": 479,
+          "parent": []
+        },
+        {
+          "id": "W02-SRC002",
+          "group": 2,
+          "kind": "loop",
+          "condition": "each requested scope",
+          "line": 482,
+          "parent": [
+            "W02-SRC001"
+          ]
+        },
+        {
+          "id": "W02-SRC003",
+          "group": 3,
+          "kind": "alt",
+          "condition": "supported scope and task recorded",
+          "line": 489,
+          "parent": [
+            "W02-SRC001",
+            "W02-SRC002"
+          ]
+        },
+        {
+          "id": "W02-SRC004",
+          "group": 4,
+          "kind": "opt",
+          "condition": "interaction required",
+          "line": 493,
+          "parent": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC003"
+          ]
+        },
+        {
+          "id": "W02-SRC005",
+          "group": 5,
+          "kind": "alt",
+          "condition": "AccessDecision available",
+          "line": 503,
+          "parent": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC003"
+          ]
+        },
+        {
+          "id": "W02-SRC006",
+          "group": 5,
+          "kind": "else",
+          "condition": "denied or timeout",
+          "line": 509,
+          "parent": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC003"
+          ]
+        },
+        {
+          "id": "W02-SRC007",
+          "group": 3,
+          "kind": "else",
+          "condition": "blocked",
+          "line": 513,
+          "parent": [
+            "W02-SRC001",
+            "W02-SRC002"
+          ]
+        },
+        {
+          "id": "W02-SRC008",
+          "group": 6,
+          "kind": "alt",
+          "condition": "TASK absent confirmed",
+          "line": 518,
+          "parent": [
+            "W02-SRC001",
+            "W02-SRC002"
+          ]
+        },
+        {
+          "id": "W02-SRC009",
+          "group": 7,
+          "kind": "alt",
+          "condition": "TASK confirmed",
+          "line": 522,
+          "parent": [
+            "W02-SRC001",
+            "W02-SRC002"
+          ]
+        },
+        {
+          "id": "W02-SRC010",
+          "group": 7,
+          "kind": "else",
+          "condition": "record unavailable",
+          "line": 524,
+          "parent": [
+            "W02-SRC001",
+            "W02-SRC002"
+          ]
+        },
+        {
+          "id": "W02-SRC011",
+          "group": 8,
+          "kind": "alt",
+          "condition": "representative END confirmed",
+          "line": 530,
+          "parent": [
+            "W02-SRC001"
+          ]
+        },
+        {
+          "id": "W02-SRC012",
+          "group": 8,
+          "kind": "else",
+          "condition": "not confirmed",
+          "line": 532,
+          "parent": [
+            "W02-SRC001"
+          ]
+        },
+        {
+          "id": "W02-SRC013",
+          "group": 1,
+          "kind": "else",
+          "condition": "acceptance failed",
+          "line": 535,
+          "parent": []
+        }
+      ],
+      "messages": [
+        {
+          "line": 475,
+          "text": "U->>C: targets platform_id and optional lesson_id",
+          "context": []
+        },
+        {
+          "line": 476,
+          "text": "C->>C: A2 validate and normalize scopes",
+          "context": []
+        },
+        {
+          "line": 477,
+          "text": "C->>O: atomic REQUEST, RESPONSE and representative TASK with goal list",
+          "context": []
+        },
+        {
+          "line": 478,
+          "text": "O-->>C: work_id or failure",
+          "context": []
+        },
+        {
+          "line": 480,
+          "text": "C-->>U: 202 work_id and Location",
+          "context": [
+            "W02-SRC001"
+          ]
+        },
+        {
+          "line": 481,
+          "text": "C->>R: publish owner,work_id,operation,deadline and execution ownership",
+          "context": [
+            "W02-SRC001"
+          ]
+        },
+        {
+          "line": 483,
+          "text": "C->>L: context,lesson_id or account scope",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002"
+          ]
+        },
+        {
+          "line": 484,
+          "text": "L-->>C: exact linked target or link facts",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002"
+          ]
+        },
+        {
+          "line": 485,
+          "text": "C->>P: platform_id,READ,target",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002"
+          ]
+        },
+        {
+          "line": 486,
+          "text": "P-->>C: snapshot,support",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002"
+          ]
+        },
+        {
+          "line": 487,
+          "text": "C->>O: target TASK",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002"
+          ]
+        },
+        {
+          "line": 488,
+          "text": "O-->>C: task_id or failure",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002"
+          ]
+        },
+        {
+          "line": 490,
+          "text": "C->>D: context,target,execution,snapshot,support,work_id,purpose",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC003"
+          ]
+        },
+        {
+          "line": 491,
+          "text": "D->>B: allocate isolated browser",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC003"
+          ]
+        },
+        {
+          "line": 492,
+          "text": "D->>D: D8 context,target,purpose,work,execution; produce AccessDecision",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC003"
+          ]
+        },
+        {
+          "line": 494,
+          "text": "D-->>C: AccessDecision interaction_required",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC003",
+            "W02-SRC004"
+          ]
+        },
+        {
+          "line": 495,
+          "text": "C->>R: publish scoped interaction URL,platform_id,expiry and waiting phase",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC003",
+            "W02-SRC004"
+          ]
+        },
+        {
+          "line": 496,
+          "text": "U->>C: W04 work_id",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC003",
+            "W02-SRC004"
+          ]
+        },
+        {
+          "line": 497,
+          "text": "C-->>U: interaction",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC003",
+            "W02-SRC004"
+          ]
+        },
+        {
+          "line": 498,
+          "text": "U->>B: direct login",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC003",
+            "W02-SRC004"
+          ]
+        },
+        {
+          "line": 499,
+          "text": "D->>D: D8 reobserve identity and permission before deadline; replace AccessDecision",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC003",
+            "W02-SRC004"
+          ]
+        },
+        {
+          "line": 500,
+          "text": "D-->>C: access outcome",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC003",
+            "W02-SRC004"
+          ]
+        },
+        {
+          "line": 501,
+          "text": "C->>R: clear interaction; publish running phase if valid",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC003",
+            "W02-SRC004"
+          ]
+        },
+        {
+          "line": 504,
+          "text": "D->>D: D1 context,target,execution,snapshot,AccessDecision,scope",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC003",
+            "W02-SRC005"
+          ]
+        },
+        {
+          "line": 505,
+          "text": "D->>B: read only",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC003",
+            "W02-SRC005"
+          ]
+        },
+        {
+          "line": 506,
+          "text": "B-->>D: target and observations",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC003",
+            "W02-SRC005"
+          ]
+        },
+        {
+          "line": 507,
+          "text": "D->>D: D7 goal,target,observations,scope,identity_match",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC003",
+            "W02-SRC005"
+          ]
+        },
+        {
+          "line": 508,
+          "text": "D-->>C: CurrentObservation,goal_outcome,evidence",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC003",
+            "W02-SRC005"
+          ]
+        },
+        {
+          "line": 510,
+          "text": "D-->>C: scope error and no invented observations",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC003",
+            "W02-SRC006"
+          ]
+        },
+        {
+          "line": 512,
+          "text": "D->>B: release",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC003"
+          ]
+        },
+        {
+          "line": 514,
+          "text": "C->>C: scope error",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC007"
+          ]
+        },
+        {
+          "line": 516,
+          "text": "C->>O: reconcile TASK by accepted request and goal index",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002"
+          ]
+        },
+        {
+          "line": 517,
+          "text": "O-->>C: existing TASK or proven absence or unknown",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002"
+          ]
+        },
+        {
+          "line": 519,
+          "text": "C->>O: create non-executing recovery TASK",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC008"
+          ]
+        },
+        {
+          "line": 520,
+          "text": "O-->>C: task_id or failure",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC008"
+          ]
+        },
+        {
+          "line": 523,
+          "text": "C->>O: ensure END referencing task_id with scope platform_id,optional lesson_id,items with URL/title/link/observation,error; reread on commit unknown",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC009"
+          ]
+        },
+        {
+          "line": 525,
+          "text": "C->>C: retain unresolved accepted goal; no representative END",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC002",
+            "W02-SRC010"
+          ]
+        },
+        {
+          "line": 528,
+          "text": "C->>O: representative END referencing representative TASK only if every scope END confirmed",
+          "context": [
+            "W02-SRC001"
+          ]
+        },
+        {
+          "line": 529,
+          "text": "O-->>C: confirmed or unknown",
+          "context": [
+            "W02-SRC001"
+          ]
+        },
+        {
+          "line": 531,
+          "text": "C->>R: clear live ownership and interaction",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC011"
+          ]
+        },
+        {
+          "line": 533,
+          "text": "C->>R: retain recovery obligation; no new external effect",
+          "context": [
+            "W02-SRC001",
+            "W02-SRC012"
+          ]
+        },
+        {
+          "line": 536,
+          "text": "C-->>U: 409/422/503 as applicable",
+          "context": [
+            "W02-SRC013"
+          ]
+        }
+      ],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "id": "W04",
+      "title": "업무 결과 조회",
+      "source": "SERVICE-API-SEQUENCES-20261220.md",
+      "heading_line": 540,
+      "branches": [
+        {
+          "id": "W04-SRC001",
+          "group": 1,
+          "kind": "alt",
+          "condition": "valid representative END and exact one-to-one accepted goal/result match",
+          "line": 550,
+          "parent": []
+        },
+        {
+          "id": "W04-SRC002",
+          "group": 1,
+          "kind": "else",
+          "condition": "END present but incomplete, duplicate or mismatched goals",
+          "line": 552,
+          "parent": []
+        },
+        {
+          "id": "W04-SRC003",
+          "group": 1,
+          "kind": "else",
+          "condition": "accepted request without END",
+          "line": 554,
+          "parent": []
+        },
+        {
+          "id": "W04-SRC004",
+          "group": 2,
+          "kind": "alt",
+          "condition": "valid waiting interaction",
+          "line": 557,
+          "parent": [
+            "W04-SRC003"
+          ]
+        },
+        {
+          "id": "W04-SRC005",
+          "group": 2,
+          "kind": "else",
+          "condition": "valid running ownership",
+          "line": 559,
+          "parent": [
+            "W04-SRC003"
+          ]
+        },
+        {
+          "id": "W04-SRC006",
+          "group": 2,
+          "kind": "else",
+          "condition": "durable acceptance and no start evidence before deadline",
+          "line": 561,
+          "parent": [
+            "W04-SRC003"
+          ]
+        },
+        {
+          "id": "W04-SRC007",
+          "group": 2,
+          "kind": "else",
+          "condition": "lost ownership or inconsistent",
+          "line": 563,
+          "parent": [
+            "W04-SRC003"
+          ]
+        },
+        {
+          "id": "W04-SRC008",
+          "group": 1,
+          "kind": "else",
+          "condition": "missing or storage failure",
+          "line": 566,
+          "parent": []
+        }
+      ],
+      "messages": [
+        {
+          "line": 547,
+          "text": "U->>C: GET /works/work_id",
+          "context": []
+        },
+        {
+          "line": 548,
+          "text": "C->>O: context,work_id",
+          "context": []
+        },
+        {
+          "line": 549,
+          "text": "O-->>C: owned REQUEST,TASK,END facts or error",
+          "context": []
+        },
+        {
+          "line": 551,
+          "text": "C-->>U: 200 operation,ended,typed results",
+          "context": [
+            "W04-SRC001"
+          ]
+        },
+        {
+          "line": 553,
+          "text": "C-->>U: 503",
+          "context": [
+            "W04-SRC002"
+          ]
+        },
+        {
+          "line": 555,
+          "text": "C->>R: work_id and owner scope",
+          "context": [
+            "W04-SRC003"
+          ]
+        },
+        {
+          "line": 556,
+          "text": "R-->>C: owner-bound work_id, execution ownership, phase, deadline, optional scoped interaction or unavailable",
+          "context": [
+            "W04-SRC003"
+          ]
+        },
+        {
+          "line": 558,
+          "text": "C-->>U: 200 operation,interaction_required,platform_id,url,expires_at",
+          "context": [
+            "W04-SRC003",
+            "W04-SRC004"
+          ]
+        },
+        {
+          "line": 560,
+          "text": "C-->>U: 200 operation,running",
+          "context": [
+            "W04-SRC003",
+            "W04-SRC005"
+          ]
+        },
+        {
+          "line": 562,
+          "text": "C-->>U: 200 operation,accepted",
+          "context": [
+            "W04-SRC003",
+            "W04-SRC006"
+          ]
+        },
+        {
+          "line": 564,
+          "text": "C-->>U: 503",
+          "context": [
+            "W04-SRC003",
+            "W04-SRC007"
+          ]
+        },
+        {
+          "line": 567,
+          "text": "C-->>U: 404/503",
+          "context": [
+            "W04-SRC008"
+          ]
+        },
+        {
+          "line": 569,
+          "text": "Note over C,R: GET does not resume or recover work",
+          "context": []
+        }
+      ],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "id": "I01",
+      "title": "불러오기",
+      "source": "SERVICE-API-SEQUENCES-20261220.md",
+      "heading_line": 572,
+      "branches": [
+        {
+          "id": "I01-SRC001",
+          "group": 1,
+          "kind": "alt",
+          "condition": "exact prior acceptance",
+          "line": 587,
+          "parent": []
+        },
+        {
+          "id": "I01-SRC002",
+          "group": 1,
+          "kind": "else",
+          "condition": "lookup unknown",
+          "line": 589,
+          "parent": []
+        },
+        {
+          "id": "I01-SRC003",
+          "group": 1,
+          "kind": "else",
+          "condition": "confirmed absence",
+          "line": 591,
+          "parent": []
+        },
+        {
+          "id": "I01-SRC004",
+          "group": 2,
+          "kind": "alt",
+          "condition": "source and destination valid",
+          "line": 596,
+          "parent": [
+            "I01-SRC003"
+          ]
+        },
+        {
+          "id": "I01-SRC005",
+          "group": 3,
+          "kind": "alt",
+          "condition": "accepted",
+          "line": 599,
+          "parent": [
+            "I01-SRC003",
+            "I01-SRC004"
+          ]
+        },
+        {
+          "id": "I01-SRC006",
+          "group": 4,
+          "kind": "loop",
+          "condition": "each selection",
+          "line": 602,
+          "parent": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005"
+          ]
+        },
+        {
+          "id": "I01-SRC007",
+          "group": 5,
+          "kind": "alt",
+          "condition": "supported scope and task recorded",
+          "line": 607,
+          "parent": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006"
+          ]
+        },
+        {
+          "id": "I01-SRC008",
+          "group": 6,
+          "kind": "opt",
+          "condition": "interaction required",
+          "line": 611,
+          "parent": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007"
+          ]
+        },
+        {
+          "id": "I01-SRC009",
+          "group": 7,
+          "kind": "alt",
+          "condition": "AccessDecision available",
+          "line": 621,
+          "parent": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007"
+          ]
+        },
+        {
+          "id": "I01-SRC010",
+          "group": 8,
+          "kind": "alt",
+          "condition": "verified identity and sufficient evidence",
+          "line": 627,
+          "parent": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC009"
+          ]
+        },
+        {
+          "id": "I01-SRC011",
+          "group": 9,
+          "kind": "alt",
+          "condition": "valid content and no blocking errors",
+          "line": 630,
+          "parent": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC009",
+            "I01-SRC010"
+          ]
+        },
+        {
+          "id": "I01-SRC012",
+          "group": 9,
+          "kind": "else",
+          "condition": "mapping blocked",
+          "line": 637,
+          "parent": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC009",
+            "I01-SRC010"
+          ]
+        },
+        {
+          "id": "I01-SRC013",
+          "group": 8,
+          "kind": "else",
+          "condition": "evidence insufficient",
+          "line": 640,
+          "parent": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC009"
+          ]
+        },
+        {
+          "id": "I01-SRC014",
+          "group": 7,
+          "kind": "else",
+          "condition": "access blocked",
+          "line": 643,
+          "parent": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007"
+          ]
+        },
+        {
+          "id": "I01-SRC015",
+          "group": 5,
+          "kind": "else",
+          "condition": "blocked",
+          "line": 647,
+          "parent": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006"
+          ]
+        },
+        {
+          "id": "I01-SRC016",
+          "group": 10,
+          "kind": "alt",
+          "condition": "TASK absent confirmed",
+          "line": 652,
+          "parent": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006"
+          ]
+        },
+        {
+          "id": "I01-SRC017",
+          "group": 11,
+          "kind": "alt",
+          "condition": "TASK confirmed",
+          "line": 656,
+          "parent": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006"
+          ]
+        },
+        {
+          "id": "I01-SRC018",
+          "group": 11,
+          "kind": "else",
+          "condition": "record unavailable",
+          "line": 658,
+          "parent": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006"
+          ]
+        },
+        {
+          "id": "I01-SRC019",
+          "group": 12,
+          "kind": "alt",
+          "condition": "representative END confirmed",
+          "line": 664,
+          "parent": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005"
+          ]
+        },
+        {
+          "id": "I01-SRC020",
+          "group": 12,
+          "kind": "else",
+          "condition": "not confirmed",
+          "line": 666,
+          "parent": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005"
+          ]
+        },
+        {
+          "id": "I01-SRC021",
+          "group": 3,
+          "kind": "else",
+          "condition": "acceptance failed",
+          "line": 669,
+          "parent": [
+            "I01-SRC003",
+            "I01-SRC004"
+          ]
+        },
+        {
+          "id": "I01-SRC022",
+          "group": 2,
+          "kind": "else",
+          "condition": "rejected",
+          "line": 672,
+          "parent": [
+            "I01-SRC003"
+          ]
+        }
+      ],
+      "messages": [
+        {
+          "line": 583,
+          "text": "U->>C: source work_id,targets platform_id/url/destination",
+          "context": []
+        },
+        {
+          "line": 584,
+          "text": "C->>C: A2 validate request and owner scope; reject composite duplicates 422",
+          "context": []
+        },
+        {
+          "line": 585,
+          "text": "C->>O: under account transaction lock, lookup owned prior acceptance by source READ and normalized full target/destination set",
+          "context": []
+        },
+        {
+          "line": 586,
+          "text": "O-->>C: exact prior work or confirmed absence or unknown",
+          "context": []
+        },
+        {
+          "line": 588,
+          "text": "C-->>U: 202 original work_id and Location; no new work",
+          "context": [
+            "I01-SRC001"
+          ]
+        },
+        {
+          "line": 590,
+          "text": "C-->>U: 503; no new work",
+          "context": [
+            "I01-SRC002"
+          ]
+        },
+        {
+          "line": 592,
+          "text": "C->>O: O2 owned ended READ evidence",
+          "context": [
+            "I01-SRC003"
+          ]
+        },
+        {
+          "line": 593,
+          "text": "O-->>C: confirmed unlinked selection facts",
+          "context": [
+            "I01-SRC003"
+          ]
+        },
+        {
+          "line": 594,
+          "text": "C->>L: destination ownership, existing links and active import conflicts under same account lock",
+          "context": [
+            "I01-SRC003"
+          ]
+        },
+        {
+          "line": 595,
+          "text": "L-->>C: destination basis or conflict; null means new UUID at commit",
+          "context": [
+            "I01-SRC003"
+          ]
+        },
+        {
+          "line": 597,
+          "text": "C->>O: atomic REQUEST, RESPONSE and representative TASK with normalized goal list; release lock on commit or rollback",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004"
+          ]
+        },
+        {
+          "line": 598,
+          "text": "O-->>C: work_id or failure",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004"
+          ]
+        },
+        {
+          "line": 600,
+          "text": "C-->>U: 202 work_id and Location",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005"
+          ]
+        },
+        {
+          "line": 601,
+          "text": "C->>R: publish owner,work_id,operation,deadline and execution ownership",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005"
+          ]
+        },
+        {
+          "line": 603,
+          "text": "C->>P: platform_id,IMPORT,target",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006"
+          ]
+        },
+        {
+          "line": 604,
+          "text": "P-->>C: snapshot,support",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006"
+          ]
+        },
+        {
+          "line": 605,
+          "text": "C->>O: target TASK",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006"
+          ]
+        },
+        {
+          "line": 606,
+          "text": "O-->>C: task_id or failure",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006"
+          ]
+        },
+        {
+          "line": 608,
+          "text": "C->>D: context,target,execution,snapshot,support,work_id,purpose",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007"
+          ]
+        },
+        {
+          "line": 609,
+          "text": "D->>B: allocate isolated browser",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007"
+          ]
+        },
+        {
+          "line": 610,
+          "text": "D->>D: D8 context,target,purpose,work,execution; produce AccessDecision",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007"
+          ]
+        },
+        {
+          "line": 612,
+          "text": "D-->>C: AccessDecision interaction_required",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC008"
+          ]
+        },
+        {
+          "line": 613,
+          "text": "C->>R: publish scoped interaction URL,platform_id,expiry and waiting phase",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC008"
+          ]
+        },
+        {
+          "line": 614,
+          "text": "U->>C: W04 work_id",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC008"
+          ]
+        },
+        {
+          "line": 615,
+          "text": "C-->>U: interaction",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC008"
+          ]
+        },
+        {
+          "line": 616,
+          "text": "U->>B: direct login",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC008"
+          ]
+        },
+        {
+          "line": 617,
+          "text": "D->>D: D8 reobserve identity and permission before deadline; replace AccessDecision",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC008"
+          ]
+        },
+        {
+          "line": 618,
+          "text": "D-->>C: access outcome",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC008"
+          ]
+        },
+        {
+          "line": 619,
+          "text": "C->>R: clear interaction; publish running phase if valid",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC008"
+          ]
+        },
+        {
+          "line": 622,
+          "text": "D->>D: D1 context,target,execution,snapshot,AccessDecision,detail scope",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC009"
+          ]
+        },
+        {
+          "line": 623,
+          "text": "D->>B: exact read only",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC009"
+          ]
+        },
+        {
+          "line": 624,
+          "text": "B-->>D: verified field candidates and evidence",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC009"
+          ]
+        },
+        {
+          "line": 625,
+          "text": "D->>D: D7 identity and observation validation",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC009"
+          ]
+        },
+        {
+          "line": 626,
+          "text": "D-->>C: verified fields or error",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC009"
+          ]
+        },
+        {
+          "line": 628,
+          "text": "C->>D: reverse mapping target,verified_fields,reference",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC009",
+            "I01-SRC010"
+          ]
+        },
+        {
+          "line": 629,
+          "text": "D-->>C: Content,Materials,unmapped_fields,errors",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC009",
+            "I01-SRC010"
+          ]
+        },
+        {
+          "line": 631,
+          "text": "C->>L: L6 context,destination,basis,target,confirmed Content,Materials,target task_id",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC009",
+            "I01-SRC010",
+            "I01-SRC011"
+          ]
+        },
+        {
+          "line": 632,
+          "text": "L->>L: recheck links and allocate UUID if new",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC009",
+            "I01-SRC010",
+            "I01-SRC011"
+          ]
+        },
+        {
+          "line": 633,
+          "text": "L->>O: target END insert in same transaction",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC009",
+            "I01-SRC010",
+            "I01-SRC011"
+          ]
+        },
+        {
+          "line": 634,
+          "text": "O-->>L: staged record_id or failure",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC009",
+            "I01-SRC010",
+            "I01-SRC011"
+          ]
+        },
+        {
+          "line": 635,
+          "text": "L->>L: commit applied/materials and END only if staging succeeds; otherwise rollback",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC009",
+            "I01-SRC010",
+            "I01-SRC011"
+          ]
+        },
+        {
+          "line": 636,
+          "text": "L-->>C: lesson_id and mutation outcome",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC009",
+            "I01-SRC010",
+            "I01-SRC011"
+          ]
+        },
+        {
+          "line": 638,
+          "text": "C->>C: failed or unknown",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC009",
+            "I01-SRC010",
+            "I01-SRC012"
+          ]
+        },
+        {
+          "line": 641,
+          "text": "C->>C: failed or unknown",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC009",
+            "I01-SRC013"
+          ]
+        },
+        {
+          "line": 644,
+          "text": "C->>C: not_reached",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007",
+            "I01-SRC014"
+          ]
+        },
+        {
+          "line": 646,
+          "text": "D->>B: release",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC007"
+          ]
+        },
+        {
+          "line": 648,
+          "text": "C->>C: not_reached",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC015"
+          ]
+        },
+        {
+          "line": 650,
+          "text": "C->>O: reconcile TASK by accepted request and goal index",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006"
+          ]
+        },
+        {
+          "line": 651,
+          "text": "O-->>C: existing TASK or proven absence or unknown",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006"
+          ]
+        },
+        {
+          "line": 653,
+          "text": "C->>O: create non-executing recovery TASK",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC016"
+          ]
+        },
+        {
+          "line": 654,
+          "text": "O-->>C: task_id or failure",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC016"
+          ]
+        },
+        {
+          "line": 657,
+          "text": "C->>O: ensure END referencing task_id with platform_id,URL,destination/result lesson_id,result,error; reread on commit unknown",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC017"
+          ]
+        },
+        {
+          "line": 659,
+          "text": "C->>C: retain unresolved accepted goal; no representative END",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC006",
+            "I01-SRC018"
+          ]
+        },
+        {
+          "line": 662,
+          "text": "C->>O: representative END referencing representative TASK only if every target END confirmed",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005"
+          ]
+        },
+        {
+          "line": 663,
+          "text": "O-->>C: confirmed or unknown",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005"
+          ]
+        },
+        {
+          "line": 665,
+          "text": "C->>R: clear live ownership and interaction",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC019"
+          ]
+        },
+        {
+          "line": 667,
+          "text": "C->>R: retain recovery obligation; no new external effect",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC005",
+            "I01-SRC020"
+          ]
+        },
+        {
+          "line": 670,
+          "text": "C-->>U: 503",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC004",
+            "I01-SRC021"
+          ]
+        },
+        {
+          "line": 673,
+          "text": "C-->>U: 404/409/422/503 as applicable",
+          "context": [
+            "I01-SRC003",
+            "I01-SRC022"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "line": 679,
+          "text": "17개 다이어그램 작성. A1/A3/A4/A5/L1/L3/L4/L5 기존 wire 출력과 최신 HTTP projection 차이는 최신 상세 계약 우선. 기존 AI 통합 문서에 R05 v1.0 핀 및 R04 v0.8 handoff 확인. 로컬 실행기/기존 sync 전제는 최신 원격 브라우저/202 계약으로 대체. I01 역변환 내부 계약 및 신규 applied-only 생성은 기존 L6 확장 필요 후보. W04 활성 상태/interaction의 실제 출처, 기록 원자성, 플랫폼 ID 매핑, 실패/타임아웃 세부 분기 및 다이어그램 렌더 검증은 후속 정합성 검증. 기존 통합 문서, DB, OpenAPI 변경 없음."
+        },
+        {
+          "line": 682,
+          "text": "SERVICE-API-SEQUENCE-DATA-20261220.md blob 83e3cb0f2e2988cf975340d3fe76899e6533f091의 01~07 후보 반영. 플랫폼 ID 08 정정 후보: homepage_url 그룹의 최초 생성 행을 영구 anchor로 사용(Reference null 포함). 최초 행은 그룹 생성 시 지정하고 보존, ID 재사용/행 삭제/그룹 URL 변경 금지. 기존 그룹은 최소 id를 초기 anchor로 선택하는 이관 후보이며 기존 공개 ID 변경 여부 확인 필요. 신규 행은 같은 그룹에만 추가하고 anchor보다 작은 ID 삽입 금지. P1은 anchor id, P2는 anchor→최대 reference.version의 실제 행 id를 해석. reference 없는 그룹도 anchor 유지, 지원 unverified. applied에는 실제 세대 행 ID 유지, 응답 시 anchor 투영. SQL 현재 보장하지 않는 불변성은 trusted writer 및 이관 검증 필요. 사용자 명시 확정 전 후보이며 DB 변경 없음. 상세 매핑 문서의 기존 최초 비null 기준보다 본 절 우선 후보. 렌더 및 실행 검증 미수행."
+        },
+        {
+          "line": 685,
+          "text": "검증 보고서 9543e69 기준 17개 도식 보완. 수락 후 모든 대상 종료 또는 복구 의무, 실행 전 claim, 로그인 재확인, 역변환 차단, 내부 결과/HTTP 투영 구분 반영. 복구 의무의 영속화 및 실제 타입/렌더/DB/실행 검증은 남음. 새 API/DB 변경 없음."
+        },
+        {
+          "line": 688,
+          "text": "재검증 ecd1b4a의 잔여 10개만 수정. AI runtime 기준 19ae9bdd60cd9b1f9f3a7802333079177da876d9. 복구 원천은 accepted REQUEST 목표 목록; TASK/END 재조회, 확인된 부재에서만 비실행 복구 TASK 생성. 대표 END는 모든 목표 종료 확인 후. 실행 claim TASK 자체의 종료 및 대상 TASK와의 관계, 동시성 보장, live state 구현, 실제 역변환 규칙은 추가 계약 검증 필요. 실제 DB/렌더 미검증."
+        },
+        {
+          "line": 691,
+          "text": "D2 및 예외 후보 내부 구현은 black box. 기존 팀원 설계 변경/완료를 요구하지 않는다. API 계약은 입력, 출력, 차단 조건만 고정. W02 복구는 각 목표 루프 내부. W03 claim END와 target END 구분. 실제 claim 불명은 재조회 전 쓰기 금지. 대표 TASK는 수락 시 REQUEST에 연결하고 대표 END는 해당 TASK 참조. 목표 TASK는 REQUEST+goal_index+role로 식별, 동시 생성은 동일 work 소유권으로 직렬화; 구현 제약 검증은 후속. W04 live state는 작업 제어의 유효 소유권/기한/개입 정보, 저장 기술 미지정. I01 역변환 세부 알고리즘은 범위 밖, Content/Materials 유효성 및 근거 부족 차단만 계약. 플랫폼 anchor는 기존 후보 유지. 논리 API 설계 기준, 구현/렌더 미검증."
+        },
+        {
+          "line": 694,
+          "text": "a89ee45의 7개 지적 반영. 수락/종료 기록과 live state 발행, 신규 claim만 실행 허가, 조회/저장 실패 차단, 결과 필드 근거 명시. 기존 claim 또는 불명은 근거 복구만 허용. 구현 기술과 팀원 내부 설계는 범위 밖."
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "S01",
+      "title": "Scheduled Reference observation",
+      "source": "SYSTEM-SEQUENCES-20261220.md",
+      "heading_line": 4,
+      "branches": [
+        {
+          "id": "S01-SRC001",
+          "group": 1,
+          "kind": "alt",
+          "condition": "previous run active",
+          "line": 16,
+          "parent": []
+        },
+        {
+          "id": "S01-SRC002",
+          "group": 1,
+          "kind": "else",
+          "condition": "acquired",
+          "line": 18,
+          "parent": []
+        },
+        {
+          "id": "S01-SRC003",
+          "group": 2,
+          "kind": "loop",
+          "condition": "each configured platform and scope",
+          "line": 20,
+          "parent": [
+            "S01-SRC002"
+          ]
+        },
+        {
+          "id": "S01-SRC004",
+          "group": 3,
+          "kind": "alt",
+          "condition": "complete and changed",
+          "line": 26,
+          "parent": [
+            "S01-SRC002",
+            "S01-SRC003"
+          ]
+        },
+        {
+          "id": "S01-SRC005",
+          "group": 4,
+          "kind": "opt",
+          "condition": "semantic mapping unresolved",
+          "line": 27,
+          "parent": [
+            "S01-SRC002",
+            "S01-SRC003",
+            "S01-SRC004"
+          ]
+        },
+        {
+          "id": "S01-SRC006",
+          "group": 5,
+          "kind": "opt",
+          "condition": "confirmed new version",
+          "line": 34,
+          "parent": [
+            "S01-SRC002",
+            "S01-SRC003",
+            "S01-SRC004"
+          ]
+        },
+        {
+          "id": "S01-SRC007",
+          "group": 3,
+          "kind": "else",
+          "condition": "incomplete or unchanged",
+          "line": 37,
+          "parent": [
+            "S01-SRC002",
+            "S01-SRC003"
+          ]
+        }
+      ],
+      "messages": [
+        {
+          "line": 14,
+          "text": "S->>P: daily 00:00 tick",
+          "context": []
+        },
+        {
+          "line": 15,
+          "text": "P->>P: acquire exclusive run ownership",
+          "context": []
+        },
+        {
+          "line": 17,
+          "text": "P->>N: overlap report",
+          "context": [
+            "S01-SRC001"
+          ]
+        },
+        {
+          "line": 19,
+          "text": "P->>O: REQUEST and representative TASK",
+          "context": [
+            "S01-SRC002"
+          ]
+        },
+        {
+          "line": 21,
+          "text": "P->>DB: current maximum version and support",
+          "context": [
+            "S01-SRC002",
+            "S01-SRC003"
+          ]
+        },
+        {
+          "line": 22,
+          "text": "DB-->>P: row/version/digest or error",
+          "context": [
+            "S01-SRC002",
+            "S01-SRC003"
+          ]
+        },
+        {
+          "line": 23,
+          "text": "P->>O: scope TASK",
+          "context": [
+            "S01-SRC002",
+            "S01-SRC003"
+          ]
+        },
+        {
+          "line": 24,
+          "text": "P->>B: permitted read-only scope",
+          "context": [
+            "S01-SRC002",
+            "S01-SRC003"
+          ]
+        },
+        {
+          "line": 25,
+          "text": "B-->>P: masked observations, coverage, evidence",
+          "context": [
+            "S01-SRC002",
+            "S01-SRC003"
+          ]
+        },
+        {
+          "line": 28,
+          "text": "P->>A: scoped base, observation, evidence, allowed change types",
+          "context": [
+            "S01-SRC002",
+            "S01-SRC003",
+            "S01-SRC004",
+            "S01-SRC005"
+          ]
+        },
+        {
+          "line": 29,
+          "text": "A-->>P: mapping candidate or HOLD",
+          "context": [
+            "S01-SRC002",
+            "S01-SRC003",
+            "S01-SRC004",
+            "S01-SRC005"
+          ]
+        },
+        {
+          "line": 31,
+          "text": "P->>P: code validates structure, semantics and evidence",
+          "context": [
+            "S01-SRC002",
+            "S01-SRC003",
+            "S01-SRC004"
+          ]
+        },
+        {
+          "line": 32,
+          "text": "P->>DB: guarded new version insert if valid",
+          "context": [
+            "S01-SRC002",
+            "S01-SRC003",
+            "S01-SRC004"
+          ]
+        },
+        {
+          "line": 33,
+          "text": "DB-->>P: confirmed row or failure/unknown",
+          "context": [
+            "S01-SRC002",
+            "S01-SRC003",
+            "S01-SRC004"
+          ]
+        },
+        {
+          "line": 35,
+          "text": "P->>P: publish advisory change notice",
+          "context": [
+            "S01-SRC002",
+            "S01-SRC003",
+            "S01-SRC004",
+            "S01-SRC006"
+          ]
+        },
+        {
+          "line": 38,
+          "text": "P->>P: distinguish partial, unknown and no change",
+          "context": [
+            "S01-SRC002",
+            "S01-SRC003",
+            "S01-SRC007"
+          ]
+        },
+        {
+          "line": 40,
+          "text": "P->>O: scope END with result and evidence",
+          "context": [
+            "S01-SRC002",
+            "S01-SRC003"
+          ]
+        },
+        {
+          "line": 42,
+          "text": "P->>O: representative END after all scope outcomes",
+          "context": [
+            "S01-SRC002"
+          ]
+        },
+        {
+          "line": 43,
+          "text": "P->>P: release run ownership",
+          "context": [
+            "S01-SRC002"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "line": 46,
+          "text": "Schedule timezone deployment setting; proposed Asia/Seoul, not independently approved. No user credentials or user listing observation. Missing access or evidence blocks save; incomplete coverage is not NO_CHANGE. Group transaction lock, maximum-version recheck, new version only, name/support copied. Unknown commit: reread target version/digest; only proven absence permits one retry per R03; unresolved blocks further save and alerts. Notice is advisory, not authorization."
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "S02",
+      "title": "Reference use failure and recovery",
+      "source": "SYSTEM-SEQUENCES-20261220.md",
+      "heading_line": 48,
+      "branches": [
+        {
+          "id": "S02-SRC001",
+          "group": 1,
+          "kind": "alt",
+          "condition": "feedback is historical",
+          "line": 59,
+          "parent": []
+        },
+        {
+          "id": "S02-SRC002",
+          "group": 1,
+          "kind": "else",
+          "condition": "current scope failure",
+          "line": 61,
+          "parent": []
+        },
+        {
+          "id": "S02-SRC003",
+          "group": 2,
+          "kind": "alt",
+          "condition": "previous confirmed usable",
+          "line": 64,
+          "parent": [
+            "S02-SRC002"
+          ]
+        },
+        {
+          "id": "S02-SRC004",
+          "group": 2,
+          "kind": "else",
+          "condition": "both confirmed unusable",
+          "line": 68,
+          "parent": [
+            "S02-SRC002"
+          ]
+        },
+        {
+          "id": "S02-SRC005",
+          "group": 2,
+          "kind": "else",
+          "condition": "unknown",
+          "line": 73,
+          "parent": [
+            "S02-SRC002"
+          ]
+        }
+      ],
+      "messages": [
+        {
+          "line": 57,
+          "text": "D->>P: scoped failure feedback and send evidence",
+          "context": []
+        },
+        {
+          "line": 58,
+          "text": "P->>DB: current and previous versions",
+          "context": []
+        },
+        {
+          "line": 60,
+          "text": "P->>O: historical failure facts",
+          "context": [
+            "S02-SRC001"
+          ]
+        },
+        {
+          "line": 62,
+          "text": "P->>B: reproduce same permitted scope",
+          "context": [
+            "S02-SRC002"
+          ]
+        },
+        {
+          "line": 63,
+          "text": "B-->>P: current/previous usability evidence",
+          "context": [
+            "S02-SRC002"
+          ]
+        },
+        {
+          "line": 65,
+          "text": "P->>DB: guarded restore as new version",
+          "context": [
+            "S02-SRC002",
+            "S02-SRC003"
+          ]
+        },
+        {
+          "line": 66,
+          "text": "DB-->>P: commit outcome",
+          "context": [
+            "S02-SRC002",
+            "S02-SRC003"
+          ]
+        },
+        {
+          "line": 67,
+          "text": "P->>O: restore outcome",
+          "context": [
+            "S02-SRC002",
+            "S02-SRC003"
+          ]
+        },
+        {
+          "line": 69,
+          "text": "P->>O: open scoped incident",
+          "context": [
+            "S02-SRC002",
+            "S02-SRC004"
+          ]
+        },
+        {
+          "line": 70,
+          "text": "P->>N: alert and incident reference",
+          "context": [
+            "S02-SRC002",
+            "S02-SRC004"
+          ]
+        },
+        {
+          "line": 71,
+          "text": "P->>P: request scoped observation via S01",
+          "context": [
+            "S02-SRC002",
+            "S02-SRC004"
+          ]
+        },
+        {
+          "line": 72,
+          "text": "P-->>D: block normal path; specialist candidate only under existing gate",
+          "context": [
+            "S02-SRC002",
+            "S02-SRC004"
+          ]
+        },
+        {
+          "line": 74,
+          "text": "P->>O: unresolved failure",
+          "context": [
+            "S02-SRC002",
+            "S02-SRC005"
+          ]
+        },
+        {
+          "line": 75,
+          "text": "P-->>D: hold affected scope",
+          "context": [
+            "S02-SRC002",
+            "S02-SRC005"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "line": 79,
+          "text": "Failure feedback reuses R03 I2/I9; actual external write uncertainty permits result observation only. AI runtime specialist proposal (not system sequence S04) remains inside approved W03 flow, never autonomous write. Incident query before W01 conversion and W03 transmission: overlap or unknown blocks execution; preview only where applicable. New version alone never closes incident. Close only after latest-version same-scope ordinary-path resolution evidence, under group lock and version recheck; append closure referencing open incident. No automatic user write to test closure; if safe evidence unavailable remain open. Change notice fields reuse R03 O2, binding impact O3. In-process notification proposed; consumers independently reread current version, no new public endpoint."
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "S03",
+      "title": "Deadline and resource cleanup",
+      "source": "SYSTEM-SEQUENCES-20261220.md",
+      "heading_line": 81,
+      "branches": [
+        {
+          "id": "S03-SRC001",
+          "group": 1,
+          "kind": "opt",
+          "condition": "failed or unknown",
+          "line": 94,
+          "parent": []
+        }
+      ],
+      "messages": [
+        {
+          "line": 89,
+          "text": "T->>C: deadline, termination or cleanup obligation",
+          "context": []
+        },
+        {
+          "line": 90,
+          "text": "C->>C: validate owner/work and revoke expired interaction",
+          "context": []
+        },
+        {
+          "line": 91,
+          "text": "C->>B: stop new commands and return process/viewer; purge profile if required",
+          "context": []
+        },
+        {
+          "line": 92,
+          "text": "B-->>C: resource return and required purge confirmed or unknown",
+          "context": []
+        },
+        {
+          "line": 93,
+          "text": "C->>O: cleanup outcome when business relevant",
+          "context": []
+        },
+        {
+          "line": 95,
+          "text": "C->>N: safe resource incident",
+          "context": [
+            "S03-SRC001"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "line": 98,
+          "text": "Return browser process and viewer at work end; retain only consented isolated profile within retention deadline. Consent withdrawal, retirement or retention expiry purges profile; viewer disconnect alone does not. No new effect after work deadline or termination; viewer grant expiry alone revokes viewer input, not an otherwise authorized running work. in-flight effect uncertainty enters S04 recovery. Logout/retirement follow auth contract. Cleanup failure never changes confirmed business effect. Retry resource return or required purge only for same resource identity, not external action."
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "S04",
+      "title": "Interrupted accepted work reconciliation",
+      "source": "SYSTEM-SEQUENCES-20261220.md",
+      "heading_line": 100,
+      "branches": [
+        {
+          "id": "S04-SRC001",
+          "group": 1,
+          "kind": "loop",
+          "condition": "each accepted goal",
+          "line": 111,
+          "parent": []
+        },
+        {
+          "id": "S04-SRC002",
+          "group": 2,
+          "kind": "alt",
+          "condition": "existing valid END",
+          "line": 112,
+          "parent": [
+            "S04-SRC001"
+          ]
+        },
+        {
+          "id": "S04-SRC003",
+          "group": 2,
+          "kind": "else",
+          "condition": "missing END",
+          "line": 114,
+          "parent": [
+            "S04-SRC001"
+          ]
+        },
+        {
+          "id": "S04-SRC004",
+          "group": 3,
+          "kind": "opt",
+          "condition": "safe authorized observation possible",
+          "line": 115,
+          "parent": [
+            "S04-SRC001",
+            "S04-SRC003"
+          ]
+        }
+      ],
+      "messages": [
+        {
+          "line": 107,
+          "text": "T->>C: lost ownership or unresolved durable acceptance",
+          "context": []
+        },
+        {
+          "line": 108,
+          "text": "C->>C: acquire exclusive recovery ownership",
+          "context": []
+        },
+        {
+          "line": 109,
+          "text": "C->>O: accepted REQUEST, representative TASK, goal TASK/END, claim records",
+          "context": []
+        },
+        {
+          "line": 110,
+          "text": "O-->>C: facts or unknown",
+          "context": []
+        },
+        {
+          "line": 113,
+          "text": "C->>C: preserve outcome",
+          "context": [
+            "S04-SRC001",
+            "S04-SRC002"
+          ]
+        },
+        {
+          "line": 116,
+          "text": "C->>D: exact target read only",
+          "context": [
+            "S04-SRC001",
+            "S04-SRC003",
+            "S04-SRC004"
+          ]
+        },
+        {
+          "line": 117,
+          "text": "D-->>C: confirmed facts or unknown",
+          "context": [
+            "S04-SRC001",
+            "S04-SRC003",
+            "S04-SRC004"
+          ]
+        },
+        {
+          "line": 119,
+          "text": "C->>O: reconcile missing TASK/END without external write",
+          "context": [
+            "S04-SRC001",
+            "S04-SRC003"
+          ]
+        },
+        {
+          "line": 122,
+          "text": "C->>O: representative END only when all goals and claims resolved",
+          "context": []
+        },
+        {
+          "line": 123,
+          "text": "C->>C: clear live ownership or retain recovery obligation",
+          "context": []
+        }
+      ],
+      "notes": [
+        {
+          "line": 125,
+          "text": "Accepted REQUEST is durable goal inventory. Unknown record read blocks new record/effect until reconciled. No automatic external write replay. No login session recreation for recovery without authorized user interaction; unavailable evidence remains unknown. Recovery trigger is startup/ownership expiry/internal record failure, not W04 GET."
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "S05",
+      "title": "Telemetry",
+      "source": "SYSTEM-SEQUENCES-20261220.md",
+      "heading_line": 127,
+      "branches": [
+        {
+          "id": "S05-SRC001",
+          "group": 1,
+          "kind": "opt",
+          "condition": "configured alert condition",
+          "line": 139,
+          "parent": []
+        }
+      ],
+      "messages": [
+        {
+          "line": 134,
+          "text": "A->>A: emit bounded metrics and safe structured logs",
+          "context": []
+        },
+        {
+          "line": 135,
+          "text": "P->>A: private scrape",
+          "context": []
+        },
+        {
+          "line": 136,
+          "text": "A-->>P: metrics",
+          "context": []
+        },
+        {
+          "line": 137,
+          "text": "G->>P: private query",
+          "context": []
+        },
+        {
+          "line": 138,
+          "text": "P-->>G: aggregate",
+          "context": []
+        },
+        {
+          "line": 140,
+          "text": "P->>N: safe incident",
+          "context": [
+            "S05-SRC001"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "line": 143,
+          "text": "Reuse OBSERVABILITY-V01; no business API, no user PC resource collection, no business state inferred from metrics. Actual thresholds/retention are deployment decisions. Telemetry failure isolated from business outcome."
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "S06",
+      "title": "Daily linked listing observation",
+      "source": "SYSTEM-SEQUENCES-20261220.md",
+      "heading_line": 145,
+      "branches": [
+        {
+          "id": "S06-SRC001",
+          "group": 1,
+          "kind": "alt",
+          "condition": "proven absence",
+          "line": 156,
+          "parent": []
+        },
+        {
+          "id": "S06-SRC002",
+          "group": 1,
+          "kind": "else",
+          "condition": "existing or unknown",
+          "line": 158,
+          "parent": []
+        },
+        {
+          "id": "S06-SRC003",
+          "group": 2,
+          "kind": "opt",
+          "condition": "newly accepted occurrence",
+          "line": 161,
+          "parent": []
+        }
+      ],
+      "messages": [
+        {
+          "line": 152,
+          "text": "S->>C: daily tick, active consenting linked targets",
+          "context": []
+        },
+        {
+          "line": 153,
+          "text": "C->>C: verify consent, policy and profile lock",
+          "context": []
+        },
+        {
+          "line": 154,
+          "text": "C->>O: lookup occurrence under acceptance lock",
+          "context": []
+        },
+        {
+          "line": 155,
+          "text": "O-->>C: existing occurrence, proven absence or unknown",
+          "context": []
+        },
+        {
+          "line": 157,
+          "text": "C->>O: owned REQUEST with frozen goals and TASK",
+          "context": [
+            "S06-SRC001"
+          ]
+        },
+        {
+          "line": 159,
+          "text": "C->>C: reuse existing via S04 or hold unknown",
+          "context": [
+            "S06-SRC002"
+          ]
+        },
+        {
+          "line": 162,
+          "text": "C->>B: read-only observation without interactive login",
+          "context": [
+            "S06-SRC003"
+          ]
+        },
+        {
+          "line": 163,
+          "text": "B-->>C: confirmed fields or safe error",
+          "context": [
+            "S06-SRC003"
+          ]
+        },
+        {
+          "line": 164,
+          "text": "C->>O: END and latest confirmed observation projection",
+          "context": [
+            "S06-SRC003"
+          ]
+        },
+        {
+          "line": 165,
+          "text": "C->>C: release process, retain authorized profile",
+          "context": [
+            "S06-SRC003"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "line": 168,
+          "text": "Reuse W02 D8/D1/D7 and result projection. No external writes. Failed fields preserve previous confirmed values; newer observation wins by observed_at. Manual W02 always requests fresh observation and may request login. Manual work has priority before next background goal."
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "S07",
+      "title": "Permitted session maintenance",
+      "source": "SYSTEM-SEQUENCES-20261220.md",
+      "heading_line": 170,
+      "branches": [
+        {
+          "id": "S07-SRC001",
+          "group": 1,
+          "kind": "alt",
+          "condition": "permitted and due",
+          "line": 178,
+          "parent": []
+        },
+        {
+          "id": "S07-SRC002",
+          "group": 1,
+          "kind": "else",
+          "condition": "unavailable or prohibited",
+          "line": 182,
+          "parent": []
+        }
+      ],
+      "messages": [
+        {
+          "line": 176,
+          "text": "S->>C: due profile",
+          "context": []
+        },
+        {
+          "line": 177,
+          "text": "C->>C: verify consent, generation, policy digest, timestamps and exclusive lock",
+          "context": []
+        },
+        {
+          "line": 179,
+          "text": "C->>B: approved read-only refresh or activity",
+          "context": [
+            "S07-SRC001"
+          ]
+        },
+        {
+          "line": 180,
+          "text": "B-->>C: authenticated, expired or unknown",
+          "context": [
+            "S07-SRC001"
+          ]
+        },
+        {
+          "line": 181,
+          "text": "C->>C: record verified activity in Operations and release process",
+          "context": [
+            "S07-SRC001"
+          ]
+        },
+        {
+          "line": 183,
+          "text": "C->>C: skip maintenance",
+          "context": [
+            "S07-SRC002"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "line": 186,
+          "text": "Unknown policy disables maintenance. Expired/unknown authentication requires user interaction before further unattended access. Never bypass absolute expiry or challenges. S06 and W02 activity counts only with platform evidence. See SESSION-MONITORING-POLICY-20261220.md."
+        },
+        {
+          "line": 189,
+          "text": "S01/S02 use trusted code for DB writes, no AI direct tools. S03/S04 share existing work control and Operations. S05 is operational telemetry, not business Operations. Proposed internal identifiers S01–S07 are sequence labels, not public API or final action registry. Record projections are defined in OPERATIONS-SEQUENCE-CONTRACT-V03.md; existing module routing is in SEQUENCE-CONTRACT-CLOSURE-20261220.md. No runtime verification claimed."
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "N01",
+      "title": "–N07 lifecycle synchronization",
+      "source": "SYSTEM-SEQUENCES-20261220.md",
+      "heading_line": 191,
+      "branches": [],
+      "messages": [],
+      "notes": [
+        {
+          "line": 192,
+          "text": "Normative details: SESSION-LIFECYCLE-CONTRACT-V01.md. S03 purges only the recorded profile creation TASK generation; no individual platform disconnect API. Unknown consent commit blocks dispatch; recheck committed consent and lease before every command. Missing retention evidence blocks reuse and triggers purge; refresh never extends retention. S06 occurrence identity is account/platform/local date; freeze goals, no missed-date replay. S04 reconciles existing unfinished occurrences by authorized read only. S07 requires known idle/absolute limits and verified same-generation authentication start and extending activity; interval shorter than idle limit, before both deadlines. Resolve exact maintenance_action/auth_check JSON Pointers in pinned Reference; verify permitted read-only effect and origin, compare separate canonical session_policy digest. S06/S07 code only; S01 AI scope unchanged."
+        }
+      ],
+      "issues": []
+    }
+  ],
+  "limitations": [
+    "explicit Mermaid blocks only; implicit opt skip and loop exit not expanded",
+    "prose notes retained but not normalized into branches",
+    "source line numbers refer to fetched blobs",
+    "latest contract overlays and 131 operation mapping pending",
+    "519 candidate branches are supplementary only"
+  ]
+}
