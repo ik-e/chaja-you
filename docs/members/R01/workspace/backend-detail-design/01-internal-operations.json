@@ -941,28 +941,28 @@
           "input": "승인 목표, 접근, 현재 기준",
           "condition": "required predecessor confirmed; conditional branches per processing",
           "processing": "계정/레슨 폐기·동일 외부 대상 직렬화; 파일 존재 및 제약 재확인; 필요한 파일은 격리 경로로 검증 전달; 구조 변경 시 무전송 입증 및 허용된 후보 독립 검증",
-          "output": "실행 허용 또는 차단",
-          "state_change": "실행권",
+          "output": "검증된 실행 조건 또는 차단",
+          "state_change": "공통 업무 제어의 소유권 및 대상 잠금 확인",
           "exception": "불명 효과 재시도 금지; 승인 변경 시 새 승인",
           "source": "SERVICE-API-SEQUENCES-20261220.md#W03; EXTERNAL-WORK-COMMON-CONTRACT-20261220.md; FILE-TRANSFER-CONTRACT-V01.md (where applicable)"
         },
         {
           "id": "W03-OP08",
-          "purpose": "효과 실행권 기록",
-          "input": "실행 허용, 목표",
-          "condition": "required predecessor confirmed; conditional branches per processing",
-          "processing": "별도 claim TASK 신규 확정 및 소유권 확인; 기존/불명 claim은 증거 회수만",
-          "output": "신규 claim 또는 회수 결과",
-          "state_change": "claim TASK",
-          "exception": "미확정 효과 금지",
+          "purpose": "외부 변경 시도 시작 기록",
+          "input": "검증된 승인 목표, 현재 실행 소유권, 기존 시도 기록",
+          "condition": "모든 실행 조건 충족 및 기존 외부 효과 불명 없음",
+          "processing": "공통 업무 제어가 동시 실행을 차단하고 소유권을 검증; 외부 변경 TASK를 실제 변경 가능 행동 전에 영속 확정; 기존 또는 불명 기록은 증거 회수만; 현재 DB 정본에서는 목표당 하나의 시도 기록만 허용",
+          "output": "확정 시도 TASK 또는 복구/차단 결과",
+          "state_change": "외부 변경 TASK; 별도 권한 객체 없음",
+          "exception": "기록 미확정 또는 소유권 유실 시 외부 변경 금지",
           "source": "SERVICE-API-SEQUENCES-20261220.md#W03; EXTERNAL-WORK-COMMON-CONTRACT-20261220.md; FILE-TRANSFER-CONTRACT-V01.md (where applicable)"
         },
         {
           "id": "W03-OP09",
           "purpose": "승인된 외부 효과 실행",
-          "input": "신규 claim, 승인 계획",
+          "input": "확정된 신규 외부 변경 TASK, 승인 계획, 유효 실행 소유권",
           "condition": "required predecessor confirmed; conditional branches per processing",
-          "processing": "정확 승인 행동 실행 및 관측 수집",
+          "processing": "실행 직전 소유권 및 승인 조건 재검증; 정확 승인 행동을 한 번 수행; 증거 수집; 자동 재전송 금지",
           "output": "AttemptEvidence",
           "state_change": "외부 효과 가능",
           "exception": "전송 여부 및 결과 불명 보존",
@@ -970,12 +970,12 @@
         },
         {
           "id": "W03-OP10",
-          "purpose": "외부 효과 판정 및 기록",
+          "purpose": "외부 변경 시도 결과 판정 및 기록",
           "input": "증거, 목표, identity",
           "condition": "required predecessor confirmed; conditional branches per processing",
-          "processing": "confirmed/failed/not_reached/unknown 구분; claim END 기록 및 불명 재조회",
+          "processing": "confirmed/failed/not_reached/unknown을 증거로 구분; 외부 변경 TASK의 END 기록 및 불명 커밋 재조회",
           "output": "검증 효과 또는 오류",
-          "state_change": "claim END",
+          "state_change": "외부 변경 시도 END",
           "exception": "불명 재쓰기 금지",
           "source": "SERVICE-API-SEQUENCES-20261220.md#W03; EXTERNAL-WORK-COMMON-CONTRACT-20261220.md; FILE-TRANSFER-CONTRACT-V01.md (where applicable)"
         },
@@ -1006,7 +1006,7 @@
           "purpose": "대상 종료 기록",
           "input": "수락 목표, 결과 증거",
           "condition": "required predecessor confirmed; conditional branches per processing",
-          "processing": "TASK 재조회; 부재 입증 시 비실행 복구 TASK; 정확 대상 END 보장; 불명 커밋 재조회",
+          "processing": "TASK 재조회; 부재 입증 시 비실행 복구 TASK; 정확 대상 END 보장; 불명 커밋 재조회; 이미 원자 저장된 대상 END는 검증 후 재사용, 중복 삽입 금지",
           "output": "확정 대상 END 또는 복구 의무",
           "state_change": "Operations",
           "exception": "기록 불명 시 대표 END 보류; 재효과 금지",
@@ -1625,12 +1625,13 @@
     },
     {
       "id": "DD-05",
-      "status": "verification_pending",
-      "issue": "W03 structural recovery and second claim conditions need exact approved registry/DDL reconciliation; no additional write authorized by this draft."
+      "status": "direction_approved_retry_policy_pending",
+      "issue": "W03 structural recovery and second claim conditions need exact approved registry/DDL reconciliation; no additional write authorized by this draft.",
+      "decision": "독립 실행권 개념 제거; 기존 외부 변경 TASK/END 유지; 동시성 및 실행 소유권은 공통 업무 제어 책임. 외부 변경 미발생 입증 시에만 추가 시도 검토; 상세 오류 정책 및 DB amendment 승인 전 추가 시도 금지. 기존 execution_claim 물리 필드/index 유지."
     }
   ],
   "pending": [],
-  "verification": "Public operation inventory and status sets checked against OpenAPI 17.5; lifecycle and Operations V03 cross-cutting review applied. Exact per-branch trace, corrected DDL/registry review, status discrepancy resolution and scope decision remain pending. Added operations are cross-cutting/conditional, not sequential tail steps.",
+  "verification": "Public operation inventory and status sets checked against OpenAPI 17.5; lifecycle and Operations V03 cross-cutting review applied. Exact per-branch trace, corrected DDL/registry review, status discrepancy resolution and scope decision remain pending. Added operations are cross-cutting/conditional, not sequential tail steps. R01 approved conceptual separation of execution ownership and external attempt evidence; physical claim schema unchanged.",
   "cross_cutting_requirements": [
     {
       "id": "CC01",
@@ -1651,6 +1652,10 @@
     {
       "id": "CC05",
       "rule": "stable platform anchor는 null-reference 포함; trusted writer 삭제/homepage 변경 금지; 물리 DB 강제 검증 별도."
+    },
+    {
+      "id": "CC06",
+      "rule": "외부 변경 시도 기록은 권한이 아니다. 사용자 승인, 실행 소유권/잠금, 시도 TASK/END, 오류 대응을 분리한다. 변경 가능 최초 행동 전에 TASK 확정 및 실행 직전 소유권 확인. 불명 효과는 읽기/내부 복구만. 현재 목표당 1회 DB 제약 유지; 추가 시도는 미발생 증거, 승인 유지, 유한 정책 및 계약 변경 승인 후에만 허용."
     }
   ],
   "public_contract_index": [
