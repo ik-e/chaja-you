@@ -425,6 +425,84 @@ flowchart TD
 
 **결론:** 대행 업무 **공통 논리 상세 설계의 처리 구조/입출력/원자성/재시도 원칙은 완료 후보로 정리**했다. 단, 플랫폼별 변환·레퍼런스와 외부 결과 증거 검증이 남아 있어 **대행 업무 전체 상세 설계·실제 구현을 최종 완료라고 판정하지 않는다**. 이후 재설계가 필요한 경우는 기존 계약과 구체적인 충돌이 검증될 때뿐이다.
 
+## 5E. 레슨 변환·역변환 상세 설계: 7개 플랫폼 소스·코드 대조 (2026-12-24)
+
+**적용 범위:** W01 CREATE/UPDATE의 정방향 데이터 변환, W03 실행 직전 적용 검증, I01 외부 상세→레슨 역변환. DELETE는 필드 변환 대신 정확한 대상·영향·자료 정리 확인이다. 기존 OpenAPI V17.5 / corrected DB V12 / Operations V03 / 레퍼런스 세대 및 승인 정책을 바꾸지 않는다.
+
+**판정 기준:** [정본] 기존 사용자/API/DB 계약; [설계] 이를 구현 경계에 구체화한 규칙; [확인] 저장소 코드·seed 정적 일치; [보류] 현장 실측·정확 schema/type·전체 매핑·실행 확인이 없어 승인 실행 근거로 사용 불가.
+
+### 5E.1 변환 입력·출력·단계별 데이터 계약
+
+| 단계 | 입력 (소유자) | 처리 및 결과 (소유자) | 승인/차단 조건 |
+|---|---|---|---|
+| 소유·출처 확정 | account_id·lesson_id, 최신 레슨 \`latest\`·materials, UPDATE 정확 플랫폼 그룹의 \`applied\`; CREATE/UPDATE purpose, target_url, 고정 platform/reference row/version/digest, 지원 사실 | 레슨·파일·플랫폼 관리가 **검증된 스냅샷** 제공. 대행 업무가 \`ConversionRequest\` 구성 | draft를 자동으로 latest로 승격하지 않음. 삭제된 레슨·다른 계정/목표·미고정 reference면 거절 |
+| 전체 필드 범위 결정 | 해당 operation에 실제 도달하는 플랫폼 화면·조건부 분기·INPUT·action·observed locator·사용자 입력 필요성 | 대행 업무 변환이 대상별 **필드 전수 목록과 각 필드 처리 책임** 도출 | 미포함 화면/입력은 '없다'가 아니라 HOLD. **실제 효과 가능한 모든 경로**를 전수 분류하지 않고 READY_FOR_APPROVAL 금지 |
+| 정방향 규칙 | lesson JSON pointer/배열, 타입·범위, platform INPUT(page_url, fixed/pattern locator), required/when/choices, 소재 증거 | CODE 복사/조합/정규화/가격·시간·범주 규칙을 먼저 적용. 결과는 field_id·binding·value/value_type·provenance·constraint 결과 및 unresolved | source pointer 무효, required 누락, 조건부·복합/선택지 의미 불명, reference 불일치는 필드 HOLD/NOT_READY |
+| USER/AI 입력 | 코드가 해결하지 못한 항목과 R04 규칙에 명시된 \`USER\`/\`AI_ASSIST\` 분류 | 사용자 선택은 별도 확인값, AI는 최소 마스킹 입력→후보→독립 타입/근거/제약 검증 후 \`NEEDS_CONFIRM\` | AI를 새 매핑이나 임의 사실 생성자로 사용 금지. USER 값을 AI로 대체하거나 미검증 AI 후보를 READY로 승격 금지 |
+| 파일·영상 | F01 grant 이후 실제 업로드 완료·검증된 S3 자료 identity/pin, lesson.materials target, 플랫폼 file/file[] 제한 | 파일 모듈 검증→레슨 자료 출처→대행 업무 변환의 타입/MIME/크기/개수/정확 입력 위치 후보 | grant만 있는 파일, 매핑·제약 불명 자료는 해당 목표 HOLD. 사진/영상 때문에 **전체 레슨**을 일괄 차단하지 말고 플랫폼·대상별 지원 여부로 판정 |
+| 대상별 준비 | 변환 \`ConversionResult\` (\`run_status\`, \`readiness\`, \`items\`, \`unresolved\`, \`pins\`), 정확 대상 current/applied 비교 | W01은 검토 투영과 **실행 가능한 승인 계획**을 분리, field/effect/source/version/pins 동결, W01 RESPONSE에 안전 보존 | 실행 가능 목표 없으면 \`preparation_id\` 없음. \`PREVIEW_ONLY\`/\`NOT_READY\`를 W03 실행 가능으로 바꾸지 않음 |
+| 실행 직전 | 승인된 PlanItem·reference digest·lesson/material pin·현재 외부 대상 읽기 | W03 기존 승인 재검증→첫 autosave를 포함한 효과 가능 동작 이전의 검증→사용자 승인 범위의 action만 실행 | \`latest\`/대상/incident/reference/계정/파일이 바뀌면 재승인 또는 중단; AI 재산출을 승인된 값처럼 취급 금지 |
+| 역변환 (I01) | 소유 READ의 확인된 미연결 정확 URL, 새 상세 관측의 field state/value/evidence_ref, 현재 reference snapshot | 명시된 \`ObservedField → Content\` 역방향 규칙으로 후보 생성→Content/materials 검증→레슨 applied + 해당 목표 END 원자 저장 | 정방향 규칙의 수학적 역함수로 가정 금지; 미관측/unknown/증거 부족·링크 충돌/자료 미확정이면 저장 안 함 |
+
+**각 필드 처리 결과의 최소 불변식 [설계]:** source-path 검증→reference/조건 분류→데이터 처리 주체(CODE/USER/AI_ASSIST/외부맥락/비적용)→가공 값+근거→플랫폼 제약→승인 가능한 효과 여부를 모두 추적한다. 새 필드 DB 테이블을 만들 필요는 없으며 기존 W01의 안전한 basis/검토 투영과 운영 기록을 활용한다. \`source quote\`는 개인정보·비밀·프롬프트 원문을 보관하지 않는다.
+
+### 5E.2 플랫폼별 실제 정적 매핑 감사
+
+**서로 다른 집계의 범위:** 기존 \`05-conversion-reference-source-review.json\`의 **199개**는 7개 플랫폼 후보 규칙 인벤토리(실행 채택 아님)이고, 아래 숫자는 현재 \`platform_rules.py\`의 **초기 규칙 35개 CODE + 13개 USER**가 현재 저장소의 **6개 seed reference INPUT 135개**와 \`page_url + locator_kind + locator\`로 정확 일치하는지 독립 비교한 결과다. 이 둘을 합쳐 실행 지원률로 해석하지 않는다.
+
+| 플랫폼 | 원본 후보 규칙 (199개 인벤토리) | seed의 INPUT 동작 | 초기 CODE + USER 위치 일치 | 이 코드에서 아직 연결되지 않은 INPUT | 판정 |
+|---|---:|---:|---:|---:|---|
+| 크몽 | 60 | 54 | 5 + 0 = 5 | 49 | 부분 위치 연결. 조건부 패키지·파일·가격/복합 필드 누락 해소 전 실행 보류 |
+| 숨고 | 20 | 11 | 8 + 0 = 8 | 3 | 부분 위치 연결. 필수성·실제 효과 확인 별도 |
+| 프람피 | 52 | 32 | 10 + 0 = 10 | 22 | 부분 위치 연결. 분류·가격/시간·자료 조건 별도 |
+| 뮬 | 13 | 11 | 4 + 0 = 4 | 7 | 게시글형 입력/자료·선택지 의미 및 실제 효과 검증 필요 |
+| 힙합플레이야 | 15 | 17 | 2 + 11 = 13 | 4 | 사용자 입력 11개도 **자동 변환 완료가 아님**. 입력 타입 null/조건 확인 |
+| 힙합LE | 9 | 10 | 6 + 2 = 8 | 2 | USER 2개 및 값 종류/조건 확인 필요 |
+| 탈잉 | 30 | **이 코드에서 seed 없음** | 0 | 미집계 | 30개 후보만 존재하며 현재 코드·reference 고정 연결 근거 없음 |
+| **합계 (seed 6개)** | **169** (나머지 탈잉 30) | **135** | **35 CODE + 13 USER = 48** | **87** | **정확 위치 일치에 불과하며 실제 READY 개수는 0으로 단정하거나 48로 단정할 수 없음** |
+
+**정적 대조 근거:** \`product/lesson-registration-next/backend/app/services/preparation/platform_rules.py\`의 \`_CANDIDATES\` 35개 및 \`_USER_INPUTS\` 13개와 \`backend/app/adapters/platform_seed/references/*.json\` 6개를 대조했다. 초기 규칙 48개의 **위치 식별자는 일치**하지만, \`value_type\`, required/when, 가능한 값, 실제 화면 접근, 모든 조건부 효과, 외부 실행을 검증한 결과는 아니다. 예를 들어 seed INPUT 135개 중 **5개는 value_type=null**(뮬 1, 힙합플레이야 2, 힙합LE 2)로 확인되어, 선택지·입력 종류 및 \`value_type\` 불명 처리 검증이 필요하다.
+
+**중요한 코드 경계 [확인]:** \`preparation/engine.py\`는 이미 매핑된 후보의 page/locator/타입을 reference에 대조하며, 누락 INPUT에 \`UNMAPPED_INPUT\` HOLD를 만든다. 그러나 그 검사는 **규칙이 가리킨 \`form_pages\` 내의 INPUT**에 한정된다. 승인된 외부 업무가 새 화면·조건부 화면에도 도달한다면 그 화면은 규칙 목록에서 누락되었을 수 있다. 따라서 [설계] W01/플랫폼 reference 경계에서 **목적별 실제 방문 가능·효과 가능한 화면의 도달성 범위**를 먼저 고정하고, 그 범위의 모든 필수/조건부 INPUT 및 효과 action을 분류한 뒤 READY를 허용한다. 단순히 현재 코드의 READY 반환만으로 전수 커버리지 입증은 불가하다.
+
+### 5E.3 세부 변환 경계와 오류·AI 사용 범위
+
+| 유형 | 코드 우선 결정 | AI/사용자 적용 기준 | 차단·확인 증거 |
+|---|---|---|---|
+| 복사·정규화·텍스트 조합 | 명시된 source path·문자열 길이·금지 문자·HTML 처리 | AI 불필요, 원문 의미 손실 시 사용자 확인 | 결과 field value, source pointer, constraint PASS |
+| 가격·시간·횟수·범위 | 플랫폼 계산식과 내부 단위의 양방향 명세, 변환 단위/반올림/복합 가격 분리 | 계산식·정책 불명은 AI로 추정하지 않고 HOLD | 실제 가격 UI·규칙/필수성 확인, 단위/총액 검산 |
+| 분류·선택지 | reference value_choices/실제 option value와 내부 범주 대응 | 의미 해석이 허용된 AI 작업이라면 후보, 코드가 실제 options·근거 일치 검증 | label과 실제 제출 value 분리·검증, 선택지 변경 시 STALE |
+| 조건부·반복 입력 | \`when\`·\`requires\`·반복 인덱스·보조 화면을 명시해 조건 계산 | 런타임에서만 확인 가능한 조건은 효과 전 read-only 검사; 불명은 HOLD | 각 분기에 필요한 INPUT/가시성·필수성 증거 |
+| 사진·영상·파일 | 실제 업로드 완료/pin, MIME·용량·개수·순서, 레슨 자료 target과 외부 입력 대응 | 플랫폼의 영상 URL/첨부 제한 등 근거 없는 자동 채움 금지 | 실제 파일 identity와 플랫폼별 허용 자료 형태 |
+| 외부 계정/프로필 맥락 | 가입·인증·기존 프로필 등 레슨과 다른 정보로 분리 | 사용자 직접 입력 또는 이미 허가된 외부 읽기; 로그인 비밀 AI 전달 금지 | 사용자 확인과 플랫폼 계정 실제 재관측 |
+| 정방향 미해결 | 기존 R04 분류의 CODE→USER 또는 허용된 A2 후보만 | AI 호출은 플랫폼 단위 제한·마스킹·스키마·grounding·사용자 확인 | \`UNRESOLVED\`, \`NEEDS_CONFIRM\`, \`PREVIEW_ONLY\`은 **실행 가능 근거 아님** |
+| 역변환 증거 부족 | READ/상세 관측에서 field state/identity/evidence_ref 검증 | 미관측 값을 AI로 복원하지 않음 | \`ImportProjection=None\` 또는 I01 미도달·실패 사실 |
+
+**I01 실제 코드 [확인]:** \`services/import_projection.py\`의 \`VerifiedDetailImportProjector\`는 reference version/digest와 정확 URL을 확인하고, **title 필수 + description 선택**인 검증된 ObservedField만 \`Content.lesson\`으로 변환한다. \`import_work.py\`는 변환 결과가 관측된 field와 일치하는지 확인한다. 이 조합은 **전체 레슨 필드·사진/영상·7개 플랫폼 역변환 완성**을 입증하지 않는다. 그 범위를 확장할 때도 필드별 **명시 역규칙과 부분/불명 상태**를 유지한다.
+
+### 5E.4 기존 구조에 반영할 논리 인터페이스 (함수 수 강제 아님)
+
+| 기능 책임 | 주 소유 모듈 | 입력 → 출력 | 실패 시 |
+|---|---|---|---|
+| 목적별 필드 범위 수집 | 플랫폼 ↔ 대행 업무 | 고정 reference + operation/실행 경로 → reachable INPUT/action/condition coverage | 증거 없는 경로는 HOLD, 승인 효과 금지 |
+| 원본·파일 스냅샷 | 레슨·파일 | lesson latest/applied/materials, pin → 검증된 immutable 변환 입력 | 변경/누락/미검증이면 목적별 목표 HOLD |
+| 플랫폼 입력 변환 | 대행 업무 | \`ConversionRequest\` + 채택된 규칙 → \`ConversionResult\` items/unresolved/readiness/pins | CODE·USER·AI candidate/UNKNOWN 구분 |
+| AI 후보 검증 | 대행 업무 내부 런타임 호출 | 허용 task·마스킹 출처 → grounding된 후보/실패 | 후보 원문을 바로 PlanItem/외부 효과로 승격 금지 |
+| 실행 계획 고정 | 대행 업무 | 전수 검증된 field items + exact reference/effect/current compare → W01 preparation basis | 미확정 field/effect는 executable 제외 |
+| 외부 effect 실행 | 외부 연동 | W03 승인된 plan/자료와 실행 전 관측 → 시도 증거/독립 결과 | 오류·구조 변경은 기존 S02/S04, 승인 확대 금지 |
+| 역방향 변환 | 대행 업무 (레슨 저장 책임은 레슨 모듈) | 정확 owner READ + verified external detail + reverse mapping → Content/material 후보 | 필드 unknown/충돌이면 저장/END success 금지 |
+
+### 5E.5 변환 상세 설계 종료 관문
+
+1. **7개 플랫폼 모두** 현 레퍼런스 세대·허용 화면·INPUT/READ/효과 action 범위를 확정하고 SOURCE/TRANSFORM/USER/EXTERNAL_CONTEXT/비적용으로 분류.
+2. 필드마다 최신 레슨 source path, 타입·제약, 플랫폼 page/locator, required/when, 포맷·가격·시간·자료, 실제 제출값을 대조. 정확히 입증되지 않은 후보는 명시 HOLD.
+3. \`READY_FOR_APPROVAL\`은 해당 목표의 **실제로 도달 가능한 필수·조건부 경로 전체**에서 미해결이 없고, 자료와 effect/관측 가능성이 확보된 경우에만 허용.
+4. CREATE/UPDATE의 입력과 DELETE의 삭제 영향은 W01 승인 basis→W03 직전 비교까지 검증. 승인 내용 변경은 새 준비 필요.
+5. I01은 verified observed field→명시 reverse Content/material 변환→유효한 저장+END까지 경로 검증. 읽기 실패·미확정은 새 레슨을 임의 생성하지 않음.
+6. 타입/필수·조건·분류·자료·AI 한도/grounding·구조 변경·외부 쓰기 효과 불명에 대한 **경계 시험**을 설계하고 실제 코드·플랫폼 증거로 검증.
+
+**이번 차수 판정:** 정방향·역방향 **공통 논리 인터페이스와 실패 차단 원칙은 상세화 완료**. 여섯 seed의 위치 매칭은 48/135, 나머지 87 미연결이며 탈잉 seed가 없다. **7개 플랫폼별 변환 상세 규칙·실행 가능성·실제 역변환 범위의 최종 설계/시험은 미완료**. 자동 등록을 무리하게 진행하기보다 기존 검증 게이트를 유지한다. 새 사용자 의사결정 없이 다음 차수에 플랫폼별 미연결 필드와 최소 필요 범위를 추적할 수 있다.
+
 ## 6. 읽기·불러오기·복구의 다른 경로
 
 - **W02 READ:** 영속 접수→대상 조회→identity-bound 관측과 정확한 field `observed_at` 저장→기존 confirmed 값과 비교. unknown은 이전 확인값을 지우지 않는다. 조회 중 외부 쓰기 없음.
