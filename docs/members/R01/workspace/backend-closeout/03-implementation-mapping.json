@@ -1,0 +1,1149 @@
+{
+  "status": "incremental_candidate_mapping",
+  "implementation_revision": "0901d3ae30dee589350e7a9303c7947b1190fe84",
+  "internal_functions_revision": "70d0060dc9dae852ca691831067666a252463874",
+  "mappings": [
+    {
+      "function_id": "AUTH-01",
+      "behavior": "로그인 요청 및 CSRF 검증",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "a01_login",
+            "_parse_login_form"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "AUTH-02",
+      "behavior": "Google 공개키 획득 및 갱신",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/adapters/google/proof.py",
+          "symbols": [
+            "GoogleIdTokenVerifier._refresh",
+            "GoogleIdTokenVerifier._key_for",
+            "http_jwks_fetcher"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "AUTH-03",
+      "behavior": "Google 증명 검증",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/adapters/google/proof.py",
+          "symbols": [
+            "GoogleIdTokenVerifier.verify"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "AUTH-04",
+      "behavior": "검증된 subject 기반 계정 조회·생성 및 커밋 확인",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/service.py",
+          "symbols": [
+            "IdentityService.login"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/transaction.py",
+          "symbols": [
+            "run_transaction"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "AUTH-05",
+      "behavior": "활성 계정 세션·CSRF 쿠키 발급 및 성공 응답",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/session.py",
+          "symbols": [
+            "SessionCodec.issue"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "_issue_cookies",
+            "a01_login"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "AUTH-06",
+      "behavior": "실패 코드 및 로그인 리다이렉트",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "_login_error",
+            "a01_login"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "A02-FN01",
+      "behavior": "세션 검증 및 활성 계정 조회",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "current_auth"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/service.py",
+          "symbols": [
+            "IdentityService.authenticate"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/session.py",
+          "symbols": [
+            "SessionCodec.verify"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "A02-FN02",
+      "behavior": "계정 설정 응답 및 오류",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "a02_account"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "A05-FN01",
+      "behavior": "설정 요청 인증 및 변경 검증",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "a05_settings",
+            "csrf_guard"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "A05-FN02",
+      "behavior": "설정·동의 증거·정리 의무 원자 저장",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/service.py",
+          "symbols": [
+            "IdentityService.update_settings"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/transaction.py",
+          "symbols": [
+            "run_transaction"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "A05-FN03",
+      "behavior": "백그라운드 접근 차단 및 정리 예약",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/service.py",
+          "symbols": [
+            "IdentityService._purge_profiles",
+            "IdentityService._close_viewers"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/profile_purge.py",
+          "symbols": [
+            "purge_obsolete_profiles"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "A05-FN04",
+      "behavior": "설정 응답 및 오류",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "a05_settings"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "A03-FN01",
+      "behavior": "탈퇴 요청 및 효과 시작 차단·트랜잭션",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "a03_retire",
+            "csrf_guard"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/service.py",
+          "symbols": [
+            "IdentityService.retire"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/transaction.py",
+          "symbols": [
+            "run_transaction"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "A03-FN02",
+      "behavior": "소유 레슨 일괄 은퇴",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/service.py",
+          "symbols": [
+            "IdentityService.retire"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "A03-FN03",
+      "behavior": "탈퇴 증거·정리 의무 원자 커밋",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/service.py",
+          "symbols": [
+            "IdentityService.retire"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/transaction.py",
+          "symbols": [
+            "run_transaction"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "A03-FN04",
+      "behavior": "쿠키 제거·롤백·실패 응답",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "a03_retire",
+            "_clear_cookies"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/transaction.py",
+          "symbols": [
+            "run_transaction"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "A04-FN01",
+      "behavior": "로그아웃 Origin·세션·CSRF 검증",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "a04_logout",
+            "_trusted_origin"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/session.py",
+          "symbols": [
+            "csrf_matches"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "A04-FN02",
+      "behavior": "쿠키 만료 및 오류",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "a04_logout",
+            "_clear_cookies"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/identity/service.py",
+          "symbols": [
+            "IdentityService.record_logout"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L01-FN01",
+      "behavior": "생성 요청 및 소유 범위",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l01_create"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "csrf_guard"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L01-FN02",
+      "behavior": "내용·자료 링크 검증",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "_validated",
+            "_merged",
+            "LessonService._finalize_new"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/materials.py",
+          "symbols": [
+            "validate_material_targets",
+            "merge_snapshot_materials"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "symbols": [
+            "FileService.finalize"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L01-FN03",
+      "behavior": "레슨 원자 저장 및 커밋 확인",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "LessonService.create",
+            "LessonService._mutate",
+            "LessonService._record"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/transaction.py",
+          "symbols": [
+            "run_transaction"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L01-FN04",
+      "behavior": "생성 응답 및 오류",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l01_create"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L02-FN01",
+      "behavior": "소유 활성 레슨 목록 조회",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l02_list"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "LessonService.list_lessons"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L02-FN02",
+      "behavior": "연결 대상 관측 기록 조회",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/observations.py",
+          "symbols": [
+            "lesson_observations",
+            "_read_requests",
+            "_read_results"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L02-FN03",
+      "behavior": "관측 비교 및 오류 시각 구성",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/observations.py",
+          "symbols": [
+            "History.add",
+            "History.project",
+            "lesson_observations"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L02-FN04",
+      "behavior": "목록 응답 투영 및 오류",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l02_list"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "LessonService.list_lessons",
+            "_title",
+            "_snapshots"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L03-FN01",
+      "behavior": "소유 활성 레슨 상세 조회",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l03_get"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "LessonService.get",
+            "LessonService._owned_active"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L03-FN02",
+      "behavior": "연결 대상 관측 기록 조회",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/observations.py",
+          "symbols": [
+            "lesson_observations",
+            "_read_requests",
+            "_read_results"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L03-FN03",
+      "behavior": "관측 비교 및 오류 시각 구성",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/observations.py",
+          "symbols": [
+            "History.add",
+            "History.project",
+            "lesson_observations"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L03-FN04",
+      "behavior": "상세 응답 투영 및 오류",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l03_get"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "LessonService.get",
+            "_row_view"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L04-FN01",
+      "behavior": "초안 저장 요청 및 소유 범위",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l04_save_draft"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "csrf_guard"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L04-FN02",
+      "behavior": "내용·자료 링크 검증",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "_validated",
+            "_merged",
+            "LessonService._finalize_new"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/materials.py",
+          "symbols": [
+            "validate_material_targets",
+            "merge_snapshot_materials"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "symbols": [
+            "FileService.finalize"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L04-FN03",
+      "behavior": "초안 원자 저장 및 커밋 확인",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "LessonService.save",
+            "LessonService._mutate",
+            "LessonService._record"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/transaction.py",
+          "symbols": [
+            "run_transaction"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L04-FN04",
+      "behavior": "저장 응답 및 오류",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l04_save_draft"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L05-FN01",
+      "behavior": "최신본 저장 요청 및 소유 범위",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l05_save_latest"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "csrf_guard"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L05-FN02",
+      "behavior": "내용·자료 링크 및 비어있지 않은 최신본 검증",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "_validated",
+            "_merged",
+            "LessonService.save",
+            "LessonService._finalize_new"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/materials.py",
+          "symbols": [
+            "validate_material_targets",
+            "merge_snapshot_materials"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "symbols": [
+            "FileService.finalize"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L05-FN03",
+      "behavior": "최신본 원자 저장 및 커밋 확인",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "LessonService.save",
+            "LessonService._mutate",
+            "LessonService._record"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/transaction.py",
+          "symbols": [
+            "run_transaction"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L05-FN04",
+      "behavior": "저장 응답 및 오류",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l05_save_latest"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L06-FN01",
+      "behavior": "삭제 요청 및 소유 범위",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l06_retire"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "csrf_guard"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L06-FN02",
+      "behavior": "소유 활성 레슨 논리 삭제 및 커밋",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "LessonService.retire",
+            "LessonService._owned_active",
+            "LessonService._mutate"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L06-FN03",
+      "behavior": "삭제 응답 및 오류",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l06_retire"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L07-FN01",
+      "behavior": "초안 삭제 요청 및 소유 범위",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l07_delete_draft"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "csrf_guard"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L07-FN02",
+      "behavior": "다른 저장본 보존 및 초안 제거·커밋",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/service.py",
+          "symbols": [
+            "LessonService.delete_draft",
+            "LessonService._mutate"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/materials.py",
+          "symbols": [
+            "remove_snapshot_pointers"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "L07-FN03",
+      "behavior": "삭제 응답 및 오류",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "l07_delete_draft"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "P01-FN01",
+      "behavior": "플랫폼 목록 요청 인증",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/platforms.py",
+          "symbols": [
+            "p01_platforms"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "current_auth"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "P01-FN02",
+      "behavior": "플랫폼 및 지원 근거 조회",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/reference/service.py",
+          "symbols": [
+            "ReferenceService.groups",
+            "ReferenceService._facts",
+            "NoEvidenceSupport.facts"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "P01-FN03",
+      "behavior": "홈페이지 그룹·안정 ID·독립 IMPORT 지원 투영",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/reference/service.py",
+          "symbols": [
+            "group_platforms",
+            "ReferenceService.list_platforms"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "P01-FN04",
+      "behavior": "목록 응답 및 오류",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/platforms.py",
+          "symbols": [
+            "p01_platforms"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "F01-FN01",
+      "behavior": "업로드 요청 인증·형식·한도 검증 및 UUID",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "f01_upload_grant"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "csrf_guard"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "symbols": [
+            "FileService.grant"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "F01-FN02",
+      "behavior": "제한된 staging grant 발급 및 응답",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "symbols": [
+            "FileService.grant",
+            "FileService.stable_url"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "f01_upload_grant"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "F01-FN03",
+      "behavior": "클라이언트 직접 업로드 경계",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "symbols": [
+            "FileService.grant"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false,
+      "notes": "Client direct upload is outside backend; grant boundary only."
+    },
+    {
+      "function_id": "F01-FN04",
+      "behavior": "업로드 오류 응답",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "f01_upload_grant"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "symbols": [
+            "FileService._call"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "F02-FN01",
+      "behavior": "파일 요청 인증·소유권·활성 참조 확인",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "f02_read"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/identity.py",
+          "symbols": [
+            "current_auth"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "symbols": [
+            "FileService.read_url"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "F02-FN02",
+      "behavior": "단기 읽기 URL 발급 및 응답",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "symbols": [
+            "FileService.read_url"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "f02_read"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    },
+    {
+      "function_id": "F02-FN03",
+      "behavior": "파일 조회 오류 응답",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/api/lessons.py",
+          "symbols": [
+            "f02_read"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/lesson/files.py",
+          "symbols": [
+            "FileService._call"
+          ]
+        }
+      ],
+      "status": "candidate_symbols_identified",
+      "call_edges_verified": false
+    }
+  ],
+  "pending": [
+    "W01-FN01",
+    "W01-FN02",
+    "W01-FN03",
+    "W01-FN04",
+    "W01-FN05",
+    "W01-FN06",
+    "W01-FN07",
+    "W01-FN08",
+    "W03-FN01",
+    "W03-FN02",
+    "W03-FN03",
+    "W03-FN04",
+    "W03-FN05",
+    "W03-FN06",
+    "W03-FN07",
+    "W03-FN08",
+    "W03-FN09",
+    "W03-FN10",
+    "W03-FN11",
+    "W03-FN12",
+    "W03-FN13",
+    "W03-FN14",
+    "W03-FN15",
+    "W03-FN16",
+    "W03-FN17",
+    "W03-FN18",
+    "W02-FN01",
+    "W02-FN02",
+    "W02-FN03",
+    "W02-FN04",
+    "W02-FN05",
+    "W02-FN06",
+    "W02-FN07",
+    "W02-FN08",
+    "W02-FN09",
+    "W02-FN10",
+    "W02-FN11",
+    "W04-FN01",
+    "W04-FN02",
+    "W04-FN03",
+    "W04-FN04",
+    "I01-FN01",
+    "I01-FN02",
+    "I01-FN03",
+    "I01-FN04",
+    "I01-FN05",
+    "I01-FN06",
+    "I01-FN07",
+    "I01-FN08",
+    "I01-FN09",
+    "I01-FN10",
+    "I01-FN11",
+    "I01-FN12",
+    "I01-FN13",
+    "I01-FN14",
+    "S01-FN01",
+    "S01-FN02",
+    "S01-FN03",
+    "S01-FN04",
+    "S01-FN05",
+    "S01-FN06",
+    "S02-FN01",
+    "S02-FN02",
+    "S02-FN03",
+    "S02-FN04",
+    "S03-FN01",
+    "S03-FN02",
+    "S03-FN03",
+    "S04-FN01",
+    "S04-FN02",
+    "S04-FN03",
+    "S05-FN01",
+    "S05-FN02",
+    "S05-FN03",
+    "S05-FN04",
+    "S06-FN01",
+    "S06-FN02",
+    "S06-FN03",
+    "S06-FN04",
+    "S07-FN01",
+    "S07-FN02",
+    "S07-FN03"
+  ],
+  "limitations": "Symbol existence checked in source; exact call edges, repository/storage adapter leaves, exception coverage and semantic completeness pending."
+}
