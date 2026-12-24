@@ -1,0 +1,350 @@
+{
+  "status": "dependency_draft_static_checked",
+  "source_blob": "e2053e5933b580f92fe06bf3ad54dff033fde724",
+  "nodes": [
+    "AUTH.request_validate",
+    "AUTH.google_verify",
+    "AUTH.service_session",
+    "AUTH.authorize",
+    "ACCOUNT.identity",
+    "ACCOUNT.settings_read",
+    "ACCOUNT.consent",
+    "ACCOUNT.retire",
+    "LESSON.validate",
+    "LESSON.snapshot_save",
+    "LESSON.read",
+    "LESSON.retire",
+    "LESSON.apply",
+    "LESSON.import_save",
+    "FILE.finalize",
+    "FILE.upload",
+    "FILE.download",
+    "FILE.purge",
+    "PROJECTION.lesson_view",
+    "PROJECTION.mutation_response",
+    "PROJECTION.platform_view",
+    "PROJECTION.work_view",
+    "PROJECTION.approval_view",
+    "REFERENCE.supported",
+    "REFERENCE.observe",
+    "REFERENCE.candidate",
+    "REFERENCE.publish",
+    "REFERENCE.incident",
+    "PREPARATION.basis",
+    "CONVERSION.forward",
+    "CONVERSION.reverse",
+    "WORK.normalize",
+    "WORK.accept",
+    "WORK.target",
+    "WORK.fence",
+    "WORK.close",
+    "WORK.status",
+    "WORK.scheduled_eligibility",
+    "BROWSER.acquire_access",
+    "BROWSER.release",
+    "EXTERNAL.read",
+    "EXTERNAL.detail",
+    "EXTERNAL.write",
+    "EXTERNAL.verify",
+    "RECORD.attempt",
+    "RECORD.target_end",
+    "RECORD.system_record",
+    "RECOVERY.evidence",
+    "RECOVERY.reconcile",
+    "LIFECYCLE.obligation",
+    "LIFECYCLE.profile_purge",
+    "LIFECYCLE.maintenance",
+    "OBSERVABILITY.telemetry",
+    "OBSERVABILITY.notify",
+    "PREPARATION.delete_impact",
+    "AI_RUNTIME.invoke",
+    "TRANSACTION.commit"
+  ],
+  "edges": [
+    {
+      "from": "PREPARATION.basis",
+      "to": "LESSON.read",
+      "data": "current lesson basis"
+    },
+    {
+      "from": "PREPARATION.basis",
+      "to": "REFERENCE.supported",
+      "data": "pinned platform basis"
+    },
+    {
+      "from": "PREPARATION.basis",
+      "to": "CONVERSION.forward",
+      "data": "validated plan"
+    },
+    {
+      "from": "PREPARATION.basis",
+      "to": "PREPARATION.delete_impact",
+      "data": "deletion impact"
+    },
+    {
+      "from": "PREPARATION.basis",
+      "to": "RECORD.system_record",
+      "data": "durable preparation evidence (API response, not TASK)"
+    },
+    {
+      "from": "CONVERSION.forward",
+      "to": "AI_RUNTIME.invoke",
+      "data": "candidate only when needed"
+    },
+    {
+      "from": "CONVERSION.reverse",
+      "to": "AI_RUNTIME.invoke",
+      "data": "candidate only when needed"
+    },
+    {
+      "from": "REFERENCE.candidate",
+      "to": "AI_RUNTIME.invoke",
+      "data": "semantic candidate"
+    },
+    {
+      "from": "WORK.normalize",
+      "to": "AUTH.authorize",
+      "data": "verified principal"
+    },
+    {
+      "from": "WORK.normalize",
+      "to": "LESSON.read",
+      "data": "owned destination"
+    },
+    {
+      "from": "WORK.normalize",
+      "to": "REFERENCE.supported",
+      "data": "supported scope"
+    },
+    {
+      "from": "WORK.accept",
+      "to": "WORK.status",
+      "data": "existing acceptance"
+    },
+    {
+      "from": "WORK.accept",
+      "to": "TRANSACTION.commit",
+      "data": "atomic acceptance"
+    },
+    {
+      "from": "WORK.target",
+      "to": "REFERENCE.supported",
+      "data": "pinned target"
+    },
+    {
+      "from": "WORK.fence",
+      "to": "ACCOUNT.settings_read",
+      "data": "consent where required"
+    },
+    {
+      "from": "WORK.fence",
+      "to": "PREPARATION.basis",
+      "data": "current approval revalidation"
+    },
+    {
+      "from": "WORK.close",
+      "to": "WORK.status",
+      "data": "exact goal coverage"
+    },
+    {
+      "from": "WORK.close",
+      "to": "RECORD.system_record",
+      "data": "terminal closure"
+    },
+    {
+      "from": "WORK.scheduled_eligibility",
+      "to": "ACCOUNT.settings_read",
+      "data": "consent"
+    },
+    {
+      "from": "WORK.scheduled_eligibility",
+      "to": "LESSON.read",
+      "data": "linked scope"
+    },
+    {
+      "from": "BROWSER.acquire_access",
+      "to": "REFERENCE.supported",
+      "data": "access rules"
+    },
+    {
+      "from": "LESSON.snapshot_save",
+      "to": "LESSON.validate",
+      "data": "validated snapshot"
+    },
+    {
+      "from": "LESSON.snapshot_save",
+      "to": "TRANSACTION.commit",
+      "data": "atomic snapshot"
+    },
+    {
+      "from": "LESSON.apply",
+      "to": "TRANSACTION.commit",
+      "data": "atomic applied and END composition"
+    },
+    {
+      "from": "LESSON.import_save",
+      "to": "TRANSACTION.commit",
+      "data": "atomic import and END composition"
+    },
+    {
+      "from": "LESSON.retire",
+      "to": "TRANSACTION.commit",
+      "data": "atomic retirement"
+    },
+    {
+      "from": "ACCOUNT.consent",
+      "to": "TRANSACTION.commit",
+      "data": "atomic consent and obligation"
+    },
+    {
+      "from": "ACCOUNT.retire",
+      "to": "TRANSACTION.commit",
+      "data": "atomic retirement"
+    },
+    {
+      "from": "RECORD.attempt",
+      "to": "TRANSACTION.commit",
+      "data": "durable attempt admission"
+    },
+    {
+      "from": "RECORD.target_end",
+      "to": "TRANSACTION.commit",
+      "data": "terminal fact"
+    },
+    {
+      "from": "RECORD.system_record",
+      "to": "TRANSACTION.commit",
+      "data": "durable facts"
+    },
+    {
+      "from": "REFERENCE.publish",
+      "to": "TRANSACTION.commit",
+      "data": "version commit"
+    },
+    {
+      "from": "REFERENCE.incident",
+      "to": "OBSERVABILITY.notify",
+      "data": "incident notification after durable state"
+    },
+    {
+      "from": "RECOVERY.evidence",
+      "to": "EXTERNAL.verify",
+      "data": "read-only evidence"
+    },
+    {
+      "from": "RECOVERY.reconcile",
+      "to": "RECORD.target_end",
+      "data": "missing terminal fact"
+    },
+    {
+      "from": "RECOVERY.reconcile",
+      "to": "LESSON.apply",
+      "data": "internal repair only"
+    },
+    {
+      "from": "LIFECYCLE.maintenance",
+      "to": "BROWSER.acquire_access",
+      "data": "noninteractive session"
+    },
+    {
+      "from": "LIFECYCLE.maintenance",
+      "to": "BROWSER.release",
+      "data": "release resources"
+    },
+    {
+      "from": "LIFECYCLE.maintenance",
+      "to": "RECORD.system_record",
+      "data": "verified maintenance evidence"
+    },
+    {
+      "from": "LIFECYCLE.profile_purge",
+      "to": "BROWSER.release",
+      "data": "close exact generation resources"
+    },
+    {
+      "from": "LIFECYCLE.obligation",
+      "to": "RECORD.system_record",
+      "data": "durable obligation"
+    },
+    {
+      "from": "PROJECTION.lesson_view",
+      "to": "WORK.status",
+      "data": "confirmed observation facts"
+    }
+  ],
+  "ports": [
+    {
+      "owner": "RECORD",
+      "port": "read_facts",
+      "consumers": [
+        "WORK.status",
+        "RECOVERY.evidence",
+        "PROJECTION.lesson_view"
+      ],
+      "note": "read-only; no call to record writer"
+    },
+    {
+      "owner": "FILE",
+      "port": "verify_owned_object",
+      "consumers": [
+        "FILE.finalize",
+        "FILE.download"
+      ],
+      "note": "no grant issuance in finalize"
+    }
+  ],
+  "orchestration": {
+    "W03": [
+      "WORK.normalize",
+      "WORK.accept",
+      "PREPARATION.basis",
+      "WORK.target",
+      "BROWSER.acquire_access",
+      "WORK.fence",
+      "RECORD.attempt",
+      "EXTERNAL.write",
+      "EXTERNAL.verify",
+      "LESSON.apply",
+      "RECORD.target_end",
+      "BROWSER.release",
+      "WORK.close"
+    ],
+    "W02": [
+      "WORK.normalize",
+      "WORK.accept",
+      "WORK.target",
+      "BROWSER.acquire_access",
+      "EXTERNAL.read",
+      "RECORD.target_end",
+      "BROWSER.release",
+      "WORK.close"
+    ],
+    "I01": [
+      "WORK.normalize",
+      "WORK.accept",
+      "WORK.target",
+      "BROWSER.acquire_access",
+      "EXTERNAL.detail",
+      "CONVERSION.reverse",
+      "LESSON.import_save",
+      "RECORD.target_end",
+      "BROWSER.release",
+      "WORK.close"
+    ],
+    "note": "illustrative dependency participants, not executable sequence; preaccept approval recheck and atomic END composition required; no duplicate END; release on every path; W03 evidence durability unresolved"
+  },
+  "validation": {
+    "nodes": 57,
+    "edges": 42,
+    "invalid": 0,
+    "cycles": 0,
+    "scope": "parent-level declared call graph only; no proof of complete edges or child-level graph"
+  },
+  "pending": [
+    "explicit flow orchestrator ownership and all 27 flow coverage",
+    "exact child ports and typed data",
+    "W03 effect evidence persistence before local apply and closure",
+    "API request/response recording boundary separate from system TASK writer",
+    "S01/S06 scope"
+  ]
+}
