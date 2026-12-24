@@ -1,0 +1,1538 @@
+{
+  "status": "revised_candidate_not_frozen",
+  "sources": {
+    "decomposition": "24df949e4265f5ae6b41587cb4426a45a94ec909",
+    "composition": "1b677c3373cb81a5230397a59e50759b4864da64",
+    "review_commit": "48af088188183b96ab04eae5dfe3f05ff27c55de"
+  },
+  "units": [
+    {
+      "parent": "identity",
+      "id": "service_session",
+      "name": "서비스 인증",
+      "data": "client_capabilities, accounts read",
+      "environment": "Google/crypto",
+      "boundary": "토큰 발급·검증·쿠키 제거; 계정 변경과 분리",
+      "functions": [
+        "login_validate",
+        "google_proof",
+        "issue_session",
+        "authorize",
+        "logout_validate",
+        "clear_session"
+      ],
+      "kind": "boundary",
+      "direct_environment": [
+        "google",
+        "crypto_clock",
+        "postgres"
+      ],
+      "cooperation": []
+    },
+    {
+      "parent": "identity",
+      "id": "account_lifecycle",
+      "name": "계정 생명주기",
+      "data": "accounts write, lessons/operations atomic cooperation",
+      "environment": "PostgreSQL",
+      "boundary": "계정 생성·폐기·동의 변경; 효과 시작 관문 공유",
+      "functions": [
+        "resolve",
+        "settings_read",
+        "consent_change",
+        "retire_gate",
+        "retire"
+      ],
+      "kind": "boundary",
+      "direct_environment": [
+        "postgres",
+        "crypto_clock"
+      ],
+      "cooperation": [
+        "lesson_content",
+        "record_integrity",
+        "resource_lifecycle"
+      ]
+    },
+    {
+      "parent": "lesson",
+      "id": "lesson_content",
+      "name": "레슨 관리",
+      "data": "lessons write",
+      "environment": "PostgreSQL",
+      "boundary": "동일 소유권·스냅샷 불변식; CRUD 분리 불필요",
+      "functions": [
+        "validate_snapshot",
+        "save_snapshot",
+        "read",
+        "project",
+        "retire",
+        "remove_draft"
+      ],
+      "kind": "boundary",
+      "direct_environment": [
+        "postgres",
+        "crypto_clock"
+      ],
+      "cooperation": [
+        "material_lifecycle",
+        "record_integrity"
+      ]
+    },
+    {
+      "parent": "lesson",
+      "id": "lesson_reflection",
+      "name": "외부 결과 반영",
+      "data": "lessons + target END atomic",
+      "environment": "PostgreSQL",
+      "boundary": "확정 외부 증거 및 원자 END 필요; 내부 기능 경계, 별도 패키지 불필요",
+      "functions": [
+        "apply_effect",
+        "import"
+      ],
+      "kind": "internal",
+      "direct_environment": [
+        "postgres",
+        "crypto_clock"
+      ],
+      "cooperation": [
+        "record_integrity"
+      ]
+    },
+    {
+      "parent": "lesson",
+      "id": "material_lifecycle",
+      "name": "자료 객체 관리",
+      "data": "materials, protected references",
+      "environment": "S3/PostgreSQL",
+      "boundary": "owner/file gate, immutable final, grant and cleanup",
+      "functions": [
+        "validate_upload",
+        "issue_upload",
+        "authorize_read",
+        "issue_read",
+        "finalize",
+        "cleanup_candidates",
+        "cleanup"
+      ],
+      "kind": "internal",
+      "direct_environment": [
+        "s3",
+        "postgres",
+        "crypto_clock"
+      ],
+      "cooperation": [
+        "resource_lifecycle"
+      ]
+    },
+    {
+      "parent": "reference",
+      "id": "reference_generation",
+      "name": "지원 및 세대 관리",
+      "data": "platforms write, incident evidence",
+      "environment": "PostgreSQL",
+      "boundary": "공유 세대 조건부 변경 및 지원 판정",
+      "functions": [
+        "support",
+        "project_support",
+        "commit_version",
+        "restore"
+      ],
+      "kind": "boundary",
+      "direct_environment": [
+        "postgres"
+      ],
+      "cooperation": [
+        "record_integrity"
+      ]
+    },
+    {
+      "parent": "reference",
+      "id": "reference_observation",
+      "name": "구조 관측 조정",
+      "data": "platforms read, operations",
+      "environment": "browser via external, permitted AI",
+      "boundary": "읽기 관측·후보 검증; 세대 변경은 generation에 위임",
+      "functions": [
+        "start_observation",
+        "validate_candidate",
+        "close_observation"
+      ],
+      "kind": "coordination",
+      "direct_environment": [
+        "postgres",
+        "executor"
+      ],
+      "cooperation": [
+        "external_read",
+        "conversion_engine",
+        "reference_generation",
+        "record_integrity",
+        "operational_telemetry"
+      ]
+    },
+    {
+      "parent": "reference",
+      "id": "reference_incident",
+      "name": "오류 사건 관리",
+      "data": "operations, platforms read",
+      "environment": "PostgreSQL",
+      "boundary": "사건별 차단·해결 증거, 버전 변경과 독립",
+      "functions": [
+        "classify_failure",
+        "open_incident",
+        "incident_gate_close"
+      ],
+      "kind": "internal",
+      "direct_environment": [
+        "postgres"
+      ],
+      "cooperation": [
+        "external_read",
+        "reference_generation",
+        "operational_telemetry"
+      ]
+    },
+    {
+      "parent": "conversion",
+      "id": "conversion_engine",
+      "name": "변환 엔진",
+      "data": "transient lesson/reference/observations",
+      "environment": "local computation, permitted AI",
+      "boundary": "후보 생성만; 외부 효과 및 영속 변경 없음",
+      "functions": [
+        "convert",
+        "reverse"
+      ],
+      "kind": "boundary",
+      "direct_environment": [
+        "ai"
+      ],
+      "cooperation": []
+    },
+    {
+      "parent": "conversion",
+      "id": "approval_basis",
+      "name": "승인 기준 관리",
+      "data": "lessons/platforms/materials read, operations",
+      "environment": "PostgreSQL/S3",
+      "boundary": "승인 기준 고정·만료·재검증; 변환 계산과 분리",
+      "functions": [
+        "collect_basis",
+        "pin_basis",
+        "project_approval",
+        "freeze",
+        "revalidate"
+      ],
+      "kind": "boundary",
+      "direct_environment": [
+        "postgres",
+        "crypto_clock"
+      ],
+      "cooperation": [
+        "material_lifecycle",
+        "reference_generation",
+        "record_integrity"
+      ]
+    },
+    {
+      "parent": "work_control",
+      "id": "work_admission",
+      "name": "업무 수락",
+      "data": "operations/runtime, account/lesson gates",
+      "environment": "PostgreSQL/executor",
+      "boundary": "영속 수락과 중복 방지; 실행 dispatch 별도",
+      "functions": [
+        "read_scope",
+        "accept",
+        "find_acceptance",
+        "import_scope",
+        "scheduled_eligibility"
+      ],
+      "kind": "internal",
+      "direct_environment": [
+        "postgres",
+        "crypto_clock"
+      ],
+      "cooperation": [
+        "approval_basis",
+        "account_lifecycle",
+        "record_integrity",
+        "work_execution"
+      ]
+    },
+    {
+      "parent": "work_control",
+      "id": "work_execution",
+      "name": "업무 실행 조정",
+      "data": "runtime/operations, scoped facts",
+      "environment": "executor/PostgreSQL",
+      "boundary": "소유권·대상 순서·효과 관문; browser commands delegated",
+      "functions": [
+        "prepare_target",
+        "effect_gate",
+        "system_gate"
+      ],
+      "kind": "boundary",
+      "direct_environment": [
+        "postgres",
+        "executor"
+      ],
+      "cooperation": [
+        "approval_basis",
+        "external_access",
+        "external_read",
+        "external_write",
+        "material_lifecycle",
+        "record_integrity",
+        "lesson_reflection",
+        "resource_lifecycle",
+        "work_completion",
+        "conversion_engine"
+      ]
+    },
+    {
+      "parent": "work_control",
+      "id": "work_completion",
+      "name": "업무 종료 및 조회",
+      "data": "operations/runtime",
+      "environment": "PostgreSQL",
+      "boundary": "종료 불변성과 공개 상태 투영; GET 복구 금지",
+      "functions": [
+        "close",
+        "aggregate_read",
+        "aggregate_effect",
+        "project_status",
+        "close_scheduled"
+      ],
+      "kind": "internal",
+      "direct_environment": [
+        "postgres",
+        "crypto_clock",
+        "executor"
+      ],
+      "cooperation": [
+        "record_integrity",
+        "viewer_interaction",
+        "resource_lifecycle"
+      ]
+    },
+    {
+      "parent": "work_control",
+      "id": "work_recovery",
+      "name": "업무 복구",
+      "data": "operations/runtime/lessons",
+      "environment": "PostgreSQL/executor",
+      "boundary": "독점 복구, 증거 회수만, 신규 효과 금지",
+      "functions": [
+        "recovery_gate",
+        "reconcile"
+      ],
+      "kind": "boundary",
+      "direct_environment": [
+        "postgres",
+        "executor"
+      ],
+      "cooperation": [
+        "record_integrity",
+        "external_read",
+        "lesson_reflection",
+        "resource_lifecycle",
+        "work_completion"
+      ]
+    },
+    {
+      "parent": "external",
+      "id": "external_access",
+      "name": "외부 인증 및 접근",
+      "data": "profile/runtime",
+      "environment": "browser worker",
+      "boundary": "native session and isolation",
+      "functions": [
+        "acquire_access"
+      ],
+      "kind": "boundary",
+      "direct_environment": [
+        "browser_worker",
+        "crypto_clock"
+      ],
+      "cooperation": [
+        "account_lifecycle",
+        "viewer_interaction"
+      ]
+    },
+    {
+      "parent": "external",
+      "id": "viewer_interaction",
+      "name": "사용자 원격 연결",
+      "data": "runtime/grant",
+      "environment": "Viewer/private IPC",
+      "boundary": "독립 연결 수명 및 owner-bound grant",
+      "functions": [
+        "close_interaction"
+      ],
+      "kind": "boundary",
+      "direct_environment": [
+        "viewer",
+        "crypto_clock"
+      ],
+      "cooperation": [
+        "external_access"
+      ]
+    },
+    {
+      "parent": "external",
+      "id": "external_read",
+      "name": "외부 읽기",
+      "data": "approved scope/observations",
+      "environment": "browser worker",
+      "boundary": "read-only; no external write",
+      "functions": [
+        "read_list",
+        "read_detail",
+        "observe_structure",
+        "reproduce_read",
+        "recover_evidence",
+        "scheduled_read"
+      ],
+      "kind": "boundary",
+      "direct_environment": [
+        "browser_worker"
+      ],
+      "cooperation": []
+    },
+    {
+      "parent": "external",
+      "id": "external_write",
+      "name": "외부 변경",
+      "data": "approved plan/claim",
+      "environment": "browser worker",
+      "boundary": "durable claim + current authorization; no replay",
+      "functions": [
+        "write"
+      ],
+      "kind": "boundary",
+      "direct_environment": [
+        "browser_worker"
+      ],
+      "cooperation": []
+    },
+    {
+      "parent": "external",
+      "id": "session_maintenance",
+      "name": "인증 유지",
+      "data": "profile/policy/activity evidence",
+      "environment": "browser worker",
+      "boundary": "consent, deadline, noninteractive read-only",
+      "functions": [
+        "maintenance_eligibility",
+        "maintenance_read",
+        "close_maintenance"
+      ],
+      "kind": "coordination",
+      "direct_environment": [
+        "postgres",
+        "executor",
+        "crypto_clock"
+      ],
+      "cooperation": [
+        "external_access",
+        "external_read",
+        "record_integrity",
+        "resource_lifecycle"
+      ]
+    },
+    {
+      "parent": "evidence",
+      "id": "record_integrity",
+      "name": "기록 관리",
+      "data": "operations",
+      "environment": "PostgreSQL",
+      "boundary": "공통 record semantics; caller transaction, no independent service",
+      "functions": [
+        "project_observations",
+        "close_target",
+        "start_attempt",
+        "confirm_attempt",
+        "read_work",
+        "reconstruct",
+        "cleanup_result"
+      ],
+      "kind": "shared_internal",
+      "direct_environment": [
+        "postgres"
+      ],
+      "cooperation": []
+    },
+    {
+      "parent": "cleanup",
+      "id": "resource_lifecycle",
+      "name": "자원 정리 조정",
+      "data": "runtime/profile/obligations",
+      "environment": "executor/browser/Viewer/storage via owners",
+      "boundary": "정확 세대 및 보호 참조; 물리 삭제 위임",
+      "functions": [
+        "release_work",
+        "authorize",
+        "purge_profile"
+      ],
+      "kind": "coordination",
+      "direct_environment": [
+        "postgres",
+        "executor"
+      ],
+      "cooperation": [
+        "external_access",
+        "viewer_interaction",
+        "material_lifecycle",
+        "record_integrity",
+        "operational_telemetry"
+      ]
+    },
+    {
+      "parent": "observability",
+      "id": "operational_telemetry",
+      "name": "운영 관측",
+      "data": "operational_evidence",
+      "environment": "monitor",
+      "boundary": "비밀 제거, 업무 상태 변경 없음",
+      "functions": [
+        "sanitize",
+        "collect",
+        "notify"
+      ],
+      "kind": "boundary",
+      "direct_environment": [
+        "monitor"
+      ],
+      "cooperation": []
+    }
+  ],
+  "trace": [
+    {
+      "operation": "A01-OP01",
+      "prior_owner": "account.login_validate",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "A01-OP02",
+      "prior_owner": "account.google_proof",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "A01-OP03",
+      "prior_owner": "account.resolve",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "account_lifecycle"
+    },
+    {
+      "operation": "A01-OP04",
+      "prior_owner": "account.issue_session",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "A02-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "A02-OP02",
+      "prior_owner": "account.settings_read",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "account_lifecycle"
+    },
+    {
+      "operation": "A05-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "A05-OP02",
+      "prior_owner": "account.consent_change",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "account_lifecycle"
+    },
+    {
+      "operation": "A05-OP03",
+      "prior_owner": "router.response",
+      "component": "Router",
+      "status": "candidate_primary_mapping",
+      "unit": "http_response"
+    },
+    {
+      "operation": "A05-OP04",
+      "prior_owner": "account.consent_change",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "account_lifecycle"
+    },
+    {
+      "operation": "A03-OP01",
+      "prior_owner": "account.retire_gate",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "account_lifecycle"
+    },
+    {
+      "operation": "A03-OP02",
+      "prior_owner": "account.retire",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "account_lifecycle"
+    },
+    {
+      "operation": "A03-OP03",
+      "prior_owner": "account.clear_session",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "A04-OP01",
+      "prior_owner": "account.logout_validate",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "A04-OP02",
+      "prior_owner": "account.clear_session",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "A04-OP03",
+      "prior_owner": "external.close_interaction",
+      "component": "external",
+      "status": "candidate_primary_mapping",
+      "unit": "viewer_interaction"
+    },
+    {
+      "operation": "L01-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "L01-OP02",
+      "prior_owner": "lesson.validate_snapshot",
+      "component": "lesson",
+      "status": "candidate_primary_mapping",
+      "unit": "lesson_content"
+    },
+    {
+      "operation": "L01-OP03",
+      "prior_owner": "file.finalize",
+      "component": "materials",
+      "status": "candidate_primary_mapping",
+      "unit": "material_lifecycle"
+    },
+    {
+      "operation": "L01-OP04",
+      "prior_owner": "lesson.save_snapshot",
+      "component": "lesson",
+      "status": "candidate_primary_mapping",
+      "unit": "lesson_content"
+    },
+    {
+      "operation": "L01-OP05",
+      "prior_owner": "router.response",
+      "component": "Router",
+      "status": "candidate_primary_mapping",
+      "unit": "http_response"
+    },
+    {
+      "operation": "L02-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "L02-OP02",
+      "prior_owner": "lesson.read",
+      "component": "lesson",
+      "status": "candidate_primary_mapping",
+      "unit": "lesson_content"
+    },
+    {
+      "operation": "L02-OP03",
+      "prior_owner": "record.project_observations",
+      "component": "evidence",
+      "status": "candidate_primary_mapping",
+      "unit": "record_integrity"
+    },
+    {
+      "operation": "L02-OP04",
+      "prior_owner": "lesson.project",
+      "component": "lesson",
+      "status": "candidate_primary_mapping",
+      "unit": "lesson_content"
+    },
+    {
+      "operation": "L03-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "L03-OP02",
+      "prior_owner": "lesson.read",
+      "component": "lesson",
+      "status": "candidate_primary_mapping",
+      "unit": "lesson_content"
+    },
+    {
+      "operation": "L03-OP03",
+      "prior_owner": "record.project_observations",
+      "component": "evidence",
+      "status": "candidate_primary_mapping",
+      "unit": "record_integrity"
+    },
+    {
+      "operation": "L03-OP04",
+      "prior_owner": "lesson.project",
+      "component": "lesson",
+      "status": "candidate_primary_mapping",
+      "unit": "lesson_content"
+    },
+    {
+      "operation": "L04-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "L04-OP02",
+      "prior_owner": "lesson.validate_snapshot",
+      "component": "lesson",
+      "status": "candidate_primary_mapping",
+      "unit": "lesson_content"
+    },
+    {
+      "operation": "L04-OP03",
+      "prior_owner": "file.finalize",
+      "component": "materials",
+      "status": "candidate_primary_mapping",
+      "unit": "material_lifecycle"
+    },
+    {
+      "operation": "L04-OP04",
+      "prior_owner": "lesson.save_snapshot",
+      "component": "lesson",
+      "status": "candidate_primary_mapping",
+      "unit": "lesson_content"
+    },
+    {
+      "operation": "L04-OP05",
+      "prior_owner": "router.response",
+      "component": "Router",
+      "status": "candidate_primary_mapping",
+      "unit": "http_response"
+    },
+    {
+      "operation": "L05-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "L05-OP02",
+      "prior_owner": "lesson.validate_snapshot",
+      "component": "lesson",
+      "status": "candidate_primary_mapping",
+      "unit": "lesson_content"
+    },
+    {
+      "operation": "L05-OP03",
+      "prior_owner": "file.finalize",
+      "component": "materials",
+      "status": "candidate_primary_mapping",
+      "unit": "material_lifecycle"
+    },
+    {
+      "operation": "L05-OP04",
+      "prior_owner": "lesson.save_snapshot",
+      "component": "lesson",
+      "status": "candidate_primary_mapping",
+      "unit": "lesson_content"
+    },
+    {
+      "operation": "L05-OP05",
+      "prior_owner": "router.response",
+      "component": "Router",
+      "status": "candidate_primary_mapping",
+      "unit": "http_response"
+    },
+    {
+      "operation": "L06-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "L06-OP02",
+      "prior_owner": "lesson.retire",
+      "component": "lesson",
+      "status": "candidate_primary_mapping",
+      "unit": "lesson_content"
+    },
+    {
+      "operation": "L06-OP03",
+      "prior_owner": "router.response",
+      "component": "Router",
+      "status": "candidate_primary_mapping",
+      "unit": "http_response"
+    },
+    {
+      "operation": "L07-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "L07-OP02",
+      "prior_owner": "lesson.remove_draft",
+      "component": "lesson",
+      "status": "candidate_primary_mapping",
+      "unit": "lesson_content"
+    },
+    {
+      "operation": "L07-OP03",
+      "prior_owner": "router.response",
+      "component": "Router",
+      "status": "candidate_primary_mapping",
+      "unit": "http_response"
+    },
+    {
+      "operation": "P01-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "P01-OP02",
+      "prior_owner": "reference.support",
+      "component": "reference",
+      "status": "candidate_primary_mapping",
+      "unit": "reference_generation"
+    },
+    {
+      "operation": "P01-OP03",
+      "prior_owner": "reference.project_support",
+      "component": "reference",
+      "status": "candidate_primary_mapping",
+      "unit": "reference_generation"
+    },
+    {
+      "operation": "F01-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "F01-OP02",
+      "prior_owner": "file.validate_upload",
+      "component": "materials",
+      "status": "candidate_primary_mapping",
+      "unit": "material_lifecycle"
+    },
+    {
+      "operation": "F01-OP03",
+      "prior_owner": "file.issue_upload",
+      "component": "materials",
+      "status": "candidate_primary_mapping",
+      "unit": "material_lifecycle"
+    },
+    {
+      "operation": "F02-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "F02-OP02",
+      "prior_owner": "file.authorize_read",
+      "component": "materials",
+      "status": "candidate_primary_mapping",
+      "unit": "material_lifecycle"
+    },
+    {
+      "operation": "F02-OP03",
+      "prior_owner": "file.issue_read",
+      "component": "materials",
+      "status": "candidate_primary_mapping",
+      "unit": "material_lifecycle"
+    },
+    {
+      "operation": "W01-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "W01-OP02",
+      "prior_owner": "prepare.collect_basis",
+      "component": "conversion",
+      "status": "candidate_primary_mapping",
+      "unit": "approval_basis"
+    },
+    {
+      "operation": "W01-OP03",
+      "prior_owner": "prepare.pin_basis",
+      "component": "conversion",
+      "status": "candidate_primary_mapping",
+      "unit": "approval_basis"
+    },
+    {
+      "operation": "W01-OP04",
+      "prior_owner": "prepare.convert",
+      "component": "conversion",
+      "status": "candidate_primary_mapping",
+      "unit": "conversion_engine"
+    },
+    {
+      "operation": "W01-OP05",
+      "prior_owner": "prepare.project_approval",
+      "component": "conversion",
+      "status": "candidate_primary_mapping",
+      "unit": "approval_basis"
+    },
+    {
+      "operation": "W01-OP06",
+      "prior_owner": "prepare.freeze",
+      "component": "conversion",
+      "status": "candidate_primary_mapping",
+      "unit": "approval_basis"
+    },
+    {
+      "operation": "W02-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "W02-OP02",
+      "prior_owner": "work.read_scope",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_admission"
+    },
+    {
+      "operation": "W02-OP03",
+      "prior_owner": "work.accept",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_admission"
+    },
+    {
+      "operation": "W02-OP04",
+      "prior_owner": "work.prepare_target",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_execution"
+    },
+    {
+      "operation": "W02-OP05",
+      "prior_owner": "external.acquire_access",
+      "component": "external",
+      "status": "candidate_primary_mapping",
+      "unit": "external_access"
+    },
+    {
+      "operation": "W02-OP06",
+      "prior_owner": "external.read_list",
+      "component": "external",
+      "status": "candidate_primary_mapping",
+      "unit": "external_read"
+    },
+    {
+      "operation": "W02-OP07",
+      "prior_owner": "cleanup.release_work",
+      "component": "cleanup",
+      "status": "candidate_primary_mapping",
+      "unit": "resource_lifecycle"
+    },
+    {
+      "operation": "W02-OP08",
+      "prior_owner": "record.close_target",
+      "component": "evidence",
+      "status": "candidate_primary_mapping",
+      "unit": "record_integrity"
+    },
+    {
+      "operation": "W02-OP09",
+      "prior_owner": "work.close",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_completion"
+    },
+    {
+      "operation": "W02-OP10",
+      "prior_owner": "work.aggregate_read",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_completion"
+    },
+    {
+      "operation": "W03-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "W03-OP02",
+      "prior_owner": "work.find_acceptance",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_admission"
+    },
+    {
+      "operation": "W03-OP03",
+      "prior_owner": "prepare.revalidate",
+      "component": "conversion",
+      "status": "candidate_primary_mapping",
+      "unit": "approval_basis"
+    },
+    {
+      "operation": "W03-OP04",
+      "prior_owner": "work.accept",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_admission"
+    },
+    {
+      "operation": "W03-OP05",
+      "prior_owner": "work.prepare_target",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_execution"
+    },
+    {
+      "operation": "W03-OP06",
+      "prior_owner": "external.acquire_access",
+      "component": "external",
+      "status": "candidate_primary_mapping",
+      "unit": "external_access"
+    },
+    {
+      "operation": "W03-OP07",
+      "prior_owner": "work.effect_gate",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_execution"
+    },
+    {
+      "operation": "W03-OP08",
+      "prior_owner": "record.start_attempt",
+      "component": "evidence",
+      "status": "candidate_primary_mapping",
+      "unit": "record_integrity"
+    },
+    {
+      "operation": "W03-OP09",
+      "prior_owner": "external.write",
+      "component": "external",
+      "status": "candidate_primary_mapping",
+      "unit": "external_write"
+    },
+    {
+      "operation": "W03-OP10",
+      "prior_owner": "record.confirm_attempt",
+      "component": "evidence",
+      "status": "candidate_primary_mapping",
+      "unit": "record_integrity"
+    },
+    {
+      "operation": "W03-OP11",
+      "prior_owner": "lesson.apply_effect",
+      "component": "lesson",
+      "status": "candidate_primary_mapping",
+      "unit": "lesson_reflection"
+    },
+    {
+      "operation": "W03-OP12",
+      "prior_owner": "cleanup.release_work",
+      "component": "cleanup",
+      "status": "candidate_primary_mapping",
+      "unit": "resource_lifecycle"
+    },
+    {
+      "operation": "W03-OP13",
+      "prior_owner": "record.close_target",
+      "component": "evidence",
+      "status": "candidate_primary_mapping",
+      "unit": "record_integrity"
+    },
+    {
+      "operation": "W03-OP14",
+      "prior_owner": "work.close",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_completion"
+    },
+    {
+      "operation": "W03-OP15",
+      "prior_owner": "work.aggregate_effect",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_completion"
+    },
+    {
+      "operation": "W04-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "W04-OP02",
+      "prior_owner": "record.read_work",
+      "component": "evidence",
+      "status": "candidate_primary_mapping",
+      "unit": "record_integrity"
+    },
+    {
+      "operation": "W04-OP03",
+      "prior_owner": "work.project_status",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_completion"
+    },
+    {
+      "operation": "I01-OP01",
+      "prior_owner": "account.authorize",
+      "component": "identity",
+      "status": "candidate_primary_mapping",
+      "unit": "service_session"
+    },
+    {
+      "operation": "I01-OP02",
+      "prior_owner": "work.find_acceptance",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_admission"
+    },
+    {
+      "operation": "I01-OP03",
+      "prior_owner": "work.import_scope",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_admission"
+    },
+    {
+      "operation": "I01-OP04",
+      "prior_owner": "work.accept",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_admission"
+    },
+    {
+      "operation": "I01-OP05",
+      "prior_owner": "work.prepare_target",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_execution"
+    },
+    {
+      "operation": "I01-OP06",
+      "prior_owner": "external.acquire_access",
+      "component": "external",
+      "status": "candidate_primary_mapping",
+      "unit": "external_access"
+    },
+    {
+      "operation": "I01-OP07",
+      "prior_owner": "external.read_detail",
+      "component": "external",
+      "status": "candidate_primary_mapping",
+      "unit": "external_read"
+    },
+    {
+      "operation": "I01-OP08",
+      "prior_owner": "prepare.reverse",
+      "component": "conversion",
+      "status": "candidate_primary_mapping",
+      "unit": "conversion_engine"
+    },
+    {
+      "operation": "I01-OP09",
+      "prior_owner": "lesson.import",
+      "component": "lesson",
+      "status": "candidate_primary_mapping",
+      "unit": "lesson_reflection"
+    },
+    {
+      "operation": "I01-OP10",
+      "prior_owner": "cleanup.release_work",
+      "component": "cleanup",
+      "status": "candidate_primary_mapping",
+      "unit": "resource_lifecycle"
+    },
+    {
+      "operation": "I01-OP11",
+      "prior_owner": "record.close_target",
+      "component": "evidence",
+      "status": "candidate_primary_mapping",
+      "unit": "record_integrity"
+    },
+    {
+      "operation": "I01-OP12",
+      "prior_owner": "work.close",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_completion"
+    },
+    {
+      "operation": "S01-OP01",
+      "prior_owner": "work.system_gate",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_execution"
+    },
+    {
+      "operation": "S01-OP02",
+      "prior_owner": "reference.start_observation",
+      "component": "reference",
+      "status": "candidate_primary_mapping",
+      "unit": "reference_observation"
+    },
+    {
+      "operation": "S01-OP03",
+      "prior_owner": "external.observe_structure",
+      "component": "external",
+      "status": "candidate_primary_mapping",
+      "unit": "external_read"
+    },
+    {
+      "operation": "S01-OP04",
+      "prior_owner": "reference.validate_candidate",
+      "component": "reference",
+      "status": "candidate_primary_mapping",
+      "unit": "reference_observation"
+    },
+    {
+      "operation": "S01-OP05",
+      "prior_owner": "reference.commit_version",
+      "component": "reference",
+      "status": "candidate_primary_mapping",
+      "unit": "reference_generation"
+    },
+    {
+      "operation": "S01-OP06",
+      "prior_owner": "reference.close_observation",
+      "component": "reference",
+      "status": "candidate_primary_mapping",
+      "unit": "reference_observation"
+    },
+    {
+      "operation": "S02-OP01",
+      "prior_owner": "reference.classify_failure",
+      "component": "reference",
+      "status": "candidate_primary_mapping",
+      "unit": "reference_incident"
+    },
+    {
+      "operation": "S02-OP02",
+      "prior_owner": "external.reproduce_read",
+      "component": "external",
+      "status": "candidate_primary_mapping",
+      "unit": "external_read"
+    },
+    {
+      "operation": "S02-OP03",
+      "prior_owner": "reference.restore",
+      "component": "reference",
+      "status": "candidate_primary_mapping",
+      "unit": "reference_generation"
+    },
+    {
+      "operation": "S02-OP04",
+      "prior_owner": "reference.open_incident",
+      "component": "reference",
+      "status": "candidate_primary_mapping",
+      "unit": "reference_incident"
+    },
+    {
+      "operation": "S02-OP05",
+      "prior_owner": "reference.incident_gate_close",
+      "component": "reference",
+      "status": "candidate_primary_mapping",
+      "unit": "reference_incident"
+    },
+    {
+      "operation": "S03-OP01",
+      "prior_owner": "cleanup.authorize",
+      "component": "cleanup",
+      "status": "candidate_primary_mapping",
+      "unit": "resource_lifecycle"
+    },
+    {
+      "operation": "S03-OP02",
+      "prior_owner": "cleanup.purge_profile",
+      "component": "cleanup",
+      "status": "candidate_primary_mapping",
+      "unit": "resource_lifecycle"
+    },
+    {
+      "operation": "S03-OP03",
+      "prior_owner": "file.cleanup_candidates",
+      "component": "materials",
+      "status": "candidate_primary_mapping",
+      "unit": "material_lifecycle"
+    },
+    {
+      "operation": "S03-OP04",
+      "prior_owner": "file.cleanup",
+      "component": "materials",
+      "status": "candidate_primary_mapping",
+      "unit": "material_lifecycle"
+    },
+    {
+      "operation": "S03-OP05",
+      "prior_owner": "record.cleanup_result",
+      "component": "evidence",
+      "status": "candidate_primary_mapping",
+      "unit": "record_integrity"
+    },
+    {
+      "operation": "S04-OP01",
+      "prior_owner": "work.recovery_gate",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_recovery"
+    },
+    {
+      "operation": "S04-OP02",
+      "prior_owner": "record.reconstruct",
+      "component": "evidence",
+      "status": "candidate_primary_mapping",
+      "unit": "record_integrity"
+    },
+    {
+      "operation": "S04-OP03",
+      "prior_owner": "external.recover_evidence",
+      "component": "external",
+      "status": "candidate_primary_mapping",
+      "unit": "external_read"
+    },
+    {
+      "operation": "S04-OP04",
+      "prior_owner": "work.reconcile",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_recovery"
+    },
+    {
+      "operation": "S04-OP05",
+      "prior_owner": "work.close",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_completion"
+    },
+    {
+      "operation": "S05-OP01",
+      "prior_owner": "observe.sanitize",
+      "component": "observability",
+      "status": "candidate_primary_mapping",
+      "unit": "operational_telemetry"
+    },
+    {
+      "operation": "S05-OP02",
+      "prior_owner": "observe.collect",
+      "component": "observability",
+      "status": "candidate_primary_mapping",
+      "unit": "operational_telemetry"
+    },
+    {
+      "operation": "S05-OP03",
+      "prior_owner": "observe.notify",
+      "component": "observability",
+      "status": "candidate_primary_mapping",
+      "unit": "operational_telemetry"
+    },
+    {
+      "operation": "S06-OP01",
+      "prior_owner": "work.scheduled_eligibility",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_admission"
+    },
+    {
+      "operation": "S06-OP02",
+      "prior_owner": "work.accept",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_admission"
+    },
+    {
+      "operation": "S06-OP03",
+      "prior_owner": "external.scheduled_read",
+      "component": "external",
+      "status": "candidate_primary_mapping",
+      "unit": "external_read"
+    },
+    {
+      "operation": "S06-OP04",
+      "prior_owner": "work.close_scheduled",
+      "component": "work_control",
+      "status": "candidate_primary_mapping",
+      "unit": "work_completion"
+    },
+    {
+      "operation": "S07-OP01",
+      "prior_owner": "external.maintenance_eligibility",
+      "component": "external",
+      "status": "candidate_primary_mapping",
+      "unit": "session_maintenance"
+    },
+    {
+      "operation": "S07-OP02",
+      "prior_owner": "external.maintenance_read",
+      "component": "external",
+      "status": "candidate_primary_mapping",
+      "unit": "session_maintenance"
+    },
+    {
+      "operation": "S07-OP03",
+      "prior_owner": "external.close_maintenance",
+      "component": "external",
+      "status": "candidate_primary_mapping",
+      "unit": "session_maintenance"
+    }
+  ],
+  "additions": [
+    {
+      "flow": "W03",
+      "unit": "external_read",
+      "function_id": "observe_current_target",
+      "status": "required_candidate_not_exact_contract"
+    },
+    {
+      "flow": "W03",
+      "unit": "approval_basis",
+      "function_id": "compare_approved_effect",
+      "status": "required_candidate_not_exact_contract"
+    },
+    {
+      "flow": "W03",
+      "unit": "external_read",
+      "function_id": "verify_effect",
+      "status": "required_candidate_not_exact_contract"
+    },
+    {
+      "flow": "W04",
+      "unit": "viewer_interaction",
+      "function_id": "issue_scoped_grant",
+      "status": "required_candidate_not_exact_contract"
+    },
+    {
+      "flow": "S02",
+      "unit": "reference_incident",
+      "function_id": "evaluate_gate",
+      "status": "required_candidate_not_exact_contract"
+    },
+    {
+      "flow": "S02",
+      "unit": "reference_incident",
+      "function_id": "close_on_ordinary_evidence",
+      "status": "required_candidate_not_exact_contract"
+    },
+    {
+      "flow": "W02/W03/I01/S06",
+      "unit": "work_execution",
+      "function_id": "dispatch_committed_acceptance",
+      "status": "required_candidate_not_exact_contract"
+    },
+    {
+      "flow": "A03/A05",
+      "unit": "resource_lifecycle",
+      "function_id": "dispatch_cleanup",
+      "status": "required_candidate_not_exact_contract"
+    },
+    {
+      "flow": "S06/S07",
+      "unit": "resource_lifecycle",
+      "function_id": "release_resources",
+      "status": "required_candidate_not_exact_contract"
+    },
+    {
+      "flow": "S06",
+      "unit": "work_completion",
+      "function_id": "close_after_evidence",
+      "status": "required_candidate_not_exact_contract"
+    },
+    {
+      "flow": "W03",
+      "unit": "material_lifecycle",
+      "function_id": "stage_verified_material",
+      "status": "required_candidate_not_exact_contract"
+    },
+    {
+      "flow": "external_access",
+      "unit": "external_access",
+      "function_id": "evaluate_new_profile_activation",
+      "status": "required_candidate_not_exact_contract"
+    },
+    {
+      "flow": "W02/S06",
+      "unit": "record_integrity",
+      "function_id": "preserve_latest_confirmed_field",
+      "status": "required_candidate_not_exact_contract"
+    }
+  ],
+  "guards": [
+    "API side owns DB and scoped S3 access; isolated browser worker receives bounded commands and verified local files, never DB/AWS/AI credentials.",
+    "Owner/file gate spans external I/O and attachment commit; DB transaction does not span external I/O.",
+    "External read verification precedes durable attempt END; lesson reflection and target END atomic.",
+    "Status read does not recover or change work; conditional grant separate.",
+    "Old END immutable; new confirmed field observation independent; unknown preserves previous.",
+    "New retained profile activation requires prior purge confirmed, consent, policy and no conflict.",
+    "AI direct environment is candidate capability only; caller allowlist and guard required."
+  ],
+  "verification": {
+    "units": 22,
+    "trace": 131,
+    "invalid_cooperation": [],
+    "invalid_additions": [],
+    "record_direct": [
+      "postgres"
+    ],
+    "work_direct": [
+      "postgres",
+      "executor"
+    ],
+    "material_parent": "lesson"
+  },
+  "pending": [
+    "V08 independent original 142 branches, 35 state dimensions, API/DDL and AI contract review",
+    "per-operation direct access and exact conditional edges; inherited trace not proof",
+    "manifest and CI"
+  ]
+}
