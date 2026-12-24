@@ -1,0 +1,222 @@
+{
+  "status": "D01_account_slice_candidate",
+  "scope": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05"
+  ],
+  "sources": {
+    "openapi": "1d58f1fc315588efca5a4acc9f0b99f158cdedce",
+    "ddl": "081733705e510a69db704ecdeec916b4495ca1f9",
+    "auth": "30c19117f10f7629eedc8d9e2d9d3c1dfb9393c9",
+    "session": "aa01b36f4599d7d6c04e50930b9f1cb1b1c589dc",
+    "registry": "e24c856de57837021e6bf2456721cf9f91800532"
+  },
+  "contracts": [
+    {
+      "id": "AC01",
+      "fields": {
+        "id": "bigint 1..9007199254740991",
+        "version": "positive integer",
+        "google_sub": "unique printable ASCII 1..255",
+        "settings": "strict object background_access:boolean default false",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz >= created_at",
+        "retired_at": "nullable timestamptz >= created_at"
+      },
+      "source": "accounts",
+      "ownership": "verified Google sub at login; verified service JWT sub thereafter",
+      "failure": "unconfirmed DB read/commit cannot authorize"
+    },
+    {
+      "id": "AC02",
+      "fields": {
+        "credential": "required string",
+        "g_csrf_token": "required form and cookie string",
+        "client_id": "optional untrusted string"
+      },
+      "source": "A01 form/cookie",
+      "lifetime": "request only",
+      "validation": "CSRF match then Google proof signature/aud/iss/exp/sub; client_id not authority; ignore extra form fields",
+      "storage": "no raw credential or CSRF logging/persistence"
+    },
+    {
+      "id": "AC03",
+      "fields": {
+        "sub": "account PK string",
+        "iss": "configured",
+        "aud": "configured",
+        "iat": "NumericDate",
+        "exp": "iat+86400",
+        "csrf_hash": "bound random CSRF digest"
+      },
+      "source": "service JWT",
+      "lifetime": "24h no extension",
+      "validation": "signature/allowed algorithm/claims and active account; write CSRF cookie/header and trusted Origin",
+      "storage": "Secure HttpOnly host-only SameSite=Lax Path=/ session; XSRF-TOKEN same except HttpOnly; no session table"
+    },
+    {
+      "id": "AC04",
+      "fields": {
+        "background_access": "strict required boolean"
+      },
+      "source": "OpenAPI AccountSettings and accounts.settings",
+      "ownership": "authenticated active account",
+      "storage": "atomic settings and consent evidence; same value no-op",
+      "failure": "unknown commit fences background dispatch until reconciled"
+    },
+    {
+      "id": "AC05",
+      "fields": {
+        "account_id": "owned account PK",
+        "platform_anchor": "stable platform identity",
+        "generation": "profile creation TASK identity",
+        "authorized_at": "authorization time",
+        "retention_deadline": "finite deadline"
+      },
+      "source": "native isolated encrypted browser profile and Operations evidence",
+      "storage": "no cookie extraction/export or DB credential storage",
+      "validation": "consent, current generation, policy, prior purge confirmed; temporary foreground profile permitted without consent",
+      "failure": "missing evidence blocks reuse and triggers purge"
+    },
+    {
+      "id": "AC06",
+      "fields": {
+        "account_id": "owned account PK",
+        "policy_version": "consent policy version",
+        "timestamp": "event time",
+        "generation_scope": "exact affected profile generations or retirement scope"
+      },
+      "source": "Operations existing registry",
+      "storage": "consent/retirement and durable purge obligation atomic; TASK/END cleanup independently",
+      "status": "semantic fields only; exact registry payload and scope reconstruction pending"
+    }
+  ],
+  "flows": [
+    {
+      "id": "A01",
+      "input": [
+        "AC02"
+      ],
+      "reads": [
+        "AC01 by verified google_sub"
+      ],
+      "writes": [
+        "AC01 first creation only"
+      ],
+      "output": "303 fixed / with AC03 cookies or fixed /login?error=allowlisted code",
+      "conditions": "confirmed active account; uniqueness conflict reread; retired never recreated",
+      "errors": [
+        "BAD_REQUEST",
+        "LOGIN_CSRF_INVALID",
+        "INVALID_GOOGLE_PROOF",
+        "ACCOUNT_RETIRED",
+        "UNAVAILABLE",
+        "INTERNAL_ERROR"
+      ]
+    },
+    {
+      "id": "A02",
+      "input": [
+        "AC03"
+      ],
+      "reads": [
+        "AC01"
+      ],
+      "writes": [],
+      "output": "200 envelope data.settings AC04; no cookie refresh",
+      "errors": [
+        401,
+        403,
+        500,
+        503
+      ]
+    },
+    {
+      "id": "A03",
+      "input": [
+        "AC03",
+        "CSRF",
+        "Origin"
+      ],
+      "reads": [
+        "AC01",
+        "owned active lessons",
+        "work admission evidence"
+      ],
+      "writes": [
+        "accounts.retired_at and revoke consent",
+        "owned active lessons logical retirement",
+        "AC06 atomic obligation"
+      ],
+      "output": "200 data:null and expired cookies after confirmed commit",
+      "conditions": "serialize with work acceptance/effect admission; preserve external posts and snapshots",
+      "errors": [
+        401,
+        403,
+        409,
+        500,
+        503
+      ]
+    },
+    {
+      "id": "A04",
+      "input": [
+        "optional AC03",
+        "trusted Origin",
+        "CSRF if valid session"
+      ],
+      "reads": [
+        "token validation"
+      ],
+      "writes": [],
+      "output": "200 data:null and expired cookies; close viewer and clear UI",
+      "conditions": "no DB/Google logout call; consent survives; copied JWT not globally revoked; response loss retry",
+      "errors": [
+        403,
+        500,
+        503
+      ]
+    },
+    {
+      "id": "A05",
+      "input": [
+        "AC03",
+        "CSRF",
+        "Origin",
+        "AC04"
+      ],
+      "reads": [
+        "AC01"
+      ],
+      "writes": [
+        "AC04 and AC06 atomically if changed"
+      ],
+      "output": "200 data.settings AC04 after confirmed commit",
+      "conditions": "same value no-op; withdrawal fences new background commands and records purge obligation; reconsent cannot activate before prior purge confirmed",
+      "errors": [
+        400,
+        401,
+        403,
+        500,
+        503
+      ]
+    }
+  ],
+  "pending": [
+    "Exact Operations payload paths and record reconstruction from V03/registry and DDL",
+    "A03/A05 version and timestamp update rules and gate implementation",
+    "A04 viewer closure evidence and active-account check distinction",
+    "A01 nonce and signing configuration security decision",
+    "D02/D03 exhaustive state predicates and transitions",
+    "Remaining 22 flows"
+  ],
+  "verification": {
+    "public_flows": 5,
+    "account_columns": 7,
+    "source_comparison": "static partial; no runtime tests or full branch validation",
+    "api_db_changes": false
+  }
+}
