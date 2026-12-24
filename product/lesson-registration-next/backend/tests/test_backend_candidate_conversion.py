@@ -43,6 +43,38 @@ def _request(seed, *, reference=None, latest=None, materials=None):
     )
 
 
+def test_every_initial_candidate_binding_matches_a_current_seed_input():
+    """An observed reference revision must not strand an earlier conversion locator."""
+    seed_names = ("kmong", "soomgo", "prompie", "mule", "hiphopplaya", "hiphople")
+    seed_by_key = {_seed(name)["homepage_url"]: _seed(name) for name in seed_names}
+
+    for ruleset in candidate_rule_sets():
+        seed = seed_by_key.get(ruleset.platform_key)
+        if seed is None:
+            continue  # Taling does not yet have an adopted seed.
+        input_keys = {
+            (page["page_url"], locator_kind, locator_value)
+            for page in seed["reference"]["pages"]
+            for item in page["items"]
+            for action in item.get("actions", [])
+            if action["type"] == "INPUT"
+            for locator_kind, locator_value in item["locator"].items()
+        }
+        for rule in ruleset.rules:
+            if rule.binding is None:
+                continue
+            key = (
+                rule.binding["page_url"],
+                rule.binding["locator_kind"],
+                rule.binding["locator"],
+            )
+            assert key in input_keys, (
+                ruleset.platform_key,
+                rule.field_id,
+                key,
+            )
+
+
 def test_candidate_title_rules_are_bound_to_seed_input_and_reference_constraints():
     seeds = {name: _seed(name) for name in ("kmong", "mule", "hiphopplaya", "hiphople")}
     by_key = {rules.platform_key: rules for rules in candidate_rule_sets()}
