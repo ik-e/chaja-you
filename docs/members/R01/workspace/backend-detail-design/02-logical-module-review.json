@@ -1,0 +1,749 @@
+{
+  "status": "logical_module_review_candidate",
+  "source": {
+    "path": "02-functional-connections.json",
+    "blob": "d6ece74117767e8d0a02752bb448bb5706472f6d"
+  },
+  "principles": [
+    "Logical grouping of Function only; not mandatory packages or layers",
+    "Router dispatches; Data and Environment are resources",
+    "No generic workflow or rights module",
+    "Top-down responsibility grouping reconciled with bottom-up operation inventory",
+    "No function count target"
+  ],
+  "modules": [
+    {
+      "id": "identity_account",
+      "name": "Identity and account",
+      "responsibility": "Identity, service session, account settings and retirement",
+      "roles": [
+        {
+          "role": "AUTH.request_validate",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Router request validation; retain shared security checks only if identical",
+          "operations": [
+            "A01-OP01",
+            "A04-OP01"
+          ]
+        },
+        {
+          "role": "AUTH.google_verify",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "A01-OP02"
+          ]
+        },
+        {
+          "role": "ACCOUNT.identity",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "A01-OP03"
+          ]
+        },
+        {
+          "role": "AUTH.service_session",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "A01-OP04",
+            "A04-OP02"
+          ]
+        },
+        {
+          "role": "AUTH.authorize",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "A02-OP01",
+            "A05-OP01",
+            "A03-OP01",
+            "L01-OP01",
+            "L02-OP01",
+            "L03-OP01",
+            "L04-OP01",
+            "L05-OP01",
+            "L06-OP01",
+            "L07-OP01",
+            "P01-OP01",
+            "F01-OP01",
+            "F02-OP01"
+          ]
+        },
+        {
+          "role": "ACCOUNT.settings_read",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "A02-OP02"
+          ]
+        },
+        {
+          "role": "ACCOUNT.consent",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "A05-OP02"
+          ]
+        },
+        {
+          "role": "ACCOUNT.consent_evidence",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "ACCOUNT.consent atomic processing; preserve evidence",
+          "operations": [
+            "A05-OP04"
+          ]
+        },
+        {
+          "role": "ACCOUNT.retire",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "A03-OP02"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lesson",
+      "name": "Lesson",
+      "responsibility": "Lesson validation, snapshots, views and internal reflection",
+      "roles": [
+        {
+          "role": "LESSON.validate",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "L01-OP02",
+            "L04-OP02",
+            "L05-OP02"
+          ]
+        },
+        {
+          "role": "LESSON.snapshot_save",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "L01-OP04",
+            "L04-OP04",
+            "L05-OP04"
+          ]
+        },
+        {
+          "role": "PROJECTION.mutation_response",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Lesson response construction",
+          "operations": [
+            "L01-OP05",
+            "L04-OP05",
+            "L05-OP05",
+            "L06-OP03",
+            "L07-OP03"
+          ]
+        },
+        {
+          "role": "LESSON.read",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "L02-OP02",
+            "L03-OP02"
+          ]
+        },
+        {
+          "role": "PROJECTION.lesson_view",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "LESSON.read response construction",
+          "operations": [
+            "L02-OP03",
+            "L02-OP04",
+            "L03-OP03",
+            "L03-OP04"
+          ]
+        },
+        {
+          "role": "LESSON.retire",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "L06-OP02",
+            "L07-OP02"
+          ]
+        },
+        {
+          "role": "LESSON.apply",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "W03-OP11"
+          ]
+        },
+        {
+          "role": "LESSON.import_save",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "I01-OP09"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "platform_reference",
+      "name": "Platform reference",
+      "responsibility": "Support, reference observation decisions, version and incident management",
+      "roles": [
+        {
+          "role": "REFERENCE.supported",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "P01-OP02",
+            "W01-OP03"
+          ]
+        },
+        {
+          "role": "PROJECTION.platform_view",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "REFERENCE.supported response construction",
+          "operations": [
+            "P01-OP03"
+          ]
+        },
+        {
+          "role": "REFERENCE.begin_observation",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Observation entry precondition",
+          "operations": [
+            "S01-OP01"
+          ]
+        },
+        {
+          "role": "REFERENCE.candidate",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "S01-OP04"
+          ]
+        },
+        {
+          "role": "REFERENCE.publish",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "S01-OP05",
+            "S02-OP03"
+          ]
+        },
+        {
+          "role": "REFERENCE.incident",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "S02-OP01",
+            "S02-OP04",
+            "S02-OP05"
+          ]
+        },
+        {
+          "role": "REFERENCE.incident_gate",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Preparation and pre-send condition; shared predicate if same scope rules",
+          "operations": []
+        },
+        {
+          "role": "REFERENCE.close_incident",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Incident lifecycle operation; owner evidence path still pending",
+          "operations": []
+        }
+      ]
+    },
+    {
+      "id": "file",
+      "name": "File",
+      "responsibility": "File grants, verification, finalization and cleanup",
+      "roles": [
+        {
+          "role": "FILE.finalize",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "L01-OP03",
+            "L04-OP03",
+            "L05-OP03"
+          ]
+        },
+        {
+          "role": "FILE.upload",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "F01-OP02",
+            "F01-OP03"
+          ]
+        },
+        {
+          "role": "FILE.download",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "F02-OP02",
+            "F02-OP03"
+          ]
+        },
+        {
+          "role": "FILE.purge",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "S03-OP03",
+            "S03-OP04"
+          ]
+        },
+        {
+          "role": "FILE.verify_pin",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": []
+        }
+      ]
+    },
+    {
+      "id": "preparation_conversion",
+      "name": "Preparation and conversion",
+      "responsibility": "Approved plans, basis, forward and reverse mapping",
+      "roles": [
+        {
+          "role": "PREPARATION.validate_request",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Preparation entry validation",
+          "operations": [
+            "W01-OP01"
+          ]
+        },
+        {
+          "role": "PREPARATION.collect_basis",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Preparation processing step",
+          "operations": [
+            "W01-OP02"
+          ]
+        },
+        {
+          "role": "PREPARATION.build_plan",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "W01-OP04"
+          ]
+        },
+        {
+          "role": "PROJECTION.approval_view",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Preparation response construction after durable freeze",
+          "operations": [
+            "W01-OP05"
+          ]
+        },
+        {
+          "role": "PREPARATION.freeze_basis",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Preparation atomic persistence step",
+          "operations": [
+            "W01-OP06"
+          ]
+        },
+        {
+          "role": "PREPARATION.revalidate_basis",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "W03-OP03",
+            "W03-OP07"
+          ]
+        },
+        {
+          "role": "CONVERSION.reverse",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "I01-OP08"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "name": "Work processing",
+      "responsibility": "Acceptance, scope, target execution coordination, status and recovery",
+      "roles": [
+        {
+          "role": "WORK.validate_request",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Router validation and operation-specific checks; not one generic validator",
+          "operations": [
+            "W02-OP01",
+            "W03-OP01",
+            "W04-OP01",
+            "I01-OP01"
+          ]
+        },
+        {
+          "role": "WORK.normalize_scope",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Read acceptance processing",
+          "operations": [
+            "W02-OP02"
+          ]
+        },
+        {
+          "role": "WORK.accept",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "W02-OP03",
+            "W03-OP04",
+            "I01-OP04",
+            "S06-OP02"
+          ]
+        },
+        {
+          "role": "WORK.target",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "W02-OP04",
+            "W03-OP05",
+            "I01-OP05"
+          ]
+        },
+        {
+          "role": "WORK.close",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "W02-OP09",
+            "W03-OP14",
+            "I01-OP12",
+            "S04-OP05"
+          ]
+        },
+        {
+          "role": "PROJECTION.work_view",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Work response construction; status projection reusable if same semantics",
+          "operations": [
+            "W02-OP10",
+            "W03-OP15",
+            "W04-OP03"
+          ]
+        },
+        {
+          "role": "WORK.find_acceptance",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Change/import acceptance step; shared helper if identical",
+          "operations": [
+            "W03-OP02",
+            "I01-OP02"
+          ]
+        },
+        {
+          "role": "WORK.status",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "W04-OP02"
+          ]
+        },
+        {
+          "role": "WORK.validate_import_source",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "I01-OP03"
+          ]
+        },
+        {
+          "role": "RECOVERY.begin",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Recovery entry precondition",
+          "operations": [
+            "S04-OP01"
+          ]
+        },
+        {
+          "role": "RECOVERY.reconstruct",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Recovery processing step",
+          "operations": [
+            "S04-OP02"
+          ]
+        },
+        {
+          "role": "RECOVERY.evidence",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Recovery processing step; delegate authorized read",
+          "operations": [
+            "S04-OP03"
+          ]
+        },
+        {
+          "role": "RECOVERY.reconcile",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Recovery processing step",
+          "operations": [
+            "S04-OP04"
+          ]
+        },
+        {
+          "role": "WORK.scheduled_eligibility",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Scheduled read precondition",
+          "operations": [
+            "S06-OP01"
+          ]
+        },
+        {
+          "role": "WORK.cancel_waiting",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": []
+        }
+      ]
+    },
+    {
+      "id": "external_interaction",
+      "name": "External interaction",
+      "responsibility": "Authorized browser interaction, external observation and mutation, session maintenance",
+      "roles": [
+        {
+          "role": "BROWSER.release",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "A04-OP03",
+            "W02-OP07",
+            "W03-OP12",
+            "I01-OP10"
+          ]
+        },
+        {
+          "role": "BROWSER.acquire_access",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "W02-OP05",
+            "W03-OP06",
+            "I01-OP06"
+          ]
+        },
+        {
+          "role": "EXTERNAL.read",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "W02-OP06",
+            "S06-OP03"
+          ]
+        },
+        {
+          "role": "EXTERNAL.write",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "W03-OP09"
+          ]
+        },
+        {
+          "role": "EXTERNAL.verify",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "W03-OP10"
+          ]
+        },
+        {
+          "role": "EXTERNAL.detail",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "I01-OP07"
+          ]
+        },
+        {
+          "role": "EXTERNAL.observe_structure",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "S01-OP03",
+            "S02-OP02"
+          ]
+        },
+        {
+          "role": "AUTH.maintenance_eligibility",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Session maintenance precondition",
+          "operations": [
+            "S07-OP01"
+          ]
+        },
+        {
+          "role": "EXTERNAL.maintenance_activity",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "S07-OP02"
+          ]
+        },
+        {
+          "role": "AUTH.maintenance_evidence",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Session maintenance completion step",
+          "operations": [
+            "S07-OP03"
+          ]
+        },
+        {
+          "role": "AUTH.external_access",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": []
+        }
+      ]
+    },
+    {
+      "id": "records",
+      "name": "Operation records",
+      "responsibility": "Durable evidence and record invariants, not business decisions",
+      "roles": [
+        {
+          "role": "RECORD.target_end",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "W02-OP08",
+            "W03-OP13",
+            "I01-OP11",
+            "S06-OP04"
+          ]
+        },
+        {
+          "role": "RECORD.attempt",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "W03-OP08"
+          ]
+        },
+        {
+          "role": "RECORD.system_record",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "S01-OP02",
+            "S01-OP06",
+            "S03-OP05"
+          ]
+        },
+        {
+          "role": "RECORD.read_observations",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": []
+        },
+        {
+          "role": "RECORD.persist_effect_evidence",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Effect verification/recording step; preserve durability boundary",
+          "operations": []
+        }
+      ]
+    },
+    {
+      "id": "cleanup",
+      "name": "Resource cleanup",
+      "responsibility": "Cleanup obligations and dispatch; resource-specific cleanup delegated",
+      "roles": [
+        {
+          "role": "LIFECYCLE.obligation",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "A05-OP03",
+            "A03-OP03",
+            "S03-OP01"
+          ]
+        },
+        {
+          "role": "LIFECYCLE.profile_purge",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "S03-OP02"
+          ]
+        },
+        {
+          "role": "LIFECYCLE.dispatch_cleanup",
+          "disposition": "inline_or_shared_if_proven",
+          "reason": "Postcommit dispatch step",
+          "operations": []
+        }
+      ]
+    },
+    {
+      "id": "observability",
+      "name": "Observability",
+      "responsibility": "Safe telemetry and notification",
+      "roles": [
+        {
+          "role": "OBSERVABILITY.telemetry",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "S05-OP01",
+            "S05-OP02"
+          ]
+        },
+        {
+          "role": "OBSERVABILITY.notify",
+          "disposition": "retain_logical_responsibility",
+          "reason": "Distinct domain outcome or resource/security boundary; callable granularity deferred",
+          "operations": [
+            "S05-OP03"
+          ]
+        }
+      ]
+    }
+  ],
+  "support_review": [
+    {
+      "role": "AI.invoke",
+      "placement": "shared technical invocation only if common runtime contract requires it; domain validation stays in caller"
+    },
+    {
+      "role": "CONVERSION.forward",
+      "placement": "preparation_conversion"
+    },
+    {
+      "role": "PREPARATION.delete_impact",
+      "placement": "preparation_conversion; distinct delete planning behavior, callable granularity deferred"
+    }
+  ],
+  "verification": {
+    "roles": 73,
+    "mapped": 73,
+    "unique": 73,
+    "missing": [],
+    "extra": [],
+    "inline_candidates": 25,
+    "operations": 131
+  },
+  "limitations": [
+    "Classification by responsibility and operation anchors, not independent branch semantic verification",
+    "Logical modules are candidates; no physical file decisions",
+    "No resource or call edges rewritten in this review; previous mapping defects remain pending",
+    "Incident closure owner and automatic processing scope unresolved"
+  ]
+}
