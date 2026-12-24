@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "TASK-074 loopback verification",
+  "version": "1.0",
+  "description": "Isolated fixture for the approved local browser handoff",
+  "permissions": ["storage"],
+  "host_permissions": ["https://127.0.0.1/*", "https://localhost/*"],
+  "background": {"service_worker": "worker.js"},
+  "content_scripts": [{
+    "matches": ["https://localhost/*"],
+    "js": ["config.js", "platform.js"]
+  }]
+}
