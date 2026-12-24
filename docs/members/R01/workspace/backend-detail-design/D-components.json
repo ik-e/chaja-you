@@ -1,0 +1,522 @@
+{
+  "status": "D01_first_level_decomposition_candidate",
+  "sources": {
+    "architecture": "33bba7eb9608aff686196c802feaac7d75b2cd40",
+    "flows": "1965d5e76c2b5f44afefb20f279109a2394090a9",
+    "operations": "e9d1ece21fe89d3e7e143fc9afde975d059a0214",
+    "openapi": "1d58f1fc315588efca5a4acc9f0b99f158cdedce",
+    "ddl": "081733705e510a69db704ecdeec916b4495ca1f9"
+  },
+  "components": [
+    {
+      "id": "R.http",
+      "parent": "Router",
+      "responsibility": "HTTP 요청 파싱·응답 투영",
+      "flows": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "P01",
+        "F01",
+        "F02",
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "I01"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "R.event",
+      "parent": "Router",
+      "responsibility": "스케줄·장애·시작 사건 전달",
+      "flows": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "R.viewer",
+      "parent": "Router",
+      "responsibility": "Viewer 접속 진입·중계",
+      "flows": [
+        "W02",
+        "W03",
+        "W04",
+        "I01",
+        "A04"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "F.account",
+      "parent": "Function",
+      "responsibility": "서비스 인증·계정·동의·폐기 조정",
+      "flows": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "F.lesson",
+      "parent": "Function",
+      "responsibility": "레슨 스냅샷·자료 연결·조회 투영·반영",
+      "flows": [
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "A03",
+        "W03",
+        "I01"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "F.reference",
+      "parent": "Function",
+      "responsibility": "지원 판정·레퍼런스 관측 검증·버전·사건",
+      "flows": [
+        "P01",
+        "W01",
+        "W03",
+        "S01",
+        "S02",
+        "S06",
+        "S07"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "F.file",
+      "parent": "Function",
+      "responsibility": "자료 허가·확정·보호 참조·정리 판정",
+      "flows": [
+        "F01",
+        "F02",
+        "L01",
+        "L04",
+        "L05",
+        "W01",
+        "W03",
+        "I01",
+        "S03"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "F.prepare",
+      "parent": "Function",
+      "responsibility": "승인 기준·변환·역변환·영향 검증",
+      "flows": [
+        "W01",
+        "W03",
+        "I01"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "F.work",
+      "parent": "Function",
+      "responsibility": "수락·실행 조정·상태·복구·정기 조회",
+      "flows": [
+        "W02",
+        "W03",
+        "W04",
+        "I01",
+        "S04",
+        "S06",
+        "A03"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "F.external",
+      "parent": "Function",
+      "responsibility": "외부 접근·관측·효과·Viewer·유지 정책",
+      "flows": [
+        "W02",
+        "W03",
+        "W04",
+        "I01",
+        "S01",
+        "S02",
+        "S06",
+        "S07",
+        "A04"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "F.record",
+      "parent": "Function",
+      "responsibility": "기록 의미·시도·관측·종료 재구성",
+      "flows": [
+        "A03",
+        "A05",
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "I01",
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S06",
+        "S07",
+        "L02",
+        "L03"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "F.cleanup",
+      "parent": "Function",
+      "responsibility": "정리 의무·세대·안전 반환 조정",
+      "flows": [
+        "A03",
+        "A04",
+        "A05",
+        "S03",
+        "W02",
+        "W03",
+        "I01",
+        "S07"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "F.observe",
+      "parent": "Function",
+      "responsibility": "안전 운영 증거·알림 판정",
+      "flows": [
+        "S05",
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S06",
+        "S07"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "D.account",
+      "parent": "Data",
+      "responsibility": "accounts 소유 데이터 접근",
+      "flows": [
+        "A01",
+        "A02",
+        "A03",
+        "A05"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "D.lesson",
+      "parent": "Data",
+      "responsibility": "lessons 소유 데이터 접근",
+      "flows": [
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "A03",
+        "W01",
+        "W03",
+        "I01",
+        "S06"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "D.platform",
+      "parent": "Data",
+      "responsibility": "platforms 및 reference 접근",
+      "flows": [
+        "P01",
+        "W01",
+        "W02",
+        "W03",
+        "I01",
+        "S01",
+        "S02",
+        "S06",
+        "S07"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "D.operations",
+      "parent": "Data",
+      "responsibility": "operations 영속 기록 접근",
+      "flows": [
+        "A03",
+        "A05",
+        "L02",
+        "L03",
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "I01",
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S06",
+        "S07"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "D.transaction",
+      "parent": "Data",
+      "responsibility": "원자 커밋·잠금·충돌 판정 지원",
+      "flows": [
+        "A01",
+        "A03",
+        "A05",
+        "L01",
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "W01",
+        "W02",
+        "W03",
+        "I01",
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S06",
+        "S07"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "D.object",
+      "parent": "Data",
+      "responsibility": "자료 객체·메타데이터 접근",
+      "flows": [
+        "F01",
+        "F02",
+        "L01",
+        "L04",
+        "L05",
+        "W01",
+        "W03",
+        "I01",
+        "S03"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "D.runtime",
+      "parent": "Data",
+      "responsibility": "실행 소유·대기·자원 상태 근거",
+      "flows": [
+        "A03",
+        "A04",
+        "A05",
+        "W02",
+        "W03",
+        "W04",
+        "I01",
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S06",
+        "S07"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "E.google",
+      "parent": "Environment",
+      "responsibility": "Google 증거·공개키 외부 검증",
+      "flows": [
+        "A01"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "E.crypto",
+      "parent": "Environment",
+      "responsibility": "토큰·난수·서명·시간 제공",
+      "flows": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "W04",
+        "F01",
+        "F02"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "E.browser",
+      "parent": "Environment",
+      "responsibility": "격리 Worker·브라우저·허용 egress·프로필",
+      "flows": [
+        "W02",
+        "W03",
+        "I01",
+        "S01",
+        "S02",
+        "S03",
+        "S06",
+        "S07"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "E.viewer",
+      "parent": "Environment",
+      "responsibility": "Viewer 연결·종료·IPC",
+      "flows": [
+        "W02",
+        "W03",
+        "W04",
+        "I01",
+        "A04",
+        "S03"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "E.storage",
+      "parent": "Environment",
+      "responsibility": "S3 객체 및 단기 접근 서명 실행",
+      "flows": [
+        "F01",
+        "F02",
+        "L01",
+        "L04",
+        "L05",
+        "W01",
+        "W03",
+        "I01",
+        "S03"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "E.ai",
+      "parent": "Environment",
+      "responsibility": "허용 AI 호출·한도·검증 경계",
+      "flows": [
+        "W01",
+        "S01",
+        "S02"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "E.execution",
+      "parent": "Environment",
+      "responsibility": "실행기·스케줄·기한·프로세스 수명",
+      "flows": [
+        "W02",
+        "W03",
+        "I01",
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07"
+      ],
+      "status": "candidate_logical_boundary"
+    },
+    {
+      "id": "E.monitor",
+      "parent": "Environment",
+      "responsibility": "운영 로그·측정·알림 전달",
+      "flows": [
+        "S05"
+      ],
+      "status": "candidate_logical_boundary"
+    }
+  ],
+  "verification": {
+    "flow_count": 27,
+    "flows": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "F01",
+      "F02",
+      "I01",
+      "L01",
+      "L02",
+      "L03",
+      "L04",
+      "L05",
+      "L06",
+      "L07",
+      "P01",
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06",
+      "S07",
+      "W01",
+      "W02",
+      "W03",
+      "W04"
+    ],
+    "component_count": 28,
+    "scope": "first-level responsibility coverage only; not exhaustive branch or interface validation"
+  },
+  "boundary_rules": [
+    "Router handles transport not domain decisions; Function owns domain decisions and orchestration; Data owns persistence access not domain policy; Environment owns external/resource execution.",
+    "Data.object vs E.storage distinguish logical access from physical adapter, not mandatory duplicate wrapper.",
+    "D.runtime vs E.execution distinguish state evidence from execution mechanism; profile contents stay browser-native.",
+    "F.record vs D.operations distinguish record semantics from persistence; no mandatory intermediary for all data access.",
+    "No module/package/process count mandate. Cross-component atomic operations coordinated by owning function using D.transaction; no external I/O in DB transaction."
+  ],
+  "pending": [
+    "D02 exact ownership and split necessity",
+    "D03 directional calls and all 131 candidate operations mapping",
+    "Independent API/DB/user flow branch validation",
+    "A1 extraction scope and exact AI caller contract",
+    "Common auth/observability coverage for all applicable flows"
+  ]
+}
