@@ -273,7 +273,7 @@ def test_loading_waits_for_a_generation_being_saved(empty):
         thread.start()
         assert not done.wait(0.4)
         uow.platforms.insert_reference_version(
-            0, seed.homepage_url, "프람피", {**seed.reference, "version": 2}
+            0, seed.homepage_url, "프람피", {**seed.reference, "version": seed.reference["version"] + 1}
         )
         uow.commit()
     thread.join()
