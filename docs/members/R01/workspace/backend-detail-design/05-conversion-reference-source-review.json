@@ -1,0 +1,2951 @@
+{
+  "status": "source_inventory_and_contract_review_not_adoption",
+  "sources": [
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/conversion-rules.json",
+      "blob": "6c640a7d04a40dff040697ef99868e952f2dd10f"
+    },
+    {
+      "path": "product/lesson-registration-next/backend/app/services/preparation/platform_rules.py",
+      "blob": "6df21f1d4963e7f693fcb48807a1d614c7ce6aab"
+    },
+    {
+      "path": "product/lesson-registration-next/backend/app/services/preparation/engine.py",
+      "blob": "2f1c507ce42bd236cba670a5bc917b3bbcef00cb"
+    },
+    {
+      "path": "product/lesson-registration-next/backend/app/services/import_projection.py",
+      "blob": "118820c7ab82731e35edb3669d298e482e9e3d2d"
+    },
+    {
+      "path": "product/lesson-registration-next/backend/app/adapters/platform_seed/references/kmong.json",
+      "blob": "550d3ebf8d952fe9bbba71af1e8e6a32d4d780d9"
+    },
+    {
+      "path": "product/lesson-registration-next/backend/app/adapters/platform_seed/references/soomgo.json",
+      "blob": "297afe308a0158e9e443361bc6da3c7cf4eaacdd"
+    },
+    {
+      "path": "product/lesson-registration-next/backend/app/adapters/platform_seed/references/prompie.json",
+      "blob": "d183f394cac5435e7714839ee88112e0758d2c00"
+    },
+    {
+      "path": "product/lesson-registration-next/backend/app/adapters/platform_seed/references/mule.json",
+      "blob": "dbaf0749e355cf07e76d1b5a063d3f7482d86709"
+    },
+    {
+      "path": "product/lesson-registration-next/backend/app/adapters/platform_seed/references/hiphopplaya.json",
+      "blob": "3b6f7e329acabd64a9481fd7e39964998e6b5802"
+    },
+    {
+      "path": "product/lesson-registration-next/backend/app/adapters/platform_seed/references/hiphople.json",
+      "blob": "dcc267c17a9d3592750eb601d887ec41225dd324"
+    }
+  ],
+  "inventory": [
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P05-F01",
+      "mode": "EXTERNAL_CONTEXT",
+      "classification": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P05-F02",
+      "mode": "EXTERNAL_CONTEXT",
+      "classification": "EXTERNAL_CONTEXT",
+      "lesson_paths": [
+        "profile.credentials[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P05-F03",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "profile.credentials[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P05-F04",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "profile.description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P05-F05",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "profile.credentials[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P07-F01",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "lesson.title"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/kmong.candidate.json",
+        "page_url": "https://kmong.com/my-gigs/new",
+        "locator": "placeholder=제목을 입력해 주세요",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P07-F02",
+      "mode": "SELECT_OR_BIND",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P07-F03",
+      "mode": "SELECT_OR_BIND",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P07-F04",
+      "mode": "SELECT_OR_BIND",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.1-F01",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "lesson.title"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2-F01",
+      "mode": "COMPOSE",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.stages[]",
+        "lesson.packages[].curriculum.classes[]",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].pricing",
+        "lesson.packages[].preparations[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2-F02",
+      "mode": "SELECT_OR_BIND",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].participants",
+        "lesson.packages[].participants.description",
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2-F03",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2-F04",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2-F05",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2-F06",
+      "mode": "ORDERED_CURRICULUM",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2-F07",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].preparations[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2.1-F01",
+      "mode": "SELECT_OR_BIND",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location.mode",
+        "lesson.packages[].schedule[].location.venue_type"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2.1-F02",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location.negotiable"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2.1-F03",
+      "mode": "SELECT_OR_BIND",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2.1-F04",
+      "mode": "SELECT_OR_BIND",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2.1-F05",
+      "mode": "SELECT_OR_BIND",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.2.1-F06",
+      "mode": "SELECT_OR_BIND",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location.mode",
+        "lesson.packages[].schedule[].location.online_meeting_place"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3-F01",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F01",
+      "mode": "SELECT_OR_BIND",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[]"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/kmong.candidate.json",
+        "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+        "locator": "css=#package-type-switch",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F02",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "lesson.packages[].title"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F03",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F04",
+      "mode": "EXACT_PRICE",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].pricing",
+        "lesson.packages[].pricing.amount",
+        "lesson.packages[].pricing.price_time_unit"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F05",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F06",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F07",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].pricing.minutes_per_class"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F08",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].pricing.class_count"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F09",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].preparations[]",
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F10",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location",
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F11",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F12",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F13",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F14",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F15",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F16",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.3.1-F17",
+      "mode": "HOLD",
+      "classification": "HOLD",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.4-F01",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.keywords[]"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/kmong.candidate.json",
+        "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+        "locator": "placeholder=키워드를 입력해 주세요",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.4-F02",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.4-F03",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/kmong.candidate.json",
+        "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+        "locator": "css=[name=\"FAQ.valueData.faqs.{index}.answer\"]",
+        "locator_kind": "pattern",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.4-F04",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.4-F05",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.4-F06",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.4-F07",
+      "mode": "HOLD",
+      "classification": "HOLD",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.5-F01",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].participants.description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.5-F02",
+      "mode": "COMPOSE",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.summary",
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.stages[]",
+        "lesson.packages[].curriculum.classes[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.5-F03",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].preparations[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.5-F04",
+      "mode": "ORDERED_CURRICULUM",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.stages[]",
+        "lesson.packages[].curriculum.classes[]"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/kmong.candidate.json",
+        "page_url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+        "locator": "css=[name=\"CURRICULUM.valueData.curriculums.{index}.description\"]",
+        "locator_kind": "pattern",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.5-F05",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.5-F06",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].available_times[].day"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.5-F07",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].available_times[].start"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.5-F08",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].available_times[].end"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08-F01",
+      "mode": "ACTION_OR_APPROVAL",
+      "classification": "ACTION_CONTROL",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.5-F09",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].curriculum.stages[]",
+        "lesson.packages[].curriculum.classes[]",
+        "lesson.packages[].curriculum.items[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P08.7-F01",
+      "mode": "ACTION_OR_APPROVAL",
+      "classification": "ACTION_CONTROL",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "kmong",
+      "field_id": "KMONG-P05.3-F01",
+      "mode": "EXTERNAL_CONTEXT",
+      "classification": "EXTERNAL_CONTEXT",
+      "lesson_paths": [
+        "profile.activity_name"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F01",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "profile.activity_name"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/soomgo.candidate.json",
+        "page_url": "https://soomgo.com/profile",
+        "locator": "css=input[name=\"nickName\"]",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F02",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "profile.summary"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/soomgo.candidate.json",
+        "page_url": "https://soomgo.com/profile",
+        "locator": "css=textarea[name=\"introduce\"]",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F03",
+      "mode": "EXTERNAL_CONTEXT",
+      "classification": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F04",
+      "mode": "EXTERNAL_CONTEXT",
+      "classification": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F05",
+      "mode": "EXTERNAL_CONTEXT",
+      "classification": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F06",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/soomgo.candidate.json",
+        "page_url": "https://soomgo.com/profile",
+        "locator": "placeholder=mywebsite.com",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F07",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/soomgo.candidate.json",
+        "page_url": "https://soomgo.com/profile",
+        "locator": "placeholder=facebook.com",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F08",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/soomgo.candidate.json",
+        "page_url": "https://soomgo.com/profile",
+        "locator": "placeholder=x.com",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F09",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/soomgo.candidate.json",
+        "page_url": "https://soomgo.com/profile",
+        "locator": "placeholder=instagram.com",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F10",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/soomgo.candidate.json",
+        "page_url": "https://soomgo.com/profile",
+        "locator": "placeholder=blog.naver.com",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.1-F11",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/soomgo.candidate.json",
+        "page_url": "https://soomgo.com/profile",
+        "locator": "placeholder=story.kakao.com",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.2-F01",
+      "mode": "HOLD",
+      "classification": "HOLD",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/soomgo.candidate.json",
+        "page_url": "https://soomgo.com/profile",
+        "locator": "placeholder=최소 30자 이상 입력해 주세요",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.3-F01",
+      "mode": "EXTERNAL_CONTEXT",
+      "classification": "EXTERNAL_CONTEXT",
+      "lesson_paths": [
+        "profile.credentials[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.3-F02",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "profile.credentials[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.4-F01",
+      "mode": "EXTERNAL_CONTEXT",
+      "classification": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P06.4-F02",
+      "mode": "EXTERNAL_CONTEXT",
+      "classification": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P07.1.1-F01",
+      "mode": "ACTION_OR_APPROVAL",
+      "classification": "ACTION_CONTROL",
+      "lesson_paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P07.1.1-F02",
+      "mode": "SELECT_OR_BIND",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P08-F01",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "soomgo",
+      "field_id": "SOOMGO-P08-F02",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].participants.description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P06-F01",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "profile.headline"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P07-F01",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "profile.activity_name"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P08-F01",
+      "mode": "EXTERNAL_CONTEXT",
+      "classification": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P09-F01",
+      "mode": "EXTERNAL_CONTEXT",
+      "classification": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P10-F01",
+      "mode": "EXTERNAL_CONTEXT",
+      "classification": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P11-F01",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P12-F01",
+      "mode": "EXTERNAL_CONTEXT",
+      "classification": "EXTERNAL_CONTEXT",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location.mode",
+        "lesson.packages[].schedule[].location.venue_type"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P12-F02",
+      "mode": "EXTERNAL_CONTEXT",
+      "classification": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P12-F03",
+      "mode": "EXTERNAL_CONTEXT",
+      "classification": "EXTERNAL_CONTEXT",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P13-F01",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "profile.description"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/prompie.candidate.json",
+        "page_url": "https://prompie.com/partners/profile/me/description/",
+        "locator": "css=#id_text",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P14-F01",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "profile.credentials[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P14-F02",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "profile.credentials[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P14.1-F01",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "profile.credentials[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P14.1-F02",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "profile.credentials[].start_month"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P14.1-F03",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "profile.credentials[].end_month"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P14.1-F04",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "profile.credentials[].ongoing"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P14.1-F05",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "profile.credentials[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P15-F01",
+      "mode": "SELECT_OR_BIND",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/prompie.candidate.json",
+        "page_url": "https://prompie.com/partners/profile/me/services/",
+        "locator": "css=select.service-select",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P15.1-F01",
+      "mode": "SELECT_OR_BIND",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P16-F01",
+      "mode": "COMPOSE",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.stages[]",
+        "lesson.packages[].curriculum.classes[]",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].pricing",
+        "lesson.packages[].preparations[]"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/prompie.candidate.json",
+        "page_url": "https://prompie.com/partners/profile/me/service-intro/?service_code={service_code}",
+        "locator": "css=textarea[name=\"text\"]",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F01",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].title",
+        "lesson.title"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F02",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].participants.description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F03",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].participants.description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F04",
+      "mode": "SELECT_OR_BIND",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location.mode",
+        "lesson.packages[].schedule[].location.venue_type",
+        "lesson.packages[].schedule[].location"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F05",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].pricing.class_count",
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F06",
+      "mode": "SELECT_OR_BIND",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].participants",
+        "lesson.packages[].participants.description",
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F07",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].pricing.minutes_per_class"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F08",
+      "mode": "EXACT_PRICE",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].pricing",
+        "lesson.packages[].pricing.amount",
+        "lesson.packages[].pricing.price_time_unit"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F09",
+      "mode": "COMPOSE",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.stages[]",
+        "lesson.packages[].curriculum.classes[]",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].pricing",
+        "lesson.packages[].preparations[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F10",
+      "mode": "ORDERED_CURRICULUM",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.stages[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P17-F11",
+      "mode": "ORDERED_CURRICULUM",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.stages[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P19-F01",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].title",
+        "lesson.title"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P19-F02",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P19.1-F01",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].pricing.minutes_per_class"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P19.1-F02",
+      "mode": "EXACT_PRICE",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].pricing",
+        "lesson.packages[].pricing.amount",
+        "lesson.packages[].pricing.price_time_unit"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P20-F01",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "profile.description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P21-F01",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P22-F01",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F01",
+      "mode": "SELECT_OR_BIND",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/mule.candidate.json",
+        "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+        "locator": "css=#input-category",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F02",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F03",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F04",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F05",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [
+        "profile.contacts[]"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/mule.candidate.json",
+        "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+        "locator": "css=#input-sell-tel",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F06",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [
+        "profile.contacts[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F07",
+      "mode": "HOLD",
+      "classification": "HOLD",
+      "lesson_paths": [
+        "lesson.packages[].pricing",
+        "lesson.packages[].pricing.amount",
+        "lesson.packages[].pricing.price_time_unit"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F08",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/mule.candidate.json",
+        "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+        "locator": "css=#input-main-img",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F09",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F10",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "lesson.title"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/mule.candidate.json",
+        "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+        "locator": "css=#input-title",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F11",
+      "mode": "COMPOSE",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.stages[]",
+        "lesson.packages[].curriculum.classes[]",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].pricing",
+        "lesson.packages[].preparations[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04-F12",
+      "mode": "ACTION_OR_APPROVAL",
+      "classification": "ACTION_CONTROL",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "mule",
+      "field_id": "MULE-P04.1-F01",
+      "mode": "ACTION_OR_APPROVAL",
+      "classification": "ACTION_CONTROL",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/mule.candidate.json",
+        "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+        "locator": "css=#search-map-text",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05-F01",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/hiphopplaya.candidate.json",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"ca_name\"]",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05-F02",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "lesson.title"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/hiphopplaya.candidate.json",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"wr_subject\"]",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05-F03",
+      "mode": "COMPOSE",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].pricing",
+        "lesson.packages[].pricing.minutes_per_class",
+        "lesson.packages[].pricing.class_count",
+        "lesson.packages[].schedule[].location",
+        "lesson.packages[].title",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].preparations[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05-F04",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F01",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/hiphopplaya.candidate.json",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"do_poll\"]",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F02",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/hiphopplaya.candidate.json",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"warning_checkbox\"]",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F03",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/hiphopplaya.candidate.json",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"series_open\"]",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F04",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/hiphopplaya.candidate.json",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"no_push\"]",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F05",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/hiphopplaya.candidate.json",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"member_only\"]",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F06",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/hiphopplaya.candidate.json",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"wr_8\"]",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F07",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/hiphopplaya.candidate.json",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"wr_9\"]",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F08",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/hiphopplaya.candidate.json",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"PollTime\"]",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F09",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/hiphopplaya.candidate.json",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"allowRePoll\"]",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F10",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/hiphopplaya.candidate.json",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"multiPoll\"]",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "hiphopplaya",
+      "field_id": "HIPHOPPLAYA-P05.1-F11",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/hiphopplaya.candidate.json",
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "locator": "css=[name=\"wr_trackback\"]",
+        "locator_kind": "fixed",
+        "review_status": "EXACT_LOCATOR_REBOUND_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "hiphople",
+      "field_id": "HIPHOPLE-P05-F01",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "lesson.title"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/hiphople.candidate.json",
+        "page_url": "https://hiphople.com/index.php?mid=market&act=dispBoardWrite",
+        "locator": "css=[name=\"title\"]",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "hiphople",
+      "field_id": "HIPHOPLE-P05-F02",
+      "mode": "COMPOSE",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.stages[]",
+        "lesson.packages[].curriculum.classes[]",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].pricing",
+        "lesson.packages[].preparations[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "hiphople",
+      "field_id": "HIPHOPLE-P05-F03",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/hiphople.candidate.json",
+        "page_url": "https://hiphople.com/index.php?mid=market&act=dispBoardWrite",
+        "locator": "css=[name=\"Filedata\"]",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "hiphople",
+      "field_id": "HIPHOPLE-P05-F04",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.keywords[]"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/hiphople.candidate.json",
+        "page_url": "https://hiphople.com/index.php?mid=market&act=dispBoardWrite",
+        "locator": "css=[name=\"tags\"]",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "hiphople",
+      "field_id": "HIPHOPLE-P05-F05",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/hiphople.candidate.json",
+        "page_url": "https://hiphople.com/index.php?mid=market&act=dispBoardWrite",
+        "locator": "css=[name=\"allow_trackback\"]",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "hiphople",
+      "field_id": "HIPHOPLE-P05-F06",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/hiphople.candidate.json",
+        "page_url": "https://hiphople.com/index.php?mid=market&act=dispBoardWrite",
+        "locator": "css=[name=\"notify_message\"]",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "hiphople",
+      "field_id": "HIPHOPLE-P05-F07",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/hiphople.candidate.json",
+        "page_url": "https://hiphople.com/index.php?mid=market&act=dispBoardWrite",
+        "locator": "css=[name=\"status\"]",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "hiphople",
+      "field_id": "HIPHOPLE-P05.2-F01",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/hiphople.candidate.json",
+        "page_url": "https://hiphople.com/index.php?mid=market&act=dispBoardWrite",
+        "locator": "css=[name=\"category_srl\"]",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "hiphople",
+      "field_id": "HIPHOPLE-P05.2-F02",
+      "mode": "FORMAT_PRICE_TEXT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].pricing",
+        "lesson.packages[].pricing.minutes_per_class",
+        "lesson.packages[].pricing.class_count",
+        "lesson.packages[].title",
+        "lesson.packages[].description",
+        "lesson.packages[].pricing.amount",
+        "lesson.packages[].pricing.price_time_unit"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/hiphople.candidate.json",
+        "page_url": "https://hiphople.com/index.php?mid=market&act=dispBoardWrite",
+        "locator": "css=[name=\"extra_vars1\"]",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04-F01",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04-F02",
+      "mode": "ACTION_OR_APPROVAL",
+      "classification": "ACTION_CONTROL",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04-F03",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "profile.description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04-F04",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04-F05",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04-F06",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "profile.description",
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04.1-F01",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04.1-F02",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "profile.credentials[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04.2-F01",
+      "mode": "EXTERNAL_CONTEXT",
+      "classification": "EXTERNAL_CONTEXT",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04.2-F02",
+      "mode": "EXTERNAL_CONTEXT",
+      "classification": "EXTERNAL_CONTEXT",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location.address"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04.2-F03",
+      "mode": "EXTERNAL_CONTEXT",
+      "classification": "EXTERNAL_CONTEXT",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P04.2-F04",
+      "mode": "EXTERNAL_CONTEXT",
+      "classification": "EXTERNAL_CONTEXT",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location.address"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P05.1-F01",
+      "mode": "SELECT_OR_BIND",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location.mode",
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P05.2-F01",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "lesson.title"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/taling.candidate.json",
+        "page_url": "https://studio.taling.me/talent#create-talent-p2p",
+        "locator": "css=input[type=text][name=\"title\"]",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.1-F01",
+      "mode": "SELECT_OR_BIND",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.1-F02",
+      "mode": "SELECT_OR_BIND",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.keywords[]",
+        "lesson.title",
+        "lesson.description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.1-F03",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "lesson.title"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.1-F04",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.1-F05",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].participants.description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.2-F01",
+      "mode": "COPY_OR_ROW_EXTRACT",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "lesson.summary"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.2-F02",
+      "mode": "COMPOSE",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.stages[]",
+        "lesson.packages[].curriculum.classes[]",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].pricing",
+        "lesson.packages[].preparations[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.3-F01",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].pricing.class_count"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.3-F02",
+      "mode": "ORDERED_CURRICULUM",
+      "classification": "SOURCE",
+      "lesson_paths": [
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.classes[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.3-F03",
+      "mode": "MATERIAL_ASSIGNMENT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.4-F01",
+      "mode": "SELECT_OR_BIND",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].participants",
+        "lesson.packages[].participants.description",
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.4-F02",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].pricing.minutes_per_class"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.4-F03",
+      "mode": "EXACT_PRICE",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].pricing",
+        "lesson.packages[].pricing.amount",
+        "lesson.packages[].pricing.price_time_unit"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.5-F01",
+      "mode": "EXPLICIT_PLATFORM_INPUT",
+      "classification": "PLATFORM_INPUT",
+      "lesson_paths": [],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.5-F02",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.keywords[]"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "taling",
+      "field_id": "TALING-P06.6-F01",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P18-F01",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].title",
+        "lesson.title"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/prompie.candidate.json",
+        "page_url": "https://prompie.com/partners/profile/me/service-intro/{service_code}/lesson/add/",
+        "locator": "css=input[name=\"title\"]",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P18-F02",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].participants.description"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/prompie.candidate.json",
+        "page_url": "https://prompie.com/partners/profile/me/service-intro/{service_code}/lesson/add/",
+        "locator": "css=input[name=\"purpose\"]",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P18-F03",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].participants.description"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/prompie.candidate.json",
+        "page_url": "https://prompie.com/partners/profile/me/service-intro/{service_code}/lesson/add/",
+        "locator": "css=input[name=\"level\"]",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P18-F04",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].schedule[].location.mode",
+        "lesson.packages[].schedule[].location.venue_type",
+        "lesson.packages[].schedule[].location"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/prompie.candidate.json",
+        "page_url": "https://prompie.com/partners/profile/me/service-intro/{service_code}/lesson/add/",
+        "locator": "css=input[name=\"location\"]",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P18-F05",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].pricing.class_count",
+        "lesson.packages[].description"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/prompie.candidate.json",
+        "page_url": "https://prompie.com/partners/profile/me/service-intro/{service_code}/lesson/add/",
+        "locator": "css=input[name=\"period\"]",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P18-F06",
+      "mode": "SELECT_OR_BIND",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].participants",
+        "lesson.packages[].participants.description",
+        "lesson.packages[].description"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/prompie.candidate.json",
+        "page_url": "https://prompie.com/partners/profile/me/service-intro/{service_code}/lesson/add/",
+        "locator": "css=input[type=radio][name=\"type\"]",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P18-F07",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].pricing.minutes_per_class"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P18-F08",
+      "mode": "EXACT_PRICE",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].pricing",
+        "lesson.packages[].pricing.amount",
+        "lesson.packages[].pricing.price_time_unit"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P18-F10",
+      "mode": "COMPOSE",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.description",
+        "lesson.packages[].description",
+        "lesson.packages[].curriculum.items[]",
+        "lesson.packages[].curriculum.stages[]",
+        "lesson.packages[].curriculum.classes[]",
+        "lesson.packages[].curriculum",
+        "lesson.packages[].participants",
+        "lesson.packages[].schedule[]",
+        "lesson.packages[].pricing",
+        "lesson.packages[].preparations[]"
+      ],
+      "original_binding": {
+        "file": "../reference-v05-six-platform-review/v06.3-condition-review/prompie.candidate.json",
+        "page_url": "https://prompie.com/partners/profile/me/service-intro/{service_code}/lesson/add/",
+        "locator": "css=textarea[name=\"description\"]",
+        "locator_kind": "fixed",
+        "review_status": "SOURCE_RECHECK_NOT_EXECUTABLE"
+      },
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": true
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P18-F11",
+      "mode": "ORDERED_CURRICULUM",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].curriculum.stages[].title"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P18-F12",
+      "mode": "ORDERED_CURRICULUM",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].curriculum.stages[].item_indices[]",
+        "lesson.packages[].curriculum.items[].description"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P19.4-F01",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].title",
+        "lesson.title"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P19.4-F02",
+      "mode": "EXTRACT_OR_FORMAT",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].pricing.minutes_per_class"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    },
+    {
+      "platform": "prompie",
+      "field_id": "PROMPIE-P19.4-F03",
+      "mode": "EXACT_PRICE",
+      "classification": "TRANSFORM",
+      "lesson_paths": [
+        "lesson.packages[].pricing",
+        "lesson.packages[].pricing.amount",
+        "lesson.packages[].pricing.price_time_unit"
+      ],
+      "original_binding": null,
+      "admission": "REVIEW_ONLY_NO_EXTERNAL_WRITE",
+      "code_candidate_id_present": false
+    }
+  ],
+  "stats": {
+    "kmong": {
+      "rules": 60,
+      "original_bound": 5,
+      "code_id_match": 5,
+      "seed_present": true
+    },
+    "soomgo": {
+      "rules": 20,
+      "original_bound": 9,
+      "code_id_match": 8,
+      "seed_present": true
+    },
+    "prompie": {
+      "rules": 52,
+      "original_bound": 10,
+      "code_id_match": 10,
+      "seed_present": true
+    },
+    "mule": {
+      "rules": 13,
+      "original_bound": 5,
+      "code_id_match": 4,
+      "seed_present": true
+    },
+    "hiphopplaya": {
+      "rules": 15,
+      "original_bound": 13,
+      "code_id_match": 2,
+      "seed_present": true
+    },
+    "hiphople": {
+      "rules": 9,
+      "original_bound": 8,
+      "code_id_match": 6,
+      "seed_present": true
+    },
+    "taling": {
+      "rules": 30,
+      "original_bound": 1,
+      "code_id_match": 0,
+      "seed_present": false
+    }
+  },
+  "code_ids_not_in_original": [],
+  "reference_inventory": [
+    {
+      "platform": "kmong",
+      "version": 2,
+      "pages": 15,
+      "input_actions": 54
+    },
+    {
+      "platform": "soomgo",
+      "version": 1,
+      "pages": 8,
+      "input_actions": 11
+    },
+    {
+      "platform": "prompie",
+      "version": 1,
+      "pages": 22,
+      "input_actions": 32
+    },
+    {
+      "platform": "mule",
+      "version": 2,
+      "pages": 6,
+      "input_actions": 11
+    },
+    {
+      "platform": "hiphopplaya",
+      "version": 2,
+      "pages": 7,
+      "input_actions": 17
+    },
+    {
+      "platform": "hiphople",
+      "version": 2,
+      "pages": 8,
+      "input_actions": 10
+    }
+  ],
+  "contracts": [
+    {
+      "id": "forward",
+      "source": "review rules -> adopted machine rule -> pinned reference INPUT -> validated PlanItem",
+      "gate": "match field meaning, source path, page/locator, type, constraints, purpose, effect and complete required inputs; hold unresolved"
+    },
+    {
+      "id": "reverse",
+      "source": "verified ObservedField -> explicit reverse mapping -> Content/materials validation",
+      "gate": "not invert arbitrary forward transforms; current projector only title/description; no AI authorization inferred"
+    },
+    {
+      "id": "ai",
+      "source": "code unresolved task -> bounded runtime -> candidate -> domain validation",
+      "gate": "A2 only allowed tasks; MA/structure specialist separate; no write on unknown effect"
+    },
+    {
+      "id": "execution",
+      "source": "approved plan + pinned reference + current access -> effect gate -> verified result",
+      "gate": "before earliest possible effect, including autosave; preserve unknown; no replay"
+    }
+  ],
+  "limitations": [
+    "ID match is lexical only, not semantic or runtime coverage",
+    "seed files are repository data, not live platform verification",
+    "no exact schema/path/locator validation performed yet",
+    "no code or DB changes"
+  ]
+}
