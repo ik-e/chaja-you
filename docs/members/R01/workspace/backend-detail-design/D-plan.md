@@ -47,3 +47,13 @@
 - **외부 환경상 차단:** 인증·약관·일일 작성 제한·운영 정책·Headless 403 등으로 불가하면 우회 자동화를 하지 않고 blocked/unknown으로 분리해 원인과 테스트 지연을 표시.
 
 **원칙:** 변경은 발견된 근거 범위로만. 구현 중 공통 문제는 그 위치에서 코드/레퍼런스/문서 함께 수정하고 회귀시킨다. 타 플랫폼까지 매번 전부 재시험하지 않되 새 공통 규칙/DB 변경 시 전체 회귀한다.
+
+
+## R01 00~01차 실증 기록 — 2026-12-24
+
+- **기준선:** \`codex/r01-backend-integration-closeout-20261222\`의 \`6ed2e423c77b3da4ca0953e302c8d58fa1db565c\`; CI \`lesson-product-next-check\` [run 51606769270](https://github.com/ik-e/chaja-you/actions/runs/51606769270) **success**. OpenAPI V17.5 / corrected DB V12 / 6 seed(탈잉 제외), 프람피 seed v2.
+- **검증 성공:** 백엔드 pytest **1,112 passed / 136 skipped**, R05 PostgreSQL 어댑터 **203 passed / 85 skipped**, PostgreSQL DDL 제약 **24 tests OK**, Static frontend / CDK / DDL=Compose 일치 / 컨테이너+헬스체크 / 자원 정리 **모두 통과**.
+- **근거 기반 수정:** 프람피 \`css=select.service-select\`의 실화면 불일치 반영(참고 후보 \`css=select[id^="category_"]\`), 변환 규칙과 locator 정합, \`evidence.json\`의 R02 라이브 관측 이력, 역사적 50개 v10 매핑을 덮어쓰지 않는 테스트 보정, 임시 브라우저 worker token, CI의 시작 직후 HTTP reset 제한 재시도. 프람피 reference version 1→2 변화에 맞춰 DB 잠금 경합 시험이 항상 새 세대를 만들도록 고침.
+- **판정 주의:** 프람피 selector 후보의 실사이트 유일성·CREATE/UPDATE/DELETE 효과는 **실행 검증 전**. \`pytest\` 통과는 실제 사이트 CRUD나 역변환의 무손실 성공을 뜻하지 않음.
+- **01단계 미종결 사항:** 목표별 \`attempt=2\` DB/Operations writer+reader+S04 구현 및 PostgreSQL 동시성·중단 시험 미완료. 실제 외부 목표의 사전 비교/효과 후 독립 READ·I01 구조 역변환도 미완료. 공통 CI 통과를 **01 전체 완료 또는 02 실사이트 쓰기 승인**으로 해석하지 않는다.
+- **다음 실행 관문:** (A) 기존 모의 W01→W03→W04→W02→I01의 목표·claim·END/복구 실행 증거를 집중 시험, (B) 한 목표 최초+추가 1회 정책의 최소 DDL/기록 코드 변경과 병렬·commit unknown·worker crash 시험, (C) 크몽 소유 계정/자료/정확 대상·승인 범위와 관측·정리 계획 확정 후 02의 read-only부터 진행.
