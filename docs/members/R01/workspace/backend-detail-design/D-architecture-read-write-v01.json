@@ -1,0 +1,4351 @@
+{
+  "status": "read_write_classification_candidate",
+  "source": "D-architecture-connections-v03.json",
+  "connections": [
+    {
+      "from": "service_session",
+      "to": "account_lifecycle",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "A01-OP02",
+          "to": "A01-OP03",
+          "produced": "검증된 Google sub",
+          "required": "검증된 sub"
+        },
+        {
+          "from": "A02-OP01",
+          "to": "A02-OP02",
+          "produced": "인증된 계정",
+          "required": "확정 계정 설정"
+        },
+        {
+          "from": "A05-OP01",
+          "to": "A05-OP02",
+          "produced": "변경 요청",
+          "required": "계정, 변경값"
+        }
+      ]
+    },
+    {
+      "from": "account_lifecycle",
+      "to": "service_session",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "A01-OP03",
+          "to": "A01-OP04",
+          "produced": "확정 활성 계정",
+          "required": "확정 활성 계정"
+        },
+        {
+          "from": "A03-OP02",
+          "to": "A03-OP03",
+          "produced": "확정 폐기",
+          "required": "확정 폐기"
+        }
+      ]
+    },
+    {
+      "from": "account_lifecycle",
+      "to": "Router.http",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "A05-OP02",
+          "to": "A05-OP03",
+          "produced": "확정 설정",
+          "required": "확정 설정, 정리 의무"
+        },
+        {
+          "from": "A05-OP04",
+          "to": "A05-OP03",
+          "produced": "확정 사실 또는 차단/복구 의무",
+          "required": "확정 설정, 정리 의무"
+        }
+      ]
+    },
+    {
+      "from": "service_session",
+      "to": "viewer_interaction",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "A04-OP01",
+          "to": "A04-OP03",
+          "produced": "로그아웃 허용",
+          "required": "사용자 연결, 진행 업무"
+        }
+      ]
+    },
+    {
+      "from": "service_session",
+      "to": "lesson_content",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "L01-OP01",
+          "to": "L01-OP02",
+          "produced": "인가된 요청",
+          "required": "content, materials, snapshot_type"
+        },
+        {
+          "from": "L02-OP01",
+          "to": "L02-OP02",
+          "produced": "인가된 요청",
+          "required": "계정, 선택 lesson_id"
+        },
+        {
+          "from": "L03-OP01",
+          "to": "L03-OP02",
+          "produced": "인가된 요청",
+          "required": "계정, 선택 lesson_id"
+        },
+        {
+          "from": "L04-OP01",
+          "to": "L04-OP02",
+          "produced": "인가된 요청",
+          "required": "content, materials, snapshot_type"
+        },
+        {
+          "from": "L05-OP01",
+          "to": "L05-OP02",
+          "produced": "인가된 요청",
+          "required": "content, materials, snapshot_type"
+        },
+        {
+          "from": "L06-OP01",
+          "to": "L06-OP02",
+          "produced": "인가된 요청",
+          "required": "소유 활성 레슨"
+        },
+        {
+          "from": "L07-OP01",
+          "to": "L07-OP02",
+          "produced": "인가된 요청",
+          "required": "현재 스냅샷, 자료 링크"
+        }
+      ]
+    },
+    {
+      "from": "service_session",
+      "to": "material_lifecycle",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "L01-OP01",
+          "to": "L01-OP03",
+          "produced": "인가된 요청",
+          "required": "내부 URL, 계정, 파일 ID"
+        },
+        {
+          "from": "L04-OP01",
+          "to": "L04-OP03",
+          "produced": "인가된 요청",
+          "required": "내부 URL, 계정, 파일 ID"
+        },
+        {
+          "from": "L05-OP01",
+          "to": "L05-OP03",
+          "produced": "인가된 요청",
+          "required": "내부 URL, 계정, 파일 ID"
+        },
+        {
+          "from": "F01-OP01",
+          "to": "F01-OP02",
+          "produced": "인가된 요청",
+          "required": "size_bytes, media_type, sha256"
+        },
+        {
+          "from": "F01-OP01",
+          "to": "F01-OP03",
+          "produced": "인가된 요청",
+          "required": "계정, 허용 조건"
+        },
+        {
+          "from": "F02-OP01",
+          "to": "F02-OP02",
+          "produced": "인가된 요청",
+          "required": "계정, file_id"
+        }
+      ]
+    },
+    {
+      "from": "lesson_content",
+      "to": "material_lifecycle",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "L01-OP02",
+          "to": "L01-OP03",
+          "produced": "검증된 저장 후보",
+          "required": "내부 URL, 계정, 파일 ID"
+        },
+        {
+          "from": "L04-OP02",
+          "to": "L04-OP03",
+          "produced": "검증된 저장 후보",
+          "required": "내부 URL, 계정, 파일 ID"
+        },
+        {
+          "from": "L05-OP02",
+          "to": "L05-OP03",
+          "produced": "검증된 저장 후보",
+          "required": "내부 URL, 계정, 파일 ID"
+        }
+      ]
+    },
+    {
+      "from": "material_lifecycle",
+      "to": "lesson_content",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "L01-OP03",
+          "to": "L01-OP04",
+          "produced": "확정 파일 참조",
+          "required": "검증 후보, 확정 파일, 기존 스냅샷"
+        },
+        {
+          "from": "L04-OP03",
+          "to": "L04-OP04",
+          "produced": "확정 파일 참조",
+          "required": "검증 후보, 확정 파일, 기존 스냅샷"
+        },
+        {
+          "from": "L05-OP03",
+          "to": "L05-OP04",
+          "produced": "확정 파일 참조",
+          "required": "검증 후보, 확정 파일, 기존 스냅샷"
+        }
+      ]
+    },
+    {
+      "from": "lesson_content",
+      "to": "Router.http",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "L01-OP04",
+          "to": "L01-OP05",
+          "produced": "확정 저장 결과",
+          "required": "확정 lesson_id"
+        },
+        {
+          "from": "L04-OP04",
+          "to": "L04-OP05",
+          "produced": "확정 저장 결과",
+          "required": "확정 변경"
+        },
+        {
+          "from": "L05-OP04",
+          "to": "L05-OP05",
+          "produced": "확정 저장 결과",
+          "required": "확정 변경"
+        },
+        {
+          "from": "L06-OP02",
+          "to": "L06-OP03",
+          "produced": "확정 폐기",
+          "required": "확정 폐기"
+        },
+        {
+          "from": "L07-OP02",
+          "to": "L07-OP03",
+          "produced": "확정 결과",
+          "required": "확정 또는 no-op"
+        }
+      ]
+    },
+    {
+      "from": "lesson_content",
+      "to": "record_integrity",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "L02-OP02",
+          "to": "L02-OP03",
+          "produced": "레슨 행",
+          "required": "현재 연결 대상, Operations"
+        },
+        {
+          "from": "L03-OP02",
+          "to": "L03-OP03",
+          "produced": "레슨 행",
+          "required": "현재 연결 대상, Operations"
+        }
+      ]
+    },
+    {
+      "from": "record_integrity",
+      "to": "lesson_content",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "L02-OP03",
+          "to": "L02-OP04",
+          "produced": "관측 사실",
+          "required": "레슨 행, 관측"
+        },
+        {
+          "from": "L03-OP03",
+          "to": "L03-OP04",
+          "produced": "관측 사실",
+          "required": "레슨 행, 관측"
+        }
+      ]
+    },
+    {
+      "from": "service_session",
+      "to": "reference_generation",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "P01-OP01",
+          "to": "P01-OP02",
+          "produced": "인가된 요청",
+          "required": "플랫폼 및 지원 근거"
+        }
+      ]
+    },
+    {
+      "from": "service_session",
+      "to": "approval_basis",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W01-OP01",
+          "to": "W01-OP02",
+          "produced": "인가된 요청",
+          "required": "operation, targets"
+        }
+      ]
+    },
+    {
+      "from": "approval_basis",
+      "to": "conversion_engine",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W01-OP02",
+          "to": "W01-OP04",
+          "produced": "목표 기준",
+          "required": "고정 기준, 최신본"
+        },
+        {
+          "from": "W01-OP03",
+          "to": "W01-OP04",
+          "produced": "고정 기준",
+          "required": "고정 기준, 최신본"
+        }
+      ]
+    },
+    {
+      "from": "conversion_engine",
+      "to": "approval_basis",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W01-OP04",
+          "to": "W01-OP05",
+          "produced": "입력·차이·영향·오류",
+          "required": "대상별 결과"
+        }
+      ]
+    },
+    {
+      "from": "service_session",
+      "to": "work_admission",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W02-OP01",
+          "to": "W02-OP02",
+          "produced": "인가된 요청",
+          "required": "platform_id, optional lesson_id"
+        },
+        {
+          "from": "W03-OP01",
+          "to": "W03-OP02",
+          "produced": "인가된 요청",
+          "required": "preparation_id, 선택 대상"
+        },
+        {
+          "from": "I01-OP01",
+          "to": "I01-OP02",
+          "produced": "인가된 요청",
+          "required": "source READ, 정규화 대상/목적지"
+        }
+      ]
+    },
+    {
+      "from": "work_admission",
+      "to": "work_execution",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W02-OP03",
+          "to": "W02-OP04",
+          "produced": "202 및 Location",
+          "required": "수락 목표, 현재 기준"
+        },
+        {
+          "from": "W03-OP04",
+          "to": "W03-OP05",
+          "produced": "202 및 Location",
+          "required": "수락 목표, 현재 기준"
+        },
+        {
+          "from": "I01-OP04",
+          "to": "I01-OP05",
+          "produced": "202 및 Location",
+          "required": "수락 목표, 현재 기준"
+        }
+      ],
+      "payload_correction": "committed work reference and ordered goals; not HTTP 202/Location"
+    },
+    {
+      "from": "work_execution",
+      "to": "external_access",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W02-OP04",
+          "to": "W02-OP05",
+          "produced": "대상 실행 문맥",
+          "required": "실행 문맥, deadline"
+        },
+        {
+          "from": "W03-OP05",
+          "to": "W03-OP06",
+          "produced": "대상 실행 문맥",
+          "required": "실행 문맥, deadline"
+        },
+        {
+          "from": "I01-OP05",
+          "to": "I01-OP06",
+          "produced": "대상 실행 문맥",
+          "required": "실행 문맥, deadline"
+        }
+      ]
+    },
+    {
+      "from": "work_execution",
+      "to": "external_read",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W02-OP04",
+          "to": "W02-OP06",
+          "produced": "대상 실행 문맥",
+          "required": "검증 접근, 범위, Reference"
+        },
+        {
+          "from": "I01-OP05",
+          "to": "I01-OP07",
+          "produced": "대상 실행 문맥",
+          "required": "검증 접근, 정확 URL, Reference"
+        }
+      ]
+    },
+    {
+      "from": "external_access",
+      "to": "external_read",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W02-OP05",
+          "to": "W02-OP06",
+          "produced": "검증 접근 또는 차단",
+          "required": "검증 접근, 범위, Reference"
+        },
+        {
+          "from": "I01-OP06",
+          "to": "I01-OP07",
+          "produced": "검증 접근 또는 차단",
+          "required": "검증 접근, 정확 URL, Reference"
+        }
+      ]
+    },
+    {
+      "from": "external_access",
+      "to": "resource_lifecycle",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W02-OP05",
+          "to": "W02-OP07",
+          "produced": "검증 접근 또는 차단",
+          "required": "대상 자원"
+        },
+        {
+          "from": "W03-OP06",
+          "to": "W03-OP12",
+          "produced": "검증 접근 또는 차단",
+          "required": "대상 자원"
+        },
+        {
+          "from": "I01-OP06",
+          "to": "I01-OP10",
+          "produced": "검증 접근 또는 차단",
+          "required": "대상 자원"
+        }
+      ]
+    },
+    {
+      "from": "work_execution",
+      "to": "record_integrity",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W02-OP04",
+          "to": "W02-OP08",
+          "produced": "대상 실행 문맥",
+          "required": "수락 목표, 결과 증거"
+        },
+        {
+          "from": "W03-OP07",
+          "to": "W03-OP08",
+          "produced": "검증된 실행 조건 또는 차단",
+          "required": "검증된 승인 목표, 현재 실행 소유권, 기존 시도 기록"
+        },
+        {
+          "from": "W03-OP05",
+          "to": "W03-OP10",
+          "produced": "대상 실행 문맥",
+          "required": "증거, 목표, identity"
+        },
+        {
+          "from": "W03-OP05",
+          "to": "W03-OP13",
+          "produced": "대상 실행 문맥",
+          "required": "수락 목표, 결과 증거"
+        },
+        {
+          "from": "I01-OP05",
+          "to": "I01-OP11",
+          "produced": "대상 실행 문맥",
+          "required": "수락 목표, 결과 증거"
+        }
+      ]
+    },
+    {
+      "from": "external_read",
+      "to": "record_integrity",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W02-OP06",
+          "to": "W02-OP08",
+          "produced": "관측 및 누락 사유",
+          "required": "수락 목표, 결과 증거"
+        }
+      ]
+    },
+    {
+      "from": "resource_lifecycle",
+      "to": "record_integrity",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W02-OP07",
+          "to": "W02-OP08",
+          "produced": "정리 결과",
+          "required": "수락 목표, 결과 증거"
+        },
+        {
+          "from": "W03-OP12",
+          "to": "W03-OP13",
+          "produced": "정리 결과",
+          "required": "수락 목표, 결과 증거"
+        },
+        {
+          "from": "I01-OP10",
+          "to": "I01-OP11",
+          "produced": "정리 결과",
+          "required": "수락 목표, 결과 증거"
+        },
+        {
+          "from": "S03-OP02",
+          "to": "S03-OP05",
+          "produced": "cleanup evidence",
+          "required": "cleanup evidence"
+        }
+      ]
+    },
+    {
+      "from": "work_admission",
+      "to": "work_completion",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W02-OP03",
+          "to": "W02-OP09",
+          "produced": "202 및 Location",
+          "required": "전체 목표 및 claim END"
+        },
+        {
+          "from": "W03-OP04",
+          "to": "W03-OP14",
+          "produced": "202 및 Location",
+          "required": "전체 목표 및 claim END"
+        },
+        {
+          "from": "I01-OP04",
+          "to": "I01-OP12",
+          "produced": "202 및 Location",
+          "required": "전체 목표 및 claim END"
+        }
+      ],
+      "payload_correction": "committed work reference and ordered goals; not HTTP 202/Location"
+    },
+    {
+      "from": "record_integrity",
+      "to": "work_completion",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W02-OP08",
+          "to": "W02-OP09",
+          "produced": "확정 대상 END 또는 복구 의무",
+          "required": "전체 목표 및 claim END"
+        },
+        {
+          "from": "W03-OP13",
+          "to": "W03-OP14",
+          "produced": "확정 대상 END 또는 복구 의무",
+          "required": "전체 목표 및 claim END"
+        },
+        {
+          "from": "W03-OP10",
+          "to": "W03-OP15",
+          "produced": "검증 효과 또는 오류",
+          "required": "관련 작동의 검증된 사실"
+        },
+        {
+          "from": "W04-OP02",
+          "to": "W04-OP03",
+          "produced": "확정 종료 또는 미종료 사실",
+          "required": "영속 사실, live ownership"
+        },
+        {
+          "from": "I01-OP11",
+          "to": "I01-OP12",
+          "produced": "확정 대상 END 또는 복구 의무",
+          "required": "전체 목표 및 claim END"
+        },
+        {
+          "from": "S04-OP02",
+          "to": "S04-OP05",
+          "produced": "durable facts",
+          "required": "all goals/claims"
+        }
+      ]
+    },
+    {
+      "from": "external_read",
+      "to": "work_completion",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W02-OP06",
+          "to": "W02-OP10",
+          "produced": "관측 및 누락 사유",
+          "required": "관련 작동의 검증된 사실"
+        },
+        {
+          "from": "S06-OP03",
+          "to": "S06-OP04",
+          "produced": "observations/errors",
+          "required": "observations"
+        }
+      ]
+    },
+    {
+      "from": "work_admission",
+      "to": "approval_basis",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W03-OP02",
+          "to": "W03-OP03",
+          "produced": "기존 work_id 또는 신규 후보",
+          "required": "준비 후보, 현재 레슨/Reference/지원/파일"
+        }
+      ]
+    },
+    {
+      "from": "approval_basis",
+      "to": "work_admission",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W03-OP03",
+          "to": "W03-OP04",
+          "produced": "승인 목표",
+          "required": "확정 목표 집합, 기준"
+        }
+      ]
+    },
+    {
+      "from": "external_access",
+      "to": "work_execution",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W03-OP06",
+          "to": "W03-OP07",
+          "produced": "검증 접근 또는 차단",
+          "required": "승인 목표, 접근, 현재 기준"
+        }
+      ]
+    },
+    {
+      "from": "work_execution",
+      "to": "external_write",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W03-OP07",
+          "to": "W03-OP09",
+          "produced": "검증된 실행 조건 또는 차단",
+          "required": "확정된 신규 외부 변경 TASK, 승인 계획, 유효 실행 소유권"
+        }
+      ]
+    },
+    {
+      "from": "record_integrity",
+      "to": "external_write",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W03-OP08",
+          "to": "W03-OP09",
+          "produced": "확정 시도 TASK 또는 복구/차단 결과",
+          "required": "확정된 신규 외부 변경 TASK, 승인 계획, 유효 실행 소유권"
+        }
+      ]
+    },
+    {
+      "from": "external_access",
+      "to": "record_integrity",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W03-OP06",
+          "to": "W03-OP10",
+          "produced": "검증 접근 또는 차단",
+          "required": "증거, 목표, identity"
+        }
+      ]
+    },
+    {
+      "from": "external_write",
+      "to": "record_integrity",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W03-OP09",
+          "to": "W03-OP10",
+          "produced": "AttemptEvidence",
+          "required": "증거, 목표, identity"
+        }
+      ]
+    },
+    {
+      "from": "approval_basis",
+      "to": "lesson_reflection",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W03-OP03",
+          "to": "W03-OP11",
+          "produced": "승인 목표",
+          "required": "확정 효과, 승인 content/materials, 현재 기준"
+        }
+      ]
+    },
+    {
+      "from": "record_integrity",
+      "to": "lesson_reflection",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W03-OP10",
+          "to": "W03-OP11",
+          "produced": "검증 효과 또는 오류",
+          "required": "확정 효과, 승인 content/materials, 현재 기준"
+        }
+      ]
+    },
+    {
+      "from": "lesson_reflection",
+      "to": "record_integrity",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W03-OP11",
+          "to": "W03-OP13",
+          "produced": "applied_update 결과",
+          "required": "수락 목표, 결과 증거"
+        },
+        {
+          "from": "I01-OP09",
+          "to": "I01-OP11",
+          "produced": "lesson_id 및 결과",
+          "required": "수락 목표, 결과 증거"
+        },
+        {
+          "op": "W03-OP11",
+          "data": "applied mutation + target END",
+          "guard": "same PostgreSQL transaction"
+        }
+      ]
+    },
+    {
+      "from": "work_completion",
+      "to": "record_integrity",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W03-OP15",
+          "to": "W03-OP13",
+          "produced": "확정 사실 또는 차단/복구 의무",
+          "required": "수락 목표, 결과 증거"
+        }
+      ]
+    },
+    {
+      "from": "lesson_reflection",
+      "to": "work_completion",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W03-OP11",
+          "to": "W03-OP15",
+          "produced": "applied_update 결과",
+          "required": "관련 작동의 검증된 사실"
+        }
+      ]
+    },
+    {
+      "from": "service_session",
+      "to": "record_integrity",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "W04-OP01",
+          "to": "W04-OP02",
+          "produced": "인가된 요청",
+          "required": "work_id, 계정"
+        }
+      ]
+    },
+    {
+      "from": "external_read",
+      "to": "conversion_engine",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "I01-OP07",
+          "to": "I01-OP08",
+          "produced": "검증 필드",
+          "required": "검증 필드, Reference"
+        }
+      ]
+    },
+    {
+      "from": "work_admission",
+      "to": "lesson_reflection",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "I01-OP03",
+          "to": "I01-OP09",
+          "produced": "확정 목표",
+          "required": "저장 후보, 목적지 기준"
+        }
+      ]
+    },
+    {
+      "from": "conversion_engine",
+      "to": "lesson_reflection",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "I01-OP08",
+          "to": "I01-OP09",
+          "produced": "검증 저장 후보",
+          "required": "저장 후보, 목적지 기준"
+        }
+      ]
+    },
+    {
+      "from": "work_execution",
+      "to": "reference_observation",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "S01-OP01",
+          "to": "S01-OP02",
+          "produced": "run context",
+          "required": "run context"
+        }
+      ]
+    },
+    {
+      "from": "reference_observation",
+      "to": "external_read",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "S01-OP02",
+          "to": "S01-OP03",
+          "produced": "scope context",
+          "required": "scope, Reference"
+        }
+      ]
+    },
+    {
+      "from": "external_read",
+      "to": "reference_observation",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "S01-OP03",
+          "to": "S01-OP04",
+          "produced": "observations",
+          "required": "base, observations"
+        },
+        {
+          "from": "S01-OP03",
+          "to": "S01-OP06",
+          "produced": "observations",
+          "required": "scope outcomes"
+        }
+      ]
+    },
+    {
+      "from": "reference_observation",
+      "to": "reference_generation",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "S01-OP04",
+          "to": "S01-OP05",
+          "produced": "valid candidate 또는 HOLD",
+          "required": "valid candidate"
+        }
+      ]
+    },
+    {
+      "from": "reference_generation",
+      "to": "reference_observation",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "S01-OP05",
+          "to": "S01-OP06",
+          "produced": "confirmed version",
+          "required": "scope outcomes"
+        }
+      ]
+    },
+    {
+      "from": "reference_incident",
+      "to": "external_read",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "S02-OP01",
+          "to": "S02-OP02",
+          "produced": "scope classification",
+          "required": "current/previous references"
+        }
+      ]
+    },
+    {
+      "from": "external_read",
+      "to": "reference_generation",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "S02-OP02",
+          "to": "S02-OP03",
+          "produced": "usability evidence",
+          "required": "previous usable evidence"
+        }
+      ]
+    },
+    {
+      "from": "external_read",
+      "to": "reference_incident",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "S02-OP02",
+          "to": "S02-OP04",
+          "produced": "usability evidence",
+          "required": "both unusable evidence"
+        }
+      ]
+    },
+    {
+      "from": "reference_generation",
+      "to": "reference_incident",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "S02-OP03",
+          "to": "S02-OP05",
+          "produced": "restore result",
+          "required": "incident, latest same-scope evidence"
+        }
+      ]
+    },
+    {
+      "from": "resource_lifecycle",
+      "to": "material_lifecycle",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "S03-OP01",
+          "to": "S03-OP03",
+          "produced": "cleanup scope",
+          "required": "staging/final/temp, grace"
+        }
+      ]
+    },
+    {
+      "from": "material_lifecycle",
+      "to": "record_integrity",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "S03-OP04",
+          "to": "S03-OP05",
+          "produced": "cleanup result",
+          "required": "cleanup evidence"
+        }
+      ]
+    },
+    {
+      "from": "work_recovery",
+      "to": "record_integrity",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "S04-OP01",
+          "to": "S04-OP02",
+          "produced": "recovery context",
+          "required": "work_ref"
+        }
+      ]
+    },
+    {
+      "from": "record_integrity",
+      "to": "external_read",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "S04-OP02",
+          "to": "S04-OP03",
+          "produced": "durable facts",
+          "required": "missing END, authorized scope"
+        }
+      ]
+    },
+    {
+      "from": "record_integrity",
+      "to": "work_recovery",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "S04-OP02",
+          "to": "S04-OP04",
+          "produced": "durable facts",
+          "required": "facts"
+        }
+      ]
+    },
+    {
+      "from": "external_read",
+      "to": "work_recovery",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "S04-OP03",
+          "to": "S04-OP04",
+          "produced": "facts or unknown",
+          "required": "facts"
+        }
+      ]
+    },
+    {
+      "from": "work_recovery",
+      "to": "work_completion",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "S04-OP04",
+          "to": "S04-OP05",
+          "produced": "reconciled facts",
+          "required": "all goals/claims"
+        }
+      ]
+    },
+    {
+      "from": "work_admission",
+      "to": "external_read",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "from": "S06-OP02",
+          "to": "S06-OP03",
+          "produced": "new or existing work",
+          "required": "new work, existing profile"
+        }
+      ]
+    },
+    {
+      "from": "approval_basis",
+      "to": "record_integrity",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "op": "W01-OP06",
+          "data": "D02",
+          "guard": "immutable approval basis; RESPONSE id returned after commit"
+        }
+      ]
+    },
+    {
+      "from": "work_recovery",
+      "to": "lesson_reflection",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "op": "S04-OP04",
+          "data": "D05 + D02 or import destination",
+          "guard": "confirmed effect only; missing local mutation and goal END atomic"
+        }
+      ]
+    },
+    {
+      "from": "User",
+      "to": "Environment.s3",
+      "kind": "EXECUTE_OR_TRANSPORT",
+      "traces": [
+        {
+          "op": "F01-OP03",
+          "data": "file bytes + signed POST fields",
+          "guard": "staging only; exact key/type/size/checksum/expiry"
+        }
+      ]
+    },
+    {
+      "from": "Environment.s3",
+      "to": "User",
+      "kind": "EXECUTE_OR_TRANSPORT",
+      "traces": [
+        {
+          "op": "F02-OP03",
+          "data": "file bytes",
+          "guard": "signed GET for authorized final object; no-store redirect"
+        }
+      ]
+    },
+    {
+      "from": "work_admission",
+      "to": "record_integrity",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "op": "W03-OP04",
+          "data": "accepted goals + approval ref",
+          "guard": "REQUEST/RESPONSE/representative TASK atomic"
+        }
+      ]
+    },
+    {
+      "from": "Router.http",
+      "to": "service_session",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 0,
+          "source": "U",
+          "target": "A01-OP01",
+          "produced": null,
+          "required": "form, CSRF cookie",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 6,
+          "source": "U",
+          "target": "A02-OP01",
+          "produced": null,
+          "required": "session cookie",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 10,
+          "source": "U",
+          "target": "A05-OP01",
+          "produced": null,
+          "required": "session, CSRF, Origin, boolean",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 24,
+          "source": "U",
+          "target": "A04-OP01",
+          "produced": null,
+          "required": "Origin, session, CSRF",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 28,
+          "source": "U",
+          "target": "L01-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 38,
+          "source": "U",
+          "target": "L02-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 46,
+          "source": "U",
+          "target": "L03-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 54,
+          "source": "U",
+          "target": "L04-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 64,
+          "source": "U",
+          "target": "L05-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 74,
+          "source": "U",
+          "target": "L06-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 79,
+          "source": "U",
+          "target": "L07-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 84,
+          "source": "U",
+          "target": "P01-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 89,
+          "source": "U",
+          "target": "F01-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 97,
+          "source": "U",
+          "target": "F02-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 104,
+          "source": "U",
+          "target": "W01-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 119,
+          "source": "U",
+          "target": "W02-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 147,
+          "source": "U",
+          "target": "W03-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 198,
+          "source": "U",
+          "target": "W04-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 204,
+          "source": "U",
+          "target": "I01-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Environment.google",
+      "to": "service_session",
+      "kind": "EXECUTE_OR_TRANSPORT",
+      "traces": [
+        {
+          "source_index": 2,
+          "source": "GOOGLE",
+          "target": "A01-OP02",
+          "produced": null,
+          "required": "credential, 공개키 캐시",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.accounts",
+      "to": "account_lifecycle",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 4,
+          "source": "DB.accounts",
+          "target": "A01-OP03",
+          "produced": null,
+          "required": "검증된 sub",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 9,
+          "source": "DB.accounts",
+          "target": "A02-OP02",
+          "produced": null,
+          "required": "확정 계정 설정",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 13,
+          "source": "DB.accounts",
+          "target": "A05-OP02",
+          "produced": null,
+          "required": "계정, 변경값",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 19,
+          "source": "DB.accounts",
+          "target": "A03-OP01",
+          "produced": null,
+          "required": "session, CSRF, Origin",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.accounts",
+      "to": "service_session",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 7,
+          "source": "DB.accounts",
+          "target": "A02-OP01",
+          "produced": null,
+          "required": "session cookie",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 11,
+          "source": "DB.accounts",
+          "target": "A05-OP01",
+          "produced": null,
+          "required": "session, CSRF, Origin, boolean",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 29,
+          "source": "DB.accounts",
+          "target": "L01-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 39,
+          "source": "DB.accounts",
+          "target": "L02-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 47,
+          "source": "DB.accounts",
+          "target": "L03-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 55,
+          "source": "DB.accounts",
+          "target": "L04-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 65,
+          "source": "DB.accounts",
+          "target": "L05-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 75,
+          "source": "DB.accounts",
+          "target": "L06-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 80,
+          "source": "DB.accounts",
+          "target": "L07-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 85,
+          "source": "DB.accounts",
+          "target": "P01-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 90,
+          "source": "DB.accounts",
+          "target": "F01-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 98,
+          "source": "DB.accounts",
+          "target": "F02-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 105,
+          "source": "DB.accounts",
+          "target": "W01-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 120,
+          "source": "DB.accounts",
+          "target": "W02-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 148,
+          "source": "DB.accounts",
+          "target": "W03-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 199,
+          "source": "DB.accounts",
+          "target": "W04-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 205,
+          "source": "DB.accounts",
+          "target": "I01-OP01",
+          "produced": null,
+          "required": "session, 요청",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.operations",
+      "to": "account_lifecycle",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 17,
+          "source": "DB.operations",
+          "target": "A05-OP04",
+          "produced": null,
+          "required": "관련 작동의 검증된 사실",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 22,
+          "source": "DB.operations",
+          "target": "A03-OP02",
+          "produced": null,
+          "required": "계정, 소유 활성 레슨",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Router.http",
+      "to": "account_lifecycle",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 18,
+          "source": "U",
+          "target": "A03-OP01",
+          "produced": null,
+          "required": "session, CSRF, Origin",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.lessons",
+      "to": "account_lifecycle",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 21,
+          "source": "DB.lessons",
+          "target": "A03-OP02",
+          "produced": null,
+          "required": "계정, 소유 활성 레슨",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.runtime",
+      "to": "viewer_interaction",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 27,
+          "source": "LIVE",
+          "target": "A04-OP03",
+          "produced": null,
+          "required": "사용자 연결, 진행 업무",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.materials",
+      "to": "material_lifecycle",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 33,
+          "source": "STORE",
+          "target": "L01-OP03",
+          "produced": null,
+          "required": "내부 URL, 계정, 파일 ID",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 59,
+          "source": "STORE",
+          "target": "L04-OP03",
+          "produced": null,
+          "required": "내부 URL, 계정, 파일 ID",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 69,
+          "source": "STORE",
+          "target": "L05-OP03",
+          "produced": null,
+          "required": "내부 URL, 계정, 파일 ID",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 93,
+          "source": "STORE",
+          "target": "F01-OP02",
+          "produced": null,
+          "required": "size_bytes, media_type, sha256",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 96,
+          "source": "STORE",
+          "target": "F01-OP03",
+          "produced": null,
+          "required": "계정, 허용 조건",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 101,
+          "source": "STORE",
+          "target": "F02-OP02",
+          "produced": null,
+          "required": "계정, file_id",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 103,
+          "source": "STORE",
+          "target": "F02-OP03",
+          "produced": null,
+          "required": "허용 파일",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 276,
+          "source": "STORE",
+          "target": "S03-OP03",
+          "produced": null,
+          "required": "staging/final/temp, grace",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 280,
+          "source": "STORE",
+          "target": "S03-OP04",
+          "produced": null,
+          "required": "eligible objects",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.lessons",
+      "to": "lesson_content",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 36,
+          "source": "DB.lessons",
+          "target": "L01-OP04",
+          "produced": null,
+          "required": "검증 후보, 확정 파일, 기존 스냅샷",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 41,
+          "source": "DB.lessons",
+          "target": "L02-OP02",
+          "produced": null,
+          "required": "계정, 선택 lesson_id",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 49,
+          "source": "DB.lessons",
+          "target": "L03-OP02",
+          "produced": null,
+          "required": "계정, 선택 lesson_id",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 62,
+          "source": "DB.lessons",
+          "target": "L04-OP04",
+          "produced": null,
+          "required": "검증 후보, 확정 파일, 기존 스냅샷",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 72,
+          "source": "DB.lessons",
+          "target": "L05-OP04",
+          "produced": null,
+          "required": "검증 후보, 확정 파일, 기존 스냅샷",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 77,
+          "source": "DB.lessons",
+          "target": "L06-OP02",
+          "produced": null,
+          "required": "소유 활성 레슨",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 82,
+          "source": "DB.lessons",
+          "target": "L07-OP02",
+          "produced": null,
+          "required": "현재 스냅샷, 자료 링크",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.operations",
+      "to": "record_integrity",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 43,
+          "source": "DB.operations",
+          "target": "L02-OP03",
+          "produced": null,
+          "required": "현재 연결 대상, Operations",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 51,
+          "source": "DB.operations",
+          "target": "L03-OP03",
+          "produced": null,
+          "required": "현재 연결 대상, Operations",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 140,
+          "source": "DB.operations",
+          "target": "W02-OP08",
+          "produced": null,
+          "required": "수락 목표, 결과 증거",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 171,
+          "source": "DB.operations",
+          "target": "W03-OP08",
+          "produced": null,
+          "required": "검증된 승인 목표, 현재 실행 소유권, 기존 시도 기록",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 192,
+          "source": "DB.operations",
+          "target": "W03-OP13",
+          "produced": null,
+          "required": "수락 목표, 결과 증거",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 201,
+          "source": "DB.operations",
+          "target": "W04-OP02",
+          "produced": null,
+          "required": "work_id, 계정",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 234,
+          "source": "DB.operations",
+          "target": "I01-OP11",
+          "produced": null,
+          "required": "수락 목표, 결과 증거",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 283,
+          "source": "DB.operations",
+          "target": "S03-OP05",
+          "produced": null,
+          "required": "cleanup evidence",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 287,
+          "source": "DB.operations",
+          "target": "S04-OP02",
+          "produced": null,
+          "required": "work_ref",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.platforms",
+      "to": "reference_generation",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 87,
+          "source": "DB.platforms",
+          "target": "P01-OP02",
+          "produced": null,
+          "required": "플랫폼 및 지원 근거",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 250,
+          "source": "DB.platforms",
+          "target": "S01-OP05",
+          "produced": null,
+          "required": "valid candidate",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 261,
+          "source": "DB.platforms",
+          "target": "S02-OP03",
+          "produced": null,
+          "required": "previous usable evidence",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Configuration",
+      "to": "material_lifecycle",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 92,
+          "source": "CONFIG",
+          "target": "F01-OP02",
+          "produced": null,
+          "required": "size_bytes, media_type, sha256",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.lessons",
+      "to": "material_lifecycle",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 100,
+          "source": "DB.lessons",
+          "target": "F02-OP02",
+          "produced": null,
+          "required": "계정, file_id",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 277,
+          "source": "DB.lessons",
+          "target": "S03-OP03",
+          "produced": null,
+          "required": "staging/final/temp, grace",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.lessons",
+      "to": "approval_basis",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 107,
+          "source": "DB.lessons",
+          "target": "W01-OP02",
+          "produced": null,
+          "required": "operation, targets",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 152,
+          "source": "DB.lessons",
+          "target": "W03-OP03",
+          "produced": null,
+          "required": "준비 후보, 현재 레슨/Reference/지원/파일",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.platforms",
+      "to": "approval_basis",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 109,
+          "source": "DB.platforms",
+          "target": "W01-OP03",
+          "produced": null,
+          "required": "목표, Reference, 지원 근거",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 153,
+          "source": "DB.platforms",
+          "target": "W03-OP03",
+          "produced": null,
+          "required": "준비 후보, 현재 레슨/Reference/지원/파일",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.operations",
+      "to": "approval_basis",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 110,
+          "source": "DB.operations",
+          "target": "W01-OP03",
+          "produced": null,
+          "required": "목표, Reference, 지원 근거",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 118,
+          "source": "DB.operations",
+          "target": "W01-OP06",
+          "produced": null,
+          "required": "검토 대상",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 155,
+          "source": "DB.operations",
+          "target": "W03-OP03",
+          "produced": null,
+          "required": "준비 후보, 현재 레슨/Reference/지원/파일",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.materials",
+      "to": "approval_basis",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 111,
+          "source": "STORE",
+          "target": "W01-OP03",
+          "produced": null,
+          "required": "목표, Reference, 지원 근거",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 154,
+          "source": "STORE",
+          "target": "W03-OP03",
+          "produced": null,
+          "required": "준비 후보, 현재 레슨/Reference/지원/파일",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Environment.ai",
+      "to": "conversion_engine",
+      "kind": "EXECUTE_OR_TRANSPORT",
+      "traces": [
+        {
+          "source_index": 114,
+          "source": "AI",
+          "target": "W01-OP04",
+          "produced": null,
+          "required": "고정 기준, 최신본",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 224,
+          "source": "AI",
+          "target": "I01-OP08",
+          "produced": null,
+          "required": "검증 필드, Reference",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.lessons",
+      "to": "work_admission",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 122,
+          "source": "DB.lessons",
+          "target": "W02-OP02",
+          "produced": null,
+          "required": "platform_id, optional lesson_id",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 210,
+          "source": "DB.lessons",
+          "target": "I01-OP03",
+          "produced": null,
+          "required": "종료 READ 증거, 대상, 목적지",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 305,
+          "source": "DB.lessons",
+          "target": "S06-OP01",
+          "produced": null,
+          "required": "daily tick, linked targets",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.platforms",
+      "to": "work_admission",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 123,
+          "source": "DB.platforms",
+          "target": "W02-OP02",
+          "produced": null,
+          "required": "platform_id, optional lesson_id",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 306,
+          "source": "DB.platforms",
+          "target": "S06-OP01",
+          "produced": null,
+          "required": "daily tick, linked targets",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.operations",
+      "to": "work_admission",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 125,
+          "source": "DB.operations",
+          "target": "W02-OP03",
+          "produced": null,
+          "required": "확정 목표 집합, 기준",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 150,
+          "source": "DB.operations",
+          "target": "W03-OP02",
+          "produced": null,
+          "required": "preparation_id, 선택 대상",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 157,
+          "source": "DB.operations",
+          "target": "W03-OP04",
+          "produced": null,
+          "required": "확정 목표 집합, 기준",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 207,
+          "source": "DB.operations",
+          "target": "I01-OP02",
+          "produced": null,
+          "required": "source READ, 정규화 대상/목적지",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 209,
+          "source": "DB.operations",
+          "target": "I01-OP03",
+          "produced": null,
+          "required": "종료 READ 증거, 대상, 목적지",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 212,
+          "source": "DB.operations",
+          "target": "I01-OP04",
+          "produced": null,
+          "required": "확정 목표 집합, 기준",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 308,
+          "source": "DB.operations",
+          "target": "S06-OP02",
+          "produced": null,
+          "required": "account/platform/local date",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.platforms",
+      "to": "work_execution",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 127,
+          "source": "DB.platforms",
+          "target": "W02-OP04",
+          "produced": null,
+          "required": "수락 목표, 현재 기준",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 159,
+          "source": "DB.platforms",
+          "target": "W03-OP05",
+          "produced": null,
+          "required": "수락 목표, 현재 기준",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 167,
+          "source": "DB.platforms",
+          "target": "W03-OP07",
+          "produced": null,
+          "required": "승인 목표, 접근, 현재 기준",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 214,
+          "source": "DB.platforms",
+          "target": "I01-OP05",
+          "produced": null,
+          "required": "수락 목표, 현재 기준",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.operations",
+      "to": "work_execution",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 128,
+          "source": "DB.operations",
+          "target": "W02-OP04",
+          "produced": null,
+          "required": "수락 목표, 현재 기준",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 160,
+          "source": "DB.operations",
+          "target": "W03-OP05",
+          "produced": null,
+          "required": "수락 목표, 현재 기준",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 168,
+          "source": "DB.operations",
+          "target": "W03-OP07",
+          "produced": null,
+          "required": "승인 목표, 접근, 현재 기준",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 215,
+          "source": "DB.operations",
+          "target": "I01-OP05",
+          "produced": null,
+          "required": "수락 목표, 현재 기준",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.runtime",
+      "to": "external_access",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 130,
+          "source": "LIVE",
+          "target": "W02-OP05",
+          "produced": null,
+          "required": "실행 문맥, deadline",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 162,
+          "source": "LIVE",
+          "target": "W03-OP06",
+          "produced": null,
+          "required": "실행 문맥, deadline",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 217,
+          "source": "LIVE",
+          "target": "I01-OP06",
+          "produced": null,
+          "required": "실행 문맥, deadline",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "ExternalPlatform",
+      "to": "external_access",
+      "kind": "INDIRECT_EVIDENCE",
+      "traces": [
+        {
+          "source_index": 131,
+          "source": "EXT",
+          "target": "W02-OP05",
+          "produced": null,
+          "required": "실행 문맥, deadline",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 163,
+          "source": "EXT",
+          "target": "W03-OP06",
+          "produced": null,
+          "required": "실행 문맥, deadline",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 218,
+          "source": "EXT",
+          "target": "I01-OP06",
+          "produced": null,
+          "required": "실행 문맥, deadline",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ],
+      "via": "Environment.browser_worker",
+      "direct": false
+    },
+    {
+      "from": "ExternalPlatform",
+      "to": "external_read",
+      "kind": "INDIRECT_EVIDENCE",
+      "traces": [
+        {
+          "source_index": 134,
+          "source": "EXT",
+          "target": "W02-OP06",
+          "produced": null,
+          "required": "검증 접근, 범위, Reference",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 221,
+          "source": "EXT",
+          "target": "I01-OP07",
+          "produced": null,
+          "required": "검증 접근, 정확 URL, Reference",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 245,
+          "source": "EXT",
+          "target": "S01-OP03",
+          "produced": null,
+          "required": "scope, Reference",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 259,
+          "source": "EXT",
+          "target": "S02-OP02",
+          "produced": null,
+          "required": "current/previous references",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 289,
+          "source": "EXT",
+          "target": "S04-OP03",
+          "produced": null,
+          "required": "missing END, authorized scope",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 311,
+          "source": "EXT",
+          "target": "S06-OP03",
+          "produced": null,
+          "required": "new work, existing profile",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ],
+      "via": "Environment.browser_worker",
+      "direct": false
+    },
+    {
+      "from": "Data.runtime",
+      "to": "resource_lifecycle",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 136,
+          "source": "LIVE",
+          "target": "W02-OP07",
+          "produced": null,
+          "required": "대상 자원",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 186,
+          "source": "LIVE",
+          "target": "W03-OP12",
+          "produced": null,
+          "required": "대상 자원",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 230,
+          "source": "LIVE",
+          "target": "I01-OP10",
+          "produced": null,
+          "required": "대상 자원",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 271,
+          "source": "LIVE",
+          "target": "S03-OP01",
+          "produced": null,
+          "required": "deadline/event/obligation",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 274,
+          "source": "LIVE",
+          "target": "S03-OP02",
+          "produced": null,
+          "required": "scope, consent, retention",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.operations",
+      "to": "work_completion",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 143,
+          "source": "DB.operations",
+          "target": "W02-OP09",
+          "produced": null,
+          "required": "전체 목표 및 claim END",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 145,
+          "source": "DB.operations",
+          "target": "W02-OP10",
+          "produced": null,
+          "required": "관련 작동의 검증된 사실",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 195,
+          "source": "DB.operations",
+          "target": "W03-OP14",
+          "produced": null,
+          "required": "전체 목표 및 claim END",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 237,
+          "source": "DB.operations",
+          "target": "I01-OP12",
+          "produced": null,
+          "required": "전체 목표 및 claim END",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 297,
+          "source": "DB.operations",
+          "target": "S04-OP05",
+          "produced": null,
+          "required": "all goals/claims",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 313,
+          "source": "DB.operations",
+          "target": "S06-OP04",
+          "produced": null,
+          "required": "observations",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.lessons",
+      "to": "work_completion",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 146,
+          "source": "DB.lessons",
+          "target": "W02-OP10",
+          "produced": null,
+          "required": "관련 작동의 검증된 사실",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.lessons",
+      "to": "work_execution",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 166,
+          "source": "DB.lessons",
+          "target": "W03-OP07",
+          "produced": null,
+          "required": "승인 목표, 접근, 현재 기준",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.materials",
+      "to": "work_execution",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 169,
+          "source": "STORE",
+          "target": "W03-OP07",
+          "produced": null,
+          "required": "승인 목표, 접근, 현재 기준",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.runtime",
+      "to": "record_integrity",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 172,
+          "source": "LIVE",
+          "target": "W03-OP08",
+          "produced": null,
+          "required": "검증된 승인 목표, 현재 실행 소유권, 기존 시도 기록",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "ExternalPlatform",
+      "to": "external_write",
+      "kind": "INDIRECT_EVIDENCE",
+      "traces": [
+        {
+          "source_index": 175,
+          "source": "EXT",
+          "target": "W03-OP09",
+          "produced": null,
+          "required": "확정된 신규 외부 변경 TASK, 승인 계획, 유효 실행 소유권",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ],
+      "via": "Environment.browser_worker",
+      "direct": false
+    },
+    {
+      "from": "Data.materials",
+      "to": "external_write",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 176,
+          "source": "STORE",
+          "target": "W03-OP09",
+          "produced": null,
+          "required": "확정된 신규 외부 변경 TASK, 승인 계획, 유효 실행 소유권",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "ExternalPlatform",
+      "to": "record_integrity",
+      "kind": "INDIRECT_EVIDENCE",
+      "traces": [
+        {
+          "source_index": 180,
+          "source": "EXT",
+          "target": "W03-OP10",
+          "produced": null,
+          "required": "증거, 목표, identity",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ],
+      "via": "Environment.browser_worker",
+      "direct": false
+    },
+    {
+      "from": "Data.lessons",
+      "to": "lesson_reflection",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 183,
+          "source": "DB.lessons",
+          "target": "W03-OP11",
+          "produced": null,
+          "required": "확정 효과, 승인 content/materials, 현재 기준",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 227,
+          "source": "DB.lessons",
+          "target": "I01-OP09",
+          "produced": null,
+          "required": "저장 후보, 목적지 기준",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.materials",
+      "to": "lesson_reflection",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 184,
+          "source": "STORE",
+          "target": "W03-OP11",
+          "produced": null,
+          "required": "확정 효과, 승인 content/materials, 현재 기준",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.runtime",
+      "to": "work_completion",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 203,
+          "source": "LIVE",
+          "target": "W04-OP03",
+          "produced": null,
+          "required": "영속 사실, live ownership",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.platforms",
+      "to": "conversion_engine",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 223,
+          "source": "DB.platforms",
+          "target": "I01-OP08",
+          "produced": null,
+          "required": "검증 필드, Reference",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.operations",
+      "to": "lesson_reflection",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 228,
+          "source": "DB.operations",
+          "target": "I01-OP09",
+          "produced": null,
+          "required": "저장 후보, 목적지 기준",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Router.system",
+      "to": "work_execution",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 238,
+          "source": "TICK",
+          "target": "S01-OP01",
+          "produced": null,
+          "required": "daily tick, configured scopes",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Configuration",
+      "to": "work_execution",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 239,
+          "source": "CONFIG",
+          "target": "S01-OP01",
+          "produced": null,
+          "required": "daily tick, configured scopes",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.runtime",
+      "to": "work_execution",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 240,
+          "source": "LIVE",
+          "target": "S01-OP01",
+          "produced": null,
+          "required": "daily tick, configured scopes",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.platforms",
+      "to": "reference_observation",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 242,
+          "source": "DB.platforms",
+          "target": "S01-OP02",
+          "produced": null,
+          "required": "run context",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.operations",
+      "to": "reference_observation",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 243,
+          "source": "DB.operations",
+          "target": "S01-OP02",
+          "produced": null,
+          "required": "run context",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 254,
+          "source": "DB.operations",
+          "target": "S01-OP06",
+          "produced": null,
+          "required": "scope outcomes",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Environment.ai",
+      "to": "reference_observation",
+      "kind": "EXECUTE_OR_TRANSPORT",
+      "traces": [
+        {
+          "source_index": 248,
+          "source": "AI",
+          "target": "S01-OP04",
+          "produced": null,
+          "required": "base, observations",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Router.system",
+      "to": "reference_incident",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 255,
+          "source": "EVENT",
+          "target": "S02-OP01",
+          "produced": null,
+          "required": "feedback, send evidence",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.platforms",
+      "to": "reference_incident",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 256,
+          "source": "DB.platforms",
+          "target": "S02-OP01",
+          "produced": null,
+          "required": "feedback, send evidence",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.platforms",
+      "to": "external_read",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 258,
+          "source": "DB.platforms",
+          "target": "S02-OP02",
+          "produced": null,
+          "required": "current/previous references",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.operations",
+      "to": "reference_incident",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 263,
+          "source": "DB.operations",
+          "target": "S02-OP04",
+          "produced": null,
+          "required": "both unusable evidence",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 267,
+          "source": "DB.operations",
+          "target": "S02-OP05",
+          "produced": null,
+          "required": "incident, latest same-scope evidence",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "ExternalPlatform",
+      "to": "reference_incident",
+      "kind": "INDIRECT_EVIDENCE",
+      "traces": [
+        {
+          "source_index": 268,
+          "source": "EXT",
+          "target": "S02-OP05",
+          "produced": null,
+          "required": "incident, latest same-scope evidence",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ],
+      "via": "Environment.browser_worker",
+      "direct": false
+    },
+    {
+      "from": "Router.system",
+      "to": "resource_lifecycle",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 269,
+          "source": "EVENT",
+          "target": "S03-OP01",
+          "produced": null,
+          "required": "deadline/event/obligation",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.operations",
+      "to": "resource_lifecycle",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 270,
+          "source": "DB.operations",
+          "target": "S03-OP01",
+          "produced": null,
+          "required": "deadline/event/obligation",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.accounts",
+      "to": "resource_lifecycle",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 273,
+          "source": "DB.accounts",
+          "target": "S03-OP02",
+          "produced": null,
+          "required": "scope, consent, retention",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.operations",
+      "to": "material_lifecycle",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 278,
+          "source": "DB.operations",
+          "target": "S03-OP03",
+          "produced": null,
+          "required": "staging/final/temp, grace",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Router.system",
+      "to": "work_recovery",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 284,
+          "source": "EVENT",
+          "target": "S04-OP01",
+          "produced": null,
+          "required": "startup/ownership expiry/record failure",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.runtime",
+      "to": "work_recovery",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 285,
+          "source": "LIVE",
+          "target": "S04-OP01",
+          "produced": null,
+          "required": "startup/ownership expiry/record failure",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.runtime",
+      "to": "external_read",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 290,
+          "source": "LIVE",
+          "target": "S04-OP03",
+          "produced": null,
+          "required": "missing END, authorized scope",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 310,
+          "source": "LIVE",
+          "target": "S06-OP03",
+          "produced": null,
+          "required": "new work, existing profile",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.operations",
+      "to": "work_recovery",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 293,
+          "source": "DB.operations",
+          "target": "S04-OP04",
+          "produced": null,
+          "required": "facts",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.lessons",
+      "to": "work_recovery",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 294,
+          "source": "DB.lessons",
+          "target": "S04-OP04",
+          "produced": null,
+          "required": "facts",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Router.system",
+      "to": "operational_telemetry",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 298,
+          "source": "EVENT",
+          "target": "S05-OP01",
+          "produced": null,
+          "required": "runtime events",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Environment.monitor",
+      "to": "operational_telemetry",
+      "kind": "EXECUTE_OR_TRANSPORT",
+      "traces": [
+        {
+          "source_index": 300,
+          "source": "METRICS",
+          "target": "S05-OP02",
+          "produced": null,
+          "required": "private scrape/query",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Configuration",
+      "to": "operational_telemetry",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 302,
+          "source": "CONFIG",
+          "target": "S05-OP03",
+          "produced": null,
+          "required": "configured condition",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Router.system",
+      "to": "work_admission",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 303,
+          "source": "TICK",
+          "target": "S06-OP01",
+          "produced": null,
+          "required": "daily tick, linked targets",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.accounts",
+      "to": "work_admission",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 304,
+          "source": "DB.accounts",
+          "target": "S06-OP01",
+          "produced": null,
+          "required": "daily tick, linked targets",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Router.system",
+      "to": "session_maintenance",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 314,
+          "source": "TICK",
+          "target": "S07-OP01",
+          "produced": null,
+          "required": "due profile, policy",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.runtime",
+      "to": "session_maintenance",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 315,
+          "source": "LIVE",
+          "target": "S07-OP01",
+          "produced": null,
+          "required": "due profile, policy",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 324,
+          "source": "LIVE",
+          "target": "S07-OP03",
+          "produced": null,
+          "required": "verified activity",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.accounts",
+      "to": "session_maintenance",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 316,
+          "source": "DB.accounts",
+          "target": "S07-OP01",
+          "produced": null,
+          "required": "due profile, policy",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.platforms",
+      "to": "session_maintenance",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 317,
+          "source": "DB.platforms",
+          "target": "S07-OP01",
+          "produced": null,
+          "required": "due profile, policy",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "Data.operations",
+      "to": "session_maintenance",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "source_index": 318,
+          "source": "DB.operations",
+          "target": "S07-OP01",
+          "produced": null,
+          "required": "due profile, policy",
+          "kind": "source_dependency_not_direct_access"
+        },
+        {
+          "source_index": 323,
+          "source": "DB.operations",
+          "target": "S07-OP03",
+          "produced": null,
+          "required": "verified activity",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ]
+    },
+    {
+      "from": "ExternalPlatform",
+      "to": "session_maintenance",
+      "kind": "INDIRECT_EVIDENCE",
+      "traces": [
+        {
+          "source_index": 320,
+          "source": "EXT",
+          "target": "S07-OP02",
+          "produced": null,
+          "required": "permitted action",
+          "kind": "source_dependency_not_direct_access"
+        }
+      ],
+      "via": "Environment.browser_worker",
+      "direct": false
+    },
+    {
+      "from": "User",
+      "to": "Router.http",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "API request"
+        }
+      ]
+    },
+    {
+      "from": "Router.http",
+      "to": "User",
+      "kind": "TRANSFER_DEPENDENCY",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "API response"
+        }
+      ]
+    },
+    {
+      "from": "User",
+      "to": "Environment.viewer",
+      "kind": "EXECUTE_OR_TRANSPORT",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "interactive authentication"
+        }
+      ]
+    },
+    {
+      "from": "Environment.viewer",
+      "to": "User",
+      "kind": "EXECUTE_OR_TRANSPORT",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "browser view"
+        }
+      ]
+    },
+    {
+      "from": "Environment.viewer",
+      "to": "viewer_interaction",
+      "kind": "EXECUTE_OR_TRANSPORT",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "scoped connection"
+        }
+      ]
+    },
+    {
+      "from": "viewer_interaction",
+      "to": "Environment.viewer",
+      "kind": "EXECUTE_OR_TRANSPORT",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "grant and close"
+        }
+      ]
+    },
+    {
+      "from": "Environment.browser_worker",
+      "to": "ExternalPlatform",
+      "kind": "EXECUTE_OR_TRANSPORT",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "bounded browser commands"
+        }
+      ]
+    },
+    {
+      "from": "ExternalPlatform",
+      "to": "Environment.browser_worker",
+      "kind": "EXECUTE_OR_TRANSPORT",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "page and effect evidence"
+        }
+      ]
+    },
+    {
+      "from": "external_access",
+      "to": "Environment.browser_worker",
+      "kind": "EXECUTE_OR_TRANSPORT",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "allocate and authenticate"
+        }
+      ]
+    },
+    {
+      "from": "external_read",
+      "to": "Environment.browser_worker",
+      "kind": "EXECUTE_OR_TRANSPORT",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "read commands"
+        }
+      ]
+    },
+    {
+      "from": "external_write",
+      "to": "Environment.browser_worker",
+      "kind": "EXECUTE_OR_TRANSPORT",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "approved write commands"
+        }
+      ]
+    },
+    {
+      "from": "session_maintenance",
+      "to": "Environment.browser_worker",
+      "kind": "EXECUTE_OR_TRANSPORT",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "conditional read-only activity"
+        }
+      ]
+    },
+    {
+      "from": "resource_lifecycle",
+      "to": "Environment.browser_worker",
+      "kind": "EXECUTE_OR_TRANSPORT",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "release or purge"
+        }
+      ]
+    },
+    {
+      "from": "external_access",
+      "to": "Data.profile",
+      "kind": "RESOURCE_DEPENDENCY",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "profile generation"
+        }
+      ]
+    },
+    {
+      "from": "session_maintenance",
+      "to": "Data.profile",
+      "kind": "RESOURCE_DEPENDENCY",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "profile evidence"
+        }
+      ]
+    },
+    {
+      "from": "resource_lifecycle",
+      "to": "Data.profile",
+      "kind": "RESOURCE_DEPENDENCY",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "exact generation cleanup"
+        }
+      ]
+    },
+    {
+      "from": "material_lifecycle",
+      "to": "Data.temporary_files",
+      "kind": "RESOURCE_DEPENDENCY",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "verified temporary file"
+        }
+      ]
+    },
+    {
+      "from": "resource_lifecycle",
+      "to": "Data.temporary_files",
+      "kind": "RESOURCE_DEPENDENCY",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "cleanup"
+        }
+      ]
+    },
+    {
+      "from": "service_session",
+      "to": "Data.client_capabilities",
+      "kind": "RESOURCE_DEPENDENCY",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "session and CSRF"
+        }
+      ]
+    },
+    {
+      "from": "material_lifecycle",
+      "to": "Data.client_capabilities",
+      "kind": "RESOURCE_DEPENDENCY",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "file grants"
+        }
+      ]
+    },
+    {
+      "from": "operational_telemetry",
+      "to": "Data.operational_evidence",
+      "kind": "RESOURCE_DEPENDENCY",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "redacted events"
+        }
+      ]
+    },
+    {
+      "from": "Data.operational_evidence",
+      "to": "Environment.monitor",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "metrics and logs"
+        }
+      ]
+    },
+    {
+      "from": "Data.runtime",
+      "to": "Environment.executor",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "ownership and dispatch"
+        }
+      ]
+    },
+    {
+      "from": "Data.profile",
+      "to": "Environment.browser_worker",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "isolated profile"
+        }
+      ]
+    },
+    {
+      "from": "Data.temporary_files",
+      "to": "Environment.browser_worker",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "verified local files"
+        }
+      ]
+    },
+    {
+      "from": "Data.materials",
+      "to": "Environment.s3",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "object storage"
+        }
+      ]
+    },
+    {
+      "from": "service_session",
+      "to": "Environment.crypto_clock",
+      "kind": "EXECUTE_OR_TRANSPORT",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "signature and expiry"
+        }
+      ]
+    },
+    {
+      "from": "material_lifecycle",
+      "to": "Environment.external_fetch",
+      "kind": "EXECUTE_OR_TRANSPORT",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "authorized material retrieval"
+        }
+      ]
+    },
+    {
+      "from": "Environment.external_fetch",
+      "to": "ExternalPlatform",
+      "kind": "EXECUTE_OR_TRANSPORT",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "allowed retrieval"
+        }
+      ]
+    },
+    {
+      "from": "Data.accounts",
+      "to": "Environment.postgres",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "durable storage"
+        }
+      ]
+    },
+    {
+      "from": "Data.lessons",
+      "to": "Environment.postgres",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "durable storage"
+        }
+      ]
+    },
+    {
+      "from": "Data.platforms",
+      "to": "Environment.postgres",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "durable storage"
+        }
+      ]
+    },
+    {
+      "from": "Data.operations",
+      "to": "Environment.postgres",
+      "kind": "READ_DEPENDENCY",
+      "traces": [
+        {
+          "kind": "architecture_candidate",
+          "data": "durable storage"
+        }
+      ]
+    }
+  ],
+  "write_candidates": [
+    {
+      "op": "A01-OP02",
+      "owner": "service_session",
+      "target": "Environment.google",
+      "kind": "CACHE_REFRESH",
+      "via": null,
+      "condition": "필요 시 키 조회; 서명·issuer·audience·expiry·subject 검증",
+      "state_change": "키 캐시만 갱신"
+    },
+    {
+      "op": "A01-OP03",
+      "owner": "account_lifecycle",
+      "target": "Data.accounts",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "고유 sub 조회 또는 최초 생성; 충돌/커밋 불명 재조회",
+      "state_change": "필요 시 계정 생성"
+    },
+    {
+      "op": "A01-OP04",
+      "owner": "service_session",
+      "target": "Data.client_capabilities",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "24시간 JWT와 결합 CSRF 생성",
+      "state_change": "클라이언트 쿠키"
+    },
+    {
+      "op": "A05-OP02",
+      "owner": "account_lifecycle",
+      "target": "Data.accounts",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "계정 관문에서 설정·동의 증거·철회 정리 의무 원자 기록; 신규 백그라운드 명령 차단",
+      "state_change": "설정 및 Operations"
+    },
+    {
+      "op": "A05-OP02",
+      "owner": "account_lifecycle",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "계정 관문에서 설정·동의 증거·철회 정리 의무 원자 기록; 신규 백그라운드 명령 차단",
+      "state_change": "설정 및 Operations"
+    },
+    {
+      "op": "A05-OP03",
+      "owner": "Router.http",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "철회 시 S03 독립 처리; 설정 반환",
+      "state_change": "정리 의무 유지"
+    },
+    {
+      "op": "A05-OP04",
+      "owner": "account_lifecycle",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "동일 설정 no-op; 변경 시 RECORD_CONSENT 및 policy version/effective time 원자 기록; 불명 commit background 차단",
+      "state_change": "계약에 따른 기록 또는 상태"
+    },
+    {
+      "op": "A03-OP01",
+      "owner": "account_lifecycle",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "활성 계정 및 폐기/수락/효과 시작 관문 직렬화",
+      "state_change": "신규 효과 차단 관문"
+    },
+    {
+      "op": "A03-OP02",
+      "owner": "account_lifecycle",
+      "target": "Data.accounts",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "계정·레슨 논리 폐기 및 동의 철회·정리 의무 원자 커밋",
+      "state_change": "retired_at 및 Operations"
+    },
+    {
+      "op": "A03-OP02",
+      "owner": "account_lifecycle",
+      "target": "Data.lessons",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "계정·레슨 논리 폐기 및 동의 철회·정리 의무 원자 커밋",
+      "state_change": "retired_at 및 Operations"
+    },
+    {
+      "op": "A03-OP02",
+      "owner": "account_lifecycle",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "계정·레슨 논리 폐기 및 동의 철회·정리 의무 원자 커밋",
+      "state_change": "retired_at 및 Operations"
+    },
+    {
+      "op": "A03-OP03",
+      "owner": "service_session",
+      "target": "Data.client_capabilities",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "쿠키 제거; S03 안전 정리",
+      "state_change": "쿠키 제거"
+    },
+    {
+      "op": "A04-OP02",
+      "owner": "service_session",
+      "target": "Data.client_capabilities",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "동일 속성 만료 쿠키 반환; DB/Google 호출 불필요",
+      "state_change": "쿠키 제거"
+    },
+    {
+      "op": "A04-OP03",
+      "owner": "viewer_interaction",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "UI 개인 상태 제거 및 원격 연결 종료; 추가 입력 대기 업무 안전 중단; 승인 실행과 별도 동의 유지",
+      "state_change": "연결 상태"
+    },
+    {
+      "op": "L01-OP03",
+      "owner": "material_lifecycle",
+      "target": "Data.materials",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "owner/file 관문 안정 순서 획득; 정확한 staging 버전 고정; 실제 크기·체크섬·디코딩 유형 검증; immutable final 조건부 생성; 동일 final 재사용; 불명 copy 재조회",
+      "state_change": "final object 생성 가능"
+    },
+    {
+      "op": "L04-OP03",
+      "owner": "material_lifecycle",
+      "target": "Data.materials",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "owner/file 관문 안정 순서 획득; 정확한 staging 버전 고정; 실제 크기·체크섬·디코딩 유형 검증; immutable final 조건부 생성; 동일 final 재사용; 불명 copy 재조회",
+      "state_change": "final object 생성 가능"
+    },
+    {
+      "op": "L05-OP03",
+      "owner": "material_lifecycle",
+      "target": "Data.materials",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "owner/file 관문 안정 순서 획득; 정확한 staging 버전 고정; 실제 크기·체크섬·디코딩 유형 검증; immutable final 조건부 생성; 동일 final 재사용; 불명 copy 재조회",
+      "state_change": "final object 생성 가능"
+    },
+    {
+      "op": "L01-OP04",
+      "owner": "lesson_content",
+      "target": "Data.lessons",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "관문 유지하며 현재 소유권·보호 링크 재검증; 대상 스냅샷만 변경하고 기록 원자 커밋; 확정 snapshot/material canonical digest 및 lesson_id 기록; 이전 digest 가능한 경우 보존",
+      "state_change": "lesson 및 Operations"
+    },
+    {
+      "op": "L01-OP04",
+      "owner": "lesson_content",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "관문 유지하며 현재 소유권·보호 링크 재검증; 대상 스냅샷만 변경하고 기록 원자 커밋; 확정 snapshot/material canonical digest 및 lesson_id 기록; 이전 digest 가능한 경우 보존",
+      "state_change": "lesson 및 Operations"
+    },
+    {
+      "op": "L04-OP04",
+      "owner": "lesson_content",
+      "target": "Data.lessons",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "관문 유지하며 현재 소유권·보호 링크 재검증; 대상 스냅샷만 변경하고 기록 원자 커밋; 확정 snapshot/material canonical digest 및 lesson_id 기록; 이전 digest 가능한 경우 보존",
+      "state_change": "lesson 및 Operations"
+    },
+    {
+      "op": "L04-OP04",
+      "owner": "lesson_content",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "관문 유지하며 현재 소유권·보호 링크 재검증; 대상 스냅샷만 변경하고 기록 원자 커밋; 확정 snapshot/material canonical digest 및 lesson_id 기록; 이전 digest 가능한 경우 보존",
+      "state_change": "lesson 및 Operations"
+    },
+    {
+      "op": "L05-OP04",
+      "owner": "lesson_content",
+      "target": "Data.lessons",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "관문 유지하며 현재 소유권·보호 링크 재검증; 대상 스냅샷만 변경하고 기록 원자 커밋; 확정 snapshot/material canonical digest 및 lesson_id 기록; 이전 digest 가능한 경우 보존",
+      "state_change": "lesson 및 Operations"
+    },
+    {
+      "op": "L05-OP04",
+      "owner": "lesson_content",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "관문 유지하며 현재 소유권·보호 링크 재검증; 대상 스냅샷만 변경하고 기록 원자 커밋; 확정 snapshot/material canonical digest 및 lesson_id 기록; 이전 digest 가능한 경우 보존",
+      "state_change": "lesson 및 Operations"
+    },
+    {
+      "op": "L06-OP02",
+      "owner": "lesson_content",
+      "target": "Data.lessons",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "관문에서 논리 폐기 및 기록 커밋; 스냅샷과 외부 게시물 보존",
+      "state_change": "retired_at, 기록"
+    },
+    {
+      "op": "L06-OP02",
+      "owner": "lesson_content",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "관문에서 논리 폐기 및 기록 커밋; 스냅샷과 외부 게시물 보존",
+      "state_change": "retired_at, 기록"
+    },
+    {
+      "op": "L07-OP02",
+      "owner": "lesson_content",
+      "target": "Data.lessons",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "다른 스냅샷 존재 시 draft 및 해당 포인터만 제거; 보호·미연결 자료 유지; 이미 없으면 no-op",
+      "state_change": "draft, materials, 기록"
+    },
+    {
+      "op": "L07-OP02",
+      "owner": "lesson_content",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "다른 스냅샷 존재 시 draft 및 해당 포인터만 제거; 보호·미연결 자료 유지; 이미 없으면 no-op",
+      "state_change": "draft, materials, 기록"
+    },
+    {
+      "op": "F01-OP03",
+      "owner": "material_lifecycle",
+      "target": "Data.client_capabilities",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "서버 UUID와 owner staging key 생성; 정확한 key/checksum/type/size/expiry POST 권한 생성",
+      "state_change": "임시 권한; 업로드 성공 아님"
+    },
+    {
+      "op": "F02-OP03",
+      "owner": "material_lifecycle",
+      "target": "Data.client_capabilities",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "단기 presigned GET, 303 Location, no-store",
+      "state_change": "임시 bearer 권한"
+    },
+    {
+      "op": "W01-OP06",
+      "owner": "approval_basis",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "실행 가능 대상 존재 시 정확 승인 기준 및 만료 영속 기록; 없으면 ID 없이 반환; preparation_id는 W01 RESPONSE ID; 실행 가능 subset 및 승인 PlanItems/pins 안전 투영; 필수 승인값 저장 불가 시 대상 차단",
+      "state_change": "준비 기록"
+    },
+    {
+      "op": "W02-OP03",
+      "owner": "work_admission",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "REQUEST/RESPONSE/대표 TASK 원자 기록; work_id 반환 및 실행 소유권 발행",
+      "state_change": "영속 수락, live ownership"
+    },
+    {
+      "op": "W02-OP03",
+      "owner": "work_admission",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "REQUEST/RESPONSE/대표 TASK 원자 기록; work_id 반환 및 실행 소유권 발행",
+      "state_change": "영속 수락, live ownership"
+    },
+    {
+      "op": "W02-OP04",
+      "owner": "work_execution",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "정확 대상·지원·Reference·소유권 재확인; 대상 TASK 확정; 대표/목표 TASK는 accepted REQUEST 단위 transaction lock에서 정확 하나 재사용 또는 부재 확인 후 삽입; 중복/불일치 HOLD",
+      "state_change": "TASK"
+    },
+    {
+      "op": "W02-OP05",
+      "owner": "external_access",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "격리 자원 할당; 외부 계정 및 권한 관측; 필요 시 owner-bound 단기 viewer 제공; 직접 로그인 후 실제 권한 재관측; 연결 해제",
+      "state_change": "live phase, 자원"
+    },
+    {
+      "op": "W02-OP07",
+      "owner": "resource_lifecycle",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "viewer 차단, 브라우저 반환 및 임시 파일 정리; 보관은 동의 정책 준수",
+      "state_change": "자원 상태"
+    },
+    {
+      "op": "W02-OP07",
+      "owner": "resource_lifecycle",
+      "target": "Data.temporary_files",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "viewer 차단, 브라우저 반환 및 임시 파일 정리; 보관은 동의 정책 준수",
+      "state_change": "자원 상태"
+    },
+    {
+      "op": "W02-OP08",
+      "owner": "record_integrity",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "TASK 재조회; 부재 입증 시 비실행 복구 TASK; 정확 대상 END 보장; 불명 커밋 재조회",
+      "state_change": "Operations"
+    },
+    {
+      "op": "W02-OP09",
+      "owner": "work_completion",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "목표별 정확 대응 및 집계 검증; 대표 END 기록 후 live ownership 제거",
+      "state_change": "대표 END, live state"
+    },
+    {
+      "op": "W02-OP09",
+      "owner": "work_completion",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "목표별 정확 대응 및 집계 검증; 대표 END 기록 후 live ownership 제거",
+      "state_change": "대표 END, live state"
+    },
+    {
+      "op": "W02-OP10",
+      "owner": "work_completion",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "빈 집합 confirmed; 전부 confirmed/not_found confirmed; 동일 blocked/unknown/auth_required는 해당 상태; 나머지 partial; unsafe URL 생략 및 범위 오류",
+      "state_change": "계약에 따른 기록 또는 상태"
+    },
+    {
+      "op": "W03-OP04",
+      "owner": "work_admission",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "REQUEST/RESPONSE/대표 TASK 원자 기록; work_id 반환 및 실행 소유권 발행",
+      "state_change": "영속 수락, live ownership"
+    },
+    {
+      "op": "W03-OP04",
+      "owner": "work_admission",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "REQUEST/RESPONSE/대표 TASK 원자 기록; work_id 반환 및 실행 소유권 발행",
+      "state_change": "영속 수락, live ownership"
+    },
+    {
+      "op": "W03-OP05",
+      "owner": "work_execution",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "정확 대상·지원·Reference·소유권 재확인; 대상 TASK 확정; 대표/목표 TASK는 accepted REQUEST 단위 transaction lock에서 정확 하나 재사용 또는 부재 확인 후 삽입; 중복/불일치 HOLD",
+      "state_change": "TASK"
+    },
+    {
+      "op": "W03-OP06",
+      "owner": "external_access",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "격리 자원 할당; 외부 계정 및 권한 관측; 필요 시 owner-bound 단기 viewer 제공; 직접 로그인 후 실제 권한 재관측; 연결 해제",
+      "state_change": "live phase, 자원"
+    },
+    {
+      "op": "W03-OP07",
+      "owner": "work_execution",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "계정/레슨 폐기·동일 외부 대상 직렬화; 파일 존재 및 제약 재확인; 필요한 파일은 격리 경로로 검증 전달; 구조 변경 시 무전송 입증 및 허용된 후보 독립 검증",
+      "state_change": "공통 업무 제어의 소유권 및 대상 잠금 확인"
+    },
+    {
+      "op": "W03-OP08",
+      "owner": "record_integrity",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "공통 업무 제어가 동시 실행을 차단하고 소유권을 검증; 외부 변경 TASK를 실제 변경 가능 행동 전에 영속 확정; 기존 또는 불명 기록은 증거 회수만; 현재 DB 정본에서는 목표당 하나의 시도 기록만 허용",
+      "state_change": "외부 변경 TASK; 별도 권한 객체 없음"
+    },
+    {
+      "op": "W03-OP09",
+      "owner": "external_write",
+      "target": "ExternalPlatform",
+      "kind": "EXTERNAL_WRITE",
+      "via": "Environment.browser_worker",
+      "condition": "실행 직전 소유권 및 승인 조건 재검증; 정확 승인 행동을 한 번 수행; 증거 수집; 자동 재전송 금지",
+      "state_change": "외부 효과 가능"
+    },
+    {
+      "op": "W03-OP10",
+      "owner": "record_integrity",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "confirmed/failed/not_reached/unknown을 증거로 구분; 외부 변경 TASK의 END 기록 및 불명 커밋 재조회",
+      "state_change": "외부 변경 시도 END"
+    },
+    {
+      "op": "W03-OP11",
+      "owner": "lesson_reflection",
+      "target": "Data.lessons",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "정확 applied 갱신/삭제 및 포인터 재배치; 마지막 snapshot 삭제 영향 승인 확인 후 논리 폐기; 대상 END와 원자 커밋",
+      "state_change": "lesson/materials/END"
+    },
+    {
+      "op": "W03-OP11",
+      "owner": "lesson_reflection",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "정확 applied 갱신/삭제 및 포인터 재배치; 마지막 snapshot 삭제 영향 승인 확인 후 논리 폐기; 대상 END와 원자 커밋",
+      "state_change": "lesson/materials/END"
+    },
+    {
+      "op": "W03-OP12",
+      "owner": "resource_lifecycle",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "viewer 차단, 브라우저 반환 및 임시 파일 정리; 보관은 동의 정책 준수",
+      "state_change": "자원 상태"
+    },
+    {
+      "op": "W03-OP12",
+      "owner": "resource_lifecycle",
+      "target": "Data.temporary_files",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "viewer 차단, 브라우저 반환 및 임시 파일 정리; 보관은 동의 정책 준수",
+      "state_change": "자원 상태"
+    },
+    {
+      "op": "W03-OP13",
+      "owner": "record_integrity",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "TASK 재조회; 부재 입증 시 비실행 복구 TASK; 정확 대상 END 보장; 불명 커밋 재조회; 이미 원자 저장된 대상 END는 검증 후 재사용, 중복 삽입 금지",
+      "state_change": "Operations"
+    },
+    {
+      "op": "W03-OP14",
+      "owner": "work_completion",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "목표별 정확 대응 및 집계 검증; 대표 END 기록 후 live ownership 제거",
+      "state_change": "대표 END, live state"
+    },
+    {
+      "op": "W03-OP14",
+      "owner": "work_completion",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "목표별 정확 대응 및 집계 검증; 대표 END 기록 후 live ownership 제거",
+      "state_change": "대표 END, live state"
+    },
+    {
+      "op": "W03-OP15",
+      "owner": "work_completion",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "confirmed + confirmed/not_required SUCCESS; confirmed + failed FAILED 외부 성공 표시; confirmed + unknown UNKNOWN; failed/not_reached + not_required FAILED; unknown + not_required UNKNOWN; 기타 금지",
+      "state_change": "계약에 따른 기록 또는 상태"
+    },
+    {
+      "op": "I01-OP04",
+      "owner": "work_admission",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "REQUEST/RESPONSE/대표 TASK 원자 기록; work_id 반환 및 실행 소유권 발행",
+      "state_change": "영속 수락, live ownership"
+    },
+    {
+      "op": "I01-OP04",
+      "owner": "work_admission",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "REQUEST/RESPONSE/대표 TASK 원자 기록; work_id 반환 및 실행 소유권 발행",
+      "state_change": "영속 수락, live ownership"
+    },
+    {
+      "op": "I01-OP05",
+      "owner": "work_execution",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "정확 대상·지원·Reference·소유권 재확인; 대상 TASK 확정; 대표/목표 TASK는 accepted REQUEST 단위 transaction lock에서 정확 하나 재사용 또는 부재 확인 후 삽입; 중복/불일치 HOLD",
+      "state_change": "TASK"
+    },
+    {
+      "op": "I01-OP06",
+      "owner": "external_access",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "격리 자원 할당; 외부 계정 및 권한 관측; 필요 시 owner-bound 단기 viewer 제공; 직접 로그인 후 실제 권한 재관측; 연결 해제",
+      "state_change": "live phase, 자원"
+    },
+    {
+      "op": "I01-OP09",
+      "owner": "lesson_reflection",
+      "target": "Data.lessons",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "링크 충돌 재검증; 신규 UUID 또는 기존 목적지 적용; applied/materials 및 대상 END 원자 커밋",
+      "state_change": "lesson/materials/END"
+    },
+    {
+      "op": "I01-OP09",
+      "owner": "lesson_reflection",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "링크 충돌 재검증; 신규 UUID 또는 기존 목적지 적용; applied/materials 및 대상 END 원자 커밋",
+      "state_change": "lesson/materials/END"
+    },
+    {
+      "op": "I01-OP10",
+      "owner": "resource_lifecycle",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "viewer 차단, 브라우저 반환 및 임시 파일 정리; 보관은 동의 정책 준수",
+      "state_change": "자원 상태"
+    },
+    {
+      "op": "I01-OP10",
+      "owner": "resource_lifecycle",
+      "target": "Data.temporary_files",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "viewer 차단, 브라우저 반환 및 임시 파일 정리; 보관은 동의 정책 준수",
+      "state_change": "자원 상태"
+    },
+    {
+      "op": "I01-OP11",
+      "owner": "record_integrity",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "TASK 재조회; 부재 입증 시 비실행 복구 TASK; 정확 대상 END 보장; 불명 커밋 재조회",
+      "state_change": "Operations"
+    },
+    {
+      "op": "I01-OP12",
+      "owner": "work_completion",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "목표별 정확 대응 및 집계 검증; 대표 END 기록 후 live ownership 제거",
+      "state_change": "대표 END, live state"
+    },
+    {
+      "op": "I01-OP12",
+      "owner": "work_completion",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "목표별 정확 대응 및 집계 검증; 대표 END 기록 후 live ownership 제거",
+      "state_change": "대표 END, live state"
+    },
+    {
+      "op": "S01-OP01",
+      "owner": "work_execution",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "중복 실행 차단; 허용 범위 및 실행권 확인",
+      "state_change": "live ownership"
+    },
+    {
+      "op": "S01-OP02",
+      "owner": "reference_observation",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "REQUEST 및 대표 TASK 기록; 범위별 현재 최대 버전·digest·지원 조회 및 TASK 기록",
+      "state_change": "Operations"
+    },
+    {
+      "op": "S01-OP05",
+      "owner": "reference_generation",
+      "target": "Data.platforms",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "그룹 관문에서 최대 버전 재검증; 기존 이름/지원 복사하여 신규 버전 삽입; 불명 재조회",
+      "state_change": "platforms"
+    },
+    {
+      "op": "S01-OP06",
+      "owner": "reference_observation",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "범위 END 및 대표 END 기록; 확정 변경 advisory 통지; 실행권 반환",
+      "state_change": "Operations/live state"
+    },
+    {
+      "op": "S01-OP06",
+      "owner": "reference_observation",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "범위 END 및 대표 END 기록; 확정 변경 advisory 통지; 실행권 반환",
+      "state_change": "Operations/live state"
+    },
+    {
+      "op": "S02-OP01",
+      "owner": "reference_incident",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "현재/이전 버전 조회; 과거 실패는 사실만 기록; 외부 효과 불명은 결과 관측만",
+      "state_change": "Operations 가능"
+    },
+    {
+      "op": "S02-OP03",
+      "owner": "reference_generation",
+      "target": "Data.platforms",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "그룹 관문에서 현재 버전 재검증 후 이전 내용을 신규 버전으로 복원",
+      "state_change": "platforms/Operations"
+    },
+    {
+      "op": "S02-OP03",
+      "owner": "reference_generation",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "그룹 관문에서 현재 버전 재검증 후 이전 내용을 신규 버전으로 복원",
+      "state_change": "platforms/Operations"
+    },
+    {
+      "op": "S02-OP04",
+      "owner": "reference_incident",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "범위 incident 기록 및 운영자 알림; 허용 시 S01 범위 관측 요청",
+      "state_change": "Operations"
+    },
+    {
+      "op": "S02-OP05",
+      "owner": "reference_incident",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "W01/W03 전 중첩·불명 차단; 최신 버전 정상 경로 해결 증거 및 그룹 잠금 재검증 후 closure 기록",
+      "state_change": "Operations"
+    },
+    {
+      "op": "S03-OP01",
+      "owner": "resource_lifecycle",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "owner/work/resource generation 검증; 만료 viewer 입력 차단; 업무 기한 후 신규 효과 금지",
+      "state_change": "live fence"
+    },
+    {
+      "op": "S03-OP02",
+      "owner": "resource_lifecycle",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "viewer/process 반환; 철회/폐기/만료 시 정확 generation purge; 연결 끊김만으로 purge 금지; 정확 profile creation TASK generation만 purge; 신규 generation 보호; 이전 purge 확정 전 새 retained profile 금지",
+      "state_change": "resources"
+    },
+    {
+      "op": "S03-OP02",
+      "owner": "resource_lifecycle",
+      "target": "Data.profile",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "viewer/process 반환; 철회/폐기/만료 시 정확 generation purge; 연결 끊김만으로 purge 금지; 정확 profile creation TASK generation만 purge; 신규 generation 보호; 이전 purge 확정 전 새 retained profile 금지",
+      "state_change": "resources"
+    },
+    {
+      "op": "S03-OP04",
+      "owner": "material_lifecycle",
+      "target": "Data.materials",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "owner/file 관문에서 attach와 직렬화; 정확 객체 및 임시 경로 제거",
+      "state_change": "storage"
+    },
+    {
+      "op": "S03-OP04",
+      "owner": "material_lifecycle",
+      "target": "Data.temporary_files",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "owner/file 관문에서 attach와 직렬화; 정확 객체 및 임시 경로 제거",
+      "state_change": "storage"
+    },
+    {
+      "op": "S03-OP05",
+      "owner": "record_integrity",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "업무 관련 TASK/END 및 실패 알림; 업무 효과와 정리 결과 분리",
+      "state_change": "Operations"
+    },
+    {
+      "op": "S04-OP01",
+      "owner": "work_recovery",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "독점 복구권 확보; 신규 효과 차단",
+      "state_change": "live ownership"
+    },
+    {
+      "op": "S04-OP04",
+      "owner": "work_recovery",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "누락 TASK/claim END/목표 END 조정; 확정 외부 효과의 내부 저장만 복구; 확정 END 불변",
+      "state_change": "Operations/lesson 조건부"
+    },
+    {
+      "op": "S04-OP04",
+      "owner": "work_recovery",
+      "target": "Data.lessons",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "누락 TASK/claim END/목표 END 조정; 확정 외부 효과의 내부 저장만 복구; 확정 END 불변",
+      "state_change": "Operations/lesson 조건부"
+    },
+    {
+      "op": "S04-OP05",
+      "owner": "work_completion",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "전부 해결 시 대표 END; live ownership 제거 또는 복구 의무 유지",
+      "state_change": "Operations/live state"
+    },
+    {
+      "op": "S04-OP05",
+      "owner": "work_completion",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "전부 해결 시 대표 END; live ownership 제거 또는 복구 의무 유지",
+      "state_change": "Operations/live state"
+    },
+    {
+      "op": "S05-OP02",
+      "owner": "operational_telemetry",
+      "target": "Data.operational_evidence",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "Prometheus 수집 및 Grafana 집계",
+      "state_change": "telemetry storage"
+    },
+    {
+      "op": "S06-OP02",
+      "owner": "work_admission",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "수락 관문에서 occurrence 조회; 부재 입증 시 목표 고정 REQUEST/대표 TASK 원자 기록",
+      "state_change": "Operations"
+    },
+    {
+      "op": "S06-OP04",
+      "owner": "work_completion",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "confirmed 필드만 observed_at 기준 투영; 기존 확정값 보존; END 기록 및 process 반환; 최신 확정 필드별 observed_at 비교; 실패 시 이전 확정값 유지; 수동 업무는 다음 background goal 전 우선",
+      "state_change": "Operations/resources"
+    },
+    {
+      "op": "S06-OP04",
+      "owner": "work_completion",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "confirmed 필드만 observed_at 기준 투영; 기존 확정값 보존; END 기록 및 process 반환; 최신 확정 필드별 observed_at 비교; 실패 시 이전 확정값 유지; 수동 업무는 다음 background goal 전 우선",
+      "state_change": "Operations/resources"
+    },
+    {
+      "op": "S07-OP03",
+      "owner": "session_maintenance",
+      "target": "Data.operations",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "같은 generation의 입증 활동만 Operations 기록; process 반환; retention 연장 금지; 인증 시작/retention deadline 재설정 금지; RECORD_AUTH_EVIDENCE TASK/END",
+      "state_change": "Operations/resources"
+    },
+    {
+      "op": "S07-OP03",
+      "owner": "session_maintenance",
+      "target": "Data.runtime",
+      "kind": "WRITE_CANDIDATE",
+      "via": null,
+      "condition": "같은 generation의 입증 활동만 Operations 기록; process 반환; retention 연장 금지; 인증 시작/retention deadline 재설정 금지; RECORD_AUTH_EVIDENCE TASK/END",
+      "state_change": "Operations/resources"
+    }
+  ],
+  "checks": {
+    "originalConnections": 170,
+    "classifiedConnections": 170,
+    "writeCandidates": 94,
+    "stateChangingOperations": 67,
+    "unclassifiedStateChanges": [],
+    "invalidWriteOwners": 0
+  },
+  "limitations": [
+    "WRITE_CANDIDATE denotes logical mutation responsibility, not direct database access permission. Conditional and ambiguous source state changes require field and transaction verification.",
+    "READ_DEPENDENCY is not proof of an actual query; resource dependency is not a write.",
+    "API response and environment return paths still require explicit completion. Cache refresh is local key cache, not Google mutation."
+  ]
+}
