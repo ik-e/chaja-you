@@ -9,7 +9,7 @@
 | 내부 기능 | H-api-centered-module-functions-v01.md | 작성 |
 | 내부 흐름 | H-api-centered-internal-flows-v01.json | 추적 완료 |
 | **선행: 전체 흐름 연결 검증** | **D-overall-flow-verification-v01.md** | **8개 큰 흐름·10개 연결 관문 검증. 충돌 1건, 조건부 보완 남음** |
-| **통합 상세 설계** | **D-api-centered-integrated-detail-v01.md** | **W01~W04/I01 내부 입출력·원자 기록·처리 잠금·조건부 재시도와 변환/레퍼런스 구현 차이 반영. 플랫폼별 필드·142분기·DDL 검증 중** |
+| **통합 상세 설계** | **D-api-centered-integrated-detail-v01.md** | **W01~W04/I01 내부 입출력 및 Operations 시도별 TASK/END, 레슨 원자 반영, 조건부 2회 시도 DB/코드 충돌까지 검증. DDL 적용·동시성 시험, 플랫폼 필드·142분기 검증은 남음** |
 | 최종 검증 | H-api-centered-verification-v01.json 및 후속 검증 | 구조 검증 완료, 의미/타입/원자성 미완료 |
 | 물리 설계 | 파일·함수·시험 계약 | 미착수 |
 | 구현 대조 | 기존 코드 차이 및 시험 | 미착수 |
