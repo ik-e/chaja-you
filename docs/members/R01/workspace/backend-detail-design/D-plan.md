@@ -9,7 +9,7 @@
 | 내부 기능 | H-api-centered-module-functions-v01.md | 작성 |
 | 내부 흐름 | H-api-centered-internal-flows-v01.json | 추적 완료 |
 | **선행: 전체 흐름 연결 검증** | **D-overall-flow-verification-v01.md** | **8개 큰 흐름·10개 연결 관문 검증. 충돌 1건, 조건부 보완 남음** |
-| **통합 상세 설계** | **D-api-centered-integrated-detail-v01.md** | **W01~W04/I01 내부 입출력 및 Operations 시도별 TASK/END, 레슨 원자 반영, 조건부 2회 시도 DB/코드 충돌까지 검증. 대행 업무 공통 논리 상세 설계 완료 후보(§5D), 레슨 정·역변환 공통 인터페이스 및 6개 seed INPUT 135개 대조 완료(§5E: 48개 위치 연결·87개 미연결, 탈잉 미고정); 7개 플랫폼 전체 필드·실행·142분기·DDL 시험은 남음** |
+| **통합 상세 설계** | **D-api-centered-integrated-detail-v01.md** | **W01~W04/I01 내부 입출력 및 Operations 시도별 TASK/END, 레슨 원자 반영, 조건부 2회 시도 DB/코드 충돌까지 검증. 대행 업무 공통 논리 상세 설계 완료 후보(§5D), 레슨 정·역변환 공통 인터페이스 및 6개 seed INPUT 135개 대조 완료(§5E: 48개 위치 연결·87개 미연결, 탈잉 미고정); R02 7개 플랫폼 실제 공고 기반 정방향·역변환 대조 완료(§5G), 프람피 selector/변환 규칙 동기화 및 연결 회귀 시험 추가(미실행). 7개 플랫폼 전체 필드·실행·142분기·DDL 시험은 남음** |
 | 최종 검증 | H-api-centered-verification-v01.json 및 후속 검증 | 구조 검증 완료, 의미/타입/원자성 미완료 |
 | 물리 설계 | 파일·함수·시험 계약 | 미착수 |
 | 구현 대조 | 기존 코드 차이 및 시험 | 대행 업무 reader/writer/recovery 코드 차이 식별, 변경 및 테스트 미착수 |
