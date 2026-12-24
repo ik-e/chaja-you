@@ -1,107 +1,27 @@
-# 백엔드 상세 설계 작업 공간
+# 백엔드 설계 작업 공간
 
-현재 단계: H07 확정, 상세 설계 진행. 기존 API/DB 정본 우선.
+현재 기준: API 중심 7개 논리 모듈. 기존 상위 4분류/10책임 구조는 대체됨. 상세 의미 검증 및 물리 코드 설계 미완료.
 
-## 사용 순서
+## 현재 문서
 
-1. [설계 기준](00-design-baseline.md)
-2. [논리·물리 아키텍처](H-architecture.md)
-3. [상태 및 흐름](H-state-and-flows.md)
-4. [상태 인벤토리 V04](03-state-subject-inventory-v04.json)
-5. [검증 기록](H-review.md)
-
-[manifest.json](manifest.json)은 문서별 역할과 기준 blob을 관리한다. 후보 문서는 구현 명세가 아니다. 참고 자료는 필요할 때만 조회·검증하며 파일 이동 및 통합은 요구하지 않는다.
+- [설계 기준](00-design-baseline.md)
+- [채택 논리 아키텍처 및 배포 기준](H-architecture.md)
+- [유지 상태·흐름](H-state-and-flows.md)
+- [현재 작업 계획](D-plan.md)
+- [기본 입출력 계약](H-api-centered-module-interfaces-v01.md)
+- [V01 보완 계약](H-api-centered-module-interfaces-v02.md)
+- [내부 기능 구조](H-api-centered-module-functions-v01.md)
+- [상세 연산 추적](H-api-centered-internal-flows-v01.json)
+- [구조 검증](H-api-centered-verification-v01.json)
+- [검증 이력 및 현재 판정](H-review.md)
+- [상태 인벤토리](03-state-subject-inventory-v04.json)
 
 ## 기존 정본
 
 - API: `docs/design/api/openapi-v17.5.json`
 - DB: `docs/design/api/db-v12-schema-corrected.sql`
-- 배포: [V07 edc31512](https://github.com/ik-e/chaja-you/blob/edc31512d91918ef3262b47f7e725621489fa5b9/product/lesson-registration-next/infra/DEPLOYMENT-BASELINE-V07.md)
+- 배포: [V07](https://github.com/ik-e/chaja-you/blob/edc31512d91918ef3262b47f7e725621489fa5b9/product/lesson-registration-next/infra/DEPLOYMENT-BASELINE-V07.md)
 
-## 상세 설계
+## 참고 및 이력
 
-[D-plan.md](D-plan.md): 상세 설계 작업 기준.
-
-## 참고 자료 (51)
-
-### 원본 분석
-
-- [01-public-contract-branch-baseline.json](01-public-contract-branch-baseline.json)
-- [01-source-policy-branches.json](01-source-policy-branches.json)
-- [01-source-sequence-branches.json](01-source-sequence-branches.json)
-- [05-conversion-reference-source-review.json](05-conversion-reference-source-review.json)
-
-### 기능 흐름
-
-- [01-branch-candidate-triage.json](01-branch-candidate-triage.json)
-- [01-golden-case-branches.json](01-golden-case-branches.json)
-- [01-internal-operations.json](01-internal-operations.json)
-- [01-operation-branch-inventory.json](01-operation-branch-inventory.json)
-- [01-operation-dependencies.json](01-operation-dependencies.json)
-- [01-shared-policy-operation-map.json](01-shared-policy-operation-map.json)
-- [01-source-branch-operation-map.json](01-source-branch-operation-map.json)
-- [04-function-branch-trace-v01.json](04-function-branch-trace-v01.json)
-
-### 데이터 계약
-
-- [00-db-contract-delta.json](00-db-contract-delta.json)
-- [00-db-design-review.json](00-db-design-review.json)
-- [00-db-minimum-data-review.json](00-db-minimum-data-review.json)
-- [00-operations-api-system-contract.json](00-operations-api-system-contract.json)
-- [00-operations-field-contract.json](00-operations-field-contract.json)
-- [00-operations-minimum-by-flow.json](00-operations-minimum-by-flow.json)
-- [00-operations-minimum-verification.json](00-operations-minimum-verification.json)
-- [00-operations-record-principles.json](00-operations-record-principles.json)
-- [01-data-contract-catalog.json](01-data-contract-catalog.json)
-- [01-data-field-lineage.json](01-data-field-lineage.json)
-- [01-data-flow-draft.json](01-data-flow-draft.json)
-- [01-data-minimum-review.json](01-data-minimum-review.json)
-- [05-transfer-contracts-specialized.json](05-transfer-contracts-specialized.json)
-
-### 상태 전이
-
-- [03-state-transition-cross-review-v01.json](03-state-transition-cross-review-v01.json)
-
-### 인터페이스
-
-- [04-function-connections-v03.json](04-function-connections-v03.json)
-- [04-resource-connections-v01.json](04-resource-connections-v01.json)
-- [05-functional-interface-linkage.json](05-functional-interface-linkage.json)
-- [05-integrated-function-access-v01.json](05-integrated-function-access-v01.json)
-- [05-interface-boundary-classification.json](05-interface-boundary-classification.json)
-- [05-module-interface-catalog-v01.json](05-module-interface-catalog-v01.json)
-
-### 아키텍처
-
-- [01-architecture.json](01-architecture.json)
-- [02-functional-connections.json](02-functional-connections.json)
-- [02-functional-definitions.json](02-functional-definitions.json)
-- [02-functional-dependencies.json](02-functional-dependencies.json)
-- [02-functional-refinement.json](02-functional-refinement.json)
-- [02-functional-structure.json](02-functional-structure.json)
-- [02-functional-verification.json](02-functional-verification.json)
-- [02-logical-functions-v01.json](02-logical-functions-v01.json)
-- [02-logical-module-review.json](02-logical-module-review.json)
-- [03-four-component-design-v02.json](03-four-component-design-v02.json)
-- [03-logical-architecture-candidate.json](03-logical-architecture-candidate.json)
-- [03-logical-architecture-review.json](03-logical-architecture-review.json)
-- [03-logical-boundaries-v02.json](03-logical-boundaries-v02.json)
-- [03-module-boundaries-v03.json](03-module-boundaries-v03.json)
-- [03-module-boundary-review.json](03-module-boundary-review.json)
-- [04-flow-module-connections-v01.json](04-flow-module-connections-v01.json)
-
-### 구현 구조
-
-- [06-function-signatures-file-candidates-v01.json](06-function-signatures-file-candidates-v01.json)
-
-### 검증
-
-- [01-verification.json](01-verification.json)
-- [04-functional-reconciliation.json](04-functional-reconciliation.json)
-
-## 과거 설계 (4)
-
-- [03-five-view-design-v01.json](03-five-view-design-v01.json)
-- [03-state-subject-inventory-v02.json](03-state-subject-inventory-v02.json)
-- [03-state-subject-inventory-v03.json](03-state-subject-inventory-v03.json)
-- [04-function-connections-v02.json](04-function-connections-v02.json)
+[manifest.json](manifest.json)에서 전체 파일의 역할 및 blob을 확인한다. 과거 분해는 현재 설계 기준이 아니다. 기존 사용자 흐름, 상태, 보안, 오류 대응 및 운영 활성화 제한은 유지한다. 파일 삭제·이동 없음.
