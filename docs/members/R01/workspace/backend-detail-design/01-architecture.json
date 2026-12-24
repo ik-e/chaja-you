@@ -1,0 +1,937 @@
+{
+  "status": "upper_design_gate_not_passed",
+  "authority": {
+    "index": "docs/design/api/IMPLEMENTATION-BASELINE.json",
+    "revision": "0901d3ae30dee589350e7a9303c7947b1190fe84",
+    "rule": "Existing authority remains; no API DB policy replacement"
+  },
+  "sources": [
+    {
+      "path": "00-design-baseline.md",
+      "blob": "40832648d013b5ecec1565cb53e0d965e6de74a6"
+    },
+    {
+      "path": "05-integrated-function-access-v01.json",
+      "blob": "a6e5850920d00c0fa887cf40ead4feca388db390"
+    },
+    {
+      "path": "04-function-branch-trace-v01.json",
+      "blob": "5d1ce2a442a3d0b2da109ef2bf5fe68b75f228ee"
+    },
+    {
+      "path": "00-operations-record-principles.json",
+      "blob": "e49f08e34a8dd9bbf068f85884d663c82904a4c7"
+    },
+    {
+      "path": "03-four-component-design-v02.json",
+      "blob": "e3c6e7b34fb352342d8ab45d8de26eb25c1de4d1"
+    }
+  ],
+  "architecture": {
+    "components": [
+      "Router",
+      "Function",
+      "Data",
+      "Environment"
+    ],
+    "rules": [
+      "Workflow is a relationship not a layer",
+      "No mandatory wrapper or resource module",
+      "Target design independent of current code"
+    ]
+  },
+  "decisions": [
+    {
+      "id": "HD01",
+      "status": "policy_fixed_detail_pending",
+      "rule": "Work ownership and browser resource ownership distinct; release browser independently, relinquish work ownership only after durable closure or explicit recovery handoff. Lost ownership forbids further effects."
+    },
+    {
+      "id": "HD02",
+      "status": "existing_authority_retained",
+      "rule": "Retain current Operations V03/registry V02 until approved replacement. API safe versioned payload reuse direction; no automatic TASK for function calls; existing goal/claim END semantics remain."
+    },
+    {
+      "id": "HD03",
+      "status": "policy_fixed_detail_pending",
+      "rule": "External effect and local mutation independently classified. Existing durable claim END or authorized exact reread supplies evidence; unknown forbids blind resend. No new record action assumed."
+    },
+    {
+      "id": "HD04",
+      "status": "policy_fixed_detail_pending",
+      "rule": "Applied mutation and target END atomic; consent/retirement and durable cleanup obligation atomic where required. Cleanup execution after commit, independent failure."
+    },
+    {
+      "id": "HD05",
+      "status": "policy_fixed",
+      "rule": "Detect, notify, safely respond within authorization; otherwise stop. Notification failure never authorizes effect. Recovery cannot create new external effects."
+    },
+    {
+      "id": "HD06",
+      "status": "policy_fixed_owner_pending",
+      "rule": "Scoped read-only reproduction; restore previous usable reference as new generation; both unusable opens incident. Close only latest same-scope ordinary-path evidence under lock/version recheck; no closure on publish alone."
+    },
+    {
+      "id": "HD07",
+      "status": "scope_conflict_open",
+      "rule": "Retain S01/S06/S07 design in adopted baseline; do not enable unattended execution absent release gates. Earlier exclusion of automatic monitoring requires R01 scope decision."
+    }
+  ],
+  "routes": [
+    {
+      "id": "A01",
+      "entry": "http_router",
+      "operations": [
+        {
+          "op": "A01-OP01",
+          "function": "AUTH.request_validate"
+        },
+        {
+          "op": "A01-OP02",
+          "function": "AUTH.google_verify"
+        },
+        {
+          "op": "A01-OP03",
+          "function": "ACCOUNT.identity"
+        },
+        {
+          "op": "A01-OP04",
+          "function": "AUTH.service_session"
+        }
+      ],
+      "target": "ENTRY.login",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "A02",
+      "entry": "http_router",
+      "operations": [
+        {
+          "op": "A02-OP01",
+          "function": "AUTH.authorize"
+        },
+        {
+          "op": "A02-OP02",
+          "function": "ACCOUNT.settings_read"
+        }
+      ],
+      "target": "ENTRY.account_read",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "A05",
+      "entry": "http_router",
+      "operations": [
+        {
+          "op": "A05-OP01",
+          "function": "AUTH.authorize"
+        },
+        {
+          "op": "A05-OP02",
+          "function": "ACCOUNT.consent"
+        },
+        {
+          "op": "A05-OP03",
+          "function": "LIFECYCLE.obligation"
+        },
+        {
+          "op": "A05-OP04",
+          "function": "ACCOUNT.consent_evidence"
+        }
+      ],
+      "target": "ENTRY.settings_change",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "A03",
+      "entry": "http_router",
+      "operations": [
+        {
+          "op": "A03-OP01",
+          "function": "AUTH.authorize"
+        },
+        {
+          "op": "A03-OP02",
+          "function": "ACCOUNT.retire"
+        },
+        {
+          "op": "A03-OP03",
+          "function": "LIFECYCLE.obligation"
+        }
+      ],
+      "target": "ENTRY.account_retire",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "A04",
+      "entry": "http_router",
+      "operations": [
+        {
+          "op": "A04-OP01",
+          "function": "AUTH.request_validate"
+        },
+        {
+          "op": "A04-OP02",
+          "function": "AUTH.service_session"
+        },
+        {
+          "op": "A04-OP03",
+          "function": "BROWSER.release"
+        }
+      ],
+      "target": "ENTRY.logout",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "L01",
+      "entry": "http_router",
+      "operations": [
+        {
+          "op": "L01-OP01",
+          "function": "AUTH.authorize"
+        },
+        {
+          "op": "L01-OP02",
+          "function": "LESSON.validate"
+        },
+        {
+          "op": "L01-OP03",
+          "function": "FILE.finalize"
+        },
+        {
+          "op": "L01-OP04",
+          "function": "LESSON.snapshot_save"
+        },
+        {
+          "op": "L01-OP05",
+          "function": "PROJECTION.mutation_response"
+        }
+      ],
+      "target": "ENTRY.lesson_create",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "L02",
+      "entry": "http_router",
+      "operations": [
+        {
+          "op": "L02-OP01",
+          "function": "AUTH.authorize"
+        },
+        {
+          "op": "L02-OP02",
+          "function": "LESSON.read"
+        },
+        {
+          "op": "L02-OP03",
+          "function": "PROJECTION.lesson_view"
+        },
+        {
+          "op": "L02-OP04",
+          "function": "PROJECTION.lesson_view"
+        }
+      ],
+      "target": "ENTRY.lesson_list",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "L03",
+      "entry": "http_router",
+      "operations": [
+        {
+          "op": "L03-OP01",
+          "function": "AUTH.authorize"
+        },
+        {
+          "op": "L03-OP02",
+          "function": "LESSON.read"
+        },
+        {
+          "op": "L03-OP03",
+          "function": "PROJECTION.lesson_view"
+        },
+        {
+          "op": "L03-OP04",
+          "function": "PROJECTION.lesson_view"
+        }
+      ],
+      "target": "ENTRY.lesson_detail",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "L04",
+      "entry": "http_router",
+      "operations": [
+        {
+          "op": "L04-OP01",
+          "function": "AUTH.authorize"
+        },
+        {
+          "op": "L04-OP02",
+          "function": "LESSON.validate"
+        },
+        {
+          "op": "L04-OP03",
+          "function": "FILE.finalize"
+        },
+        {
+          "op": "L04-OP04",
+          "function": "LESSON.snapshot_save"
+        },
+        {
+          "op": "L04-OP05",
+          "function": "PROJECTION.mutation_response"
+        }
+      ],
+      "target": "ENTRY.draft_save",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "L05",
+      "entry": "http_router",
+      "operations": [
+        {
+          "op": "L05-OP01",
+          "function": "AUTH.authorize"
+        },
+        {
+          "op": "L05-OP02",
+          "function": "LESSON.validate"
+        },
+        {
+          "op": "L05-OP03",
+          "function": "FILE.finalize"
+        },
+        {
+          "op": "L05-OP04",
+          "function": "LESSON.snapshot_save"
+        },
+        {
+          "op": "L05-OP05",
+          "function": "PROJECTION.mutation_response"
+        }
+      ],
+      "target": "ENTRY.latest_save",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "L06",
+      "entry": "http_router",
+      "operations": [
+        {
+          "op": "L06-OP01",
+          "function": "AUTH.authorize"
+        },
+        {
+          "op": "L06-OP02",
+          "function": "LESSON.retire"
+        },
+        {
+          "op": "L06-OP03",
+          "function": "PROJECTION.mutation_response"
+        }
+      ],
+      "target": "ENTRY.lesson_retire",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "L07",
+      "entry": "http_router",
+      "operations": [
+        {
+          "op": "L07-OP01",
+          "function": "AUTH.authorize"
+        },
+        {
+          "op": "L07-OP02",
+          "function": "LESSON.retire"
+        },
+        {
+          "op": "L07-OP03",
+          "function": "PROJECTION.mutation_response"
+        }
+      ],
+      "target": "ENTRY.draft_remove",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "P01",
+      "entry": "http_router",
+      "operations": [
+        {
+          "op": "P01-OP01",
+          "function": "AUTH.authorize"
+        },
+        {
+          "op": "P01-OP02",
+          "function": "REFERENCE.supported"
+        },
+        {
+          "op": "P01-OP03",
+          "function": "PROJECTION.platform_view"
+        }
+      ],
+      "target": "ENTRY.platform_list",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "F01",
+      "entry": "http_router",
+      "operations": [
+        {
+          "op": "F01-OP01",
+          "function": "AUTH.authorize"
+        },
+        {
+          "op": "F01-OP02",
+          "function": "FILE.upload"
+        },
+        {
+          "op": "F01-OP03",
+          "function": "FILE.upload"
+        }
+      ],
+      "target": "ENTRY.upload_grant",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "F02",
+      "entry": "http_router",
+      "operations": [
+        {
+          "op": "F02-OP01",
+          "function": "AUTH.authorize"
+        },
+        {
+          "op": "F02-OP02",
+          "function": "FILE.download"
+        },
+        {
+          "op": "F02-OP03",
+          "function": "FILE.download"
+        }
+      ],
+      "target": "ENTRY.download_grant",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "W01",
+      "entry": "http_router",
+      "operations": [
+        {
+          "op": "W01-OP01",
+          "function": "PREPARATION.validate_request"
+        },
+        {
+          "op": "W01-OP02",
+          "function": "PREPARATION.collect_basis"
+        },
+        {
+          "op": "W01-OP03",
+          "function": "REFERENCE.supported"
+        },
+        {
+          "op": "W01-OP04",
+          "function": "PREPARATION.build_plan"
+        },
+        {
+          "op": "W01-OP05",
+          "function": "PROJECTION.approval_view"
+        },
+        {
+          "op": "W01-OP06",
+          "function": "PREPARATION.freeze_basis"
+        }
+      ],
+      "target": "ENTRY.prepare",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "W02",
+      "entry": "http_router",
+      "operations": [
+        {
+          "op": "W02-OP01",
+          "function": "WORK.validate_request"
+        },
+        {
+          "op": "W02-OP02",
+          "function": "WORK.normalize_scope"
+        },
+        {
+          "op": "W02-OP03",
+          "function": "WORK.accept"
+        },
+        {
+          "op": "W02-OP04",
+          "function": "WORK.target"
+        },
+        {
+          "op": "W02-OP05",
+          "function": "BROWSER.acquire_access"
+        },
+        {
+          "op": "W02-OP06",
+          "function": "EXTERNAL.read"
+        },
+        {
+          "op": "W02-OP07",
+          "function": "BROWSER.release"
+        },
+        {
+          "op": "W02-OP08",
+          "function": "RECORD.target_end"
+        },
+        {
+          "op": "W02-OP09",
+          "function": "WORK.close"
+        },
+        {
+          "op": "W02-OP10",
+          "function": "PROJECTION.work_view"
+        }
+      ],
+      "target": "ENTRY.read_accept",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": {
+        "target": "WORK.run_read",
+        "boundary": "durable acceptance before dispatch; exact scheduling and return contract pending"
+      }
+    },
+    {
+      "id": "W03",
+      "entry": "http_router",
+      "operations": [
+        {
+          "op": "W03-OP01",
+          "function": "WORK.validate_request"
+        },
+        {
+          "op": "W03-OP02",
+          "function": "WORK.find_acceptance"
+        },
+        {
+          "op": "W03-OP03",
+          "function": "PREPARATION.revalidate_basis"
+        },
+        {
+          "op": "W03-OP04",
+          "function": "WORK.accept"
+        },
+        {
+          "op": "W03-OP05",
+          "function": "WORK.target"
+        },
+        {
+          "op": "W03-OP06",
+          "function": "BROWSER.acquire_access"
+        },
+        {
+          "op": "W03-OP07",
+          "function": "WORK.fence"
+        },
+        {
+          "op": "W03-OP08",
+          "function": "RECORD.attempt"
+        },
+        {
+          "op": "W03-OP09",
+          "function": "EXTERNAL.write"
+        },
+        {
+          "op": "W03-OP10",
+          "function": "EXTERNAL.verify"
+        },
+        {
+          "op": "W03-OP11",
+          "function": "LESSON.apply"
+        },
+        {
+          "op": "W03-OP12",
+          "function": "BROWSER.release"
+        },
+        {
+          "op": "W03-OP13",
+          "function": "RECORD.target_end"
+        },
+        {
+          "op": "W03-OP14",
+          "function": "WORK.close"
+        },
+        {
+          "op": "W03-OP15",
+          "function": "PROJECTION.work_view"
+        }
+      ],
+      "target": "ENTRY.change_accept",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": {
+        "target": "WORK.run_change",
+        "boundary": "durable acceptance before dispatch; exact scheduling and return contract pending"
+      }
+    },
+    {
+      "id": "W04",
+      "entry": "http_router",
+      "operations": [
+        {
+          "op": "W04-OP01",
+          "function": "WORK.validate_request"
+        },
+        {
+          "op": "W04-OP02",
+          "function": "WORK.status"
+        },
+        {
+          "op": "W04-OP03",
+          "function": "PROJECTION.work_view"
+        }
+      ],
+      "target": "ENTRY.work_status",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "I01",
+      "entry": "http_router",
+      "operations": [
+        {
+          "op": "I01-OP01",
+          "function": "WORK.validate_request"
+        },
+        {
+          "op": "I01-OP02",
+          "function": "WORK.find_acceptance"
+        },
+        {
+          "op": "I01-OP03",
+          "function": "WORK.validate_import_source"
+        },
+        {
+          "op": "I01-OP04",
+          "function": "WORK.accept"
+        },
+        {
+          "op": "I01-OP05",
+          "function": "WORK.target"
+        },
+        {
+          "op": "I01-OP06",
+          "function": "BROWSER.acquire_access"
+        },
+        {
+          "op": "I01-OP07",
+          "function": "EXTERNAL.detail"
+        },
+        {
+          "op": "I01-OP08",
+          "function": "CONVERSION.reverse"
+        },
+        {
+          "op": "I01-OP09",
+          "function": "LESSON.import_save"
+        },
+        {
+          "op": "I01-OP10",
+          "function": "BROWSER.release"
+        },
+        {
+          "op": "I01-OP11",
+          "function": "RECORD.target_end"
+        },
+        {
+          "op": "I01-OP12",
+          "function": "WORK.close"
+        }
+      ],
+      "target": "ENTRY.import_accept",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": {
+        "target": "WORK.run_import",
+        "boundary": "durable acceptance before dispatch; exact scheduling and return contract pending"
+      }
+    },
+    {
+      "id": "S01",
+      "entry": "event_dispatch",
+      "operations": [
+        {
+          "op": "S01-OP01",
+          "function": "WORK.fence"
+        },
+        {
+          "op": "S01-OP02",
+          "function": "RECORD.system_record"
+        },
+        {
+          "op": "S01-OP03",
+          "function": "EXTERNAL.observe_structure"
+        },
+        {
+          "op": "S01-OP04",
+          "function": "REFERENCE.candidate"
+        },
+        {
+          "op": "S01-OP05",
+          "function": "REFERENCE.publish"
+        },
+        {
+          "op": "S01-OP06",
+          "function": "RECORD.system_record"
+        }
+      ],
+      "target": "ENTRY.reference_observe",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "S02",
+      "entry": "event_dispatch",
+      "operations": [
+        {
+          "op": "S02-OP01",
+          "function": "REFERENCE.incident"
+        },
+        {
+          "op": "S02-OP02",
+          "function": "EXTERNAL.observe_structure"
+        },
+        {
+          "op": "S02-OP03",
+          "function": "REFERENCE.publish"
+        },
+        {
+          "op": "S02-OP04",
+          "function": "REFERENCE.incident"
+        },
+        {
+          "op": "S02-OP05",
+          "function": "REFERENCE.incident"
+        }
+      ],
+      "target": "ENTRY.reference_recover",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "S03",
+      "entry": "event_dispatch",
+      "operations": [
+        {
+          "op": "S03-OP01",
+          "function": "LIFECYCLE.obligation"
+        },
+        {
+          "op": "S03-OP02",
+          "function": "LIFECYCLE.profile_purge"
+        },
+        {
+          "op": "S03-OP03",
+          "function": "FILE.purge"
+        },
+        {
+          "op": "S03-OP04",
+          "function": "FILE.purge"
+        },
+        {
+          "op": "S03-OP05",
+          "function": "RECORD.system_record"
+        }
+      ],
+      "target": "ENTRY.cleanup",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "S04",
+      "entry": "event_dispatch",
+      "operations": [
+        {
+          "op": "S04-OP01",
+          "function": "WORK.fence"
+        },
+        {
+          "op": "S04-OP02",
+          "function": "RECOVERY.reconstruct"
+        },
+        {
+          "op": "S04-OP03",
+          "function": "RECOVERY.evidence"
+        },
+        {
+          "op": "S04-OP04",
+          "function": "RECOVERY.reconcile"
+        },
+        {
+          "op": "S04-OP05",
+          "function": "WORK.close"
+        }
+      ],
+      "target": "ENTRY.work_recover",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "S05",
+      "entry": "event_dispatch",
+      "operations": [
+        {
+          "op": "S05-OP01",
+          "function": "OBSERVABILITY.telemetry"
+        },
+        {
+          "op": "S05-OP02",
+          "function": "OBSERVABILITY.telemetry"
+        },
+        {
+          "op": "S05-OP03",
+          "function": "OBSERVABILITY.notify"
+        }
+      ],
+      "target": "ENTRY.telemetry",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    },
+    {
+      "id": "S06",
+      "entry": "event_dispatch",
+      "operations": [
+        {
+          "op": "S06-OP01",
+          "function": "WORK.scheduled_eligibility"
+        },
+        {
+          "op": "S06-OP02",
+          "function": "WORK.accept"
+        },
+        {
+          "op": "S06-OP03",
+          "function": "EXTERNAL.read"
+        },
+        {
+          "op": "S06-OP04",
+          "function": "RECORD.target_end"
+        }
+      ],
+      "target": "ENTRY.scheduled_read",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": {
+        "target": "WORK.run_scheduled_read",
+        "boundary": "durable acceptance before dispatch; exact scheduling and return contract pending"
+      }
+    },
+    {
+      "id": "S07",
+      "entry": "event_dispatch",
+      "operations": [
+        {
+          "op": "S07-OP01",
+          "function": "AUTH.maintenance_eligibility"
+        },
+        {
+          "op": "S07-OP02",
+          "function": "EXTERNAL.maintenance_activity"
+        },
+        {
+          "op": "S07-OP03",
+          "function": "AUTH.maintenance_evidence"
+        }
+      ],
+      "target": "ENTRY.session_maintain",
+      "target_kind": "entry_function_role_not_required_wrapper",
+      "async_execution": null
+    }
+  ],
+  "gate": [
+    {
+      "id": "H01",
+      "status": "baseline_pinned_latest_delta_pending"
+    },
+    {
+      "id": "H02",
+      "status": "pass"
+    },
+    {
+      "id": "H03",
+      "status": "candidate",
+      "reason": "72 primary and delegated roles plus support; overloaded roles need review"
+    },
+    {
+      "id": "H04",
+      "status": "candidate",
+      "reason": "27 routes; entry/worker responsibilities not independently validated"
+    },
+    {
+      "id": "H05",
+      "status": "blocked",
+      "reason": "branch semantics and nested calls not fully verified"
+    },
+    {
+      "id": "H06",
+      "status": "candidate",
+      "reason": "209 access rows; exact coverage and mixed ownership unresolved"
+    },
+    {
+      "id": "H07",
+      "status": "candidate",
+      "reason": "lease and external runtime accesses require validation"
+    },
+    {
+      "id": "H08",
+      "status": "partial",
+      "reason": "HD07 scope and HD06 closure owner unresolved; existing authority retained for records"
+    },
+    {
+      "id": "H09",
+      "status": "not_passed",
+      "reason": "independent end-to-end source trace and FILE-01 missing"
+    }
+  ],
+  "next": [
+    {
+      "task": "Compare pinned authority to branch baseline and FILE-01; reconcile source precedence",
+      "exit": "all authority differences classified"
+    },
+    {
+      "task": "Validate each flow branch against function calls and resource access, including support functions",
+      "exit": "no unexplained branch or access; exact return and exception paths"
+    },
+    {
+      "task": "Resolve HD06 closure owner and HD07 scope",
+      "exit": "explicit authority or R01 decision"
+    },
+    {
+      "task": "Freeze 02 functional and 03 resource connections only after semantic review",
+      "exit": "H01-H09 pass"
+    }
+  ],
+  "verification": {
+    "routes": 27,
+    "flows": 27,
+    "operations": 131,
+    "access": 209,
+    "interfaces": 72,
+    "source_branches": 142
+  },
+  "limitations": [
+    "Counts are structural not semantic verification",
+    "No code inspection or implementation changes",
+    "No new Operations schema or unattended activation approved"
+  ]
+}
