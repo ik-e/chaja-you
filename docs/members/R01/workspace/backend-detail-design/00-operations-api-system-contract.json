@@ -1,0 +1,259 @@
+{
+  "status": "proposed_design_not_runtime_verified",
+  "supersedes_proposals": [
+    "00-db-contract-delta.json",
+    "00-operations-minimum-by-flow.json"
+  ],
+  "principles": [
+    "actual API REQUEST/RESPONSE safe minimal projection; no synthetic response; never store bearer grants",
+    "TASK/END only independent system functions; no generic goal wrapper",
+    "retain 4 tables 33 columns; session policy unchanged",
+    "current V03 remains authority until approved replacement"
+  ],
+  "api": [
+    {
+      "id": "A01",
+      "purpose": "login",
+      "records": "REQUEST/RESPONSE",
+      "task": null,
+      "async_cleanup": null
+    },
+    {
+      "id": "A02",
+      "purpose": "account read",
+      "records": "REQUEST/RESPONSE",
+      "task": null,
+      "async_cleanup": null
+    },
+    {
+      "id": "A03",
+      "purpose": "retire",
+      "records": "REQUEST/RESPONSE",
+      "task": null,
+      "async_cleanup": "DISPOSE_AUTH when required"
+    },
+    {
+      "id": "A04",
+      "purpose": "logout",
+      "records": "REQUEST/RESPONSE",
+      "task": null,
+      "async_cleanup": null
+    },
+    {
+      "id": "A05",
+      "purpose": "settings",
+      "records": "REQUEST/RESPONSE",
+      "task": null,
+      "async_cleanup": "DISPOSE_AUTH when required"
+    },
+    {
+      "id": "L01",
+      "purpose": "create lesson",
+      "records": "REQUEST/RESPONSE",
+      "task": null,
+      "async_cleanup": null
+    },
+    {
+      "id": "L02",
+      "purpose": "list lessons",
+      "records": "REQUEST/RESPONSE",
+      "task": null,
+      "async_cleanup": null
+    },
+    {
+      "id": "L03",
+      "purpose": "lesson detail",
+      "records": "REQUEST/RESPONSE",
+      "task": null,
+      "async_cleanup": null
+    },
+    {
+      "id": "L04",
+      "purpose": "save draft",
+      "records": "REQUEST/RESPONSE",
+      "task": null,
+      "async_cleanup": null
+    },
+    {
+      "id": "L05",
+      "purpose": "save latest",
+      "records": "REQUEST/RESPONSE",
+      "task": null,
+      "async_cleanup": null
+    },
+    {
+      "id": "L06",
+      "purpose": "retire lesson",
+      "records": "REQUEST/RESPONSE",
+      "task": null,
+      "async_cleanup": null
+    },
+    {
+      "id": "L07",
+      "purpose": "delete draft",
+      "records": "REQUEST/RESPONSE",
+      "task": null,
+      "async_cleanup": null
+    },
+    {
+      "id": "P01",
+      "purpose": "platform list",
+      "records": "REQUEST/RESPONSE",
+      "task": null,
+      "async_cleanup": null
+    },
+    {
+      "id": "W01",
+      "purpose": "prepare",
+      "records": "REQUEST/RESPONSE",
+      "task": null,
+      "async_cleanup": null
+    },
+    {
+      "id": "W02",
+      "purpose": "observe",
+      "records": "REQUEST/RESPONSE",
+      "task": "READ_EXTERNAL",
+      "async_cleanup": null
+    },
+    {
+      "id": "W03",
+      "purpose": "execute",
+      "records": "REQUEST/RESPONSE",
+      "task": "CREATE_EXTERNAL|UPDATE_EXTERNAL|DELETE_EXTERNAL",
+      "async_cleanup": null
+    },
+    {
+      "id": "W04",
+      "purpose": "work status",
+      "records": "REQUEST/RESPONSE",
+      "task": null,
+      "async_cleanup": null
+    },
+    {
+      "id": "I01",
+      "purpose": "import",
+      "records": "REQUEST/RESPONSE",
+      "task": "IMPORT_EXTERNAL",
+      "async_cleanup": null
+    },
+    {
+      "id": "F01",
+      "purpose": "upload grant",
+      "records": "REQUEST/RESPONSE",
+      "task": null,
+      "async_cleanup": null
+    },
+    {
+      "id": "F02",
+      "purpose": "file read",
+      "records": "REQUEST/RESPONSE",
+      "task": null,
+      "async_cleanup": null
+    }
+  ],
+  "system": [
+    [
+      "S01",
+      "MONITOR_PLATFORM_REFERENCE",
+      "UPDATE_PLATFORM_REFERENCE when independently applied"
+    ],
+    [
+      "S02",
+      "RESTORE_REFERENCE",
+      "REFERENCE_INCIDENT only if durable unresolved gate needed"
+    ],
+    [
+      "S03",
+      "DISPOSE_AUTH",
+      "DISPOSE_MATERIAL"
+    ],
+    [
+      "S04",
+      "VERIFY_EXTERNAL",
+      "SYNC_APPLIED_LESSON when independent recovery after END"
+    ],
+    [
+      "S05",
+      "telemetry only"
+    ],
+    [
+      "S06",
+      "READ_EXTERNAL",
+      "daily occurrence identity"
+    ],
+    [
+      "S07",
+      "MAINTAIN_AUTH",
+      "actual verified activity/transition"
+    ]
+  ],
+  "support_tasks": [
+    "PRESERVE_AUTH for independent retained generation creation",
+    "AUTHENTICATE_EXTERNAL only when independent durable authentication evidence needed"
+  ],
+  "closure": {
+    "proposal": "retain one EXTERNAL_WORK TASK/END temporarily as independent durable closure function, not per-goal wrapper; alternative removal requires approved terminal semantics",
+    "end": "exact frozen goal coverage via operation END refs plus explicit unstarted goal outcomes and unresolved cleanup obligations; no synthetic external TASK; validate no active ownership or outstanding effect reconciliation before closure; unknown terminal allowed when safely stopped and recorded",
+    "reason": "absence of attempt does not distinguish waiting from terminal not_reached; current END first ref must be TASK; cannot add a standalone END to REQUEST"
+  },
+  "write": {
+    "task": "operation-specific TASK committed before first possible mutation, including autosave on fill; action denotes possible effect; no execution_claim for new version",
+    "data": [
+      "accepted REQUEST ref",
+      "goal_index",
+      "exact approved target/basis ref",
+      "pinned reference identity",
+      "scope identity if not derivable"
+    ],
+    "end": [
+      "external_effect",
+      "applied_update",
+      "confirmed effect evidence",
+      "safe errors"
+    ],
+    "guard": "exclusive ownership, durable commit and cross-version uniqueness of effect-capable attempt per accepted goal; unknown commit reread; no automatic resend; separate new requests require state/duplicate checks",
+    "legacy": "preserve old rows and old reader; version-aware W04/S04 and index migration"
+  },
+  "cases": [
+    [
+      "no attempt, active",
+      "pending"
+    ],
+    [
+      "no attempt, closed with explicit unstarted result",
+      "not_reached"
+    ],
+    [
+      "attempt commit unknown",
+      "hold and reread; no mutation"
+    ],
+    [
+      "attempt committed, no END, ownership lost",
+      "unknown unless exact evidence proves otherwise; no resend"
+    ],
+    [
+      "external confirmed, apply failed",
+      "preserve confirmed external and failed internal"
+    ],
+    [
+      "all goal ENDs, cleanup unresolved",
+      "closure only according to explicit safe cleanup obligation policy; never infer from goal count"
+    ],
+    [
+      "duplicate request",
+      "reuse existing acceptance under lock"
+    ],
+    [
+      "legacy and new attempt same goal",
+      "block second effect-capable admission"
+    ]
+  ],
+  "limitations": [
+    "static reasoning only; no runtime tests",
+    "closure pair retained as conservative exception pending user approval",
+    "S01/S06 scope not decided here",
+    "exact per-action JSON schemas and DDL migration pending",
+    "API read logging policy changes from V03 exception-only; requires approval and minimization"
+  ]
+}
