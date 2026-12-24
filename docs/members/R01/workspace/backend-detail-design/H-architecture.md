@@ -1,6 +1,6 @@
-# H02–H03 상위 아키텍처 후보 V0.2
-상태: 교차 검증 전. 기존 계약 유지.
-근거: 00-design-baseline V0.2, 01-architecture.json, 02-logical-functions-v01.json, 03-state-subject-inventory-v03.json; 배포 V07 [6088786](https://github.com/ik-e/chaja-you/blob/6088786ba576944877f427387efde3224569e6b2/product/lesson-registration-next/infra/DEPLOYMENT-BASELINE-V07.md). V07은 과거 채택본이며 현재 최신 배포 정본 여부 미확인.
+# H02–H03 상위 아키텍처 후보 V0.3
+상태: 상위 보완 반영, H07 최종 검토 대기. 기존 계약 유지.
+근거: 00-design-baseline V0.2, 01-architecture.json, 02-logical-functions-v01.json, 03-state-subject-inventory-v03.json; 배포 V07 [edc31512](https://github.com/ik-e/chaja-you/blob/edc31512d91918ef3262b47f7e725621489fa5b9/product/lesson-registration-next/infra/DEPLOYMENT-BASELINE-V07.md). 배포 브랜치 r01/implementation-20261221의 V07을 기준으로 채택. blob 034d7ae6d158246f5b5b8640aa2b998ac94721b1.
 
 ## 논리 구조
 ```mermaid
@@ -50,10 +50,9 @@ flowchart TD
  U[사용자] --> CF[CloudFront HTTPS/WSS]
  CF --> ST[Private static S3 OAC]
  CF --> C[Caddy HTTPS EIP]
- C --> A[API / work control / scheduler]
- C --> V[Viewer]
- A --> B[Isolated browser]
- V --> B
+ C --> A[API / work control / scheduler / Viewer auth and relay]
+ A -->|Private IPC| W[Browser Worker]
+ W --> B[Isolated browser]
  B --> P[Controlled egress proxy]
  P --> X[External platforms]
  A --> DB[(Private RDS PG17)]
@@ -64,18 +63,18 @@ flowchart TD
  H[Independent probe] --> CF
  H --> N[Alert]
 ```
-Seoul 단일 Cell, EC2 x86, 암호화 EBS, RDS Single-AZ, ECR/SSM/OIDC/CloudFormation. 별도 broker/Redis/NAT/ALB 기본 제외. API와 scheduler는 동일 논리 실행 환경, Viewer 별도 프로세스 여부 미확정.
+Seoul 단일 Cell, EC2 x86, 암호화 EBS, RDS Single-AZ, ECR/SSM/OIDC/CloudFormation. 별도 broker/Redis/NAT/ALB 기본 제외. API와 scheduler는 동일 논리 실행 환경, 배포 목표는 API 인증·중계 → private IPC → Browser Worker → 격리 브라우저. 통합 코드 main.py 153–194의 worker 경로 근거; 직접 Viewer 경로도 존재하나 배포 목표와 구분. 실제 IPC 격리 및 WSS 제품 시험은 release gate.
 
 | 논리 요소 | 물리 대응 | 제약 |
 |---|---|---|
 | Router | Caddy 뒤 API 및 scheduler | HTTPS/WSS, 동적 캐시 금지 |
 | Function | API/work control, browser adapter | DB 트랜잭션 중 외부 I/O 금지, 안전 중단 |
-| Data | RDS 4개 테이블 | 기록 및 반영 원자성, 기존 계약 |
+| Data | RDS 4개 테이블, S3 객체, 런타임 상태, 프로필 | 기록 및 반영 원자성, 기존 계약 |
 | Environment | 격리 브라우저/Viewer/EBS/S3/Google/AI | 브라우저에 AWS 자격증명·DB·IMDS 접근 금지 |
 | 운영 관측 | private monitoring 및 독립 probe | 호스트 장애 시 외부 알림, 재쓰기 금지 |
 
 ## 미결정 및 검증
-- 최신 배포 정본 위치와 V07 이후 변경 확인 필요.
+- 최신 배포 기준 edc31512 확인 완료. 배포 실행 검증과 별개.
 - 사용자 스토리 원문 독립 대조 및 상태/흐름 문서와 양방향 검증 필요.
 - 기존 purge 완료 전 신규 유지 프로필 금지, 업무별 지원 독립 판정 유지.
 - S01/S06/S07 설계 포함과 운영 활성화는 별개. R01 결정: S01 정기/오류 관측, S06 동의 사용자 정기 조회 및 변경 알림, S07 정책 기반 인증 유지. release gate 유지.
@@ -83,4 +82,6 @@ Seoul 단일 Cell, EC2 x86, 암호화 EBS, RDS Single-AZ, ECR/SSM/OIDC/CloudForm
 - 상위 설계 승인 전 상세 함수/파일/SQL 확정 금지. API/DB 변경 없음.
 
 ## R01 범위 확정 (2026-12-24)
-S01–S07 유지. S06은 동의 사용자 외부 등록물 정기 읽기 및 변경 알림 목적. 수동 업무 우선, 확정 관측 비교, 불명 시 이전값 유지. 알림 조건/중복 방지 및 동의 범위는 기존 계약 대조 후 확정. 운영 활성화 게이트 유지.
+S01–S07 유지. S06은 동의 사용자 외부 등록물 정기 읽기 및 변경 알림 목적. 수동 업무 우선, 확정 관측 비교, 불명 시 이전값 유지. background_access 동의 범위 확인; review/student_requests의 비교 가능한 확정값 변경만 기존 기록에서 사용자 알림 파생. 별도 push/read receipt 없음. 운영 활성화 게이트 유지.
+
+배포 관리: GitHub OIDC → ECR/SSM 및 CDK/CloudFormation; 독립 probe/alert 유지. 브라우저 직접 DB/IMDS/AWS 자격증명 접근 금지, 제어 IPC와 허용 egress만. V07의 drain/reconcile/rollback 및 scheduler fencing 유지. 업무 책임은 외부 상호작용의 실행 직전 관측과 준비의 승인 기준을 비교하여 승인 외 효과를 차단한다. 과거 END와 새 관측은 기록 책임에서 독립 보존한다.
