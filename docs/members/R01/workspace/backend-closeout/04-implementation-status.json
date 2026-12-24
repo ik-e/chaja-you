@@ -1,12 +1,13 @@
 {
-  "status": "incremental_static_assessment",
+  "status": "all_sequence_responsibilities_initial_static_assessment",
   "implementation_revision": "0901d3ae30dee589350e7a9303c7947b1190fe84",
   "mapping_revision": "bcbfd9b7a94fee74e1239851372aa9a60e969953",
   "status_definition": {
     "logic_present": "Observed substantive source logic; not complete verification",
     "partial": "Observed limitation or contract discrepancy requiring resolution",
     "external_boundary": "Client or external provider responsibility; backend boundary only",
-    "missing_execution_path": "Required execution connection not observed in inspected service path; not a repository-wide absence proof"
+    "missing_execution_path": "Required execution connection not observed in inspected service path; not a repository-wide absence proof",
+    "verification_pending": "Responsibility boundary or evidence not yet resolved; do not infer missing implementation"
   },
   "rows": [
     {
@@ -2338,35 +2339,506 @@
       "verification": "static_source_only",
       "completion": "not_final",
       "remaining": "Exact branch, adapter leaves, runtime and test assertions pending."
+    },
+    {
+      "function_id": "S01-FN01",
+      "status": "missing_execution_path",
+      "evidence": "MISSING: main lifespan wires recovery and S06 only; reference/change explicitly has no scheduler",
+      "locations": [],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S01-FN02",
+      "status": "partial",
+      "evidence": "PARTIAL: ReferenceChangeService._current resolves current version; observation task orchestration absent",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/reference/change.py",
+          "symbols": [
+            "ReferenceChangeService._current"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/reference/service.py",
+          "symbols": [
+            "ReferenceService.snapshot"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S01-FN03",
+      "status": "missing_execution_path",
+      "evidence": "MISSING: reference/change consumes normalized observations, no observer connected",
+      "locations": [],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S01-FN04",
+      "status": "partial",
+      "evidence": "PARTIAL: compare validates observation and independent semantic verifier; model candidate orchestration absent",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/reference/change.py",
+          "symbols": [
+            "ReferenceChangeService.compare"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S01-FN05",
+      "status": "partial",
+      "evidence": "PARTIAL: save locks and confirms new version; notification and observation lifecycle absent",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/reference/change.py",
+          "symbols": [
+            "ReferenceChangeService.save"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S01-FN06",
+      "status": "missing_execution_path",
+      "evidence": "MISSING: no S01 scope/representative END orchestration in inspected path",
+      "locations": [],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S02-FN01",
+      "status": "partial",
+      "evidence": "PARTIAL: current reference lookup exists; failure evidence dispatch not connected",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/reference/change.py",
+          "symbols": [
+            "ReferenceChangeService._current"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S02-FN02",
+      "status": "partial",
+      "evidence": "PARTIAL: compare checks complete observations; failure reproduction and previous-version usability orchestration absent",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/reference/change.py",
+          "symbols": [
+            "ReferenceChangeService.compare"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S02-FN03",
+      "status": "missing_execution_path",
+      "evidence": "MISSING: save creates new version from observation; not a previous-version rollback implementation",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/reference/change.py",
+          "symbols": [
+            "ReferenceChangeService.save"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S02-FN04",
+      "status": "partial",
+      "evidence": "PARTIAL: incident.notify exists; reference failure dispatch and notifier wiring absent",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/incident.py",
+          "symbols": [
+            "notify"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S03-FN01",
+      "status": "logic_present",
+      "evidence": "LOGIC: profile_purge._obligations/_applies and file_cleanup._admit/_held implement generation and cleanup fences",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_recovery.py",
+          "symbols": [
+            "recover_expired_work"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_runtime.py",
+          "symbols": [
+            "LiveWork.cancel_interactions"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/profile_purge.py",
+          "symbols": [
+            "_obligations",
+            "_applies"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S03-FN02",
+      "status": "partial",
+      "evidence": "PARTIAL: profile_purge._purge_account calls purge; release_work_resources and file cleanup exist; active command fencing and worker leaf pending",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_resources.py",
+          "symbols": [
+            "release_work_resources"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/adapters/browser/worker_client.py",
+          "symbols": [
+            "BrowserWorkerClient.release_work_resources",
+            "BrowserWorkerClient.purge"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/file_cleanup.py",
+          "symbols": [
+            "sweep_file_objects"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/profile_purge.py",
+          "symbols": [
+            "_purge_account"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S03-FN03",
+      "status": "logic_present",
+      "evidence": "LOGIC: profile_purge._record_attempt/_close_withdrawals and file_cleanup._finish record outcomes and notify",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_resources.py",
+          "symbols": [
+            "release_work_resources"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/incident.py",
+          "symbols": [
+            "notify"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/profile_purge.py",
+          "symbols": [
+            "_record_attempt",
+            "_close_withdrawals"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S04-FN01",
+      "status": "logic_present",
+      "evidence": "LOGIC: recovery_sweeper -> sweep_unresolved_work -> recover_expired_work -> _reconcile validates accepted records and deadlines",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_recovery.py",
+          "symbols": [
+            "sweep_unresolved_work",
+            "recover_owned_work",
+            "_reconcile"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S04-FN02",
+      "status": "partial",
+      "evidence": "PARTIAL: _reconcile preserves existing END; missing claimed effects become unknown; no authorized read re-observation in this path",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_recovery.py",
+          "symbols": [
+            "_reconcile"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S04-FN03",
+      "status": "logic_present",
+      "evidence": "LOGIC: _close_goal creates missing TASK/END; _reconcile writes representative END and validates terminal atomically",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_recovery.py",
+          "symbols": [
+            "_reconcile",
+            "_close_goal"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_status.py",
+          "symbols": [
+            "finish_goals"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S05-FN01",
+      "status": "logic_present",
+      "evidence": "LOGIC: main.request_id invokes bounded HTTP_METRICS start/finish/failure and preserves business response",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/observability/metrics.py",
+          "symbols": [
+            "HttpMetrics.start",
+            "HttpMetrics.finish",
+            "HttpMetrics.failure"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S05-FN02",
+      "status": "logic_present",
+      "evidence": "LOGIC: main.metrics exposes bearer-protected Prometheus text; actual scrape environment pending",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/main.py",
+          "symbols": [
+            "create_app"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/observability/metrics.py",
+          "symbols": [
+            "HttpMetrics.exposition"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S05-FN03",
+      "status": "verification_pending",
+      "evidence": "VERIFY: aggregate query may belong to infrastructure rather than backend; inspect monitoring configuration before declaring missing",
+      "locations": [],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S05-FN04",
+      "status": "partial",
+      "evidence": "PARTIAL: incident.notify logs delivery; no configured notifier in runtime composition",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/incident.py",
+          "symbols": [
+            "notify"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S06-FN01",
+      "status": "partial",
+      "evidence": "PARTIAL: _eligible_targets checks profile, account, generation owner, policy evidence and support; generation freshness and lock leaf pending",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/scheduled_listing.py",
+          "symbols": [
+            "_eligible_targets",
+            "scheduled_listing_sweeper"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S06-FN02",
+      "status": "logic_present",
+      "evidence": "LOGIC: run_scheduled_day -> accept_scheduled uses durable occurrence dedup and dispatch only on new acceptance",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/scheduled_listing.py",
+          "symbols": [
+            "run_scheduled_day"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/read_work.py",
+          "symbols": [
+            "ReadWorkService.accept_scheduled"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S06-FN03",
+      "status": "partial",
+      "evidence": "PARTIAL: ReadWorkService._run_goal uses existing_profile_only; actual worker and support admission pending",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/adapters/browser/worker_client.py",
+          "symbols": [
+            "BrowserWorkerClient.observe_existing",
+            "BrowserWorkerClient.observe_access_existing"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/read_work.py",
+          "symbols": [
+            "ReadWorkService._run_goal"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S06-FN04",
+      "status": "logic_present",
+      "evidence": "LOGIC: read goal END and representative END, release in finally; lesson observation projection consumes S06 records",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/read_work.py",
+          "symbols": [
+            "ReadWorkService._end",
+            "ReadWorkService._finish"
+          ]
+        },
+        {
+          "file": "product/lesson-registration-next/backend/app/services/work_resources.py",
+          "symbols": [
+            "release_work_resources"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S07-FN01",
+      "status": "partial",
+      "evidence": "PARTIAL: maintenance_decision and resolve_policy_references validate consent, generation, timing, read pointers; no runtime dispatcher",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/session_maintenance.py",
+          "symbols": [
+            "maintenance_decision",
+            "resolve_policy_references"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S07-FN02",
+      "status": "missing_execution_path",
+      "evidence": "MISSING: maintenance_decision returns DUE only; no actual maintenance action/auth observation in inspected path",
+      "locations": [],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
+    },
+    {
+      "function_id": "S07-FN03",
+      "status": "missing_execution_path",
+      "evidence": "MISSING: no durable activity record or resource release orchestration for S07 in inspected path",
+      "locations": [
+        {
+          "file": "product/lesson-registration-next/backend/app/services/session_maintenance.py",
+          "symbols": [
+            "maintenance_decision"
+          ]
+        }
+      ],
+      "verification": "static_source_only",
+      "completion": "not_final",
+      "remaining": "Detailed contract, runtime composition, adapter leaves and test assertions pending."
     }
   ],
-  "pending": [
-    "S01-FN01",
-    "S01-FN02",
-    "S01-FN03",
-    "S01-FN04",
-    "S01-FN05",
-    "S01-FN06",
-    "S02-FN01",
-    "S02-FN02",
-    "S02-FN03",
-    "S02-FN04",
-    "S03-FN01",
-    "S03-FN02",
-    "S03-FN03",
-    "S04-FN01",
-    "S04-FN02",
-    "S04-FN03",
-    "S05-FN01",
-    "S05-FN02",
-    "S05-FN03",
-    "S05-FN04",
-    "S06-FN01",
-    "S06-FN02",
-    "S06-FN03",
-    "S06-FN04",
-    "S07-FN01",
-    "S07-FN02",
-    "S07-FN03"
-  ]
+  "pending": [],
+  "validation": {
+    "rows": 137,
+    "unique": 137,
+    "pending": 0,
+    "counts": {
+      "partial": 29,
+      "logic_present": 99,
+      "external_boundary": 1,
+      "missing_execution_path": 7,
+      "verification_pending": 1
+    }
+  }
 }
