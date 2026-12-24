@@ -57,3 +57,10 @@
 - **판정 주의:** 프람피 selector 후보의 실사이트 유일성·CREATE/UPDATE/DELETE 효과는 **실행 검증 전**. \`pytest\` 통과는 실제 사이트 CRUD나 역변환의 무손실 성공을 뜻하지 않음.
 - **01단계 미종결 사항:** 목표별 \`attempt=2\` DB/Operations writer+reader+S04 구현 및 PostgreSQL 동시성·중단 시험 미완료. 실제 외부 목표의 사전 비교/효과 후 독립 READ·I01 구조 역변환도 미완료. 공통 CI 통과를 **01 전체 완료 또는 02 실사이트 쓰기 승인**으로 해석하지 않는다.
 - **다음 실행 관문:** (A) 기존 모의 W01→W03→W04→W02→I01의 목표·claim·END/복구 실행 증거를 집중 시험, (B) 한 목표 최초+추가 1회 정책의 최소 DDL/기록 코드 변경과 병렬·commit unknown·worker crash 시험, (C) 크몽 소유 계정/자료/정확 대상·승인 범위와 관측·정리 계획 확정 후 02의 read-only부터 진행.
+
+
+### 01단계 모의 사용자 종단 흐름 증거 — 2026-12-24
+- \`product/lesson-registration-next/backend/tests/test_backend_user_flow.py\`에 \`test_write_read_import_chain_uses_separate_durable_work_ids_and_verified_detail\` 추가: 한 Google SSO 모의 사용자 세션에서 **레슨 latest 생성→W01 준비/변환→W03 외부 모의 confirmed→W04 applied 확인→W02 목록 관측→I01 검증된 title/description 별도 외부 대상 불러오기→W04 저장 및 출처 확인** 연결. W03/W02/I01의 작업 ID는 서로 다르며 mock 외부 변경 명령은 한 번만 실행됨. I01은 기존 W03 등록물과 **다른 미연결 소유 목록 대상**으로 시험했으며, 자기 링크 재불러오기 오판을 피함.
+- **CI 증거:** \`lesson-product-next-check\` [run 51608452704](https://github.com/ik-e/chaja-you/actions/runs/51608452704), 코드 커밋 \`336fb7da1f2122f33db29f3e72fc405ac91b56b5\`, **success**. Backend **1,113 passed/136 skipped**, PostgreSQL 제약 **24 OK**, R05 PostgreSQL 어댑터 **203 passed/85 skipped**, 프론트·CDK·Compose·컨테이너 기동/스키마·정리 성공.
+- **범위:** 이 시험은 in-memory mock, 의도적으로 승인 가능한 FixtureConverter, 독립 검증된 Detail fixture 및 \`ImportProjection\` 테스트 대역을 사용한다. **현재 7개 플랫폼 실제 변환 완성, 실제 Playwright 외부 등록, production I01 가격·자료 역변환을 입증하지 않음.**
+- **01단계 다음 필수:** \`uq_external_claim_goal\`과 현 단일 claim \`change_work.py\`, \`work_status.py\`, \`work_recovery.py\`, Operations registry/writer를 **하나의 안전한 변경 단위**로 보완하여 \`attempt=1/2\` 시도별 불변 END, 첫 효과 미발생 근거·독립 관측·최종 목표 END, 동시 실행·crash·commit unknown 재전송 방지 DB/모의 회귀까지 완료한다. **작업 상태: 모의 종단 흐름 검증 완료, 조건부 1회 재시도 미구현; 01단계 전체 완료 아님.**
