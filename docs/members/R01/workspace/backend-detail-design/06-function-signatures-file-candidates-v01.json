@@ -1,0 +1,4099 @@
+{
+  "status": "typed_signature_and_file_proposal_not_frozen",
+  "sources": [
+    {
+      "path": "05-integrated-function-access-v01.json",
+      "blob": "a6e5850920d00c0fa887cf40ead4feca388db390"
+    }
+  ],
+  "root": "product/lesson-registration-next/backend/app/",
+  "contracts": [
+    {
+      "id": "AUTH.request_validate",
+      "operations": [
+        {
+          "op": "A01-OP01",
+          "caller": "ENTRY.login",
+          "input": "form, CSRF cookie",
+          "output": "검증된 credential",
+          "exception": "BAD_REQUEST 또는 LOGIN_CSRF_INVALID"
+        },
+        {
+          "op": "A04-OP01",
+          "caller": "ENTRY.logout",
+          "input": "Origin, session, CSRF",
+          "output": "로그아웃 허용",
+          "exception": "403 CSRF_INVALID"
+        }
+      ],
+      "resource_access": [],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "LoginForm+CsrfCookie / LogoutRequest+SessionCookie",
+        "output": "ValidatedCredential / ValidatedLogout",
+        "file": "auth/protocol.py"
+      },
+      "resource_contracts": []
+    },
+    {
+      "id": "AUTH.google_verify",
+      "operations": [
+        {
+          "op": "A01-OP02",
+          "caller": "ENTRY.login",
+          "input": "credential, 공개키 캐시",
+          "output": "검증된 Google sub",
+          "exception": "키 불가 UNAVAILABLE; 증거 오류 INVALID_GOOGLE_PROOF"
+        }
+      ],
+      "resource_access": [],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "ValidatedCredential",
+        "output": "VerifiedGoogleIdentity",
+        "file": "auth/google.py"
+      },
+      "resource_contracts": []
+    },
+    {
+      "id": "ACCOUNT.identity",
+      "operations": [
+        {
+          "op": "A01-OP03",
+          "caller": "ENTRY.login",
+          "input": "검증된 sub",
+          "output": "확정 활성 계정",
+          "exception": "폐기 계정 복구 금지; 불명 성공 금지"
+        }
+      ],
+      "resource_access": [
+        "RA-1",
+        "RA-2"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "VerifiedGoogleIdentity",
+        "output": "ActiveAccount",
+        "file": "account/identity.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-1",
+          "resource": "Database.Account",
+          "mode": "rw",
+          "items": "id,google_sub,retired_at,version",
+          "rule": "verified identity; unique active account"
+        },
+        {
+          "id": "RA-2",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "identity uniqueness",
+          "rule": "verified identity; unique active account"
+        }
+      ]
+    },
+    {
+      "id": "AUTH.service_session",
+      "operations": [
+        {
+          "op": "A01-OP04",
+          "caller": "ENTRY.login",
+          "input": "확정 활성 계정",
+          "output": "303 / 및 쿠키",
+          "exception": "실패 시 인증 신규 발급 없이 고정 오류 redirect"
+        },
+        {
+          "op": "A04-OP02",
+          "caller": "ENTRY.logout",
+          "input": "허용 요청",
+          "output": "200 null",
+          "exception": "응답 유실 시 동일 요청 재시도"
+        }
+      ],
+      "resource_access": [],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "ActiveAccount / ValidatedLogout",
+        "output": "SessionCookieChange",
+        "file": "auth/session.py"
+      },
+      "resource_contracts": []
+    },
+    {
+      "id": "AUTH.authorize",
+      "operations": [
+        {
+          "op": "A02-OP01",
+          "caller": "ENTRY.account_read",
+          "input": "session cookie",
+          "output": "인증된 계정",
+          "exception": "401/403/503/500"
+        },
+        {
+          "op": "A05-OP01",
+          "caller": "ENTRY.settings_change",
+          "input": "session, CSRF, Origin, boolean",
+          "output": "변경 요청",
+          "exception": "400/401/403"
+        },
+        {
+          "op": "A03-OP01",
+          "caller": "ENTRY.account_retire",
+          "input": "session, CSRF, Origin",
+          "output": "폐기 가능 여부",
+          "exception": "401/403/409"
+        },
+        {
+          "op": "L01-OP01",
+          "caller": "ENTRY.lesson_create",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "exception": "401/403; 외부 소유 대상 404"
+        },
+        {
+          "op": "L02-OP01",
+          "caller": "ENTRY.lesson_list",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "exception": "401/403; 외부 소유 대상 404"
+        },
+        {
+          "op": "L03-OP01",
+          "caller": "ENTRY.lesson_detail",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "exception": "401/403; 외부 소유 대상 404"
+        },
+        {
+          "op": "L04-OP01",
+          "caller": "ENTRY.draft_save",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "exception": "401/403; 외부 소유 대상 404"
+        },
+        {
+          "op": "L05-OP01",
+          "caller": "ENTRY.latest_save",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "exception": "401/403; 외부 소유 대상 404"
+        },
+        {
+          "op": "L06-OP01",
+          "caller": "ENTRY.lesson_retire",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "exception": "401/403; 외부 소유 대상 404"
+        },
+        {
+          "op": "L07-OP01",
+          "caller": "ENTRY.draft_remove",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "exception": "401/403; 외부 소유 대상 404"
+        },
+        {
+          "op": "P01-OP01",
+          "caller": "ENTRY.platform_list",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "exception": "401/403; 외부 소유 대상 404"
+        },
+        {
+          "op": "F01-OP01",
+          "caller": "ENTRY.upload_grant",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "exception": "401/403; 외부 소유 대상 404"
+        },
+        {
+          "op": "F02-OP01",
+          "caller": "ENTRY.download_grant",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "exception": "401/403; 외부 소유 대상 404"
+        }
+      ],
+      "resource_access": [
+        "RA-3",
+        "RA-5",
+        "RA-11",
+        "RA-19",
+        "RA-23",
+        "RA-26",
+        "RA-29",
+        "RA-33",
+        "RA-37",
+        "RA-40",
+        "RA-43",
+        "RA-46",
+        "RA-50",
+        "RA-54",
+        "RA-61",
+        "RA-80",
+        "RA-119",
+        "RA-123"
+      ],
+      "nested_candidates": [
+        {
+          "op": "W01-OP01",
+          "from": "PREPARATION.validate_request",
+          "to": "AUTH.authorize",
+          "access": "RA-54",
+          "condition": "active account and request scope"
+        },
+        {
+          "op": "W02-OP01",
+          "from": "WORK.validate_request",
+          "to": "AUTH.authorize",
+          "access": "RA-61",
+          "condition": "active account and request scope"
+        },
+        {
+          "op": "W03-OP01",
+          "from": "WORK.validate_request",
+          "to": "AUTH.authorize",
+          "access": "RA-80",
+          "condition": "active account and request scope"
+        },
+        {
+          "op": "W04-OP01",
+          "from": "WORK.validate_request",
+          "to": "AUTH.authorize",
+          "access": "RA-119",
+          "condition": "active account and request scope"
+        },
+        {
+          "op": "I01-OP01",
+          "from": "WORK.validate_request",
+          "to": "AUTH.authorize",
+          "access": "RA-123",
+          "condition": "active account and request scope"
+        }
+      ],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "SessionCookie+Action+Scope",
+        "output": "AuthorizedContext",
+        "file": "auth/session.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-3",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "id,retired_at; settings only if required",
+          "rule": "active account and request scope"
+        },
+        {
+          "id": "RA-5",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "id,retired_at; settings only if required",
+          "rule": "active account and request scope"
+        },
+        {
+          "id": "RA-11",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "id,retired_at; settings only if required",
+          "rule": "active account and request scope"
+        },
+        {
+          "id": "RA-19",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "id,retired_at; settings only if required",
+          "rule": "active account and request scope"
+        },
+        {
+          "id": "RA-23",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "id,retired_at; settings only if required",
+          "rule": "active account and request scope"
+        },
+        {
+          "id": "RA-26",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "id,retired_at; settings only if required",
+          "rule": "active account and request scope"
+        },
+        {
+          "id": "RA-29",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "id,retired_at; settings only if required",
+          "rule": "active account and request scope"
+        },
+        {
+          "id": "RA-33",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "id,retired_at; settings only if required",
+          "rule": "active account and request scope"
+        },
+        {
+          "id": "RA-37",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "id,retired_at; settings only if required",
+          "rule": "active account and request scope"
+        },
+        {
+          "id": "RA-40",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "id,retired_at; settings only if required",
+          "rule": "active account and request scope"
+        },
+        {
+          "id": "RA-43",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "id,retired_at; settings only if required",
+          "rule": "active account and request scope"
+        },
+        {
+          "id": "RA-46",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "id,retired_at; settings only if required",
+          "rule": "active account and request scope"
+        },
+        {
+          "id": "RA-50",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "id,retired_at; settings only if required",
+          "rule": "active account and request scope"
+        },
+        {
+          "id": "RA-54",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "id,retired_at; settings only if required",
+          "rule": "active account and request scope"
+        },
+        {
+          "id": "RA-61",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "id,retired_at; settings only if required",
+          "rule": "active account and request scope"
+        },
+        {
+          "id": "RA-80",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "id,retired_at; settings only if required",
+          "rule": "active account and request scope"
+        },
+        {
+          "id": "RA-119",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "id,retired_at; settings only if required",
+          "rule": "active account and request scope"
+        },
+        {
+          "id": "RA-123",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "id,retired_at; settings only if required",
+          "rule": "active account and request scope"
+        }
+      ]
+    },
+    {
+      "id": "ACCOUNT.settings_read",
+      "operations": [
+        {
+          "op": "A02-OP02",
+          "caller": "ENTRY.account_read",
+          "input": "확정 계정 설정",
+          "output": "200 settings",
+          "exception": "조회 실패 시 성공 금지"
+        }
+      ],
+      "resource_access": [
+        "RA-4"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedContext",
+        "output": "AccountSettings",
+        "file": "account/settings.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-4",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "id,settings,retired_at",
+          "rule": "owned settings"
+        }
+      ]
+    },
+    {
+      "id": "ACCOUNT.consent",
+      "operations": [
+        {
+          "op": "A05-OP02",
+          "caller": "ENTRY.settings_change",
+          "input": "계정, 변경값",
+          "output": "확정 설정",
+          "exception": "커밋 불명 성공 금지"
+        }
+      ],
+      "resource_access": [
+        "RA-6",
+        "RA-7",
+        "RA-8",
+        "RA-10"
+      ],
+      "nested_candidates": [
+        {
+          "op": "A05-OP04",
+          "from": "ACCOUNT.consent_evidence",
+          "to": "ACCOUNT.consent",
+          "access": "RA-10",
+          "condition": "same transaction for changed consent and evidence"
+        }
+      ],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedContext+SettingsPatch",
+        "output": "CommittedSettings",
+        "file": "account/settings.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-6",
+          "resource": "Database.Account",
+          "mode": "w",
+          "items": "settings.background_access,updated_at",
+          "rule": "same transaction for changed consent and evidence"
+        },
+        {
+          "id": "RA-7",
+          "resource": "Database.Operations",
+          "mode": "w",
+          "items": "consent/cleanup evidence",
+          "rule": "same transaction for changed consent and evidence"
+        },
+        {
+          "id": "RA-8",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "account gate and obligation",
+          "rule": "same transaction for changed consent and evidence"
+        },
+        {
+          "id": "RA-10",
+          "resource": "Database.Operations",
+          "mode": "w",
+          "items": "consent/profile generation evidence (same commit as OP02)",
+          "rule": "same transaction for changed consent and evidence"
+        }
+      ]
+    },
+    {
+      "id": "LIFECYCLE.obligation",
+      "operations": [
+        {
+          "op": "A05-OP03",
+          "caller": "ENTRY.settings_change",
+          "input": "확정 설정, 정리 의무",
+          "output": "cleanup dispatch outcome, not HTTP response",
+          "exception": "정리 실패가 확정 설정을 뒤집지 않음"
+        },
+        {
+          "op": "A03-OP03",
+          "caller": "ENTRY.account_retire",
+          "input": "확정 폐기",
+          "output": "200 null",
+          "exception": "정리 실패 별도 알림; 응답 유실 시 명시적 A01로 현재 폐기 확인"
+        },
+        {
+          "op": "S03-OP01",
+          "caller": "ENTRY.cleanup",
+          "input": "deadline/event/obligation",
+          "output": "cleanup scope",
+          "exception": "in-flight 불명 S04"
+        }
+      ],
+      "resource_access": [
+        "RA-160",
+        "RA-161"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "CleanupScope",
+        "output": "CleanupObligation[]",
+        "file": "lifecycle/cleanup.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-160",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "cleanup obligations",
+          "rule": "durable obligation and current eligibility"
+        },
+        {
+          "id": "RA-161",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "consent/retired_at",
+          "rule": "durable obligation and current eligibility"
+        }
+      ]
+    },
+    {
+      "id": "ACCOUNT.consent_evidence",
+      "operations": [
+        {
+          "op": "A05-OP04",
+          "caller": "ENTRY.settings_change",
+          "input": "관련 작동의 검증된 사실",
+          "output": "확정 사실 또는 차단/복구 의무",
+          "exception": "불명 성공 금지; 안전 중단"
+        }
+      ],
+      "resource_access": [],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "ConsentChange+TransactionContext",
+        "output": "StagedRecordRef",
+        "file": "account/settings.py"
+      },
+      "resource_contracts": []
+    },
+    {
+      "id": "ACCOUNT.retire",
+      "operations": [
+        {
+          "op": "A03-OP02",
+          "caller": "ENTRY.account_retire",
+          "input": "계정, 소유 활성 레슨",
+          "output": "확정 폐기",
+          "exception": "롤백 또는 불명 503; 외부 I/O 중 DB 트랜잭션 금지"
+        }
+      ],
+      "resource_access": [
+        "RA-12",
+        "RA-13",
+        "RA-14",
+        "RA-15"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedContext",
+        "output": "RetirementResult",
+        "file": "account/retirement.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-12",
+          "resource": "Database.Account",
+          "mode": "w",
+          "items": "retired_at",
+          "rule": "atomic retirement and obligation"
+        },
+        {
+          "id": "RA-13",
+          "resource": "Database.Lesson",
+          "mode": "w",
+          "items": "owned active retired_at",
+          "rule": "atomic retirement and obligation"
+        },
+        {
+          "id": "RA-14",
+          "resource": "Database.Operations",
+          "mode": "w",
+          "items": "cleanup obligation",
+          "rule": "atomic retirement and obligation"
+        },
+        {
+          "id": "RA-15",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "account and lessons and obligation",
+          "rule": "atomic retirement and obligation"
+        }
+      ]
+    },
+    {
+      "id": "BROWSER.release",
+      "operations": [
+        {
+          "op": "A04-OP03",
+          "caller": "ENTRY.logout",
+          "input": "사용자 연결, 진행 업무",
+          "output": "종료 관측 또는 불명",
+          "exception": "종료 실패 안내; 복제 JWT 최대 24시간 유효"
+        },
+        {
+          "op": "W02-OP07",
+          "caller": "WORK.run_read",
+          "input": "대상 자원",
+          "output": "정리 결과",
+          "exception": "실패 별도 정리 기록·알림·안전 재시도"
+        },
+        {
+          "op": "W03-OP12",
+          "caller": "WORK.run_change",
+          "input": "대상 자원",
+          "output": "정리 결과",
+          "exception": "실패 별도 정리 기록·알림·안전 재시도"
+        },
+        {
+          "op": "I01-OP10",
+          "caller": "WORK.run_import",
+          "input": "대상 자원",
+          "output": "정리 결과",
+          "exception": "실패 별도 정리 기록·알림·안전 재시도"
+        }
+      ],
+      "resource_access": [
+        "RA-17",
+        "RA-74",
+        "RA-75",
+        "RA-76",
+        "RA-111",
+        "RA-112",
+        "RA-113",
+        "RA-140",
+        "RA-141",
+        "RA-142",
+        "RA-152",
+        "RA-193",
+        "RA-194",
+        "RA-204",
+        "RA-205"
+      ],
+      "nested_candidates": [
+        {
+          "op": "S01-OP06",
+          "from": "RECORD.system_record",
+          "to": "BROWSER.release",
+          "access": "RA-152",
+          "condition": "release exact acquired resource; never release work fence"
+        },
+        {
+          "op": "S06-OP04",
+          "from": "RECORD.target_end",
+          "to": "BROWSER.release",
+          "access": "RA-193",
+          "condition": "release exact acquired resource; never release work fence"
+        },
+        {
+          "op": "S06-OP04",
+          "from": "RECORD.target_end",
+          "to": "BROWSER.release",
+          "access": "RA-194",
+          "condition": "release exact acquired resource; never release work fence"
+        },
+        {
+          "op": "S07-OP03",
+          "from": "AUTH.maintenance_evidence",
+          "to": "BROWSER.release",
+          "access": "RA-204",
+          "condition": "release exact acquired resource; never release work fence"
+        },
+        {
+          "op": "S07-OP03",
+          "from": "AUTH.maintenance_evidence",
+          "to": "BROWSER.release",
+          "access": "RA-205",
+          "condition": "release exact acquired resource; never release work fence"
+        }
+      ],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "BrowserHandle+ResourceLease",
+        "output": "ReleaseOutcome",
+        "file": "browser/resources.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-17",
+          "resource": "Browser.Viewer",
+          "mode": "close",
+          "items": "owned waiting viewer",
+          "rule": "release exact acquired resource; never release work fence"
+        },
+        {
+          "id": "RA-74",
+          "resource": "Browser.Viewer",
+          "mode": "close",
+          "items": "viewer",
+          "rule": "release exact acquired resource; never release work fence"
+        },
+        {
+          "id": "RA-75",
+          "resource": "Browser.Instance",
+          "mode": "release",
+          "items": "handle",
+          "rule": "release exact acquired resource; never release work fence"
+        },
+        {
+          "id": "RA-76",
+          "resource": "Browser.Lease",
+          "mode": "release",
+          "items": "resource ownership",
+          "rule": "release exact acquired resource; never release work fence"
+        },
+        {
+          "id": "RA-111",
+          "resource": "Browser.Viewer",
+          "mode": "close",
+          "items": "viewer",
+          "rule": "release exact acquired resource; never release work fence"
+        },
+        {
+          "id": "RA-112",
+          "resource": "Browser.Instance",
+          "mode": "release",
+          "items": "handle",
+          "rule": "release exact acquired resource; never release work fence"
+        },
+        {
+          "id": "RA-113",
+          "resource": "Browser.Lease",
+          "mode": "release",
+          "items": "resource ownership only",
+          "rule": "release exact acquired resource; never release work fence"
+        },
+        {
+          "id": "RA-140",
+          "resource": "Browser.Viewer",
+          "mode": "close",
+          "items": "viewer",
+          "rule": "release exact acquired resource; never release work fence"
+        },
+        {
+          "id": "RA-141",
+          "resource": "Browser.Instance",
+          "mode": "release",
+          "items": "handle",
+          "rule": "release exact acquired resource; never release work fence"
+        },
+        {
+          "id": "RA-142",
+          "resource": "Browser.Lease",
+          "mode": "release",
+          "items": "resource ownership",
+          "rule": "release exact acquired resource; never release work fence"
+        },
+        {
+          "id": "RA-152",
+          "resource": "Browser.Instance",
+          "mode": "release",
+          "items": "handle",
+          "rule": "release exact acquired resource; never release work fence"
+        },
+        {
+          "id": "RA-193",
+          "resource": "Browser.Instance",
+          "mode": "release",
+          "items": "handle",
+          "rule": "release exact acquired resource; never release work fence"
+        },
+        {
+          "id": "RA-194",
+          "resource": "Browser.Lease",
+          "mode": "release",
+          "items": "resource ownership",
+          "rule": "release exact acquired resource; never release work fence"
+        },
+        {
+          "id": "RA-204",
+          "resource": "Browser.Instance",
+          "mode": "release",
+          "items": "handle",
+          "rule": "release exact acquired resource; never release work fence"
+        },
+        {
+          "id": "RA-205",
+          "resource": "Browser.Lease",
+          "mode": "release",
+          "items": "resource ownership",
+          "rule": "release exact acquired resource; never release work fence"
+        }
+      ]
+    },
+    {
+      "id": "LESSON.validate",
+      "operations": [
+        {
+          "op": "L01-OP02",
+          "caller": "ENTRY.lesson_create",
+          "input": "content, materials, snapshot_type",
+          "output": "검증된 저장 후보",
+          "exception": "422/409"
+        },
+        {
+          "op": "L04-OP02",
+          "caller": "ENTRY.draft_save",
+          "input": "content, materials, snapshot_type",
+          "output": "검증된 저장 후보",
+          "exception": "422/409"
+        },
+        {
+          "op": "L05-OP02",
+          "caller": "ENTRY.latest_save",
+          "input": "content, materials, snapshot_type",
+          "output": "검증된 저장 후보",
+          "exception": "422/409"
+        }
+      ],
+      "resource_access": [],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "LessonContent+MaterialRefs+SnapshotKind",
+        "output": "ValidatedSnapshot",
+        "file": "lesson/validation.py"
+      },
+      "resource_contracts": []
+    },
+    {
+      "id": "FILE.finalize",
+      "operations": [
+        {
+          "op": "L01-OP03",
+          "caller": "ENTRY.lesson_create",
+          "input": "내부 URL, 계정, 파일 ID",
+          "output": "확정 파일 참조",
+          "exception": "외부 I/O 중 DB 트랜잭션 금지; 불명/불일치 시 저장 차단"
+        },
+        {
+          "op": "L04-OP03",
+          "caller": "ENTRY.draft_save",
+          "input": "내부 URL, 계정, 파일 ID",
+          "output": "확정 파일 참조",
+          "exception": "외부 I/O 중 DB 트랜잭션 금지; 불명/불일치 시 저장 차단"
+        },
+        {
+          "op": "L05-OP03",
+          "caller": "ENTRY.latest_save",
+          "input": "내부 URL, 계정, 파일 ID",
+          "output": "확정 파일 참조",
+          "exception": "외부 I/O 중 DB 트랜잭션 금지; 불명/불일치 시 저장 차단"
+        }
+      ],
+      "resource_access": [
+        "RA-20",
+        "RA-30",
+        "RA-34"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedContext+MaterialRefs",
+        "output": "FilePin[]",
+        "file": "files/materials.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-20",
+          "resource": "File.Object",
+          "mode": "verify/finalize",
+          "items": "owner,checksum,size,object_identity",
+          "rule": "verify owned immutable object; attach only on confirmed snapshot commit"
+        },
+        {
+          "id": "RA-30",
+          "resource": "File.Object",
+          "mode": "verify/finalize",
+          "items": "owner,checksum,size,object_identity",
+          "rule": "verify owned immutable object; attach only on confirmed snapshot commit"
+        },
+        {
+          "id": "RA-34",
+          "resource": "File.Object",
+          "mode": "verify/finalize",
+          "items": "owner,checksum,size,object_identity",
+          "rule": "verify owned immutable object; attach only on confirmed snapshot commit"
+        }
+      ]
+    },
+    {
+      "id": "LESSON.snapshot_save",
+      "operations": [
+        {
+          "op": "L01-OP04",
+          "caller": "ENTRY.lesson_create",
+          "input": "검증 후보, 확정 파일, 기존 스냅샷",
+          "output": "확정 저장 결과",
+          "exception": "실패 시 롤백; 미연결 final은 grace 정리; 불명 커밋은 삭제 보류"
+        },
+        {
+          "op": "L04-OP04",
+          "caller": "ENTRY.draft_save",
+          "input": "검증 후보, 확정 파일, 기존 스냅샷",
+          "output": "확정 저장 결과",
+          "exception": "실패 시 롤백; 미연결 final은 grace 정리; 불명 커밋은 삭제 보류"
+        },
+        {
+          "op": "L05-OP04",
+          "caller": "ENTRY.latest_save",
+          "input": "검증 후보, 확정 파일, 기존 스냅샷",
+          "output": "확정 저장 결과",
+          "exception": "실패 시 롤백; 미연결 final은 grace 정리; 불명 커밋은 삭제 보류"
+        }
+      ],
+      "resource_access": [
+        "RA-21",
+        "RA-22",
+        "RA-31",
+        "RA-32",
+        "RA-35",
+        "RA-36"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedContext+ValidatedSnapshot+FilePin[]+ExpectedVersion",
+        "output": "LessonMutation",
+        "file": "lesson/mutations.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-21",
+          "resource": "Database.Lesson",
+          "mode": "w",
+          "items": "new id,account_id,draft/latest,materials",
+          "rule": "owned snapshot and materials atomic"
+        },
+        {
+          "id": "RA-22",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "snapshot and materials",
+          "rule": "owned snapshot and materials atomic"
+        },
+        {
+          "id": "RA-31",
+          "resource": "Database.Lesson",
+          "mode": "w",
+          "items": "draft,materials,updated_at",
+          "rule": "owned snapshot and materials atomic"
+        },
+        {
+          "id": "RA-32",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "snapshot and materials",
+          "rule": "owned snapshot and materials atomic"
+        },
+        {
+          "id": "RA-35",
+          "resource": "Database.Lesson",
+          "mode": "w",
+          "items": "latest,materials,updated_at",
+          "rule": "owned snapshot and materials atomic"
+        },
+        {
+          "id": "RA-36",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "snapshot and materials",
+          "rule": "owned snapshot and materials atomic"
+        }
+      ]
+    },
+    {
+      "id": "PROJECTION.mutation_response",
+      "operations": [
+        {
+          "op": "L01-OP05",
+          "caller": "ENTRY.lesson_create",
+          "input": "확정 lesson_id",
+          "output": "lesson_id",
+          "exception": "불명 성공 금지"
+        },
+        {
+          "op": "L04-OP05",
+          "caller": "ENTRY.draft_save",
+          "input": "확정 변경",
+          "output": "응답",
+          "exception": "불명 성공 금지"
+        },
+        {
+          "op": "L05-OP05",
+          "caller": "ENTRY.latest_save",
+          "input": "확정 변경",
+          "output": "응답",
+          "exception": "불명 성공 금지"
+        },
+        {
+          "op": "L06-OP03",
+          "caller": "ENTRY.lesson_retire",
+          "input": "확정 폐기",
+          "output": "응답",
+          "exception": "불명 성공 금지"
+        },
+        {
+          "op": "L07-OP03",
+          "caller": "ENTRY.draft_remove",
+          "input": "확정 또는 no-op",
+          "output": "응답",
+          "exception": "404/503"
+        }
+      ],
+      "resource_access": [],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "LessonMutation",
+        "output": "PublicMutationResponse",
+        "file": "lesson/projection.py"
+      },
+      "resource_contracts": []
+    },
+    {
+      "id": "LESSON.read",
+      "operations": [
+        {
+          "op": "L02-OP02",
+          "caller": "ENTRY.lesson_list",
+          "input": "계정, 선택 lesson_id",
+          "output": "레슨 행",
+          "exception": "404/503"
+        },
+        {
+          "op": "L03-OP02",
+          "caller": "ENTRY.lesson_detail",
+          "input": "계정, 선택 lesson_id",
+          "output": "레슨 행",
+          "exception": "404/503"
+        }
+      ],
+      "resource_access": [
+        "RA-24",
+        "RA-27"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedContext+LessonSelector",
+        "output": "LessonRow[]",
+        "file": "lesson/queries.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-24",
+          "resource": "Database.Lesson",
+          "mode": "r",
+          "items": "owned id,draft,latest,applied,materials,retired_at",
+          "rule": "owned active lesson"
+        },
+        {
+          "id": "RA-27",
+          "resource": "Database.Lesson",
+          "mode": "r",
+          "items": "owned id,draft,latest,applied,materials,retired_at",
+          "rule": "owned active lesson"
+        }
+      ]
+    },
+    {
+      "id": "PROJECTION.lesson_view",
+      "operations": [
+        {
+          "op": "L02-OP03",
+          "caller": "ENTRY.lesson_list",
+          "input": "현재 연결 대상, Operations",
+          "output": "관측 사실",
+          "exception": "조회 실패 시 성공 금지"
+        },
+        {
+          "op": "L02-OP04",
+          "caller": "ENTRY.lesson_list",
+          "input": "레슨 행, 관측",
+          "output": "200 목록",
+          "exception": "투영 실패 503"
+        },
+        {
+          "op": "L03-OP03",
+          "caller": "ENTRY.lesson_detail",
+          "input": "현재 연결 대상, Operations",
+          "output": "관측 사실",
+          "exception": "조회 실패 시 성공 금지"
+        },
+        {
+          "op": "L03-OP04",
+          "caller": "ENTRY.lesson_detail",
+          "input": "레슨 행, 관측",
+          "output": "200 상세",
+          "exception": "투영 실패 503"
+        }
+      ],
+      "resource_access": [],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "LessonRow[]+ObservationEvidence[]",
+        "output": "PublicLessonView",
+        "file": "lesson/projection.py"
+      },
+      "resource_contracts": []
+    },
+    {
+      "id": "LESSON.retire",
+      "operations": [
+        {
+          "op": "L06-OP02",
+          "caller": "ENTRY.lesson_retire",
+          "input": "소유 활성 레슨",
+          "output": "확정 폐기",
+          "exception": "404/409/503; 외부 삭제 없음"
+        },
+        {
+          "op": "L07-OP02",
+          "caller": "ENTRY.draft_remove",
+          "input": "현재 스냅샷, 자료 링크",
+          "output": "확정 결과",
+          "exception": "마지막 스냅샷 409; 불명 성공 금지"
+        }
+      ],
+      "resource_access": [
+        "RA-38",
+        "RA-39",
+        "RA-41",
+        "RA-42"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedContext+LessonId+RetireKind",
+        "output": "LessonMutation",
+        "file": "lesson/mutations.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-38",
+          "resource": "Database.Lesson",
+          "mode": "w",
+          "items": "retired_at",
+          "rule": "preserve snapshot invariant; draft-only conflict"
+        },
+        {
+          "id": "RA-39",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "owned retirement",
+          "rule": "preserve snapshot invariant; draft-only conflict"
+        },
+        {
+          "id": "RA-41",
+          "resource": "Database.Lesson",
+          "mode": "w",
+          "items": "draft,materials,updated_at",
+          "rule": "preserve snapshot invariant; draft-only conflict"
+        },
+        {
+          "id": "RA-42",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "preserve active snapshot invariant",
+          "rule": "preserve snapshot invariant; draft-only conflict"
+        }
+      ]
+    },
+    {
+      "id": "REFERENCE.supported",
+      "operations": [
+        {
+          "op": "P01-OP02",
+          "caller": "ENTRY.platform_list",
+          "input": "플랫폼 및 지원 근거",
+          "output": "플랫폼 사실",
+          "exception": "저장소 실패 503; 근거 부족 지원 단정 금지"
+        },
+        {
+          "op": "W01-OP03",
+          "caller": "ENTRY.prepare",
+          "input": "목표, Reference, 지원 근거",
+          "output": "고정 기준",
+          "exception": "미지원/불명 차단"
+        }
+      ],
+      "resource_access": [
+        "RA-44",
+        "RA-57",
+        "RA-63",
+        "RA-85",
+        "RA-97",
+        "RA-131"
+      ],
+      "nested_candidates": [
+        {
+          "op": "W02-OP02",
+          "from": "WORK.normalize_scope",
+          "to": "REFERENCE.supported",
+          "access": "RA-63",
+          "condition": "current supported or pinned reference as required"
+        },
+        {
+          "op": "W03-OP03",
+          "from": "PREPARATION.revalidate_basis",
+          "to": "REFERENCE.supported",
+          "access": "RA-85",
+          "condition": "current supported or pinned reference as required"
+        },
+        {
+          "op": "W03-OP07",
+          "from": "WORK.fence",
+          "to": "REFERENCE.supported",
+          "access": "RA-97",
+          "condition": "current supported or pinned reference as required"
+        },
+        {
+          "op": "I01-OP05",
+          "from": "WORK.target",
+          "to": "REFERENCE.supported",
+          "access": "RA-131",
+          "condition": "current supported or pinned reference as required"
+        }
+      ],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "PlatformSelector+Purpose+VersionConstraint",
+        "output": "ReferenceBasis[]",
+        "file": "reference/queries.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-44",
+          "resource": "Database.Platform",
+          "mode": "r",
+          "items": "id,name,is_supported,homepage_url,version,reference",
+          "rule": "current supported or pinned reference as required"
+        },
+        {
+          "id": "RA-57",
+          "resource": "Database.Platform",
+          "mode": "r",
+          "items": "id,version,is_supported,reference",
+          "rule": "current supported or pinned reference as required"
+        },
+        {
+          "id": "RA-63",
+          "resource": "Database.Platform",
+          "mode": "r",
+          "items": "scope reference",
+          "rule": "current supported or pinned reference as required"
+        },
+        {
+          "id": "RA-85",
+          "resource": "Database.Platform",
+          "mode": "r",
+          "items": "version,is_supported,reference",
+          "rule": "current supported or pinned reference as required"
+        },
+        {
+          "id": "RA-97",
+          "resource": "Database.Platform",
+          "mode": "r",
+          "items": "version,reference,is_supported",
+          "rule": "current supported or pinned reference as required"
+        },
+        {
+          "id": "RA-131",
+          "resource": "Database.Platform",
+          "mode": "r",
+          "items": "pinned reference",
+          "rule": "current supported or pinned reference as required"
+        }
+      ]
+    },
+    {
+      "id": "PROJECTION.platform_view",
+      "operations": [
+        {
+          "op": "P01-OP03",
+          "caller": "ENTRY.platform_list",
+          "input": "플랫폼 사실",
+          "output": "200 platform_id/name/operations",
+          "exception": "불명 지원 제외 또는 차단"
+        }
+      ],
+      "resource_access": [],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "ReferenceBasis[]",
+        "output": "PublicPlatformList",
+        "file": "reference/projection.py"
+      },
+      "resource_contracts": []
+    },
+    {
+      "id": "FILE.upload",
+      "operations": [
+        {
+          "op": "F01-OP02",
+          "caller": "ENTRY.upload_grant",
+          "input": "size_bytes, media_type, sha256",
+          "output": "허용 파일 조건",
+          "exception": "400/413/415/422/429"
+        },
+        {
+          "op": "F01-OP03",
+          "caller": "ENTRY.upload_grant",
+          "input": "계정, 허용 조건",
+          "output": "201 stable URL, upload fields, expiry",
+          "exception": "503; 자격증명/권한 로그 금지"
+        }
+      ],
+      "resource_access": [
+        "RA-47",
+        "RA-48",
+        "RA-49"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedContext+UploadRequest",
+        "output": "PublicUploadGrant",
+        "file": "files/transfer.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-47",
+          "resource": "File.Object",
+          "mode": "validate",
+          "items": "size,media_type,checksum",
+          "rule": "validated upload intent and scoped staging grant"
+        },
+        {
+          "id": "RA-48",
+          "resource": "File.Access",
+          "mode": "issue",
+          "items": "scoped upload grant",
+          "rule": "validated upload intent and scoped staging grant"
+        },
+        {
+          "id": "RA-49",
+          "resource": "File.Object",
+          "mode": "allocate",
+          "items": "staging identity",
+          "rule": "validated upload intent and scoped staging grant"
+        }
+      ]
+    },
+    {
+      "id": "FILE.download",
+      "operations": [
+        {
+          "op": "F02-OP02",
+          "caller": "ENTRY.download_grant",
+          "input": "계정, file_id",
+          "output": "허용 파일",
+          "exception": "외부 소유/누락 404; 불명 503"
+        },
+        {
+          "op": "F02-OP03",
+          "caller": "ENTRY.download_grant",
+          "input": "허용 파일",
+          "output": "303",
+          "exception": "503; URL 로그 금지; 로그아웃 후에도 만료까지 유효"
+        }
+      ],
+      "resource_access": [
+        "RA-51",
+        "RA-52",
+        "RA-53"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedContext+FileId",
+        "output": "PublicDownloadGrant",
+        "file": "files/transfer.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-51",
+          "resource": "File.Object",
+          "mode": "verify",
+          "items": "owner,object identity",
+          "rule": "owned active reference and exact object"
+        },
+        {
+          "id": "RA-52",
+          "resource": "Database.Lesson",
+          "mode": "r",
+          "items": "active material reference",
+          "rule": "owned active reference and exact object"
+        },
+        {
+          "id": "RA-53",
+          "resource": "File.Access",
+          "mode": "issue",
+          "items": "scoped read grant",
+          "rule": "owned active reference and exact object"
+        }
+      ]
+    },
+    {
+      "id": "PREPARATION.validate_request",
+      "operations": [
+        {
+          "op": "W01-OP01",
+          "caller": "ENTRY.prepare",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "exception": "공개 계약 오류; 실행 금지"
+        }
+      ],
+      "resource_access": [],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedContext+PrepareRequest",
+        "output": "ValidatedPrepareRequest",
+        "file": "preparation/prepare.py"
+      },
+      "resource_contracts": []
+    },
+    {
+      "id": "PREPARATION.collect_basis",
+      "operations": [
+        {
+          "op": "W01-OP02",
+          "caller": "ENTRY.prepare",
+          "input": "operation, targets",
+          "output": "목표 기준",
+          "exception": "대상별 차단 사유"
+        }
+      ],
+      "resource_access": [
+        "RA-55"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedContext+ValidatedPrepareRequest",
+        "output": "LessonBasis[]",
+        "file": "preparation/basis.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-55",
+          "resource": "Database.Lesson",
+          "mode": "r",
+          "items": "id,latest,applied,materials,updated_at",
+          "rule": "owned lesson basis"
+        }
+      ]
+    },
+    {
+      "id": "PREPARATION.build_plan",
+      "operations": [
+        {
+          "op": "W01-OP04",
+          "caller": "ENTRY.prepare",
+          "input": "고정 기준, 최신본",
+          "output": "입력·차이·영향·오류",
+          "exception": "변환 불가 대상 차단"
+        }
+      ],
+      "resource_access": [],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "LessonBasis+ReferenceBasis+TargetScope+Purpose",
+        "output": "TargetPlan",
+        "file": "preparation/plan.py"
+      },
+      "resource_contracts": []
+    },
+    {
+      "id": "PROJECTION.approval_view",
+      "operations": [
+        {
+          "op": "W01-OP05",
+          "caller": "ENTRY.prepare",
+          "input": "대상별 결과",
+          "output": "검토 대상",
+          "exception": "잘못된 투영 차단"
+        }
+      ],
+      "resource_access": [],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "TargetPlan[]",
+        "output": "PublicApprovalView",
+        "file": "preparation/projection.py"
+      },
+      "resource_contracts": []
+    },
+    {
+      "id": "PREPARATION.freeze_basis",
+      "operations": [
+        {
+          "op": "W01-OP06",
+          "caller": "ENTRY.prepare",
+          "input": "검토 대상",
+          "output": "200 targets 및 조건부 preparation_id",
+          "exception": "기록 실패/불명 503"
+        }
+      ],
+      "resource_access": [
+        "RA-59",
+        "RA-60"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedContext+PreparationBasis",
+        "output": "CommittedPreparation",
+        "file": "preparation/basis.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-59",
+          "resource": "Database.Operations",
+          "mode": "w",
+          "items": "preparation REQUEST/RESPONSE and approval basis",
+          "rule": "durable basis before success"
+        },
+        {
+          "id": "RA-60",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "durable preparation",
+          "rule": "durable basis before success"
+        }
+      ]
+    },
+    {
+      "id": "WORK.validate_request",
+      "operations": [
+        {
+          "op": "W02-OP01",
+          "caller": "ENTRY.read_accept",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "exception": "공개 계약 오류; 실행 금지"
+        },
+        {
+          "op": "W03-OP01",
+          "caller": "ENTRY.change_accept",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "exception": "공개 계약 오류; 실행 금지"
+        },
+        {
+          "op": "W04-OP01",
+          "caller": "ENTRY.work_status",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "exception": "공개 계약 오류; 실행 금지"
+        },
+        {
+          "op": "I01-OP01",
+          "caller": "ENTRY.import_accept",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "exception": "공개 계약 오류; 실행 금지"
+        }
+      ],
+      "resource_access": [],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedContext+PublicWorkRequest",
+        "output": "ValidatedWorkRequest",
+        "file": "work/admission.py"
+      },
+      "resource_contracts": []
+    },
+    {
+      "id": "WORK.normalize_scope",
+      "operations": [
+        {
+          "op": "W02-OP02",
+          "caller": "ENTRY.read_accept",
+          "input": "platform_id, optional lesson_id",
+          "output": "조회 목표",
+          "exception": "잘못된 범위 거절"
+        }
+      ],
+      "resource_access": [
+        "RA-62"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedContext+ReadRequest",
+        "output": "TargetScope[]",
+        "file": "work/admission.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-62",
+          "resource": "Database.Lesson",
+          "mode": "r",
+          "items": "owned applied links",
+          "rule": "owned applied links"
+        }
+      ]
+    },
+    {
+      "id": "WORK.accept",
+      "operations": [
+        {
+          "op": "W02-OP03",
+          "caller": "ENTRY.read_accept",
+          "input": "확정 목표 집합, 기준",
+          "output": "202 및 Location",
+          "exception": "불명 재조회; 미확정 실행 금지"
+        },
+        {
+          "op": "W03-OP04",
+          "caller": "ENTRY.change_accept",
+          "input": "확정 목표 집합, 기준",
+          "output": "202 및 Location",
+          "exception": "불명 재조회; 미확정 실행 금지"
+        },
+        {
+          "op": "I01-OP04",
+          "caller": "ENTRY.import_accept",
+          "input": "확정 목표 집합, 기준",
+          "output": "202 및 Location",
+          "exception": "불명 재조회; 미확정 실행 금지"
+        },
+        {
+          "op": "S06-OP02",
+          "caller": "ENTRY.scheduled_read",
+          "input": "account/platform/local date",
+          "output": "new or existing work",
+          "exception": "기존 S04; 불명 hold; 누락 날짜 재생 금지"
+        }
+      ],
+      "resource_access": [
+        "RA-65",
+        "RA-66",
+        "RA-86",
+        "RA-87",
+        "RA-127",
+        "RA-128",
+        "RA-188",
+        "RA-189"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedContext+AcceptanceBasis",
+        "output": "AcceptedWork",
+        "file": "work/admission.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-65",
+          "resource": "Database.Operations",
+          "mode": "w",
+          "items": "accepted scope and deadline",
+          "rule": "atomic acceptance and dedup"
+        },
+        {
+          "id": "RA-66",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "acceptance",
+          "rule": "atomic acceptance and dedup"
+        },
+        {
+          "id": "RA-86",
+          "resource": "Database.Operations",
+          "mode": "w",
+          "items": "accepted goals",
+          "rule": "atomic acceptance and dedup"
+        },
+        {
+          "id": "RA-87",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "dedup and acceptance",
+          "rule": "atomic acceptance and dedup"
+        },
+        {
+          "id": "RA-127",
+          "resource": "Database.Operations",
+          "mode": "w",
+          "items": "accepted import goals",
+          "rule": "atomic acceptance and dedup"
+        },
+        {
+          "id": "RA-128",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "acceptance",
+          "rule": "atomic acceptance and dedup"
+        },
+        {
+          "id": "RA-188",
+          "resource": "Database.Operations",
+          "mode": "w",
+          "items": "accepted occurrence",
+          "rule": "atomic acceptance and dedup"
+        },
+        {
+          "id": "RA-189",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "dedup",
+          "rule": "atomic acceptance and dedup"
+        }
+      ]
+    },
+    {
+      "id": "WORK.target",
+      "operations": [
+        {
+          "op": "W02-OP04",
+          "caller": "WORK.run_read",
+          "input": "수락 목표, 현재 기준",
+          "output": "대상 실행 문맥",
+          "exception": "미지원/기록 실패 시 효과 금지"
+        },
+        {
+          "op": "W03-OP05",
+          "caller": "WORK.run_change",
+          "input": "수락 목표, 현재 기준",
+          "output": "대상 실행 문맥",
+          "exception": "미지원/기록 실패 시 효과 금지"
+        },
+        {
+          "op": "I01-OP05",
+          "caller": "WORK.run_import",
+          "input": "수락 목표, 현재 기준",
+          "output": "대상 실행 문맥",
+          "exception": "미지원/기록 실패 시 효과 금지"
+        }
+      ],
+      "resource_access": [
+        "RA-67",
+        "RA-88",
+        "RA-129"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AcceptedWork+GoalIndex+ExecutionLease",
+        "output": "TargetContext",
+        "file": "work/execution.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-67",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "accepted scope",
+          "rule": "accepted goal facts"
+        },
+        {
+          "id": "RA-88",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "accepted goal",
+          "rule": "accepted goal facts"
+        },
+        {
+          "id": "RA-129",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "accepted goal",
+          "rule": "accepted goal facts"
+        }
+      ]
+    },
+    {
+      "id": "BROWSER.acquire_access",
+      "operations": [
+        {
+          "op": "W02-OP05",
+          "caller": "WORK.run_read",
+          "input": "실행 문맥, deadline",
+          "output": "검증 접근 또는 차단",
+          "exception": "만료/거절/로그아웃 대기 중단; 비밀 추출 금지"
+        },
+        {
+          "op": "W03-OP06",
+          "caller": "WORK.run_change",
+          "input": "실행 문맥, deadline",
+          "output": "검증 접근 또는 차단",
+          "exception": "만료/거절/로그아웃 대기 중단; 비밀 추출 금지"
+        },
+        {
+          "op": "I01-OP06",
+          "caller": "WORK.run_import",
+          "input": "실행 문맥, deadline",
+          "output": "검증 접근 또는 차단",
+          "exception": "만료/거절/로그아웃 대기 중단; 비밀 추출 금지"
+        }
+      ],
+      "resource_access": [
+        "RA-70",
+        "RA-71",
+        "RA-72",
+        "RA-91",
+        "RA-92",
+        "RA-93",
+        "RA-133",
+        "RA-134",
+        "RA-135"
+      ],
+      "nested_candidates": [],
+      "status": "blocked_contract_review",
+      "signature": {
+        "input": "TargetContext+ExecutionLease+AccessMode",
+        "output": "AccessDecision",
+        "file": "browser/access.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-70",
+          "resource": "Browser.Instance",
+          "mode": "acquire",
+          "items": "isolated handle",
+          "rule": "isolated handle and scoped viewer; verify lease and work owner separately"
+        },
+        {
+          "id": "RA-71",
+          "resource": "Browser.Viewer",
+          "mode": "issue",
+          "items": "conditional login viewer",
+          "rule": "isolated handle and scoped viewer; verify lease and work owner separately"
+        },
+        {
+          "id": "RA-72",
+          "resource": "Browser.Lease",
+          "mode": "verify",
+          "items": "owner",
+          "rule": "isolated handle and scoped viewer; verify lease and work owner separately"
+        },
+        {
+          "id": "RA-91",
+          "resource": "Browser.Instance",
+          "mode": "acquire",
+          "items": "isolated handle",
+          "rule": "isolated handle and scoped viewer; verify lease and work owner separately"
+        },
+        {
+          "id": "RA-92",
+          "resource": "Browser.Viewer",
+          "mode": "issue",
+          "items": "conditional login viewer",
+          "rule": "isolated handle and scoped viewer; verify lease and work owner separately"
+        },
+        {
+          "id": "RA-93",
+          "resource": "Browser.Lease",
+          "mode": "verify",
+          "items": "owner",
+          "rule": "isolated handle and scoped viewer; verify lease and work owner separately"
+        },
+        {
+          "id": "RA-133",
+          "resource": "Browser.Instance",
+          "mode": "acquire",
+          "items": "isolated handle",
+          "rule": "isolated handle and scoped viewer; verify lease and work owner separately"
+        },
+        {
+          "id": "RA-134",
+          "resource": "Browser.Viewer",
+          "mode": "issue",
+          "items": "conditional login viewer",
+          "rule": "isolated handle and scoped viewer; verify lease and work owner separately"
+        },
+        {
+          "id": "RA-135",
+          "resource": "Browser.Lease",
+          "mode": "verify",
+          "items": "owner",
+          "rule": "isolated handle and scoped viewer; verify lease and work owner separately"
+        }
+      ]
+    },
+    {
+      "id": "EXTERNAL.read",
+      "operations": [
+        {
+          "op": "W02-OP06",
+          "caller": "WORK.run_read",
+          "input": "검증 접근, 범위, Reference",
+          "output": "관측 및 누락 사유",
+          "exception": "미지원·부재·불명 구분; 관측 발명 금지"
+        },
+        {
+          "op": "S06-OP03",
+          "caller": "WORK.run_scheduled_read",
+          "input": "new work, existing profile",
+          "output": "observations/errors",
+          "exception": "인증 만료/불명 중단"
+        }
+      ],
+      "resource_access": [
+        "RA-73",
+        "RA-190"
+      ],
+      "nested_candidates": [],
+      "status": "blocked_contract_review",
+      "signature": {
+        "input": "VerifiedAccess+TargetScope+ReferenceBasis",
+        "output": "ObservationEvidence",
+        "file": "external/read.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-73",
+          "resource": "Browser.Instance",
+          "mode": "use",
+          "items": "read-only scope",
+          "rule": "authorized read-only scope"
+        },
+        {
+          "id": "RA-190",
+          "resource": "Browser.Instance",
+          "mode": "acquire/use",
+          "items": "noninteractive read scope",
+          "rule": "authorized read-only scope"
+        }
+      ]
+    },
+    {
+      "id": "RECORD.target_end",
+      "operations": [
+        {
+          "op": "W02-OP08",
+          "caller": "WORK.run_read",
+          "input": "수락 목표, 결과 증거",
+          "output": "확정 대상 END 또는 복구 의무",
+          "exception": "기록 불명 시 대표 END 보류; 재효과 금지"
+        },
+        {
+          "op": "W03-OP13",
+          "caller": "WORK.run_change",
+          "input": "수락 목표, 결과 증거",
+          "output": "확정 대상 END 또는 복구 의무",
+          "exception": "기록 불명 시 대표 END 보류; 재효과 금지"
+        },
+        {
+          "op": "I01-OP11",
+          "caller": "WORK.run_import",
+          "input": "수락 목표, 결과 증거",
+          "output": "확정 대상 END 또는 복구 의무",
+          "exception": "기록 불명 시 대표 END 보류; 재효과 금지"
+        },
+        {
+          "op": "S06-OP04",
+          "caller": "WORK.run_scheduled_read",
+          "input": "observations",
+          "output": "outcome",
+          "exception": "동의 철회 시 S03; 불명 S04"
+        }
+      ],
+      "resource_access": [
+        "RA-77",
+        "RA-114",
+        "RA-115",
+        "RA-143",
+        "RA-195",
+        "RA-196"
+      ],
+      "nested_candidates": [],
+      "status": "blocked_contract_review",
+      "signature": {
+        "input": "TargetContext+VerifiedOutcome+ExecutionLease",
+        "output": "ClosureResult",
+        "file": "records/closure.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-77",
+          "resource": "Database.Operations",
+          "mode": "w",
+          "items": "target observation END",
+          "rule": "exact existing TASK or proven unstarted coverage; no fabricated END"
+        },
+        {
+          "id": "RA-114",
+          "resource": "Database.Operations",
+          "mode": "rw",
+          "items": "target END reconciliation",
+          "rule": "exact existing TASK or proven unstarted coverage; no fabricated END"
+        },
+        {
+          "id": "RA-115",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "unique END",
+          "rule": "exact existing TASK or proven unstarted coverage; no fabricated END"
+        },
+        {
+          "id": "RA-143",
+          "resource": "Database.Operations",
+          "mode": "rw",
+          "items": "target END reconciliation",
+          "rule": "exact existing TASK or proven unstarted coverage; no fabricated END"
+        },
+        {
+          "id": "RA-195",
+          "resource": "Database.Operations",
+          "mode": "w",
+          "items": "observation and END",
+          "rule": "exact existing TASK or proven unstarted coverage; no fabricated END"
+        },
+        {
+          "id": "RA-196",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "closure",
+          "rule": "exact existing TASK or proven unstarted coverage; no fabricated END"
+        }
+      ]
+    },
+    {
+      "id": "WORK.close",
+      "operations": [
+        {
+          "op": "W02-OP09",
+          "caller": "WORK.run_read",
+          "input": "전체 목표 및 claim END",
+          "output": "종료 결과",
+          "exception": "불명 시 복구 의무 유지; END 불변"
+        },
+        {
+          "op": "W03-OP14",
+          "caller": "WORK.run_change",
+          "input": "전체 목표 및 claim END",
+          "output": "종료 결과",
+          "exception": "불명 시 복구 의무 유지; END 불변"
+        },
+        {
+          "op": "I01-OP12",
+          "caller": "WORK.run_import",
+          "input": "전체 목표 및 claim END",
+          "output": "종료 결과",
+          "exception": "불명 시 복구 의무 유지; END 불변"
+        },
+        {
+          "op": "S04-OP05",
+          "caller": "ENTRY.work_recover",
+          "input": "all goals/claims",
+          "output": "terminal or hold",
+          "exception": "불명 성공 금지"
+        }
+      ],
+      "resource_access": [
+        "RA-78",
+        "RA-79",
+        "RA-116",
+        "RA-118",
+        "RA-144",
+        "RA-145",
+        "RA-179",
+        "RA-180"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AcceptedWork+ExecutionLease",
+        "output": "ClosureResult",
+        "file": "work/closure.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-78",
+          "resource": "Database.Operations",
+          "mode": "rw",
+          "items": "coverage and work END",
+          "rule": "fenced exact coverage and representative END"
+        },
+        {
+          "id": "RA-79",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "fenced closure",
+          "rule": "fenced exact coverage and representative END"
+        },
+        {
+          "id": "RA-116",
+          "resource": "Database.Operations",
+          "mode": "rw",
+          "items": "coverage and work END",
+          "rule": "fenced exact coverage and representative END"
+        },
+        {
+          "id": "RA-118",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "fenced closure",
+          "rule": "fenced exact coverage and representative END"
+        },
+        {
+          "id": "RA-144",
+          "resource": "Database.Operations",
+          "mode": "rw",
+          "items": "coverage and work END",
+          "rule": "fenced exact coverage and representative END"
+        },
+        {
+          "id": "RA-145",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "fenced closure",
+          "rule": "fenced exact coverage and representative END"
+        },
+        {
+          "id": "RA-179",
+          "resource": "Database.Operations",
+          "mode": "rw",
+          "items": "coverage and work END",
+          "rule": "fenced exact coverage and representative END"
+        },
+        {
+          "id": "RA-180",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "fenced closure",
+          "rule": "fenced exact coverage and representative END"
+        }
+      ]
+    },
+    {
+      "id": "PROJECTION.work_view",
+      "operations": [
+        {
+          "op": "W02-OP10",
+          "caller": "WORK.run_read",
+          "input": "관련 작동의 검증된 사실",
+          "output": "확정 사실 또는 차단/복구 의무",
+          "exception": "불명 성공 금지; 안전 중단"
+        },
+        {
+          "op": "W03-OP15",
+          "caller": "WORK.run_change",
+          "input": "관련 작동의 검증된 사실",
+          "output": "확정 사실 또는 차단/복구 의무",
+          "exception": "불명 성공 금지; 안전 중단"
+        },
+        {
+          "op": "W04-OP03",
+          "caller": "ENTRY.work_status",
+          "input": "영속 사실, live ownership",
+          "output": "200 typed state/results",
+          "exception": "소유권 유실/만료 불일치 503; GET 복구·재개 금지"
+        }
+      ],
+      "resource_access": [],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "WorkFacts",
+        "output": "PublicWorkView",
+        "file": "work/projection.py"
+      },
+      "resource_contracts": []
+    },
+    {
+      "id": "WORK.find_acceptance",
+      "operations": [
+        {
+          "op": "W03-OP02",
+          "caller": "ENTRY.change_accept",
+          "input": "preparation_id, 선택 대상",
+          "output": "기존 work_id 또는 신규 후보",
+          "exception": "선택 변경 409; 조회 불명 차단"
+        },
+        {
+          "op": "I01-OP02",
+          "caller": "ENTRY.import_accept",
+          "input": "source READ, 정규화 대상/목적지",
+          "output": "기존 work_id 또는 신규 후보",
+          "exception": "422/503; 불명 신규 수락 금지"
+        }
+      ],
+      "resource_access": [
+        "RA-81",
+        "RA-124"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedContext+AcceptanceIdentity",
+        "output": "AcceptanceLookup",
+        "file": "work/admission.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-81",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "prior acceptance and preparation",
+          "rule": "owned prior acceptance"
+        },
+        {
+          "id": "RA-124",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "prior acceptance",
+          "rule": "owned prior acceptance"
+        }
+      ]
+    },
+    {
+      "id": "PREPARATION.revalidate_basis",
+      "operations": [
+        {
+          "op": "W03-OP03",
+          "caller": "ENTRY.change_accept",
+          "input": "준비 후보, 현재 레슨/Reference/지원/파일",
+          "output": "승인 목표",
+          "exception": "409 또는 계약 오류"
+        }
+      ],
+      "resource_access": [
+        "RA-82-approval",
+        "RA-83",
+        "RA-95-approval",
+        "RA-96"
+      ],
+      "nested_candidates": [
+        {
+          "op": "W03-OP07",
+          "from": "WORK.fence",
+          "to": "PREPARATION.revalidate_basis",
+          "access": "RA-95-approval",
+          "condition": "approval and lesson basis; mixed incident/attempt reads split below"
+        },
+        {
+          "op": "W03-OP07",
+          "from": "WORK.fence",
+          "to": "PREPARATION.revalidate_basis",
+          "access": "RA-96",
+          "condition": "approval and lesson basis; mixed incident/attempt reads split below"
+        }
+      ],
+      "status": "blocked_contract_review",
+      "signature": {
+        "input": "AuthorizedContext+PreparationBasis+SelectedTargets",
+        "output": "ApprovedGoals",
+        "file": "preparation/basis.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-82-approval",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "approval basis",
+          "rule": "approval and lesson basis; mixed incident/attempt reads split below"
+        },
+        {
+          "id": "RA-83",
+          "resource": "Database.Lesson",
+          "mode": "r",
+          "items": "latest,applied,materials,updated_at",
+          "rule": "approval and lesson basis; mixed incident/attempt reads split below"
+        },
+        {
+          "id": "RA-95-approval",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "approval basis",
+          "rule": "approval and lesson basis; mixed incident/attempt reads split below"
+        },
+        {
+          "id": "RA-96",
+          "resource": "Database.Lesson",
+          "mode": "r",
+          "items": "latest,applied,materials,updated_at",
+          "rule": "approval and lesson basis; mixed incident/attempt reads split below"
+        }
+      ]
+    },
+    {
+      "id": "WORK.fence",
+      "operations": [
+        {
+          "op": "W03-OP07",
+          "caller": "WORK.run_change",
+          "input": "승인 목표, 접근, 현재 기준",
+          "output": "검증된 실행 조건 또는 차단",
+          "exception": "불명 효과 재시도 금지; 승인 변경 시 새 승인"
+        },
+        {
+          "op": "S01-OP01",
+          "caller": "ENTRY.reference_observe",
+          "input": "daily tick, configured scopes",
+          "output": "run context",
+          "exception": "중복 알림"
+        },
+        {
+          "op": "S04-OP01",
+          "caller": "ENTRY.work_recover",
+          "input": "startup/ownership expiry/record failure",
+          "output": "recovery context",
+          "exception": "W04 GET은 trigger 아님"
+        }
+      ],
+      "resource_access": [
+        "RA-68",
+        "RA-89",
+        "RA-94",
+        "RA-117",
+        "RA-130",
+        "RA-146",
+        "RA-153",
+        "RA-172",
+        "RA-192"
+      ],
+      "nested_candidates": [
+        {
+          "op": "W02-OP04",
+          "from": "WORK.target",
+          "to": "WORK.fence",
+          "access": "RA-68",
+          "condition": "work or system run ownership; release only after durable closure"
+        },
+        {
+          "op": "W03-OP05",
+          "from": "WORK.target",
+          "to": "WORK.fence",
+          "access": "RA-89",
+          "condition": "work or system run ownership; release only after durable closure"
+        },
+        {
+          "op": "W03-OP14",
+          "from": "WORK.close",
+          "to": "WORK.fence",
+          "access": "RA-117",
+          "condition": "work or system run ownership; release only after durable closure"
+        },
+        {
+          "op": "I01-OP05",
+          "from": "WORK.target",
+          "to": "WORK.fence",
+          "access": "RA-130",
+          "condition": "work or system run ownership; release only after durable closure"
+        },
+        {
+          "op": "S01-OP06",
+          "from": "RECORD.system_record",
+          "to": "WORK.fence",
+          "access": "RA-153",
+          "condition": "work or system run ownership; release only after durable closure"
+        },
+        {
+          "op": "S06-OP03",
+          "from": "EXTERNAL.read",
+          "to": "WORK.fence",
+          "access": "RA-192",
+          "condition": "work or system run ownership; release only after durable closure"
+        }
+      ],
+      "status": "blocked_contract_review",
+      "signature": {
+        "input": "WorkScope+OwnerToken+Deadline+FenceAction",
+        "output": "ExecutionLease / FenceDecision",
+        "file": "work/ownership.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-68",
+          "resource": "Browser.Lease",
+          "mode": "acquire",
+          "items": "work owner",
+          "rule": "work or system run ownership; release only after durable closure"
+        },
+        {
+          "id": "RA-89",
+          "resource": "Browser.Lease",
+          "mode": "acquire",
+          "items": "work owner",
+          "rule": "work or system run ownership; release only after durable closure"
+        },
+        {
+          "id": "RA-94",
+          "resource": "Browser.Lease",
+          "mode": "verify",
+          "items": "current owner and deadline",
+          "rule": "work or system run ownership; release only after durable closure"
+        },
+        {
+          "id": "RA-117",
+          "resource": "Browser.Lease",
+          "mode": "fence",
+          "items": "work ownership",
+          "rule": "work or system run ownership; release only after durable closure"
+        },
+        {
+          "id": "RA-130",
+          "resource": "Browser.Lease",
+          "mode": "acquire",
+          "items": "work owner",
+          "rule": "work or system run ownership; release only after durable closure"
+        },
+        {
+          "id": "RA-146",
+          "resource": "Browser.Lease",
+          "mode": "acquire",
+          "items": "run fence",
+          "rule": "work or system run ownership; release only after durable closure"
+        },
+        {
+          "id": "RA-153",
+          "resource": "Browser.Lease",
+          "mode": "release",
+          "items": "run fence",
+          "rule": "work or system run ownership; release only after durable closure"
+        },
+        {
+          "id": "RA-172",
+          "resource": "Browser.Lease",
+          "mode": "acquire",
+          "items": "exclusive recovery fence",
+          "rule": "work or system run ownership; release only after durable closure"
+        },
+        {
+          "id": "RA-192",
+          "resource": "Browser.Lease",
+          "mode": "verify",
+          "items": "owner",
+          "rule": "work or system run ownership; release only after durable closure"
+        }
+      ]
+    },
+    {
+      "id": "RECORD.attempt",
+      "operations": [
+        {
+          "op": "W03-OP08",
+          "caller": "WORK.run_change",
+          "input": "검증된 승인 목표, 현재 실행 소유권, 기존 시도 기록",
+          "output": "확정 시도 TASK 또는 복구/차단 결과",
+          "exception": "기록 미확정 또는 소유권 유실 시 외부 변경 금지"
+        }
+      ],
+      "resource_access": [
+        "RA-95-attempt",
+        "RA-100",
+        "RA-101",
+        "RA-102"
+      ],
+      "nested_candidates": [
+        {
+          "op": "W03-OP07",
+          "from": "WORK.fence",
+          "to": "RECORD.attempt",
+          "access": "RA-95-attempt",
+          "condition": "approval and lesson basis; mixed incident/attempt reads split below"
+        }
+      ],
+      "status": "blocked_contract_review",
+      "signature": {
+        "input": "TargetContext+ExecutionLease+ApprovedPlan",
+        "output": "AttemptAdmission",
+        "file": "records/attempt.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-95-attempt",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "prior attempt facts; read only",
+          "rule": "approval and lesson basis; mixed incident/attempt reads split below"
+        },
+        {
+          "id": "RA-100",
+          "resource": "Database.Operations",
+          "mode": "w",
+          "items": "new attempt TASK",
+          "rule": "new durable attempt before first possible effect"
+        },
+        {
+          "id": "RA-101",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "unique attempt and fence",
+          "rule": "new durable attempt before first possible effect"
+        },
+        {
+          "id": "RA-102",
+          "resource": "Browser.Lease",
+          "mode": "verify",
+          "items": "owner",
+          "rule": "new durable attempt before first possible effect"
+        }
+      ]
+    },
+    {
+      "id": "EXTERNAL.write",
+      "operations": [
+        {
+          "op": "W03-OP09",
+          "caller": "WORK.run_change",
+          "input": "확정된 신규 외부 변경 TASK, 승인 계획, 유효 실행 소유권",
+          "output": "AttemptEvidence",
+          "exception": "전송 여부 및 결과 불명 보존"
+        }
+      ],
+      "resource_access": [
+        "RA-103",
+        "RA-104",
+        "RA-105"
+      ],
+      "nested_candidates": [],
+      "status": "blocked_contract_review",
+      "signature": {
+        "input": "NewAttemptPermit+VerifiedAccess+ApprovedPlan+ExecutionLease",
+        "output": "AttemptEvidence",
+        "file": "external/write.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-103",
+          "resource": "Browser.Instance",
+          "mode": "use",
+          "items": "approved scope",
+          "rule": "approved scope, live fence, pinned attachment"
+        },
+        {
+          "id": "RA-104",
+          "resource": "Browser.Lease",
+          "mode": "verify",
+          "items": "live fence",
+          "rule": "approved scope, live fence, pinned attachment"
+        },
+        {
+          "id": "RA-105",
+          "resource": "File.Object",
+          "mode": "read",
+          "items": "approved attachment if required",
+          "rule": "approved scope, live fence, pinned attachment"
+        }
+      ]
+    },
+    {
+      "id": "EXTERNAL.verify",
+      "operations": [
+        {
+          "op": "W03-OP10",
+          "caller": "WORK.run_change",
+          "input": "증거, 목표, identity",
+          "output": "검증 효과 또는 오류",
+          "exception": "불명 재쓰기 금지"
+        }
+      ],
+      "resource_access": [
+        "RA-106"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AttemptEvidence+TargetContext+VerifiedAccess",
+        "output": "VerifiedEffect",
+        "file": "external/verify.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-106",
+          "resource": "Browser.Instance",
+          "mode": "use",
+          "items": "verification scope",
+          "rule": "exact external evidence"
+        }
+      ]
+    },
+    {
+      "id": "LESSON.apply",
+      "operations": [
+        {
+          "op": "W03-OP11",
+          "caller": "WORK.run_change",
+          "input": "확정 효과, 승인 content/materials, 현재 기준",
+          "output": "applied_update 결과",
+          "exception": "DB 실패는 외부 성공 별도 표시; 내부 증거 복구만"
+        }
+      ],
+      "resource_access": [
+        "RA-108",
+        "RA-109",
+        "RA-110"
+      ],
+      "nested_candidates": [],
+      "status": "blocked_contract_review",
+      "signature": {
+        "input": "VerifiedEffect+ApprovedGoal+ExecutionLease",
+        "output": "AppliedMutation",
+        "file": "lesson/apply.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-108",
+          "resource": "Database.Lesson",
+          "mode": "w",
+          "items": "applied,materials,retired_at if empty",
+          "rule": "atomic applied and target END contract unresolved"
+        },
+        {
+          "id": "RA-109",
+          "resource": "Database.Operations",
+          "mode": "w",
+          "items": "target END candidate",
+          "rule": "atomic applied and target END contract unresolved"
+        },
+        {
+          "id": "RA-110",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "applied and END candidate",
+          "rule": "atomic applied and target END contract unresolved"
+        }
+      ]
+    },
+    {
+      "id": "WORK.status",
+      "operations": [
+        {
+          "op": "W04-OP02",
+          "caller": "ENTRY.work_status",
+          "input": "work_id, 계정",
+          "output": "확정 종료 또는 미종료 사실",
+          "exception": "404/503; 불일치 성공 금지"
+        }
+      ],
+      "resource_access": [
+        "RA-120",
+        "RA-121",
+        "RA-122"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedContext+WorkId",
+        "output": "WorkFacts",
+        "file": "work/status.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-120",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "owned acceptance and END",
+          "rule": "owned facts and live state; no repair"
+        },
+        {
+          "id": "RA-121",
+          "resource": "Browser.Lease",
+          "mode": "r",
+          "items": "live owner/deadline",
+          "rule": "owned facts and live state; no repair"
+        },
+        {
+          "id": "RA-122",
+          "resource": "Browser.Viewer",
+          "mode": "r",
+          "items": "live interaction",
+          "rule": "owned facts and live state; no repair"
+        }
+      ]
+    },
+    {
+      "id": "WORK.validate_import_source",
+      "operations": [
+        {
+          "op": "I01-OP03",
+          "caller": "ENTRY.import_accept",
+          "input": "종료 READ 증거, 대상, 목적지",
+          "output": "확정 목표",
+          "exception": "404/409/422/503"
+        }
+      ],
+      "resource_access": [
+        "RA-125",
+        "RA-126"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedContext+ImportRequest+ObservationEvidence",
+        "output": "ImportGoal[]",
+        "file": "work/import_admission.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-125",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "owned ended READ evidence",
+          "rule": "owned ended read evidence and destination"
+        },
+        {
+          "id": "RA-126",
+          "resource": "Database.Lesson",
+          "mode": "r",
+          "items": "destination and links",
+          "rule": "owned ended read evidence and destination"
+        }
+      ]
+    },
+    {
+      "id": "EXTERNAL.detail",
+      "operations": [
+        {
+          "op": "I01-OP07",
+          "caller": "WORK.run_import",
+          "input": "검증 접근, 정확 URL, Reference",
+          "output": "검증 필드",
+          "exception": "증거 부족 차단"
+        }
+      ],
+      "resource_access": [
+        "RA-136"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "VerifiedAccess+TargetScope+ReferenceBasis",
+        "output": "ObservationEvidence",
+        "file": "external/read.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-136",
+          "resource": "Browser.Instance",
+          "mode": "use",
+          "items": "exact read-only detail",
+          "rule": "verified exact detail"
+        }
+      ]
+    },
+    {
+      "id": "CONVERSION.reverse",
+      "operations": [
+        {
+          "op": "I01-OP08",
+          "caller": "WORK.run_import",
+          "input": "검증 필드, Reference",
+          "output": "검증 저장 후보",
+          "exception": "차단 오류 시 저장 금지"
+        }
+      ],
+      "resource_access": [],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "ObservationEvidence+ReferenceBasis",
+        "output": "ReverseCandidate",
+        "file": "conversion/reverse.py"
+      },
+      "resource_contracts": []
+    },
+    {
+      "id": "LESSON.import_save",
+      "operations": [
+        {
+          "op": "I01-OP09",
+          "caller": "WORK.run_import",
+          "input": "저장 후보, 목적지 기준",
+          "output": "lesson_id 및 결과",
+          "exception": "실패 롤백; 불명 재조회"
+        }
+      ],
+      "resource_access": [
+        "RA-137",
+        "RA-138",
+        "RA-139"
+      ],
+      "nested_candidates": [],
+      "status": "blocked_contract_review",
+      "signature": {
+        "input": "ReverseCandidate+ImportGoal+ExecutionLease",
+        "output": "AppliedMutation",
+        "file": "lesson/import_save.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-137",
+          "resource": "Database.Lesson",
+          "mode": "w",
+          "items": "destination snapshots/materials",
+          "rule": "atomic import and END contract unresolved"
+        },
+        {
+          "id": "RA-138",
+          "resource": "Database.Operations",
+          "mode": "w",
+          "items": "target END candidate",
+          "rule": "atomic import and END contract unresolved"
+        },
+        {
+          "id": "RA-139",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "import and END candidate",
+          "rule": "atomic import and END contract unresolved"
+        }
+      ]
+    },
+    {
+      "id": "RECORD.system_record",
+      "operations": [
+        {
+          "op": "S01-OP02",
+          "caller": "ENTRY.reference_observe",
+          "input": "run context",
+          "output": "scope context",
+          "exception": "기록 불명 시 진행 금지"
+        },
+        {
+          "op": "S01-OP06",
+          "caller": "ENTRY.reference_observe",
+          "input": "scope outcomes",
+          "output": "run outcome",
+          "exception": "통지는 승인 아님; 기록 불명 복구"
+        },
+        {
+          "op": "S03-OP05",
+          "caller": "ENTRY.cleanup",
+          "input": "cleanup evidence",
+          "output": "cleanup outcome",
+          "exception": "알림 실패가 안전 중단을 방해하지 않음"
+        }
+      ],
+      "resource_access": [
+        "RA-147",
+        "RA-151",
+        "RA-171"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "SystemScope+RecordIntent+Evidence",
+        "output": "RecordRef",
+        "file": "records/system.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-147",
+          "resource": "Database.Operations",
+          "mode": "w",
+          "items": "scope TASK",
+          "rule": "scope or cleanup record; representative closure separate"
+        },
+        {
+          "id": "RA-151",
+          "resource": "Database.Operations",
+          "mode": "w",
+          "items": "scope END",
+          "rule": "scope or cleanup record; representative closure separate"
+        },
+        {
+          "id": "RA-171",
+          "resource": "Database.Operations",
+          "mode": "w",
+          "items": "cleanup result",
+          "rule": "scope or cleanup record; representative closure separate"
+        }
+      ]
+    },
+    {
+      "id": "EXTERNAL.observe_structure",
+      "operations": [
+        {
+          "op": "S01-OP03",
+          "caller": "ENTRY.reference_observe",
+          "input": "scope, Reference",
+          "output": "observations",
+          "exception": "부분/불명은 NO_CHANGE 아님"
+        },
+        {
+          "op": "S02-OP02",
+          "caller": "ENTRY.reference_recover",
+          "input": "current/previous references",
+          "output": "usability evidence",
+          "exception": "불명 HOLD"
+        }
+      ],
+      "resource_access": [
+        "RA-99",
+        "RA-148",
+        "RA-154"
+      ],
+      "nested_candidates": [
+        {
+          "op": "W03-OP07",
+          "from": "WORK.fence",
+          "to": "EXTERNAL.observe_structure",
+          "access": "RA-99",
+          "condition": "authorized read-only observation"
+        }
+      ],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedObservationScope+ReferenceBasis",
+        "output": "StructureEvidence",
+        "file": "external/structure.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-99",
+          "resource": "Browser.Instance",
+          "mode": "use",
+          "items": "conditional authorized read",
+          "rule": "authorized read-only observation"
+        },
+        {
+          "id": "RA-148",
+          "resource": "Browser.Instance",
+          "mode": "acquire/use",
+          "items": "permitted read-only scope",
+          "rule": "authorized read-only observation"
+        },
+        {
+          "id": "RA-154",
+          "resource": "Browser.Instance",
+          "mode": "use",
+          "items": "authorized read-only reproduction",
+          "rule": "authorized read-only observation"
+        }
+      ]
+    },
+    {
+      "id": "REFERENCE.candidate",
+      "operations": [
+        {
+          "op": "S01-OP04",
+          "caller": "ENTRY.reference_observe",
+          "input": "base, observations",
+          "output": "valid candidate 또는 HOLD",
+          "exception": "근거 부족 저장 금지"
+        }
+      ],
+      "resource_access": [],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "ReferenceBasis+StructureEvidence",
+        "output": "CandidateDecision",
+        "file": "reference/candidate.py"
+      },
+      "resource_contracts": []
+    },
+    {
+      "id": "REFERENCE.publish",
+      "operations": [
+        {
+          "op": "S01-OP05",
+          "caller": "ENTRY.reference_observe",
+          "input": "valid candidate",
+          "output": "confirmed version",
+          "exception": "부재 입증 시 계약상 1회 재시도; 불명 차단 및 알림"
+        },
+        {
+          "op": "S02-OP03",
+          "caller": "ENTRY.reference_recover",
+          "input": "previous usable evidence",
+          "output": "restore result",
+          "exception": "불명 재조회 및 차단"
+        }
+      ],
+      "resource_access": [
+        "RA-149",
+        "RA-150",
+        "RA-155",
+        "RA-156"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "ValidatedReferenceCandidate+ExpectedVersion",
+        "output": "CommittedReference",
+        "file": "reference/publish.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-149",
+          "resource": "Database.Platform",
+          "mode": "w",
+          "items": "reference,version,updated_at",
+          "rule": "guarded version change"
+        },
+        {
+          "id": "RA-150",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "expected generation",
+          "rule": "guarded version change"
+        },
+        {
+          "id": "RA-155",
+          "resource": "Database.Platform",
+          "mode": "w",
+          "items": "restored reference as new version",
+          "rule": "guarded version change"
+        },
+        {
+          "id": "RA-156",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "expected generation",
+          "rule": "guarded version change"
+        }
+      ]
+    },
+    {
+      "id": "REFERENCE.incident",
+      "operations": [
+        {
+          "op": "S02-OP01",
+          "caller": "ENTRY.reference_recover",
+          "input": "feedback, send evidence",
+          "output": "scope classification",
+          "exception": "불명 HOLD"
+        },
+        {
+          "op": "S02-OP04",
+          "caller": "ENTRY.reference_recover",
+          "input": "both unusable evidence",
+          "output": "incident",
+          "exception": "정상 경로 차단; 승인 없는 외부 쓰기 금지"
+        },
+        {
+          "op": "S02-OP05",
+          "caller": null,
+          "input": "incident, latest same-scope evidence",
+          "output": "gate decision",
+          "exception": "신규 버전만으로 종료 금지"
+        }
+      ],
+      "resource_access": [
+        "RA-157"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "ReferenceFeedback+ReferenceBasis",
+        "output": "IncidentDecision",
+        "file": "reference/incident.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-157",
+          "resource": "Database.Operations",
+          "mode": "w",
+          "items": "incident evidence",
+          "rule": "scoped incident evidence"
+        }
+      ]
+    },
+    {
+      "id": "LIFECYCLE.profile_purge",
+      "operations": [
+        {
+          "op": "S03-OP02",
+          "caller": "ENTRY.cleanup",
+          "input": "scope, consent, retention",
+          "output": "cleanup evidence",
+          "exception": "실패/불명 안전 정리만 재시도"
+        }
+      ],
+      "resource_access": [
+        "RA-162",
+        "RA-163",
+        "RA-164",
+        "RA-165"
+      ],
+      "nested_candidates": [],
+      "status": "blocked_contract_review",
+      "signature": {
+        "input": "CleanupObligation+ProfileGeneration",
+        "output": "CleanupResult",
+        "file": "lifecycle/profiles.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-162",
+          "resource": "Browser.Profile",
+          "mode": "purge",
+          "items": "exact generation",
+          "rule": "exact generation and no conflicting live owner"
+        },
+        {
+          "id": "RA-163",
+          "resource": "Browser.Instance",
+          "mode": "close",
+          "items": "eligible instance",
+          "rule": "exact generation and no conflicting live owner"
+        },
+        {
+          "id": "RA-164",
+          "resource": "Browser.Viewer",
+          "mode": "close",
+          "items": "eligible viewer",
+          "rule": "exact generation and no conflicting live owner"
+        },
+        {
+          "id": "RA-165",
+          "resource": "Browser.Lease",
+          "mode": "verify",
+          "items": "no conflicting live owner",
+          "rule": "exact generation and no conflicting live owner"
+        }
+      ]
+    },
+    {
+      "id": "FILE.purge",
+      "operations": [
+        {
+          "op": "S03-OP03",
+          "caller": "ENTRY.cleanup",
+          "input": "staging/final/temp, grace",
+          "output": "eligible objects",
+          "exception": "참조 불명 삭제 금지"
+        },
+        {
+          "op": "S03-OP04",
+          "caller": "ENTRY.cleanup",
+          "input": "eligible objects",
+          "output": "cleanup result",
+          "exception": "불명 재조회; 보호 참조 유지"
+        }
+      ],
+      "resource_access": [
+        "RA-166",
+        "RA-167",
+        "RA-168",
+        "RA-169",
+        "RA-170"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "CleanupScope+GracePolicy",
+        "output": "CleanupResult[]",
+        "file": "files/cleanup.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-166",
+          "resource": "File.Object",
+          "mode": "list",
+          "items": "staging/final/temp candidates",
+          "rule": "exact eligible object with reference protection"
+        },
+        {
+          "id": "RA-167",
+          "resource": "Database.Lesson",
+          "mode": "r",
+          "items": "material references",
+          "rule": "exact eligible object with reference protection"
+        },
+        {
+          "id": "RA-168",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "active work pins",
+          "rule": "exact eligible object with reference protection"
+        },
+        {
+          "id": "RA-169",
+          "resource": "File.Object",
+          "mode": "delete",
+          "items": "exact eligible object",
+          "rule": "exact eligible object with reference protection"
+        },
+        {
+          "id": "RA-170",
+          "resource": "Database.Transaction",
+          "mode": "guard",
+          "items": "reference protection",
+          "rule": "exact eligible object with reference protection"
+        }
+      ]
+    },
+    {
+      "id": "RECOVERY.reconstruct",
+      "operations": [
+        {
+          "op": "S04-OP02",
+          "caller": "ENTRY.work_recover",
+          "input": "work_ref",
+          "output": "durable facts",
+          "exception": "기록 불명 시 신규 기록/효과 차단"
+        }
+      ],
+      "resource_access": [
+        "RA-173"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "WorkId+ExecutionLease",
+        "output": "WorkFacts",
+        "file": "recovery/reconcile.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-173",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "accepted work and existing END",
+          "rule": "accepted work and existing END"
+        }
+      ]
+    },
+    {
+      "id": "RECOVERY.evidence",
+      "operations": [
+        {
+          "op": "S04-OP03",
+          "caller": "ENTRY.work_recover",
+          "input": "missing END, authorized scope",
+          "output": "facts or unknown",
+          "exception": "증거 부족 unknown"
+        }
+      ],
+      "resource_access": [
+        "RA-174",
+        "RA-175"
+      ],
+      "nested_candidates": [],
+      "status": "blocked_contract_review",
+      "signature": {
+        "input": "WorkFacts+AuthorizedObservationScope?",
+        "output": "RecoveryEvidence",
+        "file": "recovery/evidence.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-174",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "durable evidence",
+          "rule": "durable facts; optional authorized exact read"
+        },
+        {
+          "id": "RA-175",
+          "resource": "Browser.Instance",
+          "mode": "use",
+          "items": "optional authorized exact read",
+          "rule": "durable facts; optional authorized exact read"
+        }
+      ]
+    },
+    {
+      "id": "RECOVERY.reconcile",
+      "operations": [
+        {
+          "op": "S04-OP04",
+          "caller": "ENTRY.work_recover",
+          "input": "facts",
+          "output": "reconciled facts",
+          "exception": "외부 재쓰기 금지"
+        }
+      ],
+      "resource_access": [
+        "RA-176",
+        "RA-177",
+        "RA-178"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "WorkFacts+RecoveryEvidence+ExecutionLease",
+        "output": "ReconciliationResult",
+        "file": "recovery/reconcile.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-176",
+          "resource": "Database.Operations",
+          "mode": "rw",
+          "items": "missing records",
+          "rule": "atomic reconciliation without resend"
+        },
+        {
+          "id": "RA-177",
+          "resource": "Database.Lesson",
+          "mode": "rw",
+          "items": "applied reconciliation",
+          "rule": "atomic reconciliation without resend"
+        },
+        {
+          "id": "RA-178",
+          "resource": "Database.Transaction",
+          "mode": "commit",
+          "items": "atomic reconciliation",
+          "rule": "atomic reconciliation without resend"
+        }
+      ]
+    },
+    {
+      "id": "OBSERVABILITY.telemetry",
+      "operations": [
+        {
+          "op": "S05-OP01",
+          "caller": "ENTRY.telemetry",
+          "input": "runtime events",
+          "output": "telemetry",
+          "exception": "업무 결과와 격리"
+        },
+        {
+          "op": "S05-OP02",
+          "caller": "ENTRY.telemetry",
+          "input": "private scrape/query",
+          "output": "operational view",
+          "exception": "실패 업무 결과 변경 금지"
+        }
+      ],
+      "resource_access": [
+        "RA-181",
+        "RA-182"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "SafeRuntimeEvent",
+        "output": "TelemetryOutcome",
+        "file": "observability/events.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-181",
+          "resource": "Observability.Log",
+          "mode": "emit",
+          "items": "safe event",
+          "rule": "safe operational data"
+        },
+        {
+          "id": "RA-182",
+          "resource": "Observability.Metric",
+          "mode": "collect",
+          "items": "metric",
+          "rule": "safe operational data"
+        }
+      ]
+    },
+    {
+      "id": "OBSERVABILITY.notify",
+      "operations": [
+        {
+          "op": "S05-OP03",
+          "caller": "ENTRY.telemetry",
+          "input": "configured condition",
+          "output": "notification outcome",
+          "exception": "알림 실패 격리"
+        }
+      ],
+      "resource_access": [
+        "RA-158",
+        "RA-183"
+      ],
+      "nested_candidates": [
+        {
+          "op": "S02-OP04",
+          "from": "REFERENCE.incident",
+          "to": "OBSERVABILITY.notify",
+          "access": "RA-158",
+          "condition": "safe alert; failure independent"
+        }
+      ],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "SafeNotification",
+        "output": "NotificationOutcome",
+        "file": "observability/events.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-158",
+          "resource": "Observability.Notification",
+          "mode": "send",
+          "items": "safe alert",
+          "rule": "safe alert; failure independent"
+        },
+        {
+          "id": "RA-183",
+          "resource": "Observability.Notification",
+          "mode": "send",
+          "items": "safe alert",
+          "rule": "safe alert; failure independent"
+        }
+      ]
+    },
+    {
+      "id": "WORK.scheduled_eligibility",
+      "operations": [
+        {
+          "op": "S06-OP01",
+          "caller": "ENTRY.scheduled_read",
+          "input": "daily tick, linked targets",
+          "output": "eligible scopes",
+          "exception": "불명/미허용 skip"
+        }
+      ],
+      "resource_access": [
+        "RA-184",
+        "RA-185",
+        "RA-186",
+        "RA-187"
+      ],
+      "nested_candidates": [],
+      "status": "blocked_contract_review",
+      "signature": {
+        "input": "Occurrence+CurrentConsentPolicy",
+        "output": "TargetScope[]",
+        "file": "work/scheduled.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-184",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "settings.background_access,retired_at",
+          "rule": "consent, links, occurrence, profile"
+        },
+        {
+          "id": "RA-185",
+          "resource": "Database.Lesson",
+          "mode": "r",
+          "items": "active links",
+          "rule": "consent, links, occurrence, profile"
+        },
+        {
+          "id": "RA-186",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "occurrence and consent evidence",
+          "rule": "consent, links, occurrence, profile"
+        },
+        {
+          "id": "RA-187",
+          "resource": "Browser.Profile",
+          "mode": "r",
+          "items": "profile generation",
+          "rule": "consent, links, occurrence, profile"
+        }
+      ]
+    },
+    {
+      "id": "AUTH.maintenance_eligibility",
+      "operations": [
+        {
+          "op": "S07-OP01",
+          "caller": "ENTRY.session_maintain",
+          "input": "due profile, policy",
+          "output": "permitted action or skip",
+          "exception": "정책 불명/금지 skip"
+        }
+      ],
+      "resource_access": [
+        "RA-197",
+        "RA-198",
+        "RA-199",
+        "RA-200"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "ProfileEvidence+CurrentSessionPolicy",
+        "output": "MaintenanceDecision",
+        "file": "auth/maintenance.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-197",
+          "resource": "Database.Account",
+          "mode": "r",
+          "items": "settings.background_access,retired_at",
+          "rule": "current policy and consent"
+        },
+        {
+          "id": "RA-198",
+          "resource": "Database.Platform",
+          "mode": "r",
+          "items": "reference.session_policy",
+          "rule": "current policy and consent"
+        },
+        {
+          "id": "RA-199",
+          "resource": "Browser.Profile",
+          "mode": "r",
+          "items": "profile evidence",
+          "rule": "current policy and consent"
+        },
+        {
+          "id": "RA-200",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "consent evidence",
+          "rule": "current policy and consent"
+        }
+      ]
+    },
+    {
+      "id": "EXTERNAL.maintenance_activity",
+      "operations": [
+        {
+          "op": "S07-OP02",
+          "caller": "ENTRY.session_maintain",
+          "input": "permitted action",
+          "output": "authenticated/expired/unknown",
+          "exception": "challenge 우회 금지; 만료/불명 unattended 차단"
+        }
+      ],
+      "resource_access": [
+        "RA-201"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "MaintenancePermit+BrowserHandle",
+        "output": "MaintenanceEvidence",
+        "file": "external/maintenance.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-201",
+          "resource": "Browser.Instance",
+          "mode": "use",
+          "items": "permitted read-only activity",
+          "rule": "permitted read-only activity"
+        }
+      ]
+    },
+    {
+      "id": "AUTH.maintenance_evidence",
+      "operations": [
+        {
+          "op": "S07-OP03",
+          "caller": "ENTRY.session_maintain",
+          "input": "verified activity",
+          "output": "maintenance outcome",
+          "exception": "실패 정리 S03; 인증 불명 사용자 개입 필요"
+        }
+      ],
+      "resource_access": [
+        "RA-202",
+        "RA-203"
+      ],
+      "nested_candidates": [],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "MaintenanceEvidence+ProfileGeneration",
+        "output": "MaintenanceOutcome",
+        "file": "auth/maintenance.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-202",
+          "resource": "Database.Operations",
+          "mode": "w",
+          "items": "activity evidence",
+          "rule": "verified retention evidence"
+        },
+        {
+          "id": "RA-203",
+          "resource": "Browser.Profile",
+          "mode": "update",
+          "items": "verified retention evidence",
+          "rule": "verified retention evidence"
+        }
+      ]
+    },
+    {
+      "id": "LIFECYCLE.dispatch_cleanup",
+      "operations": [],
+      "resource_access": [
+        "RA-9",
+        "RA-16"
+      ],
+      "nested_candidates": [
+        {
+          "op": "A05-OP03",
+          "from": "LIFECYCLE.obligation",
+          "to": "LIFECYCLE.dispatch_cleanup",
+          "access": "RA-9",
+          "condition": "confirmed durable obligation only"
+        },
+        {
+          "op": "A03-OP03",
+          "from": "LIFECYCLE.obligation",
+          "to": "LIFECYCLE.dispatch_cleanup",
+          "access": "RA-16",
+          "condition": "confirmed durable obligation only"
+        }
+      ],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "CommittedCleanupObligation",
+        "output": "DispatchOutcome",
+        "file": "lifecycle/cleanup.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-9",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "committed cleanup obligation",
+          "rule": "confirmed durable obligation only"
+        },
+        {
+          "id": "RA-16",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "cleanup obligation",
+          "rule": "confirmed durable obligation only"
+        }
+      ]
+    },
+    {
+      "id": "WORK.cancel_waiting",
+      "operations": [],
+      "resource_access": [
+        "RA-18"
+      ],
+      "nested_candidates": [
+        {
+          "op": "A04-OP03",
+          "from": "BROWSER.release",
+          "to": "WORK.cancel_waiting",
+          "access": "RA-18",
+          "condition": "fence waiting interaction only; preserve running approved work"
+        }
+      ],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedContext+InteractionScope",
+        "output": "CancellationOutcome",
+        "file": "work/ownership.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-18",
+          "resource": "Browser.Lease",
+          "mode": "fence",
+          "items": "waiting interaction",
+          "rule": "fence waiting interaction only; preserve running approved work"
+        }
+      ]
+    },
+    {
+      "id": "RECORD.read_observations",
+      "operations": [],
+      "resource_access": [
+        "RA-25",
+        "RA-28"
+      ],
+      "nested_candidates": [
+        {
+          "op": "L02-OP03",
+          "from": "PROJECTION.lesson_view",
+          "to": "RECORD.read_observations",
+          "access": "RA-25",
+          "condition": "owned observation facts for projection"
+        },
+        {
+          "op": "L03-OP03",
+          "from": "PROJECTION.lesson_view",
+          "to": "RECORD.read_observations",
+          "access": "RA-28",
+          "condition": "owned observation facts for projection"
+        }
+      ],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedContext+LessonIds",
+        "output": "ObservationEvidence[]",
+        "file": "records/queries.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-25",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "stored observation facts",
+          "rule": "owned observation facts for projection"
+        },
+        {
+          "id": "RA-28",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "stored observation facts",
+          "rule": "owned observation facts for projection"
+        }
+      ]
+    },
+    {
+      "id": "REFERENCE.incident_gate",
+      "operations": [],
+      "resource_access": [
+        "RA-45",
+        "RA-58",
+        "RA-64",
+        "RA-82-incident",
+        "RA-95-incident",
+        "RA-159a"
+      ],
+      "nested_candidates": [
+        {
+          "op": "P01-OP02",
+          "from": "REFERENCE.supported",
+          "to": "REFERENCE.incident_gate",
+          "access": "RA-45",
+          "condition": "scope overlap or unknown blocks applicable action; P01/W02 applicability review"
+        },
+        {
+          "op": "W01-OP03",
+          "from": "REFERENCE.supported",
+          "to": "REFERENCE.incident_gate",
+          "access": "RA-58",
+          "condition": "scope overlap or unknown blocks applicable action; P01/W02 applicability review"
+        },
+        {
+          "op": "W02-OP02",
+          "from": "WORK.normalize_scope",
+          "to": "REFERENCE.incident_gate",
+          "access": "RA-64",
+          "condition": "scope overlap or unknown blocks applicable action; P01/W02 applicability review"
+        },
+        {
+          "op": "W03-OP03",
+          "from": "PREPARATION.revalidate_basis",
+          "to": "REFERENCE.incident_gate",
+          "access": "RA-82-incident",
+          "condition": "approval and lesson basis; mixed incident/attempt reads split below"
+        },
+        {
+          "op": "W03-OP07",
+          "from": "WORK.fence",
+          "to": "REFERENCE.incident_gate",
+          "access": "RA-95-incident",
+          "condition": "approval and lesson basis; mixed incident/attempt reads split below"
+        },
+        {
+          "op": "S02-OP05",
+          "from": "REFERENCE.incident",
+          "to": "REFERENCE.incident_gate",
+          "access": "RA-159a",
+          "condition": "scope overlap or unknown blocks applicable action; P01/W02 applicability review"
+        }
+      ],
+      "status": "blocked_contract_review",
+      "signature": {
+        "input": "ReferenceBasis+TargetScope+Purpose",
+        "output": "GateDecision",
+        "file": "reference/incident.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-45",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "incident gate",
+          "rule": "scope overlap or unknown blocks applicable action; P01/W02 applicability review"
+        },
+        {
+          "id": "RA-58",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "incident gate",
+          "rule": "scope overlap or unknown blocks applicable action; P01/W02 applicability review"
+        },
+        {
+          "id": "RA-64",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "incident gate",
+          "rule": "scope overlap or unknown blocks applicable action; P01/W02 applicability review"
+        },
+        {
+          "id": "RA-82-incident",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "incident overlap",
+          "rule": "approval and lesson basis; mixed incident/attempt reads split below"
+        },
+        {
+          "id": "RA-95-incident",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "incident overlap",
+          "rule": "approval and lesson basis; mixed incident/attempt reads split below"
+        },
+        {
+          "id": "RA-159a",
+          "resource": "Database.Operations",
+          "mode": "r",
+          "items": "open incident and overlap",
+          "rule": "scope overlap or unknown blocks applicable action; P01/W02 applicability review"
+        }
+      ]
+    },
+    {
+      "id": "FILE.verify_pin",
+      "operations": [],
+      "resource_access": [
+        "RA-56",
+        "RA-84",
+        "RA-98"
+      ],
+      "nested_candidates": [
+        {
+          "op": "W01-OP02",
+          "from": "PREPARATION.collect_basis",
+          "to": "FILE.verify_pin",
+          "access": "RA-56",
+          "condition": "exact approved object identity"
+        },
+        {
+          "op": "W03-OP03",
+          "from": "PREPARATION.revalidate_basis",
+          "to": "FILE.verify_pin",
+          "access": "RA-84",
+          "condition": "exact approved object identity"
+        },
+        {
+          "op": "W03-OP07",
+          "from": "WORK.fence",
+          "to": "FILE.verify_pin",
+          "access": "RA-98",
+          "condition": "exact approved object identity"
+        }
+      ],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "AuthorizedContext+FilePin[]",
+        "output": "PinVerification",
+        "file": "files/materials.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-56",
+          "resource": "File.Object",
+          "mode": "verify",
+          "items": "owner,checksum,object_identity",
+          "rule": "exact approved object identity"
+        },
+        {
+          "id": "RA-84",
+          "resource": "File.Object",
+          "mode": "verify",
+          "items": "approved pins",
+          "rule": "exact approved object identity"
+        },
+        {
+          "id": "RA-98",
+          "resource": "File.Object",
+          "mode": "verify",
+          "items": "approved pins",
+          "rule": "exact approved object identity"
+        }
+      ]
+    },
+    {
+      "id": "AUTH.external_access",
+      "operations": [],
+      "resource_access": [
+        "RA-69",
+        "RA-90",
+        "RA-132",
+        "RA-191"
+      ],
+      "nested_candidates": [
+        {
+          "op": "W02-OP05",
+          "from": "BROWSER.acquire_access",
+          "to": "AUTH.external_access",
+          "access": "RA-69",
+          "condition": "authorized profile generation"
+        },
+        {
+          "op": "W03-OP06",
+          "from": "BROWSER.acquire_access",
+          "to": "AUTH.external_access",
+          "access": "RA-90",
+          "condition": "authorized profile generation"
+        },
+        {
+          "op": "I01-OP06",
+          "from": "BROWSER.acquire_access",
+          "to": "AUTH.external_access",
+          "access": "RA-132",
+          "condition": "authorized profile generation"
+        },
+        {
+          "op": "S06-OP03",
+          "from": "EXTERNAL.read",
+          "to": "AUTH.external_access",
+          "access": "RA-191",
+          "condition": "authorized profile generation"
+        }
+      ],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "TargetContext+AccessMode+ProfileGeneration?",
+        "output": "AccessDecision",
+        "file": "auth/external.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-69",
+          "resource": "Browser.Profile",
+          "mode": "access",
+          "items": "authorized profile generation",
+          "rule": "authorized profile generation"
+        },
+        {
+          "id": "RA-90",
+          "resource": "Browser.Profile",
+          "mode": "access",
+          "items": "authorized profile generation",
+          "rule": "authorized profile generation"
+        },
+        {
+          "id": "RA-132",
+          "resource": "Browser.Profile",
+          "mode": "access",
+          "items": "authorized profile generation",
+          "rule": "authorized profile generation"
+        },
+        {
+          "id": "RA-191",
+          "resource": "Browser.Profile",
+          "mode": "access",
+          "items": "authorized profile",
+          "rule": "authorized profile generation"
+        }
+      ]
+    },
+    {
+      "id": "RECORD.persist_effect_evidence",
+      "operations": [],
+      "resource_access": [
+        "RA-107"
+      ],
+      "nested_candidates": [
+        {
+          "op": "W03-OP10",
+          "from": "EXTERNAL.verify",
+          "to": "RECORD.persist_effect_evidence",
+          "access": "RA-107",
+          "condition": "durable external evidence contract unresolved"
+        }
+      ],
+      "status": "blocked_contract_review",
+      "signature": {
+        "input": "VerifiedEffect+AttemptRef+ExecutionLease",
+        "output": "DurableEvidenceRef",
+        "file": "records/attempt.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-107",
+          "resource": "Database.Operations",
+          "mode": "w",
+          "items": "durable effect evidence (contract open)",
+          "rule": "durable external evidence contract unresolved"
+        }
+      ]
+    },
+    {
+      "id": "REFERENCE.close_incident",
+      "operations": [],
+      "resource_access": [
+        "RA-159b"
+      ],
+      "nested_candidates": [
+        {
+          "op": "S02-OP05",
+          "from": "REFERENCE.incident",
+          "to": "REFERENCE.close_incident",
+          "access": "RA-159b",
+          "condition": "latest same-scope evidence under lock"
+        }
+      ],
+      "status": "proposed_signature",
+      "signature": {
+        "input": "ReferenceIncident+ResolutionEvidence+ExpectedVersion",
+        "output": "IncidentResolution",
+        "file": "reference/incident.py"
+      },
+      "resource_contracts": [
+        {
+          "id": "RA-159b",
+          "resource": "Database.Operations",
+          "mode": "rw",
+          "items": "latest same-scope evidence and closure",
+          "rule": "latest same-scope evidence under lock"
+        }
+      ]
+    }
+  ],
+  "extras": [
+    {
+      "id": "AI.invoke",
+      "input": "InvocationRequest",
+      "output": "InvocationResult",
+      "file": "ai/runtime.py",
+      "condition": "G01-G08; A2/MA/S04 only"
+    },
+    {
+      "id": "CONVERSION.forward",
+      "input": "LessonBasis+ReferenceBasis+TargetScope+Purpose",
+      "output": "TargetPlan",
+      "file": "conversion/forward.py",
+      "condition": "CREATE/UPDATE only"
+    },
+    {
+      "id": "PREPARATION.delete_impact",
+      "input": "LessonBasis+TargetScope",
+      "output": "DeleteImpact",
+      "file": "preparation/plan.py",
+      "condition": "DELETE only"
+    }
+  ],
+  "types_policy": "Type names are semantic aliases or candidate DTOs, not defined Python classes. Reuse public OpenAPI and DB row contracts; define internal fields from lineage before implementation.",
+  "rules": [
+    "No Workflow layer",
+    "Paths are target candidates, not existing file claims",
+    "Do not implement blocked contracts before resolution",
+    "Protocol response mapping stays at entry boundary",
+    "No independent commit for staged consent evidence or applied/END peers"
+  ],
+  "open": [
+    "Resolve 24 resource contract rows",
+    "Split overloaded functions by distinct signatures where necessary",
+    "Define exact DTO fields and discriminated outcomes",
+    "Map entry and async worker functions to files",
+    "Verify call graph including support and nested calls",
+    "Compare existing implementation before moving files"
+  ],
+  "verification": {
+    "contracts": 72,
+    "extras": 3,
+    "files": 53,
+    "blocked": 14
+  }
+}
