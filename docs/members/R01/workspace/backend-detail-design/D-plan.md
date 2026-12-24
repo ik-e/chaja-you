@@ -8,6 +8,7 @@
 | 모듈 계약 | H-api-centered-module-interfaces-v01.md + V02 | 작성, 의미 검증 필요 |
 | 내부 기능 | H-api-centered-module-functions-v01.md | 작성 |
 | 내부 흐름 | H-api-centered-internal-flows-v01.json | 추적 완료 |
+| **통합 상세 설계** | **D-api-centered-integrated-detail-v01.md** | **V01 작성, 필드·분기 의미 검증 중** |
 | 최종 검증 | H-api-centered-verification-v01.json 및 후속 검증 | 구조 검증 완료, 의미/타입/원자성 미완료 |
 | 물리 설계 | 파일·함수·시험 계약 | 미착수 |
 | 구현 대조 | 기존 코드 차이 및 시험 | 미착수 |
