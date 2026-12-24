@@ -4,6 +4,8 @@
 
 ## 현재 문서
 
+- **[새 통합 상세 설계 V01](D-api-centered-integrated-detail-v01.md)** — 7개 모듈 전체, 공개 API 20개·시스템 흐름 7개, 데이터·상태·오류·원자성 계약. 상위 설계와 별도 문서이며 필드·분기 의미 검증 및 실제 코드 대조는 미완료.
+
 - [설계 기준](00-design-baseline.md)
 - [채택 논리 아키텍처 및 배포 기준](H-architecture.md)
 - [유지 상태·흐름](H-state-and-flows.md)
