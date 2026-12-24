@@ -1,0 +1,2938 @@
+{
+  "status": "source_branch_operation_mapping_draft",
+  "sources": [
+    {
+      "blob": "8478e66b1f569e1f75040678a38f44fc08788f60",
+      "role": "sequence"
+    },
+    {
+      "blob": "e9d1ece21fe89d3e7e143fc9afde975d059a0214",
+      "role": "operations"
+    },
+    {
+      "blob": "cc9338ef2bb47b043131670159ff04270b9fbfe3",
+      "role": "policy"
+    },
+    {
+      "blob": "5f6a2e104a87696d27f03f67af0b400e892e7911",
+      "role": "public contract"
+    }
+  ],
+  "map": [
+    {
+      "source_branch": "A01-SRC001",
+      "flow": "A01",
+      "condition": "form and CSRF valid",
+      "kind": "alt",
+      "source_line": 13,
+      "parent": [],
+      "operations": [
+        "A01-OP01"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "A01-SRC002",
+      "flow": "A01",
+      "condition": "verification keys needed",
+      "kind": "opt",
+      "source_line": 14,
+      "parent": [
+        "A01-SRC001"
+      ],
+      "operations": [
+        "A01-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "A01-SRC003",
+      "flow": "A01",
+      "condition": "proof valid",
+      "kind": "alt",
+      "source_line": 19,
+      "parent": [
+        "A01-SRC001"
+      ],
+      "operations": [
+        "A01-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "A01-SRC004",
+      "flow": "A01",
+      "condition": "active and committed",
+      "kind": "alt",
+      "source_line": 22,
+      "parent": [
+        "A01-SRC001",
+        "A01-SRC003"
+      ],
+      "operations": [
+        "A01-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "A01-SRC005",
+      "flow": "A01",
+      "condition": "invalid, retired or unknown",
+      "kind": "else",
+      "source_line": 24,
+      "parent": [
+        "A01-SRC001",
+        "A01-SRC003"
+      ],
+      "operations": [
+        "A01-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "A01-SRC006",
+      "flow": "A01",
+      "condition": "invalid proof",
+      "kind": "else",
+      "source_line": 27,
+      "parent": [
+        "A01-SRC001"
+      ],
+      "operations": [
+        "A01-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "A01-SRC007",
+      "flow": "A01",
+      "condition": "invalid form or CSRF",
+      "kind": "else",
+      "source_line": 30,
+      "parent": [],
+      "operations": [
+        "A01-OP01"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "A02-SRC001",
+      "flow": "A02",
+      "condition": "active",
+      "kind": "alt",
+      "source_line": 44,
+      "parent": [],
+      "operations": [
+        "A02-OP01"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "A02-SRC002",
+      "flow": "A02",
+      "condition": "invalid or unavailable",
+      "kind": "else",
+      "source_line": 46,
+      "parent": [],
+      "operations": [
+        "A02-OP01"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "A05-SRC001",
+      "flow": "A05",
+      "condition": "committed",
+      "kind": "alt",
+      "source_line": 61,
+      "parent": [],
+      "operations": [
+        "A05-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "A05-SRC002",
+      "flow": "A05",
+      "condition": "withdrawal",
+      "kind": "opt",
+      "source_line": 62,
+      "parent": [
+        "A05-SRC001"
+      ],
+      "operations": [
+        "A05-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "A05-SRC003",
+      "flow": "A05",
+      "condition": "invalid or unknown",
+      "kind": "else",
+      "source_line": 66,
+      "parent": [],
+      "operations": [
+        "A05-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "A03-SRC001",
+      "flow": "A03",
+      "condition": "retirement staging confirmed",
+      "kind": "alt",
+      "source_line": 85,
+      "parent": [],
+      "operations": [
+        "A03-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "A03-SRC002",
+      "flow": "A03",
+      "condition": "record staged",
+      "kind": "alt",
+      "source_line": 88,
+      "parent": [
+        "A03-SRC001"
+      ],
+      "operations": [
+        "A03-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "A03-SRC003",
+      "flow": "A03",
+      "condition": "committed",
+      "kind": "alt",
+      "source_line": 91,
+      "parent": [
+        "A03-SRC001",
+        "A03-SRC002"
+      ],
+      "operations": [
+        "A03-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "A03-SRC004",
+      "flow": "A03",
+      "condition": "conflict or unknown",
+      "kind": "else",
+      "source_line": 93,
+      "parent": [
+        "A03-SRC001",
+        "A03-SRC002"
+      ],
+      "operations": [
+        "A03-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "A03-SRC005",
+      "flow": "A03",
+      "condition": "record staging failed",
+      "kind": "else",
+      "source_line": 96,
+      "parent": [
+        "A03-SRC001"
+      ],
+      "operations": [
+        "A03-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "A03-SRC006",
+      "flow": "A03",
+      "condition": "lesson staging failed",
+      "kind": "else",
+      "source_line": 100,
+      "parent": [],
+      "operations": [
+        "A03-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "A04-SRC001",
+      "flow": "A04",
+      "condition": "valid CSRF or allowed expired session cleanup",
+      "kind": "alt",
+      "source_line": 114,
+      "parent": [],
+      "operations": [
+        "A04-OP01"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "A04-SRC002",
+      "flow": "A04",
+      "condition": "invalid origin or CSRF",
+      "kind": "else",
+      "source_line": 116,
+      "parent": [],
+      "operations": [
+        "A04-OP01"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "L01-SRC001",
+      "flow": "L01",
+      "condition": "commit confirmed",
+      "kind": "alt",
+      "source_line": 134,
+      "parent": [],
+      "operations": [
+        "L01-OP04"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "L01-SRC002",
+      "flow": "L01",
+      "condition": "rejected or unavailable",
+      "kind": "else",
+      "source_line": 137,
+      "parent": [],
+      "operations": [
+        "L01-OP02",
+        "L01-OP03",
+        "L01-OP04"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "L02-SRC001",
+      "flow": "L02",
+      "condition": "lesson rows confirmed",
+      "kind": "alt",
+      "source_line": 154,
+      "parent": [],
+      "operations": [
+        "L02-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "L02-SRC002",
+      "flow": "L02",
+      "condition": "read confirmed",
+      "kind": "alt",
+      "source_line": 157,
+      "parent": [
+        "L02-SRC001"
+      ],
+      "operations": [
+        "L02-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "L02-SRC003",
+      "flow": "L02",
+      "condition": "rejected or unavailable",
+      "kind": "else",
+      "source_line": 162,
+      "parent": [
+        "L02-SRC001"
+      ],
+      "operations": [
+        "L02-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "L02-SRC004",
+      "flow": "L02",
+      "condition": "lesson read failed",
+      "kind": "else",
+      "source_line": 165,
+      "parent": [],
+      "operations": [
+        "L02-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "L03-SRC001",
+      "flow": "L03",
+      "condition": "lesson rows confirmed",
+      "kind": "alt",
+      "source_line": 182,
+      "parent": [],
+      "operations": [
+        "L03-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "L03-SRC002",
+      "flow": "L03",
+      "condition": "read confirmed",
+      "kind": "alt",
+      "source_line": 186,
+      "parent": [
+        "L03-SRC001"
+      ],
+      "operations": [
+        "L03-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "L03-SRC003",
+      "flow": "L03",
+      "condition": "rejected or unavailable",
+      "kind": "else",
+      "source_line": 190,
+      "parent": [
+        "L03-SRC001"
+      ],
+      "operations": [
+        "L03-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "L03-SRC004",
+      "flow": "L03",
+      "condition": "lesson read failed",
+      "kind": "else",
+      "source_line": 193,
+      "parent": [],
+      "operations": [
+        "L03-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "L04-SRC001",
+      "flow": "L04",
+      "condition": "commit confirmed",
+      "kind": "alt",
+      "source_line": 210,
+      "parent": [],
+      "operations": [
+        "L04-OP04"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "L04-SRC002",
+      "flow": "L04",
+      "condition": "rejected or unavailable",
+      "kind": "else",
+      "source_line": 213,
+      "parent": [],
+      "operations": [
+        "L04-OP02",
+        "L04-OP03",
+        "L04-OP04"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "L05-SRC001",
+      "flow": "L05",
+      "condition": "commit confirmed",
+      "kind": "alt",
+      "source_line": 230,
+      "parent": [],
+      "operations": [
+        "L05-OP04"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "L05-SRC002",
+      "flow": "L05",
+      "condition": "rejected or unavailable",
+      "kind": "else",
+      "source_line": 233,
+      "parent": [],
+      "operations": [
+        "L05-OP02",
+        "L05-OP03",
+        "L05-OP04"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "L06-SRC001",
+      "flow": "L06",
+      "condition": "commit confirmed",
+      "kind": "alt",
+      "source_line": 249,
+      "parent": [],
+      "operations": [
+        "L06-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "L06-SRC002",
+      "flow": "L06",
+      "condition": "rejected or unavailable",
+      "kind": "else",
+      "source_line": 252,
+      "parent": [],
+      "operations": [
+        "L06-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "L07-SRC001",
+      "flow": "L07",
+      "condition": "commit confirmed or draft already absent",
+      "kind": "alt",
+      "source_line": 268,
+      "parent": [],
+      "operations": [
+        "L07-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "L07-SRC002",
+      "flow": "L07",
+      "condition": "rejected or unavailable",
+      "kind": "else",
+      "source_line": 271,
+      "parent": [],
+      "operations": [
+        "L07-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "P01-SRC001",
+      "flow": "P01",
+      "condition": "read confirmed",
+      "kind": "alt",
+      "source_line": 287,
+      "parent": [],
+      "operations": [
+        "P01-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "P01-SRC002",
+      "flow": "P01",
+      "condition": "storage failure",
+      "kind": "else",
+      "source_line": 291,
+      "parent": [],
+      "operations": [
+        "P01-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W01-SRC001",
+      "flow": "W01",
+      "condition": "each target",
+      "kind": "loop",
+      "source_line": 308,
+      "parent": [],
+      "operations": [
+        "W01-OP02",
+        "W01-OP03",
+        "W01-OP04",
+        "W01-OP05"
+      ],
+      "mapping_role": "scope",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W01-SRC002",
+      "flow": "W01",
+      "condition": "lesson facts confirmed and target resolvable",
+      "kind": "alt",
+      "source_line": 311,
+      "parent": [
+        "W01-SRC001"
+      ],
+      "operations": [
+        "W01-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W01-SRC003",
+      "flow": "W01",
+      "condition": "supported and required target facts valid",
+      "kind": "alt",
+      "source_line": 315,
+      "parent": [
+        "W01-SRC001",
+        "W01-SRC002"
+      ],
+      "operations": [
+        "W01-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W01-SRC004",
+      "flow": "W01",
+      "condition": "CREATE or UPDATE with latest",
+      "kind": "alt",
+      "source_line": 316,
+      "parent": [
+        "W01-SRC001",
+        "W01-SRC002",
+        "W01-SRC003"
+      ],
+      "operations": [
+        "W01-OP04"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W01-SRC005",
+      "flow": "W01",
+      "condition": "DELETE with exact applied target",
+      "kind": "else",
+      "source_line": 321,
+      "parent": [
+        "W01-SRC001",
+        "W01-SRC002",
+        "W01-SRC003"
+      ],
+      "operations": [
+        "W01-OP04"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W01-SRC006",
+      "flow": "W01",
+      "condition": "missing required facts",
+      "kind": "else",
+      "source_line": 323,
+      "parent": [
+        "W01-SRC001",
+        "W01-SRC002",
+        "W01-SRC003"
+      ],
+      "operations": [
+        "W01-OP04"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W01-SRC007",
+      "flow": "W01",
+      "condition": "unavailable or invalid target",
+      "kind": "else",
+      "source_line": 326,
+      "parent": [
+        "W01-SRC001",
+        "W01-SRC002"
+      ],
+      "operations": [
+        "W01-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W01-SRC008",
+      "flow": "W01",
+      "condition": "lesson read failed or target missing",
+      "kind": "else",
+      "source_line": 329,
+      "parent": [
+        "W01-SRC001"
+      ],
+      "operations": [
+        "W01-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W01-SRC009",
+      "flow": "W01",
+      "condition": "any executable",
+      "kind": "alt",
+      "source_line": 334,
+      "parent": [],
+      "operations": [
+        "W01-OP05"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W01-SRC010",
+      "flow": "W01",
+      "condition": "durable confirmed",
+      "kind": "alt",
+      "source_line": 337,
+      "parent": [
+        "W01-SRC009"
+      ],
+      "operations": [
+        "W01-OP06"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W01-SRC011",
+      "flow": "W01",
+      "condition": "persistence failed or unknown",
+      "kind": "else",
+      "source_line": 339,
+      "parent": [
+        "W01-SRC009"
+      ],
+      "operations": [
+        "W01-OP06"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W01-SRC012",
+      "flow": "W01",
+      "condition": "none executable",
+      "kind": "else",
+      "source_line": 342,
+      "parent": [],
+      "operations": [
+        "W01-OP05"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC001",
+      "flow": "W03",
+      "condition": "identical prior selection",
+      "kind": "alt",
+      "source_line": 362,
+      "parent": [],
+      "operations": [
+        "W03-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC002",
+      "flow": "W03",
+      "condition": "changed selection or invalid basis",
+      "kind": "else",
+      "source_line": 364,
+      "parent": [],
+      "operations": [
+        "W03-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC003",
+      "flow": "W03",
+      "condition": "valid new approval",
+      "kind": "else",
+      "source_line": 366,
+      "parent": [],
+      "operations": [
+        "W03-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC004",
+      "flow": "W03",
+      "condition": "basis unchanged and approval valid",
+      "kind": "alt",
+      "source_line": 372,
+      "parent": [
+        "W03-SRC003"
+      ],
+      "operations": [
+        "W03-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC005",
+      "flow": "W03",
+      "condition": "accepted",
+      "kind": "alt",
+      "source_line": 375,
+      "parent": [
+        "W03-SRC003",
+        "W03-SRC004"
+      ],
+      "operations": [
+        "W03-OP04"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC006",
+      "flow": "W03",
+      "condition": "approved target",
+      "kind": "loop",
+      "source_line": 378,
+      "parent": [
+        "W03-SRC003",
+        "W03-SRC004",
+        "W03-SRC005"
+      ],
+      "operations": [
+        "W03-OP05",
+        "W03-OP06",
+        "W03-OP07",
+        "W03-OP08",
+        "W03-OP09",
+        "W03-OP10",
+        "W03-OP11",
+        "W03-OP12",
+        "W03-OP13"
+      ],
+      "mapping_role": "scope",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC007",
+      "flow": "W03",
+      "condition": "target TASK confirmed",
+      "kind": "alt",
+      "source_line": 385,
+      "parent": [
+        "W03-SRC003",
+        "W03-SRC004",
+        "W03-SRC005",
+        "W03-SRC006"
+      ],
+      "operations": [
+        "W03-OP05"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC008",
+      "flow": "W03",
+      "condition": "interaction required",
+      "kind": "opt",
+      "source_line": 389,
+      "parent": [
+        "W03-SRC003",
+        "W03-SRC004",
+        "W03-SRC005",
+        "W03-SRC006",
+        "W03-SRC007"
+      ],
+      "operations": [
+        "W03-OP06"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC009",
+      "flow": "W03",
+      "condition": "structural failure and proven no transmission; exception enabled",
+      "kind": "opt",
+      "source_line": 400,
+      "parent": [
+        "W03-SRC003",
+        "W03-SRC004",
+        "W03-SRC005",
+        "W03-SRC006",
+        "W03-SRC007"
+      ],
+      "operations": [
+        "W03-OP07",
+        "W03-OP09"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC010",
+      "flow": "W03",
+      "condition": "access and all gates valid",
+      "kind": "alt",
+      "source_line": 403,
+      "parent": [
+        "W03-SRC003",
+        "W03-SRC004",
+        "W03-SRC005",
+        "W03-SRC006",
+        "W03-SRC007"
+      ],
+      "operations": [
+        "W03-OP07"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC011",
+      "flow": "W03",
+      "condition": "new claim committed and ownership valid",
+      "kind": "alt",
+      "source_line": 406,
+      "parent": [
+        "W03-SRC003",
+        "W03-SRC004",
+        "W03-SRC005",
+        "W03-SRC006",
+        "W03-SRC007",
+        "W03-SRC010"
+      ],
+      "operations": [
+        "W03-OP08"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC012",
+      "flow": "W03",
+      "condition": "existing or unknown claim",
+      "kind": "else",
+      "source_line": 412,
+      "parent": [
+        "W03-SRC003",
+        "W03-SRC004",
+        "W03-SRC005",
+        "W03-SRC006",
+        "W03-SRC007",
+        "W03-SRC010"
+      ],
+      "operations": [
+        "W03-OP08"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC013",
+      "flow": "W03",
+      "condition": "claim rejected before any effect",
+      "kind": "else",
+      "source_line": 416,
+      "parent": [
+        "W03-SRC003",
+        "W03-SRC004",
+        "W03-SRC005",
+        "W03-SRC006",
+        "W03-SRC007",
+        "W03-SRC010"
+      ],
+      "operations": [
+        "W03-OP08"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC014",
+      "flow": "W03",
+      "condition": "blocked or timeout",
+      "kind": "else",
+      "source_line": 419,
+      "parent": [
+        "W03-SRC003",
+        "W03-SRC004",
+        "W03-SRC005",
+        "W03-SRC006",
+        "W03-SRC007"
+      ],
+      "operations": [
+        "W03-OP06",
+        "W03-OP07"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC015",
+      "flow": "W03",
+      "condition": "confirmed effect requiring applied update",
+      "kind": "alt",
+      "source_line": 422,
+      "parent": [
+        "W03-SRC003",
+        "W03-SRC004",
+        "W03-SRC005",
+        "W03-SRC006",
+        "W03-SRC007"
+      ],
+      "operations": [
+        "W03-OP10"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC016",
+      "flow": "W03",
+      "condition": "no applied update",
+      "kind": "else",
+      "source_line": 428,
+      "parent": [
+        "W03-SRC003",
+        "W03-SRC004",
+        "W03-SRC005",
+        "W03-SRC006",
+        "W03-SRC007"
+      ],
+      "operations": [
+        "W03-OP10"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC017",
+      "flow": "W03",
+      "condition": "target TASK unavailable",
+      "kind": "else",
+      "source_line": 432,
+      "parent": [
+        "W03-SRC003",
+        "W03-SRC004",
+        "W03-SRC005",
+        "W03-SRC006"
+      ],
+      "operations": [
+        "W03-OP05"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC018",
+      "flow": "W03",
+      "condition": "TASK absent confirmed",
+      "kind": "alt",
+      "source_line": 437,
+      "parent": [
+        "W03-SRC003",
+        "W03-SRC004",
+        "W03-SRC005",
+        "W03-SRC006"
+      ],
+      "operations": [
+        "W03-OP13"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC019",
+      "flow": "W03",
+      "condition": "TASK confirmed",
+      "kind": "alt",
+      "source_line": 441,
+      "parent": [
+        "W03-SRC003",
+        "W03-SRC004",
+        "W03-SRC005",
+        "W03-SRC006"
+      ],
+      "operations": [
+        "W03-OP13"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC020",
+      "flow": "W03",
+      "condition": "record unavailable",
+      "kind": "else",
+      "source_line": 443,
+      "parent": [
+        "W03-SRC003",
+        "W03-SRC004",
+        "W03-SRC005",
+        "W03-SRC006"
+      ],
+      "operations": [
+        "W03-OP13"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC021",
+      "flow": "W03",
+      "condition": "representative END confirmed",
+      "kind": "alt",
+      "source_line": 449,
+      "parent": [
+        "W03-SRC003",
+        "W03-SRC004",
+        "W03-SRC005"
+      ],
+      "operations": [
+        "W03-OP14"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC022",
+      "flow": "W03",
+      "condition": "not confirmed",
+      "kind": "else",
+      "source_line": 451,
+      "parent": [
+        "W03-SRC003",
+        "W03-SRC004",
+        "W03-SRC005"
+      ],
+      "operations": [
+        "W03-OP14"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC023",
+      "flow": "W03",
+      "condition": "acceptance failed",
+      "kind": "else",
+      "source_line": 454,
+      "parent": [
+        "W03-SRC003",
+        "W03-SRC004"
+      ],
+      "operations": [
+        "W03-OP04"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W03-SRC024",
+      "flow": "W03",
+      "condition": "basis changed or approval invalid",
+      "kind": "else",
+      "source_line": 458,
+      "parent": [],
+      "operations": [
+        "W03-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W02-SRC001",
+      "flow": "W02",
+      "condition": "accepted",
+      "kind": "alt",
+      "source_line": 479,
+      "parent": [],
+      "operations": [
+        "W02-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W02-SRC002",
+      "flow": "W02",
+      "condition": "each requested scope",
+      "kind": "loop",
+      "source_line": 482,
+      "parent": [
+        "W02-SRC001"
+      ],
+      "operations": [
+        "W02-OP04",
+        "W02-OP05",
+        "W02-OP06",
+        "W02-OP07",
+        "W02-OP08"
+      ],
+      "mapping_role": "scope",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W02-SRC003",
+      "flow": "W02",
+      "condition": "supported scope and task recorded",
+      "kind": "alt",
+      "source_line": 489,
+      "parent": [
+        "W02-SRC001",
+        "W02-SRC002"
+      ],
+      "operations": [
+        "W02-OP04"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W02-SRC004",
+      "flow": "W02",
+      "condition": "interaction required",
+      "kind": "opt",
+      "source_line": 493,
+      "parent": [
+        "W02-SRC001",
+        "W02-SRC002",
+        "W02-SRC003"
+      ],
+      "operations": [
+        "W02-OP05"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W02-SRC005",
+      "flow": "W02",
+      "condition": "AccessDecision available",
+      "kind": "alt",
+      "source_line": 503,
+      "parent": [
+        "W02-SRC001",
+        "W02-SRC002",
+        "W02-SRC003"
+      ],
+      "operations": [
+        "W02-OP05"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W02-SRC006",
+      "flow": "W02",
+      "condition": "denied or timeout",
+      "kind": "else",
+      "source_line": 509,
+      "parent": [
+        "W02-SRC001",
+        "W02-SRC002",
+        "W02-SRC003"
+      ],
+      "operations": [
+        "W02-OP05"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W02-SRC007",
+      "flow": "W02",
+      "condition": "blocked",
+      "kind": "else",
+      "source_line": 513,
+      "parent": [
+        "W02-SRC001",
+        "W02-SRC002"
+      ],
+      "operations": [
+        "W02-OP04"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W02-SRC008",
+      "flow": "W02",
+      "condition": "TASK absent confirmed",
+      "kind": "alt",
+      "source_line": 518,
+      "parent": [
+        "W02-SRC001",
+        "W02-SRC002"
+      ],
+      "operations": [
+        "W02-OP08"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W02-SRC009",
+      "flow": "W02",
+      "condition": "TASK confirmed",
+      "kind": "alt",
+      "source_line": 522,
+      "parent": [
+        "W02-SRC001",
+        "W02-SRC002"
+      ],
+      "operations": [
+        "W02-OP08"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W02-SRC010",
+      "flow": "W02",
+      "condition": "record unavailable",
+      "kind": "else",
+      "source_line": 524,
+      "parent": [
+        "W02-SRC001",
+        "W02-SRC002"
+      ],
+      "operations": [
+        "W02-OP08"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W02-SRC011",
+      "flow": "W02",
+      "condition": "representative END confirmed",
+      "kind": "alt",
+      "source_line": 530,
+      "parent": [
+        "W02-SRC001"
+      ],
+      "operations": [
+        "W02-OP09"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W02-SRC012",
+      "flow": "W02",
+      "condition": "not confirmed",
+      "kind": "else",
+      "source_line": 532,
+      "parent": [
+        "W02-SRC001"
+      ],
+      "operations": [
+        "W02-OP09"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W02-SRC013",
+      "flow": "W02",
+      "condition": "acceptance failed",
+      "kind": "else",
+      "source_line": 535,
+      "parent": [],
+      "operations": [
+        "W02-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W04-SRC001",
+      "flow": "W04",
+      "condition": "valid representative END and exact one-to-one accepted goal/result match",
+      "kind": "alt",
+      "source_line": 550,
+      "parent": [],
+      "operations": [
+        "W04-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W04-SRC002",
+      "flow": "W04",
+      "condition": "END present but incomplete, duplicate or mismatched goals",
+      "kind": "else",
+      "source_line": 552,
+      "parent": [],
+      "operations": [
+        "W04-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W04-SRC003",
+      "flow": "W04",
+      "condition": "accepted request without END",
+      "kind": "else",
+      "source_line": 554,
+      "parent": [],
+      "operations": [
+        "W04-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W04-SRC004",
+      "flow": "W04",
+      "condition": "valid waiting interaction",
+      "kind": "alt",
+      "source_line": 557,
+      "parent": [
+        "W04-SRC003"
+      ],
+      "operations": [
+        "W04-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W04-SRC005",
+      "flow": "W04",
+      "condition": "valid running ownership",
+      "kind": "else",
+      "source_line": 559,
+      "parent": [
+        "W04-SRC003"
+      ],
+      "operations": [
+        "W04-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W04-SRC006",
+      "flow": "W04",
+      "condition": "durable acceptance and no start evidence before deadline",
+      "kind": "else",
+      "source_line": 561,
+      "parent": [
+        "W04-SRC003"
+      ],
+      "operations": [
+        "W04-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W04-SRC007",
+      "flow": "W04",
+      "condition": "lost ownership or inconsistent",
+      "kind": "else",
+      "source_line": 563,
+      "parent": [
+        "W04-SRC003"
+      ],
+      "operations": [
+        "W04-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "W04-SRC008",
+      "flow": "W04",
+      "condition": "missing or storage failure",
+      "kind": "else",
+      "source_line": 566,
+      "parent": [],
+      "operations": [
+        "W04-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC001",
+      "flow": "I01",
+      "condition": "exact prior acceptance",
+      "kind": "alt",
+      "source_line": 587,
+      "parent": [],
+      "operations": [
+        "I01-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC002",
+      "flow": "I01",
+      "condition": "lookup unknown",
+      "kind": "else",
+      "source_line": 589,
+      "parent": [],
+      "operations": [
+        "I01-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC003",
+      "flow": "I01",
+      "condition": "confirmed absence",
+      "kind": "else",
+      "source_line": 591,
+      "parent": [],
+      "operations": [
+        "I01-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC004",
+      "flow": "I01",
+      "condition": "source and destination valid",
+      "kind": "alt",
+      "source_line": 596,
+      "parent": [
+        "I01-SRC003"
+      ],
+      "operations": [
+        "I01-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC005",
+      "flow": "I01",
+      "condition": "accepted",
+      "kind": "alt",
+      "source_line": 599,
+      "parent": [
+        "I01-SRC003",
+        "I01-SRC004"
+      ],
+      "operations": [
+        "I01-OP04"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC006",
+      "flow": "I01",
+      "condition": "each selection",
+      "kind": "loop",
+      "source_line": 602,
+      "parent": [
+        "I01-SRC003",
+        "I01-SRC004",
+        "I01-SRC005"
+      ],
+      "operations": [
+        "I01-OP05",
+        "I01-OP06",
+        "I01-OP07",
+        "I01-OP08",
+        "I01-OP09",
+        "I01-OP10",
+        "I01-OP11"
+      ],
+      "mapping_role": "scope",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC007",
+      "flow": "I01",
+      "condition": "supported scope and task recorded",
+      "kind": "alt",
+      "source_line": 607,
+      "parent": [
+        "I01-SRC003",
+        "I01-SRC004",
+        "I01-SRC005",
+        "I01-SRC006"
+      ],
+      "operations": [
+        "I01-OP05"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC008",
+      "flow": "I01",
+      "condition": "interaction required",
+      "kind": "opt",
+      "source_line": 611,
+      "parent": [
+        "I01-SRC003",
+        "I01-SRC004",
+        "I01-SRC005",
+        "I01-SRC006",
+        "I01-SRC007"
+      ],
+      "operations": [
+        "I01-OP06"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC009",
+      "flow": "I01",
+      "condition": "AccessDecision available",
+      "kind": "alt",
+      "source_line": 621,
+      "parent": [
+        "I01-SRC003",
+        "I01-SRC004",
+        "I01-SRC005",
+        "I01-SRC006",
+        "I01-SRC007"
+      ],
+      "operations": [
+        "I01-OP06"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC010",
+      "flow": "I01",
+      "condition": "verified identity and sufficient evidence",
+      "kind": "alt",
+      "source_line": 627,
+      "parent": [
+        "I01-SRC003",
+        "I01-SRC004",
+        "I01-SRC005",
+        "I01-SRC006",
+        "I01-SRC007",
+        "I01-SRC009"
+      ],
+      "operations": [
+        "I01-OP07"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC011",
+      "flow": "I01",
+      "condition": "valid content and no blocking errors",
+      "kind": "alt",
+      "source_line": 630,
+      "parent": [
+        "I01-SRC003",
+        "I01-SRC004",
+        "I01-SRC005",
+        "I01-SRC006",
+        "I01-SRC007",
+        "I01-SRC009",
+        "I01-SRC010"
+      ],
+      "operations": [
+        "I01-OP08"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC012",
+      "flow": "I01",
+      "condition": "mapping blocked",
+      "kind": "else",
+      "source_line": 637,
+      "parent": [
+        "I01-SRC003",
+        "I01-SRC004",
+        "I01-SRC005",
+        "I01-SRC006",
+        "I01-SRC007",
+        "I01-SRC009",
+        "I01-SRC010"
+      ],
+      "operations": [
+        "I01-OP08"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC013",
+      "flow": "I01",
+      "condition": "evidence insufficient",
+      "kind": "else",
+      "source_line": 640,
+      "parent": [
+        "I01-SRC003",
+        "I01-SRC004",
+        "I01-SRC005",
+        "I01-SRC006",
+        "I01-SRC007",
+        "I01-SRC009"
+      ],
+      "operations": [
+        "I01-OP07"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC014",
+      "flow": "I01",
+      "condition": "access blocked",
+      "kind": "else",
+      "source_line": 643,
+      "parent": [
+        "I01-SRC003",
+        "I01-SRC004",
+        "I01-SRC005",
+        "I01-SRC006",
+        "I01-SRC007"
+      ],
+      "operations": [
+        "I01-OP06"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC015",
+      "flow": "I01",
+      "condition": "blocked",
+      "kind": "else",
+      "source_line": 647,
+      "parent": [
+        "I01-SRC003",
+        "I01-SRC004",
+        "I01-SRC005",
+        "I01-SRC006"
+      ],
+      "operations": [
+        "I01-OP05"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC016",
+      "flow": "I01",
+      "condition": "TASK absent confirmed",
+      "kind": "alt",
+      "source_line": 652,
+      "parent": [
+        "I01-SRC003",
+        "I01-SRC004",
+        "I01-SRC005",
+        "I01-SRC006"
+      ],
+      "operations": [
+        "I01-OP11"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC017",
+      "flow": "I01",
+      "condition": "TASK confirmed",
+      "kind": "alt",
+      "source_line": 656,
+      "parent": [
+        "I01-SRC003",
+        "I01-SRC004",
+        "I01-SRC005",
+        "I01-SRC006"
+      ],
+      "operations": [
+        "I01-OP11"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC018",
+      "flow": "I01",
+      "condition": "record unavailable",
+      "kind": "else",
+      "source_line": 658,
+      "parent": [
+        "I01-SRC003",
+        "I01-SRC004",
+        "I01-SRC005",
+        "I01-SRC006"
+      ],
+      "operations": [
+        "I01-OP11"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC019",
+      "flow": "I01",
+      "condition": "representative END confirmed",
+      "kind": "alt",
+      "source_line": 664,
+      "parent": [
+        "I01-SRC003",
+        "I01-SRC004",
+        "I01-SRC005"
+      ],
+      "operations": [
+        "I01-OP12"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC020",
+      "flow": "I01",
+      "condition": "not confirmed",
+      "kind": "else",
+      "source_line": 666,
+      "parent": [
+        "I01-SRC003",
+        "I01-SRC004",
+        "I01-SRC005"
+      ],
+      "operations": [
+        "I01-OP12"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC021",
+      "flow": "I01",
+      "condition": "acceptance failed",
+      "kind": "else",
+      "source_line": 669,
+      "parent": [
+        "I01-SRC003",
+        "I01-SRC004"
+      ],
+      "operations": [
+        "I01-OP04"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "I01-SRC022",
+      "flow": "I01",
+      "condition": "rejected",
+      "kind": "else",
+      "source_line": 672,
+      "parent": [
+        "I01-SRC003"
+      ],
+      "operations": [
+        "I01-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S01-SRC001",
+      "flow": "S01",
+      "condition": "previous run active",
+      "kind": "alt",
+      "source_line": 16,
+      "parent": [],
+      "operations": [
+        "S01-OP01"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S01-SRC002",
+      "flow": "S01",
+      "condition": "acquired",
+      "kind": "else",
+      "source_line": 18,
+      "parent": [],
+      "operations": [
+        "S01-OP01"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S01-SRC003",
+      "flow": "S01",
+      "condition": "each configured platform and scope",
+      "kind": "loop",
+      "source_line": 20,
+      "parent": [
+        "S01-SRC002"
+      ],
+      "operations": [
+        "S01-OP02",
+        "S01-OP03",
+        "S01-OP04",
+        "S01-OP05",
+        "S01-OP06"
+      ],
+      "mapping_role": "scope",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S01-SRC004",
+      "flow": "S01",
+      "condition": "complete and changed",
+      "kind": "alt",
+      "source_line": 26,
+      "parent": [
+        "S01-SRC002",
+        "S01-SRC003"
+      ],
+      "operations": [
+        "S01-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S01-SRC005",
+      "flow": "S01",
+      "condition": "semantic mapping unresolved",
+      "kind": "opt",
+      "source_line": 27,
+      "parent": [
+        "S01-SRC002",
+        "S01-SRC003",
+        "S01-SRC004"
+      ],
+      "operations": [
+        "S01-OP04"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S01-SRC006",
+      "flow": "S01",
+      "condition": "confirmed new version",
+      "kind": "opt",
+      "source_line": 34,
+      "parent": [
+        "S01-SRC002",
+        "S01-SRC003",
+        "S01-SRC004"
+      ],
+      "operations": [
+        "S01-OP05"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S01-SRC007",
+      "flow": "S01",
+      "condition": "incomplete or unchanged",
+      "kind": "else",
+      "source_line": 37,
+      "parent": [
+        "S01-SRC002",
+        "S01-SRC003"
+      ],
+      "operations": [
+        "S01-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S02-SRC001",
+      "flow": "S02",
+      "condition": "feedback is historical",
+      "kind": "alt",
+      "source_line": 59,
+      "parent": [],
+      "operations": [
+        "S02-OP01"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S02-SRC002",
+      "flow": "S02",
+      "condition": "current scope failure",
+      "kind": "else",
+      "source_line": 61,
+      "parent": [],
+      "operations": [
+        "S02-OP01"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S02-SRC003",
+      "flow": "S02",
+      "condition": "previous confirmed usable",
+      "kind": "alt",
+      "source_line": 64,
+      "parent": [
+        "S02-SRC002"
+      ],
+      "operations": [
+        "S02-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S02-SRC004",
+      "flow": "S02",
+      "condition": "both confirmed unusable",
+      "kind": "else",
+      "source_line": 68,
+      "parent": [
+        "S02-SRC002"
+      ],
+      "operations": [
+        "S02-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S02-SRC005",
+      "flow": "S02",
+      "condition": "unknown",
+      "kind": "else",
+      "source_line": 73,
+      "parent": [
+        "S02-SRC002"
+      ],
+      "operations": [
+        "S02-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S03-SRC001",
+      "flow": "S03",
+      "condition": "failed or unknown",
+      "kind": "opt",
+      "source_line": 94,
+      "parent": [],
+      "operations": [
+        "S03-OP02",
+        "S03-OP04",
+        "S03-OP05"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S04-SRC001",
+      "flow": "S04",
+      "condition": "each accepted goal",
+      "kind": "loop",
+      "source_line": 111,
+      "parent": [],
+      "operations": [
+        "S04-OP03",
+        "S04-OP04"
+      ],
+      "mapping_role": "scope",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S04-SRC002",
+      "flow": "S04",
+      "condition": "existing valid END",
+      "kind": "alt",
+      "source_line": 112,
+      "parent": [
+        "S04-SRC001"
+      ],
+      "operations": [
+        "S04-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S04-SRC003",
+      "flow": "S04",
+      "condition": "missing END",
+      "kind": "else",
+      "source_line": 114,
+      "parent": [
+        "S04-SRC001"
+      ],
+      "operations": [
+        "S04-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S04-SRC004",
+      "flow": "S04",
+      "condition": "safe authorized observation possible",
+      "kind": "opt",
+      "source_line": 115,
+      "parent": [
+        "S04-SRC001",
+        "S04-SRC003"
+      ],
+      "operations": [
+        "S04-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S05-SRC001",
+      "flow": "S05",
+      "condition": "configured alert condition",
+      "kind": "opt",
+      "source_line": 139,
+      "parent": [],
+      "operations": [
+        "S05-OP03"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S06-SRC001",
+      "flow": "S06",
+      "condition": "proven absence",
+      "kind": "alt",
+      "source_line": 156,
+      "parent": [],
+      "operations": [
+        "S06-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S06-SRC002",
+      "flow": "S06",
+      "condition": "existing or unknown",
+      "kind": "else",
+      "source_line": 158,
+      "parent": [],
+      "operations": [
+        "S06-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S06-SRC003",
+      "flow": "S06",
+      "condition": "newly accepted occurrence",
+      "kind": "opt",
+      "source_line": 161,
+      "parent": [],
+      "operations": [
+        "S06-OP02"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S07-SRC001",
+      "flow": "S07",
+      "condition": "permitted and due",
+      "kind": "alt",
+      "source_line": 178,
+      "parent": [],
+      "operations": [
+        "S07-OP01"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    },
+    {
+      "source_branch": "S07-SRC002",
+      "flow": "S07",
+      "condition": "unavailable or prohibited",
+      "kind": "else",
+      "source_line": 182,
+      "parent": [],
+      "operations": [
+        "S07-OP01"
+      ],
+      "mapping_role": "decision_or_affected_operation",
+      "status": "manual_candidate"
+    }
+  ],
+  "file": [
+    {
+      "flow": "F01",
+      "operation": "F01-OP02",
+      "condition": "invalid request / size / media / quota",
+      "response": "400/413/415/429 as applicable",
+      "status": "candidate"
+    },
+    {
+      "flow": "F01",
+      "operation": "F01-OP03",
+      "condition": "grant issued / signing or dependency failure / response lost",
+      "response": "201 or contract error; issuance is not upload success",
+      "status": "candidate"
+    },
+    {
+      "flow": "F02",
+      "operation": "F02-OP02",
+      "condition": "owned verified final and active reference / absent or foreign / unavailable",
+      "response": "allow / 404 / 503",
+      "status": "candidate"
+    },
+    {
+      "flow": "F02",
+      "operation": "F02-OP03",
+      "condition": "grant issued / failure",
+      "response": "303 no-store / contract error",
+      "status": "candidate"
+    },
+    {
+      "flow": "L01",
+      "operation": "L01-OP03",
+      "condition": "staging absent or invalid / matching final exists / promotion unknown",
+      "response": "reject / reuse / reread identity checksum",
+      "status": "candidate"
+    },
+    {
+      "flow": "L04",
+      "operation": "L04-OP03",
+      "condition": "staging absent or invalid / matching final exists / promotion unknown",
+      "response": "reject / reuse / reread identity checksum",
+      "status": "candidate"
+    },
+    {
+      "flow": "L05",
+      "operation": "L05-OP03",
+      "condition": "staging absent or invalid / matching final exists / promotion unknown",
+      "response": "reject / reuse / reread identity checksum",
+      "status": "candidate"
+    },
+    {
+      "flow": "L01",
+      "operation": "L01-OP04",
+      "condition": "commit confirmed / failed / unknown",
+      "response": "attach / grace cleanup / hold deletion",
+      "status": "candidate"
+    },
+    {
+      "flow": "L04",
+      "operation": "L04-OP04",
+      "condition": "commit confirmed / failed / unknown",
+      "response": "attach / grace cleanup / hold deletion",
+      "status": "candidate"
+    },
+    {
+      "flow": "L05",
+      "operation": "L05-OP04",
+      "condition": "commit confirmed / failed / unknown",
+      "response": "attach / grace cleanup / hold deletion",
+      "status": "candidate"
+    },
+    {
+      "flow": "W01",
+      "operation": "W01-OP02",
+      "condition": "file identity verified / absent or invalid",
+      "response": "pin / block affected plan",
+      "status": "candidate"
+    },
+    {
+      "flow": "W03",
+      "operation": "W03-OP07",
+      "condition": "pinned file valid / missing or invalid / unknown",
+      "response": "allow only verified / block before effect",
+      "status": "candidate"
+    },
+    {
+      "flow": "W03",
+      "operation": "W03-OP09",
+      "condition": "worker file verified / fetch invalid / effect unknown",
+      "response": "bounded local path / block / no replay",
+      "status": "candidate"
+    },
+    {
+      "flow": "S03",
+      "operation": "S03-OP03",
+      "condition": "unreferenced after grace / protected / unknown reference",
+      "response": "candidate / retain / hold",
+      "status": "candidate"
+    },
+    {
+      "flow": "S03",
+      "operation": "S03-OP04",
+      "condition": "deletion confirmed / failure / unknown",
+      "response": "record outcome / safe same-object reconciliation",
+      "status": "candidate"
+    }
+  ],
+  "unmapped_operations": [
+    {
+      "id": "A01-OP04",
+      "purpose": "서비스 인증 발급"
+    },
+    {
+      "id": "A02-OP02",
+      "purpose": "설정 반환"
+    },
+    {
+      "id": "A05-OP01",
+      "purpose": "설정 변경 승인"
+    },
+    {
+      "id": "A05-OP04",
+      "purpose": "동의 및 프로필 세대 증거"
+    },
+    {
+      "id": "A03-OP01",
+      "purpose": "폐기 요청 승인"
+    },
+    {
+      "id": "A03-OP03",
+      "purpose": "응답 및 독립 정리"
+    },
+    {
+      "id": "A04-OP02",
+      "purpose": "서비스 쿠키 제거"
+    },
+    {
+      "id": "A04-OP03",
+      "purpose": "원격 화면 종료"
+    },
+    {
+      "id": "L01-OP01",
+      "purpose": "요청 인증 및 범위 확인"
+    },
+    {
+      "id": "L01-OP05",
+      "purpose": "생성 응답"
+    },
+    {
+      "id": "L02-OP01",
+      "purpose": "요청 인증 및 범위 확인"
+    },
+    {
+      "id": "L02-OP04",
+      "purpose": "목록 투영"
+    },
+    {
+      "id": "L03-OP01",
+      "purpose": "요청 인증 및 범위 확인"
+    },
+    {
+      "id": "L03-OP04",
+      "purpose": "상세 투영"
+    },
+    {
+      "id": "L04-OP01",
+      "purpose": "요청 인증 및 범위 확인"
+    },
+    {
+      "id": "L04-OP05",
+      "purpose": "초안 저장 응답"
+    },
+    {
+      "id": "L05-OP01",
+      "purpose": "요청 인증 및 범위 확인"
+    },
+    {
+      "id": "L05-OP05",
+      "purpose": "최신본 확정 응답"
+    },
+    {
+      "id": "L06-OP01",
+      "purpose": "요청 인증 및 범위 확인"
+    },
+    {
+      "id": "L06-OP03",
+      "purpose": "폐기 응답"
+    },
+    {
+      "id": "L07-OP01",
+      "purpose": "요청 인증 및 범위 확인"
+    },
+    {
+      "id": "L07-OP03",
+      "purpose": "삭제 응답"
+    },
+    {
+      "id": "P01-OP01",
+      "purpose": "요청 인증 및 범위 확인"
+    },
+    {
+      "id": "P01-OP03",
+      "purpose": "플랫폼 목록 투영"
+    },
+    {
+      "id": "F01-OP01",
+      "purpose": "요청 인증 및 범위 확인"
+    },
+    {
+      "id": "F02-OP01",
+      "purpose": "요청 인증 및 범위 확인"
+    },
+    {
+      "id": "W01-OP01",
+      "purpose": "요청 검증"
+    },
+    {
+      "id": "W02-OP01",
+      "purpose": "요청 검증"
+    },
+    {
+      "id": "W02-OP02",
+      "purpose": "조회 범위 고정"
+    },
+    {
+      "id": "W02-OP10",
+      "purpose": "관측 결과 집계"
+    },
+    {
+      "id": "W03-OP01",
+      "purpose": "요청 검증"
+    },
+    {
+      "id": "W03-OP15",
+      "purpose": "효과와 내부 반영 결과 조합"
+    },
+    {
+      "id": "W04-OP01",
+      "purpose": "요청 검증"
+    },
+    {
+      "id": "I01-OP01",
+      "purpose": "요청 검증"
+    },
+    {
+      "id": "S02-OP03",
+      "purpose": "복구 버전 확정"
+    },
+    {
+      "id": "S02-OP04",
+      "purpose": "사건 개설 및 통지"
+    },
+    {
+      "id": "S02-OP05",
+      "purpose": "사건 관문 및 종료"
+    },
+    {
+      "id": "S03-OP01",
+      "purpose": "정리 대상 및 권한 확인"
+    },
+    {
+      "id": "S04-OP01",
+      "purpose": "복구 실행권 확보"
+    },
+    {
+      "id": "S04-OP02",
+      "purpose": "수락 사실 재구성"
+    },
+    {
+      "id": "S04-OP05",
+      "purpose": "대표 종료 확정"
+    },
+    {
+      "id": "S05-OP01",
+      "purpose": "안전 관측 데이터 생성"
+    },
+    {
+      "id": "S05-OP02",
+      "purpose": "운영 데이터 수집"
+    },
+    {
+      "id": "S06-OP01",
+      "purpose": "정기 조회 자격 확인"
+    },
+    {
+      "id": "S06-OP03",
+      "purpose": "비대화형 조회"
+    },
+    {
+      "id": "S06-OP04",
+      "purpose": "관측 및 종료 확정"
+    },
+    {
+      "id": "S07-OP02",
+      "purpose": "허용된 읽기 활동"
+    },
+    {
+      "id": "S07-OP03",
+      "purpose": "활동 기록 및 자원 반환"
+    }
+  ],
+  "public_contract_links": [
+    {
+      "id": "A01",
+      "statuses": [
+        "303"
+      ],
+      "operation_candidates": [
+        "A01-OP01",
+        "A01-OP02",
+        "A01-OP03",
+        "A01-OP04"
+      ],
+      "status": "flow-level only; exact error predicates pending"
+    },
+    {
+      "id": "A02",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "500",
+        "503"
+      ],
+      "operation_candidates": [
+        "A02-OP01",
+        "A02-OP02"
+      ],
+      "status": "flow-level only; exact error predicates pending"
+    },
+    {
+      "id": "A03",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "409",
+        "500",
+        "503"
+      ],
+      "operation_candidates": [
+        "A03-OP01",
+        "A03-OP02",
+        "A03-OP03"
+      ],
+      "status": "flow-level only; exact error predicates pending"
+    },
+    {
+      "id": "A04",
+      "statuses": [
+        "200",
+        "403",
+        "500",
+        "503"
+      ],
+      "operation_candidates": [
+        "A04-OP01",
+        "A04-OP02",
+        "A04-OP03"
+      ],
+      "status": "flow-level only; exact error predicates pending"
+    },
+    {
+      "id": "L01",
+      "statuses": [
+        "201",
+        "400",
+        "401",
+        "403",
+        "409",
+        "422",
+        "500",
+        "503"
+      ],
+      "operation_candidates": [
+        "L01-OP01",
+        "L01-OP02",
+        "L01-OP03",
+        "L01-OP04",
+        "L01-OP05"
+      ],
+      "status": "flow-level only; exact error predicates pending"
+    },
+    {
+      "id": "L02",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "500",
+        "503"
+      ],
+      "operation_candidates": [
+        "L02-OP01",
+        "L02-OP02",
+        "L02-OP03",
+        "L02-OP04"
+      ],
+      "status": "flow-level only; exact error predicates pending"
+    },
+    {
+      "id": "L03",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "500",
+        "503"
+      ],
+      "operation_candidates": [
+        "L03-OP01",
+        "L03-OP02",
+        "L03-OP03",
+        "L03-OP04"
+      ],
+      "status": "flow-level only; exact error predicates pending"
+    },
+    {
+      "id": "L06",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "500",
+        "503"
+      ],
+      "operation_candidates": [
+        "L06-OP01",
+        "L06-OP02",
+        "L06-OP03"
+      ],
+      "status": "flow-level only; exact error predicates pending"
+    },
+    {
+      "id": "L04",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "422",
+        "500",
+        "503"
+      ],
+      "operation_candidates": [
+        "L04-OP01",
+        "L04-OP02",
+        "L04-OP03",
+        "L04-OP04",
+        "L04-OP05"
+      ],
+      "status": "flow-level only; exact error predicates pending"
+    },
+    {
+      "id": "L07",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "500",
+        "503"
+      ],
+      "operation_candidates": [
+        "L07-OP01",
+        "L07-OP02",
+        "L07-OP03"
+      ],
+      "status": "flow-level only; exact error predicates pending"
+    },
+    {
+      "id": "L05",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "422",
+        "500",
+        "503"
+      ],
+      "operation_candidates": [
+        "L05-OP01",
+        "L05-OP02",
+        "L05-OP03",
+        "L05-OP04",
+        "L05-OP05"
+      ],
+      "status": "flow-level only; exact error predicates pending"
+    },
+    {
+      "id": "P01",
+      "statuses": [
+        "200",
+        "401",
+        "403",
+        "500",
+        "503"
+      ],
+      "operation_candidates": [
+        "P01-OP01",
+        "P01-OP02",
+        "P01-OP03"
+      ],
+      "status": "flow-level only; exact error predicates pending"
+    },
+    {
+      "id": "W01",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "409",
+        "422",
+        "500",
+        "503"
+      ],
+      "operation_candidates": [
+        "W01-OP01",
+        "W01-OP02",
+        "W01-OP03",
+        "W01-OP04",
+        "W01-OP05",
+        "W01-OP06"
+      ],
+      "status": "flow-level only; exact error predicates pending"
+    },
+    {
+      "id": "W02",
+      "statuses": [
+        "202",
+        "400",
+        "401",
+        "403",
+        "409",
+        "422",
+        "500",
+        "503"
+      ],
+      "operation_candidates": [
+        "W02-OP01",
+        "W02-OP02",
+        "W02-OP03",
+        "W02-OP04",
+        "W02-OP05",
+        "W02-OP06",
+        "W02-OP07",
+        "W02-OP08",
+        "W02-OP09",
+        "W02-OP10"
+      ],
+      "status": "flow-level only; exact error predicates pending"
+    },
+    {
+      "id": "W03",
+      "statuses": [
+        "202",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "422",
+        "500",
+        "503"
+      ],
+      "operation_candidates": [
+        "W03-OP01",
+        "W03-OP02",
+        "W03-OP03",
+        "W03-OP04",
+        "W03-OP05",
+        "W03-OP06",
+        "W03-OP07",
+        "W03-OP08",
+        "W03-OP09",
+        "W03-OP10",
+        "W03-OP11",
+        "W03-OP12",
+        "W03-OP13",
+        "W03-OP14",
+        "W03-OP15"
+      ],
+      "status": "flow-level only; exact error predicates pending"
+    },
+    {
+      "id": "W04",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "500",
+        "503"
+      ],
+      "operation_candidates": [
+        "W04-OP01",
+        "W04-OP02",
+        "W04-OP03"
+      ],
+      "status": "flow-level only; exact error predicates pending"
+    },
+    {
+      "id": "I01",
+      "statuses": [
+        "202",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "422",
+        "500",
+        "503"
+      ],
+      "operation_candidates": [
+        "I01-OP01",
+        "I01-OP02",
+        "I01-OP03",
+        "I01-OP04",
+        "I01-OP05",
+        "I01-OP06",
+        "I01-OP07",
+        "I01-OP08",
+        "I01-OP09",
+        "I01-OP10",
+        "I01-OP11",
+        "I01-OP12"
+      ],
+      "status": "flow-level only; exact error predicates pending"
+    },
+    {
+      "id": "A05",
+      "statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "500",
+        "503"
+      ],
+      "operation_candidates": [
+        "A05-OP01",
+        "A05-OP02",
+        "A05-OP03",
+        "A05-OP04"
+      ],
+      "status": "flow-level only; exact error predicates pending"
+    },
+    {
+      "id": "F01",
+      "statuses": [
+        "201",
+        "400",
+        "401",
+        "403",
+        "413",
+        "415",
+        "429",
+        "500",
+        "503"
+      ],
+      "operation_candidates": [
+        "F01-OP01",
+        "F01-OP02",
+        "F01-OP03"
+      ],
+      "status": "flow-level only; exact error predicates pending"
+    },
+    {
+      "id": "F02",
+      "statuses": [
+        "303",
+        "400",
+        "401",
+        "403",
+        "404",
+        "500",
+        "503"
+      ],
+      "operation_candidates": [
+        "F02-OP01",
+        "F02-OP02",
+        "F02-OP03"
+      ],
+      "status": "flow-level only; exact error predicates pending"
+    }
+  ],
+  "limitations": [
+    "manual semantic candidate mapping, not verified control-flow equivalence",
+    "loop scope is not a decision",
+    "policy paragraphs other than file candidates not yet mapped",
+    "unmapped operation does not imply missing branch; shared and implicit conditions require review",
+    "W03 legacy recording retained pending approved delta"
+  ]
+}
