@@ -1,12 +1,13 @@
 {
-  "status": "draft_partial",
+  "status": "draft_all_flows",
   "baseline_revision": "f22057d135a95a83625cfde887e334b595bed749",
   "source_revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
   "sources": [
     "SERVICE-API-SEQUENCES-20261220.md",
     "AUTH-DETAILED-CONTRACT-20261220.md",
     "docs/design/api/FILE-TRANSFER-CONTRACT-V01.md@998aa90b48c941266bf29b4e79d890335a764e65",
-    "EXTERNAL-WORK-COMMON-CONTRACT-20261220.md"
+    "EXTERNAL-WORK-COMMON-CONTRACT-20261220.md",
+    "SYSTEM-SEQUENCES-20261220.md"
   ],
   "scope": "account flows first; no module or file decisions",
   "flows": [
@@ -1176,6 +1177,389 @@
           "source": "SERVICE-API-SEQUENCES-20261220.md#I01; EXTERNAL-WORK-COMMON-CONTRACT-20261220.md; FILE-TRANSFER-CONTRACT-V01.md (where applicable)"
         }
       ]
+    },
+    {
+      "id": "S01",
+      "scope_status": "baseline_included_activation_unresolved",
+      "operations": [
+        {
+          "id": "S01-OP01",
+          "purpose": "관측 실행권 확보",
+          "input": "daily tick, configured scopes",
+          "condition": "authorized system trigger",
+          "processing": "중복 실행 차단; 허용 범위 및 실행권 확인",
+          "output": "run context",
+          "state_change": "live ownership",
+          "exception": "중복 알림",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S01; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S01-OP02",
+          "purpose": "관측 업무 기록",
+          "input": "run context",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "REQUEST 및 대표 TASK 기록; 범위별 현재 최대 버전·digest·지원 조회 및 TASK 기록",
+          "output": "scope context",
+          "state_change": "Operations",
+          "exception": "기록 불명 시 진행 금지",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S01; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S01-OP03",
+          "purpose": "읽기 전용 구조 관측",
+          "input": "scope, Reference",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "사용자 인증 없이 허용 범위 관측; 마스킹 및 coverage/evidence 수집",
+          "output": "observations",
+          "state_change": "없음",
+          "exception": "부분/불명은 NO_CHANGE 아님",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S01; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S01-OP04",
+          "purpose": "변경 후보 생성 및 검증",
+          "input": "base, observations",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "완전 관측에서 변경 비교; 의미 매핑 미해결 시 제한 AI 후보; 코드 독립 검증",
+          "output": "valid candidate 또는 HOLD",
+          "state_change": "없음",
+          "exception": "근거 부족 저장 금지",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S01; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S01-OP05",
+          "purpose": "새 버전 확정",
+          "input": "valid candidate",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "그룹 관문에서 최대 버전 재검증; 기존 이름/지원 복사하여 신규 버전 삽입; 불명 재조회",
+          "output": "confirmed version",
+          "state_change": "platforms",
+          "exception": "부재 입증 시 계약상 1회 재시도; 불명 차단 및 알림",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S01; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S01-OP06",
+          "purpose": "관측 종료",
+          "input": "scope outcomes",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "범위 END 및 대표 END 기록; 확정 변경 advisory 통지; 실행권 반환",
+          "output": "run outcome",
+          "state_change": "Operations/live state",
+          "exception": "통지는 승인 아님; 기록 불명 복구",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S01; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "scope_status": "baseline_included",
+      "operations": [
+        {
+          "id": "S02-OP01",
+          "purpose": "실패 범위 분류",
+          "input": "feedback, send evidence",
+          "condition": "authorized system trigger",
+          "processing": "현재/이전 버전 조회; 과거 실패는 사실만 기록; 외부 효과 불명은 결과 관측만",
+          "output": "scope classification",
+          "state_change": "Operations 가능",
+          "exception": "불명 HOLD",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S02; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S02-OP02",
+          "purpose": "동일 범위 재현",
+          "input": "current/previous references",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "허용된 읽기 전용 범위에서 사용 가능성 검증",
+          "output": "usability evidence",
+          "state_change": "없음",
+          "exception": "불명 HOLD",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S02; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S02-OP03",
+          "purpose": "복구 버전 확정",
+          "input": "previous usable evidence",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "그룹 관문에서 현재 버전 재검증 후 이전 내용을 신규 버전으로 복원",
+          "output": "restore result",
+          "state_change": "platforms/Operations",
+          "exception": "불명 재조회 및 차단",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S02; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S02-OP04",
+          "purpose": "사건 개설 및 통지",
+          "input": "both unusable evidence",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "범위 incident 기록 및 운영자 알림; 허용 시 S01 범위 관측 요청",
+          "output": "incident",
+          "state_change": "Operations",
+          "exception": "정상 경로 차단; 승인 없는 외부 쓰기 금지",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S02; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S02-OP05",
+          "purpose": "사건 관문 및 종료",
+          "input": "incident, latest same-scope evidence",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "W01/W03 전 중첩·불명 차단; 최신 버전 정상 경로 해결 증거 및 그룹 잠금 재검증 후 closure 기록",
+          "output": "gate decision",
+          "state_change": "Operations",
+          "exception": "신규 버전만으로 종료 금지",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S02; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "scope_status": "baseline_included",
+      "operations": [
+        {
+          "id": "S03-OP01",
+          "purpose": "정리 대상 및 권한 확인",
+          "input": "deadline/event/obligation",
+          "condition": "authorized system trigger",
+          "processing": "owner/work/resource generation 검증; 만료 viewer 입력 차단; 업무 기한 후 신규 효과 금지",
+          "output": "cleanup scope",
+          "state_change": "live fence",
+          "exception": "in-flight 불명 S04",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S03; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S03-OP02",
+          "purpose": "브라우저 및 프로필 정리",
+          "input": "scope, consent, retention",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "viewer/process 반환; 철회/폐기/만료 시 정확 generation purge; 연결 끊김만으로 purge 금지",
+          "output": "cleanup evidence",
+          "state_change": "resources",
+          "exception": "실패/불명 안전 정리만 재시도",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S03; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S03-OP03",
+          "purpose": "파일 정리 후보 확인",
+          "input": "staging/final/temp, grace",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "만료 staging 및 grace 지난 final 후보; 모든 레슨(폐기 포함), 준비, 활성 업무 및 불명 hold 재확인",
+          "output": "eligible objects",
+          "state_change": "없음",
+          "exception": "참조 불명 삭제 금지",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S03; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S03-OP04",
+          "purpose": "파일 정리 실행",
+          "input": "eligible objects",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "owner/file 관문에서 attach와 직렬화; 정확 객체 및 임시 경로 제거",
+          "output": "cleanup result",
+          "state_change": "storage",
+          "exception": "불명 재조회; 보호 참조 유지",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S03; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S03-OP05",
+          "purpose": "정리 결과 기록",
+          "input": "cleanup evidence",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "업무 관련 TASK/END 및 실패 알림; 업무 효과와 정리 결과 분리",
+          "output": "cleanup outcome",
+          "state_change": "Operations",
+          "exception": "알림 실패가 안전 중단을 방해하지 않음",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S03; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "scope_status": "baseline_included",
+      "operations": [
+        {
+          "id": "S04-OP01",
+          "purpose": "복구 실행권 확보",
+          "input": "startup/ownership expiry/record failure",
+          "condition": "authorized system trigger",
+          "processing": "독점 복구권 확보; 신규 효과 차단",
+          "output": "recovery context",
+          "state_change": "live ownership",
+          "exception": "W04 GET은 trigger 아님",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S04; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S04-OP02",
+          "purpose": "수락 사실 재구성",
+          "input": "work_ref",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "REQUEST/대표 TASK/목표 TASK/END/claim 조회 및 검증",
+          "output": "durable facts",
+          "state_change": "없음",
+          "exception": "기록 불명 시 신규 기록/효과 차단",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S04; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S04-OP03",
+          "purpose": "목표별 증거 회수",
+          "input": "missing END, authorized scope",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "기존 유효 END 보존; 허용된 정확 대상 읽기만 수행; 인증 재생성 금지",
+          "output": "facts or unknown",
+          "state_change": "외부 변경 없음",
+          "exception": "증거 부족 unknown",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S04; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S04-OP04",
+          "purpose": "기록 및 내부 반영 복구",
+          "input": "facts",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "누락 TASK/claim END/목표 END 조정; 확정 외부 효과의 내부 저장만 복구; 확정 END 불변",
+          "output": "reconciled facts",
+          "state_change": "Operations/lesson 조건부",
+          "exception": "외부 재쓰기 금지",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S04; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S04-OP05",
+          "purpose": "대표 종료 확정",
+          "input": "all goals/claims",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "전부 해결 시 대표 END; live ownership 제거 또는 복구 의무 유지",
+          "output": "terminal or hold",
+          "state_change": "Operations/live state",
+          "exception": "불명 성공 금지",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S04; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "scope_status": "baseline_included",
+      "operations": [
+        {
+          "id": "S05-OP01",
+          "purpose": "안전 관측 데이터 생성",
+          "input": "runtime events",
+          "condition": "authorized system trigger",
+          "processing": "bounded metrics 및 비밀 제외 구조화 로그; 업무 상태 추론 금지",
+          "output": "telemetry",
+          "state_change": "없음",
+          "exception": "업무 결과와 격리",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S05; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S05-OP02",
+          "purpose": "운영 데이터 수집",
+          "input": "private scrape/query",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "Prometheus 수집 및 Grafana 집계",
+          "output": "operational view",
+          "state_change": "telemetry storage",
+          "exception": "실패 업무 결과 변경 금지",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S05; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S05-OP03",
+          "purpose": "운영 알림",
+          "input": "configured condition",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "안전한 incident 알림; 임계치/보존은 배포 설정",
+          "output": "notification outcome",
+          "state_change": "없음",
+          "exception": "알림 실패 격리",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S05; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "scope_status": "baseline_included_activation_unresolved",
+      "operations": [
+        {
+          "id": "S06-OP01",
+          "purpose": "정기 조회 자격 확인",
+          "input": "daily tick, linked targets",
+          "condition": "authorized system trigger",
+          "processing": "활성 계정·동의·generation·정책·지원·profile lock 확인; 수동 업무 우선",
+          "output": "eligible scopes",
+          "state_change": "없음",
+          "exception": "불명/미허용 skip",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S06; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S06-OP02",
+          "purpose": "발생 단위 수락",
+          "input": "account/platform/local date",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "수락 관문에서 occurrence 조회; 부재 입증 시 목표 고정 REQUEST/대표 TASK 원자 기록",
+          "output": "new or existing work",
+          "state_change": "Operations",
+          "exception": "기존 S04; 불명 hold; 누락 날짜 재생 금지",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S06; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S06-OP03",
+          "purpose": "비대화형 조회",
+          "input": "new work, existing profile",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "W02 읽기 재사용; 매 명령 동의/lease 확인; 로그인 요청 없이 관측",
+          "output": "observations/errors",
+          "state_change": "외부 변경 없음",
+          "exception": "인증 만료/불명 중단",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S06; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S06-OP04",
+          "purpose": "관측 및 종료 확정",
+          "input": "observations",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "confirmed 필드만 observed_at 기준 투영; 기존 확정값 보존; END 기록 및 process 반환",
+          "output": "outcome",
+          "state_change": "Operations/resources",
+          "exception": "동의 철회 시 S03; 불명 S04",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S06; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "scope_status": "baseline_included_activation_unresolved",
+      "operations": [
+        {
+          "id": "S07-OP01",
+          "purpose": "유지 자격 및 시점 확인",
+          "input": "due profile, policy",
+          "condition": "authorized system trigger",
+          "processing": "동의/generation/digest/idle·absolute limits/인증 시작·활동 증거 및 독점 lock 확인; 정확 JSON Pointer 해석",
+          "output": "permitted action or skip",
+          "state_change": "없음",
+          "exception": "정책 불명/금지 skip",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S07; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S07-OP02",
+          "purpose": "허용된 읽기 활동",
+          "input": "permitted action",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "매 명령 동의/lease 재검증; 허용 origin 및 read-only 효과 검증; 인증 상태 관측",
+          "output": "authenticated/expired/unknown",
+          "state_change": "외부 쓰기 없음",
+          "exception": "challenge 우회 금지; 만료/불명 unattended 차단",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S07; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        },
+        {
+          "id": "S07-OP03",
+          "purpose": "활동 기록 및 자원 반환",
+          "input": "verified activity",
+          "condition": "required predecessor confirmed; conditional branches per processing",
+          "processing": "같은 generation의 입증 활동만 Operations 기록; process 반환; retention 연장 금지",
+          "output": "maintenance outcome",
+          "state_change": "Operations/resources",
+          "exception": "실패 정리 S03; 인증 불명 사용자 개입 필요",
+          "source": "SYSTEM-SEQUENCES-20261220.md#S07; SESSION-LIFECYCLE-CONTRACT-V01.md (where applicable); FILE-TRANSFER-CONTRACT-V01.md (S03)"
+        }
+      ]
     }
   ],
   "open_decisions": [
@@ -1211,14 +1595,6 @@
       "issue": "W03 structural recovery and second claim conditions need exact approved registry/DDL reconciliation; no additional write authorized by this draft."
     }
   ],
-  "pending": [
-    "S01",
-    "S02",
-    "S03",
-    "S04",
-    "S05",
-    "S06",
-    "S07"
-  ],
-  "verification": "All 20 public flows drafted; exact branch trace and OpenAPI/DB/Operations/lifecycle cross-check pending. I01 source validation and acceptance must share account transaction lock; W03 prior acceptance and new acceptance must share preparation transaction lock. Shared candidates not deduplicated."
+  "pending": [],
+  "verification": "27 flows drafted; exact branch trace, OpenAPI, DB, Operations, lifecycle, scope and cross-flow consistency verification pending. No activation or implementation approval. S01/S06/S07 scope discrepancy remains open."
 }
