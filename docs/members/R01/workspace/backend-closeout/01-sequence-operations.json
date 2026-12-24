@@ -1,0 +1,3686 @@
+{
+  "status": "draft_extracted_not_semantically_reviewed",
+  "implementation_revision": "0901d3ae30dee589350e7a9303c7947b1190fe84",
+  "scope": "Sequence messages only; branch guards, internal function decomposition and FILE-01 F01/F02 pending. Existing platform reference data is reused.",
+  "flows": [
+    {
+      "id": "A01",
+      "heading": "## A01 로그인",
+      "source": "docs/members/R01/workspace/api-design-20261216/SERVICE-API-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "A01-001",
+          "line": 11,
+          "branch": [],
+          "action": "U->>A: credential, g_csrf_token"
+        },
+        {
+          "id": "A01-002",
+          "line": 12,
+          "branch": [],
+          "action": "A->>A: validate form and matching CSRF cookie"
+        },
+        {
+          "id": "A01-003",
+          "line": 15,
+          "branch": [
+            "alt form and CSRF valid",
+            "opt verification keys needed"
+          ],
+          "action": "A->>G: retrieve verification keys"
+        },
+        {
+          "id": "A01-004",
+          "line": 16,
+          "branch": [
+            "alt form and CSRF valid",
+            "opt verification keys needed"
+          ],
+          "action": "G-->>A: public keys"
+        },
+        {
+          "id": "A01-005",
+          "line": 18,
+          "branch": [
+            "alt form and CSRF valid"
+          ],
+          "action": "A->>A: verify proof signature, issuer, audience, expiry, subject"
+        },
+        {
+          "id": "A01-006",
+          "line": 20,
+          "branch": [
+            "alt form and CSRF valid",
+            "alt proof valid"
+          ],
+          "action": "A->>DB: verified sub lookup or create if absent"
+        },
+        {
+          "id": "A01-007",
+          "line": 21,
+          "branch": [
+            "alt form and CSRF valid",
+            "alt proof valid"
+          ],
+          "action": "DB-->>A: active committed account or retired/error"
+        },
+        {
+          "id": "A01-008",
+          "line": 23,
+          "branch": [
+            "alt form and CSRF valid",
+            "alt proof valid",
+            "alt active and committed"
+          ],
+          "action": "A-->>U: 303 / + session and CSRF cookies"
+        },
+        {
+          "id": "A01-009",
+          "line": 25,
+          "branch": [
+            "alt form and CSRF valid",
+            "alt proof valid",
+            "else invalid, retired or unknown"
+          ],
+          "action": "A-->>U: 303 /login?error=code"
+        },
+        {
+          "id": "A01-010",
+          "line": 28,
+          "branch": [
+            "alt form and CSRF valid",
+            "else invalid proof"
+          ],
+          "action": "A-->>U: 303 /login?error=INVALID_GOOGLE_PROOF"
+        },
+        {
+          "id": "A01-011",
+          "line": 31,
+          "branch": [
+            "else invalid form or CSRF"
+          ],
+          "action": "A-->>U: 303 /login?error=LOGIN_CSRF_INVALID"
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "heading": "## A02 계정 조회",
+      "source": "docs/members/R01/workspace/api-design-20261216/SERVICE-API-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "A02-001",
+          "line": 41,
+          "branch": [],
+          "action": "U->>A: GET /account"
+        },
+        {
+          "id": "A02-002",
+          "line": 42,
+          "branch": [],
+          "action": "A->>DB: verified session account lookup"
+        },
+        {
+          "id": "A02-003",
+          "line": 43,
+          "branch": [],
+          "action": "DB-->>A: account facts or error"
+        },
+        {
+          "id": "A02-004",
+          "line": 45,
+          "branch": [
+            "alt active"
+          ],
+          "action": "A-->>U: 200 data settings"
+        },
+        {
+          "id": "A02-005",
+          "line": 47,
+          "branch": [
+            "else invalid or unavailable"
+          ],
+          "action": "A-->>U: 401/403/503"
+        }
+      ]
+    },
+    {
+      "id": "A05",
+      "heading": "## A05 계정 설정 변경",
+      "source": "docs/members/R01/workspace/api-design-20261216/SERVICE-API-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "A05-001",
+          "line": 58,
+          "branch": [],
+          "action": "U->>A: PATCH settings, background_access boolean"
+        },
+        {
+          "id": "A05-002",
+          "line": 59,
+          "branch": [],
+          "action": "A->>A: verify session, CSRF, Origin and active owner"
+        },
+        {
+          "id": "A05-003",
+          "line": 60,
+          "branch": [],
+          "action": "A->>DB: atomic settings and consent evidence, purge obligation if revoked"
+        },
+        {
+          "id": "A05-004",
+          "line": 63,
+          "branch": [
+            "alt committed",
+            "opt withdrawal"
+          ],
+          "action": "A->>C: fence background access and schedule purge"
+        },
+        {
+          "id": "A05-005",
+          "line": 65,
+          "branch": [
+            "alt committed"
+          ],
+          "action": "A-->>U: 200 data settings"
+        },
+        {
+          "id": "A05-006",
+          "line": 67,
+          "branch": [
+            "else invalid or unknown"
+          ],
+          "action": "A-->>U: 400/401/403/500/503"
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "heading": "## A03 계정 탈퇴",
+      "source": "docs/members/R01/workspace/api-design-20261216/SERVICE-API-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "A03-001",
+          "line": 80,
+          "branch": [],
+          "action": "U->>A: DELETE /account"
+        },
+        {
+          "id": "A03-002",
+          "line": 81,
+          "branch": [],
+          "action": "A->>A: account retirement and effect-start gate"
+        },
+        {
+          "id": "A03-003",
+          "line": 82,
+          "branch": [],
+          "action": "A->>DB: begin transaction under gate"
+        },
+        {
+          "id": "A03-004",
+          "line": 83,
+          "branch": [],
+          "action": "A->>L: restricted owned ALL retirement in same transaction"
+        },
+        {
+          "id": "A03-005",
+          "line": 84,
+          "branch": [],
+          "action": "L-->>A: owned retirement outcome"
+        },
+        {
+          "id": "A03-006",
+          "line": 86,
+          "branch": [
+            "alt retirement staging confirmed"
+          ],
+          "action": "A->>O: retirement facts and cleanup obligation in same transaction"
+        },
+        {
+          "id": "A03-007",
+          "line": 87,
+          "branch": [
+            "alt retirement staging confirmed"
+          ],
+          "action": "O-->>A: record staging outcome"
+        },
+        {
+          "id": "A03-008",
+          "line": 89,
+          "branch": [
+            "alt retirement staging confirmed",
+            "alt record staged"
+          ],
+          "action": "A->>DB: atomic account and lesson retirement with evidence"
+        },
+        {
+          "id": "A03-009",
+          "line": 90,
+          "branch": [
+            "alt retirement staging confirmed",
+            "alt record staged"
+          ],
+          "action": "DB-->>A: commit outcome"
+        },
+        {
+          "id": "A03-010",
+          "line": 92,
+          "branch": [
+            "alt retirement staging confirmed",
+            "alt record staged",
+            "alt committed"
+          ],
+          "action": "A-->>U: 200 clear cookies"
+        },
+        {
+          "id": "A03-011",
+          "line": 94,
+          "branch": [
+            "alt retirement staging confirmed",
+            "alt record staged",
+            "else conflict or unknown"
+          ],
+          "action": "A-->>U: 409/503"
+        },
+        {
+          "id": "A03-012",
+          "line": 97,
+          "branch": [
+            "alt retirement staging confirmed",
+            "else record staging failed"
+          ],
+          "action": "A->>DB: rollback"
+        },
+        {
+          "id": "A03-013",
+          "line": 98,
+          "branch": [
+            "alt retirement staging confirmed",
+            "else record staging failed"
+          ],
+          "action": "A-->>U: 503"
+        },
+        {
+          "id": "A03-014",
+          "line": 101,
+          "branch": [
+            "else lesson staging failed"
+          ],
+          "action": "A->>DB: rollback"
+        },
+        {
+          "id": "A03-015",
+          "line": 102,
+          "branch": [
+            "else lesson staging failed"
+          ],
+          "action": "A-->>U: 503"
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "heading": "## A04 로그아웃",
+      "source": "docs/members/R01/workspace/api-design-20261216/SERVICE-API-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "A04-001",
+          "line": 112,
+          "branch": [],
+          "action": "U->>A: DELETE /auth/session with cookie, Origin and CSRF"
+        },
+        {
+          "id": "A04-002",
+          "line": 113,
+          "branch": [],
+          "action": "A->>A: verify origin and applicable session/CSRF"
+        },
+        {
+          "id": "A04-003",
+          "line": 115,
+          "branch": [
+            "alt valid CSRF or allowed expired session cleanup"
+          ],
+          "action": "A-->>U: 200 expire cookies"
+        },
+        {
+          "id": "A04-004",
+          "line": 117,
+          "branch": [
+            "else invalid origin or CSRF"
+          ],
+          "action": "A-->>U: 403"
+        }
+      ]
+    },
+    {
+      "id": "L01",
+      "heading": "## L01 레슨 생성",
+      "source": "docs/members/R01/workspace/api-design-20261216/SERVICE-API-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "L01-001",
+          "line": 129,
+          "branch": [],
+          "action": "U->>A: POST /lessons with content and materials, snapshot_type"
+        },
+        {
+          "id": "L01-002",
+          "line": 130,
+          "branch": [],
+          "action": "A->>L: authorized context, snapshot_type, content, materials"
+        },
+        {
+          "id": "L01-003",
+          "line": 131,
+          "branch": [],
+          "action": "L->>L: validate content and L7 scoped links; preserve protected and unlinked refs"
+        },
+        {
+          "id": "L01-004",
+          "line": 132,
+          "branch": [],
+          "action": "L->>DB: atomic scoped save with protected material refs"
+        },
+        {
+          "id": "L01-005",
+          "line": 133,
+          "branch": [],
+          "action": "DB-->>L: commit outcome and lesson_id"
+        },
+        {
+          "id": "L01-006",
+          "line": 135,
+          "branch": [
+            "alt commit confirmed"
+          ],
+          "action": "L-->>A: confirmed lesson_id"
+        },
+        {
+          "id": "L01-007",
+          "line": 136,
+          "branch": [
+            "alt commit confirmed"
+          ],
+          "action": "A-->>U: 201 lesson_id and Location"
+        },
+        {
+          "id": "L01-008",
+          "line": 138,
+          "branch": [
+            "else rejected or unavailable"
+          ],
+          "action": "A-->>U: 404/409/422/503 as applicable"
+        }
+      ]
+    },
+    {
+      "id": "L02",
+      "heading": "## L02 레슨 목록",
+      "source": "docs/members/R01/workspace/api-design-20261216/SERVICE-API-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "L02-001",
+          "line": 150,
+          "branch": [],
+          "action": "U->>A: GET /lessons"
+        },
+        {
+          "id": "L02-002",
+          "line": 151,
+          "branch": [],
+          "action": "A->>L: authorized context, account scope"
+        },
+        {
+          "id": "L02-003",
+          "line": 152,
+          "branch": [],
+          "action": "L->>DB: read owned active records"
+        },
+        {
+          "id": "L02-004",
+          "line": 153,
+          "branch": [],
+          "action": "DB-->>L: lesson rows or error"
+        },
+        {
+          "id": "L02-005",
+          "line": 155,
+          "branch": [
+            "alt lesson rows confirmed"
+          ],
+          "action": "L->>O: O2 context and exact current linked targets"
+        },
+        {
+          "id": "L02-006",
+          "line": 156,
+          "branch": [
+            "alt lesson rows confirmed"
+          ],
+          "action": "O-->>L: record facts or error"
+        },
+        {
+          "id": "L02-007",
+          "line": 158,
+          "branch": [
+            "alt lesson rows confirmed",
+            "alt read confirmed"
+          ],
+          "action": "L->>L: omit never observed; compare only confirmed comparable values; preserve observed_at; pair latest error with attempted_at"
+        },
+        {
+          "id": "L02-008",
+          "line": 159,
+          "branch": [
+            "alt lesson rows confirmed",
+            "alt read confirmed"
+          ],
+          "action": "L-->>A: rows and linked observation facts"
+        },
+        {
+          "id": "L02-009",
+          "line": 160,
+          "branch": [
+            "alt lesson rows confirmed",
+            "alt read confirmed"
+          ],
+          "action": "A->>A: project lesson_id,title,snapshots,anchor platform_id,url,review/student_requests,changed,error and attempted_at"
+        },
+        {
+          "id": "L02-010",
+          "line": 161,
+          "branch": [
+            "alt lesson rows confirmed",
+            "alt read confirmed"
+          ],
+          "action": "A-->>U: 200 summaries and observations"
+        },
+        {
+          "id": "L02-011",
+          "line": 163,
+          "branch": [
+            "alt lesson rows confirmed",
+            "else rejected or unavailable"
+          ],
+          "action": "A-->>U: 404/503"
+        },
+        {
+          "id": "L02-012",
+          "line": 166,
+          "branch": [
+            "else lesson read failed"
+          ],
+          "action": "A-->>U: 404/503 as applicable"
+        }
+      ]
+    },
+    {
+      "id": "L03",
+      "heading": "## L03 레슨 상세",
+      "source": "docs/members/R01/workspace/api-design-20261216/SERVICE-API-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "L03-001",
+          "line": 178,
+          "branch": [],
+          "action": "U->>A: GET /lessons/id"
+        },
+        {
+          "id": "L03-002",
+          "line": 179,
+          "branch": [],
+          "action": "A->>L: authorized context, lesson_id"
+        },
+        {
+          "id": "L03-003",
+          "line": 180,
+          "branch": [],
+          "action": "L->>DB: read owned active records"
+        },
+        {
+          "id": "L03-004",
+          "line": 181,
+          "branch": [],
+          "action": "DB-->>L: lesson rows or error"
+        },
+        {
+          "id": "L03-005",
+          "line": 183,
+          "branch": [
+            "alt lesson rows confirmed"
+          ],
+          "action": "L->>O: O2 context and exact current linked targets"
+        },
+        {
+          "id": "L03-006",
+          "line": 184,
+          "branch": [
+            "alt lesson rows confirmed"
+          ],
+          "action": "O-->>L: record facts or error"
+        },
+        {
+          "id": "L03-007",
+          "line": 185,
+          "branch": [
+            "alt lesson rows confirmed"
+          ],
+          "action": "L->>L: omit never observed; compare only confirmed comparable values; preserve observed_at; pair latest error with attempted_at"
+        },
+        {
+          "id": "L03-008",
+          "line": 187,
+          "branch": [
+            "alt lesson rows confirmed",
+            "alt read confirmed"
+          ],
+          "action": "L-->>A: rows and linked observation facts"
+        },
+        {
+          "id": "L03-009",
+          "line": 188,
+          "branch": [
+            "alt lesson rows confirmed",
+            "alt read confirmed"
+          ],
+          "action": "A->>A: project full observations and stable platform IDs; omit record_id"
+        },
+        {
+          "id": "L03-010",
+          "line": 189,
+          "branch": [
+            "alt lesson rows confirmed",
+            "alt read confirmed"
+          ],
+          "action": "A-->>U: 200 draft latest applied materials observations"
+        },
+        {
+          "id": "L03-011",
+          "line": 191,
+          "branch": [
+            "alt lesson rows confirmed",
+            "else rejected or unavailable"
+          ],
+          "action": "A-->>U: 404/503"
+        },
+        {
+          "id": "L03-012",
+          "line": 194,
+          "branch": [
+            "else lesson read failed"
+          ],
+          "action": "A-->>U: 404/503 as applicable"
+        }
+      ]
+    },
+    {
+      "id": "L04",
+      "heading": "## L04 초안 저장",
+      "source": "docs/members/R01/workspace/api-design-20261216/SERVICE-API-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "L04-001",
+          "line": 205,
+          "branch": [],
+          "action": "U->>A: PUT /lessons/id/draft with content and materials"
+        },
+        {
+          "id": "L04-002",
+          "line": 206,
+          "branch": [],
+          "action": "A->>L: authorized context, lesson_id, content, materials"
+        },
+        {
+          "id": "L04-003",
+          "line": 207,
+          "branch": [],
+          "action": "L->>L: validate content and L7 scoped links; preserve protected and unlinked refs"
+        },
+        {
+          "id": "L04-004",
+          "line": 208,
+          "branch": [],
+          "action": "L->>DB: atomic scoped save with protected material refs"
+        },
+        {
+          "id": "L04-005",
+          "line": 209,
+          "branch": [],
+          "action": "DB-->>L: commit outcome and lesson_id"
+        },
+        {
+          "id": "L04-006",
+          "line": 211,
+          "branch": [
+            "alt commit confirmed"
+          ],
+          "action": "L-->>A: confirmed mutation outcome"
+        },
+        {
+          "id": "L04-007",
+          "line": 212,
+          "branch": [
+            "alt commit confirmed"
+          ],
+          "action": "A-->>U: 200 data null"
+        },
+        {
+          "id": "L04-008",
+          "line": 214,
+          "branch": [
+            "else rejected or unavailable"
+          ],
+          "action": "A-->>U: 404/409/422/503 as applicable"
+        }
+      ]
+    },
+    {
+      "id": "L05",
+      "heading": "## L05 최신본 확정",
+      "source": "docs/members/R01/workspace/api-design-20261216/SERVICE-API-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "L05-001",
+          "line": 225,
+          "branch": [],
+          "action": "U->>A: PUT /lessons/id/latest with content and materials"
+        },
+        {
+          "id": "L05-002",
+          "line": 226,
+          "branch": [],
+          "action": "A->>L: authorized context, lesson_id, content, materials"
+        },
+        {
+          "id": "L05-003",
+          "line": 227,
+          "branch": [],
+          "action": "L->>L: validate content and L7 scoped links; preserve protected and unlinked refs; require nonempty latest"
+        },
+        {
+          "id": "L05-004",
+          "line": 228,
+          "branch": [],
+          "action": "L->>DB: atomic scoped save with protected material refs"
+        },
+        {
+          "id": "L05-005",
+          "line": 229,
+          "branch": [],
+          "action": "DB-->>L: commit outcome and lesson_id"
+        },
+        {
+          "id": "L05-006",
+          "line": 231,
+          "branch": [
+            "alt commit confirmed"
+          ],
+          "action": "L-->>A: confirmed mutation outcome"
+        },
+        {
+          "id": "L05-007",
+          "line": 232,
+          "branch": [
+            "alt commit confirmed"
+          ],
+          "action": "A-->>U: 200 data null"
+        },
+        {
+          "id": "L05-008",
+          "line": 234,
+          "branch": [
+            "else rejected or unavailable"
+          ],
+          "action": "A-->>U: 404/409/422/503 as applicable"
+        }
+      ]
+    },
+    {
+      "id": "L06",
+      "heading": "## L06 레슨 삭제",
+      "source": "docs/members/R01/workspace/api-design-20261216/SERVICE-API-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "L06-001",
+          "line": 245,
+          "branch": [],
+          "action": "U->>A: DELETE /lessons/id"
+        },
+        {
+          "id": "L06-002",
+          "line": 246,
+          "branch": [],
+          "action": "A->>L: authorized context, lesson_id, ALL"
+        },
+        {
+          "id": "L06-003",
+          "line": 247,
+          "branch": [],
+          "action": "L->>DB: owned active gate and logical retirement"
+        },
+        {
+          "id": "L06-004",
+          "line": 248,
+          "branch": [],
+          "action": "DB-->>L: commit outcome"
+        },
+        {
+          "id": "L06-005",
+          "line": 250,
+          "branch": [
+            "alt commit confirmed"
+          ],
+          "action": "L-->>A: confirmed mutation outcome"
+        },
+        {
+          "id": "L06-006",
+          "line": 251,
+          "branch": [
+            "alt commit confirmed"
+          ],
+          "action": "A-->>U: 200 data null"
+        },
+        {
+          "id": "L06-007",
+          "line": 253,
+          "branch": [
+            "else rejected or unavailable"
+          ],
+          "action": "A-->>U: 404/409/422/503 as applicable"
+        }
+      ]
+    },
+    {
+      "id": "L07",
+      "heading": "## L07 초안 삭제",
+      "source": "docs/members/R01/workspace/api-design-20261216/SERVICE-API-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "L07-001",
+          "line": 264,
+          "branch": [],
+          "action": "U->>A: DELETE /lessons/id/draft"
+        },
+        {
+          "id": "L07-002",
+          "line": 265,
+          "branch": [],
+          "action": "A->>L: authorized context, lesson_id, draft"
+        },
+        {
+          "id": "L07-003",
+          "line": 266,
+          "branch": [],
+          "action": "L->>DB: remove draft and scoped pointers if another snapshot exists"
+        },
+        {
+          "id": "L07-004",
+          "line": 267,
+          "branch": [],
+          "action": "DB-->>L: commit outcome, absent no-op or last snapshot conflict"
+        },
+        {
+          "id": "L07-005",
+          "line": 269,
+          "branch": [
+            "alt commit confirmed or draft already absent"
+          ],
+          "action": "L-->>A: confirmed mutation outcome"
+        },
+        {
+          "id": "L07-006",
+          "line": 270,
+          "branch": [
+            "alt commit confirmed or draft already absent"
+          ],
+          "action": "A-->>U: 200 data null"
+        },
+        {
+          "id": "L07-007",
+          "line": 272,
+          "branch": [
+            "else rejected or unavailable"
+          ],
+          "action": "A-->>U: 404/409/422/503 as applicable"
+        }
+      ]
+    },
+    {
+      "id": "P01",
+      "heading": "## P01 플랫폼 조회",
+      "source": "docs/members/R01/workspace/api-design-20261216/SERVICE-API-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "P01-001",
+          "line": 283,
+          "branch": [],
+          "action": "U->>A: GET /platforms"
+        },
+        {
+          "id": "P01-002",
+          "line": 284,
+          "branch": [],
+          "action": "A->>P: authorized list"
+        },
+        {
+          "id": "P01-003",
+          "line": 285,
+          "branch": [],
+          "action": "P->>DB: platform and support evidence"
+        },
+        {
+          "id": "P01-004",
+          "line": 286,
+          "branch": [],
+          "action": "DB-->>P: rows and evidence or error"
+        },
+        {
+          "id": "P01-005",
+          "line": 288,
+          "branch": [
+            "alt read confirmed"
+          ],
+          "action": "P->>P: group by homepage_url; stable anchor ID; independent IMPORT support"
+        },
+        {
+          "id": "P01-006",
+          "line": 289,
+          "branch": [
+            "alt read confirmed"
+          ],
+          "action": "P-->>A: platform_id, name, operations"
+        },
+        {
+          "id": "P01-007",
+          "line": 290,
+          "branch": [
+            "alt read confirmed"
+          ],
+          "action": "A-->>U: 200 list"
+        },
+        {
+          "id": "P01-008",
+          "line": 292,
+          "branch": [
+            "else storage failure"
+          ],
+          "action": "P-->>A: error"
+        },
+        {
+          "id": "P01-009",
+          "line": 293,
+          "branch": [
+            "else storage failure"
+          ],
+          "action": "A-->>U: 503"
+        }
+      ]
+    },
+    {
+      "id": "W01",
+      "heading": "## W01 업무 준비",
+      "source": "docs/members/R01/workspace/api-design-20261216/SERVICE-API-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "W01-001",
+          "line": 306,
+          "branch": [],
+          "action": "U->>C: operation, targets"
+        },
+        {
+          "id": "W01-002",
+          "line": 307,
+          "branch": [],
+          "action": "C->>C: A2 and validate request"
+        },
+        {
+          "id": "W01-003",
+          "line": 309,
+          "branch": [
+            "loop each target"
+          ],
+          "action": "C->>L: context,lesson_id"
+        },
+        {
+          "id": "W01-004",
+          "line": 310,
+          "branch": [
+            "loop each target"
+          ],
+          "action": "L-->>C: latest,materials,applied,basis or error"
+        },
+        {
+          "id": "W01-005",
+          "line": 312,
+          "branch": [
+            "loop each target",
+            "alt lesson facts confirmed and target resolvable"
+          ],
+          "action": "C->>C: CREATE uses lesson/platform; UPDATE/DELETE require exact applied URL"
+        },
+        {
+          "id": "W01-006",
+          "line": 313,
+          "branch": [
+            "loop each target",
+            "alt lesson facts confirmed and target resolvable"
+          ],
+          "action": "C->>P: platform_id,purpose,resolved target"
+        },
+        {
+          "id": "W01-007",
+          "line": 314,
+          "branch": [
+            "loop each target",
+            "alt lesson facts confirmed and target resolvable"
+          ],
+          "action": "P-->>C: ReferenceSnapshot,SupportFacts or error"
+        },
+        {
+          "id": "W01-008",
+          "line": 317,
+          "branch": [
+            "loop each target",
+            "alt lesson facts confirmed and target resolvable",
+            "alt supported and required target facts valid",
+            "alt CREATE or UPDATE with latest"
+          ],
+          "action": "C->>C: derive request correlation and fixed rules blob from request and pinned rules"
+        },
+        {
+          "id": "W01-009",
+          "line": 318,
+          "branch": [
+            "loop each target",
+            "alt lesson facts confirmed and target resolvable",
+            "alt supported and required target facts valid",
+            "alt CREATE or UPDATE with latest"
+          ],
+          "action": "C->>D: D2 context,content,materials,snapshot,support,purpose,target,correlation,rules pins"
+        },
+        {
+          "id": "W01-010",
+          "line": 319,
+          "branch": [
+            "loop each target",
+            "alt lesson facts confirmed and target resolvable",
+            "alt supported and required target facts valid",
+            "alt CREATE or UPDATE with latest"
+          ],
+          "action": "D->>D: transform and validate against pinned rules; unresolved inputs remain explicit"
+        },
+        {
+          "id": "W01-011",
+          "line": 320,
+          "branch": [
+            "loop each target",
+            "alt lesson facts confirmed and target resolvable",
+            "alt supported and required target facts valid",
+            "alt CREATE or UPDATE with latest"
+          ],
+          "action": "D-->>C: items,unresolved,readiness,pins,errors,applied_diff"
+        },
+        {
+          "id": "W01-012",
+          "line": 322,
+          "branch": [
+            "loop each target",
+            "alt lesson facts confirmed and target resolvable",
+            "alt supported and required target facts valid",
+            "else DELETE with exact applied target"
+          ],
+          "action": "C->>C: empty inputs; derive deletion impact from applied and remaining snapshots"
+        },
+        {
+          "id": "W01-013",
+          "line": 324,
+          "branch": [
+            "loop each target",
+            "alt lesson facts confirmed and target resolvable",
+            "alt supported and required target facts valid",
+            "else missing required facts"
+          ],
+          "action": "C->>C: missing or blocking error"
+        },
+        {
+          "id": "W01-014",
+          "line": 327,
+          "branch": [
+            "loop each target",
+            "alt lesson facts confirmed and target resolvable",
+            "else unavailable or invalid target"
+          ],
+          "action": "C->>C: executable false and errors"
+        },
+        {
+          "id": "W01-015",
+          "line": 330,
+          "branch": [
+            "loop each target",
+            "else lesson read failed or target missing"
+          ],
+          "action": "C->>C: executable false and blocking error"
+        },
+        {
+          "id": "W01-016",
+          "line": 332,
+          "branch": [
+            "loop each target"
+          ],
+          "action": "C->>C: project exact target_url, changes from applied_diff, inputs,missing,errors,effects,executable; validate operation-specific projection"
+        },
+        {
+          "id": "W01-017",
+          "line": 335,
+          "branch": [
+            "alt any executable"
+          ],
+          "action": "C->>O: durable preparation basis including exact target and expected changes, and expiry"
+        },
+        {
+          "id": "W01-018",
+          "line": 336,
+          "branch": [
+            "alt any executable"
+          ],
+          "action": "O-->>C: preparation_id or failure"
+        },
+        {
+          "id": "W01-019",
+          "line": 338,
+          "branch": [
+            "alt any executable",
+            "alt durable confirmed"
+          ],
+          "action": "C-->>U: 200 preparation_id,targets"
+        },
+        {
+          "id": "W01-020",
+          "line": 340,
+          "branch": [
+            "alt any executable",
+            "else persistence failed or unknown"
+          ],
+          "action": "C-->>U: 503"
+        },
+        {
+          "id": "W01-021",
+          "line": 343,
+          "branch": [
+            "else none executable"
+          ],
+          "action": "C-->>U: 200 targets without preparation_id"
+        }
+      ]
+    },
+    {
+      "id": "W03",
+      "heading": "## W03 업무 실행",
+      "source": "docs/members/R01/workspace/api-design-20261216/SERVICE-API-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "W03-001",
+          "line": 358,
+          "branch": [],
+          "action": "U->>C: preparation_id,targets"
+        },
+        {
+          "id": "W03-002",
+          "line": 359,
+          "branch": [],
+          "action": "C->>C: A2 validate request and owner scope"
+        },
+        {
+          "id": "W03-003",
+          "line": 360,
+          "branch": [],
+          "action": "C->>O: O2 owned preparation and prior acceptance"
+        },
+        {
+          "id": "W03-004",
+          "line": 361,
+          "branch": [],
+          "action": "O-->>C: PlanItems,pins,effects,prior work if any"
+        },
+        {
+          "id": "W03-005",
+          "line": 363,
+          "branch": [
+            "alt identical prior selection"
+          ],
+          "action": "C-->>U: 202 existing work_id"
+        },
+        {
+          "id": "W03-006",
+          "line": 365,
+          "branch": [
+            "else changed selection or invalid basis"
+          ],
+          "action": "C-->>U: 409 or applicable error"
+        },
+        {
+          "id": "W03-007",
+          "line": 367,
+          "branch": [
+            "else valid new approval"
+          ],
+          "action": "C->>L: current basis for selected targets"
+        },
+        {
+          "id": "W03-008",
+          "line": 368,
+          "branch": [
+            "else valid new approval"
+          ],
+          "action": "L-->>C: current snapshots and targets"
+        },
+        {
+          "id": "W03-009",
+          "line": 369,
+          "branch": [
+            "else valid new approval"
+          ],
+          "action": "C->>P: current reference and support"
+        },
+        {
+          "id": "W03-010",
+          "line": 370,
+          "branch": [
+            "else valid new approval"
+          ],
+          "action": "P-->>C: current pins and support"
+        },
+        {
+          "id": "W03-011",
+          "line": 371,
+          "branch": [
+            "else valid new approval"
+          ],
+          "action": "C->>C: D3 compare basis and combined effects"
+        },
+        {
+          "id": "W03-012",
+          "line": 373,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid"
+          ],
+          "action": "C->>O: atomic REQUEST, RESPONSE and representative TASK with goal list"
+        },
+        {
+          "id": "W03-013",
+          "line": 374,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid"
+          ],
+          "action": "O-->>C: work_id or failure"
+        },
+        {
+          "id": "W03-014",
+          "line": 376,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted"
+          ],
+          "action": "C-->>U: 202 work_id and Location"
+        },
+        {
+          "id": "W03-015",
+          "line": 377,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted"
+          ],
+          "action": "C->>R: publish owner,work_id,operation,deadline and execution ownership"
+        },
+        {
+          "id": "W03-016",
+          "line": 379,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target"
+          ],
+          "action": "C->>P: platform_id,purpose,target"
+        },
+        {
+          "id": "W03-017",
+          "line": 380,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target"
+          ],
+          "action": "P-->>C: snapshot,support"
+        },
+        {
+          "id": "W03-018",
+          "line": 381,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target"
+          ],
+          "action": "C->>L: context,lesson_id"
+        },
+        {
+          "id": "W03-019",
+          "line": 382,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target"
+          ],
+          "action": "L-->>C: current basis and target"
+        },
+        {
+          "id": "W03-020",
+          "line": 383,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target"
+          ],
+          "action": "C->>O: target TASK without execution claim"
+        },
+        {
+          "id": "W03-021",
+          "line": 384,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target"
+          ],
+          "action": "O-->>C: target task_id or failure"
+        },
+        {
+          "id": "W03-022",
+          "line": 386,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed"
+          ],
+          "action": "C->>D: context,work,approval,prepared,target,execution,snapshot"
+        },
+        {
+          "id": "W03-023",
+          "line": 387,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed"
+          ],
+          "action": "D->>B: allocate isolated browser"
+        },
+        {
+          "id": "W03-024",
+          "line": 388,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed"
+          ],
+          "action": "D->>D: D8 context,target,purpose,work,execution; produce AccessDecision"
+        },
+        {
+          "id": "W03-025",
+          "line": 390,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "opt interaction required"
+          ],
+          "action": "D-->>C: AccessDecision interaction_required"
+        },
+        {
+          "id": "W03-026",
+          "line": 391,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "opt interaction required"
+          ],
+          "action": "C->>R: publish scoped interaction URL,platform_id,expiry and waiting phase"
+        },
+        {
+          "id": "W03-027",
+          "line": 392,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "opt interaction required"
+          ],
+          "action": "U->>C: W04 work_id"
+        },
+        {
+          "id": "W03-028",
+          "line": 393,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "opt interaction required"
+          ],
+          "action": "C-->>U: interaction"
+        },
+        {
+          "id": "W03-029",
+          "line": 394,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "opt interaction required"
+          ],
+          "action": "U->>B: direct login"
+        },
+        {
+          "id": "W03-030",
+          "line": 395,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "opt interaction required"
+          ],
+          "action": "D->>D: D8 reobserve identity and permission before deadline; replace AccessDecision"
+        },
+        {
+          "id": "W03-031",
+          "line": 396,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "opt interaction required"
+          ],
+          "action": "D-->>C: access outcome"
+        },
+        {
+          "id": "W03-032",
+          "line": 397,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "opt interaction required"
+          ],
+          "action": "C->>R: clear interaction; publish running phase if valid"
+        },
+        {
+          "id": "W03-033",
+          "line": 399,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed"
+          ],
+          "action": "D->>D: recheck approval,identity,basis,effect and runtime constraints"
+        },
+        {
+          "id": "W03-034",
+          "line": 401,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "opt structural failure and proven no transmission; exception enabled"
+          ],
+          "action": "D->>D: obtain and independently validate scoped recovery candidate or block"
+        },
+        {
+          "id": "W03-035",
+          "line": 404,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "alt access and all gates valid"
+          ],
+          "action": "D->>O: separate TASK execution claim before effect linked to accepted goal"
+        },
+        {
+          "id": "W03-036",
+          "line": 405,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "alt access and all gates valid"
+          ],
+          "action": "O-->>D: newly inserted claim_task_id or existing or unknown or failure"
+        },
+        {
+          "id": "W03-037",
+          "line": 407,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "alt access and all gates valid",
+            "alt new claim committed and ownership valid"
+          ],
+          "action": "D->>B: approved action once"
+        },
+        {
+          "id": "W03-038",
+          "line": 408,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "alt access and all gates valid",
+            "alt new claim committed and ownership valid"
+          ],
+          "action": "B-->>D: AttemptEvidence and observations"
+        },
+        {
+          "id": "W03-039",
+          "line": 409,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "alt access and all gates valid",
+            "alt new claim committed and ownership valid"
+          ],
+          "action": "D->>D: D7 goal,target,approval,attempt,observations,identity_match"
+        },
+        {
+          "id": "W03-040",
+          "line": 410,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "alt access and all gates valid",
+            "alt new claim committed and ownership valid"
+          ],
+          "action": "D->>O: END for claim_task_id with attempt outcome; reconcile unknown commit"
+        },
+        {
+          "id": "W03-041",
+          "line": 411,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "alt access and all gates valid",
+            "alt new claim committed and ownership valid"
+          ],
+          "action": "D-->>C: goal_outcome,VerifiedEffect if confirmed,confirmed effects"
+        },
+        {
+          "id": "W03-042",
+          "line": 413,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "alt access and all gates valid",
+            "else existing or unknown claim"
+          ],
+          "action": "D->>O: reread claim and END; recover evidence only"
+        },
+        {
+          "id": "W03-043",
+          "line": 414,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "alt access and all gates valid",
+            "else existing or unknown claim"
+          ],
+          "action": "O-->>D: confirmed facts or unknown"
+        },
+        {
+          "id": "W03-044",
+          "line": 415,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "alt access and all gates valid",
+            "else existing or unknown claim"
+          ],
+          "action": "D-->>C: recovered outcome or unknown; no new write"
+        },
+        {
+          "id": "W03-045",
+          "line": 417,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "alt access and all gates valid",
+            "else claim rejected before any effect"
+          ],
+          "action": "D-->>C: not_reached, no write"
+        },
+        {
+          "id": "W03-046",
+          "line": 420,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "else blocked or timeout"
+          ],
+          "action": "D-->>C: not_reached"
+        },
+        {
+          "id": "W03-047",
+          "line": 423,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "alt confirmed effect requiring applied update"
+          ],
+          "action": "C->>L: L6 context,lesson_id,basis,target,VerifiedEffect,approved content/materials,target task_id"
+        },
+        {
+          "id": "W03-048",
+          "line": 424,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "alt confirmed effect requiring applied update"
+          ],
+          "action": "L->>O: target END referencing target task_id in same transaction"
+        },
+        {
+          "id": "W03-049",
+          "line": 425,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "alt confirmed effect requiring applied update"
+          ],
+          "action": "O-->>L: staged record_id or failure"
+        },
+        {
+          "id": "W03-050",
+          "line": 426,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "alt confirmed effect requiring applied update"
+          ],
+          "action": "L->>L: commit applied/materials and END only if staging succeeds; otherwise rollback"
+        },
+        {
+          "id": "W03-051",
+          "line": 427,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "alt confirmed effect requiring applied update"
+          ],
+          "action": "L-->>C: confirmed/failed/unknown persistence"
+        },
+        {
+          "id": "W03-052",
+          "line": 429,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed",
+            "else no applied update"
+          ],
+          "action": "C->>C: preserve applied"
+        },
+        {
+          "id": "W03-053",
+          "line": 431,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt target TASK confirmed"
+          ],
+          "action": "D->>B: release"
+        },
+        {
+          "id": "W03-054",
+          "line": 433,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "else target TASK unavailable"
+          ],
+          "action": "C->>C: not_reached; no external write"
+        },
+        {
+          "id": "W03-055",
+          "line": 435,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target"
+          ],
+          "action": "C->>O: reconcile TASK by accepted request and goal index"
+        },
+        {
+          "id": "W03-056",
+          "line": 436,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target"
+          ],
+          "action": "O-->>C: existing TASK or proven absence or unknown"
+        },
+        {
+          "id": "W03-057",
+          "line": 438,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt TASK absent confirmed"
+          ],
+          "action": "C->>O: create non-executing recovery TASK"
+        },
+        {
+          "id": "W03-058",
+          "line": 439,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt TASK absent confirmed"
+          ],
+          "action": "O-->>C: task_id or failure"
+        },
+        {
+          "id": "W03-059",
+          "line": 442,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "alt TASK confirmed"
+          ],
+          "action": "C->>O: ensure END referencing task_id with target IDs,URL,external_effect,applied_update,effects,error; reread on commit unknown"
+        },
+        {
+          "id": "W03-060",
+          "line": 444,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "loop approved target",
+            "else record unavailable"
+          ],
+          "action": "C->>C: retain unresolved accepted goal; no representative END"
+        },
+        {
+          "id": "W03-061",
+          "line": 447,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted"
+          ],
+          "action": "C->>O: representative END referencing representative TASK only if every target and claim END confirmed"
+        },
+        {
+          "id": "W03-062",
+          "line": 448,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted"
+          ],
+          "action": "O-->>C: confirmed or unknown"
+        },
+        {
+          "id": "W03-063",
+          "line": 450,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "alt representative END confirmed"
+          ],
+          "action": "C->>R: clear live ownership and interaction"
+        },
+        {
+          "id": "W03-064",
+          "line": 452,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "alt accepted",
+            "else not confirmed"
+          ],
+          "action": "C->>R: retain recovery obligation; no new external effect"
+        },
+        {
+          "id": "W03-065",
+          "line": 455,
+          "branch": [
+            "else valid new approval",
+            "alt basis unchanged and approval valid",
+            "else acceptance failed"
+          ],
+          "action": "C-->>U: 503"
+        },
+        {
+          "id": "W03-066",
+          "line": 459,
+          "branch": [
+            "else basis changed or approval invalid"
+          ],
+          "action": "C-->>U: 409 or applicable error"
+        }
+      ]
+    },
+    {
+      "id": "W02",
+      "heading": "## W02 외부 조회",
+      "source": "docs/members/R01/workspace/api-design-20261216/SERVICE-API-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "W02-001",
+          "line": 475,
+          "branch": [],
+          "action": "U->>C: targets platform_id and optional lesson_id"
+        },
+        {
+          "id": "W02-002",
+          "line": 476,
+          "branch": [],
+          "action": "C->>C: A2 validate and normalize scopes"
+        },
+        {
+          "id": "W02-003",
+          "line": 477,
+          "branch": [],
+          "action": "C->>O: atomic REQUEST, RESPONSE and representative TASK with goal list"
+        },
+        {
+          "id": "W02-004",
+          "line": 478,
+          "branch": [],
+          "action": "O-->>C: work_id or failure"
+        },
+        {
+          "id": "W02-005",
+          "line": 480,
+          "branch": [
+            "alt accepted"
+          ],
+          "action": "C-->>U: 202 work_id and Location"
+        },
+        {
+          "id": "W02-006",
+          "line": 481,
+          "branch": [
+            "alt accepted"
+          ],
+          "action": "C->>R: publish owner,work_id,operation,deadline and execution ownership"
+        },
+        {
+          "id": "W02-007",
+          "line": 483,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope"
+          ],
+          "action": "C->>L: context,lesson_id or account scope"
+        },
+        {
+          "id": "W02-008",
+          "line": 484,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope"
+          ],
+          "action": "L-->>C: exact linked target or link facts"
+        },
+        {
+          "id": "W02-009",
+          "line": 485,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope"
+          ],
+          "action": "C->>P: platform_id,READ,target"
+        },
+        {
+          "id": "W02-010",
+          "line": 486,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope"
+          ],
+          "action": "P-->>C: snapshot,support"
+        },
+        {
+          "id": "W02-011",
+          "line": 487,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope"
+          ],
+          "action": "C->>O: target TASK"
+        },
+        {
+          "id": "W02-012",
+          "line": 488,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope"
+          ],
+          "action": "O-->>C: task_id or failure"
+        },
+        {
+          "id": "W02-013",
+          "line": 490,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "alt supported scope and task recorded"
+          ],
+          "action": "C->>D: context,target,execution,snapshot,support,work_id,purpose"
+        },
+        {
+          "id": "W02-014",
+          "line": 491,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "alt supported scope and task recorded"
+          ],
+          "action": "D->>B: allocate isolated browser"
+        },
+        {
+          "id": "W02-015",
+          "line": 492,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "alt supported scope and task recorded"
+          ],
+          "action": "D->>D: D8 context,target,purpose,work,execution; produce AccessDecision"
+        },
+        {
+          "id": "W02-016",
+          "line": 494,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "alt supported scope and task recorded",
+            "opt interaction required"
+          ],
+          "action": "D-->>C: AccessDecision interaction_required"
+        },
+        {
+          "id": "W02-017",
+          "line": 495,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "alt supported scope and task recorded",
+            "opt interaction required"
+          ],
+          "action": "C->>R: publish scoped interaction URL,platform_id,expiry and waiting phase"
+        },
+        {
+          "id": "W02-018",
+          "line": 496,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "alt supported scope and task recorded",
+            "opt interaction required"
+          ],
+          "action": "U->>C: W04 work_id"
+        },
+        {
+          "id": "W02-019",
+          "line": 497,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "alt supported scope and task recorded",
+            "opt interaction required"
+          ],
+          "action": "C-->>U: interaction"
+        },
+        {
+          "id": "W02-020",
+          "line": 498,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "alt supported scope and task recorded",
+            "opt interaction required"
+          ],
+          "action": "U->>B: direct login"
+        },
+        {
+          "id": "W02-021",
+          "line": 499,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "alt supported scope and task recorded",
+            "opt interaction required"
+          ],
+          "action": "D->>D: D8 reobserve identity and permission before deadline; replace AccessDecision"
+        },
+        {
+          "id": "W02-022",
+          "line": 500,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "alt supported scope and task recorded",
+            "opt interaction required"
+          ],
+          "action": "D-->>C: access outcome"
+        },
+        {
+          "id": "W02-023",
+          "line": 501,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "alt supported scope and task recorded",
+            "opt interaction required"
+          ],
+          "action": "C->>R: clear interaction; publish running phase if valid"
+        },
+        {
+          "id": "W02-024",
+          "line": 504,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "alt supported scope and task recorded",
+            "alt AccessDecision available"
+          ],
+          "action": "D->>D: D1 context,target,execution,snapshot,AccessDecision,scope"
+        },
+        {
+          "id": "W02-025",
+          "line": 505,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "alt supported scope and task recorded",
+            "alt AccessDecision available"
+          ],
+          "action": "D->>B: read only"
+        },
+        {
+          "id": "W02-026",
+          "line": 506,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "alt supported scope and task recorded",
+            "alt AccessDecision available"
+          ],
+          "action": "B-->>D: target and observations"
+        },
+        {
+          "id": "W02-027",
+          "line": 507,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "alt supported scope and task recorded",
+            "alt AccessDecision available"
+          ],
+          "action": "D->>D: D7 goal,target,observations,scope,identity_match"
+        },
+        {
+          "id": "W02-028",
+          "line": 508,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "alt supported scope and task recorded",
+            "alt AccessDecision available"
+          ],
+          "action": "D-->>C: CurrentObservation,goal_outcome,evidence"
+        },
+        {
+          "id": "W02-029",
+          "line": 510,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "alt supported scope and task recorded",
+            "else denied or timeout"
+          ],
+          "action": "D-->>C: scope error and no invented observations"
+        },
+        {
+          "id": "W02-030",
+          "line": 512,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "alt supported scope and task recorded"
+          ],
+          "action": "D->>B: release"
+        },
+        {
+          "id": "W02-031",
+          "line": 514,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "else blocked"
+          ],
+          "action": "C->>C: scope error"
+        },
+        {
+          "id": "W02-032",
+          "line": 516,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope"
+          ],
+          "action": "C->>O: reconcile TASK by accepted request and goal index"
+        },
+        {
+          "id": "W02-033",
+          "line": 517,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope"
+          ],
+          "action": "O-->>C: existing TASK or proven absence or unknown"
+        },
+        {
+          "id": "W02-034",
+          "line": 519,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "alt TASK absent confirmed"
+          ],
+          "action": "C->>O: create non-executing recovery TASK"
+        },
+        {
+          "id": "W02-035",
+          "line": 520,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "alt TASK absent confirmed"
+          ],
+          "action": "O-->>C: task_id or failure"
+        },
+        {
+          "id": "W02-036",
+          "line": 523,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "alt TASK confirmed"
+          ],
+          "action": "C->>O: ensure END referencing task_id with scope platform_id,optional lesson_id,items with URL/title/link/observation,error; reread on commit unknown"
+        },
+        {
+          "id": "W02-037",
+          "line": 525,
+          "branch": [
+            "alt accepted",
+            "loop each requested scope",
+            "else record unavailable"
+          ],
+          "action": "C->>C: retain unresolved accepted goal; no representative END"
+        },
+        {
+          "id": "W02-038",
+          "line": 528,
+          "branch": [
+            "alt accepted"
+          ],
+          "action": "C->>O: representative END referencing representative TASK only if every scope END confirmed"
+        },
+        {
+          "id": "W02-039",
+          "line": 529,
+          "branch": [
+            "alt accepted"
+          ],
+          "action": "O-->>C: confirmed or unknown"
+        },
+        {
+          "id": "W02-040",
+          "line": 531,
+          "branch": [
+            "alt accepted",
+            "alt representative END confirmed"
+          ],
+          "action": "C->>R: clear live ownership and interaction"
+        },
+        {
+          "id": "W02-041",
+          "line": 533,
+          "branch": [
+            "alt accepted",
+            "else not confirmed"
+          ],
+          "action": "C->>R: retain recovery obligation; no new external effect"
+        },
+        {
+          "id": "W02-042",
+          "line": 536,
+          "branch": [
+            "else acceptance failed"
+          ],
+          "action": "C-->>U: 409/422/503 as applicable"
+        }
+      ]
+    },
+    {
+      "id": "W04",
+      "heading": "## W04 업무 결과 조회",
+      "source": "docs/members/R01/workspace/api-design-20261216/SERVICE-API-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "W04-001",
+          "line": 547,
+          "branch": [],
+          "action": "U->>C: GET /works/work_id"
+        },
+        {
+          "id": "W04-002",
+          "line": 548,
+          "branch": [],
+          "action": "C->>O: context,work_id"
+        },
+        {
+          "id": "W04-003",
+          "line": 549,
+          "branch": [],
+          "action": "O-->>C: owned REQUEST,TASK,END facts or error"
+        },
+        {
+          "id": "W04-004",
+          "line": 551,
+          "branch": [
+            "alt valid representative END and exact one-to-one accepted goal/result match"
+          ],
+          "action": "C-->>U: 200 operation,ended,typed results"
+        },
+        {
+          "id": "W04-005",
+          "line": 553,
+          "branch": [
+            "else END present but incomplete, duplicate or mismatched goals"
+          ],
+          "action": "C-->>U: 503"
+        },
+        {
+          "id": "W04-006",
+          "line": 555,
+          "branch": [
+            "else accepted request without END"
+          ],
+          "action": "C->>R: work_id and owner scope"
+        },
+        {
+          "id": "W04-007",
+          "line": 556,
+          "branch": [
+            "else accepted request without END"
+          ],
+          "action": "R-->>C: owner-bound work_id, execution ownership, phase, deadline, optional scoped interaction or unavailable"
+        },
+        {
+          "id": "W04-008",
+          "line": 558,
+          "branch": [
+            "else accepted request without END",
+            "alt valid waiting interaction"
+          ],
+          "action": "C-->>U: 200 operation,interaction_required,platform_id,url,expires_at"
+        },
+        {
+          "id": "W04-009",
+          "line": 560,
+          "branch": [
+            "else accepted request without END",
+            "else valid running ownership"
+          ],
+          "action": "C-->>U: 200 operation,running"
+        },
+        {
+          "id": "W04-010",
+          "line": 562,
+          "branch": [
+            "else accepted request without END",
+            "else durable acceptance and no start evidence before deadline"
+          ],
+          "action": "C-->>U: 200 operation,accepted"
+        },
+        {
+          "id": "W04-011",
+          "line": 564,
+          "branch": [
+            "else accepted request without END",
+            "else lost ownership or inconsistent"
+          ],
+          "action": "C-->>U: 503"
+        },
+        {
+          "id": "W04-012",
+          "line": 567,
+          "branch": [
+            "else missing or storage failure"
+          ],
+          "action": "C-->>U: 404/503"
+        }
+      ]
+    },
+    {
+      "id": "I01",
+      "heading": "## I01 불러오기",
+      "source": "docs/members/R01/workspace/api-design-20261216/SERVICE-API-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "I01-001",
+          "line": 583,
+          "branch": [],
+          "action": "U->>C: source work_id,targets platform_id/url/destination"
+        },
+        {
+          "id": "I01-002",
+          "line": 584,
+          "branch": [],
+          "action": "C->>C: A2 validate request and owner scope; reject composite duplicates 422"
+        },
+        {
+          "id": "I01-003",
+          "line": 585,
+          "branch": [],
+          "action": "C->>O: under account transaction lock, lookup owned prior acceptance by source READ and normalized full target/destination set"
+        },
+        {
+          "id": "I01-004",
+          "line": 586,
+          "branch": [],
+          "action": "O-->>C: exact prior work or confirmed absence or unknown"
+        },
+        {
+          "id": "I01-005",
+          "line": 588,
+          "branch": [
+            "alt exact prior acceptance"
+          ],
+          "action": "C-->>U: 202 original work_id and Location; no new work"
+        },
+        {
+          "id": "I01-006",
+          "line": 590,
+          "branch": [
+            "else lookup unknown"
+          ],
+          "action": "C-->>U: 503; no new work"
+        },
+        {
+          "id": "I01-007",
+          "line": 592,
+          "branch": [
+            "else confirmed absence"
+          ],
+          "action": "C->>O: O2 owned ended READ evidence"
+        },
+        {
+          "id": "I01-008",
+          "line": 593,
+          "branch": [
+            "else confirmed absence"
+          ],
+          "action": "O-->>C: confirmed unlinked selection facts"
+        },
+        {
+          "id": "I01-009",
+          "line": 594,
+          "branch": [
+            "else confirmed absence"
+          ],
+          "action": "C->>L: destination ownership, existing links and active import conflicts under same account lock"
+        },
+        {
+          "id": "I01-010",
+          "line": 595,
+          "branch": [
+            "else confirmed absence"
+          ],
+          "action": "L-->>C: destination basis or conflict; null means new UUID at commit"
+        },
+        {
+          "id": "I01-011",
+          "line": 597,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid"
+          ],
+          "action": "C->>O: atomic REQUEST, RESPONSE and representative TASK with normalized goal list; release lock on commit or rollback"
+        },
+        {
+          "id": "I01-012",
+          "line": 598,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid"
+          ],
+          "action": "O-->>C: work_id or failure"
+        },
+        {
+          "id": "I01-013",
+          "line": 600,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted"
+          ],
+          "action": "C-->>U: 202 work_id and Location"
+        },
+        {
+          "id": "I01-014",
+          "line": 601,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted"
+          ],
+          "action": "C->>R: publish owner,work_id,operation,deadline and execution ownership"
+        },
+        {
+          "id": "I01-015",
+          "line": 603,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection"
+          ],
+          "action": "C->>P: platform_id,IMPORT,target"
+        },
+        {
+          "id": "I01-016",
+          "line": 604,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection"
+          ],
+          "action": "P-->>C: snapshot,support"
+        },
+        {
+          "id": "I01-017",
+          "line": 605,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection"
+          ],
+          "action": "C->>O: target TASK"
+        },
+        {
+          "id": "I01-018",
+          "line": 606,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection"
+          ],
+          "action": "O-->>C: task_id or failure"
+        },
+        {
+          "id": "I01-019",
+          "line": 608,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded"
+          ],
+          "action": "C->>D: context,target,execution,snapshot,support,work_id,purpose"
+        },
+        {
+          "id": "I01-020",
+          "line": 609,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded"
+          ],
+          "action": "D->>B: allocate isolated browser"
+        },
+        {
+          "id": "I01-021",
+          "line": 610,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded"
+          ],
+          "action": "D->>D: D8 context,target,purpose,work,execution; produce AccessDecision"
+        },
+        {
+          "id": "I01-022",
+          "line": 612,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "opt interaction required"
+          ],
+          "action": "D-->>C: AccessDecision interaction_required"
+        },
+        {
+          "id": "I01-023",
+          "line": 613,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "opt interaction required"
+          ],
+          "action": "C->>R: publish scoped interaction URL,platform_id,expiry and waiting phase"
+        },
+        {
+          "id": "I01-024",
+          "line": 614,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "opt interaction required"
+          ],
+          "action": "U->>C: W04 work_id"
+        },
+        {
+          "id": "I01-025",
+          "line": 615,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "opt interaction required"
+          ],
+          "action": "C-->>U: interaction"
+        },
+        {
+          "id": "I01-026",
+          "line": 616,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "opt interaction required"
+          ],
+          "action": "U->>B: direct login"
+        },
+        {
+          "id": "I01-027",
+          "line": 617,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "opt interaction required"
+          ],
+          "action": "D->>D: D8 reobserve identity and permission before deadline; replace AccessDecision"
+        },
+        {
+          "id": "I01-028",
+          "line": 618,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "opt interaction required"
+          ],
+          "action": "D-->>C: access outcome"
+        },
+        {
+          "id": "I01-029",
+          "line": 619,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "opt interaction required"
+          ],
+          "action": "C->>R: clear interaction; publish running phase if valid"
+        },
+        {
+          "id": "I01-030",
+          "line": 622,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "alt AccessDecision available"
+          ],
+          "action": "D->>D: D1 context,target,execution,snapshot,AccessDecision,detail scope"
+        },
+        {
+          "id": "I01-031",
+          "line": 623,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "alt AccessDecision available"
+          ],
+          "action": "D->>B: exact read only"
+        },
+        {
+          "id": "I01-032",
+          "line": 624,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "alt AccessDecision available"
+          ],
+          "action": "B-->>D: verified field candidates and evidence"
+        },
+        {
+          "id": "I01-033",
+          "line": 625,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "alt AccessDecision available"
+          ],
+          "action": "D->>D: D7 identity and observation validation"
+        },
+        {
+          "id": "I01-034",
+          "line": 626,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "alt AccessDecision available"
+          ],
+          "action": "D-->>C: verified fields or error"
+        },
+        {
+          "id": "I01-035",
+          "line": 628,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "alt AccessDecision available",
+            "alt verified identity and sufficient evidence"
+          ],
+          "action": "C->>D: reverse mapping target,verified_fields,reference"
+        },
+        {
+          "id": "I01-036",
+          "line": 629,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "alt AccessDecision available",
+            "alt verified identity and sufficient evidence"
+          ],
+          "action": "D-->>C: Content,Materials,unmapped_fields,errors"
+        },
+        {
+          "id": "I01-037",
+          "line": 631,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "alt AccessDecision available",
+            "alt verified identity and sufficient evidence",
+            "alt valid content and no blocking errors"
+          ],
+          "action": "C->>L: L6 context,destination,basis,target,confirmed Content,Materials,target task_id"
+        },
+        {
+          "id": "I01-038",
+          "line": 632,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "alt AccessDecision available",
+            "alt verified identity and sufficient evidence",
+            "alt valid content and no blocking errors"
+          ],
+          "action": "L->>L: recheck links and allocate UUID if new"
+        },
+        {
+          "id": "I01-039",
+          "line": 633,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "alt AccessDecision available",
+            "alt verified identity and sufficient evidence",
+            "alt valid content and no blocking errors"
+          ],
+          "action": "L->>O: target END insert in same transaction"
+        },
+        {
+          "id": "I01-040",
+          "line": 634,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "alt AccessDecision available",
+            "alt verified identity and sufficient evidence",
+            "alt valid content and no blocking errors"
+          ],
+          "action": "O-->>L: staged record_id or failure"
+        },
+        {
+          "id": "I01-041",
+          "line": 635,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "alt AccessDecision available",
+            "alt verified identity and sufficient evidence",
+            "alt valid content and no blocking errors"
+          ],
+          "action": "L->>L: commit applied/materials and END only if staging succeeds; otherwise rollback"
+        },
+        {
+          "id": "I01-042",
+          "line": 636,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "alt AccessDecision available",
+            "alt verified identity and sufficient evidence",
+            "alt valid content and no blocking errors"
+          ],
+          "action": "L-->>C: lesson_id and mutation outcome"
+        },
+        {
+          "id": "I01-043",
+          "line": 638,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "alt AccessDecision available",
+            "alt verified identity and sufficient evidence",
+            "else mapping blocked"
+          ],
+          "action": "C->>C: failed or unknown"
+        },
+        {
+          "id": "I01-044",
+          "line": 641,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "alt AccessDecision available",
+            "else evidence insufficient"
+          ],
+          "action": "C->>C: failed or unknown"
+        },
+        {
+          "id": "I01-045",
+          "line": 644,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded",
+            "else access blocked"
+          ],
+          "action": "C->>C: not_reached"
+        },
+        {
+          "id": "I01-046",
+          "line": 646,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt supported scope and task recorded"
+          ],
+          "action": "D->>B: release"
+        },
+        {
+          "id": "I01-047",
+          "line": 648,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "else blocked"
+          ],
+          "action": "C->>C: not_reached"
+        },
+        {
+          "id": "I01-048",
+          "line": 650,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection"
+          ],
+          "action": "C->>O: reconcile TASK by accepted request and goal index"
+        },
+        {
+          "id": "I01-049",
+          "line": 651,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection"
+          ],
+          "action": "O-->>C: existing TASK or proven absence or unknown"
+        },
+        {
+          "id": "I01-050",
+          "line": 653,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt TASK absent confirmed"
+          ],
+          "action": "C->>O: create non-executing recovery TASK"
+        },
+        {
+          "id": "I01-051",
+          "line": 654,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt TASK absent confirmed"
+          ],
+          "action": "O-->>C: task_id or failure"
+        },
+        {
+          "id": "I01-052",
+          "line": 657,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "alt TASK confirmed"
+          ],
+          "action": "C->>O: ensure END referencing task_id with platform_id,URL,destination/result lesson_id,result,error; reread on commit unknown"
+        },
+        {
+          "id": "I01-053",
+          "line": 659,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "loop each selection",
+            "else record unavailable"
+          ],
+          "action": "C->>C: retain unresolved accepted goal; no representative END"
+        },
+        {
+          "id": "I01-054",
+          "line": 662,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted"
+          ],
+          "action": "C->>O: representative END referencing representative TASK only if every target END confirmed"
+        },
+        {
+          "id": "I01-055",
+          "line": 663,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted"
+          ],
+          "action": "O-->>C: confirmed or unknown"
+        },
+        {
+          "id": "I01-056",
+          "line": 665,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "alt representative END confirmed"
+          ],
+          "action": "C->>R: clear live ownership and interaction"
+        },
+        {
+          "id": "I01-057",
+          "line": 667,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "alt accepted",
+            "else not confirmed"
+          ],
+          "action": "C->>R: retain recovery obligation; no new external effect"
+        },
+        {
+          "id": "I01-058",
+          "line": 670,
+          "branch": [
+            "else confirmed absence",
+            "alt source and destination valid",
+            "else acceptance failed"
+          ],
+          "action": "C-->>U: 503"
+        },
+        {
+          "id": "I01-059",
+          "line": 673,
+          "branch": [
+            "else confirmed absence",
+            "else rejected"
+          ],
+          "action": "C-->>U: 404/409/422/503 as applicable"
+        }
+      ]
+    },
+    {
+      "id": "S01",
+      "heading": "## S01 Scheduled Reference observation",
+      "source": "docs/members/R01/workspace/api-design-20261216/SYSTEM-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "S01-001",
+          "line": 14,
+          "branch": [],
+          "action": "S->>P: daily 00:00 tick"
+        },
+        {
+          "id": "S01-002",
+          "line": 15,
+          "branch": [],
+          "action": "P->>P: acquire exclusive run ownership"
+        },
+        {
+          "id": "S01-003",
+          "line": 17,
+          "branch": [
+            "alt previous run active"
+          ],
+          "action": "P->>N: overlap report"
+        },
+        {
+          "id": "S01-004",
+          "line": 19,
+          "branch": [
+            "else acquired"
+          ],
+          "action": "P->>O: REQUEST and representative TASK"
+        },
+        {
+          "id": "S01-005",
+          "line": 21,
+          "branch": [
+            "else acquired",
+            "loop each configured platform and scope"
+          ],
+          "action": "P->>DB: current maximum version and support"
+        },
+        {
+          "id": "S01-006",
+          "line": 22,
+          "branch": [
+            "else acquired",
+            "loop each configured platform and scope"
+          ],
+          "action": "DB-->>P: row/version/digest or error"
+        },
+        {
+          "id": "S01-007",
+          "line": 23,
+          "branch": [
+            "else acquired",
+            "loop each configured platform and scope"
+          ],
+          "action": "P->>O: scope TASK"
+        },
+        {
+          "id": "S01-008",
+          "line": 24,
+          "branch": [
+            "else acquired",
+            "loop each configured platform and scope"
+          ],
+          "action": "P->>B: permitted read-only scope"
+        },
+        {
+          "id": "S01-009",
+          "line": 25,
+          "branch": [
+            "else acquired",
+            "loop each configured platform and scope"
+          ],
+          "action": "B-->>P: masked observations, coverage, evidence"
+        },
+        {
+          "id": "S01-010",
+          "line": 28,
+          "branch": [
+            "else acquired",
+            "loop each configured platform and scope",
+            "alt complete and changed",
+            "opt semantic mapping unresolved"
+          ],
+          "action": "P->>A: scoped base, observation, evidence, allowed change types"
+        },
+        {
+          "id": "S01-011",
+          "line": 29,
+          "branch": [
+            "else acquired",
+            "loop each configured platform and scope",
+            "alt complete and changed",
+            "opt semantic mapping unresolved"
+          ],
+          "action": "A-->>P: mapping candidate or HOLD"
+        },
+        {
+          "id": "S01-012",
+          "line": 31,
+          "branch": [
+            "else acquired",
+            "loop each configured platform and scope",
+            "alt complete and changed"
+          ],
+          "action": "P->>P: code validates structure, semantics and evidence"
+        },
+        {
+          "id": "S01-013",
+          "line": 32,
+          "branch": [
+            "else acquired",
+            "loop each configured platform and scope",
+            "alt complete and changed"
+          ],
+          "action": "P->>DB: guarded new version insert if valid"
+        },
+        {
+          "id": "S01-014",
+          "line": 33,
+          "branch": [
+            "else acquired",
+            "loop each configured platform and scope",
+            "alt complete and changed"
+          ],
+          "action": "DB-->>P: confirmed row or failure/unknown"
+        },
+        {
+          "id": "S01-015",
+          "line": 35,
+          "branch": [
+            "else acquired",
+            "loop each configured platform and scope",
+            "alt complete and changed",
+            "opt confirmed new version"
+          ],
+          "action": "P->>P: publish advisory change notice"
+        },
+        {
+          "id": "S01-016",
+          "line": 38,
+          "branch": [
+            "else acquired",
+            "loop each configured platform and scope",
+            "else incomplete or unchanged"
+          ],
+          "action": "P->>P: distinguish partial, unknown and no change"
+        },
+        {
+          "id": "S01-017",
+          "line": 40,
+          "branch": [
+            "else acquired",
+            "loop each configured platform and scope"
+          ],
+          "action": "P->>O: scope END with result and evidence"
+        },
+        {
+          "id": "S01-018",
+          "line": 42,
+          "branch": [
+            "else acquired"
+          ],
+          "action": "P->>O: representative END after all scope outcomes"
+        },
+        {
+          "id": "S01-019",
+          "line": 43,
+          "branch": [
+            "else acquired"
+          ],
+          "action": "P->>P: release run ownership"
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "heading": "## S02 Reference use failure and recovery",
+      "source": "docs/members/R01/workspace/api-design-20261216/SYSTEM-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "S02-001",
+          "line": 57,
+          "branch": [],
+          "action": "D->>P: scoped failure feedback and send evidence"
+        },
+        {
+          "id": "S02-002",
+          "line": 58,
+          "branch": [],
+          "action": "P->>DB: current and previous versions"
+        },
+        {
+          "id": "S02-003",
+          "line": 60,
+          "branch": [
+            "alt feedback is historical"
+          ],
+          "action": "P->>O: historical failure facts"
+        },
+        {
+          "id": "S02-004",
+          "line": 62,
+          "branch": [
+            "else current scope failure"
+          ],
+          "action": "P->>B: reproduce same permitted scope"
+        },
+        {
+          "id": "S02-005",
+          "line": 63,
+          "branch": [
+            "else current scope failure"
+          ],
+          "action": "B-->>P: current/previous usability evidence"
+        },
+        {
+          "id": "S02-006",
+          "line": 65,
+          "branch": [
+            "else current scope failure",
+            "alt previous confirmed usable"
+          ],
+          "action": "P->>DB: guarded restore as new version"
+        },
+        {
+          "id": "S02-007",
+          "line": 66,
+          "branch": [
+            "else current scope failure",
+            "alt previous confirmed usable"
+          ],
+          "action": "DB-->>P: commit outcome"
+        },
+        {
+          "id": "S02-008",
+          "line": 67,
+          "branch": [
+            "else current scope failure",
+            "alt previous confirmed usable"
+          ],
+          "action": "P->>O: restore outcome"
+        },
+        {
+          "id": "S02-009",
+          "line": 69,
+          "branch": [
+            "else current scope failure",
+            "else both confirmed unusable"
+          ],
+          "action": "P->>O: open scoped incident"
+        },
+        {
+          "id": "S02-010",
+          "line": 70,
+          "branch": [
+            "else current scope failure",
+            "else both confirmed unusable"
+          ],
+          "action": "P->>N: alert and incident reference"
+        },
+        {
+          "id": "S02-011",
+          "line": 71,
+          "branch": [
+            "else current scope failure",
+            "else both confirmed unusable"
+          ],
+          "action": "P->>P: request scoped observation via S01"
+        },
+        {
+          "id": "S02-012",
+          "line": 72,
+          "branch": [
+            "else current scope failure",
+            "else both confirmed unusable"
+          ],
+          "action": "P-->>D: block normal path; specialist candidate only under existing gate"
+        },
+        {
+          "id": "S02-013",
+          "line": 74,
+          "branch": [
+            "else current scope failure",
+            "else unknown"
+          ],
+          "action": "P->>O: unresolved failure"
+        },
+        {
+          "id": "S02-014",
+          "line": 75,
+          "branch": [
+            "else current scope failure",
+            "else unknown"
+          ],
+          "action": "P-->>D: hold affected scope"
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "heading": "## S03 Deadline and resource cleanup",
+      "source": "docs/members/R01/workspace/api-design-20261216/SYSTEM-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "S03-001",
+          "line": 89,
+          "branch": [],
+          "action": "T->>C: deadline, termination or cleanup obligation"
+        },
+        {
+          "id": "S03-002",
+          "line": 90,
+          "branch": [],
+          "action": "C->>C: validate owner/work and revoke expired interaction"
+        },
+        {
+          "id": "S03-003",
+          "line": 91,
+          "branch": [],
+          "action": "C->>B: stop new commands and return process/viewer; purge profile if required"
+        },
+        {
+          "id": "S03-004",
+          "line": 92,
+          "branch": [],
+          "action": "B-->>C: resource return and required purge confirmed or unknown"
+        },
+        {
+          "id": "S03-005",
+          "line": 93,
+          "branch": [],
+          "action": "C->>O: cleanup outcome when business relevant"
+        },
+        {
+          "id": "S03-006",
+          "line": 95,
+          "branch": [
+            "opt failed or unknown"
+          ],
+          "action": "C->>N: safe resource incident"
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "heading": "## S04 Interrupted accepted work reconciliation",
+      "source": "docs/members/R01/workspace/api-design-20261216/SYSTEM-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "S04-001",
+          "line": 107,
+          "branch": [],
+          "action": "T->>C: lost ownership or unresolved durable acceptance"
+        },
+        {
+          "id": "S04-002",
+          "line": 108,
+          "branch": [],
+          "action": "C->>C: acquire exclusive recovery ownership"
+        },
+        {
+          "id": "S04-003",
+          "line": 109,
+          "branch": [],
+          "action": "C->>O: accepted REQUEST, representative TASK, goal TASK/END, claim records"
+        },
+        {
+          "id": "S04-004",
+          "line": 110,
+          "branch": [],
+          "action": "O-->>C: facts or unknown"
+        },
+        {
+          "id": "S04-005",
+          "line": 113,
+          "branch": [
+            "loop each accepted goal",
+            "alt existing valid END"
+          ],
+          "action": "C->>C: preserve outcome"
+        },
+        {
+          "id": "S04-006",
+          "line": 116,
+          "branch": [
+            "loop each accepted goal",
+            "else missing END",
+            "opt safe authorized observation possible"
+          ],
+          "action": "C->>D: exact target read only"
+        },
+        {
+          "id": "S04-007",
+          "line": 117,
+          "branch": [
+            "loop each accepted goal",
+            "else missing END",
+            "opt safe authorized observation possible"
+          ],
+          "action": "D-->>C: confirmed facts or unknown"
+        },
+        {
+          "id": "S04-008",
+          "line": 119,
+          "branch": [
+            "loop each accepted goal",
+            "else missing END"
+          ],
+          "action": "C->>O: reconcile missing TASK/END without external write"
+        },
+        {
+          "id": "S04-009",
+          "line": 122,
+          "branch": [],
+          "action": "C->>O: representative END only when all goals and claims resolved"
+        },
+        {
+          "id": "S04-010",
+          "line": 123,
+          "branch": [],
+          "action": "C->>C: clear live ownership or retain recovery obligation"
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "heading": "## S05 Telemetry",
+      "source": "docs/members/R01/workspace/api-design-20261216/SYSTEM-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "S05-001",
+          "line": 134,
+          "branch": [],
+          "action": "A->>A: emit bounded metrics and safe structured logs"
+        },
+        {
+          "id": "S05-002",
+          "line": 135,
+          "branch": [],
+          "action": "P->>A: private scrape"
+        },
+        {
+          "id": "S05-003",
+          "line": 136,
+          "branch": [],
+          "action": "A-->>P: metrics"
+        },
+        {
+          "id": "S05-004",
+          "line": 137,
+          "branch": [],
+          "action": "G->>P: private query"
+        },
+        {
+          "id": "S05-005",
+          "line": 138,
+          "branch": [],
+          "action": "P-->>G: aggregate"
+        },
+        {
+          "id": "S05-006",
+          "line": 140,
+          "branch": [
+            "opt configured alert condition"
+          ],
+          "action": "P->>N: safe incident"
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "heading": "## S06 Daily linked listing observation",
+      "source": "docs/members/R01/workspace/api-design-20261216/SYSTEM-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "S06-001",
+          "line": 152,
+          "branch": [],
+          "action": "S->>C: daily tick, active consenting linked targets"
+        },
+        {
+          "id": "S06-002",
+          "line": 153,
+          "branch": [],
+          "action": "C->>C: verify consent, policy and profile lock"
+        },
+        {
+          "id": "S06-003",
+          "line": 154,
+          "branch": [],
+          "action": "C->>O: lookup occurrence under acceptance lock"
+        },
+        {
+          "id": "S06-004",
+          "line": 155,
+          "branch": [],
+          "action": "O-->>C: existing occurrence, proven absence or unknown"
+        },
+        {
+          "id": "S06-005",
+          "line": 157,
+          "branch": [
+            "alt proven absence"
+          ],
+          "action": "C->>O: owned REQUEST with frozen goals and TASK"
+        },
+        {
+          "id": "S06-006",
+          "line": 159,
+          "branch": [
+            "else existing or unknown"
+          ],
+          "action": "C->>C: reuse existing via S04 or hold unknown"
+        },
+        {
+          "id": "S06-007",
+          "line": 162,
+          "branch": [
+            "opt newly accepted occurrence"
+          ],
+          "action": "C->>B: read-only observation without interactive login"
+        },
+        {
+          "id": "S06-008",
+          "line": 163,
+          "branch": [
+            "opt newly accepted occurrence"
+          ],
+          "action": "B-->>C: confirmed fields or safe error"
+        },
+        {
+          "id": "S06-009",
+          "line": 164,
+          "branch": [
+            "opt newly accepted occurrence"
+          ],
+          "action": "C->>O: END and latest confirmed observation projection"
+        },
+        {
+          "id": "S06-010",
+          "line": 165,
+          "branch": [
+            "opt newly accepted occurrence"
+          ],
+          "action": "C->>C: release process, retain authorized profile"
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "heading": "## S07 Permitted session maintenance",
+      "source": "docs/members/R01/workspace/api-design-20261216/SYSTEM-SEQUENCES-20261220.md",
+      "revision": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+      "operations": [
+        {
+          "id": "S07-001",
+          "line": 176,
+          "branch": [],
+          "action": "S->>C: due profile"
+        },
+        {
+          "id": "S07-002",
+          "line": 177,
+          "branch": [],
+          "action": "C->>C: verify consent, generation, policy digest, timestamps and exclusive lock"
+        },
+        {
+          "id": "S07-003",
+          "line": 179,
+          "branch": [
+            "alt permitted and due"
+          ],
+          "action": "C->>B: approved read-only refresh or activity"
+        },
+        {
+          "id": "S07-004",
+          "line": 180,
+          "branch": [
+            "alt permitted and due"
+          ],
+          "action": "B-->>C: authenticated, expired or unknown"
+        },
+        {
+          "id": "S07-005",
+          "line": 181,
+          "branch": [
+            "alt permitted and due"
+          ],
+          "action": "C->>C: record verified activity in Operations and release process"
+        },
+        {
+          "id": "S07-006",
+          "line": 183,
+          "branch": [
+            "else unavailable or prohibited"
+          ],
+          "action": "C->>C: skip maintenance"
+        }
+      ]
+    }
+  ]
+}
