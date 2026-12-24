@@ -1,0 +1,1772 @@
+{
+  "status": "refined_responsibility_draft",
+  "source_blob": "54c4eb63a825f44afdb507afbb7d38830b7b5f63",
+  "functions": [
+    {
+      "id": "AUTH.request_validate",
+      "area": "AUTH",
+      "purpose": "요청 형식·CSRF 검증",
+      "operations": [
+        "A01-OP01",
+        "A04-OP01"
+      ],
+      "contracts": [
+        {
+          "op": "A01-OP01",
+          "input": "form, CSRF cookie",
+          "output": "검증된 credential",
+          "state_change": "없음",
+          "exception": "BAD_REQUEST 또는 LOGIN_CSRF_INVALID"
+        },
+        {
+          "op": "A04-OP01",
+          "input": "Origin, session, CSRF",
+          "output": "로그아웃 허용",
+          "state_change": "없음",
+          "exception": "403 CSRF_INVALID"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "AUTH.google_verify",
+      "area": "AUTH",
+      "purpose": "Google 증거 검증",
+      "operations": [
+        "A01-OP02"
+      ],
+      "contracts": [
+        {
+          "op": "A01-OP02",
+          "input": "credential, 공개키 캐시",
+          "output": "검증된 Google sub",
+          "state_change": "키 캐시만 갱신",
+          "exception": "키 불가 UNAVAILABLE; 증거 오류 INVALID_GOOGLE_PROOF"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "AUTH.service_session",
+      "area": "AUTH",
+      "purpose": "서비스 인증 발급·해제",
+      "operations": [
+        "A01-OP04",
+        "A04-OP02"
+      ],
+      "contracts": [
+        {
+          "op": "A01-OP04",
+          "input": "확정 활성 계정",
+          "output": "303 / 및 쿠키",
+          "state_change": "클라이언트 쿠키",
+          "exception": "실패 시 인증 신규 발급 없이 고정 오류 redirect"
+        },
+        {
+          "op": "A04-OP02",
+          "input": "허용 요청",
+          "output": "200 null",
+          "state_change": "쿠키 제거",
+          "exception": "응답 유실 시 동일 요청 재시도"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "AUTH.authorize",
+      "area": "AUTH",
+      "purpose": "보호 요청 인증·범위 확인",
+      "operations": [
+        "A02-OP01",
+        "L01-OP01",
+        "L02-OP01",
+        "L03-OP01",
+        "L04-OP01",
+        "L05-OP01",
+        "L06-OP01",
+        "L07-OP01",
+        "P01-OP01",
+        "F01-OP01",
+        "F02-OP01"
+      ],
+      "contracts": [
+        {
+          "op": "A02-OP01",
+          "input": "session cookie",
+          "output": "인증된 계정",
+          "state_change": "없음",
+          "exception": "401/403/503/500"
+        },
+        {
+          "op": "L01-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "exception": "401/403; 외부 소유 대상 404"
+        },
+        {
+          "op": "L02-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "exception": "401/403; 외부 소유 대상 404"
+        },
+        {
+          "op": "L03-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "exception": "401/403; 외부 소유 대상 404"
+        },
+        {
+          "op": "L04-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "exception": "401/403; 외부 소유 대상 404"
+        },
+        {
+          "op": "L05-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "exception": "401/403; 외부 소유 대상 404"
+        },
+        {
+          "op": "L06-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "exception": "401/403; 외부 소유 대상 404"
+        },
+        {
+          "op": "L07-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "exception": "401/403; 외부 소유 대상 404"
+        },
+        {
+          "op": "P01-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "exception": "401/403; 외부 소유 대상 404"
+        },
+        {
+          "op": "F01-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "exception": "401/403; 외부 소유 대상 404"
+        },
+        {
+          "op": "F02-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "exception": "401/403; 외부 소유 대상 404"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "ACCOUNT.identity",
+      "area": "ACCOUNT",
+      "purpose": "계정 식별·생성",
+      "operations": [
+        "A01-OP03"
+      ],
+      "contracts": [
+        {
+          "op": "A01-OP03",
+          "input": "검증된 sub",
+          "output": "확정 활성 계정",
+          "state_change": "필요 시 계정 생성",
+          "exception": "폐기 계정 복구 금지; 불명 성공 금지"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "ACCOUNT.settings_read",
+      "area": "ACCOUNT",
+      "purpose": "계정 설정 조회",
+      "operations": [
+        "A02-OP02"
+      ],
+      "contracts": [
+        {
+          "op": "A02-OP02",
+          "input": "확정 계정 설정",
+          "output": "200 settings",
+          "state_change": "없음",
+          "exception": "조회 실패 시 성공 금지"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "ACCOUNT.consent",
+      "area": "ACCOUNT",
+      "purpose": "동의 변경·세대 증거",
+      "operations": [
+        "A05-OP01",
+        "A05-OP02",
+        "A05-OP04"
+      ],
+      "contracts": [
+        {
+          "op": "A05-OP01",
+          "input": "session, CSRF, Origin, boolean",
+          "output": "변경 요청",
+          "state_change": "없음",
+          "exception": "400/401/403"
+        },
+        {
+          "op": "A05-OP02",
+          "input": "계정, 변경값",
+          "output": "확정 설정",
+          "state_change": "설정 및 Operations",
+          "exception": "커밋 불명 성공 금지"
+        },
+        {
+          "op": "A05-OP04",
+          "input": "관련 작동의 검증된 사실",
+          "output": "확정 사실 또는 차단/복구 의무",
+          "state_change": "계약에 따른 기록 또는 상태",
+          "exception": "불명 성공 금지; 안전 중단"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "ACCOUNT.retire",
+      "area": "ACCOUNT",
+      "purpose": "계정 폐기 관문·원자 폐기",
+      "operations": [
+        "A03-OP01",
+        "A03-OP02"
+      ],
+      "contracts": [
+        {
+          "op": "A03-OP01",
+          "input": "session, CSRF, Origin",
+          "output": "폐기 가능 여부",
+          "state_change": "신규 효과 차단 관문",
+          "exception": "401/403/409"
+        },
+        {
+          "op": "A03-OP02",
+          "input": "계정, 소유 활성 레슨",
+          "output": "확정 폐기",
+          "state_change": "retired_at 및 Operations",
+          "exception": "롤백 또는 불명 503; 외부 I/O 중 DB 트랜잭션 금지"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "LESSON.validate",
+      "area": "LESSON",
+      "purpose": "레슨 내용 검증",
+      "operations": [
+        "L01-OP02",
+        "L04-OP02",
+        "L05-OP02"
+      ],
+      "contracts": [
+        {
+          "op": "L01-OP02",
+          "input": "content, materials, snapshot_type",
+          "output": "검증된 저장 후보",
+          "state_change": "없음",
+          "exception": "422/409"
+        },
+        {
+          "op": "L04-OP02",
+          "input": "content, materials, snapshot_type",
+          "output": "검증된 저장 후보",
+          "state_change": "없음",
+          "exception": "422/409"
+        },
+        {
+          "op": "L05-OP02",
+          "input": "content, materials, snapshot_type",
+          "output": "검증된 저장 후보",
+          "state_change": "없음",
+          "exception": "422/409"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "LESSON.snapshot_save",
+      "area": "LESSON",
+      "purpose": "스냅샷·자료 원자 저장",
+      "operations": [
+        "L01-OP04",
+        "L04-OP04",
+        "L05-OP04"
+      ],
+      "contracts": [
+        {
+          "op": "L01-OP04",
+          "input": "검증 후보, 확정 파일, 기존 스냅샷",
+          "output": "확정 저장 결과",
+          "state_change": "lesson 및 Operations",
+          "exception": "실패 시 롤백; 미연결 final은 grace 정리; 불명 커밋은 삭제 보류"
+        },
+        {
+          "op": "L04-OP04",
+          "input": "검증 후보, 확정 파일, 기존 스냅샷",
+          "output": "확정 저장 결과",
+          "state_change": "lesson 및 Operations",
+          "exception": "실패 시 롤백; 미연결 final은 grace 정리; 불명 커밋은 삭제 보류"
+        },
+        {
+          "op": "L05-OP04",
+          "input": "검증 후보, 확정 파일, 기존 스냅샷",
+          "output": "확정 저장 결과",
+          "state_change": "lesson 및 Operations",
+          "exception": "실패 시 롤백; 미연결 final은 grace 정리; 불명 커밋은 삭제 보류"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "LESSON.read",
+      "area": "LESSON",
+      "purpose": "레슨 조회",
+      "operations": [
+        "L02-OP02",
+        "L03-OP02"
+      ],
+      "contracts": [
+        {
+          "op": "L02-OP02",
+          "input": "계정, 선택 lesson_id",
+          "output": "레슨 행",
+          "state_change": "없음",
+          "exception": "404/503"
+        },
+        {
+          "op": "L03-OP02",
+          "input": "계정, 선택 lesson_id",
+          "output": "레슨 행",
+          "state_change": "없음",
+          "exception": "404/503"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "LESSON.retire",
+      "area": "LESSON",
+      "purpose": "레슨·초안 제거",
+      "operations": [
+        "L06-OP02",
+        "L07-OP02"
+      ],
+      "contracts": [
+        {
+          "op": "L06-OP02",
+          "input": "소유 활성 레슨",
+          "output": "확정 폐기",
+          "state_change": "retired_at, 기록",
+          "exception": "404/409/503; 외부 삭제 없음"
+        },
+        {
+          "op": "L07-OP02",
+          "input": "현재 스냅샷, 자료 링크",
+          "output": "확정 결과",
+          "state_change": "draft, materials, 기록",
+          "exception": "마지막 스냅샷 409; 불명 성공 금지"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "LESSON.apply",
+      "area": "LESSON",
+      "purpose": "확정 외부 효과 내부 반영",
+      "operations": [
+        "W03-OP11"
+      ],
+      "contracts": [
+        {
+          "op": "W03-OP11",
+          "input": "확정 효과, 승인 content/materials, 현재 기준",
+          "output": "applied_update 결과",
+          "state_change": "lesson/materials/END",
+          "exception": "DB 실패는 외부 성공 별도 표시; 내부 증거 복구만"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "LESSON.import_save",
+      "area": "LESSON",
+      "purpose": "불러오기 원자 저장",
+      "operations": [
+        "I01-OP09"
+      ],
+      "contracts": [
+        {
+          "op": "I01-OP09",
+          "input": "저장 후보, 목적지 기준",
+          "output": "lesson_id 및 결과",
+          "state_change": "lesson/materials/END",
+          "exception": "실패 롤백; 불명 재조회"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "FILE.finalize",
+      "area": "FILE",
+      "purpose": "자료 확정",
+      "operations": [
+        "L01-OP03",
+        "L04-OP03",
+        "L05-OP03"
+      ],
+      "contracts": [
+        {
+          "op": "L01-OP03",
+          "input": "내부 URL, 계정, 파일 ID",
+          "output": "확정 파일 참조",
+          "state_change": "final object 생성 가능",
+          "exception": "외부 I/O 중 DB 트랜잭션 금지; 불명/불일치 시 저장 차단"
+        },
+        {
+          "op": "L04-OP03",
+          "input": "내부 URL, 계정, 파일 ID",
+          "output": "확정 파일 참조",
+          "state_change": "final object 생성 가능",
+          "exception": "외부 I/O 중 DB 트랜잭션 금지; 불명/불일치 시 저장 차단"
+        },
+        {
+          "op": "L05-OP03",
+          "input": "내부 URL, 계정, 파일 ID",
+          "output": "확정 파일 참조",
+          "state_change": "final object 생성 가능",
+          "exception": "외부 I/O 중 DB 트랜잭션 금지; 불명/불일치 시 저장 차단"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "FILE.upload",
+      "area": "FILE",
+      "purpose": "업로드 조건·권한",
+      "operations": [
+        "F01-OP02",
+        "F01-OP03"
+      ],
+      "contracts": [
+        {
+          "op": "F01-OP02",
+          "input": "size_bytes, media_type, sha256",
+          "output": "허용 파일 조건",
+          "state_change": "없음",
+          "exception": "400/413/415/422/429"
+        },
+        {
+          "op": "F01-OP03",
+          "input": "계정, 허용 조건",
+          "output": "201 stable URL, upload fields, expiry",
+          "state_change": "임시 권한; 업로드 성공 아님",
+          "exception": "503; 자격증명/권한 로그 금지"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "FILE.download",
+      "area": "FILE",
+      "purpose": "읽기 권한",
+      "operations": [
+        "F02-OP02",
+        "F02-OP03"
+      ],
+      "contracts": [
+        {
+          "op": "F02-OP02",
+          "input": "계정, file_id",
+          "output": "허용 파일",
+          "state_change": "없음",
+          "exception": "외부 소유/누락 404; 불명 503"
+        },
+        {
+          "op": "F02-OP03",
+          "input": "허용 파일",
+          "output": "303",
+          "state_change": "임시 bearer 권한",
+          "exception": "503; URL 로그 금지; 로그아웃 후에도 만료까지 유효"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "FILE.purge",
+      "area": "FILE",
+      "purpose": "파일 정리",
+      "operations": [
+        "S03-OP03",
+        "S03-OP04"
+      ],
+      "contracts": [
+        {
+          "op": "S03-OP03",
+          "input": "staging/final/temp, grace",
+          "output": "eligible objects",
+          "state_change": "없음",
+          "exception": "참조 불명 삭제 금지"
+        },
+        {
+          "op": "S03-OP04",
+          "input": "eligible objects",
+          "output": "cleanup result",
+          "state_change": "storage",
+          "exception": "불명 재조회; 보호 참조 유지"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "PROJECTION.lesson_view",
+      "area": "PROJECTION",
+      "purpose": "레슨·외부 관측 투영",
+      "operations": [
+        "L02-OP03",
+        "L02-OP04",
+        "L03-OP03",
+        "L03-OP04"
+      ],
+      "contracts": [
+        {
+          "op": "L02-OP03",
+          "input": "현재 연결 대상, Operations",
+          "output": "관측 사실",
+          "state_change": "없음",
+          "exception": "조회 실패 시 성공 금지"
+        },
+        {
+          "op": "L02-OP04",
+          "input": "레슨 행, 관측",
+          "output": "200 목록",
+          "state_change": "없음",
+          "exception": "투영 실패 503"
+        },
+        {
+          "op": "L03-OP03",
+          "input": "현재 연결 대상, Operations",
+          "output": "관측 사실",
+          "state_change": "없음",
+          "exception": "조회 실패 시 성공 금지"
+        },
+        {
+          "op": "L03-OP04",
+          "input": "레슨 행, 관측",
+          "output": "200 상세",
+          "state_change": "없음",
+          "exception": "투영 실패 503"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "PROJECTION.mutation_response",
+      "area": "PROJECTION",
+      "purpose": "저장·삭제 응답",
+      "operations": [
+        "L01-OP05",
+        "L04-OP05",
+        "L05-OP05",
+        "L06-OP03",
+        "L07-OP03"
+      ],
+      "contracts": [
+        {
+          "op": "L01-OP05",
+          "input": "확정 lesson_id",
+          "output": "lesson_id",
+          "state_change": "없음",
+          "exception": "불명 성공 금지"
+        },
+        {
+          "op": "L04-OP05",
+          "input": "확정 변경",
+          "output": "응답",
+          "state_change": "없음",
+          "exception": "불명 성공 금지"
+        },
+        {
+          "op": "L05-OP05",
+          "input": "확정 변경",
+          "output": "응답",
+          "state_change": "없음",
+          "exception": "불명 성공 금지"
+        },
+        {
+          "op": "L06-OP03",
+          "input": "확정 폐기",
+          "output": "응답",
+          "state_change": "없음",
+          "exception": "불명 성공 금지"
+        },
+        {
+          "op": "L07-OP03",
+          "input": "확정 또는 no-op",
+          "output": "응답",
+          "state_change": "없음",
+          "exception": "404/503"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "PROJECTION.platform_view",
+      "area": "PROJECTION",
+      "purpose": "플랫폼 목록 투영",
+      "operations": [
+        "P01-OP03"
+      ],
+      "contracts": [
+        {
+          "op": "P01-OP03",
+          "input": "플랫폼 사실",
+          "output": "200 platform_id/name/operations",
+          "state_change": "없음",
+          "exception": "불명 지원 제외 또는 차단"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "PROJECTION.work_view",
+      "area": "PROJECTION",
+      "purpose": "업무 결과 투영",
+      "operations": [
+        "W02-OP10",
+        "W04-OP03",
+        "W03-OP15"
+      ],
+      "contracts": [
+        {
+          "op": "W02-OP10",
+          "input": "관련 작동의 검증된 사실",
+          "output": "확정 사실 또는 차단/복구 의무",
+          "state_change": "계약에 따른 기록 또는 상태",
+          "exception": "불명 성공 금지; 안전 중단"
+        },
+        {
+          "op": "W04-OP03",
+          "input": "영속 사실, live ownership",
+          "output": "200 typed state/results",
+          "state_change": "없음",
+          "exception": "소유권 유실/만료 불일치 503; GET 복구·재개 금지"
+        },
+        {
+          "op": "W03-OP15",
+          "input": "관련 작동의 검증된 사실",
+          "output": "확정 사실 또는 차단/복구 의무",
+          "state_change": "계약에 따른 기록 또는 상태",
+          "exception": "불명 성공 금지; 안전 중단"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "PROJECTION.approval_view",
+      "area": "PROJECTION",
+      "purpose": "승인 후보 투영",
+      "operations": [
+        "W01-OP05"
+      ],
+      "contracts": [
+        {
+          "op": "W01-OP05",
+          "input": "대상별 결과",
+          "output": "검토 대상",
+          "state_change": "없음",
+          "exception": "잘못된 투영 차단"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "REFERENCE.supported",
+      "area": "REFERENCE",
+      "purpose": "지원 기준 조회·고정",
+      "operations": [
+        "P01-OP02",
+        "W01-OP03"
+      ],
+      "contracts": [
+        {
+          "op": "P01-OP02",
+          "input": "플랫폼 및 지원 근거",
+          "output": "플랫폼 사실",
+          "state_change": "없음",
+          "exception": "저장소 실패 503; 근거 부족 지원 단정 금지"
+        },
+        {
+          "op": "W01-OP03",
+          "input": "목표, Reference, 지원 근거",
+          "output": "고정 기준",
+          "state_change": "없음",
+          "exception": "미지원/불명 차단"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "REFERENCE.observe",
+      "area": "REFERENCE",
+      "purpose": "읽기 전용 구조 관측·재현",
+      "operations": [
+        "S01-OP03",
+        "S02-OP02"
+      ],
+      "contracts": [
+        {
+          "op": "S01-OP03",
+          "input": "scope, Reference",
+          "output": "observations",
+          "state_change": "없음",
+          "exception": "부분/불명은 NO_CHANGE 아님"
+        },
+        {
+          "op": "S02-OP02",
+          "input": "current/previous references",
+          "output": "usability evidence",
+          "state_change": "없음",
+          "exception": "불명 HOLD"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "REFERENCE.candidate",
+      "area": "REFERENCE",
+      "purpose": "변경 후보 검증",
+      "operations": [
+        "S01-OP04"
+      ],
+      "contracts": [
+        {
+          "op": "S01-OP04",
+          "input": "base, observations",
+          "output": "valid candidate 또는 HOLD",
+          "state_change": "없음",
+          "exception": "근거 부족 저장 금지"
+        }
+      ],
+      "children": [
+        {
+          "id": "REFERENCE.candidate.detect_change",
+          "responsibility": "관측 차이 및 의미 변경 판정",
+          "output": "변경 범위"
+        },
+        {
+          "id": "REFERENCE.candidate.generate_candidate",
+          "responsibility": "변경 후보 생성",
+          "output": "후보"
+        },
+        {
+          "id": "REFERENCE.candidate.validate_candidate",
+          "responsibility": "후보 독립 검증",
+          "output": "검증 결과"
+        }
+      ]
+    },
+    {
+      "id": "REFERENCE.publish",
+      "area": "REFERENCE",
+      "purpose": "새 버전 확정·복구",
+      "operations": [
+        "S01-OP05",
+        "S02-OP03"
+      ],
+      "contracts": [
+        {
+          "op": "S01-OP05",
+          "input": "valid candidate",
+          "output": "confirmed version",
+          "state_change": "platforms",
+          "exception": "부재 입증 시 계약상 1회 재시도; 불명 차단 및 알림"
+        },
+        {
+          "op": "S02-OP03",
+          "input": "previous usable evidence",
+          "output": "restore result",
+          "state_change": "platforms/Operations",
+          "exception": "불명 재조회 및 차단"
+        }
+      ],
+      "children": [
+        {
+          "id": "REFERENCE.publish.publish_version",
+          "responsibility": "검증된 신규 버전 확정",
+          "output": "새 버전"
+        },
+        {
+          "id": "REFERENCE.publish.restore_version",
+          "responsibility": "검증된 이전 기준으로 신규 복구 버전 확정",
+          "output": "복구 버전"
+        }
+      ]
+    },
+    {
+      "id": "REFERENCE.incident",
+      "area": "REFERENCE",
+      "purpose": "실패 범위·사건 관문",
+      "operations": [
+        "S02-OP01",
+        "S02-OP04",
+        "S02-OP05"
+      ],
+      "contracts": [
+        {
+          "op": "S02-OP01",
+          "input": "feedback, send evidence",
+          "output": "scope classification",
+          "state_change": "Operations 가능",
+          "exception": "불명 HOLD"
+        },
+        {
+          "op": "S02-OP04",
+          "input": "both unusable evidence",
+          "output": "incident",
+          "state_change": "Operations",
+          "exception": "정상 경로 차단; 승인 없는 외부 쓰기 금지"
+        },
+        {
+          "op": "S02-OP05",
+          "input": "incident, latest same-scope evidence",
+          "output": "gate decision",
+          "state_change": "Operations",
+          "exception": "신규 버전만으로 종료 금지"
+        }
+      ],
+      "children": [
+        {
+          "id": "REFERENCE.incident.classify",
+          "responsibility": "실패 범위 분류",
+          "output": "영향 범위"
+        },
+        {
+          "id": "REFERENCE.incident.gate",
+          "responsibility": "사건 개설·차단·해제 판단",
+          "output": "영속 사건 상태"
+        }
+      ]
+    },
+    {
+      "id": "PREPARATION.basis",
+      "area": "PREPARATION",
+      "purpose": "승인 기준 수집·확정·재검증",
+      "operations": [
+        "W01-OP01",
+        "W01-OP02",
+        "W01-OP06",
+        "W03-OP03"
+      ],
+      "contracts": [
+        {
+          "op": "W01-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "exception": "공개 계약 오류; 실행 금지"
+        },
+        {
+          "op": "W01-OP02",
+          "input": "operation, targets",
+          "output": "목표 기준",
+          "state_change": "없음",
+          "exception": "대상별 차단 사유"
+        },
+        {
+          "op": "W01-OP06",
+          "input": "검토 대상",
+          "output": "200 targets 및 조건부 preparation_id",
+          "state_change": "준비 기록",
+          "exception": "기록 실패/불명 503"
+        },
+        {
+          "op": "W03-OP03",
+          "input": "준비 후보, 현재 레슨/Reference/지원/파일",
+          "output": "승인 목표",
+          "state_change": "없음",
+          "exception": "409 또는 계약 오류"
+        }
+      ],
+      "children": [
+        {
+          "id": "PREPARATION.basis.collect",
+          "responsibility": "승인 대상과 현재 기준 수집",
+          "output": "읽기"
+        },
+        {
+          "id": "PREPARATION.basis.freeze",
+          "responsibility": "승인 기준 확정 및 기록",
+          "output": "영속 준비 기준"
+        },
+        {
+          "id": "PREPARATION.basis.revalidate",
+          "responsibility": "승인 기준과 현재 상태 비교",
+          "output": "실행 허용 또는 차단"
+        }
+      ]
+    },
+    {
+      "id": "CONVERSION.forward",
+      "area": "CONVERSION",
+      "purpose": "정방향 변환·삭제 영향 산출(삭제 영향은 업무 준비 책임으로 재분해)",
+      "operations": [
+        "W01-OP04"
+      ],
+      "contracts": [
+        {
+          "op": "W01-OP04",
+          "input": "고정 기준, 최신본",
+          "output": "입력·차이·영향·오류",
+          "state_change": "없음",
+          "exception": "변환 불가 대상 차단"
+        }
+      ],
+      "children": [
+        {
+          "id": "CONVERSION.forward.transform",
+          "responsibility": "레슨 정방향 변환",
+          "output": "형식화된 계획"
+        },
+        {
+          "id": "CONVERSION.forward.validate_plan",
+          "responsibility": "변환 결과 독립 검증",
+          "output": "검증 결과"
+        }
+      ]
+    },
+    {
+      "id": "CONVERSION.reverse",
+      "area": "CONVERSION",
+      "purpose": "역변환",
+      "operations": [
+        "I01-OP08"
+      ],
+      "contracts": [
+        {
+          "op": "I01-OP08",
+          "input": "검증 필드, Reference",
+          "output": "검증 저장 후보",
+          "state_change": "없음",
+          "exception": "차단 오류 시 저장 금지"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "WORK.normalize",
+      "area": "WORK",
+      "purpose": "요청·대상·출처 검증",
+      "operations": [
+        "W02-OP01",
+        "W02-OP02",
+        "W03-OP01",
+        "I01-OP01",
+        "I01-OP03"
+      ],
+      "contracts": [
+        {
+          "op": "W02-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "exception": "공개 계약 오류; 실행 금지"
+        },
+        {
+          "op": "W02-OP02",
+          "input": "platform_id, optional lesson_id",
+          "output": "조회 목표",
+          "state_change": "없음",
+          "exception": "잘못된 범위 거절"
+        },
+        {
+          "op": "W03-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "exception": "공개 계약 오류; 실행 금지"
+        },
+        {
+          "op": "I01-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "exception": "공개 계약 오류; 실행 금지"
+        },
+        {
+          "op": "I01-OP03",
+          "input": "종료 READ 증거, 대상, 목적지",
+          "output": "확정 목표",
+          "state_change": "없음",
+          "exception": "404/409/422/503"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "WORK.accept",
+      "area": "WORK",
+      "purpose": "중복 확인·원자 수락",
+      "operations": [
+        "W02-OP03",
+        "W03-OP02",
+        "W03-OP04",
+        "I01-OP02",
+        "I01-OP04",
+        "S06-OP02"
+      ],
+      "contracts": [
+        {
+          "op": "W02-OP03",
+          "input": "확정 목표 집합, 기준",
+          "output": "202 및 Location",
+          "state_change": "영속 수락, live ownership",
+          "exception": "불명 재조회; 미확정 실행 금지"
+        },
+        {
+          "op": "W03-OP02",
+          "input": "preparation_id, 선택 대상",
+          "output": "기존 work_id 또는 신규 후보",
+          "state_change": "없음",
+          "exception": "선택 변경 409; 조회 불명 차단"
+        },
+        {
+          "op": "W03-OP04",
+          "input": "확정 목표 집합, 기준",
+          "output": "202 및 Location",
+          "state_change": "영속 수락, live ownership",
+          "exception": "불명 재조회; 미확정 실행 금지"
+        },
+        {
+          "op": "I01-OP02",
+          "input": "source READ, 정규화 대상/목적지",
+          "output": "기존 work_id 또는 신규 후보",
+          "state_change": "없음",
+          "exception": "422/503; 불명 신규 수락 금지"
+        },
+        {
+          "op": "I01-OP04",
+          "input": "확정 목표 집합, 기준",
+          "output": "202 및 Location",
+          "state_change": "영속 수락, live ownership",
+          "exception": "불명 재조회; 미확정 실행 금지"
+        },
+        {
+          "op": "S06-OP02",
+          "input": "account/platform/local date",
+          "output": "new or existing work",
+          "state_change": "Operations",
+          "exception": "기존 S04; 불명 hold; 누락 날짜 재생 금지"
+        }
+      ],
+      "children": [
+        {
+          "id": "WORK.accept.deduplicate",
+          "responsibility": "기존 수락 및 동일 대상 확인",
+          "output": "기존 접수 또는 신규 후보"
+        },
+        {
+          "id": "WORK.accept.commit_acceptance",
+          "responsibility": "업무 원자 수락",
+          "output": "접수 기록"
+        }
+      ]
+    },
+    {
+      "id": "WORK.target",
+      "area": "WORK",
+      "purpose": "대상 실행 준비",
+      "operations": [
+        "W02-OP04",
+        "W03-OP05",
+        "I01-OP05"
+      ],
+      "contracts": [
+        {
+          "op": "W02-OP04",
+          "input": "수락 목표, 현재 기준",
+          "output": "대상 실행 문맥",
+          "state_change": "TASK",
+          "exception": "미지원/기록 실패 시 효과 금지"
+        },
+        {
+          "op": "W03-OP05",
+          "input": "수락 목표, 현재 기준",
+          "output": "대상 실행 문맥",
+          "state_change": "TASK",
+          "exception": "미지원/기록 실패 시 효과 금지"
+        },
+        {
+          "op": "I01-OP05",
+          "input": "수락 목표, 현재 기준",
+          "output": "대상 실행 문맥",
+          "state_change": "TASK",
+          "exception": "미지원/기록 실패 시 효과 금지"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "WORK.fence",
+      "area": "WORK",
+      "purpose": "실행 소유권·효과 관문",
+      "operations": [
+        "W03-OP07",
+        "S01-OP01",
+        "S04-OP01"
+      ],
+      "contracts": [
+        {
+          "op": "W03-OP07",
+          "input": "승인 목표, 접근, 현재 기준",
+          "output": "검증된 실행 조건 또는 차단",
+          "state_change": "공통 업무 제어의 소유권 및 대상 잠금 확인",
+          "exception": "불명 효과 재시도 금지; 승인 변경 시 새 승인"
+        },
+        {
+          "op": "S01-OP01",
+          "input": "daily tick, configured scopes",
+          "output": "run context",
+          "state_change": "live ownership",
+          "exception": "중복 알림"
+        },
+        {
+          "op": "S04-OP01",
+          "input": "startup/ownership expiry/record failure",
+          "output": "recovery context",
+          "state_change": "live ownership",
+          "exception": "W04 GET은 trigger 아님"
+        }
+      ],
+      "children": [
+        {
+          "id": "WORK.fence.ownership",
+          "responsibility": "실행 소유권 확보 및 검증",
+          "output": "소유권 상태"
+        },
+        {
+          "id": "WORK.fence.effect_gate",
+          "responsibility": "승인·동의·대상·소유권 최종 확인",
+          "output": "변경 허용 또는 차단"
+        }
+      ]
+    },
+    {
+      "id": "WORK.close",
+      "area": "WORK",
+      "purpose": "전체 업무 종료 판단",
+      "operations": [
+        "W02-OP09",
+        "W03-OP14",
+        "I01-OP12",
+        "S04-OP05"
+      ],
+      "contracts": [
+        {
+          "op": "W02-OP09",
+          "input": "전체 목표 및 claim END",
+          "output": "종료 결과",
+          "state_change": "대표 END, live state",
+          "exception": "불명 시 복구 의무 유지; END 불변"
+        },
+        {
+          "op": "W03-OP14",
+          "input": "전체 목표 및 claim END",
+          "output": "종료 결과",
+          "state_change": "대표 END, live state",
+          "exception": "불명 시 복구 의무 유지; END 불변"
+        },
+        {
+          "op": "I01-OP12",
+          "input": "전체 목표 및 claim END",
+          "output": "종료 결과",
+          "state_change": "대표 END, live state",
+          "exception": "불명 시 복구 의무 유지; END 불변"
+        },
+        {
+          "op": "S04-OP05",
+          "input": "all goals/claims",
+          "output": "terminal or hold",
+          "state_change": "Operations/live state",
+          "exception": "불명 성공 금지"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "WORK.status",
+      "area": "WORK",
+      "purpose": "영속 업무 사실 재구성",
+      "operations": [
+        "W04-OP01",
+        "W04-OP02",
+        "S04-OP02"
+      ],
+      "contracts": [
+        {
+          "op": "W04-OP01",
+          "input": "session, 요청",
+          "output": "인가된 요청",
+          "state_change": "없음",
+          "exception": "공개 계약 오류; 실행 금지"
+        },
+        {
+          "op": "W04-OP02",
+          "input": "work_id, 계정",
+          "output": "확정 종료 또는 미종료 사실",
+          "state_change": "없음",
+          "exception": "404/503; 불일치 성공 금지"
+        },
+        {
+          "op": "S04-OP02",
+          "input": "work_ref",
+          "output": "durable facts",
+          "state_change": "없음",
+          "exception": "기록 불명 시 신규 기록/효과 차단"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "WORK.scheduled_eligibility",
+      "area": "WORK",
+      "purpose": "정기 조회 자격",
+      "operations": [
+        "S06-OP01"
+      ],
+      "contracts": [
+        {
+          "op": "S06-OP01",
+          "input": "daily tick, linked targets",
+          "output": "eligible scopes",
+          "state_change": "없음",
+          "exception": "불명/미허용 skip"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "BROWSER.acquire_access",
+      "area": "BROWSER",
+      "purpose": "격리 브라우저 확보·접근 확인",
+      "operations": [
+        "W02-OP05",
+        "W03-OP06",
+        "I01-OP06"
+      ],
+      "contracts": [
+        {
+          "op": "W02-OP05",
+          "input": "실행 문맥, deadline",
+          "output": "검증 접근 또는 차단",
+          "state_change": "live phase, 자원",
+          "exception": "만료/거절/로그아웃 대기 중단; 비밀 추출 금지"
+        },
+        {
+          "op": "W03-OP06",
+          "input": "실행 문맥, deadline",
+          "output": "검증 접근 또는 차단",
+          "state_change": "live phase, 자원",
+          "exception": "만료/거절/로그아웃 대기 중단; 비밀 추출 금지"
+        },
+        {
+          "op": "I01-OP06",
+          "input": "실행 문맥, deadline",
+          "output": "검증 접근 또는 차단",
+          "state_change": "live phase, 자원",
+          "exception": "만료/거절/로그아웃 대기 중단; 비밀 추출 금지"
+        }
+      ],
+      "children": [
+        {
+          "id": "BROWSER.acquire_access.acquire",
+          "responsibility": "격리 브라우저 및 프로필 확보",
+          "output": "브라우저 핸들"
+        },
+        {
+          "id": "BROWSER.acquire_access.connect_viewer",
+          "responsibility": "사용자 원격 화면 연결 설정",
+          "output": "제한된 연결"
+        },
+        {
+          "id": "BROWSER.acquire_access.check_access",
+          "responsibility": "외부 인증·접근 증거 확인",
+          "output": "인증 상태"
+        },
+        {
+          "id": "BROWSER.acquire_access.await_login",
+          "responsibility": "대화형 로그인 대기 및 재검증",
+          "output": "인증 결과"
+        }
+      ]
+    },
+    {
+      "id": "BROWSER.release",
+      "area": "BROWSER",
+      "purpose": "자원 반환·뷰어 종료",
+      "operations": [
+        "W02-OP07",
+        "W03-OP12",
+        "I01-OP10",
+        "A04-OP03"
+      ],
+      "contracts": [
+        {
+          "op": "W02-OP07",
+          "input": "대상 자원",
+          "output": "정리 결과",
+          "state_change": "자원 상태",
+          "exception": "실패 별도 정리 기록·알림·안전 재시도"
+        },
+        {
+          "op": "W03-OP12",
+          "input": "대상 자원",
+          "output": "정리 결과",
+          "state_change": "자원 상태",
+          "exception": "실패 별도 정리 기록·알림·안전 재시도"
+        },
+        {
+          "op": "I01-OP10",
+          "input": "대상 자원",
+          "output": "정리 결과",
+          "state_change": "자원 상태",
+          "exception": "실패 별도 정리 기록·알림·안전 재시도"
+        },
+        {
+          "op": "A04-OP03",
+          "input": "사용자 연결, 진행 업무",
+          "output": "종료 관측 또는 불명",
+          "state_change": "연결 상태",
+          "exception": "종료 실패 안내; 복제 JWT 최대 24시간 유효"
+        }
+      ],
+      "children": [
+        {
+          "id": "BROWSER.release.release_resources",
+          "responsibility": "브라우저 실행 자원 반환",
+          "output": "반환 결과"
+        },
+        {
+          "id": "BROWSER.release.close_viewer",
+          "responsibility": "사용자 연결 종료",
+          "output": "종료 결과"
+        }
+      ]
+    },
+    {
+      "id": "EXTERNAL.read",
+      "area": "EXTERNAL",
+      "purpose": "외부 읽기 전용 조회",
+      "operations": [
+        "W02-OP06",
+        "S06-OP03"
+      ],
+      "contracts": [
+        {
+          "op": "W02-OP06",
+          "input": "검증 접근, 범위, Reference",
+          "output": "관측 및 누락 사유",
+          "state_change": "외부 변경 없음",
+          "exception": "미지원·부재·불명 구분; 관측 발명 금지"
+        },
+        {
+          "op": "S06-OP03",
+          "input": "new work, existing profile",
+          "output": "observations/errors",
+          "state_change": "외부 변경 없음",
+          "exception": "인증 만료/불명 중단"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "EXTERNAL.detail",
+      "area": "EXTERNAL",
+      "purpose": "외부 상세 읽기",
+      "operations": [
+        "I01-OP07"
+      ],
+      "contracts": [
+        {
+          "op": "I01-OP07",
+          "input": "검증 접근, 정확 URL, Reference",
+          "output": "검증 필드",
+          "state_change": "외부 변경 없음",
+          "exception": "증거 부족 차단"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "EXTERNAL.write",
+      "area": "EXTERNAL",
+      "purpose": "승인된 외부 변경",
+      "operations": [
+        "W03-OP09"
+      ],
+      "contracts": [
+        {
+          "op": "W03-OP09",
+          "input": "확정된 신규 외부 변경 TASK, 승인 계획, 유효 실행 소유권",
+          "output": "AttemptEvidence",
+          "state_change": "외부 효과 가능",
+          "exception": "전송 여부 및 결과 불명 보존"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "EXTERNAL.verify",
+      "area": "EXTERNAL",
+      "purpose": "외부 효과 판정(기록은 RECORD에 위임)",
+      "operations": [
+        "W03-OP10"
+      ],
+      "contracts": [
+        {
+          "op": "W03-OP10",
+          "input": "증거, 목표, identity",
+          "output": "검증 효과 또는 오류",
+          "state_change": "외부 변경 시도 END",
+          "exception": "불명 재쓰기 금지"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "RECORD.attempt",
+      "area": "RECORD",
+      "purpose": "효과 가능 TASK 영속 확정",
+      "operations": [
+        "W03-OP08"
+      ],
+      "contracts": [
+        {
+          "op": "W03-OP08",
+          "input": "검증된 승인 목표, 현재 실행 소유권, 기존 시도 기록",
+          "output": "확정 시도 TASK 또는 복구/차단 결과",
+          "state_change": "외부 변경 TASK; 별도 권한 객체 없음",
+          "exception": "기록 미확정 또는 소유권 유실 시 외부 변경 금지"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "RECORD.target_end",
+      "area": "RECORD",
+      "purpose": "대상 종료 기록",
+      "operations": [
+        "W02-OP08",
+        "W03-OP13",
+        "I01-OP11",
+        "S06-OP04"
+      ],
+      "contracts": [
+        {
+          "op": "W02-OP08",
+          "input": "수락 목표, 결과 증거",
+          "output": "확정 대상 END 또는 복구 의무",
+          "state_change": "Operations",
+          "exception": "기록 불명 시 대표 END 보류; 재효과 금지"
+        },
+        {
+          "op": "W03-OP13",
+          "input": "수락 목표, 결과 증거",
+          "output": "확정 대상 END 또는 복구 의무",
+          "state_change": "Operations",
+          "exception": "기록 불명 시 대표 END 보류; 재효과 금지"
+        },
+        {
+          "op": "I01-OP11",
+          "input": "수락 목표, 결과 증거",
+          "output": "확정 대상 END 또는 복구 의무",
+          "state_change": "Operations",
+          "exception": "기록 불명 시 대표 END 보류; 재효과 금지"
+        },
+        {
+          "op": "S06-OP04",
+          "input": "observations",
+          "output": "outcome",
+          "state_change": "Operations/resources",
+          "exception": "동의 철회 시 S03; 불명 S04"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "RECORD.system_record",
+      "area": "RECORD",
+      "purpose": "시스템 업무 기록",
+      "operations": [
+        "S01-OP02",
+        "S01-OP06",
+        "S03-OP05"
+      ],
+      "contracts": [
+        {
+          "op": "S01-OP02",
+          "input": "run context",
+          "output": "scope context",
+          "state_change": "Operations",
+          "exception": "기록 불명 시 진행 금지"
+        },
+        {
+          "op": "S01-OP06",
+          "input": "scope outcomes",
+          "output": "run outcome",
+          "state_change": "Operations/live state",
+          "exception": "통지는 승인 아님; 기록 불명 복구"
+        },
+        {
+          "op": "S03-OP05",
+          "input": "cleanup evidence",
+          "output": "cleanup outcome",
+          "state_change": "Operations",
+          "exception": "알림 실패가 안전 중단을 방해하지 않음"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "RECOVERY.evidence",
+      "area": "RECOVERY",
+      "purpose": "중단 업무 증거 회수",
+      "operations": [
+        "S04-OP03"
+      ],
+      "contracts": [
+        {
+          "op": "S04-OP03",
+          "input": "missing END, authorized scope",
+          "output": "facts or unknown",
+          "state_change": "외부 변경 없음",
+          "exception": "증거 부족 unknown"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "RECOVERY.reconcile",
+      "area": "RECOVERY",
+      "purpose": "기록·내부 반영 복구",
+      "operations": [
+        "S04-OP04"
+      ],
+      "contracts": [
+        {
+          "op": "S04-OP04",
+          "input": "facts",
+          "output": "reconciled facts",
+          "state_change": "Operations/lesson 조건부",
+          "exception": "외부 재쓰기 금지"
+        }
+      ],
+      "children": [
+        {
+          "id": "RECOVERY.reconcile.reconcile_records",
+          "responsibility": "누락·불명 기록 복구",
+          "output": "복구 기록"
+        },
+        {
+          "id": "RECOVERY.reconcile.reconcile_applied",
+          "responsibility": "확정 효과의 내부 반영 복구",
+          "output": "반영 결과"
+        }
+      ]
+    },
+    {
+      "id": "LIFECYCLE.obligation",
+      "area": "LIFECYCLE",
+      "purpose": "정리 의무 인계·대상 확인",
+      "operations": [
+        "A03-OP03",
+        "A05-OP03",
+        "S03-OP01"
+      ],
+      "contracts": [
+        {
+          "op": "A03-OP03",
+          "input": "확정 폐기",
+          "output": "200 null",
+          "state_change": "쿠키 제거",
+          "exception": "정리 실패 별도 알림; 응답 유실 시 명시적 A01로 현재 폐기 확인"
+        },
+        {
+          "op": "A05-OP03",
+          "input": "확정 설정, 정리 의무",
+          "output": "200 settings",
+          "state_change": "정리 의무 유지",
+          "exception": "정리 실패가 확정 설정을 뒤집지 않음"
+        },
+        {
+          "op": "S03-OP01",
+          "input": "deadline/event/obligation",
+          "output": "cleanup scope",
+          "state_change": "live fence",
+          "exception": "in-flight 불명 S04"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "LIFECYCLE.profile_purge",
+      "area": "LIFECYCLE",
+      "purpose": "브라우저·프로필 정리",
+      "operations": [
+        "S03-OP02"
+      ],
+      "contracts": [
+        {
+          "op": "S03-OP02",
+          "input": "scope, consent, retention",
+          "output": "cleanup evidence",
+          "state_change": "resources",
+          "exception": "실패/불명 안전 정리만 재시도"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "LIFECYCLE.maintenance",
+      "area": "LIFECYCLE",
+      "purpose": "인증 유지 자격·활동·증거",
+      "operations": [
+        "S07-OP01",
+        "S07-OP02",
+        "S07-OP03"
+      ],
+      "contracts": [
+        {
+          "op": "S07-OP01",
+          "input": "due profile, policy",
+          "output": "permitted action or skip",
+          "state_change": "없음",
+          "exception": "정책 불명/금지 skip"
+        },
+        {
+          "op": "S07-OP02",
+          "input": "permitted action",
+          "output": "authenticated/expired/unknown",
+          "state_change": "외부 쓰기 없음",
+          "exception": "challenge 우회 금지; 만료/불명 unattended 차단"
+        },
+        {
+          "op": "S07-OP03",
+          "input": "verified activity",
+          "output": "maintenance outcome",
+          "state_change": "Operations/resources",
+          "exception": "실패 정리 S03; 인증 불명 사용자 개입 필요"
+        }
+      ],
+      "children": [
+        {
+          "id": "LIFECYCLE.maintenance.eligibility",
+          "responsibility": "유지 허용·기한·세대 확인",
+          "output": "실행 여부"
+        },
+        {
+          "id": "LIFECYCLE.maintenance.activity",
+          "responsibility": "허용된 읽기 활동 수행",
+          "output": "활동 증거"
+        },
+        {
+          "id": "LIFECYCLE.maintenance.evidence",
+          "responsibility": "실제 연장 증거 기록",
+          "output": "유지 결과"
+        }
+      ]
+    },
+    {
+      "id": "OBSERVABILITY.telemetry",
+      "area": "OBSERVABILITY",
+      "purpose": "안전 운영 관측",
+      "operations": [
+        "S05-OP01",
+        "S05-OP02"
+      ],
+      "contracts": [
+        {
+          "op": "S05-OP01",
+          "input": "runtime events",
+          "output": "telemetry",
+          "state_change": "없음",
+          "exception": "업무 결과와 격리"
+        },
+        {
+          "op": "S05-OP02",
+          "input": "private scrape/query",
+          "output": "operational view",
+          "state_change": "telemetry storage",
+          "exception": "실패 업무 결과 변경 금지"
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "OBSERVABILITY.notify",
+      "area": "OBSERVABILITY",
+      "purpose": "운영 알림",
+      "operations": [
+        "S05-OP03"
+      ],
+      "contracts": [
+        {
+          "op": "S05-OP03",
+          "input": "configured condition",
+          "output": "notification outcome",
+          "state_change": "없음",
+          "exception": "알림 실패 격리"
+        }
+      ],
+      "children": []
+    }
+  ],
+  "cross_cutting": [
+    {
+      "id": "PREPARATION.delete_impact",
+      "responsibility": "삭제 영향 및 마지막 스냅샷 폐기 판단",
+      "source": "W01-OP04",
+      "owner": "PREPARATION"
+    },
+    {
+      "id": "AI_RUNTIME.invoke",
+      "responsibility": "모델 호출·한도·형식 처리, 업무 승인 판단 제외",
+      "source": "W01-OP04/I01-OP08/S01-OP04"
+    },
+    {
+      "id": "TRANSACTION.commit",
+      "responsibility": "원자 저장·불명 커밋 재조회, 업무 의미 판단 제외",
+      "source": "W03-OP08/W03-OP11/I01-OP09/A05-OP02"
+    }
+  ],
+  "decisions": [
+    "child functions refine parent responsibility; not separate TASK by default",
+    "external authentication remains logical browser subdomain, separate from service AUTH; viewer lifecycle separate from profile retention",
+    "BROWSER.acquire_access.connect_viewer owns connection establishment only; close_viewer owns termination; wording corrected below",
+    "RECORD persists facts, WORK decides closure, EXTERNAL judges effect, LESSON owns applied mutation; atomic composition via TRANSACTION",
+    "AI runtime never decides domain validity; deterministic validator owned by domain",
+    "REFERENCE incident notification delegated to OBSERVABILITY.notify"
+  ],
+  "pending": [
+    "child-level source mapping and exact input/conditions/errors not yet verified",
+    "W03 durable external evidence and atomic applied+single END need control flow proof",
+    "S01/S06 scope pending; S07 retained",
+    "dependency graph and TASK contract next"
+  ]
+}
