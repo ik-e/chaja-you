@@ -41,3 +41,9 @@
 - S06: 동의 사용자 정기 조회 유지. 목적은 외부 등록물 변경 확인 및 알림. 읽기 전용, 수동 업무 우선, 확정 관측값 비교, 실패/불명 시 이전 확정값 보존. 변경 알림의 정확한 조건 및 중복 방지 계약은 검증 대상.
 - S07: 동의 및 플랫폼 정책에 따른 인증 유지.
 - S02–S05 유지. H-X11 범위 결정 완료; 운영 활성화는 기존 release gate 통과 전 금지. 기존 동의의 범위가 정기 조회를 포함하는지 계약 대조 필요; 새 API/DB 필드 임의 추가 금지.
+
+## 계약 독립 대조 (2026-12-24)
+- H-X05 계약 확인: REMOTE-BROWSER-TRANSPORT-V01.md blob bb3700725095e23851ff42d01df9cbe4e414f3bb, W04 same-origin short-lived opaque grant, owner/work/platform/browser/expiry, single-use WSS establishment, fresh grant reconnect while waiting. GET no recovery. 상위 문서 반영 필요.
+- H-X11 범위 결정 및 계약 확인: SESSION-LIFECYCLE-CONTRACT-V01.md aa01b36f4599d7d6c04e50930b9f1cb1b1c589dc, SESSION-MONITORING-POLICY-20261220.md 40416198eedcd888c32d4593cf1efa2073cfda7b, SYSTEM-SEQUENCES-20261220.md bfccb8d0a953cbf5ba06a6a1d844d5dcaf881936. background_access explicit default false; S06 active consenting linked targets, account/platform/local date occurrence, read-only, manual priority, no interactive login, preserve confirmed fields, no missed replay; S07 verified permitted activity only. No new table.
+- SERVICE-API-DETAILED-CONTRACT-20261220.md 57965d6c2463c9c55e028b80c7712ad20ddddf53: ObservationField state present/absent/not_applicable/unsupported/unknown; observed_at for confirmed value; changed only review/student_requests when comparable prior confirmed value exists. L02/L03 derive notifications from existing records, no separate storage. Do not extend changed to registration/exposure or assume push delivery/read acknowledgement. OBSERVABILITY-V01.md 9830835c942c5dfa4da672ddf70faf95e8272bdb operator webhook dedup is distinct from user derived notification. Daily acceptance dedup is not notification delivery dedup. Exact projection implementation and consent UI disclosure still require verification.
+- H-X10/H-X12 unresolved. No full state predicate partition, branch verification, runtime test. H07 hold.
