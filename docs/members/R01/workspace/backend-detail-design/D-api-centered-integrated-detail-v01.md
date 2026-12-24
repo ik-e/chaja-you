@@ -286,6 +286,87 @@ S01의 예약 관측은 설계에 포함되어도 **무인 활성화를 승인�
 4. S01/S02의 같은 scope/version/digest 사건 기록과 W01/W03 실행 전 gate 연결을 field-level로 확인.
 5. 원본 142개 분기의 책임 모듈, 적용 오류 정책, AI 후보 허용 여부, 종료 증거를 1:1로 비교.
 
+## 5C. Operations·원자성·조건부 두 번째 시도: DB 및 실제 코드 교차 검증 (2026-12-24)
+
+**검증 결과:** 기록의 **현재 1회 시도 계약은 DB/코드에서 확인**, 사용자 결정인 **최대 2회 시도는 설계상 허용하되 구현/DB 변경 전까지 미지원**. 이 절은 5B에서 확정한 7개 모듈의 책임을 변경하지 않으며 새 실행권·별도 기록 모듈·새 테이블을 도입하지 않는다.
+
+### 5C.1 원본 증거와 사실 판정
+
+| 검증 대상 | 확인 근거 | 현재 사실 / 판정 |
+|---|---|---|
+| Operations 물리 필드 | \`docs/design/api/db-v12-schema-corrected.sql\` | \`id, account_id, version, type, action, record_refs, data, created_at\`의 **8개 필드**, 행 UPDATE/DELETE 불가. 시도 횟수 전용 컬럼 없음 |
+| REQUEST/RESPONSE/대표 TASK | \`OPERATIONS-SEQUENCE-CONTRACT-V03.md\` §§수락·closure | 수락을 같은 트랜잭션에서 확정하고 실행하는 계약. \`work_id\`는 REQUEST ID, \`preparation_id\`는 W01 RESPONSE ID |
+| 시도 claim | DDL \`uq_external_claim_goal\`; \`services/change_work.py\`·\`services/operations/writer.py\` | claim은 \`record_refs[1]=REQUEST ID, data.goal_index, data.execution_claim=true\`로 고유. 현 unique index는 같은 REQUEST/goal의 두 번째 claim **거절** |
+| END 불변성 | DDL \`uq_operations_end_task\`, \`immutable_operations\` | **TASK별 END 하나만**. 첫 시도 END와 목표 END는 서로 다른 TASK를 참조해야 하며 이미 확정된 목표 END를 변경할 수 없음 |
+| 실제 실행·복구 | \`services/change_work.py\`, \`services/work_recovery.py\` | 변경 코드에서 claim이 하나보다 많으면 불일치로 막고 기존 claim을 재사용/조회한다. 복구도 goal별 claim이 단일하다고 가정. **2회 구현에는 reader·writer·복구 모두 변경 필요** |
+| 업무별 결과 투영 | OpenAPI V17.5 \`Work/WriteResult\`, Operations V03 | 공개 W04 결과는 목표당 단일 \`WriteResult\`; **내부 시도 1회/2회를 공개 응답 필드로 추가하지 않음** |
+
+### 5C.2 목표별 상태 및 종료 판단
+
+\`\`\`mermaid
+flowchart TD
+  A[accepted goal TASK 확정] --> B{시도 1 TASK claim 영속 확정?}
+  B -->|아니오·불명| HOLD[신규 외부 전송 차단·기록 재조회]
+  B -->|예| C[승인된 외부 효과 1회]
+  C --> D[독립 관측·시도 1 END]
+  D -->|confirmed| DONE[레슨 반영 및 목표 END 원자 확정]
+  D -->|unknown| UNKNOWN[효과 불명: 재전송 금지]
+  D -->|미발생 입증| E{조건부 재시도 허용?}
+  E -->|아니오| FINAL[근거 있는 목표 END]
+  E -->|예| F[최신 승인·reference·잠금·기간 재검증]
+  F -->|불일치| FINAL
+  F -->|일치| G[시도 2 claim TASK 영속 확정]
+  G -->|확정| H[외부 효과 최대 1회 추가]
+  G -->|불명| HOLD
+  H --> I[독립 관측·시도 2 END]
+  I -->|confirmed| DONE
+  I -->|미발생 확인 또는 불명| FINAL2[목표 END 또는 UNKNOWN]
+  DONE --> R[목표/대표 END 검증 및 W04]
+  FINAL --> R
+  FINAL2 --> R
+  UNKNOWN --> R
+\`\`\`
+
+- **시도 END**: 각각의 claim TASK에 결합하는 영속 결과다. 첫 시도에서 효과가 미발생으로 확정되어도 정책상 두 번째 시도가 가능하면 **목표 END를 아직 쓰지 않는다**.
+- **목표 END**: 목표에 더 이상 외부 변경 시도를 수행하지 않을 때 확정한다. confirmed 효과와 applied 변경이 있다면 같은 DB transaction에서 레슨 반영 및 목표 END를 묶는다. 미실행·실패·불명도 증거와 함께 목표를 종료하되 미해결 claim 또는 active writer를 성공/완료로 위장하지 않는다.
+- **대표 END**: 목표의 정확한 결과 하나씩과 모든 claim END, 작업 진행·정리 의무 조건을 확인한 뒤 기록한다. W04는 대표 END 우선, 아직 미종료면 유효 상태만 파생한다.
+- **불명과 재시도**: timeout·lost worker·DB commit unknown은 ‘변경 없음’의 증거가 아니다. 첫 claim/END의 기록 불명이나 외부 변화 여부가 불명확하면 추가 전송하지 않는다. 단지 *failed*라는 문자값만으로 재시도 허가하지 않고 **외부 효과 미발생의 독립 증거**가 필요하다.
+
+### 5C.3 최소 물리 변경 후보 (아직 DDL 적용 금지)
+
+**선호안:** 기존 Operations의 \`data.attempt\`에 **1 또는 2**를 명시하고, 과거 claim의 누락 attempt는 **1로 해석**한다. 데이터 타입은 숫자형 정수이며 모든 해당 claim은 반드시 1/2 중 하나로 평가되어야 한다.
+
+- 기존 \`uq_external_claim_goal\`의 고유 키를 논리상 \`(record_refs[1], goal_index, normalized_attempt)\`로 확장한다. \`normalized_attempt = COALESCE(data.attempt,1)\`는 **누락만 기본 1**로 보정하며 null/문자/소수/0/3/음수는 CHECK/신뢰 writer에서 거절해야 한다. SQL에서 \`->>\` 문자열 변환은 CHECK의 JSON type 확인 없이 캐스팅하지 않는다.
+- 같은 REQUEST + goal_index + attempt에 대한 중복 삽입은 유니크 제약으로 반드시 막는다. 이것은 **같은 외부 목표에 대한 별도 작업 충돌 제어**를 대신하지 않으므로 원래 계정/정확 외부 대상 잠금은 유지한다.
+- **2번 시도 허가**는 SQL CHECK만으로 증명되지 않는다. 1번 claim TASK/END의 일관성, 진짜 외부 효과 미발생 증거, 동일 승인, 만료/owner/reference/incident, 잠금·현재 작업자 상태를 한 트랜잭션 안에서 재검증하고 claim 2를 insert해야 한다. 그 이후에만 효과 가능 명령을 시작한다.
+- \`uq_operations_end_task\` 및 Operations 불변 트리거는 유지한다. 2번 시도를 위해 1번 기록을 수정하거나 END를 삭제하지 않는다.
+- **이행 범위:** corrected DB V12 수정안과 이전 데이터 호환성 시험, Operations registry/semantic writer·claim reader, W03·W04·S04·동시성/복구 시험을 **함께** 변경해야 한다. 새 테이블·새 외부 API·새 권한 객체가 필요하다는 근거는 없다.
+
+**원자성 검증 사례 (설계 시험 기준)**
+
+| 사례 | 필수 기대 결과 |
+|---|---|
+| 1번 시도 confirmed | 레슨 반영+목표 END, claim 2 거절 |
+| 1번 시도 미발생 입증·동일 기준 | claim 2 하나만 허용, 최초 claim/END 유지, 목표 END는 마지막에 확정 |
+| 1번 시도 unknown 또는 claim commit 불명 | claim 2 생성·외부 전송 금지; S04 증거 확인 |
+| 동시에 두 작업자가 2번 시도 요구 | 같은 목표의 두 번째 claim 정확히 하나, 다른 작업자는 기존 기록 조회·차단 |
+| 1번 시도 종료 후 승인/레퍼런스/계정 변경 | 재시도 전 관문에서 차단·필요 시 재승인 |
+| 2번 시도 실패·불명 | 3번 시도 금지, 정확 증거의 최종 목표 END |
+| claim 2 저장 직후 프로세스 종료 | 외부 전송 재생 금지; 효과 여부 증거 회수·불명 보존 |
+| 외부 confirmed 후 레슨 저장 실패 | 외부 효과는 보존, S04 내부 반영만 복구; 재시도 불가 |
+| 첫 시도 목표 END 이미 확정 | 같은 목표/승인 하에 새로운 claim 불가; 기존 END 불변 |
+| old data에 attempt 없음 | attempt 1로만 인식; 기존 유니크/END 관계 위반 없이 조회 |
+| attempt=0/3/null/문자/소수 | DB 또는 신뢰 writer에서 거절, 두 번째 시도 우회 불가 |
+
+### 5C.4 불일치 및 후속 작업 경계
+
+1. **정본 API 유지:** 공개 W02/W03/I01은 202 \`work_id\`, W04 \`Work\`는 현재 스키마 사용. legacy 문서의 \`work_ref\`/빈 W02 대상 설명은 새 공개 계약으로 사용하지 않는다.
+2. **현재 실제 구현은 시도 1회:** \`change_work.py\`와 \`work_recovery.py\`는 단일 claim이라는 전제이므로 설계만 2회로 확정했다고 운영 가능을 선언할 수 없다.
+3. **최소 수정 기준:** (i) 기존 accepted REQUEST와 목표 TASK 소유권, (ii) 시도별 claim/END, (iii) 레슨 반영과 최종 목표 END의 원자성, (iv) 대표 END 완전성, (v) 독립 관측·원본 필드 보존을 검증한 뒤 변경 적용한다.
+4. **기타 기능 연결:** W01 변환·S01/S02 레퍼런스 후보·AI 보조는 **새로운 외부 변경 시도 허가를 발급하지 않는다**. 검증된 후보라도 승인 범위나 현 대상 효과가 바뀌면 기존 승인으로 쓰기 금지.
+
+**본 절의 판정:** 논리적 시도 1→최대 2 처리와 Operations 변화 지점까지는 확정 가능. DB amendment의 구체 SQL, 실제 동시성 시험, 구현 반영은 미완료. **사용자에게 새로운 선택을 요구할 사항은 없으며**, 기존 재시도 1회 추가 결정에 부합하는 최소 변경 방향으로 검증을 진행한다.
+
 ## 6. 읽기·불러오기·복구의 다른 경로
 
 - **W02 READ:** 영속 접수→대상 조회→identity-bound 관측과 정확한 field `observed_at` 저장→기존 confirmed 값과 비교. unknown은 이전 확인값을 지우지 않는다. 조회 중 외부 쓰기 없음.
