@@ -45,13 +45,14 @@ flowchart LR
  CHECK -->|정상| RESULT[업무 결과/각 모듈 Operations 기록]
  CHECK -->|기준·화면 구조 변경| OBS[S01 읽기 전용 구조 관측]
  OBS --> REF[S02 검증·복원 또는 범위 차단]
- REF -->|새 검증 근거/재승인 필요| RUN
+ REF -->|검증된 새 기준: 기존 승인 자동 재사용 금지| NEW[필요 시 새 준비·승인]
+ NEW --> RUN
  CHECK -->|미종료·효과 불명| REC[S04 증거 중심 복구]
  REC -->|확정 사실만| RESULT
  REC -->|확인 불가| STOP[안전 중단·알림]
  CHECK -->|자원 반환/철회| CL[S03 소유자별 정리]
  CL --> RESULT
- CHECK -->|모든 안전 이벤트| OP[S05 운영 관측·알림]
+ CHECK -->|필요한 운영 사건| OP[S05 운영 관측·알림]
  REF --> OP
  STOP --> OP
 ```
