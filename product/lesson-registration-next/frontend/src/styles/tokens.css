@@ -1,8 +1,9 @@
-/* 차자유 TASK-077 디자인 토큰 (계획안 v0.7의 10장)
+/* 차자유 TASK-077 디자인 토큰 (계획안 v0.8의 10장)
    출처: 확정 시안 impl-screens-20261203 (v0.8, 2026-12-04)
    [시안] 시안 값 그대로 · [조정] 명도 대비 4.5:1을 맞추려고 바꾼 값 · [추가] 시안에 없어 제안하는 값
    [강조] 기본값은 진분홍(R02 제안, 2026-12-23). 강조색 버튼은 이 표시가 있는 값만 바꾼다 */
 :root {
+  color-scheme: light;
   /* 강조색 묶음 [강조] */
   --c-accent: #BE1E5A;              /* 로고, 선택 테두리 */
   --c-cta-primary: #BE1E5A;         /* 주 버튼, 세컨더리 테두리, 막대 */
@@ -36,9 +37,12 @@
   --c-ok: #16773F;       --c-ok-bg: #E7F6EC;       /* [시안] 확인됨 */
   --c-warn: #8A6200;     --c-warn-bg: #FFF3CD;     /* [시안] 확인 필요 */
   --c-idle: #666666;     --c-idle-bg: #F1F1F1;     /* [조정] 글자색만 #777에서 변경 */
+  --c-idle-fill: #666666;                           /* [추가] 흰 글자나 흰 손잡이를 얹는 면: 단계 번호, 꺼진 스위치 */
+  --c-done: #1E2A2A;                                /* [추가] 끝낸 단계의 막대 */
   --c-verdict-ok: #1E2A2A;                          /* [시안] 성공 결과 카드 */
   --c-verdict-unknown: #F6B500; --c-verdict-unknown-ink: #231A00; /* [시안] 불명 결과 카드 */
-  --c-danger: #8F1714;   --c-danger-bg: #FBEDEC;   /* [추가] 삭제·탈퇴·철회 */
+  --c-danger: #8F1714;   --c-danger-bg: #FBEDEC;   --c-danger-ink: #8F1714;   /* [추가] 삭제·탈퇴·철회. 버튼 면 / 옅은 면 / 그 위의 글자 */
+  --c-swatch-line: transparent;                     /* [추가] 색 견본의 테두리. 어두운 색 견본이 어두운 판에 묻힐 때만 보인다 */
   /* 글자 크기 */
   --fs-12: 12px; --fs-13: 13px; --fs-14: 14px; --fs-15: 15px;
   --fs-16: 16px; --fs-18: 18px; --fs-22: 22px; --fs-28: 28px;
@@ -61,6 +65,26 @@
   --sh-pop: 0 18px 40px rgba(0, 0, 0, .2);          /* [추가] 색 판, 겹쳐 열린 패널 */
   --sh-fab: 0 8px 22px rgba(0, 0, 0, .18);          /* [추가] 떠 있는 버튼 */
   --t-fast: .2s; --t-panel: .22s; --ease: cubic-bezier(.2, .8, .2, 1);
+}
+/* 어두운 화면 (계획안 10.4, FN-COM-07). 계정에서 어둡게를 고르거나 기기 설정을 따를 때 theme-boot.js와 core/theme.js가 켠다.
+   강조색 묶음의 값은 accent.js가 고른 색에 맞춰 다시 계산하며, 여기에는 기본 진분홍의 값을 둔다 */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --c-accent: #FF8DB4; --c-accent-ink: #FF9DBF; --c-pink: #35202A; --c-pink-2: #4A2636; --c-dash: #4A3A41;
+  --c-cta-primary: #BE1E5A; --c-cta-primary-hover: #A0194C;
+  --c-script: #E58BAB; --c-thread: #DB83A4; --c-spool-1: #B31C55; --c-spool-2: #C6396E;
+  --sh-cta: 0 14px 30px rgba(190,30,90,.28); --sh-now: 0 8px 22px rgba(190,30,90,.12);
+  --c-ink: #F2F2F2; --c-ink-2: #E2E2E2; --c-sub: #C4C4C4; --c-muted: #A8A8A8;
+  --c-bg: #141414; --c-surface: #1E1E1E; --c-surface-2: #262626; --c-surface-3: #333333;
+  --c-line: #333333; --c-line-strong: #454545; --c-line-ctl: #8A8A8A; --c-line-ink: #CFCFCF; --c-swatch-line: #8A8A8A;
+  --c-backdrop: rgba(0, 0, 0, .7);
+  --c-error-ink: #FF9A94; --c-ok: #8FD9A8; --c-ok-bg: #1D2E23; --c-warn: #F0CC6A; --c-warn-bg: #332B14;
+  --c-idle: #B5B5B5; --c-idle-bg: #333333; --c-idle-fill: #6E6E6E; --c-done: #C4C4C4; --c-verdict-ok: #3A4A4A;
+  --c-danger-bg: #3A2020; --c-danger-ink: #FF9A94;
+  /* 어두운 바탕에서는 그림자가 보이지 않아 옅은 테두리로 떠 있는 면을 구분한다 */
+  --sh-modal: 0 0 0 1px #454545, 0 24px 60px rgba(0, 0, 0, .6);
+  --sh-pop: 0 0 0 1px #454545, 0 18px 40px rgba(0, 0, 0, .6);
+  --sh-fab: 0 8px 22px rgba(0, 0, 0, .6);
 }
 :focus-visible { outline: 2px solid var(--c-accent-ink); outline-offset: 2px; box-shadow: 0 0 0 5px var(--c-pink-2); }
 @media (prefers-reduced-motion: reduce) {

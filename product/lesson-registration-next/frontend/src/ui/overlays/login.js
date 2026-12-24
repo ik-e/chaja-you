@@ -13,7 +13,7 @@ export function openLogin({ name, interaction, note, onCheck, onClose }) {
   const check = async (modal) => { modal.setBusy(true, '지금 상태를 확인하고 있습니다.'); await onCheck(); modal.setBusy(false, modal.element.open ? '아직 로그인을 기다리고 있습니다.' : ''); };
   const modal = openModal({
     title: `${name} 로그인`, size: 'lg', onClose: () => { badge.stop(); frame.remove(); onClose?.(); },
-    body: [el('div', { class: 'ui-row login-head' }, el('p', {}, `아래 ${name} 화면에서 직접 로그인해 주세요. 차자유는 비밀번호와 인증번호를 저장하지 않습니다.`), badge.element), frame, el('p', { class: 'ui-sub' }, `로그인이 확인되면 이 창은 자동으로 닫힙니다. 창을 닫아도 업무는 계속되며, 시간이 남아 있으면 다시 열 수 있습니다. ${note}`)],
+    body: [el('div', { class: 'ui-row login-head' }, el('p', {}, `아래 ${name} 화면에서 직접 로그인해 주세요. 차자유는 비밀번호와 인증번호를 저장하지 않습니다.`), el('p', { class: 'login-short' }, '비밀번호와 인증번호는 저장하지 않습니다.'), badge.element), frame, el('p', { class: 'ui-sub' }, `로그인이 확인되면 이 창은 자동으로 닫힙니다. 창을 닫아도 업무는 계속되며, 시간이 남아 있으면 다시 열 수 있습니다. ${note}`)],
     actions: [{ label: '닫기', grade: 'tertiary', start: true, cancel: true }, { label: '다시 연결', grade: 'tertiary', start: true, onClick: async (m) => { await check(m); if (m.element.open) frame.src = url; } },
       { label: '새 창으로 열기 ↗', grade: 'secondary', onClick: () => window.open(url, '_blank', 'noopener') }, { label: '지금 상태 확인', grade: 'primary', onClick: check }],
   });

@@ -1,6 +1,6 @@
 # 차자유 레슨 화면 (R04)
 
-프레임워크와 패키지 없이 표준 HTML, CSS, ES Modules로 만든다. 설계 기준은 R04 workspace의 `TASK-077 UIUX 구현 및 독립검증 계획안 v0.7`, API는 OpenAPI 17.5다.
+프레임워크와 패키지 없이 표준 HTML, CSS, ES Modules로 만든다. 설계 기준은 R04 workspace의 `TASK-077 UIUX 구현 및 독립검증 계획안 v0.8`, API는 OpenAPI 17.5다.
 
 ## 지금 있는 것 (I0~I5)
 
@@ -13,11 +13,12 @@
 | `src/ui/platform/` | 등록물 카드(`listings.js`), 조회 결과 고르기와 불러온 결과(`results.js`), 기다리는 카드(`waiting.js`) |
 | `src/ui/work/` | 대행 업무 네 단계의 공통 틀(`frame.js`), 준비한 대상 카드(`review.js`), 결과 카드(`results.js`) |
 | `src/ui/overlays/` | 보관 동의·철회(SCR-061), 탈퇴 확인(SCR-063), 저장 충돌(SCR-013), 삭제·불러오기(SCR-014), 처리 여부 확인(SCR-029, `unknown.js`), 불러오기 확인(SCR-031, `import.js`), 사진·자료 사용처(SCR-017, `uses.js`), 플랫폼 로그인(SCR-024, `login.js`), 직접 등록용 작성안과 외부 삭제 승인(SCR-023·027, `work.js`) |
-| `src/ui/` | 화면 틀, 단계 카드, 좌우 패널, 자리 표시(`skeleton.js`), 가이드 문구, 모달, 알림, 강조색 판, 버튼, 진행 막대 |
-| `src/core/` | DOM을 쓰지 않는 모듈. API 호출, 첫 화면 판단, 화면 주소, 로그인 안내 문구, 강조색 계산, 브라우저 저장, 레슨 입력 변환·검사(`lesson-schema.js`), 작성 진행, 저장 판단과 비교(`draft-recovery.js`), 파일 올리기, 관측 4필드(`observation.js`), 등록물 묶기와 플랫폼 상태(`platform-list.js`), 유튜브 주소 검사(`youtube.js`), 플랫폼별 사진·영상 조건(`media-rules.js`)과 자료의 사용처(`material-uses.js`), 불러오기 조건(`import-validator.js`), 업무 상태 확인(`work-state.js`), 진행 중인 조회 기억(`lookups.js`), 등록할 플랫폼 조건(`work-targets.js`), 준비 결과 읽기(`preparation.js`), 결과 판정(`work-results.js`), 단계 이동 규칙(`work-steps.js`), 고르고 승인하는 동안의 기억(`work-desk.js`) |
-| `src/styles/` | 토큰, 공통 부품, 화면 틀, 화면별 모양. 색상값은 `tokens.css`에만 둔다 |
+| `src/ui/` | 화면 틀, 단계 카드, 좌우 패널, 자리 표시(`skeleton.js`), 가이드 문구, 모달, 알림, 강조색 판, 화면 밝기(`theme.js`), 버튼, 진행 막대 |
+| `src/core/` | DOM을 쓰지 않는 모듈. API 호출, 첫 화면 판단, 화면 주소, 로그인 안내 문구, 강조색 계산, 화면 밝기(`theme.js`), 브라우저 저장, 레슨 입력 변환·검사(`lesson-schema.js`), 작성 진행, 저장 판단과 비교(`draft-recovery.js`), 파일 올리기, 관측 4필드(`observation.js`), 등록물 묶기와 플랫폼 상태(`platform-list.js`), 유튜브 주소 검사(`youtube.js`), 플랫폼별 사진·영상 조건(`media-rules.js`)과 자료의 사용처(`material-uses.js`), 불러오기 조건(`import-validator.js`), 업무 상태 확인(`work-state.js`), 진행 중인 조회 기억(`lookups.js`), 등록할 플랫폼 조건(`work-targets.js`), 준비 결과 읽기(`preparation.js`), 결과 판정(`work-results.js`), 단계 이동 규칙(`work-steps.js`), 고르고 승인하는 동안의 기억(`work-desk.js`) |
+| `src/styles/` | 토큰, 공통 부품, 화면 틀, 화면별 모양. 색상값은 `tokens.css`에만 두고, 어두운 값은 같은 파일의 `:root[data-theme="dark"]`에 둔다 |
+| `src/theme-boot.js` | 어두운 화면을 고른 사람에게 흰 바탕이 번쩍이지 않도록 두 문서가 스타일보다 먼저 읽는 짧은 스크립트 |
 | `tests/support/mock-server.mjs` | OpenAPI 17.5로 요청과 응답을 검사하는 모의 서버. 장애 주입 지원. 레슨·파일 처리는 `mock-lessons.mjs`, 조회·불러오기·승인 실행은 `mock-works.mjs`, 준비 검사는 `mock-preparations.mjs`, 예시 레슨은 `sample-lessons.mjs` |
-| `tests/e2e/gates.test.mjs` | 전 화면 실측. 버튼 위계와 간격, 대비, 이름, 넘침, 화면 길이, 키보드 초점, XSS, 비용 측정(완료 여부, 클릭 수, 되돌아간 횟수, 자동 조작 시간). 훑는 화면은 `tests/support/scenes.mjs`, 재는 법은 `audit.mjs`. 화면을 더하면 `scenes.mjs`에도 넣는다 |
+| `tests/e2e/gates.test.mjs` | 전 화면 실측. 버튼 위계와 간격, 대비, 이름, 넘침, 화면 길이, 키보드 초점, XSS, 어두운 화면의 대비와 경계, 비용 측정(완료 여부, 클릭 수, 되돌아간 횟수, 자동 조작 시간). 훑는 화면은 `tests/support/scenes.mjs`, 재는 법은 `audit.mjs`. 화면을 더하면 `scenes.mjs`에도 넣는다 |
 | `tests/live/` | 실제 백엔드와 PostgreSQL에 붙이는 연동 시험. Google, 파일 저장소, 플랫폼은 대역이다 |
 | `tests/gallery/` | 공통 부품 견본(`index.html`)과 플랫폼 목록·가져오기 창·사진 자료 견본(`screens.html`, 사진 자료는 `#/materials`, 불러오는 동안은 `#/loading`, 제출 결과는 `#/results`, 삭제 거절은 `#/delete`) |
 
@@ -48,6 +49,9 @@ LIVE_PYTHON=/경로/venv/bin/python LIVE_DSN="host=127.0.0.1 port=55439 user=cju
 - 공통 CI가 `src/main.js`, `src/style.css`가 있는 것을 확인한다. `package.json`은 검사 도구(ESLint, Prettier)만 담으며 제품 화면은 패키지를 쓰지 않는다.
 - `api-client.js`는 실패를 `effect: 'none'`(처리되지 않음)과 `'unknown'`(처리 여부 모름)으로 나눈다. `unknown`을 완료나 실패로 표시하거나 자동으로 다시 보내지 않는다.
 - 단계 이름은 `src/ui/step-cards.js`에서만 정한다.
+- 화면 밝기는 이 브라우저의 `cju.theme`에만 남고 서버로 보내지 않는다. 값이 없거나 읽지 못하면 밝게 연다. 판단 규칙은 `core/theme.js`와 `theme-boot.js` 두 곳에 있으므로 함께 고친다(`theme.test.mjs`가 같은지 확인한다).
+- 색 토큰을 더하면 밝은 값과 어두운 값을 함께 정한다. 흰 글자를 얹는 회색 면은 `--c-idle-fill`, 회색 글자는 `--c-idle`을 쓴다. 강조색 묶음의 값은 `accent.js`가 바탕에 맞춰 계산해 덮어쓴다.
+- 플랫폼과 Google이 그리는 로그인 화면은 어두운 화면에서도 그쪽 색으로 보인다.
 - 화면 안의 호출은 `main.js`의 `api`를 쓴다. 로그인 만료(401)와 폐기된 계정(403)은 여기서 로그인 화면으로 보낸다.
 - 레슨 저장은 `L03`을 다시 읽어 비교한 뒤에만 보낸다(D-4: 화면 비교). 다시 읽기와 저장 사이의 짧은 틈에 생긴 변경은 화면만으로 막을 수 없다.
 - 사용자 데이터의 정본은 서버다(R01 협의, 2026-12-23). 로그아웃, 만료, 탈퇴 때와 로그인 화면이 열릴 때 탭에 남은 사용자 상태를 모두 지우고, 다시 로그인하면 서버에서 새로 읽는다. 저장하지 않은 입력은 복원하지 않으며, 새로고침하기 전에 브라우저가 묻는다.

@@ -3,8 +3,10 @@ import { prefs } from '../core/prefs.js';
 import { button, iconButton } from './button.js';
 import { el } from './dom.js';
 
-export function mountAccent() {
-  const accent = createAccent({ target: document.documentElement, storage: prefs });
+/** theme은 mountTheme()이 돌려준 밝기다. */
+export function mountAccent(theme) {
+  const accent = createAccent({ target: document.documentElement, storage: prefs, isDark: () => theme.dark });
+  theme.watch(() => { accent.refresh(); if (!panel.hidden) render({ keepText: true }); });
   const swatches = ACCENTS.map(({ name, hex }) => {
     const node = el('button', { type: 'button', class: 'swatch', 'aria-label': `${name} ${hex.toUpperCase()}`, title: name, on: { click: () => choose(hex) } });
     node.style.setProperty('--swatch', hex);
@@ -28,11 +30,12 @@ export function mountAccent() {
   const fab = el('button', { type: 'button', class: 'fab', 'aria-label': '강조색 바꾸기', 'aria-expanded': 'false', on: { click: () => (panel.hidden ? open() : close()) } }, el('i', { 'aria-hidden': 'true' }), el('span', { class: 'fab__text' }, '강조색'));
 
   function render({ keepText = false } = {}) {
-    const hex = accent.current; const cta = deriveAccent(hex)['--c-cta-primary']; const known = [...ACCENTS, MOCKUP_RED].find((a) => a.hex === hex);
+    const hex = accent.current; const used = deriveAccent(hex, { dark: theme.dark }); const cta = used['--c-cta-primary']; const known = [...ACCENTS, MOCKUP_RED].find((a) => a.hex === hex);
     for (const s of swatches) s.node.setAttribute('aria-pressed', String(s.hex === hex));
     if (!keepText) hexInput.value = hex.toUpperCase();
     hexInput.removeAttribute('aria-invalid'); hexError.textContent = ''; colorInput.value = hex;
-    note.textContent = `${known?.name ?? '직접 고른 색'} ${hex.toUpperCase()} · ${cta === hex ? '흰 바탕에서 글자까지 읽기 쉬운 색입니다.' : `글자가 읽히도록 버튼에는 더 짙은 ${cta.toUpperCase()}을 씁니다.`}`;
+    const bright = cta === hex ? '흰 바탕에서 글자까지 읽기 쉬운 색입니다.' : `글자가 읽히도록 버튼에는 더 짙은 ${cta.toUpperCase()}을 씁니다.`;
+    note.textContent = `${known?.name ?? '직접 고른 색'} ${hex.toUpperCase()} · ${theme.dark ? `어두운 화면에서는 버튼에 ${cta.toUpperCase()}, 글자에 ${used['--c-accent-ink'].toUpperCase()} 색을 씁니다.` : bright}`;
   }
   function choose(hex) { accent.preview(hex); render(); }
   function open() { panel.hidden = false; fab.setAttribute('aria-expanded', 'true'); render(); (swatches.find((s) => s.hex === accent.current) ?? swatches[0]).node.focus(); }

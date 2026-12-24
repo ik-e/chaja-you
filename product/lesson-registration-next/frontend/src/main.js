@@ -13,11 +13,13 @@ import { settingsPage } from './ui/pages/settings.js';
 import { workRunPage } from './ui/pages/work-run.js';
 import { workPage } from './ui/pages/work.js';
 import { showWorks } from './ui/shell.js';
+import { mountTheme } from './ui/theme.js';
 import { createToaster } from './ui/toast.js';
 
 const root = document.getElementById('root');
 const client = createApiClient();
 const toast = createToaster();
+const theme = mountTheme();
 const desk = createDesk(tabStore, showWorks);
 let token = null; // 이 문서를 연 로그인. 로그인할 때마다 바뀌는 값이라 다른 탭에서 새로 로그인했는지 알 수 있다.
 let signedIn = false;
@@ -56,7 +58,7 @@ const retired = (confirmed) => leave(confirmed ? 'state=retired' : 'state=retire
 function pageFor(route, entry) {
   if (entry.kind === 'failed') return failedPage(entry.failure, () => render());
   if (entry.kind === 'guest') return onboardingPage('guest');
-  if (route === 'settings') return settingsPage({ api, settings: entry.settings, toast, onLogout: logout, onRetired: retired });
+  if (route === 'settings') return settingsPage({ api, settings: entry.settings, theme, toast, onLogout: logout, onRetired: retired });
   if (route === 'platforms' || route === 'platform') { const lookNow = desk.look !== null && desk.look === platformIdOf(location.hash); desk.look = null; return platformsPage({ lookNow, api, store: tabStore, platformId: platformIdOf(location.hash), lessons: entry.lessons, failed: entry.kind === 'lessons-failed', onRetry: () => render(), startWork, lookAt: (id) => { desk.look = id; go(`#/platforms/${id}`); } }); }
   if (route === 'entry' && entry.kind === 'first') return onboardingPage('first');
   if (route === 'home') return onboardingPage(entry.kind === 'first' ? 'first' : 'member');
@@ -103,7 +105,7 @@ async function render({ moved = false } = {}) {
 }
 
 show(waitingPage('불러오고 있습니다.'));
-mountAccent();
+mountAccent(theme);
 showWorks(desk.works);
 addEventListener('hashchange', moved);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && switched()) startOver(); });

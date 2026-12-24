@@ -7,6 +7,7 @@ import { el } from './ui/dom.js';
 import { googleButton } from './ui/google-button.js';
 import { policyNav } from './ui/policy-links.js';
 import { createBar } from './ui/shell.js';
+import { mountTheme } from './ui/theme.js';
 
 // SCR-070. A01이 303으로 여기에 돌려보내므로 본 화면과 다른 문서로 둔다.
 const api = createApiClient();
@@ -36,4 +37,4 @@ document.getElementById('root').replaceChildren(el('div', { class: 'app' }, crea
   googleButton({ clientId: document.querySelector('meta[name="google-client-id"]').content, loginUri: `${location.origin}/auth/google` }), linkButton('첫 화면으로 돌아가기', { grade: 'secondary', href: '../' }),
   el('p', { class: 'ui-sub' }, '차자유에 로그인합니다. 크몽·숨고·프람피 같은 플랫폼 로그인과는 다릅니다.'), policyNav(),
   notice?.code && el('details', { class: 'ui-details' }, el('summary', {}, '오류 상세 코드 보기'), el('p', {}, el('code', {}, notice.code))))));
-mountAccent();
+mountAccent(mountTheme());

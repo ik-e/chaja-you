@@ -1,6 +1,7 @@
 // R02 의견(2026-12-23)을 반영한 화면과 불러오는 동안·제출 결과·삭제 거절(#/loading, #/results, #/delete)의 견본. 제품의 화면 코드를 그대로 쓰고 서버 응답만 예시로 바꿨다. 아무 곳에도 보내지 않는다.
 import { createDesk } from '../../src/core/work-desk.js';
 import { mountAccent } from '../../src/ui/accent-picker.js';
+import { mountTheme } from '../../src/ui/theme.js';
 import { button } from '../../src/ui/button.js';
 import { el } from '../../src/ui/dom.js';
 import { askSource } from '../../src/ui/overlays/lesson.js';
@@ -41,4 +42,4 @@ async function show() {
   root.replaceChildren(page.element); if (location.hash === '#/materials') { const sections = document.querySelectorAll('.ed-section'); sections.forEach((s, i) => { s.open = i === 3; }); sections[3]?.scrollIntoView(); }
   if (location.hash === '#/delete') { const press = (label, inside) => [...document.querySelectorAll(`${inside} button`)].find((b) => b.textContent === label).click(); press('레슨 삭제', '#root'); press('레슨 삭제', 'dialog'); }
 }
-addEventListener('hashchange', show); await show(); mountAccent();
+addEventListener('hashchange', show); await show(); mountAccent(mountTheme());
