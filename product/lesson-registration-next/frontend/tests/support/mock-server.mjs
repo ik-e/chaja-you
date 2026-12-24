@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { operations, validate } from './contract.mjs';
 import { lessonHandlers, storageRequest } from './mock-lessons.mjs';
 import { freshWorks, workHandlers } from './mock-works.mjs';
-import { PLATFORM_NAMES, SAMPLE_FILE, SAMPLE_POLICY, SUPPORTED, sampleLessons, sampleListings } from './sample-lessons.mjs';
+import { PLATFORM_NAMES, SAMPLE_FILE, SAMPLE_POLICY, SUPPORTED, dressPolicy, sampleLessons, sampleListings } from './sample-lessons.mjs';
 
 const FRONTEND = fileURLToPath(new URL('../../', import.meta.url));
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -65,13 +65,11 @@ export async function startMockServer({ port = 0 } = {}) {
   const dressLogin = (html) => (state.gis === 'unset' ? html : html.replace('name="google-client-id" content=""', 'name="google-client-id" content="mock-client"')
     .replace('</head>', state.gis === 'mock' ? '<script src="/tests/support/mock-gis.js"></script></head>' : '</head>'));
 
-  // 약관 주소는 배포할 때 두 문서에 넣는 값이다. policy: null(받기 전) | { terms, privacy }
-  const dressPolicy = (html) => (state.policy ? html.replace('name="terms-url" content=""', `name="terms-url" content="${state.policy.terms}"`).replace('name="privacy-url" content=""', `name="privacy-url" content="${state.policy.privacy}"`) : html);
 
   async function serveFile(url, res) {
     if (url.pathname === '/login') { res.writeHead(301, { Location: `/login/${url.search}` }).end(); return undefined; }
-    if (url.pathname === '/login/') { res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store' }).end(dressPolicy(dressLogin(await readFile(join(FRONTEND, 'login/index.html'), 'utf8')))); return undefined; }
-    if (url.pathname === '/') { res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store' }).end(dressPolicy(await readFile(join(FRONTEND, 'index.html'), 'utf8')).replace('</head>', '<script src="/tests/support/mock-storage.js"></script></head>')); return undefined; }
+    if (url.pathname === '/login/') { res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store' }).end(dressPolicy(dressLogin(await readFile(join(FRONTEND, 'login/index.html'), 'utf8')), state.policy)); return undefined; }
+    if (url.pathname === '/') { res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store' }).end(dressPolicy(await readFile(join(FRONTEND, 'index.html'), 'utf8'), state.policy).replace('</head>', '<script src="/tests/support/mock-storage.js"></script></head>')); return undefined; }
     // 원격 로그인 화면(R05)의 대역. 실제 로그인 정보는 받지 않는다. '로그인 끝내기'를 누르면 기다리던 업무가 이어진다.
     if (url.pathname.startsWith('/viewer/')) {
       if (url.searchParams.has('done')) state.works.hold = null; const open = state.works.hold === 'login';

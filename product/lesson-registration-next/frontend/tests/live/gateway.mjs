@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { operations } from '../support/contract.mjs';
+import { dressPolicy } from '../support/sample-lessons.mjs';
 
 const FRONTEND = fileURLToPath(new URL('../../', import.meta.url));
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
@@ -19,7 +20,7 @@ const bytesOf = async (req) => { const parts = []; for await (const p of req) pa
 export async function startLive({ python, dsn }) {
   const dir = mkdtempSync(join(tmpdir(), 'cju-live-')); const [key, cert] = [join(dir, 'k.pem'), join(dir, 'c.pem')];
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=localhost', '-keyout', key, '-out', cert], { stdio: 'ignore' });
-  const calls = []; const drops = []; const log = []; const port = await freePort(); let origin;
+  const calls = []; const drops = []; const scene = { policy: null }; const log = []; const port = await freePort(); let origin;
   const ask = (path, { method = 'GET', headers = {}, body } = {}) => new Promise((yes, no) => { const r = http.request({ host: '127.0.0.1', port, path, method, headers }, (res) => { const parts = []; res.on('data', (p) => parts.push(p)); res.on('end', () => yes({ status: res.statusCode, headers: res.headers, body: Buffer.concat(parts) })); }); r.on('error', no); r.end(body); });
   const server = https.createServer({ key: readFileSync(key), cert: readFileSync(cert) }, async (req, res) => {
     res.setHeader('Connection', 'close'); const url = new URL(req.url, origin);
@@ -37,6 +38,7 @@ export async function startLive({ python, dsn }) {
     const path = normalize(url.pathname); const file = join(FRONTEND, path.endsWith(sep) ? `${path}index.html` : path);
     try {
       let data = await readFile(file); if (path.startsWith('/login')) data = data.toString().replace('name="google-client-id" content=""', 'name="google-client-id" content="mock-client"').replace('</head>', '<script src="/tests/support/mock-gis.js"></script></head>');
+      if (extname(file) === '.html') data = dressPolicy(data.toString(), scene.policy);
       res.writeHead(200, { 'Content-Type': MIME[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' }).end(data);
     } catch { res.writeHead(404).end(); }
   });
@@ -44,6 +46,6 @@ export async function startLive({ python, dsn }) {
   const backend = spawn(python, [fileURLToPath(new URL('./backend.py', import.meta.url))], { env: { PATH: process.env.PATH, PYTHONDONTWRITEBYTECODE: '1', LIVE_ORIGIN: origin, LIVE_DSN: dsn, LIVE_PORT: String(port) } });
   for (const s of [backend.stdout, backend.stderr]) s.on('data', (d) => log.push(d.toString()));
   const close = async () => { backend.kill(); server.closeAllConnections(); await new Promise((r) => { server.close(r); }); rmSync(dir, { recursive: true, force: true }); };
-  for (let i = 0; i < 100; i += 1) { if (await ask('/health').then((r) => r.status === 200, () => false)) return { origin, calls, log, close, drop: (op) => drops.push(op), set: async (body) => JSON.parse((await ask('/__live/set', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).body) }; if (backend.exitCode !== null) break; await new Promise((r) => { setTimeout(r, 100); }); }
+  for (let i = 0; i < 100; i += 1) { if (await ask('/health').then((r) => r.status === 200, () => false)) return { origin, calls, log, scene, close, drop: (op) => drops.push(op), set: async (body) => JSON.parse((await ask('/__live/set', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).body) }; if (backend.exitCode !== null) break; await new Promise((r) => { setTimeout(r, 100); }); }
   await close(); throw new Error(`백엔드가 켜지지 않음: ${log.join('')}`);
 }

@@ -54,3 +54,5 @@ export function summaryOf(l) {
 }
 /** 약관 주소의 대역. 실제 주소는 R01이 전달한다. */
 export const SAMPLE_POLICY = { terms: 'https://policy.example/terms', privacy: 'https://policy.example/privacy' };
+/** 약관 주소는 배포할 때 두 문서에 넣는 값이다. policy: null(받기 전) | { terms, privacy } */
+export const dressPolicy = (html, policy) => (policy ? html.replace('name="terms-url" content=""', `name="terms-url" content="${policy.terms}"`).replace('name="privacy-url" content=""', `name="privacy-url" content="${policy.privacy}"`) : html);

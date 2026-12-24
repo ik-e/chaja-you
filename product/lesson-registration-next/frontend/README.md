@@ -2,7 +2,7 @@
 
 프레임워크와 패키지 없이 표준 HTML, CSS, ES Modules로 만든다. 설계 기준은 R04 workspace의 `TASK-077 UIUX 구현 및 독립검증 계획안 v0.8`, API는 OpenAPI 17.5다.
 
-## 지금 있는 것 (I0~I5)
+## 지금 있는 것 (I0~I5, I7)
 
 | 위치 | 내용 |
 | :--- | :--- |
