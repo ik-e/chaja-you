@@ -1,0 +1,105 @@
+{
+  "status": "static_contract_review_partial",
+  "source_revision": "696bf030b646af2631f4b42b951eea5e396342fc",
+  "sources": [
+    "docs/design/api/db-v12-schema-corrected.sql@9b9e313f8318850b660aaa5bdc3f7944a2cf6041",
+    "OPERATIONS-ACTION-REGISTRY-V02.json@649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac"
+  ],
+  "checks": [
+    {
+      "id": "V01",
+      "check": "DB active snapshot invariant",
+      "flows": "L01 L04 L05 L06 L07 W03 I01",
+      "status": "compatible_with_writer_guard",
+      "evidence": "Retired rows may have no snapshots; active rows require at least one. L07 last snapshot blocks; W03 last applied removal retires atomically."
+    },
+    {
+      "id": "V02",
+      "check": "Materials pointers",
+      "flows": "L01 L04 L05 L07 W03 I01 S03",
+      "status": "compatible_with_writer_guard",
+      "evidence": "DDL validates unique URLs and resolving object pointers; writer must preserve protected/unlinked entries and reindex applied pointers."
+    },
+    {
+      "id": "V03",
+      "check": "Claim uniqueness",
+      "flows": "W03 S04",
+      "status": "blocked_decision",
+      "evidence": "Pinned corrected DDL unique (REQUEST, goal_index), no attempt dimension. Second claim cannot be authorized by this baseline; reconcile approved amendment before enabling."
+    },
+    {
+      "id": "V04",
+      "check": "Record pairs and immutability",
+      "flows": "A01 A03 A04 A05 L01 L04 L05 L06 L07 W01 W02 W03 W04 I01 S01 S02 S03 S04 S06 S07",
+      "status": "compatible_with_writer_guard",
+      "evidence": "SQL enforces unique RESPONSE/END, matching owner/version, prior references, immutable records. Registry, representative/goal uniqueness and semantic scope require trusted writer."
+    },
+    {
+      "id": "V05",
+      "check": "Platform anchor",
+      "flows": "P01 W01 W02 W03 I01 S01 S02 S06 S07",
+      "status": "release_gate",
+      "evidence": "DDL protects nonnull reference generations only; null-reference anchor deletion/homepage change must be blocked by trusted writer."
+    },
+    {
+      "id": "V06",
+      "check": "Account consent",
+      "flows": "A03 A04 A05 S03 S06 S07",
+      "status": "compatible_with_writer_guard",
+      "evidence": "Strict boolean settings; durable consent/purge/generation and command fencing are writer/runtime responsibilities."
+    },
+    {
+      "id": "V07",
+      "check": "Action registry",
+      "flows": "all",
+      "status": "compatible_with_supplement",
+      "evidence": "18 public actions plus S01/S02/S03/S06; F01/F02 telemetry per FILE-01; S04 reuse, S05 telemetry, S07 RECORD_AUTH_EVIDENCE. No invented action."
+    },
+    {
+      "id": "V08",
+      "check": "Applied record identity",
+      "flows": "W03 I01 L02 L03",
+      "status": "release_gate",
+      "evidence": "Nested platform_id/record_id not physical FK; writer validates exact goal END, owner, target and same transaction."
+    },
+    {
+      "id": "V09",
+      "check": "External effect versus cleanup",
+      "flows": "W02 W03 I01 S03 S04",
+      "status": "needs_control_flow_refinement",
+      "evidence": "Cleanup failure separate from business effect; target END atomic with applied mutation where required; later end operation must reuse exact END, not insert duplicate."
+    },
+    {
+      "id": "V10",
+      "check": "Public status consistency",
+      "flows": "A01 L01 F01",
+      "status": "needs_contract_sync",
+      "evidence": "DD-01 classification pending; L01 404 and F01 422 in draft not in OpenAPI 17.5 status inventory. Resolve against exact schemas before freeze."
+    },
+    {
+      "id": "V11",
+      "check": "Logout authentication",
+      "flows": "A04",
+      "status": "needs_control_flow_refinement",
+      "evidence": "Missing/expired session must still permit cookie clear under trusted Origin; do not apply generic active-auth gate."
+    },
+    {
+      "id": "V12",
+      "check": "Scope",
+      "flows": "S01 S06 S07",
+      "status": "blocked_decision",
+      "evidence": "Baseline includes flows; activation not approved here."
+    }
+  ],
+  "inventory": {
+    "flows": 27,
+    "operations": 131
+  },
+  "remaining": [
+    "Exact sequence message/branch trace for all 27 flows",
+    "Typed input/output and conditional dependency graph",
+    "Resolve status discrepancies and DD-05; scope decision",
+    "Runtime DB and fencing tests later"
+  ],
+  "limitations": "Static review only; no SQL execution or implementation change. No functional structure gate approval."
+}
