@@ -1,50 +1,75 @@
-# H02–H03 상위 아키텍처 V0.3
-상태: H07 상위 설계 확정 (2026-12-24). 기존 계약 유지.
-근거: 00-design-baseline V0.2, 01-architecture.json, 02-logical-functions-v01.json, 03-state-subject-inventory-v04.json; 배포 V07 [edc31512](https://github.com/ik-e/chaja-you/blob/edc31512d91918ef3262b47f7e725621489fa5b9/product/lesson-registration-next/infra/DEPLOYMENT-BASELINE-V07.md). 배포 브랜치 r01/implementation-20261221의 V07을 기준으로 채택. blob 034d7ae6d158246f5b5b8640aa2b998ac94721b1.
+# 상위 논리 아키텍처 — API 중심 기준
 
-## 논리 구조
+R01 채택 (2026-12-24). 기존 4분류/10책임 구조를 대체한다. 상세 의미 검증 및 물리 코드 설계는 미완료. 기존 API/DB/배포 계약 유지.
+
+# API 중심 논리 아키텍처 후보
+
+상태: 채택된 논리 구조; 상세 계약 검증 진행. 기존 API/DB 변경 없음. 모듈은 역할 기준으로 분리하고 데이터·환경은 별도 분류 축으로 사용하지 않는다. 인증 후 대상별 권한은 해당 업무 모듈에서 재검증한다. 화살표는 논리적 요청/결과 관계이며 직접 호출이나 DB 접근 권한을 확정하지 않는다.
+
 ```mermaid
-flowchart TD
- U[사용자 요청] --> R[Router]
- S[시스템 사건] --> R
- R --> F[Function]
- F --> D[Data]
- F --> E[Environment]
- E --> F
- D --> F
- F --> R
+flowchart LR
+ FE[프론트엔드] <--> R[API 라우팅]
+ R <-->|인증 요청/검증 결과| A[계정 관리]
+ R <-->|레슨 요청/결과| L[레슨 관리]
+ R <-->|플랫폼 요청/결과| P[플랫폼 관리]
+ R <-->|업무 요청/접수·상태| W[대행 업무]
+ R <-->|파일 요청/권한| F[파일 관리]
+ W <-->|레슨 조회·반영| L
+ W <-->|플랫폼 기준·변경 후보| P
+ W <-->|실행 명령·증거| X[외부 연동]
+ W <-->|자료 검증·준비| F
+ L <-->|자료 검증·확정| F
+ A <-->|폐기·정리 의무| L
+ A <-->|접근 차단·정리| W
+ A <-->|연결 종료| X
+ A <-->|계정 R/W| DB[(DB)]
+ L <-->|레슨 R/W| DB
+ P <-->|플랫폼 R/W| DB
+ W <-->|작업기록 R/W| DB
+ L <-->|관측 기록 R| DB
+ F <-->|파일 R/W| S[파일 저장소]
+ FE <-->|서명된 업로드·다운로드| S
+ A <-->|인증 증거| G[Google]
+ X <-->|외부 조회·변경| EXT[외부 플랫폼]
+ FE <-->|제한된 인증 상호작용| X
+ W <-->|후보 입력·결과| AI[AI 서비스]
 ```
-Router는 요청 및 사건 진입, Function은 상태 판정과 처리, Data는 영속 근거, Environment는 외부 및 실행 자원. 별도 workflow 계층이나 권한 객체를 강제하지 않는다.
 
-| 처리 책임 후보 | 필요한 처리 | 근거 흐름 |
-|---|---|---|
-| 계정·인증 | 로그인, 요청 검증, 설정, 폐기 | A01–A05 |
-| 레슨 | 스냅샷 관리, 조회, 반영 | L01–L07,W03,I01 |
-| 플랫폼·레퍼런스 | 업무별 지원, 구조 관측 결과 검증, 버전 및 오류 관리 | P01,W01,S01,S02 |
-| 파일 | 접근 허가, 객체 검증·확정, 보호 참조 확인 | F01,F02,L01,L04,L05,S03 |
-| 준비·변환 | 변환, 승인 기준, 역변환 | W01,W03,I01 |
-| 업무 처리 | 수락, 조회·변경·불러오기 실행, 종료, 복구 | W02–W04,I01,S04,S06 |
-| 외부 상호작용 | 접근, 화면 연결, 구조·목록·상세 관측, 변경 및 검증, 유지 | W02,W03,I01,S01,S02,S07 |
-| 기록 | 수락·시도·관측·종료 증거 및 원자성 | W01–W04,I01,S01–S07,A05 |
-| 정리 | 연결·프로세스·프로필·파일 정리 | A03–A05,S03 |
-| 운영 관측 | 로그·측정·알림 | S05 및 오류 경로 |
+## API별 흐름
 
-책임 목록은 패키지 분리 결정이 아니다. 업무 실행·파일 확정·구조 관측·정기 조회 종료 책임을 명시적으로 복원했다. 오류 차단 판정과 오류 해결은 별개이며, Viewer/프로필/프로세스 수명도 독립적이다.
+| API | 진입 | 처리 | 협력 | 데이터 |
+|---|---|---|---|---|
+| A01 POST /auth/google | 라우팅 → 계정 로그인 검증 | 계정: Google 증거 검증 → 계정 확인/생성 → 세션 발급 | Google 인증 | accounts R/W |
+| A02 GET /account | 라우팅 → 계정 인증 및 요청 범위 검사 | 계정: 인증 → 계정 조회 | — | accounts R |
+| A03 DELETE /account | 라우팅 → 계정 인증 및 요청 범위 검사 | 계정: 인증 → 신규 효과 차단 → 계정·레슨 폐기 및 정리 의무 확정 | 레슨 관리; 자원 정리 | accounts W; lessons W; operations W |
+| A04 DELETE /auth/session | 라우팅 → 계정 인증 및 요청 범위 검사 | 계정: 인증 → 세션 제거 → 원격 화면 종료 | 외부 연동 | 세션 W; 연결 상태 W |
+| L01 POST /lessons | 라우팅 → 계정 인증 및 요청 범위 검사 | 레슨: 내용 검증 → 파일 확정 → 저장 | 파일 관리 | lessons W; operations W |
+| L02 GET /lessons | 라우팅 → 계정 인증 및 요청 범위 검사 | 레슨: 목록 조회 → 관측 결과 조합 | 기록 조회 | lessons R; operations R |
+| L03 GET /lessons/{lesson_id} | 라우팅 → 계정 인증 및 요청 범위 검사 | 레슨: 상세 조회 → 관측 결과 조합 | 기록 조회 | lessons R; operations R |
+| L06 DELETE /lessons/{lesson_id} | 라우팅 → 계정 인증 및 요청 범위 검사 | 레슨: 소유 범위 확인 → 논리 폐기 | — | lessons R/W; operations W |
+| L04 PUT /lessons/{lesson_id}/draft | 라우팅 → 계정 인증 및 요청 범위 검사 | 레슨: 초안 검증 → 파일 확정 → 저장 | 파일 관리 | lessons R/W; operations W |
+| L07 DELETE /lessons/{lesson_id}/draft | 라우팅 → 계정 인증 및 요청 범위 검사 | 레슨: 소유 범위 확인 → 초안 제거 | — | lessons R/W; operations W |
+| L05 PUT /lessons/{lesson_id}/latest | 라우팅 → 계정 인증 및 요청 범위 검사 | 레슨: 최신본 검증 → 파일 확정 → 저장 | 파일 관리 | lessons R/W; operations W |
+| P01 GET /platforms | 라우팅 → 계정 인증 및 요청 범위 검사 | 플랫폼: 지원 정보 조회 → 목록 반환 | — | platforms R |
+| W01 POST /preparations | 라우팅 → 계정 인증 및 요청 범위 검사 | 대행 업무: 대상 수집 → 변환/영향 산출 → 승인 기준 저장 | 레슨 관리; 플랫폼 관리; 파일 관리 | lessons R; platforms R; operations R/W |
+| W02 POST /external-targets/observe | 라우팅 → 계정 인증 및 요청 범위 검사 | 대행 업무: 조회 범위 확정 → 접수 → 비동기 외부 조회 → 결과 기록 | 플랫폼 관리; 외부 연동 | platforms R; operations R/W; 외부 R |
+| W03 POST /executions | 라우팅 → 계정 인증 및 요청 범위 검사 | 대행 업무: 승인 재검증 → 접수 → 비동기 실행 → 결과 확인 → 반영 | 레슨 관리; 플랫폼 관리; 파일 관리; 외부 연동 | lessons R/W; platforms R; operations R/W; 외부 R/W |
+| W04 GET /works/{work_id} | 라우팅 → 계정 인증 및 요청 범위 검사 | 대행 업무: 기록 및 실행 상태 조회 → 결과 반환 | 외부 연동(필요 시 제한된 Viewer 권한) | operations R; 실행 상태 R |
+| I01 POST /imports | 라우팅 → 계정 인증 및 요청 범위 검사 | 대행 업무: 출처/목적지 확인 → 접수 → 비동기 외부 읽기 → 역변환 → 저장 | 외부 연동; 플랫폼 관리; 레슨 관리; 파일 관리 | operations R/W; platforms R; lessons R/W; 외부 R |
+| A05 PATCH /account/settings | 라우팅 → 계정 인증 및 요청 범위 검사 | 계정: 인증 → 설정 변경 → 정리 의무 확정 | 외부 연동 | accounts R/W; operations W |
+| F01 POST /materials/uploads | 라우팅 → 계정 인증 및 요청 범위 검사 | 파일: 업로드 조건 검증 → 단기 POST 권한 반환 | 파일 저장소 | 파일 권한 발급; 객체 쓰기는 사용자 직접 수행 |
+| F02 GET /materials/{file_id} | 라우팅 → 계정 인증 및 요청 범위 검사 | 파일: 소유 레슨 참조 확인 → 단기 GET 권한 반환 | 레슨 관리; 파일 저장소 | lessons R; 파일 R |
 
-## 책임 간 사용 관계
-| 호출/사용 주체 | 필요한 협력 책임 | 목적 |
-|---|---|---|
-| 계정 | 기록, 정리, 외부 상호작용 | 동의 증거, 철회, Viewer 종료 |
-| 레슨 | 파일, 기록 | 객체 확정, 관측 투영 |
-| 준비 | 레슨, 플랫폼, 파일, 기록 | 승인 기준 및 자료 고정 |
-| 업무 | 계정, 준비, 플랫폼, 외부 상호작용, 레슨, 기록, 정리 | 수락부터 종료·복구 |
-| 플랫폼 | 외부 상호작용, 기록 | 구조 관측 및 오류 해결 |
-| 정리 | 외부 상호작용, 파일, 기록 | 정확 자원 세대 정리 |
-| 모든 오류 경로 | 운영 관측 | 안전 대응 및 알림 |
+## 비동기 및 내부 처리
 
-사용 관계이며 패키지 import 방향이 아니다. 각 책임은 필요한 Data/Environment에 직접 접근할 수 있다. 기록 책임을 모든 데이터 접근의 중간 계층으로 강제하지 않는다. AI 호출은 채택된 계약의 허용 범위에서만 수행한다.
+W02/W03/I01: 접수 영속화 후 응답, 이후 실행 및 결과 기록, W04로 조회. 외부 효과와 내부 반영은 분리하며 확인된 효과만 반영한다. 계정 폐기/동의 변경 및 레슨 반영의 원자성은 기존 계약 유지. S01/S02는 플랫폼과 대행 업무의 오류 대응, S03은 자원 소유 모듈의 정리, S04는 대행 업무 복구, S05는 공통 운영 처리, S06/S07은 조건부 내부 처리로 기존 활성화 제한 유지. 기록은 공통 처리이며 별도 서비스로 확정하지 않는다.
 
-## 물리 구조 (V07 기준)
+## 검증 범위
+
+20 API 전부 매핑, 27 기존 흐름 중 7 내부 흐름 배치. 상세 분기·상태 전이·필드 타입·트랜잭션 검증은 미완료. 기존 상세 자료는 검증 근거로 유지.
+
+## 물리 배포 기준 (변경 없음)
+
 ```mermaid
 flowchart TD
  U[사용자] --> CF[CloudFront HTTPS/WSS]
@@ -65,23 +90,5 @@ flowchart TD
 ```
 Seoul 단일 Cell, EC2 x86, 암호화 EBS, RDS Single-AZ, ECR/SSM/OIDC/CloudFormation. 별도 broker/Redis/NAT/ALB 기본 제외. API와 scheduler는 동일 논리 실행 환경, 배포 목표는 API 인증·중계 → private IPC → Browser Worker → 격리 브라우저. 통합 코드 main.py 153–194의 worker 경로 근거; 직접 Viewer 경로도 존재하나 배포 목표와 구분. 실제 IPC 격리 및 WSS 제품 시험은 release gate.
 
-| 논리 요소 | 물리 대응 | 제약 |
-|---|---|---|
-| Router | Caddy 뒤 API 및 scheduler | HTTPS/WSS, 동적 캐시 금지 |
-| Function | API/work control, browser adapter | DB 트랜잭션 중 외부 I/O 금지, 안전 중단 |
-| Data | RDS 4개 테이블, S3 객체, 런타임 상태, 프로필 | 기록 및 반영 원자성, 기존 계약 |
-| Environment | 격리 브라우저/Viewer/EBS/S3/Google/AI | 브라우저에 AWS 자격증명·DB·IMDS 접근 금지 |
-| 운영 관측 | private monitoring 및 독립 probe | 호스트 장애 시 외부 알림, 재쓰기 금지 |
 
-## 미결정 및 검증
-- 최신 배포 기준 edc31512 확인 완료. 배포 실행 검증과 별개.
-- 사용자 스토리 원문 독립 대조 및 상태/흐름 문서와 양방향 검증 필요.
-- 기존 purge 완료 전 신규 유지 프로필 금지, 업무별 지원 독립 판정 유지.
-- S01/S06/S07 설계 포함과 운영 활성화는 별개. R01 결정: S01 정기/오류 관측, S06 동의 사용자 정기 조회 및 변경 알림, S07 정책 기반 인증 유지. release gate 유지.
-- IAM 실제 정책, WSS 실제 제품 경로, Google backend, 격리·복구 시험 미입증.
-- 상위 설계 승인 전 상세 함수/파일/SQL 확정 금지. API/DB 변경 없음.
-
-## R01 범위 확정 (2026-12-24)
-S01–S07 유지. S06은 동의 사용자 외부 등록물 정기 읽기 및 변경 알림 목적. 수동 업무 우선, 확정 관측 비교, 불명 시 이전값 유지. background_access 동의 범위 확인; review/student_requests의 비교 가능한 확정값 변경만 기존 기록에서 사용자 알림 파생. 별도 push/read receipt 없음. 운영 활성화 게이트 유지.
-
-배포 관리: GitHub OIDC → ECR/SSM 및 CDK/CloudFormation; 독립 probe/alert 유지. 브라우저 직접 DB/IMDS/AWS 자격증명 접근 금지, 제어 IPC와 허용 egress만. V07의 drain/reconcile/rollback 및 scheduler fencing 유지. 업무 책임은 외부 상호작용의 실행 직전 관측과 준비의 승인 기준을 비교하여 승인 외 효과를 차단한다. 과거 END와 새 관측은 기록 책임에서 독립 보존한다.
+V07 배포 경계, private IPC, 격리, IAM, WSS 및 release gate 유지. S01/S06/S07 기존 계약과 활성화 제한 유지. 과거 구조는 Git 이력 참조.
