@@ -1,3 +1,9 @@
+# 상위 설계 검증 기록
+
+현재 판정: API 중심 7개 모듈 구조 채택. [현재 구조 검증](H-api-centered-verification-v01.json), [보완 계약](H-api-centered-module-interfaces-v02.md), [내부 흐름](H-api-centered-internal-flows-v01.json) 참조. 기존 H07 구조 승인 및 책임 분해는 대체됨. 아래 기록은 역사적 증거이며 요구사항/상태/배포/보안 관련 근거는 재사용 가능하다. 의미·타입·원자성 및 구현 시험 미완료.
+
+---
+
 # H06 상위 설계 교차 검증 V0.2
 판정: H07 상위 구조 확정, 상세 설계 진입. 아래 이전 기록은 이력이며 최종 판정은 마지막 절 참조.
 검토 대상: H-architecture.md (a59c0a0), H-state-and-flows.md (cdb5e9f), 03-state-subject-inventory-v03.json (62f6a52), 01-internal-operations.json.
