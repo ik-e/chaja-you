@@ -221,7 +221,7 @@ _CANDIDATES = (
         "field_name": "상위 카테고리",
         "lesson_paths": ["/lesson/keywords", "/lesson/title", "/lesson/description"],
         "page_url": "https://prompie.com/partners/profile/me/services/",
-        "locator": "css=select.service-select",
+        "locator": "css=select[id^=\"category_\"]",
         "transform": "prompie_category",
     },
     {
