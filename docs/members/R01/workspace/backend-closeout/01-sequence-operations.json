@@ -1,7 +1,7 @@
 {
-  "status": "draft_extracted_not_semantically_reviewed",
+  "status": "message_inventory_verified_contract_additions_draft",
   "implementation_revision": "0901d3ae30dee589350e7a9303c7947b1190fe84",
-  "scope": "Sequence messages only; branch guards, internal function decomposition and FILE-01 F01/F02 pending. Existing platform reference data is reused.",
+  "scope": "25 Mermaid flows: 383 messages, source line coverage checked; F01/F02: 12 contract-derived operations. Semantic branch and cross-cutting contract review pending.",
   "flows": [
     {
       "id": "A01",
@@ -3681,6 +3681,113 @@
           "action": "C->>C: skip maintenance"
         }
       ]
+    },
+    {
+      "id": "F01",
+      "heading": "Upload grant",
+      "source": "docs/design/api/FILE-TRANSFER-CONTRACT-V01.md",
+      "revision": "998aa90b48c941266bf29b4e79d890335a764e65",
+      "operations": [
+        {
+          "id": "F01-001",
+          "line": 9,
+          "branch": [],
+          "action": "Receive strict size, media type and checksum request",
+          "extraction": "contract paraphrase"
+        },
+        {
+          "id": "F01-002",
+          "line": 8,
+          "branch": [],
+          "action": "Authenticate active account; validate CSRF and trusted Origin",
+          "extraction": "contract paraphrase"
+        },
+        {
+          "id": "F01-003",
+          "line": 9,
+          "branch": [],
+          "action": "Validate allowlist, size and quota; allocate server UUID",
+          "extraction": "contract paraphrase"
+        },
+        {
+          "id": "F01-004",
+          "line": 9,
+          "branch": [],
+          "action": "Issue exact staging key, checksum, media type, size and expiry restricted POST grant",
+          "extraction": "contract paraphrase"
+        },
+        {
+          "id": "F01-005",
+          "line": 9,
+          "branch": [],
+          "action": "Return 201 stable URL and grant; do not claim upload success",
+          "extraction": "contract paraphrase"
+        },
+        {
+          "id": "F01-006",
+          "line": 9,
+          "branch": [],
+          "action": "Browser uploads directly to S3 staging; no AWS credentials issued",
+          "extraction": "contract paraphrase"
+        },
+        {
+          "id": "F01-007",
+          "line": 11,
+          "branch": [],
+          "action": "Map validation, authorization, quota and dependency failures",
+          "extraction": "contract paraphrase"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "heading": "Authorized file read",
+      "source": "docs/design/api/FILE-TRANSFER-CONTRACT-V01.md",
+      "revision": "998aa90b48c941266bf29b4e79d890335a764e65",
+      "operations": [
+        {
+          "id": "F02-001",
+          "line": 10,
+          "branch": [],
+          "action": "Receive stable file ID and authenticate active owner",
+          "extraction": "contract paraphrase"
+        },
+        {
+          "id": "F02-002",
+          "line": 10,
+          "branch": [],
+          "action": "Verify final object and active owned lesson reference",
+          "extraction": "contract paraphrase"
+        },
+        {
+          "id": "F02-003",
+          "line": 10,
+          "branch": [],
+          "action": "Return 303 short-lived presigned GET with no-store",
+          "extraction": "contract paraphrase"
+        },
+        {
+          "id": "F02-004",
+          "line": 10,
+          "branch": [],
+          "action": "Return 404 for foreign or missing object",
+          "extraction": "contract paraphrase"
+        },
+        {
+          "id": "F02-005",
+          "line": 11,
+          "branch": [],
+          "action": "Map validation, authorization and dependency failures",
+          "extraction": "contract paraphrase"
+        }
+      ]
     }
-  ]
+  ],
+  "validation": {
+    "mermaid_messages": 383,
+    "unmatched_arrow_lines": 0,
+    "contract_operations": 12,
+    "flows": 27,
+    "unique_ids": 395
+  }
 }
