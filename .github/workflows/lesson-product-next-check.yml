@@ -22,6 +22,7 @@ jobs:
         working-directory: product/lesson-registration-next
     env:
       BOOTSTRAP_DB_PASSWORD: disposable-ci-only
+      GOOGLE_CLIENT_ID: ci-only.apps.googleusercontent.com
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -31,19 +32,28 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Generate disposable CI worker token
-        run: echo "BROWSER_WORKER_TOKEN=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - name: Generate disposable CI secrets
+        run: |
+          worker_token=$(openssl rand -hex 32)
+          session_secret=$(openssl rand -hex 32)
+          echo "::add-mask::$worker_token"
+          echo "::add-mask::$session_secret"
+          echo "BROWSER_WORKER_TOKEN=$worker_token" >> "$GITHUB_ENV"
+          echo "SESSION_SECRET=$session_secret" >> "$GITHUB_ENV"
       - name: Backend
         run: |
           cd backend
           if test -f uv.lock; then uv sync --locked; else uv sync; fi
-          uv run --locked python -m pytest
+          uv run --locked python -m playwright install --with-deps chromium
+          env -u SESSION_SECRET -u GOOGLE_CLIENT_ID uv run --locked python -m pytest
       - name: Static frontend
         run: |
           cd frontend
           node --check src/main.js
           test -f src/style.css
-          test ! -f package.json
+          test -f package.json
+          test -f package-lock.json
+          node --test tests/unit/*.test.mjs
           grep -F './src/main.js' index.html
       - name: CDK offline synthesis
         run: |
